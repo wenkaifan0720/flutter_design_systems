@@ -55,8 +55,20 @@ class ComicTextArea extends StatelessWidget {
          'minLines is at least one and no more than maxLines',
        );
 
-  /// Field label, prompt and supporting messages.
-  final String? labelText, hintText, helperText, errorText, initialValue;
+  /// The field's name, above the frame.
+  final String? labelText;
+
+  /// The placeholder while the field is empty.
+  final String? hintText;
+
+  /// Supporting text under the field; an error takes its place.
+  final String? helperText;
+
+  /// What is wrong, in the help's place, with the field said as invalid.
+  final String? errorText;
+
+  /// The starting text when no controller is given.
+  final String? initialValue;
 
   /// The caller's controller, if any.
   final TextEditingController? controller;
@@ -393,8 +405,11 @@ class ComicSelect<T> extends StatelessWidget {
   /// Overrides the localized empty prompt.
   final String? hintText;
 
-  /// Supporting text, replaced by [errorText] when present.
-  final String? helperText, errorText;
+  /// Supporting text under the field; [errorText] takes its place when present.
+  final String? helperText;
+
+  /// What is wrong, in [helperText]'s place. A select has no validator: the app sets it.
+  final String? errorText;
 
   /// {@macro comic.style}
   final ComicStyle? style;
@@ -986,10 +1001,18 @@ class ComicButtonSegment<T> {
   final String? name;
 }
 
-/// Exclusive choices in one trough at a field's height: every segment one width, no dividers, the chosen one a thumb
-/// (the trough's outline moved in by its rim and 4 px, concentric under every corner family) that slides to the next
-/// choice. When the labels need more space, the segments stack at the reader's text size. It draws no label of its
-/// own: in a form, `ComicFormField('Theme', child: ComicSegmentedButton(...))` letters one over it and names the group.
+/// Exclusive choices in one trough at a field's height: no dividers, the chosen one a thumb (the trough's outline moved
+/// in by its rim and 4 px, concentric under every corner family) that slides to the next choice.
+///
+/// Row or stack is decided by the labels' own widths, glyphs included, at the reader's text size, against the width
+/// the trough is given: every segment takes the widest one's width while that fits; else each takes its own label's
+/// width and shares the room left; else the room beside each label gives alike, down to 8 a side; and only when the
+/// labels don't fit side by side even then do the segments stack, one under another at the trough's full width. So a
+/// label shorter than the widest changes nothing while the widest fits, and past that it is the labels' sum that
+/// counts. A label never shrinks or cuts short.
+///
+/// It draws no label of its own: in a form, `ComicFormField('Theme', child: ComicSegmentedButton(...))` letters one
+/// over it and names the group.
 ///
 /// ```dart
 /// ComicSegmentedButton<String>(semanticLabel: 'View', segments: const [ComicButtonSegment('all', 'All'), ComicButtonSegment('saved', 'Saved')], value: 'all', onChanged: change)
@@ -1195,6 +1218,7 @@ class _ComicSegmentedState<T> extends State<ComicSegmentedButton<T>> {
           states: states,
           shape: inner,
           wrap: true,
+          leastPadding: ComicSpace.close,
           overlay: look.overlay?.resolve(states),
           child: Row(
             mainAxisSize: MainAxisSize.min,

@@ -26,8 +26,11 @@ class ComicCoverBox {
   /// Creates a [ComicCoverBox].
   const ComicCoverBox(this.big, this.small, {this.onPressed});
 
-  /// [big]: uses the emphasized, larger presentation. [small]: uses the smaller visual treatment.
-  final String big, small;
+  /// Uses the emphasized, larger presentation.
+  final String big;
+
+  /// Uses the smaller visual treatment.
+  final String small;
 
   /// {@macro comic.onPressed}
   final VoidCallback? onPressed;
@@ -131,11 +134,23 @@ class ComicCover extends StatelessWidget {
   /// The publication or application name at the top of the cover.
   final String masthead;
 
-  /// [subtitle]: the supporting line under the title. [emphasis]: words given the composition's strongest lettering. [say]: the words attributed to this person.
-  final String? subtitle, emphasis, say;
+  /// The supporting line under the title.
+  final String? subtitle;
 
-  /// The boxes in its corners. Each is optional.
-  final ComicCoverBox? issue, price, date;
+  /// Words given the composition's strongest lettering.
+  final String? emphasis;
+
+  /// The words attributed to this person.
+  final String? say;
+
+  /// The issue box in a corner; optional.
+  final ComicCoverBox? issue;
+
+  /// The price box in a corner; optional.
+  final ComicCoverBox? price;
+
+  /// The date box in a corner; optional.
+  final ComicCoverBox? date;
 
   /// The screen's one `ComicBurst`. Its size is set here.
   final ComicCoverBurst? burst;
@@ -526,8 +541,11 @@ class ComicCoverBurst {
   /// The number printed in the figure.
   final String number;
 
-  /// [over]: the words above the main figure. [under]: the words below the main figure.
-  final String? over, under;
+  /// The words above the main figure.
+  final String? over;
+
+  /// The words below the main figure.
+  final String? under;
 }
 
 /// Where a splash's title stands: low over a full scene, or high beside a thing drawn on action lines.
@@ -573,11 +591,23 @@ class ComicSplash extends StatelessWidget {
   /// The primary heading.
   final String title;
 
-  /// [art]: a caller-supplied illustration or image widget. [figure]: the primary printed figure. [balloon]: draws the words inside a speech balloon.
-  final Widget? art, figure, balloon;
+  /// A caller-supplied illustration or image widget.
+  final Widget? art;
 
-  /// [caption]: the optional narration caption. [note]: secondary explanatory text. [sfx]: the optional printed sound effect.
-  final String? caption, note, sfx;
+  /// The primary printed figure.
+  final Widget? figure;
+
+  /// Draws the words inside a speech balloon.
+  final Widget? balloon;
+
+  /// The optional narration caption.
+  final String? caption;
+
+  /// Secondary explanatory text.
+  final String? note;
+
+  /// The optional printed sound effect.
+  final String? sfx;
 
   /// An optional glyph beside the narration caption.
   final IconData? captionIcon;

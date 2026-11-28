@@ -24,6 +24,9 @@ abstract final class ComicGlyphs {
   /// The book mark: an open book, for a library or a reading list.
   static const IconData book = LucideIcons.bookOpen;
 
+  /// The bookmark mark: a ribbon, for a saved place or a favourite.
+  static const IconData bookmark = LucideIcons.bookmark;
+
   /// The calendar mark.
   static const IconData calendar = LucideIcons.calendar;
 
@@ -77,6 +80,9 @@ abstract final class ComicGlyphs {
 
   /// The forward mark; it points the other way right to left.
   static const IconData forward = LucideIcons.chevronRightDir;
+
+  /// The heart mark, for a favourite or a like.
+  static const IconData heart = LucideIcons.heart;
 
   /// The hide mark.
   static const IconData hide = LucideIcons.eyeOff;
@@ -161,6 +167,9 @@ abstract final class ComicGlyphs {
 
   /// The signOut mark.
   static const IconData signOut = LucideIcons.logOutDir;
+
+  /// The star mark, for a favourite or a rating.
+  static const IconData star = LucideIcons.star;
 
   /// The success mark.
   static const IconData success = LucideIcons.circleCheck;

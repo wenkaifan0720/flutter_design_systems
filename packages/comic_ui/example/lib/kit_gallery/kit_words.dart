@@ -492,7 +492,7 @@ const _arabic = <String, String>{
   'An icon alone': 'أيقونة وحدها',
   'Send': 'إرسال',
   "A part's own corners": 'زوايا خاصة لكل قطعة',
-  "A style's corners shape one part on its own: this card is rounded at two opposite corners, its button at the top start only.": 'يمنح النمط قطعة واحدة زواياها الخاصة: هذه البطاقة مستديرة عند زاويتين متقابلتين، وزرّها عند زاوية البداية العليا فقط.',
+  "A style's corners shape one part on its own: this card is rounded at its top corners, its button at its top corners a step less.": 'يمنح النمط قطعة واحدة زواياها الخاصة: هذه البطاقة مستديرة عند زاويتيها العلويتين، وزرّها عند زاويتيه العلويتين بدرجة أقل.',
   'Sent.': 'تم الإرسال.',
   'Sizes': 'الأحجام',
   'Busy and unavailable': 'مشغول وغير متاح',

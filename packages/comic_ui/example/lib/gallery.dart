@@ -353,8 +353,9 @@ class _GalleryAppState extends State<GalleryApp> with WidgetsBindingObserver {
         ),
       ),
       // ui_core's 30 languages, as an ordinary app gives them: a device in one of them hears the parts' shared words
-      // (Cancel, Close, Today) in it, and right to left the gallery reads Arabic, Comic's own words with it.
-      // flutter_localizations gives Flutter's Material and Cupertino words; Comic's theme gives its own library's.
+      // (Cancel, Close, Today) in it, and right to left the gallery reads Arabic, Comic's own words with it (the
+      // gallery's own ComicLocalizations in Arabic, where an app lists ComicLocalizations.delegate). material_ui's
+      // delegates carry Material's, Cupertino's and the widgets'; on material_ui no flutter_localizations is needed.
       locale: custom.direction == TextDirection.rtl ? const Locale('ar') : null,
       supportedLocales: RawWidgetsLocalizations.supportedLocales,
       localizationsDelegates: [

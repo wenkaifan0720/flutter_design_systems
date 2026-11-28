@@ -179,8 +179,11 @@ class ComicPanelHead extends StatelessWidget {
   /// The primary heading.
   final String title;
 
-  /// [sub]: the secondary line under the main heading. [more]: the label for the additional-content action.
-  final String? sub, more;
+  /// The secondary line under the main heading.
+  final String? sub;
+
+  /// The label for the additional-content action.
+  final String? more;
 
   /// Opens the additional content.
   final VoidCallback? onMore;
@@ -257,8 +260,11 @@ class ComicStars extends StatelessWidget {
   /// Overrides the localized rating label.
   final String? semanticLabel;
 
-  /// [count]: the count printed in the main figure. [of]: the total used to normalize the displayed value.
-  final int count, of;
+  /// The count printed in the main figure.
+  final int count;
+
+  /// The total used to normalize the displayed value.
+  final int of;
 
   /// The visual size in logical pixels.
   final double size;
@@ -463,6 +469,16 @@ class ComicLabel extends StatelessWidget {
 
 /// A small square tag: a status, a kind, a count of what's left. It hugs its word. Leave [tone] off for a plain one.
 ///
+/// Its [tone] is a [ComicSpeaker], a comic's role. For a status:
+///
+/// | Status | Tone |
+/// | --- | --- |
+/// | Waiting, new, not started (To read) | none, or [ComicSpeaker.plain] |
+/// | Under way, yours, active (Reading) | [ComicSpeaker.currentUser] |
+/// | Done, settled, a fact (Read) | [ComicSpeaker.fact] |
+/// | Today, featured, a notice | [ComicSpeaker.narrator] |
+/// | Shared, the group's | [ComicSpeaker.group] |
+///
 /// ```dart
 /// ComicTag('Booked', tone: ComicSpeaker.narrator, icon: ComicGlyphs.check)
 /// ```
@@ -479,7 +495,7 @@ class ComicTag extends StatelessWidget {
   /// The word printed by this label.
   final String word;
 
-  /// The semantic or surface tone of this component.
+  /// Whose fill the tag takes (a status table is in the class doc); null is a plain tag on the page.
   final ComicSpeaker? tone;
 
   /// The optional glyph beside the words.

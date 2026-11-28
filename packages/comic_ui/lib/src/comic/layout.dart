@@ -774,8 +774,14 @@ class ComicFitRow extends MultiChildRenderObjectWidget {
   /// The index of the child that takes the remaining width.
   final int fill;
 
-  /// [gap]: space between adjacent children in logical pixels. [fillMin]: the minimum share reserved for the filling child. [fillShare]: the share of width reserved for the filling child.
-  final double gap, fillMin, fillShare;
+  /// Space between adjacent children in logical pixels.
+  final double gap;
+
+  /// The minimum share reserved for the filling child.
+  final double fillMin;
+
+  /// The share of width reserved for the filling child.
+  final double fillShare;
 
   /// How the row aligns its children vertically.
   final ComicFitAlign align;
@@ -1158,8 +1164,11 @@ class ComicSplit extends MultiChildRenderObjectWidget {
     this.bottoms = false,
   }) : super(children: [start, end]);
 
-  /// [gap]: space between adjacent children in logical pixels. [runGap]: space between wrapped rows in logical pixels.
-  final double gap, runGap;
+  /// Space between adjacent children in logical pixels.
+  final double gap;
+
+  /// Space between wrapped rows in logical pixels.
+  final double runGap;
 
   /// Line up the bottoms of the two instead of their baselines.
   final bool bottoms;
@@ -1396,8 +1405,14 @@ class ComicBeside extends MultiChildRenderObjectWidget {
     this.objectAtEnd = false,
   }) : super(children: [object, child]);
 
-  /// [gap]: space between adjacent children in logical pixels. [minWords]: the minimum width kept for the words before reflowing. [maxObject]: the maximum width reserved for the object beside its words.
-  final double gap, minWords, maxObject;
+  /// Space between adjacent children in logical pixels.
+  final double gap;
+
+  /// The minimum width kept for the words before reflowing.
+  final double minWords;
+
+  /// The maximum width reserved for the object beside its words.
+  final double maxObject;
 
   /// The object after the words, not before them.
   final bool objectAtEnd;

@@ -85,14 +85,23 @@ class ComicPerson extends StatelessWidget {
     semanticLabel: name,
   );
 
-  /// [initials]: letters shown when no portrait is supplied. [slotId]: the host image slot supplying this picture. [semanticLabel]: the person's name, for a screen reader; the ring draws only their picture or initials.
-  final String? initials, slotId, semanticLabel;
+  /// Letters shown when no portrait is supplied.
+  final String? initials;
+
+  /// The host image slot supplying this picture.
+  final String? slotId;
+
+  /// The person's name, for a screen reader; the ring draws only their picture or initials.
+  final String? semanticLabel;
 
   /// An optional caller-supplied portrait widget.
   final Widget? portrait;
 
-  /// [isCurrentUser]: marks content that belongs to the current viewer. [out]: marks a person as unavailable with a dashed ring.
-  final bool isCurrentUser, out;
+  /// Marks content that belongs to the current viewer.
+  final bool isCurrentUser;
+
+  /// Marks a person as unavailable with a dashed ring.
+  final bool out;
 
   /// Its size at the reader's usual text size, in logical pixels; [sizeIn] is the size it draws.
   final double size;

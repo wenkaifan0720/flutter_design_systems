@@ -13,6 +13,10 @@ import 'fonts.dart';
 /// target does not move: the floor in force ([ComicTapTarget.targetOf]) whatever the density, so a compact face stands
 /// in the same target with room around it.
 ///
+/// The presets run from the roomiest to the tightest: [standard] (the look's own, no step), [comfortable] (one step in)
+/// and [compact] (two steps in). An app sets one on its host (`ComicHost(density: ComicDensity.compact, ...)`) or on a
+/// theme it builds.
+///
 /// ```dart
 /// final theme = ComicThemeData.offset().copyWith(density: ComicDensity.compact);
 /// ```
@@ -23,10 +27,10 @@ class ComicDensity with Diagnosticable {
     : assert(horizontal >= -4 && horizontal <= 4),
       assert(vertical >= -4 && vertical <= 4);
 
-  /// The look's own.
+  /// The look's own, and the roomiest preset.
   static const ComicDensity standard = ComicDensity();
 
-  /// One step in: 4 off a control's height.
+  /// One step in: 4 off a control's height, 2 off each side's padding.
   static const ComicDensity comfortable = ComicDensity(
     horizontal: -1,
     vertical: -1,
@@ -38,10 +42,10 @@ class ComicDensity with Diagnosticable {
     vertical: -2,
   );
 
-  /// The horizontal step.
+  /// The horizontal step, from -4 to 4: each step adds 2 to a control's padding at either side.
   final double horizontal;
 
-  /// The vertical step.
+  /// The vertical step, from -4 to 4: each step adds 4 to a control's height.
   final double vertical;
 
   /// What it adds to a control's height: 4 a step.

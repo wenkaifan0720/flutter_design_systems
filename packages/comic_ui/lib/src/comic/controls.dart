@@ -611,8 +611,11 @@ class ComicIconButton extends StatelessWidget {
   /// Caller-owned focus.
   final FocusNode? focusNode;
 
-  /// A toggled action and its optional badge.
-  final bool isSelected, dot;
+  /// Whether the action is toggled on, and said as selected.
+  final bool isSelected;
+
+  /// Whether a dot badge, with no count, stands on the button.
+  final bool dot;
 
   /// An optional count or indicator beside the destination.
   final int? badge;
@@ -817,6 +820,11 @@ const double _caretWidth = 2;
 /// night card. Its outline remains on the same corner scale.
 /// [maxLines] above one makes a note box; [trailing] holds a send button or a unit.
 ///
+/// With a [validator] or [onSaved] it is a form field in the `RawForm` (or Flutter's `Form`) above, Material's
+/// `TextFormField` underneath. With a controller, the field's initial value is the controller's text when the field
+/// was first built, as Material's `TextFormField` takes it; reset() restores it and takes the error away. To empty a
+/// form, call reset() and then clear the controllers.
+///
 /// ```dart
 /// ComicTextField(hintText: 'Your name', onChanged: (text) {})
 /// ```
@@ -855,6 +863,7 @@ class ComicTextField extends StatelessWidget {
     this.failureLine,
     this.nameOnly = false,
     this.showLabel = true,
+    this.required = false,
     this.validator,
     this.onSaved,
     this.autovalidateMode,
@@ -867,15 +876,26 @@ class ComicTextField extends StatelessWidget {
   /// The caller-owned editing controller.
   final TextEditingController? controller;
 
-  /// [initialValue]: initial text when no editing controller is supplied. [hintText]: placeholder text shown when the field is empty. [prefixText]: text displayed before the editable value.
-  final String? initialValue, hintText, prefixText;
+  /// Initial text when no editing controller is supplied.
+  final String? initialValue;
 
-  /// [onChanged]: reports each edit; [enabled] is what turns the field off. [onSubmitted]: reports text submitted
-  /// from the keyboard.
-  final ValueChanged<String>? onChanged, onSubmitted;
+  /// Placeholder text shown when the field is empty.
+  final String? hintText;
 
-  /// [trailing]: content after the main words. [leading]: content before the main words.
-  final Widget? trailing, leading;
+  /// Text displayed before the editable value.
+  final String? prefixText;
+
+  /// Reports each edit; [enabled] is what turns the field off.
+  final ValueChanged<String>? onChanged;
+
+  /// Reports text submitted from the keyboard.
+  final ValueChanged<String>? onSubmitted;
+
+  /// Content after the main words.
+  final Widget? trailing;
+
+  /// Content before the main words.
+  final Widget? leading;
 
   /// The most lines the field shows before it scrolls; above one it is a note box.
   final int maxLines;
@@ -890,8 +910,11 @@ class ComicTextField extends StatelessWidget {
   /// number or code in groups ("0042 1187") holds [TextDirection.ltr] in a right-to-left app, or its groups swap.
   final TextDirection? textDirection;
 
-  /// [onPaper]: uses the paper surface for a reply, by day. [obscureText]: hides entered text.
-  final bool onPaper, obscureText;
+  /// Uses the paper surface for a reply, by day.
+  final bool onPaper;
+
+  /// Hides entered text.
+  final bool obscureText;
 
   /// The label stays above the frame, even while focused.
   final String? labelText;
@@ -940,6 +963,10 @@ class ComicTextField extends StatelessWidget {
 
   /// False to retain the spoken label without drawing a separate line.
   final bool showLabel;
+
+  /// Whether it must be filled: a mark beside the label, and said aloud, as a `ComicDateField`'s and a
+  /// `ComicFormField`'s are. It checks nothing itself: a [validator] says what is wrong.
+  final bool required;
 
   /// Per-state field frame, text and metrics.
   final ComicStyle? style;
@@ -991,6 +1018,7 @@ class ComicTextField extends StatelessWidget {
     labelText: labelText,
     helperText: helperText,
     errorText: errorText,
+    required: required,
     enabled: enabled,
     focusNode: focusNode,
     autofocus: autofocus,
@@ -1133,7 +1161,12 @@ class ComicTextField extends StatelessWidget {
     final input =
         decorate?.call(line) ??
         Semantics(
-          label: labelText ?? hintText,
+          // A required field carries the flag, which only the web says aloud in Flutter 3.47 (on its text entry);
+          // elsewhere its name ends with the words, as ui_core's field says them.
+          label: labelText == null || !required || kIsWeb
+              ? labelText ?? hintText
+              : '${labelText!}, ${RawWidgetsLocalizations.of(context).requiredHint}',
+          isRequired: required ? true : null,
           hint:
               errorText ?? helperText ?? (labelText == null ? null : hintText),
           // A combobox's input reads whether its list shows.
@@ -1256,7 +1289,21 @@ class ComicTextField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (labelText != null && showLabel) ...[
-          ExcludeSemantics(child: Text(labelText!, style: t.type.title)),
+          ExcludeSemantics(
+            child: Text.rich(
+              TextSpan(
+                text: labelText,
+                children: [
+                  if (required)
+                    TextSpan(
+                      text: ' *',
+                      style: TextStyle(color: c.tones.danger),
+                    ),
+                ],
+              ),
+              style: t.type.title,
+            ),
+          ),
           const SizedBox(height: ComicSpace.close),
         ],
         framed,
@@ -1433,6 +1480,14 @@ class ComicTextField extends StatelessWidget {
           value: showLabel,
           ifFalse: 'showLabel: false',
           defaultValue: true,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'required',
+          value: required,
+          ifTrue: 'required',
+          defaultValue: false,
         ),
       )
       ..add(
@@ -2441,8 +2496,11 @@ class ComicChoiceBox extends StatelessWidget {
   /// Supporting accessibility information.
   final String? hint;
 
-  /// Checkbox selection, or exclusive group membership.
-  final bool many, inGroup;
+  /// Whether the box is a checkbox, one of many that can be on together.
+  final bool many;
+
+  /// Whether the box is one of an exclusive group, as a radio is.
+  final bool inGroup;
 
   /// Content placed inside this widget.
   final Widget child;
@@ -2606,8 +2664,11 @@ class ComicChoice {
   const ComicChoice(this.label, {this.note, String? value})
     : value = value ?? label;
 
-  /// [label]: the visible or spoken name of the component. [value]: the current value represented by the control or record.
-  final String label, value;
+  /// The visible or spoken name of the component.
+  final String label;
+
+  /// The current value represented by the control or record.
+  final String value;
 
   /// Secondary explanatory text.
   final String? note;
@@ -2849,8 +2910,11 @@ class ComicNumberField extends StatelessWidget {
   /// Receives the count a step less or more; null disables both steps.
   final ValueChanged<int>? onChanged;
 
-  /// The least and the most the count may be; a step past either is disabled. Null leaves that end open.
-  final int? min, max;
+  /// The least the count may be; a step below it is disabled. Null leaves that end open.
+  final int? min;
+
+  /// The most the count may be; a step above it is disabled. Null leaves that end open.
+  final int? max;
 
   /// How far one press moves the count.
   final int step;

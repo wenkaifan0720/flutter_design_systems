@@ -7,6 +7,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart'
+    show RenderMergeSemantics, SemanticsConfiguration, SemanticsNode;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/host.dart' show ShellInsets;
@@ -432,6 +434,11 @@ class _ModalPanel extends StatelessWidget {
 /// travels in on a spring and stops at its edge, as tall as its content up to the window less 24; a drag down or a
 /// fling puts it away, and a [ComicBottomSheet] inside hands its scroll over to that drag. Escape, back and a press on
 /// the screen close it, and focus returns to what opened it.
+///
+/// It opens on the root navigator unless [useRootNavigator] is false. Under `ComicHost`, whose toaster knows the shell's
+/// bar, a sheet over `ComicAppShell` stands on the tab bar and covers a page's footer (ui_core's rule). An app that
+/// mounts `ComicTheme` alone has no such toaster: its sheets stand on the screen's foot, over the bar, so mount
+/// `ComicHost`. A sheet on a place's own navigator (`useRootNavigator: false`) stands above the bar either way.
 ///
 /// ```dart
 /// showComicBottomSheet<void>(context, builder: (_) => ComicBottomSheet(title: 'Details', child: Text('Issue 12')))
@@ -1649,13 +1656,60 @@ ComicRaised showComicTooltip(
   return handle;
 }
 
+/// Merges a tooltip's control and its words into one node, as
+/// [MergeSemantics] does, and drops the tooltip when it says the merged label
+/// again: "Back" heard once, not "Back, Back".
+class _SaidOnce extends SingleChildRenderObjectWidget {
+  const _SaidOnce({required super.child});
+
+  @override
+  RenderMergeSemantics createRenderObject(BuildContext context) =>
+      _RenderSaidOnce();
+}
+
+class _RenderSaidOnce extends RenderMergeSemantics {
+  @override
+  void assembleSemanticsNode(
+    SemanticsNode node,
+    SemanticsConfiguration config,
+    Iterable<SemanticsNode> children,
+  ) {
+    final tooltip = config.tooltip.trim();
+    super.assembleSemanticsNode(
+      node,
+      tooltip.isNotEmpty && tooltip == _label(config, children)
+          ? (config.copy()..tooltip = '')
+          : config,
+      children,
+    );
+  }
+
+  /// The label the node is heard with: its own and those of the nodes merged
+  /// into it (a control that stands a node of its own keeps its label there).
+  static String _label(
+    SemanticsConfiguration config,
+    Iterable<SemanticsNode> children,
+  ) {
+    final words = <String>[config.label.trim()];
+    bool visit(SemanticsNode node) {
+      words.add(node.label.trim());
+      node.visitChildren(visit);
+      return true;
+    }
+
+    children.forEach(visit);
+    return words.where((w) => w.isNotEmpty).join('\n');
+  }
+}
+
 /// Explains its child on hover, keyboard focus or long press: Flutter's [RawTooltip] in Comic's balloon
 /// ([ComicTooltipFace]), under the child, centred on it.
 ///
 /// It shows when a pointer rests on the child for [waitDuration], at once when the keyboard's focus reaches it
 /// (ui_core's [RawTooltipFocusFix]), and after a long press. The pointer may move onto the balloon and it stays; Escape
 /// hides it; one shows at a time. [RawTooltipPlacement] sets it below the child, or above where too little room is
-/// left below. A screen reader hears [message] as the child's tooltip.
+/// left below. A screen reader hears [message] as the child's tooltip, once: where the message says the child's own
+/// label again (a Back key's "Back"), it is heard once, not "Back, Back".
 ///
 /// ```dart
 /// ComicTooltip(message: 'Save this issue', child: ComicIconButton(icon, semanticLabel: 'Save', onPressed: save))
@@ -1700,8 +1754,8 @@ class ComicTooltip extends StatelessWidget {
     // shows, and while it hides, as long as the spring takes to close from open, so the balloon stays until it has
     // closed.
     final closing = _settleTime(spring);
-    // The message joins the child's node: one control, one node.
-    return MergeSemantics(
+    // The message joins the child's node: one control, one node, its label said once.
+    return _SaidOnce(
       child: RawTooltipPlacement(
         placement: _placement,
         builder: (context, positionDelegate) => RawTooltip(
@@ -2964,9 +3018,17 @@ class ComicCombobox<T extends Object> extends StatefulWidget {
   /// Called with the option taken.
   final ValueChanged<T>? onSelected;
 
-  /// [labelText]: the field's name. [hintText]: its placeholder. [helperText]: a line under it. [initialValue]: its starting text;
-  /// the words of one of [options] start it on that option, taken.
-  final String? labelText, hintText, helperText, initialValue;
+  /// The field's name.
+  final String? labelText;
+
+  /// Its placeholder.
+  final String? hintText;
+
+  /// A line under it.
+  final String? helperText;
+
+  /// Its starting text; the words of one of [options] start it on that option, taken.
+  final String? initialValue;
 
   /// How many matches typed words show at most. With no words typed, or the words of the option taken, the list
   /// offers every option, scrolling.

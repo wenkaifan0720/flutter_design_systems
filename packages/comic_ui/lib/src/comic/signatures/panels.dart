@@ -50,11 +50,17 @@ class ComicArtBand extends StatelessWidget {
   /// An optional caller-supplied graphic.
   final Widget? leading;
 
-  /// [markSize]: the height allocated to the mark in logical pixels. [sfxSize]: the sound-effect text size in logical pixels.
-  final double markSize, sfxSize;
+  /// The height allocated to the mark in logical pixels.
+  final double markSize;
 
-  /// [sfx]: the optional printed sound effect. [caption]: the optional narration caption.
-  final String? sfx, caption;
+  /// The sound-effect text size in logical pixels.
+  final double sfxSize;
+
+  /// The optional printed sound effect.
+  final String? sfx;
+
+  /// The optional narration caption.
+  final String? caption;
 
   /// Content placed inside this widget.
   final Widget? child;
@@ -169,14 +175,26 @@ class ComicEventPanel extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// [when]: the date or time label of the event. [title]: the primary heading.
-  final String when, title;
+  /// The date or time label of the event.
+  final String when;
+
+  /// The primary heading.
+  final String title;
 
   /// An optional glyph beside the event's date or time.
   final IconData? whenIcon;
 
-  /// [where]: the place or location label. [tally]: the count label printed with this content. [count]: the count printed in the main figure. [countWord]: the unit or caption printed beside the count.
-  final String? where, tally, count, countWord;
+  /// The place or location label.
+  final String? where;
+
+  /// The count label printed with this content.
+  final String? tally;
+
+  /// The count printed in the main figure.
+  final String? count;
+
+  /// The unit or caption printed beside the count.
+  final String? countWord;
 
   /// An optional caller-supplied graphic.
   final Widget? leading;
@@ -463,8 +481,14 @@ class ComicMarkPanel extends StatelessWidget {
   /// The primary heading.
   final String title;
 
-  /// [date]: the date printed with this content. [sfx]: the optional printed sound effect. [words]: the words displayed in this composition.
-  final String? date, sfx, words;
+  /// The date printed with this content.
+  final String? date;
+
+  /// The optional printed sound effect.
+  final String? sfx;
+
+  /// The words displayed in this composition.
+  final String? words;
 
   /// An optional caller-supplied graphic.
   final Widget? leading;
@@ -610,8 +634,11 @@ class ComicStepPanel extends StatelessWidget {
     this.long = false,
   });
 
-  /// [number]: the number printed in the figure. [words]: the words displayed in this composition.
-  final String number, words;
+  /// The number printed in the figure.
+  final String number;
+
+  /// The words displayed in this composition.
+  final String words;
 
   /// An optional caller-supplied graphic.
   final Widget? leading;
@@ -776,11 +803,17 @@ class ComicVoicePanel extends StatelessWidget {
     this.warm = false,
   });
 
-  /// [words]: the words displayed in this composition. [name]: the displayed name of this record or person.
-  final String words, name;
+  /// The words displayed in this composition.
+  final String words;
 
-  /// [time]: the time printed with this content. [slotId]: the host image slot supplying this picture.
-  final String? time, slotId;
+  /// The displayed name of this record or person.
+  final String name;
+
+  /// The time printed with this content.
+  final String? time;
+
+  /// The host image slot supplying this picture.
+  final String? slotId;
 
   /// An optional caller-supplied portrait widget.
   final Widget? portrait;
@@ -996,8 +1029,11 @@ class ComicSpeech extends StatelessWidget {
   /// The person associated with this content.
   final ComicPerson person;
 
-  /// [text]: the words displayed in this composition. [author]: the attribution printed with the words.
-  final String? text, author;
+  /// The words displayed in this composition.
+  final String? text;
+
+  /// The attribution printed with the words.
+  final String? author;
 
   /// The balloon takes the row, not just its words' width.
   final bool fill;
@@ -1239,8 +1275,14 @@ class ComicClaim extends StatelessWidget {
     this.person,
   });
 
-  /// [before]: content preceding the main figure. [after]: content following the main figure. [note]: secondary explanatory text.
-  final String? before, after, note;
+  /// Content preceding the main figure.
+  final String? before;
+
+  /// Content following the main figure.
+  final String? after;
+
+  /// Secondary explanatory text.
+  final String? note;
 
   /// The primary printed figure.
   final String figure;
@@ -1390,8 +1432,11 @@ class ComicAmountRow extends StatelessWidget {
     this.isFirst = false,
   });
 
-  /// [amount]: the amount represented by this entry. [name]: the displayed name of this record or person.
-  final String amount, name;
+  /// The amount represented by this entry.
+  final String amount;
+
+  /// The displayed name of this record or person.
+  final String name;
 
   /// Secondary explanatory text.
   final String? note;
@@ -1477,11 +1522,17 @@ class ComicLedgerRow extends StatelessWidget {
     this.isCurrentUser = false,
   });
 
-  /// [title]: the primary heading. [value]: the current value represented by the control or record.
-  final String title, value;
+  /// The primary heading.
+  final String title;
 
-  /// [date]: the date printed with this content. [subtitle]: secondary information printed with the entry.
-  final String? date, subtitle;
+  /// The current value represented by the control or record.
+  final String value;
+
+  /// The date printed with this content.
+  final String? date;
+
+  /// Secondary information printed with the entry.
+  final String? subtitle;
 
   /// Omits a separating rule before the first entry.
   final bool isFirst;

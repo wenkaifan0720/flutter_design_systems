@@ -129,8 +129,11 @@ class ComicBar extends StatelessWidget {
   /// The figure in its head at the end; the value if left out. Shown only with a [label].
   final String? figure;
 
-  /// [value]: the current value represented by the control or record. [of]: the total used to normalize the displayed value.
-  final num value, of;
+  /// The current value represented by the control or record.
+  final num value;
+
+  /// The total used to normalize the displayed value.
+  final num of;
 
   /// The ink treatment used by this figure.
   final ComicBarFill ink;
@@ -286,8 +289,11 @@ class ComicBarEntry {
   /// A `ComicPerson(size: 28)`, usually.
   final Widget? leading;
 
-  /// [isCurrentUser]: marks content that belongs to the current viewer. [isLeading]: whether this entry receives the leading emphasis.
-  final bool isCurrentUser, isLeading;
+  /// Marks content that belongs to the current viewer.
+  final bool isCurrentUser;
+
+  /// Whether this entry receives the leading emphasis.
+  final bool isLeading;
 }
 
 /// A ranked list of bars on one scale: a roll call, a rating's spread, the top of anything. [of] is the whole; the largest if
@@ -437,8 +443,11 @@ class ComicVote {
   /// {@macro comic.label}
   final String label;
 
-  /// [note]: secondary explanatory text. [stamp]: an optional stamped label beside the chart.
-  final String? note, stamp;
+  /// Secondary explanatory text.
+  final String? note;
+
+  /// An optional stamped label beside the chart.
+  final String? stamp;
 
   /// The count printed in the main figure.
   final int count;
@@ -470,8 +479,17 @@ class ComicTally extends StatelessWidget {
     this.yoursIcon,
   }) : assert(of >= 0, 'a tally\'s total is never below nothing');
 
-  /// [question]: the question heading the tally. [subtitle]: secondary information printed with the entry. [waiting]: the number of people who have not answered. [yours]: the viewer's response or share.
-  final String? question, subtitle, waiting, yours;
+  /// The question heading the tally.
+  final String? question;
+
+  /// Secondary information printed with the entry.
+  final String? subtitle;
+
+  /// The number of people who have not answered.
+  final String? waiting;
+
+  /// The viewer's response or share.
+  final String? yours;
 
   /// The total used to normalize the displayed value.
   final int of;
@@ -1047,8 +1065,11 @@ class ComicShare {
   /// The amount represented by this entry.
   final num amount;
 
-  /// [figure]: the primary printed figure. [note]: secondary explanatory text.
-  final String? figure, note;
+  /// The primary printed figure.
+  final String? figure;
+
+  /// Secondary explanatory text.
+  final String? note;
 
   /// Its ink. Left out, it takes the next one by order, so parts never look alike by accident.
   final ComicShareFill? ink;
@@ -1174,8 +1195,14 @@ class ComicShares extends StatelessWidget {
   /// A word stamped over the bar's first part.
   final String? stamp;
 
-  /// The words under the bar's start and end, if it wants a scale.
-  final String? scaleStart, scaleEnd, scaleNote;
+  /// The words under the bar's start, if it wants a scale.
+  final String? scaleStart;
+
+  /// The words under the bar's end, if it wants a scale.
+  final String? scaleEnd;
+
+  /// The words under the bar's middle, if it wants a scale.
+  final String? scaleNote;
   @override
   Widget build(BuildContext context) {
     if (parts.isEmpty) return const SizedBox.shrink();
@@ -1490,8 +1517,11 @@ class ComicSlice {
   /// The amount represented by this entry.
   final num amount;
 
-  /// [figure]: the primary printed figure. [share]: the amount or share represented by this entry.
-  final String? figure, share;
+  /// The primary printed figure.
+  final String? figure;
+
+  /// The amount or share represented by this entry.
+  final String? share;
 
   @override
   bool operator ==(Object other) =>
@@ -1574,8 +1604,11 @@ class ComicPieChart extends StatelessWidget {
   /// The slices represented by the pie.
   final List<ComicSlice> slices;
 
-  /// [centre]: content displayed at the center of the figure. [unit]: the unit printed beside the value.
-  final String? centre, unit;
+  /// Content displayed at the center of the figure.
+  final String? centre;
+
+  /// The unit printed beside the value.
+  final String? unit;
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
@@ -1784,8 +1817,14 @@ class ComicSegments extends StatelessWidget {
   /// Labels corresponding to the displayed entries.
   final List<String>? labels;
 
-  /// The words under its start, its end and its middle.
-  final String? scaleStart, scaleEnd, scaleNote;
+  /// The words under its start.
+  final String? scaleStart;
+
+  /// The words under its end.
+  final String? scaleEnd;
+
+  /// The words under its middle.
+  final String? scaleNote;
 
   /// The room a number keeps from the rules each side of it, in the bar.
   static const double air = 4;
@@ -2034,8 +2073,14 @@ class ComicProgressCells extends StatelessWidget {
     this.started = 0,
   });
 
-  /// [total]: the total represented by the composition. [completed]: whether the step or task is complete. [started]: whether this step has begun.
-  final int total, completed, started;
+  /// The total represented by the composition.
+  final int total;
+
+  /// Whether the step or task is complete.
+  final int completed;
+
+  /// Whether this step has begun.
+  final int started;
   @override
   Widget build(BuildContext context) {
     if (total <= 0) return const SizedBox.shrink();

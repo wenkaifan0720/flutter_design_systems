@@ -184,14 +184,23 @@ class ComicBareEditor extends StatelessWidget {
   /// The editor's text.
   final TextEditingController? controller;
 
-  /// [hint]: the prompt. [semanticLabel]: its spoken name. [semanticHint]: what a screen reader hears after the name.
-  final String? hint, semanticLabel, semanticHint;
+  /// The prompt.
+  final String? hint;
+
+  /// Its spoken name.
+  final String? semanticLabel;
+
+  /// What a screen reader hears after the name.
+  final String? semanticHint;
 
   /// Whether it takes input.
   final bool enabled;
 
-  /// [onChanged]: told each edit. [onSubmitted]: told the keyboard's done.
-  final ValueChanged<String>? onChanged, onSubmitted;
+  /// Told each edit.
+  final ValueChanged<String>? onChanged;
+
+  /// Told when the keyboard's done.
+  final ValueChanged<String>? onSubmitted;
 
   /// In place of Flutter's own finish to the keyboard's done, which drops the focus: an editor that takes one value
   /// after another (a tag input's) keeps it with `() {}`.
@@ -374,15 +383,26 @@ class ComicPasswordField extends StatefulWidget {
   /// The caller-owned focus.
   final FocusNode? focusNode;
 
-  /// [labelText]: its name, above the frame. [hintText]: the placeholder. [helperText]: the help under it. [errorText]: what is
-  /// wrong, in the help's place.
-  final String? labelText, hintText, helperText, errorText;
+  /// Its name, above the frame.
+  final String? labelText;
+
+  /// The placeholder.
+  final String? hintText;
+
+  /// The help under it.
+  final String? helperText;
+
+  /// What is wrong, in the help's place.
+  final String? errorText;
 
   /// Whether it takes input.
   final bool enabled;
 
-  /// [onChanged]: each edit. [onSubmitted]: the keyboard's done.
-  final ValueChanged<String>? onChanged, onSubmitted;
+  /// Told each edit.
+  final ValueChanged<String>? onChanged;
+
+  /// Told when the keyboard's done.
+  final ValueChanged<String>? onSubmitted;
 
   /// Hides a shown password again when focus leaves the field.
   final bool hideOnBlur;
@@ -393,8 +413,11 @@ class ComicPasswordField extends StatefulWidget {
   /// The keyboard's action.
   final TextInputAction? textInputAction;
 
-  /// Overrides the toggle's localized names, shown and hidden.
-  final String? showLabel, hideLabel;
+  /// Overrides the toggle's localized name for showing the password.
+  final String? showLabel;
+
+  /// Overrides the toggle's localized name for hiding it again.
+  final String? hideLabel;
 
   /// {@macro comic.autofocus}
   final bool autofocus;
@@ -560,15 +583,26 @@ class ComicInputGroup extends StatefulWidget {
   /// The caller-owned focus.
   final FocusNode? focusNode;
 
-  /// [labelText]: its name, above the frame. [hintText]: the placeholder. [helperText]: the help under it. [errorText]: what is
-  /// wrong, in the help's place.
-  final String? labelText, hintText, helperText, errorText;
+  /// Its name, above the frame.
+  final String? labelText;
+
+  /// The placeholder.
+  final String? hintText;
+
+  /// The help under it.
+  final String? helperText;
+
+  /// What is wrong, in the help's place.
+  final String? errorText;
 
   /// Whether it takes input.
   final bool enabled;
 
-  /// [onChanged]: each edit. [onSubmitted]: the keyboard's done.
-  final ValueChanged<String>? onChanged, onSubmitted;
+  /// Told each edit.
+  final ValueChanged<String>? onChanged;
+
+  /// Told when the keyboard's done.
+  final ValueChanged<String>? onSubmitted;
 
   /// The keyboard asked for.
   final TextInputType? keyboardType;
@@ -576,8 +610,11 @@ class ComicInputGroup extends StatefulWidget {
   /// Formatters on the text.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Add-ons before the field and after it, in reading order: a glyph, a unit's words, a button.
-  final List<Widget> leading, trailing;
+  /// The add-on before the field, in reading order: a glyph, a unit's words, a button.
+  final List<Widget> leading;
+
+  /// The add-on after the field, in reading order: a glyph, a unit's words, a button.
+  final List<Widget> trailing;
 
   /// {@macro comic.autofocus}
   final bool autofocus;
@@ -774,10 +811,17 @@ class ComicMultiSelect<T extends Object> extends StatefulWidget {
   /// Makes a value of typed words, or null to refuse them; null takes suggestions only.
   final T? Function(String text)? onCreate;
 
-  /// [labelText]: its name, above the frame. [hintText]: the placeholder in the typing row while it is empty, under the
-  /// chosen tags too, until [maxTags] are chosen. [helperText]: the help under it. [errorText]: what is wrong, in the
-  /// help's place.
-  final String? labelText, hintText, helperText, errorText;
+  /// Its name, above the frame.
+  final String? labelText;
+
+  /// The placeholder in the typing row while it is empty, under the chosen tags too, until [maxTags] are chosen.
+  final String? hintText;
+
+  /// The help under it.
+  final String? helperText;
+
+  /// What is wrong, in the help's place.
+  final String? errorText;
 
   /// Whether it takes input.
   final bool enabled;
@@ -1126,8 +1170,11 @@ class ComicRangeSlider extends StatelessWidget {
   /// The new span; null disables it.
   final ValueChanged<RawRangeValues>? onChanged;
 
-  /// [min]: the least value. [max]: the greatest.
-  final double min, max;
+  /// The least value.
+  final double min;
+
+  /// The greatest value.
+  final double max;
 
   /// How many steps it snaps to; null: none.
   final int? divisions;
@@ -1135,8 +1182,11 @@ class ComicRangeSlider extends StatelessWidget {
   /// A value's words; a whole number when null.
   final String Function(double value)? valueLabel;
 
-  /// What a screen reader calls the lower knob and the upper one.
-  final String? startLabel, endLabel;
+  /// What a screen reader calls the lower knob.
+  final String? startLabel;
+
+  /// What a screen reader calls the upper knob.
+  final String? endLabel;
 
   /// Hides the label and the figures, keeping them for a screen reader.
   final bool quiet;
@@ -1739,8 +1789,11 @@ class ComicDateRangePicker extends StatefulWidget {
     this.firstWeekday = DateTime.monday,
   });
 
-  /// [firstDate]: the earliest day it takes. [lastDate]: the latest.
-  final DateTime firstDate, lastDate;
+  /// The earliest day it takes.
+  final DateTime firstDate;
+
+  /// The latest day it takes.
+  final DateTime lastDate;
 
   /// The span.
   final RawDateRange? value;

@@ -44,8 +44,11 @@ class ComicChartBand {
   /// Creates a band from low to high.
   const ComicChartBand(this.low, this.high, {this.label}) : assert(low <= high);
 
-  /// Its inclusive limits.
-  final double low, high;
+  /// The band's low limit, inclusive.
+  final double low;
+
+  /// The band's high limit, inclusive.
+  final double high;
 
   /// Legend text.
   final String? label;
@@ -1043,8 +1046,11 @@ class ComicSparkline extends StatelessWidget {
   /// The values in order; null is a gap.
   final List<double?> values;
 
-  /// Its size.
-  final double width, height;
+  /// Its width in logical pixels.
+  final double width;
+
+  /// Its height in logical pixels.
+  final double height;
 
   /// Fills under the line, faintly.
   final bool area;

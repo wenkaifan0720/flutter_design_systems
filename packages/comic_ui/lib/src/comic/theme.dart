@@ -83,8 +83,14 @@ class ComicMotion {
   /// One fade of a skeleton placeholder.
   final Duration pulse;
 
-  /// How something arrives, how it goes, and how it moves between two places.
-  final Curve enter, exit, standard;
+  /// How something arrives.
+  final Curve enter;
+
+  /// How something goes.
+  final Curve exit;
+
+  /// How something moves between two places.
+  final Curve standard;
 
   /// The same tokens with every duration a cut.
   static const ComicMotion still = ComicMotion(
@@ -207,7 +213,7 @@ class ComicFocusRing {
   /// How far a focused part's print stands down and to the end of it, in logical pixels.
   final double width;
 
-  /// With [width], the room a focused part keeps from what stands beside it, in logical pixels.
+  /// The room a focused part keeps from what stands beside it past its print's [width], in logical pixels.
   final double gap;
 
   /// This focus with the named values changed.
@@ -338,37 +344,81 @@ class ComicColors with Diagnosticable {
   /// Whether these colours are for a light page or a dark one, as `ThemeData.brightness`.
   final Brightness brightness;
 
-  /// Newsprint or the black gutter; its grain; a panel's fill; a quiet well inside a panel.
-  final Color background, grain, card, inset;
+  /// The page's ground: newsprint by day, the black gutter by night.
+  final Color background;
+
+  /// The grain printed on [background].
+  final Color grain;
+
+  /// A panel's fill.
+  final Color card;
+
+  /// A quiet well inside a panel.
+  final Color inset;
 
   /// The contour. By day it reads everywhere. At night it's black, the edge of a lit fill: a control at night reads by
   /// its fill ([control]), not by this line.
   final Color outline;
 
-  /// Words on a panel; quieter words; the hairline between rows.
-  final Color text, textSecondary, divider;
+  /// Words on a panel.
+  final Color text;
 
-  /// The narrator's lamp: captions, the hero burst, today, the leader. [onCaption] is the letters on it.
-  final Color caption, onCaption;
+  /// Quieter words on a panel.
+  final Color textSecondary;
 
-  /// You, and the thing to press. [primary] is the fill and [onPrimary] its letters; [primaryText] is the same meaning as words on a
-  /// panel; [currentUserTint] is the pale ground of what's yours.
-  final Color primary, onPrimary, primaryText, currentUserTint;
+  /// The hairline between rows.
+  final Color divider;
+
+  /// The narrator's lamp: captions, the hero burst, today, the leader.
+  final Color caption;
+
+  /// The letters on [caption].
+  final Color onCaption;
+
+  /// You, and the thing to press: the fill.
+  final Color primary;
+
+  /// The letters on [primary].
+  final Color onPrimary;
+
+  /// [primary]'s meaning as words on a panel.
+  final Color primaryText;
+
+  /// The pale ground of what's yours.
+  final Color currentUserTint;
 
   /// You, as big lettering: stays lit on dots, where [primaryText] gives way to the ink. Large type only, its bar is 3.
   final Color primaryLargeText;
 
-  /// The group and the halftone: bars, links, cover. [onShade] is letters on it; [shadeText] the same meaning as words.
-  final Color shade, onShade, shadeText, shadeTint;
+  /// The group and the halftone: bars, links, the cover.
+  final Color shade;
+
+  /// The letters on [shade].
+  final Color onShade;
+
+  /// [shade]'s meaning as words on a panel.
+  final Color shadeText;
+
+  /// The pale ground of a dotted panel, in [shade]'s hue.
+  final Color shadeTint;
 
   /// Drama: the burst's back plate and sound effects. Large or outlined only, and never a status colour.
   final Color drama;
 
-  /// Balloons, corner boxes, stamps: paper at any hour. [onPaper] and [onPaperSecondary] are the words on it.
-  final Color paper, onPaper, onPaperSecondary;
+  /// Balloons, corner boxes, stamps: paper at any hour.
+  final Color paper;
 
-  /// A control's fill (paper at night, the lit thing); [hint] the words waiting in a field.
-  final Color control, hint;
+  /// The words on [paper].
+  final Color onPaper;
+
+  /// Quieter words on [paper].
+  final Color onPaperSecondary;
+
+  /// A control's fill (paper at night, the lit thing).
+  final Color control;
+
+  /// The words waiting in an empty field.
+  final Color hint;
 
   /// An empty bar's ground.
   final Color track;
@@ -381,14 +431,26 @@ class ComicColors with Diagnosticable {
   /// night the quiet ones are lit (a grey, the act's pale, paper) where the day's would sink into the dark.
   final List<Color> series;
 
-  /// The dots of a shaded panel, and of a panel that's yours.
-  final Color dotTint, currentUserDot;
+  /// The dots of a shaded panel.
+  final Color dotTint;
+
+  /// The dots of a panel that's yours.
+  final Color currentUserDot;
 
   /// The drama's dots where they stand on the lamp: a lead bar's fill, the month that's now.
   final Color lampDot;
 
-  /// The cover: its ground, the action lines and its two halftones.
-  final Color cover, coverRay, coverDot, coverDotSecondary;
+  /// The cover's ground.
+  final Color cover;
+
+  /// The cover's action lines.
+  final Color coverRay;
+
+  /// The cover's first halftone.
+  final Color coverDot;
+
+  /// The cover's second halftone.
+  final Color coverDotSecondary;
 
   /// A small head's fill and ring, plain and yours; a monogram's other two fills.
   final Color head,
@@ -398,17 +460,83 @@ class ComicColors with Diagnosticable {
       monogramSecondary,
       monogramTertiary;
 
-  /// The four art grounds behind a drawing, and the dots laid over them.
-  final Color art1, art2, art3, art4, artDot, art4Dot;
+  /// The first art ground behind a drawing.
+  final Color art1;
+
+  /// The second art ground behind a drawing.
+  final Color art2;
+
+  /// The third art ground behind a drawing.
+  final Color art3;
+
+  /// The fourth art ground behind a drawing.
+  final Color art4;
+
+  /// The dots laid over the first three art grounds.
+  final Color artDot;
+
+  /// The dots laid over [art4].
+  final Color art4Dot;
 
   /// A loose line that must read on a night ground: the contour by day, the lit colour at night.
   final Color nightLine;
 
-  /// Scene inks.
-  final Color sky, skyDot, sun, sunDot, hill, lake, lakeDot, pine, snow, flake;
+  /// The scene's sky ink.
+  final Color sky;
 
-  /// [window]: the adaptive window classification. [smoke]: the smoke ink used by the drawing. [wood]: the wood ink used by the drawing. [chili]: the chili ink used by the drawing. [check]: whether to show the completion check. [shadow]: the ink color of the lettering's hard offset impression. [potDot]: the pot dot ink used by the drawing. [amber]: the amber ink used by the drawing. [ray]: the ray ink used by the drawing.
-  final Color window, smoke, wood, chili, check, shadow, potDot, amber, ray;
+  /// The dots laid over [sky].
+  final Color skyDot;
+
+  /// The scene's sun ink.
+  final Color sun;
+
+  /// The dots laid over [sun].
+  final Color sunDot;
+
+  /// The scene's hill ink.
+  final Color hill;
+
+  /// The scene's lake ink.
+  final Color lake;
+
+  /// The dots laid over [lake].
+  final Color lakeDot;
+
+  /// The scene's pine ink.
+  final Color pine;
+
+  /// The scene's snow ink.
+  final Color snow;
+
+  /// The scene's snowflake ink.
+  final Color flake;
+
+  /// The scene's window ink.
+  final Color window;
+
+  /// The smoke ink used by the drawing.
+  final Color smoke;
+
+  /// The wood ink used by the drawing.
+  final Color wood;
+
+  /// The chili ink used by the drawing.
+  final Color chili;
+
+  /// The check-mark ink used by the drawing.
+  final Color check;
+
+  /// The ink of the lettering's hard offset impression.
+  final Color shadow;
+
+  /// The pot dot ink used by the drawing.
+  final Color potDot;
+
+  /// The amber ink used by the drawing.
+  final Color amber;
+
+  /// The ray ink used by the drawing.
+  final Color ray;
 
   /// Whether this entry is emphasized.
   final Color highlight;
@@ -1702,7 +1830,7 @@ class ComicThemeData with Diagnosticable {
   /// | full | a stadium | fixed | Round affordances (a radio, an avatar, a balloon's tail) stay round. |
   /// | stroke | 2.5 | 2 to 4 | A part's rim, with its rules and the focus ring in proportion (at 4: a 4 rim, 3.2 rules, a 4.8 ring). Under 2 the ink stops reading as a pen line; over 4 it fills a 40 px control. |
   /// | depth | 1 | 0.5 to 1.5 | The print under a control (3 at 1), a raised panel's plate (4) and a focused part's lift (2). Under half it stops reading as print; past 1.5 a part stands off its row. |
-  /// | a part's own corners | its own | per corner, none to large | A style's `corners` ([RawCorners]) sets each corner of one part to a step of this scale: a panel cut square at two diagonal corners, or rounded at its top start only, still reads as a pen-drawn panel on its print. Full and extra large are not offered: a round corner is kept for speech and round affordances. Start and end mirror right to left; a style's `shape` wins, as given. |
+  /// | a part's own corners | its own | per corner, none to large | A style's `corners` ([RawCorners]) sets each corner of one part to a step of this scale: a panel rounded at its top corners and square at its foot still reads as a pen-drawn panel on its print. Full and extra large are not offered: a round corner is kept for speech and round affordances. Start and end mirror right to left; a style's `shape` wins, as given. |
   ///
   /// ```dart
   /// final rounder = ComicThemeData(

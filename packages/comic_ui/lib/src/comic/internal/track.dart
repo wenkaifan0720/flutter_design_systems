@@ -69,7 +69,8 @@ class ComicTrack extends StatelessWidget {
   /// Whether every cell takes one width.
   final bool equal;
 
-  /// Whether choices stack when their labels would otherwise shrink.
+  /// Whether choices stack when their labels would otherwise shrink: when even with the room beside each label at its
+  /// least ([ComicTrackFace.leastPadding]) the labels don't fit side by side.
   final bool stackWhenNarrow;
 
   /// One cell's width where the row is unbounded; null takes the widest cell's.
@@ -244,9 +245,15 @@ class ComicTrackFace extends StatelessWidget {
     this.gap = ComicTrack.inset,
     this.padding = const EdgeInsets.symmetric(horizontal: ComicSpace.gap),
     this.wrap = false,
+    this.leastPadding,
     this.overlay,
     this.fill,
   });
+
+  /// The least room beside the words, a side, that [padding] gives down to before the words wrap or shrink; null keeps
+  /// [padding] whole. Its least width (its min intrinsic width) is then its words' whole width and this room, which a
+  /// track that stacks ([ComicTrack.stackWhenNarrow]) reads to keep a row while only the room is short.
+  final double? leastPadding;
 
   /// A styled part's wash for these states, drawn as given.
   final Color? overlay;
@@ -297,8 +304,9 @@ class ComicTrackFace extends StatelessWidget {
             shape: shape,
             overlay: overlay,
             ringGap: ground,
-            child: Padding(
-              padding: padding,
+            child: _GivingPadding(
+              padding: padding.resolve(Directionality.of(context)),
+              least: leastPadding,
               child: Center(
                 widthFactor: 1,
                 heightFactor: 1,
@@ -309,6 +317,147 @@ class ComicTrackFace extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+// A face's room round its words: [padding] while the face is wide enough, and where [least] is set, the side room
+// gives alike down to [least] a side before the words have less than their whole width. Its min intrinsic width is
+// the words' whole width and that least room; its max, the words and [padding].
+class _GivingPadding extends SingleChildRenderObjectWidget {
+  const _GivingPadding({
+    required this.padding,
+    required this.least,
+    required super.child,
+  });
+
+  final EdgeInsets padding;
+  final double? least;
+
+  @override
+  _RenderGivingPadding createRenderObject(BuildContext context) =>
+      _RenderGivingPadding(padding, least);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderGivingPadding renderObject,
+  ) {
+    renderObject
+      ..padding = padding
+      ..least = least;
+  }
+}
+
+class _RenderGivingPadding extends RenderShiftedBox {
+  _RenderGivingPadding(this._padding, this._least) : super(null);
+
+  EdgeInsets _padding;
+  set padding(EdgeInsets value) {
+    if (value == _padding) return;
+    _padding = value;
+    markNeedsLayout();
+  }
+
+  double? _least;
+  set least(double? value) {
+    if (value == _least) return;
+    _least = value;
+    markNeedsLayout();
+  }
+
+  // Each side's least room.
+  double get _leastLeft =>
+      _least == null ? _padding.left : math.min(_padding.left, _least!);
+  double get _leastRight =>
+      _least == null ? _padding.right : math.min(_padding.right, _least!);
+
+  // The room left and right of the words in a face [width] wide.
+  (double, double) _sides(double width) {
+    final full = _padding.horizontal, floor = _leastLeft + _leastRight;
+    if (_least == null || !width.isFinite || full <= floor) {
+      return (_padding.left, _padding.right);
+    }
+    final words = child?.getMaxIntrinsicWidth(double.infinity) ?? 0;
+    final sides = (width - words).clamp(floor, full);
+    final t = (full - sides) / (full - floor);
+    return (
+      _padding.left - (_padding.left - _leastLeft) * t,
+      _padding.right - (_padding.right - _leastRight) * t,
+    );
+  }
+
+  BoxConstraints _inner(BoxConstraints constraints) {
+    final (left, right) = _sides(constraints.maxWidth);
+    return constraints.deflate(
+      EdgeInsets.fromLTRB(left, _padding.top, right, _padding.bottom),
+    );
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) {
+    final h = math.max(0.0, height - _padding.vertical);
+    if (_least == null) {
+      return (child?.getMinIntrinsicWidth(h) ?? 0) + _padding.horizontal;
+    }
+    return (child?.getMaxIntrinsicWidth(h) ?? 0) + _leastLeft + _leastRight;
+  }
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      (child?.getMaxIntrinsicWidth(math.max(0.0, height - _padding.vertical)) ??
+          0) +
+      _padding.horizontal;
+
+  @override
+  double computeMinIntrinsicHeight(double width) {
+    final (left, right) = _sides(width);
+    return (child?.getMinIntrinsicHeight(math.max(0.0, width - left - right)) ??
+            0) +
+        _padding.vertical;
+  }
+
+  @override
+  double computeMaxIntrinsicHeight(double width) {
+    final (left, right) = _sides(width);
+    return (child?.getMaxIntrinsicHeight(math.max(0.0, width - left - right)) ??
+            0) +
+        _padding.vertical;
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final (left, right) = _sides(constraints.maxWidth);
+    final inner = child?.getDryLayout(_inner(constraints)) ?? Size.zero;
+    return constraints.constrain(
+      Size(inner.width + left + right, inner.height + _padding.vertical),
+    );
+  }
+
+  @override
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) {
+    final result = child?.getDryBaseline(_inner(constraints), baseline);
+    return result == null ? null : result + _padding.top;
+  }
+
+  @override
+  void performLayout() {
+    final child = this.child;
+    final (left, right) = _sides(constraints.maxWidth);
+    if (child == null) {
+      size = constraints.constrain(Size(left + right, _padding.vertical));
+      return;
+    }
+    child.layout(_inner(constraints), parentUsesSize: true);
+    (child.parentData! as BoxParentData).offset = Offset(left, _padding.top);
+    size = constraints.constrain(
+      Size(
+        child.size.width + left + right,
+        child.size.height + _padding.vertical,
       ),
     );
   }
@@ -484,11 +633,29 @@ class _RenderCells extends RenderBox
         ];
         final sum = natural.fold<double>(0, (a, b) => a + b);
         final n = kids.length;
-        if (_stackWhenNarrow && sum > room) {
+        // The least width a cell keeps its words whole in: its words and the least room beside them.
+        final least = _stackWhenNarrow && sum > room
+            ? [
+                for (var i = 0; i < n; i++)
+                  math.min(
+                    natural[i],
+                    kids[i].getMinIntrinsicWidth(double.infinity),
+                  ),
+              ]
+            : natural;
+        final give = sum - least.fold<double>(0, (a, b) => a + b);
+        if (sum <= room) {
+          widths = [for (final w in natural) w + (room - sum) / n];
+        } else if (_stackWhenNarrow && sum - give <= room) {
+          // Only the room beside the words is short: each cell gives of its room alike before the row stacks.
+          final share = (sum - room) / give;
+          widths = [
+            for (var i = 0; i < n; i++)
+              natural[i] - (natural[i] - least[i]) * share,
+          ];
+        } else if (_stackWhenNarrow) {
           stacked = true;
           widths = List.filled(n, room);
-        } else if (sum <= room) {
-          widths = [for (final w in natural) w + (room - sum) / n];
         } else {
           const pad = 2 * (14 + ComicTrack.inset);
           final words = natural.map((w) => math.max(0.0, w - pad));

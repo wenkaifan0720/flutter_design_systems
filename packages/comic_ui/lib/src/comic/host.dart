@@ -142,8 +142,11 @@ class ComicSheetPage<T> extends Page<T> {
   /// Content placed inside this widget.
   final Widget child;
 
-  /// [drawer]: sizes the sheet to its content rather than the usual height. [fullScreen]: presents the sheet as a full-screen page.
-  final bool drawer, fullScreen;
+  /// Sizes the sheet to its content rather than the usual height.
+  final bool drawer;
+
+  /// Presents the sheet as a full-screen page.
+  final bool fullScreen;
   @override
   Route<T> createRoute(BuildContext context) {
     final t = ComicTheme.of(context);
@@ -269,8 +272,11 @@ class ComicPreview extends StatelessWidget {
   /// Content placed inside this widget.
   final Widget child;
 
-  /// [light]: the theme for the light appearance. [dark]: the theme or flag for the dark appearance.
-  final ComicThemeData? light, dark;
+  /// The theme for the light appearance.
+  final ComicThemeData? light;
+
+  /// The theme or flag for the dark appearance.
+  final ComicThemeData? dark;
 
   /// Whether the preview is a root, pushed page or sheet.
   final ComicPresentation presentation;

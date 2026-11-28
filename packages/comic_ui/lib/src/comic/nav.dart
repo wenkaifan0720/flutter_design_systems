@@ -24,8 +24,11 @@ class ComicNavItem {
     this.badgeLabel,
   });
 
-  /// `label` in the masthead; `short` under the icon in the tab bar.
-  final String label, short;
+  /// The destination's name in the masthead, the rail and the drawer.
+  final String label;
+
+  /// The destination's shorter name under its icon in the tab bar.
+  final String short;
 
   /// The optional glyph beside the words.
   final IconData icon;
@@ -36,6 +39,9 @@ class ComicNavItem {
   /// The key assigned to the destination’s tap target.
   final Key? key;
 
-  /// Printed count or an empty string for a dot; spoken with the destination.
-  final String? badge, badgeLabel;
+  /// The count printed on the destination, or an empty string for a dot; null prints none.
+  final String? badge;
+
+  /// What a screen reader hears for the badge, spoken with the destination.
+  final String? badgeLabel;
 }

@@ -815,8 +815,11 @@ class ComicResizable extends StatelessWidget {
   /// Told the new share as the rule moves.
   final ValueChanged<double>? onChanged;
 
-  /// The least room each pane keeps.
-  final double minFirst, minSecond;
+  /// The least room the first pane keeps.
+  final double minFirst;
+
+  /// The least room the second pane keeps.
+  final double minSecond;
 
   /// What a screen reader calls the rule.
   final String? semanticLabel;

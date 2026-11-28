@@ -5,7 +5,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:comic_ui/comic_ui.dart';
 
-void main() => runApp(const ShelfApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Comic's faces and the Lucide icon font its glyphs come from, before the first frame (the README's main).
+  await comicLoadFonts();
+  runApp(const ShelfApp());
+}
 
 /// A book on the shelf.
 @immutable
@@ -58,8 +63,9 @@ class _ShelfAppState extends State<ShelfApp> {
   Widget build(BuildContext context) => MaterialApp(
     title: 'Shelf',
     debugShowCheckedModeBanner: false,
-    // ui_core's 30 languages: a device in one of them hears the parts' shared words (Cancel, Close, Today) in it, and
-    // in Arabic or Hebrew the app reads right to left. flutter_localizations gives Material's own words.
+    // The README's one list: ui_core's shared words (Cancel, Close, Today) in its 30 languages, right to left in Arabic
+    // or Hebrew; Comic's own words; and material_ui's delegates, Material's, Cupertino's and the widgets'. On
+    // material_ui no flutter_localizations is needed.
     supportedLocales: RawWidgetsLocalizations.supportedLocales,
     localizationsDelegates: const [
       RawWidgetsLocalizations.delegate,

@@ -202,8 +202,11 @@ class ComicBalloon extends StatelessWidget {
   /// Optional appearance; null preserves the joined balloon drawing.
   final ComicStyle? style;
 
-  /// [words]: the words displayed in this composition. [by]: the attribution printed with the words.
-  final String? words, by;
+  /// The words displayed in this composition.
+  final String? words;
+
+  /// The attribution printed with the words.
+  final String? by;
 
   /// The edge and direction of the speech tail.
   final ComicTail tail;
@@ -211,8 +214,14 @@ class ComicBalloon extends StatelessWidget {
   /// The fractional position of the tail along its edge.
   final double? tailAt;
 
-  /// [room]: reserves layout space for the balloon's tail. [fill]: whether or how the component fills its available space. [small]: uses the smaller visual treatment.
-  final bool room, fill, small;
+  /// Reserves layout space for the balloon's tail.
+  final bool room;
+
+  /// Whether or how the component fills its available space.
+  final bool fill;
+
+  /// Uses the smaller visual treatment.
+  final bool small;
 
   /// Other things to say than words: stars over a line, say. Words go in caps on their own.
   final Widget? child;
@@ -529,8 +538,11 @@ class ComicBurstFit {
   ComicBurstFit._(this._lines, this.height, this.scale, this.clear);
   final List<_Line> _lines;
 
-  /// [height]: the allocated height in logical pixels. [scale]: the scale applied to the fitted drawing.
-  final double height, scale;
+  /// The allocated height in logical pixels.
+  final double height;
+
+  /// The scale applied to the fitted drawing.
+  final double scale;
 
   /// How far inside the star's edge the words keep: the outline's inner half and a hair of the fill.
   final double clear;
@@ -746,14 +758,26 @@ class ComicBurst extends StatefulWidget {
   /// The number printed in the figure.
   final String number;
 
-  /// [over]: the words above the main figure. [under]: the words below the main figure.
-  final String? over, under;
+  /// The words above the main figure.
+  final String? over;
+
+  /// The words below the main figure.
+  final String? under;
 
   /// A splash's size: 142 by 122 on a phone, 262 by 216 on a desktop. Otherwise 146 by 124 and 214 by 184.
   final bool large;
 
-  /// [width]: the allocated width in logical pixels. [height]: the allocated height in logical pixels. [wordSize]: the supporting word size in logical pixels. [numberSize]: the main numeral size in logical pixels.
-  final double? width, height, wordSize, numberSize;
+  /// The allocated width in logical pixels.
+  final double? width;
+
+  /// The allocated height in logical pixels.
+  final double? height;
+
+  /// The supporting word size in logical pixels.
+  final double? wordSize;
+
+  /// The main numeral size in logical pixels.
+  final double? numberSize;
 
   /// The drawing's rotation in degrees.
   final double tilt;
@@ -906,8 +930,17 @@ class ComicPop extends StatelessWidget {
   /// The number printed in the figure.
   final String number;
 
-  /// [width]: the allocated width in logical pixels. [height]: the allocated height in logical pixels. [size]: the visual size in logical pixels. [tilt]: the drawing's rotation in degrees.
-  final double width, height, size, tilt;
+  /// The allocated width in logical pixels.
+  final double width;
+
+  /// The allocated height in logical pixels.
+  final double height;
+
+  /// The visual size in logical pixels.
+  final double size;
+
+  /// The drawing's rotation in degrees.
+  final double tilt;
 
   /// The seed that keeps the drawing repeatable.
   final int seed;

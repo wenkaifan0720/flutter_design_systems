@@ -39,11 +39,17 @@ class ComicScreenGrid {
        ),
        radius = radius * _snap(pitch * dpr, staggered) / (pitch * dpr);
 
-  /// [dpr]: the physical pixels per logical pixel. [radius]: the radius in logical pixels.
-  final double dpr, radius;
+  /// The physical pixels per logical pixel.
+  final double dpr;
 
-  /// [devicePitch]: the horizontal dot period in physical pixels. [deviceRow]: the vertical dot period in physical pixels.
-  final int devicePitch, deviceRow;
+  /// The radius in logical pixels.
+  final double radius;
+
+  /// The horizontal dot period in physical pixels.
+  final int devicePitch;
+
+  /// The vertical dot period in physical pixels.
+  final int deviceRow;
 
   /// Offsets alternating rows of dots by half a period.
   final bool staggered;
@@ -155,8 +161,14 @@ class ComicBenDay extends StatelessWidget {
   /// The ink color used by this drawing.
   final Color color;
 
-  /// [pitch]: the horizontal dot period in logical pixels. [radius]: the radius in logical pixels. [rowFactor]: the vertical dot period relative to its horizontal pitch.
-  final double pitch, radius, rowFactor;
+  /// The horizontal dot period in logical pixels.
+  final double pitch;
+
+  /// The radius in logical pixels.
+  final double radius;
+
+  /// The vertical dot period relative to its horizontal pitch.
+  final double rowFactor;
 
   /// Offsets alternating rows of dots by half a period.
   final bool staggered;
@@ -207,8 +219,11 @@ class ComicDotFade {
   /// The center of the radial dot fade in design coordinates.
   final Offset from;
 
-  /// [reach]: the distance to zero dots. [most]: the maximum dot radius.
-  final double reach, most;
+  /// The distance to zero dots.
+  final double reach;
+
+  /// The maximum dot radius.
+  final double most;
 
   /// The ink color used by this drawing.
   final Color color;
@@ -557,8 +572,14 @@ class ComicLettering extends LeafRenderObjectWidget {
   /// The text rendered by this object.
   final String text;
 
-  /// [size]: the visual size in logical pixels. [lineHeight]: line height as a multiple of the text size. [tracking]: letter spacing relative to the text size.
-  final double size, lineHeight, tracking;
+  /// The visual size in logical pixels.
+  final double size;
+
+  /// Line height as a multiple of the text size.
+  final double lineHeight;
+
+  /// Letter spacing relative to the text size.
+  final double tracking;
 
   /// Whether or how the component fills its available space.
   final Color? fill;

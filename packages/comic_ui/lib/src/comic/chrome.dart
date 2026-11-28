@@ -1307,8 +1307,11 @@ class ComicAppBar extends StatelessWidget {
   /// The primary heading.
   final String? title;
 
-  /// [leading]: content before the main words. [logo]: an optional caller-supplied graphic.
-  final Widget? leading, logo;
+  /// Content before the main words.
+  final Widget? leading;
+
+  /// An optional caller-supplied graphic.
+  final Widget? logo;
 
   /// Actions displayed in order.
   final List<Widget> actions;
@@ -1507,14 +1510,20 @@ class ComicInput extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// [hintText]: placeholder text shown when the field is empty. [initialValue]: initial text when no editing controller is supplied.
-  final String? hintText, initialValue;
+  /// Placeholder text shown when the field is empty.
+  final String? hintText;
+
+  /// Initial text when no editing controller is supplied.
+  final String? initialValue;
 
   /// The caller-owned editing controller.
   final TextEditingController? controller;
 
-  /// [onChanged]: reports a new value; null disables changes. [onSubmitted]: reports text submitted from the keyboard.
-  final ValueChanged<String>? onChanged, onSubmitted;
+  /// Reports a new value; null disables changes.
+  final ValueChanged<String>? onChanged;
+
+  /// Reports text submitted from the keyboard.
+  final ValueChanged<String>? onSubmitted;
 
   /// Per-state appearance forwarded to the public control.
   final ComicStyle? style;

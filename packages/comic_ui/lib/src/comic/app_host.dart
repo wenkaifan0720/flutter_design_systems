@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawNamedPalette;
 import 'package:ui_core/host.dart' show PreviewFrame;
 
+import 'knobs.dart' show ComicDensity;
 import 'press.dart' show comicStateCurve;
 import 'raised.dart' show ComicAppToaster;
 import 'theme.dart';
@@ -14,6 +15,11 @@ import 'theme.dart';
 /// appearance or palette moves: every colour of the page lerps to it. A snack bar or a toast raised anywhere under it
 /// (`showComicSnackBar`, `showComicToast`) stands in its toaster, above the navigator: it stays in sight when the app's
 /// place changes, and stands above the shell's tab bar, a page's footer and the keyboard.
+///
+/// Which theme: by day [light], or, when it is null, `ComicThemeData(palette: palette, density: density)`; by night
+/// [dark], or the same by night. A given [light] or [dark] is used whole: [palette] and [density] don't change it. The
+/// window's width plays no part in the choice; under any of them the type and the window class follow it
+/// ([ComicThemeData.width]), as every `ComicTheme.of` sets them.
 ///
 /// ```dart
 /// MaterialApp(builder: (context, child) => ComicHost(palette: ComicThemeData.palettes[1], child: child!), home: const Text('Home'))
@@ -26,17 +32,26 @@ class ComicHost extends StatelessWidget {
     this.light,
     this.dark,
     this.brightness,
+    this.density,
     required this.child,
   });
 
   /// The print run both appearances are built from, one of [ComicThemeData.palettes]; null takes the first, offset.
   final RawNamedPalette? palette;
 
-  /// The theme by day and by night; null builds [palette]'s.
-  final ComicThemeData? light, dark;
+  /// The theme by day; null builds [palette]'s at [density].
+  final ComicThemeData? light;
 
-  /// The requested light or dark appearance.
+  /// The theme by night; null builds [palette]'s at [density].
+  final ComicThemeData? dark;
+
+  /// The requested light or dark appearance; null follows the platform.
   final Brightness? brightness;
+
+  /// How tight controls stand in the themes the host builds from [palette], one of [ComicDensity.standard] (the
+  /// look's own and the roomiest), [ComicDensity.comfortable] and [ComicDensity.compact]; null is standard. A given
+  /// [light] or [dark] keeps its own.
+  final ComicDensity? density;
 
   /// Content placed inside this widget.
   final Widget child;
@@ -48,7 +63,7 @@ class ComicHost extends StatelessWidget {
         MediaQuery.platformBrightnessOf(context);
     final theme =
         (wanted == Brightness.dark ? dark : light) ??
-        ComicThemeData(palette: palette, brightness: wanted);
+        ComicThemeData(palette: palette, brightness: wanted, density: density);
     // Day to night (and one preset to another) moves: every colour of the page lerps to the new palette.
     return AnimatedComicTheme(
       data: theme,
@@ -91,6 +106,13 @@ class ComicHost extends StatelessWidget {
       )
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<ComicDensity>(
+          'density',
+          density,
+          defaultValue: null,
+        ),
       );
   }
 }

@@ -299,8 +299,11 @@ class ComicDescriptionItem {
   /// Creates a [ComicDescriptionItem].
   const ComicDescriptionItem(this.term, this.detail);
 
-  /// [term]: what is described. [detail]: its description.
-  final String term, detail;
+  /// What is described.
+  final String term;
+
+  /// Its description.
+  final String detail;
 }
 
 /// Terms and their details between rules: the term in the lettering over its detail on a phone, beside it on a wider
@@ -445,8 +448,11 @@ class ComicStatusView extends StatelessWidget {
   /// What is loading, for a screen reader.
   final String? semanticLabel;
 
-  /// [title]: the state's heading. [message]: its words.
-  final String? title, message;
+  /// The state's heading.
+  final String? title;
+
+  /// Its words.
+  final String? message;
 
   /// An action under the words.
   final Widget? action;
@@ -540,8 +546,11 @@ class ComicActionSheet<T> extends StatelessWidget {
   /// Takes a choice.
   final ValueChanged<T> onSelected;
 
-  /// [title]: the sheet's heading. [message]: a line under it.
-  final String? title, message;
+  /// The sheet's heading.
+  final String? title;
+
+  /// A line under it.
+  final String? message;
 
   /// Overrides the localized cancel.
   final String? cancelLabel;

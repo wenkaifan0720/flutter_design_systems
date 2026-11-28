@@ -13,6 +13,9 @@ charts, speech balloons and illustrated panels. Six palettes, each designed for 
 flutter pub add comic_ui material_ui
 ```
 
+A project made by Flutter 3.50's `flutter create` already depends on material_ui; `flutter pub add comic_ui` is enough
+there.
+
 A whole app: Comic's faces loaded, `ComicHost` over the app, one page and one button.
 
 ```dart
@@ -33,18 +36,26 @@ Future<void> main() async {
 `package:flutter/material.dart`. `comic_ui.dart` exports none of Flutter's libraries, so a file imports
 `material_ui` (or `package:flutter/widgets.dart`) beside it. An app on `CupertinoApp` adds `cupertino_ui`; one on
 `WidgetsApp` needs only `comic_ui`. Comic bundles its two typefaces, Bangers for lettering and Shantell Sans for text:
-`comicLoadFonts` loads them before the first frame.
+`comicLoadFonts` loads them, and the Lucide icon font its glyphs come from, before the first frame.
 
 ## Mount ComicHost
 
 `ComicHost` is the one mount an app needs, in its app's `builder`, above the navigator: Comic's theme by day and by
 night, the palette, the page's ground, the text defaults and the app's toaster. Its `brightness` is light, dark, or
-null for the platform's setting; its `palette` is one of `ComicThemeData.palettes`. A new appearance or palette
-blends: every colour of the page lerps to it. Raise a toast or a snack bar with `showComicToast(context, ...)` or
+null for the platform's setting; its `palette` is one of `ComicThemeData.palettes`; its `density` is how tight the
+controls stand: `ComicDensity.standard` (the look's own, and the roomiest), `ComicDensity.comfortable` or
+`ComicDensity.compact`. A theme you build yourself and give as `light:` or `dark:` is used whole: `palette` and
+`density` don't change it. Under any theme the window's width sets the type and the window class. A new appearance or
+palette blends: every colour of the page lerps to it. Raise a toast or a snack bar with `showComicToast(context, ...)` or
 `showComicSnackBar(context, ...)` from any context under it, a place's page or the root: it stands in the host's
 toaster, in the theme it was raised in, stays in sight when the app's place changes, and stands above the shell's tab
 bar, a page's footer and the keyboard. Dialogs and sheets need no mount of their own: each rises on the navigator's
-overlay. Your navigator, routes and localizations stay yours.
+overlay. Your navigator and routes stay yours.
+
+**Localizations: one list.** `RawWidgetsLocalizations.delegate` says the parts' shared words (Close, Cancel, Today) in
+ui_core's 30 languages, and in Arabic or Hebrew turns the app right to left; `ComicLocalizations.delegate` says Comic's
+own; `GlobalMaterialLocalizations.delegates`, from material_ui, carries Material's, Cupertino's and the widgets'. On
+material_ui no `flutter_localizations` is needed. The example's `main.dart` lists the same.
 
 ```dart
 class HomePage extends StatelessWidget {
@@ -68,12 +79,20 @@ class _AppState extends State<App> {
   // Null follows the platform's light or dark setting.
   Brightness? brightness;
   RawNamedPalette palette = ComicThemeData.palettes.first;
+  ComicDensity density = ComicDensity.standard;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
+    localizationsDelegates: const [
+      RawWidgetsLocalizations.delegate,
+      ComicLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
+    ],
+    supportedLocales: RawWidgetsLocalizations.supportedLocales,
     builder: (context, child) => ComicHost(
       brightness: brightness,
       palette: palette,
+      density: density,
       child: child!,
     ),
     home: const HomePage(),
@@ -232,6 +251,60 @@ class _AddBookPageState extends State<AddBookPage> {
 }
 ```
 
+**Clear the form after a save.** `reset()` takes the errors away and writes back each field's initial value; with a
+controller that is the controller's text when the field was first built, as Material's `TextFormField` takes it. To
+empty the form, call `reset()` and then clear the controllers. After a failed submit the form checks a field again as it
+is put right; give a field `autovalidateMode: AutovalidateMode.onUserInteraction` to check it from the first keystroke,
+as Material's does.
+
+```dart
+class QuickAdd extends StatefulWidget {
+  const QuickAdd({super.key, required this.onAdd});
+
+  final ValueChanged<String> onAdd;
+
+  @override
+  State<QuickAdd> createState() => _QuickAddState();
+}
+
+class _QuickAddState extends State<QuickAdd> {
+  final form = GlobalKey<RawFormState>();
+  final title = TextEditingController();
+
+  @override
+  void dispose() {
+    title.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RawForm(
+    key: form,
+    onSubmit: () {
+      widget.onAdd(title.text.trim());
+      // Clear the form after a save: reset() takes the errors away, then the controller empties the field.
+      form.currentState!.reset();
+      title.clear();
+    },
+    child: ComicColumn(
+      gap: ComicSpace.wide,
+      children: [
+        ComicTextField(
+          labelText: 'Title',
+          controller: title,
+          validator: (value) => (value ?? '').trim().isEmpty ? 'Enter the title' : null,
+        ),
+        ComicButton.filled('Add', onPressed: () => form.currentState!.submit()),
+      ],
+    ),
+  );
+}
+```
+
+`ComicSelect` is not a form field: it has no `validator` or `onSaved`, and shows the `errorText` you give it. A
+choice with no default that must be made checks in `onSubmit`, or stands in a `RawFormField` whose builder passes its
+`errorText` on.
+
 A select opens its options in a raised menu, the current one with a check:
 
 ```dart
@@ -248,7 +321,8 @@ ComicSelect<String>(
 
 **Settings: the palette picker.** `ComicThemeData.palettes` are the six print runs as ui_core's `RawNamedPalette`: an
 `id` to store, a `label` to show, and `swatchesFor(brightness)`, its colours by day or by night. A `ComicRadio`'s
-`leading` shows the swatches between its mark and its name. Give the chosen one to `ComicHost(palette: ...)`.
+`leading` shows the swatches between its mark and its name. Give the chosen one to `ComicHost(palette: ...)`. The
+swatch square, `Swatches` below, is yours to copy: comic_ui ships no swatch part of its own.
 
 ```dart
 class SettingsPage extends StatelessWidget {
@@ -361,6 +435,10 @@ class _ShelfState extends State<Shelf> {
 | Layout | `ComicColumn`, `ComicRow`, `ComicTier`, `ComicFitRow`, `ComicBeside`, `ComicGridOf` |
 | Glyphs | `ComicGlyphs` |
 
+`ComicColumn(gap:, children:)` stacks with a gap; `ComicRow` is not its twin but a row on the 12-column grid, each child
+given its `spans`. For a run of buttons side by side, use Flutter's `Wrap(spacing: ComicSpace.close, children: ...)` or
+`ComicFitRow`.
+
 A button comes in three emphases, as Cupertino names them: `ComicButton.filled` for the screen's one primary action,
 `ComicButton` (a square outline in caps) for any other, `ComicButton.text` for quiet words. `isDestructiveAction`
 draws any of them in the danger tone.
@@ -371,7 +449,8 @@ when you give none. A part's `label` is the words it draws; `semanticLabel` is a
 words are a `String` (`label`, `title`) and its icon an `IconData` (`icon`), where Flutter's own widgets take a
 `Widget`.
 
-`ComicGlyphs` names the icons Comic's parts draw, Lucide's, so an app has them with no other package; for the rest of
+`ComicGlyphs` names the icons Comic's parts draw, Lucide's, so an app has them with no other package, and the usual
+marks an app adds (`star`, `heart` and `bookmark` for a favourite); its API page lists every name. For the rest of
 Lucide, add `lucide_icons_flutter` and pass its `LucideIcons` where a part takes an `IconData`.
 
 Comic letters titles, buttons and tabs in capitals (the parts set Bangers in caps; write the words in plain case), so a
@@ -444,7 +523,7 @@ final rounder = ComicThemeData(
 | a part's `corners` | its own | none to large, per corner | One part's corners through its style; full and extra large stand at large |
 
 One part takes corners of its own through its style's `corners`: a step of the scale at each corner, any of none to
-large, start and end mirrored right to left. On a rounder scheme, a card rounded at two opposite corners:
+large, start and end mirrored right to left. On a rounder scheme, a card rounded at its top corners, its foot square:
 
 ```dart
 final issue = ComicCard(
@@ -453,9 +532,9 @@ final issue = ComicCard(
     corners: WidgetStatePropertyAll(
       RawCorners(
         topStart: RawCorner.large,
-        topEnd: RawCorner.none,
+        topEnd: RawCorner.large,
         bottomStart: RawCorner.none,
-        bottomEnd: RawCorner.large,
+        bottomEnd: RawCorner.none,
       ),
     ),
   ),
@@ -486,8 +565,9 @@ lettering keep a clear background behind the words.
 - **Other scripts.** Bangers and Shantell Sans cover Latin scripts. Arabic, Hebrew, Chinese, Japanese, Hindi, Thai and
   other scripts fall back to the platform's fonts (on the web, to the Noto fonts the engine fetches; a build made
   with `--no-web-resources-cdn` must bundle its own).
-- **Control labels.** Register `RawWidgetsLocalizations.delegate` and `ComicLocalizations.delegate` in
-  `localizationsDelegates`. Both support every locale. ui_core says the shared labels (Close, Cancel, Loading, a
+- **Control labels.** The one delegate list is under [Mount ComicHost](#mount-comichost): `RawWidgetsLocalizations.delegate`,
+  `ComicLocalizations.delegate` and material_ui's `GlobalMaterialLocalizations.delegates`, with no
+  `flutter_localizations`. Both of Comic's support every locale. ui_core says the shared labels (Close, Cancel, Loading, a
   time's hour and minute) in its 30 languages; Comic says its own labels (file prompts, ratings) in English, with the
   words ui_core shares in the app's language. Extend `ComicLocalizations` to say Comic's labels in another language,
   and `DefaultRawWidgetsLocalizations` to change the shared ones.
@@ -515,7 +595,8 @@ own colours, the strokes, the density, the reading direction and the text size.
 
 ## Requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. comic_ui 0.8 stands on ui_core 0.8.
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. comic_ui 0.8.2 stands on ui_core
+0.8.8 or a later 0.8.
 
 ## Licence
 

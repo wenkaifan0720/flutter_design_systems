@@ -39,8 +39,11 @@ class ComicRuled extends StatelessWidget {
   /// Content placed inside this widget.
   final Widget child;
 
-  /// [rule]: whether to draw a separating rule. [strong]: uses the emphasized rule or ink treatment.
-  final bool rule, strong;
+  /// Whether to draw a separating rule.
+  final bool rule;
+
+  /// Uses the emphasized rule or ink treatment.
+  final bool strong;
   @override
   Widget build(BuildContext context) {
     if (!rule) return child;
@@ -241,11 +244,17 @@ class ComicKvRow extends StatelessWidget {
     this.selected = false,
   });
 
-  /// [label]: the visible or spoken name of the component. [value]: the current value represented by the control or record.
-  final String label, value;
+  /// The visible or spoken name of the component.
+  final String label;
 
-  /// [note]: secondary explanatory text. [share]: the amount or share represented by this entry.
-  final String? note, share;
+  /// The current value represented by the control or record.
+  final String value;
+
+  /// Secondary explanatory text.
+  final String? note;
+
+  /// The amount or share represented by this entry.
+  final String? share;
 
   /// Omits a separating rule before the first entry.
   final bool isFirst;
@@ -380,8 +389,11 @@ class ComicTotalRow extends StatelessWidget {
   /// Creates a [ComicTotalRow].
   const ComicTotalRow(this.label, this.value, {super.key, this.note});
 
-  /// [label]: the visible or spoken name of the component. [value]: the current value represented by the control or record.
-  final String label, value;
+  /// The visible or spoken name of the component.
+  final String label;
+
+  /// The current value represented by the control or record.
+  final String value;
 
   /// Secondary explanatory text.
   final String? note;
@@ -467,11 +479,17 @@ class ComicListTile extends StatelessWidget {
   /// as they are drawn; a [leading] mark is left out of it.
   final String? semanticLabel;
 
-  /// Selection and destructive emphasis.
-  final bool selected, isDestructiveAction;
+  /// Whether the row is the chosen one: lit, and said as selected.
+  final bool selected;
 
-  /// [subtitle]: secondary information printed with the entry. [note]: secondary explanatory text.
-  final String? subtitle, note;
+  /// Whether the row's action destroys something: its words take the danger tone.
+  final bool isDestructiveAction;
+
+  /// Secondary information printed with the entry.
+  final String? subtitle;
+
+  /// Secondary explanatory text.
+  final String? note;
 
   /// A `ComicPerson`, an `Icon`, a `ComicCheckbox`, a `ComicMedia(width: 56)`: its own width stays.
   final Widget? leading;
@@ -1070,8 +1088,11 @@ class ComicTimedRow extends StatelessWidget {
     this.inset = 0,
   });
 
-  /// [time]: the time printed with this content. [title]: the primary heading.
-  final String time, title;
+  /// The time printed with this content.
+  final String time;
+
+  /// The primary heading.
+  final String title;
 
   /// Secondary information printed with the entry.
   final String? subtitle;
@@ -1082,8 +1103,11 @@ class ComicTimedRow extends StatelessWidget {
   /// Content after the main words.
   final Widget? trailing;
 
-  /// [isFirst]: omits a separating rule before the first entry. [selected]: whether this mark is emphasized.
-  final bool isFirst, selected;
+  /// Omits a separating rule before the first entry.
+  final bool isFirst;
+
+  /// Whether this row is emphasized, and said as selected.
+  final bool selected;
 
   /// How far it stands in from its panel, so a [selected] row's fill can run to the contour.
   final double inset;
@@ -1196,8 +1220,12 @@ class ComicSwitchRow extends StatelessWidget {
   /// Secondary explanatory text.
   final String? note;
 
-  /// [value]: the current value represented by the control or record. [isFirst]: omits a separating rule before the first entry.
-  final bool value, isFirst;
+  /// Whether the switch is on.
+  final bool value;
+
+  /// Whether the row draws no rule above itself: true for the first row of a run, and for a row that stands alone (in a
+  /// form, say), which otherwise draws a hairline above it.
+  final bool isFirst;
 
   /// Reports a new value; null disables changes.
   final ValueChanged<bool>? onChanged;

@@ -536,8 +536,8 @@ List<Widget> _overview() => [
   ),
 ];
 
-/// A part's own corners: on a rounder scheme than Comic's square one, a card's style rounds two opposite corners and
-/// a button's its top start only, the other corners square.
+/// A part's own corners: on a rounder scheme than Comic's square one, a card's style rounds its top corners and keeps
+/// its foot square, and a button's rounds its top corners a step less; each shape is the same on its two sides.
 class _OwnCorners extends StatelessWidget {
   const _OwnCorners();
 
@@ -566,9 +566,9 @@ class _OwnCorners extends StatelessWidget {
               corners: WidgetStatePropertyAll(
                 RawCorners(
                   topStart: RawCorner.large,
-                  topEnd: RawCorner.none,
+                  topEnd: RawCorner.large,
                   bottomStart: RawCorner.none,
-                  bottomEnd: RawCorner.large,
+                  bottomEnd: RawCorner.none,
                 ),
               ),
             ),
@@ -576,7 +576,7 @@ class _OwnCorners extends StatelessWidget {
               Text(
                 kitSay(
                   context,
-                  "A style's corners shape one part on its own: this card is rounded at two opposite corners, its button at the top start only.",
+                  "A style's corners shape one part on its own: this card is rounded at its top corners, its button at its top corners a step less.",
                 ),
               ),
               Align(
@@ -585,7 +585,10 @@ class _OwnCorners extends StatelessWidget {
                   kitSay(context, 'Send'),
                   style: const ComicStyle(
                     corners: WidgetStatePropertyAll(
-                      RawCorners.only(topStart: RawCorner.medium),
+                      RawCorners.only(
+                        topStart: RawCorner.medium,
+                        topEnd: RawCorner.medium,
+                      ),
                     ),
                   ),
                   onPressed: () =>

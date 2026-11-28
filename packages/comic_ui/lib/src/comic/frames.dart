@@ -83,8 +83,11 @@ class ComicCaption extends StatelessWidget {
   /// The semantic or surface tone of this component.
   final ComicSpeaker tone;
 
-  /// [free]: draws the caption as a standalone framed label. [tight]: uses reduced spacing for the compact label.
-  final bool free, tight;
+  /// Draws the caption as a standalone framed label.
+  final bool free;
+
+  /// Uses reduced spacing for the compact label.
+  final bool tight;
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
@@ -346,8 +349,11 @@ class ComicPanel extends StatelessWidget {
   /// The background treatment behind this content.
   final ComicPanelFill ground;
 
-  /// [bleed]: allows content to reach the frame's inside edges. [compact]: uses the compact form of the composition.
-  final bool bleed, compact;
+  /// Allows content to reach the frame's inside edges.
+  final bool bleed;
+
+  /// Uses the compact form of the composition.
+  final bool compact;
 
   /// Hugs the content of a captionless panel, for compact control surfaces.
   final bool shrinkWrap;
