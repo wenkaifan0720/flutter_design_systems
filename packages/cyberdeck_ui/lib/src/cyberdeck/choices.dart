@@ -1,0 +1,1457 @@
+/// Cyberdeck's choices: a cut [CyberdeckCheckbox], a diamond
+/// [CyberdeckRadio] (and [CyberdeckRadioGroup]), a cut [CyberdeckSwitch]
+/// whose thumb carries grip ticks, a [CyberdeckChip] that inverts when
+/// chosen, and a [CyberdeckSegmentedButton] whose chosen cell is an inverted
+/// block that slides; with the rows a switch or a checkbox ends.
+library;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import 'internal/cut.dart';
+import 'internal/group_radio.dart';
+import 'internal/label.dart';
+import 'theme.dart';
+
+// How much a small toggle shrinks under a press.
+const double _pressScale = 0.9;
+
+// A small toggle's face, shrinking under a press, fading when off.
+Widget _small(BuildContext context, Set<WidgetState> states, Widget face) =>
+    AnimatedScale(
+      scale: states.contains(WidgetState.pressed) ? _pressScale : 1,
+      duration: CyberdeckMotion.of(context, CyberdeckMotion.state),
+      child: AnimatedOpacity(
+        opacity: states.contains(WidgetState.disabled) ? 0.4 : 1,
+        duration: CyberdeckMotion.of(context, CyberdeckMotion.state),
+        child: face,
+      ),
+    );
+
+/// A checkbox: a 22 px block with its corners cut. Checked, it fills with
+/// the fill ink and carries a square-capped tick; [tristate] adds a dash
+/// for a mixed value. The keyboard's focus puts pips on two opposite
+/// corners. Reads [CyberdeckThemeData.checkboxStyle] (`fill`, `edge`,
+/// `foreground` for the tick, `shape`).
+///
+/// ```dart
+/// CyberdeckCheckbox(value: lent, onChanged: (v) => setState(() => lent = v!), semanticLabel: 'Lent out')
+/// ```
+class CyberdeckCheckbox extends StatelessWidget {
+  /// A checkbox showing [value].
+  const CyberdeckCheckbox({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.tristate = false,
+    this.isError = false,
+    this.semanticLabel,
+    this.style,
+    this.focusNode,
+    this.autofocus = false,
+    this.statesController,
+  }) : assert(tristate || value != null);
+
+  /// Whether it is checked; null for a mixed value when [tristate].
+  final bool? value;
+
+  /// Called with the next value; null turns it off.
+  final ValueChanged<bool?>? onChanged;
+
+  /// Whether a press passes through a mixed value.
+  final bool tristate;
+
+  /// Whether it is in error: its line in the danger ink.
+  final bool isError;
+
+  /// What a screen reader calls it.
+  final String? semanticLabel;
+
+  /// Overrides, over [CyberdeckThemeData.checkboxStyle].
+  final CyberdeckStyle? style;
+
+  /// Its focus node.
+  final FocusNode? focusNode;
+
+  /// Whether it takes focus when it first appears.
+  final bool autofocus;
+
+  /// Its states, to read them or hold one on.
+  final WidgetStatesController? statesController;
+
+  bool? get _next => switch (value) {
+    false => true,
+    true => tristate ? null : false,
+    null => false,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final change = onChanged;
+    return RawButton(
+      onPressed: change == null ? null : () => change(_next),
+      focusNode: focusNode,
+      autofocus: autofocus,
+      semanticLabel: semanticLabel,
+      checked: value ?? false,
+      mixed: tristate && value == null,
+      isError: isError,
+      statesController: statesController,
+      builder: (context, states, _) => TapTargetPadding(
+        child: SizedBox.square(
+          dimension: 40,
+          child: Center(
+            child: CyberdeckCheckFace(
+              value: value,
+              states: states,
+              style: style,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<bool?>('value', value))
+      ..add(FlagProperty('tristate', value: tristate, ifTrue: 'tristate'));
+  }
+}
+
+/// A checkbox's face for [states], for a row that is a checkbox (a list
+/// row, a table's row) to draw at its end.
+class CyberdeckCheckFace extends StatelessWidget {
+  /// The face of a checkbox showing [value].
+  const CyberdeckCheckFace({
+    super.key,
+    required this.value,
+    required this.states,
+    this.style,
+  });
+
+  /// Checked, unchecked or mixed (null).
+  final bool? value;
+
+  /// The states it is drawn in.
+  final Set<WidgetState> states;
+
+  /// Overrides, over [CyberdeckThemeData.checkboxStyle].
+  final CyberdeckStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    final layered = RawStyleOf([style, theme.checkboxStyle], states);
+    final on = value != false;
+    final error = states.contains(WidgetState.error);
+    final hovered = states.contains(WidgetState.hovered);
+    final pressed = states.contains(WidgetState.pressed);
+    final (:border, :defaultCut) = deckCut(
+      theme,
+      RawCorner.extraSmall,
+      corners: layered.corners,
+      shape: layered.shape,
+    );
+    final base = on ? c.fill : c.well;
+    final fill =
+        layered.fill ??
+        (pressed
+            ? (on
+                  ? deckMix(
+                      base,
+                      const Color(0xFF000000),
+                      base.computeLuminance() > 0.25 ? 0.12 : 0.18,
+                    )
+                  : deckOver(base, c.ink, 0.18))
+            : hovered
+            ? deckOver(base, on ? c.onFill : c.ink, 0.09)
+            : base);
+    final edge =
+        layered.edge ??
+        (error
+            ? c.danger
+            : pressed
+            ? (on ? c.focus : c.line)
+            : (on ? c.fillEdge : c.edge));
+    final mark = layered.foreground ?? c.onFill;
+    final duration = CyberdeckMotion.of(context, CyberdeckMotion.toggle);
+    final dir = Directionality.of(context);
+    final clampInk = error ? c.danger : (pressed ? c.line : deckRailColor(c));
+    return DeckPips(
+      shown: states.contains(WidgetState.focused),
+      color: c.focus,
+      border: border,
+      spec: DeckPipSpec.checkbox(defaultCut),
+      child: _small(
+        context,
+        states,
+        SizedBox.square(
+          dimension: CyberdeckMetrics.checkbox,
+          child: DeckFace(
+            border: border,
+            fill: fill,
+            edge: edge,
+            width: pressed
+                ? theme.stroke * 1.75
+                : (error || on ? theme.stroke * 1.5 : theme.stroke * 1.25),
+            foreground: mark,
+            duration: duration,
+            builder: (context, fg) => CustomPaint(
+              foregroundPainter: on
+                  ? null
+                  : DeckCornerClampsPainter(
+                      border: border,
+                      color: clampInk,
+                      direction: dir,
+                      strokeWidth: 1.75,
+                      wing: 1.5,
+                      inset: 0.75,
+                    ),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(end: on ? 1 : 0),
+                duration: duration,
+                builder: (context, t, _) => CustomPaint(
+                  painter: _TickPainter(
+                    color: fg,
+                    coreColor: error ? c.danger : c.edge,
+                    progress: t,
+                    mixed: value == null,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TickPainter extends CustomPainter {
+  const _TickPainter({
+    required this.color,
+    required this.coreColor,
+    required this.progress,
+    required this.mixed,
+  });
+
+  final Color color;
+  final Color coreColor;
+  final double progress;
+  final bool mixed;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width / CyberdeckMetrics.checkbox;
+    if (progress < 0.5) {
+      // Tiny armed center diamond in the unchecked well so it never reads as a plain box.
+      drawDeckDiamond(
+        canvas,
+        Offset(size.width / 2, size.height / 2),
+        2.1 * s,
+        Paint()
+          ..color = coreColor.withValues(
+            alpha: coreColor.a * (1 - progress * 2),
+          ),
+      );
+    }
+    if (progress <= 0) return;
+    final paint = Paint()
+      ..color = color.withValues(alpha: color.a * progress)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.4 * s
+      ..strokeCap = StrokeCap.square
+      ..strokeJoin = StrokeJoin.miter;
+    if (mixed) {
+      canvas.drawLine(Offset(6 * s, 11 * s), Offset(16 * s, 11 * s), paint);
+      return;
+    }
+    canvas.drawPath(
+      Path()
+        ..moveTo(5.8 * s, 11.4 * s)
+        ..lineTo(9.4 * s, 15 * s)
+        ..lineTo(16.4 * s, 7.4 * s),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_TickPainter old) =>
+      old.color != color ||
+      old.coreColor != coreColor ||
+      old.progress != progress ||
+      old.mixed != mixed;
+}
+
+/// A radio: a diamond, a 24 px box's corners cut to its middle. Chosen, its
+/// line takes the fill ink and a smaller diamond stands in it. The
+/// keyboard's focus puts four pips round it, one facing each side. Reads
+/// [CyberdeckThemeData.radioStyle] (`fill`, `edge`, `foreground` for the
+/// stone). Its diamond has fixed corners, outside the theme's corner freedom.
+///
+/// Most screens want [CyberdeckRadioGroup], whose radios are one Tab stop
+/// that the arrows move through; this one stands alone, a button that
+/// chooses [value].
+///
+/// ```dart
+/// CyberdeckRadio<String>(value: 'paper', groupValue: format, onChanged: setFormat, semanticLabel: 'Paper')
+/// ```
+class CyberdeckRadio<T> extends StatelessWidget {
+  /// A radio for [value].
+  const CyberdeckRadio({
+    super.key,
+    required this.value,
+    required this.groupValue,
+    required this.onChanged,
+    this.semanticLabel,
+    this.style,
+    this.focusNode,
+    this.autofocus = false,
+    this.statesController,
+  });
+
+  /// What choosing it chooses.
+  final T value;
+
+  /// The chosen value.
+  final T? groupValue;
+
+  /// Called with [value] when it is chosen; null turns it off.
+  final ValueChanged<T>? onChanged;
+
+  /// What a screen reader calls it.
+  final String? semanticLabel;
+
+  /// Overrides, over [CyberdeckThemeData.radioStyle].
+  final CyberdeckStyle? style;
+
+  /// Its focus node.
+  final FocusNode? focusNode;
+
+  /// Whether it takes focus when it first appears.
+  final bool autofocus;
+
+  /// Its states, to read them or hold one on.
+  final WidgetStatesController? statesController;
+
+  @override
+  Widget build(BuildContext context) {
+    final change = onChanged;
+    final chosen = value == groupValue;
+    return RawButton(
+      onPressed: change == null ? null : () => change(value),
+      focusNode: focusNode,
+      autofocus: autofocus,
+      semanticLabel: semanticLabel,
+      checked: chosen,
+      inMutuallyExclusiveGroup: true,
+      selected: chosen,
+      statesController: statesController,
+      builder: (context, states, _) => TapTargetPadding(
+        child: SizedBox.square(
+          dimension: 40,
+          child: Center(
+            child: CyberdeckRadioFace(states: states, style: style),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A radio's face for [states] (chosen when they hold
+/// [WidgetState.selected]), for a row that is a radio to draw.
+class CyberdeckRadioFace extends StatelessWidget {
+  /// A radio's face.
+  const CyberdeckRadioFace({super.key, required this.states, this.style});
+
+  /// The states it is drawn in.
+  final Set<WidgetState> states;
+
+  /// Overrides, over [CyberdeckThemeData.radioStyle].
+  final CyberdeckStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    final layered = RawStyleOf([style, theme.radioStyle], states);
+    final on = states.contains(WidgetState.selected);
+    final night = c.brightness == Brightness.dark;
+    final hovered = states.contains(WidgetState.hovered);
+    final pressed = states.contains(WidgetState.pressed);
+    const box = CyberdeckMetrics.radio;
+    const border = RawCornerBorder(
+      style: RawCornerStyle.bevel,
+      borderRadius: BorderRadius.all(Radius.circular(box / 2)),
+    );
+    final fill =
+        layered.fill ??
+        (pressed
+            ? deckOver(c.well, c.ink, 0.2)
+            : hovered
+            ? deckOver(c.well, c.ink, 0.09)
+            : c.well);
+    final edge =
+        layered.edge ??
+        (pressed
+            ? c.line
+            : on
+            ? (night ? c.fill : c.fillEdge)
+            : c.edge);
+    final stone = layered.foreground ?? (night ? c.fill : c.fillEdge);
+    final duration = CyberdeckMotion.of(context, CyberdeckMotion.toggle);
+    return DeckPips(
+      shown: states.contains(WidgetState.focused),
+      color: c.focus,
+      border: border,
+      spec: DeckPipSpec.radio,
+      child: _small(
+        context,
+        states,
+        SizedBox.square(
+          dimension: box,
+          child: DeckFace(
+            border: border,
+            fill: fill,
+            edge: edge,
+            width: pressed
+                ? theme.stroke * 2.25
+                : (on ? theme.stroke * 2 : theme.stroke * 1.5),
+            foreground: stone,
+            duration: duration,
+            builder: (context, fg) => CustomPaint(
+              painter: _RadioReticlePainter(
+                color: pressed ? c.line : (on ? deckRailColor(c) : c.edge),
+                selected: on,
+              ),
+              child: Center(
+                child: AnimatedScale(
+                  scale: on ? 1 : 0,
+                  duration: duration,
+                  child: SizedBox.square(
+                    dimension: 10,
+                    child: DecoratedBox(
+                      decoration: ShapeDecoration(
+                        color: fg,
+                        shape: const RawCornerBorder(
+                          style: RawCornerStyle.bevel,
+                          borderRadius: BorderRadius.all(Radius.circular(5)),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A group of radios, each a diamond with its words beside it. Tab reaches
+/// the group once, at its choice; the arrows choose the next or the
+/// previous. A screen reader hears each row as a radio named by its words.
+/// Built on Flutter's `RadioGroup`.
+///
+/// ```dart
+/// CyberdeckRadioGroup<String>(options: const ['Paper', 'Ebook', 'Audio'], groupValue: format, labelOf: (f) => f, onChanged: setFormat)
+/// ```
+class CyberdeckRadioGroup<T> extends StatelessWidget {
+  /// A group over [options].
+  const CyberdeckRadioGroup({
+    super.key,
+    required this.options,
+    required this.groupValue,
+    required this.labelOf,
+    required this.onChanged,
+    this.isEnabled,
+    this.direction = Axis.vertical,
+    this.semanticLabel,
+    this.style,
+  });
+
+  /// The choices.
+  final List<T> options;
+
+  /// The chosen one.
+  final T? groupValue;
+
+  /// A choice's words.
+  final String Function(T value) labelOf;
+
+  /// Called with a new choice; null turns the group off.
+  final ValueChanged<T>? onChanged;
+
+  /// Whether a choice can be chosen.
+  final bool Function(T value)? isEnabled;
+
+  /// A column of choices, or a row that wraps.
+  final Axis direction;
+
+  /// The group's name, for a screen reader.
+  final String? semanticLabel;
+
+  /// Overrides for the radios, over [CyberdeckThemeData.radioStyle].
+  final CyberdeckStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CyberdeckTheme.of(context);
+    final change = onChanged;
+    final rows = [
+      for (final option in options)
+        DeckGroupRadio<T>(
+          key: ObjectKey(option),
+          value: option,
+          enabled: change != null && (isEnabled?.call(option) ?? true),
+          label: labelOf(option),
+          builder: (context, states) {
+            final off = states.contains(WidgetState.disabled);
+            return ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: Row(
+                mainAxisSize: direction == Axis.vertical
+                    ? MainAxisSize.max
+                    : MainAxisSize.min,
+                children: [
+                  SizedBox.square(
+                    dimension: 40,
+                    child: Center(
+                      child: CyberdeckRadioFace(states: states, style: style),
+                    ),
+                  ),
+                  const SizedBox(width: CyberdeckSpacing.tight),
+                  Flexible(
+                    child: Text(
+                      labelOf(option),
+                      style: theme.textTheme.body.copyWith(
+                        color: off ? theme.colors.inkFaint : theme.colors.ink,
+                      ),
+                    ),
+                  ),
+                  if (direction == Axis.horizontal)
+                    const SizedBox(width: CyberdeckSpacing.regular),
+                ],
+              ),
+            );
+          },
+        ),
+    ];
+    return DeckGroupRadios<T>(
+      value: groupValue,
+      onChanged: (v) {
+        if (v != null) change?.call(v);
+      },
+      semanticLabel: semanticLabel,
+      child: direction == Axis.vertical
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: rows,
+            )
+          : Wrap(children: rows),
+    );
+  }
+}
+
+/// A switch: a cut track 54 by 28 holding a cut thumb with three grip
+/// ticks. On, the track fills with the fill ink and the thumb takes its
+/// words' ink, its grip the fill's; the thumb slides in 90 ms. The
+/// keyboard's focus puts pips on the track's corners. Reads
+/// [CyberdeckThemeData.switchStyle] (`fill` for the track, `foreground` for
+/// the thumb, `edge`).
+///
+/// ```dart
+/// CyberdeckSwitch(value: sync, onChanged: (v) => setState(() => sync = v), semanticLabel: 'Sync')
+/// ```
+class CyberdeckSwitch extends StatelessWidget {
+  /// A switch showing [value].
+  const CyberdeckSwitch({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.semanticLabel,
+    this.style,
+    this.focusNode,
+    this.autofocus = false,
+    this.statesController,
+  });
+
+  /// Whether it is on.
+  final bool value;
+
+  /// Called with the new value; null turns it off.
+  final ValueChanged<bool>? onChanged;
+
+  /// What a screen reader calls it.
+  final String? semanticLabel;
+
+  /// Overrides, over [CyberdeckThemeData.switchStyle].
+  final CyberdeckStyle? style;
+
+  /// Its focus node.
+  final FocusNode? focusNode;
+
+  /// Whether it takes focus when it first appears.
+  final bool autofocus;
+
+  /// Its states, to read them or hold one on.
+  final WidgetStatesController? statesController;
+
+  @override
+  Widget build(BuildContext context) {
+    final change = onChanged;
+    return RawButton(
+      onPressed: change == null ? null : () => change(!value),
+      focusNode: focusNode,
+      autofocus: autofocus,
+      semanticLabel: semanticLabel,
+      toggled: value,
+      selected: value,
+      statesController: statesController,
+      builder: (context, states, _) => TapTargetPadding(
+        child: CyberdeckSwitchFace(states: states, style: style),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(FlagProperty('value', value: value, ifTrue: 'on'));
+  }
+}
+
+/// A switch's face for [states] (on when they hold [WidgetState.selected]),
+/// for a row that is a switch to draw at its end.
+class CyberdeckSwitchFace extends StatelessWidget {
+  /// A switch's face.
+  const CyberdeckSwitchFace({super.key, required this.states, this.style});
+
+  /// The states it is drawn in.
+  final Set<WidgetState> states;
+
+  /// Overrides, over [CyberdeckThemeData.switchStyle].
+  final CyberdeckStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    final layered = RawStyleOf([style, theme.switchStyle], states);
+    final on = states.contains(WidgetState.selected);
+    final hovered = states.contains(WidgetState.hovered);
+    final pressed = states.contains(WidgetState.pressed);
+    final (border: track, :defaultCut) = deckCut(
+      theme,
+      RawCorner.small,
+      cut: 7,
+      corners: layered.corners,
+      shape: layered.shape,
+    );
+    const thumbBorder = RawCornerBorder(
+      style: RawCornerStyle.bevel,
+      borderRadius: BorderRadius.all(Radius.circular(5)),
+    );
+    final base = on ? c.fill : c.well;
+    final fill =
+        layered.fill ??
+        (pressed
+            ? (on
+                  ? deckMix(
+                      base,
+                      const Color(0xFF000000),
+                      base.computeLuminance() > 0.25 ? 0.12 : 0.18,
+                    )
+                  : deckOver(base, c.ink, 0.18))
+            : hovered
+            ? deckOver(base, on ? c.onFill : c.ink, 0.09)
+            : base);
+    final edge =
+        layered.edge ??
+        (pressed ? (on ? c.focus : c.line) : (on ? c.fillEdge : c.edge));
+    final thumb =
+        layered.foreground ?? (on ? c.onFill : (pressed ? c.ink : c.inkMuted));
+    final desiredGrip = on ? c.fill : c.well;
+    final duration = CyberdeckMotion.of(context, CyberdeckMotion.toggle);
+    return DeckPips(
+      shown: states.contains(WidgetState.focused),
+      color: c.focus,
+      border: track,
+      spec: DeckPipSpec.cut(defaultCut),
+      child: AnimatedOpacity(
+        opacity: states.contains(WidgetState.disabled) ? 0.4 : 1,
+        duration: duration,
+        child: SizedBox.fromSize(
+          size: CyberdeckMetrics.switchTrack,
+          child: DeckFace(
+            border: track,
+            fill: fill,
+            edge: edge,
+            width: theme.stroke * 1.5,
+            foreground: thumb,
+            duration: duration,
+            builder: (context, fg) => CustomPaint(
+              painter: _SwitchTrackGlyphsPainter(
+                on: on,
+                onInk: c.onFill,
+                offInk: c.edge,
+                direction: Directionality.of(context),
+              ),
+              foregroundPainter: on
+                  ? null
+                  : DeckCornerClampsPainter(
+                      border: track,
+                      color: deckRailColor(c),
+                      direction: Directionality.of(context),
+                      strokeWidth: 2,
+                      wing: 2.5,
+                      inset: 0.75,
+                    ),
+              child: Padding(
+                padding: const EdgeInsets.all(CyberdeckMetrics.inset),
+                child: AnimatedAlign(
+                  alignment: on
+                      ? AlignmentDirectional.centerEnd
+                      : AlignmentDirectional.centerStart,
+                  duration: duration,
+                  child: AnimatedScale(
+                    scale: states.contains(WidgetState.pressed) ? 0.92 : 1,
+                    duration: CyberdeckMotion.of(
+                      context,
+                      CyberdeckMotion.state,
+                    ),
+                    child: SizedBox.fromSize(
+                      size: CyberdeckMetrics.switchThumb,
+                      child: DecoratedBox(
+                        decoration: ShapeDecoration(
+                          color: fg,
+                          shape: thumbBorder,
+                        ),
+                        child: CustomPaint(
+                          painter: _GripPainter(
+                            cyberdeckContrast(desiredGrip, fg) >= 3.5
+                                ? desiredGrip
+                                : deckBestInk(fg, [c.well, c.onFill, c.ink]),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GripPainter extends CustomPainter {
+  const _GripPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    final top = (size.height - 10) / 2;
+    for (final x in const [7.0, 11.0, 15.0]) {
+      canvas.drawRect(Rect.fromLTWH(x, top, 1.5, 10), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GripPainter old) => old.color != color;
+}
+
+/// A row that is a switch: its [title] (and [subtitle]) and a switch at its
+/// end, the whole row taking the press. A screen reader hears one switch
+/// named by the row.
+///
+/// ```dart
+/// CyberdeckSwitchListTile(title: 'Sync to the cloud', value: sync, onChanged: (v) => setState(() => sync = v))
+/// ```
+class CyberdeckSwitchListTile extends StatelessWidget {
+  /// A switch row reading [title].
+  const CyberdeckSwitchListTile({
+    super.key,
+    required this.title,
+    required this.value,
+    required this.onChanged,
+    this.subtitle,
+    this.leading,
+  });
+
+  /// The row's words: the switch's name.
+  final String title;
+
+  /// A supporting line.
+  final String? subtitle;
+
+  /// A glyph at its start.
+  final Widget? leading;
+
+  /// Whether it is on.
+  final bool value;
+
+  /// Called with the new value; null turns the row off.
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final change = onChanged;
+    return RawButton(
+      onPressed: change == null ? null : () => change(!value),
+      semanticLabel: title,
+      semanticHint: subtitle,
+      toggled: value,
+      selected: value,
+      excludeSemantics: true,
+      builder: (context, states, _) => _ToggleRow(
+        states: states,
+        title: title,
+        subtitle: subtitle,
+        leading: leading,
+        control: CyberdeckSwitchFace(states: states),
+      ),
+    );
+  }
+}
+
+/// A row that is a checkbox: its [title] (and [subtitle]) and a checkbox at
+/// its end, the whole row taking the press.
+///
+/// ```dart
+/// CyberdeckCheckboxListTile(title: 'Lent out', value: lent, onChanged: (v) => setState(() => lent = v!))
+/// ```
+class CyberdeckCheckboxListTile extends StatelessWidget {
+  /// A checkbox row reading [title].
+  const CyberdeckCheckboxListTile({
+    super.key,
+    required this.title,
+    required this.value,
+    required this.onChanged,
+    this.subtitle,
+    this.leading,
+  });
+
+  /// The row's words: the checkbox's name.
+  final String title;
+
+  /// A supporting line.
+  final String? subtitle;
+
+  /// A glyph at its start.
+  final Widget? leading;
+
+  /// Whether it is checked.
+  final bool value;
+
+  /// Called with the new value; null turns the row off.
+  final ValueChanged<bool?>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final change = onChanged;
+    return RawButton(
+      onPressed: change == null ? null : () => change(!value),
+      semanticLabel: title,
+      semanticHint: subtitle,
+      checked: value,
+      excludeSemantics: true,
+      builder: (context, states, _) => _ToggleRow(
+        states: states,
+        title: title,
+        subtitle: subtitle,
+        leading: leading,
+        control: CyberdeckCheckFace(value: value, states: states),
+      ),
+    );
+  }
+}
+
+class _ToggleRow extends StatelessWidget {
+  const _ToggleRow({
+    required this.states,
+    required this.title,
+    required this.subtitle,
+    required this.leading,
+    required this.control,
+  });
+
+  final Set<WidgetState> states;
+  final String title;
+  final String? subtitle;
+  final Widget? leading;
+  final Widget control;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    final off = states.contains(WidgetState.disabled);
+    final hovered = states.contains(WidgetState.hovered);
+    return AnimatedContainer(
+      duration: CyberdeckMotion.of(context, CyberdeckMotion.state),
+      constraints: const BoxConstraints(minHeight: CyberdeckMetrics.rowHeight),
+      color: hovered
+          ? c.ink.withValues(alpha: 0.05)
+          : c.ink.withValues(alpha: 0),
+      padding: const EdgeInsets.symmetric(vertical: CyberdeckSpacing.small),
+      child: Row(
+        children: [
+          if (leading != null) ...[
+            IconTheme.merge(
+              data: IconThemeData(color: off ? c.inkFaint : c.inkMuted),
+              child: leading!,
+            ),
+            const SizedBox(width: CyberdeckSpacing.medium),
+          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  style: theme.textTheme.bodyStrong.copyWith(
+                    color: off ? c.inkFaint : c.ink,
+                  ),
+                ),
+                if (subtitle != null)
+                  Text(
+                    subtitle!,
+                    style: theme.textTheme.secondary.copyWith(
+                      color: off ? c.inkFaint : c.inkMuted,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: CyberdeckSpacing.medium),
+          control,
+        ],
+      ),
+    );
+  }
+}
+
+/// A chip: a 32 high cut block in the line's outline that inverts into the
+/// fill ink when [selected]. A filter or a choice among few. Its tap target
+/// is the 40 px floor. Reads [CyberdeckThemeData.chipStyle].
+///
+/// ```dart
+/// CyberdeckChip(label: const Text('Unread'), selected: unread, onSelected: (v) => setState(() => unread = v))
+/// ```
+class CyberdeckChip extends StatelessWidget {
+  /// A chip reading [label].
+  const CyberdeckChip({
+    super.key,
+    required this.label,
+    this.selected = false,
+    this.onSelected,
+    this.icon,
+    this.style,
+    this.focusNode,
+    this.statesController,
+  });
+
+  /// Its words: usually a `Text`, set in capitals.
+  final Widget label;
+
+  /// Whether it is chosen.
+  final bool selected;
+
+  /// Called with the new choice; null turns it off.
+  final ValueChanged<bool>? onSelected;
+
+  /// A glyph before the words.
+  final Widget? icon;
+
+  /// Overrides, over [CyberdeckThemeData.chipStyle].
+  final CyberdeckStyle? style;
+
+  /// Its focus node.
+  final FocusNode? focusNode;
+
+  /// Its states, to read them or hold one on.
+  final WidgetStatesController? statesController;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    final change = onSelected;
+    return RawButton(
+      onPressed: change == null ? null : () => change(!selected),
+      focusNode: focusNode,
+      selected: selected,
+      semanticSelected: selected,
+      statesController: statesController,
+      builder: (context, states, _) {
+        final layered = RawStyleOf([style, theme.chipStyle], states);
+        final on = states.contains(WidgetState.selected);
+        final hovered = states.contains(WidgetState.hovered);
+        final pressed = states.contains(WidgetState.pressed);
+        final off = states.contains(WidgetState.disabled);
+        final (:border, :defaultCut) = deckCut(
+          theme,
+          RawCorner.small,
+          corners: layered.corners,
+          shape: layered.shape,
+        );
+        final dir = Directionality.of(context);
+        final fill = on
+            ? (pressed
+                  ? deckMix(
+                      c.fill,
+                      const Color(0xFF000000),
+                      c.fill.computeLuminance() > 0.25 ? 0.10 : 0.18,
+                    )
+                  : (hovered
+                        ? deckMix(
+                            c.fill,
+                            const Color(0xFFFFFFFF),
+                            c.fill.computeLuminance() > 0.25 ? 0.10 : 0.08,
+                          )
+                        : c.fill))
+            : (pressed
+                  // A press inverts, as an outlined button's does.
+                  ? c.focus
+                  : (off
+                        ? c.disabled
+                        : (hovered
+                              ? deckOver(c.surface, c.line, 0.12)
+                              : c.surface)));
+        final pressedOnFocus = deckBestInk(c.focus, [
+          c.ground,
+          const Color(0xFFFFFFFF),
+          const Color(0xFF0B0912),
+        ]);
+        return TapTargetPadding(
+          child: DeckPips(
+            shown: states.contains(WidgetState.focused),
+            color: c.focus,
+            border: border,
+            spec: DeckPipSpec.cut(defaultCut),
+            child: AnimatedSlide(
+              offset: Offset(0, pressed ? 2 / CyberdeckMetrics.chipHeight : 0),
+              duration: CyberdeckMotion.of(context, CyberdeckMotion.state),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: CyberdeckMetrics.chipHeight,
+                ),
+                child: DeckFace(
+                  border: border,
+                  fill: layered.fill ?? fill,
+                  edge:
+                      layered.edge ??
+                      (off
+                          ? c.ground.withValues(alpha: 0)
+                          : (on ? c.fillEdge : (pressed ? c.focus : c.edge))),
+                  width: off ? 0 : (on ? theme.stroke * 1.5 : theme.stroke),
+                  foreground:
+                      layered.foreground ??
+                      (off
+                          ? c.inkFaint
+                          : (on
+                                ? c.onFill
+                                : (pressed ? pressedOnFocus : c.ink))),
+                  duration: CyberdeckMotion.of(context, CyberdeckMotion.state),
+                  builder: (context, fg) => CustomPaint(
+                    foregroundPainter: off
+                        ? DeckDashedBevelPainter(
+                            border: border,
+                            color: c.inkFaint,
+                            direction: dir,
+                          )
+                        : (on
+                              ? DeckSideNotchesPainter(
+                                  color: fg,
+                                  depth: 2.5,
+                                  height: 6,
+                                  inset: 1,
+                                )
+                              : DeckCornerClampsPainter(
+                                  border: border,
+                                  color: pressed ? fg : deckRailColor(c),
+                                  direction: dir,
+                                  strokeWidth: 2,
+                                  wing: 3,
+                                  inset: 0.75,
+                                )),
+                    child: Padding(
+                      padding:
+                          layered.padding(dir) ??
+                          const EdgeInsets.symmetric(
+                            horizontal: CyberdeckSpacing.medium,
+                          ),
+                      child: Center(
+                        widthFactor: 1,
+                        heightFactor: 1,
+                        child: DeckLabel(
+                          color: fg,
+                          style: theme.textTheme.labelSmall.merge(
+                            layered.textStyle,
+                          ),
+                          icon:
+                              icon ??
+                              ExcludeSemantics(
+                                child: CustomPaint(
+                                  size: const Size.square(7),
+                                  painter: _ChipDiamondPainter(
+                                    filled: on || pressed,
+                                    color: on || pressed || off
+                                        ? fg
+                                        : deckRailColor(c),
+                                  ),
+                                ),
+                              ),
+                          iconSize: layered.iconSize ?? 16,
+                          gap: 6,
+                          child: label,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// One choice of a [CyberdeckSegmentedButton].
+@immutable
+class CyberdeckSegment<T> {
+  /// A choice standing for [value], reading [label].
+  const CyberdeckSegment({
+    required this.value,
+    required this.label,
+    this.icon,
+    this.enabled = true,
+  });
+
+  /// What choosing it chooses.
+  final T value;
+
+  /// Its words, set in capitals.
+  final String label;
+
+  /// A glyph before the words.
+  final Widget? icon;
+
+  /// Whether it can be chosen.
+  final bool enabled;
+}
+
+/// A segmented control: a cut frame of equal cells, the chosen one an
+/// inverted block in the fill ink that slides to a new choice in 110 ms.
+/// One Tab stop; the arrows choose. Reads
+/// [CyberdeckThemeData.segmentedButtonStyle].
+///
+/// ```dart
+/// CyberdeckSegmentedButton<String>(segments: const [CyberdeckSegment(value: 'all', label: 'All'), CyberdeckSegment(value: 'unread', label: 'Unread')], selected: filter, onSelectionChanged: setFilter)
+/// ```
+class CyberdeckSegmentedButton<T> extends StatelessWidget {
+  /// A control over [segments].
+  const CyberdeckSegmentedButton({
+    super.key,
+    required this.segments,
+    required this.selected,
+    required this.onSelectionChanged,
+    this.semanticLabel,
+    this.style,
+  });
+
+  /// The choices, two to five.
+  final List<CyberdeckSegment<T>> segments;
+
+  /// The chosen value.
+  final T selected;
+
+  /// Called with a new choice; null turns the control off.
+  final ValueChanged<T>? onSelectionChanged;
+
+  /// The control's name, for a screen reader.
+  final String? semanticLabel;
+
+  /// Overrides, over [CyberdeckThemeData.segmentedButtonStyle].
+  final CyberdeckStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    final change = onSelectionChanged;
+    final frame = deckBorder(theme, RawCorner.medium);
+    final layered = RawStyleOf([style, theme.segmentedButtonStyle], const {});
+    final cell = deckCut(
+      theme,
+      RawCorner.small,
+      cut: 7,
+      corners: layered.corners,
+      shape: layered.shape,
+    ).border;
+    final n = segments.length;
+    final index = segments.indexWhere((s) => s.value == selected);
+    final x = n <= 1 || index < 0 ? -1.0 : -1 + 2 * index / (n - 1);
+    final duration = CyberdeckMotion.of(context, CyberdeckMotion.strip);
+    final height = theme.controlHeight;
+    return DeckGroupRadios<T>(
+      value: selected,
+      onChanged: (v) {
+        if (v != null) change?.call(v);
+      },
+      semanticLabel: semanticLabel,
+      child: SizedBox(
+        height: height,
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: c.well,
+            shape: frame.copyWith(
+              side: BorderSide(color: c.edge, width: theme.stroke),
+            ),
+          ),
+          child: Padding(
+            // Horizontal tight (4 px) keeps outer segment focus pips strictly
+            // inside the outer track frame with zero clamp collision.
+            padding: const EdgeInsets.symmetric(
+              horizontal: CyberdeckSpacing.tight,
+            ),
+            child: Stack(
+              children: [
+                if (index >= 0)
+                  Positioned.fill(
+                    top: CyberdeckMetrics.inset,
+                    bottom: CyberdeckMetrics.inset,
+                    child: AnimatedAlign(
+                      alignment: AlignmentDirectional(x, 0),
+                      duration: duration,
+                      child: FractionallySizedBox(
+                        widthFactor: 1 / n,
+                        heightFactor: 1,
+                        child: DecoratedBox(
+                          decoration: ShapeDecoration(
+                            color: change == null ? c.disabled : c.fill,
+                            shape: cell.copyWith(
+                              side:
+                                  c.brightness == Brightness.light &&
+                                      change != null
+                                  ? BorderSide(
+                                      color: c.fillEdge,
+                                      width: theme.stroke * 1.25,
+                                    )
+                                  : BorderSide.none,
+                            ),
+                          ),
+                          child: change == null
+                              ? null
+                              : CustomPaint(
+                                  painter: DeckSideNotchesPainter(
+                                    color: c.onFill,
+                                    depth: 2.5,
+                                    height: 6,
+                                    inset: 1,
+                                  ),
+                                ),
+                        ),
+                      ),
+                    ),
+                  ),
+                Row(
+                  children: [
+                    for (final (i, s) in segments.indexed)
+                      Expanded(
+                        child: DeckGroupRadio<T>(
+                          key: ObjectKey(s.value),
+                          value: s.value,
+                          enabled: change != null && s.enabled,
+                          label: s.label,
+                          builder: (context, states) {
+                            final on = i == index;
+                            final off = states.contains(WidgetState.disabled);
+                            final hovered = states.contains(
+                              WidgetState.hovered,
+                            );
+                            final pressed = states.contains(
+                              WidgetState.pressed,
+                            );
+                            final fg = off && !on
+                                ? c.inkFaint
+                                : on
+                                ? (change == null ? c.inkFaint : c.onFill)
+                                : pressed
+                                ? c.lineInk
+                                : c.ink;
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: CyberdeckMetrics.inset,
+                              ),
+                              child: DeckPips(
+                                shown: states.contains(WidgetState.focused),
+                                color: c.focus,
+                                border: cell,
+                                spec: DeckPipSpec.tab,
+                                child: DecoratedBox(
+                                  decoration: ShapeDecoration(
+                                    color: hovered && !on
+                                        ? c.ink.withValues(alpha: 0.09)
+                                        : c.ink.withValues(alpha: 0),
+                                    shape: cell,
+                                  ),
+                                  child: Center(
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: CyberdeckSpacing.small,
+                                      ),
+                                      child: DeckLabel(
+                                        color: fg,
+                                        style: theme.textTheme.labelSmall,
+                                        icon: s.icon,
+                                        iconSize: 16,
+                                        gap: 6,
+                                        child: Text(s.label),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RadioReticlePainter extends CustomPainter {
+  const _RadioReticlePainter({required this.color, required this.selected});
+
+  final Color color;
+  final bool selected;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cx = size.width / 2;
+    final cy = size.height / 2;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.square;
+    // Four tiny symmetric cardinal reticle ticks inside the diamond vertices.
+    const t = 2.4;
+    canvas
+      ..drawLine(Offset(cx, 2.2), Offset(cx, 2.2 + t), paint)
+      ..drawLine(
+        Offset(cx, size.height - 2.2),
+        Offset(cx, size.height - 2.2 - t),
+        paint,
+      )
+      ..drawLine(Offset(2.2, cy), Offset(2.2 + t, cy), paint)
+      ..drawLine(
+        Offset(size.width - 2.2, cy),
+        Offset(size.width - 2.2 - t, cy),
+        paint,
+      );
+    if (!selected) {
+      drawDeckDiamond(canvas, Offset(cx, cy), 1.8, Paint()..color = color);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RadioReticlePainter old) =>
+      old.color != color || old.selected != selected;
+}
+
+class _SwitchTrackGlyphsPainter extends CustomPainter {
+  const _SwitchTrackGlyphsPainter({
+    required this.on,
+    required this.onInk,
+    required this.offInk,
+    required this.direction,
+  });
+
+  final bool on;
+  final Color onInk;
+  final Color offInk;
+  final TextDirection direction;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rtl = direction == TextDirection.rtl;
+    final cy = size.height / 2;
+    final startX = rtl ? size.width - 13.5 : 13.5;
+    final endX = rtl ? 13.5 : size.width - 13.5;
+    if (on) {
+      // Crisp hardware power-bar "I" in the open start half.
+      canvas.drawRect(
+        Rect.fromCenter(center: Offset(startX, cy), width: 2, height: 10),
+        Paint()..color = onInk,
+      );
+    } else {
+      // Crisp hollow diamond "◇" in the open end half.
+      drawDeckDiamond(
+        canvas,
+        Offset(endX, cy),
+        3.5,
+        Paint()
+          ..color = offInk
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SwitchTrackGlyphsPainter old) =>
+      old.on != on ||
+      old.onInk != onInk ||
+      old.offInk != offInk ||
+      old.direction != direction;
+}
+
+class _ChipDiamondPainter extends CustomPainter {
+  const _ChipDiamondPainter({required this.filled, required this.color});
+
+  final bool filled;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = filled ? PaintingStyle.fill : PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    drawDeckDiamond(
+      canvas,
+      Offset(size.width / 2, size.height / 2),
+      filled ? 3.2 : 2.8,
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ChipDiamondPainter old) =>
+      old.filled != filled || old.color != color;
+}

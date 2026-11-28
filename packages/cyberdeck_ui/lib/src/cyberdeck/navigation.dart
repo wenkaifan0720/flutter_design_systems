@@ -1,0 +1,1767 @@
+/// Cyberdeck's frame: [CyberdeckAppBar], a top bar of condensed capitals on
+/// a 2 px rule; [CyberdeckScaffold], the app's places as a bar at a phone's
+/// foot, a rail from 600 and a side column from 1024, the chosen place a
+/// block of the fill ink; [CyberdeckScreen], a page; [CyberdeckTabBar], tabs
+/// on a 2 px rule, the chosen one an inverted block that slides.
+library;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'button.dart';
+import 'internal/cut.dart';
+import 'internal/label.dart';
+import 'lists.dart';
+import 'theme.dart';
+
+/// One telemetry datum in a [CyberdeckStatusStrip] or [CyberdeckAppBar]: a
+/// short uppercase [label], a tabular [value], and an optional semantic [tone].
+///
+/// ```dart
+/// const CyberdeckReadout(label: 'Index', value: 'SH-0042')
+/// ```
+@immutable
+class CyberdeckReadout with Diagnosticable {
+  /// A readout pairing [label] and [value].
+  const CyberdeckReadout({
+    required this.label,
+    required this.value,
+    this.tone = CyberdeckTagTone.neutral,
+  });
+
+  /// The datum's key (e.g. `Index`, `Mode`, `Folder`, `Account`).
+  final String label;
+
+  /// The datum's value (e.g. `SH-0042`, `06`, `17/24`, `Active`).
+  final String value;
+
+  /// Visual emphasis; [CyberdeckTagTone.fill] inverts the cell into fill ink.
+  final CyberdeckTagTone tone;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CyberdeckReadout &&
+      other.label == label &&
+      other.value == value &&
+      other.tone == tone;
+
+  @override
+  int get hashCode => Object.hash(label, value, tone);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('label', label))
+      ..add(StringProperty('value', value))
+      ..add(
+        EnumProperty<CyberdeckTagTone>(
+          'tone',
+          tone,
+          defaultValue: CyberdeckTagTone.neutral,
+        ),
+      );
+  }
+}
+
+/// A real HUD telemetry header strip: displays app-supplied [CyberdeckReadout]
+/// cells in flat chamfered boxes with ruled key/value dividers, wrapping cleanly
+/// at 200% text scale and mirroring in RTL.
+///
+/// ```dart
+/// const CyberdeckStatusStrip(items: [CyberdeckReadout(label: 'Folder', value: 'Notes'), CyberdeckReadout(label: 'Items', value: '14')])
+/// ```
+class CyberdeckStatusStrip extends StatelessWidget {
+  /// A strip displaying [items].
+  const CyberdeckStatusStrip({super.key, required this.items, this.style});
+
+  /// The app-supplied readouts.
+  final List<CyberdeckReadout> items;
+
+  /// Optional style overrides (`fill`, `edge`).
+  final CyberdeckStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    if (items.isEmpty) return const SizedBox.shrink();
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    final fx = theme.effects;
+    final night = c.brightness == Brightness.dark;
+    final layered = RawStyleOf([style], const {});
+    final border = deckBorder(theme, RawCorner.extraSmall);
+    return Wrap(
+      spacing: fx.readoutCasing
+          ? CyberdeckSpacing.small
+          : CyberdeckSpacing.medium,
+      runSpacing: CyberdeckSpacing.small,
+      children: [
+        for (final item in items)
+          Builder(
+            builder: (context) {
+              final accent = switch (item.tone) {
+                CyberdeckTagTone.neutral => deckRailColor(c),
+                CyberdeckTagTone.info => c.info,
+                CyberdeckTagTone.success => c.success,
+                CyberdeckTagTone.warning => c.warning,
+                CyberdeckTagTone.danger => c.danger,
+                CyberdeckTagTone.fill => c.fillEdge,
+              };
+              if (!fx.readoutCasing) {
+                final valInk =
+                    item.tone == CyberdeckTagTone.neutral ||
+                        item.tone == CyberdeckTagTone.fill
+                    ? c.ink
+                    : accent;
+                return Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: CyberdeckSpacing.tight,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      DefaultTextStyle(
+                        style: deckLabelStyle(
+                          context,
+                          theme.textTheme.caption.copyWith(
+                            fontSize: 11,
+                            color: c.inkMuted,
+                          ),
+                        ),
+                        child: deckCaps(context, Text(item.label)),
+                      ),
+                      const SizedBox(width: CyberdeckSpacing.tight),
+                      Text(
+                        item.value,
+                        style: theme.textTheme.mono.copyWith(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: valInk,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }
+              final filled = item.tone == CyberdeckTagTone.fill;
+              final cellFill = filled ? c.fill : (layered.fill ?? c.well);
+              final cellEdge = filled
+                  ? (night ? c.fill : c.fillEdge)
+                  : (layered.edge ?? c.rule);
+              final keyInk = filled
+                  ? c.onFill.withValues(alpha: 0.92)
+                  : c.inkMuted;
+              final valInk = filled
+                  ? c.onFill
+                  : (item.tone == CyberdeckTagTone.neutral ? c.ink : accent);
+              return DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: cellFill,
+                  shape: border.copyWith(
+                    side: BorderSide(
+                      color: cellEdge,
+                      width: filled && !night
+                          ? theme.stroke * 1.5
+                          : theme.stroke,
+                    ),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: CyberdeckSpacing.small,
+                    vertical: CyberdeckSpacing.tight,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (!filled) ...[
+                        Container(width: 3, height: 11, color: accent),
+                        const SizedBox(width: CyberdeckSpacing.tight),
+                      ],
+                      DefaultTextStyle(
+                        style: deckLabelStyle(
+                          context,
+                          theme.textTheme.caption.copyWith(
+                            fontSize: 11,
+                            color: keyInk,
+                          ),
+                        ),
+                        child: deckCaps(context, Text(item.label)),
+                      ),
+                      Container(
+                        width: 1,
+                        height: 11,
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: CyberdeckSpacing.tight + 2,
+                        ),
+                        color: filled
+                            ? c.onFill.withValues(alpha: 0.35)
+                            : c.rule,
+                      ),
+                      Text(
+                        item.value,
+                        style: theme.textTheme.mono.copyWith(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: valInk,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+      ],
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(IntProperty('items', items.length));
+  }
+}
+
+/// A page's top bar: its [title] in condensed capitals (28 on a phone, 34
+/// from 600), a back button when [onBack] is set, [actions] at its end,
+/// optional [readouts] rendered via [CyberdeckStatusStrip], over a stepped
+/// calibrated HUD rule. Reads [CyberdeckThemeData.appBarStyle] (`fill` for
+/// its ground, `edge` for the rule).
+///
+/// ```dart
+/// CyberdeckAppBar(title: 'Settings', onBack: () => Navigator.pop(context))
+/// ```
+class CyberdeckAppBar extends StatelessWidget {
+  /// A bar reading [title].
+  const CyberdeckAppBar({
+    super.key,
+    required this.title,
+    this.onBack,
+    this.backLabel = 'Back',
+    this.actions = const [],
+    this.subtitle,
+    this.readouts = const [],
+    this.style,
+  });
+
+  /// The page's name.
+  final String title;
+
+  /// A line under the title, in the read-out face (a count, a code).
+  final String? subtitle;
+
+  /// Structured telemetry cells shown in the bar's [CyberdeckStatusStrip].
+  final List<CyberdeckReadout> readouts;
+
+  /// Called by the back button; null for a page with none.
+  final VoidCallback? onBack;
+
+  /// What a screen reader calls the back button.
+  final String backLabel;
+
+  /// Icon buttons at the bar's end.
+  final List<Widget> actions;
+
+  /// Overrides, over [CyberdeckThemeData.appBarStyle].
+  final CyberdeckStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    final fx = theme.effects;
+    final night = c.brightness == Brightness.dark;
+    final layered = RawStyleOf([style, theme.appBarStyle], const {});
+    final media = MediaQuery.of(context);
+    final wide = media.size.width >= CyberdeckMetrics.tabletWidth;
+    final margin = CyberdeckSpacing.pageMargin(media.size.width);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final words = deckLabelStyle(
+      context,
+      (wide ? theme.textTheme.display : theme.textTheme.title),
+    );
+    final dir = Directionality.of(context);
+    return Semantics(
+      container: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: layered.fill ?? c.surface),
+        child: CustomPaint(
+          painter: DeckTopTrimPainter(
+            accentColor: night ? c.fill : c.fillEdge,
+            partnerColor: deckRailColor(c),
+            ruleColor: c.rule,
+            direction: dir,
+            crownLength: wide ? 148 : 88,
+            showCrowns: fx.frameBrackets,
+          ),
+          foregroundPainter: DeckRuleTrackPainter(
+            color: layered.edge ?? c.rule,
+            subColor: c.edge.withValues(alpha: 0.55),
+            direction: dir,
+            ruleWidth: CyberdeckMetrics.ruleWidth,
+            datumLength: fx.rulerTicks ? (wide ? 112 : 72) : 0,
+            datumColor: c.fillEdge,
+            showTicks: fx.rulerTicks,
+            endDiamond: fx.rulerTicks,
+            endInset: 8,
+          ),
+          child: Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: onBack == null ? margin : margin - 8,
+              end: actions.isEmpty ? margin : margin - 8,
+              top: media.padding.top + (wide ? 14 : 10),
+              bottom: wide ? 14 : 12,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    if (onBack != null) ...[
+                      CyberdeckIconButton(
+                        icon: Icon(
+                          rtl ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
+                        ),
+                        semanticLabel: backLabel,
+                        onPressed: onBack,
+                      ),
+                      const SizedBox(width: CyberdeckSpacing.tight),
+                    ] else ...[
+                      ExcludeSemantics(
+                        child: CustomPaint(
+                          size: Size(6, wide ? 30 : 24),
+                          painter: _MastheadBarPainter(
+                            night ? c.fill : c.fillEdge,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: CyberdeckSpacing.small),
+                    ],
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            DefaultTextStyle(
+                              style: words,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              child: deckCaps(context, Text(title)),
+                            ),
+                            if (subtitle != null)
+                              Text(
+                                subtitle!,
+                                style: theme.textTheme.mono,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    ...actions,
+                  ],
+                ),
+                if (readouts.isNotEmpty) ...[
+                  const SizedBox(height: CyberdeckSpacing.small),
+                  Container(
+                    padding: const EdgeInsets.only(top: CyberdeckSpacing.small),
+                    decoration: BoxDecoration(
+                      border: Border(top: BorderSide(color: c.rule)),
+                    ),
+                    child: CyberdeckStatusStrip(items: readouts),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One of the app's places: its glyph and its name.
+///
+/// ```dart
+/// const CyberdeckDestination(icon: LucideIcons.library, label: 'Books')
+/// ```
+@immutable
+class CyberdeckDestination {
+  /// A place called [label].
+  const CyberdeckDestination({
+    required this.icon,
+    required this.label,
+    this.key,
+    this.style,
+  });
+
+  /// Its glyph.
+  final IconData icon;
+
+  /// Its name.
+  final String label;
+
+  /// A key for its button, to find it in a test.
+  final Key? key;
+
+  /// Overrides the destination's shape and corners over the navigation theme.
+  final CyberdeckStyle? style;
+}
+
+/// The app's frame: its places round its pages, as a bar at a phone's foot
+/// (under 600), a rail (to 1024) and a side column past it, the chosen
+/// place a block of the fill ink. [CyberdeckScaffold.branches] gives each
+/// place a stack of pages of its own. Built on ui_core's
+/// `RawAdaptiveShell`. Reads [CyberdeckThemeData.navigationStyle] (`fill`
+/// for the bar's and the columns' ground).
+///
+/// ```dart
+/// CyberdeckScaffold(destinations: places, selectedIndex: at, onDestinationSelected: go, body: page)
+/// ```
+class CyberdeckScaffold extends StatelessWidget {
+  /// The app's places round its own [body].
+  const CyberdeckScaffold({
+    super.key,
+    required this.destinations,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+    required Widget this.body,
+    this.header,
+    this.action,
+    this.sideFooter,
+    this.showNavigation = true,
+    this.modeForWidth = CyberdeckScaffold.modeFor,
+  }) : branches = null,
+       navigatorKeys = null,
+       hideBarOnPush = false;
+
+  /// The app's places, each with a stack of pages of its own, starting on
+  /// its [branches] page.
+  const CyberdeckScaffold.branches({
+    super.key,
+    required this.destinations,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+    required List<WidgetBuilder> this.branches,
+    this.navigatorKeys,
+    this.hideBarOnPush = true,
+    this.header,
+    this.action,
+    this.sideFooter,
+    this.showNavigation = true,
+    this.modeForWidth = CyberdeckScaffold.modeFor,
+  }) : body = null;
+
+  /// Cyberdeck's places for a shell [width] wide: the bar under 600, the
+  /// rail to 1024, the side column past it.
+  static RawNavigationMode modeFor(double width) =>
+      width < CyberdeckMetrics.tabletWidth
+      ? RawNavigationMode.bar
+      : width < CyberdeckMetrics.desktopWidth
+      ? RawNavigationMode.rail
+      : RawNavigationMode.sidebar;
+
+  /// The places.
+  final List<CyberdeckDestination> destinations;
+
+  /// The current place.
+  final int selectedIndex;
+
+  /// Called with the place chosen.
+  final ValueChanged<int> onDestinationSelected;
+
+  /// The app's own pages; null for [CyberdeckScaffold.branches].
+  final Widget? body;
+
+  /// Each place's first page; null round a [body].
+  final List<WidgetBuilder>? branches;
+
+  /// The places' navigators.
+  final List<GlobalKey<NavigatorState>>? navigatorKeys;
+
+  /// Whether the phone's bar steps away while a page is pushed.
+  final bool hideBarOnPush;
+
+  /// The side column's header (from 1024): the app's name.
+  final Widget? header;
+
+  /// The main action, over the rail's places and under the side column's
+  /// header.
+  final Widget? action;
+
+  /// The side column's foot.
+  final Widget? sideFooter;
+
+  /// Whether a phone's bar stands.
+  final bool showNavigation;
+
+  /// How the places show for the shell's width.
+  final RawNavigationModeForWidth modeForWidth;
+
+  Widget _destination(
+    BuildContext context,
+    RawNavigationDestination _,
+    RawDestinationDetails details,
+  ) {
+    final d = destinations[details.index];
+    final current = details.index == selectedIndex;
+    return KeyedSubtree(
+      key: d.key,
+      child: switch (details.mode) {
+        RawNavigationMode.bar => _BarItem(d, details.states, current),
+        RawNavigationMode.rail || RawNavigationMode.top => _BarItem(
+          d,
+          details.states,
+          current,
+          rail: true,
+        ),
+        RawNavigationMode.sidebar => _SideItem(d, details.states, current),
+      },
+    );
+  }
+
+  Widget _navigation(BuildContext context, RawNavigationDetails details) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    final fx = theme.effects;
+    final night = c.brightness == Brightness.dark;
+    final dir = Directionality.of(context);
+    final layered = RawStyleOf([theme.navigationStyle], const {});
+    final ground = layered.fill ?? c.surface;
+    final media = MediaQuery.of(context);
+    switch (details.mode) {
+      case RawNavigationMode.bar:
+        return DecoratedBox(
+          decoration: BoxDecoration(color: ground),
+          child: CustomPaint(
+            foregroundPainter: _DockTopRailPainter(
+              ruleColor: c.rule,
+              accentColor: night ? c.fill : c.fillEdge,
+              partnerColor: deckRailColor(c),
+              showAccents: fx.frameBrackets,
+            ),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                CyberdeckSpacing.small,
+                8,
+                CyberdeckSpacing.small,
+                6 + media.padding.bottom,
+              ),
+              child: details.group(
+                Row(
+                  children: [
+                    for (final d in details.destinations) Expanded(child: d),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      case RawNavigationMode.rail || RawNavigationMode.top:
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: ground,
+            border: BorderDirectional(end: BorderSide(color: c.rule)),
+          ),
+          child: CustomPaint(
+            painter: DeckTopTrimPainter(
+              accentColor: night ? c.fill : c.fillEdge,
+              partnerColor: deckRailColor(c),
+              ruleColor: c.rule,
+              direction: dir,
+              crownLength: 48,
+              showCrowns: fx.frameBrackets,
+            ),
+            child: SizedBox(
+              width: 88,
+              child: Padding(
+                padding: EdgeInsets.only(
+                  top: media.padding.top + CyberdeckSpacing.regular,
+                ),
+                child: Column(
+                  children: [
+                    if (action != null) ...[
+                      action!,
+                      const SizedBox(height: CyberdeckSpacing.large),
+                    ],
+                    details.group(
+                      Column(
+                        children: [
+                          for (final d in details.destinations)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: CyberdeckSpacing.small,
+                              ),
+                              child: d,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      case RawNavigationMode.sidebar:
+        return DecoratedBox(
+          decoration: BoxDecoration(color: ground),
+          child: CustomPaint(
+            painter: DeckTopTrimPainter(
+              accentColor: night ? c.fill : c.fillEdge,
+              partnerColor: deckRailColor(c),
+              ruleColor: c.rule,
+              direction: dir,
+              crownLength: 108,
+              showCrowns: fx.frameBrackets,
+            ),
+            foregroundPainter: _SidebarRailPainter(
+              ruleColor: c.rule,
+              tickColor: c.edge.withValues(alpha: 0.55),
+              accentColor: c.fillEdge,
+              direction: dir,
+              showTicks: fx.rulerTicks,
+              showBrackets: fx.frameBrackets,
+            ),
+            child: SizedBox(
+              width: 256,
+              child: Padding(
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  CyberdeckSpacing.regular,
+                  media.padding.top + CyberdeckSpacing.large,
+                  0,
+                  CyberdeckSpacing.regular + media.padding.bottom,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (header != null) ...[
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          end: CyberdeckSpacing.regular,
+                        ),
+                        child: header!,
+                      ),
+                      const SizedBox(height: CyberdeckSpacing.large),
+                    ],
+                    if (action != null) ...[
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          end: CyberdeckSpacing.regular,
+                        ),
+                        child: action!,
+                      ),
+                      const SizedBox(height: CyberdeckSpacing.large),
+                    ],
+                    details.group(
+                      DecoratedBox(
+                        decoration: fx.connectors
+                            ? BoxDecoration(
+                                border: BorderDirectional(
+                                  start: BorderSide(color: c.rule, width: 1.5),
+                                ),
+                              )
+                            : const BoxDecoration(),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final d in details.destinations)
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: CyberdeckSpacing.tight,
+                                ),
+                                child: d,
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    if (sideFooter != null)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          end: CyberdeckSpacing.regular,
+                        ),
+                        child: sideFooter!,
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final destinations = [
+      for (final d in this.destinations)
+        RawNavigationDestination(label: d.label, icon: d.icon),
+    ];
+    final branches = this.branches;
+    if (branches != null) {
+      return RawAdaptiveShell.branches(
+        modeForWidth: modeForWidth,
+        showNavigation: showNavigation,
+        hideBarOnPush: hideBarOnPush,
+        navigatorKeys: navigatorKeys,
+        stiffness: 1400,
+        destinations: destinations,
+        selectedIndex: selectedIndex,
+        onDestinationSelected: onDestinationSelected,
+        destinationBuilder: _destination,
+        navigationBuilder: _navigation,
+        branches: branches,
+      );
+    }
+    return RawAdaptiveShell(
+      modeForWidth: modeForWidth,
+      showNavigation: showNavigation,
+      stiffness: 1400,
+      destinations: destinations,
+      selectedIndex: selectedIndex,
+      onDestinationSelected: onDestinationSelected,
+      destinationBuilder: _destination,
+      navigationBuilder: _navigation,
+      body: Semantics(container: true, explicitChildNodes: true, child: body),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('destinations', destinations.length))
+      ..add(IntProperty('selectedIndex', selectedIndex));
+  }
+}
+
+// A place in the bar or the rail: its glyph in a 52 by 28 block, filled
+// with the fill ink when it is the current place, its name under it.
+class _BarItem extends StatelessWidget {
+  const _BarItem(this.d, this.states, this.current, {this.rail = false});
+
+  final CyberdeckDestination d;
+  final Set<WidgetState> states;
+  final bool current;
+  final bool rail;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    final hovered = states.contains(WidgetState.hovered);
+    final pressed = states.contains(WidgetState.pressed);
+    final clear = c.ground.withValues(alpha: 0);
+    final layered = RawStyleOf([d.style, theme.navigationStyle], states);
+    final (:border, :defaultCut) = deckCut(
+      theme,
+      RawCorner.small,
+      cut: 6,
+      corners: layered.corners,
+      shape: layered.shape,
+    );
+    final fill = current
+        ? c.fill
+        : pressed
+        ? c.ink.withValues(alpha: 0.16)
+        : hovered
+        ? c.ink.withValues(alpha: 0.09)
+        : clear;
+    return TapTargetPadding(
+      child: ConstrainedBox(
+        // Taller with large text: the name under the block never clips.
+        constraints: BoxConstraints(minHeight: rail ? 60 : 52),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (!rail)
+              SizedBox(
+                height: 6,
+                child: current
+                    ? CustomPaint(
+                        size: const Size(8, 6),
+                        painter: _TabDiamondPainter(
+                          filled: true,
+                          color: c.fillEdge,
+                        ),
+                      )
+                    : null,
+              ),
+            DeckPips(
+              shown: states.contains(WidgetState.focused),
+              color: c.focus,
+              border: border,
+              spec: DeckPipSpec.cut(defaultCut),
+              child: SizedBox(
+                width: 54,
+                height: 28,
+                child: DeckFace(
+                  border: border,
+                  fill: fill,
+                  edge: current ? c.fillEdge : clear,
+                  width: current && c.brightness == Brightness.light
+                      ? theme.stroke * 1.5
+                      : theme.stroke,
+                  foreground: current ? c.onFill : c.inkMuted,
+                  duration: CyberdeckMotion.of(context, CyberdeckMotion.state),
+                  builder: (context, fg) => CustomPaint(
+                    foregroundPainter: current
+                        ? DeckSideNotchesPainter(
+                            color: fg,
+                            depth: 2.5,
+                            height: 6,
+                            inset: 1,
+                          )
+                        : null,
+                    child: Center(child: Icon(d.icon, size: 20, color: fg)),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: CyberdeckSpacing.tight),
+            DefaultTextStyle(
+              style: deckLabelStyle(
+                context,
+                theme.textTheme.nav,
+              ).copyWith(color: current ? c.ink : c.inkMuted),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              child: deckCaps(context, Text(d.label)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// A place in the side column: a row 44 high, the current one a symmetric
+// 4-corner cut cartridge with paired inward notches and bus traces plugging
+// into both sidebar rails.
+class _SideItem extends StatelessWidget {
+  const _SideItem(this.d, this.states, this.current);
+
+  final CyberdeckDestination d;
+  final Set<WidgetState> states;
+  final bool current;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    final hovered = states.contains(WidgetState.hovered);
+    final pressed = states.contains(WidgetState.pressed);
+    final clear = c.ground.withValues(alpha: 0);
+    final layered = RawStyleOf([d.style, theme.navigationStyle], states);
+    final (:border, :defaultCut) = deckCut(
+      theme,
+      RawCorner.small,
+      corners: layered.corners,
+      shape: layered.shape,
+      own: const RawCorners.all(RawCorner.small),
+      cut: 8,
+    );
+    final fill = current
+        ? c.fill
+        : pressed
+        ? c.ink.withValues(alpha: 0.16)
+        : hovered
+        ? c.ink.withValues(alpha: 0.09)
+        : clear;
+    final dir = Directionality.of(context);
+    final showConnector = theme.effects.connectors && (current || hovered);
+    final traceInk = current
+        ? c.fillEdge
+        : (hovered ? deckRailColor(c) : c.ground.withValues(alpha: 0));
+    return CustomPaint(
+      foregroundPainter: showConnector
+          ? _NavBridgePainter(
+              color: traceInk,
+              direction: dir,
+              bridgeWidth: CyberdeckSpacing.regular,
+              startStubWidth: CyberdeckSpacing.small,
+            )
+          : null,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(
+          start: CyberdeckSpacing.small,
+          end: CyberdeckSpacing.regular,
+        ),
+        child: DeckPips(
+          shown: states.contains(WidgetState.focused),
+          color: c.focus,
+          border: border,
+          spec: DeckPipSpec.cut(defaultCut),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: DeckFace(
+              border: border,
+              fill: fill,
+              edge: current && c.brightness == Brightness.light
+                  ? c.fillEdge
+                  : clear,
+              width: current && c.brightness == Brightness.light
+                  ? theme.stroke * 1.5
+                  : 0,
+              foreground: current ? c.onFill : c.inkMuted,
+              duration: CyberdeckMotion.of(context, CyberdeckMotion.state),
+              builder: (context, fg) => CustomPaint(
+                foregroundPainter: current
+                    ? DeckSideNotchesPainter(
+                        color: fg,
+                        depth: 3.0,
+                        height: 7.0,
+                        inset: 1.5,
+                      )
+                    : null,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: CyberdeckSpacing.medium,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(d.icon, size: 20, color: fg),
+                      const SizedBox(width: CyberdeckSpacing.medium),
+                      Expanded(
+                        child: DefaultTextStyle(
+                          style: deckLabelStyle(
+                            context,
+                            theme.textTheme.tab,
+                          ).copyWith(color: current ? fg : c.ink),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          child: deckCaps(context, Text(d.label)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A page: its [topBar], its [body] inside the page margin (16 on a phone,
+/// 24 on a tablet, 32 on a desktop), capped at [maxWidth] on its start edge
+/// (pass `double.infinity` for a full-width dashboard or wide table),
+/// scrolling over a cached HUD coordinate grid, and a [footer] of buttons at
+/// its foot. On tablet and desktop, armored viewport corner brackets frame the
+/// region; on phone, cards and data frames carry the single bracket system so
+/// rows keep full width. When section headers, hero cards or data frames are
+/// mounted, a vertical bus spine appears along the start edge (suppressed
+/// automatically when none exist, or controlled via [showBus]).
+///
+/// ```dart
+/// CyberdeckScreen(topBar: const CyberdeckAppBar(title: 'Settings'), body: settings)
+/// ```
+class CyberdeckScreen extends StatefulWidget {
+  /// A page.
+  const CyberdeckScreen({
+    super.key,
+    required this.body,
+    this.topBar,
+    this.footer,
+    this.scroll = true,
+    this.showHudFrame = true,
+    this.showBus,
+    this.maxWidth = pageWidth,
+    this.scrollController,
+  });
+
+  /// The page's content.
+  final Widget body;
+
+  /// Its top bar.
+  final Widget? topBar;
+
+  /// Buttons at its foot (a form's Save).
+  final Widget? footer;
+
+  /// Whether the body scrolls.
+  final bool scroll;
+
+  /// Whether to paint the cached HUD coordinate grid, viewport corner brackets
+  /// (tablet/desktop), and start-edge bus scope around the content region.
+  final bool showHudFrame;
+
+  /// Whether to show the start-edge vertical bus spine and node taps.
+  /// When null (the default), shown automatically only when at least one
+  /// section header, hero card, or data frame is mounted on the screen.
+  final bool? showBus;
+
+  /// The widest the body stands; pass `double.infinity` for full viewport width.
+  final double maxWidth;
+
+  /// The body's scroll controller.
+  final ScrollController? scrollController;
+
+  /// The widest a page's content stands by default.
+  static const double pageWidth = 1040;
+
+  @override
+  State<CyberdeckScreen> createState() => _CyberdeckScreenState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('maxWidth', maxWidth, defaultValue: pageWidth))
+      ..add(FlagProperty('scroll', value: scroll, ifFalse: 'static'))
+      ..add(
+        FlagProperty(
+          'showHudFrame',
+          value: showHudFrame,
+          ifFalse: 'noHudFrame',
+        ),
+      )
+      ..add(DiagnosticsProperty<bool>('showBus', showBus, defaultValue: null));
+  }
+}
+
+class _CyberdeckScreenState extends State<CyberdeckScreen> {
+  final DeckBusRegistry _busRegistry = DeckBusRegistry();
+  final GlobalKey _busViewportKey = GlobalKey();
+
+  @override
+  void dispose() {
+    _busRegistry.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    final fx = theme.effects;
+    final media = MediaQuery.of(context);
+    final width = media.size.width;
+    final dir = Directionality.of(context);
+    final phone = width < CyberdeckMetrics.tabletWidth;
+    final margin = CyberdeckSpacing.pageMargin(width);
+    final busInset = phone
+        ? 4.0
+        : width < CyberdeckMetrics.desktopWidth
+        ? 8.0
+        : 10.0;
+    final showGrid = widget.showHudFrame && fx.grid != CyberdeckGrid.off;
+    final showBrackets = widget.showHudFrame && !phone && fx.frameBrackets;
+    final busAllowed =
+        widget.showHudFrame && fx.connectors && widget.showBus != false;
+    final frameVPad = showBrackets ? CyberdeckSpacing.regular : 0.0;
+    final bar = widget.topBar;
+    final foot = widget.footer;
+    final top = bar == null ? media.padding.top : 0.0;
+    final bottom = foot == null ? media.padding.bottom : 0.0;
+    final maxSpan = widget.maxWidth.isFinite
+        ? widget.maxWidth + 2 * margin
+        : double.infinity;
+    final Widget page = Padding(
+      padding: EdgeInsets.fromLTRB(
+        margin,
+        (frameVPad > 0
+                ? CyberdeckSpacing.tight
+                : (bar == null
+                      ? CyberdeckSpacing.large
+                      : CyberdeckSpacing.medium)) +
+            top,
+        margin,
+        (widget.scroll ? CyberdeckSpacing.huge : CyberdeckSpacing.large) +
+            bottom,
+      ),
+      child: widget.body,
+    );
+    final Widget column = maxSpan.isFinite
+        ? Align(
+            alignment: AlignmentDirectional.topStart,
+            heightFactor: widget.scroll ? 1 : null,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxSpan),
+              child: page,
+            ),
+          )
+        : page;
+    Widget content = widget.scroll
+        ? SingleChildScrollView(
+            controller: widget.scrollController,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            child: column,
+          )
+        : column;
+    if (widget.showHudFrame) {
+      final framedContent = frameVPad > 0
+          ? Padding(
+              padding: EdgeInsets.symmetric(vertical: frameVPad),
+              child: content,
+            )
+          : content;
+      final scopedContent = DeckScreenBusScope(
+        busOffset: margin - busInset,
+        busColor: c.fillEdge,
+        nodeColor: deckRailColor(c),
+        registry: _busRegistry,
+        enabled: busAllowed,
+        scopeKey: _busViewportKey,
+        startMargin: margin,
+        child: KeyedSubtree(key: _busViewportKey, child: framedContent),
+      );
+      if (showGrid || showBrackets || busAllowed) {
+        content = Stack(
+          fit: StackFit.expand,
+          children: [
+            if (showGrid)
+              Positioned.fill(
+                child: DeckCachedHudGrid(
+                  gridColor: fx.grid == CyberdeckGrid.faint
+                      ? deckGridLineColorFaint(c)
+                      : deckGridLineColor(c),
+                  nodeColor: deckGridNodeColor(c),
+                  openBayRuleColor: c.rule,
+                  openBayReticleColor: c.edge.withValues(alpha: 0.45),
+                  accentColor: c.fillEdge,
+                  direction: dir,
+                  cell: phone ? 40 : 48,
+                  contentSpan: maxSpan,
+                  showNodes: fx.grid == CyberdeckGrid.on,
+                  showOpenBay: fx.grid == CyberdeckGrid.on,
+                  showRuler: fx.rulerTicks,
+                ),
+              ),
+            scopedContent,
+            if (showBrackets || busAllowed)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      painter: DeckViewportFramePainter(
+                        bracketColor: c.fillEdge,
+                        busColor: c.fillEdge.withValues(alpha: 0.42),
+                        ruleColor: c.rule,
+                        tickColor: c.edge.withValues(alpha: 0.55),
+                        direction: dir,
+                        busInset: busInset,
+                        bracketArm: phone ? 16 : 20,
+                        showBrackets: showBrackets,
+                        showBusOverride: fx.connectors ? widget.showBus : false,
+                        registry: _busRegistry,
+                        showTicks: fx.rulerTicks,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      } else {
+        content = scopedContent;
+      }
+    }
+    return ColoredBox(
+      color: c.ground,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ?bar,
+            Expanded(child: content),
+            if (foot != null)
+              RawToasterKeepClear(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: c.surface,
+                    border: Border(
+                      top: BorderSide(
+                        color: c.rule,
+                        width: CyberdeckMetrics.ruleWidth,
+                      ),
+                    ),
+                  ),
+                  child: Align(
+                    alignment: AlignmentDirectional.topStart,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: maxSpan),
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          margin,
+                          CyberdeckSpacing.medium,
+                          margin,
+                          CyberdeckSpacing.medium + media.padding.bottom,
+                        ),
+                        child: width >= CyberdeckMetrics.tabletWidth
+                            ? Align(
+                                alignment: AlignmentDirectional.centerEnd,
+                                child: foot,
+                              )
+                            : foot,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Tabs on a 2 px rule of the fill ink, the chosen one a block of the fill
+/// ink with its top corners cut, sliding to a new tab in 110 ms. One Tab
+/// stop; the arrows choose. Built on ui_core's `RawTabBar`. Reads
+/// [CyberdeckThemeData.tabBarStyle] (`fill` for the block and the rule).
+///
+/// ```dart
+/// CyberdeckTabBar(tabs: const ['Reading', 'To read', 'Done'], selectedIndex: tab, onChanged: (i) => setState(() => tab = i))
+/// ```
+class CyberdeckTabBar extends StatefulWidget {
+  /// Tabs reading [tabs].
+  const CyberdeckTabBar({
+    super.key,
+    required this.tabs,
+    required this.selectedIndex,
+    required this.onChanged,
+    this.semanticLabel,
+    this.style,
+  });
+
+  /// The tabs' names.
+  final List<String> tabs;
+
+  /// The chosen tab.
+  final int selectedIndex;
+
+  /// Called with the tab chosen; null turns the tabs off.
+  final ValueChanged<int>? onChanged;
+
+  /// The tab bar's name, for a screen reader.
+  final String? semanticLabel;
+
+  /// Overrides, over [CyberdeckThemeData.tabBarStyle].
+  final CyberdeckStyle? style;
+
+  @override
+  State<CyberdeckTabBar> createState() => _CyberdeckTabBarState();
+}
+
+class _CyberdeckTabBarState extends State<CyberdeckTabBar>
+    with SingleTickerProviderStateMixin {
+  late RawTabController _controller = _make();
+  bool _canScrollStart = false;
+  bool _canScrollEnd = false;
+
+  RawTabController _make() =>
+      RawTabController(length: widget.tabs.length, vsync: this, stiffness: 1400)
+        ..index = widget.selectedIndex.clamp(0, widget.tabs.length - 1);
+
+  void _updateScrollCues(ScrollMetrics metrics) {
+    final before = metrics.extentBefore > 2;
+    final after = metrics.extentAfter > 2;
+    if (before != _canScrollStart || after != _canScrollEnd) {
+      setState(() {
+        _canScrollStart = before;
+        _canScrollEnd = after;
+      });
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_changed);
+  }
+
+  void _changed() {
+    if (_controller.index != widget.selectedIndex) {
+      widget.onChanged?.call(_controller.index);
+    }
+  }
+
+  @override
+  void didUpdateWidget(CyberdeckTabBar old) {
+    super.didUpdateWidget(old);
+    if (old.tabs.length != widget.tabs.length) {
+      _controller
+        ..removeListener(_changed)
+        ..dispose();
+      _controller = _make()..addListener(_changed);
+    } else if (_controller.index != widget.selectedIndex) {
+      if (CyberdeckMotion.of(context, CyberdeckMotion.strip) == Duration.zero) {
+        _controller.index = widget.selectedIndex;
+      } else {
+        _controller.animateTo(widget.selectedIndex);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller
+      ..removeListener(_changed)
+      ..dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    final layered = RawStyleOf([widget.style, theme.tabBarStyle], const {});
+    final night = c.brightness == Brightness.dark;
+    final rule = layered.fill ?? (night ? c.fill : c.fillEdge);
+    final enabled = widget.onChanged != null;
+    final dir = Directionality.of(context);
+    final rtl = dir == TextDirection.rtl;
+    Widget cue({required bool end}) => PositionedDirectional(
+      top: 0,
+      bottom: 0,
+      start: end ? null : 0,
+      end: end ? 0 : null,
+      child: IgnorePointer(
+        child: Container(
+          key: end ? const ValueKey('deck_tab_scroll_end_cue') : null,
+          width: 44,
+          padding: EdgeInsetsDirectional.only(
+            start: end ? 0 : CyberdeckSpacing.tight,
+            end: end ? CyberdeckSpacing.tight : 0,
+          ),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: (end != rtl)
+                  ? Alignment.centerLeft
+                  : Alignment.centerRight,
+              end: (end != rtl) ? Alignment.centerRight : Alignment.centerLeft,
+              stops: const [0.0, 0.52, 1.0],
+              colors: [c.ground.withValues(alpha: 0), c.ground, c.ground],
+            ),
+          ),
+          alignment: end
+              ? AlignmentDirectional.centerEnd
+              : AlignmentDirectional.centerStart,
+          child: Icon(
+            (end != rtl) ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
+            size: 16,
+            color: c.fillEdge,
+          ),
+        ),
+      ),
+    );
+    return CustomPaint(
+      foregroundPainter: DeckRuleTrackPainter(
+        color: rule,
+        subColor: c.edge.withValues(alpha: 0.55),
+        direction: dir,
+        ruleWidth: CyberdeckMetrics.ruleWidth,
+        showTicks: theme.effects.rulerTicks,
+        endDiamond: theme.effects.rulerTicks,
+      ),
+      child: Padding(
+        // Keep the rule well clear below the tab focus marks.
+        padding: const EdgeInsets.only(
+          bottom: CyberdeckMetrics.ruleWidth + CyberdeckSpacing.small,
+        ),
+        child: Stack(
+          alignment: AlignmentDirectional.centerStart,
+          children: [
+            NotificationListener<ScrollMetricsNotification>(
+              onNotification: (n) {
+                if (n.metrics.axis == Axis.horizontal) {
+                  _updateScrollCues(n.metrics);
+                }
+                return false;
+              },
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (n) {
+                  if (n.metrics.axis == Axis.horizontal) {
+                    _updateScrollCues(n.metrics);
+                  }
+                  return false;
+                },
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  heightFactor: 1,
+                  child: RawTabBar(
+                    controller: _controller,
+                    semanticLabel: widget.semanticLabel,
+                    isScrollable: true,
+                    tabs: [
+                      for (final t in widget.tabs)
+                        RawTab(label: t, enabled: enabled),
+                    ],
+                    tabBuilder: (context, tab, details) {
+                      final gap = DeckPipSpec.tab.gap;
+                      return Padding(
+                        padding: EdgeInsetsDirectional.fromSTEB(
+                          details.index == 0 ? gap.dx : 0,
+                          gap.dy,
+                          details.index == details.count - 1
+                              ? gap.dx
+                              : CyberdeckSpacing.medium,
+                          gap.dy,
+                        ),
+                        child: CyberdeckTabFace(
+                          label: tab.label,
+                          states: details.states,
+                          selected: details.index == _controller.index,
+                          style: widget.style,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+            if (_canScrollStart) cue(end: false),
+            if (_canScrollEnd) cue(end: true),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One tab's face in [states], chosen when [selected]: its [label] in
+/// condensed capitals, the chosen one a block of the fill ink with its top
+/// corners cut. For a strip of tabs of your own; [CyberdeckTabBar] draws
+/// its tabs with it.
+///
+/// ```dart
+/// CyberdeckTabFace(label: 'Notes', states: states, selected: true)
+/// ```
+class CyberdeckTabFace extends StatelessWidget {
+  /// A tab reading [label].
+  const CyberdeckTabFace({
+    super.key,
+    required this.label,
+    required this.states,
+    this.selected = false,
+    this.style,
+  });
+
+  /// The tab's name.
+  final String label;
+
+  /// The states it is drawn in.
+  final Set<WidgetState> states;
+
+  /// Whether it is the chosen tab.
+  final bool selected;
+
+  /// Overrides, over [CyberdeckThemeData.tabBarStyle].
+  final CyberdeckStyle? style;
+
+  static const _tabCorners = RawCorners.only(
+    topStart: RawCorner.small,
+    topEnd: RawCorner.small,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    final layered = RawStyleOf([style, theme.tabBarStyle], states);
+    final border = deckCut(
+      theme,
+      RawCorner.small,
+      cut: 6,
+      own: _tabCorners,
+      corners: layered.corners,
+      shape: layered.shape,
+    ).border;
+    final off = states.contains(WidgetState.disabled);
+    final hovered = states.contains(WidgetState.hovered);
+    final pressed = states.contains(WidgetState.pressed);
+    final block = layered.fill ?? c.fill;
+    final fg = off
+        ? c.inkFaint
+        : selected
+        ? c.onFill
+        : pressed
+        ? c.lineInk
+        : hovered
+        ? c.ink
+        : c.inkMuted;
+    final night = c.brightness == Brightness.dark;
+    return DeckPips(
+      shown: states.contains(WidgetState.focused),
+      color: c.focus,
+      border: border,
+      spec: DeckPipSpec.tab,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          minHeight: CyberdeckMetrics.tabHeight,
+        ),
+        child: DeckFace(
+          border: border,
+          fill: selected
+              ? (off ? c.disabled : block)
+              : (hovered ? c.surface : c.ink.withValues(alpha: 0)),
+          edge: selected
+              ? (night ? c.ink.withValues(alpha: 0) : c.fillEdge)
+              : (hovered ? c.line : c.edge),
+          width: selected ? (night ? 0 : theme.stroke * 1.5) : theme.stroke,
+          foreground: fg,
+          duration: CyberdeckMotion.of(context, CyberdeckMotion.strip),
+          builder: (context, fg) => Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: CyberdeckSpacing.medium,
+              vertical: CyberdeckSpacing.small,
+            ),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: DeckLabel(
+                color: fg,
+                style: theme.textTheme.tab,
+                icon: ExcludeSemantics(
+                  child: CustomPaint(
+                    size: const Size.square(6),
+                    painter: _TabDiamondPainter(
+                      filled: selected,
+                      color: selected ? fg : (hovered ? c.line : c.edge),
+                    ),
+                  ),
+                ),
+                gap: 6,
+                child: Text(label),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MastheadBarPainter extends CustomPainter {
+  const _MastheadBarPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const cut = 2.0;
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, cut)
+        ..lineTo(cut, 0)
+        ..lineTo(size.width - cut, 0)
+        ..lineTo(size.width, cut)
+        ..lineTo(size.width, size.height - cut)
+        ..lineTo(size.width - cut, size.height)
+        ..lineTo(cut, size.height)
+        ..lineTo(0, size.height - cut)
+        ..close(),
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_MastheadBarPainter old) => old.color != color;
+}
+
+class _SidebarRailPainter extends CustomPainter {
+  const _SidebarRailPainter({
+    required this.ruleColor,
+    required this.tickColor,
+    required this.accentColor,
+    required this.direction,
+    this.showTicks = true,
+    this.showBrackets = true,
+  });
+
+  final Color ruleColor;
+  final Color tickColor;
+  final Color accentColor;
+  final TextDirection direction;
+  final bool showTicks;
+  final bool showBrackets;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rtl = direction == TextDirection.rtl;
+    final x = rtl ? 0.5 : size.width - 0.5;
+    canvas.drawLine(
+      Offset(x, 0),
+      Offset(x, size.height),
+      Paint()
+        ..color = ruleColor
+        ..strokeWidth = 1.5,
+    );
+    if (showTicks) {
+      final tickPaint = Paint()..color = tickColor;
+      for (var y = 24.0; y < size.height - 24; y += 28) {
+        canvas.drawRect(
+          Rect.fromLTWH(rtl ? 1.5 : size.width - 5.5, y, 4, 1),
+          tickPaint,
+        );
+      }
+    }
+    if (!showBrackets) return;
+    // Bottom-start armored corner bracket + calibrated footer datum line
+    final bp = Paint()
+      ..color = accentColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.square;
+    final sx = rtl ? size.width - 8 : 8.0;
+    final b = size.height - 8;
+    if (!rtl) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(sx, b - 14)
+          ..lineTo(sx, b)
+          ..lineTo(sx + 14, b),
+        bp,
+      );
+    } else {
+      canvas.drawPath(
+        Path()
+          ..moveTo(sx, b - 14)
+          ..lineTo(sx, b)
+          ..lineTo(sx - 14, b),
+        bp,
+      );
+    }
+    if (size.width > 80) {
+      canvas.drawRect(
+        Rect.fromLTRB(16, size.height - 26, size.width - 16, size.height - 25),
+        Paint()..color = ruleColor,
+      );
+      drawDeckDiamond(
+        canvas,
+        Offset(rtl ? 16 : size.width - 16, size.height - 25.5),
+        2.8,
+        Paint()..color = accentColor,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SidebarRailPainter old) =>
+      old.ruleColor != ruleColor ||
+      old.tickColor != tickColor ||
+      old.accentColor != accentColor ||
+      old.direction != direction ||
+      old.showTicks != showTicks ||
+      old.showBrackets != showBrackets;
+}
+
+class _DockTopRailPainter extends CustomPainter {
+  const _DockTopRailPainter({
+    required this.ruleColor,
+    required this.accentColor,
+    required this.partnerColor,
+    this.showAccents = true,
+  });
+
+  final Color ruleColor;
+  final Color accentColor;
+  final Color partnerColor;
+  final bool showAccents;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, size.width, CyberdeckMetrics.ruleWidth),
+      Paint()..color = ruleColor,
+    );
+    if (!showAccents) return;
+    // Symmetric outer corner accent bars + end diamonds anchoring the dock
+    final barW = size.width < 320 ? 20.0 : 32.0;
+    final ap = Paint()..color = accentColor;
+    canvas
+      ..drawRect(Rect.fromLTWH(0, 0, barW, 3), ap)
+      ..drawRect(Rect.fromLTWH(size.width - barW, 0, barW, 3), ap);
+    final dp = Paint()..color = partnerColor;
+    drawDeckDiamond(canvas, Offset(barW + 7, 1.5), 2.5, dp);
+    drawDeckDiamond(canvas, Offset(size.width - barW - 7, 1.5), 2.5, dp);
+  }
+
+  @override
+  bool shouldRepaint(_DockTopRailPainter old) =>
+      old.ruleColor != ruleColor ||
+      old.accentColor != accentColor ||
+      old.partnerColor != partnerColor ||
+      old.showAccents != showAccents;
+}
+
+class _NavBridgePainter extends CustomPainter {
+  const _NavBridgePainter({
+    required this.color,
+    required this.direction,
+    required this.bridgeWidth,
+    this.startStubWidth = 0,
+  });
+
+  final Color color;
+  final TextDirection direction;
+  final double bridgeWidth;
+  final double startStubWidth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (color.a == 0) return;
+    final rtl = direction == TextDirection.rtl;
+    final cy = size.height / 2;
+    final startX = rtl ? bridgeWidth : size.width - bridgeWidth;
+    final edgeX = rtl ? 0.0 : size.width;
+    // Clean straight connecting trace from the selected plate's notch flush
+    // into the sidebar/page frame edge (no junction dot).
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 2
+      ..style = PaintingStyle.stroke;
+    canvas.drawLine(Offset(startX, cy), Offset(edgeX, cy), paint);
+    if (startStubWidth > 0) {
+      final stubA = rtl ? size.width : 0.0;
+      final stubB = rtl ? size.width - startStubWidth : startStubWidth;
+      canvas.drawLine(Offset(stubA, cy), Offset(stubB, cy), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_NavBridgePainter old) =>
+      old.color != color ||
+      old.direction != direction ||
+      old.bridgeWidth != bridgeWidth ||
+      old.startStubWidth != startStubWidth;
+}
+
+class _TabDiamondPainter extends CustomPainter {
+  const _TabDiamondPainter({required this.filled, required this.color});
+
+  final bool filled;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    drawDeckDiamond(
+      canvas,
+      Offset(size.width / 2, size.height / 2),
+      filled ? 2.8 : 2.5,
+      Paint()
+        ..color = color
+        ..style = filled ? PaintingStyle.fill : PaintingStyle.stroke
+        ..strokeWidth = 1.4,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_TabDiamondPainter old) =>
+      old.filled != filled || old.color != color;
+}

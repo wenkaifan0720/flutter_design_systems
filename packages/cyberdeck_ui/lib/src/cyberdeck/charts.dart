@@ -1,0 +1,742 @@
+/// Cyberdeck's data charts built on ui_core's [RawChart] and [RawPieChart]:
+/// [CyberdeckLineChart], [CyberdeckBarChart], [CyberdeckAreaChart],
+/// [CyberdeckDonutChart], and [CyberdeckSparkline].
+library;
+
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import 'internal/cut.dart';
+import 'theme.dart';
+
+List<Color> _seriesPalette(CyberdeckColors c) => [
+  c.brightness == Brightness.dark ? c.fill : c.fillEdge,
+  c.lineInk,
+  c.mark,
+  c.info,
+  c.success,
+];
+
+/// A crisp polygonal line chart on ui_core's [RawChart] with diamond point
+/// markers and ruled grid lines.
+///
+/// ```dart
+/// const CyberdeckLineChart(semanticLabel: 'Books read', series: [RawChartSeries(label: '2026', points: [RawChartPoint(0, 2), RawChartPoint(1, 5)])])
+/// ```
+class CyberdeckLineChart extends StatelessWidget {
+  /// A line chart plotting [series].
+  const CyberdeckLineChart({
+    super.key,
+    required this.series,
+    required this.semanticLabel,
+    this.height = 180,
+    this.categories,
+    this.style,
+  });
+
+  /// Series to plot.
+  final List<RawChartSeries> series;
+
+  /// Screen-reader summary label.
+  final String semanticLabel;
+
+  /// Chart canvas height in logical pixels.
+  final double height;
+
+  /// Optional category labels along the x-axis.
+  final List<String>? categories;
+
+  /// Overrides, over [CyberdeckThemeData.cardStyle].
+  final CyberdeckStyle? style;
+
+  @override
+  Widget build(BuildContext context) => _DeckCartesianChart(
+    series: series,
+    semanticLabel: semanticLabel,
+    height: height,
+    categories: categories,
+    mode: _ChartMode.line,
+    style: style,
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(IntProperty('series', series.length));
+  }
+}
+
+/// A flat bar chart on ui_core's [RawChart] using Cyberdeck's palette inks.
+///
+/// ```dart
+/// const CyberdeckBarChart(semanticLabel: 'Pages per month', series: [RawChartSeries(label: 'Pages', points: [RawChartPoint(0, 120), RawChartPoint(1, 240)])])
+/// ```
+class CyberdeckBarChart extends StatelessWidget {
+  /// A bar chart plotting [series].
+  const CyberdeckBarChart({
+    super.key,
+    required this.series,
+    required this.semanticLabel,
+    this.height = 180,
+    this.categories,
+    this.style,
+  });
+
+  /// Series to plot.
+  final List<RawChartSeries> series;
+
+  /// Screen-reader summary label.
+  final String semanticLabel;
+
+  /// Chart canvas height in logical pixels.
+  final double height;
+
+  /// Optional category labels along the x-axis.
+  final List<String>? categories;
+
+  /// Overrides, over [CyberdeckThemeData.cardStyle].
+  final CyberdeckStyle? style;
+
+  @override
+  Widget build(BuildContext context) => _DeckCartesianChart(
+    series: series,
+    semanticLabel: semanticLabel,
+    height: height,
+    categories: categories,
+    mode: _ChartMode.bar,
+    style: style,
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(IntProperty('series', series.length));
+  }
+}
+
+/// A flat filled area chart on ui_core's [RawChart].
+///
+/// ```dart
+/// const CyberdeckAreaChart(semanticLabel: 'Reading pace', series: [RawChartSeries(label: 'Hours', points: [RawChartPoint(0, 3), RawChartPoint(1, 6)])])
+/// ```
+class CyberdeckAreaChart extends StatelessWidget {
+  /// An area chart plotting [series].
+  const CyberdeckAreaChart({
+    super.key,
+    required this.series,
+    required this.semanticLabel,
+    this.height = 180,
+    this.categories,
+    this.style,
+  });
+
+  /// Series to plot.
+  final List<RawChartSeries> series;
+
+  /// Screen-reader summary label.
+  final String semanticLabel;
+
+  /// Chart canvas height in logical pixels.
+  final double height;
+
+  /// Optional category labels along the x-axis.
+  final List<String>? categories;
+
+  /// Overrides, over [CyberdeckThemeData.cardStyle].
+  final CyberdeckStyle? style;
+
+  @override
+  Widget build(BuildContext context) => _DeckCartesianChart(
+    series: series,
+    semanticLabel: semanticLabel,
+    height: height,
+    categories: categories,
+    mode: _ChartMode.area,
+    style: style,
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(IntProperty('series', series.length));
+  }
+}
+
+/// A compact inline telemetry sparkline on ui_core's [RawChart].
+///
+/// ```dart
+/// const CyberdeckSparkline(semanticLabel: 'Weekly activity', values: [2, 5, 3, 7, 6])
+/// ```
+class CyberdeckSparkline extends StatelessWidget {
+  /// A sparkline plotting [values].
+  const CyberdeckSparkline({
+    super.key,
+    required this.values,
+    required this.semanticLabel,
+    this.width = 120,
+    this.height = 36,
+    this.color,
+  });
+
+  /// Sequential numeric values.
+  final List<double> values;
+
+  /// Screen-reader summary label.
+  final String semanticLabel;
+
+  /// Width in logical pixels.
+  final double width;
+
+  /// Height in logical pixels.
+  final double height;
+
+  /// Optional stroke color override.
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    final ink =
+        color ?? (c.brightness == Brightness.dark ? c.fill : c.fillEdge);
+    final series = [
+      RawChartSeries(
+        label: semanticLabel,
+        points: [
+          for (var i = 0; i < values.length; i++)
+            RawChartPoint(i.toDouble(), values[i]),
+        ],
+      ),
+    ];
+    return SizedBox(
+      width: width,
+      height: height,
+      child: RawChart(
+        series: series,
+        semanticLabel: semanticLabel,
+        padding: const EdgeInsets.all(CyberdeckSpacing.tight),
+        builder: (context, details) => CustomPaint(
+          size: details.size,
+          painter: _SparklinePainter(details: details, color: ink),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(IntProperty('values', values.length));
+  }
+}
+
+/// A flat segmented donut chart on ui_core's [RawPieChart] with a crisp mono
+/// center total and palette inks.
+///
+/// ```dart
+/// const CyberdeckDonutChart(semanticLabel: 'Shelf breakdown', slices: [RawPieSlice(label: 'Finished', value: 12), RawPieSlice(label: 'Reading', value: 5)])
+/// ```
+class CyberdeckDonutChart extends StatelessWidget {
+  /// A donut chart displaying [slices].
+  const CyberdeckDonutChart({
+    super.key,
+    required this.slices,
+    required this.semanticLabel,
+    this.size = 160,
+    this.holeRadius = 0.56,
+    this.centerLabel,
+    this.showLegend = true,
+    this.style,
+  });
+
+  /// Data slices.
+  final List<RawPieSlice> slices;
+
+  /// Screen-reader summary label.
+  final String semanticLabel;
+
+  /// Outer chart square dimension.
+  final double size;
+
+  /// Inner hole radius fraction (`0` for solid pie, `0.56` default donut).
+  final double holeRadius;
+
+  /// Optional center mono readout; defaults to the total value.
+  final String? centerLabel;
+
+  /// Whether to show the slice legend alongside the donut.
+  final bool showLegend;
+
+  /// Overrides, over [CyberdeckThemeData.cardStyle].
+  final CyberdeckStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    final inks = _seriesPalette(c);
+    final total = slices.fold<double>(0, (sum, s) => sum + s.value);
+    final readout =
+        centerLabel ??
+        (total == total.roundToDouble()
+            ? total.round().toString()
+            : total.toStringAsFixed(1));
+    final donut = SizedBox.square(
+      dimension: size,
+      child: RawPieChart(
+        slices: slices,
+        semanticLabel: semanticLabel,
+        holeRadius: holeRadius,
+        padding: const EdgeInsets.all(CyberdeckSpacing.small),
+        builder: (context, details) {
+          final active = details.active;
+          final label = active != null && active < details.slices.length
+              ? details.slices[active].label.toUpperCase()
+              : readout;
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              CustomPaint(
+                size: details.size,
+                painter: _DonutPainter(
+                  details: details,
+                  inks: inks,
+                  ground: c.surface,
+                  edge: c.edge,
+                ),
+              ),
+              if (holeRadius > 0.35)
+                Text(
+                  label,
+                  style: theme.textTheme.mono.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: c.ink,
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+    if (!showLegend) return donut;
+    return Wrap(
+      spacing: CyberdeckSpacing.regular,
+      runSpacing: CyberdeckSpacing.small,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        donut,
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final (i, slice) in slices.indexed)
+              Padding(
+                padding: EdgeInsets.only(
+                  bottom: i + 1 < slices.length ? CyberdeckSpacing.tight : 0,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: inks[i % inks.length],
+                        border: Border.all(color: c.edge),
+                      ),
+                    ),
+                    const SizedBox(width: CyberdeckSpacing.small),
+                    Text(
+                      '${slice.label.toUpperCase()}  '
+                      '${slice.value == slice.value.roundToDouble() ? slice.value.round() : slice.value.toStringAsFixed(1)}',
+                      style: theme.textTheme.mono.copyWith(
+                        fontSize: 12,
+                        color: c.ink,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(IntProperty('slices', slices.length));
+  }
+}
+
+enum _ChartMode { line, bar, area }
+
+class _DeckCartesianChart extends StatelessWidget {
+  const _DeckCartesianChart({
+    required this.series,
+    required this.semanticLabel,
+    required this.height,
+    required this.categories,
+    required this.mode,
+    this.style,
+  });
+
+  final List<RawChartSeries> series;
+  final String semanticLabel;
+  final double height;
+  final List<String>? categories;
+  final _ChartMode mode;
+  final CyberdeckStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    final layered = RawStyleOf([style, theme.cardStyle], const {});
+    final border = deckBorder(
+      theme,
+      RawCorner.medium,
+      corners: layered.corners,
+      shape: layered.shape,
+    );
+    final inks = _seriesPalette(c);
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: layered.fill ?? c.surface,
+        shape: border.copyWith(
+          side: BorderSide(color: layered.edge ?? c.rule, width: theme.stroke),
+        ),
+      ),
+      child: SizedBox(
+        height: height,
+        child: RawChart(
+          series: series,
+          semanticLabel: semanticLabel,
+          xAxis: categories != null ? RawChartXAxis.band : RawChartXAxis.linear,
+          categories: categories,
+          padding: const EdgeInsets.fromLTRB(
+            44,
+            CyberdeckSpacing.regular,
+            CyberdeckSpacing.regular,
+            28,
+          ),
+          builder: (context, details) => CustomPaint(
+            size: details.size,
+            painter: _CartesianPainter(
+              details: details,
+              inks: inks,
+              ruleColor: c.rule,
+              axisColor: c.edge,
+              labelStyle: theme.textTheme.mono.copyWith(
+                fontSize: 11,
+                color: c.inkMuted,
+              ),
+              categories: categories,
+              mode: mode,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CartesianPainter extends CustomPainter {
+  const _CartesianPainter({
+    required this.details,
+    required this.inks,
+    required this.ruleColor,
+    required this.axisColor,
+    required this.labelStyle,
+    required this.categories,
+    required this.mode,
+  });
+
+  final RawChartDetails details;
+  final List<Color> inks;
+  final Color ruleColor;
+  final Color axisColor;
+  final TextStyle labelStyle;
+  final List<String>? categories;
+  final _ChartMode mode;
+
+  void _drawLabel(
+    Canvas canvas,
+    String text,
+    Offset anchor, {
+    bool rightAlign = false,
+    bool centerX = false,
+    bool centerY = false,
+  }) {
+    final tp = TextPainter(
+      text: TextSpan(text: text, style: labelStyle),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+    )..layout();
+    try {
+      final dx = rightAlign
+          ? anchor.dx - tp.width
+          : (centerX ? anchor.dx - tp.width / 2 : anchor.dx);
+      final dy = centerY ? anchor.dy - tp.height / 2 : anchor.dy;
+      tp.paint(canvas, Offset(dx, dy));
+    } finally {
+      tp.dispose();
+    }
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final area = details.plotArea;
+    if (area.isEmpty) return;
+    final gridPaint = Paint()
+      ..color = ruleColor
+      ..strokeWidth = 1;
+    final axisPaint = Paint()
+      ..color = axisColor
+      ..strokeWidth = 1.5;
+
+    for (final tick in details.yTicks) {
+      final y = details.y.map(tick.value);
+      canvas.drawLine(Offset(area.left, y), Offset(area.right, y), gridPaint);
+      _drawLabel(
+        canvas,
+        tick.label,
+        Offset(area.left - 6, y),
+        rightAlign: true,
+        centerY: true,
+      );
+    }
+    canvas.drawLine(
+      Offset(area.left, area.bottom),
+      Offset(area.right, area.bottom),
+      axisPaint,
+    );
+    canvas.drawLine(
+      Offset(area.left, area.top),
+      Offset(area.left, area.bottom),
+      axisPaint,
+    );
+
+    if (mode == _ChartMode.bar) {
+      final sCount = math.max(1, details.series.length);
+      final pCount = details.series.isEmpty
+          ? 1
+          : math.max(1, details.series.first.points.length);
+      final slotW = area.width / pCount;
+      final barW = ((slotW * 0.62) / sCount).clamp(4.0, 28.0);
+      for (var i = 0; i < pCount; i++) {
+        final cx = area.left + slotW * (i + 0.5);
+        final cat = categories != null && i < categories!.length
+            ? categories![i]
+            : (i < details.xTicks.length
+                  ? details.xTicks[i].label
+                  : '${i + 1}');
+        _drawLabel(canvas, cat, Offset(cx, area.bottom + 6), centerX: true);
+      }
+      for (var s = 0; s < details.series.length; s++) {
+        final paint = Paint()..color = inks[s % inks.length];
+        final pts = details.series[s].points;
+        for (var i = 0; i < pts.length; i++) {
+          final yVal = pts[i].y;
+          if (yVal == null) continue;
+          final cx = area.left + slotW * (i + 0.5);
+          final left = cx - (barW * sCount) / 2 + s * barW;
+          final top = details.y.map(yVal);
+          canvas.drawRect(
+            Rect.fromLTRB(left, top, left + barW - 2, area.bottom),
+            paint,
+          );
+        }
+      }
+      return;
+    }
+
+    // Inset line/area points by 8 px from the Y-axis and right border so
+    // diamond markers never overlap the vertical axis stroke.
+    const xPad = 8.0;
+    final usableW = math.max(1.0, area.width - xPad * 2);
+    double mapX(double x) {
+      final frac = area.width <= 0
+          ? 0.0
+          : ((details.x.map(x) - area.left) / area.width).clamp(0.0, 1.0);
+      return area.left + xPad + frac * usableW;
+    }
+
+    if (categories != null && categories!.isNotEmpty) {
+      for (var i = 0; i < categories!.length; i++) {
+        final cx = mapX(i.toDouble());
+        _drawLabel(
+          canvas,
+          categories![i],
+          Offset(cx, area.bottom + 6),
+          centerX: true,
+        );
+      }
+    } else {
+      for (final tick in details.xTicks) {
+        _drawLabel(
+          canvas,
+          tick.label,
+          Offset(mapX(tick.value), area.bottom + 6),
+          centerX: true,
+        );
+      }
+    }
+
+    for (var s = 0; s < details.series.length; s++) {
+      final color = inks[s % inks.length];
+      final pts = details.series[s].points;
+      final path = Path();
+      final fillPath = Path();
+      Offset? first;
+      Offset? last;
+      for (final p in pts) {
+        if (p.y == null) continue;
+        final pos = Offset(mapX(p.x), details.y.map(p.y!));
+        if (first == null) {
+          first = pos;
+          path.moveTo(pos.dx, pos.dy);
+          fillPath.moveTo(pos.dx, area.bottom);
+          fillPath.lineTo(pos.dx, pos.dy);
+        } else {
+          path.lineTo(pos.dx, pos.dy);
+          fillPath.lineTo(pos.dx, pos.dy);
+        }
+        last = pos;
+      }
+      if (first != null && last != null && mode == _ChartMode.area) {
+        fillPath
+          ..lineTo(last.dx, area.bottom)
+          ..close();
+        canvas.drawPath(
+          fillPath,
+          Paint()..color = color.withValues(alpha: 0.18),
+        );
+      }
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.0,
+      );
+      final marker = Paint()..color = color;
+      for (var i = 0; i < pts.length; i++) {
+        if (pts[i].y == null) continue;
+        final pos = Offset(mapX(pts[i].x), details.y.map(pts[i].y!));
+        final active =
+            details.active?.series == s && details.active?.index == i;
+        drawDeckDiamond(canvas, pos, active ? 5.0 : 3.2, marker);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CartesianPainter old) =>
+      old.details != details || old.mode != mode;
+}
+
+class _SparklinePainter extends CustomPainter {
+  const _SparklinePainter({required this.details, required this.color});
+
+  final RawChartDetails details;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (details.series.isEmpty) return;
+    final pts = details.series.first.points;
+    final path = Path();
+    var started = false;
+    Offset? last;
+    for (final p in pts) {
+      if (p.y == null) continue;
+      final pos = Offset(details.x.map(p.x), details.y.map(p.y!));
+      if (!started) {
+        path.moveTo(pos.dx, pos.dy);
+        started = true;
+      } else {
+        path.lineTo(pos.dx, pos.dy);
+      }
+      last = pos;
+    }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.75,
+    );
+    if (last != null) {
+      drawDeckDiamond(canvas, last, 3.0, Paint()..color = color);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SparklinePainter old) =>
+      old.details != details || old.color != color;
+}
+
+class _DonutPainter extends CustomPainter {
+  const _DonutPainter({
+    required this.details,
+    required this.inks,
+    required this.ground,
+    required this.edge,
+  });
+
+  final RawPieChartDetails details;
+  final List<Color> inks;
+  final Color ground;
+  final Color edge;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final outer = Rect.fromCircle(
+      center: details.centre,
+      radius: details.radius,
+    );
+    final gapPaint = Paint()
+      ..color = ground
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0;
+    for (var i = 0; i < details.slices.length; i++) {
+      final s = details.slices[i];
+      final paint = Paint()..color = inks[i % inks.length];
+      canvas.drawArc(outer, s.startAngle, s.sweepAngle, true, paint);
+      canvas.drawArc(outer, s.startAngle, s.sweepAngle, true, gapPaint);
+    }
+    if (details.holeRadius > 0) {
+      canvas.drawCircle(
+        details.centre,
+        details.holeRadius,
+        Paint()..color = ground,
+      );
+      canvas.drawCircle(
+        details.centre,
+        details.holeRadius,
+        Paint()
+          ..color = edge
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.0,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DonutPainter old) => old.details != details;
+}
