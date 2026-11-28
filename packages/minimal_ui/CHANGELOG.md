@@ -1,3 +1,9 @@
+## 0.9.1
+
+- **Glyphs on the first frame**: `minimalLoadFonts()` loads Lucide's glyphs with Geist and Geist Mono: its 300 cut, which every preset's glyphs are re-cut onto, and its own face. On the web the glyphs drew as empty boxes until the font arrived.
+- **The host** takes `density:`, the density of both appearances at every window width: `MinimalHost(palette: palette, density: MinimalDensity.compact, child: child!)`; `customize` runs after it. Its doc says how `light:` and `dark:` combine with `palette:` (a theme given stands in for that appearance; the palette builds the other) and that the window's width changes neither.
+- **Docs**: the README registers every localizations delegate in one snippet (`RawWidgetsLocalizations`, `MinimalLocalizations` and Material's) and says that on material_ui no `flutter_localizations` dependency is needed; the example registers them too. The README's Forms section shows clearing a form after a save and when a field checks itself (`autovalidateMode`); `MinimalTextFormField`'s doc says what `reset()` does with a controller. The gallery's corners tile and the README's snippet keep a shape the same side to side (the top pair one step, the bottom pair another); they showed two diagonal corners square.
+
 ## 0.9.0
 
 - Requires ui_core 0.8.7: a sheet opened over a nav root, the date picker's too, stands above the shell's tab bar.

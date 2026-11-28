@@ -39,7 +39,7 @@ void main() => runApp(
 
 ## Mount the host
 
-`MinimalHost`, in the app's `builder`, is the one mount: it builds the palette's light and dark themes, follows the platform's appearance unless you pin one, eases a change of palette or appearance, holds the toasts, and caps the text scale at 200%. Load the bundled Geist faces before `runApp` so the first frame is set in them.
+`MinimalHost`, in the app's `builder`, is the one mount: it builds the palette's light and dark themes, follows the platform's appearance unless you pin one, eases a change of palette or appearance, holds the toasts, and caps the text scale at 200%. Load the bundled Geist faces and Lucide's glyphs before `runApp` so the first frame is set in them (on the web the glyphs otherwise draw as empty boxes until they arrive).
 
 ```dart
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -48,7 +48,7 @@ import 'package:minimal_ui/minimal_ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await minimalLoadFonts(); // the bundled Geist faces, before the first frame
+  await minimalLoadFonts(); // Geist and Lucide's glyphs, before the first frame
   runApp(const App());
 }
 
@@ -75,7 +75,7 @@ class App extends StatelessWidget {
 }
 ```
 
-A `CupertinoApp` (from `cupertino_ui`) or a bare `WidgetsApp` takes the same `builder:`. `MinimalHost(light:, dark:)` takes themes of your own instead of a palette. To theme one subtree, wrap it in `MinimalTheme(data: …)`; `AnimatedMinimalTheme` eases between two. Read the theme with `context.minimalTheme`.
+A `CupertinoApp` (from `cupertino_ui`) or a bare `WidgetsApp` takes the same `builder:`. `MinimalHost(light:, dark:)` takes themes of your own instead of a palette: a `light:` or a `dark:` given stands in for that appearance, and `palette:` builds the other. `density:` sets both appearances' density at every window width (unset, it follows the platform: standard on a phone, compact on a desktop): `MinimalHost(palette: palette, density: MinimalDensity.comfortable, child: child!)`. To theme one subtree, wrap it in `MinimalTheme(data: …)`; `AnimatedMinimalTheme` eases between two. Read the theme with `context.minimalTheme`.
 
 ## Build an app
 
@@ -230,7 +230,7 @@ class _NewBookPageState extends State<NewBookPage> {
   @override
   Widget build(BuildContext context) => MinimalForm(
     // Called once every field is fine, after each field's onSaved.
-    onSubmit: () => Navigator.of(context).pop(_title),
+    onSubmit: () => Navigator.of(context).pop((_title, _started)),
     child: MinimalScaffold(
       maxWidth: MinimalLayout.contentWidth(context),
       topBar: const MinimalAppBar(title: 'New book', parent: 'Books'),
@@ -289,6 +289,65 @@ class _NewBookPageState extends State<NewBookPage> {
 ```
 
 A date field with no value shows its hint; one with a day shows it as the app's language writes a date in a field ("Nov 9, 2026" in English, "9 Nov 2026" in British English, `RawWidgetsLocalizations.formatMediumDate`), so it reads like the calendar it opens. `MinimalFormat.date` stays the app's own day-first helper. A field in error turns its edge to the danger colour, focused or not.
+
+A field checks itself when the form submits, and after a failed submit as it is edited; `autovalidateMode: AutovalidateMode.onUserInteraction` makes a field check itself from its first edit.
+
+To clear the form after a save, reset it and then clear the controllers: with a controller, a field's first value is the controller's text when the field was last built, so `reset()` alone puts that text back.
+
+```dart
+import 'package:material_ui/material_ui.dart';
+import 'package:minimal_ui/minimal_ui.dart';
+
+class QuickAdd extends StatefulWidget {
+  const QuickAdd({super.key, required this.onAdd});
+
+  final ValueChanged<String> onAdd;
+
+  @override
+  State<QuickAdd> createState() => _QuickAddState();
+}
+
+class _QuickAddState extends State<QuickAdd> {
+  final _title = TextEditingController();
+
+  @override
+  void dispose() {
+    _title.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => MinimalForm(
+    child: Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: MinimalSpacing.s16,
+        children: [
+          MinimalTextFormField(
+            controller: _title,
+            labelText: 'Title',
+            validator: (value) => (value ?? '').trim().isEmpty ? 'Enter the title' : null,
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: MinimalButton(
+              'Add',
+              onPressed: () {
+                if (!MinimalForm.submit(context)) return;
+                widget.onAdd(_title.text.trim());
+                // Clear the form after a save: the errors and the values go
+                // back, then the controllers empty.
+                MinimalForm.reset(context);
+                _title.clear();
+              },
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+```
 
 A form that is itself a place (an "Add" tab) is this same page as a nav root: its Save stays in the footer, which docks above a phone's tab bar and at the page's foot beside the sidebar, so the form pushed to edit and the form as a place are one widget.
 
@@ -448,7 +507,7 @@ final theme = MinimalThemeData.from(
 
 - `MinimalThemeData.from` derives readable label and accent colours from the supplied palette.
 - `shapeScheme` holds the corners every part reads (4, 8, 10, 14 and 18 by default), each step held to Minimal's band, from square to the most a control holds before it reads as a pill. `MinimalShapes(radius: r).scheme` sets every step from one radius. A small step of zero squares off capsules. Radios, slider thumbs and avatars stay round.
-- A style's `corners` give one part corners of its own, a step per corner, start and end as the part reads (so they mirror in a right-to-left app): `MinimalStyle(corners: WidgetStatePropertyAll(RawCorners(topStart: RawCorner.none, bottomEnd: RawCorner.none)))`. Each is held to Minimal's steps, a corner the style leaves keeps the part's own, and a `shape` wins over `corners`. In a joined strip (a segmented control, a button group) they shape the strip's ends.
+- A style's `corners` give one part corners of its own, a step per corner, start and end as the part reads (so they mirror in a right-to-left app): `MinimalStyle(corners: WidgetStatePropertyAll(RawCorners(topStart: RawCorner.large, topEnd: RawCorner.large, bottomStart: RawCorner.none, bottomEnd: RawCorner.none)))`, a card rounder over a square foot. Keep a shape the same side to side: the top pair one step, the bottom pair another. Each is held to Minimal's steps, a corner the style leaves keeps the part's own, and a `shape` wins over `corners`. In a joined strip (a segmented control, a button group) they shape the strip's ends.
 - `MinimalTypeface.app(sans:, mono:)` selects your fonts. The theme also exposes density, shadow styles and icon stroke width.
 - To keep a palette and change it, hand the host both: `MinimalHost(palette: palette, customize: (theme) => theme.copyWith(shapeScheme: const MinimalShapes(radius: 12).scheme), child: child!)` changes the palette's day and night themes alike, and a change of palette or appearance still blends.
 - Set a `MinimalStyle` in `theme.components` to style a component throughout the app. A widget's `style` takes precedence. Text fields use `fieldStyle`. Use `WidgetStateProperty` to distinguish hover, press and focus.
@@ -479,7 +538,7 @@ A control's `label` is drawn: a button's words, a switch's title, a field's `lab
 - **Keyboard and screen readers.** Tab moves between controls. Arrow keys select tabs, inspect chart values and navigate menus. Enter activates the focused action. Escape dismisses menus, dialogs and sheets and returns focus to the opener. A destructive dialog focuses its safe action first. A row's trailing menu is a stop of its own.
 - **Touch and motion.** The minimum hit area is ui_core's tap floor, `RawTapTargets.of(context).floorOn()`: 40 × 40 for touch and 24 × 24 for a pointer. Controls honour the platform's reduced-motion setting.
 - **Navigation.** Push transitions fade and move 8 px; tabs switch in place. `MinimalFadeRoute` replaces a page with a fade. `minimalPageTransitions`, as in the mount above, keeps the iOS back gesture. On Android, Back dismisses an open menu, dialog or sheet before leaving the page.
-- **Localization.** English is the default. For the shared labels in 30 languages, register `RawWidgetsLocalizations.delegate` beside Material's delegates. For Minimal's own words (status names, composer actions), extend `MinimalLocalizationsEn` and register `MinimalLocalizations.delegateOf(yourWords)`. Calendars use localized month and day names and the local first day of the week. Time pickers accept `use24HourFormat`. Format numeric and monetary values before passing them to the components.
+- **Localization.** English is the default. Register the three in the snippet below: `RawWidgetsLocalizations.delegate` for the shared labels (Cancel, Search, the calendars' month and day names, the time pickers' words) in 30 languages, `MinimalLocalizations.delegate` for Minimal's own words (status names, composer actions; English in any locale), and `GlobalMaterialLocalizations.delegates` for Material's, Cupertino's and the widgets' words. On material_ui an app needs no `flutter_localizations` dependency: material_ui exports `GlobalMaterialLocalizations` and depends on Flutter's localizations itself. For Minimal's words in another language, extend `MinimalLocalizationsEn` and register `MinimalLocalizations.delegateOf(yourWords)` in place of `MinimalLocalizations.delegate`. Calendars use localized month and day names and the local first day of the week. Time pickers accept `use24HourFormat`. Format numeric and monetary values before passing them to the components.
 
 ```dart
 import 'package:material_ui/material_ui.dart';
@@ -488,6 +547,7 @@ import 'package:minimal_ui/minimal_ui.dart';
 final app = MaterialApp(
   localizationsDelegates: const [
     RawWidgetsLocalizations.delegate,
+    MinimalLocalizations.delegate,
     ...GlobalMaterialLocalizations.delegates,
   ],
   supportedLocales: RawWidgetsLocalizations.supportedLocales,

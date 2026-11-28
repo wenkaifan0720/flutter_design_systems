@@ -225,7 +225,10 @@ class MinimalForm extends StatelessWidget {
 /// wrong; [MinimalForm.reset] puts the text back to its first value.
 ///
 /// The text is [controller]'s when given, else the field keeps its own,
-/// starting at [initialValue]. The rest is the text field's own.
+/// starting at [initialValue]. With a controller, the field's initial value
+/// is the controller's text when it was last built; reset() restores it. To
+/// empty a form, call reset() and then clear the controllers. The rest is the
+/// text field's own.
 ///
 /// ```dart
 /// MinimalTextFormField(labelText: 'Title', required: true, validator: (value) => (value ?? '').trim().isEmpty ? 'Enter a title' : null, onSaved: (value) => title = value!)

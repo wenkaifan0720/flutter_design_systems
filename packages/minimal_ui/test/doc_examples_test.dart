@@ -616,11 +616,16 @@ final Map<String, DocExample> _examples = {
       () => MaterialApp(
         builder: (context, child) => MinimalHost(
           palette: MinimalThemeData.palettes[2],
-          customize: (theme) => theme.copyWith(density: MinimalDensity.compact),
+          density: MinimalDensity.compact,
           child: child!,
         ),
         home: const HomePage(),
       ),
+  'MinimalHost.density': (context) => MaterialApp(
+    builder: (context, child) =>
+        MinimalHost(density: MinimalDensity.compact, child: child!),
+    home: const HomePage(),
+  ),
   'MinimalThemeData.preset': (context) {
     _use(
       MinimalThemeData.preset(MinimalThemeData.palettes[2].id, Brightness.dark),

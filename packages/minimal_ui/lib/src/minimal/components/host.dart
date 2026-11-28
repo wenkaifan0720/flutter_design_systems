@@ -4,15 +4,20 @@ import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
+import '../knobs.dart';
 import '../theme.dart';
 import 'toast.dart';
 
 /// Minimal's one mount in an app, over its navigator: the theme for the
 /// appearance in force, the ground, the toasts and the status bar's ink.
 ///
-/// It builds the theme of [palette] by day and by night (or takes [light]
-/// and [dark] as given), changes both as [customize] says (a palette with
-/// the app's own corners or density), follows the platform's appearance unless
+/// It builds the theme of [palette] by day and by night. A [light] or a
+/// [dark] given stands in for that appearance's palette theme, and [palette]
+/// builds the other. It sets both themes' [density] when given, then changes
+/// both as [customize] says (a palette with the app's own corners or type).
+/// The window's width changes neither; unset, the density follows the
+/// platform (standard on a phone, compact on a desktop). It follows the
+/// platform's appearance unless
 /// [brightness] pins one, and blends to a new appearance or palette in
 /// Minimal's slow fade (at once with reduced motion). It installs the theme
 /// with a [MinimalTheme] (the night theme riding along for media grounds),
@@ -21,7 +26,7 @@ import 'toast.dart';
 /// (200%), the largest size its parts are laid out for.
 ///
 /// ```dart
-/// MaterialApp(builder: (context, child) => MinimalHost(palette: MinimalThemeData.palettes[2], customize: (theme) => theme.copyWith(density: MinimalDensity.compact), child: child!), home: const HomePage())
+/// MaterialApp(builder: (context, child) => MinimalHost(palette: MinimalThemeData.palettes[2], density: MinimalDensity.compact, child: child!), home: const HomePage())
 /// ```
 class MinimalHost extends StatelessWidget {
   /// Installs the theme for [brightness] (the platform's when null) above
@@ -32,6 +37,7 @@ class MinimalHost extends StatelessWidget {
     this.light,
     this.dark,
     this.brightness,
+    this.density,
     this.customize,
     super.key,
   });
@@ -49,9 +55,18 @@ class MinimalHost extends StatelessWidget {
   /// Pins the appearance; null follows the platform.
   final Brightness? brightness;
 
+  /// The density of both appearances, at every window width; null keeps
+  /// each theme's own (the platform's, unless [light] or [dark] sets one).
+  ///
+  /// ```dart
+  /// MaterialApp(builder: (context, child) => MinimalHost(density: MinimalDensity.compact, child: child!), home: const HomePage())
+  /// ```
+  final MinimalDensity? density;
+
   /// What the app changes in both appearances' themes, after they are built
-  /// from [palette] (or taken from [light] and [dark]): its own corners, its
-  /// density, its type. A change of palette or appearance still blends.
+  /// from [palette] (or taken from [light] and [dark]) and given [density]:
+  /// its own corners, its type. A change of palette or appearance still
+  /// blends.
   final MinimalThemeData Function(MinimalThemeData theme)? customize;
 
   /// The app: its navigator, as `MaterialApp.builder` hands it.
@@ -62,7 +77,10 @@ class MinimalHost extends StatelessWidget {
     final brightness =
         this.brightness ?? MediaQuery.platformBrightnessOf(context);
     final id = (palette ?? MinimalThemeData.palettes.first).id;
-    final customize = this.customize ?? (MinimalThemeData t) => t;
+    final changes = this.customize ?? (MinimalThemeData t) => t;
+    final density = this.density;
+    MinimalThemeData customize(MinimalThemeData t) =>
+        changes(density == null ? t : t.copyWith(density: density));
     final dark = customize(
       this.dark ?? MinimalThemeData.preset(id, Brightness.dark),
     );
@@ -119,6 +137,13 @@ class MinimalHost extends StatelessWidget {
       )
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<MinimalDensity>(
+          'density',
+          density,
+          defaultValue: null,
+        ),
       )
       ..add(
         ObjectFlagProperty<MinimalThemeData Function(MinimalThemeData)>.has(

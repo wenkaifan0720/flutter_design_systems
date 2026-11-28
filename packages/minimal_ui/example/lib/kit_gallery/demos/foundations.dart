@@ -26,9 +26,10 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
         const _OwnCorners(),
         kitNote(
           "A style's corners name a step per corner, start and end as the "
-          'part reads: a card with two diagonal corners square, a button '
-          'with a capsule end. Minimal holds each to its steps; a corner a '
-          "style leaves keeps the part's own.",
+          'part reads: a card whose top corners are a step rounder over a '
+          'square foot, and a capsule button, each the same side to side. '
+          "Minimal holds each to its steps; a corner a style leaves keeps the "
+          "part's own.",
         ),
       ],
     ),
@@ -485,18 +486,21 @@ class _OwnCorners extends StatelessWidget {
         child: MinimalCard(
           style: const MinimalStyle(
             corners: WidgetStatePropertyAll(
-              RawCorners(topStart: RawCorner.none, bottomEnd: RawCorner.none),
+              RawCorners(
+                topStart: RawCorner.large,
+                topEnd: RawCorner.large,
+                bottomStart: RawCorner.none,
+                bottomEnd: RawCorner.none,
+              ),
             ),
           ),
-          child: Text('Two corners square', style: t.bodySmall),
+          child: Text('Rounder top, square foot', style: t.bodySmall),
         ),
       ),
       MinimalButton(
         'Next',
         style: const MinimalStyle(
-          corners: WidgetStatePropertyAll(
-            RawCorners(topEnd: RawCorner.full, bottomEnd: RawCorner.full),
-          ),
+          corners: WidgetStatePropertyAll(RawCorners.all(RawCorner.full)),
         ),
         onPressed: () {},
       ),

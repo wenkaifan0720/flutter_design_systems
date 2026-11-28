@@ -9,7 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await minimalLoadFonts(); // the bundled Geist faces, before the first frame
+  await minimalLoadFonts(); // Geist and Lucide's glyphs, before the first frame
   runApp(ShelfApp());
 }
 
@@ -114,6 +114,13 @@ class ShelfApp extends StatelessWidget {
           builders: minimalPageTransitions,
         ),
       ),
+      // The shared words (30 languages), Minimal's own and Material's.
+      localizationsDelegates: const [
+        RawWidgetsLocalizations.delegate,
+        MinimalLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      supportedLocales: RawWidgetsLocalizations.supportedLocales,
       // The one mount: the theme by day and by night (animating between
       // them and between palettes), and the toasts.
       builder: (context, child) => MinimalHost(
