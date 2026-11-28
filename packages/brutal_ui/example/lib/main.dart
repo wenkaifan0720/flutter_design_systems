@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Space Grotesk before the first frame, so the words never show in a fallback face.
+  // Space Grotesk and Lucide before the first frame, so no word shows in a fallback face and no glyph as an empty box.
   await brutalLoadFonts();
   runApp(const ShelfApp());
 }
@@ -65,7 +65,8 @@ class _ShelfAppState extends State<ShelfApp> {
     title: 'Shelf',
     debugShowCheckedModeBanner: false,
     // ui_core's 30 languages: a device in one of them hears the parts' shared words (Cancel, Close, Today) in it, and
-    // in Arabic or Hebrew the app reads right to left. material_ui gives Material's own words.
+    // in Arabic or Hebrew the app reads right to left. material_ui gives Material's own words, so the app needs no
+    // flutter_localizations.
     supportedLocales: RawWidgetsLocalizations.supportedLocales,
     localizationsDelegates: const [
       RawWidgetsLocalizations.delegate,

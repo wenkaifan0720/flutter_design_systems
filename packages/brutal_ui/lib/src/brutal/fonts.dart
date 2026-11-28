@@ -28,21 +28,27 @@ const double brutalCapHeightFactor = 0.7;
 String brutalRegisteredFamily(String family) =>
     brutalFontPackage == null ? family : 'packages/$brutalFontPackage/$family';
 
-/// Loads the face Brutal bundles, so the first frame is set in it. Await it
-/// before `runApp`: on the web a bundled face otherwise arrives after the
-/// first frames, which flash in a fallback face.
+/// Loads the fonts Brutal draws with, so the first frame is set in them:
+/// the face it bundles and Lucide, the icon font its parts draw their glyphs
+/// from. Await it before `runApp`: on the web a bundled font otherwise
+/// arrives after the first frames, which flash words in a fallback face and
+/// glyphs as empty boxes.
 ///
 /// ```dart
 /// Future<void> main() async {WidgetsFlutterBinding.ensureInitialized(); await brutalLoadFonts(); runApp(const MyApp());}
 /// ```
-Future<void> brutalLoadFonts() {
-  final loader = FontLoader(brutalRegisteredFamily(brutalFontFamily))
-    ..addFont(
-      rootBundle.load(
-        brutalFontPackage == null
-            ? 'assets/fonts/SpaceGrotesk.ttf'
-            : 'packages/$brutalFontPackage/assets/fonts/SpaceGrotesk.ttf',
-      ),
-    );
-  return loader.load();
-}
+Future<void> brutalLoadFonts() => Future.wait([
+  (FontLoader(brutalRegisteredFamily(brutalFontFamily))..addFont(
+        rootBundle.load(
+          brutalFontPackage == null
+              ? 'assets/fonts/SpaceGrotesk.ttf'
+              : 'packages/$brutalFontPackage/assets/fonts/SpaceGrotesk.ttf',
+        ),
+      ))
+      .load(),
+  // The family `LucideIcons` names, as Flutter registers a package's font.
+  (FontLoader('packages/lucide_icons_flutter/Lucide')..addFont(
+        rootBundle.load('packages/lucide_icons_flutter/assets/lucide.ttf'),
+      ))
+      .load(),
+]);

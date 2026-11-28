@@ -1,3 +1,10 @@
+## 0.7.2
+
+- Requires ui_core 0.8.7: a bottom sheet opened over `BrutalAppShell` ends at the top of its tab bar, where it ran to the screen's foot and covered the bar. The bar stays under the veil and a tap on it closes the sheet. The gallery's filter scene at 390 shows it.
+- `brutalLoadFonts` loads Lucide, the icon font Brutal's parts draw their glyphs from, as well as Space Grotesk, so on the web a glyph never comes up as an empty box until a reload.
+- `BrutalTextField`'s doc says what a form's `reset()` does with it: it hides the field's error and leaves its text, as the controller is never written to. To empty a form, call `reset()` and then clear the controllers.
+- The README gives one list of localization delegates, `RawWidgetsLocalizations.delegate` (30 languages) and material_ui's `GlobalMaterialLocalizations.delegates` with `RawWidgetsLocalizations.supportedLocales`, and says an app on material_ui needs no `flutter_localizations`. The example says the same. The form example empties the form after a save, and the README says what a field's `autovalidateMode` does.
+
 ## 0.7.1
 
 - Requires ui_core 0.8.6.

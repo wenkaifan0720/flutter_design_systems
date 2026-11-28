@@ -192,6 +192,13 @@ class BrutalFieldMessage extends StatelessWidget {
 /// decoration), so a line stands at the box's middle whatever the platform's
 /// density or the app's `InputDecorationTheme`.
 ///
+/// In a `RawForm` (or Flutter's `Form`), with a [validator] or [onSaved],
+/// the form's `reset()` hides the field's error and leaves its text as it
+/// stands: the field's value in the form starts again from its controller's
+/// text when it was last built, and the controller is never written to. To
+/// empty a form, call `reset()` and then clear the controllers. A field
+/// with no [controller] keeps its own, which no form can clear.
+///
 /// Reads [style]'s `fill`, `edge`, `foreground` (the words), `minimumSize`
 /// (the box's least height) and `textStyle`, in its states (focused,
 /// error, disabled), then [BrutalThemeData.textFieldStyle]'s. Its label and

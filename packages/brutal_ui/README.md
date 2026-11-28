@@ -35,8 +35,8 @@ Future<void> main() async {
 `material_ui` (or `package:flutter/widgets.dart`) beside it. An app on `CupertinoApp` adds `cupertino_ui`; one on
 `WidgetsApp` needs only `brutal_ui`. Brutal's parts draw Lucide's glyphs; `lucide_icons_flutter` gives an app the
 rest of them as `LucideIcons`, for any part that takes an `IconData` (an app with glyphs of its own can leave it out).
-Brutal bundles its face, Space Grotesk: `brutalLoadFonts` loads it before the first frame, so the web never shows a
-fallback.
+Brutal bundles its face, Space Grotesk: `brutalLoadFonts` loads it and Lucide before the first frame, so the web never
+shows a word in a fallback face or a glyph as an empty box.
 
 ## Mount BrutalHost
 
@@ -72,6 +72,11 @@ class _AppState extends State<App> {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
+    supportedLocales: RawWidgetsLocalizations.supportedLocales,
+    localizationsDelegates: const [
+      RawWidgetsLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
+    ],
     builder: (context, child) => BrutalHost(
       brightness: brightness,
       palette: palette,
@@ -81,6 +86,13 @@ class _AppState extends State<App> {
   );
 }
 ```
+
+The delegate list above is the whole of it: `RawWidgetsLocalizations.delegate` (ui_core's shared words, such as Close,
+Cancel and Today, in its 30 languages) and material_ui's `GlobalMaterialLocalizations.delegates` (Material's own words
+and the reading direction, in each of Material's languages), with `RawWidgetsLocalizations.supportedLocales`. An app
+on material_ui needs no `flutter_localizations`: `GlobalMaterialLocalizations` comes from material_ui. Brutal's own
+words (a table's row count) are English until an app gives a `LocalizationsDelegate<BrutalLocalizations>` of its
+own. Under `CupertinoApp` or `WidgetsApp` the list is the same.
 
 A pushed page slides 24 px in from the trailing edge. `BrutalHost` (its `BrutalTheme`) gives material_ui's `Theme`
 the slide unless your theme chose another, so a `MaterialPageRoute` your app pushes on material_ui's `MaterialApp`
@@ -184,7 +196,10 @@ Future<void> confirmRemove(BuildContext context, String title) async {
 a screen reader hears how many need attention; after that the errors follow the typing. Every field takes its
 column's width, so a form stands on one edge; `BrutalDatePicker` raises the calendar and writes the day as the app's
 language writes a date in a field (`RawWidgetsLocalizations.formatMediumDate`): "Oct 2, 2026" in English, "2 Oct 2026"
-in British English.
+in British English. A field's `autovalidateMode` (as `TextFormField`'s) checks it before the first submit:
+`AutovalidateMode.onUserInteraction` as the reader types; left null, the form checks every field on submit and then on
+each edit. To clear the form after a save, as `_save` does below, call the form's `reset()`, which hides the errors and
+leaves the text, and then clear the controllers and the other answers.
 
 ```dart
 class AddBookPage extends StatefulWidget {
@@ -196,19 +211,35 @@ class AddBookPage extends StatefulWidget {
 
 class _AddBookPageState extends State<AddBookPage> {
   final form = GlobalKey<RawFormState>();
+  final title = TextEditingController();
   DateTime? started;
+
+  @override
+  void dispose() {
+    title.dispose();
+    super.dispose();
+  }
+
+  // Clears the form after a save: reset() hides the errors, then the answers empty.
+  void _save() {
+    showBrutalToast(context, 'Added ${title.text.trim()}');
+    form.currentState!.reset();
+    title.clear();
+    setState(() => started = null);
+  }
 
   @override
   Widget build(BuildContext context) => BrutalScreen(
     topBar: const BrutalAppBar(title: 'Add a book'),
     body: RawForm(
       key: form,
-      onSubmit: () => showBrutalToast(context, 'Added'),
+      onSubmit: _save,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: BrutalSpacing.large,
         children: [
           BrutalTextField(
+            controller: title,
             labelText: 'Title',
             validator: (value) => (value ?? '').trim().isEmpty ? 'Enter the title' : null,
           ),
@@ -422,9 +453,10 @@ it, inside its edges.
 - **Right to left.** Layouts mirror under a right-to-left `Directionality`: rows, fields, menus, charts and navigation
   turn, the hard shadow falls toward the end, and parameters say start and end.
 - **Other scripts.** Space Grotesk covers Latin scripts; other scripts fall back to the platform's fonts.
-- **Control labels.** Register `RawWidgetsLocalizations.delegate` in `localizationsDelegates`: ui_core says the
-  shared labels (Close, Cancel, Loading) in its 30 languages. Brutal's own words (a table's row count) come from
-  `BrutalLocalizations`, which an app subclasses for another language.
+- **Control labels.** Give the app the delegate list under [Mount BrutalHost](#mount-brutalhost): ui_core says the
+  shared labels (Close, Cancel, Loading) in its 30 languages, material_ui Material's own, and no
+  `flutter_localizations` is needed. Brutal's own words (a table's row count) come from `BrutalLocalizations`, which
+  an app subclasses for another language.
 - **Motion.** With the platform's reduced motion on, every state change switches at once.
 
 ## Copying a component

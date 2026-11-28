@@ -243,35 +243,37 @@ void main() {
     },
   );
 
-  testWidgets(
-    "on a wide desk a page's title and its footer's action stand on the page's column",
-    (tester) async {
-      _view(tester, 1920);
-      await tester.pumpWidget(
-        _app(
-          BrutalScreen(
-            topBar: const BrutalAppBar(title: 'Checkout'),
-            footer: BrutalButton.filled('Pay', onPressed: () {}),
-            body: const SizedBox(
-              height: 40,
-              width: double.infinity,
-              key: ValueKey('body'),
+  for (final width in [1440.0, 1920.0]) {
+    testWidgets(
+      "on a desk $width wide a page's title and its footer's action stand on the page's column",
+      (tester) async {
+        _view(tester, width);
+        await tester.pumpWidget(
+          _app(
+            BrutalScreen(
+              topBar: const BrutalAppBar(title: 'Checkout'),
+              footer: BrutalButton.filled('Pay', onPressed: () {}),
+              body: const SizedBox(
+                height: 40,
+                width: double.infinity,
+                key: ValueKey('body'),
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      final body = tester.getRect(find.byKey(const ValueKey('body')));
-      expect(
-        tester.getRect(find.text('Checkout')).left,
-        moreOrLessEquals(body.left, epsilon: 1),
-      );
-      expect(
-        tester.getRect(find.byType(BrutalButton)).right,
-        moreOrLessEquals(body.right, epsilon: 1),
-      );
-    },
-  );
+        );
+        await tester.pumpAndSettle();
+        final body = tester.getRect(find.byKey(const ValueKey('body')));
+        expect(
+          tester.getRect(find.text('Checkout')).left,
+          moreOrLessEquals(body.left, epsilon: 1),
+        );
+        expect(
+          tester.getRect(find.byType(BrutalButton)).right,
+          moreOrLessEquals(body.right, epsilon: 1),
+        );
+      },
+    );
+  }
 
   testWidgets(
     "a large app bar is one band: its rule meets the rule under the side list's head",
