@@ -20,7 +20,7 @@ Future<void> main() async {
 enum Status {
   wanted('Want to read', GlossTagTone.neutral),
   reading('Reading', GlossTagTone.accent),
-  finished('Finished', GlossTagTone.neutral);
+  finished('Finished', GlossTagTone.success);
 
   const Status(this.label, this.tone);
 
@@ -109,6 +109,15 @@ class ShelfApp extends StatelessWidget {
     builder: (context, _) => MaterialApp(
       title: 'Shelf',
       debugShowCheckedModeBanner: false,
+      // ui_core's 30 languages: on a device in one of them the parts' shared
+      // words (Cancel, Close, Today) and dates follow it, and Arabic or
+      // Hebrew reads right to left. material_ui's delegates give Material's,
+      // Cupertino's and the widgets' own.
+      supportedLocales: RawWidgetsLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        RawWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       // A push moves as Gloss's pages do.
       theme: ThemeData(
         pageTransitionsTheme: const PageTransitionsTheme(
@@ -219,7 +228,14 @@ class BooksPage extends StatelessWidget {
                 children: [
                   for (final book in books)
                     GlossListTile(
-                      leading: GlossAvatar(name: book.title, size: 24),
+                      // A book's glyph, a star on a favourite: an avatar's
+                      // initials are for people's names.
+                      leading: book.favourite
+                          ? const Icon(
+                              LucideIcons.star,
+                              semanticLabel: 'Favourite',
+                            )
+                          : const Icon(LucideIcons.bookOpen),
                       title: book.title,
                       subtitle: book.author,
                       trailing: GlossTag(
@@ -338,6 +354,9 @@ class BookForm extends StatefulWidget {
 
 class _BookFormState extends State<BookForm> {
   final _form = GlobalKey<FormState>();
+  // Quiet until the first save; after a save that fails, each error clears
+  // as its field is put right.
+  var _check = AutovalidateMode.disabled;
   late final Book _draft = Book(
     title: widget.book?.title ?? '',
     author: widget.book?.author ?? '',
@@ -349,7 +368,10 @@ class _BookFormState extends State<BookForm> {
   void _save() {
     // validate() shows each field's error under it; save() runs onSaved.
     final form = _form.currentState!;
-    if (!form.validate()) return;
+    if (!form.validate()) {
+      setState(() => _check = AutovalidateMode.onUserInteraction);
+      return;
+    }
     form.save();
     final book = widget.book ?? Book(title: '', author: '');
     book
@@ -371,6 +393,7 @@ class _BookFormState extends State<BookForm> {
     ),
     body: Form(
       key: _form,
+      autovalidateMode: _check,
       // Every field at the column's width, 16 apart.
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

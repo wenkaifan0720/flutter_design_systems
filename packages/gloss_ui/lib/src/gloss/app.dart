@@ -28,13 +28,16 @@ import 'theme.dart';
 /// ```
 class GlossHost extends StatelessWidget {
   /// Hosts [child] in [theme] or [darkTheme], as [brightness] (or the platform)
-  /// asks; either left out is [palette]'s in that brightness.
+  /// asks; either left out is [palette]'s in that brightness. [density], when
+  /// given, stands over both. The window's width changes none of them: the
+  /// parts follow the width themselves.
   const GlossHost({
     super.key,
     this.palette,
     this.theme,
     this.darkTheme,
     this.brightness,
+    this.density,
     required this.child,
   });
 
@@ -53,6 +56,10 @@ class GlossHost extends StatelessWidget {
   /// platform's.
   final Brightness? brightness;
 
+  /// How tight the controls stand, by day and by night; null keeps the
+  /// theme's own (a palette's follows the platform: compact on a desktop).
+  final GlossDensity? density;
+
   /// The app.
   final Widget child;
 
@@ -62,12 +69,14 @@ class GlossHost extends StatelessWidget {
         brightness ??
         PreviewFrame.maybeOf(context)?.brightness ??
         MediaQuery.platformBrightnessOf(context);
-    final data =
+    final chosen =
         (wanted == Brightness.dark ? darkTheme : theme) ??
         GlossThemeData.preset(
           (palette ?? GlossThemeData.palettes.first).id,
           wanted,
         );
+    final tight = density;
+    final data = tight == null ? chosen : chosen.copyWith(density: tight);
     // Day to night, one palette to another: the app moves to the new theme
     // (at once under Reduce Motion), as MaterialApp's theme does.
     return AnimatedGlossTheme(
@@ -105,6 +114,13 @@ class GlossHost extends StatelessWidget {
           brightness,
           defaultValue: null,
         ),
+      )
+      ..add(
+        DiagnosticsProperty<GlossDensity>(
+          'density',
+          density,
+          defaultValue: null,
+        ),
       );
   }
 }
@@ -113,7 +129,9 @@ class GlossHost extends StatelessWidget {
 /// on the porcelain in the page's margins, no wider than 1080 px, and its
 /// [footer] fixed at its foot under a hairline: the page's one gel key in
 /// reach. In a sheet it is as tall as its content allows and stands on the
-/// sheet's glaze.
+/// sheet's glaze. A large [GlossTopBar] on a page that scrolls is pinned in
+/// the page's scroll view ([GlossSliverTopBar]): its large title collapses
+/// into the bar as the page scrolls.
 ///
 /// ```dart
 /// GlossScreen(topBar: GlossTopBar(title: 'Recipe', leading: GlossTopBar.autoLeading(context)), body: const Text('Serves two.'))
@@ -160,6 +178,16 @@ class GlossScreen extends StatelessWidget {
     final sheet = RoutePresentation.of(context) == RoutePresentation.sheet;
     final bar = topBar;
     final foot = footer;
+    // A large title collapses into its bar as the page scrolls: the bar
+    // stands pinned in the page's own scroll view.
+    final GlossTopBar? pinned =
+        scroll &&
+            !sheet &&
+            width < GlossMetrics.sidebarBreakpoint &&
+            bar is GlossTopBar &&
+            bar.large
+        ? bar
+        : null;
     // What the page keeps clear: the status bar with no bar over it, the
     // home indicator with no footer under it.
     final top = bar == null ? media.padding.top : 0.0;
@@ -187,7 +215,16 @@ class GlossScreen extends StatelessWidget {
               child: page,
             ),
           );
-    final Widget content = scroll
+    final Widget content = pinned != null
+        ? CustomScrollView(
+            controller: scrollController,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            slivers: [
+              GlossSliverTopBar(bar: pinned),
+              SliverToBoxAdapter(child: column),
+            ],
+          )
+        : scroll
         ? SingleChildScrollView(
             controller: scrollController,
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -201,7 +238,7 @@ class GlossScreen extends StatelessWidget {
         mainAxisSize: sheet ? MainAxisSize.min : MainAxisSize.max,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ?bar,
+          if (pinned == null) ?bar,
           if (sheet) Flexible(child: content) else Expanded(child: content),
           // The foot, under its hairline. A toast stands above it, as a
           // Scaffold keeps a snackbar above its persistent footer buttons.

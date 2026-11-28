@@ -7,6 +7,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -25,7 +26,9 @@ import 'internal/corners.dart';
 /// A Gloss top bar: the grained chrome along a page's top, its [title]
 /// letterpressed at the start, a pearl back bead before it when [onBack]
 /// is given, and [actions] at its end. With [large], the title stands under
-/// the bar in the headline face, on the page.
+/// the bar in the headline face, on the page, and in a [GlossScreen] that
+/// scrolls (or a [GlossSliverTopBar]) it collapses into the bar as the page
+/// scrolls.
 ///
 /// ```dart
 /// GlossTopBar(title: 'Shopping', onBack: () {})
@@ -96,7 +99,10 @@ class GlossTopBar extends StatelessWidget {
   final List<Widget> actions;
 
   /// Whether the title stands large under the bar (a place's first page);
-  /// on a sidebar's width it stays in the strip.
+  /// on a sidebar's width it stays in the strip. As the page scrolls it
+  /// slides under the bar and the bar's own title comes in, where the bar
+  /// is pinned in the page's scroll view: in a [GlossScreen] that scrolls,
+  /// or in a [GlossSliverTopBar].
   final bool large;
 
   /// Something under the title, on the bar: a search field, tabs.
@@ -116,6 +122,9 @@ class GlossTopBar extends StatelessWidget {
     // On a desk the place's name sits in the quiet strip with its keys, on
     // one line; the large title under the bar is a phone's and a tablet's.
     final large = this.large && width < GlossMetrics.sidebarBreakpoint;
+    // Pinned in a scroll view, a large title slides under the row as the
+    // page scrolls, and the row's own title fades in.
+    final collapse = large ? _BarCollapseScope.maybeOf(context) : null;
     final lead =
         leading ??
         (onBack == null
@@ -130,6 +139,48 @@ class GlossTopBar extends StatelessWidget {
         // The bar keeps to the page's column: on a wide screen its title
         // and its keys line up with the page's words.
         final margin = GlossSpacing.pageInset(width, box.maxWidth);
+        final Widget compact = Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: lead == null ? margin : GlossSpacing.medium,
+            end: GlossSpacing.small,
+          ),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Semantics(
+              header: true,
+              child: RawCapCenter(
+                capHeightFactor: glossCapHeightFactor,
+                // The bar's one line grows with the reader's text up to
+                // 1.5x; the large title under it grows all the way, and
+                // wraps.
+                child: Text(
+                  title,
+                  textScaler: MediaQuery.textScalerOf(context)
+                      .clamp(maxScaleFactor: 1.5),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: titleStyle,
+                ),
+              ),
+            ),
+          ),
+        );
+        final Widget largeTitle = Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: margin,
+            end: margin,
+            bottom: GlossSpacing.medium,
+          ),
+          child: Semantics(
+            header: true,
+            child: Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: glossLetterpress(theme.textTheme.headline, c),
+            ),
+          ),
+        );
         final row = SizedBox(
           height: height,
           child: Row(
@@ -142,33 +193,13 @@ class GlossTopBar extends StatelessWidget {
                   child: lead,
                 ),
               Expanded(
-                child: large
+                child: !large
+                    ? compact
+                    : collapse == null
                     ? const SizedBox.shrink()
-                    : Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          start: lead == null ? margin : GlossSpacing.medium,
-                          end: GlossSpacing.small,
-                        ),
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Semantics(
-                            header: true,
-                            child: RawCapCenter(
-                              capHeightFactor: glossCapHeightFactor,
-                              // The bar's one line grows with the reader's text
-                              // up to 1.5x; the large title under it grows all
-                              // the way, and wraps.
-                              child: Text(
-                                title,
-                                textScaler: MediaQuery.textScalerOf(context)
-                                    .clamp(maxScaleFactor: 1.5),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: titleStyle,
-                              ),
-                            ),
-                          ),
-                        ),
+                    : FadeTransition(
+                        opacity: collapse.compactOpacity,
+                        child: compact,
                       ),
               ),
               for (final (i, action) in actions.indexed) ...[
@@ -190,22 +221,15 @@ class GlossTopBar extends StatelessWidget {
               children: [
                 row,
                 if (large)
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: margin,
-                      end: margin,
-                      bottom: GlossSpacing.medium,
-                    ),
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: glossLetterpress(theme.textTheme.headline, c),
+                  if (collapse == null)
+                    largeTitle
+                  else
+                    Flexible(
+                      child: _LargeTitleRegion(
+                        collapse: collapse,
+                        child: largeTitle,
                       ),
                     ),
-                  ),
                 if (bottom != null)
                   Padding(
                     padding: EdgeInsetsDirectional.only(
@@ -231,6 +255,301 @@ class GlossTopBar extends StatelessWidget {
       ..add(FlagProperty('large', value: large, ifTrue: 'large'))
       ..add(FlagProperty('back', value: onBack != null, ifTrue: 'back'))
       ..add(FlagProperty('leading', value: leading != null, ifTrue: 'leading'));
+  }
+}
+
+/// A [GlossTopBar] as the first sliver of a [CustomScrollView], pinned at
+/// its top. With [GlossTopBar.large], the large title slides under the
+/// bar's row as the view scrolls and the row's own title fades in, as
+/// Cupertino's large title and Material's large app bar do; the page's
+/// content keeps pace with the finger. A [GlossScreen] that scrolls lays a
+/// large bar out this way itself; a page that scrolls its own list puts
+/// this at the list's head.
+///
+/// ```dart
+/// CustomScrollView(slivers: [GlossSliverTopBar(bar: GlossTopBar(title: 'Books', large: true)), SliverList.list(children: rows)])
+/// ```
+class GlossSliverTopBar extends StatefulWidget {
+  /// [bar], pinned.
+  const GlossSliverTopBar({super.key, required this.bar});
+
+  /// The bar; its large title, when it has one, collapses into it.
+  final GlossTopBar bar;
+
+  @override
+  State<GlossSliverTopBar> createState() => _GlossSliverTopBarState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DiagnosticsProperty<GlossTopBar>('bar', bar));
+  }
+}
+
+class _GlossSliverTopBarState extends State<GlossSliverTopBar> {
+  final _collapse = _BarCollapse();
+
+  @override
+  void dispose() {
+    _collapse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _CollapsingBarSliver(
+    collapse: _collapse,
+    child: _BarCollapseScope(collapse: _collapse, child: widget.bar),
+  );
+}
+
+// How far a large title has slid under its bar: 0 at rest, 1 once it is
+// gone. The sliver sets it as the view scrolls; the row's title fades in
+// on it without a rebuild.
+class _BarCollapse extends Animation<double>
+    with
+        AnimationEagerListenerMixin,
+        AnimationLocalListenersMixin,
+        AnimationLocalStatusListenersMixin {
+  double _value = 0;
+
+  // The large title's height, as last laid out; 0 with none.
+  double extent = 0;
+
+  // The row's title comes in over the last part of the slide.
+  late final Animation<double> compactOpacity = drive(
+    CurveTween(curve: const Interval(0.6, 1)),
+  );
+
+  @override
+  double get value => _value;
+
+  set value(double next) {
+    if (next == _value) return;
+    final before = status;
+    _value = next;
+    notifyListeners();
+    if (status != before) notifyStatusListeners(status);
+  }
+
+  @override
+  AnimationStatus get status => _value <= 0
+      ? AnimationStatus.dismissed
+      : _value >= 1
+      ? AnimationStatus.completed
+      : AnimationStatus.forward;
+
+  @override
+  void dispose() {
+    clearListeners();
+    clearStatusListeners();
+    super.dispose();
+  }
+}
+
+class _BarCollapseScope extends InheritedWidget {
+  const _BarCollapseScope({required this.collapse, required super.child});
+
+  final _BarCollapse collapse;
+
+  static _BarCollapse? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_BarCollapseScope>()?.collapse;
+
+  @override
+  bool updateShouldNotify(_BarCollapseScope oldWidget) =>
+      collapse != oldWidget.collapse;
+}
+
+// Pins its bar at the view's top. At rest the bar is as tall as it lays
+// out, its large title in it; as the view scrolls it gives up as much of
+// the large title's height as the view has scrolled, so the content under
+// it moves with the finger, and keeps the rest.
+class _CollapsingBarSliver extends SingleChildRenderObjectWidget {
+  const _CollapsingBarSliver({required this.collapse, required super.child});
+
+  final _BarCollapse collapse;
+
+  @override
+  _RenderCollapsingBar createRenderObject(BuildContext context) =>
+      _RenderCollapsingBar(collapse);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderCollapsingBar renderObject,
+  ) => renderObject.collapse = collapse;
+}
+
+class _RenderCollapsingBar extends RenderSliverSingleBoxAdapter {
+  _RenderCollapsingBar(this._collapse);
+
+  _BarCollapse _collapse;
+  set collapse(_BarCollapse value) {
+    if (value == _collapse) return;
+    _collapse = value;
+    markNeedsLayout();
+  }
+
+  bool get _up =>
+      applyGrowthDirectionToAxisDirection(
+        constraints.axisDirection,
+        constraints.growthDirection,
+      ) ==
+      AxisDirection.up;
+
+  @override
+  void performLayout() {
+    final child = this.child;
+    final constraints = this.constraints;
+    if (child == null) {
+      geometry = SliverGeometry.zero;
+      return;
+    }
+    assert(
+      constraints.axis == Axis.vertical,
+      'A top bar heads a vertical view.',
+    );
+    // The bar at rest, its large title laid out in full.
+    child.layout(
+      constraints.asBoxConstraints(maxExtent: double.maxFinite),
+      parentUsesSize: true,
+    );
+    final full = child.size.height;
+    final large = math.min(_collapse.extent, full);
+    final shrink = clampDouble(constraints.scrollOffset, 0, large);
+    _collapse.value = large == 0 ? 0 : shrink / large;
+    if (shrink > 0) {
+      child.layout(
+        constraints.asBoxConstraints(
+          minExtent: full - shrink,
+          maxExtent: full - shrink,
+        ),
+        parentUsesSize: true,
+      );
+    }
+    final extent = child.size.height;
+    // Pinned as Flutter's pinned headers are: over the content scrolled
+    // under it, and still at the top when the view is pulled past its start.
+    final room = math.max(
+      0.0,
+      constraints.remainingPaintExtent - constraints.overlap,
+    );
+    final layoutExtent = clampDouble(full - constraints.scrollOffset, 0, room);
+    geometry = SliverGeometry(
+      scrollExtent: full,
+      paintOrigin: constraints.overlap,
+      paintExtent: math.min(extent, room),
+      layoutExtent: layoutExtent,
+      maxPaintExtent: full,
+      maxScrollObstructionExtent: full - large,
+      cacheExtent: layoutExtent > 0
+          ? -constraints.cacheOrigin + layoutExtent
+          : layoutExtent,
+      hasVisualOverflow: true,
+    );
+    (child.parentData! as SliverPhysicalParentData).paintOffset = Offset(
+      0,
+      _up ? geometry!.paintExtent - extent : 0,
+    );
+  }
+
+  @override
+  double childMainAxisPosition(RenderBox child) => 0;
+}
+
+// The large title's place under the bar's row: as tall as the title, or as
+// much of it as the bar has left. The title keeps its foot on the region's
+// foot and slides up under the row, clipped there.
+class _LargeTitleRegion extends SingleChildRenderObjectWidget {
+  const _LargeTitleRegion({required this.collapse, super.child});
+
+  final _BarCollapse collapse;
+
+  @override
+  _RenderLargeTitleRegion createRenderObject(BuildContext context) =>
+      _RenderLargeTitleRegion(collapse);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderLargeTitleRegion renderObject,
+  ) => renderObject.collapse = collapse;
+}
+
+class _RenderLargeTitleRegion extends RenderShiftedBox {
+  _RenderLargeTitleRegion(this._collapse) : super(null);
+
+  _BarCollapse _collapse;
+  set collapse(_BarCollapse value) {
+    if (value == _collapse) return;
+    _collapse = value;
+    markNeedsLayout();
+  }
+
+  bool _clipped = false;
+  final _clip = LayerHandle<ClipRectLayer>();
+
+  @override
+  void performLayout() {
+    final child = this.child;
+    if (child == null) {
+      _collapse.extent = 0;
+      size = constraints.smallest;
+      return;
+    }
+    child.layout(
+      BoxConstraints(
+        minWidth: constraints.minWidth,
+        maxWidth: constraints.maxWidth,
+      ),
+      parentUsesSize: true,
+    );
+    final whole = child.size.height;
+    _collapse.extent = whole;
+    size = constraints.constrain(Size(child.size.width, whole));
+    _clipped = size.height < whole;
+    (child.parentData! as BoxParentData).offset = Offset(
+      0,
+      size.height - whole,
+    );
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (!_clipped) {
+      _clip.layer = null;
+      super.paint(context, offset);
+      return;
+    }
+    _clip.layer = context.pushClipRect(
+      needsCompositing,
+      offset,
+      Offset.zero & size,
+      super.paint,
+      oldLayer: _clip.layer,
+    );
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      (Offset.zero & size).contains(position) &&
+      super.hitTestChildren(result, position: position);
+
+  // Clipped away under the row, the title leaves the semantics tree and the
+  // bar's own title speaks for it.
+  @override
+  Rect? describeApproximatePaintClip(RenderObject child) =>
+      _clipped ? Offset.zero & size : null;
+
+  @override
+  void detach() {
+    _collapse.extent = 0;
+    super.detach();
+  }
+
+  @override
+  void dispose() {
+    _clip.layer = null;
+    super.dispose();
   }
 }
 
@@ -1237,219 +1556,6 @@ class GlossActKey extends StatelessWidget {
     properties
       ..add(StringProperty('label', label))
       ..add(FlagProperty('accent', value: accent, ifFalse: 'pearl'));
-  }
-}
-
-/// A page with its places: a [GlossNavigationBar] under it below 600 px
-/// of window, a [GlossNavigationRail] beside it to 1024, a [GlossSidebar]
-/// past it; [topBar] over [body] either way.
-///
-/// From the rail up ui_core's adaptive shell runs the places: they are one
-/// tab stop, Up and Down moving along them, Home and End to the ends,
-/// Enter or Space choosing; F6 moves focus between them and the page; a
-/// screen reader hears each as a tab and its place ("Tab 1 of 3"). A
-/// phone's bar is Gloss's own: its last cell holds the app's act, which a
-/// tab bar may not; there each place is a stop of its own. With
-/// [showNavigation] false a phone's bar steps away (a page pushed over the
-/// root); a rail or a sidebar stays.
-///
-/// ```dart
-/// GlossScaffold(topBar: const GlossTopBar(title: 'Today'), destinations: const [GlossDestination(icon: LucideIcons.house, label: 'Today'), GlossDestination(icon: LucideIcons.bookOpen, label: 'Recipes')], selectedIndex: 0, onDestinationSelected: (index) {}, body: const SizedBox.expand())
-/// ```
-@Deprecated(
-  'Use GlossAppShell, which keeps each place\'s pages, with a GlossScreen '
-  '(its topBar) per page. Removed in 0.7.0.',
-)
-class GlossScaffold extends StatelessWidget {
-  /// A page of [body].
-  const GlossScaffold({
-    super.key,
-    required this.body,
-    this.topBar,
-    this.destinations = const [],
-    this.selectedIndex = 0,
-    this.onDestinationSelected,
-    this.brand,
-    this.action,
-    this.sideFooter,
-    this.showNavigation = true,
-  });
-
-  /// The page.
-  final Widget body;
-
-  /// The bar over the page.
-  final Widget? topBar;
-
-  /// The app's places; none shows when empty.
-  final List<GlossDestination> destinations;
-
-  /// The current place.
-  final int selectedIndex;
-
-  /// Called with the place chosen.
-  final ValueChanged<int>? onDestinationSelected;
-
-  /// The app's name or mark, atop a rail or a sidebar.
-  final Widget? brand;
-
-  /// The app's one act: the bottom bar's last cell on a phone, under
-  /// [brand] at the head of the rail or the sidebar.
-  final Widget? action;
-
-  /// The sidebar's foot.
-  final Widget? sideFooter;
-
-  /// Whether a phone's bar stands: false while a page pushed over the root
-  /// covers it (a rail or a sidebar stays).
-  final bool showNavigation;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = GlossTheme.of(context);
-    final width = MediaQuery.sizeOf(context).width;
-    final places = destinations.isNotEmpty && onDestinationSelected != null;
-    final phone = width < GlossMetrics.railBreakpoint;
-    final bar = places && phone && showNavigation;
-    final page = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ?topBar,
-        Expanded(
-          child: MediaQuery.removePadding(
-            context: context,
-            removeTop: topBar != null,
-            removeBottom: bar,
-            // A semantics node of its own: a navigator in the body (a
-            // list-and-detail pane) blocks only the body's semantics under
-            // its pages, never the bar, rail or sidebar beside it. Its
-            // children keep nodes of their own: a route's node there forms
-            // only when a list opens over it otherwise, and on the web that
-            // moves the field's input and blurs the tap's focus.
-            child: Semantics(
-              container: true,
-              explicitChildNodes: true,
-              child: body,
-            ),
-          ),
-        ),
-      ],
-    );
-    if (!places || phone) {
-      return ColoredBox(
-        color: theme.colors.page,
-        child: !bar
-            ? page
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(child: page),
-                  // Toasts stand above the places, as a Scaffold keeps a
-                  // snackbar above its navigation bar.
-                  RawToasterKeepClear(
-                    child: GlossNavigationBar(
-                      destinations: destinations,
-                      selectedIndex: selectedIndex,
-                      onDestinationSelected: onDestinationSelected!,
-                      action: action,
-                    ),
-                  ),
-                ],
-              ),
-      );
-    }
-    // Gloss's own widths: its sidebar opens from 1024, a little before
-    // ui_core's 1200, where a desk's window has room for it.
-    final wide = width >= GlossMetrics.sidebarBreakpoint;
-    return ColoredBox(
-      color: theme.colors.page,
-      child: RawAdaptiveShell(
-        mode: wide ? RawNavigationMode.sidebar : RawNavigationMode.rail,
-        destinations: [
-          for (final d in destinations)
-            RawNavigationDestination(
-              label: d.label,
-              icon: d.icon,
-              selectedIcon: d.selectedIcon,
-              data: d,
-            ),
-        ],
-        selectedIndex: selectedIndex,
-        onDestinationSelected: onDestinationSelected,
-        destinationBuilder: (context, destination, details) {
-          final d = destination.data! as GlossDestination;
-          return KeyedSubtree(
-            key: d.key,
-            child: details.mode == RawNavigationMode.sidebar
-                ? _SideFace(destination: d, states: details.states, style: null)
-                : _PocketFace(
-                    destination: d,
-                    states: details.states,
-                    style: null,
-                  ),
-          );
-        },
-        navigationBuilder: (context, details) => wide
-            ? GlossSidebar._shell(
-                details.destinations,
-                selectedIndex: details.selectedIndex,
-                header: _head(true),
-                footer: sideFooter,
-              )
-            : GlossNavigationRail._shell(
-                details.destinations,
-                selectedIndex: details.selectedIndex,
-                leading: _head(false),
-              ),
-        body: page,
-      ),
-    );
-  }
-
-  // The brand, and the act under it, atop a rail or a sidebar.
-  Widget? _head(bool wide) {
-    final act = action;
-    if (act == null) return brand;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: wide
-          ? CrossAxisAlignment.start
-          : CrossAxisAlignment.center,
-      children: [
-        ?brand,
-        // In a sidebar the act stands on the start line the name and the
-        // places' glyphs keep, a gap under the name's band.
-        Padding(
-          padding: EdgeInsets.only(
-            top: wide && brand != null
-                ? GlossSpacing.large
-                : GlossSpacing.small,
-            bottom: GlossSpacing.small,
-          ),
-          child: act,
-        ),
-      ],
-    );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(
-        IterableProperty<String>(
-          'destinations',
-          destinations.map((d) => d.label),
-        ),
-      )
-      ..add(IntProperty('selectedIndex', selectedIndex))
-      ..add(
-        FlagProperty(
-          'showNavigation',
-          value: showNavigation,
-          ifFalse: 'navigation hidden',
-        ),
-      );
   }
 }
 

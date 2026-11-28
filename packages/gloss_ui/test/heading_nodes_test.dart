@@ -1,9 +1,7 @@
-// On a page of GlossScaffold, on ui_core's RawAdaptiveShell, under the look's host, a heading and the
+// On a page of GlossAppShell, on ui_core's RawAdaptiveShell, under the look's host, a heading and the
 // words after it read as two nodes, the heading flagged as a header: the keys
 // set round the app and its panes (F6 between panes) add no node of their own
 // for the two to merge into.
-// GlossScaffold is deprecated (GlossAppShell replaces it); tested until 0.7.0 removes it.
-// ignore_for_file: deprecated_member_use_from_same_package
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,16 +48,25 @@ void main() {
           MaterialApp(
             builder: (context, child) =>
                 GlossHost(theme: GlossThemeData.light(), child: child!),
-            home: GlossScaffold(
+            home: GlossAppShell(
               destinations: const [
-                GlossDestination(icon: LucideIcons.house, label: 'Today'),
-                GlossDestination(icon: LucideIcons.bookOpen, label: 'Recipes'),
+                RawNavigationDestination(
+                  icon: LucideIcons.house,
+                  label: 'Today',
+                ),
+                RawNavigationDestination(
+                  icon: LucideIcons.bookOpen,
+                  label: 'Recipes',
+                ),
               ],
               onDestinationSelected: (_) {},
-              body: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [heading, const Text('Low water at 7:10')],
-              ),
+              branches: [
+                (context) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [heading, const Text('Low water at 7:10')],
+                ),
+                (context) => const SizedBox.expand(),
+              ],
             ),
           ),
         );

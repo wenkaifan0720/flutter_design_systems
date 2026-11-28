@@ -8,14 +8,6 @@ import 'package:flutter/widgets.dart';
 import '../surface.dart';
 import '../theme.dart';
 
-/// The corner of a floating list's panel in Gloss's own shapes: the default
-/// scheme's medium step.
-@Deprecated(
-  'Read the theme\'s corner, GlossTheme.of(context).shapeScheme.corners.medium, '
-  'which follows a theme\'s shapeScheme. Removed in 0.7.0.',
-)
-const double glossPanelCorner = 16;
-
 /// The inset between a floating list's panel and its rows, all round.
 const double glossPanelInset = 4;
 
@@ -63,5 +55,37 @@ GlossFace glossRowPlate(
     bottom: clear,
     foreground: c.ink,
     radius: radius,
+  );
+}
+
+/// A row's plate on the page or in a well (a list's row, a table's, a
+/// tree's, a disclosure's head), in [c], as [lit] eases from rest (0) to
+/// under the pointer or the keys (1): an even pale glaze across the whole
+/// row, lit from above and lighter than the ground round it, by day and by
+/// night, never a streak of light across part of it. As [keyed] eases to 1
+/// (the keys' row) its rim lights in the gel's colour with the gel's glow at
+/// its foot, as a recessed field's does. Concentric with what holds it: its
+/// corner [radius], or its [corners].
+GlossFace glossRowGlaze(
+  GlossColors c, {
+  required double lit,
+  double keyed = 0,
+  double? radius,
+  BorderRadius? corners,
+}) {
+  final day = c.brightness == Brightness.light;
+  final shown = lit.clamp(0.0, 1.0);
+  final rim = keyed.clamp(0.0, 1.0);
+  Color glazed(Color color) => color.withValues(alpha: shown);
+  final glow = glossFocusGlow(c);
+  return GlossFace(
+    top: glazed(day ? const Color(0xFFF8FAFB) : const Color(0xFF383E45)),
+    middle: glazed(day ? const Color(0xFFF2F5F7) : const Color(0xFF32373E)),
+    bottom: glazed(day ? const Color(0xFFEDF0F3) : const Color(0xFF2D3238)),
+    edge: c.focus.withValues(alpha: c.focus.a * rim),
+    glow: glow.withValues(alpha: glow.a * rim),
+    foreground: c.ink,
+    radius: radius,
+    corners: corners,
   );
 }

@@ -424,6 +424,11 @@ class _GlossTextFieldState extends State<GlossTextField> {
 /// form saves, and resetting the form brings [initialValue] back. Keep the
 /// words in a [controller] or start them at [initialValue], not both.
 ///
+/// With a controller, the field's initial value is the controller's text
+/// when it was last built; reset() restores it, writing it back into the
+/// controller, as Material's TextFormField does. To empty a form, call
+/// reset() and then clear the controllers.
+///
 /// ```dart
 /// GlossTextFormField(labelText: 'Title', validator: (v) => (v ?? '').trim().isEmpty ? 'Enter the title' : null, onSaved: (v) => title = v!)
 /// ```

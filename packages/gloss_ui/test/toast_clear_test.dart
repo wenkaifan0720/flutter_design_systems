@@ -1,8 +1,6 @@
 // A toast on a phone stands above the scaffold's tab bar, as a Scaffold
 // keeps a snackbar above its navigation bar; under a route that covers the
 // bar, the bar keeps nothing clear and the toast stands at the foot.
-// GlossScaffold is deprecated (GlossAppShell replaces it); tested until 0.7.0 removes it.
-// ignore_for_file: deprecated_member_use_from_same_package
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -22,14 +20,20 @@ Future<GlobalKey> _pump(WidgetTester tester) async {
         data: GlossThemeData.light(),
         child: GlossToaster(child: navigator!),
       ),
-      home: GlossScaffold(
+      home: GlossAppShell(
         destinations: const [
-          GlossDestination(icon: LucideIcons.chefHat, label: 'Recipes'),
-          GlossDestination(icon: LucideIcons.calendarDays, label: 'Plan'),
+          RawNavigationDestination(icon: LucideIcons.chefHat, label: 'Recipes'),
+          RawNavigationDestination(
+            icon: LucideIcons.calendarDays,
+            label: 'Plan',
+          ),
         ],
         selectedIndex: 0,
         onDestinationSelected: (_) {},
-        body: SizedBox.expand(key: page),
+        branches: [
+          (context) => SizedBox.expand(key: page),
+          (context) => const SizedBox.expand(),
+        ],
       ),
     ),
   );
@@ -37,12 +41,17 @@ Future<GlobalKey> _pump(WidgetTester tester) async {
   return page;
 }
 
+// The shell's bar on a phone: its chrome along the foot.
+final _footBar = find.byWidgetPredicate(
+  (w) => w is GlossBar && w.edge == AxisDirection.up,
+);
+
 void main() {
   testWidgets('a toast stands above the tab bar on a phone', (tester) async {
     final page = await _pump(tester);
     showGlossToast(page.currentContext!, 'Added to Thursday', duration: null);
     await tester.pumpAndSettle();
-    final bar = tester.getRect(find.byType(GlossNavigationBar));
+    final bar = tester.getRect(_footBar);
     final toast = tester.getRect(find.text('Added to Thursday'));
     expect(toast.bottom, lessThanOrEqualTo(bar.top));
   });
@@ -51,7 +60,7 @@ void main() {
     tester,
   ) async {
     final page = await _pump(tester);
-    final bar = tester.getRect(find.byType(GlossNavigationBar));
+    final bar = tester.getRect(_footBar);
     final cover = GlobalKey();
     unawaited(
       Navigator.of(page.currentContext!).push(

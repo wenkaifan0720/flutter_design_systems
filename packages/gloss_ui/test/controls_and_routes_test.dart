@@ -1,6 +1,4 @@
 // Interaction, layout and motion of Gloss controls and routes.
-// GlossScaffold is deprecated (GlossAppShell replaces it); tested until 0.7.0 removes it.
-// ignore_for_file: deprecated_member_use_from_same_package
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -485,10 +483,14 @@ void main() {
     semantics.dispose();
   });
 
-  for (final (width, kind) in [
-    (390.0, GlossNavigationBar),
-    (800.0, GlossNavigationRail),
-    (1440.0, GlossSidebar),
+  // On a phone the shell's bar is its own chrome along the foot.
+  final footBar = find.byWidgetPredicate(
+    (w) => w is GlossBar && w.edge == AxisDirection.up,
+  );
+  for (final (width, kind, places) in [
+    (390.0, 'bar', footBar),
+    (800.0, 'rail', find.byType(GlossNavigationRail)),
+    (1440.0, 'sidebar', find.byType(GlossSidebar)),
   ]) {
     testWidgets('at $width the app shell lays its places in a $kind', (
       tester,
@@ -498,20 +500,26 @@ void main() {
       await tester.pumpWidget(
         _app(
           StatefulBuilder(
-            builder: (context, setState) => GlossScaffold(
+            builder: (context, setState) => GlossAppShell(
               destinations: const [
-                GlossDestination(icon: IconData(0x41), label: 'Today'),
-                GlossDestination(icon: IconData(0x42), label: 'Recipes'),
-                GlossDestination(icon: IconData(0x43), label: 'Plan'),
+                RawNavigationDestination(icon: IconData(0x41), label: 'Today'),
+                RawNavigationDestination(
+                  icon: IconData(0x42),
+                  label: 'Recipes',
+                ),
+                RawNavigationDestination(icon: IconData(0x43), label: 'Plan'),
               ],
               selectedIndex: place,
               onDestinationSelected: (i) => setState(() => place = i),
-              body: Center(child: Text('Place $place')),
+              branches: [
+                for (var i = 0; i < 3; i++)
+                  (context) => Center(child: Text('Place $i')),
+              ],
             ),
           ),
         ),
       );
-      expect(find.byType(kind), findsOneWidget);
+      expect(places, findsOneWidget);
       await tester.tap(find.text('Recipes'));
       await tester.pumpAndSettle();
       expect(place, 1);

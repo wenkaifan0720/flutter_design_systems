@@ -68,7 +68,9 @@ class App extends StatelessWidget {
 ```
 
 A `CupertinoApp` (from `cupertino_ui`) or a bare `WidgetsApp` takes the same `builder:`. `GlossHost(theme:,
-darkTheme:)` takes themes of your own instead of a palette. To theme one subtree, wrap it in `GlossTheme(data: …)`;
+darkTheme:)` takes themes of your own instead of a palette. `GlossHost(density:)` sets how tight the controls stand,
+by day and by night, over the palette's or your themes' own (unset, it follows the platform: compact on a desktop).
+The window's width changes none of these: the parts follow the width themselves. To theme one subtree, wrap it in `GlossTheme(data: …)`;
 `AnimatedGlossTheme` eases between two.
 
 ## Build an app
@@ -126,10 +128,14 @@ An app on go_router's `StatefulShellRoute`, which keeps each place's navigator i
 
 A page is a `GlossScreen`: its bar, its body on the porcelain in the page's margins, no wider than 1080, and a footer
 for its one gel key. Rows stand in a `GlossWell` pressed into the page. A row pushes its record's page in the same
-place; the pushed page's bar takes the way back from `GlossTopBar.autoLeading`.
+place; the pushed page's bar takes the way back from `GlossTopBar.autoLeading`. A place's first page takes a large
+title, `GlossTopBar(large: true)`: on a phone and a tablet it collapses into the bar as the page scrolls, as
+Cupertino's large title and Material's large app bar do. A page that scrolls its own list (`GlossScreen(scroll: false)`
+round a `CustomScrollView`) puts the bar at the list's head as a `GlossSliverTopBar` for the same collapse.
 
 ```dart
 import 'package:gloss_ui/gloss_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class Recipe {
@@ -152,7 +158,7 @@ class RecipesPage extends StatelessWidget {
       children: [
         for (final recipe in recipes)
           GlossListTile(
-            leading: GlossAvatar(name: recipe.name, size: 24),
+            leading: const Icon(LucideIcons.cookingPot),
             title: recipe.name,
             subtitle: recipe.time,
             trailing: recipe.quick ? const GlossTag('Quick', tone: GlossTagTone.accent) : null,
@@ -247,6 +253,70 @@ class _NewRecipePageState extends State<NewRecipePage> {
       ),
     ),
     footer: GlossButton.filled('Save', onPressed: _save),
+  );
+}
+```
+
+An error stays under its field until the next `validate()`. Set the form's `autovalidateMode` to
+`AutovalidateMode.onUserInteraction` after a save that fails, and each error clears as its field is put right.
+
+A field resets as Material's `TextFormField` does: with a controller, its initial value is the controller's text when
+it was last built, so `reset()` brings back the words typed. To clear the form after a save and stay on the page,
+call `reset()` and then clear the controllers:
+
+```dart
+import 'package:gloss_ui/gloss_ui.dart';
+import 'package:material_ui/material_ui.dart';
+
+class QuickAdd extends StatefulWidget {
+  const QuickAdd({super.key, required this.onAdd});
+
+  final ValueChanged<String> onAdd;
+
+  @override
+  State<QuickAdd> createState() => _QuickAddState();
+}
+
+class _QuickAddState extends State<QuickAdd> {
+  final _form = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  var _check = AutovalidateMode.disabled;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  void _add() {
+    if (!_form.currentState!.validate()) {
+      setState(() => _check = AutovalidateMode.onUserInteraction);
+      return;
+    }
+    widget.onAdd(_name.text.trim());
+    // Clear the form after a save: reset() takes the errors away, then the
+    // controller empties the field.
+    _form.currentState!.reset();
+    _name.clear();
+    setState(() => _check = AutovalidateMode.disabled);
+  }
+
+  @override
+  Widget build(BuildContext context) => Form(
+    key: _form,
+    autovalidateMode: _check,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: GlossSpacing.regular,
+      children: [
+        GlossTextFormField(
+          controller: _name,
+          labelText: 'Name',
+          validator: (value) => (value ?? '').trim().isEmpty ? 'Name the recipe' : null,
+        ),
+        GlossButton.filled('Add', onPressed: _add),
+      ],
+    ),
   );
 }
 ```
@@ -351,7 +421,9 @@ class PalettePicker extends StatelessWidget {
 
 - **Palettes**: `GlossThemeData.palettes`, the six gels on the same porcelain as `RawNamedPalette`s: `jade` (the
   default), `sapphire`, `amethyst`, `amber`, `rose` and `teal`; `GlossThemeData.preset(id, brightness)` builds
-  one's theme. A success keeps jade in every palette, so it never reads as the gel.
+  one's theme. A success keeps jade in every palette (`GlossTagTone.success`, `GlossBannerTone.success`), so it
+  never reads as the gel; where the gel is itself near jade, as in `jade`, a success tag takes leaf, a yellower
+  green, so it never reads as an accent tag. A tag's four tones stand apart in every palette, by day and by night.
 - **Your own colours**: `GlossThemeData.from(gel: color)` moulds the gel in it, at the nearest tone its white label
   reads on; `finish` tints the porcelain and pearl toward a hue at the look's own tones. Words, links, the focus and
   errors read on every ground they stand on, by day and by night.
@@ -390,17 +462,41 @@ out there.
 ## Accessibility
 
 Use Tab to reach a control and the arrow keys to move within tabs, the places, ratings and wheels; F6 moves between
-the places and the page. Keyboard focus sharpens the reflection on a glazed control; a recessed field lights its rim
-in the gel's colour. Charts expose values to screen readers and scale axis labels with system text size. Dialogs,
+the places and the page. Keyboard focus sharpens the reflection on a glazed control; a recessed field and a row light
+their rim in the gel's colour (under the pointer a row's whole plate glazes). Charts expose values to screen readers and scale axis labels with system text size. Dialogs,
 sheets, tabs and toasts respect reduced motion. Controls stand at ui_core's touch floor, 40 by 40, or an app's
 `RawTapTargetScope`. Below 600 wide the date pickers open their month in a sheet, as Material's open full width on a
 phone.
 
 ## Right to left and languages
 
-Controls follow the ambient `Directionality`, the light and its shadows included. Add
-`RawWidgetsLocalizations.delegate` to your app for control labels in ui_core's 30 languages. Use `glossPlural` for
-phrases that depend on a count, and `GlossFormat.mediumDate` for a day in the reader's language.
+Controls follow the ambient `Directionality`, the light and its shadows included. For the parts' words and dates in
+ui_core's 30 languages, give the app ui_core's delegate and material_ui's. On material_ui no `flutter_localizations`
+is needed: `GlobalMaterialLocalizations.delegates` (Material's, Cupertino's and the widgets' own, with the direction
+of Arabic and Hebrew) comes with it.
+
+```dart
+import 'package:gloss_ui/gloss_ui.dart';
+import 'package:material_ui/material_ui.dart';
+
+class App extends StatelessWidget {
+  const App({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    supportedLocales: RawWidgetsLocalizations.supportedLocales,
+    localizationsDelegates: const [
+      RawWidgetsLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
+    ],
+    builder: (context, child) => GlossHost(child: child!),
+    home: const GlossScreen(body: Text('Bonjour')),
+  );
+}
+```
+
+Use `glossPlural` for phrases that depend on a count, and `GlossFormat.mediumDate` for a day in the reader's
+language.
 
 ## Example
 

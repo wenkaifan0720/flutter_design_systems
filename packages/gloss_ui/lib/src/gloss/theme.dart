@@ -48,41 +48,6 @@ abstract final class GlossMetrics {
   /// A list row's least height at [RawDensity.standard].
   static const double rowHeight = 52;
 
-  /// The corner of a field, a select and the small wells inside a panel, in Gloss's own shapes: the default scheme's small step.
-  @Deprecated(
-    'Read the theme\'s corner, GlossTheme.of(context).shapeScheme.corners.small, '
-    'which follows a theme\'s shapeScheme. Removed in 0.7.0.',
-  )
-  static const double fieldRadius = 12;
-
-  /// The corner of a well holding a group of rows, in Gloss's own shapes: the default scheme's medium step.
-  @Deprecated(
-    'Read the theme\'s corner, GlossTheme.of(context).shapeScheme.corners.medium, '
-    'which follows a theme\'s shapeScheme. Removed in 0.7.0.',
-  )
-  static const double wellRadius = 16;
-
-  /// The corner of a card (an object's tile), in Gloss's own shapes: the default scheme's large step.
-  @Deprecated(
-    'Read the theme\'s corner, GlossTheme.of(context).shapeScheme.corners.large, '
-    'which follows a theme\'s shapeScheme. Removed in 0.7.0.',
-  )
-  static const double cardRadius = 18;
-
-  /// The corner of a dialog and a sheet's top, in Gloss's own shapes: the default scheme's extraLarge step.
-  @Deprecated(
-    'Read the theme\'s corner, GlossTheme.of(context).shapeScheme.corners.extraLarge, '
-    'which follows a theme\'s shapeScheme. Removed in 0.7.0.',
-  )
-  static const double panelRadius = 24;
-
-  /// The corner of a checkbox's socket, in Gloss's own shapes: the default scheme's extraSmall step.
-  @Deprecated(
-    'Read the theme\'s corner, GlossTheme.of(context).shapeScheme.corners.extraSmall, '
-    'which follows a theme\'s shapeScheme. Removed in 0.7.0.',
-  )
-  static const double socketRadius = 7;
-
   /// How far a key sinks when pressed home.
   static const double keyTravel = 1.5;
 
@@ -1035,19 +1000,6 @@ class GlossThemeData with Diagnosticable {
     ),
   ];
 
-  /// The six gels' ids, in [palettes]' order.
-  @Deprecated(
-    'Read GlossThemeData.palettes, whose ids these are. Removed in 0.7.0.',
-  )
-  static const List<String> presets = [
-    'jade',
-    'sapphire',
-    'amethyst',
-    'amber',
-    'rose',
-    'teal',
-  ];
-
   /// The palette [id] (one of [palettes]' ids) by [brightness]. An id
   /// Gloss doesn't know (a choice stored by another version) is jade's.
   factory GlossThemeData.preset(
@@ -1119,8 +1071,8 @@ class GlossThemeData with Diagnosticable {
   /// 16, short of the search field's pill), no stroke and no depth.
   ///
   /// A part's corners each take their own step (cornerFreedom perCorner): a
-  /// style's `corners` can square two diagonal corners or round only the
-  /// top start one, since a glaze runs concentric with any round fillet and
+  /// style's `corners` can round a card's top corners a step more than its
+  /// foot's, since a glaze runs concentric with any round fillet and
   /// a square corner is one Gloss already draws (a grouped well's inner
   /// rows, a split key's join). Every step is open, a square corner and a
   /// pill's end among them. A bead stays round (a radio's, a switch's and a

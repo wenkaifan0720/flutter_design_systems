@@ -1,7 +1,6 @@
 // Gloss's corners an app can change: its five steps, each held to a band
 // where it still reads as moulded porcelain; keys stay pills.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gloss_ui/gloss_parts.dart' show glossPanelCorner;
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -53,22 +52,6 @@ double? _radius(WidgetTester tester, Finder of) {
 
 void main() {
   setUpAll(glossLoadFonts);
-
-  test("0.5.1's corner constants stay as the default scheme's steps", () {
-    final c = GlossThemeData.defaultShapeScheme.corners;
-    // ignore: deprecated_member_use
-    expect(GlossMetrics.socketRadius, c.extraSmall);
-    // ignore: deprecated_member_use
-    expect(GlossMetrics.fieldRadius, c.small);
-    // ignore: deprecated_member_use
-    expect(GlossMetrics.wellRadius, c.medium);
-    // ignore: deprecated_member_use
-    expect(GlossMetrics.cardRadius, c.large);
-    // ignore: deprecated_member_use
-    expect(GlossMetrics.panelRadius, c.extraLarge);
-    // ignore: deprecated_member_use
-    expect(glossPanelCorner, c.medium);
-  });
 
   test("Gloss's own scheme: round corners of 7, 12, 16, 18 and 24, no stroke, no depth", () {
     final s = GlossThemeData.jade(Brightness.light).shapeScheme;

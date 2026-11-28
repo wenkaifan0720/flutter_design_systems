@@ -1168,27 +1168,6 @@ transforms:
       - kind: 'rename'
         newName: 'onDestinationSelected'
 
-  - title: "Rename to 'onDestinationSelected'"
-    date: 2026-11-22
-    element:
-      uris: ['gloss_ui.dart']
-      constructor: ''
-      inClass: 'GlossScaffold'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'onSelected'
-        newName: 'onDestinationSelected'
-
-  - title: "Rename to 'onDestinationSelected'"
-    date: 2026-11-22
-    element:
-      uris: ['gloss_ui.dart']
-      field: 'onSelected'
-      inClass: 'GlossScaffold'
-    changes:
-      - kind: 'rename'
-        newName: 'onDestinationSelected'
-
   - title: "Rename to 'onTap'"
     date: 2026-11-22
     element:
@@ -1482,19 +1461,6 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'groupValue'
-
-  - title: "Rename to 'accent'"
-    date: 2026-11-27
-    element:
-      uris: ['gloss_ui.dart']
-      constant: 'jade'
-      inEnum: 'GlossTagTone'
-    changes:
-      - kind: 'replacedBy'
-        newElement:
-          uris: ['gloss_ui.dart']
-          constant: 'accent'
-          inEnum: 'GlossTagTone'
 
   - title: "Import 'package:gloss_ui/gloss_host.dart'"
     date: 2026-11-27

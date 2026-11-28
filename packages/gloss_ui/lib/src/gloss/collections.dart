@@ -14,6 +14,7 @@ import 'display.dart';
 import 'feedback.dart';
 import 'internal/chevron.dart';
 import 'internal/glaze_state.dart';
+import 'internal/menu_parts.dart' show glossRowGlaze;
 import 'internal/socket_rim.dart';
 import 'surface.dart';
 import 'theme.dart';
@@ -259,11 +260,12 @@ class GlossDataTable<R> extends StatelessWidget {
       rowBuilder: (context, row, cells) {
         final states = row.states;
         final pressed = states.contains(WidgetState.pressed);
+        final keyed = states.contains(WidgetState.focused);
+        final lit = states.contains(WidgetState.hovered);
         final layered = RawStyleOf(layers, {
           ...states,
           if (row.selected) WidgetState.selected,
         });
-        final clear = c.page.withValues(alpha: 0);
         var plate = pressed
             ? GlossFace.well(
                 c,
@@ -277,15 +279,19 @@ class GlossDataTable<R> extends StatelessWidget {
                 foreground: c.ink,
                 radius: glossCorner(theme, RawCorner.medium, 10),
               )
-            : GlossFace(
-                top: clear,
-                middle: clear,
-                bottom: clear,
-                foreground: c.ink,
+            // Under the pointer the whole row glazes evenly; the keys' row
+            // lights its rim in the gel's colour and leaves its body be.
+            : glossRowGlaze(
+                c,
+                lit: lit ? 1 : 0,
+                keyed: keyed ? 1 : 0,
                 radius: glossCorner(theme, RawCorner.medium, 10),
               );
         if (row.selected && layered.fill != null) {
           plate = plate.glazed(layered.fill!);
+        }
+        if (row.selected && keyed && !pressed) {
+          plate = plate.copyWith(edge: c.focus, glow: glossFocusGlow(c));
         }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -300,10 +306,7 @@ class GlossDataTable<R> extends StatelessWidget {
                 vertical: GlossMetrics.rimRoom,
               ),
               child: AnimatedGlossSurface(
-                face: plate.copyWith(
-                  foreground: layered.foreground ?? c.ink,
-                  focus: glossGlazeOf(c, states),
-                ),
+                face: plate.copyWith(foreground: layered.foreground ?? c.ink),
                 child: IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1130,8 +1133,10 @@ class GlossTree<T extends Object> extends StatelessWidget {
         });
         final light = c.brightness == Brightness.light;
         final glaze = light ? const Color(0xFFDDF2EA) : const Color(0xFF1F3F35);
-        final clear = c.page.withValues(alpha: 0);
-        var plate = states.contains(WidgetState.pressed)
+        final pressed = states.contains(WidgetState.pressed);
+        final keyed = states.contains(WidgetState.focused);
+        final lit = states.contains(WidgetState.hovered);
+        var plate = pressed
             ? GlossFace.well(
                 c,
                 radius: glossCorner(theme, RawCorner.medium, 10),
@@ -1144,15 +1149,19 @@ class GlossTree<T extends Object> extends StatelessWidget {
                 foreground: c.jadeInk,
                 radius: glossCorner(theme, RawCorner.medium, 10),
               )
-            : GlossFace(
-                top: clear,
-                middle: clear,
-                bottom: clear,
-                foreground: c.ink,
+            // Under the pointer the whole row glazes evenly; the keys' row
+            // lights its rim in the gel's colour and leaves its body be.
+            : glossRowGlaze(
+                c,
+                lit: lit ? 1 : 0,
+                keyed: keyed ? 1 : 0,
                 radius: glossCorner(theme, RawCorner.medium, 10),
               );
         if (item.selected && layered.fill != null) {
           plate = plate.glazed(layered.fill!);
+        }
+        if (item.selected && keyed && !pressed) {
+          plate = plate.copyWith(edge: c.focus, glow: glossFocusGlow(c));
         }
         // An app's corners for the rows' plates.
         plate = plate.copyWith(
@@ -1192,10 +1201,7 @@ class GlossTree<T extends Object> extends StatelessWidget {
                 ),
               Expanded(
                 child: AnimatedGlossSurface(
-                  face: plate.copyWith(
-                    foreground: ink,
-                    focus: glossGlazeOf(c, states),
-                  ),
+                  face: plate.copyWith(foreground: ink),
                   child: Row(
                     children: [
                       SizedBox(

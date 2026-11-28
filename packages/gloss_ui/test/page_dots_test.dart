@@ -1,8 +1,6 @@
 // Page dots are found at a glance: a page not shown is an empty socket
 // whose floor reads at 3:1 on the page, by day and by night, in every gel
 // (they were about 1.1:1, nearly invisible by night).
-// GlossScaffold is deprecated (GlossAppShell replaces it); tested until 0.7.0 removes it.
-// ignore_for_file: deprecated_member_use_from_same_package
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -36,7 +34,9 @@ Future<void> _show(
           brightness: brightness,
           child: Directionality(textDirection: direction, child: app!),
         ),
-        home: GlossScaffold(
+        home: GlossScreen(
+          scroll: false,
+          fullBleed: true,
           body: Align(
             alignment: AlignmentDirectional.topStart,
             child: Padding(padding: const EdgeInsets.all(24), child: part),

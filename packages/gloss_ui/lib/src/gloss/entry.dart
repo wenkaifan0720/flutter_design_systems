@@ -817,14 +817,16 @@ class _OptionRow extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: theme.controlHeight - 4),
       child: AnimatedGlossSurface(
+        // Lit under the keys or the pointer, as a menu's row is: the plate
+        // alone, no streak of light across the row.
         face: glossRowPlate(
           c,
-          lit: focused,
+          lit: focused || (!disabled && states.contains(WidgetState.hovered)),
           pressed: states.contains(WidgetState.pressed),
           radius:
               glossCorner(GlossTheme.of(context), RawCorner.medium) -
               glossPanelInset,
-        ).copyWith(foreground: ink, focus: glossGlazeOf(c, states)),
+        ).copyWith(foreground: ink),
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: GlossSpacing.medium,

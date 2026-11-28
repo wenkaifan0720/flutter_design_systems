@@ -2,8 +2,6 @@
 // mouth turns ruby, by day and by night, as Material's box turns its error
 // colour, and nothing stands between the socket and its words (a glyph used
 // to sit beside it, widening the gap to the label).
-// GlossScaffold is deprecated (GlossAppShell replaces it); tested until 0.7.0 removes it.
-// ignore_for_file: deprecated_member_use_from_same_package
 import 'dart:typed_data';
 
 import 'package:flutter/rendering.dart';
@@ -36,7 +34,9 @@ Future<void> _show(
           brightness: brightness,
           child: Directionality(textDirection: direction, child: app!),
         ),
-        home: GlossScaffold(
+        home: GlossScreen(
+          scroll: false,
+          fullBleed: true,
           body: Align(
             alignment: AlignmentDirectional.topStart,
             child: Padding(padding: const EdgeInsets.all(24), child: part),

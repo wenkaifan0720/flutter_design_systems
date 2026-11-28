@@ -11,8 +11,10 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'feedback.dart';
 import 'fonts.dart';
 import 'internal/chevron.dart';
+import 'internal/menu_parts.dart' show glossRowGlaze;
 import 'internal/socket_rim.dart';
 import 'surface.dart';
 import 'theme.dart';
@@ -101,27 +103,38 @@ class _GlossDisclosureState extends State<GlossDisclosure> {
               widget.style,
               theme.disclosureStyle,
             ], states);
-            final clear = c.page.withValues(alpha: 0);
+            final keyed = states.contains(WidgetState.focused);
+            final pressed = states.contains(WidgetState.pressed);
+            final corners = glossCornersOf(
+              theme,
+              layered,
+              RawCorner.small,
+              Directionality.of(context),
+            );
+            final radius = glossCorner(theme, RawCorner.small);
+            // Its head glazes evenly across the whole row under the pointer
+            // or the keys (the keys' lights its rim in the gel's colour), and
+            // sinks under a press.
             return ConstrainedBox(
               constraints: BoxConstraints(minHeight: theme.controlHeight + 4),
               child: AnimatedGlossSurface(
-                face: GlossFace(
-                  top: clear,
-                  middle: clear,
-                  bottom: clear,
-                  foreground: c.ink,
-                  radius: glossCorner(theme, RawCorner.small),
-                  corners: glossCornersOf(
-                    theme,
-                    layered,
-                    RawCorner.small,
-                    Directionality.of(context),
-                  ),
-                  focus: glossGlazeOf(c, states),
-                ),
+                face: pressed
+                    ? GlossFace.well(
+                        c,
+                        radius: radius,
+                      ).copyWith(lift: -0.6, corners: corners)
+                    : glossRowGlaze(
+                        c,
+                        lit: states.contains(WidgetState.hovered) ? 1 : 0,
+                        keyed: keyed ? 1 : 0,
+                        radius: radius,
+                        corners: corners,
+                      ),
+                // Its words 8 in from its plate, as a row's stand in theirs;
+                // the body under it on the same line.
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: GlossSpacing.tight,
+                    horizontal: GlossSpacing.small,
                     vertical: GlossSpacing.small,
                   ),
                   child: Row(
@@ -184,9 +197,9 @@ class _GlossDisclosureState extends State<GlossDisclosure> {
                 excluding: !_open,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(
-                    GlossSpacing.tight,
+                    GlossSpacing.small,
                     0,
-                    GlossSpacing.tight,
+                    GlossSpacing.small,
                     GlossSpacing.regular,
                   ),
                   child: DefaultTextStyle.merge(
@@ -1099,24 +1112,112 @@ enum GlossTagTone {
   /// Pale ruby: something to watch.
   danger,
 
-  /// The gel's tone before it followed the palette; the same as [accent].
-  @Deprecated(
-    'Use GlossTagTone.accent: the tone follows the palette. '
-    'Removed in 0.7.0.',
-  )
-  jade,
+  /// Pale jade: something done or well. It keeps jade whatever the gel, so
+  /// a sapphire or an amber palette never makes it read as the gel or as a
+  /// warning; where the gel is itself near jade (jade's own palette), it
+  /// takes leaf, a yellower green, so it never reads as the accent.
+  success,
 }
 
 /// The pale glaze of [colors]' gel an accent tag stands on: the gel's hue at
 /// a page's tone by day (93) and a deep one by night (28), its colour held
-/// low, so the gel's ink reads on it in every palette.
+/// low, so the gel's ink reads on it in every palette. By day a cool gel that
+/// holds little colour that light (sapphire) would near a plain tag's
+/// porcelain, so it is laid a tone deeper, to 89 at most, until it stands
+/// apart.
 @visibleForTesting
 Color glossAccentPlate(GlossColors colors) {
-  final gel = RawHct.fromColor(colors.jade);
-  final day = colors.brightness == Brightness.light;
-  return gel
-      .withChroma(math.min(gel.chroma, day ? 16 : 22))
-      .withTone(day ? 93 : 28)
+  var plate = _palePlate(colors.jade, colors.brightness);
+  if (colors.brightness == Brightness.light) {
+    for (
+      var tone = 92.0;
+      tone >= 89 && _apart(plate, _plainPlateDay) < 10.5;
+      tone--
+    ) {
+      plate = _palePlate(colors.jade, colors.brightness, tone: tone);
+    }
+  }
+  return plate;
+}
+
+/// The pale plate a success tag stands on: jade's hue held low, at a page's
+/// tone by day and a deep one by night, as [glossAccentPlate] is the gel's;
+/// leaf's where the gel is near jade, a little fuller by day so it stands
+/// apart from the gel's.
+@visibleForTesting
+Color glossSuccessPlate(GlossColors colors) => _successIsLeaf(colors)
+    ? _palePlate(_leaf, colors.brightness, dayChroma: 20)
+    : _palePlate(
+        colors.brightness == Brightness.light
+            ? const GlossColors.light().jade
+            : const GlossColors.dark().jade,
+        colors.brightness,
+      );
+
+// Leaf: the green a success takes where the gel is near jade, a third of the
+// way toward yellow (about 33 degrees of hue from jade), with its words by
+// day and by night.
+const _leaf = Color(0xFF5B8C16);
+const _leafInk = Color(0xFF486810);
+const _leafInkNight = Color(0xFFAAD36A);
+
+// A plain tag's plate by day: the page's own grey.
+const _plainPlateDay = Color(0xFFE4E8ED);
+
+// A danger tag's plate by day: a deeper ruby than a gel's pale plate, so it
+// stands apart from a rose or an amber gel's.
+const _dangerPlateDay = Color(0xFFFFCECD);
+
+// Whether a success takes leaf: the gel stands within 40 degrees of jade's hue,
+// and nearer jade than leaf, so jade would read as the gel.
+bool _successIsLeaf(GlossColors c) {
+  final gel = RawHct.fromColor(c.jade);
+  if (gel.chroma < 8) return false;
+  final toJade = _hueGap(
+    gel.hue,
+    RawHct.fromColor(const GlossColors.light().jade).hue,
+  );
+  return toJade < 40 && toJade < _hueGap(gel.hue, RawHct.fromColor(_leaf).hue);
+}
+
+Color _successInk(GlossColors c) => _successIsLeaf(c)
+    ? RawPalette.readableTone(
+        c.brightness == Brightness.light ? _leafInk : _leafInkNight,
+        on: [glossSuccessPlate(c)],
+      )
+    // Jade's ink, as a success banner's, walked until it reads on its plate.
+    : RawPalette.readableTone(
+        glossToneInk(c, GlossBannerTone.success),
+        on: [glossSuccessPlate(c)],
+      );
+
+double _hueGap(double a, double b) {
+  final gap = (a - b).abs() % 360;
+  return gap > 180 ? 360 - gap : gap;
+}
+
+// Two colours' distance in HCT: their tones and their chromas along their
+// hues, as one straight line.
+double _apart(Color a, Color b) {
+  final x = RawHct.fromColor(a), y = RawHct.fromColor(b);
+  final xh = x.hue * math.pi / 180, yh = y.hue * math.pi / 180;
+  final da = x.chroma * math.cos(xh) - y.chroma * math.cos(yh);
+  final db = x.chroma * math.sin(xh) - y.chroma * math.sin(yh);
+  final dt = x.tone - y.tone;
+  return math.sqrt(da * da + db * db + dt * dt);
+}
+
+Color _palePlate(
+  Color glaze,
+  Brightness brightness, {
+  double? tone,
+  double dayChroma = 16,
+}) {
+  final hue = RawHct.fromColor(glaze);
+  final day = brightness == Brightness.light;
+  return hue
+      .withChroma(math.min(hue.chroma, day ? dayChroma : 22))
+      .withTone(tone ?? (day ? 93 : 28))
       .toColor();
 }
 
@@ -1154,19 +1255,16 @@ class GlossTag extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.tagStyle], const {});
     final light = c.brightness == Brightness.light;
-    // ignore: deprecated_member_use_from_same_package
-    final tone = this.tone == GlossTagTone.jade
-        ? GlossTagTone.accent
-        : this.tone;
     var face = switch (tone) {
       // A plain tag is enamel in the page's own grey, as the toned ones are
       // in theirs: never a pearl, which a finger would reach for.
       GlossTagTone.neutral => GlossFace.pearl(
         c,
-      ).glazed(light ? const Color(0xFFE4E8ED) : const Color(0xFF2B3036)),
+      ).glazed(light ? _plainPlateDay : const Color(0xFF2B3036)),
       GlossTagTone.danger => GlossFace.pearl(
         c,
-      ).glazed(light ? const Color(0xFFF8DEDD) : const Color(0xFF55282A)),
+      ).glazed(light ? _dangerPlateDay : const Color(0xFF55282A)),
+      GlossTagTone.success => GlossFace.pearl(c).glazed(glossSuccessPlate(c)),
       _ => GlossFace.pearl(c).glazed(glossAccentPlate(c)),
     };
     if (layered.fill != null) face = face.glazed(layered.fill!);
@@ -1183,6 +1281,7 @@ class GlossTag extends StatelessWidget {
         switch (tone) {
           GlossTagTone.neutral => c.inkSecondary,
           GlossTagTone.danger => c.danger,
+          GlossTagTone.success => _successInk(c),
           _ => c.jadeInk,
         };
     // A tag is read, not pressed: a level enamel label on the surface, no

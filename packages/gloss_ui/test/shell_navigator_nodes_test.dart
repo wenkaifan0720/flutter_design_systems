@@ -1,10 +1,8 @@
-// A navigator in a scaffold's body (a router's shell, a list-and-detail
-// pane) keeps its routes' semantics nodes when a list opens over one of its
+// A navigator in an app shell's place (each place keeps its own pages)
+// keeps its routes' semantics nodes when a list opens over one of its
 // pages: the combobox's field keeps the node path it had before the tap, so
 // on the web its input is not moved, and blurred, by the tap that opened the
 // list (a second tap was needed to type).
-// GlossScaffold is deprecated (GlossAppShell replaces it); tested until 0.7.0 removes it.
-// ignore_for_file: deprecated_member_use_from_same_package
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -55,25 +53,37 @@ void main() {
           MaterialApp(
             home: GlossTheme(
               data: GlossThemeData.light(),
-              child: GlossScaffold(
-                body: Navigator(
-                  onGenerateRoute: (_) => PageRouteBuilder<void>(
-                    pageBuilder: (context, _, _) => Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Align(
-                        alignment: Alignment.topCenter,
-                        child: SizedBox(
-                          width: 320,
-                          child: GlossCombobox<String>(
-                            labelText: 'Assignee',
-                            options: _names,
-                            onSelected: (_) {},
+              child: GlossAppShell(
+                destinations: const [
+                  RawNavigationDestination(icon: IconData(0x41), label: 'Team'),
+                  RawNavigationDestination(
+                    icon: IconData(0x42),
+                    label: 'Inbox',
+                  ),
+                ],
+                selectedIndex: 0,
+                onDestinationSelected: (_) {},
+                branches: [
+                  (context) => Navigator(
+                    onGenerateRoute: (_) => PageRouteBuilder<void>(
+                      pageBuilder: (context, _, _) => Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: SizedBox(
+                            width: 320,
+                            child: GlossCombobox<String>(
+                              labelText: 'Assignee',
+                              options: _names,
+                              onSelected: (_) {},
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
+                  (context) => const SizedBox.expand(),
+                ],
               ),
             ),
           ),

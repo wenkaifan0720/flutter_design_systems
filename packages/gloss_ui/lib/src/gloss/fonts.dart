@@ -29,21 +29,47 @@ const double glossCapHeightFactor = 0.745;
 String glossRegisteredFamily(String family) =>
     glossFontPackage == null ? family : 'packages/$glossFontPackage/$family';
 
-/// Loads the face Gloss bundles, so the first frame is set in it. Await it
-/// before `runApp`: on the web a bundled face otherwise arrives after the
-/// first frames, which flash in a fallback face.
+/// Loads the face Gloss bundles and Lucide's glyphs, which its parts draw
+/// with, so the first frame is set in them. Await it before `runApp`: on the
+/// web a font otherwise arrives after the first frames, which flash in a
+/// fallback face and draw every icon as an empty box. Each file is fetched
+/// up to three times, and one that still fails is skipped, never thrown: the
+/// engine then loads it as it would have.
 ///
 /// ```dart
 /// Future<void> main() async {WidgetsFlutterBinding.ensureInitialized(); await glossLoadFonts(); runApp(const Placeholder());}
 /// ```
-Future<void> glossLoadFonts() {
-  final loader = FontLoader(glossRegisteredFamily(glossFontFamily))
-    ..addFont(
-      rootBundle.load(
-        glossFontPackage == null
-            ? 'assets/fonts/PlusJakartaSans.ttf'
-            : 'packages/$glossFontPackage/assets/fonts/PlusJakartaSans.ttf',
-      ),
-    );
-  return loader.load();
+Future<void> glossLoadFonts() async {
+  await Future.wait([
+    _load(
+      glossRegisteredFamily(glossFontFamily),
+      glossFontPackage == null
+          ? 'assets/fonts/PlusJakartaSans.ttf'
+          : 'packages/$glossFontPackage/assets/fonts/PlusJakartaSans.ttf',
+    ),
+    _load(_iconFamily, _iconAsset),
+  ]);
+}
+
+/// Lucide's glyphs, as Flutter registers them from their package.
+const String _iconFamily = 'packages/lucide_icons_flutter/Lucide';
+const String _iconAsset = 'packages/lucide_icons_flutter/assets/lucide.ttf';
+
+Future<void> _load(String family, String asset) async {
+  try {
+    await (FontLoader(family)..addFont(_fetch(asset))).load();
+  } on Object {
+    // A font that can't be fetched keeps the engine's own attempt.
+  }
+}
+
+Future<ByteData> _fetch(String asset) async {
+  for (var attempt = 1; ; attempt++) {
+    try {
+      return await rootBundle.load(asset);
+    } on Object {
+      if (attempt == 3) rethrow;
+      await Future<void>.delayed(Duration(milliseconds: 250 * attempt));
+    }
+  }
 }

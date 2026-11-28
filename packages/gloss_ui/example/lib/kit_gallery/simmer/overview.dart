@@ -193,15 +193,20 @@ class SimmerOverview extends StatelessWidget {
   }
 }
 
-/// A part's own corners: a style's `corners` squares two diagonal corners
-/// of a card and of the key on it, the others keeping their own (mirrored
-/// right to left).
+/// A part's own corners: a style's `corners` rounds a card's top corners a
+/// step more than the look's and its foot's a step less, and the key's on
+/// it the same, each pair alike.
 class _OwnCorners extends StatelessWidget {
   const _OwnCorners();
 
   static const _cut = GlossStyle(
     corners: WidgetStatePropertyAll(
-      RawCorners(topStart: RawCorner.none, bottomEnd: RawCorner.none),
+      RawCorners(
+        topStart: RawCorner.extraLarge,
+        topEnd: RawCorner.extraLarge,
+        bottomStart: RawCorner.extraSmall,
+        bottomEnd: RawCorner.extraSmall,
+      ),
     ),
   );
 
@@ -228,8 +233,8 @@ class _OwnCorners extends StatelessWidget {
                   Text('Lemon risotto', style: t.title.copyWith(color: c.ink)),
                   const SizedBox(height: GlossSpacing.tight),
                   Text(
-                    "A style's corners square two of this card's corners "
-                    "and two of its key's; the others keep their own.",
+                    "A style's corners round this card's top a step more "
+                    "and its foot a step less, and its key's the same.",
                     style: t.secondary.copyWith(color: c.inkSecondary),
                   ),
                   const SizedBox(height: GlossSpacing.regular),

@@ -2,6 +2,8 @@
 /// rows between engraved lines, and the letterpressed heads above them.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -9,6 +11,7 @@ import 'package:ui_core/ui_core.dart';
 import 'display.dart' show GlossAvatar;
 import 'fonts.dart';
 import 'internal/glaze_state.dart';
+import 'internal/menu_parts.dart' show glossRowGlaze;
 import 'surface.dart';
 import 'theme.dart';
 import 'internal/corners.dart';
@@ -298,6 +301,8 @@ class GlossListTile extends StatelessWidget {
             Directionality.of(context),
           ),
           floor: floor,
+          pressed: pressed,
+          hovered: states.contains(WidgetState.hovered),
           selected: selected && !disabled,
           focus: light,
           rtl: Directionality.of(context) == TextDirection.rtl,
@@ -502,6 +507,8 @@ class _RowPainter extends CustomPainter {
   _RowPainter({
     required this.colors,
     required this.floor,
+    required this.pressed,
+    required this.hovered,
     required this.selected,
     required this.focus,
     required this.rtl,
@@ -515,12 +522,19 @@ class _RowPainter extends CustomPainter {
   // The row's corners an app gave (start on the left), over [corner].
   final BorderRadius? corners;
   final Color floor;
+  final bool pressed;
+  final bool hovered;
   final bool selected;
   final Color focus;
   final bool rtl;
 
   // Its plate fits 4 px inside the wall of the well.
   static const double _inset = 4;
+
+  // The glaze's strength under the pointer alone (glossGlazeOf's hover):
+  // the plate is whole from there, and the keys' strength above it lights
+  // its rim.
+  static const double _hover = 0.38;
   double get _radius => corner - _inset;
   BorderRadius? get _plateCorners => glossCornersInset(corners, _inset);
 
@@ -550,19 +564,29 @@ class _RowPainter extends CustomPainter {
       );
       return;
     }
-    // An unselected row catches the light on the well floor.
+    // A press darkens the floor alone. Under the pointer the row's plate
+    // glazes evenly across the whole row, inside its inset; the keys' row
+    // lights its rim in the gel's colour and leaves its body be.
+    if (pressed || colors.focus.a <= 0) return;
+    final strength = focus.a / colors.focus.a;
+    final lit = hovered ? math.min(1.0, strength / _hover) : 0.0;
+    final keyed = hovered ? (strength - _hover) / (1 - _hover) : strength;
+    if (lit <= 0 && keyed <= 0) return;
     _fromStart(
       canvas,
       plate,
       rtl,
-      () => paintGlossHalo(
+      () => paintGlossFace(
         canvas,
-        _plateCorners == null
-            ? RRect.fromRectAndRadius(plate, Radius.circular(_radius))
-            : glossCornersOutline(plate, _plateCorners!),
-        focus,
+        plate,
+        glossRowGlaze(
+          colors,
+          lit: lit,
+          keyed: keyed,
+          radius: _radius,
+          corners: _plateCorners,
+        ),
         brightness: colors.brightness,
-        inside: true,
       ),
     );
   }
@@ -571,6 +595,8 @@ class _RowPainter extends CustomPainter {
   bool shouldRepaint(_RowPainter old) =>
       old.colors != colors ||
       old.floor != floor ||
+      old.pressed != pressed ||
+      old.hovered != hovered ||
       old.selected != selected ||
       old.focus != focus ||
       old.rtl != rtl ||
@@ -671,10 +697,20 @@ class GlossCard extends StatelessWidget {
       final direction = Directionality.of(context);
       // An app's corners for the card, its clip following them.
       final radii = glossCornersOf(theme, layered, RawCorner.large, direction);
+      // Under the pointer the tile rises a little from the page, its
+      // shadow deepening; the keys' tile also catches the sharp reflection
+      // of a focused glaze; a press settles it.
       face = face.copyWith(
         edge: layered.edge,
-        lift: pressed ? 0.1 : 0.35,
-        focus: glossGlazeOf(c, states),
+        lift: pressed
+            ? 0.1
+            : states.contains(WidgetState.hovered)
+            ? 0.7
+            : 0.35,
+        focus: glossFocusOf(
+          c,
+          focused: !pressed && states.contains(WidgetState.focused),
+        ),
         corners: radii,
       );
       return AnimatedGlossSurface(

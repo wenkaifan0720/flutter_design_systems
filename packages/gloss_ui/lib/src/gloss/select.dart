@@ -88,15 +88,6 @@ class GlossSelect<T> extends StatelessWidget {
   /// This select's own style, over [GlossThemeData.selectStyle].
   final GlossStyle? style;
 
-  /// The widest a select stood from 600 px of window up, before it took its
-  /// column at every width.
-  @Deprecated(
-    'A select takes its column at every width, as every field does; a row '
-    'that wants it narrower gives it less (a SizedBox or a ConstrainedBox). '
-    'Removed in 0.7.0.',
-  )
-  static const double maxWideWidth = 320;
-
   @override
   Widget build(BuildContext context) {
     final theme = GlossTheme.of(context);
@@ -380,10 +371,8 @@ class _SelectListState<T> extends State<_SelectList<T>> {
           return ConstrainedBox(
             constraints: BoxConstraints(minHeight: widget.rowHeight),
             child: AnimatedGlossSurface(
-              face: plate.copyWith(
-                foreground: words,
-                focus: glossGlazeOf(c, states),
-              ),
+              // The lit plate alone: no streak of light across the row.
+              face: plate.copyWith(foreground: words),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: GlossSpacing.medium,

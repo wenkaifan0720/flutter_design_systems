@@ -123,7 +123,8 @@ class GlossMenuRow extends StatelessWidget {
         minHeight: layered.minimumSize?.height ?? theme.controlHeight - 4,
       ),
       child: AnimatedGlossSurface(
-        face: plate.copyWith(foreground: ink, focus: glossGlazeOf(c, states)),
+        // The lit plate alone: no streak of light across the row.
+        face: plate.copyWith(foreground: ink),
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: GlossSpacing.medium,

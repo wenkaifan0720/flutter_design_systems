@@ -1,6 +1,6 @@
 // A date field shows its day in Gloss's one format with the year
-// (GlossFormat.mediumDate: the day, its month short, the year), not the
-// day's name in full.
+// (GlossFormat.mediumDate: in English its month short, the day, the year,
+// as Material writes it), not the day's name in full.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
@@ -8,7 +8,7 @@ import 'package:gloss_ui/gloss_ui.dart';
 void main() {
   testWidgets('a date field shows the medium date with its year', (t) async {
     final day = DateTime(2026, 11, 26);
-    late String medium, localeMedium, full;
+    late String medium, full;
     await t.pumpWidget(
       WidgetsApp(
         color: const Color(0xFF0E7652),
@@ -17,9 +17,7 @@ void main() {
           child: Builder(
             builder: (context) {
               medium = GlossFormat.mediumDate(context, day);
-              final words = RawWidgetsLocalizations.of(context);
-              localeMedium = words.formatMediumDate(day);
-              full = words.formatFullDate(day);
+              full = RawWidgetsLocalizations.of(context).formatFullDate(day);
               return Center(
                 child: SizedBox(
                   width: 320,
@@ -37,9 +35,7 @@ void main() {
         ),
       ),
     );
-    // The locale's medium date: "Nov 26, 2026" in English, with the year.
-    expect(medium, localeMedium);
-    expect(medium, contains('2026'));
+    expect(medium, 'Nov 26, 2026');
     expect(medium, isNot(full));
     expect(find.text(medium), findsOneWidget);
     expect(find.text(full), findsNothing);

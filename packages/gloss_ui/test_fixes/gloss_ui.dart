@@ -165,8 +165,6 @@ void calls(BuildContext context) {
     onSelected: (_) {},
   );
   print(v20.onSelected);
-  final v21 = GlossScaffold(body: const SizedBox(), onSelected: (_) {});
-  print(v21.onSelected);
   final v22 = GlossTabBar(tabs: const [], selectedIndex: 1, onSelected: (_) {});
   print(v22.onSelected);
   final v23 = GlossDialogAction(
@@ -237,7 +235,6 @@ void calls(BuildContext context) {
     v18,
     v19,
     v20,
-    v21,
     v22,
     v23,
     v24,
@@ -250,6 +247,4 @@ void calls(BuildContext context) {
     v31,
     v32,
   ]);
-  // 0.6.0: the tag's palette tone.
-  print(GlossTag('Text', tone: GlossTagTone.jade));
 }
