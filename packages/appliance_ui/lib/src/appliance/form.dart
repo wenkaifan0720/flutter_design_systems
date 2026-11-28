@@ -63,7 +63,14 @@ class ApplianceForm extends StatelessWidget {
 /// words back.
 ///
 /// The words are [controller]'s when given, else the field keeps its own,
-/// starting at [initialValue]. The rest is the text field's own.
+/// starting at [initialValue]. With a controller, the field's initial value
+/// is the controller's text when it was last built; reset() restores it. To
+/// empty a form, call reset() and then clear the controllers. The rest is
+/// the text field's own.
+///
+/// It has no required mark of its own: for one, stand it in an
+/// [ApplianceField] with `required: true` and the label, and leave its own
+/// [labelText] null. The form still checks it.
 ///
 /// ```dart
 /// ApplianceTextFormField(labelText: 'Postcode', validator: (value) => (value ?? '').trim().isEmpty ? 'Enter a postcode' : null, onSaved: (value) => postcode = value!)

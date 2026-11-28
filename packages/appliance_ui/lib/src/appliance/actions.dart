@@ -143,6 +143,8 @@ class ApplianceToggleOption<T> {
   final bool enabled;
 }
 
+/// Toggle buttons in one row, for one choice or several.
+///
 /// A row of latching keys in one strip: pressed, a key stays down with its
 /// lamp lit until it is pressed again (or, for one choice, until another is
 /// pressed). Bold, italic and underline; a list's view; the days a timer
@@ -339,6 +341,8 @@ class ApplianceToggleGroup<T> extends StatelessWidget {
   }
 }
 
+/// A split button: a main action and a menu of related ones.
+///
 /// A key with a second, narrow key moulded beside it at a parting line: the
 /// first does the usual thing, the second opens a menu of the others ("Save"
 /// and "Save as", "Save a copy").

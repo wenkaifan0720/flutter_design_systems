@@ -931,6 +931,8 @@ class ApplianceChip extends StatelessWidget {
   }
 }
 
+/// A file drop zone, with a button that picks a file instead.
+///
 /// A tray a file is dropped in: sunk deep into the panel, a glyph and the
 /// words saying what goes in it, and a key to choose one instead. While a
 /// file is dragged over it ([active]) its lamp lights and its rim glows in

@@ -167,6 +167,10 @@ String _plain(double v) =>
 /// division, or a hundredth of the way), Home and End go to its ends. A null
 /// [onChanged] disables it.
 ///
+/// It prints no figure of its own. To show the value, stand it in an
+/// [ApplianceField] whose `helperText` follows it ("120%"), and have
+/// [semanticFormatterCallback] say the same words to a screen reader.
+///
 /// Reads [style] in the cap's states, then [ApplianceThemeData.sliderStyle].
 ///
 /// ```dart

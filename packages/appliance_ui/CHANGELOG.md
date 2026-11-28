@@ -1,3 +1,10 @@
+## 0.7.1
+
+- Requires ui_core 0.8.7: English dates in the calendars and date fields read month first ("Nov 9, 2026"), a phone's key strip stays while a select, a date picker or a sheet is open, and a sheet stands on it.
+- **Glyphs on the first frame**: `applianceLoadFonts()` loads Lucide, the glyphs every part draws, with Barlow; on the web the glyphs drew as empty boxes until the font arrived.
+- **The host** takes `density:`, the density of both brightnesses at every window width: `ApplianceHost(palette: palette, density: RawDensity.compact, child: child!)`. Its doc says how `light:` and `dark:` combine with `palette:` (a theme given stands in for that brightness; the palette builds the other) and that the window's width changes neither.
+- **Docs**: the class pages open with the plain term (a card, a radio button, a bottom navigation bar, the adaptive navigation shell, a badge), then the moulded part. `ApplianceScreen` says that its body scrolls unless `scroll: false`, which parts stand on a faceplate and which on the housing (a description list stands on the housing as it is), and that a form reads best at `maxWidth: 640`. `ApplianceTextFormField`'s doc says what `reset()` does with a controller, and how to mark a field required (in an `ApplianceField(required: true)`). `ApplianceSwipeActions` says its actions' flag is `destructive`, where Appliance's keys say `isDestructiveAction`. `ApplianceSlider` shows how to print its value. The README registers every localizations delegate in one snippet and says that on material_ui no `flutter_localizations` dependency is needed (the example registers them too), shows clearing a form after a save, when a field checks itself (`autovalidateMode`), a required mark and a form's measure, and names the package's licence as BSD-3-Clause, as its LICENSE says (it said MIT). The gallery's corners tile and the README's snippet keep a shape the same side to side (the top pair one step, the bottom pair another).
+
 ## 0.7.0
 
 - Requires ui_core 0.8.5.

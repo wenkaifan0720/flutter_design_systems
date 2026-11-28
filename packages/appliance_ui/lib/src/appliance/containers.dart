@@ -1144,6 +1144,10 @@ class ApplianceReorderableList<T extends Object> extends StatelessWidget {
 /// destructive one red. Slid far enough, the nearest one runs. A screen
 /// reader finds them among the row's actions.
 ///
+/// Its actions are ui_core's [RawSwipeAction]s, whose red flag is
+/// `destructive: true`; Appliance's own keys and dialogs say
+/// `isDestructiveAction`.
+///
 /// ```dart
 /// ApplianceSwipeActions(endActions: [RawSwipeAction(label: 'Remove', destructive: true, onPressed: () {})], child: const ApplianceListTile(title: 'Kettle'))
 /// ```

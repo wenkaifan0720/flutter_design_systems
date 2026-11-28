@@ -370,6 +370,8 @@ class ApplianceTag extends StatelessWidget {
   }
 }
 
+/// An image in a frame, with a placeholder until it loads.
+///
 /// A picture behind a window: sunk in the panel with a thin frame, the
 /// picture ([image], or its media slot's) filling it; until it comes, the
 /// window's floor and [placeholder] (a glyph) stand in.
@@ -540,6 +542,9 @@ class ApplianceEmptyState extends StatelessWidget {
 
 /// A description list: each term in small capitals over its value, ruled
 /// apart, as a rating plate reads; side by side where there is room.
+///
+/// It stands on the housing as it is, as a page's details do, or on an
+/// [AppliancePanel] among other faceplates.
 ///
 /// ```dart
 /// const ApplianceDescriptionList(items: [('Capacity', '1.7 litres'), ('Power', '3 kW')])

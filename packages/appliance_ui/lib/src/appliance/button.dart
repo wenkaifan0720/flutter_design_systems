@@ -292,6 +292,8 @@ ApplianceFace _keyFace(
   }
 }
 
+/// An icon button.
+///
 /// A square key holding one glyph: a top bar's way back, a toolbar's
 /// action. [selected] latches it down (a toggle: a favourite, a list view)
 /// and lights its lamp.

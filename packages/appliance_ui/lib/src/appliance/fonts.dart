@@ -4,6 +4,7 @@
 library;
 
 import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// The package that bundles Appliance's face, or null when the app does.
 /// Every Appliance text style passes it as `TextStyle.package`.
@@ -36,9 +37,10 @@ String applianceRegisteredFamily(String family) => applianceFontPackage == null
     ? family
     : 'packages/$applianceFontPackage/$family';
 
-/// Loads the face Appliance bundles, so the first frame is set in it. Await
-/// it before `runApp`: on the web a bundled face otherwise arrives after the
-/// first frames, which flash in a fallback face.
+/// Loads the face Appliance bundles and Lucide, the glyphs its parts draw
+/// ([LucideIcons]), so the first frame is set in them. Await it before
+/// `runApp`: on the web a face otherwise arrives after the first frames,
+/// which flash in a fallback face and draw the glyphs as empty boxes.
 ///
 /// ```dart
 /// Future<void> main() async {WidgetsFlutterBinding.ensureInitialized(); await applianceLoadFonts(); runApp(const MyApp());}
@@ -54,5 +56,11 @@ Future<void> applianceLoadFonts() {
       ),
     );
   }
-  return loader.load();
+  // Lucide from its own package, under the family its glyphs name.
+  const glyph = LucideIcons.search;
+  final glyphs = FontLoader('packages/${glyph.fontPackage}/${glyph.fontFamily}')
+    ..addFont(
+      rootBundle.load('packages/${glyph.fontPackage}/assets/lucide.ttf'),
+    );
+  return Future.wait([loader.load(), glyphs.load()]);
 }

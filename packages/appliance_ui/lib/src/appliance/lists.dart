@@ -16,6 +16,8 @@ import 'theme.dart';
 
 Color _none(Color c) => c.withValues(alpha: 0);
 
+/// A card: the panel that rows and controls stand on.
+///
 /// A faceplate: a smooth plastic panel seated flush in the grained housing
 /// at a parting line, its top edge catching the light. The look's card:
 /// content always stands on one, never on the housing.
@@ -128,6 +130,8 @@ class AppliancePanel extends StatelessWidget {
   }
 }
 
+/// A section heading over a group of rows or controls.
+///
 /// A caps legend printed on the housing over a group, as a panel's
 /// function is printed over its keys: 12 px, tracked, muted, its start on
 /// the rows' words. [trailing] stands at its end (a text button: "See
@@ -200,6 +204,8 @@ class ApplianceSectionHeader extends StatelessWidget {
   }
 }
 
+/// A grouped list: rows on one card, with dividers between them.
+///
 /// Rows on one faceplate, split by hairline seams, with a caps [header]
 /// printed over the plate and a [footer] note under it. The plate clips its
 /// rows to its corners, so a row a swipe slides aside
@@ -284,6 +290,8 @@ class ApplianceListGroup extends StatelessWidget {
   }
 }
 
+/// A divider between rows.
+///
 /// A hairline seam between rows of one faceplate: a shaded line with a lit
 /// one under it, as a moulded groove catches the light.
 ///

@@ -8,7 +8,7 @@ import 'package:appliance_ui/appliance_ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await applianceLoadFonts(); // the bundled faces, before the first frame
+  await applianceLoadFonts(); // Barlow and Lucide's glyphs, before the first frame
   runApp(ShelfApp());
 }
 
@@ -113,6 +113,12 @@ class ShelfApp extends StatelessWidget {
           builders: appliancePageTransitions,
         ),
       ),
+      // The shared words (30 languages) and Material's.
+      localizationsDelegates: const [
+        RawWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      supportedLocales: RawWidgetsLocalizations.supportedLocales,
       // The one mount: the theme by day and by night (easing between them
       // and between palettes), and the toasts.
       builder: (context, child) => ApplianceHost(

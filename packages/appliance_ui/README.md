@@ -29,7 +29,7 @@ void main() => runApp(
 );
 ```
 
-A fuller app on Material (`flutter pub add appliance_ui material_ui`) loads the bundled Barlow font before calling `runApp`, so the first frame is set in it, and places `ApplianceHost` in the application builder so pages and overlays share the same theme. The host also works with `CupertinoApp` and `WidgetsApp`.
+A fuller app on Material (`flutter pub add appliance_ui material_ui`) loads the bundled Barlow font and Lucide's glyphs before calling `runApp`, so the first frame is set in them (on the web the glyphs otherwise draw as empty boxes until they arrive), and places `ApplianceHost` in the application builder so pages and overlays share the same theme. The host also works with `CupertinoApp` and `WidgetsApp`.
 
 ```dart
 import 'package:appliance_ui/appliance_ui.dart';
@@ -129,7 +129,7 @@ class BooksPage extends StatelessWidget {
 ![By night: Larder's orders at 1440 px, the open order with its lamp-lit progress, beside the basket on a 390 px phone](https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/appliance_ui/screenshots/night_orders_basket.webp)
 ## Everyday parts
 
-Controls take a value and an `onChanged`, and buttons an `onPressed`; leave the callback null to disable one. Appliance draws [Lucide](https://lucide.dev) icons: `LucideIcons` comes with `package:appliance_ui/appliance_ui.dart`, with no import of its own.
+Controls take a value and an `onChanged`, and buttons an `onPressed`; leave the callback null to disable one. A slider prints no figure of its own: to show its value, stand it in an `ApplianceField` whose `helperText` follows it ("120%"), and have `semanticFormatterCallback` say the same words. Appliance draws [Lucide](https://lucide.dev) icons: `LucideIcons` comes with `package:appliance_ui/appliance_ui.dart`, with no import of its own.
 
 ```dart
 import 'package:appliance_ui/appliance_ui.dart';
@@ -233,6 +233,7 @@ class _DeliveryPageState extends State<DeliveryPage> {
     // Called once every field is fine, after each field's onSaved.
     onSubmit: () => Navigator.of(context).pop((_name, _day)),
     child: ApplianceScreen(
+      maxWidth: 640, // the form's measure: Save stands under the fields' end
       topBar: ApplianceAppBar(title: 'Delivery', leading: ApplianceAppBar.autoLeading(context)),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -273,9 +274,77 @@ class _DeliveryPageState extends State<DeliveryPage> {
 
 A date field with no value shows its hint; one with a day shows it with the year ("Nov 9, 2026" in English), as `ApplianceFormat.date(context, day)` writes it for a page that shows the same day. A field in error lights its edge in the danger colour, focused or not, and its message reads as an error to a screen reader.
 
+On a wide window a form or a settings page reads best on a narrower measure than the page's 1200: `ApplianceScreen(maxWidth: 640)` holds the fields, a slider and the footer's keys to one column.
+
+A text form field has no required mark of its own: stand it in an `ApplianceField(labelText: 'Title', required: true, child: …)` and leave its own `labelText` null. The label reads "Title *", a screen reader hears it once, and the form still checks the field.
+
+A field checks itself when the form submits, and after a failed submit as it is edited; `autovalidateMode: AutovalidateMode.onUserInteraction` makes a field check itself from its first edit.
+
+To clear the form after a save, reset it and then clear the controllers: with a controller, a field's first value is the controller's text when the field was last built, so `reset()` alone puts that text back.
+
+```dart
+import 'package:appliance_ui/appliance_ui.dart';
+import 'package:material_ui/material_ui.dart';
+
+class QuickAdd extends StatefulWidget {
+  const QuickAdd({super.key, required this.onAdd});
+
+  final ValueChanged<String> onAdd;
+
+  @override
+  State<QuickAdd> createState() => _QuickAddState();
+}
+
+class _QuickAddState extends State<QuickAdd> {
+  final _title = TextEditingController();
+
+  @override
+  void dispose() {
+    _title.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ApplianceForm(
+    child: Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 16,
+        children: [
+          ApplianceField(
+            labelText: 'Title',
+            required: true,
+            child: ApplianceTextFormField(
+              controller: _title,
+              validator: (value) => (value ?? '').trim().isEmpty ? 'Enter the title' : null,
+            ),
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: ApplianceButton.filled(
+              'Add',
+              onPressed: () {
+                if (!ApplianceForm.submit(context)) return;
+                widget.onAdd(_title.text.trim());
+                // Clear the form after a save: the errors and the values go
+                // back, then the controllers empty.
+                ApplianceForm.reset(context);
+                _title.clear();
+              },
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+```
+
 ## Lists, pages and dialogs
 
-`ApplianceListTile` is one key: a tag or words at its end are part of the row's name, and a control at its end (a switch, a ⋯ key) stays a key of its own, to a press and to a screen reader. `ApplianceScreen` holds its body, its top bar and its footer to one measure (`maxWidth`, 1200 by default), so on a wide window the bar's title and the footer's keys line up with the content under them.
+`ApplianceListTile` is one key: a tag or words at its end are part of the row's name, and a control at its end (a switch, a ⋯ key) stays a key of its own, to a press and to a screen reader. `ApplianceScreen` holds its body, its top bar and its footer to one measure (`maxWidth`, 1200 by default), so on a wide window the bar's title and the footer's keys line up with the content under them. Its body scrolls unless `scroll: false`. Rows and controls stand on faceplates (`AppliancePanel`, `ApplianceListGroup`); an `ApplianceDescriptionList`, a heading or a status view stands on the housing as it is, as the example's book page does.
+
+`ApplianceSwipeActions` takes ui_core's `RawSwipeAction`s, whose red flag is `destructive: true`; Appliance's own keys and dialogs say `isDestructiveAction`.
 
 `showApplianceDialog` completes with the answer the dialog pops with. Pass `isAlert: true` for a question that wants an answer: a screen reader hears an alert, and a tap on the scrim leaves it standing while Escape still answers.
 
@@ -296,7 +365,7 @@ final sure = await showApplianceDialog<bool>(
 
 ## Theming
 
-`ApplianceHost` follows the platform brightness. Appliance comes in six finishes, each by day and by night: `ApplianceThemeData.palettes`, each a `RawNamedPalette` with an `id` to store, a `label` to show and the swatches to draw it by. Hand the chosen one to the host; `ApplianceThemeData.preset(id, brightness)` builds a stored id's theme again.
+`ApplianceHost` follows the platform brightness. Appliance comes in six finishes, each by day and by night: `ApplianceThemeData.palettes`, each a `RawNamedPalette` with an `id` to store, a `label` to show and the swatches to draw it by. Hand the chosen one to the host; `ApplianceThemeData.preset(id, brightness)` builds a stored id's theme again. A `light:` or a `dark:` given to the host stands in for that brightness's palette theme, and `palette:` builds the other. `density:` sets the density at every window width (unset, it is the platform's: standard on a phone, compact on a desktop): `ApplianceHost(palette: palette, density: RawDensity.compact, child: child!)`.
 
 ```dart
 import 'package:appliance_ui/appliance_ui.dart';
@@ -384,14 +453,14 @@ final softer = ApplianceThemeData.light().copyWith(
 );
 ```
 
-A part takes its own corners from its style, a step per corner, start and end as it reads, so they turn right to left:
+A part takes its own corners from its style, a step per corner, start and end as it reads, so they turn right to left. Keep a shape the same side to side: the top pair one step, the bottom pair another.
 
 ```dart
 final start = ApplianceButton.filled(
   'Start',
   style: const ApplianceStyle(
     corners: WidgetStatePropertyAll(
-      RawCorners(topStart: RawCorner.large, bottomEnd: RawCorner.full),
+      RawCorners(topStart: RawCorner.large, topEnd: RawCorner.large),
     ),
   ),
   onPressed: () {},
@@ -406,7 +475,22 @@ Every part follows the app’s text direction: under a right-to-left `Directiona
 
 ## Platforms and localization
 
-Appliance supports Android, iOS, macOS, Windows, Linux and the web. Its menus, dialogs, charts and keyboard navigation use [ui_core](https://pub.dev/packages/ui_core). Register `RawWidgetsLocalizations.delegate` with your app’s localization delegates to translate the built-in control labels. Your app supplies its own destination names, button labels and messages.
+Appliance supports Android, iOS, macOS, Windows, Linux and the web. Its menus, dialogs, charts and keyboard navigation use [ui_core](https://pub.dev/packages/ui_core). English is the default. Register the delegates in the snippet below: `RawWidgetsLocalizations.delegate` for the built-in control labels (Cancel, Search, the calendars' month and day names, the time pickers' words) in 30 languages, and `GlobalMaterialLocalizations.delegates` for Material's, Cupertino's and the widgets' words. On material_ui an app needs no `flutter_localizations` dependency: material_ui exports `GlobalMaterialLocalizations` and depends on Flutter's localizations itself. Your app supplies its own destination names, button labels and messages.
+
+```dart
+import 'package:appliance_ui/appliance_ui.dart';
+import 'package:material_ui/material_ui.dart';
+
+final app = MaterialApp(
+  localizationsDelegates: const [
+    RawWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
+  ],
+  supportedLocales: RawWidgetsLocalizations.supportedLocales,
+  builder: (context, child) => ApplianceHost(child: child!),
+  home: const ApplianceScreen(body: SizedBox()),
+);
+```
 
 ## Example
 
@@ -418,4 +502,4 @@ Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Li
 
 ## License
 
-The package uses the MIT license. Barlow uses the SIL Open Font License 1.1. See THIRD_PARTY_NOTICES for the font and icon licenses.
+The package is BSD-3-Clause (see LICENSE). Barlow uses the SIL Open Font License 1.1. See THIRD_PARTY_NOTICES for the font and icon licenses.

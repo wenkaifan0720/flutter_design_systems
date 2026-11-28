@@ -5,14 +5,21 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawNamedPalette;
 import 'package:ui_core/host.dart';
+import 'package:ui_core/ui_core.dart' show RawDensity;
 
 import 'overlays.dart';
 import 'theme.dart';
 
-/// The app's host, mounted once over its navigator (`WidgetsApp.builder`):
-/// Appliance's theme in [palette] for the brightness asked for (the
-/// platform's when null), moving between day and night, and from one
-/// palette to the next, on the lamp's spring, and its toasts.
+/// The app's host, mounted once over its navigator (`WidgetsApp.builder`).
+/// It installs Appliance's theme in [palette] for the brightness asked for
+/// (the platform's when null). It moves between day and night, and from one
+/// palette to the next, on the lamp's spring. It holds the toasts.
+///
+/// A [light] or a [dark] given stands in for that brightness's palette
+/// theme, and [palette] builds the other. [density] sets the theme's density
+/// at every window width; unset, the density is the theme's own, the
+/// platform's (standard on a phone, compact on a desktop). The window's
+/// width changes neither.
 ///
 /// ```dart
 /// MaterialApp(builder: (context, child) => ApplianceHost(palette: ApplianceThemeData.palettes[1], child: child!))
@@ -26,6 +33,7 @@ class ApplianceHost extends StatelessWidget {
     this.light,
     this.dark,
     this.brightness,
+    this.density,
   });
 
   /// The app.
@@ -44,18 +52,28 @@ class ApplianceHost extends StatelessWidget {
   /// Day or night; a preview frame's, else the platform's, when null.
   final Brightness? brightness;
 
+  /// The density of both brightnesses, at every window width; null keeps
+  /// the theme's own (the platform's, unless [light] or [dark] sets one).
+  ///
+  /// ```dart
+  /// MaterialApp(builder: (context, child) => ApplianceHost(density: RawDensity.compact, child: child!))
+  /// ```
+  final RawDensity? density;
+
   @override
   Widget build(BuildContext context) {
     final wanted =
         brightness ??
         PreviewFrame.maybeOf(context)?.brightness ??
         MediaQuery.platformBrightnessOf(context);
-    final data =
+    final built =
         (wanted == Brightness.dark ? dark : light) ??
         ApplianceThemeData.preset(
           (palette ?? ApplianceThemeData.palettes.first).id,
           wanted,
         );
+    final density = this.density;
+    final data = density == null ? built : built.copyWith(density: density);
     return AnimatedApplianceTheme(
       data: data,
       child: ApplianceToaster(child: child),
@@ -79,6 +97,9 @@ class ApplianceHost extends StatelessWidget {
           brightness,
           defaultValue: null,
         ),
+      )
+      ..add(
+        DiagnosticsProperty<RawDensity>('density', density, defaultValue: null),
       );
   }
 }

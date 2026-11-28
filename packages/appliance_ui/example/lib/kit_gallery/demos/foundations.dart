@@ -252,9 +252,10 @@ class _OwnCorners extends StatelessWidget {
       title: "A part's own corners",
       note:
           "A style's corners name a step per corner, start and end as the part "
-          'reads: a faceplate with two diagonal corners drawn tighter, a key '
-          'with a capsule end. Appliance holds each to its steps: a moulded '
-          'corner is never sharp.',
+          'reads: a faceplate whose top corners are a step rounder over a '
+          'tighter foot, and a key with its top pair rounder, each the same '
+          'side to side. Appliance holds each to its steps: a moulded corner '
+          'is never sharp.',
       children: [
         KitRow(
           children: [
@@ -264,12 +265,14 @@ class _OwnCorners extends StatelessWidget {
                 style: const ApplianceStyle(
                   corners: WidgetStatePropertyAll(
                     RawCorners(
-                      topStart: RawCorner.extraSmall,
+                      topStart: RawCorner.extraLarge,
+                      topEnd: RawCorner.extraLarge,
+                      bottomStart: RawCorner.extraSmall,
                       bottomEnd: RawCorner.extraSmall,
                     ),
                   ),
                 ),
-                child: Text('Two corners tighter', style: t.secondary),
+                child: Text('Rounder top, tight foot', style: t.secondary),
               ),
             ),
             ApplianceButton.filled(
@@ -278,7 +281,7 @@ class _OwnCorners extends StatelessWidget {
                 corners: WidgetStatePropertyAll(
                   RawCorners(
                     topStart: RawCorner.large,
-                    bottomEnd: RawCorner.full,
+                    topEnd: RawCorner.large,
                   ),
                 ),
               ),

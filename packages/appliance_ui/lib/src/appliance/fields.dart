@@ -352,6 +352,8 @@ class AppliancePasswordField extends StatelessWidget {
   }
 }
 
+/// A text field with a prefix or a suffix, such as a currency or a unit.
+///
 /// A well with what the words are counted in moulded at its ends: a
 /// currency before them, a unit after ("£" … ".00", … "kg"). The add-ons are
 /// the panel's plastic, standing flush at a parting line inside the well;
@@ -593,6 +595,8 @@ class _ApplianceInputGroupState extends State<ApplianceInputGroup> {
   }
 }
 
+/// A one-time code field.
+///
 /// A code typed into a display window: each character in a cell of smoked
 /// glass, lit in the display's figure; the cell the next character goes in
 /// shows a lit bar. Six cells stand in two threes.

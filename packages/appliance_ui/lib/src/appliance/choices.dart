@@ -181,6 +181,8 @@ class _TickPainter extends CustomPainter {
       old.t != t || old.color != color || old.mixed != mixed;
 }
 
+/// A radio button.
+///
 /// A round preset key, one of a [RadioGroup]: down with its lamp lit while
 /// it is the group's choice. As Flutter's `Radio` does, it reads the group
 /// above it for the choice and makes its own there when pressed; the group
@@ -337,6 +339,8 @@ class _PresetKey extends StatelessWidget {
   }
 }
 
+/// A group of radio buttons with their labels: one choice of [options].
+///
 /// Preset keys and their words, one choice of [options]: each row a round
 /// key, down with its lamp lit when chosen, beside its words, the whole row
 /// one target. Tab reaches the group once, at its choice; the arrows choose
@@ -933,6 +937,8 @@ class ApplianceSegment<T> {
 // A segment's lamp, a little smaller than a key's.
 const double _segmentLamp = ApplianceMetrics.lampSize - 2;
 
+/// A segmented button.
+///
 /// Two to five short choices as the positions of a slide selector: a
 /// sunken trough, its positions printed along it, each with a lamp before
 /// its glyph and words, and a raised block that slides to the chosen one and snaps

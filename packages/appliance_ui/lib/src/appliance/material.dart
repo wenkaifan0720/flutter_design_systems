@@ -17,6 +17,9 @@ import 'theme.dart';
 
 const Color _clear = Color(0x00000000);
 
+/// A part's surface decoration, for a widget of your own that should look
+/// moulded.
+///
 /// How one moulded part looks at one moment: its plastic (a gradient from
 /// [top] to [bottom]), how far it stands out of or sinks into the panel
 /// ([lift], 1 raised, 0 level, -1 sunken), whether it is seated at a parting
@@ -371,6 +374,8 @@ class ApplianceFace with Diagnosticable {
   }
 }
 
+/// A box that draws [child] on a part's surface, [face].
+///
 /// [child] on a moulded [face]: the plastic, its depth's light and shade,
 /// its parting line, its focus backlight. The legend moves with a press.
 ///
@@ -749,6 +754,8 @@ class _AnimatedApplianceSurfaceState extends State<AnimatedApplianceSurface>
   );
 }
 
+/// The page background every bar and page stands in.
+///
 /// The grained plastic every bar, panel surround and page is moulded in: a
 /// gradient from [ApplianceColors.housingTop] to
 /// [ApplianceColors.housingBottom] under a fine grain, painted once and

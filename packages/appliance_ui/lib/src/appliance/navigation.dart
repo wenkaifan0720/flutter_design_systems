@@ -272,6 +272,8 @@ ApplianceFace _navFace(
       );
 }
 
+/// A badge: a short count or figure.
+///
 /// A small display window holding a short figure (a count): smoked glass,
 /// the figure lit.
 class ApplianceBadge extends StatelessWidget {
@@ -358,6 +360,8 @@ class _BadgedIcon extends StatelessWidget {
   }
 }
 
+/// A bottom navigation bar: a phone's navigation.
+///
 /// A phone's way round: a strip of keys on the housing under the screen,
 /// one per place, each its glyph over its name. The current place is
 /// latched down with its lamp lit.
@@ -919,6 +923,8 @@ Widget _sideFrame(
   );
 }
 
+/// A navigation rail: a tablet's navigation.
+///
 /// A tablet's way round: a column of keys down the housing at the screen's
 /// start, a parting line at its end, each key its glyph over its name. The
 /// current place is latched down with its lamp lit. [leading] stands at its
@@ -1008,6 +1014,8 @@ class ApplianceNavigationRail extends StatelessWidget {
   }
 }
 
+/// A side navigation panel: a desktop's navigation.
+///
 /// A desktop's way round: a moulded side panel at the window's start, a
 /// parting line at its end. Each place is a row key with a lamp at its
 /// start, its glyph and its name; the current place is latched down with
@@ -1160,6 +1168,9 @@ class ApplianceShellAction with Diagnosticable {
   }
 }
 
+/// The app's adaptive navigation shell: a bottom bar on a phone, a rail on a
+/// tablet and a side panel on a desktop.
+///
 /// An app's frame by its width: below 600 px its [body] over an
 /// [ApplianceNavigationBar]; to 1024 px an [ApplianceNavigationRail] at its
 /// start; wider, an [ApplianceSideNavigation] with [header] and
@@ -1423,9 +1434,13 @@ class ApplianceScaffold extends StatelessWidget {
 }
 
 /// A page: its [topBar], its [body] on the housing in the page's margins
-/// (16, 24 or 32 by width), no wider than 1200 px, and its [footer] fixed
-/// at its foot on the housing above a parting line. The body's content
-/// stands on faceplates ([AppliancePanel], [ApplianceListGroup]).
+/// (16, 24 or 32 by width), no wider than [maxWidth] (1200 px unless
+/// given), and its [footer] fixed at its foot on the housing above a parting
+/// line. The body scrolls unless [scroll] is false. Rows and controls stand
+/// on faceplates ([AppliancePanel], [ApplianceListGroup]); a description
+/// list, a heading or a status view stands on the housing as it is. A form
+/// or a settings page reads best on a narrower measure: `maxWidth: 640`
+/// holds its fields, a slider and the footer's keys to one column.
 ///
 /// ```dart
 /// ApplianceScreen(topBar: const ApplianceAppBar(title: 'Settings'), body: settings)
@@ -1453,13 +1468,14 @@ class ApplianceScreen extends StatelessWidget {
   /// stand above it.
   final Widget? footer;
 
-  /// Whether the body scrolls.
+  /// Whether the body scrolls; true unless set.
   final bool scroll;
 
   /// Whether the body takes the page's whole width, with no margins.
   final bool fullBleed;
 
-  /// The widest the content stands, inside its margins.
+  /// The widest the content stands, inside its margins: 1200 unless given.
+  /// The top bar's title and the footer's keys keep the same measure.
   final double maxWidth;
 
   /// The body's scroll controller.
