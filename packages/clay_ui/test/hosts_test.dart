@@ -3,7 +3,6 @@
 // a dialog and a toast work under each.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

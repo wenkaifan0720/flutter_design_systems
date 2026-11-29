@@ -2,7 +2,6 @@
 /// each ticked by its whole row; on a desk, the week beside them.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:clay_ui/clay_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

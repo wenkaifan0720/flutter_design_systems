@@ -7,7 +7,6 @@
 // taller: at 1440 a short form's "Save book" had stood about 300 px under
 // its last field, fixed to the window's foot.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

@@ -5,7 +5,6 @@
 // nearest tone of the accent's own hue that reads on every ground Clay paints
 // them on: the ground, clay and a well.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _briefs = {

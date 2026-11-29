@@ -11,7 +11,7 @@ import 'package:flutter/widgets.dart';
 /// focused, selected, and pressed while a press is down on it); the face
 /// takes no press and no focus of its own. `ClayRadioGroup`, a
 /// `ClaySegmentedButton`'s segments and a one-choice `ClayToggleGroup` each
-/// draw their choices with it, inside ui_core's `RadioGroupKeyboardFix`.
+/// draw their choices with it, inside ui_core's `RawRadioGroupTraversal`.
 ///
 /// ```dart
 /// ClayGroupRadio<String>(value: 'week', label: 'Week', builder: (context, states) => Text(states.contains(WidgetState.selected) ? 'Week, chosen' : 'Week'))

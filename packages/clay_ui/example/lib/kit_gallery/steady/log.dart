@@ -2,7 +2,6 @@
 /// drunk so far against the day's goal and the week's, and a note.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:clay_ui/clay_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

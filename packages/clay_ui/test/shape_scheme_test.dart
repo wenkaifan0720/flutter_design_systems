@@ -2,7 +2,6 @@
 // relief, each held to a band where it still reads as soft clay.
 import 'package:clay_ui/clay_parts.dart' show clayCornerBetween;
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 RawShapeScheme _scheme({

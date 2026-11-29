@@ -235,7 +235,7 @@ class ClayButtonFace extends StatelessWidget {
             vertical: ClaySpacing.small,
           ),
         );
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minHeight: layered.minimumSize?.height ?? theme.controlHeight,
@@ -269,7 +269,7 @@ class ClayButtonFace extends StatelessWidget {
             : c.accentInk);
     final padding =
         layered.padding(Directionality.of(context)) ?? EdgeInsets.zero;
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minHeight: layered.minimumSize?.height ?? theme.controlHeight,
@@ -565,7 +565,7 @@ class ClayIconButton extends StatelessWidget {
                     : on
                     ? c.accentInk
                     : c.ink);
-            return TapTargetPadding(
+            return RawTapTargetPadding(
               child: SizedBox.square(
                 dimension: side,
                 child: AnimatedClaySurface(
@@ -622,7 +622,7 @@ class ClayIconButton extends StatelessWidget {
                   : filled
                   ? c.onColor(fill)
                   : c.ink);
-          return TapTargetPadding(
+          return RawTapTargetPadding(
             child: SizedBox.square(
               dimension: side,
               child: AnimatedClaySurface(

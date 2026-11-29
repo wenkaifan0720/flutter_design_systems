@@ -3,7 +3,6 @@
 // sidebar had stretched it across its width, so a square mark became a long
 // bar with a small glyph in it.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

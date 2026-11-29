@@ -5,8 +5,6 @@
 /// ```dart
 /// import 'package:clay_ui/clay_parts.dart';
 /// ```
-///
-/// Outside semver: this library may change in any version, a patch included; the CHANGELOG says how to move.
 library;
 
 export 'package:ui_core/ui_core.dart';

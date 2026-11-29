@@ -1,7 +1,6 @@
 // A Clay part ignores an app's corners that differ (it takes one step on
 // every corner), and a debug build says so once, however many parts ask.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

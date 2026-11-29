@@ -1039,6 +1039,27 @@ Map<ClayTagTone, Color> _tagFills(ClayColors colors) =>
 
 const double _tagTonesApart = 15;
 
+// A status's fill this near the key's in hue (CIELAB LCh, in degrees) reads
+// as the key's colour at another depth.
+const double _keyHueFamily = 30;
+
+// The glyph a status's tag carries when its fill is in the key's hue family.
+const Map<ClayTagTone, IconData> _statusGlyphs = {
+  ClayTagTone.success: LucideIcons.circleCheck,
+  ClayTagTone.danger: LucideIcons.circleAlert,
+};
+
+// The gap between two colours' hues (CIELAB LCh), 0 to 180 degrees.
+double _hueGap(Color p, Color q) {
+  double hue(Color c) {
+    final (_, a, b) = _labOf(c);
+    return (math.atan2(b, a) * 180 / math.pi + 360) % 360;
+  }
+
+  final gap = (hue(p) - hue(q)).abs();
+  return gap > 180 ? 360 - gap : gap;
+}
+
 Map<ClayTagTone, Color> _workOutTagFills(ClayColors c) {
   final (l, a, b) = _labOf(Color.lerp(c.well, c.track, 0.3)!);
   final fills = {
@@ -1166,7 +1187,9 @@ double _deltaE2000(Color p, Color q) {
 /// [tone]; the word says it too. In every palette, by day and by night, the
 /// four tones' fills stand apart (CIEDE2000 15 or more): neutral is plain
 /// clay, and a status whose colour the key shares (Mint's success, Clay's
-/// danger) is moulded deeper.
+/// danger) is moulded deeper and carries its glyph before its word (a check,
+/// an alert), since its fill differs from the key's tag mostly in how deep it
+/// is. The glyph is not heard: the word says it.
 ///
 /// ```dart
 /// const ClayTag('Morning')
@@ -1187,7 +1210,8 @@ class ClayTag extends StatelessWidget {
   /// Its tint.
   final ClayTagTone tone;
 
-  /// A glyph before the word.
+  /// A glyph before the word, in place of the glyph a status in the key's
+  /// hue family carries.
   final IconData? icon;
 
   /// This tag's own style, over [ClayThemeData.tagStyle].
@@ -1204,7 +1228,15 @@ class ClayTag extends StatelessWidget {
       ClayTagTone.success => c.ink,
       ClayTagTone.danger => c.dangerInk,
     };
-    final fill = layered.fill ?? _tagFills(c)[tone]!;
+    final fills = _tagFills(c);
+    final fill = layered.fill ?? fills[tone]!;
+    final glyph =
+        icon ??
+        (_statusGlyphs.containsKey(tone) &&
+                _hueGap(fills[tone]!, fills[ClayTagTone.accent]!) <
+                    _keyHueFamily
+            ? _statusGlyphs[tone]
+            : null);
     // The word is read: its tone's ink, as dark (or as light) as reading on
     // the tag's fill takes, with a hair to spare for the well's inner shade,
     // which darkens the ground under the word a little.
@@ -1229,10 +1261,10 @@ class ClayTag extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (icon != null) ...[
+              if (glyph != null) ...[
                 // The glyph grows with its word.
                 Icon(
-                  icon,
+                  glyph,
                   size: MediaQuery.textScalerOf(context).scale(14),
                   color: words,
                 ),

@@ -1,6 +1,5 @@
 // The names clay_ui 0.3.0 renames: clay_parts.dart calls them as before `dart fix --apply`,
 // clay_parts.dart.expect as after.
-import 'package:flutter/widgets.dart';
 import 'package:clay_ui/clay_parts.dart';
 
 void calls() {

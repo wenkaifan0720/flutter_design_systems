@@ -31,7 +31,7 @@ class _FormState extends State<_Form> {
   @override
   Widget build(BuildContext context) => ClayForm(
     key: widget.formKey,
-    onSubmit: () {
+    onSubmitted: () {
       widget.onAdd?.call(widget.title.text.trim());
       widget.formKey.currentState!.reset();
       widget.title.clear();

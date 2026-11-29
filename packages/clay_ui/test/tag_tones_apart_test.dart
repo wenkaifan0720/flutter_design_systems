@@ -7,7 +7,6 @@
 // the range where two colours read as two colours rather than two shades of
 // one, with room for a small pill and the well's inner shade.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ciede2000.dart';

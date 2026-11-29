@@ -7,24 +7,24 @@
 import 'dart:io';
 
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 enum _Look { light, dark }
 
 void main() {
-  test(
-    "the README's palette picker starts its label at its control's edge",
-    () {
-      final readme = File('README.md').readAsStringSync();
-      final picker = RegExp(r'class PalettePicker[\s\S]*?```')
-          .firstMatch(readme)!
-          .group(0)!;
-      expect(picker, contains('inset: false'));
-      expect(readme, contains('On a page with no text field'));
-    },
-  );
+  test("the README tells a page with no text field to start each label at its "
+      "control's edge, as the example's Settings does", () {
+    final readme = File('README.md').readAsStringSync();
+    expect(readme, contains('On a page with no text field'));
+    expect(readme, contains('`inset: false`'));
+    final example = File('example/lib/main.dart').readAsStringSync();
+    final settings = RegExp(r'class SettingsPage [\s\S]*?\n}\n')
+        .firstMatch(example)!
+        .group(0)!;
+    // Appearance, Colour, Text size and the yearly goal.
+    expect('inset: false'.allMatches(settings), hasLength(4));
+  });
 
   for (final width in [390.0, 1440.0]) {
     for (final direction in TextDirection.values) {

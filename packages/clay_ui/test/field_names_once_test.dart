@@ -4,7 +4,6 @@
 // A select, a date field and a date-range field said their label twice
 // ("Date started Date started"), and a date field said its day twice.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

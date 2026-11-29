@@ -4,8 +4,6 @@
 /// `package:clay_ui/clay_ui.dart` does not need this library; the look's own chrome, example and tests import it
 /// beside that one.
 ///
-/// Outside semver: this library may change in any version, a patch included; the CHANGELOG says how to move.
-///
 /// {@canonicalFor app_shell}
 /// {@canonicalFor app_shell.ClayAppShell}
 /// {@canonicalFor app_shell.ClayShellAction}

@@ -3,7 +3,6 @@
 // 4.5:1 on what it sits on, the key's words too, and the focus rim stands
 // 3:1, by day and by night.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -487,7 +487,7 @@ class ClayTooltip extends StatelessWidget {
                   child: _Tip(message: message, style: style),
                 ),
               ),
-        child: RawTooltipFocusFix(child: child),
+        child: RawTooltipFocusTrigger(child: child),
       ),
     ),
   );

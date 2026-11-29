@@ -2,7 +2,6 @@
 // default, as Material's Slider says it, or the app's own words for the value
 // (and for the values a step up and down reach) from semanticFormatterCallback.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

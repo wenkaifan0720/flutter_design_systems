@@ -3,7 +3,6 @@
 // stands about 50 px under the title, where about 70 px of ground had stood
 // between them. With no bar it starts a large step below the status bar.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

@@ -4,7 +4,6 @@
 // the floor (a slider's slot, a day, a tag's slot) draws there on every
 // input, so a desk keeps the phone's rhythm, as Material keeps its cells.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

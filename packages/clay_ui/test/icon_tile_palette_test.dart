@@ -4,7 +4,6 @@
 // palette the reader chose. They had stayed lilac in every palette, beside a
 // blue or a green key. A tint given is kept in every palette.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _own = {

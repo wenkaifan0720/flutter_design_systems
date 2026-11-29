@@ -118,6 +118,61 @@ class BooksPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final shelf = ShelfScope.of(context);
     final books = shelf.books;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Where there is room for both, the list keeps its column and the
+        // open book's form stands beside it; on a phone a row pushes the
+        // book's page.
+        final split = books.isNotEmpty && constraints.maxWidth >= splitWidth;
+        final open = !split
+            ? null
+            : shelf.byId(shelf.selected ?? '') ?? books.first;
+        final list = _list(context, shelf, books, open);
+        if (open == null) return list;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(width: listWidth, child: list),
+            Expanded(
+              child: BookFormPage(
+                key: ValueKey(open.id),
+                title: open.title,
+                saveLabel: 'Save changes',
+                initial: open,
+                cancellable: true,
+                // Beside the list the open book's Delete stands in its bar;
+                // on a phone the book's own page has it.
+                actions: [
+                  ClayIconButton(
+                    icon: const Icon(LucideIcons.trash2),
+                    tooltip: 'Delete book',
+                    onPressed: () => deleteBook(context, open),
+                  ),
+                ],
+                onSaved: (changed) {
+                  shelf.put(changed);
+                  showClayToast(context, 'Saved “${changed.title}”');
+                },
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// The width from which the list and the open book stand side by side.
+  static const double splitWidth = 720;
+
+  /// The list's column beside the open book.
+  static const double listWidth = 440;
+
+  Widget _list(
+    BuildContext context,
+    Shelf shelf,
+    List<Book> books,
+    Book? open,
+  ) {
     return ClayScreen(
       maxWidth: ClayMetrics.readingWidth,
       topBar: const ClayTopBar(title: 'Books'),
@@ -146,13 +201,16 @@ class BooksPage extends StatelessWidget {
                     title: book.title,
                     subtitle: book.byline,
                     trailing: book.status.tag,
+                    selected: book.id == open?.id,
                     // A page pushed on the Books place: the rail or the
                     // sidebar stays beside it.
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (context) => BookPage(id: book.id),
-                      ),
-                    ),
+                    onTap: open != null
+                        ? () => shelf.select(book.id)
+                        : () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (context) => BookPage(id: book.id),
+                            ),
+                          ),
                   ),
               ],
             ),
@@ -197,7 +255,7 @@ class BookPage extends StatelessWidget {
         'Delete book',
         icon: const Icon(LucideIcons.trash2),
         isDestructiveAction: true,
-        onPressed: () => deleteBook(context, book),
+        onPressed: () => deleteBook(context, book, leave: true),
       ),
     ];
     return ClayScreen(
@@ -245,9 +303,13 @@ class BookPage extends StatelessWidget {
   }
 }
 
-/// Asks before deleting [book]; once it is gone, closes its page and says
-/// so in a toast whose Undo puts it back where it was.
-Future<void> deleteBook(BuildContext context, Book book) async {
+/// Asks before deleting [book]; once it is gone, says so in a toast whose
+/// Undo puts it back where it was, and with [leave] closes its page.
+Future<void> deleteBook(
+  BuildContext context,
+  Book book, {
+  bool leave = false,
+}) async {
   final shelf = ShelfScope.read(context);
   final delete = await showClayDialog<bool>(
     context: context,
@@ -276,7 +338,7 @@ Future<void> deleteBook(BuildContext context, Book book) async {
     actionLabel: 'Undo',
     onAction: () => shelf.insert(at, book),
   );
-  Navigator.of(context).pop();
+  if (leave) Navigator.of(context).pop();
 }
 
 /// The Add place: a new book's answers.
@@ -308,6 +370,8 @@ class BookFormPage extends StatefulWidget {
     required this.saveLabel,
     required this.onSaved,
     this.initial,
+    this.cancellable = false,
+    this.actions = const [],
   });
 
   final String title;
@@ -316,6 +380,13 @@ class BookFormPage extends StatefulWidget {
 
   /// The book being changed; null adds one.
   final Book? initial;
+
+  /// Whether a Cancel stands beside Save, putting every answer back to the
+  /// book as saved.
+  final bool cancellable;
+
+  /// The top bar's keys after the title.
+  final List<Widget> actions;
 
   @override
   State<BookFormPage> createState() => _BookFormPageState();
@@ -371,6 +442,19 @@ class _BookFormPageState extends State<BookFormPage> {
     }
   }
 
+  void _revert() {
+    final book = widget.initial;
+    _title.text = book?.title ?? '';
+    _author.text = book?.author ?? '';
+    setState(() {
+      _format = book?.format ?? BookFormat.paperback;
+      _status = book?.status ?? BookStatus.toRead;
+      _favourite = book?.favourite ?? false;
+      _started = book?.started;
+      _titleError = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return ClayScreen(
@@ -378,10 +462,21 @@ class _BookFormPageState extends State<BookFormPage> {
       topBar: ClayTopBar(
         title: widget.title,
         leading: ClayTopBar.autoLeading(context),
+        actions: widget.actions,
       ),
       // On a phone the key stands across the page's foot, in the thumb's
-      // reach; from 600 wide it follows the form, at its start.
-      footer: ClayButton.filled(widget.saveLabel, onPressed: _save),
+      // reach; from 600 wide it follows the form, at its start. Beside the
+      // list, Cancel follows it and puts every answer back.
+      footer: widget.cancellable
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: ClaySpacing.medium,
+              children: [
+                ClayButton.filled(widget.saveLabel, onPressed: _save),
+                ClayButton('Cancel', onPressed: _revert),
+              ],
+            )
+          : ClayButton.filled(widget.saveLabel, onPressed: _save),
       body: ShelfColumn(
         children: [
           ClayTextField(
@@ -666,6 +761,62 @@ class Shelf extends ChangeNotifier {
           author: 'Chinua Achebe',
           format: BookFormat.audiobook,
         ),
+        Book(
+          id: '6',
+          title: 'Stoner',
+          author: 'John Williams',
+          status: BookStatus.done,
+          favourite: true,
+          started: DateTime(2026, 9, 2),
+        ),
+        Book(
+          id: '7',
+          title: 'The Remains of the Day',
+          author: 'Kazuo Ishiguro',
+          format: BookFormat.hardback,
+          status: BookStatus.reading,
+          started: DateTime(2026, 11, 18),
+        ),
+        Book(
+          id: '8',
+          title: 'Pachinko',
+          author: 'Min Jin Lee',
+          format: BookFormat.ebook,
+          status: BookStatus.reading,
+          started: DateTime(2026, 11, 3),
+        ),
+        Book(
+          id: '9',
+          title: 'Piranesi',
+          author: 'Susanna Clarke',
+          format: BookFormat.hardback,
+          status: BookStatus.done,
+          favourite: true,
+          started: DateTime(2026, 7, 14),
+        ),
+        const Book(
+          id: '10',
+          title: 'The Overstory',
+          author: 'Richard Powers',
+          format: BookFormat.audiobook,
+        ),
+        const Book(
+          id: '11',
+          title: 'A Gentleman in Moscow',
+          author: 'Amor Towles',
+        ),
+        const Book(
+          id: '12',
+          title: 'Never Let Me Go',
+          author: 'Kazuo Ishiguro',
+          format: BookFormat.ebook,
+        ),
+        const Book(
+          id: '13',
+          title: 'Gilead',
+          author: 'Marilynne Robinson',
+          format: BookFormat.hardback,
+        ),
       ]);
 
   final List<Book> _books;
@@ -693,10 +844,21 @@ class Shelf extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The id of the book open beside the list, where the window has room for
+  /// both; null opens the first.
+  String? get selected => _selected;
+  String? _selected;
+
+  void select(String id) {
+    _selected = id;
+    notifyListeners();
+  }
+
   /// Takes the book with [id] off the list; returns where it stood.
   int remove(String id) {
     final at = _books.indexWhere((b) => b.id == id);
     if (at >= 0) _books.removeAt(at);
+    if (_selected == id) _selected = null;
     notifyListeners();
     return at;
   }

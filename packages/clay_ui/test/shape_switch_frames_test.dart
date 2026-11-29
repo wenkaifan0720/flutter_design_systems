@@ -2,7 +2,6 @@
 // night does: its corners and its relief pass through the steps between,
 // never outside Clay's bands, and arrive; under Reduce Motion at once.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _round = RawShapeScheme(

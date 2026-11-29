@@ -5,7 +5,6 @@
 // 16 px out from the body at 1440, and the footer 17 px past it; then the
 // footer's keys stood at the column's far end, away from a narrower form.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

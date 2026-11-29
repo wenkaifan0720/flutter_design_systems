@@ -3,7 +3,6 @@
 // label twice while the month was open ("Date started" on the field, and
 // again on the month that stood over it).
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

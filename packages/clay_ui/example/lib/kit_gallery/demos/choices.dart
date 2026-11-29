@@ -2,7 +2,6 @@
 /// ratings and the file well.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:clay_ui/clay_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -102,7 +101,7 @@ class _ChecksState extends State<_Checks> {
           RadioGroup<String>(
             groupValue: _when,
             onChanged: (v) => setState(() => _when = v ?? _when),
-            child: RadioGroupKeyboardFix<String>(
+            child: RawRadioGroupTraversal<String>(
               child: Semantics(
                 label: 'Time of day',
                 child: const Row(

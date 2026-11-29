@@ -84,7 +84,7 @@ class ClayCheckbox extends StatelessWidget {
       mixed: value == null,
       isError: isError,
       semanticLabel: semanticLabel,
-      builder: (context, states, _) => TapTargetPadding(
+      builder: (context, states, _) => RawTapTargetPadding(
         child: ClayCheckMark(
           value: value,
           states: states,
@@ -262,7 +262,7 @@ class _DashPainter extends CustomPainter {
 /// coral ball that swells into it.
 ///
 /// It is Flutter's [RawRadio]. Inside a [RadioGroup] (with ui_core's
-/// [RadioGroupKeyboardFix] round the radios), the group holds the choice:
+/// [RawRadioGroupTraversal] round the radios), the group holds the choice:
 /// one Tab stop, the arrows choosing as they move. On its own, [groupValue]
 /// holds it and [onChanged] hears it. A screen reader hears a radio, checked
 /// or not, one of a group.
@@ -361,7 +361,7 @@ class _ClayRadioState<T> extends State<ClayRadio<T>> {
           child: ExcludeSemantics(
             child: Listener(
               behavior: HitTestBehavior.opaque,
-              child: TapTargetPadding(
+              child: RawTapTargetPadding(
                 child: ClayRadioMark(
                   chosen: radio.value ?? false,
                   states: {
@@ -487,7 +487,7 @@ class ClayRadioMark extends StatelessWidget {
 
 /// Radios and their words, one choice of [options]: each row a cup beside
 /// its words, the whole row one target. It is Flutter's [RadioGroup], each
-/// row a [RawRadio], with ui_core's [RadioGroupKeyboardFix]: Tab reaches the
+/// row a [RawRadio], with ui_core's [RawRadioGroupTraversal]: Tab reaches the
 /// group once, at its choice (or its first that can be chosen, also when the
 /// choice is turned off); the arrows choose as they move, round its ends and
 /// past a choice turned off, Down and Right onward (Left right to left);
@@ -618,7 +618,7 @@ class ClayRadioGroup<T> extends StatelessWidget {
       onChanged: (v) {
         if (v != null) change?.call(v);
       },
-      child: RadioGroupKeyboardFix<T>(
+      child: RawRadioGroupTraversal<T>(
         child: label == null ? layout : Semantics(label: label, child: layout),
       ),
     );
@@ -759,7 +759,7 @@ class _ClaySwitchState extends State<ClaySwitch>
         final pressed = states.contains(WidgetState.pressed) || _dragging;
         final focused = states.contains(WidgetState.focused);
         final onFill = layered.fill ?? c.accent;
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: GestureDetector(
             excludeFromSemantics: true,
             onHorizontalDragStart: enabled
@@ -1019,7 +1019,7 @@ class ClaySegmentedButton<T> extends StatelessWidget {
                     onChanged: (v) {
                       if (v != null) onChanged?.call(v);
                     },
-                    child: RadioGroupKeyboardFix<T>(
+                    child: RawRadioGroupTraversal<T>(
                       child: Flex(
                         direction: stacked ? Axis.vertical : Axis.horizontal,
                         children: [
@@ -1091,7 +1091,7 @@ class _Segment<T> extends StatelessWidget {
         : c.inkSecondary;
     final weight = chosen ? FontWeight.w600 : FontWeight.w500;
     final focused = states.contains(WidgetState.focused);
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: ClaySpacing.tight),
         child: ClayPressDepth(
@@ -1252,7 +1252,7 @@ class ClayChip extends StatelessWidget {
                 child: CustomPaint(painter: ClayCheckPainter(words)),
               )
             : icon;
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: SizedBox(
             height: layered.minimumSize?.height ?? height,
             child: AnimatedClaySurface(
@@ -1333,7 +1333,7 @@ class _ChipRemove extends StatelessWidget {
     return RawButton(
       onPressed: onPressed,
       semanticLabel: '${words.deleteButtonTooltip} $label',
-      builder: (context, states, _) => TapTargetPadding(
+      builder: (context, states, _) => RawTapTargetPadding(
         child: SizedBox.square(
           dimension: 28,
           child: Center(

@@ -1,5 +1,5 @@
 // Clay's single choices are Flutter's RadioGroup, each choice a RawRadio,
-// with ui_core's RadioGroupKeyboardFix, and answer the keyboard as it does
+// with ui_core's RawRadioGroupTraversal, and answer the keyboard as it does
 // (ui_core_test's DesignRadioGroupCheck): one Tab stop, on the choice or on
 // the first that can be chosen; arrows that choose as they move, round the
 // ends and past a choice turned off, Left onward right to left; and each
@@ -10,7 +10,6 @@
 import 'dart:ui' show CheckedState;
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:clay_ui/clay_ui.dart';
@@ -163,7 +162,7 @@ void main() {
             onChanged: (v) {
               if (v != null) choose(v);
             },
-            child: RadioGroupKeyboardFix<String>(
+            child: RawRadioGroupTraversal<String>(
               child: Row(
                 children: [
                   for (final o in _options)

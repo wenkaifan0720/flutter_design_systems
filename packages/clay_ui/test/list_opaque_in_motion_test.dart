@@ -2,7 +2,6 @@
 // page under it never shows through its rows. Before, it faded in over about
 // 120 ms, the field below it showing through its words.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

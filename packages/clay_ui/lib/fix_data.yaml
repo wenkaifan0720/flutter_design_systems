@@ -1493,3 +1493,15 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'hintText'
+  # 0.7.0: ClayForm is ui_core's RawForm, whose onSubmit is onSubmitted from ui_core 0.9.0. ui_core's own fix
+  # renames it where a call names RawForm; this one where it names ClayForm.
+  - title: "Rename to 'onSubmitted'"
+    date: 2026-11-29
+    element:
+      uris: ['clay_ui.dart', 'clay_parts.dart']
+      constructor: ''
+      inClass: 'ClayForm'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'onSubmit'
+        newName: 'onSubmitted'

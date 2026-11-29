@@ -7,7 +7,6 @@
 // for that goes under its words whole.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

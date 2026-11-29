@@ -5,7 +5,6 @@
 import 'package:clay_ui/clay_parts.dart' show ClayMenuRow;
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

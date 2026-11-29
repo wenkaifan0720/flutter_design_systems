@@ -649,7 +649,7 @@ class ClayPageDots extends StatelessWidget {
                     semanticLabel: 'Page ${words.formatDecimal(i + 1)}',
                     semanticSelected: i == page,
                     // The platform's floor: a finger's 40, a pointer's 24.
-                    builder: (context, states, _) => TapTargetPadding(
+                    builder: (context, states, _) => RawTapTargetPadding(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: ClaySpacing.tight,

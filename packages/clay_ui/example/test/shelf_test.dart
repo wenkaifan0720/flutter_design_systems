@@ -1,5 +1,5 @@
-// Shelf, the example app, works end to end: a book opens on its own page
-// beside the sidebar, deleting it asks first and Undo brings it back where it
+// Shelf, the example app, works end to end: a book opens on its own page on
+// a phone and beside the list on a desk, deleting it asks first and Undo brings it back where it
 // stood, saving the form without a title says so at the field, and a palette
 // chosen in Settings colours the app. The palettes are a radio group, one
 // choice of six to a screen reader, where they had been six buttons; at the
@@ -7,7 +7,6 @@
 import 'package:clay_ui/clay_ui.dart';
 import 'package:clay_ui_example/main.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 Future<Shelf> _open(WidgetTester tester, double width) async {
   tester.view
@@ -24,13 +23,12 @@ void main() {
   setUpAll(clayLoadFonts);
 
   testWidgets(
-    'a book opens beside the sidebar; Undo brings a deleted one back',
+    'on a phone a book opens its own page; Undo brings a deleted one back',
     (tester) async {
-      final shelf = await _open(tester, 1440);
+      final shelf = await _open(tester, 390);
       await tester.tap(find.text('Beloved'));
       await tester.pumpAndSettle();
       expect(find.text('Toni Morrison'), findsOneWidget);
-      expect(find.byType(ClaySidebar), findsOneWidget);
 
       await tester.tap(find.text('Delete book'));
       await tester.pumpAndSettle();
@@ -41,7 +39,41 @@ void main() {
       expect(find.text('Deleted “Beloved”'), findsOneWidget);
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
-      expect(shelf.books.map((b) => b.id), ['1', '2', '3', '4', '5']);
+      expect(shelf.books.map((b) => b.id), [
+        for (var i = 1; i <= 13; i++) '$i',
+      ]);
+    },
+  );
+
+  testWidgets(
+    'on a desk the open book stands beside the list and the sidebar; Cancel '
+    'puts its answers back, Save keeps the change',
+    (tester) async {
+      final shelf = await _open(tester, 1440);
+      Finder field(String text) => find.byWidgetPredicate(
+        (w) => w is EditableText && w.controller.text == text,
+      );
+      expect(find.byType(ClaySidebar), findsOneWidget);
+      expect(field('George Eliot'), findsOneWidget);
+      await tester.tap(find.text('Beloved'));
+      await tester.pumpAndSettle();
+      Future<void> press(String label) async {
+        await tester.ensureVisible(find.text(label));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+      }
+
+      await tester.enterText(field('Toni Morrison'), 'Chloe Wofford');
+      await tester.pump();
+      await press('Cancel');
+      expect(field('Toni Morrison'), findsOneWidget);
+      await tester.enterText(field('Toni Morrison'), 'Chloe Wofford');
+      await press('Save changes');
+      expect(shelf.byId('4')!.author, 'Chloe Wofford');
+      // The toast's time runs out, so no timer is left.
+      await tester.pump(const Duration(seconds: 30));
+      await tester.pumpAndSettle();
     },
   );
 
@@ -66,7 +98,7 @@ void main() {
     await tester.tap(find.text('Save book'));
     await tester.pumpAndSettle();
     expect(find.text('Enter the book’s title'), findsOneWidget);
-    expect(shelf.books, hasLength(5));
+    expect(shelf.books, hasLength(13));
 
     await tester.enterText(find.byType(EditableText).first, 'Emma');
     await tester.pump();
@@ -76,7 +108,7 @@ void main() {
     expect(shelf.books.first.title, 'Emma');
     expect(shelf.books.first.started, isNull);
     // Back on Books, with the new book at the top.
-    expect(find.text('6 books'), findsOneWidget);
+    expect(find.text('14 books'), findsOneWidget);
   });
 
   testWidgets('a palette chosen in Settings colours the app', (tester) async {

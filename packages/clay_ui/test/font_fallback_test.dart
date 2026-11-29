@@ -3,7 +3,6 @@
 // say) is drawn in the app's face and not the platform's. The app's faces
 // keep their own names: only Clay's own face carries its package.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 List<TextStyle> _styles(ClayTextTheme t) => [

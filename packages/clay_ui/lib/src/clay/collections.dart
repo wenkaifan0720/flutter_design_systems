@@ -506,13 +506,13 @@ class ClayScrollArea extends StatelessWidget {
           ),
         );
       },
-      frameBuilder: (context, focused, area) => AnimatedClaySurface(
+      frameBuilder: (context, states, area) => AnimatedClaySurface(
         face: ClayFace.flat(c, radius: clayCornerBetween(theme, 12)).copyWith(
           color: c.ground.withValues(alpha: 0),
           shadowOpacity: 0,
           lightOpacity: 0,
           shadeOpacity: 0,
-          focus: focused ? 1 : 0,
+          focus: states.contains(WidgetState.focused) ? 1 : 0,
           focusColor: c.focus,
         ),
         child: area,

@@ -54,9 +54,9 @@ class ClayTopBar extends StatelessWidget {
   /// ClayTopBar(title: 'Edit habit', leading: ClayTopBar.autoLeading(context))
   /// ```
   static Widget? autoLeading(BuildContext context, {Key? key}) {
-    final presentation = RoutePresentation.of(context);
-    if (presentation == RoutePresentation.root) return null;
-    final close = presentation == RoutePresentation.sheet;
+    final presentation = RawRoutePresentation.of(context);
+    if (presentation == RawRoutePresentation.root) return null;
+    final close = presentation == RawRoutePresentation.sheet;
     final words = RawWidgetsLocalizations.of(context);
     return _way(
       context,
@@ -321,7 +321,7 @@ class _DockFace extends StatelessWidget {
     final ink = chosen ? (layered.foreground ?? c.ink) : c.inkSecondary;
     final weight = chosen ? FontWeight.w600 : FontWeight.w500;
     final pill = layered.fill ?? clayChosenFill(c);
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: Padding(
         padding: const EdgeInsets.all(ClaySpacing.tight),
         child: AnimatedClaySurface(
@@ -418,7 +418,7 @@ class _RailFace extends StatelessWidget {
               press: chosen && states.contains(WidgetState.pressed) ? 1 : 0,
               focus: states.contains(WidgetState.focused) ? 1 : 0,
             );
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -498,7 +498,7 @@ class _SideFace extends StatelessWidget {
               press: chosen && states.contains(WidgetState.pressed) ? 1 : 0,
               focus: states.contains(WidgetState.focused) ? 1 : 0,
             );
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: SizedBox(
         height: theme.density.height(44),
         child: AnimatedClaySurface(
@@ -1163,9 +1163,7 @@ class ClayScaffold extends StatelessWidget {
   Widget? _head(bool wide) {
     // The mark keeps its own size: a sidebar's head would stretch it across.
     final own = brand;
-    final mark = own == null || !wide
-        ? own
-        : Align(alignment: AlignmentDirectional.centerStart, child: own);
+    final mark = own == null || !wide ? own : _SideMark(own);
     final act = action;
     if (act == null) return mark;
     return Column(
@@ -1226,6 +1224,23 @@ class ClayScaffold extends StatelessWidget {
         ),
       );
   }
+}
+
+// A sidebar's mark, at its own size, stands where the sidebar's first place
+// would: centred in a place's height from the head's top, so on the top bar's
+// line, level with the page's title, at every density.
+class _SideMark extends StatelessWidget {
+  const _SideMark(this.child);
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: BoxConstraints(
+      minHeight: ClayTheme.of(context).density.height(44),
+    ),
+    child: Align(alignment: AlignmentDirectional.centerStart, child: child),
+  );
 }
 
 // A phone's dock in the frame: the page fades into the ground above it,
@@ -1437,7 +1452,7 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
     final weight = chosen ? FontWeight.w600 : FontWeight.w500;
     final focused = details.states.contains(WidgetState.focused);
     final hovered = details.states.contains(WidgetState.hovered);
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: SizedBox(
         height: height,
         child: CustomPaint(

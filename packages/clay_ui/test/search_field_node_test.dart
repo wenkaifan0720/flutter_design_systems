@@ -2,7 +2,6 @@
 // shows with the first letter and goes with the last. On the web that node
 // is the browser's input: a new one loses the keys typed after it, while
 // the field still looks focused.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:clay_ui/clay_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

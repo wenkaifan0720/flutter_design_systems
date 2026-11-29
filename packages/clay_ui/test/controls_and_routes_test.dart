@@ -4,7 +4,6 @@
 // a disabled key lies level, and a ball stands 3:1 on its groove by day and
 // by night.
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:clay_ui/clay_ui.dart';
 

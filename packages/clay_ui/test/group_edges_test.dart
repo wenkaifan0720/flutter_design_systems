@@ -3,7 +3,6 @@
 // one edge down a page. The header, the grooves and the footer stood 4 in
 // from the words.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

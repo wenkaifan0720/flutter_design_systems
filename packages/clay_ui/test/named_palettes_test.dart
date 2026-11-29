@@ -2,7 +2,6 @@
 // each preset's id with its name and its key and ground by day and by
 // night, a theme from each, and a host that takes one.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

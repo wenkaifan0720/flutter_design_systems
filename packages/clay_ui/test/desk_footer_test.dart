@@ -4,7 +4,6 @@
 // keys had stood at the column's far end, about 700 px from the form at
 // 1440. A phone's footer keeps its width.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

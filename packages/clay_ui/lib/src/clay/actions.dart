@@ -199,7 +199,7 @@ class _DentKey extends StatelessWidget {
         final layered = RawStyleOf([style, themeStyle], states);
         final disabled = states.contains(WidgetState.disabled);
         final words = layered.foreground ?? (disabled ? c.inkDisabled : c.ink);
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: _inSlab(
             AnimatedClaySurface(
               face: _dent(c, states, radius, layered.fill),
@@ -472,7 +472,7 @@ class ClayToggleGroup<T> extends StatelessWidget {
       group = RadioGroup<T>(
         groupValue: chosen,
         onChanged: (v) => change?.call(v == null ? <T>{} : {v}),
-        child: RadioGroupKeyboardFix<T>(
+        child: RawRadioGroupTraversal<T>(
           child: label == null ? laid : Semantics(label: label, child: laid),
         ),
       );
@@ -580,12 +580,16 @@ class ClaySplitButton extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [main, const _Seam(), toggle],
             ),
-            buttonBuilder: (context, part, states, open) {
+            buttonBuilder: (context, details) {
+              final RawSplitButtonDetails(:part, :states, :isOpen) = details;
               final disabled = states.contains(WidgetState.disabled);
               final colour = disabled ? c.inkDisabled : words;
               final main = part == RawSplitPart.main;
-              final shown = {...states, if (!main && open) WidgetState.pressed};
-              return TapTargetPadding(
+              final shown = {
+                ...states,
+                if (!main && isOpen) WidgetState.pressed,
+              };
+              return RawTapTargetPadding(
                 child: _inSlab(
                   AnimatedClaySurface(
                     face: _dent(
@@ -609,7 +613,7 @@ class ClaySplitButton extends StatelessWidget {
                               child: SizedBox.square(
                                 dimension: 18,
                                 child: TweenAnimationBuilder<double>(
-                                  tween: Tween(end: open ? 1 : 0),
+                                  tween: Tween(end: isOpen ? 1 : 0),
                                   duration: const Duration(milliseconds: 180),
                                   curve: Curves.easeOut,
                                   builder: (context, t, _) => CustomPaint(
@@ -693,7 +697,7 @@ class ClayLink extends StatelessWidget {
                 : pressed
                 ? Color.lerp(c.accentInk, c.ink, 0.35)!
                 : c.accentInk);
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: AnimatedClaySurface(
             face: ClayFace.well(c, radius: clayCornerBetween(theme, 8))
                 .copyWith(

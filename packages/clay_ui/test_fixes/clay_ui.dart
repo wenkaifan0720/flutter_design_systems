@@ -1,6 +1,5 @@
 // The names clay_ui 0.3.0 renames: clay_ui.dart calls them as before `dart fix --apply`,
 // clay_ui.dart.expect as after.
-import 'package:flutter/widgets.dart';
 import 'package:clay_ui/clay_host.dart';
 import 'package:clay_ui/clay_ui.dart';
 
@@ -242,4 +241,6 @@ void calls(BuildContext context) {
   final v201 = ClayFileDrop(onChoose: () {}, label: 'Text', hint: 'Text');
   print(v201.label);
   print(v201.hint);
+  // 0.7.0: ClayForm is RawForm, whose onSubmit is onSubmitted.
+  print(ClayForm(onSubmit: () {}, child: const SizedBox()));
 }

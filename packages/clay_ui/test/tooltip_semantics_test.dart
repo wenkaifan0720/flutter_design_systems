@@ -4,7 +4,6 @@
 // button's own tooltip names it, as Material's IconButton(tooltip:) is
 // named.
 import 'package:flutter/rendering.dart' show SemanticsNode;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:clay_ui/clay_ui.dart';
 

@@ -4,7 +4,6 @@
 // night), and the chosen place's glyph in a sidebar (the accent's ink on
 // its risen clay, 3:1; a navy brand's sank to 2.5:1 by night).
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

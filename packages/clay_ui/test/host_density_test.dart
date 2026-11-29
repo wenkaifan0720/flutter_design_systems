@@ -2,7 +2,6 @@
 // over the theme by day and by night: an app sets how tight its controls
 // stand in one place, without building both themes itself.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
