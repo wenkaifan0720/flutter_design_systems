@@ -7,6 +7,7 @@ import '../../internal/corners.dart';
 import '../../internal/hit_slop.dart';
 import '../../internal/keys_shown.dart';
 import '../../internal/well.dart';
+import '../../internal/windows.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../field/field.dart';
@@ -162,8 +163,46 @@ class Fluent2Radio<T> extends StatelessWidget {
             c.neutralForeground2,
             c.neutralForeground1,
           );
-    return fluent2EasedInks([stroke, dot, ink], (context, inks) {
-      final [stroke, dot, ink] = inks;
+    // On Windows, WinUI's RadioButton (`RadioButton_themeresources.xaml`):
+    // the outer ellipse `ControlAltFillColor*` in the strong stroke, filled
+    // with the accent once chosen, the dot in `TextOnAccentFillColorPrimary`
+    // and the words in the first ink.
+    final win = fluent2OnWindows(t) ? Fluent2WinColors.of(t) : null;
+    final accent = win == null ? null : Fluent2WinAccent.of(t);
+    final List<Color> faces;
+    if (win != null && accent != null) {
+      final ring = chosen
+          ? press.pick(
+              accent.fill,
+              accent.fillSecondary,
+              accent.fillTertiary,
+              win.accentFillColorDisabled,
+            )
+          : press.pick(
+              win.controlStrongStrokeColorDefault,
+              win.controlStrongStrokeColorDefault,
+              win.controlStrongStrokeColorDisabled,
+              win.controlStrongStrokeColorDisabled,
+            );
+      final inside = chosen
+          ? ring
+          : press.pick(
+              win.controlAltFillColorSecondary,
+              win.controlAltFillColorTertiary,
+              win.controlAltFillColorQuarternary,
+              win.controlAltFillColorDisabled,
+            );
+      faces = [
+        ring,
+        win.textOnAccentFillColorPrimary,
+        off ? win.textFillColorDisabled : win.textFillColorPrimary,
+        inside,
+      ];
+    } else {
+      faces = [stroke, dot, ink];
+    }
+    return fluent2EasedInks(faces, (context, inks) {
+      final [stroke, dot, ink, ...windows] = inks;
       final look = Fluent2StyleOf(layers, states);
       final ring =
           look.side ??
@@ -174,41 +213,56 @@ class Fluent2Radio<T> extends StatelessWidget {
       final mark = look.foreground ?? dot;
       // The dot: the disc scaled to .625, in the ring's outline.
       final inner = side * .625;
-      final circle = Padding(
-        padding: const EdgeInsets.all(Fluent2Spacing.s),
-        child: Container(
-          width: side,
-          height: side,
-          alignment: Alignment.center,
-          decoration: outline == null
-              ? BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: fill,
-                  border: Border.all(color: ring.color, width: ring.width),
-                )
-              : ShapeDecoration(
-                  color: fill,
-                  shape: outline.copyWith(side: ring),
+      final circle = windows.isNotEmpty && outline == null
+          ? Padding(
+              padding: const EdgeInsets.all(Fluent2Spacing.s),
+              child: _WinRadioCircle(
+                chosen: chosen,
+                press: press,
+                side: look.minimumSize?.shortestSide ?? Fluent2WinMetrics.radio,
+                ring: ring,
+                fill: fill ?? windows.first,
+                dot: mark,
+              ),
+            )
+          : Padding(
+              padding: const EdgeInsets.all(Fluent2Spacing.s),
+              child: Container(
+                width: side,
+                height: side,
+                alignment: Alignment.center,
+                decoration: outline == null
+                    ? BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: fill,
+                        border: Border.all(
+                          color: ring.color,
+                          width: ring.width,
+                        ),
+                      )
+                    : ShapeDecoration(
+                        color: fill,
+                        shape: outline.copyWith(side: ring),
+                      ),
+                // The dot grows from the middle as the radio is chosen
+                // and shrinks away as another is (durationNormal,
+                // decelerating; at once under Reduce Motion).
+                child: AnimatedScale(
+                  scale: chosen ? 1 : 0,
+                  duration: Fluent2Motion.on(context)
+                      ? Fluent2Motion.normal
+                      : Duration.zero,
+                  curve: Fluent2Motion.decelerateMid,
+                  child: Container(
+                    width: inner,
+                    height: inner,
+                    decoration: outline == null
+                        ? BoxDecoration(shape: BoxShape.circle, color: mark)
+                        : ShapeDecoration(color: mark, shape: outline),
+                  ),
                 ),
-          // The dot grows from the middle as the radio is chosen
-          // and shrinks away as another is (durationNormal,
-          // decelerating; at once under Reduce Motion).
-          child: AnimatedScale(
-            scale: chosen ? 1 : 0,
-            duration: Fluent2Motion.on(context)
-                ? Fluent2Motion.normal
-                : Duration.zero,
-            curve: Fluent2Motion.decelerateMid,
-            child: Container(
-              width: inner,
-              height: inner,
-              decoration: outline == null
-                  ? BoxDecoration(shape: BoxShape.circle, color: mark)
-                  : ShapeDecoration(color: mark, shape: outline),
-            ),
-          ),
-        ),
-      );
+              ),
+            );
       final type = t.body1.merge(look.textStyle);
       if (stacked) {
         return Column(
@@ -491,6 +545,73 @@ class _RadioPressState<T> extends State<_RadioPress<T>> {
               }),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// WinUI's radio circle: the outer ellipse (20, a 1 stroke) and the dot,
+/// 12 at rest, 14 under the pointer, 10 pressed and 14 out of use
+/// (`CheckGlyph`, over `ControlNormalAnimationDuration` on
+/// `ControlFastOutSlowInKeySpline`, 167 ms going out of use); pressed while
+/// unchosen, the pressed dot grows to 10 over 167 ms (`PressedCheckGlyph`).
+/// At once under Reduce Motion.
+class _WinRadioCircle extends StatelessWidget {
+  const _WinRadioCircle({
+    required this.chosen,
+    required this.press,
+    required this.side,
+    required this.ring,
+    required this.fill,
+    required this.dot,
+  });
+
+  final bool chosen;
+  final Fluent2Press press;
+  final double side;
+  final BorderSide ring;
+  final Color fill;
+  final Color dot;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = side / Fluent2WinMetrics.radio;
+    final double size;
+    final Duration duration;
+    if (chosen) {
+      size = switch (press) {
+        Fluent2Press.hover ||
+        Fluent2Press.disabled => Fluent2WinMetrics.radioDotHover,
+        Fluent2Press.pressed => Fluent2WinMetrics.radioDotPressed,
+        Fluent2Press.rest => Fluent2WinMetrics.radioDot,
+      };
+      duration = press == Fluent2Press.disabled
+          ? Fluent2WinMetrics.fast
+          : Fluent2WinMetrics.normal;
+    } else {
+      size = press == Fluent2Press.pressed
+          ? Fluent2WinMetrics.radioDotPressed
+          : 0;
+      duration = Fluent2WinMetrics.fast;
+    }
+    return Container(
+      width: side,
+      height: side,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: fill,
+        border: Border.all(color: ring.color, width: ring.width),
+      ),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(end: size * k),
+        duration: Fluent2Motion.on(context) ? duration : Duration.zero,
+        curve: Fluent2WinMetrics.fastOutSlowIn,
+        builder: (context, d, _) => Container(
+          width: d,
+          height: d,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: dot),
         ),
       ),
     );

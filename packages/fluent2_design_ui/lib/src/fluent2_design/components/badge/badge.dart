@@ -10,6 +10,7 @@ import '../../localizations.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../button/button.dart' show Fluent2IconPosition;
+import '../../internal/windows.dart';
 
 /// How a [Fluent2LabelBadge] wears its colour, Fluent's `appearance`: [filled]
 /// the solid fill (the default), [ghost] the ink alone, [outline] the ink
@@ -173,7 +174,7 @@ final class Fluent2BadgeFace with Diagnosticable {
             t.brightness == Brightness.dark
                 ? (c.neutralBackground1Hover, c.neutralForeground3)
                 : (
-                    Color.alphaBlend(fluent2Well(t), t.background),
+                    Color.alphaBlend(fluent2Well(t), fluent2SolidGround(t)),
                     c.neutralForeground2,
                   ),
           Fluent2BadgeColor.severe => (
@@ -273,7 +274,11 @@ final class Fluent2BadgeFace with Diagnosticable {
   static Color _pageInk(Fluent2ThemeData t, Fluent2BadgeColor color) {
     final c = t.colors;
     Color holding(Color fluent, Color fallback) {
-      for (final ground in [t.surface, t.background, c.neutralCardBackground]) {
+      for (final ground in [
+        t.surface,
+        fluent2SolidGround(t),
+        c.neutralCardBackground,
+      ]) {
         if (RawPalette.contrastRatio(fluent, ground) < 4.5) return fallback;
       }
       return fluent;

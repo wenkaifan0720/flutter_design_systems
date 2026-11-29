@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../icons.dart';
 import '../../internal/well.dart';
+import '../../internal/windows.dart';
 import '../../theme.dart';
 import '../badge/badge.dart';
 import '../charts/charts.dart';
@@ -190,7 +191,14 @@ class Fluent2Stat extends StatelessWidget {
             values: line,
             area: true,
             height: 28,
-            ground: framed ? t.colors.neutralCardBackground : null,
+            ground: !framed
+                ? null
+                : fluent2OnWindows(t)
+                ? Color.alphaBlend(
+                    fluent2WinCardFill(t, Fluent2Press.rest),
+                    fluent2SolidGround(t),
+                  )
+                : t.colors.neutralCardBackground,
           ),
         ],
       ],
@@ -204,21 +212,27 @@ class Fluent2Stat extends StatelessWidget {
     if (!framed) {
       return Semantics(label: spoken, excludeSemantics: true, child: body);
     }
+    // On Windows, WinUI's card ([fluent2WinCardFill]): no shadow.
+    final windows = fluent2OnWindows(t);
     Widget card(Fluent2Press press) => Container(
       padding: const EdgeInsets.all(Fluent2Spacing.m),
       decoration: BoxDecoration(
-        color: press.pick(
-          t.colors.neutralCardBackground,
-          t.colors.neutralCardBackgroundHover,
-          t.colors.neutralCardBackgroundPressed,
-        ),
+        color: windows
+            ? fluent2WinCardFill(t, press)
+            : press.pick(
+                t.colors.neutralCardBackground,
+                t.colors.neutralCardBackgroundHover,
+                t.colors.neutralCardBackgroundPressed,
+              ),
         borderRadius: BorderRadius.circular(t.radiusMedium),
         border: Border.all(
-          color: t.isDark
+          color: windows
+              ? Fluent2WinColors.of(t).cardStrokeColorDefault
+              : t.isDark
               ? fluent2Step(t, t.colors.neutralStroke2)
               : t.colors.transparentStroke,
         ),
-        boxShadow: t.shadows.shadow4,
+        boxShadow: windows ? null : t.shadows.shadow4,
       ),
       child: body,
     );

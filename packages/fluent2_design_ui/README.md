@@ -447,13 +447,13 @@ The palettes are `lapis` (the default), `iris`, `juniper`, `pumpkin`, `berry` an
 
 Use `copyWith` to set density (`compact` is two steps tighter than `standard`, `comfortable` one, as Flutter's `VisualDensity` names them; a positive step, `Fluent2Density(horizontal: 1, vertical: 1)`, is roomier), select a typeface from your app's assets, or replace acrylic blur with an opaque surface using `solidAcrylic: true`. You can also override a component theme or pass a `Fluent2Style` to an individual widget. Style properties can resolve different values for hover, focus, selection and press.
 
-**Corners**: `shapeScheme` holds Fluent's radius tokens, `borderRadiusSmall` to `borderRadius2XLarge` (2, 4, 6, 8 and 12), which the parts take as a Fluent theme's components do: a check box and a tag 2, buttons, fields, cards and menus 4, dialogs, toasts and flyouts 8. `Fluent2ThemeData.shapeLimits` holds each to a band where it still reads as Fluent (a control from 2 to 8, the web's 4 to Windows 11's 8), round only; pills and discs stay round, and the strokes and elevations stay Fluent's. A part of your own reads the theme's corner (`Fluent2Theme.of(context).radiusMedium`), so it follows. Change them in the host's `customize:` so a palette picker keeps them; a change eases across with the theme.
+**Corners**: `shapeScheme` holds Fluent's radius tokens, `borderRadiusSmall` to `borderRadius2XLarge` (2, 4, 6, 8 and 12), which the parts take as a Fluent theme's components do: a check box and a tag 2, buttons, fields, cards and menus 4, dialogs, toasts and flyouts 8. `Fluent2ThemeData.shapeLimits` holds each to a band where it still reads as Fluent (a control from 2 to 8; the web and Windows 11 both round a control 4 and what floats over the page 8), round only; pills and discs stay round, and the strokes and elevations stay Fluent's. A part of your own reads the theme's corner (`Fluent2Theme.of(context).radiusMedium`), so it follows. Change them in the host's `customize:` so a palette picker keeps them; a change eases across with the theme.
 
 ```dart
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-// Windows 11's rounder controls: every step doubled, within Fluent's bands.
+// Rounder controls: every step doubled, within Fluent's bands.
 final corners = Fluent2ThemeData.defaultShapeScheme.copyWith(
   corners: Fluent2ThemeData.defaultShapeScheme.corners.scaled(2),
 );
@@ -464,6 +464,10 @@ Widget host(RawNamedPalette palette, Widget child) => Fluent2Host(
   child: child,
 );
 ```
+
+**Windows 11**: `Fluent2Flavor.windows` draws WinUI 3's Fluent, as Windows 11's own apps show it, in place of the web's (Fluent UI React's). Set it on the host, `Fluent2Host(flavor: Fluent2Flavor.windows)`, or on a theme, `Fluent2ThemeData.preset(id, brightness, flavor: Fluent2Flavor.windows)` or `theme.copyWith(flavor: Fluent2Flavor.windows)`. `Fluent2Flavor.adaptivePlatformFlavor` is the Windows flavour on Windows and the web's elsewhere. Choose the web flavour (the default) for an app that should look the same on every platform or sit beside Microsoft 365 on the web; the Windows one for a desktop app that sits beside Windows 11's own; the adaptive value for one app that does both. The flavour changes the ground to Mica's fallback colour, layers and cards to WinUI's translucent fills in its card stroke, the face to Segoe UI Variable (Selawik where it is missing), controls to 32 tall with WinUI's elevation strokes, a control's corners to 4 and what floats over the page (menus, flyouts, dialogs, teaching tips) to 8 on acrylic, and the controls to WinUI's: the toggle switch, the check box and radio button (20, the dot grows under the pointer), the slider's thumb and its inner dot, the navigation pane's sliding pill, the text box's accent underline, the accent button, the InfoBar, the TeachingTip and the content dialog's button row. A theme's own settings (`copyWith(typeface:)`, `shapeScheme`, `density`, a component theme, a part's `style`) still apply on top, before or after the flavour.
+
+**Mica**: the Windows flavour's ground is Mica's solid fallback (`SolidBackgroundFillColorBase`), which Windows itself shows where Mica is off. For Mica itself, let a window plugin (`flutter_acrylic`, for one) set the window's backdrop and make the ground clear, so the window shows through: `theme.copyWith(background: const Color(0x00000000))` in the host's `customize:`. This package takes no window plugin itself.
 
 **A part's own corners**: a part's `style` takes `corners`, a step per corner (ui_core's `RawCorners`, start and end as the part reads), for a card whose top corners are a step rounder over a square foot, or a capsule button (`RawCorners.all(RawCorner.full)`). Keep the shape the same side to side: the top pair one step, the bottom pair another. Fluent 2 sets its radius tokens corner by corner (a split button's halves, a sheet's top edge), so every corner is free; each step is drawn in the theme's radius and held to its band. A part made of pieces (a split button, an interaction tag, a segmented button) takes the corners on its outside and keeps the joins inside; the focus ring, the press and the clip follow the shape. A `style`'s `shape` wins over its `corners`.
 
@@ -545,6 +549,19 @@ Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Li
 The package is BSD-3-Clause. It is drawn from Fluent's tokens and component styles under the MIT License:
 
 > @fluentui/tokens, @fluentui/react-components. Copyright (c) Microsoft Corporation. All rights reserved. MIT License.
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+> documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+> rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
+> permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright
+> notice and this permission notice shall be included in all copies or substantial portions of the Software. THE
+> SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+> WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+> COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+> OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Its Windows flavour is drawn from WinUI's theme resources under the MIT License:
+
+> microsoft-ui-xaml. Copyright (c) Microsoft Corporation. All rights reserved. MIT License.
 > Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 > documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
 > rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to

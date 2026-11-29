@@ -4,9 +4,11 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../icons.dart';
 import '../../internal/cap_label.dart';
+import '../../internal/chosen.dart';
 import '../../internal/corners.dart';
 import '../../internal/in_row.dart';
 import '../../internal/well.dart';
+import '../../internal/windows.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
@@ -178,6 +180,10 @@ class Fluent2ListItem extends StatelessWidget {
     // With an action the row and its action stand on one ground
     // (_ActionRow), so the row's own face is clear.
     final control = action;
+    // On Windows the chosen row wears ListView's selection indicator at its
+    // start (`ListViewItemSelectionIndicator*`: the accent, 3 by 16, its
+    // corner 1.5); a row of a multiple selection shows its check instead.
+    final pill = fluent2OnWindows(t) && selected && check == null;
 
     Widget face(Fluent2Press state) {
       final look = lookOf(state);
@@ -290,7 +296,7 @@ class Fluent2ListItem extends StatelessWidget {
           padding: EdgeInsets.only(top: room.top, bottom: room.bottom),
           child: ExcludeSemantics(excluding: speaks, child: words),
         );
-        return ColoredBox(
+        final box = ColoredBox(
           color: ground,
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: least),
@@ -347,6 +353,17 @@ class Fluent2ListItem extends StatelessWidget {
             ),
           ),
         );
+        return pill
+            ? fluent2ChosenRow(
+                row: box,
+                chosen: true,
+                colors: t.colors,
+                press: state,
+                ink: inert
+                    ? Fluent2WinColors.of(t).accentFillColorDisabled
+                    : Fluent2WinAccent.of(t).fill,
+              )
+            : box;
       });
     }
 
@@ -533,19 +550,28 @@ class Fluent2ListGroup extends StatelessWidget {
         ],
       ],
     );
-    // The list's card is a card: the card theme styles it.
+    // The list's card is a card: the card theme styles it. On Windows,
+    // WinUI's card ([fluent2WinCardFill]): its fill in its stroke, no shadow.
     final look = Fluent2StyleOf([t.cardTheme], const {});
+    final windows = fluent2OnWindows(t);
+    final edge =
+        look.edge ??
+        (windows ? Fluent2WinColors.of(t).cardStrokeColorDefault : null);
     final body = asCard
         ? Fluent2Plate(
-            fill: look.fill ?? t.colors.neutralBackground1,
+            fill:
+                look.fill ??
+                (windows
+                    ? fluent2WinCardFill(t, Fluent2Press.rest)
+                    : t.colors.neutralBackground1),
             side:
                 look.side ??
-                (look.edge == null
+                (edge == null
                     ? BorderSide.none
-                    : BorderSide(color: look.edge!, width: Fluent2Stroke.thin)),
+                    : BorderSide(color: edge, width: Fluent2Stroke.thin)),
             radius: BorderRadius.circular(t.radiusMedium),
             shape: look.outline(t, RawCorner.small),
-            shadows: t.shadows.shadow4,
+            shadows: windows ? const [] : t.shadows.shadow4,
             clip: true,
             // The rows share the card's keylines (the keyline check).
             child: RawKeylineRegion(label: title ?? 'List', child: rows),

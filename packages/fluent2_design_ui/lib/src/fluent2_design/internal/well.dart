@@ -3,6 +3,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../components/pressable/pressable.dart';
 import '../theme.dart';
+import 'windows.dart';
 
 /// The fill of a neutral well: a segmented control's track, a filled tag or
 /// a filled circular tab at rest, a neutral tile, in its [press] step (out
@@ -100,7 +101,8 @@ Color fluent2BrandWell(
 ]) {
   final c = t.colors;
   final deep =
-      RawPalette.contrastRatio(c.brandBackground2, t.background) < 1.15 &&
+      RawPalette.contrastRatio(c.brandBackground2, fluent2SolidGround(t)) <
+          1.15 &&
       RawPalette.contrastRatio(c.brandForeground2, c.brandBackground2Hover) >=
           4.5;
   return deep

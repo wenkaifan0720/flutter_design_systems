@@ -192,10 +192,12 @@ class Fluent2NavigationDrawer extends StatelessWidget {
               side,
               Fluent2Spacing.s,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Fluent2Spacing.xxs,
-              children: children,
+            child: Fluent2PaneTrack(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Fluent2Spacing.xxs,
+                children: children,
+              ),
             ),
           ),
         ),

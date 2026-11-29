@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
+import 'windows.dart';
 
 /// Marks the desktop content layer the shell stands its pages on: a layer
 /// over the window's ground, the ground seen through a half-opaque
@@ -12,9 +13,13 @@ class Fluent2Layer extends InheritedWidget {
   /// Marks [child] as standing on the desktop content layer.
   const Fluent2Layer({required super.child, super.key});
 
-  /// The layer's fill in [t].
+  /// The layer's fill in [t]; on Windows, WinUI's content layer
+  /// (`LayerFillColorDefaultBrush`) over the ground, Mica's or the window's
+  /// own.
   static Color fillOf(Fluent2ThemeData t) => Color.alphaBlend(
-    t.colors.neutralBackground1.withValues(alpha: 0.5),
+    fluent2OnWindows(t)
+        ? Fluent2WinColors.of(t).layerFillColorDefault
+        : t.colors.neutralBackground1.withValues(alpha: 0.5),
     t.background,
   );
 

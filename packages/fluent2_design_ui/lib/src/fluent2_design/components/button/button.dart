@@ -13,6 +13,7 @@ import '../../internal/measure.dart';
 import '../../internal/menu_lead.dart';
 import '../../internal/menu_surface.dart';
 import '../../internal/well.dart';
+import '../../internal/windows.dart';
 import '../../localizations.dart';
 import '../../styled.dart';
 import '../../theme.dart';
@@ -143,6 +144,11 @@ final class Fluent2ButtonFace with Diagnosticable {
     bool danger = false,
   }) {
     final c = t.colors;
+    if (fluent2OnWindows(t) &&
+        !(danger && press != Fluent2Press.disabled) &&
+        _windowsKinds.contains(appearance)) {
+      return _windows(t, appearance, press, checked: checked);
+    }
     if (danger && press != Fluent2Press.disabled) {
       if (appearance == Fluent2ButtonAppearance.primary) {
         return Fluent2ButtonFace(
@@ -290,6 +296,88 @@ final class Fluent2ButtonFace with Diagnosticable {
     }
   }
 
+  /// The appearances with a WinUI counterpart: the accent button
+  /// (primary), the standard button (secondary) and the subtle button.
+  /// Outline and transparent have none, and keep the web's faces.
+  static const Set<Fluent2ButtonAppearance> _windowsKinds = {
+    Fluent2ButtonAppearance.primary,
+    Fluent2ButtonAppearance.secondary,
+    Fluent2ButtonAppearance.subtle,
+  };
+
+  /// WinUI's faces (`Button_themeresources.xaml`): the accent button
+  /// (`AccentButtonBackground*`: the accent fill at 1, 0.9 and 0.8, its
+  /// words `TextOnAccentFillColorPrimary`, the secondary pressed), also a
+  /// checked toggle (`ToggleButtonBackgroundChecked*`); the standard
+  /// button (`ButtonBackground*`: `ControlFillColorDefault`, `Secondary`,
+  /// `Tertiary`, `Disabled`, its words `TextFillColorPrimary`, the
+  /// secondary pressed); the subtle button (`SubtleFillColorTransparent`,
+  /// `Secondary`, `Tertiary`).
+  static Fluent2ButtonFace _windows(
+    Fluent2ThemeData t,
+    Fluent2ButtonAppearance appearance,
+    Fluent2Press press, {
+    required bool checked,
+  }) {
+    final w = Fluent2WinColors.of(t);
+    final clear = w.subtleFillColorTransparent;
+    if (appearance == Fluent2ButtonAppearance.primary ||
+        (checked && appearance == Fluent2ButtonAppearance.secondary)) {
+      final a = Fluent2WinAccent.of(t);
+      final ink = press.pick(
+        w.textOnAccentFillColorPrimary,
+        w.textOnAccentFillColorPrimary,
+        w.textOnAccentFillColorSecondary,
+        w.textOnAccentFillColorDisabled,
+      );
+      return Fluent2ButtonFace(
+        fill: press.pick(
+          a.fill,
+          a.fillSecondary,
+          a.fillTertiary,
+          w.accentFillColorDisabled,
+        ),
+        stroke: press == Fluent2Press.rest || press == Fluent2Press.hover
+            ? w.controlStrokeColorOnAccentDefault
+            : clear,
+        ink: ink,
+        glyph: ink,
+      );
+    }
+    final ink = press.pick(
+      w.textFillColorPrimary,
+      w.textFillColorPrimary,
+      w.textFillColorSecondary,
+      w.textFillColorDisabled,
+    );
+    if (appearance == Fluent2ButtonAppearance.subtle) {
+      return Fluent2ButtonFace(
+        fill: checked
+            ? w.subtleFillColorSecondary
+            : press.pick(
+                clear,
+                w.subtleFillColorSecondary,
+                w.subtleFillColorTertiary,
+                clear,
+              ),
+        stroke: clear,
+        ink: ink,
+        glyph: ink,
+      );
+    }
+    return Fluent2ButtonFace(
+      fill: press.pick(
+        w.controlFillColorDefault,
+        w.controlFillColorSecondary,
+        w.controlFillColorTertiary,
+        w.controlFillColorDisabled,
+      ),
+      stroke: w.controlStrokeColorDefault,
+      ink: ink,
+      glyph: ink,
+    );
+  }
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -356,7 +444,11 @@ final class Fluent2ButtonMetrics {
   static TextStyle typeOf(Fluent2ThemeData t, Fluent2ButtonSize size) =>
       switch (size) {
         Fluent2ButtonSize.small => t.caption1,
+        // On Windows a button's words are regular (`Button`'s FontWeight
+        // Normal at `ControlContentThemeFontSize`, 14).
+        Fluent2ButtonSize.medium when fluent2OnWindows(t) => t.body1,
         Fluent2ButtonSize.medium => t.body1Strong,
+        Fluent2ButtonSize.large when fluent2OnWindows(t) => t.body2,
         Fluent2ButtonSize.large => t.subtitle2,
       };
 
@@ -390,8 +482,14 @@ class Fluent2ButtonBox extends StatelessWidget {
     this.border,
     this.side,
     this.shape,
+    this.rim,
     super.key,
   });
+
+  /// WinUI's elevation border, drawn over the box in place of its stroke
+  /// (the Windows flavour's buttons at rest and under the pointer); null
+  /// draws [side].
+  final CustomPainter? rim;
 
   /// The fill, stroke and inks it draws in.
   final Fluent2ButtonFace face;
@@ -428,34 +526,37 @@ class Fluent2ButtonBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final rim = side ?? BorderSide(color: face.stroke);
     final drawn = shape;
-    return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: height, minWidth: minWidth),
-      child: SizedBox(
-        width: width,
-        child: DecoratedBox(
-          decoration: drawn != null && border == null
-              ? ShapeDecoration(
-                  color: face.fill,
-                  shape: drawn.copyWith(side: rim),
-                )
-              : BoxDecoration(
-                  color: face.fill,
-                  // Square, no radius at all: Flutter paints a stroke on some
-                  // sides only with a radius of null, never of zero.
-                  borderRadius: radius == BorderRadius.zero ? null : radius,
-                  border:
-                      border ?? Border.all(color: rim.color, width: rim.width),
-                ),
-          child: Padding(
-            padding: padding,
-            child: Center(
-              widthFactor: width == null ? 1 : null,
-              heightFactor: 1,
-              child: child,
+    final elevation = this.rim;
+    Widget box = DecoratedBox(
+      decoration: drawn != null && border == null
+          ? ShapeDecoration(
+              color: face.fill,
+              shape: drawn.copyWith(side: rim),
+            )
+          : BoxDecoration(
+              color: face.fill,
+              // Square, no radius at all: Flutter paints a stroke on some
+              // sides only with a radius of null, never of zero.
+              borderRadius: radius == BorderRadius.zero ? null : radius,
+              border: elevation != null
+                  ? null
+                  : border ?? Border.all(color: rim.color, width: rim.width),
             ),
-          ),
+      child: Padding(
+        padding: padding,
+        child: Center(
+          widthFactor: width == null ? 1 : null,
+          heightFactor: 1,
+          child: child,
         ),
       ),
+    );
+    if (elevation != null) {
+      box = CustomPaint(foregroundPainter: elevation, child: box);
+    }
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: height, minWidth: minWidth),
+      child: SizedBox(width: width, child: box),
     );
   }
 
@@ -481,7 +582,8 @@ class Fluent2ButtonBox extends StatelessWidget {
       ..add(DiagnosticsProperty<BorderSide>('side', side, defaultValue: null))
       ..add(
         DiagnosticsProperty<OutlinedBorder>('shape', shape, defaultValue: null),
-      );
+      )
+      ..add(DiagnosticsProperty<CustomPainter>('rim', rim, defaultValue: null));
   }
 }
 
@@ -603,9 +705,17 @@ final class Fluent2ButtonLook {
     t,
   );
 
-  /// The room at each side at the theme's density.
-  double get sideRoom =>
-      math.max(Fluent2Spacing.xs, metrics.sideRoom + t.density.paddingDelta);
+  /// The room at each side at the theme's density; a medium button on
+  /// Windows takes WinUI's `ButtonPadding` (11) inside its stroke.
+  double get sideRoom => math.max(
+    Fluent2Spacing.xs,
+    (_windows && size == Fluent2ButtonSize.medium
+            ? Fluent2WinMetrics.buttonPadding.left + Fluent2Stroke.thin
+            : metrics.sideRoom) +
+        t.density.paddingDelta,
+  );
+
+  bool get _windows => fluent2OnWindows(t);
 
   /// The face in [states] ([checked] for a toggled button), the style's
   /// fill, foreground, edge and overlay over Fluent's.
@@ -635,10 +745,40 @@ final class Fluent2ButtonLook {
       Fluent2Style.first(layers, (s) => s.side, states) ??
       BorderSide(color: face.stroke, width: Fluent2Stroke.thin);
 
-  /// The least width in [states]: the style's, else Fluent's [fallback].
+  /// The least width in [states]: the style's, else Fluent's [fallback];
+  /// on Windows none (a WinUI button is as wide as its content).
   double minWidth(Set<WidgetState> states, double fallback) =>
       Fluent2Style.first(layers, (s) => s.minimumSize, states)?.width ??
-      fallback;
+      (_windows && _windowsFace ? 0 : fallback);
+
+  /// Whether the button wears a WinUI face ([Fluent2ButtonFace]'s Windows
+  /// appearances), which takes WinUI's measures too.
+  bool get _windowsFace =>
+      !danger && Fluent2ButtonFace._windowsKinds.contains(appearance);
+
+  /// WinUI's elevation border for [states] on Windows: the accent button's
+  /// (a checked toggle's too) or the standard button's, at rest and under
+  /// the pointer, when no style sets a side or an outline; null otherwise.
+  CustomPainter? _rim(Set<WidgetState> states, OutlinedBorder? drawn) {
+    if (!_windows || drawn != null) return null;
+    if (Fluent2Style.first(layers, (s) => s.side, states) != null) return null;
+    if (Fluent2StyleOf(layers, states).edge != null) return null;
+    final press = states.press;
+    if (press != Fluent2Press.rest && press != Fluent2Press.hover) return null;
+    final accent =
+        appearance == Fluent2ButtonAppearance.primary ||
+        (appearance == Fluent2ButtonAppearance.secondary &&
+            states.contains(WidgetState.selected));
+    if (danger && accent) return null;
+    if (!accent && appearance != Fluent2ButtonAppearance.secondary) {
+      return null;
+    }
+    return Fluent2WinRimPainter.of(
+      t,
+      accent ? Fluent2WinRim.accent : Fluent2WinRim.control,
+      BorderRadius.circular(radius),
+    );
+  }
 
   /// The room inside in [states]: the style's, else [fallback].
   EdgeInsetsGeometry padding(
@@ -672,6 +812,7 @@ final class Fluent2ButtonLook {
       face: face,
       radius: BorderRadius.circular(radius),
       shape: drawn,
+      rim: _rim(states, drawn),
       side: side(states, face),
       height: height,
       minWidth: this.minWidth(states, minWidth ?? 0),

@@ -1,3 +1,8 @@
+## 0.10.0
+
+- **A Windows 11 flavour**: `Fluent2Flavor.windows` draws WinUI 3's Fluent in place of the web's: `Fluent2Host(flavor: Fluent2Flavor.windows)`, `Fluent2ThemeData.preset(id, brightness, flavor:)`, `copyWith(flavor:)` and `Fluent2ThemeData.from(flavor:)`; `Fluent2Flavor.adaptivePlatformFlavor` picks it on Windows. The web flavour stays the default and draws as 0.9.1 did. On Windows: Mica's fallback ground (a clear ground lets a window plugin's Mica show), layers and cards on WinUI's fills in its card stroke, Segoe UI Variable by name (`Fluent2Typeface.windows`, Selawik behind it), controls 32 tall in WinUI's elevation strokes, corners 4 in the page and 8 over it (`Fluent2ThemeData.windowsShapeScheme`), menus and flyouts on acrylic (rows clear at rest, the glyph column kept), a chosen list row with ListView's accent pill at its start, WinUI's toggle switch, check box, radio button, slider, text box, accent button, navigation pane pill, InfoBar, TeachingTip and content dialog, at WinUI's durations (83, 167 and 250 ms). A theme's own typeface, corners, density and styles still apply on top.
+- **Docs**: `shapeLimits` and the README no longer say Windows 11 rounds a control 8: it rounds a control 4 and what floats over the page 8. The README names the microsoft-ui-xaml MIT notice; its text is in `THIRD_PARTY_NOTICES/`.
+
 ## 0.9.1
 
 - Requires ui_core 0.8.7 (a phone's tab bar stays while a popup is open, and a sheet stands on it; the calendars write English dates month first).

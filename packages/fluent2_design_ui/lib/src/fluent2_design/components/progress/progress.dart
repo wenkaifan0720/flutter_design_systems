@@ -9,6 +9,7 @@ import '../../internal/well.dart';
 import '../../localizations.dart';
 import '../../theme.dart';
 import '../charts/charts.dart';
+import '../../internal/windows.dart';
 
 /// A progress bar's thickness, Fluent's `thickness`: [medium] 2 (the
 /// default), [large] 4.
@@ -74,7 +75,7 @@ Color fluent2ProgressFill(Fluent2ThemeData t, Fluent2ProgressColor color) {
   };
   // The track as it stands on a card and on the page.
   final track = fluent2ProgressTrack(t);
-  return [t.surface, t.background].every(
+  return [t.surface, fluent2SolidGround(t)].every(
         (g) =>
             RawPalette.contrastRatio(fluent, Color.alphaBlend(track, g)) >= 3,
       )

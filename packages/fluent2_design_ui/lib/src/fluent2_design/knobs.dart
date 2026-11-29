@@ -9,6 +9,35 @@ import 'package:flutter/painting.dart';
 
 import 'fonts.dart';
 
+/// Which Fluent 2 a theme draws, as Material's `ThemeData.platform` picks
+/// a platform's conventions: Fluent UI React v9's web components ([web], the
+/// default) or Windows 11's controls in WinUI 3 ([windows]). The flavour
+/// sets the defaults (the ground, the strokes, the corners, the typeface,
+/// the controls' faces and measures); a palette, the corners, the density,
+/// the typeface and the component themes still apply over it.
+///
+/// ```dart
+/// final theme = Fluent2ThemeData.preset(
+///   'lapis',
+///   Brightness.light,
+///   flavor: Fluent2Flavor.adaptivePlatformFlavor,
+/// );
+/// ```
+enum Fluent2Flavor {
+  /// Fluent 2 for the web: Fluent UI React v9's tokens and parts.
+  web,
+
+  /// Fluent 2 as Windows 11 draws it: WinUI 3's ground (Mica's solid
+  /// fallback), elevation strokes, corners (4 in a page, 8 on what
+  /// floats), Segoe UI Variable, and its controls' faces and measures.
+  windows;
+
+  /// [windows] on Windows, [web] elsewhere, as Material's
+  /// `VisualDensity.adaptivePlatformDensity` follows the platform.
+  static Fluent2Flavor get adaptivePlatformFlavor =>
+      defaultTargetPlatform == TargetPlatform.windows ? windows : web;
+}
+
 /// How compact the controls stand, in Flutter's words for `VisualDensity`
 /// (this is the look's own type, free of Material's): each step
 /// of [vertical] takes 4 from a control's height and each step of
@@ -150,6 +179,13 @@ class Fluent2Typeface with Diagnosticable {
   /// Fluent 2's: Selawik at Fluent's sizes.
   static const Fluent2Typeface look = Fluent2Typeface();
 
+  /// Windows 11's: Segoe UI Variable, the system's face, named and not
+  /// bundled, in the optical size Windows sets each step in (typography.md:
+  /// Small at 12 and under, Text to 18, Display from 20), falling back on
+  /// Segoe UI (before Windows 11) and then on the bundled Selawik where
+  /// neither is installed. The [Fluent2Flavor.windows] default.
+  static const Fluent2Typeface windows = _Fluent2WindowsTypeface();
+
   /// The font family.
   final String family;
 
@@ -183,6 +219,7 @@ class Fluent2Typeface with Diagnosticable {
   @override
   bool operator ==(Object other) =>
       other is Fluent2Typeface &&
+      other.runtimeType == runtimeType &&
       other.family == family &&
       other.package == package;
 
@@ -195,4 +232,37 @@ class Fluent2Typeface with Diagnosticable {
     properties.add(StringProperty('family', family));
     properties.add(StringProperty('package', package, defaultValue: null));
   }
+}
+
+/// [Fluent2Typeface.windows]: Segoe UI Variable's optical sizes by step.
+final class _Fluent2WindowsTypeface extends Fluent2Typeface {
+  const _Fluent2WindowsTypeface()
+    : super(family: 'Segoe UI Variable Text', package: null);
+
+  static const String _selawik = fluent2FontPackage == null
+      ? 'Selawik'
+      : 'packages/$fluent2FontPackage/Selawik';
+
+  @override
+  TextStyle style(double size, double line, int weight, Color color) =>
+      TextStyle(
+        fontFamily: size <= 12
+            ? 'Segoe UI Variable Small'
+            : size < 20
+            ? 'Segoe UI Variable Text'
+            : 'Segoe UI Variable Display',
+        fontFamilyFallback: const ['Segoe UI Variable', 'Segoe UI', _selawik],
+        fontSize: size,
+        height: line / size,
+        fontWeight: FontWeight(weight),
+        letterSpacing: 0,
+        leadingDistribution: TextLeadingDistribution.even,
+        color: color,
+      );
+
+  @override
+  bool operator ==(Object other) => other is _Fluent2WindowsTypeface;
+
+  @override
+  int get hashCode => (_Fluent2WindowsTypeface).hashCode;
 }

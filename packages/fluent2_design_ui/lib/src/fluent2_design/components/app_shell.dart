@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 import '../chrome_metrics.dart';
 import '../internal/measure.dart';
 import '../internal/nav_faces.dart';
+import '../internal/windows.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'acrylic.dart';
@@ -282,11 +283,15 @@ class Fluent2AppShell extends StatelessWidget {
     return Container(
       width: Fluent2ChromeMetrics.paneRail,
       decoration: BoxDecoration(color: t.background),
-      foregroundDecoration: BoxDecoration(
-        border: BorderDirectional(
-          end: BorderSide(color: t.colors.neutralStroke2),
-        ),
-      ),
+      // On Windows the pane stands on the ground with no edge of its own:
+      // the content layer's hairline parts them.
+      foregroundDecoration: fluent2OnWindows(t)
+          ? null
+          : BoxDecoration(
+              border: BorderDirectional(
+                end: BorderSide(color: t.colors.neutralStroke2),
+              ),
+            ),
       child: SafeArea(
         left: !rtl,
         right: rtl,
@@ -305,10 +310,12 @@ class Fluent2AppShell extends StatelessWidget {
                 ),
               Expanded(
                 child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: Fluent2Spacing.xxs,
-                    children: details.destinations,
+                  child: Fluent2PaneTrack(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: Fluent2Spacing.xxs,
+                      children: details.destinations,
+                    ),
                   ),
                 ),
               ),
@@ -327,11 +334,15 @@ class Fluent2AppShell extends StatelessWidget {
     return Container(
       width: sidebarWidth,
       decoration: BoxDecoration(color: t.background),
-      foregroundDecoration: BoxDecoration(
-        border: BorderDirectional(
-          end: BorderSide(color: t.colors.neutralStroke2),
-        ),
-      ),
+      // On Windows the pane stands on the ground with no edge of its own:
+      // the content layer's hairline parts them.
+      foregroundDecoration: fluent2OnWindows(t)
+          ? null
+          : BoxDecoration(
+              border: BorderDirectional(
+                end: BorderSide(color: t.colors.neutralStroke2),
+              ),
+            ),
       child: SafeArea(
         left: !rtl,
         right: rtl,
@@ -375,10 +386,12 @@ class Fluent2AppShell extends StatelessWidget {
               const SizedBox(height: Fluent2Spacing.xs),
               Expanded(
                 child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: Fluent2Spacing.xxs,
-                    children: details.destinations,
+                  child: Fluent2PaneTrack(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: Fluent2Spacing.xxs,
+                      children: details.destinations,
+                    ),
                   ),
                 ),
               ),

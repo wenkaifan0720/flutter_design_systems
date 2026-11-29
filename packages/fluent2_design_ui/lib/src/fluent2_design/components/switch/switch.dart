@@ -7,6 +7,7 @@ import '../../internal/corners.dart';
 import '../../internal/hit_slop.dart';
 import '../../internal/in_row.dart';
 import '../../internal/well.dart';
+import '../../internal/windows.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../checkbox/checkbox.dart' show Fluent2LabelPosition;
@@ -255,6 +256,9 @@ class _Track extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
+    if (fluent2OnWindows(t) && look.outline(t, RawCorner.full) == null) {
+      return _WinTrack(value: value, press: press, small: small, look: look);
+    }
     final c = t.colors;
     final off = press == Fluent2Press.disabled;
     // Fluent: the track 40 by 20 (32 by 16), the thumb CircleFilled at the
@@ -350,6 +354,122 @@ class _Track extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// WinUI's ToggleSwitch track (`ToggleSwitch_themeresources.xaml`): 40 by 20
+/// (a small switch 0.8 of it), its knob 12 at rest, 14 under the pointer and
+/// 17 by 14 pressed, growing over `ControlFasterAnimationDuration` (83 ms,
+/// 250 ms as it goes out of use) on `ControlFastOutSlowInKeySpline`, and
+/// moving 20 between its ends as an element moves from point to point
+/// (motion.md: 167 ms on 0.55,0.55,0,1). Off: `ToggleSwitchFillOff*`
+/// (`ControlAltFillColor*`) in the strong stroke, the knob
+/// `TextFillColorSecondary`; on: the accent fill, the knob
+/// `TextOnAccentFillColorPrimary`.
+class _WinTrack extends StatelessWidget {
+  const _WinTrack({
+    required this.value,
+    required this.press,
+    required this.small,
+    required this.look,
+  });
+
+  final bool value;
+  final Fluent2Press press;
+  final bool small;
+  final Fluent2StyleOf look;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.fluent2Theme;
+    final w = Fluent2WinColors.of(t);
+    final a = Fluent2WinAccent.of(t);
+    final off = press == Fluent2Press.disabled;
+    final scale = small ? 0.8 : 1.0;
+    final width =
+        look.minimumSize?.width ?? Fluent2WinMetrics.switchTrack.width * scale;
+    final height =
+        look.minimumSize?.height ??
+        Fluent2WinMetrics.switchTrack.height * scale;
+    final fill = value
+        ? press.pick(
+            a.fill,
+            a.fillSecondary,
+            a.fillTertiary,
+            w.accentFillColorDisabled,
+          )
+        : press.pick(
+            w.controlAltFillColorSecondary,
+            w.controlAltFillColorTertiary,
+            w.controlAltFillColorQuarternary,
+            w.controlAltFillColorDisabled,
+          );
+    final stroke = value
+        ? fill
+        : off
+        ? w.controlStrongStrokeColorDisabled
+        : w.controlStrongStrokeColorDefault;
+    final knob = value
+        ? (off
+              ? w.textOnAccentFillColorDisabled
+              : w.textOnAccentFillColorPrimary)
+        : (off ? w.textFillColorDisabled : w.textFillColorSecondary);
+    final k = height / Fluent2WinMetrics.switchTrack.height;
+    final knobSize =
+        switch (press) {
+          Fluent2Press.hover => const Size.square(Fluent2WinMetrics.knobHover),
+          Fluent2Press.pressed => Fluent2WinMetrics.knobPressed,
+          _ => const Size.square(Fluent2WinMetrics.knobRest),
+        } *
+        k;
+    final moving = Fluent2Motion.on(context);
+    return fluent2EasedInks(
+      [look.fill ?? fill, look.edge ?? stroke, look.foreground ?? knob],
+      (context, inks) {
+        final [fill, stroke, knob] = inks;
+        final rim = look.side ?? BorderSide(color: stroke);
+        return Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            color: fill,
+            borderRadius: BorderRadius.circular(height / 2),
+            border: Border.all(color: rim.color, width: rim.width),
+          ),
+          child: AnimatedAlign(
+            duration: moving ? Fluent2WinMetrics.fast : Duration.zero,
+            curve: Fluent2WinMetrics.pointToPoint,
+            alignment: value
+                ? AlignmentDirectional.centerEnd
+                : AlignmentDirectional.centerStart,
+            child: SizedBox.square(
+              dimension: height,
+              child: Center(
+                child: TweenAnimationBuilder<Size?>(
+                  tween: SizeTween(end: knobSize),
+                  duration: !moving
+                      ? Duration.zero
+                      : off
+                      ? Fluent2WinMetrics.normal
+                      : Fluent2WinMetrics.faster,
+                  curve: Fluent2WinMetrics.fastOutSlowIn,
+                  builder: (context, size, _) => Container(
+                    width: size!.width,
+                    height: size.height,
+                    decoration: BoxDecoration(
+                      color: knob,
+                      borderRadius: BorderRadius.circular(
+                        size.shortestSide / 2,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

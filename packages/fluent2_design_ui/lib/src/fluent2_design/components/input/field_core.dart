@@ -28,6 +28,7 @@ import '../../icons.dart';
 import '../../internal/corners.dart';
 import '../../styled.dart';
 import '../../theme.dart';
+import '../../internal/windows.dart';
 import '../pressable/pressable.dart';
 import 'context_menu.dart';
 
@@ -630,8 +631,12 @@ Color fluent2PlaceholderInk(
   Fluent2ThemeData t,
   Fluent2InputAppearance appearance,
 ) =>
-    appearance == Fluent2InputAppearance.underline ||
-        appearance == Fluent2InputAppearance.filledDarker
+    // On Windows a text box's placeholder is `TextFillColorSecondary`
+    // (`TextControlPlaceholderForeground`).
+    fluent2OnWindows(t) && appearance == Fluent2InputAppearance.outline
+    ? Fluent2WinColors.of(t).textFillColorSecondary
+    : appearance == Fluent2InputAppearance.underline ||
+          appearance == Fluent2InputAppearance.filledDarker
     ? t.colors.neutralForeground3
     : t.colors.neutralForeground4;
 
@@ -648,6 +653,29 @@ Fluent2FieldFace fluent2FieldFace(
 }) {
   final c = t.colors;
   final underline = appearance == Fluent2InputAppearance.underline;
+  if (fluent2OnWindows(t) &&
+      appearance == Fluent2InputAppearance.outline &&
+      !(invalid && !active && enabled)) {
+    // WinUI's TextBox (`TextBox_themeresources.xaml`): `TextControlBackground*`
+    // (`ControlFillColorDefault`, `Secondary` under the pointer,
+    // `InputActive` focused, `Disabled`) in its elevation border, the sides
+    // `ControlStrokeColorDefault` and the bottom
+    // `ControlStrongStrokeColorDefault`.
+    final w = Fluent2WinColors.of(t);
+    return (
+      fill: !enabled
+          ? w.controlFillColorDisabled
+          : active
+          ? w.controlFillColorInputActive
+          : hover
+          ? w.controlFillColorSecondary
+          : w.controlFillColorDefault,
+      side: w.controlStrokeColorDefault,
+      bottom: enabled
+          ? w.controlStrongStrokeColorDefault
+          : w.controlStrokeColorDefault,
+    );
+  }
   if (!enabled) {
     return (
       fill: c.transparentBackground,
@@ -920,7 +948,12 @@ class _Fluent2FieldFrameState extends State<Fluent2FieldFrame> {
           look.padding(Directionality.of(context)) ??
           t.density.padding(widget.padding.resolve(Directionality.of(context)));
       final grow = enabled && widget.focused ? 1.0 : 0.0;
-      final duration = !Fluent2Motion.on(context)
+      // On Windows the focused text box's 2 accent bottom
+      // (`TextControlElevationBorderFocusedBrush`) comes at once.
+      final windows =
+          fluent2OnWindows(t) &&
+          widget.appearance == Fluent2InputAppearance.outline;
+      final duration = !Fluent2Motion.on(context) || windows
           ? Duration.zero
           : widget.focused
           ? Fluent2Motion.normal
@@ -945,7 +978,9 @@ class _Fluent2FieldFrameState extends State<Fluent2FieldFrame> {
               corners: corners,
               underlineOnly: square,
               grow: g,
-              brand: widget.pressed
+              brand: windows
+                  ? Fluent2WinAccent.of(t).fill
+                  : widget.pressed
                   ? t.colors.compoundBrandStrokePressed
                   : t.colors.compoundBrandStroke,
             ),
@@ -1572,7 +1607,9 @@ class Fluent2PopoverSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
     final look = Fluent2StyleOf([style, t.menuTheme], const {});
-    return Fluent2Plate(
+    return fluent2MenuPlate(
+      t,
+      look,
       fill: look.fill ?? t.colors.neutralBackground1,
       side: fluent2Rim(
         t,
@@ -1806,12 +1843,14 @@ class Fluent2OptionFace extends StatelessWidget {
         Fluent2Spacing.sNudge,
       ),
       decoration: BoxDecoration(
-        color: fluent2RowFill(
-          c,
-          press,
-          chosen: selected,
-          resting: c.transparentBackground,
-        ),
+        color:
+            fluent2WinRowFill(t, press, chosen: selected) ??
+            fluent2RowFill(
+              c,
+              press,
+              chosen: selected,
+              resting: c.transparentBackground,
+            ),
         borderRadius: BorderRadius.circular(t.radiusMedium),
       ),
       child: Row(

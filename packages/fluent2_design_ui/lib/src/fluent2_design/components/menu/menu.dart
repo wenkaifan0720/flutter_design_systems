@@ -13,6 +13,7 @@ import '../../internal/menu_lead.dart';
 import '../../localizations.dart';
 import '../../styled.dart';
 import '../../theme.dart';
+import '../../internal/windows.dart';
 import '../host.dart';
 import '../pressable/pressable.dart';
 
@@ -229,6 +230,9 @@ class _Fluent2MenuState<T> extends State<Fluent2Menu<T>> {
     final items = widget.items;
     _fit();
     final checks = items.any((i) => i.checked != null);
+    // WinUI's MenuFlyout keeps the glyph column on every row once one row
+    // has a glyph (`IconPlaceholder`, `MenuFlyoutItemPlaceholderThemeThickness`).
+    final icons = fluent2OnWindows(t) && items.any((i) => i.icon != null);
     return Semantics(
       scopesRoute: true,
       namesRoute: true,
@@ -243,7 +247,9 @@ class _Fluent2MenuState<T> extends State<Fluent2Menu<T>> {
             maxWidth: Fluent2ChromeMetrics.menuMaxWidth,
           ),
           child: IntrinsicWidth(
-            child: Fluent2Plate(
+            child: fluent2MenuPlate(
+              t,
+              look,
               fill: look.fill ?? t.colors.neutralBackground1,
               side: fluent2Rim(
                 t,
@@ -299,6 +305,7 @@ class _Fluent2MenuState<T> extends State<Fluent2Menu<T>> {
                           key: item.key,
                           item: item,
                           checks: checks,
+                          icons: icons,
                           focusNode: _nodes[i],
                           onTap: item.enabled
                               ? () => widget.onSelected(item.value)
@@ -332,12 +339,14 @@ class _MenuRow<T> extends StatelessWidget {
     required this.item,
     required this.checks,
     required this.onTap,
+    this.icons = false,
     this.focusNode,
     super.key,
   });
 
   final Fluent2MenuItem<T> item;
   final bool checks;
+  final bool icons;
   final VoidCallback? onTap;
   final FocusNode? focusNode;
 
@@ -357,6 +366,7 @@ class _MenuRow<T> extends StatelessWidget {
         icon: item.icon,
         secondary: item.secondary,
         checks: checks,
+        icons: icons,
         checked: item.checked == true,
         danger: item.danger,
         ring: true,
@@ -385,6 +395,7 @@ class Fluent2MenuRowFace extends StatelessWidget {
     this.icon,
     this.secondary,
     this.checks = false,
+    this.icons = false,
     this.checked = false,
     this.danger = false,
     this.submenu = false,
@@ -406,6 +417,10 @@ class Fluent2MenuRowFace extends StatelessWidget {
 
   /// Keep the check column, for a menu with something to tick.
   final bool checks;
+
+  /// Keep the glyph column when it has no [icon], for a menu where another
+  /// row has one.
+  final bool icons;
 
   /// Ticked.
   final bool checked;
@@ -451,12 +466,13 @@ class Fluent2MenuRowFace extends StatelessWidget {
       [
         ink,
         glyph,
-        fluent2RowFill(
-          t.colors,
-          press,
-          chosen: chosen,
-          resting: t.colors.neutralBackground1,
-        ),
+        fluent2WinRowFill(t, press, chosen: chosen) ??
+            fluent2RowFill(
+              t.colors,
+              press,
+              chosen: chosen,
+              resting: t.colors.neutralBackground1,
+            ),
       ],
       (context, inks) {
         final [ink, glyph, rowFill] = inks;
@@ -494,7 +510,9 @@ class Fluent2MenuRowFace extends StatelessWidget {
                       : icon,
                   size: 20,
                   color: glyph,
-                ),
+                )
+              else if (icons)
+                const SizedBox(width: 20),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
@@ -585,6 +603,7 @@ class Fluent2MenuRowFace extends StatelessWidget {
       ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
       ..add(StringProperty('secondary', secondary, defaultValue: null))
       ..add(FlagProperty('checks', value: checks, ifTrue: 'checks'))
+      ..add(FlagProperty('icons', value: icons, ifTrue: 'icons'))
       ..add(FlagProperty('checked', value: checked, ifTrue: 'checked'))
       ..add(FlagProperty('danger', value: danger, ifTrue: 'danger'))
       ..add(FlagProperty('submenu', value: submenu, ifTrue: 'submenu'))

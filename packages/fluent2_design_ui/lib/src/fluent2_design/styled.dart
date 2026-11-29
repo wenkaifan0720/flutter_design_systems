@@ -4,6 +4,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/windows.dart';
 import 'theme.dart';
 
 /// Builds [builder] with [shape], easing to each new shape over Fluent's `durationNormal` (a cut under Reduce
@@ -62,7 +63,8 @@ class AnimatedFluent2Shape extends StatelessWidget {
 
 /// Builds [builder] with [value], easing to each new value as Fluent's
 /// controls ease their fill, stroke and inks: over [duration] (Fluent's
-/// `durationFaster` unless set) on [curve] (`curveEasyEase` unless set). A
+/// `durationFaster` unless set; on Windows, WinUI's 83 ms
+/// `BrushTransition` in its place) on [curve] (`curveEasyEase` unless set). A
 /// change that comes mid-way turns from where the value stands, with no jump
 /// back; under Reduce Motion each change is a cut.
 ///
@@ -158,7 +160,15 @@ class _Fluent2EasedState<T> extends State<Fluent2Eased<T>>
   void didUpdateWidget(Fluent2Eased<T> old) {
     super.didUpdateWidget(old);
     if (_same(widget.value, _to)) return;
-    final duration = Fluent2Motion.of(context, widget.duration);
+    final theme = Fluent2Theme.maybeOf(context);
+    final windows =
+        widget.duration == Fluent2Motion.faster &&
+        theme != null &&
+        fluent2OnWindows(theme);
+    final duration = Fluent2Motion.of(
+      context,
+      windows ? Fluent2WinMetrics.faster : widget.duration,
+    );
     _from = _now;
     _to = widget.value;
     if (duration == Duration.zero) {

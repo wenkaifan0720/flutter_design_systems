@@ -8,6 +8,7 @@ import '../styled.dart';
 import '../theme.dart';
 import 'corners.dart';
 import 'menu_lead.dart';
+import 'windows.dart';
 
 /// Fluent's menu panel round the rows a kit menu hands it (the menu bar's,
 /// the split button's): the first layer's fill at the medium corner, a
@@ -49,7 +50,9 @@ class Fluent2MenuSurface extends StatelessWidget {
           maxHeight: info.maxSize.height,
         ),
         child: IntrinsicWidth(
-          child: Fluent2Plate(
+          child: fluent2MenuPlate(
+            t,
+            look,
             fill: look.fill ?? t.colors.neutralBackground1,
             side: fluent2Rim(
               t,

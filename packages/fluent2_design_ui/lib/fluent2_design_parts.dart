@@ -49,6 +49,7 @@ export 'src/fluent2_design/internal/route_motion.dart';
 export 'src/fluent2_design/internal/search_states.dart';
 export 'src/fluent2_design/internal/side_inset.dart';
 export 'src/fluent2_design/internal/well.dart';
+export 'src/fluent2_design/internal/windows.dart';
 export 'src/fluent2_design/knobs.dart';
 export 'src/fluent2_design/styled.dart';
 export 'src/fluent2_design/theme.dart';

@@ -698,11 +698,14 @@ final class Fluent2ThemeData with Diagnosticable {
     this.typeface = Fluent2Typeface.look,
     this.solidAcrylic = false,
     this.fontFamilyFallback = const [],
+    this.flavor = Fluent2Flavor.web,
+    Color? webGround,
     RawShapeScheme shapeScheme = defaultShapeScheme,
     // A lerp between two held schemes is not held again (a spring may pass
     // a band's end for a moment); every other way in is held.
     bool hold = true,
-  }) : shapeScheme = hold
+  }) : _webGround = webGround ?? background,
+       shapeScheme = hold
            ? shapeLimits.clamp(shapeScheme, look: 'Fluent 2')
            : shapeScheme;
 
@@ -753,11 +756,31 @@ final class Fluent2ThemeData with Diagnosticable {
   /// The brand ramp, shades 10 to 160 ([brand] reads one by its number).
   final List<Color> brandVariants;
 
-  /// The ground the page stands on: Fluent's quiet base layer, faintly
-  /// tinted by the brand. Light: the brand's palest shade at 30% over
-  /// `neutralBackground3` (#F5F5F5); dark: its deepest shade but one at 30%
-  /// over `neutralBackground2` (#1F1F1F).
+  /// The ground the page stands on. On the web, Fluent's quiet base layer,
+  /// faintly tinted by the brand. Light: the brand's palest shade at 30%
+  /// over `neutralBackground3` (#F5F5F5); dark: its deepest shade but one
+  /// at 30% over `neutralBackground2` (#1F1F1F). On Windows
+  /// ([Fluent2Flavor.windows]), Mica's solid fallback,
+  /// `SolidBackgroundFillColorBase` (#F3F3F3 by day, #202020 by night).
+  ///
+  /// A Windows app that turns on Mica for its window itself (through a
+  /// window plugin) gives the theme a transparent ground, as a Material app
+  /// gives its scaffold one, and the layers stand on the Mica:
+  ///
+  /// ```dart
+  /// theme.copyWith(background: const Color(0x00000000))
+  /// ```
   final Color background;
+
+  /// The web flavour's ground for this palette: what [copyWith] restores
+  /// when a Windows theme turns back to [Fluent2Flavor.web].
+  final Color _webGround;
+
+  /// Which Fluent 2 the parts draw: [Fluent2Flavor.web] (the default) or
+  /// [Fluent2Flavor.windows], Windows 11's controls. Set it where the theme
+  /// is made ([preset], [from]) or with [copyWith]; the flavour's ground,
+  /// typeface and corners come with it unless set.
+  final Fluent2Flavor flavor;
 
   /// The acrylic of what floats over the page.
   final Fluent2AcrylicRecipe acrylic;
@@ -824,6 +847,21 @@ final class Fluent2ThemeData with Diagnosticable {
   /// ```
   final RawShapeScheme shapeScheme;
 
+  /// Windows 11's corners ([Fluent2Flavor.windows]): WinUI's
+  /// `ControlCornerRadius` (4) on what stands in the page, its
+  /// `OverlayCornerRadius` (8) on what floats over it (a dialog, a menu, a
+  /// flyout, a teaching tip), and 2 for the small marks (a slider's track, a
+  /// selection indicator): 2, 4, 4, 8 and 8.
+  static const RawShapeScheme windowsShapeScheme = RawShapeScheme(
+    corners: RawCornerScale(
+      extraSmall: 2,
+      small: 4,
+      medium: 4,
+      large: 8,
+      extraLarge: 8,
+    ),
+  );
+
   /// Fluent's own corners: round, 2, 4, 6, 8 and 12.
   static const RawShapeScheme defaultShapeScheme = RawShapeScheme(
     corners: RawCornerScale(
@@ -837,9 +875,10 @@ final class Fluent2ThemeData with Diagnosticable {
 
   /// The bands Fluent 2 holds a [shapeScheme] to, so every end still reads as
   /// Fluent: round corners alone (Fluent's corners are arcs on every
-  /// platform), a control from 2 to 8 (the web's 4 and Windows 11's 8 both
-  /// read as Fluent; square controls read as Metro, pill controls as another
-  /// system), each other step in proportion, and no stroke and no depth.
+  /// platform), a control from 2 to 8 (the web and Windows 11 both round a
+  /// control 4 and what floats over the page 8; square controls read as
+  /// Metro, pill controls as another system), each other step in
+  /// proportion, and no stroke and no depth.
   ///
   /// A part's own corners go a step per corner
   /// ([RawCornerFreedom.perCorner], through a style's `corners`): Fluent
@@ -1244,16 +1283,29 @@ final class Fluent2ThemeData with Diagnosticable {
     ),
   ];
 
-  /// The theme for one of [palettes], by its id, in [brightness]. Throws
-  /// [ArgumentError] for an id that is not one of theirs (an app restoring a
-  /// stored id it no longer trusts reads [palettes] first). The same id and
-  /// brightness always return the same instance.
+  /// The theme for one of [palettes], by its id, in [brightness], drawing
+  /// [flavor]'s Fluent 2 (the web's unless given). Throws [ArgumentError]
+  /// for an id that is not one of theirs (an app restoring a stored id it no
+  /// longer trusts reads [palettes] first). The same id, brightness and
+  /// flavour always return the same instance.
   ///
   /// ```dart
   /// Fluent2ThemeData.preset(Fluent2ThemeData.palettes[1].id, Brightness.dark)
   /// ```
-  static Fluent2ThemeData preset(String id, Brightness brightness) {
+  static Fluent2ThemeData preset(
+    String id,
+    Brightness brightness, {
+    Fluent2Flavor flavor = Fluent2Flavor.web,
+  }) {
     final dark = brightness == Brightness.dark;
+    if (flavor == Fluent2Flavor.windows) {
+      final made = (dark ? _windowsDark : _windowsLight)[id];
+      if (made != null) return made;
+      return (dark ? _windowsDark : _windowsLight)[id] = preset(
+        id,
+        brightness,
+      ).copyWith(flavor: flavor);
+    }
     final cached = (dark ? _dark : _light)[id];
     if (cached != null) return cached;
     final built = switch (id) {
@@ -1299,6 +1351,27 @@ final class Fluent2ThemeData with Diagnosticable {
 
   static final Map<String, Fluent2ThemeData> _light = {};
   static final Map<String, Fluent2ThemeData> _dark = {};
+  static final Map<String, Fluent2ThemeData> _windowsLight = {};
+  static final Map<String, Fluent2ThemeData> _windowsDark = {};
+
+  /// Mica's solid fallback in [brightness]: WinUI's
+  /// `SolidBackgroundFillColorBase`, #F3F3F3 by day and #202020 by night.
+  static Color _micaFallback(Brightness brightness) =>
+      brightness == Brightness.dark
+      ? const Color(0xFF202020)
+      : const Color(0xFFF3F3F3);
+
+  /// [flavor]'s own ground for this palette.
+  Color _groundOf(Fluent2Flavor flavor) =>
+      flavor == Fluent2Flavor.windows ? _micaFallback(brightness) : _webGround;
+
+  static Fluent2Typeface _typefaceOf(Fluent2Flavor flavor) =>
+      flavor == Fluent2Flavor.windows
+      ? Fluent2Typeface.windows
+      : Fluent2Typeface.look;
+
+  static RawShapeScheme _shapeSchemeOf(Fluent2Flavor flavor) =>
+      flavor == Fluent2Flavor.windows ? windowsShapeScheme : defaultShapeScheme;
 
   /// The bundled face: Selawik, the open stand-in for Fluent's system face
   /// (metric compatible), in its regular, semibold and bold files.
@@ -1389,8 +1462,8 @@ final class Fluent2ThemeData with Diagnosticable {
   ///   `compoundBrandForeground1`, `brandForegroundLink`) reach 4.5:1;
   /// - the brand strokes (`compoundBrandStroke`, `brandStroke1`) reach 3:1.
   ///
-  /// The density, the typeface, the font fallback, the corners and the
-  /// component themes ride along as `copyWith` takes them.
+  /// The density, the typeface, the font fallback, the corners, the
+  /// component themes and the [flavor] ride along as `copyWith` takes them.
   ///
   /// ```dart
   /// final theme = Fluent2ThemeData.from(
@@ -1407,6 +1480,7 @@ final class Fluent2ThemeData with Diagnosticable {
     Fluent2ComponentThemes? components,
     List<String>? fontFamilyFallback,
     RawShapeScheme? shapeScheme,
+    Fluent2Flavor? flavor,
   }) {
     final dark = brightness == Brightness.dark;
     const white = Color(0xFFFFFFFF);
@@ -1567,6 +1641,7 @@ final class Fluent2ThemeData with Diagnosticable {
       components: components,
       fontFamilyFallback: fontFamilyFallback,
       shapeScheme: shapeScheme,
+      flavor: flavor,
     );
   }
 
@@ -1582,7 +1657,12 @@ final class Fluent2ThemeData with Diagnosticable {
   /// none of them: a brand-tinted acrylic spends the brand on what floats,
   /// and a flat or hard shadow loses the layers' depth. [solidAcrylic] gives
   /// the acrylic's opaque fallback.
+  ///
+  /// A new [flavor] brings its own ground, typeface and corners where this
+  /// theme still has the old flavour's, unless they are given too; a ground,
+  /// a typeface or corners set before stay.
   Fluent2ThemeData copyWith({
+    Fluent2Flavor? flavor,
     Fluent2Colors? colors,
     Fluent2SharedColors? sharedColors,
     List<Color>? brandVariants,
@@ -1621,13 +1701,20 @@ final class Fluent2ThemeData with Diagnosticable {
       brandVariants == null || brandVariants.length == 16,
       'a brand ramp of sixteen shades',
     );
+    final was = this.flavor;
+    final now = flavor ?? was;
+    // What still stands at the old flavour's default moves to the new one's.
+    T moved<T>(T? given, T current, T Function(Fluent2Flavor) own) =>
+        given ?? (now != was && current == own(was) ? own(now) : current);
     return Fluent2ThemeData._(
       id: id,
       brightness: brightness,
       colors: colors ?? this.colors,
       sharedColors: sharedColors ?? this.sharedColors,
       brandVariants: brandVariants ?? this.brandVariants,
-      background: background ?? this.background,
+      background: moved(background, this.background, _groundOf),
+      webGround: _webGround,
+      flavor: now,
       acrylic: acrylic,
       shadows: shadows,
       brandShadows: brandShadows,
@@ -1658,16 +1745,17 @@ final class Fluent2ThemeData with Diagnosticable {
         avatar: avatarTheme,
       ),
       density: density ?? this.density,
-      typeface: typeface ?? this.typeface,
+      typeface: moved(typeface, this.typeface, _typefaceOf),
       fontFamilyFallback: fontFamilyFallback ?? this.fontFamilyFallback,
-      shapeScheme: shapeScheme ?? this.shapeScheme,
+      shapeScheme: moved(shapeScheme, this.shapeScheme, _shapeSchemeOf),
     );
   }
 
   /// Between this and [other], as `ThemeData.lerp`: the colours, the shared
   /// palette, the ramp, the material, the elevations, the component themes
   /// and the density blend; the preset id, the appearance, the typeface,
-  /// [fontFamilyFallback] and [solidAcrylic] change at the middle. [AnimatedFluent2Theme] animates with it.
+  /// [fontFamilyFallback], [solidAcrylic] and the [flavor] change at the
+  /// middle. [AnimatedFluent2Theme] animates with it.
   Fluent2ThemeData lerp(Fluent2ThemeData? other, double t) {
     if (other == null || identical(this, other)) return this;
     final near = t < .5 ? this : other;
@@ -1685,6 +1773,8 @@ final class Fluent2ThemeData with Diagnosticable {
           Color.lerp(brandVariants[i], other.brandVariants[i], t)!,
       ],
       background: Color.lerp(background, other.background, t)!,
+      webGround: Color.lerp(_webGround, other._webGround, t),
+      flavor: near.flavor,
       acrylic: Fluent2AcrylicRecipe.lerp(acrylic, other.acrylic, t),
       shadows: Fluent2Shadows.lerp(shadows, other.shadows, t),
       brandShadows: Fluent2Shadows.lerp(brandShadows, other.brandShadows, t),
@@ -1716,7 +1806,9 @@ final class Fluent2ThemeData with Diagnosticable {
           other.typeface == typeface &&
           other.solidAcrylic == solidAcrylic &&
           listEquals(other.fontFamilyFallback, fontFamilyFallback) &&
-          other.shapeScheme == shapeScheme;
+          other.shapeScheme == shapeScheme &&
+          other.flavor == flavor &&
+          other._webGround == _webGround;
 
   @override
   int get hashCode => Object.hash(
@@ -1735,6 +1827,8 @@ final class Fluent2ThemeData with Diagnosticable {
     solidAcrylic,
     Object.hashAll(fontFamilyFallback),
     shapeScheme,
+    flavor,
+    _webGround,
   );
 
   @override
@@ -1742,6 +1836,13 @@ final class Fluent2ThemeData with Diagnosticable {
     super.debugFillProperties(properties);
     properties.add(StringProperty('id', id));
     properties.add(EnumProperty<Brightness>('brightness', brightness));
+    properties.add(
+      EnumProperty<Fluent2Flavor>(
+        'flavor',
+        flavor,
+        defaultValue: Fluent2Flavor.web,
+      ),
+    );
     properties.add(ColorProperty('brand', brand(80)));
     properties.add(ColorProperty('background', background));
     properties.add(
@@ -1772,14 +1873,14 @@ final class Fluent2ThemeData with Diagnosticable {
       DiagnosticsProperty<RawShapeScheme>(
         'shapeScheme',
         shapeScheme,
-        defaultValue: defaultShapeScheme,
+        defaultValue: _shapeSchemeOf(flavor),
       ),
     );
     properties.add(
       DiagnosticsProperty<Fluent2Typeface>(
         'typeface',
         typeface,
-        defaultValue: Fluent2Typeface.look,
+        defaultValue: _typefaceOf(flavor),
       ),
     );
     properties.add(
@@ -1884,8 +1985,11 @@ class Fluent2Theme extends StatelessWidget {
       _fallback.dark;
 
   /// [Fluent2ThemeData.preset]: an app's theme file names its preset here.
-  static Fluent2ThemeData preset(String id, Brightness brightness) =>
-      Fluent2ThemeData.preset(id, brightness);
+  static Fluent2ThemeData preset(
+    String id,
+    Brightness brightness, {
+    Fluent2Flavor flavor = Fluent2Flavor.web,
+  }) => Fluent2ThemeData.preset(id, brightness, flavor: flavor);
 
   /// The default preset's themes, made once: what [of] and [darkOf] give
   /// with no theme above.
@@ -1905,7 +2009,7 @@ class Fluent2Theme extends StatelessWidget {
     final id = Fluent2ThemeData.palettes.any((p) => p.id == data.id)
         ? data.id
         : Fluent2ThemeData.palettes.first.id;
-    return Fluent2ThemeData.preset(id, Brightness.dark);
+    return Fluent2ThemeData.preset(id, Brightness.dark, flavor: data.flavor);
   }
 
   @override

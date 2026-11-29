@@ -43,12 +43,15 @@ Color fluent2ChosenInk(Fluent2Colors c, Fluent2Press press) =>
     ? c.neutralForegroundDisabled
     : c.compoundBrandForeground1;
 
-/// [row] with the selection indicator at its leading edge while [chosen].
+/// [row] with the selection indicator at its leading edge while [chosen],
+/// in [ink] when given (Windows' accent), else the brand's stroke and out of
+/// use the disabled ink.
 Widget fluent2ChosenRow({
   required Widget row,
   required bool chosen,
   required Fluent2Colors colors,
   required Fluent2Press press,
+  Color? ink,
 }) {
   if (!chosen) return row;
   return Stack(
@@ -63,9 +66,11 @@ Widget fluent2ChosenRow({
             width: 3,
             height: 16,
             decoration: BoxDecoration(
-              color: press == Fluent2Press.disabled
-                  ? colors.neutralForegroundDisabled
-                  : colors.compoundBrandStroke,
+              color:
+                  ink ??
+                  (press == Fluent2Press.disabled
+                      ? colors.neutralForegroundDisabled
+                      : colors.compoundBrandStroke),
               borderRadius: BorderRadius.circular(1.5),
             ),
           ),

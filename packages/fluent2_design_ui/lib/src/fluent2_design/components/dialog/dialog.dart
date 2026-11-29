@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:flutter/widgets.dart';
@@ -7,6 +9,7 @@ import '../../internal/corners.dart';
 import '../../internal/route_motion.dart';
 import '../../styled.dart';
 import '../../theme.dart';
+import '../../internal/windows.dart';
 import '../button/button.dart';
 import '../host.dart';
 
@@ -76,7 +79,11 @@ class Fluent2Dialog extends StatelessWidget {
         barrierDismissible: true,
         barrierLabel: RawWidgetsLocalizations.of(context)
             .modalBarrierDismissLabel,
-        barrierColor: t.overlay,
+        // On Windows the smoke behind a ContentDialog
+        // (`ContentDialogSmokeFill`: `SmokeFillColorDefault`).
+        barrierColor: fluent2OnWindows(t)
+            ? Fluent2WinColors.of(t).smokeFillColorDefault
+            : t.overlay,
         dampingRatio: Fluent2Motion.springDamping,
         stiffness: Fluent2Motion.springGentle,
         builder: (dialogContext, details) => themes.wrap(
@@ -125,6 +132,14 @@ class Fluent2Dialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
     final look = Fluent2StyleOf([style, t.dialogTheme], const {});
+    if (fluent2OnWindows(t) &&
+        look.fill == null &&
+        look.side == null &&
+        look.edge == null &&
+        look.shape == null &&
+        look.padding(TextDirection.ltr) == null) {
+      return _windows(context, t);
+    }
     final narrow = MediaQuery.sizeOf(context).width < 480;
     return Center(
       child: Padding(
@@ -215,6 +230,142 @@ class Fluent2Dialog extends StatelessWidget {
                           ),
                       ],
                     ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // WinUI's ContentDialog (`ContentDialog_themeresources.xaml`): on
+  // `SolidBackgroundFillColorBase` in `SurfaceStrokeColorDefault` at
+  // `OverlayCornerRadius`, 320 to 548 wide; the title (20 semibold, 12 over
+  // the content) and the content on `LayerFillColorAlt` with 24 round them
+  // over a `CardStrokeColorDefault` separator, then the buttons 24 in, in
+  // equal columns 8 apart, the primary first; one alone takes the end half.
+  Widget _windows(BuildContext context, Fluent2ThemeData t) {
+    final w = Fluent2WinColors.of(t);
+    final radius = BorderRadius.circular(t.radiusXLarge);
+    final acts = actions.reversed.toList();
+    final room = MediaQuery.sizeOf(context).width - 2 * Fluent2Spacing.l;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(Fluent2Spacing.l),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: math.min(Fluent2WinMetrics.dialogMinWidth, room),
+            maxWidth: Fluent2WinMetrics.dialogMaxWidth,
+          ),
+          child: Semantics(
+            namesRoute: true,
+            explicitChildNodes: true,
+            label: title.isEmpty
+                ? RawWidgetsLocalizations.of(context).dialogLabel
+                : title,
+            child: Material(
+              type: MaterialType.transparency,
+              child: DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(
+                  borderRadius: radius,
+                  border: Border.all(color: w.surfaceStrokeColorDefault),
+                ),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: w.solidBackgroundFillColorBase,
+                    borderRadius: radius,
+                    boxShadow: t.shadows.shadow64,
+                  ),
+                  child: ClipRRect(
+                    borderRadius: radius,
+                    child: DefaultTextStyle(
+                      style: t.body1.c(w.textFillColorPrimary),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Flexible(
+                            child: SingleChildScrollView(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: w.layerFillColorAlt,
+                                  border: actions.isEmpty
+                                      ? null
+                                      : Border(
+                                          bottom: BorderSide(
+                                            color: w.cardStrokeColorDefault,
+                                          ),
+                                        ),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(
+                                    Fluent2WinMetrics.dialogPadding,
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      if (title.isNotEmpty)
+                                        Semantics(
+                                          header: true,
+                                          child: Text(
+                                            title,
+                                            style: t.subtitle1.c(
+                                              w.textFillColorPrimary,
+                                            ),
+                                          ),
+                                        ),
+                                      if (message != null ||
+                                          content != null) ...[
+                                        if (title.isNotEmpty)
+                                          const SizedBox(
+                                            height: Fluent2WinMetrics
+                                                .dialogTitleGap,
+                                          ),
+                                        ?message == null
+                                            ? content
+                                            : Column(
+                                                mainAxisSize: MainAxisSize.min,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.stretch,
+                                                spacing: Fluent2ChromeMetrics
+                                                    .dialogGap,
+                                                children: [
+                                                  Text(message!),
+                                                  ?content,
+                                                ],
+                                              ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (acts.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.all(
+                                Fluent2WinMetrics.dialogPadding,
+                              ),
+                              child: Fluent2ActsFill(
+                                child: Row(
+                                  spacing:
+                                      Fluent2WinMetrics.dialogButtonSpacing,
+                                  children: [
+                                    if (acts.length == 1) const Spacer(),
+                                    for (final act in acts)
+                                      Expanded(child: act),
+                                  ],
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),

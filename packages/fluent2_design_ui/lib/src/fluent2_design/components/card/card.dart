@@ -5,6 +5,7 @@ import 'package:ui_core/ui_core.dart';
 import '../../internal/corners.dart';
 import '../../internal/well.dart';
 import '../../styled.dart';
+import '../../internal/windows.dart';
 import '../../theme.dart';
 import '../list/check_indicator.dart';
 import '../pressable/pressable.dart';
@@ -339,6 +340,25 @@ class Fluent2Card extends StatelessWidget {
         outline ? c.transparentBackground : fluent2WellDisabled(t),
         fluent2Step(t, c.neutralStrokeDisabled),
         outline ? const [] : t.shadows.shadow2,
+      );
+    }
+    // On Windows a filled card is WinUI's card (an Expander's header and
+    // content: `CardBackgroundFillColorDefault`, `Secondary` for the
+    // alternative, in `CardStrokeColorDefault`, no shadow), the pointer's
+    // wash a list item's (`SubtleFillColorSecondary`, `Tertiary` pressed)
+    // over it. A chosen card keeps Fluent's chosen face: WinUI has none.
+    if (fluent2OnWindows(t) &&
+        !on &&
+        (appearance == Fluent2CardAppearance.filled ||
+            appearance == Fluent2CardAppearance.filledAlternative)) {
+      return _CardFace(
+        fluent2WinCardFill(
+          t,
+          press,
+          alternative: appearance == Fluent2CardAppearance.filledAlternative,
+        ),
+        Fluent2WinColors.of(t).cardStrokeColorDefault,
+        const [],
       );
     }
     // Selected: Fluent's selected fill inside its selected stroke.

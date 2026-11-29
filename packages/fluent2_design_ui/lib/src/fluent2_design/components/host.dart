@@ -12,7 +12,9 @@ import 'toast.dart';
 /// status bar's ink.
 ///
 /// It builds the theme of [palette] by day and by night (or takes [light]
-/// and [dark] as given). It sets both at [density] when one is given. It
+/// and [dark] as given), in [flavor]'s Fluent 2 when one is given (Windows
+/// 11's controls for [Fluent2Flavor.windows]). It sets both at [density]
+/// when one is given. It
 /// changes both as [customize] says (the palette with the app's own
 /// corners or typeface). It follows the platform's appearance unless
 /// [brightness] pins one, and eases to a new appearance or palette over
@@ -37,6 +39,7 @@ class Fluent2Host extends StatelessWidget {
     this.dark,
     this.brightness,
     this.density,
+    this.flavor,
     this.customize,
     super.key,
   });
@@ -63,6 +66,16 @@ class Fluent2Host extends StatelessWidget {
   /// Fluent2Host(palette: Fluent2ThemeData.palettes[1], density: Fluent2Density.compact, child: child!)
   /// ```
   final Fluent2Density? density;
+
+  /// Which Fluent 2 both appearances draw: [Fluent2Flavor.windows] for
+  /// Windows 11's controls, [Fluent2Flavor.adaptivePlatformFlavor] for them
+  /// on Windows alone; null keeps each theme's own (a palette's is
+  /// [Fluent2Flavor.web]). [customize] sees the theme in this flavour.
+  ///
+  /// ```dart
+  /// Fluent2Host(palette: Fluent2ThemeData.palettes[1], flavor: Fluent2Flavor.windows, child: child!)
+  /// ```
+  final Fluent2Flavor? flavor;
 
   /// Changes both appearances' themes, as built from [palette] (or taken
   /// from [light] and [dark]): their density, their corners, their
@@ -119,14 +132,26 @@ class Fluent2Host extends StatelessWidget {
     final id = (palette ?? Fluent2ThemeData.palettes.first).id;
     final changes = customize ?? (Fluent2ThemeData t) => t;
     final density = this.density;
-    Fluent2ThemeData shaped(Fluent2ThemeData theme) =>
-        changes(density == null ? theme : theme.copyWith(density: density));
+    final flavor = this.flavor;
+    Fluent2ThemeData shaped(Fluent2ThemeData theme) {
+      final flavored = flavor == null || theme.flavor == flavor
+          ? theme
+          : theme.copyWith(flavor: flavor);
+      return changes(
+        density == null ? flavored : flavored.copyWith(density: density),
+      );
+    }
+
+    final made = flavor ?? Fluent2Flavor.web;
     final darkTheme = shaped(
-      dark ?? Fluent2ThemeData.preset(id, Brightness.dark),
+      dark ?? Fluent2ThemeData.preset(id, Brightness.dark, flavor: made),
     );
     final t = wanted == Brightness.dark
         ? darkTheme
-        : shaped(light ?? Fluent2ThemeData.preset(id, Brightness.light));
+        : shaped(
+            light ??
+                Fluent2ThemeData.preset(id, Brightness.light, flavor: made),
+          );
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: maxTextScale,
       // Day to night (and a new preset) eases over Fluent's durationNormal,
@@ -191,6 +216,7 @@ class Fluent2Host extends StatelessWidget {
           defaultValue: null,
         ),
       )
+      ..add(EnumProperty<Fluent2Flavor>('flavor', flavor, defaultValue: null))
       ..add(
         ObjectFlagProperty<Fluent2ThemeData Function(Fluent2ThemeData)>.has(
           'customize',

@@ -7,6 +7,7 @@ import '../../internal/cap_label.dart';
 import '../../internal/corners.dart';
 import '../../internal/hit_slop.dart';
 import '../../internal/well.dart';
+import '../../internal/windows.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
@@ -70,6 +71,7 @@ class _Indicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
+    if (fluent2OnWindows(t)) return _windows(context, t);
     final c = t.colors;
     final large = size == Fluent2CheckboxSize.large;
     final side = look?.minimumSize?.shortestSide ?? (large ? 20.0 : 16.0);
@@ -162,6 +164,97 @@ class _Indicator extends StatelessWidget {
                 color: boxFill,
                 border: Border.all(color: rim.color, width: rim.width),
                 borderRadius: circular ? null : BorderRadius.circular(corner),
+                shape: circular ? BoxShape.circle : BoxShape.rectangle,
+              ),
+        child: mark,
+      );
+    });
+  }
+
+  /// WinUI's CheckBox (`CheckBox_themeresources.xaml`): a 20 box
+  /// (`CheckBoxSize`, at either size) at `ControlCornerRadius`, its 12 check
+  /// (`CheckBoxGlyphSize`). Unchecked, `ControlAltFillColor*` inside the
+  /// strong stroke (`CheckBoxCheckBackground*Unchecked*`); checked or mixed,
+  /// the accent fill and stroke, the mark (the check, or mixed the dash) in
+  /// `TextOnAccentFillColor*`.
+  Widget _windows(BuildContext context, Fluent2ThemeData t) {
+    final w = Fluent2WinColors.of(t);
+    final a = Fluent2WinAccent.of(t);
+    final side = look?.minimumSize?.shortestSide ?? Fluent2WinMetrics.checkBox;
+    final glyph = look?.iconSize ?? Fluent2WinMetrics.checkGlyph;
+    final off = press == Fluent2Press.disabled;
+    final Color fill;
+    final Color stroke;
+    final Color ink;
+    if (value != false) {
+      fill = press.pick(
+        a.fill,
+        a.fillSecondary,
+        a.fillTertiary,
+        w.accentFillColorDisabled,
+      );
+      stroke = off ? w.controlStrongStrokeColorDisabled : fill;
+      ink = press.pick(
+        w.textOnAccentFillColorPrimary,
+        w.textOnAccentFillColorPrimary,
+        w.textOnAccentFillColorSecondary,
+        w.textOnAccentFillColorDisabled,
+      );
+    } else {
+      fill = press.pick(
+        w.controlAltFillColorSecondary,
+        w.controlAltFillColorTertiary,
+        w.controlAltFillColorQuarternary,
+        w.controlAltFillColorDisabled,
+      );
+      stroke = press == Fluent2Press.rest || press == Fluent2Press.hover
+          ? w.controlStrongStrokeColorDefault
+          : w.controlStrongStrokeColorDisabled;
+      ink = w.subtleFillColorTransparent;
+    }
+    return fluent2EasedInks([fill, stroke, ink], (context, inks) {
+      final [fill, stroke, ink] = inks;
+      final circular = shape == Fluent2CheckboxShape.circular;
+      final styled = look?.outline(
+        t,
+        circular ? RawCorner.full : RawCorner.small,
+      );
+      final mine = look?.foreground ?? ink;
+      final rim =
+          look?.side ??
+          BorderSide(color: look?.edge ?? stroke, width: Fluent2Stroke.thin);
+      final Widget? mark = switch (value) {
+        true => Icon(Fluent2Icons.checkmark12Filled, size: glyph, color: mine),
+        null when circular => Container(
+          width: glyph * 0.8,
+          height: glyph * 0.8,
+          decoration: BoxDecoration(color: mine, shape: BoxShape.circle),
+        ),
+        null => SizedBox.fromSize(
+          size:
+              Fluent2WinMetrics.checkDash *
+              (glyph / Fluent2WinMetrics.checkGlyph),
+          child: ColoredBox(color: mine),
+        ),
+        false => null,
+      };
+      return Container(
+        width: side,
+        height: side,
+        alignment: Alignment.center,
+        decoration: styled != null
+            ? ShapeDecoration(
+                color: look?.fill ?? fill,
+                shape: styled.copyWith(side: rim),
+              )
+            : BoxDecoration(
+                color: look?.fill ?? fill,
+                border: Border.all(color: rim.color, width: rim.width),
+                borderRadius: circular
+                    ? null
+                    : BorderRadius.circular(
+                        t.radiusMedium.clamp(0, side / 4).toDouble(),
+                      ),
                 shape: circular ? BoxShape.circle : BoxShape.rectangle,
               ),
         child: mark,
@@ -272,7 +365,14 @@ class Fluent2Checkbox extends StatelessWidget {
           mixed: value == null,
           builder: (context, states) {
             final press = states.press;
-            final ink = value != false
+            // On Windows the words are the first ink in every state
+            // (`CheckBoxForeground*`), the disabled ink out of use.
+            final win = fluent2OnWindows(t) ? Fluent2WinColors.of(t) : null;
+            final ink = win != null
+                ? (press == Fluent2Press.disabled
+                      ? win.textFillColorDisabled
+                      : win.textFillColorPrimary)
+                : value != false
                 ? (press == Fluent2Press.disabled
                       ? c.neutralForegroundDisabled
                       : c.neutralForeground1)
@@ -298,7 +398,9 @@ class Fluent2Checkbox extends StatelessWidget {
               if (words == null) return box;
               // The label: 8 round, 4 on the box's side, its 20 line drawn
               // into the box's 8 above and under (Fluent's negative margin).
-              final lift = (large ? 20 : 16) - 20;
+              // The box's side less the label's 20 line (a Windows box is
+              // 20 at either size).
+              final lift = (large || win != null ? 20 : 16) - 20;
               // The words lead on the keyline when they come first; the box
               // leads on it when it does, its room hanging outside.
               final type = t.body1.merge(look.textStyle);
