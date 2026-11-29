@@ -165,6 +165,16 @@ void main() {
       1,
       reason: '"The Left Hand of Darkness" must stay single-line at 390 100%',
     );
+    // Not to the hair: glyph advances differ by a few hundredths of a pixel
+    // between platforms' font scalers (Linux lays this title out 0.02 px
+    // wider than macOS), so the title keeps a grid step to spare.
+    final spare =
+        rp.constraints.maxWidth - rp.getMaxIntrinsicWidth(double.infinity);
+    expect(
+      spare,
+      greaterThanOrEqualTo(CyberdeckSpacing.grid),
+      reason: 'the longest title keeps a 4 px grid step to spare at 390 100%',
+    );
   });
 
   testWidgets(

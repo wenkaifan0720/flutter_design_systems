@@ -492,7 +492,9 @@ class CyberdeckListHeader extends StatelessWidget {
     final hPad = compact ? CyberdeckSpacing.medium : CyberdeckSpacing.regular;
     final indexW = (compact ? 22.0 : 36.0) * (largeText ? 1.45 : 1.0);
     final colGap = compact ? CyberdeckSpacing.small : CyberdeckSpacing.medium;
-    final trailGap = compact ? CyberdeckSpacing.tight : colGap;
+    // Each column rule stands the least gap off the title column on a phone,
+    // where the title needs every grid step, and colGap off it on a desk.
+    final ruleGap = compact ? CyberdeckSpacing.tight : colGap;
     final rawTrailingW = _DataFrameScope.trailingWidthOf(context);
     final trailingW = rawTrailingW == null
         ? null
@@ -524,7 +526,7 @@ class CyberdeckListHeader extends StatelessWidget {
                 ),
                 Container(
                   width: 1,
-                  margin: EdgeInsetsDirectional.only(end: colGap),
+                  margin: EdgeInsetsDirectional.only(end: ruleGap),
                   color: c.rule,
                 ),
               ],
@@ -546,7 +548,7 @@ class CyberdeckListHeader extends StatelessWidget {
                   Container(
                     width: 1,
                     margin: EdgeInsetsDirectional.symmetric(
-                      horizontal: trailGap,
+                      horizontal: ruleGap,
                     ),
                     color: c.rule,
                   )
@@ -799,7 +801,9 @@ class CyberdeckListTile extends StatelessWidget {
         : vPad;
     final indexW = (compact ? 22.0 : 36.0) * (largeText ? 1.45 : 1.0);
     final colGap = compact ? CyberdeckSpacing.small : CyberdeckSpacing.medium;
-    final trailGap = compact ? CyberdeckSpacing.tight : colGap;
+    // Each column rule stands the least gap off the title column on a phone,
+    // where the title needs every grid step, and colGap off it on a desk.
+    final ruleGap = compact ? CyberdeckSpacing.tight : colGap;
     final rowContent = Padding(
       padding:
           layered.padding(direction) ??
@@ -825,7 +829,7 @@ class CyberdeckListTile extends StatelessWidget {
                 ),
                 Container(
                   width: 1,
-                  margin: EdgeInsetsDirectional.only(end: colGap),
+                  margin: EdgeInsetsDirectional.only(end: ruleGap),
                   color: colDivider,
                 ),
               ],
@@ -865,7 +869,7 @@ class CyberdeckListTile extends StatelessWidget {
                   Container(
                     width: 1,
                     margin: EdgeInsetsDirectional.symmetric(
-                      horizontal: trailGap,
+                      horizontal: ruleGap,
                     ),
                     color: colDivider,
                   ),

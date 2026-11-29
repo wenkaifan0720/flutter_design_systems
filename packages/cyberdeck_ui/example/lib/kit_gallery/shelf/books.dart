@@ -175,7 +175,8 @@ class _BooksPageState extends State<BooksPage> {
         const SizedBox(height: CyberdeckSpacing.small),
         if (shown.isNotEmpty)
           CyberdeckDataFrame(
-            trailingWidth: 108,
+            // The widest tag (READING 62%, 100 px) on the 4 px grid.
+            trailingWidth: 104,
             header: CyberdeckListHeader(
               indexLabel: l10n.colNo,
               titleLabel: l10n.colTitle,
