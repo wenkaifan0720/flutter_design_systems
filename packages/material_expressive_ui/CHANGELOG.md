@@ -1,3 +1,45 @@
+## 0.10.0
+
+- Needs ui_core 0.9.0 (and ui_core_test 0.7.0 in tests), the release that fixes ui_core's API for 1.0.
+- **One import draws an app.** The main library re-exports `package:flutter/widgets.dart`, as material_ui and
+  cupertino_ui do: `Widget`, `StatelessWidget`, `SizedBox` and the rest of Flutter's widgets layer come with
+  `package:material_expressive_ui/material_expressive_ui.dart`. A file that imports both may drop its widgets import
+  (`dart fix --apply` does: `unnecessary_import`).
+- **The host and parts libraries follow semver** with the main library, as ui_core's `host.dart` and
+  `inventory.dart` do from 0.9.0: `material_expressive_host.dart` and `material_expressive_parts.dart` no longer say
+  they may change in any version. Until 1.0.0 a minor release may break any of the three, and says how to move.
+- **Breaking:** the parts library no longer exports the generated tables behind the palettes, the type metrics and
+  the platform words, which change whenever they are regenerated: `expressiveBaselineTheme`, `expressiveSlateTheme`,
+  `expressiveBloomTheme`, `expressiveGroveTheme`, `expressiveEmberTheme` and `expressiveTideTheme` (read a palette's
+  baked theme from `expressiveBakedThemes`, `expressiveBakedThemes['ember']`, or build its theme with
+  `ExpressiveThemeData.fromPalette`), `ExpressiveRobotoFlexMetrics` and `expressiveTextLayout` (the type scale's styles
+  carry the metrics and line heights), and `expressiveMaterialWords` and `expressiveCupertinoWords`
+  (`withPlatformWords`, which the host applies, supplies them).
+- **Breaking:** the behaviours Expressive passes on from ui_core take their 0.9.0 names: `RawRadioGroupTraversal`
+  (was `RadioGroupKeyboardFix`), `RawTooltipFocusTrigger` (`RawTooltipFocusFix`), `RawTapTargetPadding`
+  (`TapTargetPadding`), and in the host library `RawRoutePresentation` and `RawRoutePresentationScope`
+  (`RoutePresentation`, `RoutePresentationScope`): `ExpressivePreview.presentation` takes a `RawRoutePresentation`.
+  `RawForm.onSubmit` is `onSubmitted` and `RawFocusShown.focused` is `onFocusChange`. ui_core 0.9.0's CHANGELOG
+  lists its other changes.
+- `ExpressiveFormat` and `DisplayFormat` stay in the main library: they are Expressive's own copy of the English
+  formats ui_core 0.8 carried, which ui_core's host library no longer exports. Same methods, same text.
+- A select in a labelled `ExpressiveFormField` is heard once: an `ExpressiveSelect` whose `semanticLabel` says the
+  field's label is no longer read as "Format, Format". That label is drawn silent and no longer takes a tap to the
+  field's `focusNode`; a tap on the select opens it as before.
+- Ember's error is a crimson, Material Theme Builder's Error core colour (#B3123F), apart from its burnt-orange primary by
+  day and by night; its other roles are unchanged. Grove's success is green 800 unturned (harmonize off), so a success
+  tag stands apart from a primary tag. The other four palettes are unchanged.
+
+### Moving from 0.9
+
+1. Raise the constraint to `material_expressive_ui: ^0.10.0` and run `dart fix --apply`. It renames the five classes,
+   `onSubmit` and `focused` above in every file that imports Expressive's main, parts or host library. It leaves a
+   name in a `show` or `hide` list, in a `const` creation or an `is` test, in Markdown and in comments: rename
+   those by hand, where `dart analyze` names each.
+2. Code that builds on ui_core's own parts takes ui_core 0.9.0's hand edits (its CHANGELOG, "Moving from 0.8"): a
+   split button's `buttonBuilder` and a scroll area's `frameBuilder` read their details and states, a tree
+   controller's `setExpanded` is `expand` and `collapse`, a chart table names its `xHeader`.
+
 ## 0.9.1
 
 - On a tablet and a desk (from 600 wide), `ExpressiveScaffold`'s `footer` stands at the start of the page's column, as wide as its keys, an `expand` key too, under the start of what the page holds. It had spanned the window from margin to margin: at 1440 a form's "Save book" ran from 16 to 1424, far past its 640 column. A phone's footer is unchanged.

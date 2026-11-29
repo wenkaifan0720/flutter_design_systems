@@ -1,7 +1,7 @@
 name: material_expressive_ui
 description: >-
   Unofficial Material 3 Expressive for Flutter, ported from Compose: shapes that morph on springs, a 35-shape library, tonal colour and motion that overshoots.
-version: 0.9.1
+version: 0.10.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/material_expressive_ui
 issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
@@ -12,16 +12,14 @@ topics:
   - theme
   - material-design
 screenshots:
-  - description: "The overview at 1440 px by day beside the trip planner on a 390 px phone by night: library shapes, wavy progress, tonal cards."
-    path: screenshots/hero.png
-  - description: "A paired line chart by day: round-capped 4 dp lines, shape points and a target band on the extra-large corner."
-    path: screenshots/chart_1440_light.png
-  - description: "Cards on a phone by night, their unloaded pictures drawn from the look's library shapes."
-    path: screenshots/cards_390_dark.png
-  - description: "Buttons by night: five styles, five sizes, round and square, disabled and in the error colour."
-    path: screenshots/buttons_1440_dark.png
-  - description: "A packing checkout on a phone by day: quantity steppers, a delivery choice, a payment row and the total."
-    path: screenshots/checkout_390_light.png
+  - description: "Material Expressive on a 1024 × 768 desktop by day: a navigation rail, the book list beside the open book's form, pill buttons in a purple scheme."
+    path: screenshots/desktop_light.webp
+  - description: "Material Expressive on a 375 × 812 phone by day: the book list in rounded rows with status tags, above a navigation bar."
+    path: screenshots/phone_light.webp
+  - description: "Material Expressive on a 1024 × 768 desktop by night: the same rail, list and form in the dark purple scheme."
+    path: screenshots/desktop_dark.webp
+  - description: "Material Expressive on a 375 × 812 phone by night: the book list and the navigation bar in the dark scheme."
+    path: screenshots/phone_dark.webp
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
@@ -32,7 +30,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^0.8.7
+  ui_core: ^0.9.0
   material_ui: ^1.9.0
   cupertino_ui: ^1.0.0
 
@@ -42,9 +40,9 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^0.6.3
+  ui_core_test: ^0.7.0
   # The layout review, in the repository alone (publish_to: none).
-  ui_core_review: ^0.2.2
+  ui_core_review: ^0.3.0
 
 flutter:
   fonts:

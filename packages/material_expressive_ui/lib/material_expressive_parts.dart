@@ -5,8 +5,6 @@
 /// ```dart
 /// import 'package:material_expressive_ui/material_expressive_parts.dart';
 /// ```
-///
-/// Outside semver: this library may change in any version, a patch included; the CHANGELOG says how to move.
 library;
 
 export 'package:ui_core/ui_core.dart';
@@ -15,6 +13,7 @@ export 'package:ui_core/inventory.dart';
 export 'material_expressive_ui.dart';
 export 'material_expressive_host.dart';
 export 'src/material_expressive/components/sheet.dart';
+export 'src/material_expressive/display_format.dart';
 export 'src/material_expressive/internal/badge_anchor.dart';
 export 'src/material_expressive/internal/cap_label.dart';
 export 'src/material_expressive/internal/choice_width.dart';
@@ -30,7 +29,6 @@ export 'src/material_expressive/internal/icons/symbols.g.dart';
 export 'src/material_expressive/internal/list_item_shapes.dart';
 export 'src/material_expressive/internal/motion/baked_motion.dart';
 export 'src/material_expressive/internal/owned.dart';
-export 'src/material_expressive/internal/platform_words.dart';
 export 'src/material_expressive/internal/reach.dart';
 export 'src/material_expressive/internal/shape/baked_shapes.dart';
 export 'src/material_expressive/internal/shape/graphics/graphics.dart';
@@ -43,13 +41,7 @@ export 'src/material_expressive/internal/state_face.dart';
 export 'src/material_expressive/internal/style_layers.dart';
 export 'src/material_expressive/internal/styled_content.dart';
 export 'src/material_expressive/internal/themes/baked_theme.dart';
-export 'src/material_expressive/internal/themes/baseline.g.dart';
-export 'src/material_expressive/internal/themes/bloom.g.dart';
-export 'src/material_expressive/internal/themes/ember.g.dart';
-export 'src/material_expressive/internal/themes/grove.g.dart';
 export 'src/material_expressive/internal/themes/registry.g.dart';
-export 'src/material_expressive/internal/themes/slate.g.dart';
-export 'src/material_expressive/internal/themes/tide.g.dart';
 export 'src/material_expressive/internal/tokens/app_bar_large_flexible_tokens.g.dart';
 export 'src/material_expressive/internal/tokens/app_bar_large_tokens.g.dart';
 export 'src/material_expressive/internal/tokens/app_bar_medium_flexible_tokens.g.dart';
@@ -174,9 +166,7 @@ export 'src/material_expressive/internal/tokens/vibrant_menu_tokens.g.dart';
 export 'src/material_expressive/internal/tokens/x_large_icon_button_tokens.g.dart';
 export 'src/material_expressive/internal/tokens/x_small_icon_button_tokens.g.dart';
 export 'src/material_expressive/internal/type/baked_type_scale.dart';
-export 'src/material_expressive/internal/type/font_metrics.g.dart';
 export 'src/material_expressive/internal/type/language_height.g.dart';
-export 'src/material_expressive/internal/type/text_height.dart';
 export 'src/material_expressive/internal/whole_words.dart';
 export 'src/material_expressive/internal/width_probe.dart';
 export 'src/material_expressive/internal/word_scope.dart';

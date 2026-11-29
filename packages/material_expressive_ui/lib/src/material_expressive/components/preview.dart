@@ -16,7 +16,7 @@ import 'host.dart';
 import 'page.dart';
 import 'sheet_page.dart';
 
-export 'package:ui_core/host.dart' show PreviewPlatform, RoutePresentation;
+export 'package:ui_core/host.dart' show PreviewPlatform, RawRoutePresentation;
 export 'package:ui_core/host.dart' show PreviewDevice, PreviewPlatformDevice;
 
 /// How the Android register's navigation bar is drawn: Android's two
@@ -41,7 +41,7 @@ enum ExpressiveNavigationMode {
 /// keeps the page's state and focus.
 ///
 /// ```dart
-/// ExpressivePreview(platform: PreviewPlatform.ios, presentation: RoutePresentation.pushed, child: const TripPage())
+/// ExpressivePreview(platform: PreviewPlatform.ios, presentation: RawRoutePresentation.pushed, child: const TripPage())
 /// ```
 class ExpressivePreview extends StatefulWidget {
   /// A preview of [child] in the given [platform] and [brightness].
@@ -51,7 +51,7 @@ class ExpressivePreview extends StatefulWidget {
     this.brightness = Brightness.light,
     this.theme,
     this.darkTheme,
-    this.presentation = RoutePresentation.root,
+    this.presentation = RawRoutePresentation.root,
     this.drawer = false,
     this.under,
     this.device = false,
@@ -77,12 +77,12 @@ class ExpressivePreview extends StatefulWidget {
   /// The dark theme; null wears the default preset's.
   final ExpressiveThemeData? darkTheme;
 
-  /// The register the page stands in: [RoutePresentation.root] (the default),
-  /// [RoutePresentation.pushed] (raised on an [ExpressivePage] route) or
-  /// [RoutePresentation.sheet] (raised on an [ExpressiveSheetPage] route).
-  final RoutePresentation presentation;
+  /// The register the page stands in: [RawRoutePresentation.root] (the default),
+  /// [RawRoutePresentation.pushed] (raised on an [ExpressivePage] route) or
+  /// [RawRoutePresentation.sheet] (raised on an [ExpressiveSheetPage] route).
+  final RawRoutePresentation presentation;
 
-  /// With [RoutePresentation.sheet], whether the sheet is the full-screen
+  /// With [RawRoutePresentation.sheet], whether the sheet is the full-screen
   /// cover rather than the modal bottom sheet.
   final bool drawer;
 
@@ -161,10 +161,10 @@ class ExpressivePreview extends StatefulWidget {
         ),
       )
       ..add(
-        DiagnosticsProperty<RoutePresentation>(
+        DiagnosticsProperty<RawRoutePresentation>(
           'presentation',
           presentation,
-          defaultValue: RoutePresentation.root,
+          defaultValue: RawRoutePresentation.root,
         ),
       )
       ..add(FlagProperty('drawer', value: drawer, ifTrue: 'drawer'))
@@ -215,7 +215,7 @@ class _ExpressivePreviewState extends State<ExpressivePreview> {
   Route<void> _route(BuildContext context, Widget page) {
     const key = ValueKey<String>('expressive-preview');
     return switch (widget.presentation) {
-      RoutePresentation.sheet => ExpressiveSheetPage<void>(
+      RawRoutePresentation.sheet => ExpressiveSheetPage<void>(
         key: key,
         drawer: widget.drawer,
         child: page,
@@ -226,7 +226,7 @@ class _ExpressivePreviewState extends State<ExpressivePreview> {
 
   @override
   Widget build(BuildContext context) {
-    _home = widget.presentation == RoutePresentation.root
+    _home = widget.presentation == RawRoutePresentation.root
         ? ValueListenableBuilder<Widget>(
             valueListenable: _page,
             builder: (context, page, _) => page,

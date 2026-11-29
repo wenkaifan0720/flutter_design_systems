@@ -14,7 +14,7 @@ import 'sheet.dart' show expressiveSheetPageRoute;
 /// sheet, or with [drawer] a full-screen dialog. The route names the root
 /// navigator (`parentNavigatorKey`), so the sheet stands above the shell
 /// and the bar under it does not move. The page publishes
-/// [RoutePresentation.sheet], so the screen inside derives its dismiss
+/// [RawRoutePresentation.sheet], so the screen inside derives its dismiss
 /// affordance; the sheet draws only its container, handle, scrim and
 /// anchors.
 ///

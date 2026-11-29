@@ -878,7 +878,7 @@ class ExpressiveRadioGroup<T> extends StatelessWidget {
         onChanged: (choice) {
           if (choice != null) onChanged?.call(choice);
         },
-        child: RadioGroupKeyboardFix<T>(
+        child: RawRadioGroupTraversal<T>(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

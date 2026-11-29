@@ -1425,7 +1425,7 @@ class _MergeSemanticsRegistry {
 }
 
 /// Compose's `Modifier.minimumInteractiveComponentSize()` on ui_core's
-/// padded tap target ([TapTargetPadding]): [child] keeps its size, centred in
+/// padded tap target ([RawTapTargetPadding]): [child] keeps its size, centred in
 /// at least [size] × [size] (the floor at the context when null:
 /// [RawTapTargets.floorOn], 40dp under Expressive's theme), and a tap
 /// anywhere in that area reaches it. The layout, the area a
@@ -1502,7 +1502,7 @@ class ExpressiveMinimumInteractiveSize extends StatelessWidget {
         : Size.square(enforcedAt(context) ? size : 0);
     final child = this.child ?? const SizedBox.shrink();
     if (_node) {
-      return TapTargetPadding(
+      return RawTapTargetPadding(
         minSize: minSize,
         alignment: alignment,
         child: child,

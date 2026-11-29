@@ -2,7 +2,6 @@
 /// and sheet presentations. Nested previews follow the current platform.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/material_expressive_host.dart';
 
@@ -49,19 +48,19 @@ Widget kitPreviewDemo(Brightness brightness) => kitScreen(
       children: <Widget>[
         _Phones(
           phones: <_Phone>[
-            for (final register in RoutePresentation.values)
+            for (final register in RawRoutePresentation.values)
               _Phone(
                 switch (register) {
-                  RoutePresentation.root => 'Root',
-                  RoutePresentation.pushed => 'Pushed',
-                  RoutePresentation.sheet => 'Sheet',
+                  RawRoutePresentation.root => 'Root',
+                  RawRoutePresentation.pushed => 'Pushed',
+                  RawRoutePresentation.sheet => 'Sheet',
                 },
                 brightness: brightness,
                 presentation: register,
                 child: switch (register) {
-                  RoutePresentation.root => const _TrailLog(),
-                  RoutePresentation.pushed => const _Trail(),
-                  RoutePresentation.sheet => const _NewEntry(),
+                  RawRoutePresentation.root => const _TrailLog(),
+                  RawRoutePresentation.pushed => const _Trail(),
+                  RawRoutePresentation.sheet => const _NewEntry(),
                 },
               ),
           ],
@@ -108,14 +107,14 @@ class _Phone {
     required this.brightness,
     required this.child,
     this.navigationMode = ExpressiveNavigationMode.gesture,
-    this.presentation = RoutePresentation.root,
+    this.presentation = RawRoutePresentation.root,
   });
 
   final String label;
   final Brightness brightness;
   final Widget child;
   final ExpressiveNavigationMode navigationMode;
-  final RoutePresentation presentation;
+  final RawRoutePresentation presentation;
 
   Widget get preview => ExpressivePreview(
     platform: kitPlatform,

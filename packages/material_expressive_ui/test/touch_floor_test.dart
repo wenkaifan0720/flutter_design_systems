@@ -5,7 +5,6 @@
 // chips with them, and a multi-select's tags lay out in RawChipGroup: their
 // faces stand 8dp apart along a line and from line to line, the targets
 // taking the room between them.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

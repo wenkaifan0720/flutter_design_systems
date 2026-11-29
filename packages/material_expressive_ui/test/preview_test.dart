@@ -45,7 +45,7 @@ class _PageState extends State<_Page> {
       key: _pageKey,
       children: <Widget>[
         Text(widget.title),
-        Text('register: ${RoutePresentation.of(context).name}'),
+        Text('register: ${RawRoutePresentation.of(context).name}'),
         EditableText(
           controller: _field,
           focusNode: _focus,
@@ -426,7 +426,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    for (final register in RoutePresentation.values) {
+    for (final register in RawRoutePresentation.values) {
       testWidgets('a page previewed alone as ${register.name} reads the '
           'register its live route would', (tester) async {
         await _phone(tester, PreviewPlatform.android);
@@ -441,15 +441,15 @@ void main() {
         expect(find.text('register: ${register.name}'), findsOneWidget);
         expect(
           find.text('Beneath', skipOffstage: false),
-          register == RoutePresentation.root ? findsNothing : findsWidgets,
+          register == RawRoutePresentation.root ? findsNothing : findsWidgets,
         );
         expect(tester.takeException(), isNull);
       });
     }
 
-    for (final register in <RoutePresentation>[
-      RoutePresentation.pushed,
-      RoutePresentation.sheet,
+    for (final register in <RawRoutePresentation>[
+      RawRoutePresentation.pushed,
+      RawRoutePresentation.sheet,
     ]) {
       testWidgets('a ${register.name} preview refuses its own pop, while a '
           'route raised over it still closes', (tester) async {

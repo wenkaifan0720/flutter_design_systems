@@ -8,7 +8,6 @@
 /// bundles no Material Symbols, so its twin holds a blank 24dp box.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/badge_anchor.dart';
 

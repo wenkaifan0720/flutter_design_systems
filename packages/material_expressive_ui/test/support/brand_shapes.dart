@@ -1,7 +1,6 @@
 // Deliberately unusual app-supplied borders exercise the open OutlinedBorder API
 // through a part's style. These are stress fixtures, not Material Expressive
 // presets or gallery choices.
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 /// One outline for each kind of part: a small mark, a one-line pill, a wide

@@ -1396,7 +1396,7 @@ class _ConnectedSegments<T> extends StatelessWidget {
         onChanged: (choice) {
           if (choice != null) onToggle?.call(choice);
         },
-        child: RadioGroupKeyboardFix<T>(
+        child: RawRadioGroupTraversal<T>(
           child: layout(context, [
             for (var index = 0; index < count; index++)
               ExpressiveGroupRadio<T>(
@@ -3125,7 +3125,7 @@ class _SingleChoiceTogglesState<T> extends State<_SingleChoiceToggles<T>> {
               onChanged?.call(choice);
             }
           },
-          child: RadioGroupKeyboardFix<T>(
+          child: RawRadioGroupTraversal<T>(
             child: widget.layout(context, [
               for (final value in values)
                 ExpressiveGroupRadio<T>.face(

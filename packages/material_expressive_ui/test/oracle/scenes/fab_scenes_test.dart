@@ -7,7 +7,6 @@
 /// bundles no Material Symbols, so its twin holds a blank box of that size.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../harness/oracle.dart';

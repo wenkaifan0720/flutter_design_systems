@@ -21,7 +21,7 @@ typedef ExpressiveGroupRadioFace = Widget Function(
 
 /// One radio of the [RadioGroup] above it, as Flutter's own radios are: a
 /// [RawRadio] that takes the focus, the group's keys and the radio's
-/// semantics (checked, one of a group). Put `RadioGroupKeyboardFix` inside
+/// semantics (checked, one of a group). Put `RawRadioGroupTraversal` inside
 /// the group, round the radios.
 ///
 /// The default constructor is for a control that keeps its own tap, ripple

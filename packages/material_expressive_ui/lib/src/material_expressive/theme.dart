@@ -643,13 +643,15 @@ class ExpressiveThemeData with Diagnosticable {
   ]) => preset('bloom', brightness);
 
   /// `grove`: a forest green seed (#2E7D5B), tonal spot, Expressive motion,
-  /// balanced.
+  /// balanced. Its success is green 800 unturned, apart from the seed's
+  /// green.
   factory ExpressiveThemeData.grove([
     Brightness brightness = Brightness.light,
   ]) => preset('grove', brightness);
 
   /// `ember`: a burnt orange seed (#C25A1F), vibrant, Expressive motion,
-  /// bold.
+  /// bold. Its error is a crimson core colour (#B3123F), apart from the
+  /// seed's orange.
   factory ExpressiveThemeData.ember([
     Brightness brightness = Brightness.light,
   ]) => preset('ember', brightness);

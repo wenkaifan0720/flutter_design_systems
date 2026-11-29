@@ -18,7 +18,7 @@ import 'page_transitions.dart';
 
 /// A [Page] for a route pushed off a root, for `Navigator.pages` or a
 /// router's page builder. The page's chrome is derived, never authored: a screen inside
-/// reads the pushed register (`RoutePresentation.of`) from the route's place.
+/// reads the pushed register (`RawRoutePresentation.of`) from the route's place.
 ///
 /// On Android the push is fade-forwards and the back gesture predictive; on
 /// iOS the push is the Cupertino slide and the back gesture the edge swipe;

@@ -1,9 +1,6 @@
 // Every gallery page right to left and at twice the text size, by day and by night: it lays out with no overflow and
 // no other error. What mirrors is held by the parts' own right-to-left tests (rtl_mirror_test.dart); this holds the
 // pages whole, previews and overlays included. A failure names the widget that overflowed and where it is built.
-import 'package:flutter/foundation.dart' show FlutterError;
-import 'package:flutter/painting.dart';
-import 'package:flutter/services.dart' show Brightness;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';

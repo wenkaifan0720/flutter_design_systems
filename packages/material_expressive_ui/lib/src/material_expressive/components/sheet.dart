@@ -1370,8 +1370,8 @@ class _ModalSheetRoute<T> extends PopupRoute<T> {
       predictiveBackProgress: _back,
       onDismissRequest: _dismiss,
       confirmHide: _confirmHide,
-      child: RoutePresentationScope(
-        presentation: RoutePresentation.sheet,
+      child: RawRoutePresentationScope(
+        presentation: RawRoutePresentation.sheet,
         child: Builder(builder: content),
       ),
     );
@@ -1529,8 +1529,8 @@ class _FullScreenDialogRoute<T> extends PageRoute<T>
     child: ColoredBox(
       color: context.expressiveTheme.colors.surface,
       child: SizedBox.expand(
-        child: RoutePresentationScope(
-          presentation: RoutePresentation.sheet,
+        child: RawRoutePresentationScope(
+          presentation: RawRoutePresentation.sheet,
           child: Builder(builder: content),
         ),
       ),

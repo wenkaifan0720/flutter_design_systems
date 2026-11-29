@@ -1,7 +1,6 @@
 /// The Material Symbols Rounded icons used by the gallery.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 /// Stock glyphs for demos that need an icon but not a particular one.

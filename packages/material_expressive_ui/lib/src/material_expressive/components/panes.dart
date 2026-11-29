@@ -163,18 +163,21 @@ class ExpressiveScrollArea extends StatelessWidget {
           ),
         );
       },
-      frameBuilder: (context, focused, area) => CustomPaint(
-        foregroundPainter: focused
-            ? _FrameRing(
-                shape: t.shapes.medium,
-                color: c.secondary,
-                thickness: ExpressiveFocusRing.thickness,
-                textDirection: Directionality.of(context),
-                inward: true,
-              )
-            : null,
-        child: area,
-      ),
+      frameBuilder: (context, states, area) {
+        final focused = states.contains(WidgetState.focused);
+        return CustomPaint(
+          foregroundPainter: focused
+              ? _FrameRing(
+                  shape: t.shapes.medium,
+                  color: c.secondary,
+                  thickness: ExpressiveFocusRing.thickness,
+                  textDirection: Directionality.of(context),
+                  inward: true,
+                )
+              : null,
+          child: area,
+        );
+      },
       child: child,
     );
   }

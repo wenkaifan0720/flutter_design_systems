@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:ui_core/host.dart'
-    show ChromeGround, RoutePresentation, ShellInsets;
+    show ChromeGround, RawRoutePresentation, ShellInsets;
 
 import '../chrome_metrics.dart';
 import '../internal/tokens/behavior.g.dart';
@@ -164,13 +164,13 @@ class _ExpressiveScreenState extends State<ExpressiveScaffold>
       return identical(authored, ExpressiveAppBar.none) ? null : authored;
     }
     final title = widget.title;
-    return switch (RoutePresentation.of(context)) {
-      RoutePresentation.root =>
+    return switch (RawRoutePresentation.of(context)) {
+      RawRoutePresentation.root =>
         title == null
             ? null
             : ExpressiveAppBar(title: title, large: true, collapsing: true),
-      RoutePresentation.pushed => ExpressiveAppBar(title: title),
-      RoutePresentation.sheet => ExpressiveAppBar(title: title),
+      RawRoutePresentation.pushed => ExpressiveAppBar(title: title),
+      RawRoutePresentation.sheet => ExpressiveAppBar(title: title),
     };
   }
 

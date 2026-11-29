@@ -5,7 +5,6 @@
 // radio option's leading part (a palette's swatch) stands between its radio
 // and its label, not read out.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 

@@ -3,7 +3,6 @@
 library;
 
 import 'package:material_ui/material_ui.dart' show InkResponse, NoSplash, Theme;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/divider_tokens.g.dart';

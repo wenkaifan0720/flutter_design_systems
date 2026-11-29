@@ -3,7 +3,6 @@
 // tide. Each is its own seed, and by day and by night every content pair
 // and boundary meets its contrast floor (ExpressiveColors.contrastShortfalls
 // is empty), at standard contrast and at high.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 

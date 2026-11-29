@@ -3,9 +3,9 @@
 /// the platform's 24-hour preference.
 library;
 
-import 'package:ui_core/host.dart';
+import 'display_format.dart';
 
-export 'package:ui_core/host.dart' show DisplayFormat;
+export 'display_format.dart' show DisplayFormat;
 
 /// The [DisplayFormat] methods exposed by Material Expressive.
 typedef ExpressiveFormat = DisplayFormat;

@@ -2,7 +2,6 @@
 /// same records stacked as list items under the medium window class.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../kit.dart';

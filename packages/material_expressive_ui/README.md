@@ -1,10 +1,21 @@
 # material_expressive_ui
 
-Material 3 Expressive components for Flutter. The package includes spring-animated buttons, form fields, pickers, charts and adaptive navigation. Its shapes, colour schemes and motion follow the AndroidX Compose implementation.
+Material Expressive is Material 3 Expressive for Flutter, built on its own: spring-animated buttons that change shape
+as they are pressed, form fields, pickers, charts and adaptive navigation, with shapes, colour schemes and motion that
+follow the AndroidX Compose implementation, in six palettes by day and by night.
 
-![Material Expressive gallery and Trip planner](https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/hero.png)
+<p>
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/desktop_light.webp" width="72.7%" alt="Material Expressive on a 1024 × 768 desktop by day: a navigation rail, the book list beside the open book's form, pill buttons in a purple scheme.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/phone_light.webp" width="25.2%" alt="Material Expressive on a 375 × 812 phone by day: the book list in rounded rows with status tags, above a navigation bar.">
+</p>
+<p>
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Material Expressive on a 1024 × 768 desktop by night: the same rail, list and form in the dark purple scheme.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/material_expressive_ui/screenshots/phone_dark.webp" width="25.2%" alt="Material Expressive on a 375 × 812 phone by night: the book list and the navigation bar in the dark scheme.">
+</p>
 
-**[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive/)** · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=material_expressive) · [API reference](https://pub.dev/documentation/material_expressive_ui/latest/) · [All the looks](https://wenkaifan0720.github.io/flutter_design_systems/docs/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive/) · [Try it in
+Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=material_expressive) · [API
+reference](https://pub.dev/documentation/material_expressive_ui/latest/)
 
 ## Install
 
@@ -12,13 +23,7 @@ Material 3 Expressive components for Flutter. The package includes spring-animat
 flutter pub add material_expressive_ui material_ui
 ```
 
-`material_ui` is Flutter's Material as a package (from Flutter 3.50 it leaves the SDK): your app's `MaterialApp`. Import
-`package:material_expressive_ui/material_expressive_ui.dart` and `package:material_ui/material_ui.dart` (it brings
-Flutter's widgets); the look's library doesn't export `flutter/widgets.dart`. It re-exports ui_core, so
-`RawWidgetsLocalizations` and the `Raw*` parts come with it. The snippets draw their glyphs from `ExpressiveSymbols`,
-the Material Symbols (Rounded) the package bundles: a subset, the glyphs its parts and common app screens use.
-
-A whole app: Expressive over a `MaterialApp`, one page and one button.
+## A first app
 
 ```dart
 import 'package:material_expressive_ui/material_expressive_ui.dart';
@@ -27,408 +32,146 @@ import 'package:material_ui/material_ui.dart';
 void main() => runApp(
   MaterialApp(
     builder: (context, child) => ExpressiveHost(child: child!),
-    home: ExpressiveScaffold(
-      topBar: const ExpressiveAppBar(title: 'Shelf'),
-      body: ExpressiveFilledButton('Add a book', onPressed: () {}),
+    home: const ExpressiveScaffold(
+      topBar: ExpressiveAppBar(title: 'Books'),
+      body: ExpressiveListTile(title: Text('Stoner')),
     ),
   ),
 );
 ```
 
-## Mount Expressive
+`example/lib/main.dart` grows this into Shelf, the app in the pictures: three destinations, a book list that opens
+each book beside it on a wide window and on its own page on a phone, a form that checks its answers and takes a date,
+a dialog answered, and settings with the six palettes. `example/lib/gallery.dart` (`flutter run -t lib/gallery.dart`)
+opens every part on a page of its own.
 
-`ExpressiveHost` is the one mount. Put it in your app's `builder:`, above the Navigator, so every page, dialog and menu
-stands inside it. It gives the theme for the brightness in force (by day, by night, or as the device is; `theme` and
-`darkTheme`, or a `palette`'s), lays a Material theme to match under the Flutter parts Expressive builds on (text
-editing, ink, page transitions), and holds the layer snackbars show in: `showExpressiveSnackBar` throws without it. A
-change of appearance or palette moves across on the theme's motion. Load the bundled faces before the first frame:
+## What's inside
 
-```dart
-import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_ui/material_ui.dart';
+| Group | Parts |
+|---|---|
+| Shell and navigation | `ExpressiveHost`, `ExpressiveAppShell` (`.branches`), `ExpressiveScaffold`, `ExpressiveAppBar`, `ExpressiveNavigationBar`, `ExpressiveNavigationRail`, `ExpressiveNavigationDrawer`, `ExpressiveTabBar`, `ExpressiveMenuBar`, `ExpressivePagination`, `ExpressiveBreadcrumb`, `ExpressivePageDots`, `ExpressiveStepProgress` |
+| Forms | `ExpressiveFilledButton` (`.tonal`), `ExpressiveOutlinedButton`, `ExpressiveElevatedButton`, `ExpressiveTextButton`, `ExpressiveIconButton`, `ExpressiveToggleButton`, `ExpressiveButtonGroup`, `ExpressiveSplitButton`, `ExpressiveFloatingActionButton`, `ExpressiveFabMenu`, `ExpressiveFloatingToolbar`, `ExpressiveLink`, `ExpressiveTextField`, `ExpressiveTextArea`, `ExpressivePasswordField`, `ExpressiveSearchField`, `ExpressiveNumberField`, `ExpressiveInputOtp`, `ExpressiveInputGroup`, `ExpressiveFormField`, `ExpressiveSelect`, `ExpressiveCombobox`, `ExpressiveMultiSelect`, `ExpressiveFileUpload`, `ExpressiveRadioGroup`, `ExpressiveRadioRow`, `ExpressiveCheckboxRow`, `ExpressiveSwitchRow`, `ExpressiveCheckbox`, `ExpressiveRadio`, `ExpressiveSwitch`, `ExpressiveSegmentedButton`, `ExpressiveChoiceGroup`, `ExpressiveChip`, `ExpressiveChipRow`, `ExpressiveSlider`, `ExpressiveRangeSlider`, `ExpressiveRating`, `ExpressiveColorPicker`, `ExpressiveDockedDatePicker`, `ExpressiveDatePicker`, `ExpressiveDateRangePicker`, `ExpressiveCalendar`, `ExpressiveTimePicker`, `ExpressiveTimeInput`, `showExpressiveDatePicker`, `showExpressiveTimePicker` |
+| Lists and data | `ExpressiveListSection`, `ExpressiveListTile` (`.selectable`), `ExpressiveSectionHeader`, `ExpressiveDescriptionList`, `ExpressiveSwipeActions`, `ExpressiveSwipeToDismiss`, `ExpressiveReorderableListView`, `ExpressiveDisclosure`, `ExpressiveDivider`, `ExpressiveGrid`, `ExpressiveCard`, `ExpressiveCarouselView`, `ExpressiveTimeline`, `ExpressiveDataTable`, `ExpressiveTable`, `ExpressiveStat`, `ExpressiveAmount`, `ExpressiveCounter`, `ExpressiveAvatar`, `ExpressiveAvatarGroup`, `ExpressiveImagePlaceholder`, `ExpressiveMessageBubble`, `ExpressiveScrollArea`, `ExpressiveResizable` |
+| Overlays | `ExpressiveDialog`, `showExpressiveDialog`, `showExpressiveBottomSheet`, `ExpressiveSheet`, `showExpressiveMenu`, `ExpressiveMenu`, `showExpressivePopover`, `ExpressiveCoachMark`, `ExpressiveTooltip` |
+| Feedback | `showExpressiveSnackBar`, `ExpressiveBanner`, `ExpressiveEmptyState`, `ExpressiveStatusView`, `ExpressiveTag`, `ExpressiveBadge`, `ExpressiveSkeleton`, `ExpressiveLinearProgressIndicator`, `ExpressiveCircularProgressIndicator`, `ExpressiveLoadingIndicator`, `ExpressiveMeter`, `ExpressiveRefreshIndicator` |
+| Charts | `ExpressiveLineChart`, `ExpressiveAreaChart`, `ExpressiveBarChart`, `ExpressivePieChart`, `ExpressiveSparkline` |
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await expressiveLoadFonts(); // the first frame is set in Roboto Flex
-  runApp(const App(appearance: null));
-}
+## Palettes
 
-class App extends StatelessWidget {
-  const App({super.key, required this.appearance});
+`ExpressiveThemeData.palettes` holds six palettes, each with light, dark and high-contrast colours (`contrastLevel:
+1`):
 
-  /// Light or dark, pinned by the reader; null follows the device.
-  final Brightness? appearance;
-
-  @override
-  Widget build(BuildContext context) => MaterialApp(
-    localizationsDelegates: const [
-      RawWidgetsLocalizations.delegate,
-      ExpressiveLocalizations.delegate,
-      ...GlobalMaterialLocalizations.delegates,
-    ],
-    supportedLocales: RawWidgetsLocalizations.supportedLocales,
-    builder: (context, child) => ExpressiveHost(brightness: appearance, child: child!),
-    home: const ExpressiveScaffold(
-      topBar: ExpressiveAppBar(title: 'Shelf'),
-      body: Text('Your reading list'),
-    ),
-  );
-}
-```
-
-These are the delegates an app lists: `RawWidgetsLocalizations.delegate` (ui_core's words for shared actions, in 30
-languages), `ExpressiveLocalizations.delegate` (Expressive's own, English for every locale until the app gives its own)
-and material_ui's `GlobalMaterialLocalizations.delegates` (the pickers' titles, modes and field labels, in each of
-Material's languages). An app on material_ui needs no `flutter_localizations`: `GlobalMaterialLocalizations` comes
-from material_ui. Under a `CupertinoApp` (from `cupertino_ui`) or a bare `WidgetsApp` the host goes in the same
-place, with the same delegates: a field is Flutter's Material text field underneath.
-
-## Build an app
-
-The example app, [example/lib/main.dart](example/lib/main.dart), is a whole reading list to copy: these are its parts.
-The gallery, every component on a page of its own, is `example/lib/gallery.dart` (`flutter run -t lib/gallery.dart`).
-
-### The shell and its places
-
-`ExpressiveAppShell.branches` holds the app's places: the navigation bar along a phone's foot, the rail from 600 wide
-and the expanded rail from 1200. Each place keeps its own pages; a page pushed on one stands beside the rail (a phone's
-bar steps away for it), back pops it, and choosing the place again goes back to its first page. The arrow keys move
-between the places. An `action` (a FAB) floats over a phone's pages and heads the rail. A modal bottom sheet
-(`showExpressiveBottomSheet`) covers the navigation bar, as Material's does.
-
-```dart
-import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_ui/material_ui.dart';
-
-class ShelfShell extends StatefulWidget {
-  const ShelfShell({super.key});
-
-  @override
-  State<ShelfShell> createState() => _ShelfShellState();
-}
-
-class _ShelfShellState extends State<ShelfShell> {
-  int _place = 0;
-
-  @override
-  Widget build(BuildContext context) => ExpressiveAppShell.branches(
-    destinations: const [
-      ExpressiveNavItem(ExpressiveSymbols.book, 'Books'),
-      ExpressiveNavItem(ExpressiveSymbols.add, 'Add'),
-      ExpressiveNavItem(ExpressiveSymbols.settings, 'Settings'),
-    ],
-    selectedIndex: _place,
-    onDestinationSelected: (place) => setState(() => _place = place),
-    branches: [
-      (context) => const ExpressiveScaffold(topBar: ExpressiveAppBar(title: 'Books'), body: Text('Your reading list')),
-      (context) => const ExpressiveScaffold(topBar: ExpressiveAppBar(title: 'Add a book'), body: Text('Title')),
-      (context) => const ExpressiveScaffold(topBar: ExpressiveAppBar(title: 'Settings'), body: Text('Appearance')),
-    ],
-  );
-}
-```
-
-### A list and its pages
-
-An `ExpressiveListSection` of `ExpressiveListTile`s, each pushing its own page. A pushed page's `ExpressiveAppBar`
-shows the back arrow by itself. A tile's `trailing` holds a tag or a control of its own, reachable apart from the row.
-
-```dart
-import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_ui/material_ui.dart';
-
-class BooksPage extends StatelessWidget {
-  const BooksPage({super.key, required this.titles});
-
-  final List<String> titles;
-
-  @override
-  Widget build(BuildContext context) => ExpressiveScaffold(
-    topBar: const ExpressiveAppBar(title: 'Books'),
-    body: ExpressiveListSection(
-      header: '${titles.length} books',
-      children: [
-        for (final title in titles)
-          ExpressiveListTile(
-            title: Text(title),
-            subtitle: const Text('Reading'),
-            trailing: const ExpressiveTag('Reading', tone: ExpressiveTone.primary),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (context) => ExpressiveScaffold(
-                  topBar: ExpressiveAppBar(title: title),
-                  body: ExpressiveDescriptionList(
-                    items: [ExpressiveDescriptionItem('Title', title)],
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
-    ),
-  );
-}
-```
-
-### Forms
-
-Stand the fields in a `Column` with `ExpressiveSpacing.s24` between them, in a column of a readable width (the example
-holds its pages to 640 from the start edge). Every field takes the column's width, as Material's do: a text field, a
-select, a date. Check the answers when the reader saves: give each problem to its field's `errorText`, in words, and
-move the focus to the first one. An `ExpressiveDockedDatePicker` with a null `value` is an optional date; a chosen
-day prints as 3 Oct 2026. Rows of choices (`ExpressiveRadioGroup`, `ExpressiveSwitchRow`) take
-`contentPadding: EdgeInsets.zero` to put their marks on the column's edges.
-
-Expressive's fields are not `FormField`s, so a form needs no `Form`, no `validator` and no `autovalidateMode`:
-check on save, as below, and clear an answer's error as the reader puts it right if you like (`onChanged`). A
-`Form`'s `reset()` passes the fields by; to empty the form after a save, clear the controllers and the values, as
-`_save` does. On a desk the footer of an `ExpressiveScaffold` stands at the column's start, as wide as its keys.
-
-```dart
-import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_ui/material_ui.dart';
-
-class AddBookForm extends StatefulWidget {
-  const AddBookForm({super.key, required this.onSaved});
-
-  final void Function(String title, String format, DateTime? started) onSaved;
-
-  @override
-  State<AddBookForm> createState() => _AddBookFormState();
-}
-
-class _AddBookFormState extends State<AddBookForm> {
-  final _title = TextEditingController();
-  final _titleFocus = FocusNode();
-  String _format = 'paperback';
-  DateTime? _started;
-  String? _titleError;
-
-  @override
-  void dispose() {
-    _title.dispose();
-    _titleFocus.dispose();
-    super.dispose();
-  }
-
-  // The form's check: the field's error in words, or null.
-  String? _checkTitle(String title) => title.trim().isEmpty ? 'Enter the book’s title' : null;
-
-  void _save() {
-    setState(() => _titleError = _checkTitle(_title.text));
-    if (_titleError != null) return _titleFocus.requestFocus();
-    widget.onSaved(_title.text.trim(), _format, _started);
-    // Saved: the form is empty again for the next book.
-    _title.clear();
-    setState(() {
-      _format = 'paperback';
-      _started = null;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: ExpressiveSpacing.s24,
-    children: [
-      ExpressiveTextField(
-        labelText: 'Title',
-        controller: _title,
-        focusNode: _titleFocus,
-        errorText: _titleError,
-      ),
-      ExpressiveSelect<String>(
-        labelText: 'Format',
-        value: _format,
-        options: const [
-          ExpressiveSelectOption('paperback', 'Paperback'),
-          ExpressiveSelectOption('ebook', 'Ebook'),
-        ],
-        onChanged: (format) => setState(() => _format = format),
-      ),
-      ExpressiveDockedDatePicker(
-        label: 'Date started',
-        value: _started,
-        onChanged: (day) => setState(() => _started = day),
-      ),
-      ExpressiveFilledButton('Save book', expand: true, onPressed: _save),
-    ],
-  );
-}
-```
-
-### Dialogs and snackbars
-
-`showExpressiveDialog` returns what the dialog is popped with: each `ExpressiveDialogAction`'s `value`, or `null`
-when it is dismissed (Escape, the scrim, system back). A destructive action takes the `error` role
-(`isDestructiveAction`). On a page, give a destructive button the error container
-(`ExpressiveFilledButton.styleFrom`), apart from the primary act. `showExpressiveSnackBar` says what happened.
-
-```dart
-import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_ui/material_ui.dart';
-
-Future<bool> confirmDelete(BuildContext context, String title) async {
-  final delete = await showExpressiveDialog<bool>(
-    context: context,
-    builder: (context) => ExpressiveDialog(
-      title: 'Delete “$title”?',
-      text: 'It comes off your list. You cannot undo this.',
-      actions: const [
-        ExpressiveDialogAction('Keep it', value: false),
-        ExpressiveDialogAction('Delete book', value: true, isDestructiveAction: true),
-      ],
-    ),
-  );
-  if (delete != true || !context.mounted) return false;
-  showExpressiveSnackBar(context, 'Deleted “$title”');
-  return true;
-}
-```
-
-### Let the reader choose a palette
-
-`ExpressiveThemeData.palettes` are the six, each with an id to store, a label to show and the swatches it gives by day
-and by night (its primary and its surface). Show each by its colour as it shows now (`swatchesFor` the theme's
-brightness) beside its name, as a radio option's `leading`, and hand the chosen one to the host.
-
-```dart
-import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_ui/material_ui.dart';
-
-class PalettePicker extends StatelessWidget {
-  const PalettePicker({super.key, required this.palette, required this.onChanged});
-
-  final RawNamedPalette palette;
-  final ValueChanged<RawNamedPalette> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.expressiveTheme;
-    return ExpressiveRadioGroup<String>(
-      semanticLabel: 'Colour',
-      value: palette.id,
-      options: [
-        for (final p in ExpressiveThemeData.palettes)
-          ExpressiveRadioOption(
-            value: p.id,
-            label: p.label,
-            // Its primary as it shows now, beside its name.
-            leading: Container(
-              width: 20,
-              height: 20,
-              decoration: BoxDecoration(
-                color: p.swatchesFor(theme.brightness).first,
-                shape: BoxShape.circle,
-                border: Border.all(color: theme.colors.outlineVariant),
-              ),
-            ),
-          ),
-      ],
-      onChanged: (id) => onChanged(ExpressiveThemeData.palettes.firstWhere((p) => p.id == id)),
-    );
-  }
-}
-
-// Over the app: ExpressiveHost(palette: palette, brightness: appearance, child: child!)
-```
-
-## Building blocks
-
-| For | Use |
-| --- | --- |
-| The app and its pages | `ExpressiveHost`, `ExpressiveAppShell`, `ExpressiveScaffold`, `ExpressiveAppBar`, `ExpressiveNavigationBar`, `ExpressiveNavigationRail`, `ExpressiveNavigationDrawer`, `ExpressiveTabBar` |
-| Lists | `ExpressiveListSection`, `ExpressiveListTile`, `ExpressiveSectionHeader`, `ExpressiveDescriptionList`, `ExpressiveSwipeActions`, `ExpressiveSwipeToDismiss`, `ExpressiveReorderableListView`, `ExpressiveDisclosure`, `ExpressiveDivider`, `ExpressiveGrid`, `ExpressiveCard` |
-| Actions | `ExpressiveFilledButton` (`.tonal`), `ExpressiveOutlinedButton`, `ExpressiveElevatedButton`, `ExpressiveTextButton`, `ExpressiveIconButton`, `ExpressiveToggleButton`, `ExpressiveButtonGroup`, `ExpressiveSplitButton`, `ExpressiveFloatingActionButton`, `ExpressiveFabMenu`, `ExpressiveFloatingToolbar`, `ExpressiveLink` |
-| Form fields | `ExpressiveTextField`, `ExpressiveTextArea`, `ExpressivePasswordField`, `ExpressiveSearchField`, `ExpressiveNumberField`, `ExpressiveInputOtp`, `ExpressiveInputGroup`, `ExpressiveFormField`, `ExpressiveSelect`, `ExpressiveCombobox`, `ExpressiveMultiSelect`, `ExpressiveFileUpload` |
-| Choices | `ExpressiveRadioGroup`, `ExpressiveRadioRow`, `ExpressiveCheckboxRow`, `ExpressiveSwitchRow`, `ExpressiveCheckbox`, `ExpressiveRadio`, `ExpressiveSwitch`, `ExpressiveSegmentedButton`, `ExpressiveChoiceGroup`, `ExpressiveChip`, `ExpressiveChipRow`, `ExpressiveSlider`, `ExpressiveRangeSlider`, `ExpressiveRating`, `ExpressiveColorPicker` |
-| Dates and times | `ExpressiveDockedDatePicker`, `ExpressiveDatePicker`, `ExpressiveDateRangePicker`, `ExpressiveCalendar`, `ExpressiveTimePicker`, `ExpressiveTimeInput`, `showExpressiveDatePicker`, `showExpressiveTimePicker`, `ExpressiveFormat` |
-| Figures and charts | `ExpressiveStat`, `ExpressiveAmount`, `ExpressiveCounter`, `ExpressiveMeter`, `ExpressiveDataTable`, `ExpressiveTable`, `ExpressiveLineChart`, `ExpressiveAreaChart`, `ExpressiveBarChart`, `ExpressivePieChart`, `ExpressiveSparkline` |
-| Marks | `ExpressiveTag`, `ExpressiveBadge`, `ExpressiveAvatar`, `ExpressiveAvatarGroup`, `ExpressiveSkeleton`, `ExpressiveImagePlaceholder` |
-| Progress and messages | `ExpressiveLinearProgressIndicator`, `ExpressiveCircularProgressIndicator`, `ExpressiveLoadingIndicator`, `ExpressiveStepProgress`, `showExpressiveSnackBar`, `ExpressiveBanner`, `ExpressiveEmptyState`, `ExpressiveStatusView`, `ExpressiveTooltip`, `ExpressiveMessageBubble` |
-| Over the page | `showExpressiveDialog` and `ExpressiveDialog`, `showExpressiveBottomSheet`, `ExpressiveSheet`, `showExpressiveMenu`, `ExpressiveMenu`, `ExpressiveMenuBar`, `showExpressivePopover`, `ExpressiveCoachMark` |
-| Layout | `ExpressiveCarouselView`, `ExpressivePageDots`, `ExpressiveTimeline`, `ExpressivePagination`, `ExpressiveBreadcrumb`, `ExpressiveScrollArea`, `ExpressiveResizable`, `ExpressiveRefreshIndicator`, `ExpressiveSpacing` |
-
-## Make it yours
-
-`context.expressiveTheme` returns the `ExpressiveThemeData` in scope. Choose one of six palettes
-(`ExpressiveThemeData.palettes`, or `ExpressiveThemeData.preset(id, brightness)`) or derive a scheme from a brand colour
-(`ExpressiveThemeData.from(seed: brand, brightness: brightness)`); each preset has light, dark and high-contrast colours
-(`contrastLevel: 1`).
-
-| Preset | Seed | Variant | Motion |
-|---|---|---|---|
-| `baseline` | #6750A4 | tonal spot | expressive |
-| `slate` | #52667A | neutral | standard |
-| `bloom` | #B5487A | vibrant | expressive |
-| `grove` | #2E7D5B | tonal spot | expressive |
-| `ember` | #C25A1F | vibrant | expressive |
-| `tide` | #3D7EA0 | tonal spot | expressive |
+- **Baseline** (`baseline`, the default): seed #6750A4, tonal spot, expressive motion.
+- **Slate** (`slate`): seed #52667A, neutral, standard motion.
+- **Bloom** (`bloom`): seed #B5487A, vibrant, expressive motion.
+- **Grove** (`grove`): seed #2E7D5B, tonal spot, expressive motion.
+- **Ember** (`ember`): seed #C25A1F, vibrant, expressive motion.
+- **Tide** (`tide`): seed #3D7EA0, tonal spot, expressive motion.
 
 A variant is how the seed spreads over the colour roles: tonal spot keeps every role in the seed's family, soft;
 vibrant keeps them there, fuller; neutral is nearly grey. The secondary roles (the navigation indicator, a slider's
-inactive track) stay in the seed's family in every preset.
+inactive track) stay in the seed's family in every preset. Each palette is a `RawNamedPalette`: an `id` to store, a
+`label` to show and `swatchesFor(brightness)`, its primary and its surface as they show now, which a picker draws
+beside each name (the example's settings put the primary as an `ExpressiveRadioOption`'s `leading`). Hand the chosen
+one to `ExpressiveHost(palette:)`; `ExpressiveThemeData.preset(id, brightness)` builds a stored id's theme again.
 
-Use `copyWith` to set density, typography, the shape scheme, motion or a component theme. An individual widget's `style` overrides the component theme for that widget, and a
-`WidgetStateProperty` can vary a colour or shape for focus, selection and other states. The colour roles, shapes and
-motion stay Material's: a theme changes their values, not what each role is for.
+## Make it yours
 
-### Your corners
+- **Light and dark.** `ExpressiveHost(brightness:)` left null follows the device; `Brightness.light` or
+  `Brightness.dark` pins it. A change of brightness or palette moves across on the theme's motion. `theme` and
+  `darkTheme` given to the host are used as they are.
+- **Your own colours.** `ExpressiveThemeData.from(seed: brand, brightness: brightness)` derives a scheme from a brand
+  colour. The colour roles, shapes and motion stay Material's: a theme changes their values, not what each role is
+  for.
+- **Density, type, motion.** `copyWith` sets density, typography, the shape scheme, motion or a component theme.
+- **Corners.** The theme's corners are M3's five steps, 4, 8, 12, 16 and 28, in `ExpressiveThemeData.shapeScheme`
+  (`ExpressiveThemeData.defaultShapeScheme.copyWith(corners: ...)` for your own). Each step is held to Expressive's
+  band for it (`ExpressiveThemeData.shapeLimits`), so the scale keeps its order and extra large stays well above
+  large. A style's `corners` (`RawCorners`) sets one part's corners, each a step of the scale, start and end following
+  the reading direction, and a press still morphs the part on its spring; a joined part (a segmented button, a split
+  button, a menu's group) takes them at its outer corners only.
+- **One part, or one subtree.** A widget's `style` (`ExpressiveComponentThemeData`) overrides the component theme for
+  that widget, and a `WidgetStateProperty` varies a colour or shape for focus, selection and other states; a
+  destructive button on a page takes the error container (`ExpressiveFilledButton.styleFrom`), apart from the primary
+  act. `context.expressiveTheme` reads the theme in scope.
+- **Copying a part.** Copy a component's source into your app and import
+  `package:material_expressive_ui/material_expressive_parts.dart` for its drawing and animation helpers. The parts
+  library follows semver with the main library, so a copied component keeps building across a version line; the
+  generated tables behind the palettes and the type metrics stay inside the package.
+- **Text size in the app.** The host and every part read the ambient `MediaQuery` text scaler: a `MediaQuery` with
+  `TextScaler.linear(x)` above the host in `MaterialApp.builder` gives an in-app text size.
 
-The theme's corners are M3's five steps, 4, 8, 12, 16 and 28, in `ExpressiveThemeData.shapeScheme`. An app can give its
-own, and each step is held to Expressive's band for it (`ExpressiveThemeData.shapeLimits`), so the scale keeps its
-order and extra large stays well above large:
+## Good to know
 
-```dart
-final theme = ExpressiveThemeData.baseline().copyWith(
-  shapeScheme: ExpressiveThemeData.defaultShapeScheme.copyWith(
-    corners: ExpressiveThemeData.defaultShapeScheme.corners.copyWith(medium: 16),
-  ),
-);
-```
+- **Imports.** `package:material_expressive_ui/material_expressive_ui.dart` holds every part and re-exports Flutter's
+  widgets and ui_core (`RawNamedPalette`, `RawWidgetsLocalizations`, the `Raw*` parts), so a page needs no other
+  import. `package:material_ui/material_ui.dart` brings `MaterialApp`; import it rather than
+  `package:flutter/material.dart`. On Flutter 3.50 or later a new project already has material_ui. Glyphs come from
+  `ExpressiveSymbols`, the Material Symbols (Rounded) the package bundles: a subset, the glyphs its parts and common
+  app screens use.
+- **The host.** `ExpressiveHost`, in the app's `builder` above the navigator, is the one mount: the theme for the
+  brightness in force, a Material theme to match under the Flutter parts Expressive builds on (text editing, ink, page
+  transitions) and the layer snackbars show in (`showExpressiveSnackBar` throws without it). A `CupertinoApp` or a
+  `WidgetsApp` takes it in the same place, with the same delegates (a field is Flutter's Material text field
+  underneath). Call `await expressiveLoadFonts()` after `WidgetsFlutterBinding.ensureInitialized()` and before
+  `runApp` so the first frame is set in Roboto Flex.
+- **The shell.** `ExpressiveAppShell` puts its destinations (`ExpressiveNavItem`s) in a navigation bar along a phone's
+  foot, a rail from 600 wide and the expanded rail from 1200; pass the current one in `selectedIndex` and change it in
+  `onDestinationSelected`. `ExpressiveAppShell.branches` keeps each destination's pages, each with its own navigator:
+  a pushed page stands beside the rail while a phone's bar steps away, back pops it, choosing the destination again
+  returns to its first page, and `Navigator.of(context).popUntil((route) => route.isFirst)` on a pushed page does the
+  same from code. A destination's pages keep their state until the app forgets them, so clear a form there after a
+  save. The arrow keys move between destinations. An `action` (a FAB) floats over a phone's pages and heads the rail;
+  a modal bottom sheet covers the navigation bar, as Material's does.
+- **Pages and rows.** An `ExpressiveListSection` of `ExpressiveListTile`s pushes each tile's page with Flutter's own
+  route, and the pushed page's `ExpressiveAppBar` shows the back arrow by itself. `ExpressiveListTile.selectable` with
+  `selected` marks the row whose book is open beside the list. A tile's `trailing` holds a tag, a control of its own
+  reachable apart from the row, or a `Row` of both (give an icon button a `semanticLabel`).
+- **Row actions.** `ExpressiveSwipeActions` and `ExpressiveSwipeToDismiss` hold a row's actions behind it; confirm a
+  delete in a dialog. A pointer drags the row open as a finger swipes it, but nothing on screen says it slides, so on
+  a desktop give the row a visible action for the same command too: a trailing menu or key (the example's open book
+  also has Delete in its bar).
+- **Forms.** Expressive's fields are not form fields, so a form needs no `Form`, no `validator` and no
+  `autovalidateMode`, and a `Form`'s `reset()` passes them by: `ExpressiveTextField`, `ExpressiveSelect`,
+  `ExpressiveDockedDatePicker`, `ExpressiveRadioGroup`, `ExpressiveSegmentedButton`, `ExpressiveSwitchRow` and
+  `ExpressiveCheckboxRow` all keep their own value from the app's state. Check the answers on save, give each problem
+  to its field's `errorText` in words, move the focus to the first, clear an error as it is put right (`onChanged`) if
+  you like, and after a save clear the controllers and set the values back yourself. Stand the fields in a `Column`
+  with `ExpressiveSpacing.s24` between them, in a column of a readable width (the example holds its pages to 640 from
+  the start edge); every field takes the column's width, and rows of choices take `contentPadding: EdgeInsets.zero` to
+  put their marks on its edges. On a desktop the footer of an `ExpressiveScaffold` stands at the column's start, as
+  wide as its keys.
+- **Dates.** An `ExpressiveDockedDatePicker` with a null `value` is an optional date; a chosen day prints as 3 Oct
+  2026 (`format` for another). Its calendar opens in a popover below the field.
+- **Dialogs and snackbars.** `showExpressiveDialog` returns what the dialog is popped with: each
+  `ExpressiveDialogAction`'s `value`, or null when dismissed (Escape, the scrim, system back). A destructive action
+  takes the `error` role (`isDestructiveAction`). `showExpressiveSnackBar` says what happened.
+- **Keyboard.** Every control is reachable with Tab and works with Enter or Space. Selects, comboboxes and menus take
+  the arrow keys, Home and End, and Escape closes them and gives the focus back to what opened them. A radio group or
+  a one-choice segmented button is one Tab stop. Give icon-only controls a `semanticLabel`, and a rating a name such
+  as "Rate this trip".
+- **Touch and text size.** Touch targets are at least 40 dp, ui_core's floor, for a finger and a pointer; a
+  `RawTapTargetScope` under the theme raises the floor for an app's pages. Groups of chips and tags stand 8 dp apart,
+  their targets meeting between them. Text scales with the platform, and the parts Material caps (a date picker's
+  month label at 2×) are capped the same way.
+- **Languages and right to left.** The layout follows `Directionality`, so a right-to-left app mirrors its rows, menus
+  and navigation. Give the app `localizationsDelegates: [RawWidgetsLocalizations.delegate,
+  ExpressiveLocalizations.delegate, ...GlobalMaterialLocalizations.delegates]` and `supportedLocales:
+  RawWidgetsLocalizations.supportedLocales`: ui_core's shared actions in 30 languages (a time picker's words among
+  them), Expressive's component text (English for every locale until the app gives its own) and the pickers' titles,
+  modes and field labels from material_ui in each of Material's languages (or from the host when the app lists none),
+  so no `flutter_localizations` is needed. Roboto Flex draws Latin, Greek and Cyrillic; other scripts fall back to the
+  platform's fonts (on the web Flutter fetches them), and an app that ships its own faces names them in
+  `ExpressiveTextTheme.fontFamilyFallback`, which every text style and the host's Material theme take.
 
-One part's corners go on its style, each corner a step of the theme's scale; start and end follow the reading
-direction, and a press still morphs the part on its spring. Here the key rounds its top corners and keeps its bottom
-ones square, as a tab's are: one step along the top, another along the bottom:
+## Platforms and requirements
 
-```dart
-ExpressiveFilledButton(
-  'Send',
-  style: const ExpressiveComponentThemeData(
-    corners: WidgetStatePropertyAll(
-      RawCorners(
-        topStart: RawCorner.large,
-        topEnd: RawCorner.large,
-        bottomStart: RawCorner.none,
-        bottomEnd: RawCorner.none,
-      ),
-    ),
-  ),
-  onPressed: send,
-)
-```
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. material_expressive_ui depends on
+ui_core ^0.9.0 and re-exports it, so `RawWidgetsLocalizations`, `RawNamedPalette` and the `Raw*` parts come with the
+one import; it builds on material_ui and cupertino_ui.
 
-A joined part (a segmented button, a split button, a menu's group) takes them at its outer corners only.
+## Licence and notices
 
-## Accessibility and languages
-
-- Every control is reachable with Tab and works with Enter or Space. Selects, comboboxes and menus take the arrow keys, Home and End, and Escape closes them and gives the focus back to what opened them. A radio group or a one-choice segmented button is one Tab stop.
-- Touch targets are at least 40 dp, ui_core's touch floor, for a finger and a pointer alike; a `RawTapTargetScope` under the theme raises the floor for an app's pages. Groups of chips and tags stand 8 dp apart, their targets meeting in the room between them. Text scales with the platform setting, and the parts Material caps (a date picker's month label at 2×) are capped the same way.
-- The layout follows `Directionality`, so a right-to-left app mirrors its rows, menus and navigation.
-- Roboto Flex draws Latin, Greek and Cyrillic; other scripts fall back to the platform's fonts (on the web, Flutter fetches them). An app that ships its own faces for them, Noto Sans JP or Noto Sans Arabic say, names them in `ExpressiveTextTheme.fontFamilyFallback` (`theme.copyWith(type: theme.type.copyWith(fontFamilyFallback: ['NotoSansJP', 'NotoSansArabic']))`): every text style takes the list, and so does the Material theme `ExpressiveHost` lays under the parts.
-- List the delegates under "Mount Expressive": `RawWidgetsLocalizations` speaks ui_core's shared actions (a time picker's words among them) in 30 languages, `ExpressiveLocalizations` gives Expressive's component text, English for every locale until the app supplies its own, and the pickers' titles, modes and field labels come from the app's `MaterialLocalizations`, as Material's own pickers' do: in each of Material's languages, from `GlobalMaterialLocalizations.delegates` or, when the app lists no Material localizations, from the host.
-- Give icon-only controls a `semanticLabel`, and give a rating a name such as “Rate this trip”, so a screen reader announces it in context.
-
-## Custom components
-
-To adapt a component, copy its source into your app and import `package:material_expressive_ui/material_expressive_parts.dart` for its drawing and animation helpers. Check copied components when updating the package because these helpers may change between releases.
-
-## Requirements
-
-Flutter 3.47 or later (Dart 3.13). The package depends on ui_core ^0.8.2 and re-exports it.
-
-## Licences
-
-The package is BSD-3-Clause. Roboto Flex and Jost use the SIL Open Font License 1.1. Material Symbols Rounded and the AndroidX graphics-shapes port use Apache 2.0. The `material_new_shapes` port uses the MIT licence. Notices ship in `LICENSE` and `THIRD_PARTY_NOTICES/`.
-
-This is an independent implementation of Material 3 Expressive.
+The package uses the BSD 3-Clause License. It is an independent implementation of Material 3 Expressive. Roboto Flex
+and Jost use the SIL Open Font License 1.1. Material Symbols Rounded and the AndroidX graphics-shapes port use the
+Apache License 2.0, and the material_new_shapes port the MIT license. Full notices are in `THIRD_PARTY_NOTICES/`.

@@ -13,6 +13,7 @@ import '../internal/state_face.dart';
 import '../spacing.dart';
 import '../theme.dart';
 import 'lists.dart' show ExpressiveDivider;
+import 'select.dart' show ExpressiveSelect;
 
 /// A field and its add-ons as one control (shadcn's `InputGroup`): a
 /// scheme's `https://` before the input, a unit or a copy button after it,
@@ -219,8 +220,9 @@ class _AddonText extends StatelessWidget {
 /// with [errorText]), a required field's asterisk after it, the help in
 /// `bodySmall` `onSurfaceVariant` and the error in its place in `error`, as
 /// a text field's supporting text. A screen reader hears the label as the
-/// control's name and the error and help as its hint, once. Wrap the
-/// fields in ui_core's `RawForm` to validate them together.
+/// control's name and the error and help as its hint, once, a select whose
+/// `semanticLabel` is the label's words too. Wrap the fields in ui_core's
+/// `RawForm` to validate them together.
 ///
 /// ```dart
 /// ExpressiveFormField(labelText: 'Notify me', helperText: 'At most once a day', child: ExpressiveSwitch(value: on, onChanged: setOn))
@@ -264,12 +266,32 @@ class ExpressiveFormField extends StatelessWidget {
   /// group rather than one control.
   final bool group;
 
+  // The name a select gives its own node, seen through the wrappers a form
+  // puts round a control.
+  static String? _ownName(Widget w) => switch (w) {
+    ExpressiveSelect(:final semanticLabel) => semanticLabel,
+    Align(:final child?) ||
+    Padding(:final child?) ||
+    SizedBox(:final child?) ||
+    ConstrainedBox(:final child?) => _ownName(child),
+    _ => null,
+  };
+
+  // A select whose button already says the label's words: the field draws
+  // the label but does not say it, so it is read once, not "Format, Format".
+  bool get _labelSaid {
+    final own = _ownName(child)?.trim().toLowerCase();
+    return own != null &&
+        own.isNotEmpty &&
+        own == labelText?.trim().toLowerCase();
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.expressiveTheme;
     final c = t.colors;
     return RawInputDecorator(
-      labelText: labelText,
+      labelText: _labelSaid ? null : labelText,
       helperText: helperText,
       errorText: errorText,
       required: required,
@@ -287,7 +309,12 @@ class ExpressiveFormField extends StatelessWidget {
             : parts.focused
             ? c.primary
             : c.onSurface;
-        final labelText = parts.label;
+        final words = this.labelText;
+        // Unsaid by the decorator (the control says it), the label is drawn
+        // here, silent.
+        final labelText =
+            parts.label ??
+            (words == null ? null : ExcludeSemantics(child: Text(words)));
         final below = parts.error ?? parts.helper;
         return Column(
           mainAxisSize: MainAxisSize.min,

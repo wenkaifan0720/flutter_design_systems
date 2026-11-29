@@ -2,9 +2,9 @@
 // colors: baked from seed #2E7D5B, variant tonalSpot, contrast 0 by
 // @material/material-color-utilities 0.4.0 (SpecVersion 2025, Platform phone),
 // light and dark; held ARGB for ARGB to its Java sources (src/bake/parity.ts).
-// status: success #2E7D32 and warning #FFB300, Material custom colours
-// harmonised toward the seed and held to the custom-colour floors (custom.ts
-// statusTones), light and dark.
+// status: success #2E7D32 (harmonize off) and warning #FFB300, Material custom
+// colours harmonised toward the seed unless switched off and held to the
+// custom-colour floors (custom.ts statusTones), light and dark.
 // type: Compose's TypeScaleTokens (material3-android 1.5.0-alpha29) in Roboto
 // Flex, opsz = size; every theme wears the one scale.
 // shapes: Compose's default corner scale, ShapeDefaults (Shapes.kt) in
@@ -125,21 +125,21 @@ const ExpressiveBakedTheme expressiveGroveTheme = ExpressiveBakedTheme(
     },
     statusLight: <String, int>{
       'onSuccess': 0xFFFFFFFF,
-      'onSuccessContainer': 0xFF00210D,
+      'onSuccessContainer': 0xFF002204,
       'onWarning': 0xFFFFFFFF,
       'onWarningContainer': 0xFF231B00,
-      'success': 0xFF006D39,
-      'successContainer': 0xFF8FF8AE,
+      'success': 0xFF1B6D24,
+      'successContainer': 0xFFA3F69C,
       'warning': 0xFF725C00,
       'warningContainer': 0xFFFFE080,
     },
     statusDark: <String, int>{
-      'onSuccess': 0xFF00391B,
-      'onSuccessContainer': 0xFF8FF8AE,
+      'onSuccess': 0xFF003909,
+      'onSuccessContainer': 0xFFA3F69C,
       'onWarning': 0xFF3C2F00,
       'onWarningContainer': 0xFFFFE080,
-      'success': 0xFF73DB94,
-      'successContainer': 0xFF005229,
+      'success': 0xFF88D982,
+      'successContainer': 0xFF005312,
       'warning': 0xFFEDC207,
       'warningContainer': 0xFF564500,
     },

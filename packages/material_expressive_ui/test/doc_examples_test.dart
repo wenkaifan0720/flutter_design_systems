@@ -726,7 +726,7 @@ final Map<String, DocExample> _examples = {
   },
   'ExpressivePreview': (context) => const ExpressivePreview(
     platform: PreviewPlatform.ios,
-    presentation: RoutePresentation.pushed,
+    presentation: RawRoutePresentation.pushed,
     child: TripPage(),
   ),
   'ExpressiveLinearProgressIndicator': (context) =>

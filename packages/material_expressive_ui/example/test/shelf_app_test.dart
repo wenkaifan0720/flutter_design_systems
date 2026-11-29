@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui_example/main.dart';
-import 'package:material_ui/material_ui.dart';
 
 Future<void> _open(WidgetTester tester, {double width = 390}) async {
   tester.view.physicalSize = Size(width, 900);
@@ -45,23 +44,42 @@ final _settingsPlace = find
     .hitTestable();
 
 void main() {
-  for (final width in [390.0, 1440.0]) {
-    testWidgets('a book opens on a page of its own and back returns to the '
-        'list (${width.toInt()})', (tester) async {
-      await _open(tester, width: width);
-      expect(_list, findsOneWidget);
-      await tester.tap(find.text('Middlemarch'));
-      await tester.pumpAndSettle();
-      expect(find.text('George Eliot'), findsOneWidget);
-      // A phone's bar steps aside for the pushed page; a desktop's rail
-      // stays beside it.
-      expect(_settingsPlace, width < 600 ? findsNothing : findsOneWidget);
-      await tester.tap(_back);
-      await tester.pumpAndSettle();
-      expect(_list, findsOneWidget);
-      expect(_settingsPlace, findsOneWidget);
-    });
-  }
+  testWidgets('a book opens on a page of its own and back returns to the '
+      'list on a phone', (tester) async {
+    await _open(tester);
+    expect(_list, findsOneWidget);
+    await tester.tap(find.text('Middlemarch'));
+    await tester.pumpAndSettle();
+    expect(find.text('George Eliot'), findsOneWidget);
+    // A phone's bar steps aside for the pushed page; a desktop's rail
+    // stays beside it.
+    expect(_settingsPlace, findsNothing);
+    await tester.tap(_back);
+    await tester.pumpAndSettle();
+    expect(_list, findsOneWidget);
+    expect(_settingsPlace, findsOneWidget);
+  });
+
+  testWidgets('on a desk the open book stands beside the list; Cancel puts '
+      'its answers back, Save changes keeps the change', (tester) async {
+    await _open(tester, width: 1440);
+    Finder field(String text) => find.byWidgetPredicate(
+      (w) => w is EditableText && w.controller.text == text,
+    );
+    // The first book stands open beside the list.
+    expect(field('George Eliot'), findsOneWidget);
+    await tester.tap(find.text('Beloved'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Toni Morrison'), 'Chloe Wofford');
+    await tester.pump();
+    await _press(tester, find.text('Cancel'));
+    expect(field('Toni Morrison'), findsOneWidget);
+    await tester.enterText(field('Toni Morrison'), 'Chloe Wofford');
+    await _press(tester, find.text('Save changes'));
+    // The row says it as the field does.
+    expect(find.textContaining('Chloe Wofford'), findsNWidgets(2));
+    await _wait(tester);
+  });
 
   testWidgets('a book without a title is not saved: the problem is said at '
       'the field', (tester) async {

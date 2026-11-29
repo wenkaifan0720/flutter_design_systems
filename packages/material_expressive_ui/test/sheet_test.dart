@@ -239,8 +239,8 @@ void main() {
       tester.element(find.byKey(_coverKey)).expressiveTheme.colors.surface,
     );
     expect(
-      RoutePresentation.of(tester.element(find.byKey(_coverKey))),
-      RoutePresentation.sheet,
+      RawRoutePresentation.of(tester.element(find.byKey(_coverKey))),
+      RawRoutePresentation.sheet,
     );
     expect(tester.takeException(), isNull);
   });
@@ -493,8 +493,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('item 1'), findsOneWidget);
     expect(
-      RoutePresentation.of(tester.element(find.text('item 1'))),
-      RoutePresentation.sheet,
+      RawRoutePresentation.of(tester.element(find.text('item 1'))),
+      RawRoutePresentation.sheet,
     );
     // The page beneath stays where it stood.
     expect(tester.getRect(find.byKey(_rootKey)), Offset.zero & _screen);

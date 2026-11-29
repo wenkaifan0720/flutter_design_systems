@@ -361,16 +361,16 @@ class ExpressiveAppBar extends StatelessWidget {
       MaterialLocalizations,
     );
     void pop() => Navigator.maybePop(context);
-    return switch (RoutePresentation.of(context)) {
-      RoutePresentation.root => null,
-      RoutePresentation.pushed => ExpressiveIconButton(
+    return switch (RawRoutePresentation.of(context)) {
+      RawRoutePresentation.root => null,
+      RawRoutePresentation.pushed => ExpressiveIconButton(
         ExpressiveSymbols.arrowBack,
         onPressed: pop,
         semanticLabel:
             localizations?.backButtonTooltip ??
             ExpressiveLocalizations.of(context).back,
       ),
-      RoutePresentation.sheet => ExpressiveIconButton(
+      RawRoutePresentation.sheet => ExpressiveIconButton(
         ExpressiveSymbols.close,
         onPressed: pop,
         semanticLabel:
@@ -473,7 +473,9 @@ class ExpressiveAppBar extends StatelessWidget {
   /// dialog): its container is then the sheet's, and it takes no
   /// status-bar inset.
   static bool inSheet(BuildContext context) {
-    if (RoutePresentation.of(context) != RoutePresentation.sheet) return false;
+    if (RawRoutePresentation.of(context) != RawRoutePresentation.sheet) {
+      return false;
+    }
     final route = ModalRoute.of(context);
     return !(route is PageRoute && route.fullscreenDialog);
   }
