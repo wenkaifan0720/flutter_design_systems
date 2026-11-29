@@ -1,7 +1,7 @@
 name: cyberdeck_ui
 description: >-
   Flutter controls cut like a cyberdeck: flat boxes with 45° chamfered corners, condensed capitals and corner-pip focus, in six night-first palettes.
-version: 0.1.1
+version: 0.2.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/cyberdeck_ui
 issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
@@ -11,6 +11,15 @@ topics:
   - ui
   - theme
   - cyberpunk
+screenshots:
+  - description: "Cyberdeck on a 1024 × 768 desktop by day: a side column of places, the book list beside the open book's form, boxes cut at 45°, a yellow Save on a pale ground."
+    path: screenshots/desktop_light.webp
+  - description: "Cyberdeck on a 375 × 812 phone by day: the book list with cut-corner status tags on a pale ground, above a navigation bar."
+    path: screenshots/phone_light.webp
+  - description: "Cyberdeck on a 1024 × 768 desktop by night: the same list and form on near-black, their edges lit in yellow and cyan."
+    path: screenshots/desktop_dark.webp
+  - description: "Cyberdeck on a 375 × 812 phone by night: the book list and the navigation bar on near-black."
+    path: screenshots/phone_dark.webp
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
@@ -21,7 +30,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^0.8.8
+  ui_core: ^0.9.0
   material_ui: ^1.9.0
   cupertino_ui: ^1.0.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"

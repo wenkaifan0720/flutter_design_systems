@@ -98,7 +98,7 @@ class CyberdeckCheckbox extends StatelessWidget {
       mixed: tristate && value == null,
       isError: isError,
       statesController: statesController,
-      builder: (context, states, _) => TapTargetPadding(
+      builder: (context, states, _) => RawTapTargetPadding(
         child: SizedBox.square(
           dimension: 40,
           child: Center(
@@ -352,7 +352,7 @@ class CyberdeckRadio<T> extends StatelessWidget {
       inMutuallyExclusiveGroup: true,
       selected: chosen,
       statesController: statesController,
-      builder: (context, states, _) => TapTargetPadding(
+      builder: (context, states, _) => RawTapTargetPadding(
         child: SizedBox.square(
           dimension: 40,
           child: Center(
@@ -641,7 +641,7 @@ class CyberdeckSwitch extends StatelessWidget {
       toggled: value,
       selected: value,
       statesController: statesController,
-      builder: (context, states, _) => TapTargetPadding(
+      builder: (context, states, _) => RawTapTargetPadding(
         child: CyberdeckSwitchFace(states: states, style: style),
       ),
     );
@@ -1068,7 +1068,7 @@ class CyberdeckChip extends StatelessWidget {
           const Color(0xFFFFFFFF),
           const Color(0xFF0B0912),
         ]);
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: DeckPips(
             shown: states.contains(WidgetState.focused),
             color: c.focus,

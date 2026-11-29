@@ -1,6 +1,5 @@
 // Charts and feedback: line, bar, area, donut, sparkline, banners, spinners,
 // skeletons, empty states, and status views.
-import 'package:flutter/widgets.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 import '../kit.dart';

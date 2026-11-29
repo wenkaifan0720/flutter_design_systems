@@ -277,7 +277,7 @@ class CyberdeckButton extends StatelessWidget {
           );
         }
 
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           minSize: const Size.square(40),
           child: DeckPips(
             shown: states.contains(WidgetState.focused),
@@ -408,7 +408,7 @@ class CyberdeckIconButton extends StatelessWidget {
           shape: layered.shape,
         );
         final side = layered.minimumSize?.height ?? theme.controlHeight;
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           minSize: const Size.square(40),
           child: DeckPips(
             shown: states.contains(WidgetState.focused),

@@ -4,7 +4,6 @@
 /// beside Effects, then Reading beside Shelf data, so their indices read in order.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

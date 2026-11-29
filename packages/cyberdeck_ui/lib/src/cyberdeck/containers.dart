@@ -86,7 +86,7 @@ class _CyberdeckDisclosureState extends State<CyberdeckDisclosure> {
             builder: (context, states, _) {
               final focused = states.contains(WidgetState.focused);
               final hovered = states.contains(WidgetState.hovered);
-              return TapTargetPadding(
+              return RawTapTargetPadding(
                 child: DeckPips(
                   shown: focused,
                   color: c.focus,
@@ -771,7 +771,7 @@ class CyberdeckReorderableList<T extends Object> extends StatelessWidget {
           child: Row(
             children: [
               reorder.buildHandle(
-                (context, states, _) => TapTargetPadding(
+                (context, states, _) => RawTapTargetPadding(
                   child: Icon(
                     LucideIcons.gripVertical,
                     size: 18,

@@ -640,7 +640,7 @@ class CyberdeckNumberField extends StatelessWidget {
         final pressed = btn.states.contains(WidgetState.pressed);
         final focused = btn.states.contains(WidgetState.focused);
         final border = deckBorder(theme, RawCorner.small);
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: DeckPips(
             shown: focused,
             color: c.focus,
@@ -830,7 +830,7 @@ class CyberdeckSelect<T> extends StatelessWidget {
               : (anchor.isOpen || focused)
               ? c.line
               : c.edge;
-          return TapTargetPadding(
+          return RawTapTargetPadding(
             child: DeckPips(
               shown: focused,
               color: isError ? c.danger : c.focus,

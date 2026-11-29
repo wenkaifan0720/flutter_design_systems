@@ -1,6 +1,5 @@
 // Overlays: the dialog with its hazard band (red when it confirms a loss),
 // the sheet from the foot, and the toast with its bar of the fill ink.
-import 'package:material_ui/material_ui.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 import '../kit.dart';

@@ -1,3 +1,16 @@
+## 0.2.0
+
+- Requires ui_core 0.9.0, the API ui_core 1.0 keeps. **Breaking**, through the main library, which re-exports ui_core: its behaviours are named for what they do (`RawRadioGroupTraversal`, which a `CyberdeckRadioGroup`'s arrows go round by, was `RadioGroupKeyboardFix`; `RawTooltipFocusTrigger`, `RawTapTargetPadding`, `RawRoutePresentation` and `RawRoutePresentationScope` the same), and the rest of ui_core 0.9.0's list (its CHANGELOG, "Moving from 0.8").
+- The main library exports Flutter's widgets (`package:flutter/widgets.dart`), as material_ui and cupertino_ui do: an app's `Widget`, `Text` and `Column` come with `import 'package:cyberdeck_ui/cyberdeck_ui.dart';`.
+- `cyberdeck_parts.dart` (for a part copied out of the package) and `cyberdeck_host.dart` follow semantic versioning with the main library, as ui_core's `host.dart` and `inventory.dart` do from 0.9.0. They export what they exported in 0.1.1: every helper in `cyberdeck_parts.dart` (the cut, the label, the radio group's traversal) is one a copied part needs.
+- The README is on the family's template: desktop and phone pictures by night and by day, one install line (with lucide_icons_flutter) and a first app, what material_ui is, reading the theme, and the corner brackets at rest set apart from the keyboard's focus. The example, Shelf, opens the first book beside the list on a wide window.
+
+### Moving from 0.1
+
+1. Raise the constraint to `cyberdeck_ui: ^0.2.0` and run `dart fix --apply`: it renames ui_core's behaviours in every file that imports `cyberdeck_ui.dart`, `cyberdeck_parts.dart` or `cyberdeck_host.dart`.
+2. By hand, where `dart analyze` points: ui_core 0.9.0's CHANGELOG lists the rest (a split button's or a scroll area's builder, `RawTreeController.expand`, `RawChartTable.xHeader`, dates without `DisplayFormat`).
+3. An import of `package:flutter/widgets.dart` beside `cyberdeck_ui.dart` is now unnecessary (`unnecessary_import`): remove it, and `material_ui`'s too where a file uses none of Material's own names.
+
 ## 0.1.1
 
 - The bar chart mirrors in RTL: the first bar stands at the reading start, the value axis at the reading start's side.

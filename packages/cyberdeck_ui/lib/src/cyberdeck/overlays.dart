@@ -1130,7 +1130,7 @@ class CyberdeckHoverCard extends StatelessWidget {
 }
 
 /// A high-contrast 45° cut tooltip plate built on Flutter's [RawTooltip] with
-/// ui_core's [RawTooltipPlacement] and [RawTooltipFocusFix].
+/// ui_core's [RawTooltipPlacement] and [RawTooltipFocusTrigger].
 ///
 /// As Material's tooltip, it hides when its control takes a press (a click,
 /// or Enter or Space on the focused control) and stays hidden until the
@@ -1172,7 +1172,7 @@ class CyberdeckTooltip extends StatelessWidget {
     );
     return MergeSemantics(
       child: _DeckTipGuard(
-        builder: (context, hidden) => RawTooltipFocusFix(
+        builder: (context, hidden) => RawTooltipFocusTrigger(
           child: RawTooltipPlacement(
             builder: (context, positionDelegate) => RawTooltip(
               semanticsTooltip: message,
@@ -1497,7 +1497,7 @@ class _DeckMenuRow extends StatelessWidget {
             : active
             ? (item.isDestructive ? c.onDanger : c.onFill)
             : (item.isDestructive ? c.danger : c.ink);
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: ColoredBox(
             color: fill,
             child: Padding(

@@ -1,6 +1,5 @@
 // Navigation: the top bar, the tabs on a rule, and the places as a bar,
 // a rail or a side column.
-import 'package:material_ui/material_ui.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

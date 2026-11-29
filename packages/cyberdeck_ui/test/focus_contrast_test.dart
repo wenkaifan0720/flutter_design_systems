@@ -5,11 +5,8 @@
 //   hover, press, disabled field values, hints, filled readout keys, selected
 //   subtitles, and HUD grid.
 // - Every palette exposes three distinct swatches in night and day.
-import 'dart:ui' show Brightness, Color;
-
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:cyberdeck_ui/src/cyberdeck/internal/cut.dart';
-import 'package:flutter/widgets.dart' show WidgetState;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

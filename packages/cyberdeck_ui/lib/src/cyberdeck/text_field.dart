@@ -307,7 +307,7 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
     }
   }
 
-  void _focusChanged() => _pipFocus.focused(_focus.hasFocus);
+  void _focusChanged() => _pipFocus.onFocusChange(_focus.hasFocus);
 
   void _changed() => setState(() {});
 

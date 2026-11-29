@@ -971,7 +971,7 @@ class _BarItem extends StatelessWidget {
         : hovered
         ? c.ink.withValues(alpha: 0.09)
         : clear;
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: ConstrainedBox(
         // Taller with large text: the name under the block never clips.
         constraints: BoxConstraints(minHeight: rail ? 60 : 52),

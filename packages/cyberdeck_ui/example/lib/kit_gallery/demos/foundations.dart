@@ -1,6 +1,5 @@
 // Foundations: the inks of the palette by night and by day, the type, and
 // the cut at each step.
-import 'package:material_ui/material_ui.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 import '../kit.dart';

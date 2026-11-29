@@ -1,7 +1,6 @@
 // Cards and rows: the cut card, a hero card with hazard stripes, the label
 // tab over a section, rows over a rule, tags with their marks, and corners
 // cut one by one.
-import 'package:material_ui/material_ui.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 import '../kit.dart';

@@ -83,7 +83,7 @@ class CyberdeckBreadcrumb extends StatelessWidget {
               builder: (context, states, _) {
                 final focused = states.contains(WidgetState.focused);
                 final hovered = states.contains(WidgetState.hovered);
-                return TapTargetPadding(
+                return RawTapTargetPadding(
                   child: DeckPips(
                     shown: focused,
                     color: c.focus,
@@ -173,7 +173,7 @@ class CyberdeckPagination extends StatelessWidget {
               final active = p == page;
               final focused = states.contains(WidgetState.focused);
               final hovered = states.contains(WidgetState.hovered);
-              return TapTargetPadding(
+              return RawTapTargetPadding(
                 child: DeckPips(
                   shown: focused,
                   color: c.focus,
@@ -367,7 +367,7 @@ class CyberdeckPageDots extends StatelessWidget {
               onPressed: onSelected == null ? null : () => onSelected!(i),
               semanticLabel: 'Page ${i + 1}',
               semanticSelected: i == current,
-              builder: (context, states, _) => TapTargetPadding(
+              builder: (context, states, _) => RawTapTargetPadding(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: CyberdeckSpacing.tight,
@@ -492,7 +492,7 @@ class CyberdeckMenuBar extends StatelessWidget {
             ? c.onFill
             : c.ink;
         if (top) {
-          return TapTargetPadding(
+          return RawTapTargetPadding(
             child: DeckFace(
               fill: fill,
               edge: active ? c.fillEdge : c.surface,

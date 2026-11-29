@@ -763,13 +763,10 @@ void main() {
     handle.dispose();
   });
 
-  test("the README is the release's: version, Lucide, material_ui, theme", () {
+  // The family's README installs with one line and shows no version: pub.dev
+  // shows the release's beside it.
+  test("the README is the release's: Lucide, material_ui, theme", () {
     final readme = File('README.md').readAsStringSync();
-    final pubspec = File('pubspec.yaml').readAsStringSync();
-    final version = RegExp(
-      r'^version: (\S+)',
-      multiLine: true,
-    ).firstMatch(pubspec)!.group(1)!;
     for (final file in ['README.md', 'CHANGELOG.md', 'pubspec.yaml']) {
       expect(
         File(file).readAsStringSync(),
@@ -777,18 +774,17 @@ void main() {
         reason: file,
       );
     }
-    expect(readme, contains('cyberdeck_ui: ^$version'));
     expect(
       readme,
       contains('flutter pub add cyberdeck_ui material_ui lucide_icons_flutter'),
     );
-    expect(readme, contains("`material_ui` is Flutter's Material library"));
-    expect(readme, contains('`LucideIcons` from `lucide_icons_flutter`'));
+    expect(readme, contains("material_ui is Flutter's Material library"));
+    expect(readme, contains('lucide_icons_flutter (`LucideIcons.library`'));
     for (final words in [
       '`context.cyberdeckTheme`',
-      '`.colors`',
-      '`.colors.brightness`',
-      '`.textTheme`',
+      '`colors`',
+      '`colors.brightness`',
+      '`textTheme`',
       '`secondaryOf`',
     ]) {
       expect(readme, contains(words));
@@ -798,16 +794,15 @@ void main() {
     expect(example, contains('secondaryOf:'));
   });
 
-  test("the README's theme block compiles", () async {
+  test("the README's first app compiles", () async {
     final readme = File('README.md').readAsStringSync();
     final block = RegExp(r'```dart\n([\s\S]*?)```')
         .allMatches(readme)
         .map((m) => m.group(1)!)
-        .firstWhere((b) => b.contains('context.cyberdeckTheme'));
-    final dir = Directory('test/_readme_theme')..createSync(recursive: true);
+        .firstWhere((b) => b.contains('runApp('));
+    final dir = Directory('test/_readme_app')..createSync(recursive: true);
     addTearDown(() => dir.deleteSync(recursive: true));
-    final source = File('${dir.path}/theme_block.dart')
-      ..writeAsStringSync(block);
+    final source = File('${dir.path}/first_app.dart')..writeAsStringSync(block);
     final root = Platform.environment['FLUTTER_ROOT'];
     final dart = root == null ? 'dart' : '$root/bin/dart';
     final result = await Process.run(dart, ['analyze', source.path]);

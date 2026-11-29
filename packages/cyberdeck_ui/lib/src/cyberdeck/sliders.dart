@@ -815,7 +815,7 @@ class CyberdeckRating extends StatelessWidget {
       itemBuilder: (context, details) {
         final focused = details.states.contains(WidgetState.focused);
         final border = deckBorder(theme, RawCorner.extraSmall);
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: DeckPips(
             shown: focused,
             color: c.focus,

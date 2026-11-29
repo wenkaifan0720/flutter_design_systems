@@ -798,7 +798,7 @@ void main() {
         expect(find.text('Bloomsbury'), findsOneWidget);
 
         expect(find.text('Piranesi'), findsOneWidget); // from DataTable
-        treeCtrl.setExpanded('Fiction', true);
+        treeCtrl.expand('Fiction');
         await tester.pumpAndSettle();
         expect(find.text('Piranesi'), findsNWidgets(2));
       },

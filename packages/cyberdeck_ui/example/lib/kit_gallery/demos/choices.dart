@@ -1,7 +1,6 @@
 // Selection: the cut checkbox, the diamond radio, the cut switch with grip
 // ticks, chips that invert, a segmented control, the tick-ruler slider and
 // the segmented progress bar.
-import 'package:material_ui/material_ui.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 import '../kit.dart';

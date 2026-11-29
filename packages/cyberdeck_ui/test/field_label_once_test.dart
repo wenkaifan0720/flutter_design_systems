@@ -2,7 +2,6 @@
 // picker with its own label is: the drawn words are silent.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 

@@ -193,7 +193,7 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
                 : day.inMonth
                 ? c.ink
                 : c.inkFaint;
-            return TapTargetPadding(
+            return RawTapTargetPadding(
               child: DeckPips(
                 shown: day.focused,
                 color: c.focus,
@@ -333,7 +333,7 @@ class CyberdeckDatePicker extends StatelessWidget {
                   : (anchor.isOpen || focused)
                   ? c.line
                   : c.edge;
-              return TapTargetPadding(
+              return RawTapTargetPadding(
                 child: DeckPips(
                   shown: focused,
                   color: isError ? c.danger : c.focus,
@@ -494,7 +494,7 @@ class CyberdeckDateRangePicker extends StatelessWidget {
                 corners: layered.corners,
                 shape: layered.shape,
               );
-              return TapTargetPadding(
+              return RawTapTargetPadding(
                 child: DeckPips(
                   shown: focused,
                   color: c.focus,
@@ -649,7 +649,7 @@ class CyberdeckTimePicker extends StatelessWidget {
       ),
       segmentBuilder: (context, seg) {
         final focused = seg.states.contains(WidgetState.focused);
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: DecoratedBox(
             decoration: ShapeDecoration(
               color: focused ? c.fill : c.well.withValues(alpha: 0),

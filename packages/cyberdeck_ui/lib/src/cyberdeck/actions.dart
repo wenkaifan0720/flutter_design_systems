@@ -182,7 +182,7 @@ class CyberdeckToggleGroup<T> extends StatelessWidget {
             : c.edge;
         final icon = iconOf?.call(value);
         final text = labelOf?.call(value) ?? '$value';
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: DeckPips(
             shown: focused,
             color: c.focus,
@@ -301,7 +301,8 @@ class CyberdeckSplitButton extends StatelessWidget {
           toggle,
         ],
       ),
-      buttonBuilder: (context, part, states, open) {
+      buttonBuilder: (context, details) {
+        final RawSplitButtonDetails(:part, :states, isOpen: open) = details;
         final off = states.contains(WidgetState.disabled);
         final pressed = states.contains(WidgetState.pressed);
         final hovered = states.contains(WidgetState.hovered);
@@ -337,7 +338,7 @@ class CyberdeckSplitButton extends StatelessWidget {
             : (isMain || open || pressed)
             ? c.fillEdge
             : c.edge;
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: DeckPips(
             shown: focused,
             color: c.focus,
@@ -521,7 +522,7 @@ class CyberdeckLink extends StatelessWidget {
             : hovered
             ? c.ink.withValues(alpha: 0.08)
             : c.ground.withValues(alpha: 0);
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: DeckPips(
             shown: focused,
             color: c.focus,
