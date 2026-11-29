@@ -1,0 +1,10 @@
+{
+  "widget": "CyberdeckCommandPalette",
+  "parameters": {
+    "commands": "Searchable commands.",
+    "onSelected": "Called when a command is selected.",
+    "hintText": "Search input placeholder.",
+    "maxHeight": "Maximum list height.",
+    "autofocus": "Whether the search box takes focus immediately."
+  }
+}

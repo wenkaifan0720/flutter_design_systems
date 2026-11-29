@@ -1,0 +1,8 @@
+{
+  "widget": "CyberdeckAvatarGroup",
+  "parameters": {
+    "avatars": "Visible avatars.",
+    "overflowCount": "Remaining count shown as `+N`.",
+    "size": "Diameter for the overflow tile."
+  }
+}

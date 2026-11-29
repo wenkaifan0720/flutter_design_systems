@@ -1,0 +1,10 @@
+{
+  "widget": "CyberdeckSplitView",
+  "parameters": {
+    "first": "Leading pane.",
+    "second": "Trailing pane.",
+    "axis": "Split direction.",
+    "initialFraction": "Starting fraction of `first`.",
+    "onChanged": "Called as the split ratio changes."
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "widget": "CyberdeckTag",
+  "parameters": {
+    "label": "Its word.",
+    "tone": "What it says.",
+    "style": "Overrides, over `CyberdeckThemeData.tagStyle`."
+  }
+}

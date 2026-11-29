@@ -1,0 +1,8 @@
+{
+  "widget": "CyberdeckTooltip",
+  "parameters": {
+    "message": "Tooltip copy.",
+    "child": "Target widget.",
+    "style": "Overrides, over `CyberdeckThemeData.tagStyle`."
+  }
+}

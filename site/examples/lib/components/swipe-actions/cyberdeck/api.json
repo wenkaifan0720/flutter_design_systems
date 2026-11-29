@@ -1,0 +1,8 @@
+{
+  "widget": "CyberdeckSwipeActions",
+  "parameters": {
+    "child": "Row content.",
+    "startActions": "Actions revealed from the reading start.",
+    "endActions": "Actions revealed from the reading end."
+  }
+}

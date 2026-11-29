@@ -1,0 +1,8 @@
+{
+  "widget": "CyberdeckSkeleton",
+  "parameters": {
+    "width": "Block width; null fills available width.",
+    "height": "Block height in logical pixels.",
+    "style": "Overrides, over `CyberdeckThemeData.cardStyle`."
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "widget": "CyberdeckSplitButton",
+  "parameters": {
+    "label": "Primary action label.",
+    "onPressed": "Called when the primary half is pressed; null disables it.",
+    "actions": "Secondary menu actions opened by the chevron half.",
+    "menuLabel": "Semantic label for the menu button.",
+    "controller": "Optional controller for opening/closing the menu programmatically.",
+    "style": "Overrides, over `CyberdeckThemeData.primaryButtonStyle`."
+  }
+}

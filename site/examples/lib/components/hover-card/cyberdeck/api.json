@@ -1,0 +1,9 @@
+{
+  "widget": "CyberdeckHoverCard",
+  "parameters": {
+    "child": "The trigger widget.",
+    "content": "Preview content shown inside the cut hover panel.",
+    "placement": "Placement relative to `child`.",
+    "style": "Overrides, over `CyberdeckThemeData.menuStyle`."
+  }
+}

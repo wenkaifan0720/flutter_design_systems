@@ -1,0 +1,17 @@
+{
+  "widget": "CyberdeckSlider",
+  "parameters": {
+    "value": "Where the thumb is.",
+    "onChanged": "Called as it moves; null turns the slider off.",
+    "min": "The least value.",
+    "max": "The most.",
+    "divisions": "How many steps it moves in; null for any value.",
+    "semanticLabel": "What a screen reader calls it.",
+    "valueText": "The value as a screen reader says it.",
+    "onChangeStart": "Called when a drag starts.",
+    "onChangeEnd": "Called when a drag ends.",
+    "focusNode": "Its focus node.",
+    "autofocus": "Whether it takes focus when it first appears.",
+    "style": "Overrides, over `CyberdeckThemeData.sliderStyle`."
+  }
+}

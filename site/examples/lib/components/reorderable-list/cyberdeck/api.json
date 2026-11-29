@@ -1,0 +1,9 @@
+{
+  "widget": "CyberdeckReorderableList",
+  "parameters": {
+    "items": "Ordered items.",
+    "onReorder": "Called when an item moves from index `from` to `to`.",
+    "labelOf": "Display text for each item.",
+    "shrinkWrap": "Whether to shrink-wrap to content height."
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "widget": "CyberdeckScaffold",
+  "parameters": {
+    "destinations": "The places.",
+    "selectedIndex": "The current place.",
+    "onDestinationSelected": "Called with the place chosen.",
+    "header": "The side column's header (from 1024): the app's name.",
+    "action": "The main action, over the rail's places and under the side column's header.",
+    "sideFooter": "The side column's foot.",
+    "showNavigation": "Whether a phone's bar stands.",
+    "modeForWidth": "How the places show for the shell's width."
+  }
+}

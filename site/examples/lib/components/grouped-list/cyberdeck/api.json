@@ -1,0 +1,9 @@
+{
+  "widget": "CyberdeckDataFrame",
+  "parameters": {
+    "header": "Optional column header bar (e.g. `CyberdeckListHeader`).",
+    "children": "The list rows inside the frame.",
+    "trailingWidth": "Optional fixed width for the trailing column so dividers align across rows.",
+    "style": "Overrides for fill, edge or corners."
+  }
+}

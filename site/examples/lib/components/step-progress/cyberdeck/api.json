@@ -1,0 +1,7 @@
+{
+  "widget": "CyberdeckStepProgress",
+  "parameters": {
+    "steps": "Ordered steps.",
+    "currentStep": "Zero-based active step index."
+  }
+}

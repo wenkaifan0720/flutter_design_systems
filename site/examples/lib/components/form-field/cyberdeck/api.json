@@ -1,0 +1,11 @@
+{
+  "widget": "CyberdeckFormField",
+  "parameters": {
+    "child": "The wrapped input control.",
+    "labelText": "Label displayed above `child`.",
+    "helperText": "Helper copy displayed below `child`.",
+    "errorText": "Validation error displayed below `child` in danger ink.",
+    "required": "Whether the field is required.",
+    "enabled": "Whether the field is enabled."
+  }
+}

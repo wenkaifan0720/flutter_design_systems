@@ -1,0 +1,16 @@
+{
+  "widget": "CyberdeckInputGroup",
+  "parameters": {
+    "prefix": "Optional leading add-on widget.",
+    "suffix": "Optional trailing add-on widget.",
+    "controller": "Optional editing controller.",
+    "focusNode": "Optional focus node.",
+    "labelText": "Optional label above the group.",
+    "hintText": "Hint text inside the input slot.",
+    "helperText": "Optional helper copy.",
+    "errorText": "Optional error message.",
+    "onChanged": "Called as the text changes.",
+    "enabled": "Whether input is enabled.",
+    "style": "Overrides, over `CyberdeckThemeData.textFieldStyle`."
+  }
+}

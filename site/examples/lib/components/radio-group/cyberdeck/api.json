@@ -1,0 +1,13 @@
+{
+  "widget": "CyberdeckRadioGroup",
+  "parameters": {
+    "options": "The choices.",
+    "groupValue": "The chosen one.",
+    "labelOf": "A choice's words.",
+    "onChanged": "Called with a new choice; null turns the group off.",
+    "isEnabled": "Whether a choice can be chosen.",
+    "direction": "A column of choices, or a row that wraps.",
+    "semanticLabel": "The group's name, for a screen reader.",
+    "style": "Overrides for the radios, over `CyberdeckThemeData.radioStyle`."
+  }
+}

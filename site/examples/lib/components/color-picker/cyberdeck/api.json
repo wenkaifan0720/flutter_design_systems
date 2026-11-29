@@ -1,0 +1,9 @@
+{
+  "widget": "CyberdeckColorPicker",
+  "parameters": {
+    "color": "Initial / controlled color.",
+    "onChanged": "Called as the color changes.",
+    "showAlpha": "Whether to include an alpha channel slider.",
+    "style": "Overrides, over `CyberdeckThemeData.cardStyle`."
+  }
+}

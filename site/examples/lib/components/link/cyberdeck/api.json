@@ -1,0 +1,11 @@
+{
+  "widget": "CyberdeckLink",
+  "parameters": {
+    "label": "Visible link text.",
+    "onPressed": "Called when activated; null disables the link.",
+    "icon": "Optional trailing icon.",
+    "style": "Overrides, over `CyberdeckThemeData.textButtonStyle`.",
+    "focusNode": "Optional focus node.",
+    "autofocus": "Whether to take focus when mounted."
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "widget": "CyberdeckFileUpload",
+  "parameters": {
+    "title": "Primary prompt inside the zone.",
+    "subtitle": "Accepted formats or size limit hint.",
+    "buttonLabel": "Action button label.",
+    "files": "Currently selected file names.",
+    "onPick": "Callback to open a file picker; null disables the zone.",
+    "style": "Overrides, over `CyberdeckThemeData.cardStyle`."
+  }
+}

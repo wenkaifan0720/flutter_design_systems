@@ -1,0 +1,10 @@
+{
+  "widget": "CyberdeckTimePicker",
+  "parameters": {
+    "value": "Current time of day, or null.",
+    "onChanged": "Called when the time updates; null disables input.",
+    "labelText": "Optional label above the field.",
+    "style": "Overrides, over `CyberdeckThemeData.textFieldStyle`.",
+    "alwaysUse24HourFormat": "Overrides 12/24-hour clock display."
+  }
+}

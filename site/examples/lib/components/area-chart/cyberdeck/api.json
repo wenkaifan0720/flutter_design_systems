@@ -1,0 +1,10 @@
+{
+  "widget": "CyberdeckAreaChart",
+  "parameters": {
+    "series": "Series to plot.",
+    "semanticLabel": "Screen-reader summary label.",
+    "height": "Chart canvas height in logical pixels.",
+    "categories": "Optional category labels along the x-axis.",
+    "style": "Overrides, over `CyberdeckThemeData.cardStyle`."
+  }
+}

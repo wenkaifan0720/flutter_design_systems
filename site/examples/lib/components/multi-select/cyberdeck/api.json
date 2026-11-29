@@ -1,0 +1,13 @@
+{
+  "widget": "CyberdeckTagInput",
+  "parameters": {
+    "values": "Selected tag values.",
+    "onChanged": "Called when tags are added or removed.",
+    "options": "Available autocomplete suggestions.",
+    "displayStringForOption": "Formats a tag as text.",
+    "onCreate": "Optional factory for creating new tags from typed text.",
+    "labelText": "Optional field label.",
+    "hintText": "Placeholder text.",
+    "style": "Overrides, over `CyberdeckThemeData.textFieldStyle`."
+  }
+}

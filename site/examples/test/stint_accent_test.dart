@@ -6,6 +6,7 @@ import 'package:brutal_ui/brutal_ui.dart' show BrutalThemeData;
 import 'package:civic_ui/civic_ui.dart' show CivicThemeData;
 import 'package:clay_ui/clay_ui.dart' show ClayThemeData;
 import 'package:comic_ui/comic_ui.dart' show ComicThemeData;
+import 'package:cyberdeck_ui/cyberdeck_ui.dart' show CyberdeckThemeData;
 import 'package:design_system_examples/generated/studies.dart' as studies;
 import 'package:fluent2_design_ui/fluent2_design_ui.dart' show Fluent2ThemeData;
 import 'package:flutter/widgets.dart';
@@ -32,6 +33,7 @@ final named = <String, List<RawNamedPalette>>{
   'civic': CivicThemeData.palettes,
   'clay': ClayThemeData.palettes,
   'comic': ComicThemeData.palettes,
+  'cyberdeck': CyberdeckThemeData.palettes,
   'fluent2': Fluent2ThemeData.palettes,
   'frosted': FrostedThemeData.palettes,
   'gloss': GlossThemeData.palettes,

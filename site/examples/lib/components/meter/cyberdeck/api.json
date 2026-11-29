@@ -1,0 +1,11 @@
+{
+  "widget": "CyberdeckMeter",
+  "parameters": {
+    "value": "Current meter level from 0 to 1.",
+    "label": "Optional condensed label above the bar.",
+    "valueText": "Optional right-aligned mono readout; defaults to percentage.",
+    "warningAt": "Threshold above which the gauge turns to `CyberdeckColors.warning`.",
+    "dangerAt": "Threshold above which the gauge turns to `CyberdeckColors.danger`.",
+    "style": "Overrides, over `CyberdeckThemeData.progressStyle`."
+  }
+}

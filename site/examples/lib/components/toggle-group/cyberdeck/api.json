@@ -1,0 +1,14 @@
+{
+  "widget": "CyberdeckToggleGroup",
+  "parameters": {
+    "options": "The toggleable values, in display order.",
+    "selected": "The currently selected values.",
+    "onSelectionChanged": "Called with the updated selection; null disables the group.",
+    "labelOf": "Text label for each option; defaults to `value.toString()`.",
+    "iconOf": "Optional leading icon for each option.",
+    "multiSelectionEnabled": "Whether multiple options may be selected at once.",
+    "emptySelectionAllowed": "Whether all options may be deselected.",
+    "semanticLabel": "Semantic group name for screen readers.",
+    "style": "Overrides, over `CyberdeckThemeData.segmentedButtonStyle`."
+  }
+}

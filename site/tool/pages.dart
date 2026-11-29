@@ -213,10 +213,12 @@ void renderDirectories() {
   }
 }
 
-/// A look's palettes, corners and sheets, as its README gives them: the six
-/// palette names and the corner sentence from looks.json (a test holds the
-/// names to the package's), the README's first Dart block that sets a
-/// `shapeScheme`, and a line where the look's bottom sheet stands on the
+/// A look's palettes, corners, effects and sheets, as its README gives them:
+/// the six palette names and the corner sentence from looks.json (a test
+/// holds the names to the package's), the README's first Dart block that sets
+/// a `shapeScheme` (or else the first under its Corners heading), the effects
+/// sentence and the README's first block that sets `effects:` where the look
+/// has effects to tune, and a line where the look's bottom sheet stands on the
 /// shell's bar. Empty for the reference libraries.
 String lookFacts(String id, Json look) {
   final palettes = (look['palettes'] as List?)?.cast<String>();
@@ -224,8 +226,15 @@ String lookFacts(String id, Json look) {
   final name = escape(look['name']);
   final theme = look['theme'] as String;
   final code = shapeBlock(look['package'] as String);
+  final effects = look['effects'] as String?;
+  final effectsCode = effects == null
+      ? null
+      : readmeBlock(look['package'] as String, (b) => b.contains('effects:'), 30);
+  final sheetNote = look['sheetNote'] is String
+      ? ' ${escape(look['sheetNote'])}'
+      : '';
   final sheet = look['sheetOnBar'] == true
-      ? '<h3>Sheets on the bar</h3><p>On ui_core 0.8.7 or later, a bottom sheet opened over the app shell’s places stands on the shell’s bar: the bar stays in view under the barrier, and a tap on it closes the sheet. A full-screen sheet and a dialog still cover the whole screen. <a href="../../bottom-sheet/$id/">Bottom sheet in $name</a></p>'
+      ? '<h3>Sheets on the bar</h3><p>On ui_core 0.8.8 or later, a bottom sheet opened over the app shell’s places stands on the shell’s bar: the bar stays in view under the barrier, and a tap on it closes the sheet. A page’s footer stays under the sheet, and a full-screen sheet and a dialog still cover the whole screen.$sheetNote <a href="../../bottom-sheet/$id/">Bottom sheet in $name</a></p>'
       : '';
   return '''
 <section class="look-facts" id="theme"><h2>Theme</h2>
@@ -233,26 +242,45 @@ String lookFacts(String id, Json look) {
   <p>Six palettes, each by day and by night: <code>$theme.palettes</code>, each a <code>RawNamedPalette</code> with an id to store and a label to show. <code>$theme.preset(id, brightness)</code> builds a stored id’s theme again.</p>
   <ul class="palette-names">${palettes.map((p) => '<li>${escape(p)}</li>').join()}</ul>
   <h3>Corners</h3>
-  ${html(look['corners'] as String)}${code == null ? '' : '<pre tabindex="0" aria-label="$name corners"><code>${highlight.parse(code, language: 'dart').toHtml()}</code></pre>'}
+  ${html(look['corners'] as String)}${code == null ? '' : '<pre tabindex="0" aria-label="$name corners"><code>${highlight.parse(code, language: 'dart').toHtml()}</code></pre>'}${effects == null ? '' : '\n  <h3>Effects</h3>\n  ${html(effects)}${effectsCode == null ? '' : '<pre tabindex="0" aria-label="$name effects"><code>${highlight.parse(effectsCode, language: 'dart').toHtml()}</code></pre>'}'}
   $sheet
 </section>''';
 }
 
-/// The README's first Dart block that sets a `shapeScheme`, at most 20 lines.
-String? shapeBlock(String package) {
+/// The README's first Dart block that sets a `shapeScheme`, or else the first
+/// under its Corners heading, at most 20 lines.
+String? shapeBlock(String package) =>
+    readmeBlock(package, (block) => block.contains('shapeScheme:'), 20) ??
+    readmeBlock(package, (_) => true, 20, section: 'Corners');
+
+/// The first Dart block of [package]'s README that [matches], at most
+/// [lines] lines; within the `## [section]` heading when one is named.
+String? readmeBlock(
+  String package,
+  bool Function(String block) matches,
+  int lines, {
+  String? section,
+}) {
   final root = packageRoots[package];
   if (root == null) return null;
   final readme = File.fromUri(root.resolve('README.md'));
   if (!readme.existsSync()) return null;
+  var text = readme.readAsStringSync();
+  if (section != null) {
+    final start = RegExp('^## ${RegExp.escape(section)}\\b', multiLine: true)
+        .firstMatch(text);
+    if (start == null) return null;
+    text = text.substring(start.end);
+    final end = RegExp(r'^## ', multiLine: true).firstMatch(text);
+    if (end != null) text = text.substring(0, end.start);
+  }
   for (final match in RegExp(
     r'^```dart\n(.*?)^```',
     multiLine: true,
     dotAll: true,
-  ).allMatches(readme.readAsStringSync())) {
+  ).allMatches(text)) {
     final block = match.group(1)!.trimRight();
-    if (block.contains('shapeScheme:') && block.split('\n').length <= 20) {
-      return block;
-    }
+    if (matches(block) && block.split('\n').length <= lines) return block;
   }
   return null;
 }

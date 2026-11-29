@@ -1,0 +1,10 @@
+{
+  "widget": "CyberdeckAvatar",
+  "parameters": {
+    "initials": "Short 1–2 letter initials.",
+    "child": "Optional custom image or glyph child.",
+    "size": "Outer square size.",
+    "semanticLabel": "Screen-reader label.",
+    "style": "Overrides, over `CyberdeckThemeData.tagStyle`."
+  }
+}

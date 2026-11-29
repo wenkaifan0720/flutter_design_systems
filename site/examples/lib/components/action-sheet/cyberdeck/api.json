@@ -1,0 +1,8 @@
+{
+  "widget": "showCyberdeckActionSheet",
+  "parameters": {
+    "context": "The context the sheet opens over.",
+    "title": "Names the item or set of actions.",
+    "actions": "The choices in reading order: `CyberdeckActionSheetItem`s, a loss marked `isDestructive`."
+  }
+}

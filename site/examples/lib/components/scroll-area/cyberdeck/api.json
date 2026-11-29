@@ -1,0 +1,8 @@
+{
+  "widget": "CyberdeckScrollArea",
+  "parameters": {
+    "child": "Scrollable content.",
+    "controller": "Optional external scroll controller.",
+    "visibility": "Scrollbar visibility policy."
+  }
+}

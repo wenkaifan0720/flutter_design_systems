@@ -1,0 +1,10 @@
+{
+  "widget": "CyberdeckWheelPicker",
+  "parameters": {
+    "items": "Display labels for each wheel row.",
+    "selectedIndex": "Currently selected index.",
+    "onChanged": "Called when the selection settles; null disables interaction.",
+    "semanticLabel": "Screen-reader name.",
+    "style": "Overrides, over `CyberdeckThemeData.cardStyle`."
+  }
+}

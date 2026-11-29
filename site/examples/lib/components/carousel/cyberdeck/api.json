@@ -1,0 +1,9 @@
+{
+  "widget": "CyberdeckCarousel",
+  "parameters": {
+    "itemCount": "Number of slides.",
+    "itemBuilder": "Builds each slide.",
+    "height": "Viewport height.",
+    "semanticLabel": "Screen-reader label."
+  }
+}

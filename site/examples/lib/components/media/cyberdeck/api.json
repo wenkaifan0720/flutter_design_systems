@@ -1,0 +1,11 @@
+{
+  "widget": "CyberdeckMedia",
+  "parameters": {
+    "alt": "Accessible description and fallback caption.",
+    "slotId": "Optional ui_core media slot identifier.",
+    "image": "Optional explicit image widget.",
+    "aspectRatio": "Frame aspect ratio.",
+    "fit": "Image fit inside the cut frame.",
+    "style": "Overrides, over `CyberdeckThemeData.cardStyle`."
+  }
+}

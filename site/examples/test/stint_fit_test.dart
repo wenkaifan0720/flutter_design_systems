@@ -63,9 +63,13 @@ void main() {
         )) {
           return;
         }
-        // Terminal's chips set their mark before the name ([x] Planning).
+        // Terminal's chips set their mark before the name ([x] Planning);
+        // Cyberdeck sets a chip's label in capitals (PLANNING).
         final first = find.textContaining(
-          w.labelName(Label.values.first),
+          RegExp(
+            RegExp.escape(w.labelName(Label.values.first)),
+            caseSensitive: false,
+          ),
           findRichText: true,
         );
         expect(first, findsWidgets, reason: 'no label chips');

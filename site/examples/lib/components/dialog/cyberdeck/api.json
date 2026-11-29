@@ -1,0 +1,10 @@
+{
+  "widget": "CyberdeckDialog",
+  "parameters": {
+    "title": "What the dialog asks or says.",
+    "content": "More: a sentence, a field.",
+    "actions": "Its buttons, the main one last.",
+    "isDestructive": "Whether it confirms a loss: the hazard band and the line in the danger ink.",
+    "style": "Overrides, over `CyberdeckThemeData.dialogStyle`."
+  }
+}

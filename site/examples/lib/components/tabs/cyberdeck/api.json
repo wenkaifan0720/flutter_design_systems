@@ -1,0 +1,10 @@
+{
+  "widget": "CyberdeckTabBar",
+  "parameters": {
+    "tabs": "The tabs' names.",
+    "selectedIndex": "The chosen tab.",
+    "onChanged": "Called with the tab chosen; null turns the tabs off.",
+    "semanticLabel": "The tab bar's name, for a screen reader.",
+    "style": "Overrides, over `CyberdeckThemeData.tabBarStyle`."
+  }
+}

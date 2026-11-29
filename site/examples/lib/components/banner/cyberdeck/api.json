@@ -1,0 +1,11 @@
+{
+  "widget": "CyberdeckBanner",
+  "parameters": {
+    "message": "Body text explaining the status.",
+    "title": "Short heading above `message`.",
+    "tone": "Semantic status tone.",
+    "action": "Optional inline action control.",
+    "onDismiss": "Called when the close button is pressed; null omits the button.",
+    "style": "Overrides, over `CyberdeckThemeData.cardStyle`."
+  }
+}

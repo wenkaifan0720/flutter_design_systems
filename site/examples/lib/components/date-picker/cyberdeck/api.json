@@ -1,0 +1,13 @@
+{
+  "widget": "CyberdeckDatePicker",
+  "parameters": {
+    "value": "Currently chosen date, or null.",
+    "onChanged": "Called when a date is chosen; null disables the picker.",
+    "firstDate": "Earliest selectable date.",
+    "lastDate": "Latest selectable date.",
+    "labelText": "Optional label above the field.",
+    "hintText": "Placeholder text when `value` is null.",
+    "errorText": "Optional validation error message.",
+    "style": "Overrides, over `CyberdeckThemeData.selectStyle`."
+  }
+}

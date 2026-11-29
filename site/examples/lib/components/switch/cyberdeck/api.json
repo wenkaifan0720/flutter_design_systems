@@ -1,0 +1,11 @@
+{
+  "widget": "CyberdeckSwitch",
+  "parameters": {
+    "value": "Whether it is on.",
+    "onChanged": "Called with the new value; null turns it off.",
+    "semanticLabel": "What a screen reader calls it.",
+    "style": "Overrides, over `CyberdeckThemeData.switchStyle`.",
+    "focusNode": "Its focus node.",
+    "autofocus": "Whether it takes focus when it first appears."
+  }
+}

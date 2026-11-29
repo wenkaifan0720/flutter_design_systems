@@ -1,0 +1,10 @@
+{
+  "widget": "CyberdeckSparkline",
+  "parameters": {
+    "values": "Sequential numeric values.",
+    "semanticLabel": "Screen-reader summary label.",
+    "width": "Width in logical pixels.",
+    "height": "Height in logical pixels.",
+    "color": "Optional stroke color override."
+  }
+}

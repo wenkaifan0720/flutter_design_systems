@@ -1,0 +1,10 @@
+{
+  "widget": "CyberdeckDataTable",
+  "parameters": {
+    "controller": "Table state controller (rows, sort, filter, pagination, selection).",
+    "cellBuilder": "Builds the cell for a row and a column.",
+    "selectable": "Whether rows show selection checkboxes.",
+    "onActivate": "Called when a row is activated.",
+    "style": "Overrides, over `CyberdeckThemeData.cardStyle`."
+  }
+}

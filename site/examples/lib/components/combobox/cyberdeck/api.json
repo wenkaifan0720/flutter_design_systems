@@ -1,0 +1,12 @@
+{
+  "widget": "CyberdeckCombobox",
+  "parameters": {
+    "options": "Candidate options.",
+    "onSelected": "Called when an option is chosen.",
+    "value": "Current selected value.",
+    "displayStringForOption": "Formats an option as display text.",
+    "labelText": "Optional label above the field.",
+    "hintText": "Placeholder hint.",
+    "style": "Overrides, over `CyberdeckThemeData.textFieldStyle`."
+  }
+}

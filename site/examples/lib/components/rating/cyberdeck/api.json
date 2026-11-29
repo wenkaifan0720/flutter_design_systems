@@ -1,0 +1,12 @@
+{
+  "widget": "CyberdeckRating",
+  "parameters": {
+    "value": "Current rating value.",
+    "onChanged": "Called when the rating changes; null disables interaction.",
+    "itemCount": "Total number of diamond marks.",
+    "allowHalf": "Whether half-step ratings are allowed.",
+    "readOnly": "Whether the control is display-only.",
+    "semanticLabel": "Screen-reader label."
+  },
+  "keyboardNote": "Read the score out of five below the stars."
+}

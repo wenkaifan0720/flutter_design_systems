@@ -1,0 +1,9 @@
+{
+  "widget": "CyberdeckTreeView",
+  "parameters": {
+    "controller": "Tree hierarchy, expansion, and selection controller.",
+    "labelOf": "Formats a node's display label.",
+    "onActivate": "Called when a node is activated.",
+    "semanticLabel": "Screen-reader label."
+  }
+}

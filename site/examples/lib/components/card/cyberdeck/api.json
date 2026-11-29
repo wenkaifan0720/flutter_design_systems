@@ -1,0 +1,10 @@
+{
+  "widget": "CyberdeckCard",
+  "parameters": {
+    "child": "What the card holds.",
+    "hero": "Whether it is the screen's lead panel.",
+    "onTap": "Called when the card is pressed; null for a card that is not a button.",
+    "semanticLabel": "What a screen reader calls the card, when it is a button.",
+    "style": "Overrides, over `CyberdeckThemeData.cardStyle`."
+  }
+}

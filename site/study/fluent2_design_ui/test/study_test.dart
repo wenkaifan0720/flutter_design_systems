@@ -86,12 +86,11 @@ void main() {
             compact: arabic,
           ),
         );
-        Finder button(String label) => find.descendant(
-          of: find.byWidgetPredicate(
-            (widget) =>
-                widget is RawTooltip && widget.semanticsTooltip == label,
-          ),
-          matching: find.byType(Fluent2IconButton),
+        // Fluent 2 0.9.1 leaves a tooltip that repeats its key's name out of
+        // the semantics, so the key is found by its own name.
+        Finder button(String label) => find.byWidgetPredicate(
+          (widget) =>
+              widget is Fluent2IconButton && widget.semanticLabel == label,
         );
         final previous = button(words.previousWeek),
             next = button(words.nextWeek);

@@ -9,7 +9,7 @@ class SetDueDate extends StatefulWidget {
 }
 
 class _SetDueDateState extends State<SetDueDate> {
-  var due = DateTime(2026, 11, 12);
+  DateTime? due = DateTime(2026, 11, 12);
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
@@ -27,9 +27,11 @@ class _SetDueDateState extends State<SetDueDate> {
             currentDate: DateTime(2026, 11, 12),
           ),
           const SizedBox(height: 12),
-          Text(
-            'Due: ${MaterialLocalizations.of(context).formatCompactDate(due)}',
-          ),
+          Text(switch (due) {
+            final due? =>
+              'Due: ${MaterialLocalizations.of(context).formatCompactDate(due)}',
+            null => 'No due date',
+          }),
         ],
       ),
     ),

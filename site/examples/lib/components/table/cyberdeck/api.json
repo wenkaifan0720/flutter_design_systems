@@ -1,0 +1,8 @@
+{
+  "widget": "CyberdeckTable",
+  "parameters": {
+    "columns": "Column header labels.",
+    "rows": "Row cell strings matching `columns`.",
+    "style": "Overrides, over `CyberdeckThemeData.cardStyle`."
+  }
+}

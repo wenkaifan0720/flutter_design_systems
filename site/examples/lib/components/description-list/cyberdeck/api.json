@@ -1,0 +1,7 @@
+{
+  "widget": "CyberdeckDescriptionList",
+  "parameters": {
+    "entries": "Ordered key-value rows.",
+    "style": "Overrides, over `CyberdeckThemeData.cardStyle`."
+  }
+}

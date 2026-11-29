@@ -1,0 +1,8 @@
+{
+  "widget": "CyberdeckPagination",
+  "parameters": {
+    "page": "Current 1-based page number.",
+    "pageCount": "Total number of pages.",
+    "onPageChanged": "Called with the newly selected 1-based page."
+  }
+}

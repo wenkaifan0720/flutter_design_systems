@@ -1,0 +1,13 @@
+{
+  "widget": "CyberdeckRangeSlider",
+  "parameters": {
+    "values": "Current start and end values.",
+    "onChanged": "Called as either thumb moves; null disables the range slider.",
+    "min": "Minimum bound.",
+    "max": "Maximum bound.",
+    "divisions": "Optional discrete step count.",
+    "startLabel": "Semantic label for the start thumb.",
+    "endLabel": "Semantic label for the end thumb.",
+    "style": "Overrides, over `CyberdeckThemeData.sliderStyle`."
+  }
+}

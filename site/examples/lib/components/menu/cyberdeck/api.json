@@ -1,0 +1,12 @@
+{
+  "widget": "CyberdeckMenu",
+  "parameters": {
+    "items": "Menu entries.",
+    "anchorBuilder": "Builds the button or widget that toggles the menu.",
+    "controller": "Optional controller.",
+    "placement": "Placement relative to the anchor.",
+    "semanticLabel": "Semantic label for the popup menu.",
+    "style": "Overrides, over `CyberdeckThemeData.menuStyle`."
+  },
+  "keyboardNote": "Arrow to Date and press Enter to choose it."
+}

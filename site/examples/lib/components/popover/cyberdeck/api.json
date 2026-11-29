@@ -1,0 +1,11 @@
+{
+  "widget": "CyberdeckPopover",
+  "parameters": {
+    "anchorBuilder": "Builds the anchor widget that opens the popover.",
+    "overlayBuilder": "Builds the content inside the cut popover panel.",
+    "controller": "Optional controller to open or close programmatically.",
+    "placement": "Placement relative to the anchor.",
+    "semanticLabel": "Semantic name for the popover surface.",
+    "style": "Overrides, over `CyberdeckThemeData.menuStyle`."
+  }
+}

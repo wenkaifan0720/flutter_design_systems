@@ -1,0 +1,14 @@
+{
+  "widget": "CyberdeckCalendar",
+  "parameters": {
+    "firstDate": "Earliest selectable date.",
+    "lastDate": "Latest selectable date.",
+    "selectedDate": "Initially selected single date.",
+    "selectedRange": "Initially selected date range (when `mode` is `RawCalendarMode.range`).",
+    "mode": "Selection mode (`single`, `range`, or `multi`).",
+    "controller": "Optional external calendar controller.",
+    "onChanged": "Called when a single day is selected.",
+    "onRangeChanged": "Called when the selected range updates.",
+    "style": "Overrides, over `CyberdeckThemeData.cardStyle`."
+  }
+}

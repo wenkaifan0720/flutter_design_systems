@@ -1,0 +1,12 @@
+{
+  "widget": "CyberdeckSelect",
+  "parameters": {
+    "items": "Available options.",
+    "value": "Currently selected value, or null for none.",
+    "onChanged": "Called when an option is picked; null disables the select.",
+    "labelText": "Optional label above the select box.",
+    "hintText": "Placeholder text when `value` is null.",
+    "errorText": "Optional validation error message.",
+    "style": "Overrides, over `CyberdeckThemeData.selectStyle`."
+  }
+}

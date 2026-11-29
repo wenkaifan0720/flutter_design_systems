@@ -1,0 +1,13 @@
+{
+  "widget": "CyberdeckDonutChart",
+  "parameters": {
+    "slices": "Data slices.",
+    "semanticLabel": "Screen-reader summary label.",
+    "size": "Outer chart square dimension.",
+    "holeRadius": "Inner hole radius fraction (`0` for solid pie, `0.56` default donut).",
+    "centerLabel": "Optional center mono readout; defaults to the total value.",
+    "showLegend": "Whether to show the slice legend alongside the donut.",
+    "style": "Overrides, over `CyberdeckThemeData.cardStyle`."
+  },
+  "keyboardNote": "Read each category’s amount in the chart summary."
+}

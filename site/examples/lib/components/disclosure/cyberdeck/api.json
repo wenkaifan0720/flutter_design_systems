@@ -1,0 +1,9 @@
+{
+  "widget": "CyberdeckDisclosure",
+  "parameters": {
+    "title": "Header label.",
+    "child": "Body revealed while expanded.",
+    "initiallyExpanded": "Whether the disclosure starts open.",
+    "style": "Overrides, over `CyberdeckThemeData.cardStyle`."
+  }
+}

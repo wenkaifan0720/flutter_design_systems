@@ -1,0 +1,9 @@
+{
+  "widget": "CyberdeckButtonGroup",
+  "parameters": {
+    "children": "The action controls in the group.",
+    "spacing": "Horizontal and vertical gap between controls.",
+    "framed": "Whether to wrap the strip in a flat cut tray.",
+    "style": "Overrides for the optional tray, over `CyberdeckThemeData.cardStyle`."
+  }
+}

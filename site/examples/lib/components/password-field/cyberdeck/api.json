@@ -1,0 +1,17 @@
+{
+  "widget": "CyberdeckPasswordField",
+  "parameters": {
+    "controller": "Text controller.",
+    "revealController": "Optional reveal state controller.",
+    "focusNode": "Optional focus node.",
+    "labelText": "Field label.",
+    "hintText": "Placeholder hint.",
+    "helperText": "Optional helper copy.",
+    "errorText": "Optional validation error message.",
+    "onChanged": "Called when text changes.",
+    "onSubmitted": "Called when submitted.",
+    "enabled": "Whether input is enabled.",
+    "autofocus": "Whether to take focus immediately.",
+    "style": "Overrides, over `CyberdeckThemeData.textFieldStyle`."
+  }
+}

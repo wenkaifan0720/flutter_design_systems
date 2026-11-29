@@ -1,0 +1,9 @@
+{
+  "widget": "CyberdeckSectionHeader",
+  "parameters": {
+    "title": "The section's name.",
+    "index": "Optional short index or code (`01`, `02`, `SEC-A`) in a contrasting block.",
+    "trailing": "An action at the rule's end.",
+    "style": "Overrides, over `CyberdeckThemeData.sectionHeaderStyle`."
+  }
+}

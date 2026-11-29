@@ -85,6 +85,25 @@
     "corners": "Comic is square unless an app rounds it: `shapeScheme` sets the corners, the ink's weight and the print's depth, each held to Comic's band. Start from `comicShapeScheme`, Comic's own. A part takes its own corners from its style's `corners`, none to large at each.",
     "sheetOnBar": true
   },
+  "cyberdeck": {
+    "name": "Cyberdeck",
+    "package": "cyberdeck_ui",
+    "swatch": "#cdbd00",
+    "fontLoader": "cyberdeckLoadFonts",
+    "theme": "CyberdeckThemeData",
+    "palettes": [
+      "Acid",
+      "Ice",
+      "Magenta",
+      "Toxic",
+      "Amber",
+      "Flare"
+    ],
+    "corners": "Each part starts from its own symmetric 45° bevel step on `CyberdeckThemeData.shapeScheme`. A style's `corners` takes a step per corner through ui_core's `RawCorners` (`cornerFreedom: perCorner`, steps `none` to `extraLarge`; `full` clamps to `extraLarge`), start and end mirrored in RTL. Keep overrides vertically symmetric. An explicit corner border in `style.shape` takes precedence; the radio keeps its diamond.",
+    "effects": "Every decorative HUD layer (the grid, frame brackets, bus traces, hazard stripes, ruler ticks, section indices and boxed readouts) is set by `CyberdeckEffects` on `CyberdeckThemeData.effects`, or by `CyberdeckHost(effects:)`. Three presets turn the chrome down: `CyberdeckEffects.full` (the default), `.quiet` and `.plain`. None turns off the look's core (the 45° cuts, condensed capitals, inverted selection and keyboard focus pips) or breaks a contrast, touch-target or RTL rule; `copyWith` tunes one layer at a time.",
+    "sheetOnBar": true,
+    "sheetNote": "Cyberdeck’s sheet stands on the bar on phones; from 600 px wide it opens as a dialog in the middle of the window."
+  },
   "fluent2": {
     "name": "Fluent 2",
     "package": "fluent2_design_ui",
@@ -99,7 +118,7 @@
       "Berry",
       "Flint"
     ],
-    "corners": "`shapeScheme` holds Fluent's radius tokens, 2, 4, 6, 8 and 12, which the parts take as a Fluent theme's components do; `Fluent2ThemeData.shapeLimits` holds each to a band where it still reads as Fluent.",
+    "corners": "`shapeScheme` holds Fluent's radius tokens, 2, 4, 6, 8 and 12, which the parts take as a Fluent theme's components do; `Fluent2ThemeData.shapeLimits` holds each to a band where it still reads as Fluent. A part takes its own corners from its style's `corners`, a step per corner, start and end as the part reads, each drawn in the theme's radius and held to its band; a style's `shape` wins over its `corners`.",
     "sheetOnBar": true
   },
   "frosted": {
@@ -116,7 +135,7 @@
       "Jade",
       "Copper"
     ],
-    "corners": "`shapeScheme` is the corner scale, held to Frosted's bands. A round corner is drawn at its radius; a superellipse, a bevel or any other is cut to its outline, fill, edge, glass and focus alike.",
+    "corners": "`shapeScheme` is the corner scale, held to Frosted's bands. A round corner is drawn at its radius; a superellipse, a bevel or any other is cut to its outline, fill, edge, glass and focus alike. A style's `corners` names a step per corner (ui_core's `RawCorners`), start and end mirroring right to left; a corner left out keeps the part's own, a part of several pieces takes them on its outer corners, and a style's `shape` wins over them. The ink button keeps its pill and a bead stays round.",
     "sheetOnBar": true
   },
   "gloss": {
@@ -133,7 +152,7 @@
       "Rose",
       "Teal"
     ],
-    "corners": "`shapeScheme` holds Gloss's five corner steps, round fillets of 7, 12, 16, 18 and 24, which the parts take by size. A change of corners eases across with the theme.",
+    "corners": "`shapeScheme` holds Gloss's five corner steps, round fillets of 7, 12, 16, 18 and 24, which the parts take by size; `GlossThemeData.shapeLimits` holds each to a band where it still reads as moulded porcelain, round only. Keys, beads, switches and chips stay pills. A change of corners eases across with the theme.",
     "sheetOnBar": true
   },
   "keycap": {
@@ -167,7 +186,7 @@
       "Carbon",
       "Prussian"
     ],
-    "corners": "Ledger's corner steps are 3, 6, 6, 6 and 12, and what the hand holds (a button, a chip, a field, a search) is round at any height. Each step moves within a band where Ledger still reads as paper (`LedgerThemeData.shapeLimits`).",
+    "corners": "Ledger's corner steps are 3, 6, 6, 6 and 12, and what the hand holds (a button, a chip, a field, a search) is round at any height. Each step moves within a band where Ledger still reads as paper (`LedgerThemeData.shapeLimits`). A part takes its own corners from its style's `corners`, a step at each, start and end as the text reads; a style's `shape` still wins over `corners`.",
     "sheetOnBar": true
   },
   "material_expressive": {
@@ -201,7 +220,7 @@
       "Lagoon",
       "Berry"
     ],
-    "corners": "`shapeScheme` holds the corners every part reads (4, 8, 10, 14 and 18 by default), each step held to Minimal's band. `MinimalShapes(radius: r).scheme` sets every step from one radius.",
+    "corners": "`shapeScheme` holds the corners every part reads (4, 8, 10, 14 and 18 by default), each step held to Minimal's band. `MinimalShapes(radius: r).scheme` sets every step from one radius. A part takes its own corners from its style's `corners`, a step per corner, start and end as the part reads.",
     "sheetOnBar": true
   },
   "neumorphism": {
@@ -218,7 +237,7 @@
       "Tyrian",
       "Capri"
     ],
-    "corners": "`shapeScheme` sets the corners and the depth. No corner is sharp: the smallest is 6, and a face inside another follows the outer corner.",
+    "corners": "`shapeScheme` sets the corners and the depth. No corner is sharp: the smallest is 6, and a face inside another follows the outer corner. A style's `corners` takes one part's corners by step, start and end following the reading direction, each held to the look's bands (a square corner to the least, 6); a circle stays a circle, and a style's `shape` wins over its `corners`.",
     "sheetOnBar": true
   },
   "retro_desktop": {

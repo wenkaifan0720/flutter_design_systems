@@ -1,0 +1,14 @@
+{
+  "widget": "CyberdeckNumberField",
+  "parameters": {
+    "value": "Current numeric value.",
+    "onChanged": "Called with the updated number; null disables the field.",
+    "min": "Optional lower bound.",
+    "max": "Optional upper bound.",
+    "step": "Step delta per button press or arrow key.",
+    "fractionDigits": "Decimal digits to display.",
+    "labelText": "Optional label above the stepper.",
+    "semanticLabel": "Screen-reader label.",
+    "style": "Overrides, over `CyberdeckThemeData.textFieldStyle`."
+  }
+}

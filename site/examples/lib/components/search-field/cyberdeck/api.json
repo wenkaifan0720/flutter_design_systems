@@ -1,0 +1,14 @@
+{
+  "widget": "CyberdeckSearchField",
+  "parameters": {
+    "controller": "Optional external editing controller.",
+    "focusNode": "Optional external focus node.",
+    "labelText": "Optional label above the field.",
+    "hintText": "Placeholder text; defaults to localized search hint.",
+    "onChanged": "Called as the query changes.",
+    "onSubmitted": "Called when the user submits.",
+    "enabled": "Whether input is enabled.",
+    "autofocus": "Whether to take focus immediately.",
+    "style": "Overrides, over `CyberdeckThemeData.textFieldStyle`."
+  }
+}

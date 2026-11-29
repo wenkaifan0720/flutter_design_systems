@@ -1,0 +1,9 @@
+{
+  "widget": "CyberdeckProgressBar",
+  "parameters": {
+    "value": "How much is done, from 0 to 1.",
+    "semanticLabel": "What a screen reader calls it.",
+    "color": "The done segments' ink, in place of the fill ink (a status's).",
+    "style": "Overrides, over `CyberdeckThemeData.progressStyle`."
+  }
+}

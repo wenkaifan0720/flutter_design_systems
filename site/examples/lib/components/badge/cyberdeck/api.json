@@ -1,0 +1,9 @@
+{
+  "widget": "CyberdeckBadge",
+  "parameters": {
+    "count": "Numeric count to display.",
+    "label": "Optional custom short text overriding `count`.",
+    "tone": "Semantic color tone.",
+    "style": "Overrides, over `CyberdeckThemeData.tagStyle`."
+  }
+}

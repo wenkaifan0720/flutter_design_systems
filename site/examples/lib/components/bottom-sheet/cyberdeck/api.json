@@ -1,0 +1,14 @@
+{
+  "widget": "showCyberdeckBottomSheet",
+  "parameters": {
+    "context": "The context the sheet opens over.",
+    "builder": "Builds the content inside the sheet.",
+    "title": "Heading at the top of the panel, in capitals.",
+    "footer": "Keys along the sheet’s foot, the main one last.",
+    "barrierDismissible": "Whether a tap on the scrim closes the sheet.",
+    "snapSizes": "Heights the sheet rests at, as shares of the screen.",
+    "initialSize": "The share of the screen the sheet opens at.",
+    "sheetController": "Opens, moves and closes the sheet from code.",
+    "enableDrag": "Whether the sheet follows a drag."
+  }
+}

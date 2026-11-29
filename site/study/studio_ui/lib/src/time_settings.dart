@@ -350,7 +350,8 @@ class _TimeEntryState extends State<_TimeEntry> {
               firstDate: DateTime(2020),
               lastDate: DateTime(2040, 12, 31),
               currentDate: studyToday,
-              onChanged: (day) => d.update(() => d.date = calendarDay(day)),
+              clearable: false,
+              onChanged: (day) => d.update(() => d.date = calendarDay(day!)),
             ),
           StudioDisplay(
             padding: EdgeInsets.zero,

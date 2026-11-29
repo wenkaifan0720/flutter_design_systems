@@ -1,0 +1,10 @@
+{
+  "widget": "CyberdeckEmptyState",
+  "parameters": {
+    "title": "Short heading.",
+    "message": "Supporting explanation.",
+    "icon": "Schematic icon above the title.",
+    "action": "Optional call-to-action button.",
+    "style": "Overrides, over `CyberdeckThemeData.cardStyle`."
+  }
+}
