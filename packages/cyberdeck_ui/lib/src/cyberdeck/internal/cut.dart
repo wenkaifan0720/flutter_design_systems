@@ -226,7 +226,8 @@ class DeckPipSpec {
 
 /// Picks the ink where a row's mark falls on its face, including a selection.
 Color deckFocusOnFace(CyberdeckColors colors, Color fill) {
-  if (fill.a == 0) return colors.focus;
+  final focus = deckFocusInk(colors);
+  if (fill.a == 0) return focus;
   final grounds = [
     Color.alphaBlend(fill, colors.ground),
     Color.alphaBlend(fill, colors.surface),
@@ -234,10 +235,27 @@ Color deckFocusOnFace(CyberdeckColors colors, Color fill) {
   ];
   bool holds(Color ink) =>
       grounds.every((ground) => cyberdeckContrast(ink, ground) >= 3);
-  if (holds(colors.focus)) return colors.focus;
+  if (holds(focus)) return focus;
   if (holds(colors.onFill)) return colors.onFill;
   const black = Color(0xFF000000);
   return holds(black) ? black : const Color(0xFFFFFFFF);
+}
+
+/// Whether the parts below stand on a block of the fill ink (a chosen row's
+/// action): a plain icon button there takes the ink on the fill.
+class DeckOnFill extends InheritedWidget {
+  /// [child] on the fill ink while [on].
+  const DeckOnFill({super.key, required this.on, required super.child});
+
+  /// Whether it stands on the fill ink.
+  final bool on;
+
+  /// Whether the parts at [context] stand on the fill ink.
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<DeckOnFill>()?.on ?? false;
+
+  @override
+  bool updateShouldNotify(DeckOnFill oldWidget) => on != oldWidget.on;
 }
 
 /// The pips round [child]: the cut corners filled solid in [color], a gap
@@ -303,11 +321,18 @@ class _DeckPipsState extends State<DeckPips>
     super.dispose();
   }
 
+  // The focus ink as the pips wear it: an ink of their own where the focus
+  // ink is the one controls' corners carry at rest.
+  Color _ink(BuildContext context) {
+    final colors = CyberdeckTheme.of(context).colors;
+    return widget.color == colors.focus ? deckFocusInk(colors) : widget.color;
+  }
+
   @override
   Widget build(BuildContext context) => CustomPaint(
     foregroundPainter: _PipPainter(
       t: _t,
-      color: widget.color,
+      color: _ink(context),
       onFaceColor: widget.onFaceColor,
       border: widget.border,
       spec: widget.spec,
@@ -639,6 +664,33 @@ DeckButtonFace deckButtonFace(
 Color deckRailColor(CyberdeckColors colors, {bool destructive = false}) {
   if (destructive) return colors.danger;
   return colors.line == colors.fill ? colors.focus : colors.line;
+}
+
+/// The keyboard focus pips' ink: [CyberdeckColors.focus], unless that is the
+/// ink controls' cut corners carry at rest ([deckRailColor], the line ink by
+/// night) or near it, when the pips take the words' ink, or where that is
+/// near it too (Ice and Amber by night, their locks already white or bone)
+/// the line's ink for words ([CyberdeckColors.lineInk]): the first that
+/// stands apart from the rest ink and reads 3:1 on the ground. Focus never
+/// reads as a field, a checkbox or a switch at rest.
+Color deckFocusInk(CyberdeckColors colors) {
+  final rest = deckRailColor(colors);
+  for (final ink in [colors.focus, colors.ink, colors.lineInk]) {
+    if (deckInksApart(ink, rest) &&
+        cyberdeckContrast(ink, colors.ground) >= 3) {
+      return ink;
+    }
+  }
+  return colors.focus;
+}
+
+/// Whether two inks read as different at a glance: at least 100 apart in
+/// RGB (0 to 255 a channel), so white and bone, or navy and teal, do not.
+bool deckInksApart(Color a, Color b) {
+  final dr = (a.r - b.r) * 255;
+  final dg = (a.g - b.g) * 255;
+  final db = (a.b - b.b) * 255;
+  return math.sqrt(dr * dr + dg * dg + db * db) >= 100;
 }
 
 /// Paints a pixel-sharp 4-point diamond centred at [center] with half-width
@@ -1102,27 +1154,32 @@ class DeckRuleTrackPainter extends CustomPainter {
 }
 
 /// Contrast-certified HUD grid line ink for the page ground:
-/// - Night: `rule` blended at 72% over `ground` (min text contrast >= 5.0:1).
+/// - Night: `rule` blended at 44% over `ground` (min text contrast >= 5.0:1),
+///   low enough that a line beside a figure never reads as one of its strokes.
 /// - Day: pure white (`raised`) drafting lines over warm paper (min text
 ///   contrast >= 5.7:1, higher than plain ground).
 Color deckGridLineColor(CyberdeckColors colors) =>
     colors.brightness == Brightness.dark
-    ? Color.alphaBlend(colors.rule.withValues(alpha: 0.72), colors.ground)
+    // A line beside a figure on the open ground never reads as one of its
+    // strokes (a 3 as a ]).
+    ? Color.alphaBlend(colors.rule.withValues(alpha: 0.44), colors.ground)
     : colors.raised;
 
 /// Quieter half-strength orthogonal grid line ink for [CyberdeckGrid.faint]:
 /// even closer to `ground` so text contrast stays strictly above 5.2:1.
 Color deckGridLineColorFaint(CyberdeckColors colors) =>
     colors.brightness == Brightness.dark
-    ? Color.alphaBlend(colors.rule.withValues(alpha: 0.36), colors.ground)
+    ? Color.alphaBlend(colors.rule.withValues(alpha: 0.22), colors.ground)
     : Color.alphaBlend(colors.raised.withValues(alpha: 0.55), colors.ground);
 
 /// Contrast-certified HUD intersection reticle ink behind content:
-/// - Night: full `rule` (min text contrast >= 4.52:1 across all 6 palettes).
+/// - Night: `rule` blended at 72% over `ground`, a step above the grid
+///   line as the line is above the ground, so an arm beside a figure never
+///   reads as one of its strokes (min text contrast >= 4.52:1).
 /// - Day: `rule` blended at 24% over `ground` (min text contrast >= 4.58:1).
 Color deckGridNodeColor(CyberdeckColors colors) =>
     colors.brightness == Brightness.dark
-    ? colors.rule
+    ? Color.alphaBlend(colors.rule.withValues(alpha: 0.72), colors.ground)
     : Color.alphaBlend(colors.rule.withValues(alpha: 0.24), colors.ground);
 
 /// Tracks bus-tapping widgets (section headers, hero cards, data frames)

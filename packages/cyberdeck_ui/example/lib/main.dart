@@ -252,6 +252,33 @@ class _AddBookState extends State<_AddBook> {
   );
 }
 
+// A palette's swatches in the current night or day.
+class _Swatches extends StatelessWidget {
+  const _Swatches(this.palette);
+
+  final RawNamedPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.cyberdeckTheme.colors;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final swatch in palette.swatchesFor(colors.brightness))
+          Container(
+            width: 14,
+            height: 14,
+            margin: const EdgeInsetsDirectional.only(end: 4),
+            decoration: BoxDecoration(
+              color: swatch,
+              border: Border.all(color: colors.edge),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 class _Settings extends StatelessWidget {
   const _Settings({
     required this.brightness,
@@ -283,12 +310,16 @@ class _Settings extends StatelessWidget {
           onSelectionChanged: onBrightness,
         ),
         const CyberdeckSectionHeader(title: 'Palette'),
-        for (final p in CyberdeckThemeData.palettes)
-          CyberdeckListTile(
-            title: Text(p.label),
-            selected: p == palette,
-            onTap: () => onPalette(p),
-          ),
+        // Each palette by its name, its swatches after it (the first is the
+        // fill ink), outlined so a pale one shows on the ground.
+        CyberdeckRadioGroup<RawNamedPalette>(
+          options: CyberdeckThemeData.palettes,
+          groupValue: palette,
+          labelOf: (p) => p.label,
+          secondaryOf: (p) => _Swatches(p),
+          semanticLabel: 'Palette',
+          onChanged: onPalette,
+        ),
       ],
     ),
   );

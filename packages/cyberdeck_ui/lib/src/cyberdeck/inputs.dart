@@ -20,6 +20,11 @@ import 'internal/label.dart';
 import 'text_field.dart';
 import 'theme.dart';
 
+// The room between a field and the list it opens: a select's popover gap
+// (RawPopoverPlacement.gap), which a combobox's and a tag input's lists keep
+// too, so a list's edge never doubles the field's.
+const double _listGap = 4;
+
 /// A cut search input with a leading search glyph and an inline clear button
 /// when text is entered. Reads [CyberdeckThemeData.textFieldStyle].
 ///
@@ -724,7 +729,10 @@ class CyberdeckNumberField extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CyberdeckFieldLabel(labelText!, enabled: onChanged != null),
+        // The field says the label; the drawn one is silent.
+        ExcludeSemantics(
+          child: CyberdeckFieldLabel(labelText!, enabled: onChanged != null),
+        ),
         field,
       ],
     );
@@ -804,6 +812,8 @@ class CyberdeckSelect<T> extends StatelessWidget {
         onPressed: enabled ? anchor.toggle : null,
         semanticLabel: labelText ?? hintText,
         semanticValue: chosen?.label ?? hintText,
+        // The field's words are its value: heard once, from the value.
+        excludeSemantics: true,
         builder: (context, states, _) {
           final focused = states.contains(WidgetState.focused);
           final layered = RawStyleOf([style, theme.selectStyle], states);
@@ -960,7 +970,14 @@ class CyberdeckSelect<T> extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (labelText != null)
-          CyberdeckFieldLabel(labelText!, enabled: enabled, isError: isError),
+          // The select's button says the label; the drawn one is silent.
+          ExcludeSemantics(
+            child: CyberdeckFieldLabel(
+              labelText!,
+              enabled: enabled,
+              isError: isError,
+            ),
+          ),
         select,
         if (errorText != null) CyberdeckFieldMessage(errorText: errorText),
       ],
@@ -1032,16 +1049,27 @@ class CyberdeckCombobox<T extends Object> extends StatelessWidget {
         ),
         onSubmitted: (_) => field.submit(),
       ),
-      surfaceBuilder: (context, list) => DecoratedBox(
-        decoration: ShapeDecoration(
-          color: c.raised,
-          shape: border.copyWith(
-            side: BorderSide(color: c.fillEdge, width: theme.stroke * 1.5),
+      // 4 px off the field, as a select's list stands off its field.
+      surfaceBuilder: (context, list) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: _listGap),
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: c.raised,
+            shape: border.copyWith(
+              side: BorderSide(color: c.fillEdge, width: theme.stroke * 1.5),
+            ),
           ),
-        ),
-        child: ClipPath(
-          clipper: ShapeBorderClipper(shape: border, textDirection: dir),
-          child: list,
+          child: ClipPath(
+            clipper: ShapeBorderClipper(shape: border, textDirection: dir),
+            // The rows stand inside the panel's edge, as a select's open list's
+            // do, so its top and bottom edge and cut corners show by day too.
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                vertical: CyberdeckSpacing.tight,
+              ),
+              child: list,
+            ),
+          ),
         ),
       ),
       optionBuilder: (context, option, states) {
@@ -1197,16 +1225,25 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
         style: style,
         onSubmitted: (_) => field.submit(),
       ),
-      surfaceBuilder: (context, list) => DecoratedBox(
-        decoration: ShapeDecoration(
-          color: c.raised,
-          shape: panelBorder.copyWith(
-            side: BorderSide(color: c.fillEdge, width: theme.stroke * 1.5),
+      // 4 px off the field, as a select's list stands off its field.
+      surfaceBuilder: (context, list) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: _listGap),
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: c.raised,
+            shape: panelBorder.copyWith(
+              side: BorderSide(color: c.fillEdge, width: theme.stroke * 1.5),
+            ),
           ),
-        ),
-        child: ClipPath(
-          clipper: ShapeBorderClipper(shape: panelBorder, textDirection: dir),
-          child: list,
+          child: ClipPath(
+            clipper: ShapeBorderClipper(shape: panelBorder, textDirection: dir),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                vertical: CyberdeckSpacing.tight,
+              ),
+              child: list,
+            ),
+          ),
         ),
       ),
       optionBuilder: (context, option, states) {
@@ -1382,7 +1419,8 @@ class _UploadDashPainter extends CustomPainter {
 
 /// A labelled form-field wrapper built on ui_core's [RawInputDecorator],
 /// pairing any input control with [CyberdeckFieldLabel] and
-/// [CyberdeckFieldMessage].
+/// [CyberdeckFieldMessage]. The drawn words are silent: the control's node
+/// says the label, and the help or error as its hint, once.
 ///
 /// ```dart
 /// const CyberdeckFormField(labelText: 'Shelf name', helperText: 'Shown in the sidebar.', child: CyberdeckTextField(hintText: 'Reading list'))
@@ -1430,16 +1468,20 @@ class CyberdeckFormField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (parts.labelText != null)
-          CyberdeckFieldLabel(
-            parts.required ? '${parts.labelText!} *' : parts.labelText!,
-            enabled: parts.enabled,
-            isError: parts.hasError || parts.invalid,
+          ExcludeSemantics(
+            child: CyberdeckFieldLabel(
+              parts.required ? '${parts.labelText!} *' : parts.labelText!,
+              enabled: parts.enabled,
+              isError: parts.hasError || parts.invalid,
+            ),
           ),
         parts.control,
         if (parts.errorText != null || parts.helperText != null)
-          CyberdeckFieldMessage(
-            errorText: parts.errorText,
-            helperText: parts.helperText,
+          ExcludeSemantics(
+            child: CyberdeckFieldMessage(
+              errorText: parts.errorText,
+              helperText: parts.helperText,
+            ),
           ),
       ],
     ),

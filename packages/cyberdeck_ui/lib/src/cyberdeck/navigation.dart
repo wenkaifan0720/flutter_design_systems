@@ -5,7 +5,10 @@
 /// on a 2 px rule, the chosen one an inverted block that slides.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -70,6 +73,10 @@ class CyberdeckReadout with Diagnosticable {
 /// cells in flat chamfered boxes with ruled key/value dividers, wrapping cleanly
 /// at 200% text scale and mirroring in RTL.
 ///
+/// A cell wider than its column ends in an ellipsis: the key first, then the
+/// value once the key is down to a third of the cell. A screen reader still
+/// hears both whole.
+///
 /// ```dart
 /// const CyberdeckStatusStrip(items: [CyberdeckReadout(label: 'Folder', value: 'Notes'), CyberdeckReadout(label: 'Items', value: '14')])
 /// ```
@@ -119,29 +126,27 @@ class CyberdeckStatusStrip extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(
                     vertical: CyberdeckSpacing.tight,
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      DefaultTextStyle(
-                        style: deckLabelStyle(
-                          context,
-                          theme.textTheme.caption.copyWith(
-                            fontSize: 11,
-                            color: c.inkMuted,
-                          ),
-                        ),
-                        child: deckCaps(context, Text(item.label)),
-                      ),
-                      const SizedBox(width: CyberdeckSpacing.tight),
-                      Text(
-                        item.value,
-                        style: theme.textTheme.mono.copyWith(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: valInk,
+                  child: _ReadoutLine(
+                    lead: const SizedBox.shrink(),
+                    label: DefaultTextStyle(
+                      style: deckLabelStyle(
+                        context,
+                        theme.textTheme.caption.copyWith(
+                          fontSize: 11,
+                          color: c.inkMuted,
                         ),
                       ),
-                    ],
+                      child: deckCaps(context, _readoutText(item.label)),
+                    ),
+                    gap: const SizedBox(width: CyberdeckSpacing.tight),
+                    value: _readoutText(
+                      item.value,
+                      theme.textTheme.mono.copyWith(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: valInk,
+                      ),
+                    ),
                   ),
                 );
               }
@@ -173,42 +178,45 @@ class CyberdeckStatusStrip extends StatelessWidget {
                     horizontal: CyberdeckSpacing.small,
                     vertical: CyberdeckSpacing.tight,
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (!filled) ...[
-                        Container(width: 3, height: 11, color: accent),
-                        const SizedBox(width: CyberdeckSpacing.tight),
-                      ],
-                      DefaultTextStyle(
-                        style: deckLabelStyle(
-                          context,
-                          theme.textTheme.caption.copyWith(
-                            fontSize: 11,
-                            color: keyInk,
+                  child: _ReadoutLine(
+                    lead: filled
+                        ? const SizedBox.shrink()
+                        : Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              end: CyberdeckSpacing.tight,
+                            ),
+                            child: Container(
+                              width: 3,
+                              height: 11,
+                              color: accent,
+                            ),
                           ),
-                        ),
-                        child: deckCaps(context, Text(item.label)),
-                      ),
-                      Container(
-                        width: 1,
-                        height: 11,
-                        margin: const EdgeInsets.symmetric(
-                          horizontal: CyberdeckSpacing.tight + 2,
-                        ),
-                        color: filled
-                            ? c.onFill.withValues(alpha: 0.35)
-                            : c.rule,
-                      ),
-                      Text(
-                        item.value,
-                        style: theme.textTheme.mono.copyWith(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: valInk,
+                    label: DefaultTextStyle(
+                      style: deckLabelStyle(
+                        context,
+                        theme.textTheme.caption.copyWith(
+                          fontSize: 11,
+                          color: keyInk,
                         ),
                       ),
-                    ],
+                      child: deckCaps(context, _readoutText(item.label)),
+                    ),
+                    gap: Container(
+                      width: 1,
+                      height: 11,
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: CyberdeckSpacing.tight + 2,
+                      ),
+                      color: filled ? c.onFill.withValues(alpha: 0.35) : c.rule,
+                    ),
+                    value: _readoutText(
+                      item.value,
+                      theme.textTheme.mono.copyWith(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: valInk,
+                      ),
+                    ),
                   ),
                 ),
               );
@@ -223,6 +231,169 @@ class CyberdeckStatusStrip extends StatelessWidget {
     super.debugFillProperties(properties);
     properties.add(IntProperty('items', items.length));
   }
+}
+
+// A readout's words on one line, ending in an ellipsis when cut (a screen
+// reader still hears them whole).
+Text _readoutText(String words, [TextStyle? style]) => Text(
+  words,
+  style: style,
+  maxLines: 1,
+  softWrap: false,
+  overflow: TextOverflow.ellipsis,
+);
+
+// A readout cell's line: [lead] (its tone's bar), the key, [gap] and the
+// value, centred on one another as a row. Where the line is wider than its
+// column the value keeps its width, up to all but a third of the room, and
+// the key takes the rest; each ends in an ellipsis when cut.
+class _ReadoutLine extends MultiChildRenderObjectWidget {
+  _ReadoutLine({
+    required Widget lead,
+    required Widget label,
+    required Widget gap,
+    required Widget value,
+  }) : super(children: [lead, label, gap, value]);
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderReadoutLine(Directionality.of(context));
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderReadoutLine renderObject,
+  ) {
+    renderObject.textDirection = Directionality.of(context);
+  }
+}
+
+class _ReadoutLineData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderReadoutLine extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _ReadoutLineData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _ReadoutLineData> {
+  _RenderReadoutLine(this._textDirection);
+
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (value == _textDirection) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _ReadoutLineData) {
+      child.parentData = _ReadoutLineData();
+    }
+  }
+
+  List<RenderBox> get _parts {
+    final parts = <RenderBox>[];
+    var child = firstChild;
+    while (child != null) {
+      parts.add(child);
+      child = childAfter(child);
+    }
+    return parts;
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) => _parts.fold(
+    0,
+    (sum, part) => sum + part.getMinIntrinsicWidth(double.infinity),
+  );
+
+  @override
+  double computeMaxIntrinsicWidth(double height) => _parts.fold(
+    0,
+    (sum, part) => sum + part.getMaxIntrinsicWidth(double.infinity),
+  );
+
+  @override
+  double computeMinIntrinsicHeight(double width) => _parts.fold(
+    0,
+    (most, part) => math.max(most, part.getMinIntrinsicHeight(double.infinity)),
+  );
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => _parts.fold(
+    0,
+    (most, part) => math.max(most, part.getMaxIntrinsicHeight(double.infinity)),
+  );
+
+  @override
+  Size computeDryLayout(covariant BoxConstraints constraints) =>
+      _layout(constraints, ChildLayoutHelper.dryLayoutChild, place: false);
+
+  @override
+  void performLayout() {
+    size = _layout(constraints, ChildLayoutHelper.layoutChild, place: true);
+  }
+
+  Size _layout(
+    BoxConstraints constraints,
+    ChildLayouter layoutChild, {
+    required bool place,
+  }) {
+    final parts = _parts;
+    if (parts.length != 4) return constraints.smallest;
+    final [lead, label, gap, value] = parts;
+    final cross = BoxConstraints(maxHeight: constraints.maxHeight);
+    final leadSize = layoutChild(lead, cross);
+    final gapSize = layoutChild(gap, cross);
+    final room = constraints.maxWidth - leadSize.width - gapSize.width;
+    final labelWidth = label.getMaxIntrinsicWidth(double.infinity);
+    final valueWidth = value.getMaxIntrinsicWidth(double.infinity);
+    final Size labelSize;
+    final Size valueSize;
+    if (!constraints.hasBoundedWidth || labelWidth + valueWidth <= room) {
+      labelSize = layoutChild(label, cross);
+      valueSize = layoutChild(value, cross);
+    } else {
+      final keyRoom = math.min(labelWidth, math.max(0.0, room) / 3);
+      final valueRoom = math.max(0.0, math.min(valueWidth, room - keyRoom));
+      valueSize = layoutChild(value, cross.copyWith(maxWidth: valueRoom));
+      labelSize = layoutChild(
+        label,
+        cross.copyWith(
+          maxWidth: math.max(0.0, math.min(labelWidth, room - valueSize.width)),
+        ),
+      );
+    }
+    final sizes = [leadSize, labelSize, gapSize, valueSize];
+    final width = sizes.fold(0.0, (sum, s) => sum + s.width);
+    final height = sizes.fold(0.0, (most, s) => math.max(most, s.height));
+    if (place) {
+      var x = 0.0;
+      for (var i = 0; i < parts.length; i++) {
+        final s = sizes[i];
+        final dx = _textDirection == TextDirection.rtl
+            ? width - x - s.width
+            : x;
+        (parts[i].parentData! as _ReadoutLineData).offset = Offset(
+          dx,
+          (height - s.height) / 2,
+        );
+        x += s.width;
+      }
+    }
+    return constraints.constrain(Size(width, height));
+  }
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) =>
+      defaultComputeDistanceToHighestActualBaseline(baseline);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
 }
 
 /// A page's top bar: its [title] in condensed capitals (28 on a phone, 34
@@ -483,13 +654,23 @@ class CyberdeckScaffold extends StatelessWidget {
   /// Each place's first page; null round a [body].
   final List<WidgetBuilder>? branches;
 
-  /// The places' navigators.
+  /// The places' navigators, one key a place; null: the scaffold keeps its
+  /// own. Pass them to reach a place's stack, as to return a place to its
+  /// first page after a save:
+  ///
+  /// ```dart
+  /// final keys = [for (final _ in places) GlobalKey<NavigatorState>()];
+  /// // CyberdeckScaffold.branches(navigatorKeys: keys, ...)
+  /// keys[0].currentState!.popUntil((route) => route.isFirst);
+  /// ```
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
   /// Whether the phone's bar steps away while a page is pushed.
   final bool hideBarOnPush;
 
-  /// The side column's header (from 1024): the app's name.
+  /// The side column's header (from 1024): the app's name. A plain
+  /// `Text('Shelf')` stands in the title style, in capitals, as the app bar
+  /// sets its title.
   final Widget? header;
 
   /// The main action, over the rail's places and under the side column's
@@ -538,27 +719,36 @@ class CyberdeckScaffold extends StatelessWidget {
     final media = MediaQuery.of(context);
     switch (details.mode) {
       case RawNavigationMode.bar:
-        return DecoratedBox(
-          decoration: BoxDecoration(color: ground),
-          child: CustomPaint(
-            foregroundPainter: _DockTopRailPainter(
-              ruleColor: c.rule,
-              accentColor: night ? c.fill : c.fillEdge,
-              partnerColor: deckRailColor(c),
-              showAccents: fx.frameBrackets,
-            ),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                CyberdeckSpacing.small,
-                8,
-                CyberdeckSpacing.small,
-                6 + media.padding.bottom,
+        // Once the bar has stepped away (a page pushed over a place) nothing
+        // of it shows: its top rule's diamonds stand a pixel above it.
+        return AnimatedBuilder(
+          animation: details.visibility,
+          builder: (context, bar) => Visibility.maintain(
+            visible: details.visibility.value > 0,
+            child: bar!,
+          ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(color: ground),
+            child: CustomPaint(
+              foregroundPainter: _DockTopRailPainter(
+                ruleColor: c.rule,
+                accentColor: night ? c.fill : c.fillEdge,
+                partnerColor: deckRailColor(c),
+                showAccents: fx.frameBrackets,
               ),
-              child: details.group(
-                Row(
-                  children: [
-                    for (final d in details.destinations) Expanded(child: d),
-                  ],
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  CyberdeckSpacing.small,
+                  8,
+                  CyberdeckSpacing.small,
+                  6 + media.padding.bottom,
+                ),
+                child: details.group(
+                  Row(
+                    children: [
+                      for (final d in details.destinations) Expanded(child: d),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -647,7 +837,12 @@ class CyberdeckScaffold extends StatelessWidget {
                         padding: const EdgeInsetsDirectional.only(
                           end: CyberdeckSpacing.regular,
                         ),
-                        child: header!,
+                        // The app's name in the title style, in capitals as
+                        // the app bar sets its title: a plain Text will do.
+                        child: DefaultTextStyle(
+                          style: deckLabelStyle(context, theme.textTheme.title),
+                          child: deckCaps(context, header!),
+                        ),
                       ),
                       const SizedBox(height: CyberdeckSpacing.large),
                     ],

@@ -473,6 +473,7 @@ class CyberdeckRadioGroup<T> extends StatelessWidget {
     required this.labelOf,
     required this.onChanged,
     this.isEnabled,
+    this.secondaryOf,
     this.direction = Axis.vertical,
     this.semanticLabel,
     this.style,
@@ -492,6 +493,24 @@ class CyberdeckRadioGroup<T> extends StatelessWidget {
 
   /// Whether a choice can be chosen.
   final bool Function(T value)? isEnabled;
+
+  /// What shows after an option's words, as `RadioListTile.secondary` does
+  /// (a palette's swatches); null, or null for an option, shows nothing. A
+  /// screen reader hears the words alone.
+  ///
+  /// ```dart
+  /// CyberdeckRadioGroup<RawNamedPalette>(
+  ///   options: CyberdeckThemeData.palettes,
+  ///   groupValue: palette,
+  ///   labelOf: (p) => p.label,
+  ///   secondaryOf: (p) => Row(mainAxisSize: MainAxisSize.min, children: [
+  ///     for (final s in p.swatchesFor(brightness))
+  ///       Container(width: 14, height: 14, color: s),
+  ///   ]),
+  ///   onChanged: setPalette,
+  /// )
+  /// ```
+  final Widget? Function(T value)? secondaryOf;
 
   /// A column of choices, or a row that wraps.
   final Axis direction;
@@ -537,6 +556,11 @@ class CyberdeckRadioGroup<T> extends StatelessWidget {
                       ),
                     ),
                   ),
+                  // Right after the words, not at the row's far end.
+                  if (secondaryOf?.call(option) case final secondary?) ...[
+                    const SizedBox(width: CyberdeckSpacing.small),
+                    ExcludeSemantics(child: secondary),
+                  ],
                   if (direction == Axis.horizontal)
                     const SizedBox(width: CyberdeckSpacing.regular),
                 ],
@@ -778,6 +802,9 @@ class _GripPainter extends CustomPainter {
 /// end, the whole row taking the press. A screen reader hears one switch
 /// named by the row.
 ///
+/// Its [title] is a String, where `CyberdeckListTile`'s is a Widget: the
+/// switch takes its name from it. The two will match in 0.2.0.
+///
 /// ```dart
 /// CyberdeckSwitchListTile(title: 'Sync to the cloud', value: sync, onChanged: (v) => setState(() => sync = v))
 /// ```
@@ -830,6 +857,9 @@ class CyberdeckSwitchListTile extends StatelessWidget {
 
 /// A row that is a checkbox: its [title] (and [subtitle]) and a checkbox at
 /// its end, the whole row taking the press.
+///
+/// Its [title] is a String, where `CyberdeckListTile`'s is a Widget: the
+/// checkbox takes its name from it. The two will match in 0.2.0.
 ///
 /// ```dart
 /// CyberdeckCheckboxListTile(title: 'Lent out', value: lent, onChanged: (v) => setState(() => lent = v!))
@@ -1162,6 +1192,10 @@ class CyberdeckSegment<T> {
 /// inverted block in the fill ink that slides to a new choice in 110 ms.
 /// One Tab stop; the arrows choose. Reads
 /// [CyberdeckThemeData.segmentedButtonStyle].
+///
+/// It carries no label of its own: in a form, put it in a
+/// `CyberdeckFormField` (`CyberdeckFormField(labelText: 'Status', child: ...)`)
+/// so its label stands as a text field's does.
 ///
 /// ```dart
 /// CyberdeckSegmentedButton<String>(segments: const [CyberdeckSegment(value: 'all', label: 'All'), CyberdeckSegment(value: 'unread', label: 'Unread')], selected: filter, onSelectionChanged: setFilter)

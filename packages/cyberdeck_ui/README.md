@@ -9,16 +9,19 @@ Flutter controls cut like a cyberdeck. Every part is a flat box with its corners
 ## Install
 
 ```sh
-flutter pub add cyberdeck_ui material_ui
+flutter pub add cyberdeck_ui material_ui lucide_icons_flutter
 ```
 
 Or in `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  cyberdeck_ui: ^{{version}}
+  cyberdeck_ui: ^0.1.1
   material_ui: ^1.9.0
+  lucide_icons_flutter: ">=3.1.25 <5.0.0"
 ```
+
+`material_ui` is Flutter's Material library as a package (a new Flutter 3.50 app already depends on it): your app's `MaterialApp`. Cyberdeck is drawn for Lucide's icons: parts that take an `IconData` (a destination, a menu item) take `LucideIcons` from `lucide_icons_flutter`, which `cyberdeck_ui` doesn't re-export (an app with icons of its own can leave it out).
 
 `CyberdeckHost` works under `MaterialApp`, `CupertinoApp`, and `WidgetsApp`. Load the bundled fonts before `runApp` so the first frame uses Saira and Share Tech Mono rather than a system fallback:
 
@@ -54,7 +57,7 @@ Future<void> main() async {
 - **The cut.** One 45° bevel at every corner, its size the part's: 4 for a tag or keycap, 6 for a chip or checkbox, 10 for a button or field, 16 for a card, 18 for a dialog or sheet. Edges are 1 px lines.
 - **Three inks with fixed jobs.** `fill` is the main action and whatever is chosen; `line` outlines and focuses; `mark` is for charts and counts. Words never take a palette's ink on the ground except as `lineInk`, toned to read 4.5:1.
 - **Selection inverts.** A chosen chip, tab, segment, or row is a block of the fill ink with its words in `onFill`; nothing gains a ring or a tint.
-- **Focus is corner pips**, for the keyboard only (Tab, a hardware keyboard, switch access), never after a tap or click: two on a checkbox, four round the radio's diamond, one at each corner elsewhere. The face trims each triangle into a small L at square corners.
+- **Focus is corner pips**, for the keyboard only (Tab, a hardware keyboard, switch access), never after a tap or click: two on a checkbox, four round the radio's diamond, one at each corner elsewhere. The face trims each triangle into a small L at square corners. Fields, checkboxes and switches carry corner locks of the line ink at rest; where the focus ink is that ink or near it (by night, and Ice and Amber by day), the pips take the words' ink, or the line's ink for words where that is near it too, so focus never reads as rest.
 - **Motion is short and linear**: 70 ms for hover and press, 220 ms to cut a page in from the reading end. Under Reduce Motion every change is a fade or instant.
 
 ## Palettes
@@ -71,6 +74,26 @@ Future<void> main() async {
 | `flare` | bone white (ink by day) | orange | cyan |
 
 A brand's own inks: `CyberdeckThemeData.from(brightness: Brightness.dark, fill: brand)`.
+
+A palette picker is a `CyberdeckRadioGroup<RawNamedPalette>` whose `secondaryOf` shows each palette's `swatchesFor(brightness)`, as the example's settings do. The first swatch is the fill ink: outline each swatch (1 px of `colors.edge`), so it still shows where it stands on that ink, as on a chosen `CyberdeckListTile`'s block.
+
+## Reading the theme
+
+`context.cyberdeckTheme` (or `CyberdeckTheme.of(context)`) is the theme in force under `CyberdeckHost`: `.colors` holds the inks (`.colors.brightness` says night or day), `.textTheme` the type (`title`, `body`, `mono`, `caption` and the rest), `.effects` the HUD layers.
+
+```dart
+import 'package:cyberdeck_ui/cyberdeck_ui.dart';
+import 'package:material_ui/material_ui.dart';
+
+Widget hours(BuildContext context) {
+  final theme = context.cyberdeckTheme;
+  final night = theme.colors.brightness == Brightness.dark;
+  return Text(
+    night ? '15 h 45 m tonight' : '15 h 45 m today',
+    style: theme.textTheme.mono.copyWith(color: theme.colors.inkMuted),
+  );
+}
+```
 
 ## Tuning the effects
 

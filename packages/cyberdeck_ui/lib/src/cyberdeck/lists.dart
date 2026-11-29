@@ -690,8 +690,10 @@ class CyberdeckDataFrame extends StatelessWidget {
 /// A row: an optional ruled [index] column, a [title], a [subtitle] under it,
 /// a [leading] glyph or thumbnail and a [trailing] mark, over a 1 px rule.
 /// With [onTap] the row is one button; [selected] inverts it into a symmetric
-/// 4-corner cut block of the fill ink. Reads [CyberdeckThemeData.listTileStyle]
-/// for its fill, foreground, padding and corners.
+/// 4-corner cut block of the fill ink. A control of the row's own (its menu
+/// key) goes in [action], after the row's end, where it keeps its own press
+/// and its own node. Reads [CyberdeckThemeData.listTileStyle] for its fill,
+/// foreground, padding and corners.
 ///
 /// ```dart
 /// CyberdeckListTile(index: '01', title: const Text('Piranesi'), subtitle: const Text('Susanna Clarke'), onTap: open)
@@ -710,6 +712,7 @@ class CyberdeckListTile extends StatelessWidget {
     this.showRule = true,
     this.style,
     this.statesController,
+    this.action,
   });
 
   /// The row's first line.
@@ -724,7 +727,8 @@ class CyberdeckListTile extends StatelessWidget {
   /// A glyph or a thumbnail at its start.
   final Widget? leading;
 
-  /// A mark, a tag or a figure at its end.
+  /// A mark, a tag or a figure at its end, read with the row. A control goes
+  /// in [action].
   final Widget? trailing;
 
   /// Called when the row is pressed; null for a row that is not a button.
@@ -742,7 +746,31 @@ class CyberdeckListTile extends StatelessWidget {
   /// Its states, to read them or hold one on.
   final WidgetStatesController? statesController;
 
-  Widget _face(BuildContext context, Set<WidgetState> states) {
+  /// A control after the row's end (its menu key, a `CyberdeckIconButton`).
+  /// It stands on the row's fill, a chosen row's block of the fill ink
+  /// included, where a plain icon button takes the ink on the fill; but it is
+  /// its own target and its own node, apart from the row's press and the
+  /// words read with it. In a [CyberdeckDataFrame] give every row an action
+  /// or none, so the trailing column lines up.
+  ///
+  /// ```dart
+  /// CyberdeckListTile(
+  ///   title: const Text('Piranesi'),
+  ///   onTap: open,
+  ///   action: CyberdeckIconButton(
+  ///     icon: const Icon(LucideIcons.ellipsis),
+  ///     semanticLabel: 'Book actions',
+  ///     onPressed: showActions,
+  ///   ),
+  /// )
+  /// ```
+  final Widget? action;
+
+  Widget _face(
+    BuildContext context,
+    Set<WidgetState> states, {
+    Widget Function(Widget content)? press,
+  }) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.listTileStyle], states);
@@ -804,10 +832,18 @@ class CyberdeckListTile extends StatelessWidget {
     // Each column rule stands the least gap off the title column on a phone,
     // where the title needs every grid step, and colGap off it on a desk.
     final ruleGap = compact ? CyberdeckSpacing.tight : colGap;
+    final control = action;
     final rowContent = Padding(
       padding:
           layered.padding(direction) ??
-          EdgeInsets.symmetric(horizontal: innerHPad, vertical: innerVPad),
+          (control == null
+              ? EdgeInsets.symmetric(horizontal: innerHPad, vertical: innerVPad)
+              : EdgeInsetsDirectional.fromSTEB(
+                  innerHPad,
+                  innerVPad,
+                  CyberdeckSpacing.small,
+                  innerVPad,
+                )),
       child: IconTheme.merge(
         data: IconThemeData(color: on ? c.onFill : c.inkMuted, size: 20),
         child: IntrinsicHeight(
@@ -900,13 +936,34 @@ class CyberdeckListTile extends StatelessWidget {
         ),
       ),
     );
+    final minHeight = on
+        ? CyberdeckMetrics.rowHeight - 2 * CyberdeckSpacing.tight
+        : CyberdeckMetrics.rowHeight;
+    // With an action the row's press takes its words, the action stands
+    // after them on the same fill: two controls, two nodes.
+    final body = control == null
+        ? rowContent
+        : Row(
+            children: [
+              Expanded(
+                child: (press ?? (content) => content)(
+                  ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: minHeight),
+                    child: rowContent,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsetsDirectional.only(
+                  end: math.max(0.0, innerHPad - CyberdeckSpacing.small),
+                ),
+                child: DeckOnFill(on: on, child: control),
+              ),
+            ],
+          );
     final row = AnimatedContainer(
       duration: CyberdeckMotion.of(context, CyberdeckMotion.state),
-      constraints: BoxConstraints(
-        minHeight: on
-            ? CyberdeckMetrics.rowHeight - 2 * CyberdeckSpacing.tight
-            : CyberdeckMetrics.rowHeight,
-      ),
+      constraints: BoxConstraints(minHeight: minHeight),
       decoration: ShapeDecoration(
         color: fill,
         shape: border.copyWith(
@@ -924,7 +981,7 @@ class CyberdeckListTile extends StatelessWidget {
                 inset: compact ? 0.5 : 1.5,
               )
             : (showRule ? _RowRulePainter(c.rule) : null),
-        child: _SelectedRowScope(selected: on, child: rowContent),
+        child: _SelectedRowScope(selected: on, child: body),
       ),
     );
     return Padding(
@@ -951,12 +1008,14 @@ class CyberdeckListTile extends StatelessWidget {
     properties
       ..add(StringProperty('index', index, defaultValue: null))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
-      ..add(FlagProperty('showRule', value: showRule, ifFalse: 'noRule'));
+      ..add(FlagProperty('showRule', value: showRule, ifFalse: 'noRule'))
+      ..add(DiagnosticsProperty<Widget>('action', action, defaultValue: null));
   }
 
   @override
   Widget build(BuildContext context) {
     final tap = onTap;
+    if (action != null) return _ActionListTile(tile: this);
     if (tap == null && statesController == null) {
       return _face(context, const {});
     }
@@ -966,6 +1025,54 @@ class CyberdeckListTile extends StatelessWidget {
       semanticSelected: selected ? true : null,
       statesController: statesController,
       builder: (context, states, _) => _face(context, states),
+    );
+  }
+}
+
+// A list tile with an action: the row's press holds its words and the
+// action stands beside it, on the one face the row's states draw.
+class _ActionListTile extends StatefulWidget {
+  const _ActionListTile({required this.tile});
+
+  final CyberdeckListTile tile;
+
+  @override
+  State<_ActionListTile> createState() => _ActionListTileState();
+}
+
+class _ActionListTileState extends State<_ActionListTile> {
+  WidgetStatesController? _own;
+
+  WidgetStatesController get _states =>
+      widget.tile.statesController ?? (_own ??= WidgetStatesController());
+
+  @override
+  void dispose() {
+    _own?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tile = widget.tile;
+    final tap = tile.onTap;
+    if (tap == null && tile.statesController == null) {
+      return tile._face(context, const {});
+    }
+    final states = _states;
+    return ValueListenableBuilder<Set<WidgetState>>(
+      valueListenable: states,
+      builder: (context, current, _) => tile._face(
+        context,
+        current,
+        press: (content) => RawButton(
+          onPressed: tap,
+          selected: tile.selected,
+          semanticSelected: tile.selected ? true : null,
+          statesController: states,
+          builder: (context, _, _) => content,
+        ),
+      ),
     );
   }
 }

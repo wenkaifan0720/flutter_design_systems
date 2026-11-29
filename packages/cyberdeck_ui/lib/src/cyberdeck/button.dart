@@ -384,12 +384,21 @@ class CyberdeckIconButton extends StatelessWidget {
           text: !outlined && !selected,
           selected: selected,
         );
+        // On a chosen row's fill (its action) a plain key takes the ink on
+        // the fill, as the row's words do.
+        final onFill = DeckOnFill.of(context);
         if (!outlined && !selected && !states.contains(WidgetState.disabled)) {
           face = (
-            fill: face.fill,
+            fill: onFill
+                ? (states.contains(WidgetState.pressed)
+                      ? c.onFill.withValues(alpha: 0.18)
+                      : states.contains(WidgetState.hovered)
+                      ? c.onFill.withValues(alpha: 0.09)
+                      : face.fill)
+                : face.fill,
             edge: face.edge,
             width: 0,
-            foreground: c.ink,
+            foreground: onFill ? c.onFill : c.ink,
           );
         }
         final (:border, :defaultCut) = deckCut(
@@ -403,7 +412,7 @@ class CyberdeckIconButton extends StatelessWidget {
           minSize: const Size.square(40),
           child: DeckPips(
             shown: states.contains(WidgetState.focused),
-            color: c.focus,
+            color: onFill ? deckFocusOnFace(c, c.fill) : c.focus,
             border: border,
             spec: DeckPipSpec.cut(defaultCut),
             child: SizedBox.square(

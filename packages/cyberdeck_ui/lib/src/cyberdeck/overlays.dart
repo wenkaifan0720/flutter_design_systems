@@ -5,6 +5,9 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -128,13 +131,33 @@ class CyberdeckDialog extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            ExcludeSemantics(
-                              child: CustomPaint(
-                                size: const Size.square(10),
-                                painter: _DialogDiamondPainter(
-                                  isDestructive ? c.danger : c.fillEdge,
+                            // The diamond centres on the title's first line,
+                            // however many lines the title takes.
+                            Builder(
+                              builder: (context) => Padding(
+                                padding: EdgeInsets.only(
+                                  top:
+                                      ((_titleLineHeight(
+                                                    context,
+                                                    title,
+                                                    deckLabelStyle(
+                                                      context,
+                                                      theme.textTheme.headline,
+                                                    ),
+                                                  ) -
+                                                  10) /
+                                              2)
+                                          .clamp(0.0, double.infinity),
+                                ),
+                                child: ExcludeSemantics(
+                                  child: CustomPaint(
+                                    size: const Size.square(10),
+                                    painter: _DialogDiamondPainter(
+                                      isDestructive ? c.danger : c.fillEdge,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
@@ -650,6 +673,26 @@ RawToastController showCyberdeckToast(
   ),
 );
 
+// The height of one line of a dialog's [title], set as the title is (in
+// capitals, in [style], at the app's text scale and weight).
+double _titleLineHeight(BuildContext context, String title, TextStyle style) {
+  var resolved = style;
+  if (MediaQuery.boldTextOf(context)) {
+    resolved = resolved.merge(const TextStyle(fontWeight: FontWeight.bold));
+  }
+  final painter = TextPainter(
+    text: TextSpan(text: title.toUpperCase(), style: resolved),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    textHeightBehavior: DefaultTextHeightBehavior.maybeOf(context),
+    locale: Localizations.maybeLocaleOf(context),
+    maxLines: 1,
+  )..layout();
+  final height = painter.height;
+  painter.dispose();
+  return height;
+}
+
 class _DialogDiamondPainter extends CustomPainter {
   const _DialogDiamondPainter(this.color);
 
@@ -972,7 +1015,10 @@ class CyberdeckPopover extends StatelessWidget {
       controller: controller,
       placement: placement,
       semanticLabel: semanticLabel,
-      anchorBuilder: anchorBuilder,
+      anchorBuilder: (context, anchor) => _DeckAnchorOpen(
+        open: anchor.isOpen,
+        child: anchorBuilder(context, anchor),
+      ),
       overlayBuilder: (context, info) => CyberdeckTheme(
         data: theme,
         child: ConstrainedBox(
@@ -1086,6 +1132,12 @@ class CyberdeckHoverCard extends StatelessWidget {
 /// A high-contrast 45° cut tooltip plate built on Flutter's [RawTooltip] with
 /// ui_core's [RawTooltipPlacement] and [RawTooltipFocusFix].
 ///
+/// As Material's tooltip, it hides when its control takes a press (a click,
+/// or Enter or Space on the focused control) and stays hidden until the
+/// pointer or the focus leaves the control; and it never stands over the
+/// surface its control opened: a [CyberdeckMenu]'s or a [CyberdeckPopover]'s
+/// key keeps its tip hidden while the surface is open.
+///
 /// ```dart
 /// CyberdeckTooltip(message: 'Sync shelf', child: CyberdeckIconButton(icon: const Icon(LucideIcons.refreshCw), semanticLabel: 'Sync', onPressed: () {}))
 /// ```
@@ -1119,44 +1171,48 @@ class CyberdeckTooltip extends StatelessWidget {
       shape: layered.shape,
     );
     return MergeSemantics(
-      child: RawTooltipFocusFix(
-        child: RawTooltipPlacement(
-          builder: (context, positionDelegate) => RawTooltip(
-            semanticsTooltip: message,
-            hoverDelay: const Duration(milliseconds: 450),
-            positionDelegate: positionDelegate,
-            tooltipBuilder: (context, animation) => FadeTransition(
-              opacity: animation,
-              child: ExcludeSemantics(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 240),
-                  child: DecoratedBox(
-                    decoration: ShapeDecoration(
-                      color: layered.fill ?? c.ink,
-                      shape: border.copyWith(
-                        side: BorderSide(
-                          color: layered.edge ?? c.fillEdge,
-                          width: theme.stroke,
+      child: _DeckTipGuard(
+        builder: (context, hidden) => RawTooltipFocusFix(
+          child: RawTooltipPlacement(
+            builder: (context, positionDelegate) => RawTooltip(
+              semanticsTooltip: message,
+              hoverDelay: const Duration(milliseconds: 450),
+              positionDelegate: positionDelegate,
+              tooltipBuilder: (context, animation) => hidden
+                  ? const SizedBox.shrink()
+                  : FadeTransition(
+                      opacity: animation,
+                      child: ExcludeSemantics(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 240),
+                          child: DecoratedBox(
+                            decoration: ShapeDecoration(
+                              color: layered.fill ?? c.ink,
+                              shape: border.copyWith(
+                                side: BorderSide(
+                                  color: layered.edge ?? c.fillEdge,
+                                  width: theme.stroke,
+                                ),
+                              ),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: CyberdeckSpacing.small,
+                                vertical: CyberdeckSpacing.tight,
+                              ),
+                              child: Text(
+                                message,
+                                style: theme.textTheme.caption.copyWith(
+                                  color: layered.foreground ?? c.ground,
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: CyberdeckSpacing.small,
-                        vertical: CyberdeckSpacing.tight,
-                      ),
-                      child: Text(
-                        message,
-                        style: theme.textTheme.caption.copyWith(
-                          color: layered.foreground ?? c.ground,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+              child: child,
             ),
-            child: child,
           ),
         ),
       ),
@@ -1167,6 +1223,116 @@ class CyberdeckTooltip extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(StringProperty('message', message));
+  }
+}
+
+// Whether the surface a menu's or a popover's key opened is open, for a
+// tooltip round the key: its tip stays hidden while it is.
+class _DeckAnchorOpen extends InheritedWidget {
+  const _DeckAnchorOpen({required this.open, required super.child});
+
+  final bool open;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_DeckAnchorOpen>()?.open ??
+      false;
+
+  @override
+  bool updateShouldNotify(_DeckAnchorOpen oldWidget) => open != oldWidget.open;
+}
+
+// Hides a tooltip whose control took a press, until the pointer or the focus
+// leaves it, and while the surface its control opened is open: a hover that
+// comes back over the key (a menu's opening moves what lies under a resting
+// pointer) shows no tip over the menu.
+class _DeckTipGuard extends StatefulWidget {
+  const _DeckTipGuard({required this.builder});
+
+  final Widget Function(BuildContext context, bool hidden) builder;
+
+  @override
+  State<_DeckTipGuard> createState() => _DeckTipGuardState();
+}
+
+class _DeckTipGuardState extends State<_DeckTipGuard> {
+  // A press since the pointer or the focus came.
+  bool _pressed = false;
+  bool _hidden = false;
+  bool _listening = false;
+
+  void _press() {
+    if (_pressed) return;
+    setState(() => _pressed = true);
+  }
+
+  void _release() {
+    if (!_pressed) return;
+    setState(() => _pressed = false);
+  }
+
+  bool _onKey(KeyEvent event) {
+    if (event is KeyDownEvent &&
+        (event.logicalKey == LogicalKeyboardKey.enter ||
+            event.logicalKey == LogicalKeyboardKey.numpadEnter ||
+            event.logicalKey == LogicalKeyboardKey.space)) {
+      _press();
+    }
+    return false;
+  }
+
+  KeyEventResult _earlyKey(KeyEvent event) {
+    _onKey(event);
+    return KeyEventResult.ignored;
+  }
+
+  void _focusChanged(bool focused) {
+    if (focused && !_listening) {
+      _listening = true;
+      FocusManager.instance.addEarlyKeyEventHandler(_earlyKey);
+    } else if (!focused) {
+      _stopListening();
+      _release();
+    }
+  }
+
+  void _stopListening() {
+    if (!_listening) return;
+    _listening = false;
+    FocusManager.instance.removeEarlyKeyEventHandler(_earlyKey);
+  }
+
+  @override
+  void dispose() {
+    _stopListening();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hidden = _pressed || _DeckAnchorOpen.of(context);
+    if (hidden && !_hidden) {
+      // A tip already up goes as the press lands or the surface opens.
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _hidden) RawTooltip.dismissAllToolTips();
+      });
+    }
+    _hidden = hidden;
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      includeSemantics: false,
+      onFocusChange: _focusChanged,
+      child: MouseRegion(
+        opaque: false,
+        onExit: (_) => _release(),
+        child: Listener(
+          onPointerDown: (event) {
+            if (event.kind == PointerDeviceKind.mouse) _press();
+          },
+          child: widget.builder(context, hidden),
+        ),
+      ),
+    );
   }
 }
 
@@ -1252,7 +1418,10 @@ class CyberdeckMenu extends StatelessWidget {
       placement: placement,
       arrowKeyNavigation: true,
       semanticLabel: semanticLabel,
-      anchorBuilder: anchorBuilder,
+      anchorBuilder: (context, anchor) => _DeckAnchorOpen(
+        open: anchor.isOpen,
+        child: anchorBuilder(context, anchor),
+      ),
       overlayBuilder: (context, info) => CyberdeckTheme(
         data: theme,
         child: ConstrainedBox(

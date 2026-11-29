@@ -1,3 +1,22 @@
+## 0.1.1
+
+- The bar chart mirrors in RTL: the first bar stands at the reading start, the value axis at the reading start's side.
+- The date picker and the date range picker open above their field, and above its label, when the calendar doesn't fit below it on a phone.
+- A tooltip hides while its control is pressed and while the menu or popover it opens is open, so it never covers the menu.
+- The combobox's and the tag input's open lists stand off their field and inside the panel's edge, as the select's does.
+- The status strip's readouts ellipsize (the key first) in a narrow column, with the full words to the screen reader.
+- A dialog's diamond stays on its title's first line when the title wraps.
+- `CyberdeckListTile.action`: a control after the row's end with its own press and its own screen-reader node.
+- Nothing of the phone bar shows on a pushed page once the bar has stepped away.
+- A control in a labelled `CyberdeckFormField` is heard once: the label and the help or error drawn round it are silent and the control's node says them, where a screen reader read the label on its own and again on the control. A slider, a switch, a rating or a segmented button that names itself in the label's words is heard once too. A labelled `CyberdeckSelect`, `CyberdeckDatePicker`, `CyberdeckDateRangePicker`, `CyberdeckTimePicker` or `CyberdeckNumberField` says its label once, on its control.
+- The date pickers and the select say their value once, as their value, not in their name too.
+- The night HUD grid's lines and reticles are lower, so a line beside a figure never reads as one of its strokes.
+- `CyberdeckScaffold.header` takes the title style in capitals, so `Text('Shelf')` reads as the column's title.
+- Keyboard focus pips take the words' ink (or the line's ink for words, where the words' ink is near the rest ink too) wherever the focus ink is the ink controls' corner locks carry at rest or near it: by night, and Ice and Amber by day. Focus never reads as rest.
+- `CyberdeckSlider.label`: the value over the thumb while it is held, as Material's `Slider.label`.
+- `CyberdeckRadioGroup.secondaryOf`: a widget after each option's words, as Material's `RadioListTile.secondary`; the example's palette setting shows each palette's swatches with it.
+- Docs: the README's install names `lucide_icons_flutter` and `material_ui` and the release's version, and gains a section on reading the theme; `CyberdeckMeter`, `CyberdeckSegmentedButton`, `CyberdeckScaffold.navigatorKeys` and the switch and checkbox rows say more.
+
 ## 0.1.0
 
 - Initial release of `cyberdeck_ui` on `ui_core` `^0.8.8`: flat, boxy cyberpunk controls with 45° bevelled corners sized to each part (`4`, `6`, `10`, `16`, `18`), condensed capitals, inverted fill-ink selection, and keyboard-only corner-pip focus.

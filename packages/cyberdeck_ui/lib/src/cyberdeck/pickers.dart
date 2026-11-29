@@ -289,71 +289,95 @@ class CyberdeckDatePicker extends StatelessWidget {
     final formatted = value == null ? null : words.formatMediumDate(value!);
     final picker = RawPopover(
       semanticLabel: labelText ?? hintText,
+      // A month never shrinks to the room under the field: it takes the
+      // side that holds it whole, above the field near the screen's foot.
       placement: const RawPopoverPlacement(
         matchAnchorWidth: false,
         maxWidth: 340,
+        fit: RawPopoverFit.whole,
       ),
-      anchorBuilder: (context, anchor) => RawButton(
-        onPressed: enabled ? anchor.toggle : null,
-        semanticLabel: labelText ?? hintText,
-        semanticValue: formatted ?? hintText,
-        builder: (context, states, _) {
-          final focused = states.contains(WidgetState.focused);
-          final layered = RawStyleOf([style, theme.selectStyle], states);
-          final (:border, :defaultCut) = deckCut(
-            theme,
-            RawCorner.medium,
-            corners: layered.corners,
-            shape: layered.shape,
-          );
-          final edge = !enabled
-              ? c.rule
-              : isError
-              ? c.danger
-              : (anchor.isOpen || focused)
-              ? c.line
-              : c.edge;
-          return TapTargetPadding(
-            child: DeckPips(
-              shown: focused,
-              color: isError ? c.danger : c.focus,
-              border: border,
-              spec: DeckPipSpec.cut(defaultCut),
-              child: DeckFace(
-                fill: layered.fill ?? (enabled ? c.well : c.disabled),
-                edge: layered.edge ?? edge,
-                width: theme.stroke * (anchor.isOpen || focused ? 1.5 : 1),
-                foreground: !enabled || formatted == null ? c.inkFaint : c.ink,
-                border: border,
-                builder: (context, fg) => RawControlBox(
-                  minHeight: theme.controlHeight,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: CyberdeckSpacing.medium,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            formatted ?? hintText,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.body.copyWith(color: fg),
-                          ),
+      // The label stands in the anchor, so a month that opens above the
+      // field opens above its label too, never over it.
+      anchorBuilder: (context, anchor) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (labelText != null)
+            // The picker's button says the label; the drawn one is silent.
+            ExcludeSemantics(
+              child: CyberdeckFieldLabel(
+                labelText!,
+                enabled: enabled,
+                isError: isError,
+              ),
+            ),
+          RawButton(
+            onPressed: enabled ? anchor.toggle : null,
+            semanticLabel: labelText ?? hintText,
+            semanticValue: formatted ?? hintText,
+            // The field's words are its value: heard once, from the value.
+            excludeSemantics: true,
+            builder: (context, states, _) {
+              final focused = states.contains(WidgetState.focused);
+              final layered = RawStyleOf([style, theme.selectStyle], states);
+              final (:border, :defaultCut) = deckCut(
+                theme,
+                RawCorner.medium,
+                corners: layered.corners,
+                shape: layered.shape,
+              );
+              final edge = !enabled
+                  ? c.rule
+                  : isError
+                  ? c.danger
+                  : (anchor.isOpen || focused)
+                  ? c.line
+                  : c.edge;
+              return TapTargetPadding(
+                child: DeckPips(
+                  shown: focused,
+                  color: isError ? c.danger : c.focus,
+                  border: border,
+                  spec: DeckPipSpec.cut(defaultCut),
+                  child: DeckFace(
+                    fill: layered.fill ?? (enabled ? c.well : c.disabled),
+                    edge: layered.edge ?? edge,
+                    width: theme.stroke * (anchor.isOpen || focused ? 1.5 : 1),
+                    foreground: !enabled || formatted == null
+                        ? c.inkFaint
+                        : c.ink,
+                    border: border,
+                    builder: (context, fg) => RawControlBox(
+                      minHeight: theme.controlHeight,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: CyberdeckSpacing.medium,
                         ),
-                        const SizedBox(width: CyberdeckSpacing.small),
-                        Icon(
-                          LucideIcons.calendar,
-                          size: 16,
-                          color: enabled ? c.inkMuted : c.inkFaint,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                formatted ?? hintText,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.body.copyWith(color: fg),
+                              ),
+                            ),
+                            const SizedBox(width: CyberdeckSpacing.small),
+                            Icon(
+                              LucideIcons.calendar,
+                              size: 16,
+                              color: enabled ? c.inkMuted : c.inkFaint,
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
-          );
-        },
+              );
+            },
+          ),
+        ],
       ),
       overlayBuilder: (context, info) => CyberdeckTheme(
         data: theme,
@@ -375,8 +399,6 @@ class CyberdeckDatePicker extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (labelText != null)
-          CyberdeckFieldLabel(labelText!, enabled: enabled, isError: isError),
         picker,
         if (errorText != null) CyberdeckFieldMessage(errorText: errorText),
       ],
@@ -439,66 +461,86 @@ class CyberdeckDateRangePicker extends StatelessWidget {
               '${words.formatMediumDate(value!.end!)}';
     final picker = RawPopover(
       semanticLabel: labelText ?? hintText,
+      // A month never shrinks to the room under the field: it takes the
+      // side that holds it whole, above the field near the screen's foot.
       placement: const RawPopoverPlacement(
         matchAnchorWidth: false,
         maxWidth: 340,
+        fit: RawPopoverFit.whole,
       ),
-      anchorBuilder: (context, anchor) => RawButton(
-        onPressed: enabled ? anchor.toggle : null,
-        semanticLabel: labelText ?? hintText,
-        semanticValue: formatted ?? hintText,
-        builder: (context, states, _) {
-          final focused = states.contains(WidgetState.focused);
-          final layered = RawStyleOf([style, theme.selectStyle], states);
-          final (:border, :defaultCut) = deckCut(
-            theme,
-            RawCorner.medium,
-            corners: layered.corners,
-            shape: layered.shape,
-          );
-          return TapTargetPadding(
-            child: DeckPips(
-              shown: focused,
-              color: c.focus,
-              border: border,
-              spec: DeckPipSpec.cut(defaultCut),
-              child: DeckFace(
-                fill: layered.fill ?? (enabled ? c.well : c.disabled),
-                edge:
-                    layered.edge ??
-                    (anchor.isOpen || focused ? c.line : c.edge),
-                width: theme.stroke * (anchor.isOpen || focused ? 1.5 : 1),
-                foreground: !enabled || formatted == null ? c.inkFaint : c.ink,
-                border: border,
-                builder: (context, fg) => RawControlBox(
-                  minHeight: theme.controlHeight,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: CyberdeckSpacing.medium,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            formatted ?? hintText,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.body.copyWith(color: fg),
-                          ),
+      // The label stands in the anchor, so a month that opens above the
+      // field opens above its label too, never over it.
+      anchorBuilder: (context, anchor) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (labelText != null)
+            // The picker's button says the label; the drawn one is silent.
+            ExcludeSemantics(
+              child: CyberdeckFieldLabel(labelText!, enabled: enabled),
+            ),
+          RawButton(
+            onPressed: enabled ? anchor.toggle : null,
+            semanticLabel: labelText ?? hintText,
+            semanticValue: formatted ?? hintText,
+            // The field's words are its value: heard once, from the value.
+            excludeSemantics: true,
+            builder: (context, states, _) {
+              final focused = states.contains(WidgetState.focused);
+              final layered = RawStyleOf([style, theme.selectStyle], states);
+              final (:border, :defaultCut) = deckCut(
+                theme,
+                RawCorner.medium,
+                corners: layered.corners,
+                shape: layered.shape,
+              );
+              return TapTargetPadding(
+                child: DeckPips(
+                  shown: focused,
+                  color: c.focus,
+                  border: border,
+                  spec: DeckPipSpec.cut(defaultCut),
+                  child: DeckFace(
+                    fill: layered.fill ?? (enabled ? c.well : c.disabled),
+                    edge:
+                        layered.edge ??
+                        (anchor.isOpen || focused ? c.line : c.edge),
+                    width: theme.stroke * (anchor.isOpen || focused ? 1.5 : 1),
+                    foreground: !enabled || formatted == null
+                        ? c.inkFaint
+                        : c.ink,
+                    border: border,
+                    builder: (context, fg) => RawControlBox(
+                      minHeight: theme.controlHeight,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: CyberdeckSpacing.medium,
                         ),
-                        const SizedBox(width: CyberdeckSpacing.small),
-                        Icon(
-                          LucideIcons.calendarRange,
-                          size: 16,
-                          color: enabled ? c.inkMuted : c.inkFaint,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                formatted ?? hintText,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.body.copyWith(color: fg),
+                              ),
+                            ),
+                            const SizedBox(width: CyberdeckSpacing.small),
+                            Icon(
+                              LucideIcons.calendarRange,
+                              size: 16,
+                              color: enabled ? c.inkMuted : c.inkFaint,
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
-          );
-        },
+              );
+            },
+          ),
+        ],
       ),
       overlayBuilder: (context, info) => CyberdeckTheme(
         data: theme,
@@ -517,15 +559,7 @@ class CyberdeckDateRangePicker extends StatelessWidget {
         ),
       ),
     );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (labelText != null)
-          CyberdeckFieldLabel(labelText!, enabled: enabled),
-        picker,
-      ],
-    );
+    return picker;
   }
 }
 
@@ -647,7 +681,10 @@ class CyberdeckTimePicker extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CyberdeckFieldLabel(labelText!, enabled: enabled),
+        // The field's group says the label; the drawn one is silent.
+        ExcludeSemantics(
+          child: CyberdeckFieldLabel(labelText!, enabled: enabled),
+        ),
         field,
       ],
     );

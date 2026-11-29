@@ -46,6 +46,7 @@ class CyberdeckSlider extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     this.style,
+    this.label,
   }) : assert(min < max, 'min is less than max');
 
   /// Where the thumb is.
@@ -68,6 +69,15 @@ class CyberdeckSlider extends StatefulWidget {
 
   /// The value as a screen reader says it.
   final String Function(double value)? valueText;
+
+  /// The value as it shows over the thumb while the thumb is held (dragged
+  /// or pressed), as Material's `Slider.label`: a plate of the fill ink. Null
+  /// shows none. A screen reader hears [valueText] instead.
+  ///
+  /// ```dart
+  /// CyberdeckSlider(value: goal, min: 1, max: 52, divisions: 51, label: '${goal.round()} books', onChanged: (v) => setState(() => goal = v))
+  /// ```
+  final String? label;
 
   /// Called when a drag starts.
   final ValueChanged<double>? onChangeStart;
@@ -93,7 +103,8 @@ class CyberdeckSlider extends StatefulWidget {
     properties
       ..add(DoubleProperty('value', value))
       ..add(DoubleProperty('min', min))
-      ..add(DoubleProperty('max', max));
+      ..add(DoubleProperty('max', max))
+      ..add(StringProperty('label', label, defaultValue: null));
   }
 }
 
@@ -237,14 +248,26 @@ class _CyberdeckSliderState extends State<CyberdeckSlider> {
                       focusNode: _node,
                       autofocus: widget.autofocus,
                       minimumSize: Size(_reach, sliderHeight),
-                      builder: (context, states) => Center(
-                        child: _Thumb(
-                          states: states,
-                          held:
-                              _dragging || states.contains(WidgetState.pressed),
-                          color: bar,
-                        ),
-                      ),
+                      builder: (context, states) {
+                        final held =
+                            _dragging || states.contains(WidgetState.pressed);
+                        final thumb = Center(
+                          child: _Thumb(states: states, held: held, color: bar),
+                        );
+                        final label = widget.label;
+                        if (label == null || !held || !enabled) return thumb;
+                        return Stack(
+                          clipBehavior: Clip.none,
+                          alignment: Alignment.center,
+                          children: [
+                            thumb,
+                            Positioned(
+                              bottom: sliderHeight / 2 + 18,
+                              child: _ValuePlate(label: label, color: bar),
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ),
                 ],
@@ -253,6 +276,44 @@ class _CyberdeckSliderState extends State<CyberdeckSlider> {
           ),
         );
       },
+    );
+  }
+}
+
+// The value over a held thumb: a small cut plate of the fill ink.
+class _ValuePlate extends StatelessWidget {
+  const _ValuePlate({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    return ExcludeSemantics(
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: color,
+          shape: deckBorder(theme, RawCorner.small),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: CyberdeckSpacing.small,
+            vertical: 3,
+          ),
+          child: Text(
+            label,
+            maxLines: 1,
+            softWrap: false,
+            style: theme.textTheme.mono.copyWith(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+              color: deckBestInk(color, [c.onFill, c.ground, c.ink]),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -823,6 +884,11 @@ class _RatingDiamondPainter extends CustomPainter {
 
 /// A segmented threshold gauge / meter with mono numeric readout and optional
 /// warning/danger thresholds. Reads [CyberdeckThemeData.progressStyle].
+///
+/// It reads "more is worse", as storage does: the gauge turns to the warning
+/// ink at [warningAt] (0.7) and the danger ink at [dangerAt] (0.9). For a goal
+/// where more is better use [CyberdeckProgressBar], or keep the meter in the
+/// fill ink with thresholds past 1 (`warningAt: 2, dangerAt: 2`).
 ///
 /// ```dart
 /// const CyberdeckMeter(label: 'Storage', value: 0.72, valueText: '72%')

@@ -428,7 +428,9 @@ class _DeckCartesianChart extends StatelessWidget {
           semanticLabel: semanticLabel,
           xAxis: categories != null ? RawChartXAxis.band : RawChartXAxis.linear,
           categories: categories,
-          padding: const EdgeInsets.fromLTRB(
+          // The value axis stands at the reading start: on the right in a
+          // right-to-left app, where the x scale runs from the right too.
+          padding: const EdgeInsetsDirectional.fromSTEB(
             44,
             CyberdeckSpacing.regular,
             CyberdeckSpacing.regular,
@@ -484,7 +486,7 @@ class _CartesianPainter extends CustomPainter {
   }) {
     final tp = TextPainter(
       text: TextSpan(text: text, style: labelStyle),
-      textDirection: TextDirection.ltr,
+      textDirection: details.textDirection,
       maxLines: 1,
     )..layout();
     try {
@@ -508,6 +510,10 @@ class _CartesianPainter extends CustomPainter {
     final axisPaint = Paint()
       ..color = axisColor
       ..strokeWidth = 1.5;
+    // The value axis and its labels at the reading start, as RawChart puts
+    // the x scale's start there: Monday on the right in Arabic.
+    final rtl = details.textDirection == TextDirection.rtl;
+    final axisX = rtl ? area.right : area.left;
 
     for (final tick in details.yTicks) {
       final y = details.y.map(tick.value);
@@ -515,8 +521,8 @@ class _CartesianPainter extends CustomPainter {
       _drawLabel(
         canvas,
         tick.label,
-        Offset(area.left - 6, y),
-        rightAlign: true,
+        Offset(rtl ? area.right + 6 : area.left - 6, y),
+        rightAlign: !rtl,
         centerY: true,
       );
     }
@@ -526,8 +532,8 @@ class _CartesianPainter extends CustomPainter {
       axisPaint,
     );
     canvas.drawLine(
-      Offset(area.left, area.top),
-      Offset(area.left, area.bottom),
+      Offset(axisX, area.top),
+      Offset(axisX, area.bottom),
       axisPaint,
     );
 
@@ -538,8 +544,11 @@ class _CartesianPainter extends CustomPainter {
           : math.max(1, details.series.first.points.length);
       final slotW = area.width / pCount;
       final barW = ((slotW * 0.62) / sCount).clamp(4.0, 28.0);
+      // The first point's slot at the reading start.
+      double slotCentre(int i) =>
+          rtl ? area.right - slotW * (i + 0.5) : area.left + slotW * (i + 0.5);
       for (var i = 0; i < pCount; i++) {
-        final cx = area.left + slotW * (i + 0.5);
+        final cx = slotCentre(i);
         final cat = categories != null && i < categories!.length
             ? categories![i]
             : (i < details.xTicks.length
@@ -553,13 +562,18 @@ class _CartesianPainter extends CustomPainter {
         for (var i = 0; i < pts.length; i++) {
           final yVal = pts[i].y;
           if (yVal == null) continue;
-          final cx = area.left + slotW * (i + 0.5);
-          final left = cx - (barW * sCount) / 2 + s * barW;
+          final cx = slotCentre(i);
           final top = details.y.map(yVal);
-          canvas.drawRect(
-            Rect.fromLTRB(left, top, left + barW - 2, area.bottom),
-            paint,
-          );
+          // A slot's series run from its reading start too.
+          final Rect bar;
+          if (rtl) {
+            final right = cx + (barW * sCount) / 2 - s * barW;
+            bar = Rect.fromLTRB(right - barW + 2, top, right, area.bottom);
+          } else {
+            final left = cx - (barW * sCount) / 2 + s * barW;
+            bar = Rect.fromLTRB(left, top, left + barW - 2, area.bottom);
+          }
+          canvas.drawRect(bar, paint);
         }
       }
       return;
