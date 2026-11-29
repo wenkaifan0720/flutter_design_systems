@@ -1024,8 +1024,149 @@ enum ClayTagTone {
   danger,
 }
 
+// A tag's fills in [colors], kept apart: the fills of any two tones stand at
+// least ΔE00 15 apart (CIEDE2000), so colour tells a status as well as its
+// word. Neutral is plain clay, the palette's tint kept to a quarter, so it
+// never reads as a pale accent. Accent, success and danger each take a third
+// of their tone; one that would stand nearer than 15 to a tone before it
+// (neutral, accent, success, danger) is moulded deeper, a hundredth at a
+// time, until it stands clear: Mint's success beside its green key, Clay's
+// danger beside its coral one. Worked out once for each set of colours.
+final Expando<Map<ClayTagTone, Color>> _tagFillsOf = Expando('ClayTag fills');
+
+Map<ClayTagTone, Color> _tagFills(ClayColors colors) =>
+    _tagFillsOf[colors] ??= _workOutTagFills(colors);
+
+const double _tagTonesApart = 15;
+
+Map<ClayTagTone, Color> _workOutTagFills(ClayColors c) {
+  final (l, a, b) = _labOf(Color.lerp(c.well, c.track, 0.3)!);
+  final fills = {
+    ClayTagTone.neutral: _eightBit(_colorOfLab(l, a * 0.25, b * 0.25)),
+  };
+  for (final (tone, hue) in [
+    (ClayTagTone.accent, c.accent),
+    (ClayTagTone.success, c.success),
+    (ClayTagTone.danger, c.danger),
+  ]) {
+    Color? best;
+    var bestApart = -1.0;
+    for (var step = 34; step <= 90; step++) {
+      final fill = _eightBit(Color.lerp(c.well, hue, step / 100)!);
+      final apart = fills.values
+          .map((other) => _deltaE2000(fill, other))
+          .reduce(math.min);
+      if (apart > bestApart) {
+        best = fill;
+        bestApart = apart;
+      }
+      if (apart >= _tagTonesApart) break;
+    }
+    fills[tone] = best!;
+  }
+  return fills;
+}
+
+// [c] as the screen shows it, eight bits a channel, so the distances are
+// those of the colours painted.
+Color _eightBit(Color c) => Color.fromARGB(
+  255,
+  (c.r * 255).round(),
+  (c.g * 255).round(),
+  (c.b * 255).round(),
+);
+
+// CIELAB (L*, a*, b*) of an sRGB colour, under D65.
+(double, double, double) _labOf(Color c) {
+  double lin(double v) =>
+      v <= 0.04045 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
+  final r = lin(c.r), g = lin(c.g), b = lin(c.b);
+  final x = (0.4124564 * r + 0.3575761 * g + 0.1804375 * b) / 0.95047;
+  final y = 0.2126729 * r + 0.7151522 * g + 0.0721750 * b;
+  final z = (0.0193339 * r + 0.1191920 * g + 0.9503041 * b) / 1.08883;
+  double f(double t) => t > 216 / 24389
+      ? math.pow(t, 1 / 3).toDouble()
+      : (24389 / 27 * t + 16) / 116;
+  final fx = f(x), fy = f(y), fz = f(z);
+  return (116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz));
+}
+
+// The sRGB colour of a CIELAB one, clamped into sRGB.
+Color _colorOfLab(double l, double a, double b) {
+  final fy = (l + 16) / 116, fx = fy + a / 500, fz = fy - b / 200;
+  double inv(double t) =>
+      t * t * t > 216 / 24389 ? t * t * t : (116 * t - 16) / (24389 / 27);
+  final x = inv(fx) * 0.95047, y = inv(fy), z = inv(fz) * 1.08883;
+  double gamma(double v) {
+    final c = v.clamp(0.0, 1.0);
+    return c <= 0.0031308
+        ? 12.92 * c
+        : 1.055 * math.pow(c, 1 / 2.4).toDouble() - 0.055;
+  }
+
+  return Color.from(
+    alpha: 1,
+    red: gamma(3.2404542 * x - 1.5371385 * y - 0.4985314 * z),
+    green: gamma(-0.9692660 * x + 1.8760108 * y + 0.0415560 * z),
+    blue: gamma(0.0556434 * x - 0.2040259 * y + 1.0572252 * z),
+  );
+}
+
+// CIEDE2000 colour difference (Sharma, Wu and Dalal, 2005), kL = kC = kH = 1.
+double _deltaE2000(Color p, Color q) {
+  final (l1, a1, b1) = _labOf(p);
+  final (l2, a2, b2) = _labOf(q);
+  double rad(double d) => d * math.pi / 180;
+  double deg(double r) => r * 180 / math.pi;
+  final c1 = math.sqrt(a1 * a1 + b1 * b1), c2 = math.sqrt(a2 * a2 + b2 * b2);
+  final cb7 = math.pow((c1 + c2) / 2, 7);
+  final g = 0.5 * (1 - math.sqrt(cb7 / (cb7 + math.pow(25, 7))));
+  final a1p = (1 + g) * a1, a2p = (1 + g) * a2;
+  final c1p = math.sqrt(a1p * a1p + b1 * b1);
+  final c2p = math.sqrt(a2p * a2p + b2 * b2);
+  double hue(double b, double a) =>
+      (b == 0 && a == 0) ? 0 : (deg(math.atan2(b, a)) + 360) % 360;
+  final h1p = hue(b1, a1p), h2p = hue(b2, a2p);
+  var dh = 0.0;
+  if (c1p * c2p != 0) {
+    dh = h2p - h1p;
+    if (dh > 180) dh -= 360;
+    if (dh < -180) dh += 360;
+  }
+  final dl = l2 - l1, dc = c2p - c1p;
+  final dH = 2 * math.sqrt(c1p * c2p) * math.sin(rad(dh / 2));
+  final lb = (l1 + l2) / 2, cbp = (c1p + c2p) / 2;
+  final hb = c1p * c2p == 0
+      ? h1p + h2p
+      : (h1p - h2p).abs() > 180
+      ? (h1p + h2p < 360 ? (h1p + h2p + 360) / 2 : (h1p + h2p - 360) / 2)
+      : (h1p + h2p) / 2;
+  final t =
+      1 -
+      0.17 * math.cos(rad(hb - 30)) +
+      0.24 * math.cos(rad(2 * hb)) +
+      0.32 * math.cos(rad(3 * hb + 6)) -
+      0.20 * math.cos(rad(4 * hb - 63));
+  final dTheta = 30 * math.exp(-math.pow((hb - 275) / 25, 2));
+  final cbp7 = math.pow(cbp, 7);
+  final rc = 2 * math.sqrt(cbp7 / (cbp7 + math.pow(25, 7)));
+  final sl =
+      1 + 0.015 * math.pow(lb - 50, 2) / math.sqrt(20 + math.pow(lb - 50, 2));
+  final sc = 1 + 0.045 * cbp, sh = 1 + 0.015 * cbp * t;
+  final rt = -math.sin(rad(2 * dTheta)) * rc;
+  return math.sqrt(
+    math.pow(dl / sl, 2) +
+        math.pow(dc / sc, 2) +
+        math.pow(dH / sh, 2) +
+        rt * (dc / sc) * (dH / sh),
+  );
+}
+
 /// A tag: a short word on a small pill pressed into the clay, tinted by its
-/// [tone]; the word says it too.
+/// [tone]; the word says it too. In every palette, by day and by night, the
+/// four tones' fills stand apart (CIEDE2000 15 or more): neutral is plain
+/// clay, and a status whose colour the key shares (Mint's success, Clay's
+/// danger) is moulded deeper.
 ///
 /// ```dart
 /// const ClayTag('Morning')
@@ -1057,17 +1198,13 @@ class ClayTag extends StatelessWidget {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.tagStyle], const {});
-    final (hue, ink) = switch (tone) {
-      ClayTagTone.neutral => (c.track, c.inkSecondary),
-      ClayTagTone.accent => (c.accent, c.accentInk),
-      ClayTagTone.success => (c.success, c.ink),
-      ClayTagTone.danger => (c.danger, c.dangerInk),
+    final ink = switch (tone) {
+      ClayTagTone.neutral => c.inkSecondary,
+      ClayTagTone.accent => c.accentInk,
+      ClayTagTone.success => c.ink,
+      ClayTagTone.danger => c.dangerInk,
     };
-    // A status takes a third of its tone, so the four stand apart in every
-    // palette (Mint's accent and success are both green).
-    final fill =
-        layered.fill ??
-        Color.lerp(c.well, hue, tone == ClayTagTone.neutral ? 0.3 : 0.34)!;
+    final fill = layered.fill ?? _tagFills(c)[tone]!;
     // The word is read: its tone's ink, as dark (or as light) as reading on
     // the tag's fill takes, with a hair to spare for the well's inner shade,
     // which darkens the ground under the word a little.

@@ -1648,8 +1648,9 @@ typedef ClayForm = RawForm;
 /// as it appears. A group of controls (a segmented choice, a number's
 /// keys, chips) keeps each control's own node and tap, and the label names
 /// the group ([mergeSemantics]). Its words start where a text field's do
-/// ([ClayMetrics.fieldInset] in), so a form's labels stand on one line;
-/// [inset] false starts them at the control's edge.
+/// ([ClayMetrics.fieldInset] in), so a form's labels stand on one line. On a
+/// page with no text field (a Settings page) give it [inset] false: its words
+/// then start at its control's edge.
 ///
 /// ```dart
 /// ClayFormField(labelText: 'Reminders', helperText: 'A nudge at its time', child: ClaySwitch(value: true, onChanged: (_) {}))
@@ -1674,8 +1675,9 @@ class ClayFormField extends StatelessWidget {
   final Widget child;
 
   /// Whether its label, help and error start where a text field's words do
-  /// ([ClayMetrics.fieldInset] in), on the form's one label line; false
-  /// starts them at the control's edge, for a control standing alone.
+  /// ([ClayMetrics.fieldInset] in), on the form's one label line, as in a
+  /// form that has text fields; false starts them at the control's edge, as
+  /// on a page with no text field (a Settings page).
   final bool inset;
 
   /// The words above it.

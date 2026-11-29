@@ -154,7 +154,10 @@ class _ShelfShellState extends State<ShelfShell> {
 
 A `ClayGroup` of `ClayListTile`s on one slab of clay, each pushing its own page. A pushed page's top bar takes its
 way back from `ClayTopBar.autoLeading`: a back ball on a page, a close ball on a sheet. A tile's `trailing` holds a
-tag, or a control of its own that keeps its own tap. For swipe actions, put a `ClaySwipeRow` round the tile in the
+tag, or a control of its own that keeps its own tap. A tag's four tones (`neutral`, `accent`, `success`, `danger`)
+stand apart by colour in every palette, by day and by night, as well as by their words. An icon tile with no tint of
+its own (the shell's brand mark above, a row's `leading`) takes the palette's own pastel, so it follows the palette a
+reader chooses. For swipe actions, put a `ClaySwipeRow` round the tile in the
 same group, as in the snippet: the slab clips the open row at its round outline.
 
 ```dart
@@ -205,7 +208,9 @@ Stand the fields in a `Column` with `ClaySpacing.large` between them, on a page 
 its top bar (the title, the actions, a large title) and its footer keep to the same column, so at 1440 the bar's
 actions end where the fields do. Every field takes the column's width. A control that is not a field (a
 segmented button, a slider) takes its label and help from `ClayFormField`, so its words start where a field's do. A
-switch in a form stands in a `ClayFormField` too, its label above it like a field's. A
+switch in a form stands in a `ClayFormField` too, its label above it like a field's. On a page with no text field,
+such as Settings, give each `ClayFormField` `inset: false`, so its label starts at its control's edge rather than 16 in,
+where a field's words would start. A
 slider says its value as a percentage of its range, as Material's does; give it `semanticFormatterCallback` to say
 a count instead: `semanticFormatterCallback: (goal) => '${goal.round()} books'`.
 Check the answers when the reader saves: give each problem to its field's `errorText`, in words, and move the focus
@@ -214,8 +219,9 @@ as Material's dates do: Oct 2, 2026 in English, 2 Oct 2026 in British English (`
 `supportedLocales`). That is `RawWidgetsLocalizations.of(context).formatMediumDate(day)`; write a day the same way
 elsewhere on the page with it. (Material's `MaterialLocalizations.formatMediumDate` is another format, with the
 weekday and no year.) The page's one coral key stands in `ClayScreen`'s `footer`: on a phone across the
-foot, in the thumb's reach; from 600 wide, beside a rail or a sidebar, at the start of the page's column, under the
-form's fields.
+foot, the page's width, in the thumb's reach; from 600 wide, beside a rail or a sidebar, as wide as its words at the
+start of the page's column, right under the form's last field, and at the window's foot once the form is taller than
+the window.
 
 ```dart
 import 'package:clay_ui/clay_ui.dart';
@@ -281,6 +287,8 @@ class _AddBookFormState extends State<AddBookForm> {
         ClayFormField(
           labelText: 'Status',
           child: ClaySegmentedButton<String>(
+            // As wide as the fields at every width.
+            expanded: true,
             segments: const [
               ClaySegment(value: 'toRead', label: 'To read'),
               ClaySegment(value: 'reading', label: 'Reading'),
@@ -414,8 +422,9 @@ Future<void> confirmDelete(BuildContext context, String title, {required VoidCal
 `ClayThemeData.palettes` are the six, each with an id to store, a label to show and the swatches it gives by day and
 by night (its accent first). The picker is a radio group, as `RawNamedPalette`'s docs say, so a screen reader hears one
 choice of six: a `ClayRadioGroup` under a `ClayFormField` that names it, each palette by its colour as it shows now
-(`swatchesFor` the theme's brightness), a ball of clay before its name (`leadingOf`). Hand the chosen one to the
-host.
+(`swatchesFor` the theme's brightness), a ball of clay before its name (`leadingOf`). A Settings page has no text
+field, so the field takes `inset: false` and its label starts at the radios' edge. Hand the chosen one to the host.
+`ClayThemeData.palettes.first` is Clay's own, the default (a `ClayHost` with no `palette`).
 
 ```dart
 import 'package:clay_ui/clay_ui.dart';
@@ -432,6 +441,8 @@ class PalettePicker extends StatelessWidget {
     final colors = ClayTheme.of(context).colors;
     return ClayFormField(
       labelText: 'Colour',
+      // On a page with no text field the label starts at the radios' edge.
+      inset: false,
       // The label names the group; each palette is a radio of its own.
       mergeSemantics: false,
       child: ClayRadioGroup<RawNamedPalette>(
@@ -476,7 +487,8 @@ class PalettePicker extends StatelessWidget {
 `ClayTheme.of(context)` returns the `ClayThemeData` in scope. Clay comes in six palettes, each designed by day and
 by night: `clay` (the default), `mint`, `sky`, `butter`, `peach` and `lavender` (`ClayThemeData.palettes`, or
 `ClayThemeData.preset('mint', Brightness.light)`). `ClayThemeData.from(accent: color)` takes a brand colour: it picks
-the accent's readable words and keeps the text and focus colours at AA contrast. Every part takes a `style:` over its
+the accent's readable words, keeps the text and focus colours at AA contrast, and gives icon tiles the pastel nearest
+the brand's hue (`ClayColors.paletteTint`). Every part takes a `style:` over its
 part theme in `ClayThemeData`, and `ClaySurface` with `ClayFace` draws your own parts in the same clay.
 
 ### Shapes

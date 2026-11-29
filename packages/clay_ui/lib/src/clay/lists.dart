@@ -702,7 +702,9 @@ class ClayChevronRightPainter extends CustomPainter {
 }
 
 /// A small ball of tinted clay holding a glyph: a habit's mark, a setting's
-/// kind. [tint] picks one of the look's pastels; at night they are deep.
+/// kind, an app's brand. [tint] picks one of the look's pastels; with none it
+/// takes its palette's own ([ClayColors.paletteTint]), so tiles follow the
+/// palette a reader chooses. At night the pastels are deep.
 ///
 /// ```dart
 /// const ClayIconTile(tint: ClayTint.mint, child: Icon(IconData(0x41)))
@@ -712,7 +714,7 @@ class ClayIconTile extends StatelessWidget {
   const ClayIconTile({
     super.key,
     required this.child,
-    this.tint = ClayTint.lilac,
+    this._tint,
     this.color,
     this.size = 36,
     this.style,
@@ -721,8 +723,12 @@ class ClayIconTile extends StatelessWidget {
   /// The glyph.
   final Widget child;
 
-  /// Which pastel it is moulded in.
-  final ClayTint tint;
+  final ClayTint? _tint;
+
+  /// Which pastel it was given. A tile given none reads lilac here and is
+  /// moulded in its palette's own pastel ([ClayColors.paletteTint]), lilac in
+  /// Clay's own.
+  ClayTint get tint => _tint ?? ClayTint.lilac;
 
   /// A colour of its own instead of [tint].
   final Color? color;
@@ -739,7 +745,7 @@ class ClayIconTile extends StatelessWidget {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.iconTileStyle], const {});
-    final fill = layered.fill ?? color ?? c.tint(tint);
+    final fill = layered.fill ?? color ?? c.tint(_tint ?? c.paletteTint);
     return SizedBox.square(
       dimension: size,
       child: ClaySurface(
@@ -761,7 +767,7 @@ class ClayIconTile extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(EnumProperty<ClayTint>('tint', tint))
+      ..add(EnumProperty<ClayTint>('tint', _tint, defaultValue: null))
       ..add(DoubleProperty('size', size));
   }
 }

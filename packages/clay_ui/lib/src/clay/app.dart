@@ -133,14 +133,20 @@ class ClayHost extends StatelessWidget {
 
 /// A page: its [topBar] (a pushed page's way back stands in it), its [body]
 /// on the ground in the page's margins, no wider than 1080 px (or
-/// [maxWidth], from the start of that column), and its
-/// [footer] fixed at its foot, the page fading into the ground above it:
-/// the page's one coral key in reach. On a phone the footer takes the page's
-/// width; on a rail or a sidebar (from 600 wide) its keys stand at the start
-/// of the page's column, under the start of what the page holds, a form's
-/// fields say. A toast stands above the footer, as a Scaffold keeps a
-/// snackbar above its persistent footer buttons. In a sheet it is as tall as
-/// its content allows and stands on the sheet's clay.
+/// [maxWidth], from the start of that column), and its [footer], the page's
+/// one coral key.
+///
+/// On a phone (under 600 wide) the footer takes the page's width, fixed at
+/// its foot in the thumb's reach, the page fading into the ground above it.
+/// From 600 wide, beside a rail or a sidebar, its keys keep their own width
+/// at the start of the page's column and follow the body, as a form's submit
+/// follows its fields: right under the body's end while the body is shorter
+/// than the window, at the window's foot (the page fading above them) once
+/// it is taller. With [scroll] false the body takes the height left, so the
+/// footer stands at the foot at every width. A toast stands above a footer
+/// at the foot, as a Scaffold keeps a snackbar above its persistent footer
+/// buttons. In a sheet it is as tall as its content allows and stands on the
+/// sheet's clay.
 ///
 /// Under a [topBar] the body starts a small step below the bar, which holds
 /// the room under its title itself; with no bar it starts below the status
@@ -169,8 +175,10 @@ class ClayScreen extends StatelessWidget {
   /// its own head.
   final Widget? topBar;
 
-  /// What stands fixed at the foot: the page's one action, a coral key. From
-  /// 600 wide it is as wide as its keys, at the start of the page's column.
+  /// The page's one action, a coral key. On a phone it takes the page's
+  /// width at the page's foot; from 600 wide it is as wide as its keys, at
+  /// the start of the page's column, right under the body (at the window's
+  /// foot once the body is taller than the window).
   final Widget? footer;
 
   /// Whether the page scrolls; false gives [body] the height left, to
@@ -252,13 +260,17 @@ class ClayScreen extends StatelessWidget {
           )
         : column;
     final framed = width >= ClayMetrics.railBreakpoint && !sheet;
+    // Beside a rail or a sidebar a scrolling page's footer follows its body,
+    // as in a sheet: right under it while the body is shorter than the
+    // window, at the window's foot once it is taller.
+    final follows = framed && scroll && foot != null;
     // Over a footer the page fades into the ground rather than stopping at
     // a line, as it does above the dock.
     final Widget above = foot == null || sheet
         ? content
         : Stack(
             children: [
-              Positioned.fill(child: content),
+              if (follows) content else Positioned.fill(child: content),
               PositionedDirectional(
                 start: 0,
                 end: 0,
@@ -285,12 +297,16 @@ class ClayScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (bar != null) ClayPageColumn(maxWidth: own, child: bar),
-          if (sheet) Flexible(child: above) else Expanded(child: above),
+          if (sheet || follows)
+            Flexible(child: above)
+          else
+            Expanded(child: above),
           if (foot != null)
             // Toasts stand above the foot, as above the dock, which is kept
-            // clear on the page's column (its own, when it has one). Beside a
-            // rail or a sidebar its keys start where the page's column does,
-            // under the fields of a form however wide it is.
+            // clear on the page's column (its own, when it has one). On a
+            // phone page its key takes the page's width; beside a rail or a
+            // sidebar its keys start where the page's column does, under the
+            // fields of a form however wide it is.
             Align(
               alignment: Alignment.topCenter,
               child: ConstrainedBox(
@@ -313,7 +329,9 @@ class ClayScreen extends StatelessWidget {
                               alignment: AlignmentDirectional.centerStart,
                               child: IntrinsicWidth(child: foot),
                             )
-                          : foot,
+                          : sheet
+                          ? foot
+                          : SizedBox(width: double.infinity, child: foot),
                     ),
                   ),
                 ),

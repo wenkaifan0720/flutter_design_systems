@@ -166,4 +166,82 @@ void main() {
     );
     handle.dispose();
   });
+
+  for (final width in [390.0, 1440.0]) {
+    testWidgets("at ${width.round()} Settings' labels start at their controls' "
+        'edge', (tester) async {
+      await _open(tester, width);
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+      final fields = find.byType(ClayFormField);
+      expect(fields, findsWidgets);
+      for (final field in fields.evaluate()) {
+        final words = tester.widget<ClayFormField>(find.byWidget(field.widget));
+        final label = tester.getRect(
+          find.descendant(
+            of: find.byWidget(field.widget),
+            matching: find.text(words.labelText!),
+          ),
+        );
+        final control = tester.getRect(
+          find
+              .descendant(
+                of: find.byWidget(field.widget),
+                matching: find.byWidgetPredicate(
+                  (w) =>
+                      w is ClaySegmentedButton ||
+                      w is ClayRadioGroup ||
+                      w is ClaySlider,
+                ),
+              )
+              .first,
+        );
+        expect(
+          label.left,
+          moreOrLessEquals(control.left, epsilon: 0.5),
+          reason:
+              '"${words.labelText}" starts at ${label.left}, its control '
+              'at ${control.left}',
+        );
+      }
+    });
+  }
+
+  testWidgets("the form's Save key stands across a phone's foot", (
+    tester,
+  ) async {
+    await _open(tester, 390);
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    final key = tester.getRect(
+      find
+          .ancestor(
+            of: find.text('Save book'),
+            matching: find.byType(ClaySurface),
+          )
+          .first,
+    );
+    final margin = ClaySpacing.pageMargin(390);
+    expect(key.left, moreOrLessEquals(margin, epsilon: 0.5));
+    expect(key.right, moreOrLessEquals(390 - margin, epsilon: 0.5));
+  });
+
+  testWidgets("at 1440 the form's Save key stands right under its fields, at "
+      'their start', (tester) async {
+    await _open(tester, 1440);
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    final key = tester.getRect(
+      find
+          .ancestor(
+            of: find.text('Save book'),
+            matching: find.byType(ClaySurface),
+          )
+          .first,
+    );
+    final date = tester.getRect(find.byType(ClayDatePicker));
+    expect(key.top, greaterThan(date.bottom));
+    expect(key.top - date.bottom, lessThanOrEqualTo(ClaySpacing.huge));
+    expect(key.left, moreOrLessEquals(date.left, epsilon: 0.5));
+  });
 }

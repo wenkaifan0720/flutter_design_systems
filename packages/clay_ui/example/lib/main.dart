@@ -373,18 +373,15 @@ class _BookFormPageState extends State<BookFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    final save = ClayButton.filled(widget.saveLabel, onPressed: _save);
-    // On a phone the key stands fixed at the page's foot, in the thumb's
-    // reach; from 600 wide it stands at the form's own foot, where the
-    // form's column ends.
-    final phone = MediaQuery.sizeOf(context).width < ClayMetrics.railBreakpoint;
     return ClayScreen(
       maxWidth: ClayMetrics.readingWidth,
       topBar: ClayTopBar(
         title: widget.title,
         leading: ClayTopBar.autoLeading(context),
       ),
-      footer: phone ? save : null,
+      // On a phone the key stands across the page's foot, in the thumb's
+      // reach; from 600 wide it follows the form, at its start.
+      footer: ClayButton.filled(widget.saveLabel, onPressed: _save),
       body: ShelfColumn(
         children: [
           ClayTextField(
@@ -445,8 +442,6 @@ class _BookFormPageState extends State<BookFormPage> {
             lastDate: DateTime(2100),
             onChanged: (day) => setState(() => _started = day),
           ),
-          if (!phone)
-            Align(alignment: AlignmentDirectional.centerEnd, child: save),
         ],
       ),
     );
@@ -465,9 +460,12 @@ class SettingsPage extends StatelessWidget {
       topBar: const ClayTopBar(title: 'Settings'),
       body: ShelfColumn(
         children: [
+          // No text field on this page: each label starts at its control's
+          // edge.
           ClayFormField(
             labelText: 'Appearance',
             helperText: 'System follows your device.',
+            inset: false,
             child: ClaySegmentedButton<Appearance>(
               expanded: true,
               segments: [
@@ -483,6 +481,7 @@ class SettingsPage extends StatelessWidget {
           // A radio group: a screen reader hears one choice of six.
           ClayFormField(
             labelText: 'Colour',
+            inset: false,
             mergeSemantics: false,
             child: ClayRadioGroup<RawNamedPalette>(
               options: ClayThemeData.palettes,
@@ -495,6 +494,7 @@ class SettingsPage extends StatelessWidget {
           ClayFormField(
             labelText: 'Text size',
             helperText: 'On top of your device’s own.',
+            inset: false,
             child: ClaySegmentedButton<TextSize>(
               expanded: true,
               segments: [
@@ -508,6 +508,7 @@ class SettingsPage extends StatelessWidget {
           ClayFormField(
             labelText: 'Books to finish this year',
             helperText: '${shelf.goal} books',
+            inset: false,
             child: ClaySlider(
               value: shelf.goal.toDouble(),
               min: 4,

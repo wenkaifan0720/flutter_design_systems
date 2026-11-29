@@ -218,6 +218,7 @@ class ClayColors with Diagnosticable {
     required this.scrim,
     required this.light,
     required this.tints,
+    this.paletteTint = ClayTint.lilac,
   });
 
   /// Clay by day: white clay on a pale lilac ground, a coral accent.
@@ -243,7 +244,8 @@ class ClayColors with Diagnosticable {
       onInverse = const Color(0xFFF6F4FF),
       scrim = const Color(0x592A2440),
       light = const Color(0xFFFFFFFF),
-      tints = _dayTints;
+      tints = _dayTints,
+      paletteTint = ClayTint.lilac;
 
   /// Clay by night: the same clay in low light, deep and saturated, darker
   /// shades and no glow.
@@ -269,7 +271,8 @@ class ClayColors with Diagnosticable {
       onInverse = const Color(0xFF221D36),
       scrim = const Color(0x99050310),
       light = const Color(0xFFFFFFFF),
-      tints = _nightTints;
+      tints = _nightTints,
+      paletteTint = ClayTint.lilac;
 
   /// The colours of the palette named [name] at [brightness], one of
   /// [ClayThemeData.presets]: `clay` (Clay's own, [ClayColors.light] and
@@ -305,6 +308,7 @@ class ClayColors with Diagnosticable {
                 inverse: Color(0xFFE2EFE6),
                 onInverse: Color(0xFF18231D),
                 scrim: Color(0x99000603),
+                paletteTint: ClayTint.mint,
               )
             : const ClayColors._day(
                 ground: Color(0xFFE4EEE6),
@@ -322,6 +326,7 @@ class ClayColors with Diagnosticable {
                 inverse: Color(0xFF093323),
                 onInverse: Color(0xFFEFF8F0),
                 scrim: Color(0x590A2E20),
+                paletteTint: ClayTint.mint,
               ),
       // Sky: a pale blue clay on a cool blue-grey ground, a sky-blue key;
       // by night a deep navy ground and the same blue key.
@@ -343,6 +348,7 @@ class ClayColors with Diagnosticable {
                 inverse: Color(0xFFE5ECFA),
                 onInverse: Color(0xFF152130),
                 scrim: Color(0x9900050E),
+                paletteTint: ClayTint.sky,
               )
             : const ClayColors._day(
                 ground: Color(0xFFE7ECF5),
@@ -360,6 +366,7 @@ class ClayColors with Diagnosticable {
                 inverse: Color(0xFF152E47),
                 onInverse: Color(0xFFF2F5FE),
                 scrim: Color(0x5914293F),
+                paletteTint: ClayTint.sky,
               ),
       // Butter: a warm cream clay on a butter ground, a butter-yellow key;
       // by night a warm charcoal ground and the same yellow key.
@@ -381,6 +388,7 @@ class ClayColors with Diagnosticable {
                 inverse: Color(0xFFF2EBE0),
                 onInverse: Color(0xFF232019),
                 scrim: Color(0x99060402),
+                paletteTint: ClayTint.butter,
               )
             : const ClayColors._day(
                 ground: Color(0xFFF4EBD7),
@@ -398,6 +406,7 @@ class ClayColors with Diagnosticable {
                 inverse: Color(0xFF362C02),
                 onInverse: Color(0xFFFEF5E2),
                 scrim: Color(0x59312703),
+                paletteTint: ClayTint.butter,
               ),
       // Peach: a soft peach clay on a blush-apricot ground, an apricot key;
       // by night a warm charcoal ground and the same apricot key.
@@ -419,6 +428,7 @@ class ClayColors with Diagnosticable {
                 inverse: Color(0xFFF8E9E3),
                 onInverse: Color(0xFF271F1B),
                 scrim: Color(0x99080402),
+                paletteTint: ClayTint.peach,
               )
             : const ClayColors._day(
                 ground: Color(0xFFFEE7DC),
@@ -436,6 +446,7 @@ class ClayColors with Diagnosticable {
                 inverse: Color(0xFF46240F),
                 onInverse: Color(0xFFFFF3EE),
                 scrim: Color(0x593F200E),
+                paletteTint: ClayTint.peach,
               ),
       // Lavender: a warm white clay on a pale stone ground, a lavender key;
       // by night a warm graphite ground and the same lavender key.
@@ -457,6 +468,7 @@ class ClayColors with Diagnosticable {
                 inverse: Color(0xFFF3EBE4),
                 onInverse: Color(0xFF23201C),
                 scrim: Color(0x99060403),
+                paletteTint: ClayTint.lilac,
               )
             : const ClayColors._day(
                 ground: Color(0xFFF3EAE3),
@@ -474,6 +486,7 @@ class ClayColors with Diagnosticable {
                 inverse: Color(0xFF352B1D),
                 onInverse: Color(0xFFFCF4ED),
                 scrim: Color(0x5930271B),
+                paletteTint: ClayTint.lilac,
               ),
       _ => night ? const ClayColors.dark() : const ClayColors.light(),
     };
@@ -497,6 +510,7 @@ class ClayColors with Diagnosticable {
     required this.inverse,
     required this.onInverse,
     required this.scrim,
+    required this.paletteTint,
   }) : brightness = Brightness.light,
        danger = const Color(0xFFF0577F),
        onDanger = const Color(0xFF2B0E16),
@@ -523,6 +537,7 @@ class ClayColors with Diagnosticable {
     required this.inverse,
     required this.onInverse,
     required this.scrim,
+    required this.paletteTint,
   }) : brightness = Brightness.dark,
        danger = const Color(0xFFE85C76),
        onDanger = const Color(0xFF22080F),
@@ -598,6 +613,12 @@ class ClayColors with Diagnosticable {
 
   /// The pastels, by [ClayTint].
   final Map<ClayTint, Color> tints;
+
+  /// The pastel this palette is moulded in, which an icon tile
+  /// (`ClayIconTile`) takes when it is given no tint of its own: lilac in Clay's own and in
+  /// Lavender, mint, sky, butter and peach in theirs, and for a brand's own
+  /// key ([ClayThemeData.from]) the pastel nearest its hue.
+  final ClayTint paletteTint;
 
   /// The pastel [tint].
   Color tint(ClayTint tint) => tints[tint]!;
@@ -692,6 +713,7 @@ class ClayColors with Diagnosticable {
     Color? scrim,
     Color? light,
     Map<ClayTint, Color>? tints,
+    ClayTint? paletteTint,
   }) => ClayColors(
     brightness: brightness ?? this.brightness,
     ground: ground ?? this.ground,
@@ -715,6 +737,7 @@ class ClayColors with Diagnosticable {
     scrim: scrim ?? this.scrim,
     light: light ?? this.light,
     tints: tints ?? this.tints,
+    paletteTint: paletteTint ?? this.paletteTint,
   );
 
   List<Color> get _all => [
@@ -793,6 +816,7 @@ class ClayColors with Diagnosticable {
         for (final tint in ClayTint.values)
           tint: l(a.tints[tint]!, b.tints[tint]!),
       },
+      paletteTint: t < 0.5 ? a.paletteTint : b.paletteTint,
     );
   }
 
@@ -801,13 +825,15 @@ class ClayColors with Diagnosticable {
       other is ClayColors &&
       other.brightness == brightness &&
       listEquals(other._all, _all) &&
-      mapEquals(other.tints, tints);
+      mapEquals(other.tints, tints) &&
+      other.paletteTint == paletteTint;
 
   @override
   int get hashCode => Object.hash(
     brightness,
     Object.hashAll(_all),
     Object.hashAll(tints.values),
+    paletteTint,
   );
 
   @override
@@ -817,6 +843,7 @@ class ClayColors with Diagnosticable {
     for (final (i, c) in _all.indexed) {
       properties.add(ColorProperty(_names[i], c));
     }
+    properties.add(EnumProperty<ClayTint>('paletteTint', paletteTint));
   }
 }
 
@@ -1175,6 +1202,7 @@ class ClayThemeData with Diagnosticable {
       onAccent: key.ink,
       accentInk: ink,
       focus: focus,
+      paletteTint: _nearestTint(accent),
     );
     return ClayThemeData(
       colors: colors,
@@ -1187,6 +1215,18 @@ class ClayThemeData with Diagnosticable {
       ),
       density: density,
     );
+  }
+
+  // The pastel whose hue stands nearest [accent]'s, round the colour wheel:
+  // a brand's own palette's tiles follow its key.
+  static ClayTint _nearestTint(Color accent) {
+    final hue = HSVColor.fromColor(accent).hue;
+    double apart(ClayTint tint) {
+      final d = (HSVColor.fromColor(_dayTints[tint]!).hue - hue).abs() % 360;
+      return math.min(d, 360 - d);
+    }
+
+    return ClayTint.values.reduce((a, b) => apart(b) < apart(a) ? b : a);
   }
 
   /// The presets' names, the first the default: Clay's own clay, then its
