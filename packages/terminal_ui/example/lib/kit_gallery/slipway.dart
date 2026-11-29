@@ -4,7 +4,6 @@
 /// line, round its screens.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 

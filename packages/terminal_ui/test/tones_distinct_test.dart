@@ -2,7 +2,6 @@
 // colour, by day and by night. The three one-ink palettes (mono, phosphor,
 // amber) draw every tone in the words' ink, as a monochrome terminal does: a
 // state there reads by its glyph (✓ ✗ ! i), never by its colour.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';

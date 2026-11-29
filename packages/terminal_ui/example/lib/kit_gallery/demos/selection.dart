@@ -2,7 +2,6 @@
 /// `[ ■]`, each live.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import '../kit.dart';
@@ -68,7 +67,7 @@ class _LiveState extends State<_Live> {
       RadioGroup<String>(
         groupValue: _strategy,
         onChanged: (v) => setState(() => _strategy = v!),
-        child: RadioGroupKeyboardFix<String>(
+        child: RawRadioGroupTraversal<String>(
           child: Semantics(
             label: 'strategy',
             child: Column(

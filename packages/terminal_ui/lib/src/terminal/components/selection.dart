@@ -292,7 +292,7 @@ class TermCheckbox extends StatelessWidget {
 /// focus is the cursor.
 ///
 /// Radios of one choice stand in Flutter's [RadioGroup], which holds the
-/// choice, with ui_core's [RadioGroupKeyboardFix] round them: Tab stops
+/// choice, with ui_core's [RawRadioGroupTraversal] round them: Tab stops
 /// once, on the chosen radio (the first that can be chosen while none is),
 /// and the arrows move and choose, round the ends and past a radio turned
 /// off, Left and Right swapped right to left.
@@ -301,7 +301,7 @@ class TermCheckbox extends StatelessWidget {
 /// RadioGroup<String>(
 ///   groupValue: environment,
 ///   onChanged: (value) => setState(() => environment = value),
-///   child: RadioGroupKeyboardFix<String>(
+///   child: RawRadioGroupTraversal<String>(
 ///     child: Column(
 ///       crossAxisAlignment: CrossAxisAlignment.start,
 ///       children: const [

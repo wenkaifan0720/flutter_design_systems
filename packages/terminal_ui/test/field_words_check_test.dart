@@ -5,7 +5,6 @@
 // error; the combobox and the tag input, with no tags, one and three, with
 // their help.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';

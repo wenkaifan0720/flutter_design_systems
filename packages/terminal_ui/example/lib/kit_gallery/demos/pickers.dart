@@ -3,7 +3,6 @@
 /// `TermCombobox` that looks its options up, slowly, and one that fails.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import '../kit.dart';

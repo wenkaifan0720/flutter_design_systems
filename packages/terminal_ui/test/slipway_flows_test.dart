@@ -1,6 +1,5 @@
 // Slipway's public gallery flows, exercised with the bundled terminal faces.
 // ignore_for_file: avoid_relative_lib_imports
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

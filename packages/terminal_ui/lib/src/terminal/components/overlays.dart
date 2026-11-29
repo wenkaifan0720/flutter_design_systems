@@ -439,7 +439,7 @@ class TermHoverCard extends StatelessWidget {
 ///
 /// The behaviour is Flutter's [RawTooltip]: the pointer may rest on the
 /// tip, Escape hides it, and one shows at a time. ui_core's
-/// [RawTooltipFocusFix] shows it on the keyboard's focus too, and
+/// [RawTooltipFocusTrigger] shows it on the keyboard's focus too, and
 /// [RawTooltipPlacement] sets it on the line above, or below where there is
 /// no line above. Terminal paints the block and its reveal. While a
 /// [TermMenu] or a [TermPopover] that [child] opened is open, the tip shows
@@ -539,7 +539,7 @@ class TermTooltip extends StatelessWidget {
               ),
             ),
           ),
-          child: RawTooltipFocusFix(child: child),
+          child: RawTooltipFocusTrigger(child: child),
         ),
       ),
     );

@@ -360,7 +360,7 @@ Widget _radioGroup(BuildContext context) => _Live<String?>(
   (context, v, set) => RadioGroup<String>(
     groupValue: v,
     onChanged: set,
-    child: RadioGroupKeyboardFix<String>(
+    child: RawRadioGroupTraversal<String>(
       child: Semantics(
         label: 'strategy',
         child: Column(

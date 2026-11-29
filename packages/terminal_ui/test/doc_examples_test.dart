@@ -613,7 +613,7 @@ final Map<String, DocExample> _examples = {
   "selection.dart:308": (context) => RadioGroup<String>(
     groupValue: environment,
     onChanged: (value) => setState(() => environment = value),
-    child: RadioGroupKeyboardFix<String>(
+    child: RawRadioGroupTraversal<String>(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: const [

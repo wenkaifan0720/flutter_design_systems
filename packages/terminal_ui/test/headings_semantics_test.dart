@@ -6,7 +6,6 @@
 // library nest none, and this keeps it so. The control case shows the check
 // catches the fault: a bare Navigator hides the headings above it, and
 // `Semantics(container: true)` round it gives them back.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 

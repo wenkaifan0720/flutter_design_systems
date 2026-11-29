@@ -1,7 +1,6 @@
 // Terminal's six palettes as ui_core's named palettes, for a picker: each
 // one's theme is its preset by day and by night; an app's own palette takes
 // its first swatch as the accent, stepped until it reads.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 

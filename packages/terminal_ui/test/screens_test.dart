@@ -4,7 +4,6 @@
 // run takes each screen at one width and theme, in turn (the screens meet
 // all six), one screen right to left and one at 200%; the sweep runs the
 // rest (tiers.dart).
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 

@@ -4,8 +4,9 @@ import 'package:terminal_ui/terminal_ui.dart';
 void main() => runApp(
   MaterialApp(
     builder: (context, child) => TermHost(child: child!),
-    home: Center(
-      child: TermButton.filled(label: 'deploy', onPressed: () {}),
+    home: const TermScreen(
+      title: 'books',
+      body: TermListTile(title: Text('stoner')),
     ),
   ),
 );

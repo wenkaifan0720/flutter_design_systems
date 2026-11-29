@@ -3,7 +3,6 @@
 /// [TermSectionHeader].
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import '../kit.dart';

@@ -3,7 +3,6 @@
 // words each of them: Polish here, through an app's subclass and its
 // delegate (1 osoba, 2 osoby, 5 osób, 12 osób, 22 osoby).
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 

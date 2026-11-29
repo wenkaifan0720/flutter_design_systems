@@ -15,8 +15,10 @@ import '../localizations.dart';
 import 'feedback.dart';
 
 /// A tag: [label] on a ground tinted by [tone], a cell either side, as a
-/// terminal prints a label in colour: ` prod `. With [onDeleted] a `×`
-/// after the words takes it away.
+/// terminal prints a label in colour: ` prod `. A toned tag writes its
+/// tone's glyph before the words, ` ! prod `, so it reads without colour; a
+/// neutral one, the words alone. With [onDeleted] a `×` after the words
+/// takes it away.
 ///
 /// ```dart
 /// TermTag(label: 'production', tone: TermTone.warning)
@@ -39,7 +41,8 @@ class TermTag extends StatelessWidget {
   /// Its words.
   final String label;
 
-  /// Its tint: neutral is the rule's.
+  /// Its tint, and its glyph before the words: neutral is the rule's, with
+  /// no glyph.
   final TermTone tone;
 
   /// Takes it away; null for a tag that stays.
@@ -79,6 +82,15 @@ class TermTag extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(width: cw),
+            if (tone != TermTone.neutral) ...[
+              ExcludeSemantics(
+                child: Text(
+                  tone.glyph,
+                  style: theme.boldStyle.copyWith(color: words),
+                ),
+              ),
+              SizedBox(width: cw),
+            ],
             Text(label, style: theme.textStyle.copyWith(color: words)),
             if (onDeleted == null) SizedBox(width: cw),
           ],
@@ -261,8 +273,10 @@ class TermChip extends StatelessWidget {
 }
 
 /// A badge that counts: the number in bold on a block of [tone]'s ink, a
-/// cell either side, ` 3 `; past [max] it says `99+`. A screen reader
-/// hears the count and [semanticLabel].
+/// cell either side, ` 3 `; past [max] it says `99+`. A success, warning or
+/// error badge writes its tone's glyph before the number, ` ✗ 3 `, so it
+/// reads without colour. A screen reader hears the count and
+/// [semanticLabel].
 ///
 /// ```dart
 /// Row(children: [Text('failed'), TermBadge(count: 3, semanticLabel: 'failed runs')])
@@ -285,7 +299,8 @@ class TermBadge extends StatelessWidget {
   /// The number.
   final int count;
 
-  /// Its ink.
+  /// Its ink, and for a success, warning or error its glyph before the
+  /// number.
   final TermTone tone;
 
   /// The most it writes out.
@@ -302,7 +317,12 @@ class TermBadge extends StatelessWidget {
     final ink =
         own.fill ??
         (tone == TermTone.neutral ? theme.dim : tone.colorIn(theme));
-    final text = count > max ? '$max+' : '$count';
+    final number = count > max ? '$max+' : '$count';
+    final marked = switch (tone) {
+      TermTone.success || TermTone.warning || TermTone.error => true,
+      TermTone.neutral || TermTone.info => false,
+    };
+    final text = marked ? '${tone.glyph} $number' : number;
     return Semantics(
       label: semanticLabel == null ? '$count' : '$count $semanticLabel',
       excludeSemantics: true,

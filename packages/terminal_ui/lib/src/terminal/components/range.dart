@@ -365,7 +365,9 @@ class TermRangeSlider extends StatelessWidget {
 /// A meter: how full something is, as blocks to the eighth of a cell with
 /// dots for the cells left, in green, then yellow past [high]'s warning
 /// and red past [full]'s, and the reading after it: `███████▌··· 72%`.
-/// A screen reader hears the reading.
+/// Past [high] the warning's `!` follows the reading, past [full] the
+/// failure's `✗`, so it reads without colour: `█████████▌ 96% ✗`. A screen
+/// reader hears the reading.
 ///
 /// ```dart
 /// TermMeter(value: 0.72, label: 'disk', reading: '7.2 of 10 GB')
@@ -417,6 +419,23 @@ class TermMeter extends StatelessWidget {
         : TermTone.success;
     final said = reading ?? '${(v * 100).round()}%';
     final own = TermStyleOf([style, theme.meterStyle], const {});
+    // The reading, and past [high] the tone's glyph after it in its ink.
+    final warned = tone != TermTone.success;
+    final readout = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(said, style: theme.textStyle),
+        if (warned) ...[
+          SizedBox(width: grid.cellWidth),
+          Text(
+            tone.glyph,
+            style: theme.boldStyle.copyWith(
+              color: own.fill ?? tone.colorIn(theme),
+            ),
+          ),
+        ],
+      ],
+    );
     final first = [
       Text(label, style: theme.dimStyle),
       SizedBox(width: grid.cellWidth),
@@ -451,14 +470,17 @@ class TermMeter extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, box) {
           // The label, a cell of the bar and the reading, a cell apart.
-          final line = grid.widthOf(label) + grid.widthOf(said) + grid.cols(3);
+          final line =
+              grid.widthOf(label) +
+              grid.widthOf(said) +
+              grid.cols(warned ? 5 : 3);
           if (!box.hasBoundedWidth || line <= box.maxWidth + 0.5) {
             return Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 ...first,
                 SizedBox(width: grid.cellWidth),
-                Text(said, style: theme.textStyle),
+                readout,
               ],
             );
           }
@@ -469,7 +491,7 @@ class TermMeter extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(mainAxisSize: MainAxisSize.min, children: first),
-              Text(said, style: theme.textStyle),
+              readout,
             ],
           );
         },

@@ -4,7 +4,6 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:terminal_ui/terminal_ui.dart';
@@ -1500,7 +1499,7 @@ class _DeployPageState extends State<DeployPage> {
           RadioGroup<String>(
             groupValue: _strategy,
             onChanged: (v) => setState(() => _strategy = v!),
-            child: RadioGroupKeyboardFix<String>(
+            child: RawRadioGroupTraversal<String>(
               child: Semantics(
                 label: 'strategy',
                 child: Column(
@@ -1860,7 +1859,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       final radios = RadioGroup<String>(
                         groupValue: _channel,
                         onChanged: (v) => _set(() => _channel = v!),
-                        child: RadioGroupKeyboardFix<String>(
+                        child: RawRadioGroupTraversal<String>(
                           child: Wrap(
                             spacing: grid.cols(2),
                             children: [

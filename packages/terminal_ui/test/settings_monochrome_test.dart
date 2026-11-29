@@ -3,7 +3,6 @@
 // reads from its shape: the error from its ✗, the checked box from its x,
 // the chosen radio and the on switch from what a screen reader hears, the
 // disabled save from its node.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 

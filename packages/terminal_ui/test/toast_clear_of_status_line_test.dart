@@ -5,7 +5,6 @@
 // toasts above it; on a phone it stands on the window list, and the two keep
 // them above both, the window list still a tab bar of its windows alone.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 

@@ -124,7 +124,7 @@ List<_Part> _parts(List<VoidCallback> disposers) {
       () => RadioGroup<String>(
         groupValue: 'production',
         onChanged: (_) {},
-        child: const RadioGroupKeyboardFix<String>(
+        child: const RawRadioGroupTraversal<String>(
           child: Column(
             children: [
               TermRadio<String>(value: 'staging', label: 'staging'),

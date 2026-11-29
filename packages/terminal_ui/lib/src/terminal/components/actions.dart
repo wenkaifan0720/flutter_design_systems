@@ -364,7 +364,7 @@ class _ToggleRadiosState<T> extends State<_ToggleRadios<T>> {
       child: RadioGroup<T>(
         groupValue: _chosen,
         onChanged: _choose,
-        child: RadioGroupKeyboardFix<T>(
+        child: RawRadioGroupTraversal<T>(
           child: Focus(
             canRequestFocus: false,
             skipTraversal: true,
@@ -496,7 +496,8 @@ class TermSplitButton extends StatelessWidget {
       actions: actions,
       menuLabel: menuLabel,
       minimumSize: Size(grid.cols(3), floor.height),
-      buttonBuilder: (context, part, states, open) {
+      buttonBuilder: (context, details) {
+        final RawSplitButtonDetails(:part, :states, isOpen: open) = details;
         final own = TermStyleOf([style, theme.splitButtonStyle], states);
         return TermStateSprings(
           pressed: states.contains(WidgetState.pressed) || open,

@@ -11,7 +11,7 @@ import 'package:terminal_ui/terminal_ui.dart';
 
 import 'theme.dart';
 
-export 'package:terminal_ui/terminal_ui.dart' show RadioGroupKeyboardFix;
+export 'package:terminal_ui/terminal_ui.dart' show RawRadioGroupTraversal;
 
 export 'slipway_data.dart';
 

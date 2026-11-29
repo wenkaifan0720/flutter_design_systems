@@ -1,3 +1,31 @@
+## 0.8.0
+
+- Requires ui_core 0.9.0 (ui_core_test 0.7.0 for the checks), the API ui_core 1.0 keeps. **Breaking**, through the
+  main library, which re-exports ui_core: its behaviours are named for what they do (`RawRadioGroupTraversal`, which
+  goes round sibling `TermRadio`s in a `RadioGroup`, was `RadioGroupKeyboardFix`; `RawTooltipFocusTrigger`,
+  `RawTapTargetPadding`, `RawRoutePresentation` and `RawRoutePresentationScope` the same), and the rest of ui_core
+  0.9.0's list (its CHANGELOG, "Moving from 0.8").
+- Every part that says a status by its colour says it in a glyph too, so it reads in a one-ink palette (mono, phosphor,
+  amber): a toned `TermTag` writes its tone's glyph before its words (` ! prod `), a success, warning or error
+  `TermBadge` before its count (` ✗ 3 `), and a `TermMeter` past `high` writes `!` after its reading, past `full` `✗`.
+  A neutral tag and an info badge read as before.
+- README on the family's template: desktop and phone pictures by day and by night, one install line and a first app.
+  The example, Shelf, opens the first book beside the list on a wide window; on a phone a book has its own screen.
+- The main library exports Flutter's widgets (`package:flutter/widgets.dart`), as material_ui and cupertino_ui do: an
+  app's `Widget`, `Text` and `Column` come with `import 'package:terminal_ui/terminal_ui.dart';`.
+- `terminal_parts.dart` (for a component copied out of the package) and `terminal_host.dart` follow semantic
+  versioning with the main library, as ui_core's `host.dart` and `inventory.dart` do from 0.9.0. They export what
+  they exported in 0.7.3: every helper in `terminal_parts.dart` is one a copied component needs.
+
+### Moving from 0.7
+
+1. Raise the constraint to `terminal_ui: ^0.8.0` and run `dart fix --apply`: it renames ui_core's behaviours in
+   every file that imports `terminal_ui.dart`, `terminal_parts.dart` or `terminal_host.dart`.
+2. By hand, where `dart analyze` points: ui_core 0.9.0's CHANGELOG lists the rest (a split button's or a scroll
+   area's builder, `RawTreeController.expand`, `RawChartTable.xHeader`, dates without `DisplayFormat`).
+3. An import of `package:flutter/widgets.dart` beside `terminal_ui.dart` is now unnecessary (`unnecessary_import`):
+   remove it, and `material_ui`'s too where a file uses none of Material's own names.
+
 ## 0.7.3
 
 - `TermListTile`: in a narrow row a long title or subtitle (plain `Text`) wraps at whole words, a line more for

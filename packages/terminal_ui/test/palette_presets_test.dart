@@ -4,7 +4,6 @@
 // its own hue rather than refused; a page drawn in each palette builds.
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 

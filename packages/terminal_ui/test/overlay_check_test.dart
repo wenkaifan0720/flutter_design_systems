@@ -4,7 +4,6 @@
 // menu, a context menu and a popover, each opened from an anchor high, in
 // the middle and low on a 390 x 844 screen; and each dialog and sheet.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';

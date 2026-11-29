@@ -32,7 +32,7 @@ class TermTapTarget extends StatelessWidget {
   Widget build(BuildContext context) {
     final grid = context.termGrid;
     final floor = RawTapTargets.of(context).floorOn();
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       minSize: grid.ceil(floor),
       // Centred, as its caller left it, unless a row puts it on its line.
       alignment: alignment == AlignmentDirectional.center
