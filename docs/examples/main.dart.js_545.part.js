@@ -1,12 +1,12 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
-$__dart_deferred_initializers__.current=function(a,b,c,$){var A,C,D,B,E,F
-A=c[0]
-C=c[712]
-D=c[701]
-B=c[727]
-E=c[724]
-F=c[930]
-var z=a.updateTypes([]);(function constants(){var y=a.makeConstList
-B.afV=new A.d(57795,"Lucide","lucide_icons_flutter",!1)
-B.Ji=y([D.pq,C.iz,E.jV,F.afN],A.G("o<d>"))})()};
-(a=>{a["uanRrGllVcl8VRqtUmF/8C2+y5k="]=a.current})($__dart_deferred_initializers__);
+$__dart_deferred_initializers__.current=function(a,b,c,$){var B,A={bP6:function bP6(d){this.a=d}},C
+B=c[0]
+A=a.updateHolder(c[218],A)
+C=c[635]
+A.bP6.prototype={
+td(d){return new A.bP6(this.ri(d))},
+gak6(){return!1},
+gvg(){return!1}}
+var z=a.updateTypes([]);(function inheritance(){var y=a.inherit
+y(A.bP6,B.B_)})();(function constants(){C.Or=new A.bP6(null)})()};
+(a=>{a["ZK61CssG7j9KQRj0P/RFNkdo3Jo="]=a.current})($__dart_deferred_initializers__);

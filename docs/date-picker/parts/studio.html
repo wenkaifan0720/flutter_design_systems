@@ -33,7 +33,7 @@
 }
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_SetDueDateState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">SetDueDate</span>&gt; </span>{
-  <span class="hljs-keyword">var</span> due = <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">12</span>);
+  <span class="hljs-built_in">DateTime</span>? due = <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">12</span>);
 
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
@@ -51,9 +51,11 @@
             currentDate: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">12</span>),
           ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-          Text(
-            <span class="hljs-string">'Due: <span class="hljs-subst">${MaterialLocalizations.of(context).formatCompactDate(due)}</span>'</span>,
-          ),
+          Text(<span class="hljs-keyword">switch</span> (due) {
+            <span class="hljs-keyword">final</span> due? =&gt;
+              <span class="hljs-string">'Due: <span class="hljs-subst">${MaterialLocalizations.of(context).formatCompactDate(due)}</span>'</span>,
+            <span class="hljs-keyword">null</span> =&gt; <span class="hljs-string">'No due date'</span>,
+          }),
         ],
       ),
     ),

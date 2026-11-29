@@ -1,14 +1,9 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
-$__dart_deferred_initializers__.current=function(a,b,c,$){var B,C,A
+$__dart_deferred_initializers__.current=function(a,b,c,$){var B,A={KY:function KY(){}}
 B=c[0]
-C=c[2]
-A=c[494]
-var z=a.updateTypes([]);(function constants(){var y=a.makeConstList
-A.dCB=new B.aj("Hall",null,null,null,null,null,null,null,null,null,null,null,null,null)
-A.aPB=new B.cK(C.G,null,null,A.dCB,null)
-A.dCA=new B.aj("Studio",null,null,null,null,null,null,null,null,null,null,null,null,null)
-A.aPJ=new B.cK(C.G,null,null,A.dCA,null)
-A.dBX=new B.aj("Loft",null,null,null,null,null,null,null,null,null,null,null,null,null)
-A.aPO=new B.cK(C.G,null,null,A.dBX,null)
-A.zs=y([A.aPB,A.aPJ,A.aPO],B.G("o<b>"))})()};
-(a=>{a["fM8Iu8T3ve20vTLpF6rRxQRb/oU="]=a.current})($__dart_deferred_initializers__);
+A=a.updateHolder(c[101],A)
+A.KY.prototype={}
+var z=a.updateTypes([]);(function inheritance(){var y=a.inherit
+y(A.KY,B.a_)})()
+B.jp(b.typeUniverse,JSON.parse('{"KY":1}'))};
+(a=>{a["K7ZsdNPF5Pkhlkyc9AQeclmw1AQ="]=a.current})($__dart_deferred_initializers__);
