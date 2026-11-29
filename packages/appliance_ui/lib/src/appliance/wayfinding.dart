@@ -139,7 +139,7 @@ class ApplianceBreadcrumb extends StatelessWidget {
                       (states.contains(WidgetState.pressed)
                           ? c.print
                           : c.printMuted);
-                  return TapTargetPadding(
+                  return RawTapTargetPadding(
                     child: AnimatedApplianceSurface(
                       control: false,
                       face: ApplianceFace(
@@ -218,7 +218,7 @@ class _PageKey extends StatelessWidget {
             radius: theme.radiusSmallKey,
           ),
         );
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: SizedBox(
             height: 36,
             child: ConstrainedBox(
@@ -602,7 +602,7 @@ class AppliancePageDots extends StatelessWidget {
               excludeSemantics: true,
               builder: (context, states, _) {
                 final c = ApplianceTheme.of(context).colors;
-                return TapTargetPadding(
+                return RawTapTargetPadding(
                   child: Container(
                     width: 24,
                     height: 24,
@@ -856,7 +856,7 @@ class ApplianceCommandPalette extends StatelessWidget {
         enabled: command.enabled,
         trailing: command.shortcut == null
             ? null
-            : MenuShortcut(command.shortcut!),
+            : ApplianceMenuShortcut(command.shortcut!),
       ),
     );
   }
@@ -948,7 +948,7 @@ Future<void> showApplianceCommandPalette({
         enabled: command.enabled,
         trailing: command.shortcut == null
             ? null
-            : MenuShortcut(command.shortcut!),
+            : ApplianceMenuShortcut(command.shortcut!),
       ),
       groupBuilder: (context, group) {
         final theme = ApplianceTheme.of(context);

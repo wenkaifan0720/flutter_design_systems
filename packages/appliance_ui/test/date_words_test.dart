@@ -1,7 +1,6 @@
 // ApplianceFormat.date writes a day as the date picker does, year and all,
 // so a page and its fields share one date format.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 

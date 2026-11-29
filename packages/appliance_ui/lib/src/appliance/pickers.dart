@@ -683,7 +683,7 @@ class _TagKey extends StatelessWidget {
                   onPressed: onRemove,
                   semanticLabel: removeLabel,
                   excludeSemantics: true,
-                  builder: (context, states, _) => TapTargetPadding(
+                  builder: (context, states, _) => RawTapTargetPadding(
                     child: SizedBox.square(
                       dimension: 24,
                       child: CustomPaint(
@@ -845,7 +845,7 @@ class ApplianceChip extends StatelessWidget {
                 onPressed: onDeleted,
                 semanticLabel: deleteLabel ?? 'Remove $label',
                 excludeSemantics: true,
-                builder: (context, s, _) => TapTargetPadding(
+                builder: (context, s, _) => RawTapTargetPadding(
                   child: SizedBox.square(
                     dimension: 24,
                     child: CustomPaint(
@@ -911,7 +911,7 @@ class ApplianceChip extends StatelessWidget {
       semanticSelected: selected,
       semanticLabel: label,
       excludeSemantics: true,
-      builder: (context, states, _) => TapTargetPadding(child: body(states)),
+      builder: (context, states, _) => RawTapTargetPadding(child: body(states)),
     );
   }
 
@@ -1058,7 +1058,7 @@ class ApplianceDropZone extends StatelessWidget {
                       ? c.focus
                       : c.focus.withValues(alpha: 0),
                 );
-                return TapTargetPadding(
+                return RawTapTargetPadding(
                   child: SizedBox(
                     height: theme.controlHeight,
                     child: AnimatedApplianceSurface(

@@ -189,7 +189,7 @@ class ApplianceHoverCard extends StatelessWidget {
 /// press. The pointer may move onto it; Escape hides it; one shows at a
 /// time. A screen reader hears [message] as [child]'s tooltip.
 ///
-/// Built on Flutter's RawTooltip, with ui_core's RawTooltipFocusFix (it
+/// Built on Flutter's RawTooltip, with ui_core's RawTooltipFocusTrigger (it
 /// shows on the keyboard's focus) and RawTooltipPlacement (above [child],
 /// below where there is no room); Appliance paints the window, fading it
 /// in and out with the tooltip.
@@ -271,7 +271,7 @@ class ApplianceTooltip extends StatelessWidget {
               ),
             ),
           ),
-          child: RawTooltipFocusFix(child: child),
+          child: RawTooltipFocusTrigger(child: child),
         ),
       ),
     );
@@ -651,7 +651,7 @@ class ApplianceBanner extends StatelessWidget {
                             ? c.focus
                             : c.focus.withValues(alpha: 0),
                       ),
-                      child: TapTargetPadding(
+                      child: RawTapTargetPadding(
                         child: SizedBox.square(
                           dimension: 32,
                           child: Center(

@@ -9,11 +9,13 @@ import 'package:ui_core/ui_core.dart';
 import '../text_field.dart';
 
 /// [control] under its label, over its help or its error. The field's
-/// name for a screen reader is [semanticLabel], else [labelText].
+/// name for a screen reader is [semanticLabel], else [labelText]; none when
+/// [labelSaid], the control saying those words itself.
 Widget applianceFieldFrame({
   required Widget control,
   String? labelText,
   String? semanticLabel,
+  bool labelSaid = false,
   String? helperText,
   String? errorText,
   bool required = false,
@@ -21,7 +23,7 @@ Widget applianceFieldFrame({
   FocusNode? focusNode,
   bool? mergeSemantics,
 }) => RawInputDecorator(
-  labelText: semanticLabel ?? labelText,
+  labelText: labelSaid ? null : semanticLabel ?? labelText,
   helperText: helperText,
   errorText: errorText,
   required: required,

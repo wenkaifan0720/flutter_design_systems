@@ -6,7 +6,6 @@ import 'dart:ui' show SemanticsFlags, Tristate;
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:material_ui/material_ui.dart'
     show IconButton, MaterialApp, Scaffold;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

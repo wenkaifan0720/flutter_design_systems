@@ -129,7 +129,7 @@ class _SmallKey extends StatelessWidget {
           focused: states.contains(WidgetState.focused),
           radius: ApplianceTheme.of(context).radiusSmallKey,
         );
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: SizedBox.square(
             dimension: size,
             child: AnimatedApplianceSurface(
@@ -601,7 +601,7 @@ class _PickerKeyState extends State<_PickerKey> {
           );
           // The key's height, or taller as the text grows: the date wraps
           // before it is cut.
-          return TapTargetPadding(
+          return RawTapTargetPadding(
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: theme.controlHeight),
               child: AnimatedApplianceSurface(
@@ -1321,7 +1321,7 @@ class _Meridiem extends StatelessWidget {
             focused: states.contains(WidgetState.focused),
             radius: theme.radiusSmallKey,
           );
-          return TapTargetPadding(
+          return RawTapTargetPadding(
             child: SizedBox(
               width: 56,
               height: 36,

@@ -5,7 +5,6 @@
 // tag input's tags and a breadcrumb's places lay out in RawChipGroup; a run
 // of tags is the field's row, never under the floor.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

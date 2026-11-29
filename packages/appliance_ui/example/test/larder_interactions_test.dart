@@ -1,6 +1,5 @@
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:appliance_ui_example/kit_gallery/larder/larder.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _open(

@@ -3,7 +3,6 @@
 // signal's words, which are deep enough for the housing and read muddy on
 // the glass.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

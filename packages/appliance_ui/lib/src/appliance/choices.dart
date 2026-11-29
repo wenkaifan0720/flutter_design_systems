@@ -104,7 +104,7 @@ class ApplianceCheckbox extends StatelessWidget {
             focus: c.signal.withValues(alpha: applianceControlLight(states)),
           ),
         );
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: SizedBox.square(
             dimension: size,
             child: AnimatedApplianceSurface(
@@ -274,7 +274,7 @@ class _ApplianceRadioState<T> extends State<ApplianceRadio<T>> {
               // only what the key paints.
               child: Listener(
                 behavior: HitTestBehavior.opaque,
-                child: TapTargetPadding(
+                child: RawTapTargetPadding(
                   child: _PresetKey(
                     chosen: states.contains(WidgetState.selected),
                     style: widget.style,
@@ -350,7 +350,7 @@ class _PresetKey extends StatelessWidget {
 /// disables it.
 ///
 /// Built on Flutter's RadioGroup, each row a RawRadio, with ui_core's
-/// RadioGroupKeyboardFix inside the group. Reads [style] as
+/// RawRadioGroupTraversal inside the group. Reads [style] as
 /// [ApplianceRadio] does.
 ///
 /// ```dart
@@ -548,7 +548,7 @@ class _ApplianceRadioGroupBodyState<T>
         onChanged: (next) {
           if (next != null && next != value) onChanged?.call(next);
         },
-        child: RadioGroupKeyboardFix<T>(
+        child: RawRadioGroupTraversal<T>(
           child: label == null
               ? layout
               : Semantics(label: label, child: layout),
@@ -739,7 +739,7 @@ class ApplianceSwitch extends StatelessWidget {
             // own form, as a radio key stays round.
             corners: false,
           );
-          return TapTargetPadding(
+          return RawTapTargetPadding(
             child: SizedBox.fromSize(
               size: size,
               child: AnimatedApplianceSurface(
@@ -1622,7 +1622,7 @@ class _SegmentRadiosState extends State<_SegmentRadios> {
         onChanged: (i) {
           if (i != null && i != widget.index) change?.call(i);
         },
-        child: RadioGroupKeyboardFix<int>(
+        child: RawRadioGroupTraversal<int>(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -1795,7 +1795,7 @@ class ApplianceStepper extends StatelessWidget {
                     bottomEnd: Radius.circular(theme.radiusKey),
                   ),
           );
-          return TapTargetPadding(
+          return RawTapTargetPadding(
             child: SizedBox.square(
               dimension: h,
               child: AnimatedApplianceSurface(

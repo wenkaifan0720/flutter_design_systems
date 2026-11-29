@@ -3,7 +3,6 @@
 // across with the theme.
 // ignore_for_file: deprecated_member_use, deprecated_member_use_from_same_package
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -50,17 +49,7 @@ void main() {
       signal: const Color(0xFF4FD1C5),
     );
     expect(own.shapeScheme, ApplianceThemeData.defaultShapeScheme);
-    expect(
-      [
-        ApplianceMetrics.smallKeyRadius,
-        ApplianceMetrics.keyRadius,
-        ApplianceMetrics.wellRadius,
-        ApplianceMetrics.troughRadius,
-        ApplianceMetrics.panelRadius,
-        ApplianceMetrics.lidRadius,
-      ],
-      [6, 10, 10, 12, 14, 16],
-    );
+    expect(_radii(own), [6, 10, 10, 12, 14, 16]);
   });
 
   test("an app's corners are held to Appliance's bands, round only", () {

@@ -4,7 +4,6 @@
 // control takes part through ui_core's RawFormField round an ApplianceField;
 // a submit with every field fine saves each value and calls onSubmit.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 

@@ -3,7 +3,6 @@
 // Every word and legend reads 4.5:1 on what it sits on, the signal's words
 // too, and the focus stands 3:1, by day and by night.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 typedef _Pick = Color Function(ApplianceColors c);

@@ -2,7 +2,6 @@
 // its lamp lit, in the disabled print, as a radio does: the lamp says
 // chosen, the print says out of use. A part out of use that is not chosen
 // keeps its lamp out. By day and by night.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 

@@ -3,7 +3,6 @@
 // hands a caller's focus node to its chosen option, so a form round it can
 // move focus there.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 

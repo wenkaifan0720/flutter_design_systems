@@ -3,7 +3,6 @@
 // the rest; a tag is in the row's name, said as written rather than in its
 // printed capitals; an avatar of the title's own name stays out of it.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 

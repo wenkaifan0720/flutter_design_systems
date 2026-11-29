@@ -102,7 +102,7 @@ class ApplianceAppBar extends StatelessWidget {
         style: _barKey,
       );
 
-  /// The route's own way out, by how it stands ([RoutePresentation]): the
+  /// The route's own way out, by how it stands ([RawRoutePresentation]): the
   /// way back on a pushed page, the close key on a sheet, nothing on a
   /// place. [key] goes on its hit target.
   ///
@@ -110,12 +110,12 @@ class ApplianceAppBar extends StatelessWidget {
   /// ApplianceAppBar(title: 'Order', leading: ApplianceAppBar.autoLeading(context, key: const ValueKey('back')))
   /// ```
   static Widget? autoLeading(BuildContext context, {Key? key}) {
-    final presentation = RoutePresentation.of(context);
-    if (presentation == RoutePresentation.root) return null;
+    final presentation = RawRoutePresentation.of(context);
+    if (presentation == RawRoutePresentation.root) return null;
     void leave() => Navigator.of(context).maybePop();
     return KeyedSubtree(
       key: key,
-      child: presentation == RoutePresentation.sheet
+      child: presentation == RawRoutePresentation.sheet
           ? closeKey(context, leave)
           : backKey(context, leave),
     );
@@ -493,7 +493,7 @@ class _ActKey extends StatelessWidget {
             focused: states.contains(WidgetState.focused),
             radius: theme.radiusKey,
           );
-          return TapTargetPadding(
+          return RawTapTargetPadding(
             child: SizedBox(
               width: 64,
               height: ApplianceNavigationBar.keyHeight,
@@ -567,7 +567,7 @@ Widget _navKeyPaint(
     if (current) WidgetState.selected,
   });
   final face = layered.on(_navFace(theme, states, current, theme.radiusKey));
-  return TapTargetPadding(
+  return RawTapTargetPadding(
     child: AnimatedApplianceSurface(
       face: face,
       child: content(context, face, layered),

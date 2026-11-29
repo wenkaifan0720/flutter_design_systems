@@ -485,7 +485,7 @@ class ApplianceSheet extends StatelessWidget {
                   end: 0,
                   child: Center(
                     child: RawBottomSheetDragHandle(
-                      builder: (context, states) => TapTargetPadding(
+                      builder: (context, states) => RawTapTargetPadding(
                         alignment: AlignmentDirectional.topCenter,
                         child: SizedBox.fromSize(
                           size: RawTapTargets.of(context).touch,
@@ -694,7 +694,7 @@ class _Toast extends StatelessWidget {
                 ? c.focus
                 : _none(c.focus),
           ),
-          child: TapTargetPadding(
+          child: RawTapTargetPadding(
             child: ConstrainedBox(
               constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
               child: Padding(
@@ -1293,8 +1293,8 @@ class ApplianceSheetPage<T> extends Page<T> {
                           ? media.padding
                           : media.padding.copyWith(top: 0),
                     ),
-                    child: RoutePresentationScope(
-                      presentation: RoutePresentation.sheet,
+                    child: RawRoutePresentationScope(
+                      presentation: RawRoutePresentation.sheet,
                       child: Semantics(
                         scopesRoute: true,
                         namesRoute: true,

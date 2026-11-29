@@ -1,3 +1,43 @@
+## 0.8.0
+
+- **Requires ui_core 0.9.0**, the release that fixes ui_core's API for 1.0. The ui_core names this library passes on
+  follow it: `RawRadioGroupTraversal` (was `RadioGroupKeyboardFix`), `RawTooltipFocusTrigger` (was
+  `RawTooltipFocusFix`), `RawTapTargetPadding` (was `TapTargetPadding`), `RawRoutePresentation` and
+  `RawRoutePresentationScope` (were `RoutePresentation` and `RoutePresentationScope`), `RawForm(onSubmitted:)` (was
+  `onSubmit:`) and `RawFocusShown.onFocusChange` (was `focused`); a split button's and a scroll area's builders take
+  ui_core's details. ui_core's CHANGELOG lists the rest. `ApplianceForm` keeps `onSubmit`.
+- A select or a date picker in a labelled `ApplianceField` is heard once: one whose `semanticLabel` says the
+  field's label is no longer read as "Format, Format". A required one still says it is required.
+- The danger by day is a crimson, a step from Material's error red, so the warm finish's orange signal words stay
+  apart from it, as they already did by night (the two stood ΔE 12.3, 13 degrees apart). Every finish keeps it apart
+  from its signal.
+- **Removed** `ApplianceMetrics.panelRadius`, `.keyRadius`, `.wellRadius`, `.smallKeyRadius`, `.troughRadius` and
+  `.lidRadius`, and `ApplianceMenuPlate.radius` and `.rowRadius`, deprecated in 0.7.0: read the theme's corner,
+  which follows its `shapeScheme`.
+- **One import draws an app**: `package:appliance_ui/appliance_ui.dart` carries Flutter's widgets library
+  (`package:flutter/widgets.dart`), as material_ui and cupertino_ui do, so a page needs no import of its own for
+  `Widget`, `StatelessWidget` or `Text`.
+- **`appliance_parts.dart` and `appliance_host.dart` follow semantic versioning** with the main library, as ui_core
+  0.9.0's `host.dart` and `inventory.dart` do: a component copied out on the parts library keeps building on every
+  0.8.x.
+- `appliance_parts.dart`: a menu shortcut's caps are `ApplianceMenuShortcut` (was `MenuShortcut`), and a submenu's
+  chevron is private to the menu row (was `MenuChevron`).
+
+### Moving from 0.7
+
+1. Raise the constraint to `appliance_ui: ^0.8.0` and run `dart fix --apply`: it renames ui_core's five classes,
+   `RawForm(onSubmit:)` and `RawFocusShown.focused` where a file imports `appliance_ui.dart` or
+   `appliance_parts.dart`. ui_core's "Moving from 0.8" lists what it leaves to you (a name in a `show` list, a
+   `const` creation, a builder of your own on `RawSplitButton` or `RawScrollArea`).
+2. Replace a removed corner with the theme's: `ApplianceMetrics.keyRadius` is
+   `ApplianceTheme.of(context).radiusKey`, and `panelRadius`, `wellRadius`, `smallKeyRadius`, `troughRadius` and
+   `lidRadius` are `radiusPanel`, `radiusWell`, `radiusSmallKey`, `radiusTrough` and `radiusLid`.
+   `ApplianceMenuPlate.radius` is `radiusTrough`, and `.rowRadius` that less `ApplianceSpacing.tight`.
+3. A file that imports `package:flutter/widgets.dart` beside `appliance_ui.dart` may drop it: the analyzer calls it
+   unnecessary (`unnecessary_import`).
+4. In a component copied out on `appliance_parts.dart`, `MenuShortcut` is `ApplianceMenuShortcut`; `MenuChevron` is
+   private (a submenu's row draws it: `applianceMenuEntryRow`).
+
 ## 0.7.1
 
 - Requires ui_core 0.8.7: English dates in the calendars and date fields read month first ("Nov 9, 2026"), a phone's key strip stays while a select, a date picker or a sheet is open, and a sheet stands on it.

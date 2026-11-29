@@ -2,7 +2,6 @@
 // matte (no light down its face) and no brighter than a key in use (a brighter
 // flat face reads as an outlined key, lit), where an enabled key stands raised.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 

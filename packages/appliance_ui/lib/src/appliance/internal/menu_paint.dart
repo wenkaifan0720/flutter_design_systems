@@ -29,10 +29,10 @@ Widget applianceMenuEntryRow(
     selected: entry.checked,
     isDestructiveAction: entry.isDestructiveAction,
     trailing: entry.isSubmenu
-        ? MenuChevron(color: c.printMuted)
+        ? _MenuChevron(color: c.printMuted)
         : entry.shortcut == null
         ? null
-        : MenuShortcut(entry.shortcut!),
+        : ApplianceMenuShortcut(entry.shortcut!),
   );
 }
 
@@ -72,9 +72,9 @@ Widget applianceMenuSeam(BuildContext context) => Container(
 );
 
 /// A submenu's chevron, pointing to the reading end.
-class MenuChevron extends StatelessWidget {
+class _MenuChevron extends StatelessWidget {
   /// A chevron in [color].
-  const MenuChevron({super.key, required this.color});
+  const _MenuChevron({required this.color});
 
   /// Its ink.
   final Color color;
@@ -91,9 +91,9 @@ class MenuChevron extends StatelessWidget {
 
 /// A shortcut's keys as small caps ("Ctrl+P": two caps; "⇧⌘N", Apple's
 /// way with no separator: three).
-class MenuShortcut extends StatelessWidget {
+class ApplianceMenuShortcut extends StatelessWidget {
   /// The caps of [keys].
-  const MenuShortcut(this.keys, {super.key});
+  const ApplianceMenuShortcut(this.keys, {super.key});
 
   /// The shortcut's label, as `rawShortcutLabel` writes it.
   final String keys;

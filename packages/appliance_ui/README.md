@@ -10,7 +10,7 @@ Appliance is a Flutter widget library with moulded keys, indicator lamps and rec
 
 ```yaml
 dependencies:
-  appliance_ui: ^0.7.0
+  appliance_ui: ^0.8.0
 ```
 
 The smallest app: `ApplianceHost` in the app's `builder` gives everything under it Appliance's theme, by day and by night as the platform is.

@@ -4,7 +4,6 @@
 // glyph beside its legend are larger than at 100%; a portrait keeps its
 // size.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

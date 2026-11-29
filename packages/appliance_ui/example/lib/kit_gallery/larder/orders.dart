@@ -3,7 +3,6 @@
 /// and the order stand side by side, a grip between them.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 
 import 'data.dart';

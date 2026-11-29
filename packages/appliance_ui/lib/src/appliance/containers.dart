@@ -703,19 +703,22 @@ class _ApplianceScrollAreaState extends State<ApplianceScrollArea> {
           ),
         );
       },
-      frameBuilder: (context, focused, area) => DecoratedBox(
-        position: DecorationPosition.foreground,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(
-            ApplianceTheme.of(context).radiusSmallKey,
+      frameBuilder: (context, states, area) {
+        final focused = states.contains(WidgetState.focused);
+        return DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(
+              ApplianceTheme.of(context).radiusSmallKey,
+            ),
+            border: Border.all(
+              color: focused ? c.focus : c.focus.withValues(alpha: 0),
+              width: ApplianceMetrics.focusWidth,
+            ),
           ),
-          border: Border.all(
-            color: focused ? c.focus : c.focus.withValues(alpha: 0),
-            width: ApplianceMetrics.focusWidth,
-          ),
-        ),
-        child: area,
-      ),
+          child: area,
+        );
+      },
       child: _own == null
           ? widget.child
           : PrimaryScrollController(

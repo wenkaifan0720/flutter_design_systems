@@ -3,7 +3,6 @@
 // one's dashes are dim, the danger lamp lit beside the heading, and a key to
 // try again. A screen reader hears the failure as it happens.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 

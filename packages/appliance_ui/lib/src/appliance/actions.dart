@@ -418,10 +418,11 @@ class ApplianceSplitButton extends StatelessWidget {
           ],
         ),
       ),
-      buttonBuilder: (context, part, states, open) {
+      buttonBuilder: (context, details) {
+        final RawSplitButtonDetails(:part, :states, :isOpen) = details;
         final main = part == RawSplitPart.main;
         final disabled = states.contains(WidgetState.disabled);
-        final down = states.contains(WidgetState.pressed) || (!main && open);
+        final down = states.contains(WidgetState.pressed) || (!main && isOpen);
         final radius = main
             ? BorderRadiusDirectional.horizontal(start: r)
             : BorderRadiusDirectional.horizontal(end: r);
@@ -447,7 +448,7 @@ class ApplianceSplitButton extends StatelessWidget {
                       bottomEnd: outer.bottomEnd,
                     ),
             );
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: SizedBox(
             height: theme.controlHeight,
             width: main ? null : theme.controlHeight - ApplianceSpacing.small,
@@ -606,7 +607,7 @@ class ApplianceLink extends StatelessWidget {
                 : states.contains(WidgetState.pressed)
                 ? c.print
                 : c.signalInk);
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: AnimatedApplianceSurface(
             control: false,
             face: ApplianceFace(

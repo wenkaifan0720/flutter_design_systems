@@ -234,7 +234,7 @@ class _ApplianceSelectState<T> extends State<ApplianceSelect<T>> {
                     : c.focus.withValues(alpha: 0),
               ),
             );
-            return TapTargetPadding(
+            return RawTapTargetPadding(
               child: SizedBox(
                 height: height,
                 child: AnimatedApplianceSurface(
@@ -403,19 +403,6 @@ class ApplianceMenuPlate extends StatelessWidget {
   /// Whether the plate scrolls its rows; false for a list that scrolls
   /// itself (a combobox's).
   final bool scroll;
-
-  /// The plate's corner at Appliance's own scheme.
-  @Deprecated(
-    "Read the theme's corner, ApplianceTheme.of(context).radiusTrough, which follows its shapeScheme. Removed in 0.8.0.",
-  )
-  static const double radius = 12;
-
-  /// A lit row's corner, concentric with the plate's, at Appliance's own
-  /// scheme.
-  @Deprecated(
-    "Read the theme's corner less ApplianceSpacing.tight, which follows its shapeScheme. Removed in 0.8.0.",
-  )
-  static const double rowRadius = 8;
 
   @override
   Widget build(BuildContext context) {

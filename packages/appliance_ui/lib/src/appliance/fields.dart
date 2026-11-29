@@ -15,7 +15,9 @@ import 'package:ui_core/ui_core.dart';
 
 import 'internal/corners.dart';
 import 'internal/glyphs.dart';
+import 'dates.dart' show ApplianceDatePicker;
 import 'material.dart';
+import 'select.dart' show ApplianceSelect;
 import 'text_field.dart';
 import 'theme.dart';
 import 'internal/field_frame.dart';
@@ -64,7 +66,7 @@ class _WellKey extends StatelessWidget {
                       ? c.focus
                       : c.focus.withValues(alpha: 0),
                 );
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: SizedBox.square(
             dimension: 28,
             child: AnimatedApplianceSurface(
@@ -755,7 +757,8 @@ class ApplianceOtpField extends StatelessWidget {
 /// error and help as its hint; a group of controls (a row or column of
 /// them, a selector, a stepper, chips, a time picker's figures and keys)
 /// keeps each control's own node and tap, and the label names the group
-/// ([mergeSemantics]).
+/// ([mergeSemantics]). A select or a date picker whose `semanticLabel` is
+/// the label's words is heard saying them once.
 ///
 /// ```dart
 /// ApplianceField(labelText: 'Delivery day', helperText: 'We deliver Monday to Saturday.', child: ApplianceSwitch(value: true, onChanged: (on) {}))
@@ -803,17 +806,37 @@ class ApplianceField extends StatelessWidget {
   /// and a group that already names itself is not named again.
   final bool? mergeSemantics;
 
+  // The name a select or a date picker gives its own node, seen through the
+  // wrappers a form puts round a control.
+  static String? _ownName(Widget w) => switch (w) {
+    ApplianceSelect(:final semanticLabel) ||
+    ApplianceDatePicker(:final semanticLabel) => semanticLabel,
+    Align(:final child?) ||
+    Padding(:final child?) ||
+    SizedBox(:final child?) ||
+    ConstrainedBox(:final child?) => _ownName(child),
+    _ => null,
+  };
+
   @override
-  Widget build(BuildContext context) => applianceFieldFrame(
-    labelText: labelText,
-    helperText: helperText,
-    errorText: errorText,
-    required: required,
-    enabled: enabled,
-    focusNode: focusNode,
-    mergeSemantics: mergeSemantics,
-    control: child,
-  );
+  Widget build(BuildContext context) {
+    // A control whose button already says the label's words: the field draws
+    // the label but does not say it, so it is read once, not "Format, Format".
+    final own = _ownName(child)?.trim().toLowerCase();
+    final heard =
+        own != null && own.isNotEmpty && own == labelText?.trim().toLowerCase();
+    return applianceFieldFrame(
+      labelText: labelText,
+      labelSaid: heard,
+      helperText: helperText,
+      errorText: errorText,
+      required: required,
+      enabled: enabled,
+      focusNode: focusNode,
+      mergeSemantics: mergeSemantics,
+      control: child,
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

@@ -3,7 +3,6 @@
 // its icon keys itself. On a desk the side panel's brand stands on the top
 // bar's title line, the app's act under it.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

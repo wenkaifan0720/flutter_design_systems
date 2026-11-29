@@ -1,7 +1,6 @@
 // A stepper says its number in the words it is given (a unit), in its window
 // and to a screen reader.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
 

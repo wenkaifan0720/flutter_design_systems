@@ -1,7 +1,6 @@
 // A select in a form's column spans it, as the fields beside it do; alone on
 // a wide window it stops at its own widest.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

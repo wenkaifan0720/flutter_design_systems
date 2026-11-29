@@ -12,7 +12,6 @@ import 'package:appliance_ui/appliance_ui.dart';
 import 'package:material_ui/material_ui.dart' show Icons, MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _frame = GlobalKey();

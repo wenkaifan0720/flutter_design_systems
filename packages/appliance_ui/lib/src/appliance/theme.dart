@@ -51,45 +51,8 @@ enum ApplianceDepth {
 /// The look's measures. Corners, the light's direction and the three depths
 /// are not settings: they are what Appliance is.
 abstract final class ApplianceMetrics {
-  /// A faceplate's corner: a moulded panel's generous radius.
-  @Deprecated(
-    "Read the theme's corner, ApplianceTheme.of(context).radiusPanel, which follows its shapeScheme. Removed in 0.8.0.",
-  )
-  static const double panelRadius = 14;
-
-  /// A key's corner.
-  @Deprecated(
-    "Read the theme's corner, ApplianceTheme.of(context).radiusKey, which follows its shapeScheme. Removed in 0.8.0.",
-  )
-  static const double keyRadius = 10;
-
-  /// A well's corner (a field, a select's face).
-  @Deprecated(
-    "Read the theme's corner, ApplianceTheme.of(context).radiusWell, which follows its shapeScheme. Removed in 0.8.0.",
-  )
-  static const double wellRadius = 10;
-
-  /// A small key's corner (a checkbox).
-  @Deprecated(
-    "Read the theme's corner, ApplianceTheme.of(context).radiusSmallKey, which follows its shapeScheme. Removed in 0.8.0.",
-  )
-  static const double smallKeyRadius = 6;
-
-  /// A selector's trough corner; its block stands [troughInset] inside with
-  /// the concentric corner (`troughRadius - troughInset`).
-  @Deprecated(
-    "Read the theme's corner, ApplianceTheme.of(context).radiusTrough, which follows its shapeScheme. Removed in 0.8.0.",
-  )
-  static const double troughRadius = 12;
-
   /// The room between a trough's wall and its block, on every side.
   static const double troughInset = 4;
-
-  /// A lid's corner (a dialog, a sheet's top, a menu).
-  @Deprecated(
-    "Read the theme's corner, ApplianceTheme.of(context).radiusLid, which follows its shapeScheme. Removed in 0.8.0.",
-  )
-  static const double lidRadius = 16;
 
   /// A key's height at [RawDensity.standard], before density.
   static const double controlHeight = 48;
@@ -283,7 +246,9 @@ class ApplianceColors with Diagnosticable {
     signalInk: Color(0xFF802A00),
     focus: Color(0xFFAC3A02),
     lampOff: Color(0xFFC9C4BB),
-    danger: Color(0xFFB3261E),
+    // Crimson, a step from Material's error red, so the orange signal's words
+    // stay apart, as by night.
+    danger: Color(0xFFB51A36),
     onDanger: Color(0xFFFFFFFF),
     display: Color(0xFFD9DCCB),
     onDisplay: Color(0xFF1F221C),

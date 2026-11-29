@@ -3,7 +3,6 @@
 // pickers open full width there; choosing closes the sheet. From 600 it
 // opens on a plate, anchored to the field.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

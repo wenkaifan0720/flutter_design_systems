@@ -7,7 +7,6 @@
 // its naming to the field round it.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _show(WidgetTester tester, Locale locale, Widget child) async {

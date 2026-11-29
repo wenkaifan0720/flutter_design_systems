@@ -155,7 +155,7 @@ class ApplianceButton extends StatelessWidget {
             child: Text(label),
           ),
         );
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: ConstrainedBox(
             constraints: BoxConstraints(
               minWidth: minimum.width,
@@ -362,7 +362,7 @@ class ApplianceIconButton extends StatelessWidget {
         );
         face = layered.on(face);
         final side = layered.minimumSize?.height ?? theme.controlHeight;
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: SizedBox.square(
             dimension: side,
             child: AnimatedApplianceSurface(

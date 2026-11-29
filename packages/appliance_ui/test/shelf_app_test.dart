@@ -4,7 +4,6 @@
 // asks first, and settings change the appearance and the palette, each
 // palette's colours beside its name.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
