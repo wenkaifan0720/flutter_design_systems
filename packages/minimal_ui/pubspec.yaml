@@ -1,7 +1,7 @@
 name: minimal_ui
 description: >-
   A precise, quiet design system for Flutter: hairlines, dense rows, mono tabular figures and one primary colour, in six presets by day and by night.
-version: 0.9.1
+version: 0.10.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/minimal_ui
 issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
@@ -11,16 +11,14 @@ topics:
   - ui
   - theme
 screenshots:
-  - description: "An issue tracker on Minimal at 1440 px by day, its list beside the open issue, and the same tracker on a 390 px phone by night."
-    path: screenshots/hero_tracker.png
-  - description: "A habit tracker on Minimal at 1440 px by day, the list beside a habit's record."
-    path: screenshots/ritual_1440_light.png
-  - description: "The same habit tracker on a 390 px phone by night, with its tab bar."
-    path: screenshots/ritual_390_dark.png
-  - description: "The issue tracker at 1440 px by night, issues by status beside the open one."
-    path: screenshots/tracker_1440_dark.png
-  - description: "A bakery's back office at 1440 px by day, the morning's figures over a sortable orders table."
-    path: screenshots/bakery_1440_light.png
+  - description: "Minimal on a 1024 × 768 desktop by day: the book list on hairlines beside the open book's form, and the sidebar with its destinations."
+    path: screenshots/desktop_light.webp
+  - description: "Minimal on a 375 × 812 phone by day: the book list with status tags on hairline rows, above the tab bar."
+    path: screenshots/phone_light.webp
+  - description: "Minimal on a 1024 × 768 desktop by night: the same list and form on near-black neutrals with one blue accent."
+    path: screenshots/desktop_dark.webp
+  - description: "Minimal on a 375 × 812 phone by night: the book list and the tab bar on near-black neutrals."
+    path: screenshots/phone_dark.webp
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
@@ -31,7 +29,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^0.8.7
+  ui_core: ^0.9.0
   material_ui: ^1.9.0
   cupertino_ui: ^1.0.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
@@ -41,9 +39,9 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^0.6.3
+  ui_core_test: ^0.7.0
   # The layout review, in the repository alone (publish_to: none).
-  ui_core_review: ^0.2.2
+  ui_core_review: ^0.3.0
 
 flutter:
   assets:

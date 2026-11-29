@@ -284,7 +284,10 @@ void main() {
           // Its cell runs half way to its neighbours' reach: the box a tap
           // lands in round each mark (its tap target), else the mark.
           final targets = find
-              .descendant(of: control, matching: find.byType(TapTargetPadding))
+              .descendant(
+                of: control,
+                matching: find.byType(RawTapTargetPadding),
+              )
               .evaluate()
               .map((e) => e.renderObject! as RenderBox)
               .map((b) => b.localToGlobal(Offset.zero) & b.size)
@@ -552,7 +555,8 @@ Rect _paintedFace(WidgetTester tester, Finder control) {
     of: control,
     matching: find.byWidgetPredicate(
       (w) =>
-          w is TapTargetPadding || w.runtimeType.toString() == 'MinimalTapBand',
+          w is RawTapTargetPadding ||
+          w.runtimeType.toString() == 'MinimalTapBand',
     ),
     matchRoot: true,
   );

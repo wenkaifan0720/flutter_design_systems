@@ -13,6 +13,10 @@ import '../localizations.dart';
 import '../theme.dart';
 import '../internal/message_reveal.dart';
 import 'input.dart';
+import 'rating.dart' show MinimalRating;
+import 'segmented.dart' show MinimalSegmentedButton;
+import 'slider.dart' show MinimalSlider;
+import 'toggle.dart' show MinimalSwitch;
 
 /// A control with its words round it: a select, a switch, a group of radios,
 /// a combobox, anything that brings no label of its own. The [labelText] over
@@ -25,8 +29,9 @@ import 'input.dart';
 /// [MinimalTextField] or [MinimalInputGroup] in it draws its rule in the
 /// danger ink, as with an error of its own); a tap
 /// on the label focuses the control ([focusNode]). The control inside takes
-/// no `semanticLabel` of its own: the label names it, and a second name is
-/// read twice. A group of controls
+/// no name of its own (a slider's `label` can be left out): the label names
+/// it, and a slider, a switch, a rating or a segmented button that names
+/// itself in the label's words is heard once. A group of controls
 /// (radios) sets `group: true`, and the label names the group instead. The
 /// behaviour is ui_core's ([RawInputDecorator]); Minimal paints it. A
 /// [MinimalTextField] carries its own label and needs none of this.
@@ -74,12 +79,35 @@ class MinimalFormField extends StatelessWidget {
   /// that takes the label as its own name.
   final bool group;
 
+  // The name a control gives its own node, seen through the wrappers a form
+  // puts round a control.
+  static String? _ownName(Widget w) => switch (w) {
+    MinimalSlider(:final label) => label,
+    MinimalSwitch(:final label) => label,
+    MinimalRating(:final semanticLabel) ||
+    MinimalSegmentedButton(:final semanticLabel) => semanticLabel,
+    Align(:final child?) ||
+    Padding(:final child?) ||
+    SizedBox(:final child?) ||
+    ConstrainedBox(:final child?) => _ownName(child),
+    _ => null,
+  };
+
+  // A control that already says the label's words: the field draws the label
+  // but does not say it, so it is read once, not "Depth, Depth".
+  bool get _labelSaid {
+    final own = _ownName(child)?.trim().toLowerCase();
+    return own != null &&
+        own.isNotEmpty &&
+        own == labelText?.trim().toLowerCase();
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
     final words = MinimalLocalizations.of(context);
     final field = RawInputDecorator(
-      labelText: labelText,
+      labelText: _labelSaid ? null : labelText,
       helperText: helperText,
       errorText: errorText,
       required: required,
@@ -89,7 +117,20 @@ class MinimalFormField extends StatelessWidget {
       requiredHint: words.required,
       child: child,
       builder: (context, parts) {
-        final name = parts.label;
+        final words = labelText;
+        // Unsaid by the field, the label is drawn here, silent and taking a
+        // tap to the control as the field's does.
+        final name =
+            parts.label ??
+            (words == null
+                ? null
+                : ExcludeSemantics(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: parts.enabled ? focusNode?.requestFocus : null,
+                      child: Text(words),
+                    ),
+                  ));
         final helperText = parts.helper;
         final wrong = parts.error;
         return Column(
@@ -204,7 +245,7 @@ class MinimalForm extends StatelessWidget {
   Widget build(BuildContext context) {
     final words = MinimalLocalizations.of(context);
     return RawForm(
-      onSubmit: onSubmit,
+      onSubmitted: onSubmit,
       problemsMessage: words.fieldsNeedAttention,
       child: child,
     );

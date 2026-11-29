@@ -2,7 +2,6 @@
 // dates and times are, and a bar chart takes a format for a value with its
 // unit, as the line, area and pie charts do.
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 

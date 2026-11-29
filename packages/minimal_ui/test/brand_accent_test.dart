@@ -5,7 +5,6 @@
 // the ground (it is the focus ring too) and Minimal's white or its ink reads
 // on it, and moves its tone only, as little as it must, where not. A tinted grey
 // stays a grey by night.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 

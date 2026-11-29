@@ -4,7 +4,6 @@
 // row's control and an activity's time do the same: beside at 100%, under
 // their words from 160%.
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

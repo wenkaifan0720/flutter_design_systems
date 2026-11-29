@@ -255,7 +255,7 @@ class MinimalDialog extends StatelessWidget {
           };
           // A button's face, its press wash and its ring as its pressable
           // lays them, in the target a finger reaches.
-          return TapTargetPadding(
+          return RawTapTargetPadding(
             child: Opacity(
               opacity: action.enabled ? 1 : 0.45,
               child: paint.face(

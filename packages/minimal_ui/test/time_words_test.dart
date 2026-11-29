@@ -9,7 +9,6 @@
 // date row's date is in the reader's months and digits (٢٠ نوفمبر ٢٠٢٦, where
 // it read 20 Nov 2026 in every language).
 import 'package:flutter/foundation.dart' show SynchronousFuture;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 

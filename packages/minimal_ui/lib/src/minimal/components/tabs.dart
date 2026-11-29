@@ -346,7 +346,7 @@ class _MinimalTabBarState extends State<MinimalTabBar>
       );
       // The first tab's words start on the strip's inset, its target
       // reaching on past them.
-      face = TapTargetPadding(
+      face = RawTapTargetPadding(
         alignment: i == 0
             ? AlignmentDirectional.centerStart
             : AlignmentDirectional.center,

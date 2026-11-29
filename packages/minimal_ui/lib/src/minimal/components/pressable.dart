@@ -152,7 +152,7 @@ class MinimalPressable extends StatefulWidget {
   final Color? ink;
 
   /// Whether the control is laid out at least the tap-target floor
-  /// ([TapTargetPadding]); false for a part whose larger control lays the
+  /// ([RawTapTargetPadding]); false for a part whose larger control lays the
   /// target out round it.
   final bool tapTarget;
 
@@ -326,7 +326,7 @@ class _MinimalPressableState extends State<MinimalPressable> {
           mouseCursor: enabled
               ? SystemMouseCursors.click
               : SystemMouseCursors.basic,
-          onFocusChange: _shown.focused,
+          onFocusChange: _shown.onFocusChange,
           actions: <Type, Action<Intent>>{
             ActivateIntent: CallbackAction<ActivateIntent>(
               onInvoke: (_) {
@@ -373,7 +373,7 @@ class _MinimalPressableState extends State<MinimalPressable> {
     if (!widget.tapTarget) return control;
     return minimalInlineNode(
       context,
-      TapTargetPadding(
+      RawTapTargetPadding(
         alignment:
             widget.tapAlignment ??
             MinimalTapAlignment.maybeOf(context) ??

@@ -6,7 +6,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawFocusShown;
+import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
@@ -429,7 +429,7 @@ class _MinimalPageDotsState extends State<MinimalPageDots> {
       onDecrease: selected > 0 ? () => _step(-1) : null,
       child: ExcludeSemantics(
         child: FocusableActionDetector(
-          onFocusChange: _shown.focused,
+          onFocusChange: _shown.onFocusChange,
           mouseCursor: SystemMouseCursors.click,
           shortcuts: minimalSeekShortcuts,
           actions: <Type, Action<Intent>>{

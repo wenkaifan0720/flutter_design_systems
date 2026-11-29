@@ -540,7 +540,7 @@ class _MinimalContextMenuState extends State<_MinimalContextMenu> {
         onPointerCancel: enabled ? _up : null,
         child: FocusableActionDetector(
           enabled: enabled,
-          onFocusChange: _shown.focused,
+          onFocusChange: _shown.onFocusChange,
           child: AnimatedContainer(
             duration: MinimalMotion.fast,
             curve: MinimalMotion.out,

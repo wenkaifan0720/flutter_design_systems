@@ -1,3 +1,33 @@
+## 0.10.0
+
+- Needs ui_core 0.9.0, the API ui_core keeps for 1.0. minimal_ui's libraries pass ui_core's on, so its renames reach
+  an app through them: see Moving from 0.9.1.
+- **The main library carries Flutter's widgets.** `package:minimal_ui/minimal_ui.dart` exports
+  `package:flutter/widgets.dart`, as material_ui and cupertino_ui do: one import draws an app, and an import of the
+  widgets beside it is unnecessary.
+- **`minimal_host.dart` and `minimal_parts.dart` follow semantic versioning** with the main library, as ui_core
+  0.9.0's `host.dart` and `inventory.dart` do: a patch or a minor no longer moves a name in them.
+- A control in a labelled `MinimalFormField` is heard once: a slider, a switch, a rating or a segmented button
+  whose own name says the field's label is no longer read as "Depth, Depth". `MinimalSlider.label` is optional: in a
+  labelled field, leave it out and the field's label names it; the slider then prints only its value over the track.
+- A labelled `MinimalDatePicker` row says its label on its pills ("Due date, date"), and the words drawn before them
+  are silent, as the boxed field's are; a screen reader had read the label a third time on its own.
+
+### Moving from 0.9.1
+
+1. Raise the constraint to `minimal_ui: ^0.10.0` and run `dart fix --apply`. In a file that imports
+   `minimal_ui.dart`, `minimal_host.dart` or `minimal_parts.dart` it makes ui_core 0.9.0's renames:
+   `RadioGroupKeyboardFix` is `RawRadioGroupTraversal`, `RawTooltipFocusFix` is `RawTooltipFocusTrigger`,
+   `TapTargetPadding` is `RawTapTargetPadding`, `RoutePresentation` and `RoutePresentationScope` are
+   `RawRoutePresentation` and `RawRoutePresentationScope`, `RawForm(onSubmit:)` is `onSubmitted` and
+   `RawFocusShown.focused` is `onFocusChange`. `MinimalForm(onSubmit:)` keeps its name.
+2. By hand, where `dart analyze` points: the builder edits and the others ui_core's CHANGELOG lists under "Moving
+   from 0.8" (a split button's `buttonBuilder` and a scroll area's `frameBuilder` take details and states,
+   `setExpanded`, `RawChartTable`'s `xHeader`, `DisplayFormat`, `RawCalendarController.hovered` and
+   `RawOtpField(semanticLabel: null)`).
+3. Remove an `import 'package:flutter/widgets.dart';` that stands beside `minimal_ui.dart`: the analyzer calls it
+   unnecessary now.
+
 ## 0.9.1
 
 - **Glyphs on the first frame**: `minimalLoadFonts()` loads Lucide's glyphs with Geist and Geist Mono: its 300 cut, which every preset's glyphs are re-cut onto, and its own face. On the web the glyphs drew as empty boxes until the font arrived.

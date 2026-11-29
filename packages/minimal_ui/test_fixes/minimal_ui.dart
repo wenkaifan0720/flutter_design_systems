@@ -1,5 +1,4 @@
 // Each name minimal_ui 0.5.0 renamed, used once; dart fix renames it (minimal_ui.dart.expect).
-import 'package:flutter/widgets.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 dynamic any;

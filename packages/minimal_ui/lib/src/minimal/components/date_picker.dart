@@ -7,8 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawFocusShown;
-import 'package:ui_core/ui_core.dart' show RawCorner;
+import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
@@ -541,13 +540,17 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
                 MinimalIcon(icon),
                 const MinimalGap(MinimalFieldMetrics.rowIconGap),
               ],
+              // Each pill says the label; the words drawn are silent, as the
+              // boxed field's are, so it is heard once.
               Expanded(
-                child: minimalCapLabel(
-                  Text(
-                    widget.labelText,
-                    style: t.body.c(t.mutedForeground),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                child: ExcludeSemantics(
+                  child: minimalCapLabel(
+                    Text(
+                      widget.labelText,
+                      style: t.body.c(t.mutedForeground),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
               ),
@@ -1249,7 +1252,7 @@ class _TimeColumnState extends State<_TimeColumn> {
               mouseCursor: onChanged == null
                   ? SystemMouseCursors.basic
                   : SystemMouseCursors.click,
-              onFocusChange: _shown.focused,
+              onFocusChange: _shown.onFocusChange,
               shortcuts: const <ShortcutActivator, Intent>{
                 SingleActivator(LogicalKeyboardKey.arrowDown): _WheelStep(1),
                 SingleActivator(LogicalKeyboardKey.arrowUp): _WheelStep(-1),

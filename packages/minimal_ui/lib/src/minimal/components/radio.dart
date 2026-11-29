@@ -57,7 +57,7 @@ class MinimalRadioOption<T> {
 /// Stand radios in a [MinimalRadioGroup], which lays out their labels and
 /// walks them with the arrow keys; this alone is for a row that draws its
 /// own words. Such rows make one group in Flutter's [RadioGroup], with
-/// ui_core's [RadioGroupKeyboardFix] round them: each row a `RawRadio` that
+/// ui_core's [RawRadioGroupTraversal] round them: each row a `RawRadio` that
 /// draws [MinimalRadio.mark] as its mark. A null [onPressed] turns the radio
 /// off, as `Radio(onChanged: null)` does: it dims, takes no press and a
 /// screen reader hears it disabled. [style] dresses one radio, `components.radio` every one,
@@ -217,7 +217,7 @@ class MinimalRadio extends StatelessWidget {
 /// speed, a theme: a column (or a row) of [MinimalRadio]s, each followed by
 /// its label in the body type and a quiet description. A tap anywhere on an
 /// option's words chooses it. The group is Flutter's [RadioGroup], each
-/// option a `RawRadio`, with ui_core's [RadioGroupKeyboardFix] round them:
+/// option a `RawRadio`, with ui_core's [RawRadioGroupTraversal] round them:
 /// Tab lands on the choice (the first option while there is none, or while
 /// the choice is disabled) and leaves the group next. The arrow keys choose
 /// the next or the previous option, skipping disabled ones and wrapping at
@@ -309,7 +309,7 @@ class MinimalRadioGroup<T> extends StatelessWidget {
           HapticFeedback.selectionClick();
           onChanged(next);
         },
-        child: RadioGroupKeyboardFix<T>(
+        child: RawRadioGroupTraversal<T>(
           child: layout([
             for (final (i, option) in options.indexed)
               _Option<T>(
@@ -468,7 +468,7 @@ class _OptionState<T> extends State<_Option<T>> {
     // reaches is the box a screen reader outlines.
     return minimalInlineNode(
       context,
-      TapTargetPadding(
+      RawTapTargetPadding(
         alignment:
             MinimalTapAlignment.maybeOf(context) ?? AlignmentDirectional.center,
         child: Semantics(

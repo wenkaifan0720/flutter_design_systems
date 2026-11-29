@@ -186,7 +186,7 @@ class MinimalChoiceRow extends StatelessWidget {
 /// chosen value in page state and wire every available option to update it.
 ///
 /// The group is Flutter's [RadioGroup], each [MinimalChoiceRow] among its
-/// [children] a `RawRadio`, with ui_core's [RadioGroupKeyboardFix] round
+/// [children] a `RawRadio`, with ui_core's [RawRadioGroupTraversal] round
 /// them: Tab lands on the chosen row (the first row Tab can reach while there
 /// is none) and leaves the group next; the arrow keys choose the next or the
 /// previous row, skipping disabled ones and wrapping at the ends, and Space
@@ -228,7 +228,7 @@ class MinimalSelectionGroup extends StatelessWidget {
         final row = at < 0 ? null : children[at];
         if (row is MinimalChoiceRow) row.onPressed?.call();
       },
-      child: RadioGroupKeyboardFix<int>(
+      child: RawRadioGroupTraversal<int>(
         child: Container(
           decoration: BoxDecoration(border: Border(top: t.rule)),
           child: _ChoiceInset(
@@ -334,7 +334,7 @@ class _ChoiceRadioState extends State<_ChoiceRadio> {
     // reaches is the box a screen reader outlines.
     return minimalInlineNode(
       context,
-      TapTargetPadding(
+      RawTapTargetPadding(
         alignment:
             MinimalTapAlignment.maybeOf(context) ?? AlignmentDirectional.center,
         child: Semantics(

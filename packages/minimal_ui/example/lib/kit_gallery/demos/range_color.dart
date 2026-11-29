@@ -2,7 +2,6 @@
 /// alpha tracks, a hex field and swatches.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import '../kit.dart';

@@ -1,6 +1,5 @@
 // A part built with a number outside the range it draws says so as it is
 // built (a debug build's assert), rather than drawing nonsense.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 

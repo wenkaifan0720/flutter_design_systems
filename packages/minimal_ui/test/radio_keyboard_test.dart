@@ -513,7 +513,7 @@ void main() {
                   key: _group,
                   groupValue: chosen,
                   onChanged: (v) => setState(() => chosen = v),
-                  child: RadioGroupKeyboardFix<String>(
+                  child: RawRadioGroupTraversal<String>(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [

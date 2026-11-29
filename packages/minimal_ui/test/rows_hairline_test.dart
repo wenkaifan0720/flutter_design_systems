@@ -2,7 +2,6 @@
 // as tall as a toned one (its hairline inside its edge, not round it), a
 // select row's glyph ends its ink on the row's end keyline as a row's
 // chevron does, and the example's form rows stand hairline to hairline.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

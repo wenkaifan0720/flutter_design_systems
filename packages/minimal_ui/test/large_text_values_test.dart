@@ -5,7 +5,6 @@
 // labels grow to 1.3x, as Material's navigation bar labels do, and stay whole
 // in their columns (a Due date and an Hours logged chart at 300%).
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:minimal_ui/minimal_host.dart';

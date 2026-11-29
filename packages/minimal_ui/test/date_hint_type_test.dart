@@ -1,6 +1,5 @@
 // A date pill prints a date in the mono face, as every Minimal figure; unset,
 // it says so in the sans at the same size, words not being figures.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

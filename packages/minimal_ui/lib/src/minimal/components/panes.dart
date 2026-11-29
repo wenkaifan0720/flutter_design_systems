@@ -170,12 +170,15 @@ class _MinimalScrollAreaState extends State<MinimalScrollArea> {
           ),
         );
       },
-      frameBuilder: (context, focused, area) => Container(
-        foregroundDecoration: minimalStateLayer(t, shape, {
-          if (focused) WidgetState.focused,
-        }, inside: true),
-        child: minimalClip(shape, child: area),
-      ),
+      frameBuilder: (context, states, area) {
+        final focused = states.contains(WidgetState.focused);
+        return Container(
+          foregroundDecoration: minimalStateLayer(t, shape, {
+            if (focused) WidgetState.focused,
+          }, inside: true),
+          child: minimalClip(shape, child: area),
+        );
+      },
       child: ScrollConfiguration(
         behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
         child: SingleChildScrollView(

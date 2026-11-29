@@ -236,7 +236,11 @@ class MinimalSplitButton extends StatelessWidget {
           ),
         );
       },
-      buttonBuilder: (context, part, states, open) => half(part, states, open),
+      buttonBuilder: (context, details) {
+        final RawSplitButtonDetails(part: part, states: states, isOpen: open) =
+            details;
+        return half(part, states, open);
+      },
       itemBuilder: (context, action, states) {
         final item = byLabel[action.label]!;
         final keys = item.shortcut;

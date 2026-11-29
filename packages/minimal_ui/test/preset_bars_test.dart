@@ -3,7 +3,6 @@
 // the primary's label at 4.5:1 on it, the primary 3:1 off the page, and the
 // accent's ink at 4.5:1 on every ground and its wash, and the focus ring
 // 3:1 off every ground.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 

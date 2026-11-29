@@ -21,7 +21,7 @@ import '../theme.dart';
 /// The behaviour is Flutter's [RawTooltip], as WCAG 1.4.13 asks: the pointer
 /// may move onto the tip, Escape hides it without moving the focus, and it
 /// stays until the pointer or the focus leaves; one shows at a time.
-/// ui_core's [RawTooltipFocusFix] shows it on the keyboard's focus, and
+/// ui_core's [RawTooltipFocusTrigger] shows it on the keyboard's focus, and
 /// [RawTooltipPlacement] places it. Minimal paints the tip.
 ///
 /// A screen reader hears [message] as the child's tooltip. Never put the
@@ -100,7 +100,7 @@ class MinimalTooltip extends StatelessWidget {
               builder: (context, presence) => _tip(context, so, presence),
             ),
           ),
-          child: RawTooltipFocusFix(child: child),
+          child: RawTooltipFocusTrigger(child: child),
         ),
       ),
     );

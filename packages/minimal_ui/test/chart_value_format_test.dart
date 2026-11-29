@@ -1,7 +1,6 @@
 // A line chart writes its figures as ui_core's RawChartValueFormat does:
 // in the reader's separators (German's 1,5), in thousands from a thousand up.
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 

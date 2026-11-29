@@ -33,6 +33,7 @@ class Book {
     this.status = Status.wanted,
     this.started,
     this.favourite = false,
+    this.notes = '',
   });
 
   String title;
@@ -40,6 +41,7 @@ class Book {
   Status status;
   DateTime? started;
   bool favourite;
+  String notes;
 }
 
 /// The books, and the app's appearance: what every page reads and changes.
@@ -51,6 +53,7 @@ class Library extends ChangeNotifier {
       status: Status.finished,
       started: DateTime(2026, 9, 2),
       favourite: true,
+      notes: 'A quiet life, told without a wasted word. Lend it to Sam.',
     ),
     Book(
       title: 'The Remains of the Day',
@@ -65,7 +68,45 @@ class Library extends ChangeNotifier {
       status: Status.reading,
       started: DateTime(2026, 11, 3),
     ),
+    Book(
+      title: 'Piranesi',
+      author: 'Susanna Clarke',
+      status: Status.finished,
+      started: DateTime(2026, 7, 14),
+      favourite: true,
+    ),
+    Book(title: 'The Overstory', author: 'Richard Powers'),
+    Book(
+      title: 'Beloved',
+      author: 'Toni Morrison',
+      status: Status.finished,
+      started: DateTime(2026, 5, 21),
+    ),
+    Book(title: 'A Gentleman in Moscow', author: 'Amor Towles'),
+    Book(
+      title: 'Small Things Like These',
+      author: 'Claire Keegan',
+      status: Status.reading,
+      started: DateTime(2026, 11, 24),
+    ),
+    Book(title: 'Never Let Me Go', author: 'Kazuo Ishiguro'),
+    Book(
+      title: 'The Left Hand of Darkness',
+      author: 'Ursula K. Le Guin',
+      status: Status.finished,
+      started: DateTime(2026, 3, 9),
+    ),
+    Book(title: 'Gilead', author: 'Marilynne Robinson'),
+    Book(title: 'The Dispossessed', author: 'Ursula K. Le Guin'),
   ];
+
+  /// The book open beside the list, where the window has room for both.
+  Book? selected;
+
+  void select(Book book) {
+    selected = book;
+    notifyListeners();
+  }
 
   /// The palette, one of [MinimalThemeData.palettes]; an app would store
   /// its id and find it again in the list.
@@ -81,6 +122,7 @@ class Library extends ChangeNotifier {
 
   void delete(Book book) {
     books.remove(book);
+    if (selected == book) selected = null;
     notifyListeners();
   }
 
@@ -182,57 +224,129 @@ class BooksPage extends StatelessWidget {
           if (only == null || book.status == only) book,
       ];
       final title = only?.label ?? 'Books';
-      return MinimalScaffold(
-        maxWidth: MinimalLayout.contentWidth(context),
-        padding: EdgeInsets.zero,
-        topBar: MinimalAppBar(
-          title: title,
-          subtitle: '${books.length}',
-          actions: [
-            MinimalIconButton(
-              LucideIcons.plus,
-              semanticLabel: 'Add a book',
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (context) =>
-                      BookForm(library: library, parent: title),
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          // Where there is room for both, the list keeps its column and the
+          // open book's form stands beside it; on a phone a row pushes the
+          // book's page.
+          final split = books.isNotEmpty && constraints.maxWidth >= splitWidth;
+          final open = !split
+              ? null
+              : books.contains(library.selected)
+              ? library.selected!
+              : books.first;
+          final list = _list(context, title, books, open);
+          if (open == null) return list;
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(width: listWidth, child: list),
+              Expanded(
+                child: BookForm(
+                  key: ObjectKey(open),
+                  library: library,
+                  book: open,
+                  parent: title,
+                  beside: true,
                 ),
               ),
-            ),
-          ],
-        ),
-        body: books.isEmpty
-            ? const MinimalEmptyState(
-                icon: LucideIcons.bookOpen,
-                title: 'Nothing here yet',
-                body: 'Books you add show up here.',
-              )
-            : MinimalListSection(
-                children: [
-                  for (final book in books)
-                    MinimalListTile(
-                      title: book.title,
-                      subtitle: book.author,
-                      trailing: MinimalTag(
-                        book.status.label,
-                        tone: book.status.tone,
-                      ),
-                      chevron: true,
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (context) => BookPage(
-                            library: library,
-                            book: book,
-                            parent: title,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+            ],
+          );
+        },
       );
     },
   );
+
+  /// The width from which the list and the open book stand side by side.
+  static const double splitWidth = 720;
+
+  /// The list's column beside the open book.
+  static const double listWidth = 440;
+
+  Widget _list(
+    BuildContext context,
+    String title,
+    List<Book> books,
+    Book? open,
+  ) => MinimalScaffold(
+    maxWidth: MinimalLayout.contentWidth(context),
+    padding: EdgeInsets.zero,
+    topBar: MinimalAppBar(
+      title: title,
+      subtitle: '${books.length}',
+      actions: [
+        MinimalIconButton(
+          LucideIcons.plus,
+          semanticLabel: 'Add a book',
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (context) => BookForm(library: library, parent: title),
+            ),
+          ),
+        ),
+      ],
+    ),
+    body: books.isEmpty
+        ? const MinimalEmptyState(
+            icon: LucideIcons.bookOpen,
+            title: 'Nothing here yet',
+            body: 'Books you add show up here.',
+          )
+        : MinimalListSection(
+            children: [
+              for (final book in books)
+                MinimalListTile(
+                  title: book.title,
+                  subtitle: book.author,
+                  trailing: MinimalTag(
+                    book.status.label,
+                    tone: book.status.tone,
+                  ),
+                  chevron: open == null,
+                  selected: book == open,
+                  onTap: open != null
+                      ? () => library.select(book)
+                      : () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (context) => BookPage(
+                              library: library,
+                              book: book,
+                              parent: title,
+                            ),
+                          ),
+                        ),
+                ),
+            ],
+          ),
+  );
+}
+
+/// Asks first, then deletes [book] and says so; [leave] pops the book's own
+/// page after.
+Future<void> deleteBook(
+  BuildContext context,
+  Library library,
+  Book book, {
+  bool leave = false,
+}) async {
+  // The dialog pops with the answer: true to delete, false or null to keep.
+  // An alert: a screen reader hears it ask, and a stray tap on the scrim
+  // answers nothing.
+  final sure = await showMinimalDialog<bool>(
+    context,
+    isAlert: true,
+    builder: (context) => MinimalDialog(
+      title: 'Delete "${book.title}"?',
+      message: 'It leaves your shelf. This cannot be undone.',
+      confirmLabel: 'Delete',
+      cancelLabel: 'Keep',
+      destructive: true,
+    ),
+  );
+  if (sure != true || !context.mounted) return;
+  library.delete(book);
+  if (leave) Navigator.of(context).pop();
+  showMinimalSnackBar(context, 'Deleted "${book.title}"');
 }
 
 class BookPage extends StatelessWidget {
@@ -246,27 +360,6 @@ class BookPage extends StatelessWidget {
   final Library library;
   final Book book;
   final String parent;
-
-  Future<void> _delete(BuildContext context) async {
-    // The dialog pops with the answer: true to delete, false or null to keep.
-    // An alert: a screen reader hears it ask, and a stray tap on the scrim
-    // answers nothing.
-    final sure = await showMinimalDialog<bool>(
-      context,
-      isAlert: true,
-      builder: (context) => MinimalDialog(
-        title: 'Delete "${book.title}"?',
-        message: 'It leaves your shelf. This cannot be undone.',
-        confirmLabel: 'Delete',
-        cancelLabel: 'Keep',
-        destructive: true,
-      ),
-    );
-    if (sure != true || !context.mounted) return;
-    library.delete(book);
-    Navigator.of(context).pop();
-    showMinimalSnackBar(context, 'Deleted "${book.title}"');
-  }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -330,7 +423,7 @@ class BookPage extends StatelessWidget {
             MinimalButton(
               'Delete',
               variant: MinimalButtonVariant.destructive,
-              onPressed: () => _delete(context),
+              onPressed: () => deleteBook(context, library, book, leave: true),
             ),
           ],
         ),
@@ -347,12 +440,17 @@ class BookForm extends StatefulWidget {
     required this.library,
     this.book,
     required this.parent,
+    this.beside = false,
   });
 
   final Library library;
 
   /// The book to edit; null adds one.
   final Book? book;
+
+  /// Whether the form stands beside the list (saving keeps it open) rather
+  /// than on a page of its own (saving goes back).
+  final bool beside;
   final String parent;
 
   @override
@@ -367,6 +465,13 @@ class _BookFormState extends State<BookForm> {
     started: widget.book?.started,
     favourite: widget.book?.favourite ?? false,
   );
+  late final _notes = TextEditingController(text: widget.book?.notes);
+
+  @override
+  void dispose() {
+    _notes.dispose();
+    super.dispose();
+  }
 
   void _save() {
     final book = widget.book ?? Book(title: '', author: '');
@@ -375,10 +480,24 @@ class _BookFormState extends State<BookForm> {
       ..author = _draft.author
       ..status = _draft.status
       ..started = _draft.started
-      ..favourite = _draft.favourite;
+      ..favourite = _draft.favourite
+      ..notes = _notes.text.trim();
     widget.library.save(book);
-    Navigator.of(context).pop();
+    if (!widget.beside) Navigator.of(context).pop();
     showMinimalSnackBar(context, 'Saved "${book.title}"');
+  }
+
+  /// Puts every field back to the book as saved.
+  void _revert(BuildContext context) {
+    final book = widget.book!;
+    MinimalForm.reset(context);
+    _notes.text = book.notes;
+    setState(() {
+      _draft
+        ..status = book.status
+        ..started = book.started
+        ..favourite = book.favourite;
+    });
   }
 
   @override
@@ -388,8 +507,23 @@ class _BookFormState extends State<BookForm> {
     child: MinimalScaffold(
       maxWidth: MinimalLayout.contentWidth(context),
       topBar: MinimalAppBar(
-        title: widget.book == null ? 'New book' : 'Edit',
-        parent: widget.parent,
+        title: widget.beside
+            ? widget.book!.title
+            : widget.book == null
+            ? 'New book'
+            : 'Edit',
+        parent: widget.beside ? null : widget.parent,
+        // Beside the list the open book's Delete stands in its bar; on a phone
+        // the book's own page has it.
+        actions: [
+          if (widget.beside)
+            MinimalIconButton(
+              LucideIcons.trash2,
+              semanticLabel: 'Delete',
+              onPressed: () =>
+                  deleteBook(context, widget.library, widget.book!),
+            ),
+        ],
       ),
       // The form column: every field at the column's width, 16 px apart.
       body: Column(
@@ -442,11 +576,21 @@ class _BookFormState extends State<BookForm> {
             value: _draft.favourite,
             onChanged: (value) => setState(() => _draft.favourite = value),
           ),
+          MinimalTextArea(labelText: 'Notes', controller: _notes),
         ],
       ),
       footer: Row(
         mainAxisAlignment: MainAxisAlignment.end,
+        spacing: MinimalSpacing.s8,
         children: [
+          if (widget.beside)
+            Builder(
+              builder: (context) => MinimalButton(
+                'Cancel',
+                variant: MinimalButtonVariant.secondary,
+                onPressed: () => _revert(context),
+              ),
+            ),
           // Under the form: submit checks every field, shows what is wrong
           // and moves focus to the first, or saves.
           Builder(

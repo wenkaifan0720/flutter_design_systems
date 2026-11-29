@@ -4,6 +4,7 @@
 /// app imports this library for every widget it draws.
 library;
 
+export 'package:flutter/widgets.dart';
 export 'package:ui_core/ui_core.dart';
 
 export 'src/minimal.dart';

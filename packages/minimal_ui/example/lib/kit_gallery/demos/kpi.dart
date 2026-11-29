@@ -4,7 +4,6 @@
 /// key, and an empty record).
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import '../kit.dart';

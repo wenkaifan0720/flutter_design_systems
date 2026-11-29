@@ -1,8 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawFocusShown;
-import 'package:ui_core/ui_core.dart' show RawCorner;
+import 'package:ui_core/ui_core.dart';
 
 import '../component_themes.dart';
 import '../internal/controls.dart';
@@ -44,7 +43,7 @@ class MinimalSlider extends StatefulWidget {
   /// A slider setting [value].
   const MinimalSlider({
     super.key,
-    required this.label,
+    this.label = '',
     required this.value,
     this.onChanged,
     this.onChangeEnd,
@@ -65,7 +64,8 @@ class MinimalSlider extends StatefulWidget {
        assert(value >= min && value <= max);
 
   /// What the slider sets: printed over the track unless [showLabel] is
-  /// false, and always announced.
+  /// false, and announced. Empty (the default), the slider has no name of its
+  /// own: in a labelled `MinimalFormField` the field's label names it.
   final String label;
 
   /// Whether the label prints over the track.
@@ -125,7 +125,7 @@ class MinimalSlider extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(StringProperty('label', label, defaultValue: ''))
       ..add(
         FlagProperty(
           'showLabel',
@@ -334,7 +334,8 @@ class _MinimalSliderState extends State<MinimalSlider> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.showLabel)
+        // Without a label of its own the row still prints the value.
+        if (widget.showLabel && (widget.label.isNotEmpty || valueLabel != null))
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
@@ -391,7 +392,7 @@ class _MinimalSliderState extends State<MinimalSlider> {
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
       enabled: enabled,
-      onFocusChange: _shown.focused,
+      onFocusChange: _shown.onFocusChange,
       // A slider drags: the open hand, closed while it holds the thumb.
       mouseCursor: !enabled
           ? SystemMouseCursors.basic
@@ -432,7 +433,7 @@ class _MinimalSliderState extends State<MinimalSlider> {
         container: true,
         slider: true,
         enabled: enabled,
-        label: widget.label,
+        label: widget.label.isEmpty ? null : widget.label,
         // The reader announces the value a step reaches BEFORE the parent
         // rebuilds, so it must be in the same units as the value itself.
         value: spoken(v),

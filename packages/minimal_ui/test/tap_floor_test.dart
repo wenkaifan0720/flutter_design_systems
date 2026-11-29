@@ -61,7 +61,7 @@ double _floor(double? touch) =>
         .floorOn()
         .height;
 
-/// The face [target] (a TapTargetPadding) lays out inside its tap target,
+/// The face [target] (a RawTapTargetPadding) lays out inside its tap target,
 /// in global coordinates.
 Rect _face(WidgetTester tester, Finder target) {
   final box = tester.renderObject<RenderTapTargetPadding>(target);
@@ -204,7 +204,7 @@ void main() {
         await _show(tester, group, width: 180);
         final pressables = find.descendant(
           of: find.byWidget(group),
-          matching: find.byType(TapTargetPadding),
+          matching: find.byType(RawTapTargetPadding),
         );
         final faces = [
           for (var i = 0; i < pressables.evaluate().length; i++)

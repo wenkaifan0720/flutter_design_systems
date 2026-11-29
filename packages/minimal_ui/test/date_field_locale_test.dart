@@ -2,7 +2,6 @@
 // field, so it reads like the calendar it opens: "Nov 9, 2026" in English,
 // "9 Nov 2026" in British English, Arabic in its own months and digits.
 // MinimalFormat.date stays the app's own day-first helper.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
