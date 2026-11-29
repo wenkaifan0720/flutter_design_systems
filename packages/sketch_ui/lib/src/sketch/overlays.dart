@@ -1,0 +1,1005 @@
+/// What Sketch lays over a page: a dialog (a sheet of paper laid on the
+/// notebook, a darker pencil drawn round it, the page dimmed under it), a
+/// sheet (paper sliding up from the foot) and a toast (a note at the foot).
+library;
+
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'button.dart';
+import 'pencil.dart';
+import 'theme.dart';
+
+/// A dialog: paper laid over the page, a darker pencil drawn round it,
+/// with a [title] in the hand, its [content] and its [actions] at the
+/// foot. Below 600 wide the actions share the row; wider they stand at its
+/// end; when they do not fit they stack, the main one on top.
+///
+/// ```dart
+/// SketchDialog(title: 'Remove this book?', content: const Text('Its notes go with it.'), actions: [SketchButton(onPressed: cancel, child: const Text('Keep')), SketchButton.primary(isDestructiveAction: true, onPressed: remove, child: const Text('Remove'))])
+/// ```
+class SketchDialog extends StatelessWidget {
+  /// A dialog.
+  const SketchDialog({
+    super.key,
+    this.title,
+    this.content,
+    this.actions = const [],
+    this.style,
+  });
+
+  /// The dialog's question or name.
+  final String? title;
+
+  /// What it says.
+  final Widget? content;
+
+  /// Its keys, the main one last.
+  final List<Widget> actions;
+
+  /// Overrides, over [SketchThemeData.dialogStyle]: [RawStyle.fill] the
+  /// paper, [RawStyle.edge] its line, [RawStyle.padding] the room inside,
+  /// [RawStyle.corners] each corner's step.
+  final SketchStyle? style;
+
+  /// The widest a dialog stands.
+  static const double maxWidth = 440;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = SketchTheme.of(context);
+    final c = theme.colors;
+    final layered = RawStyleOf([style, theme.dialogStyle], const {});
+    final narrow = MediaQuery.sizeOf(context).width < 600;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: maxWidth),
+      child: Semantics(
+        container: true,
+        explicitChildNodes: true,
+        namesRoute: title == null ? true : null,
+        label: title == null
+            ? RawWidgetsLocalizations.of(context).dialogLabel
+            : null,
+        child: SketchFrame(
+          seed: sketchSeed('dialog${title ?? ''}'),
+          ink: SketchInk(
+            fill: layered.fill ?? c.raised,
+            edge: layered.edge ?? c.inkMuted,
+            stroke: theme.stroke,
+            wobbleScale: 1.1,
+            radii: theme.radiiFor(
+              const RawCorners.all(RawCorner.large),
+              const Size(400, 240),
+              override: layered.corners,
+            ),
+          ),
+          child: Padding(
+            padding:
+                layered.padding(Directionality.of(context)) ??
+                const EdgeInsets.fromLTRB(
+                  SketchSpacing.large,
+                  SketchSpacing.large,
+                  SketchSpacing.large,
+                  SketchSpacing.regular + 4,
+                ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (title != null)
+                  Semantics(
+                    header: true,
+                    namesRoute: true,
+                    child: Text(
+                      title!,
+                      style: theme.textTheme.title.merge(layered.textStyle),
+                    ),
+                  ),
+                if (content != null) ...[
+                  if (title != null)
+                    const SizedBox(height: SketchSpacing.small),
+                  DefaultTextStyle.merge(
+                    style: theme.textTheme.body.copyWith(color: c.inkMuted),
+                    child: content!,
+                  ),
+                ],
+                if (actions.isNotEmpty) ...[
+                  const SizedBox(height: SketchSpacing.large),
+                  RawActionBar(
+                    spacing: SketchSpacing.small,
+                    overflowSpacing: SketchSpacing.small,
+                    expanded: narrow,
+                    children: actions,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Lays [builder]'s dialog over the page on the app's root navigator: the
+/// page dims, the paper settles onto it, and Escape or a tap on the dim
+/// (unless [barrierDismissible] is false) closes it. [isAlert] marks it an
+/// alert for a screen reader.
+///
+/// ```dart
+/// showSketchDialog<bool>(context: context, builder: (context) => const SketchDialog(title: 'Remove this book?'))
+/// ```
+Future<T?> showSketchDialog<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool? barrierDismissible,
+  bool isAlert = false,
+}) {
+  final theme = SketchTheme.of(context);
+  return Navigator.of(context, rootNavigator: true).push<T>(
+    RawModalDialogRoute<T>(
+      isAlert: isAlert,
+      barrierDismissible: barrierDismissible,
+      barrierColor: theme.colors.scrim,
+      dampingRatio: SketchMotion.panel.dampingRatio,
+      stiffness: SketchMotion.panel.stiffness,
+      builder: (context, details) => SketchTheme(
+        data: theme,
+        child: _ClearOfKeyboard(
+          child: SafeArea(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(SketchSpacing.large),
+                child: _LaidDown(
+                  animation: details.animation,
+                  child: Builder(builder: builder),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _ClearOfKeyboard extends StatelessWidget {
+  const _ClearOfKeyboard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+    child: MediaQuery.removeViewInsets(
+      context: context,
+      removeBottom: true,
+      child: child,
+    ),
+  );
+}
+
+// Paper laid on the page on the route's spring: down from 10 px above,
+// turned a hair and straightening (SketchEffects.tilt), opaque within the
+// first third. Under
+// Reduce Motion the route fades it.
+class _LaidDown extends StatelessWidget {
+  const _LaidDown({required this.animation, required this.child});
+
+  final Animation<double> animation;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: animation,
+    child: child,
+    builder: (context, child) {
+      final t = animation.value;
+      // The hair's turn is SketchEffects.tilt; without it the paper only
+      // settles.
+      final tilt = SketchTheme.of(context).effects.tilt;
+      return Opacity(
+        opacity: (t / 0.3).clamp(0.0, 1.0),
+        child: Transform.translate(
+          offset: Offset(0, -10 * (1 - t)),
+          child: tilt
+              ? Transform.rotate(angle: -0.012 * (1 - t), child: child)
+              : child,
+        ),
+      );
+    },
+  );
+}
+
+class _SheetScroll extends InheritedWidget {
+  const _SheetScroll({required this.controller, required super.child});
+
+  final ScrollController controller;
+
+  static ScrollController? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_SheetScroll>()?.controller;
+
+  @override
+  bool updateShouldNotify(_SheetScroll old) => controller != old.controller;
+}
+
+class _AtTheFoot extends StatelessWidget {
+  const _AtTheFoot({required this.child, this.onTap});
+
+  final Widget child;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.translucent,
+    excludeFromSemantics: true,
+    onTap: onTap,
+    child: Align(
+      alignment: Alignment.bottomCenter,
+      heightFactor: 1,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: onTap == null ? null : () {},
+        child: child,
+      ),
+    ),
+  );
+}
+
+/// A sheet: paper sliding up from the foot, a pencil grip at its top
+/// (pressed, or Down on it, closes it), a [title] in the hand, a close
+/// key, its [child] scrolling, and [footer] keys sharing its foot. Its top
+/// corners are round, its foot square on the screen's edge.
+///
+/// ```dart
+/// showSketchSheet(context: context, builder: (context) => SketchSheet(title: 'Sort by', child: choices))
+/// ```
+class SketchSheet extends StatelessWidget {
+  /// A sheet.
+  const SketchSheet({
+    super.key,
+    required this.child,
+    this.title,
+    this.onClose,
+    this.footer = const [],
+    this.style,
+  });
+
+  /// What the sheet holds.
+  final Widget child;
+
+  /// Its name.
+  final String? title;
+
+  /// Called by its close key; shows one when given.
+  final VoidCallback? onClose;
+
+  /// Keys at its foot, sharing the row.
+  final List<Widget> footer;
+
+  /// Overrides, over [SketchThemeData.dialogStyle]; [RawStyle.corners]
+  /// over its own (the top two large, the foot square).
+  final SketchStyle? style;
+
+  /// The widest a sheet stands.
+  static const double maxWidth = 560;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = SketchTheme.of(context);
+    final c = theme.colors;
+    final layered = RawStyleOf([style, theme.dialogStyle], const {});
+    final media = MediaQuery.of(context);
+    final words = RawWidgetsLocalizations.of(context);
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: maxWidth,
+        maxHeight: media.size.height * 0.9,
+      ),
+      child: Semantics(
+        explicitChildNodes: true,
+        // The frame stands a hair under the sheet's top, so its line (its
+        // wobble, its run past the corners) is drawn whole as it slides up.
+        child: Padding(
+          padding: const EdgeInsets.only(top: 3),
+          child: SketchFrame(
+            seed: sketchSeed('sheet${title ?? ''}'),
+            ink: SketchInk(
+              fill: layered.fill ?? c.raised,
+              edge: layered.edge ?? c.inkMuted,
+              stroke: theme.stroke,
+              wobbleScale: 1.1,
+              radii: theme.radiiFor(
+                const RawCorners(
+                  topStart: RawCorner.large,
+                  topEnd: RawCorner.large,
+                  bottomStart: RawCorner.none,
+                  bottomEnd: RawCorner.none,
+                ),
+                const Size(400, 300),
+                override: layered.corners,
+              ),
+            ),
+            child: Padding(
+              padding: EdgeInsets.only(bottom: media.padding.bottom),
+              child: Stack(
+                children: [
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: SketchSpacing.regular),
+                      Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          SketchSpacing.large,
+                          SketchSpacing.small,
+                          SketchSpacing.regular,
+                          0,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: RawTapTargets.of(context).touch.height,
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: title == null
+                                    ? const SizedBox()
+                                    : Semantics(
+                                        header: true,
+                                        child: Text(
+                                          title!,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: theme.textTheme.title.merge(
+                                            layered.textStyle,
+                                          ),
+                                        ),
+                                      ),
+                              ),
+                              if (onClose != null)
+                                SketchIconButton(
+                                  icon: const Icon(LucideIcons.x),
+                                  semanticLabel: words.closeButtonLabel,
+                                  onPressed: onClose,
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Flexible(
+                        child: SingleChildScrollView(
+                          controller: _SheetScroll.of(context),
+                          padding:
+                              layered.padding(Directionality.of(context)) ??
+                              const EdgeInsets.fromLTRB(
+                                SketchSpacing.large,
+                                SketchSpacing.small,
+                                SketchSpacing.large,
+                                SketchSpacing.large,
+                              ),
+                          child: child,
+                        ),
+                      ),
+                      if (footer.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            SketchSpacing.large,
+                            0,
+                            SketchSpacing.large,
+                            SketchSpacing.large,
+                          ),
+                          child: RawActionBar(
+                            spacing: SketchSpacing.small,
+                            overflowSpacing: SketchSpacing.small,
+                            expanded: true,
+                            children: footer,
+                          ),
+                        ),
+                    ],
+                  ),
+                  // The grip: a short pencil stroke; after a key, the zigzag
+                  // under it.
+                  PositionedDirectional(
+                    top: 0,
+                    start: 0,
+                    end: 0,
+                    child: Center(
+                      child: RawBottomSheetDragHandle(
+                        builder: (context, states) => TapTargetPadding(
+                          alignment: AlignmentDirectional.topCenter,
+                          child: SizedBox(
+                            width: 48,
+                            height: 24,
+                            child: Align(
+                              alignment: Alignment.topCenter,
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 10),
+                                child: SketchScribble(
+                                  shown: states.contains(WidgetState.focused),
+                                  width: 36,
+                                  seed: 0x6772,
+                                  child: SizedBox(
+                                    width: 36,
+                                    height: 5,
+                                    child: CustomPaint(
+                                      painter: _GripPainter(color: c.inkMuted),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// The grip: a short pencil stroke and a lighter second pass beside it.
+class _GripPainter extends CustomPainter {
+  const _GripPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = SketchRandom(0x6772);
+    final first = Path();
+    SketchPencil.stroke(
+      first,
+      r,
+      Offset(1, size.height * 0.4),
+      Offset(size.width - 1, size.height * 0.35),
+      0.8,
+      0,
+    );
+    final second = Path();
+    SketchPencil.stroke(
+      second,
+      r,
+      Offset(3, size.height * 0.75),
+      Offset(size.width - 2, size.height * 0.8),
+      0.8,
+      0,
+    );
+    final pen = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round;
+    canvas
+      ..drawPath(first, pen)
+      ..drawPath(
+        second,
+        pen
+          ..strokeWidth = 1.4
+          ..color = color.withValues(alpha: color.a * 0.7),
+      );
+  }
+
+  @override
+  bool shouldRepaint(_GripPainter old) => old.color != color;
+}
+
+/// Slides [builder]'s sheet up from the screen's foot on the app's root
+/// navigator: the page dims; a tap on the dim (unless [barrierDismissible]
+/// is false), Escape or a drag down closes it.
+///
+/// ```dart
+/// showSketchSheet(context: context, builder: (context) => SketchSheet(title: 'Sort by', child: list))
+/// ```
+Future<T?> showSketchSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool barrierDismissible = true,
+  String? semanticLabel,
+}) {
+  final theme = SketchTheme.of(context);
+  return Navigator.of(context, rootNavigator: true).push<T>(
+    RawBottomSheetRoute<T>(
+      barrierColor: theme.colors.scrim,
+      barrierDismissible: barrierDismissible,
+      semanticLabel: semanticLabel,
+      dampingRatio: SketchMotion.sheet.dampingRatio,
+      stiffness: SketchMotion.sheet.stiffness,
+      builder: (context, details) => SketchTheme(
+        data: theme,
+        child: _SheetScroll(
+          controller: details.scrollController,
+          child: _AtTheFoot(
+            onTap: barrierDismissible ? details.close : null,
+            child: Builder(builder: builder),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// The width from which a window is a desk: there a bottom sheet shows as
+/// a dialog, and a scaffold's places stand in a side column.
+const double sketchDeskWidth = 1024;
+
+/// A [SketchSheet] round [builder]'s content, named [title], with a close
+/// key and [footer] keys, from the screen's foot ([showSketchSheet]). On a
+/// desk (from [sketchDeskWidth]) the same content shows as a
+/// [SketchDialog] in the window's middle instead, [footer] its keys (or
+/// a close key).
+///
+/// ```dart
+/// showSketchBottomSheet(context: context, title: 'Sort by', builder: (context) => choices)
+/// ```
+Future<T?> showSketchBottomSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  String? title,
+  List<Widget> footer = const [],
+  bool barrierDismissible = true,
+}) {
+  if (MediaQuery.sizeOf(context).width >= sketchDeskWidth) {
+    return showSketchDialog<T>(
+      context: context,
+      barrierDismissible: barrierDismissible,
+      builder: (context) => SketchDialog(
+        title: title,
+        content: Builder(builder: builder),
+        actions: footer.isNotEmpty
+            ? footer
+            : [
+                SketchButton.text(
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  child: Text(
+                    RawWidgetsLocalizations.of(context).closeButtonLabel,
+                  ),
+                ),
+              ],
+      ),
+    );
+  }
+  return showSketchSheet<T>(
+    context: context,
+    barrierDismissible: barrierDismissible,
+    semanticLabel: title,
+    builder: (context) => SketchSheet(
+      title: title,
+      footer: footer,
+      onClose: () => Navigator.of(context).maybePop(),
+      child: Builder(builder: builder),
+    ),
+  );
+}
+
+/// Which edge of the window a side sheet slides in from.
+typedef SketchSheetEdge = RawSheetEdge;
+
+/// Slides a tall sheet of paper in from the window's [edge] (its end by
+/// default), a pencil line down its inner edge, its [title] in the hand
+/// and a close key at its top, [builder]'s content under them and
+/// [footer] keys at its foot. A tap beside it, a drag toward its edge,
+/// Escape and Android's back close it.
+///
+/// ```dart
+/// showSketchSideSheet<void>(context: context, title: 'Filters', builder: (context) => filters)
+/// ```
+Future<T?> showSketchSideSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  String? title,
+  List<Widget> footer = const [],
+  SketchSheetEdge edge = SketchSheetEdge.end,
+  double width = 400,
+}) {
+  final theme = SketchTheme.of(context);
+  final words = RawWidgetsLocalizations.of(context);
+  return Navigator.of(context, rootNavigator: true).push<T>(
+    RawSideSheetRoute<T>(
+      edge: edge,
+      width: width,
+      barrierColor: theme.colors.scrim,
+      barrierLabel: words.modalBarrierDismissLabel,
+      semanticLabel: title,
+      dampingRatio: SketchMotion.sheet.dampingRatio,
+      stiffness: SketchMotion.sheet.stiffness,
+      builder: (context, details) => SketchTheme(
+        data: theme,
+        child: _SidePanel(
+          details: details,
+          title: title,
+          footer: footer,
+          builder: builder,
+        ),
+      ),
+    ),
+  );
+}
+
+class _SidePanel extends StatelessWidget {
+  const _SidePanel({
+    required this.details,
+    required this.title,
+    required this.footer,
+    required this.builder,
+  });
+
+  final RawSideSheetDetails details;
+  final String? title;
+  final List<Widget> footer;
+  final WidgetBuilder builder;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = SketchTheme.of(context);
+    final c = theme.colors;
+    final words = RawWidgetsLocalizations.of(context);
+    final pad = MediaQuery.paddingOf(context);
+    return Semantics(
+      explicitChildNodes: true,
+      child: ColoredBox(
+        color: c.raised,
+        child: SketchRule(
+          color: c.inkMuted,
+          width: theme.stroke,
+          side: details.side == AxisDirection.left
+              ? AxisDirection.right
+              : AxisDirection.left,
+          seed: 0x7364,
+          child: Padding(
+            padding: EdgeInsets.only(top: pad.top, bottom: pad.bottom),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(24, 16, 12, 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: title == null
+                            ? const SizedBox.shrink()
+                            : Semantics(
+                                header: true,
+                                child: Text(
+                                  title!,
+                                  style: theme.textTheme.title.copyWith(
+                                    color: c.ink,
+                                  ),
+                                ),
+                              ),
+                      ),
+                      SketchIconButton(
+                        onPressed: details.close,
+                        semanticLabel: words.closeButtonLabel,
+                        icon: const Icon(LucideIcons.x),
+                      ),
+                    ],
+                  ),
+                ),
+                SketchRule(
+                  color: c.hairline,
+                  seed: 0x7368,
+                  child: const SizedBox(height: 1),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(SketchSpacing.large),
+                    child: DefaultTextStyle(
+                      style: theme.textTheme.body.copyWith(color: c.ink),
+                      child: Builder(builder: builder),
+                    ),
+                  ),
+                ),
+                if (footer.isNotEmpty) ...[
+                  SketchRule(
+                    color: c.hairline,
+                    seed: 0x7366,
+                    child: const SizedBox(height: 1),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(SketchSpacing.regular),
+                    child: Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: SketchSpacing.small,
+                      runSpacing: SketchSpacing.small,
+                      children: footer,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One choice of [showSketchActionSheet].
+@immutable
+class SketchSheetAction<T> {
+  /// A choice named [label] that gives [value].
+  const SketchSheetAction({
+    required this.label,
+    required this.value,
+    this.icon,
+    this.isDestructiveAction = false,
+    this.enabled = true,
+  });
+
+  /// Its words.
+  final String label;
+
+  /// What choosing it gives back.
+  final T value;
+
+  /// Its glyph, before the words.
+  final IconData? icon;
+
+  /// Whether it destroys something: its key in the danger ink.
+  final bool isDestructiveAction;
+
+  /// Whether it can be chosen.
+  final bool enabled;
+}
+
+/// Shows an action sheet: a sheet from the screen's foot with its [title]
+/// in the hand, its [message], a key for each action and Cancel under a
+/// pencil line. Gives back the chosen action's value, or null.
+///
+/// ```dart
+/// showSketchActionSheet<String>(context: context, title: 'Middlemarch', actions: const [SketchSheetAction(label: 'Move to shelf', value: 'move')])
+/// ```
+Future<T?> showSketchActionSheet<T>({
+  required BuildContext context,
+  required List<SketchSheetAction<T>> actions,
+  String? title,
+  String? message,
+  String? cancelLabel,
+}) {
+  final words = RawWidgetsLocalizations.of(context);
+  return showSketchSheet<T>(
+    context: context,
+    semanticLabel: title,
+    builder: (context) => _ActionSheet<T>(
+      title: title,
+      message: message,
+      actions: actions,
+      cancelLabel: cancelLabel ?? words.cancelButtonLabel,
+    ),
+  );
+}
+
+class _ActionSheet<T> extends StatelessWidget {
+  const _ActionSheet({
+    required this.title,
+    required this.message,
+    required this.actions,
+    required this.cancelLabel,
+  });
+
+  final String? title;
+  final String? message;
+  final List<SketchSheetAction<T>> actions;
+  final String cancelLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = SketchTheme.of(context);
+    final c = theme.colors;
+    final navigator = Navigator.of(context);
+    return SketchSheet(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (title != null)
+            Semantics(
+              header: true,
+              child: Text(
+                title!,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.title.copyWith(color: c.ink),
+              ),
+            ),
+          if (message != null) ...[
+            const SizedBox(height: SketchSpacing.small),
+            Text(
+              message!,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall.copyWith(color: c.inkMuted),
+            ),
+          ],
+          if (title != null || message != null)
+            const SizedBox(height: SketchSpacing.large),
+          for (final (i, a) in actions.indexed) ...[
+            if (i > 0) const SizedBox(height: SketchSpacing.small),
+            SketchButton(
+              expand: true,
+              icon: a.icon == null ? null : Icon(a.icon),
+              isDestructiveAction: a.isDestructiveAction,
+              onPressed: a.enabled ? () => navigator.pop<T>(a.value) : null,
+              child: Text(a.label),
+            ),
+          ],
+          const SizedBox(height: SketchSpacing.regular),
+          SketchRule(
+            color: c.hairline,
+            seed: 0x6173,
+            child: const SizedBox(height: 1),
+          ),
+          const SizedBox(height: SketchSpacing.small),
+          SketchButton.text(
+            expand: true,
+            onPressed: () => navigator.pop(),
+            child: Text(cancelLabel),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Shows [showSketchToast]'s toasts over [child]: install it once, under
+/// [SketchTheme] (`SketchHost` does).
+///
+/// ```dart
+/// SketchToaster(child: app)
+/// ```
+class SketchToaster extends StatelessWidget {
+  /// A toaster over [child].
+  const SketchToaster({super.key, required this.child, this.style});
+
+  /// The app.
+  final Widget child;
+
+  /// Overrides, over [SketchThemeData.toastStyle]: [RawStyle.fill] the
+  /// note's paper, [RawStyle.foreground] its words, [RawStyle.corners]
+  /// each corner's step.
+  final SketchStyle? style;
+
+  @override
+  Widget build(BuildContext context) => RawToaster(
+    dampingRatio: SketchMotion.panel.dampingRatio,
+    stiffness: SketchMotion.panel.stiffness,
+    constraints: const BoxConstraints(maxWidth: 440),
+    toastBuilder: (context, details) => _Toast(details, style),
+    child: child,
+  );
+}
+
+class _Toast extends StatelessWidget {
+  const _Toast(this.details, this.style);
+
+  final RawToastDetails details;
+  final SketchStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = SketchTheme.of(context);
+    final c = theme.colors;
+    final t = details.toast;
+    final layered = RawStyleOf([style, theme.toastStyle], const {});
+    final paper = layered.fill ?? c.raised;
+    final ink = layered.foreground ?? c.ink;
+    final words = RawWidgetsLocalizations.of(context);
+    final action = RawPalette.readableTone(c.accent, on: [paper]);
+    final opacity = details.animation.drive(
+      Animatable<double>.fromCallback((v) => v.clamp(0.0, 1.0)),
+    );
+    return FadeTransition(
+      opacity: opacity,
+      child: Semantics(
+        liveRegion: true,
+        container: true,
+        child: SketchScribble(
+          // The toast region reached by F6: the zigzag along its foot.
+          shown: details.focused,
+          width: 40,
+          gap: 3,
+          seed: 0x746f,
+          child: SketchFrame(
+            seed: sketchSeed('toast${t.message}'),
+            ink: SketchInk(
+              fill: paper,
+              edge: c.inkMuted,
+              stroke: theme.stroke,
+              wobbleScale: 1.1,
+              radii: theme.radiiFor(
+                const RawCorners.all(RawCorner.medium),
+                const Size(400, 56),
+                override: layered.corners,
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                SketchSpacing.regular,
+                SketchSpacing.tight,
+                SketchSpacing.tight,
+                SketchSpacing.tight,
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: SketchSpacing.small,
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (t.title != null)
+                              Text(
+                                t.title!,
+                                style: theme.textTheme.label.copyWith(
+                                  color: ink,
+                                ),
+                              ),
+                            Text(
+                              t.message,
+                              style: theme.textTheme.body
+                                  .copyWith(color: ink)
+                                  .merge(layered.textStyle),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (t.actionLabel != null && details.runAction != null)
+                      SketchButton.text(
+                        onPressed: details.runAction!,
+                        style: RawStyle(
+                          foreground: WidgetStatePropertyAll(action),
+                        ),
+                        child: Text(t.actionLabel!),
+                      ),
+                    SketchIconButton(
+                      icon: Icon(LucideIcons.x, size: 18, color: ink),
+                      semanticLabel: words.closeButtonLabel,
+                      onPressed: details.dismiss,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Shows a toast at the foot of the screen: [message] (and a [title]),
+/// with an [actionLabel] key calling [onAction]. It leaves after
+/// [duration]; null keeps it until it is closed.
+///
+/// ```dart
+/// showSketchToast(context, 'Added to your shelf', actionLabel: 'Undo', onAction: undo)
+/// ```
+RawToastController showSketchToast(
+  BuildContext context,
+  String message, {
+  String? title,
+  String? actionLabel,
+  VoidCallback? onAction,
+  Duration? duration = const Duration(seconds: 4),
+}) => RawToaster.of(context).show(
+  RawToast(
+    message: message,
+    title: title,
+    actionLabel: actionLabel,
+    onAction: onAction,
+    duration: duration,
+  ),
+);

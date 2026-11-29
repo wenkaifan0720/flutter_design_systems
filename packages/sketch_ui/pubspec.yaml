@@ -1,0 +1,59 @@
+name: sketch_ui
+description: >-
+  Flutter controls drawn in pencil on calm paper: hand-lettered labels, frames drawn round regular shapes, hatched fills and six inks, each by day and by night.
+version: 0.1.0
+homepage: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch/
+repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/sketch_ui
+issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
+topics:
+  - design-system
+  - widgets
+  - ui
+  - theme
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  ui_core: ^0.8.8
+  material_ui: ^1.9.0
+  cupertino_ui: ^1.0.0
+  lucide_icons_flutter: ">=3.1.25 <5.0.0"
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  leak_tracker_flutter_testing: any
+
+flutter:
+  fonts:
+
+
+
+    - family: Caveat
+      fonts:
+        - asset: assets/fonts/Caveat-700.ttf
+          weight: 700
+
+
+
+    - family: Shantell Sans
+      fonts:
+        - asset: assets/fonts/ShantellSans-Calm-400.ttf
+          weight: 400
+        - asset: assets/fonts/ShantellSans-Calm-700.ttf
+          weight: 700
+
+
+    - family: Noto Sans Arabic
+      fonts:
+        - asset: assets/fonts/NotoSansArabic-400.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansArabic-700.ttf
+          weight: 700
