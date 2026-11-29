@@ -3,7 +3,6 @@
 // beside it (DesignFieldWordsCheck); a select, a picker or a switch in a
 // field has them as the hint of its one node, named by its label.
 import 'package:flutter/semantics.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

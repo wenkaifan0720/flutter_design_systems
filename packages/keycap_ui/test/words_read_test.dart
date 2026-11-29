@@ -2,7 +2,6 @@
 // their own, about 3:1 on the case, a page and a panel (never faint), well
 // below the month's own days, by day and by night and in every colourway.
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

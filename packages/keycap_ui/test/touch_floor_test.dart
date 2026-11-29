@@ -4,7 +4,6 @@
 // strip, a reorderable row's grip and the close key in a sheet's head. A tag input's tags and a
 // breadcrumb's places lay out in RawChipGroup, their targets taking the
 // room between their faces.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

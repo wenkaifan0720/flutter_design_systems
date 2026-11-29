@@ -457,7 +457,7 @@ class _PickerKeyState extends State<_PickerKey> {
               // The hint in the tone that reads 4.5:1 on the key's top.
               ? RawPalette.readableTone(c.inkMuted, on: [face.top])
               : face.legend;
-          return TapTargetPadding(
+          return RawTapTargetPadding(
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: h),
               child: AnimatedKeycapCap(

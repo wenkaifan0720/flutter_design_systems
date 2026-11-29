@@ -3,7 +3,6 @@
 // fit (large text on a phone) the cap goes under the title. At the usual
 // text size the cap stays at the row's end.
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

@@ -2,7 +2,6 @@
 // MaterialApp, CupertinoApp and WidgetsApp, by day and by night. A page, a
 // dialog and a toast work under each; so does the README's smallest app.
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

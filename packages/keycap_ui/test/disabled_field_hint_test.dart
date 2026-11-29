@@ -2,7 +2,6 @@
 // disabled ink with the label and the well, so "Not now" in a disabled field
 // doesn't read like a live field's placeholder.
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

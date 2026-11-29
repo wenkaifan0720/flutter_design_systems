@@ -15,7 +15,7 @@ typedef KeycapRadioFace = Widget Function(
 /// the chosen radio (or the first that can be chosen), and the arrows choose
 /// as they move. [value] is chosen; [onChanged] hears a new choice, and null
 /// when the chosen radio lets up ([KeycapGroupRadio.toggleable]). ui_core's
-/// [RadioGroupKeyboardFix] stands inside, round [child], until Flutter's own
+/// [RawRadioGroupTraversal] stands inside, round [child], until Flutter's own
 /// fixes do; [semanticLabel] names the group. Each radio in [child] is a
 /// [KeycapGroupRadio].
 class KeycapGroupRadios<T> extends StatelessWidget {
@@ -46,7 +46,7 @@ class KeycapGroupRadios<T> extends StatelessWidget {
     onChanged: (choice) {
       if (choice != value) onChanged(choice);
     },
-    child: RadioGroupKeyboardFix<T>(
+    child: RawRadioGroupTraversal<T>(
       child: semanticLabel == null
           ? child
           : Semantics(label: semanticLabel, child: child),

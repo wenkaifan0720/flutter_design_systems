@@ -2,7 +2,6 @@
 /// of keys, and the notes written lately.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

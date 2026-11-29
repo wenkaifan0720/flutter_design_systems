@@ -81,7 +81,7 @@ class KeycapCheckbox extends StatelessWidget {
         mixed: value == null,
         semanticLabel: semanticLabel,
         excludeSemantics: true,
-        builder: (context, states, _) => TapTargetPadding(
+        builder: (context, states, _) => RawTapTargetPadding(
           child: KeycapToggleKey(
             states: states,
             latched: value != false,
@@ -274,7 +274,7 @@ class KeycapRadio<T> extends StatelessWidget {
         inMutuallyExclusiveGroup: true,
         semanticLabel: semanticLabel,
         excludeSemantics: true,
-        builder: (context, states, _) => TapTargetPadding(
+        builder: (context, states, _) => RawTapTargetPadding(
           child: KeycapToggleKey(
             theme: theme,
             states: states,
@@ -315,12 +315,13 @@ class _Dot extends StatelessWidget {
   );
 }
 
-/// A group of radios, each a round key with its words beside it. Tab
+/// A group of radios, each a round key with its words beside it and, with
+/// [secondaryOf], what shows after the words (a palette's swatches). Tab
 /// reaches the group once, at its choice (or its first open option); the
 /// arrows choose the next or the previous, wrap, pass over options that are
 /// off and run the other way right to left. A screen reader hears each row
 /// as a radio named by its words. Built on Flutter's `RadioGroup`, each row
-/// a `RawRadio`, with ui_core's `RadioGroupKeyboardFix` inside.
+/// a `RawRadio`, with ui_core's `RawRadioGroupTraversal` inside.
 ///
 /// ```dart
 /// KeycapRadioGroup<String>(options: const ['A4', 'Letter'], groupValue: paper, labelOf: (p) => p, onChanged: setPaper)
@@ -334,6 +335,7 @@ class KeycapRadioGroup<T> extends StatelessWidget {
     required this.labelOf,
     required this.onChanged,
     this.isEnabled,
+    this.secondaryOf,
     this.direction = Axis.vertical,
     this.semanticLabel,
     this.style,
@@ -353,6 +355,11 @@ class KeycapRadioGroup<T> extends StatelessWidget {
 
   /// Whether a choice can be chosen.
   final bool Function(T value)? isEnabled;
+
+  /// What shows after a choice's words, as `RadioListTile.secondary` does (a
+  /// palette's swatches); null, or null for a choice, shows nothing. A screen
+  /// reader hears the words alone, and a press on it chooses the choice.
+  final Widget? Function(T value)? secondaryOf;
 
   /// A column of choices, or a row that wraps.
   final Axis direction;
@@ -379,6 +386,7 @@ class KeycapRadioGroup<T> extends StatelessWidget {
           label: labelOf(option),
           builder: (context, states) {
             final off = states.contains(WidgetState.disabled);
+            final secondary = secondaryOf?.call(option);
             return ConstrainedBox(
               constraints: BoxConstraints(minHeight: theme.controlHeight),
               child: Row(
@@ -406,6 +414,11 @@ class KeycapRadioGroup<T> extends StatelessWidget {
                       ),
                     ),
                   ),
+                  // Right after the words, not at the row's far end.
+                  if (secondary case final secondary?) ...[
+                    const SizedBox(width: KeycapSpacing.small),
+                    secondary,
+                  ],
                 ],
               ),
             );
@@ -434,6 +447,12 @@ class KeycapRadioGroup<T> extends StatelessWidget {
     properties
       ..add(IterableProperty<T>('options', options))
       ..add(DiagnosticsProperty<T>('groupValue', groupValue))
+      ..add(
+        ObjectFlagProperty<Widget? Function(T value)>.has(
+          'secondaryOf',
+          secondaryOf,
+        ),
+      )
       ..add(
         FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
       );
@@ -520,7 +539,7 @@ class KeycapSwitch extends StatelessWidget {
           const keySide = height - inset * 2;
           // A 1.25u key: a quarter wider than it is deep.
           const keyWidth = keySide * 1.25;
-          return TapTargetPadding(
+          return RawTapTargetPadding(
             child: SizedBox(
               width: width,
               height: height,
@@ -842,7 +861,7 @@ class KeycapRowKey extends StatelessWidget {
           color: face.legend,
           fontWeight: latched ? FontWeight.w600 : FontWeight.w500,
         );
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: SizedBox(
         height: height,
         child: AnimatedKeycapCap(

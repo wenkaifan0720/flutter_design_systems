@@ -272,7 +272,7 @@ class KeycapMenuBar extends StatelessWidget {
           height,
           theme.textTheme.secondary,
         );
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: SizedBox(
             height: tall,
             child: AnimatedKeycapCap(
@@ -692,7 +692,7 @@ class KeycapHoverCard extends StatelessWidget {
 
 /// A key's name in a few words, on a small dark tab over it while a
 /// pointer rests on it, a finger holds it or the keyboard's focus is on
-/// it. Built on Flutter's `RawTooltip`, with ui_core's `RawTooltipFocusFix`
+/// it. Built on Flutter's `RawTooltip`, with ui_core's `RawTooltipFocusTrigger`
 /// and `RawTooltipPlacement`.
 ///
 /// Over the key that opens a [KeycapMenu] or a [KeycapPopover], put it in
@@ -797,7 +797,7 @@ class _KeycapTooltipState extends State<_KeycapTooltipBody> {
         opaque: false,
         onEnter: _enter,
         onExit: _exit,
-        child: RawTooltipFocusFix(child: widget.child),
+        child: RawTooltipFocusTrigger(child: widget.child),
       ),
     );
     // Over a key whose menu or popover is open the tab is held back, as a

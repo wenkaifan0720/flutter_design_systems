@@ -13,6 +13,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/host.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
 import 'cap.dart';
 import 'feedback.dart';
 import 'theme.dart';
@@ -312,10 +314,11 @@ class KeycapTag extends StatelessWidget {
   /// Its word.
   final String label;
 
-  /// Its ink; the muted ink when null.
+  /// Its ink; the words' ink when null. A warning prints in the words' ink
+  /// too, so it carries the warning glyph when [icon] is null.
   final KeycapTone? tone;
 
-  /// A glyph before the word.
+  /// A glyph before the word; a warning's own when null.
   final IconData? icon;
 
   /// Overrides, over [KeycapThemeData.tagStyle]: [RawStyle.foreground]
@@ -328,6 +331,10 @@ class KeycapTag extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.tagStyle], const {});
     final ink = layered.foreground ?? tone?.inkIn(c) ?? c.ink;
+    // A warning prints in the words' ink, as a tag with no tone does: its
+    // glyph tells the two apart.
+    final glyph =
+        icon ?? (tone == KeycapTone.warning ? LucideIcons.triangleAlert : null);
     return SizedBox(
       height: KeycapMetrics.grown(
         context,
@@ -341,10 +348,10 @@ class KeycapTag extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (icon != null) ...[
+            if (glyph != null) ...[
               // The glyph grows with the word beside it.
               Icon(
-                icon,
+                glyph,
                 size: MediaQuery.textScalerOf(context).scale(14),
                 color: ink,
               ),

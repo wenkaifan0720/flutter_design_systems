@@ -2,7 +2,6 @@
 // a list row's title does: at 200% on a phone a long header is no longer cut
 // to its first words.
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

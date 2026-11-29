@@ -2,7 +2,6 @@
 // it, as the foot is ruled along its top, so a row cut at the bar's edge
 // reads as going on above, not cut straight off at the bar's edge.
 // At the top, the bar stands on the case with no rule.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

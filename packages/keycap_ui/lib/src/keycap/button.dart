@@ -189,7 +189,7 @@ class KeycapButton extends StatelessWidget {
         final padding =
             layered.padding(dir) ??
             EdgeInsets.symmetric(horizontal: 18 + theme.density.paddingDelta);
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: ConstrainedBox(
             constraints: BoxConstraints(
               minHeight: height,
@@ -322,7 +322,7 @@ class _PrintedLegend extends StatelessWidget {
         ? rest
         : Color.lerp(rest, c.inkMuted, 0.7)!;
     final focused = states.contains(WidgetState.focused);
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: KeycapSpringValue(
         value: focused ? 1 : 0,
         spring: KeycapMotion.colour,
@@ -456,7 +456,7 @@ class KeycapIconButton extends StatelessWidget {
         );
         face = layered.on(face);
         final side = layered.minimumSize?.height ?? theme.controlHeight;
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: SizedBox.square(
             dimension: side,
             child: AnimatedKeycapCap(
@@ -574,7 +574,7 @@ class KeycapLegendKey extends StatelessWidget {
             (label.height ?? 1);
         // The glyph grows with the legend's words beside it.
         final glyph = MediaQuery.textScalerOf(context).scale(18);
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: h),
             child: AnimatedKeycapCap(
@@ -787,7 +787,7 @@ class KeycapLink extends StatelessWidget {
         final down = Color.lerp(rest, c.inkMuted, 0.6)!;
         final focused = states.contains(WidgetState.focused);
         final pressed = states.contains(WidgetState.pressed);
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: KeycapSpringValue(
             value: focused ? 1 : 0,
             spring: KeycapMotion.colour,

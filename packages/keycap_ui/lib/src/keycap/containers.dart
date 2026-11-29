@@ -639,12 +639,14 @@ class KeycapScrollArea extends StatelessWidget {
           ),
         );
       },
-      frameBuilder: (context, focused, area) => DecoratedBox(
+      frameBuilder: (context, states, area) => DecoratedBox(
         position: DecorationPosition.foreground,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(KeycapMetrics.smallKeyRadius),
           border: Border.all(
-            color: focused ? c.focus : c.focus.withValues(alpha: 0),
+            color: states.contains(WidgetState.focused)
+                ? c.focus
+                : c.focus.withValues(alpha: 0),
             width: KeycapMetrics.focusWidth,
           ),
         ),

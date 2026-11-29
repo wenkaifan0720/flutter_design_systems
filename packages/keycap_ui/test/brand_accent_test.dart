@@ -3,7 +3,6 @@
 // (RawAccentRule.named), its words read 4.5:1 on every ground they are
 // painted on, its focus 3:1, and a cream alpha tint leaves the night alphas
 // a warm graphite at their own tones. A toast's action reads on the toast.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

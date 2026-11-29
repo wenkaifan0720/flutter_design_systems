@@ -1,3 +1,37 @@
+## 0.7.0
+
+- Needs ui_core 0.9.0 (and ui_core_test 0.7.0 in tests), the release that fixes ui_core's API for 1.0.
+- **One import draws an app.** The main library re-exports `package:flutter/widgets.dart`, as material_ui and
+  cupertino_ui do: `Widget`, `StatelessWidget`, `SizedBox` and the rest of Flutter's widgets layer come with
+  `package:keycap_ui/keycap_ui.dart`. A file that imports both may drop its widgets import (`dart fix --apply` does:
+  `unnecessary_import`).
+- **The host and parts libraries follow semver** with the main library, as ui_core's `host.dart` and
+  `inventory.dart` do from 0.9.0: `keycap_host.dart` and `keycap_parts.dart` no longer say they may change in any
+  version. Until 1.0.0 a minor release may break any of the three, and says how to move. Both export what they did in
+  0.6.3.
+- **Breaking:** the behaviours Keycap passes on from ui_core take their 0.9.0 names: `RawRadioGroupTraversal` (was
+  `RadioGroupKeyboardFix`), `RawTooltipFocusTrigger` (`RawTooltipFocusFix`), `RawTapTargetPadding`
+  (`TapTargetPadding`), and in the host library `RawRoutePresentation` and `RawRoutePresentationScope`
+  (`RoutePresentation`, `RoutePresentationScope`), which the main library now carries too. `RawForm.onSubmit` is
+  `onSubmitted` and `RawFocusShown.focused` is `onFocusChange`. ui_core 0.9.0's CHANGELOG lists its other changes.
+- A select or a date picker in a labelled `KeycapField` is heard once: one whose `semanticLabel` says the field's
+  label is no longer read as "Format, Format". A required one still says it is required.
+- A warning tag is told from a tag with no tone: a warning prints in the words' own ink, so a `KeycapTag` with
+  `tone: KeycapTone.warning` and no `icon` now carries the warning glyph, as a banner does. `tone`'s doc said the
+  untoned tag prints in the muted ink; it prints in the words' ink, and the doc now says so.
+- `KeycapRadioGroup.secondaryOf`: what shows after a choice's words, as `RadioListTile.secondary` does (a palette's
+  swatches). A screen reader hears the words alone, and a press on it chooses the choice.
+
+### Moving from 0.6
+
+1. Raise the constraint to `keycap_ui: ^0.7.0` and run `dart fix --apply`. It renames the five classes,
+   `onSubmit` and `focused` above in every file that imports Keycap's main, parts or host library, and drops an
+   import the main library now covers. It leaves a name in a `show` or `hide` list, in a `const` creation or an
+   `is` test, in Markdown and in comments: rename those by hand, where `dart analyze` names each.
+2. Code that builds on ui_core's own parts takes ui_core 0.9.0's hand edits (its CHANGELOG, "Moving from 0.8"): a
+   split button's `buttonBuilder` and a scroll area's `frameBuilder` read their details and states, a tree
+   controller's `setExpanded` is `expand` and `collapse`, a chart table names its `xHeader`.
+
 ## 0.6.3
 
 - Requires ui_core 0.8.8 (ui_core_test 0.6.3 for the checks). On a phone a date's sheet covers the page's foot and

@@ -3,7 +3,6 @@
 // reads in a line of text ("٩:٠٥"): in Arabic, right to left, the hour's
 // wheel stands left of the minutes', at a phone's width and a desktop's, on
 // either face. The half day's keys keep the reading side.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 

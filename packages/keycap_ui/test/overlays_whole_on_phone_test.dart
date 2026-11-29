@@ -2,7 +2,6 @@
 // phone (390 × 844) with its anchor high, in the middle and low on the
 // screen: on the screen, nothing in it cut, and no month shrunk to scroll
 // where the other side of its field holds it whole (DesignOverlayCheck).
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

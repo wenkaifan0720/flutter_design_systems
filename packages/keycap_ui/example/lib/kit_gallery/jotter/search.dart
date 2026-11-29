@@ -2,7 +2,6 @@
 /// type; the notes that match, or what to try when none does.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

@@ -399,7 +399,7 @@ class KeycapSheet extends StatelessWidget {
                   end: 0,
                   child: Center(
                     child: RawBottomSheetDragHandle(
-                      builder: (context, states) => TapTargetPadding(
+                      builder: (context, states) => RawTapTargetPadding(
                         alignment: AlignmentDirectional.topCenter,
                         child: SizedBox(
                           width: 48,
@@ -566,7 +566,7 @@ class _Toast extends StatelessWidget {
       onPressed: onPressed,
       semanticLabel: label,
       excludeSemantics: true,
-      builder: (context, states, _) => TapTargetPadding(
+      builder: (context, states, _) => RawTapTargetPadding(
         child: KeycapSpringColor(
           color: states.contains(WidgetState.pressed)
               ? ink.withValues(alpha: 0.14)

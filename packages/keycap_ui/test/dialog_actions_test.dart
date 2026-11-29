@@ -3,7 +3,6 @@
 // each as wide as the panel, the main key (the last) on top, in both
 // reading directions: never a staircase of different widths.
 // ignore_for_file: avoid_relative_lib_imports
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

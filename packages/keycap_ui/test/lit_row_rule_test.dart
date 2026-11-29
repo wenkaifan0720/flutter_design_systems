@@ -2,7 +2,6 @@
 // beside it, so no step of the floor shows at the tint's ends (a 1 px
 // notch at each end of a chosen colourway). Between unlit rows the
 // rule keeps its inset.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

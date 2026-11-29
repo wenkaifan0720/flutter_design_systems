@@ -4,7 +4,6 @@
 // its shortcut, which prints smaller instead. At the usual size nothing
 // prints smaller.
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

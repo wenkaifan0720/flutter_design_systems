@@ -3,7 +3,6 @@
 // Escape closes them, and the combobox's chevron turns with the list, not
 // with the focus.
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_parts.dart' show KeycapSpringValue;
 import 'package:keycap_ui/keycap_ui.dart';

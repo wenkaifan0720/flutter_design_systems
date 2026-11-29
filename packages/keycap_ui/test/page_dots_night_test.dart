@@ -1,7 +1,6 @@
 // A page dot that is not the current page shows by night as it does by day:
 // its well stands off the case at least 1.3:1 (by day 1.41:1). Before, by
 // night it was 1.08:1, gone into the case.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

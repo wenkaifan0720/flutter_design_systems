@@ -60,7 +60,7 @@ class KeycapSmallKey extends StatelessWidget {
           states,
           radius: KeycapMetrics.smallKeyRadius,
         );
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: SizedBox(
             height: side,
             width: width ?? side,

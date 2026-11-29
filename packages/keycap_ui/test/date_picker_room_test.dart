@@ -1,7 +1,6 @@
 // A date field low on a phone opens its calendar where the whole month fits:
 // the calendar wants its full height before it picks a side, so it stands
 // above the field rather than below in a sliver or off the screen's foot.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

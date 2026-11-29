@@ -11,7 +11,6 @@
 // `?slow=8` runs every animation eight times slower; `?a11y=1` turns the
 // semantics on from the start.
 import 'package:flutter/scheduler.dart' show timeDilation;
-import 'package:flutter/widgets.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
 import 'gallery_pages.dart';

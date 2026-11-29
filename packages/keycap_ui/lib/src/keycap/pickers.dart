@@ -725,7 +725,7 @@ class _TagCap extends StatelessWidget {
           if (focused) WidgetState.focused,
           if (!enabled) WidgetState.disabled,
         }, radius: KeycapMetrics.smallKeyRadius);
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: SizedBox(
             height: h,
             child: AnimatedKeycapCap(
@@ -902,7 +902,7 @@ class KeycapChip extends StatelessWidget {
         semanticLabel: '${deleteLabel ?? words.deleteButtonTooltip} $label',
         excludeSemantics: true,
         builder: (context, states, _) =>
-            TapTargetPadding(child: cap(states, latched: selected)),
+            RawTapTargetPadding(child: cap(states, latched: selected)),
       );
     }
     final chip = RawButton(
@@ -913,7 +913,7 @@ class KeycapChip extends StatelessWidget {
       selected: selected,
       excludeSemantics: true,
       builder: (context, states, _) =>
-          TapTargetPadding(child: cap(states, latched: selected)),
+          RawTapTargetPadding(child: cap(states, latched: selected)),
     );
     if (onDeleted == null) return chip;
     return Row(

@@ -3,7 +3,6 @@
 // controller empties the field. As the README's "clear the form after a save"
 // snippet does it.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 

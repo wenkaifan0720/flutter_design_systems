@@ -121,7 +121,7 @@ class KeycapToggleOption<T> {
 /// Enter latches. One at a time, the keys are radios of one group: Tab
 /// reaches the group once, at the key that is down, and the arrows choose
 /// as they move. Built on ui_core's `RawSegmentedButton`, and on Flutter's
-/// `RadioGroup` for one at a time, with ui_core's `RadioGroupKeyboardFix`.
+/// `RadioGroup` for one at a time, with ui_core's `RawRadioGroupTraversal`.
 ///
 /// ```dart
 /// KeycapToggleGroup<String>(options: const [KeycapToggleOption(value: 'bold', icon: LucideIcons.bold, semanticLabel: 'Bold')], selected: on, onSelectionChanged: setOn)
@@ -211,7 +211,7 @@ class KeycapToggleGroup<T> extends StatelessWidget {
                     ),
               ),
             );
-      return TapTargetPadding(
+      return RawTapTargetPadding(
         child: ConstrainedBox(
           constraints: BoxConstraints(minWidth: side),
           child: SizedBox(
@@ -377,7 +377,8 @@ class KeycapSplitButton extends StatelessWidget {
           menu,
         ],
       ),
-      buttonBuilder: (context, part, states, open) {
+      buttonBuilder: (context, details) {
+        final RawSplitButtonDetails(:part, :states, isOpen: open) = details;
         final isMain = part == RawSplitPart.main;
         final layered = RawStyleOf([
           style,
@@ -394,7 +395,7 @@ class KeycapSplitButton extends StatelessWidget {
           face = face.copyWith(travel: keycapLatchTravel);
         }
         face = layered.on(face);
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: SizedBox(
             height: h,
             width: isMain ? null : h - KeycapSpacing.small,

@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
 import '../kit.dart';

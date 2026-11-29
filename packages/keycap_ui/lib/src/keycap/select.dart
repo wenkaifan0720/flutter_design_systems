@@ -223,7 +223,7 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
                 : chosen == null
                 ? c.inkMuted
                 : face.legend;
-            return TapTargetPadding(
+            return RawTapTargetPadding(
               child: SizedBox(
                 height: height,
                 child: AnimatedKeycapCap(

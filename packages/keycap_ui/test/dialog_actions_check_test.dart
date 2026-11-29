@@ -1,7 +1,6 @@
 // A dialog's keys stand in one row while they fit, else in one column of one
 // width with the confirming key on top, at 320 and 390 wide, at 1x and 2x
 // text (DesignDialogActionsCheck); a sheet's footer keys the same.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

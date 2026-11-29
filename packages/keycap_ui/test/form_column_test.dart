@@ -2,7 +2,6 @@
 // checks itself in a form, as TextFormField does; a footer's keys stand on the page's column; a date with its year, as the
 // date key shows it.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
@@ -79,7 +78,7 @@ void main() {
         KeycapScreen(
           body: RawForm(
             key: form,
-            onSubmit: () => sent++,
+            onSubmitted: () => sent++,
             child: KeycapTextField(
               labelText: 'Title',
               validator: (v) =>

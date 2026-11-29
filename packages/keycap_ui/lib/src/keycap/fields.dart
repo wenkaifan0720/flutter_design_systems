@@ -15,7 +15,9 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'cap.dart';
+import 'dates.dart' show KeycapDatePicker;
 import 'internal/small_key.dart';
+import 'select.dart' show KeycapSelect;
 import 'text_field.dart';
 import 'theme.dart';
 
@@ -856,7 +858,7 @@ class KeycapStepper extends StatelessWidget {
       },
       buttonBuilder: (context, d) {
         final face = keycapKeyFace(theme, KeycapKind.alpha, d.states);
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: SizedBox.square(
             dimension: h,
             child: AnimatedKeycapCap(
@@ -890,7 +892,9 @@ class KeycapStepper extends StatelessWidget {
 /// [KeycapTextField] stands: a switch, a select, a row of radios, a
 /// stepper. One control takes the label as its name and the error and help
 /// as its hint; a group of controls keeps each its own node, the label
-/// naming the group ([mergeSemantics]). Built on ui_core's `RawInputDecorator`.
+/// naming the group ([mergeSemantics]). A select or a date picker whose
+/// `semanticLabel` is the label's words is heard saying them once. Built on
+/// ui_core's `RawInputDecorator`.
 ///
 /// ```dart
 /// KeycapField(labelText: 'Copies', helperText: 'Up to 20.', child: KeycapStepper(value: 1, onChanged: setCopies))
@@ -941,9 +945,30 @@ class KeycapField extends StatelessWidget {
   /// null.
   final bool? mergeSemantics;
 
+  // The name a select or a date picker gives its own node, seen through the
+  // wrappers a form puts round a control.
+  static String? _ownName(Widget w) => switch (w) {
+    KeycapSelect(:final semanticLabel) ||
+    KeycapDatePicker(:final semanticLabel) => semanticLabel,
+    Align(:final child?) ||
+    Padding(:final child?) ||
+    SizedBox(:final child?) ||
+    ConstrainedBox(:final child?) => _ownName(child),
+    _ => null,
+  };
+
+  // A control whose button already says the label's words: the field draws
+  // the label but does not say it, so it is read once, not "Format, Format".
+  bool get _labelSaid {
+    final own = _ownName(child)?.trim().toLowerCase();
+    return own != null &&
+        own.isNotEmpty &&
+        own == labelText?.trim().toLowerCase();
+  }
+
   @override
   Widget build(BuildContext context) => RawInputDecorator(
-    labelText: labelText,
+    labelText: _labelSaid ? null : labelText,
     helperText: helperText,
     errorText: errorText == '' ? null : errorText,
     invalid: invalid || errorText == '',
@@ -956,7 +981,7 @@ class KeycapField extends StatelessWidget {
       final c = theme.colors;
       final secondary = theme.textTheme.secondary;
       final line = (secondary.fontSize ?? 14) * (secondary.height ?? 1);
-      final label = parts.labelText;
+      final label = labelText;
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

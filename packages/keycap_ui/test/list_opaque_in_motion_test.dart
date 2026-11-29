@@ -1,7 +1,6 @@
 // A select's list is plastic from its first frame: as it starts to open, the
 // keys under it never show through its rows. Before, it faded in over about
 // 60 ms, the field below it showing through its words.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart'

@@ -1,7 +1,7 @@
-// The example app, as a reader copies it: the shelf pushes a book's page and its dialog removes the book; the form
+// The example app, as a reader copies it: the shelf opens a book (beside the list on a desk, on its own page
+// narrower) and a dialog removes it; the form
 // checks its fields, focuses the first wrong one, adds the book and clears; settings turn the appearance and the
 // colourway. At a phone's width the places are the bar, at a tablet's the rail, at a desk's the side column.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show ThemeMode;
@@ -45,22 +45,33 @@ void main() {
       (tester) async {
         await openApp(tester, width);
         expect(KeycapScaffold.modeFor(width), mode);
-        expect(words('Stoner'), findsOneWidget);
+        // On a desk the first book stands open beside the list, its Remove in
+        // the book's bar; narrower, a row pushes the book's page.
+        final beside = find.byType(BookForm).evaluate().isNotEmpty;
+        expect(words('Stoner'), beside ? findsWidgets : findsOneWidget);
         await tester.tap(words('Piranesi'));
         await settle(tester);
-        expect(words('Started Oct 2, 2026'), findsOneWidget);
-        await tester.tap(words('Remove from the shelf'));
+        final open = find.byWidgetPredicate(
+          (w) => w is BookForm && w.book.title == 'Piranesi',
+        );
+        final remove = beside
+            ? find.byWidgetPredicate(
+                (w) => w is KeycapIconButton && w.semanticLabel == 'Remove',
+              )
+            : words('Remove from the shelf');
+        expect(beside ? open : words('Started Jul 14, 2026'), findsOneWidget);
+        await tester.tap(remove);
         await settle(tester);
         expect(find.byType(KeycapDialog), findsOneWidget);
         await tester.tap(words('Keep'));
         await settle(tester);
         expect(find.byType(KeycapDialog), findsNothing);
         expect(
-          words('Started Oct 2, 2026'),
+          beside ? open : words('Started Jul 14, 2026'),
           findsOneWidget,
-          reason: 'Keep keeps the page',
+          reason: 'Keep keeps the book open',
         );
-        await tester.tap(words('Remove from the shelf'));
+        await tester.tap(remove);
         await settle(tester);
         await tester.tap(words('Remove'));
         await settle(tester);
@@ -70,7 +81,7 @@ void main() {
           reason: 'Back on the shelf, the book gone',
         );
         expect(words('Removed Piranesi'), findsOneWidget);
-        expect(words('Stoner'), findsOneWidget);
+        expect(words('Stoner'), beside ? findsWidgets : findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
@@ -89,11 +100,11 @@ void main() {
       isTrue,
       reason: 'The first wrong field takes the focus',
     );
-    await tester.enterText(title, 'Middlemarch');
-    await tester.enterText(find.byType(EditableText).at(1), 'George Eliot');
+    await tester.enterText(title, 'Circe');
+    await tester.enterText(find.byType(EditableText).at(1), 'Madeline Miller');
     await tester.tap(words('Save'));
     await settle(tester);
-    expect(words('Added Middlemarch'), findsOneWidget);
+    expect(words('Added Circe'), findsOneWidget);
     expect(words('Enter the title'), findsNothing);
     expect(
       tester
@@ -104,8 +115,18 @@ void main() {
       reason: 'Saved, the form clears for the next book',
     );
     await go(tester, 'Books');
-    expect(words('Middlemarch'), findsOneWidget);
-    expect(words('To read'), findsNWidgets(2));
+    expect(words('Circe'), findsOneWidget);
+    // The new book waits to be read.
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: words('Circe'),
+          matching: find.byType(KeycapListTile),
+        ),
+        matching: words('To read'),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 

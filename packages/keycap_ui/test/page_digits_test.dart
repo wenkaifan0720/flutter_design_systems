@@ -3,7 +3,6 @@
 // Arabic, Persian digits in Persian, at a phone's width and a desktop's,
 // either way round. English reads as it did.
 import 'package:flutter/rendering.dart' show RenderParagraph;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 

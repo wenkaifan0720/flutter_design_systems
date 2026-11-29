@@ -1,7 +1,6 @@
 // A switch, a checkbox and a radio keep their own size in any parent, as Material's do: under a field in a stretching
 // column (the README's form) each stands at the column's start, and a switch's key slides to its own slot's end.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
@@ -53,7 +52,9 @@ Future<void> _form(
 
 // The part a finger and an eye find: the control's tap target.
 Rect _target(WidgetTester tester, Finder control) => tester.getRect(
-  find.descendant(of: control, matching: find.byType(TapTargetPadding)).first,
+  find
+      .descendant(of: control, matching: find.byType(RawTapTargetPadding))
+      .first,
 );
 
 void main() {

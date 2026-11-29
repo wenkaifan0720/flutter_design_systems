@@ -1,6 +1,5 @@
 // A calendar's days stand at the touch floor on every input (ui_core's 40, or an app's RawTapTargetScope), so a
 // bordered grid closes up, and read in the app's digits.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

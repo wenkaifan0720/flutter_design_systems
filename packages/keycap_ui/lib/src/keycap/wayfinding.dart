@@ -154,7 +154,7 @@ class _Crumb extends StatelessWidget {
       builder: (context, states, _) {
         final pressed = states.contains(WidgetState.pressed);
         final focused = states.contains(WidgetState.focused);
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(KeycapMetrics.smallKeyRadius),
@@ -332,7 +332,7 @@ class _PageKey extends StatelessWidget {
           latched: current,
           radius: KeycapMetrics.smallKeyRadius,
         );
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: ConstrainedBox(
             constraints: const BoxConstraints(minWidth: side),
             child: SizedBox(

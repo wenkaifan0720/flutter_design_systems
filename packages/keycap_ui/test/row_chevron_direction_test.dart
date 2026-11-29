@@ -1,7 +1,6 @@
 // A row that opens something ends in a chevron pointing toward its end: to
 // the right left to right, to the left right to left (as Material's
 // Icons.chevron_right follows the reading direction).
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

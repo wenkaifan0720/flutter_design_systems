@@ -1,6 +1,5 @@
 // Keycap's colourways: the six are ui_core's named palettes and the host takes one; a tone's ink stays apart from the
 // others, and a note's from the accent's words, in every colourway, day and night.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';

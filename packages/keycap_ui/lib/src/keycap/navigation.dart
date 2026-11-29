@@ -87,10 +87,10 @@ class KeycapAppBar extends StatelessWidget {
   /// The key the route at [context] wants at a bar's start: back on a
   /// pushed page, close on a sheet, none on a root page.
   static Widget? autoLeading(BuildContext context) {
-    final presentation = RoutePresentation.of(context);
-    if (presentation == RoutePresentation.root) return null;
+    final presentation = RawRoutePresentation.of(context);
+    if (presentation == RawRoutePresentation.root) return null;
     void leave() => Navigator.of(context).maybePop();
-    return presentation == RoutePresentation.sheet
+    return presentation == RawRoutePresentation.sheet
         ? closeKey(context, leave)
         : backKey(context, leave);
   }
@@ -306,7 +306,7 @@ Widget _barKey(
   KeycapDestination d,
   Set<WidgetState> states,
   bool current,
-) => TapTargetPadding(
+) => RawTapTargetPadding(
   child: _placeKey(
     context,
     states,
