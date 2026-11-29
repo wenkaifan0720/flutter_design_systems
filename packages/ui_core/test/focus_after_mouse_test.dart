@@ -243,8 +243,8 @@ _Case _make(String name) {
             controller: scroll,
             thumbBuilder: (context, thumb) =>
                 const ColoredBox(color: Color(0x66000000)),
-            frameBuilder: (context, focused, area) {
-              seen(focused);
+            frameBuilder: (context, states, area) {
+              seen(states.contains(WidgetState.focused));
               return area;
             },
             child: SingleChildScrollView(
@@ -385,9 +385,13 @@ _Case _make(String name) {
           label: 'Save',
           onPressed: () {},
           actions: [RawSplitAction(label: 'Save as', onPressed: () {})],
-          buttonBuilder: (context, part, states, open) {
-            seen(_f(states));
-            return SizedBox(width: 60, height: 32, child: Text(part.name));
+          buttonBuilder: (context, details) {
+            seen(_f(details.states));
+            return SizedBox(
+              width: 60,
+              height: 32,
+              child: Text(details.part.name),
+            );
           },
           itemBuilder: (context, action, states) => Text(action.label),
           surfaceBuilder: (context, info, items) =>

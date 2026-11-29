@@ -1,9 +1,11 @@
 # ui_core's renames, which `dart fix` makes: the old names of the 0.4.0 rename table (removed in 0.6.0, but
-# DesignLocalizations, removed in 0.8.0), and each Design* name 0.6.0 gave a Raw* name (removed in 0.8.0), the functions
-# and the extension among them. A fix renames a removed name as it renames a deprecated one. Each lists the ui_core
-# library that exports it (ui_core.dart, or inventory.dart for the inventory's) and the published looks' libraries that
-# re-export it, as dart fix renames a name only in a file that imports a listed library itself: it follows no
-# re-export. Generated from the rename tables (renames.json). Do not edit by hand.
+# DesignLocalizations, removed in 0.8.0), each Design* name 0.6.0 gave a Raw* name (removed in 0.8.0), the functions
+# and the extension among them, and 0.9.0's (four behaviours named Raw* for what they do, RawForm.onSubmitted and
+# RawFocusShown.onFocusChange), whose old names 0.9.0 removed with no alias. A fix renames a removed name as it renames
+# a deprecated one. Each lists the ui_core library that exports it (ui_core.dart, host.dart for 0.9.0's, or
+# inventory.dart for the inventory's) and the published looks' libraries that re-export it, as dart fix renames a name
+# only in a file that imports a listed library itself: it follows no re-export. A look published after a rename needs
+# its libraries in that rename's list to be moved by it. Kept through 1.x.
 version: 1
 transforms:
   - title: "Rename to 'DefaultRawWidgetsLocalizations'"
@@ -1030,14 +1032,14 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'RawTagLayoutBuilder'
-  - title: "Rename to 'TapTargetPadding'"
+  - title: "Rename to 'RawTapTargetPadding'"
     date: 2026-11-20
     element:
       uris: *uris
       typedef: 'DesignTapTarget'
     changes:
       - kind: 'rename'
-        newName: 'TapTargetPadding'
+        newName: 'RawTapTargetPadding'
   - title: "Rename to 'RawTimeField'"
     date: 2026-11-20
     element:
@@ -1886,14 +1888,6 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'RenderCapCenter'
-  - title: "Rename to 'RenderSemanticsProxy'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      typedef: 'RenderDesignSemanticsProxy'
-    changes:
-      - kind: 'rename'
-        newName: 'RenderSemanticsProxy'
   - title: "Rename to 'showRawCommandPalette'"
     date: 2026-11-23
     element:
@@ -1902,3 +1896,62 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'showRawCommandPalette'
+  - title: "Rename to 'RawRadioGroupTraversal'"
+    date: 2026-11-29
+    element:
+      uris: &uris090 ['ui_core.dart', 'host.dart', 'package:appliance_ui/appliance_host.dart', 'package:appliance_ui/appliance_parts.dart', 'package:appliance_ui/appliance_ui.dart', 'package:brutal_ui/brutal_host.dart', 'package:brutal_ui/brutal_parts.dart', 'package:brutal_ui/brutal_ui.dart', 'package:civic_ui/civic_host.dart', 'package:civic_ui/civic_parts.dart', 'package:civic_ui/civic_ui.dart', 'package:clay_ui/clay_host.dart', 'package:clay_ui/clay_parts.dart', 'package:clay_ui/clay_ui.dart', 'package:comic_ui/comic_host.dart', 'package:comic_ui/comic_parts.dart', 'package:comic_ui/comic_ui.dart', 'package:cyberdeck_ui/cyberdeck_host.dart', 'package:cyberdeck_ui/cyberdeck_parts.dart', 'package:cyberdeck_ui/cyberdeck_ui.dart', 'package:fluent2_design_ui/fluent2_design_host.dart', 'package:fluent2_design_ui/fluent2_design_parts.dart', 'package:fluent2_design_ui/fluent2_design_ui.dart', 'package:frosted_ui/frosted_host.dart', 'package:frosted_ui/frosted_parts.dart', 'package:frosted_ui/frosted_ui.dart', 'package:gloss_ui/gloss_host.dart', 'package:gloss_ui/gloss_parts.dart', 'package:gloss_ui/gloss_ui.dart', 'package:keycap_ui/keycap_host.dart', 'package:keycap_ui/keycap_parts.dart', 'package:keycap_ui/keycap_ui.dart', 'package:lacquer_ui/lacquer_host.dart', 'package:lacquer_ui/lacquer_parts.dart', 'package:lacquer_ui/lacquer_ui.dart', 'package:ledger_ui/ledger_host.dart', 'package:ledger_ui/ledger_parts.dart', 'package:ledger_ui/ledger_ui.dart', 'package:material_expressive_ui/material_expressive_host.dart', 'package:material_expressive_ui/material_expressive_parts.dart', 'package:material_expressive_ui/material_expressive_ui.dart', 'package:minimal_ui/minimal_host.dart', 'package:minimal_ui/minimal_parts.dart', 'package:minimal_ui/minimal_ui.dart', 'package:neumorphism_ui/neumorphism_host.dart', 'package:neumorphism_ui/neumorphism_parts.dart', 'package:neumorphism_ui/neumorphism_ui.dart', 'package:retro_desktop_ui/retro_desktop_host.dart', 'package:retro_desktop_ui/retro_desktop_parts.dart', 'package:retro_desktop_ui/retro_desktop_ui.dart', 'package:sketch_ui/sketch_host.dart', 'package:sketch_ui/sketch_parts.dart', 'package:sketch_ui/sketch_ui.dart', 'package:studio_ui/studio_host.dart', 'package:studio_ui/studio_parts.dart', 'package:studio_ui/studio_ui.dart', 'package:terminal_ui/terminal_host.dart', 'package:terminal_ui/terminal_parts.dart', 'package:terminal_ui/terminal_ui.dart']
+      class: 'RadioGroupKeyboardFix'
+    changes:
+      - kind: 'rename'
+        newName: 'RawRadioGroupTraversal'
+  - title: "Rename to 'RawTooltipFocusTrigger'"
+    date: 2026-11-29
+    element:
+      uris: *uris090
+      class: 'RawTooltipFocusFix'
+    changes:
+      - kind: 'rename'
+        newName: 'RawTooltipFocusTrigger'
+  - title: "Rename to 'RawTapTargetPadding'"
+    date: 2026-11-29
+    element:
+      uris: *uris090
+      class: 'TapTargetPadding'
+    changes:
+      - kind: 'rename'
+        newName: 'RawTapTargetPadding'
+  - title: "Rename to 'RawRoutePresentation'"
+    date: 2026-11-29
+    element:
+      uris: *uris090
+      class: 'RoutePresentation'
+    changes:
+      - kind: 'rename'
+        newName: 'RawRoutePresentation'
+  - title: "Rename to 'RawRoutePresentationScope'"
+    date: 2026-11-29
+    element:
+      uris: *uris090
+      class: 'RoutePresentationScope'
+    changes:
+      - kind: 'rename'
+        newName: 'RawRoutePresentationScope'
+  - title: "Rename to 'onSubmitted'"
+    date: 2026-11-29
+    element:
+      uris: *uris090
+      constructor: ''
+      inClass: 'RawForm'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'onSubmit'
+        newName: 'onSubmitted'
+  - title: "Rename to 'onFocusChange'"
+    date: 2026-11-29
+    element:
+      uris: *uris090
+      method: 'focused'
+      inClass: 'RawFocusShown'
+    changes:
+      - kind: 'rename'
+        newName: 'onFocusChange'

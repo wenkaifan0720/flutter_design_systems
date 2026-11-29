@@ -107,6 +107,17 @@ void main() {
     expect(c.color.a, closeTo(0x80 / 255, 0.001));
   });
 
+  test('each channel reads back what it was set to, clamped', () {
+    final c = RawColorController(const Color(0xFF3366CC))
+      ..hue = 400
+      ..saturation = 0.5
+      ..brightness = -1
+      ..alpha = 0.25;
+    addTearDown(c.dispose);
+    expect((c.hue, c.saturation, c.brightness, c.alpha), (360, 0.5, 0, 0.25));
+    expect(c.hue, c.value.hue);
+  });
+
   testWidgets('the area: a press sets saturation across and brightness up; '
       'arrows step, Shift steps ten', (tester) async {
     FocusManager.instance.highlightStrategy =

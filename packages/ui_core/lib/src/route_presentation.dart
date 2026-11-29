@@ -1,6 +1,6 @@
 /// Where a screen stands, which is what its top bar is drawn from: at the
 /// root of its navigator, pushed over another page, or raised as a sheet
-/// ([RoutePresentation]), and the words its back or close control says.
+/// ([RawRoutePresentation]), and the words its back or close control says.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -19,19 +19,19 @@ import 'localizations.dart';
 /// ```dart
 /// Builder(
 ///   builder: (context) {
-///     final at = RoutePresentation.of(context);
+///     final at = RawRoutePresentation.of(context);
 ///     final label = at.dismissLabel(context);
 ///     if (label == null) return const SizedBox.shrink();
 ///     return Semantics(
 ///       button: true,
 ///       label: label,
 ///       onTap: () => Navigator.maybePop(context),
-///       child: Text(at == RoutePresentation.sheet ? '×' : '‹'),
+///       child: Text(at == RawRoutePresentation.sheet ? '×' : '‹'),
 ///     );
 ///   },
 /// )
 /// ```
-enum RoutePresentation {
+enum RawRoutePresentation {
   /// A route nothing sits beneath in its navigator: a shell branch's root,
   /// or an app's first page.
   root,
@@ -43,7 +43,7 @@ enum RoutePresentation {
   sheet;
 
   /// The presentation in force at [context]: the one a
-  /// [RoutePresentationScope] publishes, else the route's own. A route that
+  /// [RawRoutePresentationScope] publishes, else the route's own. A route that
   /// implies no dismissal (nothing stands below it in its navigator) is a
   /// [root], as is [context] outside any route. One that does is a [sheet]
   /// when it is raised over the page, as a popup (a bottom or side sheet, a
@@ -55,10 +55,10 @@ enum RoutePresentation {
   /// too, which would give the root a back affordance under the sheet.
   ///
   /// ```dart
-  /// RoutePresentation.of(context)
+  /// RawRoutePresentation.of(context)
   /// ```
-  static RoutePresentation of(BuildContext context) {
-    final published = RoutePresentationScope.maybeOf(context);
+  static RawRoutePresentation of(BuildContext context) {
+    final published = RawRoutePresentationScope.maybeOf(context);
     if (published != null) return published;
     final route = ModalRoute.of(context);
     if (route == null || !route.impliesAppBarDismissal) return root;
@@ -73,7 +73,7 @@ enum RoutePresentation {
   /// [pushed] page; [RawWidgetsLocalizations.closeButtonLabel] on a [sheet].
   ///
   /// ```dart
-  /// RoutePresentation.of(context).dismissLabel(context)
+  /// RawRoutePresentation.of(context).dismissLabel(context)
   /// ```
   String? dismissLabel(BuildContext context) => switch (this) {
     root => null,
@@ -82,40 +82,40 @@ enum RoutePresentation {
   };
 }
 
-/// Publishes the [RoutePresentation] of the route it stands in, overriding
+/// Publishes the [RawRoutePresentation] of the route it stands in, overriding
 /// what the route's position implies. A page that is a sheet but no popup or
 /// full-screen dialog (a look's own sheet page) wraps its child in one with
-/// [RoutePresentation.sheet]; a preview or a hand-built navigator may
+/// [RawRoutePresentation.sheet]; a preview or a hand-built navigator may
 /// publish any presentation.
 ///
 /// ```dart
-/// const RoutePresentationScope(presentation: RoutePresentation.sheet, child: Text('Share'))
+/// const RawRoutePresentationScope(presentation: RawRoutePresentation.sheet, child: Text('Share'))
 /// ```
-class RoutePresentationScope extends InheritedWidget {
+class RawRoutePresentationScope extends InheritedWidget {
   /// Publishes [presentation] for [child].
-  const RoutePresentationScope({
+  const RawRoutePresentationScope({
     required this.presentation,
     required super.child,
     super.key,
   });
 
   /// How the route is presented.
-  final RoutePresentation presentation;
+  final RawRoutePresentation presentation;
 
   /// The nearest published presentation, or null when none is.
-  static RoutePresentation? maybeOf(BuildContext context) => context
-      .dependOnInheritedWidgetOfExactType<RoutePresentationScope>()
+  static RawRoutePresentation? maybeOf(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<RawRoutePresentationScope>()
       ?.presentation;
 
   @override
-  bool updateShouldNotify(RoutePresentationScope oldWidget) =>
+  bool updateShouldNotify(RawRoutePresentationScope oldWidget) =>
       presentation != oldWidget.presentation;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(
-      EnumProperty<RoutePresentation>('presentation', presentation),
+      EnumProperty<RawRoutePresentation>('presentation', presentation),
     );
   }
 }

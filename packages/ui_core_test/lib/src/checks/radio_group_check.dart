@@ -23,12 +23,12 @@ part of '../alignment.dart';
 /// reach and passes unread. Focus outside the group's widgets is outside
 /// the group, whatever lies under it on screen. The check moves the focus and sends keys, so the
 /// group's `onChanged` must hold the choice, as an app's does (a
-/// [StatefulBuilder] round it in a test). [before] is a focusable control
+/// [StatefulBuilder] round it in a test). `before` is a focusable control
 /// just before the group, and the check takes the tester's
 /// `sendKeyEvent` and `pump`:
 ///
 /// ```dart
-/// final report = await const DesignRadioGroupCheck(look: 'Comic').check(
+/// final report = await const DesignRadioGroupCheck(look: 'Mine').check(
 ///   tester.element(find.byKey(const ValueKey('plan'))),
 ///   before: before,
 ///   sendKeyEvent: tester.sendKeyEvent,

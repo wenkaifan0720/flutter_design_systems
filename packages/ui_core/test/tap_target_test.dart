@@ -59,7 +59,7 @@ void main() {
     });
   });
 
-  group('TapTargetPadding', () {
+  group('RawTapTargetPadding', () {
     testWidgets('lays a small face out at the floor, centred', (tester) async {
       var taps = 0;
       await tester.pumpWidget(
@@ -67,7 +67,7 @@ void main() {
           textDirection: TextDirection.ltr,
           child: Align(
             alignment: Alignment.topLeft,
-            child: TapTargetPadding(
+            child: RawTapTargetPadding(
               child: GestureDetector(
                 key: const Key('face'),
                 behavior: HitTestBehavior.opaque,
@@ -78,7 +78,10 @@ void main() {
           ),
         ),
       );
-      expect(tester.getSize(find.byType(TapTargetPadding)), const Size(40, 40));
+      expect(
+        tester.getSize(find.byType(RawTapTargetPadding)),
+        const Size(40, 40),
+      );
       expect(
         tester.getTopLeft(find.byKey(const Key('face'))),
         const Offset(8, 8),
@@ -109,7 +112,7 @@ void main() {
               textDirection: direction,
               child: Align(
                 alignment: Alignment.topLeft,
-                child: TapTargetPadding(
+                child: RawTapTargetPadding(
                   alignment: alignment,
                   child: GestureDetector(
                     key: const Key('face'),
@@ -122,7 +125,7 @@ void main() {
             ),
           );
           expect(
-            tester.getSize(find.byType(TapTargetPadding)),
+            tester.getSize(find.byType(RawTapTargetPadding)),
             const Size(40, 40),
           );
           expect(
@@ -163,7 +166,7 @@ void main() {
                 textDirection: direction,
                 child: const Align(
                   alignment: Alignment.topLeft,
-                  child: TapTargetPadding(
+                  child: RawTapTargetPadding(
                     child: SizedBox.square(key: Key('face'), dimension: 27),
                   ),
                 ),
@@ -183,7 +186,7 @@ void main() {
             textDirection: TextDirection.rtl,
             child: Align(
               alignment: Alignment.topLeft,
-              child: TapTargetPadding(
+              child: RawTapTargetPadding(
                 alignment: AlignmentDirectional.bottomStart,
                 child: SizedBox(key: Key('face'), width: 27, height: 27),
               ),
@@ -230,17 +233,17 @@ void main() {
       await tester.pumpWidget(page(face(const Size(44, 26))));
       await expectLater(tester, doesNotMeetGuideline(finger));
       await tester.pumpWidget(
-        page(TapTargetPadding(child: face(const Size(44, 26)))),
+        page(RawTapTargetPadding(child: face(const Size(44, 26)))),
       );
       expect(
-        tester.getSemantics(find.byType(TapTargetPadding)).rect.size,
+        tester.getSemantics(find.byType(RawTapTargetPadding)).rect.size,
         const Size(44, 40),
       );
       await expectLater(tester, meetsGuideline(finger));
       // A look on Apple's 44 declares it, and Flutter's iOS guideline holds.
       await tester.pumpWidget(
         page(
-          TapTargetPadding(child: face(const Size(44, 26))),
+          RawTapTargetPadding(child: face(const Size(44, 26))),
           const RawTapTargets(touch: Size.square(44), input: RawInput.touch),
         ),
       );
@@ -248,7 +251,7 @@ void main() {
       // A face on its start edge, at Android's 48.
       await tester.pumpWidget(
         page(
-          TapTargetPadding(
+          RawTapTargetPadding(
             alignment: AlignmentDirectional.centerStart,
             child: face(const Size(28, 28)),
           ),
@@ -265,7 +268,7 @@ void main() {
       await expectLater(tester, doesNotMeetGuideline(pointer));
       await tester.pumpWidget(
         page(
-          TapTargetPadding(child: face(const Size(16, 16))),
+          RawTapTargetPadding(child: face(const Size(16, 16))),
           const RawTapTargets(input: RawInput.pointer),
         ),
       );
@@ -277,14 +280,14 @@ void main() {
       await tester.pumpWidget(
         const Align(
           alignment: Alignment.topLeft,
-          child: TapTargetPadding(
+          child: RawTapTargetPadding(
             minSize: Size.square(24),
             child: SizedBox(width: 120, height: 32),
           ),
         ),
       );
       expect(
-        tester.getSize(find.byType(TapTargetPadding)),
+        tester.getSize(find.byType(RawTapTargetPadding)),
         const Size(120, 32),
       );
     });
@@ -297,11 +300,14 @@ void main() {
           targets: RawTapTargets(input: RawInput.pointer),
           child: Align(
             alignment: Alignment.topLeft,
-            child: TapTargetPadding(child: SizedBox.square(dimension: 16)),
+            child: RawTapTargetPadding(child: SizedBox.square(dimension: 16)),
           ),
         ),
       );
-      expect(tester.getSize(find.byType(TapTargetPadding)), const Size(24, 24));
+      expect(
+        tester.getSize(find.byType(RawTapTargetPadding)),
+        const Size(24, 24),
+      );
     });
   });
 

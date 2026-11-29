@@ -31,7 +31,7 @@ import 'package:flutter/widgets.dart';
 import 'internal/announce.dart';
 import 'internal/field_words.dart';
 import 'localizations.dart';
-import 'semantics_proxy.dart';
+import 'internal/semantics_proxy.dart';
 
 /// What a [RawInputDecorator]'s builder lays out.
 @immutable
@@ -466,14 +466,14 @@ class _RegisteredState extends State<_Registered> {
 /// as the reader edits.
 ///
 /// ```dart
-/// RawForm(onSubmit: () {}, child: const SizedBox())
+/// RawForm(onSubmitted: () {}, child: const SizedBox())
 /// ```
 class RawForm extends StatefulWidget {
   /// A form around [child].
   const RawForm({
     super.key,
     required this.child,
-    this.onSubmit,
+    this.onSubmitted,
     this.problemsMessage,
   });
 
@@ -482,7 +482,7 @@ class RawForm extends StatefulWidget {
 
   /// Called by [RawFormState.submit] when every field is fine, after
   /// each field's `onSaved`.
-  final VoidCallback? onSubmit;
+  final VoidCallback? onSubmitted;
 
   /// What a screen reader hears when `count` fields are wrong; null:
   /// [RawWidgetsLocalizations.formProblemsMessage].
@@ -506,7 +506,7 @@ class RawForm extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(ObjectFlagProperty<VoidCallback>.has('onSubmit', onSubmit))
+      ..add(ObjectFlagProperty<VoidCallback>.has('onSubmitted', onSubmitted))
       ..add(
         ObjectFlagProperty<String Function(int count)>.has(
           'problemsMessage',
@@ -523,13 +523,13 @@ class RawFormState extends State<RawForm> {
   AutovalidateMode _mode = AutovalidateMode.disabled;
 
   /// Validates every field; when all are fine saves them and calls
-  /// [RawForm.onSubmit] and returns true, else focuses the first that is
+  /// [RawForm.onSubmitted] and returns true, else focuses the first that is
   /// wrong and returns false.
   bool submit() {
     final form = _key.currentState!;
     if (form.validate()) {
       form.save();
-      widget.onSubmit?.call();
+      widget.onSubmitted?.call();
       return true;
     }
     setState(() => _mode = AutovalidateMode.onUserInteraction);

@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 
 import 'pressable.dart';
 import 'roving_focus.dart';
+import 'roving_focus_intent.dart' show RawRovingFocusIntent;
 
 /// Builds an item's face for its [states] (selected, focused while the
 /// keyboard is on it, hovered, pressed, disabled).

@@ -14,11 +14,11 @@ part of '../alignment.dart';
 ///   40 (40 × 40) is on a node over a button "Delete", not on its own`.
 ///
 /// It reads the semantics tree, which a widget test has unless it turns it
-/// off ([WidgetTester.ensureSemantics] turns it on). A test pumps a screen,
+/// off (`tester.ensureSemantics()` turns it on). A test pumps a screen,
 /// then:
 ///
 /// ```dart
-/// const DesignTooltipNodeCheck(look: 'Comic')
+/// const DesignTooltipNodeCheck(look: 'Mine')
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```

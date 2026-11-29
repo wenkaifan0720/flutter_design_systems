@@ -413,8 +413,21 @@ abstract class RawWidgetsLocalizations {
 
   // A search that failed (RawCombobox.errorBuilder).
 
-  /// What a screen reader hears as a combobox's or a tag input's search fails (RawCombobox.errorBuilder), in a shortcut's label (ui_core's own).
+  /// What a screen reader hears as a combobox's or a tag input's search fails (RawCombobox.errorBuilder) (ui_core's own).
   String get searchFailedMessage;
+
+  // A one-time code field (RawOtpField).
+
+  /// A one-time code field's name, as a screen reader says it (RawOtpField.semanticLabel) (ui_core's own).
+  String get oneTimeCodeLabel;
+
+  // A chart's data table (RawChartTable.slices).
+
+  /// A chart table's column of each slice's value, as its header (RawChartTable.valueHeader) (ui_core's own).
+  String get chartValueHeader;
+
+  /// A chart table's column of each slice's share of the whole, as its header (RawChartTable.shareHeader) (ui_core's own).
+  String get chartShareHeader;
 
   // The words ui_core's routes, tabs and shell say, under
   // MaterialLocalizations' names.
@@ -864,6 +877,19 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
 
   @override
   String get searchFailedMessage => "Couldn't load results";
+
+  // A one-time code field (RawOtpField).
+
+  @override
+  String get oneTimeCodeLabel => 'One-time code';
+
+  // A chart's data table (RawChartTable.slices).
+
+  @override
+  String get chartValueHeader => 'Value';
+
+  @override
+  String get chartShareHeader => 'Share';
 
   @override
   String get alertDialogLabel => 'Alert';
@@ -1538,6 +1564,22 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   @override
   String get searchFailedMessage =>
       _word('searchFailedMessage', super.searchFailedMessage);
+
+  // A one-time code field (RawOtpField).
+
+  @override
+  String get oneTimeCodeLabel =>
+      _word('oneTimeCodeLabel', super.oneTimeCodeLabel);
+
+  // A chart's data table (RawChartTable.slices).
+
+  @override
+  String get chartValueHeader =>
+      _word('chartValueHeader', super.chartValueHeader);
+
+  @override
+  String get chartShareHeader =>
+      _word('chartShareHeader', super.chartShareHeader);
 
   @override
   String get alertDialogLabel =>

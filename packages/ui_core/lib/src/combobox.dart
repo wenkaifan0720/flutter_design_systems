@@ -19,6 +19,7 @@ import 'package:flutter/widgets.dart';
 import 'internal/focus_visible.dart';
 import 'internal/list_side.dart';
 import 'internal/option_list.dart';
+import 'localizations.dart' show RawWidgetsLocalizations;
 
 // A search's view while a search that found nothing closes the list: no
 // options show.

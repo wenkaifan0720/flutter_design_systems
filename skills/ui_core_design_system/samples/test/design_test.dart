@@ -942,7 +942,7 @@ void main() {
       final button = tester.getRect(
         find.descendant(
           of: find.byType(TendMoreMenu),
-          matching: find.byType(TapTargetPadding),
+          matching: find.byType(RawTapTargetPadding),
         ),
       );
       final menu = tester.getRect(find.byType(TendListSurface));

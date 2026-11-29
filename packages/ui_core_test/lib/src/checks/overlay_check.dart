@@ -36,7 +36,7 @@ part of '../alignment.dart';
 /// then:
 ///
 /// ```dart
-/// const DesignOverlayCheck(look: 'Comic')
+/// const DesignOverlayCheck(look: 'Mine')
 ///     .check(tester.element(find.byType(TaskForm)))
 ///     .verify();
 /// ```

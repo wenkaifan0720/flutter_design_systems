@@ -31,7 +31,7 @@ part of '../alignment.dart';
 ///
 /// ```dart
 /// const DesignDialogActionsCheck(
-///   look: 'Comic',
+///   look: 'Mine',
 ///   actions: ['Cancel', 'Discard', 'Save changes'],
 /// ).check(tester.element(find.byType(TaskForm))).verify();
 /// ```

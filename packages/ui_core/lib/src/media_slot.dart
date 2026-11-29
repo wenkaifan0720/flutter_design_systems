@@ -17,21 +17,22 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// Where a slot's picture comes from.
-abstract final class MediaSlot {
-  /// The host-authored map from slot id to durable URL. Optional: a
-  /// bundled or offline app carries none.
+// Where a slot's picture comes from: the bundled file, or the URL the
+// host-authored manifest maps it to.
+abstract final class _MediaSlotSource {
+  // The host-authored map from slot id to durable URL. Optional: a
+  // bundled or offline app carries none.
   static const String remoteManifest = 'assets/media/remote.json';
 
-  /// The bundled picture for [slotId].
+  // The bundled picture for [slotId].
   static String assetPath(String slotId) => 'assets/media/$slotId.jpg';
 
   static final Expando<Future<Map<String, String>>> _remotes =
       Expando<Future<Map<String, String>>>();
 
-  /// The slot → URL map [bundle] carries in [remoteManifest], read once per
-  /// bundle. A missing or unreadable manifest reads as empty and is not
-  /// remembered, so a live-preview rebuild that adds remote media is seen.
+  // The slot → URL map [bundle] carries in remoteManifest, read once per
+  // bundle. A missing or unreadable manifest reads as empty and is not
+  // remembered, so a live-preview rebuild that adds remote media is seen.
   static Future<Map<String, String>> remoteUrls(AssetBundle bundle) {
     return _remotes[bundle] ??= () async {
       try {
@@ -119,7 +120,7 @@ class _MediaSlotImageState extends State<MediaSlotImage> {
     final bundle = DefaultAssetBundle.of(context);
     if (!identical(bundle, _bundle)) {
       _bundle = bundle;
-      _source = MediaSlot.remoteUrls(bundle);
+      _source = _MediaSlotSource.remoteUrls(bundle);
     }
   }
 
@@ -164,7 +165,7 @@ class _MediaSlotImageState extends State<MediaSlotImage> {
         final url = snapshot.data?[widget.slotId];
         if (url == null) {
           return Image.asset(
-            MediaSlot.assetPath(widget.slotId),
+            _MediaSlotSource.assetPath(widget.slotId),
             fit: widget.fit,
             alignment: widget.alignment,
             frameBuilder: (context, child, frame, synchronouslyLoaded) =>

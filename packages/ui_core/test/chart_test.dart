@@ -1124,11 +1124,36 @@ void _table() {
       handle.dispose();
     });
 
+    testWidgets('slices: unnamed value and share columns read the '
+        'locale\'s headers, never blank', (tester) async {
+      final handle = tester.ensureSemantics();
+      Widget table(Locale locale) => harness(
+        Localizations(
+          locale: locale,
+          delegates: const [
+            RawWidgetsLocalizations.delegate,
+            DefaultWidgetsLocalizations.delegate,
+          ],
+          child: const RawChartTable.slices(
+            slices: _spending,
+            xHeader: 'Kategorie',
+            cellBuilder: _cell,
+          ),
+        ),
+      );
+      await tester.pumpWidget(table(const Locale('en')));
+      expect(_read(tester)[0], ['th Kategorie', 'th Value', 'th Share']);
+      await tester.pumpWidget(table(const Locale('de')));
+      expect(_read(tester)[0], ['th Kategorie', 'th Wert', 'th Anteil']);
+      handle.dispose();
+    });
+
     testWidgets('times read as the chart says them; diagnostics', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
       final table = RawChartTable(
+        xHeader: 'Month',
         xAxis: RawChartXAxis.time,
         series: [
           RawChartSeries(
@@ -1143,7 +1168,7 @@ void _table() {
       );
       await tester.pumpWidget(harness(table));
       expect(_read(tester)[1], ['td January 2026', 'td 1']);
-      expect(_read(tester)[0][0], 'th ', reason: 'no header given');
+      expect(_read(tester)[0][0], 'th Month');
       expect(
         table.toDiagnosticsNode().getProperties().map((p) => p.name),
         contains('series'),

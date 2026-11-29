@@ -1,107 +1,4 @@
-part of '../alignment.dart';
-
-/// One palette's status tones, by day or by night, as a look's theme gives
-/// them: what [DesignToneCheck] reads.
-@immutable
-class DesignToneSet {
-  /// The [tones] of [palette] in [brightness].
-  const DesignToneSet({
-    required this.palette,
-    required this.brightness,
-    required this.tones,
-  });
-
-  /// The palette's name, for messages ("Mint").
-  final String palette;
-
-  /// Day or night.
-  final Brightness brightness;
-
-  /// Each status tone by its name, as the look paints it (a badge's ink, a
-  /// lamp, a banner's mark): info, success, warning, danger and the look's
-  /// own.
-  final Map<String, Color> tones;
-}
-
-/// Whether a look's status tones stay apart in each of its palettes, by day
-/// and by night, so that a reader tells a success from a warning by its
-/// colour.
-///
-/// Two tones are held at least [minDistance] apart in Material's HCT colour
-/// space, the distance counting tone (light to dark, 0 to 100) and the
-/// chroma along the hue as one straight line, so that two greens of one
-/// lightness are near while a red and an orange are not (Material's error
-/// red and an orange 600 stand about 25 apart): `Mint by day: signal
-/// (#1F8A70) and ready (#2E8540) are 23 apart (at least 24)`.
-///
-/// A test lists each palette's tones by day and by night, from the look's
-/// theme, then:
-///
-/// ```dart
-/// const DesignToneCheck(look: 'Appliance').check([
-///   for (final palette in ['warm', 'mint'])
-///     for (final brightness in Brightness.values)
-///       DesignToneSet(
-///         palette: palette,
-///         brightness: brightness,
-///         tones: ApplianceTones.of(palette, brightness),
-///       ),
-/// ]).verify();
-/// ```
-@immutable
-class DesignToneCheck {
-  /// A check for [look].
-  const DesignToneCheck({required this.look, this.minDistance = 24});
-
-  /// The look's name, for messages.
-  final String look;
-
-  /// The least distance two tones keep, in HCT's units.
-  final double minDistance;
-
-  /// The distance between [a] and [b]: their tones and their chromas along
-  /// their hues, in HCT, as one straight line.
-  static double distance(Color a, Color b) {
-    final x = RawHct.fromColor(a);
-    final y = RawHct.fromColor(b);
-    final dt = x.tone - y.tone;
-    final da =
-        x.chroma * math.cos(x.hue * math.pi / 180) -
-        y.chroma * math.cos(y.hue * math.pi / 180);
-    final db =
-        x.chroma * math.sin(x.hue * math.pi / 180) -
-        y.chroma * math.sin(y.hue * math.pi / 180);
-    return math.sqrt(dt * dt + da * da + db * db);
-  }
-
-  /// Checks each set's tones, two by two.
-  DesignAlignmentReport check(Iterable<DesignToneSet> sets) {
-    final found = <String>[];
-    for (final set in sets) {
-      final when = set.brightness == Brightness.dark ? 'by night' : 'by day';
-      final names = set.tones.keys.toList();
-      for (var i = 0; i < names.length; i++) {
-        for (var j = i + 1; j < names.length; j++) {
-          final a = set.tones[names[i]]!;
-          final b = set.tones[names[j]]!;
-          final d = distance(a, b);
-          if (d >= minDistance) continue;
-          found.add(
-            '${set.palette} $when: ${names[i]} (${_hex(a)}) and ${names[j]} '
-            '(${_hex(b)}) are ${d.round()} apart (at least '
-            '${_px(minDistance)})',
-          );
-        }
-      }
-    }
-    return DesignAlignmentReport(look, found);
-  }
-
-  static String _hex(Color c) {
-    final rgb = (c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0');
-    return '#${rgb.toUpperCase()}';
-  }
-}
+part of '../../review.dart';
 
 /// Whether a package's public docs speak to the people who use it: no word
 /// of the design its look was drawn from, and each public class, enum,
@@ -116,14 +13,14 @@ class DesignToneCheck {
 ///   sentence that starts with a capital letter (or a reference in square
 ///   brackets) and ends with a full stop in its first paragraph, or a first
 ///   paragraph that ends with a colon before a list:
-///   `lib/src/rows.dart:12: FrostedRow opens with "(the row) 52 tall", not a
+///   `lib/src/rows.dart:12: MyRow opens with "(the row) 52 tall", not a
 ///   plain sentence`; one with no doc is named too.
 ///
 /// A test reads the package's libraries and checks them:
 ///
 /// ```dart
 /// test('the docs speak to the people who use the package', () {
-///   const DesignDocsCheck(look: 'Frosted').check({
+///   const DesignDocsCheck(look: 'Mine').check({
 ///     for (final f in Directory('lib').listSync(recursive: true))
 ///       if (f is File && f.path.endsWith('.dart')) f.path: f.readAsStringSync(),
 ///   }).verify();
@@ -284,10 +181,10 @@ class DesignDocsCheck {
 /// the install lines add (and the libraries latest stable keeps), and each
 /// Dart block compiles as written once those are added.
 ///
-/// - **The install line**: a yaml block naming the package with a version
-///   range that takes the package's version: `the README's install line asks
-///   for frosted_ui ^0.7.0, not 0.8.0`; `the README has no install line for
-///   frosted_ui`.
+/// - **The install line**: a `flutter pub add` line or a yaml block naming
+///   the package, with no range or one that takes the package's version:
+///   `the README's install line asks for my_ui ^1.0.0, not 2.0.0`; `the
+///   README has no install line for my_ui`.
 /// - **What the blocks import**: a package no install line adds (a new app
 ///   has Flutter's own, material_ui and cupertino_ui): `a Dart block (the
 ///   3rd) imports package:lucide_icons_flutter, which no install line
@@ -307,7 +204,7 @@ class DesignDocsCheck {
 ///
 /// ```dart
 /// test('the README works as an adopter follows it', () async {
-///   const check = DesignReadmeCheck(look: 'Frosted');
+///   const check = DesignReadmeCheck(look: 'Mine');
 ///   final readme = File('README.md').readAsStringSync();
 ///   final pubspec = File('pubspec.yaml').readAsStringSync();
 ///   check.check(readme, pubspec: pubspec).verify();
@@ -558,17 +455,422 @@ class DesignReadmeCheck {
 
   /// The errors and deprecations in the analyser's [output] (`dart analyze`
   /// over [libraries]), as problems; a warning such as an unused import
-  /// still compiles.
-  DesignAlignmentReport analysis(String output) => DesignAlignmentReport(look, [
+  /// still compiles. With [warnings], each warning is a problem too, as the
+  /// README round's template asks of a look's first app.
+  DesignAlignmentReport analysis(
+    String output, {
+    bool warnings = false,
+  }) => DesignAlignmentReport(look, [
     for (final m in RegExp(
       r'^\s*(error|warning|info) - [^\n]*?readme_block_(\d+)\.dart:\d+:\d+ - '
       r'([^\n]*?)(?: - ([\w_]+))?$',
       multiLine: true,
     ).allMatches(output))
-      if (m[1] == 'error' || (m[4] ?? '').startsWith('deprecated'))
-        'a Dart block (the ${_nth(int.parse(m[2]!) - 1)}) does not compile: '
+      if (m[1] == 'error' ||
+          (warnings && m[1] == 'warning') ||
+          (m[4] ?? '').startsWith('deprecated'))
+        'a Dart block (the ${_nth(int.parse(m[2]!) - 1)}) '
+            '${m[1] == 'warning' && !(m[4] ?? '').startsWith('deprecated') ? 'has a warning' : 'does not compile'}: '
             '${m[3]!.split(RegExp(r'\.\s')).first.replaceAll(RegExp(r'\.$'), '')}',
   ]);
+
+  /// The H2s of a look's README, in the README round's template's order.
+  static const List<String> templateHeadings = [
+    'Install',
+    'A first app',
+    "What's inside",
+    'Palettes',
+    'Make it yours',
+    'Good to know',
+    'Platforms and requirements',
+    'Licence and notices',
+  ];
+
+  /// The groups of the template's What's inside table, in its order.
+  static const List<String> templateGroups = [
+    'Shell and navigation',
+    'Forms',
+    'Lists and data',
+    'Overlays',
+    'Feedback',
+    'Charts',
+  ];
+
+  // The template's four pictures, in their order, each with its width.
+  static const List<(String, String)> _shots = [
+    ('desktop_light', '72.7%'),
+    ('phone_light', '25.2%'),
+    ('desktop_dark', '72.7%'),
+    ('phone_dark', '25.2%'),
+  ];
+
+  /// Checks a look's [readme] against the README round's template, rule by
+  /// rule: the rules a reader can count. Its plain words, its pictures'
+  /// source and what it says of forms are read by a person.
+  ///
+  /// - **Title**: line 1 is `# <package>` and the paragraph after it is one
+  ///   sentence: `line 1 is not "# my_ui"`.
+  /// - **Pictures**: two `<p>` blocks of two `<img>` each: desktop_light at
+  ///   72.7%, phone_light at 25.2%, desktop_dark, phone_dark, from the
+  ///   package's screenshots folder on its repository's main line, each with
+  ///   an `alt` of 160 characters or fewer; and [pubspec]'s `screenshots`
+  ///   the same four, in order, with the alts' words: `the 2nd picture is
+  ///   .../phone_dark.webp, not .../phone_light.webp`.
+  /// - **Links**: one line of Docs and demo, Try it in Stint and API
+  ///   reference, joined by " · ".
+  /// - **Headings**: [templateHeadings], word for word and in order, and
+  ///   nothing below H2.
+  /// - **Code**: two blocks: under Install one `sh` line of `flutter pub
+  ///   add` naming the package; under A first app a `dart` block of 12
+  ///   lines or fewer that imports the package's library and material_ui,
+  ///   calls `runApp` and mounts the look's host (a `...Host(`). Whether it
+  ///   analyses with no error and no warning is [analysis]'s, with
+  ///   `warnings: true`.
+  /// - **What's inside**: a `| Group | Parts |` table of [templateGroups],
+  ///   in order, each row naming parts in backticks.
+  /// - **Palettes**: a bullet per palette that opens with its label in
+  ///   bold and its id in backticks, one of them marked `, the default`; in
+  ///   [paletteIds]' order when it is given.
+  /// - **Prose**: Make it yours and Good to know are bullets with a bold
+  ///   lead.
+  /// - **Requirements**: Platforms and requirements names [pubspec]'s Flutter
+  ///   and Dart floors and its ui_core constraint.
+  /// - **Notices**: Licence and notices points to `THIRD_PARTY_NOTICES/`.
+  ///
+  /// ```dart
+  /// test('the README follows the template', () {
+  ///   const DesignReadmeCheck(look: 'Mine')
+  ///       .template(
+  ///         File('README.md').readAsStringSync(),
+  ///         pubspec: File('pubspec.yaml').readAsStringSync(),
+  ///         paletteIds: ['ink', 'sea', 'moss', 'rust', 'plum', 'sand'],
+  ///       )
+  ///       .verify();
+  /// });
+  /// ```
+  DesignAlignmentReport template(
+    String readme, {
+    required String pubspec,
+    List<String>? paletteIds,
+  }) {
+    final found = <String>[];
+    final name =
+        RegExp(r'^name:\s*(\S+)', multiLine: true).firstMatch(pubspec)?[1] ??
+        '';
+    final lines = readme.split('\n');
+
+    // The lines before the first H2, each section's lines (both outside the
+    // code blocks), the H2s in order and the code blocks with their section.
+    final top = <String>[];
+    final sections = <String, List<String>>{};
+    final heads = <String>[];
+    final blocks = <({String lang, String code, String? section})>[];
+    String? section;
+    String? lang;
+    final code = <String>[];
+    for (final (i, line) in lines.indexed) {
+      if (lang != null) {
+        if (line.startsWith('```')) {
+          blocks.add((lang: lang, code: code.join('\n'), section: section));
+          lang = null;
+          code.clear();
+        } else {
+          code.add(line);
+        }
+        continue;
+      }
+      if (RegExp(r'^```(\w*)').firstMatch(line) case final fence?) {
+        lang = fence[1]!;
+        continue;
+      }
+      if (RegExp(r'^(#+)\s+(.*?)\s*$').firstMatch(line) case final h?) {
+        if (h[1]!.length == 2) {
+          heads.add(h[2]!);
+          section = h[2];
+          sections[h[2]!] = [];
+        } else if (i > 0) {
+          found.add('"${h[0]}" is a heading the template has no place for');
+        }
+        continue;
+      }
+      (section == null ? top : sections[section]!).add(line);
+    }
+    bool same(List<String> a, List<String> b) =>
+        a.length == b.length && a.indexed.every((e) => e.$2 == b[e.$1]);
+
+    // Title.
+    if (lines.first.trim() != '# $name') found.add('line 1 is not "# $name"');
+    final paragraphs = _paragraphs(top);
+    final intro = paragraphs.firstOrNull ?? '';
+    final sentences = RegExp(r'[.!?](?=\s+[A-Z(]|$)').allMatches(intro).length;
+    if (intro.startsWith('<') || intro.startsWith('[') || sentences != 1) {
+      found.add('the paragraph under the title is not one sentence');
+    }
+
+    // Pictures, and the pubspec's screenshots.
+    final topText = top.join('\n');
+    final rows = [
+      for (final p in RegExp(r'<p>([\s\S]*?)</p>').allMatches(topText))
+        [for (final img in RegExp(r'<img\s[^>]*>').allMatches(p[1]!)) img[0]!],
+    ];
+    if (rows.length != 2 || rows.any((row) => row.length != 2)) {
+      found.add('the pictures are not two <p> blocks of two <img> each');
+    }
+    final images = rows.expand((row) => row).toList();
+    String? attribute(String tag, String key) =>
+        RegExp('\\b$key="([^"]*)"').firstMatch(tag)?[1];
+    final repository = RegExp(
+      r'^repository:\s*https://github\.com/([^/\s]+/[^/\s]+)/tree/([^/\s]+)/(\S+?)/?\s*$',
+      multiLine: true,
+    ).firstMatch(pubspec);
+    final at = repository == null
+        ? null
+        : 'https://raw.githubusercontent.com/${repository[1]}/'
+              '${repository[2]}/${repository[3]}/screenshots/';
+    final alts = <String>[];
+    for (final (i, (shot, width)) in _shots.indexed) {
+      if (i >= images.length) {
+        found.add('the ${_nth(i)} picture, $shot, is missing');
+        continue;
+      }
+      final tag = images[i];
+      final src = attribute(tag, 'src') ?? '';
+      final want = at == null ? 'screenshots/$shot.webp' : '$at$shot.webp';
+      if (at == null ? !src.endsWith('/$want') : src != want) {
+        found.add('the ${_nth(i)} picture is $src, not $want');
+      }
+      final wide = attribute(tag, 'width');
+      if (wide != width) {
+        found.add(
+          'the ${_nth(i)} picture is ${wide ?? 'of no'} width, not $width',
+        );
+      }
+      final alt = attribute(tag, 'alt') ?? '';
+      if (alt.isEmpty) {
+        found.add('the ${_nth(i)} picture has no alt');
+      } else if (alt.length > 160) {
+        found.add(
+          "the ${_nth(i)} picture's alt is ${alt.length} characters, over 160",
+        );
+      }
+      alts.add(alt);
+    }
+    final listed = RegExp(
+      r'^screenshots:[ \t]*\n((?:[ \t]+\S.*\n?|[ \t]*\n)*)',
+      multiLine: true,
+    ).firstMatch(pubspec)?[1];
+    final shots = [
+      for (final item
+          in (listed ?? '').split(RegExp(r'^\s*- ', multiLine: true)).skip(1))
+        (description: _field(item, 'description'), path: _field(item, 'path')),
+    ];
+    if (shots.length != _shots.length) {
+      found.add(
+        'the pubspec lists ${shots.length} screenshots, not ${_shots.length}',
+      );
+    }
+    for (final (i, shot) in shots.take(_shots.length).indexed) {
+      final want = 'screenshots/${_shots[i].$1}.webp';
+      if (shot.path != want) {
+        found.add(
+          "the pubspec's ${_nth(i)} screenshot is ${shot.path}, not $want",
+        );
+      } else if (i < alts.length && shot.description != alts[i]) {
+        found.add(
+          "the pubspec's ${_nth(i)} screenshot is not described in its "
+          "picture's alt",
+        );
+      }
+    }
+
+    // Links.
+    final links = RegExp(
+      r'^\[Docs and demo\]\(\S+?\) · \[Try it in Stint\]\(\S+?\) · '
+      r'\[API reference\]\(\S+?\)$',
+    );
+    if (!paragraphs.any(links.hasMatch)) {
+      found.add(
+        'no line of Docs and demo · Try it in Stint · API reference links',
+      );
+    }
+
+    // Headings.
+    if (!same(heads, templateHeadings)) {
+      found.add(
+        'the H2s are "${heads.join(', ')}", not '
+        '"${templateHeadings.join(', ')}"',
+      );
+    }
+
+    // Code.
+    if (blocks.length != 2) {
+      found.add('the README has ${blocks.length} code blocks, not 2');
+    }
+    final install = [
+      for (final b in blocks)
+        if (b.section == 'Install') b,
+    ];
+    final adds = install.length == 1 && install.single.lang == 'sh'
+        ? install.single.code.trim().split('\n')
+        : const <String>[];
+    if (adds.length != 1 ||
+        !RegExp(
+          '^\\\$?\\s*flutter pub add\\s(?:.*\\s)?${RegExp.escape(name)}(?:[:\\s]|\$)',
+        ).hasMatch(adds.single.trim())) {
+      found.add('Install is not one sh line of flutter pub add naming $name');
+    }
+    final apps = [
+      for (final b in blocks)
+        if (b.section == 'A first app') b,
+    ];
+    if (apps.length != 1 || apps.single.lang != 'dart') {
+      found.add('A first app holds no one dart block');
+    } else {
+      final app = apps.single.code.trimRight();
+      final count = app.split('\n').length;
+      if (count > 12) found.add('the first app is $count lines, over 12');
+      for (final library in [
+        'package:$name/$name.dart',
+        'package:material_ui/material_ui.dart',
+      ]) {
+        if (!RegExp(
+          '^\\s*import\\s+[\'"]${RegExp.escape(library)}[\'"]',
+          multiLine: true,
+        ).hasMatch(app)) {
+          found.add('the first app does not import $library');
+        }
+      }
+      if (!app.contains('runApp(')) found.add('the first app calls no runApp');
+      if (!RegExp(r'\b[A-Z]\w*Host\(').hasMatch(app)) {
+        found.add('the first app mounts no host');
+      }
+    }
+
+    // What's inside.
+    final table = [
+      for (final line in sections["What's inside"] ?? const <String>[])
+        if (line.trimLeft().startsWith('|'))
+          [for (final cell in line.trim().split('|')) cell.trim()],
+    ];
+    if (table.isEmpty || table.first.join('|') != '|Group|Parts|') {
+      found.add("What's inside has no | Group | Parts | table");
+    } else {
+      final groups = [
+        for (final row in table.skip(2))
+          if (row.length > 2) row[1],
+      ];
+      if (!same(groups, templateGroups)) {
+        found.add(
+          "What's inside's groups are \"${groups.join(', ')}\", not "
+          '"${templateGroups.join(', ')}"',
+        );
+      }
+      for (final row in table.skip(2)) {
+        if (row.length > 2 && !row[2].contains('`')) {
+          found.add("What's inside's ${row[1]} row names no part in backticks");
+        }
+      }
+    }
+
+    // Palettes.
+    final ids = <String>[];
+    var defaults = 0;
+    for (final line in sections['Palettes'] ?? const <String>[]) {
+      if (!line.startsWith('- ')) continue;
+      final m = RegExp(r'^- \*\*[^*]+\*\* \(`([^`]+)`(, the default)?\)')
+          .firstMatch(line);
+      if (m == null) {
+        found.add(
+          'the palette "${_lead(line)}" does not open with **Label** (`id`)',
+        );
+        continue;
+      }
+      ids.add(m[1]!);
+      if (m[2] != null) defaults++;
+    }
+    if (ids.isEmpty) {
+      found.add('Palettes has no bullet per palette');
+    } else if (defaults != 1) {
+      found.add('$defaults palettes are marked the default, not one');
+    }
+    if (paletteIds != null && !same(ids, paletteIds)) {
+      found.add(
+        'the palettes are "${ids.join(', ')}", not "${paletteIds.join(', ')}"',
+      );
+    }
+
+    // Prose below.
+    for (final heading in const ['Make it yours', 'Good to know']) {
+      for (final line in sections[heading] ?? const <String>[]) {
+        if (line.trim().isEmpty || line.startsWith(' ')) continue;
+        if (!RegExp(r'^- \*\*[^*]+\*\*').hasMatch(line)) {
+          found.add(
+            '$heading holds "${_lead(line)}", not a bullet with a bold lead',
+          );
+          break;
+        }
+      }
+    }
+
+    // Requirements.
+    final needs = _paragraphs(
+      sections['Platforms and requirements'] ?? const <String>[],
+    ).join(' ');
+    final flutter = RegExp(
+      r'''^\s+flutter:\s*["']?>=\s*([\d.]+)''',
+      multiLine: true,
+    ).firstMatch(pubspec)?[1];
+    final dart = RegExp(
+      r'''^\s+sdk:\s*["']?>=\s*(\d+\.\d+)''',
+      multiLine: true,
+    ).firstMatch(pubspec)?[1];
+    final core = RegExp(
+      r'''^  ui_core:\s*["']?([^"'\s]+)''',
+      multiLine: true,
+    ).firstMatch(pubspec)?[1];
+    for (final (what, want) in [
+      if (flutter != null) ('Flutter', 'Flutter $flutter'),
+      if (dart != null) ('Dart', 'Dart $dart'),
+      if (core != null) ('ui_core', 'ui_core $core'),
+    ]) {
+      if (!RegExp('${RegExp.escape(want)}(?!\\w|\\.\\d)').hasMatch(needs) &&
+          !(what == 'Dart' && needs.contains('$want.0'))) {
+        found.add('Platforms and requirements does not name $want');
+      }
+    }
+
+    // Notices.
+    final notices = (sections['Licence and notices'] ?? const <String>[]).join(
+      ' ',
+    );
+    if (!notices.contains('THIRD_PARTY_NOTICES/')) {
+      found.add('Licence and notices does not point to THIRD_PARTY_NOTICES/');
+    }
+    return DesignAlignmentReport(look, found);
+  }
+
+  // [lines]' paragraphs, each on one line with its spaces collapsed.
+  static List<String> _paragraphs(List<String> lines) => [
+    for (final p in lines.join('\n').split(RegExp(r'\n[ \t]*\n')))
+      if (p.trim().isNotEmpty) p.trim().replaceAll(RegExp(r'\s+'), ' '),
+  ];
+
+  // A yaml list item's [key], unquoted.
+  static String _field(String item, String key) {
+    final value =
+        RegExp('(?:^|\\n)\\s*$key:[ \\t]*(.*)').firstMatch(item)?[1]?.trim() ??
+        '';
+    if (value.length > 1 &&
+        (value.startsWith('"') && value.endsWith('"') ||
+            value.startsWith("'") && value.endsWith("'"))) {
+      return value.substring(1, value.length - 1).replaceAll(r'\"', '"');
+    }
+    return value;
+  }
+
+  // The start of [line], for a message.
+  static String _lead(String line) =>
+      line.length > 40 ? '${line.substring(0, 40)}...' : line;
 }
 
 /// Whether a package's example resolves from pub.dev alone, as an adopter
@@ -587,9 +889,9 @@ class DesignReadmeCheck {
 ///
 /// ```dart
 /// test('the example resolves from pub.dev alone', () {
-///   const DesignExampleDepsCheck(look: 'Keycap').check(
+///   const DesignExampleDepsCheck(look: 'Mine').check(
 ///     File('example/pubspec.yaml').readAsStringSync(),
-///     package: 'keycap_ui',
+///     package: 'my_ui',
 ///     unpublished: {'ui_core_review'},
 ///   ).verify();
 /// });

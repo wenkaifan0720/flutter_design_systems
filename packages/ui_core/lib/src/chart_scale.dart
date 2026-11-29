@@ -10,6 +10,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
+import 'chart.dart' show RawChart, RawPieChart;
 import 'date_field.dart' show RawTimeOfDay;
 import 'internal/decimal.dart' as decimal;
 import 'localizations.dart';

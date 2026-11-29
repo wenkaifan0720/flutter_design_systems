@@ -422,7 +422,7 @@ void main() {
               child: RawOtpField(
                 length: 4,
                 slotBuilder: _slot,
-                semanticLabel: null,
+                semanticLabel: '',
                 textInputAction: TextInputAction.next,
                 onEditingComplete: () => finished++,
               ),
@@ -444,6 +444,44 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.next);
     await tester.pump();
     expect(finished, 1);
+    semantics.dispose();
+  });
+
+  testWidgets('unnamed, a screen reader hears the locale\'s name for it; '
+      'an empty name gives none of its own', (tester) async {
+    final semantics = tester.ensureSemantics();
+    Widget field(Locale locale, {String? label}) => harness(
+      Localizations(
+        locale: locale,
+        delegates: const [
+          RawWidgetsLocalizations.delegate,
+          DefaultWidgetsLocalizations.delegate,
+        ],
+        child: Center(
+          child: RawOtpField(
+            length: 4,
+            slotBuilder: _slot,
+            semanticLabel: label,
+          ),
+        ),
+      ),
+    );
+    final input = find.byType(EditableText);
+    await tester.pumpWidget(field(const Locale('en')));
+    expect(
+      tester.getSemantics(input),
+      isSemantics(isTextField: true, label: 'One-time code'),
+    );
+    await tester.pumpWidget(field(const Locale('de')));
+    expect(
+      tester.getSemantics(input),
+      isSemantics(isTextField: true, label: 'Einmalcode'),
+    );
+    await tester.pumpWidget(field(const Locale('de'), label: ''));
+    expect(
+      tester.getSemantics(input),
+      isSemantics(isTextField: true, label: ''),
+    );
     semantics.dispose();
   });
 

@@ -1,11 +1,11 @@
-// The checks a package's tests run on its texts: status tones apart, docs
-// in the user's words, a README that works, an example from pub.dev alone.
+// The review's packaging checks, which a look's tests run on its texts:
+// docs in the user's words, a README that works, an example from pub.dev
+// alone.
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core_test/ui_core_test.dart';
+import 'package:ui_core_review/ui_core_review.dart';
 
 // A README's imports in the fixtures below, spelled through this: the
 // package's export rewrites every line shaped as a directive, a string's too.
@@ -37,74 +37,22 @@ Directory? _uiCoreRoot() {
 }
 
 void main() {
-  group('DesignToneCheck', () {
-    List<String> tones(
-      String palette,
-      Brightness brightness,
-      Map<String, Color> tones,
-    ) => const DesignToneCheck(look: 'Appliance').check([
-      DesignToneSet(palette: palette, brightness: brightness, tones: tones),
-    ]).problems;
-
-    test(
-      "appliance's Mint by day: its signal and its ready lamp both green",
-      () {
-        expect(
-          tones('Mint', Brightness.light, const {
-            'signal': Color(0xFF1F8A70),
-            'ready': Color(0xFF2E8540),
-            'danger': Color(0xFFB3261E),
-          }),
-          [
-            'Mint by day: signal (#1F8A70) and ready (#2E8540) are 23 apart (at least 24)',
-          ],
-        );
-      },
-    );
-
-    test('a brown success beside an amber warning, and two greys', () {
-      expect(
-        tones('Copper', Brightness.dark, const {
-          'success': Color(0xFF8B5A2B),
-          'warning': Color(0xFFB7791F),
-          'info': Color(0xFF64748B),
-          'neutral': Color(0xFF6B7280),
-        }),
-        [
-          'Copper by night: success (#8B5A2B) and warning (#B7791F) are 19 apart (at least 24)',
-          'Copper by night: info (#64748B) and neutral (#6B7280) are 7 apart (at least 24)',
-        ],
-      );
-    });
-
-    test("an error red beside an orange, and a lamp's day and night, pass", () {
-      expect(
-        tones('Warm', Brightness.light, const {
-          'danger': Color(0xFFB3261E),
-          'warning': Color(0xFFE8590C),
-          'success': Color(0xFF2E8540),
-          'info': Color(0xFF2563EB),
-          'neutral': Color(0xFF6B7280),
-        }),
-        isEmpty,
-      );
-      expect(
-        tones('Mint', Brightness.dark, const {
-          'signal': Color(0xFF1F8A70),
-          'ready': Color(0xFF63C77A),
-        }),
-        isEmpty,
-      );
-    });
-
-    test('distance reads tone and chroma along the hue as one line', () {
-      const white = Color(0xFFFFFFFF);
-      const black = Color(0xFF000000);
-      expect(
-        DesignToneCheck.distance(white, black),
-        moreOrLessEquals(100, epsilon: 0.5),
-      );
-      expect(DesignToneCheck.distance(white, white), 0);
+  // ui_core_test 0.7.0 moved them here: each is declared in the review's
+  // files (checks/review/), not among the checks a published package holds.
+  test('the packaging checks are the review package\'s', () {
+    final declared = <String, String>{
+      for (final f in Directory('lib').listSync(recursive: true))
+        if (f is File && f.path.endsWith('.dart'))
+          for (final m in RegExp(
+            r'^class (Design(?:Docs|Readme|ExampleDeps)Check)\b',
+            multiLine: true,
+          ).allMatches(f.readAsStringSync()))
+            m[1]!: f.uri.pathSegments.skipWhile((s) => s != 'checks').join('/'),
+    };
+    expect(declared, {
+      'DesignDocsCheck': 'checks/review/package_check.dart',
+      'DesignReadmeCheck': 'checks/review/package_check.dart',
+      'DesignExampleDepsCheck': 'checks/review/package_check.dart',
     });
   });
 
@@ -216,6 +164,124 @@ class Row1 {}
         const DesignDocsCheck(look: 'ui_core').check(libraries).problems,
         isEmpty,
       );
+    });
+  });
+
+  group('DesignReadmeCheck.template', () {
+    const check = DesignReadmeCheck(look: 'Mine');
+    List<String> problems(
+      String readme, {
+      String pubspec = _myPubspec,
+      List<String>? ids = const ['ink', 'sea'],
+    }) => check.template(readme, pubspec: pubspec, paletteIds: ids).problems;
+
+    test('a README on the template passes', () {
+      expect(problems(_myReadme), isEmpty);
+    });
+
+    test('each rule, broken', () {
+      String swap(String from, String to) {
+        expect(_myReadme, contains(from));
+        return _myReadme.replaceFirst(from, to);
+      }
+
+      final long = 'Mine ${'a' * 155}.';
+      final broken = <String, List<String>>{
+        swap('# my_ui\n', '# My UI\n'): ['line 1 is not "# my_ui"'],
+        swap('by night.\n', 'by night. It is quiet.\n'): [
+          'the paragraph under the title is not one sentence',
+        ],
+        swap('phone_light.webp"', 'phone_dark.webp"'): [
+          'the 2nd picture is $_shotsAt/phone_dark.webp, not $_shotsAt/phone_light.webp',
+        ],
+        swap('width="25.2%"', 'width="25%"'): [
+          'the 2nd picture is 25% width, not 25.2%',
+        ],
+        swap('alt="Mine on a desktop by day."', 'alt="$long"'): [
+          "the 1st picture's alt is 161 characters, over 160",
+          "the pubspec's 1st screenshot is not described in its picture's alt",
+        ],
+        swap('</p>\n<p>\n', ''): [
+          'the pictures are not two <p> blocks of two <img> each',
+        ],
+        swap('[Try it in\nStint]', '[Try it]'): [
+          'no line of Docs and demo · Try it in Stint · API reference links',
+        ],
+        swap('## Make it yours', '## Make it your own'): [
+          'the H2s are "Install, A first app, What\'s inside, Palettes, Make it your own, Good to know, Platforms and requirements, Licence and notices", not "Install, A first app, What\'s inside, Palettes, Make it yours, Good to know, Platforms and requirements, Licence and notices"',
+        ],
+        swap('## Good to know\n', '## Good to know\n\n### More\n'): [
+          '"### More" is a heading the template has no place for',
+        ],
+        swap('the one mount.\n', 'the one mount.\n\n```dart\nMyHost()\n```\n'):
+            ['the README has 3 code blocks, not 2'],
+        swap('add my_ui material_ui', 'add material_ui'): [
+          'Install is not one sh line of flutter pub add naming my_ui',
+        ],
+        swap('void main()', '\n\n\n\nvoid main()'): [
+          'the first app is 13 lines, over 12',
+        ],
+        swap('material_ui/material_ui.dart', 'flutter/material.dart'): [
+          'the first app does not import package:material_ui/material_ui.dart',
+        ],
+        swap('MyHost(child: child!)', 'child!'): [
+          'the first app mounts no host',
+        ],
+        swap('| Charts | `MyLineChart` |', '| Charts | charts |'): [
+          "What's inside's Charts row names no part in backticks",
+        ],
+        swap('(`sea`)', '(`sea`, the default)'): [
+          '2 palettes are marked the default, not one',
+        ],
+        swap('- **Light', 'Some words.\n\n- **Light'): [
+          'Make it yours holds "Some words.", not a bullet with a bold lead',
+        ],
+        swap('Flutter 3.47.0', 'Flutter 3.46.0'): [
+          'Platforms and requirements does not name Flutter 3.47.0',
+        ],
+        swap('in\n`THIRD_PARTY_NOTICES/`', 'in LICENSE'): [
+          'Licence and notices does not point to THIRD_PARTY_NOTICES/',
+        ],
+      };
+      for (final MapEntry(key: readme, value: want) in broken.entries) {
+        expect(problems(readme), want, reason: want.first);
+      }
+      expect(problems(_myReadme, ids: const ['sea', 'ink']), [
+        'the palettes are "ink, sea", not "sea, ink"',
+      ]);
+      expect(
+        problems(
+          _myReadme,
+          pubspec: _myPubspec.replaceFirst(
+            'ui_core: ^0.9.0',
+            'ui_core: ^1.0.0',
+          ),
+        ),
+        ['Platforms and requirements does not name ui_core ^1.0.0'],
+      );
+      expect(
+        problems(
+          _myReadme,
+          pubspec: _myPubspec.substring(
+            0,
+            _myPubspec.indexOf('  - description: "Mine on a phone by night."'),
+          ),
+        ),
+        ['the pubspec lists 3 screenshots, not 4'],
+      );
+    });
+
+    test('analysis: a warning is a problem when the template asks', () {
+      const output =
+          "  warning - test/readme_blocks/readme_block_2.dart:4:7 - The value of the local variable 'x' isn't used. Try removing it. - unused_local_variable\n"
+          "  error - test/readme_blocks/readme_block_1.dart:9:3 - Undefined name 'MyHost'. Try correcting the name. - undefined_identifier\n";
+      expect(check.analysis(output).problems, [
+        "a Dart block (the 1st) does not compile: Undefined name 'MyHost'",
+      ]);
+      expect(check.analysis(output, warnings: true).problems, [
+        "a Dart block (the 2nd) has a warning: The value of the local variable 'x' isn't used",
+        "a Dart block (the 1st) does not compile: Undefined name 'MyHost'",
+      ]);
     });
   });
 
@@ -547,3 +613,107 @@ dev_dependencies:
     sdk: flutter
   integration_test:
     sdk: flutter''';
+
+// A look's README on the README round's template, and its pubspec.
+const String _myPubspec = '''
+name: my_ui
+version: 1.2.0
+repository: https://github.com/me/looks/tree/main/packages/my_ui
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  ui_core: ^0.9.0
+
+screenshots:
+  - description: "Mine on a desktop by day."
+    path: screenshots/desktop_light.webp
+  - description: "Mine on a phone by day."
+    path: screenshots/phone_light.webp
+  - description: "Mine on a desktop by night."
+    path: screenshots/desktop_dark.webp
+  - description: "Mine on a phone by night."
+    path: screenshots/phone_dark.webp
+''';
+
+const String _shotsAt =
+    'https://raw.githubusercontent.com/me/looks/main/packages/my_ui/screenshots';
+
+const String _myReadme =
+    '''
+# my_ui
+
+Mine is a design system for Flutter: quiet parts in six palettes, by day and
+by night.
+
+<p>
+<img src="$_shotsAt/desktop_light.webp" width="72.7%" alt="Mine on a desktop by day.">
+<img src="$_shotsAt/phone_light.webp" width="25.2%" alt="Mine on a phone by day.">
+</p>
+<p>
+<img src="$_shotsAt/desktop_dark.webp" width="72.7%" alt="Mine on a desktop by night.">
+<img src="$_shotsAt/phone_dark.webp" width="25.2%" alt="Mine on a phone by night.">
+</p>
+
+[Docs and demo](https://example.com/docs/) · [Try it in
+Stint](https://example.com/stint/) · [API
+reference](https://pub.dev/documentation/my_ui/latest/)
+
+## Install
+
+```sh
+flutter pub add my_ui material_ui
+```
+
+## A first app
+
+```dart
+$_import 'package:my_ui/my_ui.dart';
+$_import 'package:material_ui/material_ui.dart';
+
+void main() => runApp(
+  MaterialApp(
+    builder: (context, child) => MyHost(child: child!),
+    home: const MyScreen(),
+  ),
+);
+```
+
+## What's inside
+
+| Group | Parts |
+|---|---|
+| Shell and navigation | `MyHost`, `MyScreen` |
+| Forms | `MyButton` |
+| Lists and data | `MyList` |
+| Overlays | `showMyDialog` |
+| Feedback | `showMyToast` |
+| Charts | `MyLineChart` |
+
+## Palettes
+
+- **Ink** (`ink`, the default): a blue-black.
+- **Sea** (`sea`): a blue.
+
+## Make it yours
+
+- **Light and dark.** `MyHost(brightness:)` left null follows the platform.
+
+## Good to know
+
+- **The host.** `MyHost`, in the app's builder, is the one mount.
+
+## Platforms and requirements
+
+Flutter 3.47.0 or later (Dart 3.13). my_ui depends on ui_core
+^0.9.0.
+
+## Licence and notices
+
+The package uses the BSD 3-Clause License. Full notices are in
+`THIRD_PARTY_NOTICES/`.
+''';

@@ -18,7 +18,7 @@ part of '../alignment.dart';
 /// TextScaler.linear(2)))` round it, then:
 ///
 /// ```dart
-/// const DesignOverflowCheck(look: 'Comic')
+/// const DesignOverflowCheck(look: 'Mine')
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```

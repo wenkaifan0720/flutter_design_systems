@@ -46,7 +46,7 @@ part of '../../review.dart';
 /// from its root, so its bars are read with it:
 ///
 /// ```dart
-/// final report = await const DesignSpacingCheck(look: 'Comic').check(
+/// final report = await const DesignSpacingCheck(look: 'Mine').check(
 ///   tester.element(find.byType(SettingsScreen)),
 ///   runAsync: tester.runAsync,
 /// );
@@ -506,13 +506,13 @@ class DesignSpacingCheck {
   /// each `.dart` file under `Directory('lib')`, by its path), then:
   ///
   /// ```dart
-  /// const DesignSpacingCheck(look: 'Comic').literals(sources).verify();
+  /// const DesignSpacingCheck(look: 'Mine').literals(sources).verify();
   /// ```
   ///
   /// On the look's own grid, read from a screen under its theme:
   ///
   /// ```dart
-  /// const DesignSpacingCheck(look: 'Retro').literals(
+  /// const DesignSpacingCheck(look: 'Mine').literals(
   ///   sources,
   ///   context: tester.element(find.byType(SettingsScreen)),
   /// ).verify();

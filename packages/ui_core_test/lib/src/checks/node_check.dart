@@ -20,11 +20,11 @@ part of '../alignment.dart';
 ///   floating button), whose tap there is the cover's.
 ///
 /// It reads the semantics tree, which a widget test has unless it turns it
-/// off ([WidgetTester.ensureSemantics] turns it on). A test pumps a screen
+/// off (`tester.ensureSemantics()` turns it on). A test pumps a screen
 /// (a list of rows, a settings page), then:
 ///
 /// ```dart
-/// const DesignControlNodesCheck(look: 'Comic')
+/// const DesignControlNodesCheck(look: 'Mine')
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```
@@ -226,7 +226,7 @@ class DesignControlNodesCheck {
 /// A test pumps the app, pushes a page in the body, then:
 ///
 /// ```dart
-/// const DesignNavigationCheck(look: 'Comic')
+/// const DesignNavigationCheck(look: 'Mine')
 ///     .check(tester.element(find.byType(App)), destinations: ['Home', 'Mail'])
 ///     .verify();
 /// ```

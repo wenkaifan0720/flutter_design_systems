@@ -4,9 +4,9 @@ library;
 
 import 'package:flutter/rendering.dart';
 
-import 'form_field.dart' show RawInputDecorator;
-import 'pressable.dart' show RawButton;
-import 'tabs.dart' show RawTabGroup;
+import '../form_field.dart' show RawInputDecorator;
+import '../pressable.dart' show RawButton;
+import '../tabs.dart' show RawTabGroup;
 
 /// A render object ui_core puts round a control only to add semantics: it
 /// lays out, paints and takes hits exactly as its child, and adds nothing to

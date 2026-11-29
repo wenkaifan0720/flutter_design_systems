@@ -3,12 +3,13 @@
 ui_core gives the design every behaviour a part needs and no paint. The
 design wraps each part's ui_core widget, reads the states it reports, and
 draws its own face for them. This page says how to wire each kind of part
-on ui_core 0.8.0, and ends with the API each kind of part is painted on.
+on ui_core 0.9.0, and ends with the API each kind of part is painted on.
 
 ui_core names its parts in Flutter's `Raw*` form, as Flutter names its
-unstyled widgets. The older `Design*` names left in 0.8.0, and
-`dart fix --apply` still renames them; write new code with the `Raw*`
-names only.
+unstyled widgets. The older `Design*` names left in 0.8.0, and the four
+0.9.0 renamed (`RadioGroupKeyboardFix`, `RawTooltipFocusFix`,
+`TapTargetPadding`, `RoutePresentation`) left in 0.9.0; `dart fix --apply`
+still renames both. Write new code with the `Raw*` names only.
 
 ## The builder pattern
 
@@ -108,7 +109,7 @@ that mean something in the material (a glass design may not take a `side`).
 
 ## Tap targets and layout
 
-**`TapTargetPadding`** lays a part out at the floor for the input that
+**`RawTapTargetPadding`** lays a part out at the floor for the input that
 reaches it (`RawTapTargets.of(context).floorOn()`: 40 for touch, 24 for a
 pointer by default), centring its face in the larger box, so layout, hit
 testing and the semantics box agree. Put it outermost, outside
@@ -159,7 +160,7 @@ tracking reports it.
 ## Radio groups
 
 A radio group is Flutter's `RadioGroup<T>`, a `RawRadio<T>` per choice, and
-ui_core's `RadioGroupKeyboardFix<T>` round the choices. `RawRadio` takes a
+ui_core's `RawRadioGroupTraversal<T>` round the choices. `RawRadio` takes a
 focus node of its own (own one per radio and dispose it), the group's
 registry, and a builder that receives a `ToggleableStateMixin`: its `states`,
 its `value` (chosen or not) and its `downPosition` (non-null while pressed).
@@ -173,7 +174,7 @@ return RadioGroup<T>(
     RawHaptics.of(context).selectionChanged?.call();
     change(next);
   },
-  child: RadioGroupKeyboardFix<T>(
+  child: RawRadioGroupTraversal<T>(
 ```
 
 ```dart
@@ -478,7 +479,7 @@ RawRovingFocusItem(
 
 A tooltip is Flutter's `RawTooltip`, with `RawTooltipPlacement` round it
 (placing the tip clear of the edges and the keyboard, and telling its tail
-the side, `RawTooltipPlacement.sideOf(context)`) and `RawTooltipFocusFix`
+the side, `RawTooltipPlacement.sideOf(context)`) and `RawTooltipFocusTrigger`
 round the child (showing it on keyboard focus, hiding it on Escape). Put the
 whole in a `MergeSemantics`: `RawTooltip` alone puts the tip on a node of
 its own, read apart from its control.
@@ -495,7 +496,7 @@ return MergeSemantics(
 ```
 
 ```dart
-child: RawTooltipFocusFix(child: child),
+child: RawTooltipFocusTrigger(child: child),
 ```
 
 ## Lists, selects and menus
@@ -599,17 +600,17 @@ class TendPage<T> extends RawPage<T> {
 ```
 
 A screen's bar follows how its route is presented:
-`RoutePresentation.of(context)` is `root` (no back or close), `pushed` (a
+`RawRoutePresentation.of(context)` is `root` (no back or close), `pushed` (a
 back key) or `sheet` (a popup or a `fullscreenDialog` page: a close key).
 `dismissLabel(context)` gives that key's words. Never read the navigator's
 `canPop`: a sheet over a root makes it true for the root too.
 
 ```dart
-final at = RoutePresentation.of(context);
+final at = RawRoutePresentation.of(context);
 final label = at.dismissLabel(context);
 if (label == null) return const SizedBox.shrink();
 return TendIconButton(
-  icon: at == RoutePresentation.sheet ? Icons.close : Icons.arrow_back,
+  icon: at == RawRoutePresentation.sheet ? Icons.close : Icons.arrow_back,
   semanticLabel: label,
   onPressed: () => Navigator.maybePop(context),
 );
@@ -641,7 +642,7 @@ what it already announces, and which keys it takes.
 |---|---|
 | Button, icon button, chip, card or row that acts | `RawButton` |
 | Checkbox, switch, toggle button | `RawButton(checked:, mixed:)`, `RawButton(toggled:)`, `RawButton(semanticSelected:)` |
-| Radio group | `RadioGroup`, `RawRadio`, `RadioGroupKeyboardFix` |
+| Radio group | `RadioGroup`, `RawRadio`, `RawRadioGroupTraversal` |
 | Text field, search field | `TextField`, `RawTextEntryBox`, `RawInputDecorator` |
 | Segmented control | `RawSegmentedButton` |
 | Split button | `RawSplitButton` |
@@ -668,7 +669,7 @@ what it already announces, and which keys it takes.
 | Modal page, not a dialog | `RawModalRoute` |
 | Bottom sheet, side sheet | `RawBottomSheetRoute`, `RawSideSheetRoute`, `RawActionBar` |
 | Toast | `RawToaster`, `RawToasterKeepClear` |
-| Tooltip | `RawTooltip`, `RawTooltipPlacement`, `RawTooltipFocusFix` |
+| Tooltip | `RawTooltip`, `RawTooltipPlacement`, `RawTooltipFocusTrigger` |
 | Charts | `RawChart`, `RawPieChart` |
 
 A reorderable list builds each row's grip with `reorder.buildHandle`: the

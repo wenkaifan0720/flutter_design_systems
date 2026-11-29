@@ -1,10 +1,9 @@
-/// What a design system's chrome is drawn from, with no router: the data the
-/// runtime hands a shell ([NavTab], [ShellAction]); the platform chrome
-/// is drawn for and how its route is presented ([PreviewPlatform],
-/// [RoutePresentation]); the ground a page stands on ([ChromeGround]); and
-/// the bottom inset a bar asks its pages to keep clear ([ShellInsets]).
+/// What a design system's chrome is drawn from, with no router: the data an
+/// app hands a shell ([NavTab], [ShellAction]); the platform chrome is drawn
+/// for ([PreviewPlatform]); the ground a page stands on ([ChromeGround]); and
+/// the bottom inset a bar asks its pages to keep clear ([ShellInsets]). How a
+/// route is presented is [RawRoutePresentation]'s.
 ///
-/// The runtime's chrome contract and its go_router glue export all of it.
 /// This file imports only the widgets layer, so a look's package stands on
 /// it without taking a router.
 library;
@@ -17,8 +16,8 @@ import 'route_presentation.dart';
 export 'route_presentation.dart';
 
 /// One tab of the shell's navigation: a branch's root, with the glyph and
-/// the words it wears. The runtime emits one per `StatefulShellBranch`, in
-/// branch order; the system decides how it looks.
+/// the words it wears, one per branch in branch order; the system decides
+/// how it looks.
 @immutable
 class NavTab {
   /// Creates a [NavTab].
@@ -50,9 +49,8 @@ class NavTab {
 
   /// The ground the branch's root stands on. It paints the BAR only, while
   /// this tab is selected; the root page publishes its own
-  /// [ChromeGroundScope] (`ChromeRoutes.page(..., ground:)` in the branch
-  /// root's builder), never a scope above the branch container, which would
-  /// restyle the offstage branches too.
+  /// [ChromeGroundScope] round its body, never a scope above the branch
+  /// container, which would restyle the offstage branches too.
   final ChromeGround ground;
 }
 
@@ -121,7 +119,7 @@ enum PreviewPlatform {
 /// A pushed media page (a full-screen player) has no bar; its top bar
 /// stands over the media and keeps a legible back affordance.
 ///
-/// Independent of [RoutePresentation]: a root, a pushed page and a sheet may
+/// Independent of [RawRoutePresentation]: a root, a pushed page and a sheet may
 /// each stand on media.
 enum ChromeGround {
   /// The system's own surface: every page's default.
@@ -136,9 +134,13 @@ enum ChromeGround {
       ChromeGroundScope.maybeOf(context) ?? surface;
 }
 
-/// Publishes the [ChromeGround] of the page it wraps. `ChromeRoutes.page`
-/// mounts one inside a pushed page and inside a branch root (from its
-/// [NavTab.ground]); a system's chrome inside the page reads it.
+/// Publishes the [ChromeGround] of the page it wraps: an app mounts one inside
+/// a pushed page and inside a branch root (from its [NavTab.ground]), and a
+/// system's chrome inside the page reads it ([ChromeGround.of]).
+///
+/// ```dart
+/// const ChromeGroundScope(ground: ChromeGround.media, child: Text('Reel'))
+/// ```
 class ChromeGroundScope extends InheritedWidget {
   /// Creates a [ChromeGroundScope].
   const ChromeGroundScope({

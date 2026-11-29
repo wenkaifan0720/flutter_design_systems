@@ -8,7 +8,7 @@ it, so an app that uses a look rarely imports it directly. Add it to build a loo
 
 ```yaml
 dependencies:
-  ui_core: ^0.8.9
+  ui_core: ^0.9.0
 ```
 
 ```dart
@@ -121,12 +121,12 @@ through its accessibility nodes and change appearance with Arabic text at twice 
 | Toasts | `RawToaster` | `ScaffoldMessenger` |
 | A bar toasts keep clear of | `RawToasterKeepClear` | `Scaffold.bottomNavigationBar` |
 | Toggle group | `RawSegmentedButton` | `SegmentedButton` |
-| Radio group | `RadioGroupKeyboardFix`, inside Flutter's `RadioGroup`, round its `RawRadio`s | `RadioGroup` |
+| Radio group | `RawRadioGroupTraversal`, inside Flutter's `RadioGroup`, round its `RawRadio`s | `RadioGroup` |
 | Tree | `RawTree`, `RawTreeController` | `TreeSliver` |
 | Haptics | `RawHaptics`, `RawHapticsScope` | `HapticFeedback` |
 | Overlay padding (a look's chrome a surface keeps clear of) | `RawPopoverPadding` | `MediaQuery.padding` |
 | Context menu | `RawContextMenu` | `ContextMenuController` |
-| Tooltip | `RawTooltipFocusFix` and `RawTooltipPlacement`, round Flutter's `RawTooltip`, in a `MergeSemantics` | `Tooltip` |
+| Tooltip | `RawTooltipFocusTrigger` and `RawTooltipPlacement`, round Flutter's `RawTooltip`, in a `MergeSemantics` | `Tooltip` |
 | Shortcut label (a menu row's keys) | `rawShortcutLabel`, `rawShortcutKeys` | `MenuItemButton`'s |
 | Bottom sheet | `RawBottomSheetRoute`, `RawBottomSheetController`, `RawBottomSheetDragHandle` | `ModalBottomSheetRoute`, `DraggableScrollableSheet` |
 | Full-screen sheet | `RawSheetRoute` | `PageRoute` |
@@ -134,7 +134,6 @@ through its accessibility nodes and change appearance with Arabic text at twice 
 | Swipe actions, from outside | `RawSwipeActionsController` | |
 | Tabs | `RawTabController`, `RawTabBar`, `RawTabBarView`; `RawTabGroup<T>`, `RawTabGroupTab<T>` round tabs the caller lays out | `TabController`, `TabBar`, `TabBarView` |
 | A group's arrows (one tab stop) | `RawRovingFocusGroup`, `RawRovingFocusItem`, `RawRovingFocusIntent` | `RadioGroup`'s, `TabBar`'s |
-| Semantics-only proxies, by one type | `RenderSemanticsProxy`, a `RenderSemanticsAnnotations` | `RenderSemanticsAnnotations`, `RenderMergeSemantics` |
 | Adaptive shell (a bar, a rail, a sidebar or a header) | `RawAdaptiveShell`, `RawWindowSizeClass`, `RawNavigationMode` | `NavigationBar`, `NavigationRail`, `NavigationDrawer` |
 | List and detail | `RawListDetail` | |
 | Wheel picker | `RawPicker`, `RawPickerColumn` | `CupertinoPicker` |
@@ -275,10 +274,24 @@ The behaviours take what Flutter's own widgets take, under Flutter's names:
   your scroll view takes it as required, as `TabBarView` needs one when no `DefaultTabController` is above it.
 - A single tab stop takes `focusNode` and `autofocus`. A behaviour of many stops (a toggle group, a menubar, a
   table, a tree) keeps one node per item, as `SegmentedButton` and `MenuBar` do.
-- A value comes with `onChanged`, and a null `onPressed` or `onChanged` disables, with no second switch. Two
-  keep one, as `ListTile` and `TextField` do: `RawButton.enabled` (a busy button keeps its focus and
-  reads as enabled while it ignores presses) and `RawCommand.enabled` (a palette given `onSelected` runs
-  commands that carry no `onPressed` of their own).
+- A value comes with `onChanged`, and a null `onPressed` or `onChanged` disables, with no second switch, as
+  `Slider`'s does: a value control (`RawDateField`, `RawNumberField`, `RawRangeSlider`, `RawSegmentedButton` and
+  the others) requires it, null included. Where a controller holds the value (`RawTabGroup`, `RawSplitView`,
+  `RawOtpField`, `RawCalendarDatePicker`) it is optional, a listener beside the controller's. `RawTagInput` has no
+  disabled state, so its `onChanged` is never null. Two keep a switch of their own, as `ListTile` and `TextField`
+  do: `RawButton.enabled` (a busy button keeps its focus and reads as enabled while it ignores presses, so it is a
+  `bool?` whose null follows `onPressed`) and `RawCommand.enabled` (a palette given `onSelected` runs commands that
+  carry no `onPressed` of their own).
+- An event is named as it has happened, as Flutter names them: `onChanged`, `onSubmitted` (`RawForm`,
+  `RawOtpField`), `onFocusChange` (`RawFocusShown`, torn off for a `Focus`).
+- A behaviour is named `Raw*` for what it does, never for a Flutter bug it works round: `RawRadioGroupTraversal` and
+  `RawTooltipFocusTrigger` stay when Flutter's floor has the fixes, and their bodies defer to Flutter's. A render
+  object keeps Flutter's family name (`RenderCapCenter`, `RenderTapTargetPadding`), as do
+  `SwipeBackPageTransitionsBuilder` and `DefaultRawWidgetsLocalizations`.
+- A builder that may need more facts later takes a details object (`RawTabDetails`, `RawSplitButtonDetails`,
+  `RawScrollbarThumbDetails`) or the part's `WidgetState`s (`RawScrollAreaFrameBuilder`), so a new fact is a new
+  field or state, not a new argument. A builder whose arguments are the whole of what it paints (an option and its
+  states, a divider's axis) keeps them.
 - What a builder paints (a split button's label and its actions, a menu entry, a command, a toast, a table's column,
   a shell's tab) carries its words as a `String` and its glyph as `IconData`: they are what type-ahead, search and a screen reader read, and your
   builder turns them into widgets.
@@ -369,7 +382,7 @@ way pops the page, and one let go short of it settles back. A look's example cop
 An app that builds its own routes, or a router's page list, takes `RawPage` (`RawPageRoute` for `Navigator.push`), as a
 Material app takes `MaterialPage`: given the look's bare builder, it adds iOS's swipe back once, on iOS only, and fades
 under Reduce Motion. `RawBottomSheetPage` puts a `RawBottomSheetRoute` in the same page list. A screen's bar reads
-where the screen stands from `RoutePresentation.of(context)`, a root, a pushed page or a sheet, and the words its back
+where the screen stands from `RawRoutePresentation.of(context)`, a root, a pushed page or a sheet, and the words its back
 or close control says from `dismissLabel(context)`, in the app's language.
 
 ## Haptics
@@ -652,7 +665,7 @@ class InkFormColumn extends StatelessWidget {
 
 A look declares the floors its controls stand at once, as a theme does: `RawTapTargetScope` holds
 `RawTapTargets` (40 by 40 for a finger, 24 by 24 for a pointer, unless the look says otherwise), and
-`TapTargetPadding` lays a control out at the floor, as Material's padded tap target size does: its face keeps its
+`RawTapTargetPadding` lays a control out at the floor, as Material's padded tap target size does: its face keeps its
 size, aligned where you say (centred by default), and the room round it takes the taps and is what a screen reader
 outlines and Flutter's tap-target guideline measures, so the hit area, the semantics and the layout agree. Whether a finger or a pointer
 reaches the controls is `RawInput`, by platform unless the look decides. `RawDensity` tightens a control's
@@ -724,15 +737,19 @@ parameter's documentation says what the behaviour does given none (most make the
 - `package:ui_core/ui_core.dart`: the behaviours, motion, the words, a part's style (`RawStyle`), the shapes a look opens (`RawShapeScheme`, `RawCornerBorder`, `RawShapeLimits`), `RawCapCenter`, which centres a label
   by its capitals, `RawKeylineRegion`, which marks a card's keylines, and `RawKeylineFace`,
   which marks a face its pixels cannot show.
-- `package:ui_core/host.dart`: the scaffold contract the look packages share, for design-system authors. It is
-  not meant for apps.
+- `package:ui_core/host.dart`: the scaffold contract the look packages share (a look's tabs, insets, page
+  presentation and preview frame), for design-system authors. An app reaches it through a look's host library.
 - `package:ui_core/inventory.dart`: the checklist of components an ordinary app expects from a design system, and
-  `RawInventoryGallery`, which lists a design system's answers to it. A design system's own tests and example
-  use it; an app does not.
+  `RawInventoryGallery`, which lists a design system's answers to it. A look's package builds its inventory and
+  gallery on it and re-exports them; an app imports it only to show a look's gallery.
 - The checks are `package:ui_core_test/ui_core_test.dart`, a package of their own.
 
 ## Requirements and versions
 
 ui_core needs Flutter 3.47 or later (Dart 3.13), and depends on Flutter alone.
 
-Consult the CHANGELOG for migration instructions between minor releases. The main library is the supported API for apps. `host.dart` and `inventory.dart` are intended for design-system authors and may change in a patch release.
+All three libraries follow semantic versioning together. Until 1.0.0 a minor release (0.x.0) may break, and its
+CHANGELOG says how to move, under "Moving from"; `dart fix --apply` makes each rename (`lib/fix_data.yaml`, kept
+through 1.x). From 1.0.0 a breaking change waits for the next major: a name renamed in a minor keeps its old name,
+deprecated, until then, and `dart fix` moves it. A patch never changes the API. Raising the Flutter floor is a minor
+release, never a patch, with a CHANGELOG line.

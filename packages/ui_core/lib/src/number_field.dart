@@ -11,9 +11,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'form_field.dart' show RawInputDecorator;
 import 'internal/decimal.dart' as decimal;
 import 'internal/field_words.dart';
 import 'localizations.dart';
+import 'tap_target.dart' show RawTapTargetPadding;
 
 /// The field, as [RawNumberField.fieldBuilder] gets it: wire
 /// [controller], [focusNode], [keyboardType], [inputFormatters] and
@@ -81,7 +83,7 @@ typedef RawNumberFieldBuilder = Widget Function(
 );
 
 /// Paints a step button: a look gives it a finger's floor
-/// ([TapTargetPadding]).
+/// ([RawTapTargetPadding]).
 typedef RawNumberFieldButtonBuilder = Widget Function(
   BuildContext context,
   RawNumberFieldButtonDetails details,

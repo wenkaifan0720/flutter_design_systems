@@ -31,7 +31,7 @@ import 'shapes.dart';
 /// | [iconSize] | an icon's size |
 ///
 /// Each part's doc says which slots it reads. A look names this class as its
-/// own (`typedef ComicStyle = RawStyle;`), so every look's parts take the
+/// own (`typedef LookStyle = RawStyle;`), so every look's parts take the
 /// same style, read the same way.
 ///
 /// ```dart
@@ -49,7 +49,7 @@ import 'shapes.dart';
 /// alias for a subclass under the same name, which keeps every call that
 /// builds one compiling and passes where a [RawStyle] is read:
 ///
-/// `class NeumorphicStyle extends RawStyle { const NeumorphicStyle({super.fill, …, this.depth}); final WidgetStateProperty<double?>? depth; }`
+/// `class LookStyle extends RawStyle { const LookStyle({super.fill, …, this.depth}); final WidgetStateProperty<double?>? depth; }`
 ///
 /// It then overrides [copyWith], [merge], [lerp] (as a static of its own),
 /// `==`, [hashCode] and [debugFillProperties] for the new slot, and reads it

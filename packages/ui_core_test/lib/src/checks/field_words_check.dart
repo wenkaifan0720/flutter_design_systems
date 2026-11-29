@@ -25,12 +25,12 @@ part of '../alignment.dart';
 /// them on its control's node; what a look draws of them it leaves out of
 /// the tree (its parts' `helper` and `error`, or an [ExcludeSemantics]). It
 /// reads the semantics tree, which a widget test has unless it turns it off
-/// ([WidgetTester.ensureSemantics] turns it on). A test pumps a field
+/// (`tester.ensureSemantics()` turns it on). A test pumps a field
 /// showing its help, or its error, then:
 ///
 /// ```dart
 /// const DesignFieldWordsCheck(
-///   look: 'Comic',
+///   look: 'Mine',
 ///   words: ['We never share it', 'Enter a valid email'],
 /// ).check(tester.element(find.byType(SignUpForm))).verify();
 /// ```

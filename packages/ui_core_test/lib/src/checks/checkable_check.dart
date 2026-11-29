@@ -17,11 +17,11 @@ part of '../alignment.dart';
 ///   state`.
 ///
 /// It reads the semantics tree, which a widget test has unless it turns it
-/// off ([WidgetTester.ensureSemantics] turns it on). A test pumps a screen,
+/// off (`tester.ensureSemantics()` turns it on). A test pumps a screen,
 /// then:
 ///
 /// ```dart
-/// const DesignCheckableCheck(look: 'Comic')
+/// const DesignCheckableCheck(look: 'Mine')
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```

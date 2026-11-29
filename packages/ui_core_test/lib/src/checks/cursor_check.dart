@@ -29,7 +29,7 @@ part of '../alignment.dart';
 /// then:
 ///
 /// ```dart
-/// const DesignCursorCheck(look: 'Comic')
+/// const DesignCursorCheck(look: 'Mine')
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```

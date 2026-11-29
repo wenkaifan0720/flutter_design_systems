@@ -1,5 +1,5 @@
 // The cases of Flutter's two RadioGroup fixes, each with a
-// RadioGroupKeyboardFix inserted inside the RadioGroup (see `fixed`) and
+// RawRadioGroupTraversal inserted inside the RadioGroup (see `fixed`) and
 // nothing else changed: flutter/flutter#197073's (the Tab stop, "Radio group
 // Tab stop" and the RadioListTile case) and the right-to-left branch
 // 4b0bb03252's ("Radio group arrow keys" and the Radio case). Once a fix is in
@@ -21,7 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
 /// [child] with the fix, as a look's group holds its radios.
-Widget fixed<T>(Widget child) => RadioGroupKeyboardFix<T>(child: child);
+Widget fixed<T>(Widget child) => RawRadioGroupTraversal<T>(child: child);
 
 class TestRadioGroup<T> extends StatefulWidget {
   const TestRadioGroup({super.key, required this.child});

@@ -28,7 +28,7 @@ part of '../alignment.dart';
 /// opens a list, then:
 ///
 /// ```dart
-/// const DesignListSideCheck(look: 'Comic')
+/// const DesignListSideCheck(look: 'Mine')
 ///     .check(tester.element(find.byType(TaskForm)))
 ///     .verify();
 /// ```

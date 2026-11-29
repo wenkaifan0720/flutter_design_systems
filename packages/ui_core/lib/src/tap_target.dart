@@ -34,7 +34,7 @@ enum RawInput {
 ///
 /// A look may raise either (Apple's 44 or Android's 48 for a finger, 44
 /// for a pointer that a look keeps roomy) and declares its floors with a
-/// [RawTapTargetScope] round the app, in its theme; [TapTargetPadding]
+/// [RawTapTargetScope] round the app, in its theme; [RawTapTargetPadding]
 /// lays a control out at the floor, and `DesignTapTargetCheck` holds every
 /// screen to it. Density never moves the floor: a compact face stands in
 /// the same target, with more room round it.
@@ -48,7 +48,7 @@ enum RawInput {
 ///
 /// See also:
 ///
-///  * [TapTargetPadding], which lays a control out at the floor.
+///  * [RawTapTargetPadding], which lays a control out at the floor.
 ///  * [RawDensity], which tightens a control's face, never its target.
 @immutable
 class RawTapTargets with Diagnosticable {
@@ -191,7 +191,7 @@ class RawTapTargetScope extends InheritedTheme {
 /// nothing stood round it; the target grows round it as far as they let.
 ///
 /// ```dart
-/// TapTargetPadding(
+/// RawTapTargetPadding(
 ///   child: RawButton(onPressed: onPressed, builder: face),
 /// )
 /// ```
@@ -199,7 +199,7 @@ class RawTapTargetScope extends InheritedTheme {
 /// A face on the column's start edge:
 ///
 /// ```dart
-/// TapTargetPadding(
+/// RawTapTargetPadding(
 ///   alignment: AlignmentDirectional.centerStart,
 ///   child: RawButton(onPressed: onPressed, builder: face),
 /// )
@@ -209,9 +209,9 @@ class RawTapTargetScope extends InheritedTheme {
 ///
 ///  * [RawTapTargets], the floors a look declares.
 ///  * `DesignTapTargetCheck`, which holds a screen to them.
-class TapTargetPadding extends SingleChildRenderObjectWidget {
+class RawTapTargetPadding extends SingleChildRenderObjectWidget {
   /// Lays [child] out at least [minSize], placed by [alignment].
-  const TapTargetPadding({
+  const RawTapTargetPadding({
     super.key,
     this.minSize,
     this.alignment = AlignmentDirectional.center,
@@ -268,7 +268,7 @@ class TapTargetPadding extends SingleChildRenderObjectWidget {
   }
 }
 
-/// [TapTargetPadding]'s render object: its child laid out as given, itself at
+/// [RawTapTargetPadding]'s render object: its child laid out as given, itself at
 /// least [minSize], the child placed by [alignment], a hit anywhere in it
 /// sent to the child's centre.
 class RenderTapTargetPadding extends RenderShiftedBox {

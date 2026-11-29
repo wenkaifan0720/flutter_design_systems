@@ -12,7 +12,8 @@ import 'package:ui_core/ui_core.dart';
 
 import 'doc_examples.dart';
 
-/// The screen [DesignKeylineCheck]'s example checks.
+/// The screen [DesignTooltipNodeCheck]'s and [DesignOverflowCheck]'s examples
+/// check.
 class SettingsScreen extends StatelessWidget {
   /// A screen.
   const SettingsScreen({super.key});
@@ -22,12 +23,12 @@ class SettingsScreen extends StatelessWidget {
 }
 
 /// The theme [DesignContrastCheck.sweep]'s example builds.
-class GiltThemeData {
+class MyThemeData {
   /// The look's own palette.
-  const GiltThemeData({required this.brightness, this.accent, this.paper});
+  const MyThemeData({required this.brightness, this.accent, this.paper});
 
   /// A named palette.
-  const GiltThemeData.from({
+  const MyThemeData.from({
     required Color this.accent,
     this.paper,
     required this.brightness,
@@ -44,12 +45,12 @@ class GiltThemeData {
 }
 
 /// The app [DesignContrastCheck.sweep]'s example pumps.
-class GiltApp extends StatelessWidget {
+class MyApp extends StatelessWidget {
   /// An app showing [home] in [theme].
-  const GiltApp({super.key, required this.theme, required this.home});
+  const MyApp({super.key, required this.theme, required this.home});
 
   /// Its theme.
-  final GiltThemeData theme;
+  final MyThemeData theme;
 
   /// Its screen.
   final Widget home;
@@ -89,10 +90,10 @@ class TaskList extends StatelessWidget {
 /// their own tests' shapes (tooltip_node_check_test.dart and
 /// list_side_check_test.dart).
 void _nodeAndSideChecks(WidgetTester tester) {
-  const DesignTooltipNodeCheck(look: 'Comic')
+  const DesignTooltipNodeCheck(look: 'Mine')
       .check(tester.element(find.byType(SettingsScreen)))
       .verify();
-  const DesignListSideCheck(look: 'Comic')
+  const DesignListSideCheck(look: 'Mine')
       .check(tester.element(find.byType(TaskForm)))
       .verify();
 }
@@ -101,18 +102,18 @@ void _nodeAndSideChecks(WidgetTester tester) {
 /// [DesignDialogActionsCheck]'s and [DesignFieldWordsCheck]'s examples, run
 /// by checks_050_test.dart's shapes.
 void _checks050(WidgetTester tester) {
-  const DesignOverlayCheck(look: 'Comic')
+  const DesignOverlayCheck(look: 'Mine')
       .check(tester.element(find.byType(TaskForm)))
       .verify();
-  const DesignOverflowCheck(look: 'Comic')
+  const DesignOverflowCheck(look: 'Mine')
       .check(tester.element(find.byType(SettingsScreen)))
       .verify();
   const DesignDialogActionsCheck(
-    look: 'Comic',
+    look: 'Mine',
     actions: ['Cancel', 'Discard', 'Save changes'],
   ).check(tester.element(find.byType(TaskForm))).verify();
   const DesignFieldWordsCheck(
-    look: 'Comic',
+    look: 'Mine',
     words: ['We never share it', 'Enter a valid email'],
   ).check(tester.element(find.byType(SignUpForm))).verify();
 }
@@ -127,7 +128,7 @@ class App extends StatelessWidget {
 }
 
 /// The look's status tones [DesignToneCheck]'s example reads.
-abstract final class ApplianceTones {
+abstract final class MyTones {
   /// The tones of [palette] in [brightness].
   static Map<String, Color> of(String palette, Brightness brightness) => {
     'signal': const Color(0xFFEE6A26),
@@ -138,60 +139,32 @@ abstract final class ApplianceTones {
 /// [DesignControlNodesCheck]'s and [DesignNavigationCheck]'s examples, run by
 /// node_check_test.dart's shapes.
 void _nodeChecks(WidgetTester tester) {
-  const DesignControlNodesCheck(look: 'Comic')
+  const DesignControlNodesCheck(look: 'Mine')
       .check(tester.element(find.byType(SettingsScreen)))
       .verify();
-  const DesignNavigationCheck(look: 'Comic')
+  const DesignNavigationCheck(look: 'Mine')
       .check(tester.element(find.byType(App)), destinations: ['Home', 'Mail'])
       .verify();
 }
 
-/// The examples of the checks that read a package's texts and colours, run
-/// by package_check_test.dart's shapes: each a test of a look's own.
-void _packageChecks() {
-  const DesignToneCheck(look: 'Appliance').check([
+/// [DesignToneCheck]'s example, run by tone_check_test.dart's shapes: a test
+/// of a look's own.
+void _toneCheck() {
+  const DesignToneCheck(look: 'Mine').check([
     for (final palette in ['warm', 'mint'])
       for (final brightness in Brightness.values)
         DesignToneSet(
           palette: palette,
           brightness: brightness,
-          tones: ApplianceTones.of(palette, brightness),
+          tones: MyTones.of(palette, brightness),
         ),
   ]).verify();
-  test('the docs speak to the people who use the package', () {
-    const DesignDocsCheck(look: 'Frosted').check({
-      for (final f in Directory('lib').listSync(recursive: true))
-        if (f is File && f.path.endsWith('.dart')) f.path: f.readAsStringSync(),
-    }).verify();
-  });
-  test('the README works as an adopter follows it', () async {
-    const check = DesignReadmeCheck(look: 'Frosted');
-    final readme = File('README.md').readAsStringSync();
-    final pubspec = File('pubspec.yaml').readAsStringSync();
-    check.check(readme, pubspec: pubspec).verify();
-    final dir = Directory('test/readme_blocks')..createSync();
-    addTearDown(() => dir.deleteSync(recursive: true));
-    for (final MapEntry(:key, :value) in check.libraries(readme).entries) {
-      File('${dir.path}/$key').writeAsStringSync(value);
-    }
-    final analysis = await Process.run('dart', ['analyze', dir.path]);
-    check.analysis('${analysis.stdout}').verify();
-  });
-  test('the example resolves from pub.dev alone', () {
-    const DesignExampleDepsCheck(look: 'Keycap')
-        .check(
-          File('example/pubspec.yaml').readAsStringSync(),
-          package: 'keycap_ui',
-          unpublished: {'ui_core_review'},
-        )
-        .verify();
-  });
 }
 
 /// [DesignFieldNodesCheck]'s example: it types, so field_nodes_check_test.dart
 /// runs it in its shape.
 Future<void> _fieldNodesCheck(WidgetTester tester) async {
-  const check = DesignFieldNodesCheck(look: 'Comic');
+  const check = DesignFieldNodesCheck(look: 'Mine');
   final empty = check.read(tester.element(find.byType(TaskList)));
   await tester.enterText(find.byType(EditableText), 'p');
   await tester.pump();
@@ -201,7 +174,7 @@ Future<void> _fieldNodesCheck(WidgetTester tester) async {
 /// [DesignLabelCheck]'s example: it takes a tester, so it is compiled
 /// here and run by label_check_test.dart.
 Future<void> _labelCheck(WidgetTester tester) async {
-  final report = await const DesignLabelCheck(look: 'Comic').check(
+  final report = await const DesignLabelCheck(look: 'Mine').check(
     tester.element(find.byType(SettingsScreen)),
     runAsync: tester.runAsync,
   );
@@ -211,7 +184,7 @@ Future<void> _labelCheck(WidgetTester tester) async {
 /// [DesignContrastCheck]'s examples: they take a tester, so they are
 /// compiled here and run by contrast_check_test.dart's shapes.
 Future<void> _contrastCheck(WidgetTester tester) async {
-  final report = await const DesignContrastCheck(look: 'Gilt').check(
+  final report = await const DesignContrastCheck(look: 'Mine').check(
     tester.element(find.byType(SettingsScreen)),
     runAsync: tester.runAsync,
   );
@@ -220,18 +193,18 @@ Future<void> _contrastCheck(WidgetTester tester) async {
 
 /// [DesignContrastCheck.sweep]'s example.
 Future<void> _contrastSweep(WidgetTester tester) async {
-  final report = await const DesignContrastCheck(look: 'Gilt').sweep(
+  final report = await const DesignContrastCheck(look: 'Mine').sweep(
     show: (palette, brightness) async {
       // The look's own colour API takes the palette.
       final theme = palette == null
-          ? GiltThemeData(brightness: brightness)
-          : GiltThemeData.from(
+          ? MyThemeData(brightness: brightness)
+          : MyThemeData.from(
               accent: palette.accent,
               paper: palette.neutral,
               brightness: brightness,
             );
       await tester.pumpWidget(
-        GiltApp(theme: theme, home: const SettingsScreen()),
+        MyApp(theme: theme, home: const SettingsScreen()),
       );
       await tester.pumpAndSettle();
     },
@@ -244,7 +217,7 @@ Future<void> _contrastSweep(WidgetTester tester) async {
 /// [DesignFaceInsetCheck]'s example: it takes a tester, so it is compiled
 /// here and run by face_inset_check_test.dart's shape.
 Future<void> _faceInsetCheck(WidgetTester tester) async {
-  final report = await const DesignFaceInsetCheck(look: 'Comic').check(
+  final report = await const DesignFaceInsetCheck(look: 'Mine').check(
     tester.element(find.byType(SettingsScreen)),
     runAsync: tester.runAsync,
   );
@@ -254,10 +227,10 @@ Future<void> _faceInsetCheck(WidgetTester tester) async {
 /// [DesignWordBreakCheck]'s and [DesignClipCheck]'s examples, run by
 /// fit_check_test.dart's shape.
 void _fitChecks(WidgetTester tester) {
-  const DesignWordBreakCheck(look: 'Comic')
+  const DesignWordBreakCheck(look: 'Mine')
       .check(tester.element(find.byType(SettingsScreen)))
       .verify();
-  const DesignClipCheck(look: 'Comic')
+  const DesignClipCheck(look: 'Mine')
       .check(tester.element(find.byType(SettingsScreen)))
       .verify();
 }
@@ -267,23 +240,23 @@ void _fitChecks(WidgetTester tester) {
 /// [DesignShadowClipCheck]'s examples, run by their own tests' shapes
 /// (cursor_check_test.dart and its neighbours).
 Future<void> _screenChecks(WidgetTester tester) async {
-  const DesignCursorCheck(look: 'Comic')
+  const DesignCursorCheck(look: 'Mine')
       .check(tester.element(find.byType(SettingsScreen)))
       .verify();
-  const DesignFieldSemanticsCheck(look: 'Comic')
+  const DesignFieldSemanticsCheck(look: 'Mine')
       .check(tester.element(find.byType(SettingsScreen)))
       .verify();
-  const DesignTapTargetCheck(look: 'Comic')
+  const DesignTapTargetCheck(look: 'Mine')
       .check(tester.element(find.byType(SettingsScreen)))
       .verify();
-  const DesignCheckableCheck(look: 'Comic')
+  const DesignCheckableCheck(look: 'Mine')
       .check(tester.element(find.byType(SettingsScreen)))
       .verify();
   const DesignTapTargetCheck(
-    look: 'Comic',
+    look: 'Mine',
     input: RawInput.pointer,
   ).check(tester.element(find.byType(SettingsScreen))).verify();
-  final report = await const DesignShadowClipCheck(look: 'Comic').check(
+  final report = await const DesignShadowClipCheck(look: 'Mine').check(
     tester.element(find.byType(SettingsScreen)),
     runAsync: tester.runAsync,
   );
@@ -293,7 +266,7 @@ Future<void> _screenChecks(WidgetTester tester) async {
 /// [DesignRadioGroupCheck]'s example: it takes the focusable before the
 /// group, so radio_group_check_test.dart runs it in its shape.
 Future<void> _radioGroupCheck(WidgetTester tester, FocusNode before) async {
-  final report = await const DesignRadioGroupCheck(look: 'Comic').check(
+  final report = await const DesignRadioGroupCheck(look: 'Mine').check(
     tester.element(find.byKey(const ValueKey('plan'))),
     before: before,
     sendKeyEvent: tester.sendKeyEvent,
@@ -308,7 +281,7 @@ Future<void> _labelDensities(
   WidgetTester tester,
   Map<String, DesignAlignmentTheme> densities,
 ) async {
-  final report = await const DesignLabelCheck(look: 'Comic').checkDensities(
+  final report = await const DesignLabelCheck(look: 'Mine').checkDensities(
     densities: densities,
     screen: (context) => const SettingsScreen(),
     pump: tester.pumpWidget,
@@ -344,7 +317,7 @@ const Set<String> _checksFiles = {
   'field_semantics_check.dart',
   'list_side_check.dart',
   'node_check.dart',
-  'package_check.dart',
+  'tone_check.dart',
   'overflow_check.dart',
   'overlay_check.dart',
   'radio_group_check.dart',
@@ -372,7 +345,7 @@ void main() {
     expect(_fieldNodesCheck, isNotNull);
     expect(_checks050, isNotNull);
     expect(_nodeChecks, isNotNull);
-    expect(_packageChecks, isNotNull);
+    expect(_toneCheck, isNotNull);
   });
 
   testDocExamples(

@@ -15,6 +15,7 @@ import 'package:flutter/widgets.dart';
 import 'internal/kept_clear.dart';
 import 'internal/panes.dart';
 import 'internal/roving_focus.dart';
+import 'list_detail.dart' show RawListDetail;
 import 'localizations.dart';
 import 'motion.dart';
 import 'pressable.dart';

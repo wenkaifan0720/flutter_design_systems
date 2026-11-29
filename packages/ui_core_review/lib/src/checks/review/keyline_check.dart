@@ -89,7 +89,7 @@ part of '../../review.dart';
 /// A test pumps a screen, then:
 ///
 /// ```dart
-/// final report = await const DesignKeylineCheck(look: 'Comic').check(
+/// final report = await const DesignKeylineCheck(look: 'Mine').check(
 ///   tester.element(find.byType(SettingsScreen)),
 ///   runAsync: tester.runAsync,
 /// );

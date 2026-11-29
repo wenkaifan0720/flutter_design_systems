@@ -46,7 +46,7 @@ part of '../alignment.dart';
 /// A test passes its tester's `runAsync`:
 ///
 /// ```dart
-/// final report = await const DesignContrastCheck(look: 'Gilt').check(
+/// final report = await const DesignContrastCheck(look: 'Mine').check(
 ///   tester.element(find.byType(SettingsScreen)),
 ///   runAsync: tester.runAsync,
 /// );
@@ -187,18 +187,18 @@ class DesignContrastCheck {
   /// and brightness.
   ///
   /// ```dart
-  /// final report = await const DesignContrastCheck(look: 'Gilt').sweep(
+  /// final report = await const DesignContrastCheck(look: 'Mine').sweep(
   ///   show: (palette, brightness) async {
   ///     // The look's own colour API takes the palette.
   ///     final theme = palette == null
-  ///         ? GiltThemeData(brightness: brightness)
-  ///         : GiltThemeData.from(
+  ///         ? MyThemeData(brightness: brightness)
+  ///         : MyThemeData.from(
   ///             accent: palette.accent,
   ///             paper: palette.neutral,
   ///             brightness: brightness,
   ///           );
   ///     await tester.pumpWidget(
-  ///       GiltApp(theme: theme, home: const SettingsScreen()),
+  ///       MyApp(theme: theme, home: const SettingsScreen()),
   ///     );
   ///     await tester.pumpAndSettle();
   ///   },

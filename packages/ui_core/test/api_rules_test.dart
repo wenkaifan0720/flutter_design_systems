@@ -233,8 +233,8 @@ void main() {
               RawSplitAction(label: 'Save a copy', onPressed: () => saved++),
               const RawSplitAction(label: 'Save as', onPressed: null),
             ],
-            buttonBuilder: (context, part, states, open) =>
-                Text(part == RawSplitPart.main ? 'Save' : 'More'),
+            buttonBuilder: (context, details) =>
+                Text(details.part == RawSplitPart.main ? 'Save' : 'More'),
             itemBuilder: (context, action, states) => Text(
               '${action.label}${states.contains(WidgetState.disabled) ? ' (off)' : ''}',
             ),

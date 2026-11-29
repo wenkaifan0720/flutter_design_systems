@@ -298,7 +298,7 @@ class RawAccentFill with Diagnosticable {
 }
 
 /// The neutral tones of a tinted ground: any tone in the hue of a named
-/// [neutral] (a cream, a sand, a cool white), from 0 (black) to 100 (white).
+/// `neutral` (a cream, a sand, a cool white), from 0 (black) to 100 (white).
 ///
 /// At the light end (tone 60 up) a tone keeps the neutral's own chroma;
 /// at the dark end (tone 40 down) its chroma is at most [darkChroma]

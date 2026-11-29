@@ -19,6 +19,7 @@ import 'internal/announce.dart';
 import 'internal/dates.dart';
 import 'internal/segments.dart';
 import 'localizations.dart';
+import 'tap_target.dart' show RawTapTargetPadding;
 
 /// A time of day with no date: an hour (0–23), a minute and a second.
 ///
@@ -146,7 +147,7 @@ class RawDateSegmentDetails {
 }
 
 /// Paints one segment of a date or time field. A segment is a tap target:
-/// a look gives its face the floor ([TapTargetPadding]).
+/// a look gives its face the floor ([RawTapTargetPadding]).
 typedef RawDateSegmentBuilder = Widget Function(
   BuildContext context,
   RawDateSegmentDetails details,

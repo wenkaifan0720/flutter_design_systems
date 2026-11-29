@@ -39,8 +39,8 @@ Route<void> _pushed(BuildContext context, Widget page) =>
 Route<void> _sheet(BuildContext context, Widget page) =>
     ModalBottomSheetRoute<void>(
       isScrollControlled: false,
-      builder: (_) => RoutePresentationScope(
-        presentation: RoutePresentation.sheet,
+      builder: (_) => RawRoutePresentationScope(
+        presentation: RawRoutePresentation.sheet,
         child: SizedBox(height: 300, child: page),
       ),
     );
@@ -247,8 +247,8 @@ void main() {
       final page = find.text('Detail');
       expect(page, findsOneWidget);
       expect(
-        RoutePresentation.of(tester.element(page)),
-        RoutePresentation.pushed,
+        RawRoutePresentation.of(tester.element(page)),
+        RawRoutePresentation.pushed,
       );
 
       // The exit still renders as it does live, and tapping it is a no-op.
@@ -291,8 +291,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Detail'), findsOneWidget);
       expect(
-        RoutePresentation.of(tester.element(find.text('Detail'))),
-        RoutePresentation.sheet,
+        RawRoutePresentation.of(tester.element(find.text('Detail'))),
+        RawRoutePresentation.sheet,
       );
 
       await tester.tap(find.text('Exit'));
@@ -327,8 +327,8 @@ void main() {
       expect(find.text('Edited'), findsOneWidget);
       expect(find.text('Detail'), findsNothing);
       expect(
-        RoutePresentation.of(tester.element(find.text('Edited'))),
-        RoutePresentation.pushed,
+        RawRoutePresentation.of(tester.element(find.text('Edited'))),
+        RawRoutePresentation.pushed,
       );
     });
 

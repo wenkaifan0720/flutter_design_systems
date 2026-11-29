@@ -855,7 +855,7 @@ void main() {
                 onTap: () {},
                 selected: label == 'Posts',
                 role: SemanticsRole.tab,
-                child: TapTargetPadding(
+                child: RawTapTargetPadding(
                   minSize: const Size(66, 48),
                   child: SizedBox(
                     width: 56,

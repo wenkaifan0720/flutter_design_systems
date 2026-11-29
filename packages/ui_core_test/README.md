@@ -9,7 +9,7 @@ A design system's tests take it as a dev dependency, as an app takes `flutter_te
 
 ```yaml
 dev_dependencies:
-  ui_core_test: ^0.6.3
+  ui_core_test: ^0.7.0
 ```
 
 ```dart
@@ -134,31 +134,51 @@ them, a test loads every font family in the package's FontManifest.json and lets
 check's documentation shows how); text drawn in the test's own font fails the label check once, with that reason, and
 a screen repainted since its last frame stops a check with that reason.
 
-## A package's colours and texts
+## A package's colours
 
-Four checks read what a test gives them, not a screen:
+One check reads what a test gives it, not a screen:
 
 - `DesignToneCheck`: a look's status tones (info, success, warning, danger and its own) stand apart in each palette,
   by day and by night: at least 24 apart in Material's HCT colour space, tone and chroma along the hue read as one
   line (Material's error red and an orange stand about 25 apart; two greens of one lightness, under 24).
-- `DesignDocsCheck`: the package's docs carry none of the words of the design its look was drawn from (a style
-  sheet's class such as `.set-row`, "DERIVED", "the source's", "decision 14"), and each public type opens with a
-  plain sentence.
-- `DesignReadmeCheck`: the README's install line takes the package's version; its Dart blocks import only what the
-  install lines add (not Flutter's own `material.dart`, which Flutter deprecates for `material_ui`); and each block
-  compiles: `libraries` gives each block as a library for the test to analyse on the latest stable Flutter, with what
-  a reader following the README has (the libraries its blocks import, never one guessed from a package's name, and
-  the blocks before it), and `analysis` reads the analyser's errors and deprecations.
-- `DesignExampleDepsCheck`: `example/pubspec.yaml` resolves from pub.dev alone: no dependency by path (the package's
-  own aside) or git, no override, and none that pub.dev does not serve.
 
-Each check's documentation shows the test that reads the files (`dart:io` stays in the test: the checks take the
-texts).
+Its documentation shows the test that lists the tones from the look's theme.
 
-## Versions
+## Names
 
-Version 0.6.3 supports ui_core ^0.8.6 and requires Flutter 3.47 or later (Dart 3.13). 0.1.x's layout
-review (the alignment matrix, the keyline, row, width, spacing and field-parts checks) holds a look's own grid and
-taste, and is no longer published.
+Every check is named `Design…Check`, and the report it returns is a `DesignAlignmentReport`. The names stayed when
+ui_core's widgets took `Raw` (0.6.0): a check is named for what it reads in a design, not for a widget.
+
+## Versions and what counts as breaking
+
+Version 0.7.0 takes ui_core ^0.9.0 and requires Flutter 3.47 or later (Dart 3.13), no newer
+Flutter than the ui_core it takes.
+
+ui_core_test follows semantic versioning, and for a checks package what a check counts as a fault is part of its API: a
+design whose tests pass on one version passes on every later version on the same line. pub's caret reads a line as a
+major from 1.0.0 on (^1.2.0 takes 1.x), and as a minor before it (^0.7.0 takes 0.7.x only), so before 1.0.0 a breaking
+change takes a new minor and every other change a patch.
+
+- **Breaking** (a new major; before 1.0.0, a new minor):
+  - a check that fails a design it passed before: a new rule on by default, a stricter threshold, a kind of control it
+    did not read before, an advisory that becomes a fault;
+  - a check, a member or a parameter removed or renamed, or a parameter's default changed;
+  - a change to the shape of `DesignAlignmentReport` or to what `verify` throws on;
+  - a ui_core constraint that leaves out a ui_core line it took.
+- **Minor** (before 1.0.0, a patch):
+  - a new check, guideline or parameter;
+  - a new or stricter rule behind an opt-in that is off by default, or reported in `advisories`, which `verify` does not
+    fail. The rule becomes the default only in the next major, and the CHANGELOG says so when it lands.
+- **Patch**: a check that stops failing a design it failed wrongly (a false fault), clearer messages, docs.
+
+A report's lines are written for people: their wording may change in a minor or a patch, so a test that matches a
+problem's exact words may need its words updated. What `verify` passes and fails does not change within a line.
+
+From 1.0.0 on, a ui_core minor needs no ui_core_test release: the caret takes it.
+
+0.1.x's layout review (the alignment matrix, the keyline, row, width, spacing and field-parts checks) holds a look's own
+grid and taste, and 0.6.x's package checks (`DesignDocsCheck`, `DesignReadmeCheck`, `DesignExampleDepsCheck`) held a
+package to the release rules of the repository ui_core_test comes from. Neither is what is wrong in any design, and neither
+is published any more.
 
 See the CHANGELOG for changes to measurements and migration instructions.

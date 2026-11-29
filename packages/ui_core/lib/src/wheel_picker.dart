@@ -19,8 +19,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'focus_shown.dart';
 import 'haptics.dart';
-import 'internal/focus_visible.dart';
 import 'motion.dart';
 
 /// One column of a [RawPicker]: its rows, their names and which of
@@ -789,7 +789,7 @@ class _RawWheelPickerState extends State<RawPicker> {
           enabled: enabled,
           focusNode: _nodes[c],
           autofocus: widget.autofocus && c == 0,
-          onFocusChange: _focus[c].focused,
+          onFocusChange: _focus[c].onFocusChange,
           // A mouse turns a wheel by dragging it: it grabs, and grabbing
           // while it turns.
           mouseCursor: !enabled

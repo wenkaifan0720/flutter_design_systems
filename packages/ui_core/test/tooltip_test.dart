@@ -9,7 +9,7 @@ import 'behaviour_harness.dart';
 const _tip = ValueKey('tip');
 
 void main() {
-  group('RawTooltipFocusFix', () {
+  group('RawTooltipFocusTrigger', () {
     late FocusNode before;
     late FocusNode save;
     late FocusNode after;
@@ -46,7 +46,7 @@ void main() {
                 semanticsTooltip: 'Save the report',
                 tooltipBuilder: (context, animation) =>
                     const Text('Save the report', key: _tip),
-                child: fix ? RawTooltipFocusFix(child: control) : control,
+                child: fix ? RawTooltipFocusTrigger(child: control) : control,
               ),
               focusable(after, 'After'),
             ],
@@ -128,7 +128,7 @@ void main() {
       Widget tipped(FocusNode node, String label, String tip) => RawTooltip(
         semanticsTooltip: tip,
         tooltipBuilder: (context, animation) => Text(tip, key: ValueKey(tip)),
-        child: RawTooltipFocusFix(child: focusable(node, label)),
+        child: RawTooltipFocusTrigger(child: focusable(node, label)),
       );
       return harness(
         Center(

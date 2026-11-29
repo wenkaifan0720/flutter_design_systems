@@ -14,11 +14,11 @@ part of '../alignment.dart';
 /// passes.
 ///
 /// It reads the semantics tree, which a widget test has unless it turns it
-/// off ([WidgetTester.ensureSemantics] turns it on), and no pixels. A test
+/// off (`tester.ensureSemantics()` turns it on), and no pixels. A test
 /// pumps a screen, then:
 ///
 /// ```dart
-/// const DesignTextFieldNameCheck(look: 'Comic')
+/// const DesignTextFieldNameCheck(look: 'Mine')
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```

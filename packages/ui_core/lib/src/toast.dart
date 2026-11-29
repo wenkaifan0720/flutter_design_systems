@@ -1311,6 +1311,7 @@ EdgeInsets _keptBands(
   return EdgeInsets.fromLTRB(left, top, right, bottom);
 }
 
+@immutable
 class _ToastId {
   const _ToastId(this.n);
 

@@ -1,23 +1,27 @@
-/// Flutter's [RadioGroup] with its two keyboard faults fixed as Flutter's own
-/// fixes fix them, until a Flutter release that ui_core needs has them.
+/// How the keys move through a [RadioGroup]: one Tab stop for the group, and
+/// Left and Right in the radios' reading direction.
 library;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// Fixes the keys of the [RadioGroup] round it as Flutter's own fixes do,
-/// until a Flutter release that ui_core needs has them:
+/// Moves the keys through the [RadioGroup] round it as a radio group's keys
+/// move, in any reading direction:
 ///
 /// - **One Tab stop when the chosen radio can't take focus** (it is turned
 ///   off, say). Tab and Shift+Tab stop on the first radio in reading order
-///   that Tab can reach. Flutter's group lets Tab pass over every radio.
+///   that Tab can reach. Flutter's own group lets Tab pass over every radio
+///   (flutter/flutter#197072).
 /// - **Left and Right follow the radios' text direction.** When every radio
 ///   that can be chosen is in right-to-left text, Left chooses the next radio
 ///   in reading order and Right the previous one, so in a right-to-left row
 ///   each chooses the radio on its side. If the radios' text directions
 ///   differ, Left and Right keep their left-to-right mapping. Down chooses
 ///   the next radio and Up the previous one, in either direction. Flutter's
-///   group maps Left and Right as in left-to-right text, always.
+///   own group maps Left and Right as in left-to-right text, always.
+///
+/// Where a Flutter release already does one of these, this widget does it
+/// the same way, so a group keeps one behaviour on every supported Flutter.
 ///
 /// Put it inside the [RadioGroup] as the group's child, round the radios: a
 /// look's radio is a [RawRadio] given `RadioGroup.maybeOf<T>(context)` as its
@@ -66,21 +70,21 @@ import 'package:flutter/widgets.dart';
 /// one that does nothing and turn each radio off (`enabled: false`).
 ///
 /// ```dart
-/// RadioGroup<String>(groupValue: chosen, onChanged: choose, child: RadioGroupKeyboardFix<String>(child: Column(children: [dayRadio, weekRadio])))
+/// RadioGroup<String>(groupValue: chosen, onChanged: choose, child: RawRadioGroupTraversal<String>(child: Column(children: [dayRadio, weekRadio])))
 /// ```
-class RadioGroupKeyboardFix<T> extends StatefulWidget {
-  /// Fixes the keys of the radios in [child].
-  const RadioGroupKeyboardFix({super.key, required this.child});
+class RawRadioGroupTraversal<T> extends StatefulWidget {
+  /// Moves the keys through the radios in [child].
+  const RawRadioGroupTraversal({super.key, required this.child});
 
   /// The radios, laid out by the look.
   final Widget child;
 
   @override
-  State<RadioGroupKeyboardFix<T>> createState() =>
-      _RadioGroupKeyboardFixState<T>();
+  State<RawRadioGroupTraversal<T>> createState() =>
+      _RawRadioGroupTraversalState<T>();
 }
 
-class _RadioGroupKeyboardFixState<T> extends State<RadioGroupKeyboardFix<T>> {
+class _RawRadioGroupTraversalState<T> extends State<RawRadioGroupTraversal<T>> {
   RadioGroupRegistry<T>? _registry;
 
   late final _ArrowKeys<T> _arrowKeys = _ArrowKeys<T>(this);
@@ -118,7 +122,7 @@ class _RadioGroupKeyboardFixState<T> extends State<RadioGroupKeyboardFix<T>> {
     _registry = RadioGroup.maybeOf<T>(context);
     assert(
       _registry != null,
-      'A RadioGroupKeyboardFix<$T> goes inside a RadioGroup<$T>.',
+      'A RawRadioGroupTraversal<$T> goes inside a RadioGroup<$T>.',
     );
     return Shortcuts.manager(
       manager: _arrowKeys,
@@ -138,10 +142,10 @@ class _RadioGroupKeyboardFixState<T> extends State<RadioGroupKeyboardFix<T>> {
 // radios are this group's members, and RadioGroup's own policy finds none of
 // them among its own and keeps its order.
 //
-// Remove it, and the FocusTraversalGroup that holds it, when ui_core's
-// Flutter floor is a stable release with #197073. Its tests
-// (radio_group_keyboard_fix_test.dart, "Radio group Tab stop") are the pull
-// request's and pass without it there.
+// When ui_core's Flutter floor is a stable release with #197073, this policy
+// and the FocusTraversalGroup that holds it can go: RawRadioGroupTraversal
+// stays, mapping Left and Right. Its tests (radio_group_traversal_test.dart,
+// "Radio group Tab stop") are the pull request's and pass without it there.
 class _TabStopPolicy<T> extends ReadingOrderTraversalPolicy {
   _TabStopPolicy(this._radios, this._groupValue);
 
@@ -253,7 +257,7 @@ class _TabStopPolicy<T> extends ReadingOrderTraversalPolicy {
 //
 // Remove them, and the Shortcuts that holds them, when ui_core's Flutter
 // floor is a stable release with that fix. Their tests
-// (radio_group_keyboard_fix_test.dart, "Radio group arrow keys") are the
+// (radio_group_traversal_test.dart, "Radio group arrow keys") are the
 // branch's and pass without them there.
 class _ArrowKeys<T> extends ShortcutManager {
   _ArrowKeys(this._fix) {
@@ -273,7 +277,7 @@ class _ArrowKeys<T> extends ShortcutManager {
     };
   }
 
-  final _RadioGroupKeyboardFixState<T> _fix;
+  final _RawRadioGroupTraversalState<T> _fix;
 
   @override
   KeyEventResult handleKeypress(BuildContext context, KeyEvent event) {

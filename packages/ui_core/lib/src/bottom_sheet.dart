@@ -26,6 +26,7 @@ import 'internal/sheet_scroll.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'pressable.dart';
+import 'toast.dart' show RawToaster, RawToasterKeepClear;
 
 /// Builds a bottom sheet's panel from [details].
 typedef RawBottomSheetBuilder = Widget Function(

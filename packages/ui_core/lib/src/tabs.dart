@@ -19,7 +19,8 @@ import 'localizations.dart';
 import 'motion.dart';
 import 'pressable.dart';
 import 'roving_focus.dart';
-import 'semantics_proxy.dart';
+import 'internal/semantics_proxy.dart';
+import 'roving_focus_intent.dart' show RawRovingFocusIntent;
 import 'tap_target.dart';
 
 /// Which tab is selected, and where a swipe or a change has got to: Material's
@@ -204,7 +205,7 @@ class RawTabIndicatorDetails {
 
   /// The selected tab's face in the bar, moved and resized between tabs as
   /// the selection moves; the indicator is laid out in it. A tab's face is
-  /// what a [TapTargetPadding] in it holds, when its target stands larger
+  /// what a [RawTapTargetPadding] in it holds, when its target stands larger
   /// than its face (the target the hit area, the face its own size in it);
   /// otherwise the whole tab.
   final Rect rect;
@@ -650,7 +651,7 @@ class _RawTabGroupTabState<T> extends State<RawTabGroupTab<T>> {
 /// [direction] vertical stacks them (a settings sidebar), each its own
 /// height. Across the bar every tab's face stands as tall as the tallest
 /// (as wide as the widest, in a column). A tab's face is the whole tab, or
-/// what a touch target ([TapTargetPadding]) in it holds when the target
+/// what a touch target ([RawTapTargetPadding]) in it holds when the target
 /// stands larger: the target is the tab's hit area, the face keeps its own
 /// size in it, and the indicator keeps to the face
 /// ([RawTabIndicatorDetails.rect]). A tab whose words grow where it

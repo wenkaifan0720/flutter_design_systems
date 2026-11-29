@@ -92,7 +92,7 @@ class TendFieldTrigger extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = TendTheme.of(context);
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: RawButton(
         onPressed: onPressed,
         semanticValue: value,
@@ -709,7 +709,7 @@ class TendMoreMenu extends StatelessWidget {
           ),
         );
       },
-      anchorBuilder: (context, anchor) => TapTargetPadding(
+      anchorBuilder: (context, anchor) => RawTapTargetPadding(
         child: RawButton(
           onPressed: anchor.toggle,
           semanticLabel: semanticLabel,

@@ -154,7 +154,7 @@ class DesignWidthLimit {
 /// the list open, and checks the list:
 ///
 /// ```dart
-/// const widths = DesignWidthCheck(look: 'Comic');
+/// const widths = DesignWidthCheck(look: 'Mine');
 /// (await widths.check(
 ///   tester.element(find.byType(SettingsScreen)),
 ///   runAsync: tester.runAsync,

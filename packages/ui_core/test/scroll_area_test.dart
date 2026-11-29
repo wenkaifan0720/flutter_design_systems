@@ -36,10 +36,10 @@ Widget _area(
             child: const ColoredBox(color: Color(0xFF808080)),
           );
         },
-        frameBuilder: (context, focused, area) => Container(
+        frameBuilder: (context, states, area) => Container(
           foregroundDecoration: BoxDecoration(
             border: Border.all(
-              color: focused
+              color: states.contains(WidgetState.focused)
                   ? const Color(0xFF0000FF)
                   : const Color(0x00000000),
             ),

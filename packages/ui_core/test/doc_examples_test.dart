@@ -12,8 +12,8 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:ui_core/host.dart';
 import 'package:ui_core/inventory.dart';
+import 'package:ui_core/host.dart';
 
 import 'behaviour_harness.dart';
 import 'doc_examples.dart';
@@ -47,6 +47,8 @@ final Map<String, DocExample> _examples = {
       ),
     );
   },
+  'ChromeGroundScope': (context) =>
+      const ChromeGroundScope(ground: ChromeGround.media, child: Text('Reel')),
   'DefaultRawWidgetsLocalizations': (context) =>
       const DefaultRawWidgetsLocalizations().carouselSlideLabel(0, 3),
   'RawPopover': (context) => RawPopover(
@@ -184,7 +186,7 @@ final Map<String, DocExample> _examples = {
         Column(children: [?parts.label, parts.control]),
     child: const Text('field'),
   ),
-  'RawForm': (context) => RawForm(onSubmit: () {}, child: const SizedBox()),
+  'RawForm': (context) => RawForm(onSubmitted: () {}, child: const SizedBox()),
   'RawFormField': (context) => RawFormField<String>(
     validator: (value) => (value ?? '').isEmpty ? 'Required' : null,
     builder: (field) => Text(field.errorText ?? ''),
@@ -198,7 +200,7 @@ final Map<String, DocExample> _examples = {
     );
   },
   'RawInventory': (context) => const RawInventory(
-    look: 'Comic',
+    look: 'Sample',
     entries: [
       RawInventoryEntry.absent(
         'FloatingActionButton',
@@ -249,24 +251,24 @@ final Map<String, DocExample> _examples = {
     transitionsBuilder: const FadeUpwardsPageTransitionsBuilder(),
     builder: (context) => const Text('Recipe'),
   ),
-  'RoutePresentation': (context) => Builder(
+  'RawRoutePresentation': (context) => Builder(
     builder: (context) {
-      final at = RoutePresentation.of(context);
+      final at = RawRoutePresentation.of(context);
       final label = at.dismissLabel(context);
       if (label == null) return const SizedBox.shrink();
       return Semantics(
         button: true,
         label: label,
         onTap: () => Navigator.maybePop(context),
-        child: Text(at == RoutePresentation.sheet ? '×' : '‹'),
+        child: Text(at == RawRoutePresentation.sheet ? '×' : '‹'),
       );
     },
   ),
-  'RoutePresentation.of': RoutePresentation.of,
-  'RoutePresentation.dismissLabel': (context) =>
-      RoutePresentation.of(context).dismissLabel(context),
-  'RoutePresentationScope': (context) => const RoutePresentationScope(
-    presentation: RoutePresentation.sheet,
+  'RawRoutePresentation.of': RawRoutePresentation.of,
+  'RawRoutePresentation.dismissLabel': (context) =>
+      RawRoutePresentation.of(context).dismissLabel(context),
+  'RawRoutePresentationScope': (context) => const RawRoutePresentationScope(
+    presentation: RawRoutePresentation.sheet,
     child: Text('Share'),
   ),
   'RawButton': (context) => RawButton(
@@ -288,18 +290,18 @@ final Map<String, DocExample> _examples = {
       child: app,
     );
   },
-  'TapTargetPadding, on its start edge': (context) {
+  'RawTapTargetPadding, on its start edge': (context) {
     void onPressed() {}
     Widget face(BuildContext context, Set<WidgetState> states, Widget? child) =>
         const Text('Add');
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       alignment: AlignmentDirectional.centerStart,
       child: RawButton(onPressed: onPressed, builder: face),
     );
   },
   'RawButton, a small icon in its tap target': (context) {
     void play() {}
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: RawButton(
         semanticLabel: 'Play',
         onPressed: play,
@@ -307,11 +309,11 @@ final Map<String, DocExample> _examples = {
       ),
     );
   },
-  'TapTargetPadding': (context) {
+  'RawTapTargetPadding': (context) {
     void onPressed() {}
     Widget face(BuildContext context, Set<WidgetState> states, Widget? child) =>
         const Text('Add');
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: RawButton(onPressed: onPressed, builder: face),
     );
   },
@@ -401,7 +403,7 @@ final Map<String, DocExample> _examples = {
     label: 'Save',
     onPressed: () {},
     actions: [RawSplitAction(label: 'Save as', onPressed: () {})],
-    buttonBuilder: (context, part, states, open) => Text(part.name),
+    buttonBuilder: (context, details) => Text(details.part.name),
     itemBuilder: (context, action, states) => Text(action.label),
     surfaceBuilder: (context, info, items) =>
         Column(mainAxisSize: MainAxisSize.min, children: items),
@@ -448,10 +450,10 @@ final Map<String, DocExample> _examples = {
     toastBuilder: (context, details) => Text(details.toast.message),
     child: const SizedBox(),
   ),
-  'RawTooltipFocusFix': (context) => RawTooltip(
+  'RawTooltipFocusTrigger': (context) => RawTooltip(
     semanticsTooltip: 'Save the report',
     tooltipBuilder: (context, animation) => const Text('Save the report'),
-    child: const RawTooltipFocusFix(child: Focus(child: Text('Save'))),
+    child: const RawTooltipFocusTrigger(child: Focus(child: Text('Save'))),
   ),
   'RawTooltipPlacement': (context) => RawTooltipPlacement(
     builder: (context, positionDelegate) => RawTooltip(
@@ -462,7 +464,7 @@ final Map<String, DocExample> _examples = {
       child: const Text('Save'),
     ),
   ),
-  'RadioGroupKeyboardFix': (context) {
+  'RawRadioGroupTraversal': (context) {
     String? chosen = 'Day';
     void choose(String? value) => chosen = value;
     const dayRadio = LookRadio<String>(value: 'Day');
@@ -470,19 +472,19 @@ final Map<String, DocExample> _examples = {
     return RadioGroup<String>(
       groupValue: chosen,
       onChanged: choose,
-      child: const RadioGroupKeyboardFix<String>(
+      child: const RawRadioGroupTraversal<String>(
         child: Column(children: [dayRadio, weekRadio]),
       ),
     );
   },
-  'RadioGroupKeyboardFix, a look\'s radio': (context) {
+  'RawRadioGroupTraversal, a look\'s radio': (context) {
     final focusNode = _own(FocusNode());
     Widget radioFace(Set<WidgetState> states, bool chosen) =>
         Text(chosen ? 'Day, chosen' : 'Day');
     return RadioGroup<String>(
       groupValue: 'Day',
       onChanged: (value) {},
-      child: RadioGroupKeyboardFix<String>(
+      child: RawRadioGroupTraversal<String>(
         // Inside the group, where RadioGroup.maybeOf finds it.
         child: Builder(
           builder: (context) => MergeSemantics(
@@ -514,7 +516,7 @@ final Map<String, DocExample> _examples = {
     runSpacing: 8,
     children: [
       for (final tag in const ['Planning', 'Design'])
-        TapTargetPadding(child: Text(tag)),
+        RawTapTargetPadding(child: Text(tag)),
     ],
   ),
   'RawSegmentedButton': (context) => RawSegmentedButton<String>(
@@ -548,7 +550,6 @@ final Map<String, DocExample> _examples = {
     semanticLabel: 'Volume',
     builder: (context, states) => const SizedBox(width: 20, height: 20),
   ),
-  'DisplayFormat': (context) => Text(DisplayFormat.money(129900)),
   'Localizations': (context) => Localizations(
     locale: const Locale('en'),
     delegates: const [
@@ -741,6 +742,7 @@ final Map<String, DocExample> _examples = {
     builder: (context, pie) => CustomPaint(size: pie.size),
   ),
   'RawChartTable': (context) => RawChartTable(
+    xHeader: 'Month',
     series: const [
       RawChartSeries(label: 'Revenue', points: [RawChartPoint(0, 820)]),
     ],
@@ -1138,6 +1140,7 @@ const Set<String> _checksFiles = {
   'shadow_clip_check.dart',
   'tap_target_check.dart',
   'text_field_name_check.dart',
+  'tone_check.dart',
   'tooltip_node_check.dart',
   'reading.dart',
   'shape.dart',
@@ -1177,7 +1180,7 @@ class _LookPressableState extends State<LookPressable> {
 
   @override
   Widget build(BuildContext context) => FocusableActionDetector(
-    onFocusChange: _focus.focused,
+    onFocusChange: _focus.onFocusChange,
     child: DecoratedBox(
       decoration: BoxDecoration(border: _ring ? Border.all(width: 2) : null),
       child: widget.child,
@@ -1185,7 +1188,7 @@ class _LookPressableState extends State<LookPressable> {
   );
 }
 
-/// A look's radio, as RadioGroupKeyboardFix's example names it: a [RawRadio]
+/// A look's radio, as RawRadioGroupTraversal's example names it: a [RawRadio]
 /// on the group's registry, its face drawn in its builder.
 class LookRadio<T> extends StatefulWidget {
   const LookRadio({super.key, required this.value});

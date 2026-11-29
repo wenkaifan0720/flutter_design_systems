@@ -1,6 +1,5 @@
-/// What Flutter's [RawTooltip] lacks for a look's tooltip, until Flutter has
-/// it: showing on the keyboard's focus, and telling the tip which side of
-/// the control it took.
+/// A look's tooltip on Flutter's [RawTooltip]: shown on the keyboard's focus,
+/// and told which side of the control its tip took.
 library;
 
 import 'dart:async';
@@ -18,7 +17,7 @@ import 'internal/placement.dart';
 /// it shows while a pointer rests on the child.
 ///
 /// Flutter's [RawTooltip] (and so a `Tooltip`) shows on a pointer's hover
-/// and a finger's press, never on the keyboard's focus
+/// and a finger's press; this adds the keyboard's focus
 /// (flutter/flutter#196554). Put this as the tooltip's child, round the
 /// control: when the control takes the keys' focus (a Tab, not a tap), the
 /// tip shows at once; when the focus leaves, the tip it showed goes, and a
@@ -32,22 +31,23 @@ import 'internal/placement.dart';
 /// the control's own node, and a screen reader hears it with the control.
 ///
 /// ```dart
-/// RawTooltip(semanticsTooltip: 'Save the report', tooltipBuilder: (context, animation) => const Text('Save the report'), child: RawTooltipFocusFix(child: Focus(child: const Text('Save'))))
+/// RawTooltip(semanticsTooltip: 'Save the report', tooltipBuilder: (context, animation) => const Text('Save the report'), child: RawTooltipFocusTrigger(child: Focus(child: const Text('Save'))))
 /// ```
-// Remove it when ui_core's Flutter floor is a stable release whose RawTooltip
-// shows on focus (flutter/flutter#196554).
-class RawTooltipFocusFix extends StatefulWidget {
+// When ui_core's Flutter floor is a stable release whose RawTooltip shows on
+// focus (flutter/flutter#196554), its body can defer to Flutter's; the widget
+// stays.
+class RawTooltipFocusTrigger extends StatefulWidget {
   /// Shows the tooltip round [child] while [child] has the keys' focus.
-  const RawTooltipFocusFix({super.key, required this.child});
+  const RawTooltipFocusTrigger({super.key, required this.child});
 
   /// The control the tooltip describes.
   final Widget child;
 
   @override
-  State<RawTooltipFocusFix> createState() => _RawTooltipFocusFixState();
+  State<RawTooltipFocusTrigger> createState() => _RawTooltipFocusTriggerState();
 }
 
-class _RawTooltipFocusFixState extends State<RawTooltipFocusFix> {
+class _RawTooltipFocusTriggerState extends State<RawTooltipFocusTrigger> {
   // Whether the tip shows because of the focus here: only then does the
   // focus leaving hide it (a pointer may hold it up otherwise).
   bool _shown = false;
@@ -137,8 +137,9 @@ class _RawTooltipFocusFixState extends State<RawTooltipFocusFix> {
 /// ```dart
 /// RawTooltipPlacement(builder: (context, positionDelegate) => RawTooltip(semanticsTooltip: 'Save the report', positionDelegate: positionDelegate, tooltipBuilder: (context, animation) => Text('Save the report, ${RawTooltipPlacement.sideOf(context)}'), child: const Text('Save')))
 /// ```
-// Remove it when ui_core's Flutter floor is a stable release whose RawTooltip
-// tells its tooltipBuilder where the tip went (no issue filed yet).
+// When ui_core's Flutter floor is a stable release whose RawTooltip tells its
+// tooltipBuilder where the tip went (no issue filed yet), its body can defer
+// to Flutter's; the widget stays.
 class RawTooltipPlacement extends StatefulWidget {
   /// Places the tip of the tooltip [builder] builds by [placement].
   const RawTooltipPlacement({

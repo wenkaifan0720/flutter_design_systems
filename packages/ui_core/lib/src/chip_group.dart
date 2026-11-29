@@ -17,7 +17,7 @@ import 'tap_target.dart';
 /// A group of chips, tags or filters that wraps onto more runs as [Wrap]
 /// does, its controls' tap targets taking the room between their faces.
 ///
-/// Each child is a control laid out at the touch floor by [TapTargetPadding]:
+/// Each child is a control laid out at the touch floor by [RawTapTargetPadding]:
 /// its box is its target, its face smaller inside it. A [Wrap] puts its
 /// spacing between the boxes, so faces smaller than the floor stand the
 /// spacing and their targets' room apart: 32 px chips on a 40 floor, 8
@@ -33,7 +33,7 @@ import 'tap_target.dart';
 /// them; right to left (and [VerticalDirection.up]) mirror them.
 ///
 /// ```dart
-/// RawChipGroup(spacing: 8, runSpacing: 8, children: [for (final tag in const ['Planning', 'Design']) TapTargetPadding(child: Text(tag))])
+/// RawChipGroup(spacing: 8, runSpacing: 8, children: [for (final tag in const ['Planning', 'Design']) RawTapTargetPadding(child: Text(tag))])
 /// ```
 class RawChipGroup extends MultiChildRenderObjectWidget {
   /// A group of [children], [spacing] between faces in a run and
@@ -82,7 +82,7 @@ class RawChipGroup extends MultiChildRenderObjectWidget {
   final VerticalDirection verticalDirection;
 
   @override
-  RenderChipGroup createRenderObject(BuildContext context) => RenderChipGroup(
+  RenderBox createRenderObject(BuildContext context) => _RenderChipGroup(
     direction: direction,
     alignment: alignment,
     spacing: spacing,
@@ -94,8 +94,8 @@ class RawChipGroup extends MultiChildRenderObjectWidget {
   );
 
   @override
-  void updateRenderObject(BuildContext context, RenderChipGroup renderObject) {
-    renderObject
+  void updateRenderObject(BuildContext context, RenderBox renderObject) {
+    (renderObject as _RenderChipGroup)
       ..direction = direction
       ..alignment = alignment
       ..spacing = spacing
@@ -151,18 +151,18 @@ class RawChipGroup extends MultiChildRenderObjectWidget {
   }
 }
 
-/// Where a [RenderChipGroup] places a child.
-class ChipGroupParentData extends ContainerBoxParentData<RenderBox> {}
+/// Where a [_RenderChipGroup] places a child.
+class _ChipGroupParentData extends ContainerBoxParentData<RenderBox> {}
 
 /// [RawChipGroup]'s render object: its children in runs as a [RenderWrap]
 /// lays them out, the room between two faces the spacing or their targets'
 /// room, whichever is more.
-class RenderChipGroup extends RenderBox
+class _RenderChipGroup extends RenderBox
     with
-        ContainerRenderObjectMixin<RenderBox, ChipGroupParentData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, ChipGroupParentData> {
+        ContainerRenderObjectMixin<RenderBox, _ChipGroupParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _ChipGroupParentData> {
   /// A group laid out as the arguments say.
-  RenderChipGroup({
+  _RenderChipGroup({
     Axis direction = Axis.horizontal,
     WrapAlignment alignment = WrapAlignment.start,
     double spacing = 0,
@@ -267,8 +267,8 @@ class RenderChipGroup extends RenderBox
 
   @override
   void setupParentData(RenderBox child) {
-    if (child.parentData is! ChipGroupParentData) {
-      child.parentData = ChipGroupParentData();
+    if (child.parentData is! _ChipGroupParentData) {
+      child.parentData = _ChipGroupParentData();
     }
   }
 
@@ -290,7 +290,7 @@ class RenderChipGroup extends RenderBox
     );
   }
 
-  // A child's face as laid out: its TapTargetPadding's child, reached
+  // A child's face as laid out: its RawTapTargetPadding's child, reached
   // through single-child boxes, as the target last placed it; else its whole
   // box.
   static Rect _laidFace(RenderBox child) {
@@ -315,7 +315,7 @@ class RenderChipGroup extends RenderBox
     }
   }
 
-  // A child's face as its dry layout gives it: a TapTargetPadding's child
+  // A child's face as its dry layout gives it: a RawTapTargetPadding's child
   // placed in its target by its alignment, reached through boxes that pass
   // their constraints on; else the child's whole box.
   Rect _dryFace(RenderBox child, BoxConstraints constraints, Size size) {
@@ -485,7 +485,7 @@ class RenderChipGroup extends RenderBox
         final main = _flipMain ? mainSize - mainAt - c.main : mainAt;
         final across = crossAt + c.across;
         final cross = _flipCross ? crossSize - across - c.cross : across;
-        (c.child.parentData! as ChipGroupParentData).offset = horizontal
+        (c.child.parentData! as _ChipGroupParentData).offset = horizontal
             ? Offset(main, cross)
             : Offset(cross, main);
         mainAt += c.main;

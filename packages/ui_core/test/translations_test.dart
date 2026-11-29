@@ -85,6 +85,9 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _words = {
   'keyboardKeyTab': (l) => l.keyboardKeyTab,
   // A search that failed (RawCombobox.errorBuilder).
   'searchFailedMessage': (l) => l.searchFailedMessage,
+  'oneTimeCodeLabel': (l) => l.oneTimeCodeLabel,
+  'chartValueHeader': (l) => l.chartValueHeader,
+  'chartShareHeader': (l) => l.chartShareHeader,
   'alertDialogLabel': (l) => l.alertDialogLabel,
   'bottomSheetLabel': (l) => l.bottomSheetLabel,
   'dialogLabel': (l) => l.dialogLabel,

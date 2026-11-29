@@ -14,8 +14,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'focus_shown.dart';
 import 'internal/announce.dart';
-import 'internal/focus_visible.dart';
 import 'localizations.dart';
 import 'motion.dart';
 
@@ -439,7 +439,7 @@ class _RawCarouselState extends State<RawCarousel> {
       onKeyEvent: _key,
       onFocusChange: (on) {
         setState(() => _slidesFocused = on);
-        _focus.focused(on);
+        _focus.onFocusChange(on);
       },
       child: NotificationListener<ScrollNotification>(
         onNotification: (n) {

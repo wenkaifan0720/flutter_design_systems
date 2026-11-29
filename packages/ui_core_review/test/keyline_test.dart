@@ -358,7 +358,7 @@ void main() {
         _text('Paid'),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: TapTargetPadding(
+          child: RawTapTargetPadding(
             alignment: alignment,
             child: _faced('Paid', width: 24, height: 24),
           ),

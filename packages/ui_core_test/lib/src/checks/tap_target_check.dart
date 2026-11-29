@@ -45,7 +45,7 @@ part of '../alignment.dart';
 /// A test pumps a screen, then:
 ///
 /// ```dart
-/// const DesignTapTargetCheck(look: 'Comic')
+/// const DesignTapTargetCheck(look: 'Mine')
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```
@@ -53,7 +53,7 @@ part of '../alignment.dart';
 /// A phone's screen is read for a finger, a desk's for a pointer:
 ///
 /// ```dart
-/// const DesignTapTargetCheck(look: 'Comic', input: RawInput.pointer)
+/// const DesignTapTargetCheck(look: 'Mine', input: RawInput.pointer)
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```
@@ -61,7 +61,7 @@ part of '../alignment.dart';
 /// See also:
 ///
 ///  * [RawTapTargets], the floors a look declares.
-///  * [TapTargetPadding], which lays a control out at its floor, so the
+///  * [RawTapTargetPadding], which lays a control out at its floor, so the
 ///    check holds.
 ///
 /// It reads the semantics tree and hit tests the layout, and no pixels.

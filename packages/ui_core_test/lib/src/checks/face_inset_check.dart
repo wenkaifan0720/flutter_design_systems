@@ -52,7 +52,7 @@ part of '../alignment.dart';
 /// reads the drawn pixels. A test passes its tester's `runAsync`:
 ///
 /// ```dart
-/// final report = await const DesignFaceInsetCheck(look: 'Comic').check(
+/// final report = await const DesignFaceInsetCheck(look: 'Mine').check(
 ///   tester.element(find.byType(SettingsScreen)),
 ///   runAsync: tester.runAsync,
 /// );

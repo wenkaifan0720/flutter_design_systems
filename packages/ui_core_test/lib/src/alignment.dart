@@ -39,13 +39,13 @@ part 'checks/list_side_check.dart';
 part 'checks/node_check.dart';
 part 'checks/overflow_check.dart';
 part 'checks/overlay_check.dart';
-part 'checks/package_check.dart';
 part 'checks/radio_group_check.dart';
 part 'checks/shadow_clip_check.dart';
 part 'checks/shared/reading.dart';
 part 'checks/shared/shape.dart';
 part 'checks/tap_target_check.dart';
 part 'checks/text_field_name_check.dart';
+part 'checks/tone_check.dart';
 part 'checks/tooltip_node_check.dart';
 
 /// Puts [child] where a look's page would have it: under the look's theme
@@ -196,7 +196,7 @@ class DesignAlignmentError extends Error {
 /// A test pumps a screen (a gallery page, an app screen), then:
 ///
 /// ```dart
-/// final report = await const DesignLabelCheck(look: 'Comic').check(
+/// final report = await const DesignLabelCheck(look: 'Mine').check(
 ///   tester.element(find.byType(SettingsScreen)),
 ///   runAsync: tester.runAsync,
 /// );
@@ -211,7 +211,7 @@ class DesignAlignmentError extends Error {
 /// each and names the density with each problem:
 ///
 /// ```dart
-/// final report = await const DesignLabelCheck(look: 'Comic').checkDensities(
+/// final report = await const DesignLabelCheck(look: 'Mine').checkDensities(
 ///   densities: densities,
 ///   screen: (context) => const SettingsScreen(),
 ///   pump: tester.pumpWidget,
@@ -405,7 +405,7 @@ _controlsIn(RenderObject root) {
 /// runs at, then:
 ///
 /// ```dart
-/// const DesignWordBreakCheck(look: 'Comic')
+/// const DesignWordBreakCheck(look: 'Mine')
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```
@@ -502,7 +502,7 @@ class DesignWordBreakCheck {
 /// runs at, then:
 ///
 /// ```dart
-/// const DesignClipCheck(look: 'Comic')
+/// const DesignClipCheck(look: 'Mine')
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```

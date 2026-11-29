@@ -101,7 +101,7 @@ class TendButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = TendTheme.of(context);
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: RawButton(
         onPressed: onPressed,
         focusNode: focusNode,
@@ -209,7 +209,7 @@ class TendIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = TendTheme.of(context);
     final c = theme.colors;
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: RawButton(
         onPressed: onPressed,
         focusNode: focusNode,

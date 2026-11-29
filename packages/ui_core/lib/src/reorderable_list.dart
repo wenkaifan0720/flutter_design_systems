@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'focus_shown.dart';
 import 'internal/announce.dart';
 import 'localizations.dart';
 import 'pressable.dart';
@@ -247,7 +248,7 @@ class _ReorderHandleState extends State<_ReorderHandle> {
 
   // The focus Flutter would highlight, as a FocusableActionDetector reports
   // it: on the handle's node, in the traditional highlight mode.
-  void _focusChanged() => _shown.focused(
+  void _focusChanged() => _shown.onFocusChange(
     (_node?.hasFocus ?? false) &&
         FocusManager.instance.highlightMode == FocusHighlightMode.traditional,
   );

@@ -1,6 +1,6 @@
-# ui_core's analysis options. pana and pub.dev read a package's own options, never a workspace root's, so they
-# repeat the strict modes. The excludes are the ones Flutter's pub get writes into options that lack them: written
-# here, pub get leaves the file as it is.
+# ui_core_test's analysis options: ui_core's, and every doc reference resolves (comment_references). pana and pub.dev
+# read a package's own options, never a workspace root's, so they repeat the strict modes. The excludes are the ones
+# Flutter's pub get writes into options that lack them: written here, pub get leaves the file as it is.
 include: package:flutter_lints/flutter.yaml
 
 analyzer:
@@ -33,3 +33,4 @@ linter:
     unnecessary_lambdas: true
     unnecessary_null_checks: true
     unnecessary_parenthesis: true
+    comment_references: true

@@ -1638,7 +1638,7 @@ typedef RawChartTableCellBuilder = Widget Function(
 /// widest cell.
 ///
 /// ```dart
-/// RawChartTable(series: const [RawChartSeries(label: 'Revenue', points: [RawChartPoint(0, 820)])], cellBuilder: (context, cell) => Text(cell.text))
+/// RawChartTable(xHeader: 'Month', series: const [RawChartSeries(label: 'Revenue', points: [RawChartPoint(0, 820)])], cellBuilder: (context, cell) => Text(cell.text))
 /// ```
 class RawChartTable extends StatelessWidget {
   /// A table of [series]: x values down, series across.
@@ -1651,11 +1651,11 @@ class RawChartTable extends StatelessWidget {
     this.formatX,
     this.formatY,
     this.valueFormat,
-    this.xHeader = '',
+    required this.xHeader,
     this.semanticLabel,
   }) : slices = null,
-       valueHeader = '',
-       shareHeader = '';
+       valueHeader = null,
+       shareHeader = null;
 
   /// A table of [slices]: name, value and share.
   const RawChartTable.slices({
@@ -1664,9 +1664,9 @@ class RawChartTable extends StatelessWidget {
     required this.cellBuilder,
     RawChartFormat? formatValue,
     this.valueFormat,
-    this.xHeader = '',
-    this.valueHeader = '',
-    this.shareHeader = '',
+    required this.xHeader,
+    this.valueHeader,
+    this.shareHeader,
     this.semanticLabel,
   }) : series = null,
        xAxis = RawChartXAxis.linear,
@@ -1699,14 +1699,16 @@ class RawChartTable extends StatelessWidget {
   /// How the values are written, as [RawChart.valueFormat].
   final RawChartValueFormat? valueFormat;
 
-  /// The first column's header ("Month"); empty by default.
+  /// The first column's header: what the rows are ("Month", "Category").
   final String xHeader;
 
-  /// A slices table's value column header; empty by default.
-  final String valueHeader;
+  /// A slices table's value column header; null:
+  /// [RawWidgetsLocalizations.chartValueHeader].
+  final String? valueHeader;
 
-  /// A slices table's share column header; empty by default.
-  final String shareHeader;
+  /// A slices table's share column header; null:
+  /// [RawWidgetsLocalizations.chartShareHeader].
+  final String? shareHeader;
 
   /// The table's name, said first; null: none.
   final String? semanticLabel;
@@ -1718,7 +1720,11 @@ class RawChartTable extends StatelessWidget {
     if (slices != null) {
       final total = slices.fold(0.0, (sum, s) => sum + math.max(0, s.value));
       return [
-        [xHeader, valueHeader, shareHeader],
+        [
+          xHeader,
+          valueHeader ?? l.chartValueHeader,
+          shareHeader ?? l.chartShareHeader,
+        ],
         for (final s in slices)
           [
             s.label,
@@ -1823,9 +1829,9 @@ class RawChartTable extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('xHeader', xHeader, defaultValue: ''))
-      ..add(StringProperty('valueHeader', valueHeader, defaultValue: ''))
-      ..add(StringProperty('shareHeader', shareHeader, defaultValue: ''))
+      ..add(StringProperty('xHeader', xHeader))
+      ..add(StringProperty('valueHeader', valueHeader, defaultValue: null))
+      ..add(StringProperty('shareHeader', shareHeader, defaultValue: null))
       ..add(IntProperty('series', series?.length, defaultValue: null))
       ..add(IntProperty('slices', slices?.length, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));

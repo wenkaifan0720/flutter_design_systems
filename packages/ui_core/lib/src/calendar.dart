@@ -19,6 +19,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'focus_shown.dart';
 import 'internal/announce.dart';
 import 'internal/dates.dart';
 import 'localizations.dart';
@@ -188,7 +189,8 @@ class RawCalendarController extends ChangeNotifier {
   /// The chosen days ([RawCalendarMode.multiple]), in order.
   List<DateTime> get selectedDates => _days.toList()..sort();
 
-  /// The day a pointer rests on while a range waits for its end.
+  /// The day a pointer rests on (or the keyboard's day) while a range waits
+  /// for its end, which [preview] runs to; the picker sets it.
   DateTime? get hovered => _hovered;
 
   /// Whether [day] is inside the bounds and [selectable].
@@ -239,9 +241,8 @@ class RawCalendarController extends ChangeNotifier {
   void moveFocusMonths(int delta, {int months = 1}) =>
       focus(_addMonths(_focused, delta), months: months);
 
-  /// The day a pointer rests on, for a range's preview; null when it
-  /// leaves.
-  set hovered(DateTime? day) {
+  // The day a pointer rests on, for a range's preview; null when it leaves.
+  void _hover(DateTime? day) {
     final d = day == null ? null : dateOnly(day);
     if (_sameDay(d, _hovered) || (d == null && _hovered == null)) return;
     _hovered = d;
@@ -720,7 +721,7 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
     } else {
       return KeyEventResult.ignored;
     }
-    if (c.mode == RawCalendarMode.range) c.hovered = c.focusedDay;
+    if (c.mode == RawCalendarMode.range) c._hover(c.focusedDay);
     // The keyboard's day is no node's focus: a screen reader is told it,
     // and what scrolls round the grid shows it.
     if (c.focusedDay != day) {
@@ -768,7 +769,7 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
       final lit = day.focused && day.inMonth && focusShows;
       // The day is a tap target at the floor: a face smaller than it stands
       // in a target as tall as the floor and as wide as its column.
-      Widget face = TapTargetPadding(
+      Widget face = RawTapTargetPadding(
         child: RawButton(
           onPressed: day.enabled ? () => _select(date) : null,
           selected: day.selected,
@@ -785,7 +786,7 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
       // Above the target, so a neighbour's day leaves no empty node.
       if (!day.inMonth) face = ExcludeSemantics(child: face);
       if (c.mode == RawCalendarMode.range && day.enabled) {
-        face = MouseRegion(onEnter: (_) => c.hovered = date, child: face);
+        face = MouseRegion(onEnter: (_) => c._hover(date), child: face);
       }
       final shown = face;
       return ExcludeFocus(
@@ -856,13 +857,13 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
       autofocus: widget.autofocus,
       onKeyEvent: _key,
       onFocusChange: (focused) {
-        _focus.focused(focused);
+        _focus.onFocusChange(focused);
         if (focused) {
           rawAnnounce(context, _dayLabel(widget.controller.focusedDay));
         }
       },
       child: MouseRegion(
-        onExit: (_) => widget.controller.hovered = null,
+        onExit: (_) => widget.controller._hover(null),
         child: body,
       ),
     );

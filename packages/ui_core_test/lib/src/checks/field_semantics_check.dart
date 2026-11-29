@@ -30,11 +30,11 @@ part of '../alignment.dart';
 ///   words, reads it twice.
 ///
 /// It reads the semantics tree, which a widget test has unless it turns it
-/// off ([WidgetTester.ensureSemantics] turns it on). A test pumps a screen,
+/// off (`tester.ensureSemantics()` turns it on). A test pumps a screen,
 /// then:
 ///
 /// ```dart
-/// const DesignFieldSemanticsCheck(look: 'Comic')
+/// const DesignFieldSemanticsCheck(look: 'Mine')
 ///     .check(tester.element(find.byType(SettingsScreen)))
 ///     .verify();
 /// ```

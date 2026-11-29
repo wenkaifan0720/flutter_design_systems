@@ -40,7 +40,7 @@ part of '../../review.dart';
 /// laid out on a phone and on a desktop, in both directions:
 ///
 /// ```dart
-/// final report = await const DesignFieldPartsCheck(look: 'Comic').check(
+/// final report = await const DesignFieldPartsCheck(look: 'Mine').check(
 ///   tester.element(find.byType(SettingsScreen)),
 ///   runAsync: tester.runAsync,
 /// );
@@ -716,9 +716,11 @@ class DesignFieldPartsCheck {
         a.left < b.right &&
         b.left < a.right &&
         (a.top >= b.bottom - 1 || b.top >= a.bottom - 1);
-    // ui_core's proxy round a field's control has no words of its own.
+    // A Semantics widget's own render object carries words; ui_core's proxy
+    // round a field's control (one with empty properties) has none of its own.
     final named =
-        field is RenderSemanticsAnnotations && field is! RenderSemanticsProxy;
+        field is RenderSemanticsAnnotations &&
+        (field.properties.label?.isNotEmpty ?? false);
     final name = 'a stepper ${_label(named ? field : value)}'.trimRight();
     if (stacked) {
       final pair = a.expandToInclude(b).height;

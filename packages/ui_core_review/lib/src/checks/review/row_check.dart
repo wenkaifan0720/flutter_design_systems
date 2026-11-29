@@ -85,7 +85,7 @@ part of '../../review.dart';
 /// with it (a gallery's own bar, an app's top bar and navigation):
 ///
 /// ```dart
-/// final report = await const DesignRowCheck(look: 'Comic').check(
+/// final report = await const DesignRowCheck(look: 'Mine').check(
 ///   tester.element(find.byType(SettingsScreen)),
 ///   runAsync: tester.runAsync,
 /// );

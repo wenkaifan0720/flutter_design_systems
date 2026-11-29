@@ -73,7 +73,6 @@ DesignTreeRow<Object>? w67;
 DesignValueHandle? w68;
 DesignWindowSizeClass? w69;
 RenderDesignCapCenter? w70;
-RenderDesignSemanticsProxy? w71;
 
 void uses(
   BuildContext context,

@@ -1,8 +1,10 @@
 # ui_core_review
 
-A layout review for the design systems in this repository, on ui_core: whether a look's controls line up where they share a row, its cards keep
-their keylines, its controls take the widths it allows, its gaps sit on its grid and a field's own parts have room.
-These are a look's own rules, its grid and its taste, so each look passes its own numbers; what is wrong in any design
+The review for the design systems in this repository, on ui_core. Its layout checks hold a look to its own grid
+and taste: whether its controls line up where they share a row, its cards keep their keylines, its controls take the
+widths it allows, its gaps sit on its grid and a field's own parts have room, each look passing its own numbers. Its
+package checks hold a look's package to this repository's release rules: docs in the words of the people who use it, a
+README that works as an adopter follows it, an example that resolves from pub.dev alone. What is wrong in any design
 (a role, a radio group's keys, a field's name, a tap target, a cursor, a clipped word, a cut shadow, an overflow) is
 [ui_core_test](https://pub.dev/packages/ui_core_test)'s.
 
@@ -11,7 +13,7 @@ that shows its sheets in its dependencies:
 
 ```yaml
 dev_dependencies:
-  ui_core_review: ^0.1.0
+  ui_core_review: ^0.3.0
 ```
 
 It re-exports ui_core_test, so a test that takes a review check imports it in place of that one:
@@ -22,6 +24,23 @@ import 'package:ui_core_review/ui_core_review.dart';
 
 pub accepts the unpublished dev dependency when the look publishes, and pub.dev's analysis leaves dev dependencies and
 `test/` out, so a look's score does not change.
+
+## A look's package
+
+Three checks read the texts a test gives them, not a screen (the test reads the files; the checks take the texts):
+
+- `DesignDocsCheck`: the package's docs carry none of the words of the design its look was drawn from (a style
+  sheet's class such as `.set-row`, "DERIVED", "the source's", "decision 14"), and each public type opens with a
+  plain sentence.
+- `DesignReadmeCheck`: the README's install line takes the package's version; its Dart blocks import only what the
+  install lines add (not Flutter's own `material.dart`, which Flutter deprecates for `material_ui`); and each block
+  compiles: `libraries` gives each block as a library for the test to analyse, with what a reader following the README
+  has (the libraries its blocks import, never one guessed from a package's name, and the blocks before it), and
+  `analysis` reads the analyser's errors and deprecations (and warnings, with `warnings: true`). `template` holds a
+  look's README to the README round's template, rule by rule: its title, pictures and the pubspec's `screenshots`,
+  links, headings, two code blocks, parts table, palettes, prose, requirements and notices.
+- `DesignExampleDepsCheck`: `example/pubspec.yaml` resolves from pub.dev alone: no dependency by path (the package's
+  own aside) or git, no override, and none that pub.dev does not serve (this package among them).
 
 ## Pixels and boxes
 

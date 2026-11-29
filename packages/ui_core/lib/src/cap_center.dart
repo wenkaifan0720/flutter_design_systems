@@ -5,6 +5,7 @@ library;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'control_box.dart' show RawControlBox;
 import 'internal/label_line.dart';
 
 /// Draws a one-line label or text entry so that the middle of its capitals
@@ -76,11 +77,8 @@ class RawCapCenter extends SingleChildRenderObjectWidget {
   /// typeface's cap height (its OS/2 table's `sCapHeight`) over its units per
   /// em (its head table's `unitsPerEm`), read once from the font file.
   ///
-  /// The looks' typefaces: Atkinson Hyperlegible Next and Mono 0.668,
-  /// Bangers 0.721, Bricolage Grotesque 0.660, DM Sans 0.700, Federo 0.726,
-  /// Geist and Geist Mono 0.710, Inter 0.728, Jersey 15 0.556, Jost 0.700,
-  /// Manrope 0.720, Marcellus 0.700, Roboto and Roboto Flex 0.711, Shantell
-  /// Sans 0.700.
+  /// Most text faces fall between 0.66 and 0.73 (Inter 0.728, Roboto 0.711,
+  /// DM Sans 0.700); a pixel face can sit well below that (0.556).
   final double capHeightFactor;
 
   @override

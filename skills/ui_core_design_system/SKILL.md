@@ -5,7 +5,7 @@ description: Build a Flutter app's own design on the ui_core package, where ui_c
 
 # An app's own design on ui_core
 
-Written for ui_core 0.8.x and ui_core_test 0.6.x, on Flutter 3.47 or later.
+Written for ui_core 0.9.x and ui_core_test 0.7.x, on Flutter 3.47 or later.
 
 This skill builds one app's design and the screens made of it: the design's
 laws, its theme, the face its parts share, then each part the screens need,
@@ -28,14 +28,14 @@ ui_core splits the work in two:
 Do not rebuild what ui_core carries: a hand-rolled `FocusableActionDetector`
 or `GestureDetector` button misses the semantics, the focus-visible rule, the
 press-inside-a-scroll rule and the tap-target floor that `RawButton` and
-`TapTargetPadding` already hold, and the checks will find it.
+`RawTapTargetPadding` already hold, and the checks will find it.
 
 To install the skill, copy this folder into the project's `.claude/skills/`
 (or `~/.claude/skills/` for every project). The app takes:
 
 ```text
-flutter pub add ui_core:^0.8.0 material_ui
-flutter pub add 'dev:ui_core_test:^0.6.0' dev:leak_tracker_flutter_testing
+flutter pub add ui_core:^0.9.0 material_ui
+flutter pub add 'dev:ui_core_test:^0.7.0' dev:leak_tracker_flutter_testing
 ```
 
 material_ui gives the app `MaterialApp`, `TextField` and Flutter's
@@ -216,7 +216,7 @@ Build the button first. It fixes the control height, the label's centring,
 focus, press, disabled and the motion every later part reuses:
 
 ```dart
-return TapTargetPadding(
+return RawTapTargetPadding(
   child: RawButton(
     onPressed: onPressed,
     focusNode: focusNode,
@@ -235,7 +235,7 @@ return TapTargetPadding(
                     capHeightFactor: theme.capHeightFactor,
 ```
 
-- `TapTargetPadding` outermost: the area a tap reaches is the box a screen
+- `RawTapTargetPadding` outermost: the area a tap reaches is the box a screen
   reader outlines, at least 40 by 40 for touch and 24 by 24 for a pointer.
 - `RawButton` gives the states: `pressed`, `hovered`, `focused` (only while
   focus should show, as a browser's focus-visible), `disabled`, `selected`,
@@ -308,7 +308,7 @@ return TendScaffold(
 
 - **Pages.** Push screens on `RawPageRoute` (here `TendPageRoute`, which
   names the design's transition), the first one included (step 2). A
-  screen's bar shows back or close from `RoutePresentation.of(context)`
+  screen's bar shows back or close from `RawRoutePresentation.of(context)`
   ([contract.md](references/contract.md), "Pages and where a screen stands").
 - **Widths.** Lay each screen out for the widths the app runs at. Content
   keeps a readable width on a wide screen, and controls keep their own

@@ -44,7 +44,7 @@ class TendCheckbox extends StatelessWidget {
     final theme = TendTheme.of(context);
     final c = theme.colors;
     final change = onChanged;
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       alignment: AlignmentDirectional.centerStart,
       child: RawButton(
         onPressed: change == null ? null : () => change(_next),
@@ -165,7 +165,7 @@ class TendSwitch extends StatelessWidget {
     final theme = TendTheme.of(context);
     final c = theme.colors;
     final change = onChanged;
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: RawButton(
         onPressed: change == null ? null : () => change(!value),
         // A switch says toggled, which drops the button role.
@@ -245,7 +245,7 @@ class TendRadioOption<T> {
 
 /// A set of choices of which one is chosen: Flutter's [RadioGroup], a
 /// [RawRadio] per choice drawn in the design's hand, and ui_core's
-/// [RadioGroupKeyboardFix] round them, so Tab, the arrows, right-to-left
+/// [RawRadioGroupTraversal] round them, so Tab, the arrows, right-to-left
 /// rows and a chosen choice turned off answer as Flutter's own fixes make
 /// them.
 ///
@@ -289,7 +289,7 @@ class TendRadioGroup<T> extends StatelessWidget {
         RawHaptics.of(context).selectionChanged?.call();
         change(next);
       },
-      child: RadioGroupKeyboardFix<T>(
+      child: RawRadioGroupTraversal<T>(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -339,7 +339,7 @@ class _TendRadioState<T> extends State<_TendRadio<T>> {
   Widget build(BuildContext context) {
     final theme = TendTheme.of(context);
     final c = theme.colors;
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       alignment: AlignmentDirectional.centerStart,
       // One node: the radio and its words.
       child: MergeSemantics(

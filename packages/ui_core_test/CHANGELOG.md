@@ -1,3 +1,18 @@
+## 0.7.0
+
+- **Breaking:** needs ui_core 0.9.0.
+- **Breaking:** `DesignDocsCheck`, `DesignReadmeCheck` and `DesignExampleDepsCheck` are no longer in ui_core_test. They
+  held a package to the release rules of the repository ui_core_test comes from (its docs' words, its README's install
+  line and code, an example that resolves from pub.dev alone), not what is wrong in any design, so they moved to that
+  repository's own tooling. `DesignToneCheck` and `DesignToneSet` stay. A test that ran one of the three can copy it
+  from 0.6.3 (`lib/src/checks/package_check.dart`, under this package's BSD licence) into its own test support.
+- The README now states what counts as breaking for a checks package. A check that fails a design it passed before
+  is a breaking change: from 0.7.0 on, a new or stricter rule lands behind an opt-in that is off by default (or as an
+  advisory, which `verify` does not fail) and becomes the default only in a major (before 1.0.0, a minor). A check that
+  stops failing a design it failed wrongly is a patch.
+- The docs' examples name no particular design (`look: 'Mine'`), and every reference in the docs resolves
+  (`comment_references` is on).
+
 ## 0.6.3
 
 - `DesignFaceInsetCheck` reads a painted face to its rim where the rim's outermost pixel blends into what is round it. A round face's curve covers the outermost row of its box's pixels only in part, so on a ball lit at its top only a little off its page (Clay's avatar by day on its slab) that row came out alike to the page, and the rim was taken to stop short of the box's edge. The face was read from where its darker body starts, 8 px below its top, and initials well inside the ball were named as close to its top. The rim now reaches the box's edge when every pixel up to that outermost one stands off the page.

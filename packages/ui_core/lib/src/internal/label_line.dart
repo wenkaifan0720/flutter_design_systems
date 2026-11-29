@@ -78,7 +78,7 @@ bool isOneLine(RenderBox line) {
 
 /// The cap height, as a fraction of the font size, a label is read at when
 /// nothing gives its own: no cap center around it, no capital or figure in
-/// it. The looks' typefaces run from 0.66 to 0.73 (Jersey 15, a pixel face,
+/// it. Most text faces run from 0.66 to 0.73 (a pixel face can sit near
 /// 0.556).
 const double typicalCapHeightFactor = 0.7;
 
@@ -159,7 +159,7 @@ double? laidBaseline(RenderBox line) {
 }
 
 /// Whether [line], a paragraph, lays its words out on one line, however tall
-/// its box: a paragraph given more height than its line (a [Text] told the
+/// its box: a paragraph given more height than its line (a `Text` told the
 /// height of a face) draws that line at its box's top. Measured afresh, as
 /// [laidBaseline] is. False with widgets inline, and for an editable.
 bool laysOneLine(RenderBox line) {

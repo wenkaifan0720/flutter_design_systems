@@ -85,7 +85,7 @@ class TendPageRoute<T> extends RawPageRoute<T> {
 
 /// The key a screen's bar shows to leave it: back on a pushed page, close
 /// on a sheet, nothing on a root, named in the app's language. The route
-/// says where the screen stands ([RoutePresentation.of]); the page never
+/// says where the screen stands ([RawRoutePresentation.of]); the page never
 /// decides it.
 class TendDismissKey extends StatelessWidget {
   /// The dismiss key of the screen it stands in.
@@ -93,11 +93,11 @@ class TendDismissKey extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final at = RoutePresentation.of(context);
+    final at = RawRoutePresentation.of(context);
     final label = at.dismissLabel(context);
     if (label == null) return const SizedBox.shrink();
     return TendIconButton(
-      icon: at == RoutePresentation.sheet ? Icons.close : Icons.arrow_back,
+      icon: at == RawRoutePresentation.sheet ? Icons.close : Icons.arrow_back,
       semanticLabel: label,
       onPressed: () => Navigator.maybePop(context),
     );

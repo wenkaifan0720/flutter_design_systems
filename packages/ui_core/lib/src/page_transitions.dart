@@ -49,6 +49,7 @@ Map<TargetPlatform, PageTransitionsBuilder> rawSwipeBack(
 /// ```dart
 /// const SwipeBackPageTransitionsBuilder(FadeUpwardsPageTransitionsBuilder())
 /// ```
+@immutable
 class SwipeBackPageTransitionsBuilder extends PageTransitionsBuilder {
   /// [builder] with the swipe back round it.
   const SwipeBackPageTransitionsBuilder(this.builder);

@@ -42,31 +42,14 @@ class _OfflineBundle extends CachingAssetBundle {
 
   @override
   Future<String> loadString(String key, {bool cache = true}) =>
-      key == MediaSlot.remoteManifest
+      key == 'assets/media/remote.json'
       ? manifest.future
       : super.loadString(key, cache: cache);
 
   @override
-  Future<ByteData> load(String key) => key == MediaSlot.assetPath('hero')
+  Future<ByteData> load(String key) => key == 'assets/media/hero.jpg'
       ? Future.value(ByteData.sublistView(_png))
       : rootBundle.load(key);
-}
-
-/// A bundle with no remote manifest until [publish] adds one.
-class _LateManifestBundle extends CachingAssetBundle {
-  String? published;
-  int reads = 0;
-
-  @override
-  Future<String> loadString(String key, {bool cache = true}) async {
-    reads += 1;
-    final value = published;
-    if (value == null) throw FlutterError('no $key');
-    return value;
-  }
-
-  @override
-  Future<ByteData> load(String key) => throw FlutterError('no $key');
 }
 
 class _Client extends Fake implements HttpClient {
@@ -166,24 +149,8 @@ void main() {
     PaintingBinding.instance.imageCache.clearLiveImages();
   });
 
-  test('a slot names its bundled photo and the remote manifest', () {
-    expect(MediaSlot.assetPath('face-hanna'), 'assets/media/face-hanna.jpg');
-    expect(MediaSlot.remoteManifest, 'assets/media/remote.json');
-  });
-
-  test(
-    'the remote map reads once per bundle; a miss is not remembered',
-    () async {
-      final bundle = _LateManifestBundle();
-      expect(await MediaSlot.remoteUrls(bundle), isEmpty);
-      bundle.published = '{"slots":{"hero":"https://media.example/hero.jpg"}}';
-      expect(await MediaSlot.remoteUrls(bundle), <String, String>{
-        'hero': 'https://media.example/hero.jpg',
-      });
-      expect(await MediaSlot.remoteUrls(bundle), hasLength(1));
-      expect(bundle.reads, 2);
-    },
-  );
+  // MediaSlot is drip's: the package's slot source is private to
+  // MediaSlotImage, which the tests below read.
 
   _mediaTest('bundled photos render while the optional manifest is pending', (
     tester,

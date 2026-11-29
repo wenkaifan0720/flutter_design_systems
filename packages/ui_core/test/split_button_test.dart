@@ -26,9 +26,13 @@ Widget _button({
           RawSplitAction(label: 'Save as', onPressed: () => _ran.add('as')),
           RawSplitAction(label: 'Save all', onPressed: () => _ran.add('all')),
         ],
-        buttonBuilder: (context, part, states, open) {
-          _states[part.name] = states;
-          return Text(part == RawSplitPart.main ? 'Save' : (open ? '^' : 'v'));
+        buttonBuilder: (context, details) {
+          _states[details.part.name] = details.states;
+          return Text(
+            details.part == RawSplitPart.main
+                ? 'Save'
+                : (details.isOpen ? '^' : 'v'),
+          );
         },
         itemBuilder: (context, action, states) {
           _states[action.label] = states;
@@ -62,8 +66,11 @@ void main() {
         actions: [
           RawSplitAction(label: 'Save as', onPressed: () => _ran.add('as')),
         ],
-        buttonBuilder: (context, part, states, open) =>
-            Text(part == RawSplitPart.main ? 'Save' : (open ? '^' : 'v')),
+        buttonBuilder: (context, details) => Text(
+          details.part == RawSplitPart.main
+              ? 'Save'
+              : (details.isOpen ? '^' : 'v'),
+        ),
         itemBuilder: (context, action, states) =>
             SizedBox(width: 120, height: 44, child: Text(action.label)),
         surfaceBuilder: (context, info, items) => ColoredBox(
@@ -221,8 +228,8 @@ void main() {
                         ),
                       ),
                     ),
-                    buttonBuilder: (_, part, states, open) =>
-                        Text(part == RawSplitPart.main ? 'Save' : 'v'),
+                    buttonBuilder: (_, details) =>
+                        Text(details.part == RawSplitPart.main ? 'Save' : 'v'),
                     itemBuilder: (_, action, states) => SizedBox(
                       width: itemWidth,
                       height: 44,

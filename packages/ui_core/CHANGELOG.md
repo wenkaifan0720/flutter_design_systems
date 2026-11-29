@@ -1,3 +1,67 @@
+## 0.9.0
+
+The release that fixes the API for 1.0.0: every breaking change 1.0 needed lands here, and 1.0.0 keeps the last 0.9.x's
+API. `host.dart` and `inventory.dart` are now under semantic versioning with the main library.
+
+- **Behaviours named for what they do.** `RadioGroupKeyboardFix` is `RawRadioGroupTraversal`, `RawTooltipFocusFix` is
+  `RawTooltipFocusTrigger`, `TapTargetPadding` is `RawTapTargetPadding`, and `RoutePresentation` and
+  `RoutePresentationScope` are `RawRoutePresentation` and `RawRoutePresentationScope`. The two that worked round
+  Flutter bugs stay when Flutter's floor has the fixes; their bodies will defer to Flutter's then. Their libraries are
+  `radio_group_traversal.dart` and `tooltip.dart`.
+- **`host.dart` and `inventory.dart` follow semver.** host.dart no longer exports `MediaSlot` (`MediaSlotImage` stays) or
+  `DisplayFormat`, whose formats were English only: write dates and numbers with `RawWidgetsLocalizations`
+  (`formatMediumDate`, `formatDecimal` and the others) or `intl`.
+- **`RawOtpField` names itself in the reader's language.** `semanticLabel` is a `String?`; null reads the new
+  `RawWidgetsLocalizations.oneTimeCodeLabel` (30 languages), an empty string gives the field no name of its own.
+- **`RawChartTable` has no blank header.** `xHeader` is required; a slices table's `valueHeader` and `shareHeader` are
+  `String?`, null reading the new `chartValueHeader` and `chartShareHeader` words.
+- **Builders that can grow.** `RawSplitButton.buttonBuilder` takes `(context, RawSplitButtonDetails details)`: its
+  `part`, `states` and `isOpen` (`RawSplitButtonBuilder`). `RawScrollArea.frameBuilder` takes the area's states,
+  `WidgetState.focused` while the keyboard is on it, for its `bool` (`RawScrollAreaFrameBuilder`).
+- **`RawTreeController` opens and closes as Flutter's tree does:** `expand(node)`, `collapse(node)` and
+  `toggle(node)`, for `setExpanded(node, bool)`.
+- **`RawCalendarController.hovered` is read-only**: the picker sets it from the pointer and the keyboard.
+- **`RawForm.onSubmit` is `onSubmitted`**, as Flutter names events. **`RawFocusShown.focused` is `onFocusChange`**, and
+  `RawFocusShown` has a library of its own (`focus_shown.dart`), out of `internal/`.
+- **Render objects only ui_core builds are private:** `RenderChipGroup`, `ChipGroupParentData` and
+  `RenderSemanticsProxy`. `RenderCapCenter` and `RenderTapTargetPadding` stay public.
+- `RawColorController` reads back `hue`, `saturation`, `brightness` and `alpha`. `SwipeBackPageTransitionsBuilder`
+  is `@immutable`. `RawShapeLimits.debugDescribeClamps` says its words are not API.
+- Docs: every `[reference]` in the docs resolves (`comment_references` is on); the examples name no look of this
+  family; README: the naming and value conventions, and the versioning policy below.
+
+### Versioning from 0.9.0
+
+All three libraries follow semantic versioning together. Until 1.0.0 a minor release may break, and says how to move
+below. From 1.0.0 a breaking change waits for the next major: a name renamed in a minor keeps its old name, deprecated,
+until then (0.4.0's rule, "one minor version", ends here). A patch never changes the API. Raising the Flutter floor is
+a minor release, never a patch.
+
+### Moving from 0.8
+
+1. Raise the constraint to `ui_core: ^0.9.0` and run `dart fix --apply`. It renames the five classes above,
+   `RawForm(onSubmit:)` and `RawFocusShown.focused`, in every file that imports `ui_core.dart` or `host.dart`, or a
+   published look's `_ui`, `_parts` or `_host` library. dart fix leaves alone a name in a `show` or `hide` list,
+   in a `const` creation (`const RadioGroupKeyboardFix(…)`) or in an `is` test, a parameter passed through a typedef
+   of `RawForm`, Dart in Markdown (a README's blocks), and a file that reaches ui_core another way: rename those by
+   hand, where `dart analyze` names each. It leaves comments too, `///` examples among them: search for the old
+   names, since only a test that compiles the examples will name those.
+   Inside a split-button or scroll-area builder it may write `onFocusChange` for the builder's own `focused` value;
+   the builder edit below replaces that line. The longer names can wrap a one-line `if` that a lint then wants
+   braced.
+2. By hand, as `dart analyze` points at them:
+   - `buttonBuilder: (context, part, states, open) => …` becomes `buttonBuilder: (context, details) => …`, reading
+     `details.part`, `details.states` and `details.isOpen`.
+   - `frameBuilder: (context, focused, area) => …` becomes `frameBuilder: (context, states, area) => …`, with
+     `states.contains(WidgetState.focused)` for `focused`.
+   - `controller.setExpanded(node, true)` becomes `controller.expand(node)`; `false`, `controller.collapse(node)`.
+   - `RawChartTable(…)` names its first column: `xHeader: 'Month'`. A slices table may drop `valueHeader` and
+     `shareHeader` for the localized words.
+   - `DisplayFormat` from `host.dart`: format with `RawWidgetsLocalizations.of(context)` (`formatMediumDate`,
+     `formatDecimal`, `formatPercent`…), or keep the English formats in your own code.
+   - A test that set `RawCalendarController.hovered` moves a mouse over the day instead.
+   - `RawOtpField(semanticLabel: null)` used to mean no name; pass `''` for that now.
+
 ## 0.8.9
 
 - **Toasts step aside under a modal route.** `RawToaster` paints above the navigator, so a dialog's barrier never covered a toast: it stayed bright, tappable, focusable and heard under a dialog, a sheet or a menu that blocks, beside the modal's question. While a route that is not opaque holds the focus (on the app's navigator or a destination's), the toasts fade out and take no pointer, focus or screen reader, and their time waits (`paused` is true). They come back with the time they had left when it closes; a toast raised meanwhile waits for it, and an Undo keeps its action. A popover that does not block, a page pushed over the page, and the toaster's own route leave them as they are. Reduced motion switches at once.

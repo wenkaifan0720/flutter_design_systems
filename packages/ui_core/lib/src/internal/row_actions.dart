@@ -4,9 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-import '../semantics_proxy.dart';
+import 'semantics_proxy.dart';
 
-/// Marks a swipe row's content, so a [RawButton]-like control in it adds a
+/// Marks a swipe row's content, so a `RawButton`-like control in it adds a
 /// [RowActionsTarget] inside its node.
 class RowActionsScope extends InheritedWidget {
   /// Marks [child].

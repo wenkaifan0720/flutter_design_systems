@@ -29,7 +29,7 @@ part of '../alignment.dart';
 /// It paints and reads pixels, so a test passes its tester's `runAsync`:
 ///
 /// ```dart
-/// final report = await const DesignShadowClipCheck(look: 'Comic').check(
+/// final report = await const DesignShadowClipCheck(look: 'Mine').check(
 ///   tester.element(find.byType(SettingsScreen)),
 ///   runAsync: tester.runAsync,
 /// );

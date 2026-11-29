@@ -9,7 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import 'internal/focus_visible.dart';
+import 'focus_shown.dart';
 import 'motion.dart';
 
 /// When a [RawScrollArea]'s scrollbar shows.
@@ -62,6 +62,14 @@ class RawScrollbarThumbDetails {
 typedef RawScrollbarThumbBuilder = Widget Function(
   BuildContext context,
   RawScrollbarThumbDetails thumb,
+);
+
+/// Paints around a [RawScrollArea] ([area]), from its states:
+/// [WidgetState.focused] while the keyboard is on it.
+typedef RawScrollAreaFrameBuilder = Widget Function(
+  BuildContext context,
+  Set<WidgetState> states,
+  Widget area,
 );
 
 /// [child], a scroll view on [controller], with a scrollbar from
@@ -151,10 +159,9 @@ class RawScrollArea extends StatefulWidget {
   /// What a screen reader calls the area.
   final String? semanticLabel;
 
-  /// Paints around the area, `focused` while the keyboard is on it (its
-  /// focus ring); null: nothing.
-  final Widget Function(BuildContext context, bool focused, Widget area)?
-  frameBuilder;
+  /// Paints around the area, its states [WidgetState.focused] while the
+  /// keyboard is on it (its focus ring); null: nothing.
+  final RawScrollAreaFrameBuilder? frameBuilder;
 
   @override
   State<RawScrollArea> createState() => _RawScrollAreaState();
@@ -220,9 +227,10 @@ class RawScrollArea extends StatefulWidget {
       ..add(DoubleProperty('step', step, defaultValue: 48))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
-        ObjectFlagProperty<
-          Widget Function(BuildContext context, bool focused, Widget area)
-        >.has('frameBuilder', frameBuilder),
+        ObjectFlagProperty<RawScrollAreaFrameBuilder>.has(
+          'frameBuilder',
+          frameBuilder,
+        ),
       );
   }
 }
@@ -452,10 +460,13 @@ class _RawScrollAreaState extends State<RawScrollArea> {
         // The named area says it is a tab stop, and when it has the focus.
         includeSemantics: widget.focusable,
         onKeyEvent: _key,
-        onFocusChange: (on) => _focus.focused(on),
+        onFocusChange: (on) => _focus.onFocusChange(on),
         child: Builder(
           builder: (context) =>
-              widget.frameBuilder?.call(context, _focused, area) ?? area,
+              widget.frameBuilder?.call(context, {
+                if (_focused) WidgetState.focused,
+              }, area) ??
+              area,
         ),
       ),
     );

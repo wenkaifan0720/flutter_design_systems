@@ -949,7 +949,7 @@ class RawInventoryError extends Error {
 /// A look's inventory: one entry per [RawInventoryRow].
 ///
 /// ```dart
-/// const RawInventory(look: 'Comic', entries: [RawInventoryEntry.absent('FloatingActionButton', 'A floating action button is Material vocabulary')])
+/// const RawInventory(look: 'Sample', entries: [RawInventoryEntry.absent('FloatingActionButton', 'A floating action button is Material vocabulary')])
 /// ```
 @immutable
 class RawInventory {

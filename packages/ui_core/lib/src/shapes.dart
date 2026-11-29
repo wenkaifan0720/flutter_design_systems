@@ -256,7 +256,7 @@ List<double>? _mixOrNull(List<double> weights) {
 /// [RawCornerStyle.round]), [RoundedSuperellipseBorder] (as
 /// [RawCornerStyle.continuous]), [BeveledRectangleBorder] (as
 /// [RawCornerStyle.bevel]) and [StadiumBorder] (round and [full]), and
-/// between any two styles, morphing the outline: a [ShapeBorderTween] from a
+/// between any two styles, morphing the outline: a `ShapeBorderTween` from a
 /// bevel to a round corner moves the corner continuously, where Flutter's
 /// own borders of two kinds switch halfway.
 ///
@@ -1462,7 +1462,9 @@ class RawShapeLimits with Diagnosticable {
   static final Set<String> _reported = {};
 
   /// What [clamp] changes in [scheme], one line each ("medium 40 to 20, the
-  /// band's most").
+  /// band's most"), for a look's tests and debug output. The words are not
+  /// API: a minor version may reword them. Test what [clamp] returns
+  /// instead.
   List<String> debugDescribeClamps(RawShapeScheme scheme) => [
     for (final (_, change) in _changes(scheme)) change,
   ];
