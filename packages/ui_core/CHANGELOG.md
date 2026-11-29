@@ -1,3 +1,8 @@
+## 0.8.9
+
+- **Toasts step aside under a modal route.** `RawToaster` paints above the navigator, so a dialog's barrier never covered a toast: it stayed bright, tappable, focusable and heard under a dialog, a sheet or a menu that blocks, beside the modal's question. While a route that is not opaque holds the focus (on the app's navigator or a destination's), the toasts fade out and take no pointer, focus or screen reader, and their time waits (`paused` is true). They come back with the time they had left when it closes; a toast raised meanwhile waits for it, and an Undo keeps its action. A popover that does not block, a page pushed over the page, and the toaster's own route leave them as they are. Reduced motion switches at once.
+- README: toasts under a modal route.
+
 ## 0.8.8
 
 - **A sheet covers a page's foot and stands on the shell's bar only.** 0.8.7 lifted a bottom sheet over every part kept clear for toasts, so a look's form footer (Gloss's, Keycap's Save) stopped a phone date sheet above it and it looked cut off. Only `RawAdaptiveShell`'s navigation bar lifts a sheet now; a page's footer on the bar, or at the screen's foot on a pushed page with the bar gone, at every width, is covered. Toasts keep clear of both as before. `RawSideSheetRoute` follows the same line.

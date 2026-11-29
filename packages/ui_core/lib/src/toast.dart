@@ -137,8 +137,8 @@ class RawToastDetails {
   /// that draws it as a bar smooths it itself.
   final ValueListenable<double> remaining;
 
-  /// Whether its time is paused (hover, focus, or a screen reader holding
-  /// an action toast).
+  /// Whether its time is paused (hover, focus, a modal route over the page,
+  /// or a screen reader holding an action toast).
   final bool paused;
 
   /// Whether it is leaving (timed out, dismissed, acted on, or swiped
@@ -181,6 +181,17 @@ typedef RawToastStackBuilder = Widget Function(
 /// just pressed, does not count) nor holding focus. [focusShortcut] (F6)
 /// moves focus to the newest toast; Escape there dismisses it and focus goes
 /// back where it was.
+///
+/// While a modal route stands over the page (a dialog, a sheet, a menu that
+/// blocks: any route that is not opaque, on the navigator below or one in
+/// it), the toasts step aside, as a snackbar goes under a dialog's barrier:
+/// they fade out, take no pointer, focus or screen reader, and their time
+/// waits; as the route closes they come back with the time they had left.
+/// A toast raised meanwhile waits under the same rule, so an action toast's
+/// Undo is there when the page is again. The route is the one holding the
+/// focus, which a route takes as it opens; a popover over the page (no
+/// route), or a page pushed over it, leaves the toasts as they are, and so
+/// does the route a toaster itself stands in.
 ///
 /// At a desk a pane can hold a toaster of its own, as Material scopes a
 /// `ScaffoldMessenger` round a pane: round a list/detail's detail, its
@@ -445,10 +456,25 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
   /// How many toasts wait for a place.
   int get waitingCount => _waiting.length;
 
-  /// Whether the shown toasts' time is paused.
+  /// Whether the shown toasts' time is paused: a pointer over them, focus
+  /// in them, or a modal route over the page, which puts them aside.
   bool get paused =>
+      _aside ||
       (widget.pauseOnHover && _hovered) ||
       (widget.pauseOnFocus && _shown.any((r) => r.focusNode.hasFocus));
+
+  // The modal route standing over the page (a dialog, a sheet, a menu that
+  // blocks), read from the focus it holds; while it stands, the toasts step
+  // aside ([_aside]) and [_standing] fades them out.
+  ModalRoute<Object?>? _modal;
+  ModalRoute<Object?>? _ownRoute;
+  bool _aside = false;
+  late final AnimationController _standing = AnimationController(
+    vsync: this,
+    duration: _asideDuration,
+    value: 1,
+  );
+  static const _asideDuration = Duration(milliseconds: 200);
 
   @override
   void initState() {
@@ -471,6 +497,45 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
       moved = true;
     }
     if (moved) setState(() {});
+    _readModal();
+    _syncTimers();
+  }
+
+  // A route takes the focus as it opens and gives it back as it closes, so
+  // the route holding it says what stands over the page: one that is not
+  // opaque (it shows the page under its barrier) is modal. Focus outside
+  // every route (an app's menu bar above the navigator) keeps the last
+  // reading while that route stands.
+  void _readModal() {
+    final route = _routeOf(FocusManager.instance.primaryFocus);
+    if (route != null) {
+      _modal = !route.opaque && route != _ownRoute ? route : null;
+    } else if (_modal?.isActive == false) {
+      _modal = null;
+    }
+    _stepAside(_modal != null);
+  }
+
+  ModalRoute<Object?>? _routeOf(FocusNode? node) {
+    final scope = node is FocusScopeNode ? node : node?.enclosingScope;
+    final context = scope?.context;
+    if (context == null || !context.mounted) return null;
+    return ModalRoute.of(context);
+  }
+
+  // The toasts step aside while a modal route stands, and come back as it
+  // leaves.
+  void _stepAside(bool aside) {
+    if (aside == _aside) return;
+    _aside = aside;
+    if (rawReduceMotionOf(context)) {
+      _standing.value = aside ? 0 : 1;
+    } else if (aside) {
+      _standing.reverse();
+    } else {
+      _standing.forward();
+    }
+    setState(() {});
     _syncTimers();
   }
 
@@ -664,6 +729,7 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
 
   // Focuses the newest toast, remembering where focus was; false with none.
   bool _focusNewest() {
+    if (_aside) return false;
     final live = _shown.where((r) => !r.exiting).toList();
     if (live.isEmpty) return false;
     final current = FocusManager.instance.primaryFocus;
@@ -676,6 +742,8 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // The route the toaster stands in, if any, is not over it.
+    _ownRoute = ModalRoute.of(context);
     // A screen reader turning on or off holds or frees action toasts.
     _syncTimers();
   }
@@ -690,6 +758,7 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
   @override
   void dispose() {
     FocusManager.instance.removeListener(_focusMoved);
+    _standing.dispose();
     for (final record in [..._shown, ..._waiting]) {
       if (!record.completer.isCompleted) {
         record.completer.complete(RawToastClosedReason.cleared);
@@ -818,6 +887,18 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
     }
     // Shown, the toasts are one of F6's panes, entered at the newest.
     stack = Pane(debugLabel: 'RawToaster', enter: _focusNewest, child: stack);
+    // Under a modal route the toasts step aside: out of sight, out of reach
+    // of a pointer, the focus and a screen reader, which hear the route.
+    stack = FadeTransition(
+      opacity: _standing,
+      child: IgnorePointer(
+        ignoring: _aside,
+        child: ExcludeFocus(
+          excluding: _aside,
+          child: ExcludeSemantics(excluding: _aside, child: stack),
+        ),
+      ),
+    );
     // The region stays mounted when empty: an unmounted MouseRegion never
     // reports its exit, and the next toast would wait out a stale hover.
     final toaster = Stack(

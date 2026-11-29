@@ -8,7 +8,7 @@ it, so an app that uses a look rarely imports it directly. Add it to build a loo
 
 ```yaml
 dependencies:
-  ui_core: ^0.8.8
+  ui_core: ^0.8.9
 ```
 
 ```dart
@@ -251,7 +251,11 @@ destination stays through a switch to another. The shell keeps its bar, header a
 screen keeps its footer clear; an app's own footer wraps it, with its padding, in `RawToasterKeepClear`, and a key
 floating on the page's padding takes `edge: RawKeepClearEdge.bottom`. A toast raised into a navigator's overlay
 instead lives and dies with that navigator: it goes when its destination is switched away, and it does not know the
-bars.
+bars. While a modal route stands over the page (a dialog, a sheet, a menu that blocks: a route that is not opaque, on
+the app's navigator or a destination's), the toasts step aside: they fade out, take no tap, focus or screen reader,
+and their time waits, so the modal's question is the only one asked. They come back with the time they had left when
+it closes, and one raised meanwhile waits for it; an Undo keeps its action however long the modal stays. A popover
+that does not block, and a page pushed over the page, leave them as they are.
 
 A sheet opened over the shell stands on the shell's bar only. A bottom sheet on the root navigator
 (`RawBottomSheetRoute`) ends at the top of the bar and covers a page's footer, one kept clear for toasts on the bar
