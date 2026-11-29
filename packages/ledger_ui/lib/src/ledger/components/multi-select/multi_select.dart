@@ -320,7 +320,7 @@ class _Tag extends StatelessWidget {
                 maxLines: 1,
                 style: t.meta.medium.colored(ink),
               ),
-              TapTargetPadding(
+              RawTapTargetPadding(
                 minSize: Size(floor.height, floor.height),
                 child: LedgerPressable(
                   onTap: onDeleted,

@@ -10,7 +10,7 @@ import 'sheet.dart';
 /// tall as its content, [confirm] as the narrower dialog of a question at
 /// desktop width; [fullScreen] raises a full-screen cover on the ground
 /// instead, with no barrier, drawn as a pushed page whose exit is the close.
-/// Either publishes `RoutePresentation.sheet` around its child, so the screen
+/// Either publishes `RawRoutePresentation.sheet` around its child, so the screen
 /// inside derives its close, or with [back] the way back.
 ///
 /// ```dart
@@ -65,8 +65,8 @@ class LedgerSheetPage<T> extends Page<T> {
       return MaterialPageRoute<T>(
         settings: this,
         fullscreenDialog: true,
-        builder: (sheetContext) => RoutePresentationScope(
-          presentation: RoutePresentation.sheet,
+        builder: (sheetContext) => RawRoutePresentationScope(
+          presentation: RawRoutePresentation.sheet,
           child: ColoredBox(
             color: sheetContext.ledgerTheme.background,
             child: current(sheetContext),

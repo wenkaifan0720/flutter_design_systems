@@ -105,7 +105,7 @@ class LedgerAvatar extends StatelessWidget {
         child: disc,
       );
     }
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       alignment: tapAlignment,
       child: LedgerPressable(
         focusNode: focusNode,

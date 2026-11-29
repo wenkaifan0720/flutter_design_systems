@@ -160,7 +160,7 @@ class LedgerWordmark extends StatelessWidget {
     );
     // Laid out at the tap floor round the mark, so its height answers a
     // finger too.
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: LedgerPressable(
         onTap: onTap,
         semanticLabel: '$name, home',

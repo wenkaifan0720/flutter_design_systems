@@ -2,7 +2,6 @@
 // preset by day and by lamplight, the per-part styles with them, and
 // LedgerTheme.of answers the default where no theme stands.
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 

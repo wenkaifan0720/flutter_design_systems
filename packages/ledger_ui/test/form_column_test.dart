@@ -2,7 +2,6 @@
 // sum and a date, stands on one width, the column's, and the column keeps
 // to a form's measure on a wide window (LedgerLayout.formMeasure, a sheet's
 // 640), at the start of the page.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 

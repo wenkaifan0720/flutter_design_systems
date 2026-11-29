@@ -116,7 +116,7 @@ class _Choice extends StatelessWidget {
     // A bare mark stands on its column's start keyline, its target growing
     // toward the end.
     return words == null
-        ? TapTargetPadding(
+        ? RawTapTargetPadding(
             alignment: AlignmentDirectional.centerStart,
             child: drawn,
           )
@@ -290,7 +290,7 @@ class LedgerCheckbox extends StatelessWidget {
 /// Under a RadioGroup it is one of the group's radios, as Flutter's Radio
 /// is: the group holds the choice and takes it, Tab reaches the group at its
 /// choice and the arrows move and choose (with ui_core's
-/// RadioGroupKeyboardFix inside the group). Alone, [groupValue] is the
+/// RawRadioGroupTraversal inside the group). Alone, [groupValue] is the
 /// choice and [onChanged] takes it; a null [onChanged] disables it.
 ///
 /// Built on Flutter's RawRadio.

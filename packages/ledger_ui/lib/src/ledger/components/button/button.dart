@@ -431,7 +431,7 @@ class LedgerButton extends StatelessWidget {
         );
       },
     );
-    final button = TapTargetPadding(
+    final button = RawTapTargetPadding(
       child: LedgerPressable(
         onTap: onPressed,
         semanticLabel: semanticLabel ?? label,

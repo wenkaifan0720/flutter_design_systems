@@ -668,7 +668,7 @@ final RawInventory ledgerInventory = RawInventory(
         (context, v, set) => RadioGroup<String>(
           groupValue: v,
           onChanged: set,
-          child: RadioGroupKeyboardFix<String>(
+          child: RawRadioGroupTraversal<String>(
             child: Semantics(
               label: 'How often',
               child: const Column(

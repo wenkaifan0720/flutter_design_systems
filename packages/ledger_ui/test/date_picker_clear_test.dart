@@ -1,7 +1,6 @@
 // An app that takes onClear offers Clear in a date's sheet once a day is
 // chosen, and only then; Clear tells the app and closes the sheet.
 import 'package:flutter/semantics.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 

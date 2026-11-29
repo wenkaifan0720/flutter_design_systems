@@ -1,7 +1,7 @@
 name: ledger_ui
 description: >-
   A Flutter design system kept in ink: warm paper, ink rules where other looks draw boxes, dot leaders, engraved figures and mono amounts, by day and by lamplight.
-version: 0.9.1
+version: 0.10.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/ledger_ui
 issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
@@ -12,16 +12,14 @@ topics:
   - theme
   - finance
 screenshots:
-  - description: "Home at 1440 by day beside a phone by night: the register ruled by day, the engraved net worth, the accounts on dot leaders."
-    path: screenshots/hero.webp
-  - description: "The register at 1440, by night: a month of transactions ruled by day, each amount on its decimal point."
-    path: screenshots/register-1440-night.png
-  - description: "A transaction on a phone, by day: its receipt with the engraved figure, the seal and the details."
-    path: screenshots/transaction-390-day.png
-  - description: "Settings on a phone, by night: an ordinary settings form in ruled rows, dot leaders and switches."
-    path: screenshots/settings-390-night.png
-  - description: "The Ledger page at 1440, by day: what the package holds, a receipt slip with its seal, and how to add it."
-    path: screenshots/parts-1440-day.png
+  - description: "Ledger on a 1024 × 768 desktop by day: a side bar, the book list ruled in ink on warm paper beside the open book's form under a serif heading."
+    path: screenshots/desktop_light.webp
+  - description: "Ledger on a 375 × 812 phone by day: the book list in ruled rows on warm paper, above a tab bar."
+    path: screenshots/phone_light.webp
+  - description: "Ledger on a 1024 × 768 desktop by night: the same ruled list and form in cream ink on dark paper."
+    path: screenshots/desktop_dark.webp
+  - description: "Ledger on a 375 × 812 phone by night: the ruled book list and the tab bar on dark paper."
+    path: screenshots/phone_dark.webp
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
@@ -32,7 +30,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^0.8.7
+  ui_core: ^0.9.0
   material_ui: ^1.9.0
   cupertino_ui: ^1.0.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
@@ -42,9 +40,9 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^0.6.3
+  ui_core_test: ^0.7.0
   # The layout review, in the repository alone (publish_to: none).
-  ui_core_review: ^0.2.2
+  ui_core_review: ^0.3.0
 
 flutter:
   assets:

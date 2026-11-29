@@ -3,7 +3,6 @@
 // (a screen reader reaches the menu), and it takes half the row at most. A
 // row follows the density: 52 at standard, 4 off each step.
 import 'package:flutter/semantics.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

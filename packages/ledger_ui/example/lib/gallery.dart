@@ -10,7 +10,6 @@
 // `?slow=8` runs every animation eight times slower, to see one mid-way;
 // `?a11y=1` turns the semantics on from the start, as a screen reader would.
 import 'package:flutter/scheduler.dart' show timeDilation;
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 import 'gallery_pages.dart';

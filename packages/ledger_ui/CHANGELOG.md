@@ -1,3 +1,40 @@
+## 0.10.0
+
+- Needs ui_core 0.9.0, the API ui_core keeps for 1.0. ledger_ui's libraries pass ui_core's on, so its renames reach
+  an app through them: see Moving from 0.9.1.
+- **The main library carries Flutter's widgets.** `package:ledger_ui/ledger_ui.dart` exports
+  `package:flutter/widgets.dart`, as material_ui and cupertino_ui do: one import draws an app, and an import of the
+  widgets beside it is unnecessary.
+- **`ledger_host.dart` and `ledger_parts.dart` follow semantic versioning** with the main library, as ui_core 0.9.0's
+  `host.dart` and `inventory.dart` do: a patch or a minor no longer moves a name in them.
+- A masthead's title breaks no word. On a narrow page (a record opened beside its list on a 1024 window) a word
+  wider than the column broke between two letters ("Middlemarc" over "h"). The title wraps between its words; a word
+  wider than the room sets the title smaller, by what that word needs, to three quarters of its size at the least
+  (the desktop's 40 to the phone's 30), and a word wider still stands on one line cut with an ellipsis, as Material's
+  headline does.
+- A slider or a switch in a `LedgerField` that names itself in the field's words (`LedgerSlider.label`,
+  `LedgerSwitch.semanticLabel`) is heard once, not "Depth, Depth". A compact `LedgerDatePicker` says its label once,
+  on each pill, where the line said it three times (the line, its words and the pill).
+- Terracotta's danger by day is a crimson with a rose wash, apart from its terracotta accent: an overdrawn figure or
+  an over-budget pill no longer reads like a payment (the two stood ΔE 7.8 apart). By lamplight it keeps its own.
+- A plain `LedgerTag` or `LedgerPill` is told from an unread or a paid one in every palette: by day a preset's second
+  ink wears its accent's hue, so a plain mark now prints it as a tint of that hue at the same tone.
+
+### Moving from 0.9.1
+
+1. Raise the constraint to `ledger_ui: ^0.10.0` and run `dart fix --apply`. In a file that imports
+   `ledger_ui.dart`, `ledger_host.dart` or `ledger_parts.dart` it makes ui_core 0.9.0's renames:
+   `RadioGroupKeyboardFix` is `RawRadioGroupTraversal`, `RawTooltipFocusFix` is `RawTooltipFocusTrigger`,
+   `TapTargetPadding` is `RawTapTargetPadding`, `RoutePresentation` and `RoutePresentationScope` are
+   `RawRoutePresentation` and `RawRoutePresentationScope`, `RawForm(onSubmit:)` is `onSubmitted` and
+   `RawFocusShown.focused` is `onFocusChange`.
+2. By hand, where `dart analyze` points: the builder edits and the others ui_core's CHANGELOG lists under "Moving
+   from 0.8" (a split button's `buttonBuilder` and a scroll area's `frameBuilder` take details and states,
+   `setExpanded`, `RawChartTable`'s `xHeader`, `DisplayFormat`, `RawCalendarController.hovered` and
+   `RawOtpField(semanticLabel: null)`).
+3. Remove an `import 'package:flutter/widgets.dart';` that stands beside `ledger_ui.dart`: the analyzer calls it
+   unnecessary now.
+
 ## 0.9.1
 
 - Needs ui_core 0.8.7: a bottom sheet opened over `LedgerAppShell` ends at the top of its tab bar, where it ran to the screen's foot and covered the bar. The bar stays under the veil and a tap on it closes the sheet. The gallery's account page at 390 shows it.

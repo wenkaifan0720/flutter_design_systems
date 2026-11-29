@@ -364,8 +364,8 @@ abstract final class LedgerSheet {
     // As showModalBottomSheet does: the caller's themes ride along.
     final themes = InheritedTheme.capture(from: context, to: navigator.context);
     final most = maxHeight(context);
-    Widget shell(BuildContext sheetContext) => RoutePresentationScope(
-      presentation: RoutePresentation.sheet,
+    Widget shell(BuildContext sheetContext) => RawRoutePresentationScope(
+      presentation: RawRoutePresentation.sheet,
       child: LedgerSheetShell(
         title: title,
         showClose: close,
@@ -425,8 +425,8 @@ abstract final class LedgerSheet {
     // Measured on the presenting screen: the modal layer sits above the app's
     // own insets and would report none.
     final most = maxHeight(context);
-    Widget card(BuildContext sheetContext) => RoutePresentationScope(
-      presentation: RoutePresentation.sheet,
+    Widget card(BuildContext sheetContext) => RawRoutePresentationScope(
+      presentation: RawRoutePresentation.sheet,
       child: _PageSheetCard(child: builder(sheetContext)),
     );
     if (LedgerLayout.isWide(context)) {

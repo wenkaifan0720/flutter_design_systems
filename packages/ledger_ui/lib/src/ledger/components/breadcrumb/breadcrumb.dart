@@ -80,7 +80,7 @@ class LedgerBreadcrumb extends StatelessWidget {
                 ),
               )
             else
-              TapTargetPadding(
+              RawTapTargetPadding(
                 alignment: i == 0
                     ? AlignmentDirectional.centerStart
                     : AlignmentDirectional.center,

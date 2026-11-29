@@ -24,6 +24,7 @@ import '../../theme.dart';
 import '../marks/marks.dart';
 import '../money/money.dart';
 import '../pressable/pressable.dart';
+import '../slider/slider.dart' show LedgerSlider;
 import '../text-field/text_field.dart';
 
 /// A segmented set of words: the range of a chart (1M 3M 1Y
@@ -199,7 +200,7 @@ class LedgerSegmentedControl<T> extends StatelessWidget {
           onChanged: (next) {
             if (next is T && next != value) onChanged?.call(next);
           },
-          child: RadioGroupKeyboardFix<T>(
+          child: RawRadioGroupTraversal<T>(
             child: Row(
               mainAxisSize: MainAxisSize.min,
               spacing: _gap,
@@ -315,7 +316,7 @@ class LedgerFilters<T> extends StatelessWidget {
         children: [
           for (final o in options)
             // Each filter laid out at the tap floor round its 32 face.
-            TapTargetPadding(
+            RawTapTargetPadding(
               key: optionKeys?[o],
               child: LedgerPressable(
                 onTap: onChanged == null
@@ -495,7 +496,7 @@ class LedgerSwitch extends StatelessWidget {
     );
     final change = onChanged;
     if (_drawn) return face;
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: LedgerPressable(
         onTap: change == null ? null : () => change(!value),
         semanticLabel: semanticLabel,
@@ -1083,7 +1084,7 @@ class LedgerSearchField extends StatelessWidget {
         spacing: LedgerChromeMetrics.searchGap,
         children: [
           Expanded(
-            child: TapTargetPadding(
+            child: RawTapTargetPadding(
               minSize: const Size(0, LedgerChromeMetrics.searchHeight - 2),
               child: Center(child: field),
             ),
@@ -1095,7 +1096,7 @@ class LedgerSearchField extends StatelessWidget {
                   ? const SizedBox.shrink()
                   // The 24 disc laid out at the tap floor round it, on
                   // the field's end.
-                  : TapTargetPadding(
+                  : RawTapTargetPadding(
                       alignment: AlignmentDirectional.centerEnd,
                       child: LedgerPressable(
                         key: clearKey,
@@ -1136,7 +1137,8 @@ class LedgerSearchField extends StatelessWidget {
 /// above it, 6 under it, at its start, no rule). A [value] stands there
 /// read only: the words as typed, which no one here types (a transfer's
 /// note shown on its cheque). On a cheque the rule is the faint ink
-///, the ink off one.
+///, the ink off one. A control that names itself in the label's words (a
+/// slider's `label`, a switch's `semanticLabel`) is heard saying them once.
 ///
 /// ```dart
 /// LedgerField(labelText: 'Note', controller: note, hintText: 'What it is for')
@@ -1240,6 +1242,27 @@ class LedgerField extends StatelessWidget {
       ..add(StringProperty('value', value, defaultValue: null));
   }
 
+  // The name a control gives its own node, seen through the wrappers a form
+  // puts round a control.
+  static String? _ownName(Widget? w) => switch (w) {
+    LedgerSlider(:final label) => label,
+    LedgerSwitch(:final semanticLabel) => semanticLabel,
+    Align(:final child) ||
+    Padding(:final child) ||
+    SizedBox(:final child) ||
+    ConstrainedBox(:final child) => _ownName(child),
+    _ => null,
+  };
+
+  // A control that already says the label's words: the field draws the label
+  // but does not say it, so it is read once, not "Depth, Depth".
+  bool get _labelSaid {
+    final own = _ownName(child)?.trim().toLowerCase();
+    return own != null &&
+        own.isNotEmpty &&
+        own == labelText.trim().toLowerCase();
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
@@ -1251,7 +1274,7 @@ class LedgerField extends StatelessWidget {
       readOnly: shown != null,
       value: shown,
       container: control != null,
-      label: labelText,
+      label: _labelSaid ? null : labelText,
       child: Padding(
         padding: const EdgeInsets.only(top: LedgerSpacing.s16),
         child: Column(
@@ -1537,7 +1560,7 @@ class LedgerPickLine extends StatelessWidget {
           if (onTap != null)
             // The 36 line laid out at the tap floor, 4 of room above and
             // below it.
-            TapTargetPadding(
+            RawTapTargetPadding(
               child: LedgerPressable(
                 focusNode: focusNode,
                 autofocus: autofocus,

@@ -4,7 +4,6 @@
 // half a finger's 40; a style's shape wins over its corners; a slip's band
 // keeps to the slip's top corners.
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_parts.dart' show LedgerImpression;
 import 'package:ledger_ui/ledger_ui.dart';

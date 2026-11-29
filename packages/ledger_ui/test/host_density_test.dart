@@ -2,7 +2,6 @@
 // stands over the theme by day and by night, a palette's or the app's own: an
 // app sets how tightly its controls are set in one place, without building
 // both themes itself. Left null, each theme keeps its own.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 

@@ -131,7 +131,7 @@ class _Detail extends StatelessWidget {
 Widget _sheetHead(LedgerTopBar bar) => Builder(
   builder: (context) {
     final card = kitInRegister(
-      RoutePresentation.sheet,
+      RawRoutePresentation.sheet,
       LedgerSheetCard(
         child: Builder(
           builder: (context) =>
@@ -167,12 +167,12 @@ const _accounts = <(String, num)>[
 /// its unread dot, and the avatar. Held a root's: a gallery page is pushed
 /// in Quill, where the bar would otherwise draw the way back.
 Widget kitSpecimenTopBarRoot() =>
-    kitInRegister(RoutePresentation.root, const LedgerTopBar());
+    kitInRegister(RawRoutePresentation.root, const LedgerTopBar());
 
 /// A pushed page's strip: the ringed way back, what the page is in the
 /// serif, centred.
 Widget kitSpecimenTopBarPushed() => kitInRegister(
-  RoutePresentation.pushed,
+  RawRoutePresentation.pushed,
   const LedgerTopBar(title: 'Account', backLabel: 'Home'),
 );
 
@@ -232,7 +232,7 @@ Widget kitSpecimenScreenHome() => Stack(
 /// The transfer's review: the balances it leaves, and the act that sends it
 /// in the footer band at the page's foot.
 Widget kitSpecimenScreenFooter() => kitInRegister(
-  RoutePresentation.pushed,
+  RawRoutePresentation.pushed,
   LedgerScreen(
     topBar: const LedgerTopBar(title: 'Review', backLabel: 'Transfer'),
     footer: LedgerButton.filled(

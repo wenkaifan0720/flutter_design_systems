@@ -190,8 +190,8 @@ Widget kitRouterApp({
 
 /// [child] as a route of [register] draws it (a pushed page's bar, a sheet
 /// page's head), for a still that stands on no route of its own.
-Widget kitInRegister(RoutePresentation register, Widget child) =>
-    RoutePresentationScope(presentation: register, child: child);
+Widget kitInRegister(RawRoutePresentation register, Widget child) =>
+    RawRoutePresentationScope(presentation: register, child: child);
 
 /// Wren's five root tabs (the source's NAV), Move in the middle drawn as
 /// the green disc; the sidebar's green act says its act, Move money, as the

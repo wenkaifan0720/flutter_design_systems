@@ -81,7 +81,7 @@ class LedgerReorderableList<T extends Object> extends StatelessWidget {
               ),
             ),
             reorder.handle(
-              TapTargetPadding(
+              RawTapTargetPadding(
                 alignment: AlignmentDirectional.centerEnd,
                 child: Icon(
                   LucideIcons.gripVertical,

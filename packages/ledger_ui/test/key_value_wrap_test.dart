@@ -2,7 +2,6 @@
 // cut mid-letter, its first line on the key's line so the dot leader runs
 // from the key to it; a mask that cannot stand whole ends in an ellipsis.
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 

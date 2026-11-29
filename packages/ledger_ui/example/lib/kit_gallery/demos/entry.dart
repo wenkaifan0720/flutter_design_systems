@@ -4,7 +4,6 @@
 /// stationery studio's books, not the sample bank's.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 import '../kit.dart';

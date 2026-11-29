@@ -80,19 +80,22 @@ class LedgerScrollArea extends StatelessWidget {
           ),
         );
       },
-      frameBuilder: (context, focused, area) => DecoratedBox(
-        position: DecorationPosition.foreground,
-        decoration: BoxDecoration(
-          borderRadius: ledgerStep(t, RawCorner.small),
-          border: focused
-              ? Border.all(
-                  color: t.textPrimary,
-                  width: LedgerChromeMetrics.focusRing,
-                )
-              : null,
-        ),
-        child: area,
-      ),
+      frameBuilder: (context, states, area) {
+        final focused = states.contains(WidgetState.focused);
+        return DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            borderRadius: ledgerStep(t, RawCorner.small),
+            border: focused
+                ? Border.all(
+                    color: t.textPrimary,
+                    width: LedgerChromeMetrics.focusRing,
+                  )
+                : null,
+          ),
+          child: area,
+        );
+      },
       child: child,
     );
   }

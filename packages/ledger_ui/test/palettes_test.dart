@@ -1,7 +1,6 @@
 // Ledger's palettes: six presets, each read by day and by lamplight, and an app's own colours through
 // LedgerThemeData.from, whose night is the same book turned (a dark paper in the paper's hue, its cream for the ink, the
 // accent at the nearest tone that reads), with any of the three given instead.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 

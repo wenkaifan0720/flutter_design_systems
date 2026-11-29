@@ -3,7 +3,6 @@
 /// leaves it out.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 import '../kit.dart';

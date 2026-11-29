@@ -20,7 +20,7 @@ import '../../theme.dart';
 /// it, and it goes as the pointer or the focus leaves. A screen reader hears
 /// [message] as the control's tooltip.
 ///
-/// Built on Flutter's RawTooltip, with ui_core's RawTooltipFocusFix (it
+/// Built on Flutter's RawTooltip, with ui_core's RawTooltipFocusTrigger (it
 /// shows on the keyboard's focus) and RawTooltipPlacement (its place).
 ///
 /// ```dart
@@ -110,7 +110,7 @@ class LedgerTooltip extends StatelessWidget {
               ),
             ),
           ),
-          child: RawTooltipFocusFix(child: child),
+          child: RawTooltipFocusTrigger(child: child),
         ),
       ),
     );

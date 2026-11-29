@@ -337,7 +337,7 @@ class LedgerToastCard extends StatelessWidget {
               // the toast's node.
               Semantics(
                 container: true,
-                child: TapTargetPadding(
+                child: RawTapTargetPadding(
                   child: LedgerPressable(
                     onTap: onActionPressed,
                     semanticLabel: actionLabel,

@@ -3,7 +3,6 @@
 // density, so switching palettes moves nothing on the page. The page itself
 // is the proof too: the same parts stand at the same places in every
 // palette.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 

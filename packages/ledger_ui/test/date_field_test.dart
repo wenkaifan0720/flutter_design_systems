@@ -3,7 +3,6 @@
 // struck), and a chosen day prints as one medium date with its year, in
 // English as Ledger writes it ("Nov 20, 2026") and in another language as
 // ui_core's RawWidgetsLocalizations.formatMediumDate does.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 

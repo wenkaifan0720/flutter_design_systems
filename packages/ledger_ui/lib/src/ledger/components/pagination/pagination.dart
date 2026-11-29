@@ -168,7 +168,7 @@ class _Figure extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: LedgerPressable(
         onTap: onTap ?? (shown ? _stay : null),
         semanticLabel: 'Page $page',

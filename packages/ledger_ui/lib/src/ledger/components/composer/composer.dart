@@ -450,7 +450,7 @@ class _Disc extends StatelessWidget {
           LedgerChromeMetrics.ringButton,
           floor: LedgerChromeMetrics.densityFloor,
         );
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: LedgerPressable(
         onTap: onTap,
         semanticLabel: label,

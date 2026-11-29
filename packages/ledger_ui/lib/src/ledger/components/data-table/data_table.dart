@@ -219,7 +219,7 @@ class LedgerDataTable<R> extends StatelessWidget {
                 spacing: LedgerSpacing.s12,
                 children: [
                   if (selectable)
-                    TapTargetPadding(
+                    RawTapTargetPadding(
                       minSize: const Size.square(_box),
                       child: LedgerCheckbox(
                         value: switch (controller.pageSelection) {

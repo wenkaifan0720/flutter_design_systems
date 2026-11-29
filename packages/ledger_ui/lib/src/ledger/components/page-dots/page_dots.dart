@@ -85,7 +85,7 @@ class LedgerPageDots extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (var i = 0; i < pageCount; i++)
-            TapTargetPadding(
+            RawTapTargetPadding(
               child: LedgerPressable(
                 onTap: i == page ? _stay : () => change(i),
                 semanticLabel: ledgerPosition(

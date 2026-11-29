@@ -129,9 +129,9 @@ class LedgerScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final mq = MediaQuery.of(context);
-    final register = RoutePresentation.of(context);
+    final register = RawRoutePresentation.of(context);
     final bar = _resolveBar(context);
-    if (register == RoutePresentation.sheet &&
+    if (register == RawRoutePresentation.sheet &&
         LedgerSheetShell.around(context)) {
       return _onCard(context, bar);
     }
@@ -144,7 +144,7 @@ class LedgerScreen extends StatelessWidget {
     final wide = LedgerLayout.isWide(context);
     final side = LedgerSideInset.of(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final pushed = register != RoutePresentation.root;
+    final pushed = register != RawRoutePresentation.root;
     // The strip stands over the page on a phone; the page starts under it.
     // Beside a side bar or a rail (a tablet's) the masthead heads the page
     // instead: the side bar carries the wordmark and the owner.

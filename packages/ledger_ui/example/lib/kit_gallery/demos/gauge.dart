@@ -7,7 +7,6 @@
 /// Every figure is the sample bank's (wren.dart).
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 import '../kit.dart';

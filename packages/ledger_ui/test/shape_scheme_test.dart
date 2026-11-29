@@ -1,6 +1,5 @@
 // Ledger's shapes: its own scheme, an app's held to Ledger's bands, and the
 // theme's constructors taking one.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 

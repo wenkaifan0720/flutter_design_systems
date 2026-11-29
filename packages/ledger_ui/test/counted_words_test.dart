@@ -2,7 +2,6 @@
 // material_ui gives in the app's language with its plural forms (Polish: one, few, many); the visit ruler's own
 // English says "1 payment" and "2 payments".
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 

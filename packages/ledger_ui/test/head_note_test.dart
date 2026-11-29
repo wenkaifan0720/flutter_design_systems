@@ -1,6 +1,5 @@
 // A section's head with a note longer than the room beside its rubric:
 // the note turns onto more lines at the end, never runs past the page.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 

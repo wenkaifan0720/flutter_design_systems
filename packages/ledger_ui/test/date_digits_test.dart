@@ -1,7 +1,6 @@
 // A date tab and a range picker's days are written in the reader's digits,
 // as the date picker's are (ui_core's RawWidgetsLocalizations): Arabic-Indic
 // in Arabic, Western in English.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 

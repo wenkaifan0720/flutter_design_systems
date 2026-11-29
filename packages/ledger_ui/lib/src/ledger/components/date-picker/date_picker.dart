@@ -105,7 +105,8 @@ class LedgerDatePicker extends StatefulWidget {
   final VoidCallback? onClear;
 
   /// What the picker is of: the compact line's words, its pills' and its
-  /// wheels' spoken names and its sheet's title.
+  /// wheels' spoken names and its sheet's title. A compact line's pills say
+  /// it, so the words drawn before them are silent and it is heard once.
   final String labelText;
 
   /// Whether it sets the day, the time or both.
@@ -327,7 +328,11 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
       opacity: live ? 1 : LedgerChromeMetrics.disabledOpacity,
       child: Semantics(
         container: true,
-        label: widget.labelText,
+        // A compact line's pills each say the label; the inline calendar and
+        // the wheels are named here.
+        label: widget.presentation == LedgerDatePickerPresentation.compact
+            ? null
+            : widget.labelText,
         child: measured
             ? Align(
                 alignment: AlignmentDirectional.topStart,
@@ -355,7 +360,12 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
       padding: const EdgeInsets.symmetric(vertical: _lineGap),
       child: LedgerLeaderLine(
         centred: true,
-        start: Text(widget.labelText, style: t.rowTitle.colored(t.textPrimary)),
+        start: ExcludeSemantics(
+          child: Text(
+            widget.labelText,
+            style: t.rowTitle.colored(t.textPrimary),
+          ),
+        ),
         end: Wrap(
           alignment: WrapAlignment.end,
           spacing: _gap / 2,
@@ -528,7 +538,7 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: LedgerPressable(
         onTap: onTap,
         semanticLabel: label,
@@ -725,7 +735,7 @@ class _CalendarState extends State<_Calendar> {
         return SizedBox(
           height: math.max(floor, mark + 4),
           child: Center(
-            child: TapTargetPadding(
+            child: RawTapTargetPadding(
               child: LedgerPressable(
                 onTap: open ? () => widget.onPick(d) : null,
                 semanticLabel: dates.longDay(d),

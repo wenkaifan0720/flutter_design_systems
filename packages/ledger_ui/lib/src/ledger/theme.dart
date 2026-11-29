@@ -911,7 +911,13 @@ final class LedgerThemeData with Diagnosticable {
   static final LedgerThemeData _ledgerDark = _quire(Brightness.dark);
   static final LedgerThemeData _terracottaLight = LedgerThemeData._fromTokens(
     'terracotta',
-    _inkedByDay(paperTokens),
+    _inkedByDay(
+      paperTokens,
+      // The record's vermilion stood by the terracotta accent (ΔE 7.8): by day
+      // its danger is a crimson, its wash a rose.
+      danger: const Color(0xFFA01848),
+      dangerSubtle: const Color(0xFFEED4D8),
+    ),
     Brightness.light,
   );
   static final LedgerThemeData _terracottaDark = LedgerThemeData._fromTokens(
@@ -966,8 +972,13 @@ final class LedgerThemeData with Diagnosticable {
   /// the record's three inks keep their tones and take its accent's hue and a
   /// share of its colour, at least enough to read as the hue (the third ink
   /// half that), so a preset reads by its words as well as by its paper. By
-  /// lamplight the record's own inks.
-  static LedgerTokens _inkedByDay(LedgerTokens t) {
+  /// lamplight the record's own inks. A [danger] and its [dangerSubtle]
+  /// replace the record's by day.
+  static LedgerTokens _inkedByDay(
+    LedgerTokens t, {
+    Color? danger,
+    Color? dangerSubtle,
+  }) {
     final c = t.light, hue = RawHct.fromColor(c.accent);
     final share = math.max(hue.chroma * .45, 24.0);
     Color ink(Color word, double chroma) =>
@@ -992,9 +1003,9 @@ final class LedgerThemeData with Diagnosticable {
         successSubtle: c.successSubtle,
         warning: c.warning,
         warningSubtle: c.warningSubtle,
-        danger: c.danger,
+        danger: danger ?? c.danger,
         onDanger: c.onDanger,
-        dangerSubtle: c.dangerSubtle,
+        dangerSubtle: dangerSubtle ?? c.dangerSubtle,
         overlay: c.overlay,
         accentText: c.accentText,
         emphasis: c.emphasis,

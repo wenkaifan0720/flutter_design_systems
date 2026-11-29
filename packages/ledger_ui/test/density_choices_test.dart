@@ -1,6 +1,5 @@
 // Density reaches a toggle group's pills and the filters' as it reaches
 // rows and fields: 32 at standard, 4 off each step; the tap floor holds.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 

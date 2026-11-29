@@ -1,7 +1,6 @@
 // The names the doc examples assume (an app's pages, its callbacks, its data and its controllers), so each example
 // compiles as written and runs where it is a widget. A controller is made fresh where an example reads it and
 // disposed when the test ends.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';

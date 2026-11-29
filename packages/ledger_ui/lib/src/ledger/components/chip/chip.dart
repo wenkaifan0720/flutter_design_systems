@@ -157,7 +157,7 @@ class LedgerChip extends StatelessWidget {
         );
       },
     );
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: LedgerPressable(
         onTap: onTap,
         semanticLabel: label,

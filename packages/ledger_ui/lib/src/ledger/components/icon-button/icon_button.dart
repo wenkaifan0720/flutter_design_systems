@@ -212,7 +212,7 @@ class LedgerIconButton extends StatelessWidget {
         ],
       ),
     );
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       alignment: tapAlignment,
       child: LedgerPressable(
         onTap: onPressed,

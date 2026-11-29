@@ -415,7 +415,7 @@ void main() {
                         key: const ValueKey('radios'),
                         groupValue: chosen,
                         onChanged: (p) => setState(() => chosen = p),
-                        child: RadioGroupKeyboardFix<String>(
+                        child: RawRadioGroupTraversal<String>(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,

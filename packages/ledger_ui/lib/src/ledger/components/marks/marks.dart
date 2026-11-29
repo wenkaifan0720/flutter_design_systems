@@ -512,7 +512,7 @@ class LedgerPill extends StatelessWidget {
     final (ink, wash) = switch (tone) {
       LedgerPillTone.success => (t.accent, t.accentSubtle),
       LedgerPillTone.over => (t.over, t.dangerSubtle),
-      LedgerPillTone.plain => (t.textSecondary, t.surfaceAlt),
+      LedgerPillTone.plain => (_plainInk(t), t.surfaceAlt),
     };
     final words = small ? t.pill.sized(_smallText).line(_smallText) : t.pill;
     // At a large text size the wash grows with its words rather than cut
@@ -549,6 +549,19 @@ class LedgerPill extends StatelessWidget {
   static const double _smallPad = 8;
   static const double _smallText = 11;
 }
+
+// A plain mark's words: the second ink, kept quiet. By day a preset's inks
+// wear its accent's hue, and a plain mark in that ink stood within a glance
+// of an unread or a paid one (ΔE 9 to 14); the hue stays and its colour goes
+// to a tint, at the same tone, so it reads as it did on every paper.
+Color _plainInk(LedgerThemeData t) {
+  final ink = RawHct.fromColor(t.textSecondary);
+  return ink.chroma > _plainChroma * 2
+      ? ink.withChroma(_plainChroma).toColor()
+      : t.textSecondary;
+}
+
+const double _plainChroma = 6;
 
 /// How a [LedgerTag] is ringed: [plain] in the faint ink (Pending), or
 /// [unread] in the green (New).
@@ -613,7 +626,7 @@ class LedgerTag extends StatelessWidget {
             text.toUpperCase(),
             maxLines: 1,
             softWrap: false,
-            style: t.tag.colored(unread ? t.accent : t.textSecondary),
+            style: t.tag.colored(unread ? t.accent : _plainInk(t)),
           ),
         ),
       ),

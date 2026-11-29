@@ -377,7 +377,7 @@ class _PillRadiosState<T> extends State<_PillRadios<T>> {
           onChanged: (value) {
             if (value is T) _choose(value);
           },
-          child: RadioGroupKeyboardFix<T>(
+          child: RawRadioGroupTraversal<T>(
             child: Builder(builder: (context) => widget.layout(context, pills)),
           ),
         ),

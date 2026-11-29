@@ -14,7 +14,7 @@ import 'sheet_page.dart';
 import 'side_bar.dart';
 import 'top_bar.dart';
 
-export 'package:ui_core/host.dart' show PreviewPlatform, RoutePresentation;
+export 'package:ui_core/host.dart' show PreviewPlatform, RawRoutePresentation;
 export 'package:ui_core/host.dart' show PreviewDevice, PreviewPlatformDevice;
 
 /// A runtime [NavTab] as one of Ledger's places, keeping the [ground] its

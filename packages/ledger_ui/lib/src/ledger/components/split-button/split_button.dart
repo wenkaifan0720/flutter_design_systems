@@ -130,7 +130,9 @@ class LedgerSplitButton extends StatelessWidget {
           ),
         ),
       ),
-      buttonBuilder: (context, part, states, open) {
+      buttonBuilder: (context, details) {
+        final RawSplitButtonDetails(part: part, states: states, isOpen: open) =
+            details;
         final held = states.contains(WidgetState.pressed);
         final off = states.contains(WidgetState.disabled);
         final main = part == RawSplitPart.main;

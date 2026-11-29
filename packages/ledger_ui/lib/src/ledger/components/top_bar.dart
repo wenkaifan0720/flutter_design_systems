@@ -373,7 +373,7 @@ class LedgerBack extends StatelessWidget {
       ],
     );
     const hang = LedgerChromeMetrics.crumbHang;
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       // The words on the crumb's line at the top of its reach.
       alignment: AlignmentDirectional.topStart,
       child: LedgerPressable(
@@ -412,7 +412,7 @@ class _BackLabel extends InheritedWidget {
 }
 
 /// The head of a page, in the register its route earns
-/// (`RoutePresentation.of`), as Ledger's shell draws it. A screen stands
+/// (`RawRoutePresentation.of`), as Ledger's shell draws it. A screen stands
 /// the one bar in two places:
 ///
 /// - the phone's top bar, 60 tall, opaque paper pinned over the page: on
@@ -504,10 +504,10 @@ class LedgerTopBar extends StatelessWidget {
   static Widget? autoLeading(BuildContext context, {Key? key, String? label}) {
     // The page's own route, not its navigator: a root stays exitless while a
     // sheet or a page stands over it.
-    final register = RoutePresentation.of(context);
-    if (register == RoutePresentation.root) return null;
+    final register = RawRoutePresentation.of(context);
+    if (register == RawRoutePresentation.root) return null;
     final close =
-        register == RoutePresentation.sheet &&
+        register == RawRoutePresentation.sheet &&
         !LedgerSheetPage.closesBack(context);
     void pop() => Navigator.of(context).maybePop();
     return close
@@ -654,16 +654,9 @@ class LedgerTopBar extends StatelessWidget {
         ? null
         : Semantics(
             header: true,
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  if (title != null) TextSpan(text: title),
-                  if (title != null && titleItalic != null)
-                    const TextSpan(text: ' '),
-                  if (titleItalic != null)
-                    TextSpan(text: titleItalic, style: titleStyle.italic),
-                ],
-              ),
+            child: _MastheadTitle(
+              title: title,
+              italic: titleItalic,
               style: titleStyle,
             ),
           );
@@ -843,4 +836,76 @@ class _SearchPill extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The masthead's title, which breaks no word. It wraps between its words;
+/// where its longest word is wider than the room (a record's title on a
+/// page beside a list), it sets smaller, by what that word needs, down to
+/// three quarters of its size (the desktop's 40 to the phone's 30); a word
+/// wider still stands on one line cut with an ellipsis, as Material's
+/// headline does. Flutter would break that word between two letters.
+class _MastheadTitle extends StatelessWidget {
+  const _MastheadTitle({this.title, this.italic, required this.style});
+
+  final String? title;
+
+  /// Words set in the italic after [title], a space between.
+  final String? italic;
+
+  final TextStyle style;
+
+  /// The least the title sets at, of its own size.
+  static const double _leastScale = .75;
+
+  TextSpan _span(TextStyle face) => TextSpan(
+    style: face,
+    children: [
+      if (title != null) TextSpan(text: title),
+      if (title != null && italic != null) const TextSpan(text: ' '),
+      if (italic != null) TextSpan(text: italic, style: face.italic),
+    ],
+  );
+
+  /// The width of the longest word [face] sets.
+  double _longestWord(BuildContext context, TextStyle face) {
+    final painter = TextPainter(
+      text: _span(face),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      locale: Localizations.maybeLocaleOf(context),
+    )..layout();
+    final width = painter.minIntrinsicWidth;
+    painter.dispose();
+    return width;
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final room = constraints.maxWidth;
+      var face = style;
+      var cut = false;
+      if (room.isFinite) {
+        final longest = _longestWord(context, style);
+        if (longest > room) {
+          final size = style.fontSize!;
+          var scale = math.max(_leastScale, room / longest);
+          face = style.sized(size * scale);
+          // A face set smaller is not narrower in exact proportion.
+          final set = _longestWord(context, face);
+          if (set > room && scale > _leastScale) {
+            scale = math.max(_leastScale, scale * room / set);
+            face = style.sized(size * scale);
+          }
+          cut = _longestWord(context, face) > room;
+        }
+      }
+      return Text.rich(
+        _span(face),
+        maxLines: cut ? 1 : null,
+        softWrap: !cut,
+        overflow: cut ? TextOverflow.ellipsis : null,
+      );
+    },
+  );
 }

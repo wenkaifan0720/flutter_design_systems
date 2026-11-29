@@ -32,7 +32,7 @@ class _QuickAddState extends State<_QuickAdd> {
   @override
   Widget build(BuildContext context) => RawForm(
     key: widget.formKey,
-    onSubmit: () {
+    onSubmitted: () {
       widget.onAdd?.call(widget.title.text.trim());
       widget.formKey.currentState!.reset();
       widget.title.clear();

@@ -4,8 +4,6 @@
 /// `package:ledger_ui/ledger_ui.dart` does not need this library; the look's own chrome, example and tests import it
 /// beside that one.
 ///
-/// Outside semver: this library may change in any version, a patch included; the CHANGELOG says how to move.
-///
 /// {@canonicalFor chrome_metrics}
 /// {@canonicalFor chrome_metrics.LedgerChromeMetrics}
 /// {@canonicalFor preview}
