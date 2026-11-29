@@ -1,7 +1,28 @@
+## 0.9.3
+
+- `NeumorphicAppShell` gives each place's root page its top on a phone or a tablet: under 1024 wide a root
+  `NeumorphicScaffold` stands under the shell's `header`, with the page's `actions` at the end and its `lead` in the
+  header's place, as the scaffold's doc says. Only a preview's frame drew that top before, so under the shell an app's
+  name showed nowhere on a phone and `lead` and `actions` did nothing. At a desktop's width the header heads the
+  pilaster alone, as before.
+- A list row's status stays on the title's line while it fits: below 520 wide a `NeumorphicListTile`'s `trailing`
+  stands at the row's end while the title keeps 7 ems beside the status itself, so a live status with its LED no
+  longer drops under the words while a plain "Done" in the next row stays. `trailing`'s doc says when it moves under
+  the words.
+- A control in a labelled `NeumorphicFormField` is heard once: a slider, a switch or a rating whose own name says the
+  field's label is no longer read as "Depth, Depth". `NeumorphicSlider.semanticLabel` is optional: in a labelled
+  field, leave it out and the label names it.
+- A destructive act's words and warning glyph are in the danger ink (`NeumorphicColors.danger`, 4.5:1 or more on
+  every face, by day and by night) on the plain moulded key, so a dialog's Delete no longer looks like the Keep beside
+  it. It still takes no pigment and no ring, and out of use it is as quiet as any key.
+- The README shows a footer with two acts, says when a row's status moves under its words, has a Testing section (tap
+  the tile, not its words; when to call `neumorphicLoadFonts()`), and says the Flutter 3.50 app template already
+  lists material_ui.
+
 ## 0.9.2
 
 - `neumorphicLoadFonts` loads the Lucide icon font the parts draw their glyphs from, as well as Manrope. On the web a
-  glyph had come up as an empty box on some loads (2 of 22 in an adopter's test) until a reload.
+  glyph had come up as an empty box on some loads (2 of 22 in a test) until a reload.
 - `NeumorphicHost` takes `density` and `shapeScheme`, next to `palette` and `brightness`: they stand over both the day
   and the night theme. Its doc says how `theme`, `darkTheme`, `palette` and these knobs combine; the window's width
   changes none of them.

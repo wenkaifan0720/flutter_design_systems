@@ -57,7 +57,12 @@ void _push(GlobalKey<NavigatorState> key) => key.currentState!.push(
 void main() {
   testWidgets('a phone: the tab bar along the foot, no pilaster', (t) async {
     await _pump(t);
-    expect(find.text('Shelf'), findsNothing);
+    // The header heads the root page's top instead.
+    expect(find.text('Shelf'), findsOneWidget);
+    expect(
+      t.getRect(find.text('Shelf')).bottom,
+      lessThanOrEqualTo(t.getRect(find.text('Books root')).top),
+    );
     final root = t.getRect(find.text('Books root'));
     for (final place in _places) {
       final r = t.getRect(find.text(place.label));
@@ -96,7 +101,10 @@ void main() {
       t,
     ) async {
       await _pump(t, width: width);
-      expect(find.text('Shelf'), bar ? findsNothing : findsOneWidget);
+      // The header shows either way: at a root page's top over the tab bar, or heading the pilaster.
+      expect(find.text('Shelf'), findsOneWidget);
+      final place = t.getRect(find.text('Search'));
+      expect(place.top > 844 - 100, bar);
     });
   }
 

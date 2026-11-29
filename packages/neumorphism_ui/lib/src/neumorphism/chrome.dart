@@ -1298,8 +1298,9 @@ class NeumorphicTab {
   final Key? key;
 }
 
-/// A page. On a desktop it stands beside the pilaster, its body on the 12-column main; on a phone a root stands under the brand, a pushed
-/// page under its [topBar]; in a sheet, the sheet's own head. [body] is usually `NeumorphicSections(children: [...])`.
+/// A page. On a desktop it stands beside the pilaster, its body on the 12-column main; on a phone a root stands under the brand (under a
+/// [NeumorphicAppShell], the shell's [NeumorphicAppShell.header]) with its [lead] and [actions], a pushed page under its [topBar]; in a
+/// sheet, the sheet's own head. [body] is usually `NeumorphicSections(children: [...])`.
 ///
 /// ```dart
 /// NeumorphicScaffold(topBar: NeumorphicAppBar(title: 'A page'), body: NeumorphicSections(children: [NeumorphicRow(spans: const [7, 5], children: [a, b])]))
@@ -1349,10 +1350,13 @@ class NeumorphicScaffold extends StatelessWidget {
   /// A wide act above the nav, on the pilaster. If it's there, it's the page's one act on a desktop.
   final Widget? railAct;
 
-  /// What stands in the brand's place at a phone's top: a way back, on a page that's a root of its tab and also a child of another.
+  /// What stands in the brand's place at a phone root's top (under a [NeumorphicAppShell], the shell's header's place): a
+  /// way back, on a page that's a root of its tab and also a child of another. A phone or a tablet only, under the
+  /// width where the pilaster comes in (1024): a pushed page shows its [topBar] instead.
   final Widget? lead;
 
-  /// At the end of the phone's top, by the brand: a chip, monograms, a round key.
+  /// At the end of a phone root's top, by the brand or the shell's header: a chip, monograms, a round key. A phone or a
+  /// tablet only, as [lead]; at a desktop's width, put the page's keys in its [topBar].
   final List<Widget> actions;
 
   /// How wide the page grows, its margins included: on a wider window it stands centred at this width, and a pushed
@@ -1367,7 +1371,15 @@ class NeumorphicScaffold extends StatelessWidget {
     final sheet = register == RoutePresentation.sheet;
     final root = register == RoutePresentation.root;
     final showRail = t.desk && chrome != null && !sheet;
-    final phoneRoot = !t.desk && chrome != null && root;
+    // Under a NeumorphicAppShell a phone's root page stands under the shell's header, as it stands under the brand in
+    // a preview's frame. The shell draws its own pilaster at a desktop's width, so it publishes only the head.
+    final shell = chrome == null ? _ShellTop.maybeOf(context) : null;
+    final phoneRoot =
+        !t.desk &&
+        root &&
+        (chrome != null ||
+            (shell != null &&
+                (shell.header != null || lead != null || actions.isNotEmpty)));
     final inset = sheet
         ? const EdgeInsets.fromLTRB(20, 14, 20, 24)
         : t.desk
@@ -1402,15 +1414,24 @@ class NeumorphicScaffold extends StatelessWidget {
               ),
             ),
           );
+    // On the page's measure, so on a tablet with a narrower page the name starts where the page's title does and the
+    // keys end where its words end.
     final phoneHead = phoneRoot
-        ? Padding(
-            padding: EdgeInsets.fromLTRB(
-              20,
-              MediaQuery.paddingOf(context).top + 12,
-              20,
-              0,
+        ? onMeasure(
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                inset.left,
+                MediaQuery.paddingOf(context).top + 12,
+                inset.right,
+                0,
+              ),
+              child: _PhoneTop(
+                brand: chrome?.brand,
+                header: shell?.header,
+                lead: lead,
+                actions: actions,
+              ),
             ),
-            child: _PhoneTop(brand: chrome.brand, lead: lead, actions: actions),
           )
         : null;
     final Widget content;
@@ -1634,17 +1655,26 @@ class _HeadOverPage extends MultiChildLayoutDelegate {
 }
 
 class _PhoneTop extends StatelessWidget {
-  const _PhoneTop({required this.brand, this.lead, required this.actions});
-  final NeumorphicBrand brand;
+  const _PhoneTop({this.brand, this.header, this.lead, required this.actions});
+
+  /// A frame's brand ([NeumorphicChromeScope]).
+  final NeumorphicBrand? brand;
+
+  /// A [NeumorphicAppShell]'s header, in the brand's place.
+  final Widget? header;
   final Widget? lead;
   final List<Widget> actions;
   @override
   Widget build(BuildContext context) {
+    final brand = this.brand;
     final words =
         lead ??
-        (brand.name.isEmpty
-            ? const NeumorphicBrandMark()
-            : NeumorphicBrandRow(brand.name, mark: brand.mark));
+        header ??
+        switch (brand) {
+          null => const SizedBox.shrink(),
+          NeumorphicBrand(name: '') => const NeumorphicBrandMark(),
+          _ => NeumorphicBrandRow(brand.name, mark: brand.mark),
+        };
     if (actions.isEmpty) return words;
     return NeumorphicFitRow(
       fill: 0,
@@ -2388,7 +2418,11 @@ const double neumorphicPilasterWidth = 272;
 /// screen reader (tabs in a tab bar, the navigation menu). Each of
 /// [destinations] opens its root page from [branches], in order; each page
 /// is a [NeumorphicScaffold]. The pilaster heads itself with [header] (the
-/// app's [NeumorphicBrandRow]) and ends with [footer].
+/// app's [NeumorphicBrandRow]) and ends with [footer]. Under the pilaster's
+/// width each place's root page stands under [header] instead, with the
+/// page's [NeumorphicScaffold.actions] at the end of that top and its
+/// [NeumorphicScaffold.lead] in the header's place; a pushed page shows its
+/// own top bar.
 ///
 /// A page pushes in its own place with `Navigator.of(context).push`; one
 /// pushed on the app's root navigator covers the whole frame, as a
@@ -2430,7 +2464,10 @@ class NeumorphicAppShell extends StatefulWidget {
   /// it to its root).
   final ValueChanged<int>? onDestinationSelected;
 
-  /// What heads the pilaster: the app's [NeumorphicBrandRow], say.
+  /// What heads the app: the app's [NeumorphicBrandRow], say. At a desktop's
+  /// width it heads the pilaster; under it, the top of each place's root
+  /// page, beside that page's [NeumorphicScaffold.actions]. Null leaves a
+  /// root page with no top unless the page brings a lead or actions.
   final Widget? header;
 
   /// What stands at the pilaster's foot: the account, say.
@@ -2513,34 +2550,51 @@ class _NeumorphicAppShellState extends State<NeumorphicAppShell> {
   }
 
   @override
-  Widget build(BuildContext context) => RawAdaptiveShell.branches(
-    destinations: widget.destinations,
-    branches: widget.branches,
-    navigatorKeys: widget.navigatorKeys,
-    backBehavior: widget.backBehavior,
-    hideBarOnPush: widget.hideBarOnPush,
-    selectedIndex: _selected,
-    onDestinationSelected: _select,
-    // The tab bar to a desktop's width, the pilaster from there.
-    modeForWidth: (width) => width < neumorphicDesktopBreakpoint
-        ? RawNavigationMode.bar
-        : RawNavigationMode.sidebar,
-    destinationBuilder: (context, destination, details) => _ShellPlace(
-      destination: destination,
-      states: details.states,
-      bar: details.mode.isHorizontal,
-    ),
-    navigationBuilder: (context, details) => details.mode.isHorizontal
-        ? _ShellBar(details: details)
-        : SizedBox(
-            width: widget.sidebarWidth,
-            child: _Rail(
-              head: widget.header,
-              places: details.destinations,
-              foot: [?widget.footer],
+  Widget build(BuildContext context) => _ShellTop(
+    header: widget.header,
+    child: RawAdaptiveShell.branches(
+      destinations: widget.destinations,
+      branches: widget.branches,
+      navigatorKeys: widget.navigatorKeys,
+      backBehavior: widget.backBehavior,
+      hideBarOnPush: widget.hideBarOnPush,
+      selectedIndex: _selected,
+      onDestinationSelected: _select,
+      // The tab bar to a desktop's width, the pilaster from there.
+      modeForWidth: (width) => width < neumorphicDesktopBreakpoint
+          ? RawNavigationMode.bar
+          : RawNavigationMode.sidebar,
+      destinationBuilder: (context, destination, details) => _ShellPlace(
+        destination: destination,
+        states: details.states,
+        bar: details.mode.isHorizontal,
+      ),
+      navigationBuilder: (context, details) => details.mode.isHorizontal
+          ? _ShellBar(details: details)
+          : SizedBox(
+              width: widget.sidebarWidth,
+              child: _Rail(
+                head: widget.header,
+                places: details.destinations,
+                foot: [?widget.footer],
+              ),
             ),
-          ),
+    ),
   );
+}
+
+/// What a [NeumorphicAppShell] gives its places' root pages on a phone or a tablet: the [header] their top stands
+/// under. Only the head: at a desktop's width the shell draws the pilaster itself, so a page under it draws none.
+class _ShellTop extends InheritedWidget {
+  const _ShellTop({required this.header, required super.child});
+
+  final Widget? header;
+
+  static _ShellTop? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_ShellTop>();
+
+  @override
+  bool updateShouldNotify(_ShellTop oldWidget) => header != oldWidget.header;
 }
 
 /// The shell's tab bar: the raised slab along the foot, its places side by

@@ -14,7 +14,8 @@ palettes, each with a light and a dark appearance.
 flutter pub add neumorphism_ui material_ui
 ```
 
-Every snippet on this page compiles after that line. The icons in them are `NeumorphicGlyphs`, the glyphs Neumorphism
+From Flutter 3.50, `flutter create` already lists `material_ui` and its `main.dart` imports it: there,
+`flutter pub add neumorphism_ui` is enough. Every snippet on this page compiles after that line. The icons in them are `NeumorphicGlyphs`, the glyphs Neumorphism
 draws with; for an icon of your own, add `lucide_icons_flutter`, the set they come from.
 
 Each file imports the look and the Material it is built on:
@@ -137,7 +138,9 @@ class _HomeState extends State<Home> {
 }
 ```
 
-`NeumorphicBrandRow('Shelf')` sets the app's name at the head of the pilaster.
+`NeumorphicBrandRow('Shelf')` names the app: at the head of the pilaster from 1024 wide, and under that at the top of
+each place's root page, where the page's `actions:` (an add key, say) stand at the end and its `lead:` takes the
+name's place. A pushed page shows its own bar instead.
 
 ### A list, and its page
 
@@ -203,8 +206,28 @@ class BookPage extends StatelessWidget {
 }
 ```
 
+The footer holds the page's acts: its one `NeumorphicButton.filled` and, beside it, at most one more, such as a
+destructive one. Side by side they share a phone's width, and on a desktop they end where the page's words end:
+
+```dart
+import 'package:material_ui/material_ui.dart';
+import 'package:neumorphism_ui/neumorphism_ui.dart';
+
+Widget bookActs({required VoidCallback onDelete, required VoidCallback onEdit}) => Row(
+  spacing: 12,
+  children: [
+    Expanded(child: NeumorphicButton('Delete', wide: true, isDestructiveAction: true, onPressed: onDelete)),
+    Expanded(child: NeumorphicButton.filled('Edit', wide: true, onPressed: onEdit)),
+  ],
+);
+```
+
 A status that matters now is `live`: `NeumorphicStatus` sets it in the pigment with a lit LED, and every other status
-in plain ink, so the books being read stand out from the rest. A `NeumorphicTag` is a kind or a count, the same
+in plain ink, so the books being read stand out from the rest. A row's `trailing` stands at its end, on the title's
+line, while the title keeps 7 ems of its size beside it: on a 390 phone, beside a monogram and a row key, a status up
+to about 65 wide stays there, a live one with its LED as well. A wider one, or any at twice the text, moves under the
+words, at their start. From 520 wide it always stays at the end, and so does a mark (an onward glyph) at any width.
+The width, the text size and the status decide, never the title's words, so a list's rows take one shape. A `NeumorphicTag` is a kind or a count, the same
 stamped grey whatever it says. A description list takes its column's width up to 760, a reading page's measure: on
 such a page its details end where the page's words and its bar's keys end.
 
@@ -332,7 +355,8 @@ A date field shows its day with the year, "Nov 26, 2026" in American English, an
 ### Dialogs and toasts
 
 `showNeumorphicDialog` raises a dialog over the whole app and completes with what its route pops: here true to
-delete, false or null (dismissed) to keep. A destructive act says so: `isDestructiveAction` gives the key its mark.
+delete, false or null (dismissed) to keep. A destructive act says so: `isDestructiveAction` sets its words and a
+warning glyph in the danger ink, on the plain key with no pigment, so Delete never looks like Keep or Save.
 `showNeumorphicToast` shows a short note over the app, clear of the tab bar.
 
 ```dart
@@ -365,7 +389,8 @@ Future<void> deleteBook(BuildContext context, String name) async {
 Each palette by its name, its colours right beside it (`swatchesFor` the brightness shown); hand the chosen one to
 the host, with a depth or a density of your own beside it (`NeumorphicHost(palette:, shapeScheme:, density:)`, under
 Mount the host). A slider shows no number of its own: to show the reader a value, write it in its field's help, as
-`NeumorphicFormField(labelText: 'Depth', helperText: '${depth.toStringAsFixed(2)}×', child: …)`.
+`NeumorphicFormField(labelText: 'Depth', helperText: '${depth.toStringAsFixed(2)}×', child: NeumorphicSlider(…))`.
+In a labelled field the slider needs no `semanticLabel`: the field's label is its name, heard once.
 
 ```dart
 import 'dart:math' as math;
@@ -609,6 +634,13 @@ Hearth, the home app in the example gallery (`example/lib/gallery.dart`), built 
 Manrope is bundled under SIL OFL 1.1. `neumorphicLoadFonts()` loads it before the first frame; `NeumorphicTypeface.app` selects fonts supplied by your app. Icons come from Lucide under its ISC licence.
 
 To adapt a component, copy its file from `lib/src/neumorphism/`, rename it, and replace its sibling imports with `package:neumorphism_ui/neumorphism_parts.dart`. The parts library exports the tokens, painters and helpers used to draw the public components.
+
+## Testing
+
+A widget test taps a part, not its words: a list tile's words take no taps of their own, so tap the tile,
+`await tester.tap(find.widgetWithText(NeumorphicListTile, 'Stoner'))`; a button the same way, by its type and its words
+(`find.widgetWithText(NeumorphicButton, 'Save')`). Tests pass without `neumorphicLoadFonts()`; the words then draw in the test font, whose wider letters
+move where lines wrap, so call it in `setUpAll` when a test measures a layout or compares goldens.
 
 ## Example
 

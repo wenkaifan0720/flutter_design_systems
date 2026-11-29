@@ -1615,11 +1615,15 @@ class _LineButton extends StatelessWidget {
     this.alignment = AlignmentDirectional.centerStart,
     this.size = NeumorphicButtonSize.medium,
     this.act,
+    this.danger = false,
     this.style,
   });
 
   /// State-resolved visual overrides before the component theme.
   final NeumorphicStyle? style;
+
+  /// Whether its words and glyph are in the danger ink: a destructive act in use.
+  final bool danger;
 
   /// The act's measures, for the act laid down out of use: this plain face lays out its glyph and words by them, so it
   /// keeps the act's size. Null lays out the plain key's own.
@@ -1671,6 +1675,9 @@ class _LineButton extends StatelessWidget {
       1.5,
     );
     final inset = EdgeInsets.symmetric(horizontal: 16, vertical: 4 + 6 * grown);
+    // A destructive act's words and warning glyph are in the danger ink, on the same plain face: the material marks it
+    // with no pigment and no ring.
+    final ink = danger ? t.colors.danger : t.colors.ink;
     final body = LayoutBuilder(
       builder: (context, box) {
         final limit = box.hasBoundedWidth
@@ -1749,16 +1756,20 @@ class _LineButton extends StatelessWidget {
                                 Icon(
                                   icon,
                                   size: act?.glyph ?? look.iconSize ?? 18,
-                                  color: look.foreground ?? t.colors.ink,
+                                  color: look.foreground ?? ink,
                                 ),
                             act?.glyph ?? look.iconSize ?? 18,
                             busy && showBusy,
-                            look.foreground ?? t.colors.ink,
+                            look.foreground ?? ink,
                           ),
                         neumorphicLabel(
                           Text(
                             label,
-                            style: words(look).copyWith(color: look.foreground),
+                            style: words(look).copyWith(
+                              color:
+                                  look.foreground ??
+                                  (danger ? t.colors.danger : null),
+                            ),
                             textAlign: TextAlign.center,
                             // The act's words are as wide as their longest line, so its wrapped words keep its width.
                             textWidthBasis: act == null
@@ -1769,7 +1780,7 @@ class _LineButton extends StatelessWidget {
                       ],
                     ),
                     busy && showBusy && leading == null && icon == null,
-                    look.foreground ?? t.colors.ink,
+                    look.foreground ?? ink,
                   ),
                 ),
               ),
@@ -1803,11 +1814,15 @@ class _QuietButton extends StatelessWidget {
     this.showBusy = true,
     this.focusNode,
     this.alignment = AlignmentDirectional.centerStart,
+    this.danger = false,
     this.style,
   });
 
   /// State-resolved visual overrides before the component theme.
   final NeumorphicStyle? style;
+
+  /// Whether its words and glyph are in the danger ink rather than the pigment's: a destructive act in use.
+  final bool danger;
 
   /// The text identifying this item or control.
   final String label;
@@ -1868,7 +1883,9 @@ class _QuietButton extends StatelessWidget {
           ], NeumorphicStatesScope.of(context));
           // Its words are in the pigment's ink, the look's mark of what is live (law 5): in the plain ink, with no face, a
           // live text button read as the out-of-use one beside it.
-          final ink = look.foreground ?? t.colors.pigmentInk;
+          final ink =
+              look.foreground ??
+              (danger ? t.colors.danger : t.colors.pigmentInk);
           final outline = look.shape ?? shape;
           return ConstrainedBox(
             constraints: BoxConstraints(
@@ -1968,8 +1985,9 @@ enum _ButtonForm { ordinary, filled, text }
 /// A button with its words: the plain moulded button, in ink, any number of them. Height 48, radius 12. It hugs its
 /// words, and [wide] makes it take the width it's given; in a bare Row it leaves its neighbours their words.
 /// [NeumorphicButton.filled] is the page's one act; [NeumorphicButton.text] has no raised face; [isDestructiveAction]
-/// on any of them puts a warning mark beside explicit words such as Delete, and a destructive act never takes the
-/// pigment: a filled one stands as the plain moulded key with its mark, so Delete never reads as the page's Save.
+/// on any of them puts a warning mark beside explicit words such as Delete, the words and the mark in the danger ink,
+/// and a destructive act never takes the pigment: a filled one stands as the plain moulded key, so Delete never reads
+/// as the page's Save, nor as the Keep beside it.
 ///
 /// ```dart
 /// NeumorphicButton('Open', icon: NeumorphicGlyphs.arrowRight, onPressed: () {})
@@ -2069,7 +2087,9 @@ class NeumorphicButton extends StatelessWidget {
   final NeumorphicButtonSize size;
 
   /// Whether the action destroys something: a warning mark stands beside its words when no [icon] is given, the mark
-  /// reads without colour, and a filled button stands as the plain key (the pigment is the page's one act).
+  /// reads without colour, and a filled button stands as the plain key (the pigment is the page's one act). In use, its
+  /// words and the mark are in the danger ink ([NeumorphicColors.danger], 4.5:1 or more on every face) on the plain
+  /// face, with no fill and no ring; out of use it goes quiet as any key does.
   final bool isDestructiveAction;
 
   /// State-resolved visual overrides before the button's component theme.
@@ -2094,6 +2114,8 @@ class NeumorphicButton extends StatelessWidget {
         laidDown || (_form == _ButtonForm.filled && isDestructiveAction)
         ? _ButtonForm.ordinary
         : _form;
+    // In use, what destroys says so in the danger ink; out of use it is as quiet as any key.
+    final danger = isDestructiveAction && (onPressed != null || busy);
     return switch (form) {
       _ButtonForm.ordinary => _LineButton(
         label,
@@ -2106,6 +2128,7 @@ class NeumorphicButton extends StatelessWidget {
         focusNode: focusNode,
         alignment: alignment,
         size: size,
+        danger: danger,
         act: laidDown
             ? _ActMeasures(
                 context,
@@ -2134,6 +2157,7 @@ class NeumorphicButton extends StatelessWidget {
       ),
       _ButtonForm.text => _QuietButton(
         label,
+        danger: danger,
         icon: mark,
         leading: leading,
         onPressed: onPressed,
@@ -5915,7 +5939,7 @@ class NeumorphicSlider extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     required this.value,
-    required this.semanticLabel,
+    this.semanticLabel = '',
     this.min = 0,
     this.max = 1,
     this.divisions,
@@ -5947,7 +5971,8 @@ class NeumorphicSlider extends StatefulWidget {
   /// The committed level after a pointer gesture or keyboard change.
   final ValueChanged<double>? onChangeEnd;
 
-  /// A screen reader's name for this level.
+  /// A screen reader's name for this level; empty, it gives none of its own. Inside a labelled [NeumorphicFormField]
+  /// leave it out: the field's label is its name (the same words are heard once). On its own a slider needs one.
   final String semanticLabel;
 
   /// Formats the current and adjacent accessibility values.
@@ -5986,7 +6011,7 @@ class NeumorphicSlider extends StatefulWidget {
           onChangeEnd,
         ),
       )
-      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: ''))
       ..add(
         ObjectFlagProperty<String Function(double value)>.has(
           'valueLabel',
@@ -6065,7 +6090,7 @@ class _NeumorphicSliderState extends State<NeumorphicSlider> {
           child: MergeSemantics(
             child: Semantics(
               slider: true,
-              label: widget.semanticLabel,
+              label: widget.semanticLabel.isEmpty ? null : widget.semanticLabel,
               value: spoken(widget.value),
               increasedValue: enabled ? spoken(widget.value + _step) : null,
               decreasedValue: enabled ? spoken(widget.value - _step) : null,

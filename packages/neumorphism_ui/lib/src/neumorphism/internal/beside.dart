@@ -39,9 +39,11 @@ class BesideOrUnder extends MultiChildRenderObjectWidget {
   /// The height of the words' first line, for [topFrom].
   final double firstLine;
 
-  /// For a list's rows: the least room the words keep beside the figure at its largest [share]. The place then comes
-  /// from the width and the text size alone, never from a row's words or figure, so every row of a list stands its
-  /// figure alike (beside, or under the words); a mark still stands beside. Null decides by [need], row by row.
+  /// For a list's rows: the least room the words keep beside the figure. Where they keep it beside the figure's largest
+  /// [share], every figure stands beside; narrower, a figure stands beside while it fits on one line in its share and
+  /// leaves the words this room, else under them, and a mark stands beside at every width. The title's words never
+  /// decide, so the rows of a list whose figures fit (its statuses, a live one with its LED too) stand them alike. Null
+  /// decides by [need], row by row.
   final double? leastWords;
 
   /// How far a figure standing on the first line of words [topFrom] tall may stand above this box, into the row's
@@ -195,14 +197,18 @@ class RenderBesideOrUnder extends RenderBox
           side: s,
         );
       }
+      // Narrower: a figure that fits on one line in its share, leaving the words their room, still stands beside, as a
+      // mark does. Only one that would leave them less goes under: a live status's LED alone must not send it under
+      // while a plain status in the next row stays.
       final alone = measure(side, BoxConstraints(maxWidth: w));
+      final fits =
+          alone.width <= _mark ||
+          (alone.width <= most && w - alone.width - _gap >= least);
       return (
-        beside: alone.width <= _mark,
+        beside: fits,
         words: measure(
           words,
-          BoxConstraints.tightFor(
-            width: alone.width <= _mark ? w - alone.width - _gap : w,
-          ),
+          BoxConstraints.tightFor(width: fits ? w - alone.width - _gap : w),
         ),
         side: alone,
       );
@@ -306,6 +312,13 @@ class RenderBesideOrUnder extends RenderBox
   bool _beside(double width) {
     final words = firstChild!, side = childAfter(words)!;
     final natural = side.getMaxIntrinsicWidth(double.infinity);
+    final least = _leastWords;
+    if (least != null) {
+      final most = width * BesideOrUnder.share;
+      return width - most - _gap >= least ||
+          natural <= _mark ||
+          (natural <= most && width - natural - _gap >= least);
+    }
     if (natural > width * BesideOrUnder.share) return false;
     final room = width - natural - _gap;
     if (room < _need) return false;

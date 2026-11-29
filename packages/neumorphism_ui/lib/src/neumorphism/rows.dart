@@ -508,9 +508,12 @@ class NeumorphicListTile extends StatelessWidget {
   /// A monogram, an icon well, a `NeumorphicMedia(width: 56)`: its own width stays.
   final Widget? leading;
 
-  /// A figure or a `NeumorphicStatus` beside the title, held to a share of the row. Below 520 wide it stands at the
-  /// row's end while the words keep 7 ems of the title beside its largest share, else under the words: chosen from the
-  /// width and the text size, never from a row's words, so every row of a list stands it alike.
+  /// A figure or a `NeumorphicStatus` beside the title, held to 40% of the row. From 520 wide it stands at the row's
+  /// end. Below that it stays there while the title keeps 7 ems of its size beside it, and moves under the words, at
+  /// their start, when it would leave the title less: at 390, beside a monogram and a row's key, a status up to about 65
+  /// wide stays (a live 'Reading' with its LED), and at twice the text a status goes under. A mark (an onward glyph, a
+  /// dot) stays at the end at every width. The width, the text size and the figure decide, never the title's words, so
+  /// a list's rows whose figures fit stand them alike.
   final Widget? trailing;
 
   /// A row's menu key (a `NeumorphicIconButton`), a `NeumorphicButton` of one or two words, or a control the row's
@@ -634,7 +637,8 @@ class NeumorphicListTile extends StatelessWidget {
               firstLine: lineOf(titleStyle),
               // On the title's first line it reaches into the row's padding as the mark does, so the two stand level.
               reach: _tilePadding,
-              // From the width and the text size, so a list's rows stand their figures alike.
+              // From the width, the text size and the figure, never the title's words, so a list's rows stand their
+              // figures alike while they fit.
               leastWords:
                   _wordsBesideFigure *
                   MediaQuery.textScalerOf(context).scale(

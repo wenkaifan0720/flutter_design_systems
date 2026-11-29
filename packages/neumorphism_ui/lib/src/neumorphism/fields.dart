@@ -23,7 +23,8 @@ import 'chrome_metrics.dart';
 import 'controls.dart';
 import 'component_themes.dart';
 import 'editing.dart';
-import 'entries.dart' show NeumorphicRadioGroup, NeumorphicSegmentedButton;
+import 'entries.dart'
+    show NeumorphicRadioGroup, NeumorphicRating, NeumorphicSegmentedButton;
 import 'frames.dart';
 import 'glyphs.dart';
 import 'internal/cap_label.dart';
@@ -39,6 +40,7 @@ import 'localizations.dart';
 import 'shapes.dart';
 import 'tell.dart' show NeumorphicCircularProgressIndicator;
 import 'theme.dart';
+import 'wheel_picker.dart' show NeumorphicWheelPicker;
 import 'internal/out_of_use.dart';
 import 'internal/moulded.dart';
 import 'internal/relief.dart';
@@ -1221,7 +1223,8 @@ class _SearchFailedState extends State<_SearchFailed> {
 }
 
 /// A form row around any control: its label (with a required mark), the control, and its help or failure under it. A
-/// single control speaks the label, help and failure itself; a group of controls ([group]: a segmented button, radios,
+/// single control speaks the label, help and failure itself, so it needs no name of its own (a slider's
+/// `semanticLabel` can be left out), and one that names itself in the label's words is heard once; a group of controls ([group]: a segmented button, radios,
 /// choices, chips in a wrap) is named by them, each control keeping its own node, so every one takes a tap from a screen
 /// reader or a browser with semantics on. The drawn words are silent. In a `RawForm`, a `RawFormField` validates it
 /// and the form focuses the first wrong field on submit.
@@ -1263,8 +1266,9 @@ class NeumorphicFormField extends StatelessWidget {
   /// Whether [child] is a group of controls, which the label names as a group while each control keeps its own node;
   /// false, one control, which takes the label as its own name. Null decides by [child]: the look's segmented button,
   /// radio group, choices, toggle, button and latch groups, and several parts in a row, column or wrap (chips, say), are
-  /// a group, seen through an [Align], [Padding], [SizedBox] or [ConstrainedBox]. A group that names itself in the
-  /// label's words (a segmented button labelled as its field) is heard once: the field adds no name of its own.
+  /// a group, seen through an [Align], [Padding], [SizedBox] or [ConstrainedBox]. A group or a control that names itself
+  /// in the label's words (a segmented button labelled as its field, a slider's `semanticLabel`) is heard once: the
+  /// field adds no name of its own.
   final bool? group;
 
   // Merged into one node, a group's controls would give a tap on any of them to the first, so the controls after it
@@ -1285,12 +1289,16 @@ class NeumorphicFormField extends StatelessWidget {
     _ => false,
   };
 
-  // The name a group gives its own node, seen through the same wrappers.
+  // The name a group or a control gives its own node, seen through the same wrappers.
   static String? _ownName(Widget w) => switch (w) {
     NeumorphicSegmentedButton(:final semanticLabel) ||
     NeumorphicRadioGroup(:final semanticLabel) ||
     NeumorphicToggleGroup(:final semanticLabel) ||
     NeumorphicButtonGroup(:final semanticLabel) => semanticLabel,
+    NeumorphicSlider(:final semanticLabel) => semanticLabel,
+    NeumorphicSwitch(:final semanticLabel) => semanticLabel,
+    NeumorphicRating(:final semanticLabel) ||
+    NeumorphicWheelPicker(:final semanticLabel) => semanticLabel,
     Align(:final child?) ||
     Padding(:final child?) ||
     SizedBox(:final child?) ||
@@ -1303,10 +1311,11 @@ class NeumorphicFormField extends StatelessWidget {
     final t = NeumorphicTheme.of(context);
     final c = t.colors;
     final isGroup = group ?? _isGroup(child);
-    // A group that already says the label's words on its own node: the field draws the label but does not say it, so
-    // it is read once, not "Priority, Priority" (ui_core's rule, which applies when a field decides for itself).
-    final own = isGroup ? _ownName(child)?.trim().toLowerCase() : null;
-    final heard = own != null && own == labelText?.trim().toLowerCase();
+    // A group or a control that already says the label's words on its own node: the field draws the label but does not
+    // say it, so it is read once, not "Depth, Depth" (ui_core's rule, which applies when a field decides for itself).
+    final own = _ownName(child)?.trim().toLowerCase();
+    final heard =
+        own != null && own.isNotEmpty && own == labelText?.trim().toLowerCase();
     return RawInputDecorator(
       mergeSemantics: !isGroup,
       labelText: heard ? null : labelText,

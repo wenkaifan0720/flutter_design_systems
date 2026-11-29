@@ -154,7 +154,12 @@ void main() {
       (find.byType(NeumorphicCheckbox), 'Done'),
     ]) {
       final own = node(control);
-      expect(own.label, startsWith(name), reason: '$name has its own node');
+      // What the platform hears on that node, its merged words included.
+      expect(
+        own.getSemanticsData().label,
+        startsWith(name),
+        reason: '$name has its own node',
+      );
       own.owner!.performAction(own.id, SemanticsAction.tap);
       await tester.pumpAndSettle();
     }

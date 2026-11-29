@@ -220,8 +220,9 @@ class NeumorphicColors {
   /// Ordinary controls use relief; this ink is reserved for explicit boundaries.
   final Color edge;
 
-  /// A failure's words and its glyph: a red that reads at 4.5:1 on the wall and on every face and well, by day and
-  /// by night. Never on the material: a failure is said in words and a glyph, so it never rests on colour alone.
+  /// A failure's words and its glyph, and a destructive act's: a red that reads at 4.5:1 on the wall and on every face
+  /// and well, by day and by night. Never on the material: a failure or a destructive act is said in words and a
+  /// glyph, so it never rests on colour alone.
   final Color danger;
 
   /// A chart's data bars, top to foot.
