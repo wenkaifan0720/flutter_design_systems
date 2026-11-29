@@ -1,0 +1,1798 @@
+/// Lacquer's choices: the checkbox (an engraved check on a brass plate),
+/// the radio (a red cabochon), the switch (a turned brass knob on ebony,
+/// shagreen when on), the chip and the cartouche tag, the segmented control
+/// and the tabs (a lacquer plaque under the chosen one).
+library;
+
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import 'button.dart';
+import 'internal/corners.dart';
+import 'internal/border.dart';
+import 'internal/group_radio.dart';
+import 'internal/paint.dart';
+import 'internal/plate.dart';
+import 'internal/states.dart';
+import 'internal/tracking.dart';
+import 'theme.dart';
+
+const Color _clear = Color(0x00000000);
+
+/// A checkbox: a sunk square with a brass rim; checked, a brass plate with
+/// an engraved check. Keyboard focus inlays two lines inside its face,
+/// never a ring round it.
+///
+/// ```dart
+/// LacquerCheckbox(value: done, onChanged: (v) => setState(() => done = v!), semanticLabel: 'Finished')
+/// ```
+class LacquerCheckbox extends StatelessWidget {
+  /// A checkbox.
+  const LacquerCheckbox({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.tristate = false,
+    this.semanticLabel,
+    this.focusNode,
+    this.style,
+  });
+
+  /// Checked, unchecked, or (with [tristate]) null: mixed.
+  final bool? value;
+
+  /// Called with the next value; null turns it off.
+  final ValueChanged<bool?>? onChanged;
+
+  /// Whether null (mixed) is a value.
+  final bool tristate;
+
+  /// Its name, for a screen reader.
+  final String? semanticLabel;
+
+  /// {@macro design.focusNode}
+  final FocusNode? focusNode;
+
+  /// Overrides, over [LacquerThemeData.toggleStyle].
+  final LacquerStyle? style;
+
+  bool? get _next => switch (value) {
+    false => true,
+    true => tristate ? null : false,
+    null => false,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final change = onChanged;
+    return RawButton(
+      onPressed: change == null ? null : () => change(_next),
+      focusNode: focusNode,
+      button: false,
+      checked: value ?? false,
+      mixed: value == null,
+      semanticLabel: semanticLabel,
+      excludeSemantics: true,
+      builder: (context, states, _) => TapTargetPadding(
+        child: LacquerCheckFace(states: states, value: value, style: style),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DiagnosticsProperty<bool?>('value', value));
+  }
+}
+
+/// A checkbox's face for [states]: what a row that is a checkbox draws at
+/// its end.
+class LacquerCheckFace extends StatelessWidget {
+  /// A face.
+  const LacquerCheckFace({
+    super.key,
+    required this.states,
+    required this.value,
+    this.style,
+  });
+
+  /// The control's states.
+  final Set<WidgetState> states;
+
+  /// Checked, unchecked or mixed (null).
+  final bool? value;
+
+  /// Overrides, over [LacquerThemeData.toggleStyle].
+  final LacquerStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    final on = value != false;
+    return LacquerStateSprings(
+      states: states,
+      selected: on,
+      builder: (context, v, _) {
+        final c = theme.colors;
+        final off = states.contains(WidgetState.disabled);
+        final layered = RawStyleOf([style, theme.toggleStyle], states);
+        return SizedBox.square(
+          dimension: LacquerMetrics.checkbox,
+          child: CustomPaint(
+            painter: _CheckPainter(
+              colors: c,
+              v: v,
+              off: off,
+              mixed: value == null,
+              radius: theme.shapeScheme.corners.extraSmall,
+              stroke: theme.stroke,
+              edge: layered.edge,
+              direction: Directionality.of(context),
+              trim: theme.trim,
+              sheen: theme.ornament.polish,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _CheckPainter extends CustomPainter {
+  const _CheckPainter({
+    required this.trim,
+    required this.sheen,
+    required this.colors,
+    required this.v,
+    required this.off,
+    required this.mixed,
+    required this.radius,
+    required this.stroke,
+    required this.edge,
+    required this.direction,
+  });
+
+  final LacquerColors colors;
+  final LacquerStateValues v;
+  final bool off;
+  final bool mixed;
+  final double radius;
+  final double stroke;
+  final Color? edge;
+  final TextDirection direction;
+  final LacquerTrim trim;
+
+  /// The theme's [LacquerOrnament.polish].
+  final double sheen;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = colors;
+    final box = (Offset.zero & size).shift(Offset(0, v.press));
+    final rr = RRect.fromRectAndRadius(box, Radius.circular(radius));
+    final t = v.select.clamp(0.0, 1.0);
+    final rim = off
+        ? Color.lerp(c.ground, c.ink, 0.14)!
+        : edge ?? Color.lerp(c.metal, c.metalDark, t)!;
+    canvas.drawRRect(rr, Paint()..color = rim);
+    final inner = rr.deflate(stroke);
+    canvas.drawRRect(inner, Paint()..color = off ? c.disabled : c.sunk);
+    if (!off && t > 0) {
+      paintBrass(canvas, Path()..addRRect(inner), c, t: t);
+    }
+    if (off && t > 0) {
+      canvas.drawRRect(
+        inner,
+        Paint()..color = c.inkDisabled.withValues(alpha: 0.4 * t),
+      );
+    }
+    final lift = plateOverlay(v, c.ink, metal: c.metal, sheen: sheen);
+    if (!off) canvas.drawRRect(inner, Paint()..color = lift);
+    paintTrim(
+      canvas,
+      box,
+      trim,
+      off
+          ? c.inkDisabled.withValues(alpha: 0.5)
+          : Color.lerp(c.metal, c.inlayOnMetal, t)!,
+      shape: TrimShape.pins,
+      radius: radius,
+      stroke: stroke,
+    );
+    paintCheck(
+      canvas,
+      box,
+      off ? c.ground : const Color(0xFF1A120A),
+      t,
+      mixed: mixed,
+    );
+    // Keyboard focus: the end lines inlaid in the face, brass on the well;
+    // on brass, cut through to the well beneath (dark by night, pale by
+    // day), so they read 3:1 on brass in every light.
+    if (!off) {
+      paintEndLines(
+        canvas,
+        box,
+        Color.lerp(c.accent, c.sunk, t)!,
+        v.focus,
+        inset: 3.5,
+        reach: 0.4,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CheckPainter old) =>
+      old.colors != colors ||
+      old.trim != trim ||
+      old.sheen != sheen ||
+      old.v.hover != v.hover ||
+      old.v.press != v.press ||
+      old.v.focus != v.focus ||
+      old.v.select != v.select ||
+      old.off != off ||
+      old.mixed != mixed ||
+      old.radius != radius ||
+      old.edge != edge;
+}
+
+/// A radio: a sunk bezel with a brass rim; chosen, a red cabochon set in
+/// it. Keyboard focus inlays two brass lines in the well either side of
+/// the stone. Put radios in a
+/// [LacquerRadioGroup] for one tab stop and the arrows; a radio alone is
+/// one of a set its page keeps.
+///
+/// ```dart
+/// LacquerRadio<String>(value: 'a4', groupValue: paper, onChanged: setPaper, semanticLabel: 'A4')
+/// ```
+class LacquerRadio<T> extends StatelessWidget {
+  /// A radio for [value].
+  const LacquerRadio({
+    super.key,
+    required this.value,
+    required this.groupValue,
+    required this.onChanged,
+    this.semanticLabel,
+    this.focusNode,
+  });
+
+  /// What it chooses.
+  final T value;
+
+  /// What the set has chosen.
+  final T? groupValue;
+
+  /// Called with [value] when chosen; null turns it off.
+  final ValueChanged<T>? onChanged;
+
+  /// Its name, for a screen reader.
+  final String? semanticLabel;
+
+  /// {@macro design.focusNode}
+  final FocusNode? focusNode;
+
+  @override
+  Widget build(BuildContext context) {
+    final chosen = value == groupValue;
+    return RawButton(
+      onPressed: onChanged == null ? null : () => onChanged!(value),
+      focusNode: focusNode,
+      button: false,
+      checked: chosen,
+      inMutuallyExclusiveGroup: true,
+      semanticLabel: semanticLabel,
+      excludeSemantics: true,
+      builder: (context, states, _) => TapTargetPadding(
+        child: LacquerRadioFace(states: states, chosen: chosen),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<T>('value', value))
+      ..add(DiagnosticsProperty<T?>('groupValue', groupValue));
+  }
+}
+
+/// A radio's face for [states].
+class LacquerRadioFace extends StatelessWidget {
+  /// A face.
+  const LacquerRadioFace({
+    super.key,
+    required this.states,
+    required this.chosen,
+  });
+
+  /// The control's states.
+  final Set<WidgetState> states;
+
+  /// Whether it is the chosen one.
+  final bool chosen;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    return LacquerStateSprings(
+      states: states,
+      selected: chosen,
+      builder: (context, v, _) => SizedBox.square(
+        dimension: LacquerMetrics.radio,
+        child: CustomPaint(
+          painter: _RadioPainter(
+            colors: theme.colors,
+            v: v,
+            off: states.contains(WidgetState.disabled),
+            direction: Directionality.of(context),
+            trim: theme.trim,
+            sheen: theme.ornament.polish,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RadioPainter extends CustomPainter {
+  const _RadioPainter({
+    required this.colors,
+    required this.v,
+    required this.off,
+    required this.direction,
+    required this.trim,
+    required this.sheen,
+  });
+
+  final LacquerColors colors;
+  final LacquerStateValues v;
+  final bool off;
+  final TextDirection direction;
+  final LacquerTrim trim;
+
+  /// The theme's [LacquerOrnament.polish].
+  final double sheen;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = colors;
+    final box = (Offset.zero & size).shift(Offset(0, v.press));
+    final r = size.shortestSide / 2;
+    canvas.drawCircle(
+      box.center,
+      r,
+      Paint()..color = off ? Color.lerp(c.ground, c.ink, 0.14)! : c.metal,
+    );
+    canvas.drawCircle(
+      box.center,
+      r - 1.5,
+      Paint()..color = off ? c.disabled : c.sunk,
+    );
+    if (!off) {
+      canvas.drawCircle(
+        box.center,
+        r - 1.5,
+        Paint()..color = plateOverlay(v, c.ink, metal: c.metal, sheen: sheen),
+      );
+    }
+    final t = v.select.clamp(0.0, 1.0);
+    paintTrim(
+      canvas,
+      box,
+      trim,
+      off ? c.inkDisabled.withValues(alpha: 0.5) : c.metal,
+      shape: TrimShape.circle,
+    );
+    if (off) {
+      if (t > 0) {
+        canvas.drawCircle(box.center, 5 * t, Paint()..color = c.inkDisabled);
+      }
+      return;
+    }
+    paintCabochon(canvas, box.center, 6, c, t: t, direction: direction);
+    // Keyboard focus: the end lines inlaid in the well either side of the
+    // stone, brass on the sunk lacquer.
+    // Each line on a pixel's middle, so its brass reads whole.
+    paintEndLines(
+      canvas,
+      Rect.fromCenter(center: box.center, width: 2 * 7.5, height: 2 * r),
+      c.accent,
+      v.focus,
+      inset: 0,
+      stroke: 1.25,
+      reach: 0.4,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_RadioPainter old) =>
+      old.colors != colors ||
+      old.v.hover != v.hover ||
+      old.v.press != v.press ||
+      old.v.focus != v.focus ||
+      old.v.select != v.select ||
+      old.off != off ||
+      old.trim != trim ||
+      old.sheen != sheen ||
+      old.direction != direction;
+}
+
+/// A group of radios, each a cabochon with its words beside it. Tab
+/// reaches the group once, at its choice; the arrows choose. A screen
+/// reader hears each row as a radio named by its words.
+///
+/// ```dart
+/// LacquerRadioGroup<String>(options: const ['Title', 'Author'], groupValue: sort, labelOf: (s) => s, onChanged: setSort)
+/// ```
+class LacquerRadioGroup<T> extends StatelessWidget {
+  /// A group over [options].
+  const LacquerRadioGroup({
+    super.key,
+    required this.options,
+    required this.groupValue,
+    required this.labelOf,
+    required this.onChanged,
+    this.isEnabled,
+    this.direction = Axis.vertical,
+    this.semanticLabel,
+  });
+
+  /// The choices.
+  final List<T> options;
+
+  /// The chosen one.
+  final T? groupValue;
+
+  /// A choice's words.
+  final String Function(T value) labelOf;
+
+  /// Called with a new choice; null turns the group off.
+  final ValueChanged<T>? onChanged;
+
+  /// Whether a choice can be chosen.
+  final bool Function(T value)? isEnabled;
+
+  /// A column of choices, or a row that wraps.
+  final Axis direction;
+
+  /// The group's name, for a screen reader.
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    final change = onChanged;
+    final rows = [
+      for (final option in options)
+        LacquerGroupRadio<T>(
+          key: ObjectKey(option),
+          value: option,
+          enabled: change != null && (isEnabled?.call(option) ?? true),
+          label: labelOf(option),
+          builder: (context, states) {
+            final off = states.contains(WidgetState.disabled);
+            return ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: Row(
+                mainAxisSize: direction == Axis.vertical
+                    ? MainAxisSize.max
+                    : MainAxisSize.min,
+                children: [
+                  LacquerRadioFace(
+                    states: states,
+                    chosen: option == groupValue,
+                  ),
+                  const SizedBox(width: LacquerSpacing.medium),
+                  Flexible(
+                    child: Text(
+                      labelOf(option),
+                      style: theme.textTheme.body.copyWith(
+                        color: off ? c.inkDisabled : c.ink,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+    ];
+    return LacquerGroupRadios<T>(
+      value: groupValue,
+      semanticLabel: semanticLabel,
+      onChanged: (v) {
+        if (v != null) change?.call(v);
+      },
+      child: direction == Axis.vertical
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: rows,
+            )
+          : Wrap(spacing: LacquerSpacing.large, children: rows),
+    );
+  }
+}
+
+/// A switch: a turned brass knob in a track rimmed with brass. Off, the
+/// track is macassar ebony and the knob stands at the start; on, the track
+/// turns to shagreen and the knob stands at the end, its rings catching
+/// the light as it travels. Keyboard focus lights the knob's slot along
+/// the track's free reach.
+///
+/// ```dart
+/// LacquerSwitch(value: remind, onChanged: (v) => setState(() => remind = v), semanticLabel: 'Remind me')
+/// ```
+class LacquerSwitch extends StatelessWidget {
+  /// A switch.
+  const LacquerSwitch({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.semanticLabel,
+    this.focusNode,
+  });
+
+  /// On or off.
+  final bool value;
+
+  /// Called with the next value; null turns it off.
+  final ValueChanged<bool>? onChanged;
+
+  /// Its name, for a screen reader.
+  final String? semanticLabel;
+
+  /// {@macro design.focusNode}
+  final FocusNode? focusNode;
+
+  @override
+  Widget build(BuildContext context) => RawButton(
+    onPressed: onChanged == null ? null : () => onChanged!(!value),
+    focusNode: focusNode,
+    button: false,
+    toggled: value,
+    semanticLabel: semanticLabel,
+    excludeSemantics: true,
+    builder: (context, states, _) => TapTargetPadding(
+      child: LacquerSwitchFace(states: states, value: value),
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(FlagProperty('value', value: value, ifTrue: 'on'));
+  }
+}
+
+/// A switch's face for [states].
+class LacquerSwitchFace extends StatelessWidget {
+  /// A face.
+  const LacquerSwitchFace({
+    super.key,
+    required this.states,
+    required this.value,
+  });
+
+  /// The control's states.
+  final Set<WidgetState> states;
+
+  /// On or off.
+  final bool value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    return LacquerStateSprings(
+      states: states,
+      selected: value,
+      builder: (context, v, _) => SizedBox.fromSize(
+        size: LacquerMetrics.switchTrack,
+        child: CustomPaint(
+          painter: _SwitchPainter(
+            colors: theme.colors,
+            v: v,
+            off: states.contains(WidgetState.disabled),
+            direction: Directionality.of(context),
+            trim: theme.trim,
+            sheen: theme.ornament.polish,
+            grain: theme.ornament.grain,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SwitchPainter extends CustomPainter {
+  const _SwitchPainter({
+    required this.colors,
+    required this.v,
+    required this.off,
+    required this.direction,
+    required this.trim,
+    required this.sheen,
+    required this.grain,
+  });
+
+  final LacquerColors colors;
+  final LacquerStateValues v;
+  final bool off;
+  final TextDirection direction;
+  final LacquerTrim trim;
+
+  /// The theme's [LacquerOrnament.polish].
+  final double sheen;
+
+  /// The theme's [LacquerOrnament.grain].
+  final bool grain;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = colors;
+    final track = (Offset.zero & size).shift(Offset(0, v.press));
+    final t = v.select;
+    final on = t.clamp(0.0, 1.0);
+    final rr = RRect.fromRectAndRadius(
+      track,
+      Radius.circular(track.height / 2),
+    );
+    canvas.drawRRect(
+      rr,
+      Paint()..color = off ? Color.lerp(c.ground, c.ink, 0.18)! : c.metal,
+    );
+    final inner = rr.deflate(1.5);
+    if (off) {
+      canvas.drawRRect(inner, Paint()..color = c.disabled);
+    } else {
+      // Ebony while off, shagreen coming up over it as it turns on.
+      paintEbony(canvas, inner, c, grain: grain);
+      paintShagreen(canvas, inner, c, t: on, grain: grain);
+      canvas.drawRRect(
+        inner,
+        Paint()..color = plateOverlay(v, c.ink, metal: c.metal, sheen: sheen),
+      );
+    }
+    // The clasp: brass on ebony; on shagreen, where brass would fade into
+    // the green, an ebony inlay.
+    paintTrim(
+      canvas,
+      track,
+      trim,
+      off
+          ? c.inkDisabled.withValues(alpha: 0.5)
+          : (on > 0.5 ? c.ebony : c.metal),
+      shape: TrimShape.capsule,
+    );
+    const stop = LacquerMetrics.knobStop;
+    const r = LacquerMetrics.knob / 2;
+    final ltr = direction == TextDirection.ltr;
+    final startX = ltr ? track.left + stop + r : track.right - stop - r;
+    final endX = ltr ? track.right - stop - r : track.left + stop + r;
+    final x = startX + (endX - startX) * t;
+    final cy = track.center.dy;
+    // Keyboard focus: the knob's slot lit along the free reach of the
+    // track (the side the knob is not on), brass on ebony, an ebony inlay
+    // on shagreen.
+    if (!off && v.focus > 0.01) {
+      final towardEnd = t < 0.5;
+      final from = x + (towardEnd == ltr ? 1 : -1) * (r + 4);
+      final far = towardEnd
+          ? (ltr ? track.right - stop - 4 : track.left + stop + 4)
+          : (ltr ? track.left + stop + 4 : track.right - stop - 4);
+      final slot = Rect.fromLTRB(
+        math.min(from, far),
+        cy - 1,
+        math.max(from, far),
+        cy + 1,
+      );
+      if (slot.width > 4) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(slot, const Radius.circular(1)),
+          Paint()
+            ..color = (on > 0.5 ? c.ebony : c.metal).withValues(
+              alpha: math.min(1, v.focus * 1.6),
+            ),
+        );
+      }
+    }
+    // A disabled knob fades with its track, by day as by night.
+    if (off) {
+      canvas.saveLayer(null, Paint()..color = const Color(0x73000000));
+    }
+    paintKnob(
+      canvas,
+      Offset(x, cy),
+      r,
+      c,
+      off: off ? 1 : 0,
+      direction: direction,
+    );
+    if (off) canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_SwitchPainter old) =>
+      old.colors != colors ||
+      old.trim != trim ||
+      old.sheen != sheen ||
+      old.grain != grain ||
+      old.v.hover != v.hover ||
+      old.v.press != v.press ||
+      old.v.focus != v.focus ||
+      old.v.select != v.select ||
+      old.off != off ||
+      old.direction != direction;
+}
+
+/// A row that is a switch: its [title] (and [subtitle]) and a switch at its
+/// end, the whole row taking the press. A screen reader hears one switch
+/// named by the row.
+///
+/// ```dart
+/// LacquerSwitchListTile(title: 'Borrowed from the library', value: borrowed, onChanged: (v) => setState(() => borrowed = v))
+/// ```
+class LacquerSwitchListTile extends StatelessWidget {
+  /// A switch row.
+  const LacquerSwitchListTile({
+    super.key,
+    required this.title,
+    this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  /// Its words.
+  final String title;
+
+  /// A line under them.
+  final String? subtitle;
+
+  /// On or off.
+  final bool value;
+
+  /// Called with the next value; null turns it off.
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) => RawButton(
+    onPressed: onChanged == null ? null : () => onChanged!(!value),
+    button: false,
+    toggled: value,
+    semanticLabel: subtitle == null ? title : '$title\n$subtitle',
+    excludeSemantics: true,
+    builder: (context, states, _) => _ToggleRow(
+      title: title,
+      subtitle: subtitle,
+      states: states,
+      face: LacquerSwitchFace(states: states, value: value),
+    ),
+  );
+}
+
+/// A row that is a checkbox: its [title] (and [subtitle]) and a checkbox at
+/// its end, the whole row taking the press, laid out and weighted as a
+/// [LacquerSwitchListTile] so the two stand together in one group. A
+/// screen reader hears one checkbox named by the row.
+///
+/// ```dart
+/// LacquerCheckboxListTile(title: 'Count audiobooks as read', value: audio, onChanged: (v) => setState(() => audio = v))
+/// ```
+class LacquerCheckboxListTile extends StatelessWidget {
+  /// A checkbox row.
+  const LacquerCheckboxListTile({
+    super.key,
+    required this.title,
+    this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  /// Its words.
+  final String title;
+
+  /// A line under them.
+  final String? subtitle;
+
+  /// Checked or not.
+  final bool value;
+
+  /// Called with the next value; null turns it off.
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) => RawButton(
+    onPressed: onChanged == null ? null : () => onChanged!(!value),
+    button: false,
+    checked: value,
+    semanticLabel: subtitle == null ? title : '$title\n$subtitle',
+    excludeSemantics: true,
+    builder: (context, states, _) => _ToggleRow(
+      title: title,
+      subtitle: subtitle,
+      states: states,
+      face: LacquerCheckFace(states: states, value: value),
+    ),
+  );
+}
+
+// A switch's or a checkbox's row: the words at its start in the body's
+// weight, the face at its end, 14 in from both ends as a list row's are.
+class _ToggleRow extends StatelessWidget {
+  const _ToggleRow({
+    required this.title,
+    required this.subtitle,
+    required this.states,
+    required this.face,
+  });
+
+  final String title;
+  final String? subtitle;
+  final Set<WidgetState> states;
+  final Widget face;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    final off = states.contains(WidgetState.disabled);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          vertical: LacquerSpacing.small,
+          horizontal: 14,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    style: theme.textTheme.body.copyWith(
+                      color: off ? c.inkDisabled : c.ink,
+                    ),
+                  ),
+                  if (subtitle != null)
+                    Text(subtitle!, style: theme.textTheme.secondary),
+                ],
+              ),
+            ),
+            const SizedBox(width: LacquerSpacing.regular),
+            face,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A filter chip: a lacquer plate with a hairline rim; chosen, a brass
+/// fill with dark words. Keyboard focus raises two inlaid lines at its
+/// ends. Put chips in a [LacquerChipGroup], whose run spacing their 40 px
+/// targets reach into.
+///
+/// ```dart
+/// LacquerChip(label: 'Fiction', selected: fiction, onSelected: (v) => setState(() => fiction = v))
+/// ```
+class LacquerChip extends StatelessWidget {
+  /// A chip.
+  const LacquerChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onSelected,
+    this.icon,
+    this.style,
+  });
+
+  /// Its words.
+  final String label;
+
+  /// Whether it is chosen.
+  final bool selected;
+
+  /// Called with the next value; null turns it off.
+  final ValueChanged<bool>? onSelected;
+
+  /// A glyph before the words.
+  final Widget? icon;
+
+  /// Overrides, over [LacquerThemeData.chipStyle].
+  ///
+  /// Its `corners` (one step on all four, square to medium) round the part
+  /// in the theme's scale; `shape` wins over them.
+  final LacquerStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    return RawButton(
+      onPressed: onSelected == null ? null : () => onSelected!(!selected),
+      selected: selected,
+      semanticSelected: selected,
+      semanticLabel: label,
+      excludeSemantics: true,
+      // A chip's face is 32 high, so its target is the touch floor under a
+      // pointer too: a filter is a finger's control wherever it stands.
+      builder: (context, states, _) => TapTargetPadding(
+        minSize: RawTapTargets.of(context).touch,
+        child: LacquerStateSprings(
+          states: states,
+          selected: selected,
+          builder: (context, v, _) {
+            final layered = RawStyleOf([style, theme.chipStyle], states);
+            final plate = selectionPlate(
+              theme,
+              v,
+              off: states.contains(WidgetState.disabled),
+              shape:
+                  layered.shape ??
+                  lacquerShape(
+                    theme,
+                    RawCorner.small,
+                    corners: layered.corners,
+                  ),
+            );
+            return Transform.translate(
+              offset: Offset(0, v.press),
+              child: CustomPaint(
+                painter: PlatePainter(plate.plate, Directionality.of(context)),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: LacquerMetrics.chipHeight,
+                    minWidth: 48,
+                  ),
+                  child: Padding(
+                    padding:
+                        layered.padding(Directionality.of(context)) ??
+                        const EdgeInsets.symmetric(horizontal: 18),
+                    child: LacquerLabel(
+                      icon: icon,
+                      iconSize: 15,
+                      style: theme.textTheme.body.copyWith(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: lacquerTracking(context, 0.3),
+                        color: plate.ink,
+                      ),
+                      child: Text(label),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// The plate a chosen-or-not part (a chip, a segment) stands on, and its
+/// words' colour: lacquer at rest; chosen, brass (a chip) or, with
+/// [lacquer], a plaque of the palette's lacquer (a segment, as a tab).
+({Plate plate, Color ink}) selectionPlate(
+  LacquerThemeData theme,
+  LacquerStateValues v, {
+  required bool off,
+  required ShapeBorder shape,
+  bool rim = true,
+  bool lacquer = false,
+}) {
+  final c = theme.colors;
+  final t = v.select.clamp(0.0, 1.0);
+  if (off) {
+    return (
+      plate: Plate(
+        shape: shape,
+        colors: c,
+        fill: t > 0.5 ? Color.lerp(c.ground, c.ink, 0.12) : c.ground,
+        edge: rim ? Color.lerp(c.ground, c.ink, 0.14)! : _clear,
+        stroke: theme.stroke,
+        trim: rim ? theme.trim : null,
+        trimColor: Color.lerp(c.ground, c.ink, 0.22)!,
+        trimShape: TrimShape.pins,
+      ),
+      ink: c.inkDisabled,
+    );
+  }
+  if (lacquer) {
+    final ink = Color.lerp(c.ink, c.onLacquer, t)!;
+    return (
+      plate: Plate(
+        shape: shape,
+        colors: c,
+        fill: Color.lerp(c.isNight ? c.ground : c.raised, c.lacquer, t),
+        edge: rim ? Color.lerp(c.lineStrong, c.metal, t)! : _clear,
+        stroke: theme.stroke,
+        overlay: plateOverlay(
+          v,
+          ink,
+          metal: c.metal,
+          sheen: theme.ornament.polish,
+        ),
+        lines: Color.lerp(c.accent, c.onLacquer, t)!,
+        linesT: v.focus,
+        linesInset: 6,
+        trim: theme.trim,
+        // On a strip of segments only the chosen plaque wears the pins.
+        trimColor: rim
+            ? Color.lerp(c.metal, c.lineOnLacquer, t)!
+            : c.lineOnLacquer.withValues(alpha: t),
+        trimShape: TrimShape.pins,
+      ),
+      ink: ink,
+    );
+  }
+  final ink = Color.lerp(c.ink, c.onMetal, t)!;
+  return (
+    plate: Plate(
+      shape: shape,
+      colors: c,
+      fill: c.isNight ? c.ground : c.raised,
+      brass: t,
+      edge: rim
+          ? Color.lerp(
+              c.lineStrong,
+              Color.lerp(const Color(0xFF000000), c.metal, 0.7)!,
+              t,
+            )!
+          : _clear,
+      stroke: theme.stroke,
+      overlay: plateOverlay(
+        v,
+        ink,
+        metal: c.metal,
+        brass: t,
+        sheen: theme.ornament.polish,
+      ),
+      lines: Color.lerp(c.accent, c.onMetal, t)!,
+      linesT: v.focus,
+      linesInset: 6,
+      trim: theme.trim,
+      trimColor: rim
+          ? Color.lerp(c.metal, c.inlayOnMetal, t)!
+          : c.inlayOnMetal.withValues(alpha: c.inlayOnMetal.a * t),
+      trimShape: TrimShape.pins,
+    ),
+    ink: ink,
+  );
+}
+
+/// Chips (or tags) that wrap onto more runs, 8 apart, their targets
+/// reaching into the room between them.
+///
+/// ```dart
+/// LacquerChipGroup(children: [for (final s in shelves) LacquerChip(label: s, selected: s == shelf, onSelected: (_) => pick(s))])
+/// ```
+class LacquerChipGroup extends StatelessWidget {
+  /// A group.
+  const LacquerChipGroup({super.key, required this.children});
+
+  /// The chips.
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => RawChipGroup(
+    spacing: LacquerSpacing.small,
+    runSpacing: LacquerSpacing.small,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: children,
+  );
+}
+
+/// What a [LacquerTag] says about its subject.
+enum LacquerTagTone {
+  /// Plain.
+  neutral,
+
+  /// News, in progress.
+  info,
+
+  /// Done.
+  success,
+
+  /// Take care.
+  warning,
+
+  /// Wrong, late.
+  danger,
+}
+
+/// A cartouche: a tag with pointed ends and a brass rim, a lozenge pip and
+/// its words in the tone's ink. Not pressable.
+///
+/// ```dart
+/// const LacquerTag('Reading', tone: LacquerTagTone.info)
+/// ```
+class LacquerTag extends StatelessWidget {
+  /// A tag.
+  const LacquerTag(this.label, {super.key, this.tone = LacquerTagTone.neutral});
+
+  /// Its words.
+  final String label;
+
+  /// Its tone.
+  final LacquerTagTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    final ink = switch (tone) {
+      LacquerTagTone.neutral => c.inkMuted,
+      LacquerTagTone.info => c.info,
+      LacquerTagTone.success => c.success,
+      LacquerTagTone.warning => c.isNight ? c.accent : c.warning,
+      LacquerTagTone.danger => c.danger,
+    };
+    // Brass is the only line: the tone shows in the pip and the words.
+    final rim = c.lineStrong;
+    return CustomPaint(
+      painter: _CartouchePainter(rim, c.ground, theme.stroke, c.metal),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 3),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ExcludeSemantics(
+              child: CustomPaint(
+                size: const Size.square(6),
+                painter: _PipPainter(ink),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.body.copyWith(
+                  fontSize: 12.5,
+                  height: 1.3,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: lacquerTracking(context, 0.5),
+                  color: ink,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CartouchePainter extends CustomPainter {
+  const _CartouchePainter(this.rim, this.fill, this.stroke, this.pins);
+
+  final Color rim;
+  final Color fill;
+  final double stroke;
+  final Color pins;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = (Offset.zero & size).deflate(stroke / 2);
+    final tip = (r.height / 2).clamp(0.0, 8.0);
+    final path = Path()
+      ..moveTo(r.left, r.center.dy)
+      ..lineTo(r.left + tip, r.top)
+      ..lineTo(r.right - tip, r.top)
+      ..lineTo(r.right, r.center.dy)
+      ..lineTo(r.right - tip, r.bottom)
+      ..lineTo(r.left + tip, r.bottom)
+      ..close();
+    canvas.drawPath(path, Paint()..color = fill);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..color = rim,
+    );
+    // A pin at each of its two points, at either level: a tag is small, and
+    // its words fill the straight reach between them.
+    final pin = Paint()..color = pins;
+    for (final x in [r.left + 3.5, r.right - 3.5]) {
+      canvas.drawCircle(Offset(x, r.center.dy), 1, pin);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CartouchePainter old) =>
+      old.rim != rim ||
+      old.fill != fill ||
+      old.stroke != stroke ||
+      old.pins != pins;
+}
+
+class _PipPainter extends CustomPainter {
+  const _PipPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawPath(
+    lozengePath(size.center(Offset.zero), size),
+    Paint()..color = color,
+  );
+
+  @override
+  bool shouldRepaint(_PipPainter old) => old.color != color;
+}
+
+/// One choice of a [LacquerSegmentedButton] or a [LacquerTabBar].
+@immutable
+class LacquerSegment<T> {
+  /// A choice standing for [value], showing [label].
+  const LacquerSegment({
+    required this.value,
+    required this.label,
+    this.icon,
+    this.semanticLabel,
+  });
+
+  /// What choosing it chooses.
+  final T value;
+
+  /// Its words.
+  final String label;
+
+  /// A glyph before them.
+  final Widget? icon;
+
+  /// Its name to a screen reader, when not [label].
+  final String? semanticLabel;
+}
+
+/// A segmented control: the choices side by side in one plate within a
+/// brass rim, the chosen one on a plaque of the palette's lacquer, as a
+/// chosen tab is. One tab stop; the arrows choose. Where the words don't
+/// fit side by side (large text on a phone), the segments wrap onto as few
+/// rows as hold them, balanced (two and two, not three and one), each row
+/// the whole width.
+///
+/// ```dart
+/// LacquerSegmentedButton<ThemeMode>(segments: const [LacquerSegment(value: ThemeMode.dark, label: 'Night'), LacquerSegment(value: ThemeMode.light, label: 'Day')], selected: mode, onChanged: setMode)
+/// ```
+class LacquerSegmentedButton<T> extends StatelessWidget {
+  /// A segmented control.
+  const LacquerSegmentedButton({
+    super.key,
+    required this.segments,
+    required this.selected,
+    required this.onChanged,
+    this.semanticLabel,
+    this.expand = false,
+  });
+
+  /// The choices.
+  final List<LacquerSegment<T>> segments;
+
+  /// The chosen one.
+  final T selected;
+
+  /// Called with a new choice; null turns it off.
+  final ValueChanged<T>? onChanged;
+
+  /// The group's name, for a screen reader.
+  final String? semanticLabel;
+
+  /// Whether the segments share the whole width.
+  final bool expand;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    final change = onChanged;
+    final shape = lacquerShape(theme, RawCorner.small);
+    return RawSegmentedButton<T>(
+      options: [for (final s in segments) s.value],
+      selected: {selected},
+      semanticLabel: semanticLabel,
+      labelOf: (v) {
+        final s = segments.firstWhere((s) => s.value == v);
+        return s.semanticLabel ?? s.label;
+      },
+      onSelectionChanged: change == null ? null : (next) => change(next.first),
+      minimumSize: const Size(48, 40),
+      // Unless it fills its row, the frame holds its segments and no more,
+      // however wide the row it stands in. Each segment keeps its words
+      // whole: where they do not fit side by side (large text on a phone)
+      // they wrap onto as few runs as hold them, balanced (two and two, not
+      // three and one), each run the row's whole width; never cut short.
+      layoutBuilder: (context, items) => Align(
+        alignment: AlignmentDirectional.centerStart,
+        widthFactor: expand ? null : 1,
+        child: CustomPaint(
+          foregroundPainter: _SegmentRims(
+            shape: shape,
+            rim: change == null
+                ? Color.lerp(c.ground, c.ink, 0.14)!
+                : c.lineStrong,
+            line: c.line,
+            count: items.length,
+            stroke: theme.stroke,
+            direction: Directionality.of(context),
+          ),
+          child: ClipPath(
+            clipper: ShapeBorderClipper(
+              shape: shape,
+              textDirection: Directionality.of(context),
+            ),
+            child: _SegmentRuns(
+              expand: expand,
+              textDirection: Directionality.of(context),
+              children: items,
+            ),
+          ),
+        ),
+      ),
+      itemBuilder: (context, value, states) {
+        final s = segments.firstWhere((s) => s.value == value);
+        return LacquerStateSprings(
+          states: states,
+          selected: value == selected,
+          builder: (context, v, _) {
+            final plate = selectionPlate(
+              theme,
+              v,
+              off: states.contains(WidgetState.disabled),
+              shape: const RoundedRectangleBorder(),
+              rim: false,
+              lacquer: true,
+            );
+            return CustomPaint(
+              painter: PlatePainter(plate.plate, Directionality.of(context)),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 40, minWidth: 48),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Center(
+                    child: LacquerLabel(
+                      icon: s.icon,
+                      iconSize: 15,
+                      style: theme.textTheme.body.copyWith(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: lacquerTracking(context, 0.3),
+                        color: plate.ink,
+                      ),
+                      child: Text(s.label),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+// Segments side by side at their own widths (sharing the width alike when
+// [expand]ed and each fits its share), wrapping onto more runs where they do
+// not all fit; each run as tall as its tallest segment.
+class _SegmentRuns extends MultiChildRenderObjectWidget {
+  const _SegmentRuns({
+    required this.expand,
+    required this.textDirection,
+    required super.children,
+  });
+
+  final bool expand;
+  final TextDirection textDirection;
+
+  @override
+  _RenderSegmentRuns createRenderObject(BuildContext context) =>
+      _RenderSegmentRuns(expand, textDirection);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderSegmentRuns r) => r
+    ..expand = expand
+    ..textDirection = textDirection;
+}
+
+class _SegmentData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderSegmentRuns extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _SegmentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _SegmentData> {
+  _RenderSegmentRuns(this._expand, this._textDirection);
+
+  bool _expand;
+  set expand(bool v) {
+    if (v == _expand) return;
+    _expand = v;
+    markNeedsLayout();
+  }
+
+  TextDirection _textDirection;
+  set textDirection(TextDirection v) {
+    if (v == _textDirection) return;
+    _textDirection = v;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _SegmentData) child.parentData = _SegmentData();
+  }
+
+  List<RenderBox> get _kids {
+    final out = <RenderBox>[];
+    var child = firstChild;
+    while (child != null) {
+      out.add(child);
+      child = childAfter(child);
+    }
+    return out;
+  }
+
+  // The runs for [width]: each child's width and its run, and each run's
+  // height; with [place], the children laid out and placed.
+  Size _runs(double width, {bool place = false}) {
+    final kids = _kids;
+    if (kids.isEmpty) return Size.zero;
+    final own = [
+      for (final k in kids)
+        math.min(k.getMaxIntrinsicWidth(double.infinity).ceilToDouble(), width),
+    ];
+    final all = own.fold(0.0, (s, w) => s + w);
+    final runs =
+        all <= width || (_expand && own.reduce(math.max) * kids.length <= width)
+        ? [
+            [for (var i = 0; i < kids.length; i++) i],
+          ]
+        : _balancedRuns(own, width);
+    // Wrapped, each run takes the whole width, as one that fills its row.
+    final fill = _expand || runs.length > 1;
+    final widths = List<double>.filled(kids.length, 0);
+    for (final run in runs) {
+      final sum = run.fold(0.0, (s, i) => s + own[i]);
+      final big = run.fold(0.0, (m, i) => math.max(m, own[i]));
+      final equal = fill && big * run.length <= width;
+      for (final i in run) {
+        widths[i] = equal
+            ? width / run.length
+            : own[i] + (fill ? (width - sum) / run.length : 0);
+      }
+    }
+    final heights = [
+      for (final run in runs)
+        run.fold(
+          0.0,
+          (m, i) => math.max(m, kids[i].getMinIntrinsicHeight(widths[i])),
+        ),
+    ];
+    final widest = runs.fold(
+      0.0,
+      (m, run) => math.max(m, run.fold(0.0, (s, i) => s + widths[i])),
+    );
+    final frame = fill ? width : widest;
+    if (place) {
+      var y = 0.0;
+      for (final (r, run) in runs.indexed) {
+        // Right to left, each run stands from the frame's right edge.
+        var x = _textDirection == TextDirection.ltr ? 0.0 : frame;
+        for (final i in run) {
+          kids[i].layout(
+            BoxConstraints.tightFor(width: widths[i], height: heights[r]),
+            parentUsesSize: true,
+          );
+          if (_textDirection == TextDirection.rtl) x -= widths[i];
+          (kids[i].parentData! as _SegmentData).offset = Offset(x, y);
+          if (_textDirection == TextDirection.ltr) x += widths[i];
+        }
+        y += heights[r];
+      }
+    }
+    return Size(frame, heights.fold(0.0, (s, h) => s + h));
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      _kids.fold(0.0, (m, k) => math.max(m, k.getMinIntrinsicWidth(height)));
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _kids.fold(0.0, (s, k) => s + k.getMaxIntrinsicWidth(height));
+
+  @override
+  double computeMinIntrinsicHeight(double width) => _runs(width).height;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => _runs(width).height;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      constraints.constrain(_runs(constraints.maxWidth));
+
+  @override
+  void performLayout() {
+    final width = constraints.maxWidth.isFinite
+        ? constraints.maxWidth
+        : computeMaxIntrinsicWidth(double.infinity);
+    size = constraints.constrain(_runs(width, place: true));
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
+}
+
+// The fewest runs that hold segments [own] wide in [width], their counts as
+// even as they go and the longer runs first: four take two and two, not
+// three and one; five take three and two.
+List<List<int>> _balancedRuns(List<double> own, double width) {
+  final n = own.length;
+  for (var rows = 2; rows < n; rows++) {
+    final runs = <List<int>>[];
+    var at = 0;
+    for (var r = 0; r < rows; r++) {
+      final count = n ~/ rows + (r < n % rows ? 1 : 0);
+      runs.add([for (var i = at; i < at + count; i++) i]);
+      at += count;
+    }
+    if (runs.every((run) => run.fold(0.0, (s, i) => s + own[i]) <= width)) {
+      return runs;
+    }
+  }
+  return [
+    for (var i = 0; i < n; i++) [i],
+  ];
+}
+
+class _SegmentRims extends CustomPainter {
+  const _SegmentRims({
+    required this.shape,
+    required this.rim,
+    required this.line,
+    required this.count,
+    required this.stroke,
+    required this.direction,
+  });
+
+  final ShapeBorder shape;
+  final Color rim;
+  final Color line;
+  final int count;
+  final double stroke;
+  final TextDirection direction;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(stroke / 2);
+    canvas.drawPath(
+      shape.getOuterPath(rect, textDirection: direction),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..color = rim,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SegmentRims old) =>
+      old.shape != shape ||
+      old.rim != rim ||
+      old.line != line ||
+      old.count != count ||
+      old.stroke != stroke ||
+      old.direction != direction;
+}
+
+/// Tabs: words along a brass line, the chosen one on a plaque of lacquer
+/// (red in Laque noire) that slides to the next choice, its words light on
+/// it. The plaque is square, never stepped. Keyboard focus inlays the end
+/// lines inside a tab's ends, nothing behind its words (light on the
+/// plaque).
+///
+/// ```dart
+/// LacquerTabBar<String>(tabs: const [LacquerSegment(value: 'all', label: 'All'), LacquerSegment(value: 'reading', label: 'Reading')], value: tab, onChanged: setTab)
+/// ```
+class LacquerTabBar<T> extends StatefulWidget {
+  /// A tab bar.
+  const LacquerTabBar({
+    super.key,
+    required this.tabs,
+    required this.value,
+    required this.onChanged,
+    this.semanticLabel,
+  }) : assert(tabs.length >= 2);
+
+  /// The tabs.
+  final List<LacquerSegment<T>> tabs;
+
+  /// The current tab's value.
+  final T value;
+
+  /// Called with the tab chosen.
+  final ValueChanged<T>? onChanged;
+
+  /// The bar's name, for a screen reader.
+  final String? semanticLabel;
+
+  @override
+  State<LacquerTabBar<T>> createState() => _LacquerTabBarState<T>();
+}
+
+class _LacquerTabBarState<T> extends State<LacquerTabBar<T>>
+    with TickerProviderStateMixin {
+  late RawTabController _controller = _make();
+
+  int get _index {
+    final i = widget.tabs.indexWhere((t) => t.value == widget.value);
+    return i < 0 ? 0 : i;
+  }
+
+  RawTabController _make() => RawTabController(
+    length: widget.tabs.length,
+    initialIndex: _index,
+    vsync: this,
+    dampingRatio: LacquerMotion.baton.dampingRatio,
+    stiffness: LacquerMotion.baton.stiffness,
+  )..addListener(_chosen);
+
+  void _chosen() {
+    final i = _controller.index;
+    if (i != _index) widget.onChanged?.call(widget.tabs[i].value);
+  }
+
+  @override
+  void didUpdateWidget(LacquerTabBar<T> old) {
+    super.didUpdateWidget(old);
+    if (widget.tabs.length != _controller.length) {
+      final was = _controller..removeListener(_chosen);
+      _controller = _make();
+      WidgetsBinding.instance.addPostFrameCallback((_) => was.dispose());
+    } else if (_index != _controller.index) {
+      _controller.animateTo(_index);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    final bar = RawTabBar(
+      controller: _controller,
+      semanticLabel: widget.semanticLabel,
+      isScrollable: true,
+      tabs: [
+        for (final s in widget.tabs)
+          RawTab(
+            label: s.semanticLabel ?? s.label,
+            enabled: widget.onChanged != null,
+          ),
+      ],
+      // The chosen tab's plaque of lacquer, sliding to the next one.
+      indicatorBuilder: (context, details) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 7),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: c.lacquer,
+            borderRadius: BorderRadius.circular(
+              theme.shapeScheme.corners.extraSmall,
+            ),
+          ),
+          // The plaque's filet arch, in light brass on the lacquer.
+          child: CustomPaint(
+            painter: TrimPainter(
+              theme.trim,
+              c.lineOnLacquer,
+              shape: TrimShape.arch,
+              radius: theme.shapeScheme.corners.extraSmall,
+              stroke: theme.stroke,
+            ),
+          ),
+        ),
+      ),
+      indicatorPosition: DecorationPosition.background,
+      tabBuilder: (context, tab, details) {
+        final s = widget.tabs[details.index];
+        final chosen = details.index == _controller.index;
+        return LacquerStateSprings(
+          states: details.states,
+          selected: chosen,
+          builder: (context, v, _) {
+            final off = details.states.contains(WidgetState.disabled);
+            final rest = Color.lerp(c.inkMuted, c.ink, v.hover)!;
+            final ink = off
+                ? c.inkDisabled
+                : Color.lerp(
+                    Color.lerp(rest, c.accent, v.press)!,
+                    c.onLacquer,
+                    v.select.clamp(0.0, 1.0),
+                  )!;
+            return TapTargetPadding(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: CustomPaint(
+                  // Keyboard focus: the end lines inlaid inside the tab's
+                  // ends, nothing behind its words; on the plaque they take
+                  // its words' light colour, brass on lacquer barely showing.
+                  foregroundPainter: _TabLines(
+                    Color.lerp(
+                      c.accent,
+                      c.onLacquer,
+                      v.select.clamp(0.0, 1.0),
+                    )!,
+                    v.focus,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 10, 18, 10),
+                    child: LacquerLabel(
+                      icon: s.icon,
+                      iconSize: 16,
+                      style: theme.textTheme.body.copyWith(
+                        fontSize: 14.5,
+                        color: ink,
+                      ),
+                      child: Text(s.label),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: c.metal, width: theme.stroke),
+        ),
+      ),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        heightFactor: 1,
+        child: bar,
+      ),
+    );
+  }
+}
+
+class _TabLines extends CustomPainter {
+  const _TabLines(this.color, this.t);
+
+  final Color color;
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) => paintEndLines(
+    canvas,
+    Rect.fromLTRB(0, 10, size.width, size.height - 10),
+    color,
+    t,
+    inset: 7,
+  );
+
+  @override
+  bool shouldRepaint(_TabLines old) => old.color != color || old.t != t;
+}

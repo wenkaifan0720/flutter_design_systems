@@ -1,0 +1,955 @@
+/// Lacquer's navigation: the top bar (its title in Marcellus over the
+/// theme's frame band), the places at a phone's foot, down a rail on a
+/// tablet and in a side column on a desk, the current one on the lacquer
+/// plaque a chosen tab stands on (behind its glyph in the bar and the rail,
+/// along its row in the column), the scaffold that chooses between them by
+/// width, and the screen a page stands in.
+library;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'button.dart';
+import 'internal/border.dart';
+import 'internal/corners.dart';
+import 'internal/paint.dart';
+import 'internal/plate.dart';
+import 'internal/states.dart';
+import 'internal/tracking.dart';
+import 'ornaments.dart';
+import 'theme.dart';
+
+/// A page's top bar: a back button when [onBack] is given, its [title] in
+/// Marcellus, its [actions] at its end, and under it the theme's frame
+/// band ([LacquerFrameBand]).
+///
+/// ```dart
+/// LacquerAppBar(title: 'Shelf', actions: [LacquerIconButton(icon: const Icon(LucideIcons.search), semanticLabel: 'Search', onPressed: search)])
+/// ```
+class LacquerAppBar extends StatelessWidget {
+  /// A top bar.
+  const LacquerAppBar({
+    super.key,
+    required this.title,
+    this.onBack,
+    this.backLabel,
+    this.closes = false,
+    this.actions = const [],
+    this.style,
+  });
+
+  /// The page's name.
+  final String title;
+
+  /// What the back button does; null, none.
+  final VoidCallback? onBack;
+
+  /// The back button's name to a screen reader; when null, the locale's
+  /// (`RawWidgetsLocalizations.backButtonTooltip`). A button that [closes]
+  /// is named by the locale's close label.
+  final String? backLabel;
+
+  /// Whether the back button closes (a cross) rather than goes back.
+  final bool closes;
+
+  /// Buttons at its end.
+  final List<Widget> actions;
+
+  /// Overrides, over [LacquerThemeData.appBarStyle]: fill, foreground,
+  /// padding, text style.
+  final LacquerStyle? style;
+
+  /// Its height before its words grow, the band under it apart.
+  static const double height = 64;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    final layered = RawStyleOf([style, theme.appBarStyle], const {});
+    final media = MediaQuery.of(context);
+    final margin = LacquerSpacing.pageMargin(media.size.width);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final back = onBack;
+    final words = RawWidgetsLocalizations.of(context);
+    final wide = media.size.width >= 600;
+    // In a screen, the bar's fill and band span the pane while its title
+    // and actions keep to the screen's column.
+    final column = _ScreenColumn.maybeOf(context);
+    final bar = ColoredBox(
+      color: layered.fill ?? c.ground,
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: column == null ? double.infinity : column + 2 * margin,
+          ),
+          child: Padding(
+            padding: EdgeInsetsDirectional.only(
+              top: media.padding.top,
+              start: back == null ? margin : margin - 10,
+              end: margin - 8,
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: height),
+              child: Row(
+                children: [
+                  if (back != null) ...[
+                    LacquerIconButton(
+                      icon: Icon(
+                        closes
+                            ? LucideIcons.x
+                            : rtl
+                            ? LucideIcons.arrowRight
+                            : LucideIcons.arrowLeft,
+                      ),
+                      semanticLabel: closes
+                          ? words.closeButtonLabel
+                          : backLabel ?? words.backButtonTooltip,
+                      onPressed: back,
+                    ),
+                    const SizedBox(width: LacquerSpacing.tight),
+                  ],
+                  Expanded(
+                    child: Padding(
+                      // 12 under the title: at twice the size its
+                      // descenders stay clear of the band.
+                      padding: const EdgeInsets.only(
+                        top: LacquerSpacing.small,
+                        bottom: LacquerSpacing.medium,
+                      ),
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style:
+                              (wide
+                                      ? theme.textTheme.display
+                                      : theme.textTheme.display.copyWith(
+                                          fontSize: 27,
+                                        ))
+                                  .copyWith(color: layered.foreground ?? c.ink)
+                                  .merge(layered.textStyle),
+                        ),
+                      ),
+                    ),
+                  ),
+                  for (final a in actions) a,
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        bar,
+        ColoredBox(
+          color: layered.fill ?? c.ground,
+          child: LacquerFrameBand(fill: layered.fill ?? c.ground),
+        ),
+      ],
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(StringProperty('title', title));
+  }
+}
+
+// The column a [LacquerScreen] keeps its content to, for its top bar's
+// title and actions.
+class _ScreenColumn extends InheritedWidget {
+  const _ScreenColumn({required this.maxWidth, required super.child});
+
+  final double maxWidth;
+
+  static double? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_ScreenColumn>()?.maxWidth;
+
+  @override
+  bool updateShouldNotify(_ScreenColumn old) => old.maxWidth != maxWidth;
+}
+
+/// One of an app's places.
+@immutable
+class LacquerDestination {
+  /// A place.
+  const LacquerDestination({required this.icon, required this.label, this.key});
+
+  /// Its glyph.
+  final IconData icon;
+
+  /// Its name.
+  final String label;
+
+  /// A key for its face, for a test to find it by.
+  final Key? key;
+}
+
+// A place in the bar or the rail: its glyph and name stacked; the current
+// one's glyph on the tabs' lacquer plaque, light on it, its name in brass.
+Widget _stacked(
+  BuildContext context,
+  LacquerDestination d,
+  Set<WidgetState> states,
+  bool current,
+) {
+  final theme = LacquerTheme.of(context);
+  return LacquerStateSprings(
+    states: states,
+    selected: current,
+    builder: (context, v, _) {
+      final c = theme.colors;
+      final off = states.contains(WidgetState.disabled);
+      final t = v.select.clamp(0.0, 1.0);
+      final rest = Color.lerp(c.inkMuted, c.ink, v.hover)!;
+      final ink = off ? c.inkDisabled : Color.lerp(rest, c.accent, t)!;
+      final glyph = off ? c.inkDisabled : Color.lerp(rest, c.onLacquer, t)!;
+      return CustomPaint(
+        painter: _PlacePainter(theme, v, t),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(4, 14, 4, 5),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Transform.translate(
+                offset: Offset(0, v.press),
+                child: Icon(d.icon, size: 21, color: glyph),
+              ),
+              const SizedBox(height: 7),
+              Text(
+                d.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.body.copyWith(
+                  fontSize: 11.5,
+                  height: 1.2,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: lacquerTracking(context, 0.3),
+                  color: ink,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+// The plaque of lacquer behind the current place's glyph (its filet arch in
+// light brass, flat, no sheen or stringing: quieter than a page's primary),
+// and keyboard focus as the end lines either side of it.
+class _PlacePainter extends CustomPainter {
+  const _PlacePainter(this.theme, this.v, this.t);
+
+  final LacquerThemeData theme;
+  final LacquerStateValues v;
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final plaque = Rect.fromCenter(
+      center: Offset(size.width / 2, 24.5),
+      width: 56,
+      height: 28,
+    );
+    paintPlaque(canvas, plaque, theme, t);
+    paintEndLines(
+      canvas,
+      plaque.inflate(7),
+      theme.colors.accent,
+      v.focus,
+      inset: 0,
+      reach: 0.8,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PlacePainter old) =>
+      old.theme != theme || old.t != t || old.v.focus != v.focus;
+}
+
+// A place in the side column: its glyph and name in a row; the current one
+// on the tabs' lacquer plaque, its words light on it.
+Widget _row(
+  BuildContext context,
+  LacquerDestination d,
+  Set<WidgetState> states,
+  bool current,
+) {
+  final theme = LacquerTheme.of(context);
+  return LacquerStateSprings(
+    states: states,
+    selected: current,
+    builder: (context, v, _) {
+      final c = theme.colors;
+      final off = states.contains(WidgetState.disabled);
+      final t = v.select.clamp(0.0, 1.0);
+      final ink = off ? c.inkDisabled : Color.lerp(c.ink, c.onLacquer, t)!;
+      return CustomPaint(
+        painter: PlatePainter(
+          Plate(
+            shape: lacquerShape(theme, RawCorner.extraSmall),
+            colors: c,
+            fill: c.lacquer.withValues(alpha: t),
+            overlay: plateOverlay(
+              v,
+              ink,
+              metal: c.metal,
+              sheen: theme.ornament.polish,
+            ),
+            lines: Color.lerp(c.accent, c.onLacquer, t)!,
+            linesT: v.focus,
+            linesInset: 4,
+            stroke: theme.stroke,
+            trim: theme.trim,
+            trimColor: c.lineOnLacquer.withValues(alpha: t),
+            trimShape: TrimShape.arch,
+          ),
+          Directionality.of(context),
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Row(
+              children: [
+                Icon(d.icon, size: 19, color: ink),
+                const SizedBox(width: LacquerSpacing.medium),
+                Expanded(
+                  child: Text(
+                    d.label,
+                    style: theme.textTheme.body.copyWith(
+                      color: ink,
+                      fontWeight: current ? FontWeight.w500 : FontWeight.w400,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// The places' frame for [mode]: a bar at the foot, a rail or a side column
+/// holding [keys]; the side column's [header] and [footer].
+Widget _placesFrame(
+  BuildContext context,
+  RawNavigationMode mode,
+  List<Widget> keys, {
+  Widget? header,
+  Widget? footer,
+}) {
+  final theme = LacquerTheme.of(context);
+  final c = theme.colors;
+  final media = MediaQuery.of(context);
+  final line = BorderSide(color: c.line, width: theme.stroke);
+  switch (mode) {
+    case RawNavigationMode.bar:
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: c.ground,
+          border: Border(top: line),
+        ),
+        child: Padding(
+          padding: EdgeInsets.only(bottom: media.padding.bottom),
+          child: Row(children: [for (final k in keys) Expanded(child: k)]),
+        ),
+      );
+    case RawNavigationMode.rail:
+    case RawNavigationMode.top:
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: c.ground,
+          border: BorderDirectional(end: line),
+        ),
+        child: Padding(
+          padding: EdgeInsets.only(
+            top: media.padding.top + LacquerSpacing.large,
+            bottom: media.padding.bottom,
+          ),
+          // A short window at large text may not hold every place: the
+          // rail scrolls to the last one rather than cut it off.
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                for (final k in keys) ...[
+                  k,
+                  const SizedBox(height: LacquerSpacing.tight),
+                ],
+              ],
+            ),
+          ),
+        ),
+      );
+    case RawNavigationMode.sidebar:
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: c.ground,
+          border: BorderDirectional(end: line),
+        ),
+        child: SizedBox(
+          width: 256,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              LacquerSpacing.regular,
+              media.padding.top + LacquerSpacing.large,
+              LacquerSpacing.regular,
+              media.padding.bottom + LacquerSpacing.regular,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (header != null)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: 14,
+                      bottom: LacquerSpacing.large,
+                    ),
+                    child: header,
+                  ),
+                for (final (i, k) in keys.indexed) ...[
+                  if (i > 0) const SizedBox(height: LacquerSpacing.tight),
+                  k,
+                ],
+                const Spacer(),
+                ?footer,
+              ],
+            ),
+          ),
+        ),
+      );
+  }
+}
+
+List<Widget> _placeKeys(
+  RawNavigationMode mode,
+  List<LacquerDestination> destinations,
+  int selectedIndex,
+  ValueChanged<int> onDestinationSelected,
+) => [
+  for (final (i, d) in destinations.indexed)
+    KeyedSubtree(
+      key: d.key,
+      child: RawButton(
+        onPressed: () => onDestinationSelected(i),
+        semanticLabel: d.label,
+        semanticSelected: i == selectedIndex,
+        tab: true,
+        excludeSemantics: true,
+        builder: (context, states, _) => switch (mode) {
+          RawNavigationMode.bar => TapTargetPadding(
+            child: _stacked(context, d, states, i == selectedIndex),
+          ),
+          RawNavigationMode.rail || RawNavigationMode.top => SizedBox(
+            width: 80,
+            child: _stacked(context, d, states, i == selectedIndex),
+          ),
+          RawNavigationMode.sidebar => _row(
+            context,
+            d,
+            states,
+            i == selectedIndex,
+          ),
+        },
+      ),
+    ),
+];
+
+/// The phone's bar of places on its own, as [LacquerScaffold] sets it at a
+/// phone's foot: each place's glyph and name, the current one's glyph on a
+/// lacquer plaque. For a frame of your own; [LacquerScaffold] switches it
+/// for a rail and a side column as the window widens.
+///
+/// ```dart
+/// LacquerNavigationBar(
+///   destinations: const [
+///     LacquerDestination(icon: LucideIcons.bookOpen, label: 'Books'),
+///     LacquerDestination(icon: LucideIcons.settings, label: 'Settings'),
+///   ],
+///   selectedIndex: 0,
+///   onDestinationSelected: (i) {},
+/// )
+/// ```
+class LacquerNavigationBar extends StatelessWidget {
+  /// A bar of [destinations].
+  const LacquerNavigationBar({
+    super.key,
+    required this.destinations,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+  });
+
+  /// The places.
+  final List<LacquerDestination> destinations;
+
+  /// The current place.
+  final int selectedIndex;
+
+  /// Called with the place chosen.
+  final ValueChanged<int> onDestinationSelected;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    explicitChildNodes: true,
+    child: _placesFrame(
+      context,
+      RawNavigationMode.bar,
+      _placeKeys(
+        RawNavigationMode.bar,
+        destinations,
+        selectedIndex,
+        onDestinationSelected,
+      ),
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(IntProperty('selectedIndex', selectedIndex));
+  }
+}
+
+/// The tablet's rail of places on its own, as [LacquerScaffold] sets it
+/// down a window's start from 600 wide: each place's glyph over its name,
+/// the current one's glyph on a lacquer plaque. It takes the height it is
+/// given and scrolls when the places do not fit.
+///
+/// ```dart
+/// LacquerNavigationRail(
+///   destinations: const [
+///     LacquerDestination(icon: LucideIcons.bookOpen, label: 'Books'),
+///     LacquerDestination(icon: LucideIcons.settings, label: 'Settings'),
+///   ],
+///   selectedIndex: 0,
+///   onDestinationSelected: (i) {},
+/// )
+/// ```
+class LacquerNavigationRail extends StatelessWidget {
+  /// A rail of [destinations].
+  const LacquerNavigationRail({
+    super.key,
+    required this.destinations,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+  });
+
+  /// The places.
+  final List<LacquerDestination> destinations;
+
+  /// The current place.
+  final int selectedIndex;
+
+  /// Called with the place chosen.
+  final ValueChanged<int> onDestinationSelected;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    explicitChildNodes: true,
+    child: _placesFrame(
+      context,
+      RawNavigationMode.rail,
+      _placeKeys(
+        RawNavigationMode.rail,
+        destinations,
+        selectedIndex,
+        onDestinationSelected,
+      ),
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(IntProperty('selectedIndex', selectedIndex));
+  }
+}
+
+/// The desk's side column of places on its own, as [LacquerScaffold] sets
+/// it from 1024 wide: a [header], each place's glyph and name in a row (the
+/// current one on a lacquer plaque) and a [footer] at its foot. It needs a
+/// bounded height, as a column down a window has.
+///
+/// ```dart
+/// LacquerNavigationDrawer(
+///   header: const Text('Library'),
+///   destinations: const [
+///     LacquerDestination(icon: LucideIcons.bookOpen, label: 'Books'),
+///     LacquerDestination(icon: LucideIcons.settings, label: 'Settings'),
+///   ],
+///   selectedIndex: 0,
+///   onDestinationSelected: (i) {},
+/// )
+/// ```
+class LacquerNavigationDrawer extends StatelessWidget {
+  /// A side column of [destinations].
+  const LacquerNavigationDrawer({
+    super.key,
+    required this.destinations,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+    this.header,
+    this.footer,
+  });
+
+  /// The places.
+  final List<LacquerDestination> destinations;
+
+  /// The current place.
+  final int selectedIndex;
+
+  /// Called with the place chosen.
+  final ValueChanged<int> onDestinationSelected;
+
+  /// What stands above the places: the app's name.
+  final Widget? header;
+
+  /// What stands at the column's foot.
+  final Widget? footer;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    explicitChildNodes: true,
+    child: _placesFrame(
+      context,
+      RawNavigationMode.sidebar,
+      _placeKeys(
+        RawNavigationMode.sidebar,
+        destinations,
+        selectedIndex,
+        onDestinationSelected,
+      ),
+      header: header,
+      footer: footer,
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(IntProperty('selectedIndex', selectedIndex));
+  }
+}
+
+/// An app's frame: its places in a bar at a phone's foot below 600 wide,
+/// down a rail to 1024, in a side column wider, and its pages beside them,
+/// on ui_core's `RawAdaptiveShell`. A screen reader hears the places as
+/// tabs; the arrows move along them and F6 moves between them and the page.
+///
+/// [LacquerScaffold.branches] keeps a stack of pages for each place.
+///
+/// ```dart
+/// LacquerScaffold.branches(destinations: const [LacquerDestination(icon: LucideIcons.bookOpen, label: 'Books'), LacquerDestination(icon: LucideIcons.settings, label: 'Settings')], selectedIndex: place, onDestinationSelected: (i) => setState(() => place = i), branches: [(context) => const BooksPage(), (context) => const SettingsPage()])
+/// ```
+class LacquerScaffold extends StatelessWidget {
+  /// The app's places round its own [body].
+  const LacquerScaffold({
+    super.key,
+    required this.destinations,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+    required Widget this.body,
+    this.header,
+    this.sideFooter,
+    this.showNavigation = true,
+    this.modeForWidth = LacquerScaffold.modeFor,
+  }) : branches = null,
+       navigatorKeys = null,
+       backBehavior = RawBranchBackBehavior.firstDestination,
+       hideBarOnPush = false;
+
+  /// The app's places, each with a stack of pages of its own.
+  const LacquerScaffold.branches({
+    super.key,
+    required this.destinations,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+    required List<WidgetBuilder> this.branches,
+    this.navigatorKeys,
+    this.backBehavior = RawBranchBackBehavior.firstDestination,
+    this.hideBarOnPush = true,
+    this.header,
+    this.sideFooter,
+    this.showNavigation = true,
+    this.modeForWidth = LacquerScaffold.modeFor,
+  }) : body = null;
+
+  /// Lacquer's places for a shell [width] wide: the bar under 600, the
+  /// rail to 1024, the side column past it.
+  static RawNavigationMode modeFor(double width) => width < 600
+      ? RawNavigationMode.bar
+      : width < 1024
+      ? RawNavigationMode.rail
+      : RawNavigationMode.sidebar;
+
+  /// The places.
+  final List<LacquerDestination> destinations;
+
+  /// The current place.
+  final int selectedIndex;
+
+  /// Called with the place chosen.
+  final ValueChanged<int> onDestinationSelected;
+
+  /// The app's own pages; null for [LacquerScaffold.branches].
+  final Widget? body;
+
+  /// Each place's first page; null round a [body].
+  final List<WidgetBuilder>? branches;
+
+  /// The places' navigators.
+  final List<GlobalKey<NavigatorState>>? navigatorKeys;
+
+  /// Where back goes from a place's first page.
+  final RawBranchBackBehavior backBehavior;
+
+  /// Whether the phone's bar steps away while a page is pushed.
+  final bool hideBarOnPush;
+
+  /// The side column's header (from 1024): the app's name.
+  final Widget? header;
+
+  /// The side column's foot.
+  final Widget? sideFooter;
+
+  /// Whether a phone's bar stands.
+  final bool showNavigation;
+
+  /// How the places show for the shell's width.
+  final RawNavigationModeForWidth modeForWidth;
+
+  Widget _destination(
+    BuildContext context,
+    RawNavigationDestination _,
+    RawDestinationDetails details,
+  ) {
+    final d = destinations[details.index];
+    final current = details.index == selectedIndex;
+    return KeyedSubtree(
+      key: d.key,
+      child: switch (details.mode) {
+        RawNavigationMode.bar => TapTargetPadding(
+          child: _stacked(context, d, details.states, current),
+        ),
+        RawNavigationMode.rail || RawNavigationMode.top => SizedBox(
+          width: 80,
+          child: _stacked(context, d, details.states, current),
+        ),
+        RawNavigationMode.sidebar => _row(context, d, details.states, current),
+      },
+    );
+  }
+
+  Widget _navigation(BuildContext context, RawNavigationDetails details) =>
+      _placesFrame(
+        context,
+        details.mode,
+        details.destinations,
+        header: header,
+        footer: sideFooter,
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final destinations = [
+      for (final d in this.destinations)
+        RawNavigationDestination(label: d.label, icon: d.icon),
+    ];
+    final branches = this.branches;
+    if (branches != null) {
+      return RawAdaptiveShell.branches(
+        modeForWidth: modeForWidth,
+        showNavigation: showNavigation,
+        hideBarOnPush: hideBarOnPush,
+        backBehavior: backBehavior,
+        navigatorKeys: navigatorKeys,
+        dampingRatio: LacquerMotion.panel.dampingRatio,
+        stiffness: LacquerMotion.panel.stiffness,
+        destinations: destinations,
+        selectedIndex: selectedIndex,
+        onDestinationSelected: onDestinationSelected,
+        destinationBuilder: _destination,
+        navigationBuilder: _navigation,
+        branches: branches,
+      );
+    }
+    return RawAdaptiveShell(
+      modeForWidth: modeForWidth,
+      showNavigation: showNavigation,
+      dampingRatio: LacquerMotion.panel.dampingRatio,
+      stiffness: LacquerMotion.panel.stiffness,
+      destinations: destinations,
+      selectedIndex: selectedIndex,
+      onDestinationSelected: onDestinationSelected,
+      destinationBuilder: _destination,
+      navigationBuilder: _navigation,
+      body: Semantics(container: true, explicitChildNodes: true, child: body),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('destinations', destinations.length))
+      ..add(IntProperty('selectedIndex', selectedIndex));
+  }
+}
+
+/// A page on the lacquer: its [topBar], its [body] inside the page margin
+/// (16 on a phone, 24 on a tablet, 32 on a desk) and at most [maxWidth]
+/// wide on its start edge, scrolling, and a [footer] of buttons at its
+/// foot.
+///
+/// ```dart
+/// LacquerScreen(topBar: const LacquerAppBar(title: 'Settings'), body: settings)
+/// ```
+class LacquerScreen extends StatelessWidget {
+  /// A page.
+  const LacquerScreen({
+    super.key,
+    required this.body,
+    this.topBar,
+    this.footer,
+    this.scroll = true,
+    this.fullBleed = false,
+    this.maxWidth = pageWidth,
+    this.scrollController,
+  });
+
+  /// The page's content.
+  final Widget body;
+
+  /// Its top bar.
+  final Widget? topBar;
+
+  /// Buttons at its foot.
+  final Widget? footer;
+
+  /// Whether the body scrolls.
+  final bool scroll;
+
+  /// Whether the body runs edge to edge.
+  final bool fullBleed;
+
+  /// The widest the body stands.
+  final double maxWidth;
+
+  /// The body's scroll controller.
+  final ScrollController? scrollController;
+
+  /// The widest a page's content stands by default.
+  static const double pageWidth = 1040;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    final media = MediaQuery.of(context);
+    final margin = LacquerSpacing.pageMargin(media.size.width);
+    final bar = topBar;
+    final foot = footer;
+    final top = bar == null ? media.padding.top : 0.0;
+    final bottom = foot == null ? media.padding.bottom : 0.0;
+    final Widget page = fullBleed
+        ? body
+        : Padding(
+            padding: EdgeInsets.fromLTRB(
+              margin,
+              (bar == null ? LacquerSpacing.large : LacquerSpacing.small) + top,
+              margin,
+              (scroll ? LacquerSpacing.huge : LacquerSpacing.large) + bottom,
+            ),
+            child: body,
+          );
+    final Widget column = fullBleed
+        ? page
+        : Align(
+            alignment: AlignmentDirectional.topStart,
+            heightFactor: scroll ? 1 : null,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxWidth + 2 * margin),
+              child: page,
+            ),
+          );
+    final Widget content = scroll
+        ? SingleChildScrollView(
+            controller: scrollController,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            child: column,
+          )
+        : column;
+    return ColoredBox(
+      color: theme.colors.ground,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // The bar spans the pane, its band clean to both edges; its
+            // words keep to the column.
+            if (bar != null)
+              fullBleed ? bar : _ScreenColumn(maxWidth: maxWidth, child: bar),
+            Expanded(child: content),
+            if (foot != null)
+              RawToasterKeepClear(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: theme.colors.ground,
+                    border: Border(
+                      top: BorderSide(
+                        color: theme.colors.line,
+                        width: theme.stroke,
+                      ),
+                    ),
+                  ),
+                  child: Align(
+                    alignment: AlignmentDirectional.topStart,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: fullBleed
+                            ? double.infinity
+                            : maxWidth + 2 * margin,
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          margin,
+                          LacquerSpacing.medium,
+                          margin,
+                          LacquerSpacing.medium + media.padding.bottom,
+                        ),
+                        child: media.size.width >= 600
+                            ? Align(
+                                alignment: AlignmentDirectional.centerEnd,
+                                child: foot,
+                              )
+                            : foot,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,1267 @@
+/// Lacquer's charts: lines and areas drawn in brass and the look's tones
+/// over hairline grids, bars capped with brass, a donut with its slices
+/// parted by the ground, and a sparkline. Each one is picked by hover, a
+/// finger or the arrow keys, read out on a small lacquer panel, and said
+/// in full to a screen reader.
+library;
+
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import 'internal/paint.dart';
+import 'theme.dart';
+
+/// One series of a chart: its name and its points.
+typedef LacquerChartSeries = RawChartSeries;
+
+/// One point of a [LacquerChartSeries]: its x and its y (null: a gap).
+typedef LacquerChartPoint = RawChartPoint;
+
+/// What a chart's x values are: numbers, times or categories.
+typedef LacquerChartXAxis = RawChartXAxis;
+
+/// Which point a chart has picked: its series' index and its point's.
+typedef LacquerChartPointRef = RawChartPointRef;
+
+/// One slice of a [LacquerPieChart]: its name and its value.
+typedef LacquerPieSlice = RawPieSlice;
+
+/// The colour of series (or slice) [index]: brass first, then the look's
+/// tones, each made to read 3:1 on the ground and the surface.
+Color lacquerSeriesColor(LacquerColors c, int index) {
+  final tones = [c.accent, c.info, c.success, c.danger, c.warning, c.inkMuted];
+  return RawPalette.readableTone(
+    tones[index % tones.length],
+    on: [c.ground, c.surface],
+    ratio: 3,
+  );
+}
+
+// The axes' words: 11.5 at the reader's own text size, grown with it.
+const double _labelSize = 11.5;
+
+TextStyle _labelStyle(LacquerThemeData theme, TextScaler scaler) =>
+    theme.textTheme.secondary.copyWith(
+      color: theme.colors.inkMuted,
+      fontSize: scaler.scale(_labelSize),
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+
+String _xWords(
+  RawWidgetsLocalizations l,
+  RawChartXAxis axis,
+  double x,
+  List<String>? categories,
+  String Function(double)? format,
+) {
+  if (format != null) return format(x);
+  switch (axis) {
+    case RawChartXAxis.band:
+      final i = x.round();
+      return categories != null && i >= 0 && i < categories.length
+          ? categories[i]
+          : l.formatDecimal(i + 1.0);
+    case RawChartXAxis.time:
+      return l.formatFullDate(DateTime.fromMillisecondsSinceEpoch(x.round()));
+    case RawChartXAxis.linear:
+      return l.formatDecimal(x);
+  }
+}
+
+void _text(
+  Canvas canvas,
+  String words,
+  TextStyle style,
+  Offset at, {
+  required TextDirection direction,
+  double alignX = 0,
+  double alignY = 0,
+}) {
+  final painter = TextPainter(
+    text: TextSpan(text: words, style: style),
+    textDirection: direction,
+    maxLines: 1,
+  )..layout();
+  painter.paint(
+    canvas,
+    at - Offset(painter.width * alignX, painter.height * alignY),
+  );
+  painter.dispose();
+}
+
+/// The grid and the words every cartesian chart stands on: a hairline at
+/// each y tick, a brass hairline at the base, the y labels at the reading
+/// start and the x labels under the plot.
+abstract class _AxesPainter extends CustomPainter {
+  _AxesPainter({
+    required this.details,
+    required this.colors,
+    required this.labelStyle,
+    required this.direction,
+    required this.stroke,
+  });
+
+  final RawChartDetails details;
+  final LacquerColors colors;
+  final TextStyle labelStyle;
+  final TextDirection direction;
+  final double stroke;
+
+  void paintAxes(Canvas canvas) {
+    final d = details;
+    final plot = d.plotArea;
+    final rtl = direction == TextDirection.rtl;
+    final grid = Paint()
+      ..color = colors.line
+      ..strokeWidth = stroke;
+    for (final t in d.yTicks) {
+      canvas.drawLine(
+        Offset(plot.left, t.position),
+        Offset(plot.right, t.position),
+        grid,
+      );
+      _text(
+        canvas,
+        t.label,
+        labelStyle,
+        Offset(rtl ? plot.right + 8 : plot.left - 8, t.position),
+        direction: direction,
+        alignX: rtl ? 0 : 1,
+        alignY: 0.5,
+      );
+    }
+    final base = d.y.map(d.y.min <= 0 && d.y.max >= 0 ? 0 : d.y.min);
+    canvas.drawLine(
+      Offset(plot.left, base),
+      Offset(plot.right, base),
+      Paint()
+        ..color = colors.metal
+        ..strokeWidth = stroke,
+    );
+    // The x labels at a regular step from the first: every one, or every
+    // second, third..., the least step at which none touches the next.
+    final ticks = d.xTicks;
+    final painters = [
+      for (final t in ticks)
+        TextPainter(
+          text: TextSpan(text: t.label, style: labelStyle),
+          textDirection: direction,
+          maxLines: 1,
+        )..layout(),
+    ];
+    bool clearAt(int step) {
+      for (var i = 0; i + step < ticks.length; i += step) {
+        final j = i + step;
+        final apart = (ticks[j].position - ticks[i].position).abs();
+        if (apart - (painters[i].width + painters[j].width) / 2 < 6) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    var step = 1;
+    while (step < ticks.length && !clearAt(step)) {
+      step++;
+    }
+    for (var i = 0; i < ticks.length; i += step) {
+      final painter = painters[i];
+      final left = ticks[i].position - painter.width / 2;
+      if (left >= 0 && left + painter.width <= d.size.width) {
+        painter.paint(canvas, Offset(left, plot.bottom + 8));
+      }
+    }
+    for (final p in painters) {
+      p.dispose();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_AxesPainter old) =>
+      old.details != details ||
+      old.colors != colors ||
+      old.labelStyle != labelStyle ||
+      old.direction != direction;
+}
+
+/// Lines (and areas) over the grid: straight runs between the points, a
+/// wash under each in an area chart, the picked x a brass hairline with a
+/// lozenge on each line.
+class _LinePainter extends _AxesPainter {
+  _LinePainter({
+    required super.details,
+    required super.colors,
+    required super.labelStyle,
+    required super.direction,
+    required super.stroke,
+    required this.palette,
+    required this.filled,
+  });
+
+  final List<Color> palette;
+  final bool filled;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    paintAxes(canvas);
+    final d = details;
+    final plot = d.plotArea;
+    final base = d.y.map(d.y.min <= 0 && d.y.max >= 0 ? 0 : d.y.min);
+    for (final (i, s) in d.series.indexed) {
+      final color = palette[i % palette.length];
+      // Each run of points between gaps.
+      final runs = <List<Offset>>[[]];
+      for (final p in s.points) {
+        if (p.y == null) {
+          if (runs.last.isNotEmpty) runs.add([]);
+          continue;
+        }
+        runs.last.add(Offset(d.x.map(p.x), d.y.map(p.y!)));
+      }
+      for (final run in runs.where((r) => r.isNotEmpty)) {
+        final path = Path()..moveTo(run.first.dx, run.first.dy);
+        for (final o in run.skip(1)) {
+          path.lineTo(o.dx, o.dy);
+        }
+        if (filled && run.length > 1) {
+          final wash = Path.from(path)
+            ..lineTo(run.last.dx, base)
+            ..lineTo(run.first.dx, base)
+            ..close();
+          canvas.drawPath(
+            wash,
+            Paint()
+              ..shader =
+                  LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      color.withValues(alpha: 0.32),
+                      color.withValues(alpha: 0.02),
+                    ],
+                  ).createShader(
+                    Rect.fromLTRB(plot.left, plot.top, plot.right, base),
+                  ),
+          );
+        }
+        canvas.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2
+            ..strokeJoin = StrokeJoin.round
+            ..strokeCap = StrokeCap.round
+            ..color = color,
+        );
+        if (run.length == 1) {
+          canvas.drawPath(
+            lozengePath(run.first, const Size.square(7)),
+            Paint()..color = color,
+          );
+        }
+      }
+    }
+    final a = d.active;
+    if (a != null) {
+      final x = d.x.map(d.series[a.series].points[a.index].x);
+      canvas.drawLine(
+        Offset(x, plot.top),
+        Offset(x, base),
+        Paint()
+          ..color = colors.metal.withValues(alpha: 0.7)
+          ..strokeWidth = stroke,
+      );
+      for (final (i, s) in d.series.indexed) {
+        if (a.index >= s.points.length) continue;
+        final p = s.points[a.index];
+        if (p.y == null) continue;
+        final at = Offset(d.x.map(p.x), d.y.map(p.y!));
+        canvas
+          ..drawPath(
+            lozengePath(at, const Size.square(13)),
+            Paint()..color = colors.ground,
+          )
+          ..drawPath(
+            lozengePath(at, const Size.square(9)),
+            Paint()..color = palette[i % palette.length],
+          );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LinePainter old) =>
+      super.shouldRepaint(old) ||
+      old.palette != palette ||
+      old.filled != filled;
+}
+
+List<({int series, int index, Rect rect})> _bars(
+  RawChartDetails d,
+  TextDirection direction,
+) {
+  final band = d.x as RawBandScale;
+  final base = d.y.map(d.y.min <= 0 && d.y.max >= 0 ? 0 : d.y.min);
+  final n = math.max(1, d.series.length);
+  final inner = n > 1 ? 4.0 : 0.0;
+  final w = math.min(
+    56.0,
+    math.max(2.0, (band.bandwidth - inner * (n - 1)) / n),
+  );
+  final group = w * n + inner * (n - 1);
+  final rtl = direction == TextDirection.rtl;
+  final bars = <({int series, int index, Rect rect})>[];
+  for (final (i, s) in d.series.indexed) {
+    for (final (j, p) in s.points.indexed) {
+      if (p.y == null) continue;
+      final slot = rtl ? n - 1 - i : i;
+      final left = band.map(p.x) - group / 2 + slot * (w + inner);
+      final top = d.y.map(p.y!);
+      bars.add((
+        series: i,
+        index: j,
+        rect: Rect.fromLTRB(
+          left,
+          math.min(top, base),
+          left + w,
+          math.max(top, base),
+        ),
+      ));
+    }
+  }
+  return bars;
+}
+
+/// Bars over the grid: each a block of its series' tone capped with a
+/// brass line; the picked category a faint wash behind its bars.
+class _BarPainter extends _AxesPainter {
+  _BarPainter({
+    required super.details,
+    required super.colors,
+    required super.labelStyle,
+    required super.direction,
+    required super.stroke,
+    required this.palette,
+  });
+
+  final List<Color> palette;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final d = details;
+    final band = d.x as RawBandScale;
+    final plot = d.plotArea;
+    final a = d.active;
+    if (a != null) {
+      final x = band.map(a.index.toDouble());
+      canvas.drawRect(
+        Rect.fromLTRB(
+          x - band.step.abs() / 2 + 2,
+          plot.top,
+          x + band.step.abs() / 2 - 2,
+          plot.bottom,
+        ),
+        Paint()..color = colors.ink.withValues(alpha: 0.06),
+      );
+    }
+    paintAxes(canvas);
+    for (final bar in _bars(d, direction)) {
+      if (bar.rect.height < 0.5) continue;
+      final color = palette[bar.series % palette.length];
+      final picked = a?.index == bar.index;
+      canvas
+        ..drawRect(
+          bar.rect,
+          Paint()
+            ..color = picked ? Color.lerp(color, colors.ink, 0.12)! : color,
+        )
+        ..drawRect(
+          Rect.fromLTWH(bar.rect.left, bar.rect.top, bar.rect.width, 2),
+          Paint()..color = colors.metal,
+        );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BarPainter old) =>
+      super.shouldRepaint(old) || old.palette != palette;
+}
+
+class _ReadoutLayout extends SingleChildLayoutDelegate {
+  _ReadoutLayout(this.anchor, this.gap);
+
+  final Offset anchor;
+  final double gap;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      constraints.loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size child) {
+    final x = (anchor.dx - child.width / 2)
+        .clamp(0.0, math.max(0.0, size.width - child.width))
+        .toDouble();
+    var y = anchor.dy - gap - child.height;
+    if (y < 0) y = anchor.dy + gap;
+    return Offset(
+      x,
+      y.clamp(0.0, math.max(0.0, size.height - child.height)).toDouble(),
+    );
+  }
+
+  @override
+  bool shouldRelayout(_ReadoutLayout old) =>
+      old.anchor != anchor || old.gap != gap;
+}
+
+/// The picked point in words, on a small raised lacquer panel with a brass
+/// hairline rim. A screen reader hears the chart's own words instead.
+class _Readout extends StatelessWidget {
+  const _Readout({required this.title, required this.rows});
+
+  final String title;
+  final List<(Color, String, String)> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    final text = theme.textTheme.secondary.copyWith(color: c.ink);
+    return ExcludeSemantics(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 220),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: c.raised,
+            border: Border.all(
+              color: Color.lerp(c.line, c.metal, 0.45)!,
+              width: theme.stroke,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF000000).withValues(alpha: 0.28),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: LacquerSpacing.medium,
+              vertical: LacquerSpacing.small,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: text.copyWith(fontWeight: FontWeight.w500)),
+                for (final (color, label, value) in rows)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CustomPaint(
+                        size: const Size.square(8),
+                        painter: _Swatch(color),
+                      ),
+                      const SizedBox(width: LacquerSpacing.small),
+                      Flexible(
+                        child: Text(
+                          label,
+                          style: text.copyWith(color: c.inkMuted),
+                        ),
+                      ),
+                      const SizedBox(width: LacquerSpacing.small),
+                      Text(
+                        value,
+                        style: text.copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Swatch extends CustomPainter {
+  const _Swatch(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawPath(
+    lozengePath(size.center(Offset.zero), size),
+    Paint()..color = color,
+  );
+
+  @override
+  bool shouldRepaint(_Swatch old) => old.color != color;
+}
+
+/// The series' names under a chart, each after a lozenge of its tone.
+class _Legend extends StatelessWidget {
+  const _Legend({required this.entries});
+
+  final List<(Color, String)> entries;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    return ExcludeSemantics(
+      child: Wrap(
+        spacing: LacquerSpacing.regular,
+        runSpacing: LacquerSpacing.tight,
+        children: [
+          for (final (color, label) in entries)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CustomPaint(
+                  size: const Size.square(9),
+                  painter: _Swatch(color),
+                ),
+                const SizedBox(width: LacquerSpacing.small),
+                Text(
+                  label,
+                  style: theme.textTheme.secondary.copyWith(
+                    color: theme.colors.inkMuted,
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A cartesian chart in Lacquer: the plot, the readout over it, the legend
+/// under it when there are two series or more.
+class _Cartesian extends StatelessWidget {
+  const _Cartesian({
+    required this.series,
+    required this.semanticLabel,
+    required this.xAxis,
+    required this.categories,
+    required this.formatX,
+    required this.formatY,
+    required this.height,
+    required this.palette,
+    required this.paint,
+    this.yIncludesZero = true,
+    this.semanticSummary,
+    this.onActivePointChanged,
+  });
+
+  final List<RawChartSeries> series;
+  final String semanticLabel;
+  final RawChartXAxis xAxis;
+  final List<String>? categories;
+  final String Function(double)? formatX;
+  final String Function(double)? formatY;
+  final double height;
+  final List<Color> palette;
+  final CustomPainter Function(
+    RawChartDetails details,
+    TextStyle labels,
+    TextDirection direction,
+  )
+  paint;
+  final bool yIncludesZero;
+  final String? semanticSummary;
+  final ValueChanged<LacquerChartPointRef?>? onActivePointChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    final l = RawWidgetsLocalizations.of(context);
+    final direction = Directionality.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    final labels = _labelStyle(theme, scaler);
+    // The room for the axes' words grows with them: the y labels' column at
+    // the reading start, the x labels' row under the plot.
+    final grown = scaler.scale(_labelSize) / _labelSize;
+    final chart = SizedBox(
+      height: height,
+      child: RawChart(
+        series: series,
+        semanticLabel: semanticLabel,
+        semanticSummary: semanticSummary,
+        xAxis: xAxis,
+        categories: categories,
+        formatX: formatX,
+        formatY: formatY,
+        yIncludesZero: yIncludesZero,
+        onActivePointChanged: onActivePointChanged,
+        padding: EdgeInsetsDirectional.fromSTEB(
+          8 + 36 * grown,
+          12,
+          12,
+          12 + 16 * grown,
+        ),
+        dampingRatio: LacquerMotion.panel.dampingRatio,
+        stiffness: LacquerMotion.panel.stiffness,
+        builder: (context, d) {
+          final a = d.active;
+          final at = d.activePosition;
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              CustomPaint(size: d.size, painter: paint(d, labels, direction)),
+              if (a != null && at != null)
+                Positioned.fill(
+                  child: CustomSingleChildLayout(
+                    delegate: _ReadoutLayout(
+                      at,
+                      d.activeBy == PointerDeviceKind.touch ? 40 : 14,
+                    ),
+                    child: _Readout(
+                      title: _xWords(
+                        l,
+                        xAxis,
+                        d.series[a.series].points[a.index].x,
+                        categories,
+                        formatX,
+                      ),
+                      rows: [
+                        for (final (i, s) in d.series.indexed)
+                          if (a.index < s.points.length &&
+                              s.points[a.index].y != null)
+                            (
+                              palette[i % palette.length],
+                              s.label,
+                              formatY?.call(s.points[a.index].y!) ??
+                                  l.formatDecimal(s.points[a.index].y!),
+                            ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+    if (series.length < 2) return chart;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        chart,
+        const SizedBox(height: LacquerSpacing.medium),
+        _Legend(
+          entries: [
+            for (final (i, s) in series.indexed)
+              (palette[i % palette.length], s.label),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// A line chart: each series a line in brass or one of the look's tones
+/// over a hairline grid on a brass base. Hover, a finger's scrub or the
+/// arrow keys pick a point: a brass hairline stands there, a lozenge on
+/// each line, and a small panel reads them; a legend names the series when
+/// there are two or more.
+///
+/// ```dart
+/// LacquerLineChart(
+///   semanticLabel: 'Pages a day',
+///   series: const [
+///     LacquerChartSeries(
+///       label: 'Pages',
+///       points: [LacquerChartPoint(0, 12), LacquerChartPoint(1, 30), LacquerChartPoint(2, 18)],
+///     ),
+///   ],
+/// )
+/// ```
+class LacquerLineChart extends StatelessWidget {
+  /// A line chart of [series].
+  const LacquerLineChart({
+    super.key,
+    required this.series,
+    required this.semanticLabel,
+    this.xAxis = RawChartXAxis.linear,
+    this.categories,
+    this.formatX,
+    this.formatY,
+    this.yIncludesZero = false,
+    this.height = 220,
+    this.semanticSummary,
+    this.onActivePointChanged,
+  });
+
+  /// The data.
+  final List<LacquerChartSeries> series;
+
+  /// The chart's name, said first.
+  final String semanticLabel;
+
+  /// What the x values are.
+  final LacquerChartXAxis xAxis;
+
+  /// A band axis's category names.
+  final List<String>? categories;
+
+  /// The x values in words; null: the reader's numbers or dates.
+  final String Function(double value)? formatX;
+
+  /// The y values in words; null: the reader's numbers.
+  final String Function(double value)? formatY;
+
+  /// Whether the y scale reaches 0.
+  final bool yIncludesZero;
+
+  /// The chart's height.
+  final double height;
+
+  /// What a screen reader hears of the data; null: a sentence built from it.
+  final String? semanticSummary;
+
+  /// The picked point changed (null: none).
+  final ValueChanged<LacquerChartPointRef?>? onActivePointChanged;
+
+  @override
+  Widget build(BuildContext context) => _line(context, filled: false);
+
+  Widget _line(BuildContext context, {required bool filled}) {
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    final palette = [
+      for (var i = 0; i < series.length; i++) lacquerSeriesColor(c, i),
+    ];
+    return _Cartesian(
+      series: series,
+      semanticLabel: semanticLabel,
+      semanticSummary: semanticSummary,
+      xAxis: xAxis,
+      categories: categories,
+      formatX: formatX,
+      formatY: formatY,
+      height: height,
+      palette: palette,
+      yIncludesZero: yIncludesZero,
+      onActivePointChanged: onActivePointChanged,
+      paint: (d, labels, direction) => _LinePainter(
+        details: d,
+        colors: c,
+        labelStyle: labels,
+        direction: direction,
+        stroke: theme.stroke,
+        palette: palette,
+        filled: filled,
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(IntProperty('series', series.length))
+      ..add(EnumProperty<LacquerChartXAxis>('xAxis', xAxis));
+  }
+}
+
+/// An area chart: a [LacquerLineChart] with a wash of each series' tone
+/// under its line, down to zero.
+///
+/// ```dart
+/// LacquerAreaChart(
+///   semanticLabel: 'Minutes read',
+///   series: const [
+///     LacquerChartSeries(
+///       label: 'Minutes',
+///       points: [LacquerChartPoint(0, 12), LacquerChartPoint(1, 20), LacquerChartPoint(2, 15)],
+///     ),
+///   ],
+/// )
+/// ```
+class LacquerAreaChart extends LacquerLineChart {
+  /// An area chart of [series].
+  const LacquerAreaChart({
+    super.key,
+    required super.series,
+    required super.semanticLabel,
+    super.xAxis,
+    super.categories,
+    super.formatX,
+    super.formatY,
+    super.height,
+    super.semanticSummary,
+    super.onActivePointChanged,
+  }) : super(yIncludesZero: true);
+
+  @override
+  Widget build(BuildContext context) => _line(context, filled: true);
+}
+
+/// A bar chart: a block of its series' tone per value, capped with brass,
+/// standing on zero; series side by side in each category. Hover, a finger
+/// or the arrow keys pick a category: a faint wash stands behind its bars
+/// and a small panel reads them.
+///
+/// ```dart
+/// LacquerBarChart(
+///   semanticLabel: 'Books finished',
+///   categories: const ['Sep', 'Oct', 'Nov'],
+///   series: const [
+///     LacquerChartSeries(
+///       label: 'Books',
+///       points: [LacquerChartPoint(0, 3), LacquerChartPoint(1, 5), LacquerChartPoint(2, 4)],
+///     ),
+///   ],
+/// )
+/// ```
+class LacquerBarChart extends StatelessWidget {
+  /// A bar chart of [series] over [categories].
+  const LacquerBarChart({
+    super.key,
+    required this.series,
+    required this.categories,
+    required this.semanticLabel,
+    this.formatY,
+    this.height = 220,
+    this.semanticSummary,
+    this.onActivePointChanged,
+  });
+
+  /// The data: each point's x its category's index.
+  final List<LacquerChartSeries> series;
+
+  /// The categories' names, in order.
+  final List<String> categories;
+
+  /// The chart's name, said first.
+  final String semanticLabel;
+
+  /// The values in words; null: the reader's numbers.
+  final String Function(double value)? formatY;
+
+  /// The chart's height.
+  final double height;
+
+  /// What a screen reader hears of the data; null: a sentence built from it.
+  final String? semanticSummary;
+
+  /// The picked bar changed (null: none).
+  final ValueChanged<LacquerChartPointRef?>? onActivePointChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    final palette = [
+      for (var i = 0; i < series.length; i++) lacquerSeriesColor(c, i),
+    ];
+    return _Cartesian(
+      series: series,
+      semanticLabel: semanticLabel,
+      semanticSummary: semanticSummary,
+      xAxis: RawChartXAxis.band,
+      categories: categories,
+      formatX: null,
+      formatY: formatY,
+      height: height,
+      palette: palette,
+      onActivePointChanged: onActivePointChanged,
+      paint: (d, labels, direction) => _BarPainter(
+        details: d,
+        colors: c,
+        labelStyle: labels,
+        direction: direction,
+        stroke: theme.stroke,
+        palette: palette,
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(IntProperty('series', series.length))
+      ..add(IntProperty('categories', categories.length));
+  }
+}
+
+/// A donut: its slices in brass and the look's tones, parted by the
+/// ground, a figure and a caption in its hole. Hover, a finger or the
+/// arrow keys pick a slice: it eases out of the ring and a small panel
+/// reads it; a legend names every slice.
+///
+/// ```dart
+/// LacquerPieChart(
+///   semanticLabel: 'Reading by shelf',
+///   centerLabel: '42',
+///   centerCaption: 'books',
+///   slices: const [
+///     LacquerPieSlice(label: 'Fiction', value: 24),
+///     LacquerPieSlice(label: 'Poetry', value: 10),
+///     LacquerPieSlice(label: 'Essays', value: 8),
+///   ],
+/// )
+/// ```
+class LacquerPieChart extends StatelessWidget {
+  /// A donut of [slices].
+  const LacquerPieChart({
+    super.key,
+    required this.slices,
+    required this.semanticLabel,
+    this.formatValue,
+    this.centerLabel,
+    this.centerCaption,
+    this.size = 200,
+    this.holeRadius = 0.6,
+    this.semanticSummary,
+    this.onActiveSliceChanged,
+  }) : assert(holeRadius >= 0 && holeRadius < 1);
+
+  /// The data.
+  final List<LacquerPieSlice> slices;
+
+  /// The chart's name, said first.
+  final String semanticLabel;
+
+  /// The values in words; null: the reader's numbers.
+  final String Function(double value)? formatValue;
+
+  /// A figure in the hole (the total).
+  final String? centerLabel;
+
+  /// A word under it.
+  final String? centerCaption;
+
+  /// The donut's width and height.
+  final double size;
+
+  /// The hole, as a share of the radius; 0, a pie.
+  final double holeRadius;
+
+  /// What a screen reader hears of the data; null: a sentence built from it.
+  final String? semanticSummary;
+
+  /// The picked slice changed (null: none).
+  final ValueChanged<int?>? onActiveSliceChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    final l = RawWidgetsLocalizations.of(context);
+    final palette = [
+      for (var i = 0; i < slices.length; i++) lacquerSeriesColor(c, i),
+    ];
+    final pie = SizedBox.square(
+      dimension: size,
+      child: RawPieChart(
+        slices: slices,
+        semanticLabel: semanticLabel,
+        semanticSummary: semanticSummary,
+        formatValue: formatValue,
+        holeRadius: holeRadius,
+        padding: const EdgeInsets.all(6),
+        onActiveSliceChanged: onActiveSliceChanged,
+        dampingRatio: LacquerMotion.panel.dampingRatio,
+        stiffness: LacquerMotion.panel.stiffness,
+        builder: (context, d) {
+          final a = d.active;
+          final at = d.activePosition;
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              CustomPaint(
+                size: d.size,
+                painter: _PiePainter(
+                  details: d,
+                  palette: palette,
+                  ground: c.ground,
+                  metal: c.metal,
+                  stroke: theme.stroke,
+                ),
+              ),
+              if (centerLabel != null || centerCaption != null)
+                Positioned.fill(
+                  child: ExcludeSemantics(
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (centerLabel != null)
+                            Text(
+                              centerLabel!,
+                              style: theme.textTheme.title.copyWith(
+                                color: c.ink,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          if (centerCaption != null)
+                            Text(
+                              centerCaption!,
+                              style: theme.textTheme.secondary.copyWith(
+                                color: c.inkMuted,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              if (a != null && at != null)
+                Positioned.fill(
+                  child: CustomSingleChildLayout(
+                    delegate: _ReadoutLayout(
+                      at,
+                      d.activeBy == PointerDeviceKind.touch ? 40 : 10,
+                    ),
+                    child: _Readout(
+                      title: d.slices[a].label,
+                      rows: [
+                        (
+                          palette[a % palette.length],
+                          l.formatPercent(d.slices[a].share),
+                          formatValue?.call(d.slices[a].value) ??
+                              l.formatDecimal(d.slices[a].value),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        pie,
+        const SizedBox(height: LacquerSpacing.medium),
+        _Legend(
+          entries: [
+            for (final (i, s) in slices.indexed)
+              (palette[i % palette.length], s.label),
+          ],
+        ),
+      ],
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(IntProperty('slices', slices.length));
+  }
+}
+
+class _PiePainter extends CustomPainter {
+  const _PiePainter({
+    required this.details,
+    required this.palette,
+    required this.ground,
+    required this.metal,
+    required this.stroke,
+  });
+
+  final RawPieChartDetails details;
+  final List<Color> palette;
+  final Color ground;
+  final Color metal;
+  final double stroke;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final d = details;
+    for (final (i, s) in d.slices.indexed) {
+      if (s.sweepAngle.abs() < 0.001) continue;
+      final push = d.active == i ? 5.0 : 0.0;
+      final centre =
+          d.centre + Offset(math.cos(s.midAngle), math.sin(s.midAngle)) * push;
+      final outer = Rect.fromCircle(center: centre, radius: d.radius);
+      final path = Path()..arcTo(outer, s.startAngle, s.sweepAngle, true);
+      if (d.holeRadius > 0) {
+        final inner = Rect.fromCircle(center: centre, radius: d.holeRadius);
+        path.arcTo(inner, s.startAngle + s.sweepAngle, -s.sweepAngle, false);
+      } else {
+        path.lineTo(centre.dx, centre.dy);
+      }
+      path.close();
+      canvas
+        ..drawPath(path, Paint()..color = palette[i % palette.length])
+        // The ground parts each slice from the next.
+        ..drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2
+            ..color = ground,
+        );
+    }
+    // A brass hairline round the hole.
+    if (d.holeRadius > 0) {
+      canvas.drawCircle(
+        d.centre,
+        d.holeRadius - 3,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = stroke
+          ..color = metal.withValues(alpha: 0.6),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PiePainter old) =>
+      old.details != details ||
+      old.palette != palette ||
+      old.ground != ground ||
+      old.metal != metal ||
+      old.stroke != stroke;
+}
+
+/// A sparkline: a small brass line of [values] with a lozenge on the last;
+/// a screen reader hears its name and its last value.
+///
+/// ```dart
+/// const LacquerSparkline(values: [3, 5, 4, 8, 6], semanticLabel: 'Pages this week')
+/// ```
+class LacquerSparkline extends StatelessWidget {
+  /// A sparkline of [values].
+  const LacquerSparkline({
+    super.key,
+    required this.values,
+    required this.semanticLabel,
+    this.width,
+    this.height = 40,
+    this.formatValue,
+  });
+
+  /// The values, in order.
+  final List<double> values;
+
+  /// What a screen reader calls it.
+  final String semanticLabel;
+
+  /// Its width; null: as wide as it may.
+  final double? width;
+
+  /// Its height.
+  final double height;
+
+  /// The last value in words; null: the reader's number.
+  final String Function(double value)? formatValue;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    final l = RawWidgetsLocalizations.of(context);
+    return Semantics(
+      label: semanticLabel,
+      value: values.isEmpty
+          ? null
+          : formatValue?.call(values.last) ?? l.formatDecimal(values.last),
+      child: ExcludeSemantics(
+        child: SizedBox(
+          width: width ?? double.infinity,
+          height: height,
+          child: CustomPaint(
+            painter: _SparkPainter(
+              values: values,
+              line: lacquerSeriesColor(c, 0),
+              ground: c.ground,
+              direction: Directionality.of(context),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(IntProperty('values', values.length));
+  }
+}
+
+class _SparkPainter extends CustomPainter {
+  const _SparkPainter({
+    required this.values,
+    required this.line,
+    required this.ground,
+    required this.direction,
+  });
+
+  final List<double> values;
+  final Color line;
+  final Color ground;
+  final TextDirection direction;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (values.isEmpty) return;
+    final low = values.reduce(math.min);
+    final high = values.reduce(math.max);
+    final span = high - low == 0 ? 1 : high - low;
+    const inset = 5.0;
+    final rtl = direction == TextDirection.rtl;
+    Offset at(int i) {
+      final t = values.length == 1 ? 1.0 : i / (values.length - 1);
+      final x = inset + (size.width - 2 * inset) * (rtl ? 1 - t : t);
+      final y =
+          size.height -
+          inset -
+          (size.height - 2 * inset) * ((values[i] - low) / span);
+      return Offset(x, y);
+    }
+
+    final path = Path()..moveTo(at(0).dx, at(0).dy);
+    for (var i = 1; i < values.length; i++) {
+      path.lineTo(at(i).dx, at(i).dy);
+    }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.75
+        ..strokeJoin = StrokeJoin.round
+        ..strokeCap = StrokeCap.round
+        ..color = line,
+    );
+    final end = at(values.length - 1);
+    canvas
+      ..drawPath(
+        lozengePath(end, const Size.square(10)),
+        Paint()..color = ground,
+      )
+      ..drawPath(lozengePath(end, const Size.square(7)), Paint()..color = line);
+  }
+
+  @override
+  bool shouldRepaint(_SparkPainter old) =>
+      !listEquals(old.values, values) ||
+      old.line != line ||
+      old.ground != ground ||
+      old.direction != direction;
+}

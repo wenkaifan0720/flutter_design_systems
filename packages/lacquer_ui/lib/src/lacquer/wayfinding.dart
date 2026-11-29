@@ -1,0 +1,1054 @@
+/// Lacquer's wayfinding: breadcrumbs strung with brass lozenges, pages on
+/// lacquer plaques, the steps of a flow as lozenges on a brass line, page
+/// dots, the desktop menu bar and the command palette.
+library;
+
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'actions.dart' show LacquerLink;
+import 'button.dart';
+import 'internal/corners.dart';
+import 'internal/entry_well.dart';
+import 'internal/paint.dart';
+import 'internal/plate.dart';
+import 'internal/spring_value.dart';
+import 'internal/states.dart';
+import 'popovers.dart' show LacquerMenuItem;
+import 'text_field.dart';
+import 'theme.dart';
+
+/// One place in a [LacquerBreadcrumb].
+@immutable
+class LacquerCrumb {
+  /// A place named [label], reached by [onPressed]; the last crumb, where
+  /// the reader is, takes none.
+  const LacquerCrumb({required this.label, this.onPressed});
+
+  /// Its name.
+  final String label;
+
+  /// Goes there; null for the place the reader is.
+  final VoidCallback? onPressed;
+
+  @override
+  String toString() => 'LacquerCrumb($label)';
+}
+
+/// Where a page sits: each place above it a brass link, a small brass
+/// lozenge between, the page itself last in plain ink.
+///
+/// ```dart
+/// LacquerBreadcrumb(
+///   crumbs: [
+///     LacquerCrumb(label: 'Shelves', onPressed: () {}),
+///     const LacquerCrumb(label: 'Poetry'),
+///   ],
+/// )
+/// ```
+class LacquerBreadcrumb extends StatelessWidget {
+  /// A trail of [crumbs], the current place last.
+  const LacquerBreadcrumb({super.key, required this.crumbs});
+
+  /// The places, outermost first.
+  final List<LacquerCrumb> crumbs;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      child: RawChipGroup(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: LacquerSpacing.small,
+        children: [
+          for (final (i, crumb) in crumbs.indexed) ...[
+            if (i > 0)
+              ExcludeSemantics(
+                child: CustomPaint(
+                  size: const Size.square(8),
+                  painter: _LozengePainter(fill: c.metal),
+                ),
+              ),
+            if (i < crumbs.length - 1 && crumb.onPressed != null)
+              LacquerLink(crumb.label, onPressed: crumb.onPressed)
+            else
+              Semantics(
+                // The place the reader is: said as the current page.
+                selected: i == crumbs.length - 1,
+                child: Text(
+                  crumb.label,
+                  style: theme.textTheme.body.copyWith(
+                    color: c.ink,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(IntProperty('crumbs', crumbs.length));
+  }
+}
+
+/// A lozenge filling its box: [fill] inside, [edge] round it, [ring] a
+/// second lozenge 3 outside it.
+const double _ringGap = 3;
+
+class _LozengePainter extends CustomPainter {
+  const _LozengePainter({
+    this.fill,
+    this.edge,
+    this.stroke = 1,
+    this.inset = 0,
+    this.ring,
+  });
+
+  final Color? fill;
+  final Color? edge;
+  final double stroke;
+  final double inset;
+  final Color? ring;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centre = size.center(Offset.zero);
+    final face = Size(size.width - 2 * inset, size.height - 2 * inset);
+    final path = lozengePath(centre, face);
+    if (fill != null && fill!.a > 0) {
+      canvas.drawPath(path, Paint()..color = fill!);
+    }
+    if (edge != null && edge!.a > 0) {
+      canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = stroke
+          ..color = edge!,
+      );
+    }
+    if (ring != null && ring!.a > 0) {
+      canvas.drawPath(
+        lozengePath(
+          centre,
+          Size(face.width + 2 * _ringGap, face.height + 2 * _ringGap),
+        ),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..color = ring!,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LozengePainter old) =>
+      old.fill != fill ||
+      old.edge != edge ||
+      old.stroke != stroke ||
+      old.inset != inset ||
+      old.ring != ring;
+}
+
+// The pages a bar shows: the first, the last, the current one with
+// [siblings] either side, and a gap (null) for each run left out; always
+// 2 × [siblings] + 5 places, or every page when there are no more.
+List<int?> _pagesShown(int page, int count, {int siblings = 1}) {
+  final places = 2 * siblings + 5;
+  if (count <= places) return [for (var i = 1; i <= count; i++) i];
+  final run = places - 2;
+  final from = math.max(page - siblings, 1);
+  final to = math.min(page + siblings, count);
+  if (from <= 3) {
+    return [for (var i = 1; i <= run; i++) i, null, count];
+  }
+  if (to >= count - 2) {
+    return [1, null, for (var i = count - run + 1; i <= count; i++) i];
+  }
+  return [1, null, for (var i = from; i <= to; i++) i, null, count];
+}
+
+/// The side of a page key: the touch floor.
+const double _pageKey = 40;
+
+/// Pages as figures in a row, the page the reader is on standing on a
+/// lacquer plaque strung with brass; turning keys either side. Where seven
+/// places do not fit beside them (a phone), the bar keeps the first, the
+/// current and the last page.
+///
+/// ```dart
+/// LacquerPagination(page: 3, pageCount: 12, onPageChanged: (page) {})
+/// ```
+class LacquerPagination extends StatelessWidget {
+  /// Pages 1 to [pageCount], [page] current.
+  const LacquerPagination({
+    super.key,
+    required this.page,
+    required this.pageCount,
+    required this.onPageChanged,
+  }) : assert(pageCount >= 1),
+       assert(page >= 1 && page <= pageCount);
+
+  /// The current page, from 1.
+  final int page;
+
+  /// How many pages there are.
+  final int pageCount;
+
+  /// A page chosen; null turns the keys off.
+  final ValueChanged<int>? onPageChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    final words = RawWidgetsLocalizations.of(context);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    Widget turn(bool next) {
+      final to = next ? page + 1 : page - 1;
+      final can = to >= 1 && to <= pageCount && onPageChanged != null;
+      return LacquerIconButton(
+        onPressed: can ? () => onPageChanged!(to) : null,
+        semanticLabel: next ? words.nextPageTooltip : words.previousPageTooltip,
+        icon: Icon(
+          next == rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
+        ),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        final room = box.maxWidth - 2 * (_pageKey + LacquerSpacing.tight);
+        final siblings = room >= 7 * (_pageKey + 2) ? 1 : 0;
+        return Semantics(
+          container: true,
+          explicitChildNodes: true,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              turn(false),
+              const SizedBox(width: LacquerSpacing.tight),
+              Flexible(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final p in _pagesShown(
+                        page,
+                        pageCount,
+                        siblings: siblings,
+                      ))
+                        if (p == null)
+                          SizedBox(
+                            width: 24,
+                            height: _pageKey,
+                            child: Center(
+                              child: Text(
+                                '…',
+                                style: theme.textTheme.body.copyWith(
+                                  color: c.inkMuted,
+                                ),
+                              ),
+                            ),
+                          )
+                        else
+                          _PageKey(
+                            label: words.formatDecimal(p),
+                            semanticLabel: words.positionLabel(p, pageCount),
+                            current: p == page,
+                            onPressed: onPageChanged == null || p == page
+                                ? null
+                                : () => onPageChanged!(p),
+                          ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: LacquerSpacing.tight),
+              turn(true),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('page', page))
+      ..add(IntProperty('pageCount', pageCount));
+  }
+}
+
+class _PageKey extends StatelessWidget {
+  const _PageKey({
+    required this.label,
+    required this.semanticLabel,
+    required this.current,
+    required this.onPressed,
+  });
+
+  final String label;
+  final String semanticLabel;
+  final bool current;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    return RawButton(
+      onPressed: onPressed,
+      semanticLabel: semanticLabel,
+      semanticSelected: current,
+      excludeSemantics: true,
+      // The current page is said, not pressed.
+      enabled: onPressed != null || current,
+      builder: (context, states, _) => LacquerStateSprings(
+        states: {...states, if (current) WidgetState.selected},
+        builder: (context, v, _) {
+          final rest = onPressed == null && !current ? c.inkDisabled : c.ink;
+          final ink = Color.lerp(rest, c.onLacquer, v.select)!;
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 1),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minWidth: _pageKey,
+                minHeight: _pageKey,
+              ),
+              child: CustomPaint(
+                painter: PlatePainter(
+                  lacquerPlaque(
+                    theme,
+                    v,
+                    shape: lacquerShape(theme, RawCorner.extraSmall),
+                    ink: ink,
+                    chosen: v.select,
+                  ),
+                  Directionality.of(context),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: LacquerSpacing.small,
+                  ),
+                  child: Center(
+                    widthFactor: 1,
+                    child: Text(
+                      label,
+                      style: theme.textTheme.body.copyWith(
+                        color: ink,
+                        fontWeight: current ? FontWeight.w500 : FontWeight.w400,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// The height of a step's lozenge.
+const double _stepMark = 30;
+
+/// The steps of a flow as lozenges strung on a brass line: those done
+/// lacquer with a check, the current one rimmed in brass with its figure,
+/// those to come outlined; each step's name under its lozenge.
+///
+/// ```dart
+/// LacquerStepProgress(
+///   steps: const ['Book', 'Shelf', 'Reminder'],
+///   currentStep: 1,
+/// )
+/// ```
+class LacquerStepProgress extends StatelessWidget {
+  /// [steps], the one at [currentStep] under way.
+  const LacquerStepProgress({
+    super.key,
+    required this.steps,
+    required this.currentStep,
+  }) : assert(currentStep >= 0);
+
+  /// Each step's name.
+  final List<String> steps;
+
+  /// The step under way, from 0; [steps]' length once all are done.
+  final int currentStep;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    final words = RawWidgetsLocalizations.of(context);
+    final now = math.min(currentStep, steps.length - 1);
+    return Semantics(
+      container: true,
+      label: steps.isEmpty
+          ? null
+          : '${steps[now]}, ${words.positionLabel(now + 1, steps.length)}',
+      child: ExcludeSemantics(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final (i, name) in steps.indexed)
+              Expanded(
+                child: Column(
+                  children: [
+                    SizedBox(
+                      height: _stepMark,
+                      child: CustomPaint(
+                        painter: _StepLine(
+                          into: i == 0
+                              ? null
+                              : (i <= currentStep ? c.metal : c.line),
+                          onward: i == steps.length - 1
+                              ? null
+                              : (i < currentStep ? c.metal : c.line),
+                          gap: _stepMark / 2 + 4,
+                          stroke: theme.stroke,
+                          direction: Directionality.of(context),
+                        ),
+                        child: Center(
+                          child: CustomPaint(
+                            size: const Size.square(_stepMark),
+                            painter: _LozengePainter(
+                              fill: i < currentStep
+                                  ? c.lacquer
+                                  : (i == currentStep ? c.surface : null),
+                              edge: i <= currentStep ? c.metal : c.lineStrong,
+                              stroke: i == currentStep ? 1.5 : theme.stroke,
+                              inset: 1,
+                            ),
+                            child: SizedBox.square(
+                              dimension: _stepMark,
+                              child: Center(
+                                child: SizedBox.square(
+                                  dimension: _stepMark / 2,
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: i < currentStep
+                                        ? Icon(
+                                            LucideIcons.check,
+                                            size: 14,
+                                            color: c.onLacquer,
+                                          )
+                                        : Text(
+                                            words.formatDecimal(i + 1),
+                                            maxLines: 1,
+                                            style: theme.textTheme.secondary
+                                                .copyWith(
+                                                  color: i == currentStep
+                                                      ? c.accent
+                                                      : c.inkMuted,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                          ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: LacquerSpacing.small),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: LacquerSpacing.tight,
+                      ),
+                      child: _StepName(
+                        name: name,
+                        style: theme.textTheme.secondary.copyWith(
+                          color: i == currentStep ? c.ink : c.inkMuted,
+                          fontWeight: i == currentStep
+                              ? FontWeight.w500
+                              : FontWeight.w400,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('steps', steps.length))
+      ..add(IntProperty('currentStep', currentStep));
+  }
+}
+
+/// The line through a step's cell: [into] from the start edge to [gap]
+/// before the centre, [onward] from [gap] after it to the end edge.
+class _StepLine extends CustomPainter {
+  const _StepLine({
+    required this.into,
+    required this.onward,
+    required this.gap,
+    required this.stroke,
+    required this.direction,
+  });
+
+  final Color? into;
+  final Color? onward;
+  final double gap;
+  final double stroke;
+  final TextDirection direction;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final y = size.height / 2;
+    final mid = size.width / 2;
+    final rtl = direction == TextDirection.rtl;
+    void run(Color? color, double from, double to) {
+      if (color == null || to <= from) return;
+      canvas.drawLine(
+        Offset(from, y),
+        Offset(to, y),
+        Paint()
+          ..color = color
+          ..strokeWidth = stroke,
+      );
+    }
+
+    run(rtl ? onward : into, 0, mid - gap);
+    run(rtl ? into : onward, mid + gap, size.width);
+  }
+
+  @override
+  bool shouldRepaint(_StepLine old) =>
+      old.into != into ||
+      old.onward != onward ||
+      old.gap != gap ||
+      old.stroke != stroke ||
+      old.direction != direction;
+}
+
+// A step's name under its lozenge: it wraps between words; a word too wide
+// for its cell (large text on a phone) lowers the name's size until it
+// fits, rather than break inside the word.
+class _StepName extends StatelessWidget {
+  const _StepName({required this.name, required this.style});
+
+  final String name;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final scaler = MediaQuery.textScalerOf(context);
+      var widest = 0.0;
+      for (final word in name.split(RegExp(r'\s+'))) {
+        final painter = TextPainter(
+          text: TextSpan(text: word, style: style),
+          textDirection: Directionality.of(context),
+          textScaler: scaler,
+          maxLines: 1,
+        )..layout();
+        widest = math.max(widest, painter.width);
+        painter.dispose();
+      }
+      final size = style.fontSize ?? 14;
+      final fits = widest <= box.maxWidth || widest == 0;
+      final scaled = scaler.scale(size);
+      return Text(
+        name,
+        textAlign: TextAlign.center,
+        style: style,
+        textScaler: fits
+            ? scaler
+            : TextScaler.linear(scaled * box.maxWidth / widest / size),
+      );
+    },
+  );
+}
+
+/// Which page of a few is showing: small outlined lozenges, the current one
+/// larger and solid brass. With [onPageChanged] a lozenge takes a tap.
+///
+/// ```dart
+/// LacquerPageDots(pageCount: 4, page: 1, onPageChanged: (page) {})
+/// ```
+class LacquerPageDots extends StatelessWidget {
+  /// [pageCount] dots, [page] current.
+  const LacquerPageDots({
+    super.key,
+    required this.pageCount,
+    required this.page,
+    this.onPageChanged,
+  }) : assert(page >= 0 && page < pageCount);
+
+  /// How many pages.
+  final int pageCount;
+
+  /// The current page, from 0.
+  final int page;
+
+  /// A page chosen; null: the dots only show.
+  final ValueChanged<int>? onPageChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    Widget dot(int i, Set<WidgetState> states) => LacquerSpringValue(
+      value: i == page ? 1 : 0,
+      spring: LacquerMotion.toggle,
+      spatial: true,
+      builder: (context, t, _) {
+        final side = 7 + 5 * t;
+        return SizedBox.square(
+          dimension: 20,
+          child: Center(
+            child: CustomPaint(
+              size: Size.square(side),
+              painter: _LozengePainter(
+                fill: c.metal.withValues(alpha: t),
+                edge: Color.lerp(c.lineStrong, c.metal, t),
+                stroke: theme.stroke,
+                ring: states.contains(WidgetState.focused) ? c.accent : null,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    final words = RawWidgetsLocalizations.of(context);
+    return Semantics(
+      container: true,
+      label: words.positionLabel(page + 1, pageCount),
+      explicitChildNodes: onPageChanged != null,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < pageCount; i++)
+            onPageChanged == null
+                ? ExcludeSemantics(child: dot(i, const {}))
+                : RawButton(
+                    onPressed: i == page ? null : () => onPageChanged!(i),
+                    enabled: true,
+                    semanticLabel: words.positionLabel(i + 1, pageCount),
+                    semanticSelected: i == page,
+                    excludeSemantics: true,
+                    // The platform's floor: a finger's 40, a pointer's 24.
+                    builder: (context, states, _) =>
+                        TapTargetPadding(child: dot(i, states)),
+                  ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('pageCount', pageCount))
+      ..add(IntProperty('page', page));
+  }
+}
+
+/// One menu of a [LacquerMenuBar].
+@immutable
+class LacquerMenuBarMenu {
+  /// A menu named [label] holding [items].
+  const LacquerMenuBarMenu({required this.label, required this.items});
+
+  /// Its name on the bar.
+  final String label;
+
+  /// What it holds.
+  final List<LacquerMenuItem> items;
+
+  @override
+  String toString() => 'LacquerMenuBarMenu($label)';
+}
+
+/// The desktop's menu bar: a raised lacquer strip with a brass hairline
+/// rim, each menu's name in tracked capitals; the open one stands on a
+/// lacquer plaque and its menu floats under it. The arrows walk the bar and
+/// its menus.
+///
+/// ```dart
+/// LacquerMenuBar(
+///   menus: [
+///     LacquerMenuBarMenu(
+///       label: 'Book',
+///       items: [LacquerMenuItem(label: 'New book', onPressed: () {})],
+///     ),
+///   ],
+/// )
+/// ```
+class LacquerMenuBar extends StatelessWidget {
+  /// A bar of [menus].
+  const LacquerMenuBar({super.key, required this.menus, this.semanticLabel});
+
+  /// The menus, in order.
+  final List<LacquerMenuBarMenu> menus;
+
+  /// What a screen reader calls the bar.
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    const inset = 4.0;
+    return RawMenuBar(
+      semanticLabel: semanticLabel,
+      menus: [
+        for (final menu in menus)
+          RawMenuEntry(
+            label: menu.label,
+            children: [
+              for (final item in menu.items)
+                RawMenuEntry(
+                  label: item.label,
+                  onPressed: item.onPressed,
+                  shortcut: item.shortcut,
+                  isDestructiveAction: item.isDestructiveAction,
+                  data: item,
+                ),
+            ],
+          ),
+      ],
+      barBuilder: (context, items) => SizedBox(
+        height: math.max(
+          RawTapTargets.of(context).touch.height,
+          _pageKey + 2 * inset,
+        ),
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: c.raised,
+            shape: lacquerShape(
+              theme,
+              RawCorner.small,
+              side: BorderSide(
+                color: Color.lerp(c.line, c.metal, 0.45)!,
+                width: theme.stroke,
+              ),
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(inset),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: items,
+            ),
+          ),
+        ),
+      ),
+      itemBuilder: (context, entry, level, states) {
+        if (level == RawMenuLevel.menu) {
+          final item = entry.data as LacquerMenuItem?;
+          return LacquerMenuRow(
+            label: entry.label,
+            enabled: entry.onPressed != null,
+            leading: item?.icon == null ? null : Icon(item!.icon),
+            trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
+            isDestructiveAction: entry.isDestructiveAction,
+            lit:
+                states.contains(WidgetState.focused) ||
+                states.contains(WidgetState.hovered) ||
+                states.contains(WidgetState.pressed),
+          );
+        }
+        return LacquerStateSprings(
+          states: states,
+          builder: (context, v, _) {
+            final ink = Color.lerp(c.ink, c.onLacquer, v.select)!;
+            return CustomPaint(
+              painter: PlatePainter(
+                lacquerPlaque(
+                  theme,
+                  v,
+                  shape: lacquerShape(theme, RawCorner.extraSmall),
+                  ink: ink,
+                  chosen: v.select,
+                ),
+                Directionality.of(context),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: LacquerSpacing.medium,
+                ),
+                child: Center(
+                  widthFactor: 1,
+                  child: lacquerCaps(
+                    Text(
+                      entry.label,
+                      maxLines: 1,
+                      style: theme.textTheme.label.copyWith(color: ink),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+      surfaceBuilder: (context, info, items) => LacquerMenuReveal(
+        animation: info.animation,
+        below: info.side != RawPopoverSide.above,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 160, maxWidth: 320),
+          child: IntrinsicWidth(
+            child: LacquerMenuPanel(
+              maxHeight: info.maxSize.height.clamp(120.0, 420.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: items,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(IterableProperty<LacquerMenuBarMenu>('menus', menus));
+  }
+}
+
+/// One command of a [LacquerCommandPalette].
+@immutable
+class LacquerCommand {
+  /// A command named [label] that does [onPressed].
+  const LacquerCommand({
+    required this.label,
+    required this.onPressed,
+    this.group,
+    this.icon,
+    this.shortcut,
+    this.keywords = const [],
+  });
+
+  /// Its name.
+  final String label;
+
+  /// What it does; null shows it off.
+  final VoidCallback? onPressed;
+
+  /// The heading it is listed under.
+  final String? group;
+
+  /// Its glyph.
+  final IconData? icon;
+
+  /// Its keys, as the reader's keyboard writes them (⌘N).
+  final String? shortcut;
+
+  /// Other words it is found by.
+  final List<String> keywords;
+
+  @override
+  String toString() => 'LacquerCommand($label)';
+}
+
+/// A command palette: a search well over the commands it finds, grouped
+/// under brass capitals, on a lacquer panel. Up and Down walk the list;
+/// Enter runs the lit one. [showLacquerCommandPalette] opens it over the
+/// page.
+///
+/// ```dart
+/// LacquerCommandPalette(
+///   commands: [LacquerCommand(label: 'New book', onPressed: () {})],
+/// )
+/// ```
+class LacquerCommandPalette extends StatelessWidget {
+  /// A palette of [commands].
+  const LacquerCommandPalette({
+    super.key,
+    required this.commands,
+    this.onSelected,
+    this.hintText,
+    this.emptyText,
+    this.autofocus = false,
+  });
+
+  /// The commands it searches.
+  final List<LacquerCommand> commands;
+
+  /// A command run (after its own [LacquerCommand.onPressed]).
+  final ValueChanged<LacquerCommand>? onSelected;
+
+  /// What the empty well says; null: "Search".
+  final String? hintText;
+
+  /// What it says when nothing matches; null: "No results".
+  final String? emptyText;
+
+  /// Whether the well takes the focus once built.
+  final bool autofocus;
+
+  RawCommandPalette _body(BuildContext context, ValueChanged<RawCommand>? run) {
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    final words = RawWidgetsLocalizations.of(context);
+    final said = hintText ?? words.searchFieldLabel;
+    return RawCommandPalette(
+      commands: [
+        for (final command in commands)
+          RawCommand(
+            label: command.label,
+            onPressed: command.onPressed,
+            group: command.group,
+            keywords: command.keywords,
+            shortcut: command.shortcut,
+            enabled: command.onPressed != null,
+            data: command,
+          ),
+      ],
+      autofocus: autofocus,
+      onSelected: run,
+      // The field is a node of its own: a screen reader outlines its well,
+      // never the page round the palette.
+      fieldBuilder: (context, field) => Semantics(
+        container: true,
+        child: LacquerEntryWell(
+          controller: field.controller,
+          focusNode: field.focusNode,
+          leading: Icon(LucideIcons.search, size: 18, color: c.inkMuted),
+          hintText: said,
+          semanticLabel: said,
+          // Enter runs the lit command and the well keeps the focus.
+          onEditingComplete: field.submit,
+        ),
+      ),
+      itemBuilder: (context, command, states) {
+        final given = command.data! as LacquerCommand;
+        return LacquerMenuRow(
+          label: given.label,
+          enabled: command.enabled,
+          leading: given.icon == null ? null : Icon(given.icon),
+          trailing: given.shortcut == null ? null : Text(given.shortcut!),
+          // The lit command: the focus stays in the well.
+          lit:
+              states.contains(WidgetState.focused) ||
+              states.contains(WidgetState.hovered) ||
+              states.contains(WidgetState.pressed),
+        );
+      },
+      groupBuilder: (context, group) => Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          LacquerSpacing.medium - 2,
+          LacquerSpacing.medium,
+          LacquerSpacing.medium,
+          LacquerSpacing.tight,
+        ),
+        child: Semantics(
+          header: true,
+          child: lacquerCaps(
+            Text(group, style: theme.textTheme.label.copyWith(color: c.accent)),
+          ),
+        ),
+      ),
+      emptyBuilder: (context) => Padding(
+        padding: const EdgeInsets.all(LacquerSpacing.medium),
+        child: Text(
+          emptyText ?? words.noResultsLabel,
+          style: theme.textTheme.secondary.copyWith(color: c.inkMuted),
+        ),
+      ),
+      layoutBuilder: (context, field, results) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          field,
+          const SizedBox(height: LacquerSpacing.small),
+          Flexible(child: results),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => _palettePanel(
+    _body(
+      context,
+      onSelected == null ? null : (c) => onSelected!(c.data! as LacquerCommand),
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('commands', commands.length))
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+  }
+}
+
+Widget _palettePanel(Widget child) => ConstrainedBox(
+  constraints: const BoxConstraints(maxWidth: 560),
+  child: LacquerMenuPanel(
+    child: Padding(
+      padding: const EdgeInsets.all(LacquerSpacing.tight),
+      child: child,
+    ),
+  ),
+);
+
+/// Opens a [LacquerCommandPalette] of [commands] over the page, the page
+/// dimmed under it; a command chosen closes it and runs.
+///
+/// ```dart
+/// showLacquerCommandPalette(
+///   context,
+///   commands: [LacquerCommand(label: 'New book', onPressed: () {})],
+/// );
+/// ```
+Future<void> showLacquerCommandPalette(
+  BuildContext context, {
+  required List<LacquerCommand> commands,
+  String? hintText,
+}) {
+  final theme = LacquerTheme.of(context);
+  return showRawCommandPalette(
+    context: context,
+    barrierColor: theme.colors.scrim,
+    palette: (run) => LacquerCommandPalette(
+      commands: commands,
+      hintText: hintText,
+      autofocus: true,
+    )._body(context, run),
+    surfaceBuilder: (context, palette) => LacquerTheme(
+      data: theme,
+      child: Padding(
+        padding: const EdgeInsets.all(LacquerSpacing.regular),
+        child: _palettePanel(palette),
+      ),
+    ),
+  );
+}

@@ -1,0 +1,54 @@
+name: lacquer_ui
+description: >-
+  Flutter controls in black lacquer inlaid with brass: Art Deco cards, inlaid focus lines and six lacquers, by day and by night.
+version: 0.1.0
+homepage: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/
+repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/lacquer_ui
+issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
+topics:
+  - design-system
+  - widgets
+  - ui
+  - theme
+  - art-deco
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  ui_core: ^0.8.8
+  material_ui: ^1.9.0
+  cupertino_ui: ^1.0.0
+  lucide_icons_flutter: ">=3.1.25 <5.0.0"
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  leak_tracker_flutter_testing: any
+
+flutter:
+  fonts:
+
+
+    - family: Marcellus
+      fonts:
+        - asset: assets/fonts/Marcellus-Regular.ttf
+
+    - family: Jost
+      fonts:
+        - asset: assets/fonts/Jost-400.ttf
+          weight: 400
+        - asset: assets/fonts/Jost-500.ttf
+          weight: 500
+        - asset: assets/fonts/Jost-600.ttf
+          weight: 600
+
+    - family: Amiri
+      fonts:
+        - asset: assets/fonts/Amiri-Regular.ttf

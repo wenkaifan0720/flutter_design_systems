@@ -1,0 +1,421 @@
+// The well a Lacquer text entry stands in, without its label: the text
+// field's, and the search, password, add-on, combobox and tag fields'.
+import 'package:material_ui/material_ui.dart'
+    show Material, MaterialType, TextField;
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../fonts.dart';
+import '../text_field.dart';
+import '../theme.dart';
+import 'spring_value.dart';
+
+/// The editable words of an entry, with its hint, named to a screen reader
+/// by [semanticLabel].
+class LacquerEntryText extends StatelessWidget {
+  /// The words [controller] holds, in [words].
+  const LacquerEntryText({
+    super.key,
+    required this.controller,
+    required this.focusNode,
+    required this.words,
+    this.minHeight = 0,
+    this.hintText,
+    this.semanticLabel,
+    this.expanded,
+    this.enabled = true,
+    this.readOnly = false,
+    this.obscureText = false,
+    this.autofocus = false,
+    this.keyboardType,
+    this.textInputAction,
+    this.textCapitalization = TextCapitalization.none,
+    this.autofillHints,
+    this.inputFormatters,
+    this.onChanged,
+    this.onSubmitted,
+    this.onEditingComplete,
+    this.maxLines = 1,
+    this.minLines,
+    this.textAlign = TextAlign.start,
+  });
+
+  /// The words.
+  final TextEditingController controller;
+
+  /// The entry's focus.
+  final FocusNode focusNode;
+
+  /// How the words print.
+  final TextStyle words;
+
+  /// The least height of the words' box.
+  final double minHeight;
+
+  /// Words shown while it is empty.
+  final String? hintText;
+
+  /// Its name to a screen reader.
+  final String? semanticLabel;
+
+  /// Whether a list it opens shows; null when it opens none.
+  final bool? expanded;
+
+  /// Whether it takes input.
+  final bool enabled;
+
+  /// Whether its words can be read and copied but not changed.
+  final bool readOnly;
+
+  /// Whether its words are hidden.
+  final bool obscureText;
+
+  /// Whether it takes the focus when it first shows.
+  final bool autofocus;
+
+  /// The keyboard it asks for.
+  final TextInputType? keyboardType;
+
+  /// The keyboard's action key.
+  final TextInputAction? textInputAction;
+
+  /// How the keyboard capitalises.
+  final TextCapitalization textCapitalization;
+
+  /// What autofill may put in it.
+  final Iterable<String>? autofillHints;
+
+  /// What its input passes through.
+  final List<TextInputFormatter>? inputFormatters;
+
+  /// Called as its words change.
+  final ValueChanged<String>? onChanged;
+
+  /// Called on the keyboard's action key.
+  final ValueChanged<String>? onSubmitted;
+
+  /// Called when editing ends.
+  final VoidCallback? onEditingComplete;
+
+  /// Its most lines; null grows without end.
+  final int? maxLines;
+
+  /// Its fewest lines.
+  final int? minLines;
+
+  /// How its words align.
+  final TextAlign textAlign;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = LacquerTheme.of(context).colors;
+    final oneLine = maxLines == 1;
+    final Widget editable = RawTextEntryBox(
+      minHeight: minHeight,
+      controller: controller,
+      maxLines: maxLines,
+      hint: hintText == null
+          ? null
+          : Text(
+              hintText!,
+              maxLines: oneLine ? 1 : maxLines,
+              overflow: maxLines == null ? null : TextOverflow.ellipsis,
+              textAlign: textAlign,
+              style: words.copyWith(
+                color: enabled ? c.inkMuted : c.inkDisabled,
+              ),
+            ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: TextField(
+          controller: controller,
+          focusNode: focusNode,
+          decoration: null,
+          style: words,
+          textAlign: textAlign,
+          cursorColor: c.metal,
+          cursorWidth: 1.5,
+          obscureText: obscureText,
+          keyboardType: keyboardType,
+          textInputAction: textInputAction,
+          textCapitalization: textCapitalization,
+          autofillHints: autofillHints,
+          inputFormatters: inputFormatters,
+          onChanged: onChanged,
+          onSubmitted: onSubmitted,
+          onEditingComplete: onEditingComplete,
+          enabled: enabled,
+          readOnly: readOnly,
+          autofocus: autofocus,
+          maxLines: maxLines,
+          minLines: minLines,
+        ),
+      ),
+    );
+    return Semantics(
+      label: semanticLabel,
+      hint: hintText,
+      expanded: expanded,
+      child: editable,
+    );
+  }
+}
+
+/// The sunk well of an entry, round its words and its [leading] and
+/// [trailing] parts: it lights under a hover and lays the brass band of
+/// focus while [focusNode] has it.
+class LacquerEntryWell extends StatefulWidget {
+  /// A well for the words [controller] holds.
+  const LacquerEntryWell({
+    super.key,
+    required this.controller,
+    required this.focusNode,
+    this.style,
+    this.themeStyle,
+    this.error = false,
+    this.hintText,
+    this.semanticLabel,
+    this.expanded,
+    this.enabled = true,
+    this.readOnly = false,
+    this.obscureText = false,
+    this.autofocus = false,
+    this.keyboardType,
+    this.textInputAction,
+    this.textCapitalization = TextCapitalization.none,
+    this.autofillHints,
+    this.inputFormatters,
+    this.onChanged,
+    this.onSubmitted,
+    this.onEditingComplete,
+    this.maxLines = 1,
+    this.minLines,
+    this.leading,
+    this.trailing,
+    this.textAlign = TextAlign.start,
+  });
+
+  /// The words.
+  final TextEditingController controller;
+
+  /// The entry's focus.
+  final FocusNode focusNode;
+
+  /// Overrides, over [themeStyle].
+  final LacquerStyle? style;
+
+  /// The theme's style under [style]; null: the text field's.
+  final LacquerStyle? themeStyle;
+
+  /// Whether what it holds is wrong: the seal stands at its end.
+  final bool error;
+
+  /// Words shown while it is empty.
+  final String? hintText;
+
+  /// Its name to a screen reader.
+  final String? semanticLabel;
+
+  /// Whether a list it opens shows; null when it opens none.
+  final bool? expanded;
+
+  /// Whether it takes input.
+  final bool enabled;
+
+  /// Whether its words can be read and copied but not changed.
+  final bool readOnly;
+
+  /// Whether its words are hidden.
+  final bool obscureText;
+
+  /// Whether it takes the focus when it first shows.
+  final bool autofocus;
+
+  /// The keyboard it asks for.
+  final TextInputType? keyboardType;
+
+  /// The keyboard's action key.
+  final TextInputAction? textInputAction;
+
+  /// How the keyboard capitalises.
+  final TextCapitalization textCapitalization;
+
+  /// What autofill may put in it.
+  final Iterable<String>? autofillHints;
+
+  /// What its input passes through.
+  final List<TextInputFormatter>? inputFormatters;
+
+  /// Called as its words change.
+  final ValueChanged<String>? onChanged;
+
+  /// Called on the keyboard's action key.
+  final ValueChanged<String>? onSubmitted;
+
+  /// Called when editing ends.
+  final VoidCallback? onEditingComplete;
+
+  /// Its most lines; null grows without end.
+  final int? maxLines;
+
+  /// Its fewest lines.
+  final int? minLines;
+
+  /// A glyph at its start.
+  final Widget? leading;
+
+  /// A glyph or a button at its end.
+  final Widget? trailing;
+
+  /// How its words align.
+  final TextAlign textAlign;
+
+  @override
+  State<LacquerEntryWell> createState() => _LacquerEntryWellState();
+}
+
+class _LacquerEntryWellState extends State<LacquerEntryWell> {
+  bool _hover = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.focusNode.addListener(_changed);
+  }
+
+  @override
+  void didUpdateWidget(LacquerEntryWell old) {
+    super.didUpdateWidget(old);
+    if (old.focusNode != widget.focusNode) {
+      old.focusNode.removeListener(_changed);
+      widget.focusNode.addListener(_changed);
+    }
+  }
+
+  void _changed() => setState(() {});
+
+  @override
+  void dispose() {
+    widget.focusNode.removeListener(_changed);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    final enabled = widget.enabled;
+    final focused = widget.focusNode.hasFocus;
+    final states = <WidgetState>{
+      if (!enabled) WidgetState.disabled,
+      if (focused) WidgetState.focused,
+      if (widget.error) WidgetState.error,
+    };
+    final layered = RawStyleOf([
+      widget.style,
+      widget.themeStyle ?? theme.textFieldStyle,
+    ], states);
+    final words = theme.textTheme.body
+        .merge(layered.textStyle)
+        .copyWith(
+          color: layered.foreground ?? (enabled ? c.ink : c.inkDisabled),
+        );
+    final oneLine = widget.maxLines == 1;
+    final height = layered.minimumSize?.height ?? 48;
+    final named = LacquerEntryText(
+      controller: widget.controller,
+      focusNode: widget.focusNode,
+      words: words,
+      minHeight: height,
+      hintText: widget.hintText,
+      semanticLabel: widget.semanticLabel,
+      expanded: widget.expanded,
+      enabled: enabled,
+      readOnly: widget.readOnly,
+      obscureText: widget.obscureText,
+      autofocus: widget.autofocus,
+      keyboardType: widget.keyboardType,
+      textInputAction: widget.textInputAction,
+      textCapitalization: widget.textCapitalization,
+      autofillHints: widget.autofillHints,
+      inputFormatters: widget.inputFormatters,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      onEditingComplete: widget.onEditingComplete,
+      maxLines: widget.maxLines,
+      minLines: widget.minLines,
+      textAlign: widget.textAlign,
+    );
+    final pad = 14 + theme.density.paddingDelta / 2;
+    return MouseRegion(
+      cursor: enabled ? SystemMouseCursors.text : SystemMouseCursors.basic,
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: enabled ? widget.focusNode.requestFocus : null,
+        child: LacquerSpringValue(
+          value: focused && enabled ? 1 : 0,
+          spring: LacquerMotion.focus,
+          spatial: false,
+          builder: (context, focus, _) => LacquerSpringValue(
+            value: _hover && enabled && !focused ? 1 : 0,
+            spring: LacquerMotion.hover,
+            spatial: false,
+            builder: (context, hover, _) => LacquerWell(
+              focus: focus,
+              hover: hover,
+              error: widget.error,
+              enabled: enabled,
+              fill: layered.fill,
+              corners: layered.corners,
+              minHeight: height,
+              child: Row(
+                crossAxisAlignment: oneLine
+                    ? CrossAxisAlignment.center
+                    : CrossAxisAlignment.start,
+                children: [
+                  if (widget.leading != null)
+                    Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        start: pad,
+                        top: oneLine ? 0 : pad,
+                      ),
+                      child: IconTheme.merge(
+                        data: IconThemeData(
+                          size: 18,
+                          color: enabled ? c.inkMuted : c.inkDisabled,
+                        ),
+                        child: widget.leading!,
+                      ),
+                    ),
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: pad),
+                      child: oneLine
+                          ? RawCapCenter(
+                              capHeightFactor: lacquerCapHeightFactor,
+                              child: named,
+                            )
+                          : named,
+                    ),
+                  ),
+                  if (widget.trailing != null)
+                    Padding(
+                      padding: EdgeInsetsDirectional.only(end: pad - 4),
+                      child: IconTheme.merge(
+                        data: IconThemeData(size: 18, color: c.inkMuted),
+                        child: widget.trailing!,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
