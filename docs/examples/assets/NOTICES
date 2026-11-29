@@ -17,6 +17,7 @@ This package carries work of others under their own licenses. Each license's ful
 - fonts-Selawik-1.01-OFL-1.1.txt
 - lucide-1.24.0-ISC-and-feather-MIT.txt
 - lucide_icons_flutter-3.1.15-MIT.txt
+- microsoft-ui-xaml-MIT.txt
 
 --------------------------------------------------------------------------------
 
@@ -26,6 +27,16 @@ This package carries work of others under their own licenses. Each license's ful
 - intl-0.20.3-BSD-3.txt
 - material_color_utilities-0.13.0-Apache-2.0.txt
 - unicode-cldr-Unicode-3.0.txt
+
+--------------------------------------------------------------------------------
+
+This package carries work of others under their own licenses. Each license's full text is in THIRD_PARTY_NOTICES/:
+
+- fonts-Amiri-OFL-1.1.txt
+- fonts-Jost-OFL-1.1.txt
+- fonts-Marcellus-OFL-1.1.txt
+- lucide-1.24.0-ISC-and-feather-MIT.txt
+- lucide_icons_flutter-3.1.15-MIT.txt
 
 --------------------------------------------------------------------------------
 
@@ -78,6 +89,16 @@ This package carries work of others under their own licenses. Each license's ful
 This package carries work of others under their own licenses. Each license's full text is in THIRD_PARTY_NOTICES/:
 
 - fonts-BricolageGrotesque-DMSans-OFL-1.1.txt
+- lucide-1.24.0-ISC-and-feather-MIT.txt
+- lucide_icons_flutter-3.1.15-MIT.txt
+
+--------------------------------------------------------------------------------
+
+This package carries work of others under their own licenses. Each license's full text is in THIRD_PARTY_NOTICES/:
+
+- fonts-Caveat-OFL-1.1.txt
+- fonts-NotoSansArabic-OFL-1.1.txt
+- fonts-ShantellSans-OFL-1.1.txt
 - lucide-1.24.0-ISC-and-feather-MIT.txt
 - lucide_icons_flutter-3.1.15-MIT.txt
 

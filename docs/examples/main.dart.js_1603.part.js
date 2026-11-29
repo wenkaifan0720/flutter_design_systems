@@ -1,8 +1,7 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
-$__dart_deferred_initializers__.current=function(a,b,c,$){var B,A={
-j0F(d,e,f,g,h,i,j){return B.bG(!0,e,!0,!0,h,i,!1)}}
-B=c[0]
-A=a.updateHolder(c[51],A)
-var z=a.updateTypes(["bI({canRequestFocus:x,debugLabel:n?,descendantsAreFocusable:x,descendantsAreTraversable:x,onKey:ec(bI,Dd)?,onKeyEvent:ec(bI,dx)?,skipTraversal:x})"]);(function installTearOffs(){var y=a.installStaticTearOff
-y(A,"jhH",0,null,["$7$canRequestFocus$debugLabel$descendantsAreFocusable$descendantsAreTraversable$onKey$onKeyEvent$skipTraversal","$0"],["j0F",function(){return A.j0F(!0,null,!0,!0,null,null,!1)}],0,0)})()};
-(a=>{a["dsf4J+IOpLaqlkM2TeS4XRCqSv0="]=a.current})($__dart_deferred_initializers__);
+$__dart_deferred_initializers__.current=function(a,b,c,$){var A,B
+A=c[0]
+B=c[366]
+var z=a.updateTypes([]);(function constants(){B.lX=new A.ah("Mara Chen \xb7 Design lead in Toronto.",null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.lY=new A.ah("Design lead in Toronto.",null,null,null,null,null,null,null,null,null,null,null,null,null,null)})()};
+(a=>{a["7CIzW6QUr92TLyjCuHOvNKLHmw4="]=a.current})($__dart_deferred_initializers__);

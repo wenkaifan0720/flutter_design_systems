@@ -1,12 +1,7 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
-$__dart_deferred_initializers__.current=function(a,b,c,$){var B,A={d0M:function d0M(d,e){this.a=d
-this.b=e}},C
-B=c[0]
-A=a.updateHolder(c[75],A)
-C=c[566]
-A.d0M.prototype={
-a1(){return"ChromeGround."+this.b}}
-var z=a.updateTypes([]);(function inheritance(){var y=a.inherit
-y(A.d0M,B.er)})();(function constants(){C.a2p=new B.xT(0,"clear")
-C.dTO=new A.d0M(0,"surface")})()};
-(a=>{a["9Zwr5D5D35Pyeqp8f8EA8RhVSRk="]=a.current})($__dart_deferred_initializers__);
+$__dart_deferred_initializers__.current=function(a,b,c,$){var A,B
+A=c[0]
+B=c[1014]
+var z=a.updateTypes([]);(function constants(){var y=a.makeConstList
+B.aoq=y(["Jost-400.ttf","Jost-500.ttf","Jost-600.ttf"],A.G("p<n>"))})()};
+(a=>{a["dE3V4suHG8++zuR9jSNyrU5oi/0="]=a.current})($__dart_deferred_initializers__);
