@@ -1,0 +1,8 @@
+{
+  "widget": "LacquerColorPicker",
+  "parameters": {
+    "value": "The colour.",
+    "onChanged": "Called with the colour chosen.",
+    "showAlpha": "Whether the opacity can change."
+  }
+}

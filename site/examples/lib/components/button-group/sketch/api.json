@@ -1,0 +1,8 @@
+{
+  "widget": "SketchButtonGroup",
+  "parameters": {
+    "items": "The keys, in order.",
+    "iconsOnly": "Whether the keys show their glyphs alone (each item needs an icon).",
+    "style": "Overrides, over `SketchThemeData.buttonStyle`: `RawStyle.fill` the paper, `RawStyle.edge` the line, `RawStyle.foreground` the words, `RawStyle.corners` the box's corners."
+  }
+}

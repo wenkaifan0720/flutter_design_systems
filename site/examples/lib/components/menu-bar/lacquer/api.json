@@ -1,0 +1,7 @@
+{
+  "widget": "LacquerMenuBar",
+  "parameters": {
+    "menus": "The menus, in order.",
+    "semanticLabel": "What a screen reader calls the bar."
+  }
+}

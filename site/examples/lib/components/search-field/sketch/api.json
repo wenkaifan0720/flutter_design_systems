@@ -1,0 +1,14 @@
+{
+  "widget": "SketchSearchField",
+  "parameters": {
+    "controller": "The words; the field keeps its own when null.",
+    "focusNode": "Its focus node.",
+    "hintText": "The words in an empty field.",
+    "labelText": "The words over the field.",
+    "semanticLabel": "Its name for a screen reader when there is no `labelText`; the localized \"Search\" when both are null.",
+    "onChanged": "Called as the words change (and with an empty string when cleared).",
+    "onSubmitted": "Called when the reader submits.",
+    "enabled": "Whether it takes input.",
+    "autofocus": "Whether it takes focus when it first appears."
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "widget": "SketchPieChart",
+  "parameters": {
+    "slices": "The slices.",
+    "semanticLabel": "The chart's name, for a screen reader.",
+    "formatValue": "A value in words.",
+    "centerLabel": "Words in the middle while nothing is picked (a total).",
+    "centerCaption": "Smaller words under `centerLabel`.",
+    "size": "Its side.",
+    "holeRadius": "The hole's share of the radius; 0 is a full pie.",
+    "semanticSummary": "What it shows, in a sentence, for a screen reader.",
+    "onActiveSliceChanged": "Called as a slice is picked (null when none is)."
+  }
+}

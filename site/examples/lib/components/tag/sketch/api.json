@@ -1,0 +1,8 @@
+{
+  "widget": "SketchTag",
+  "parameters": {
+    "label": "Its words.",
+    "tone": "What it says about its thing.",
+    "style": "Overrides, over `SketchThemeData.tagStyle`: `RawStyle.fill`, `RawStyle.edge`, `RawStyle.foreground`."
+  }
+}

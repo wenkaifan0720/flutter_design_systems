@@ -1,0 +1,12 @@
+{
+  "widget": "SketchTimeField",
+  "parameters": {
+    "value": "The time; null is empty.",
+    "onChanged": "Called with the new time; null turns it off.",
+    "labelText": "The words over it.",
+    "helperText": "Help under it.",
+    "errorText": "What is wrong, under it.",
+    "alwaysUse24HourFormat": "Whether the clock runs to 24; null follows the platform.",
+    "semanticLabel": "What a screen reader calls it when there is no `labelText`."
+  }
+}

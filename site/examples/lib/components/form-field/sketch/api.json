@@ -1,0 +1,31 @@
+{
+  "widget": "SketchTextField",
+  "parameters": {
+    "controller": "The words; the field keeps its own when null.",
+    "focusNode": "The field's focus node.",
+    "labelText": "The words over the field.",
+    "hintText": "The words in an empty field.",
+    "helperText": "Help under the field.",
+    "errorText": "What is wrong, under the field.",
+    "semanticLabel": "The field's name for a screen reader, when there is no `labelText`.",
+    "leading": "A glyph at the field's start (a search field's).",
+    "trailing": "A glyph or a short word at the field's end.",
+    "onChanged": "Called as the words change.",
+    "onSubmitted": "Called when the reader submits.",
+    "validator": "Checks the words in a `RawForm`; the error it returns shows under the field.",
+    "onSaved": "Called with the words when the form saves.",
+    "autovalidateMode": "When the `validator` runs by itself.",
+    "keyboardType": "The keyboard to show.",
+    "textInputAction": "The keyboard's action key.",
+    "textCapitalization": "How the keyboard capitalises.",
+    "obscureText": "Whether the words are hidden (a password).",
+    "autofillHints": "What autofill may offer.",
+    "inputFormatters": "Rules for what may be entered.",
+    "enabled": "Whether the field is on.",
+    "readOnly": "Whether the words can be read and selected but not changed.",
+    "autofocus": "Whether the field takes focus when it first appears.",
+    "maxLines": "The most lines the field grows to; null for no limit.",
+    "minLines": "The fewest lines it shows.",
+    "style": "Overrides, over `SketchThemeData.textFieldStyle`: `RawStyle.fill` the paper inside, `RawStyle.edge` the line, `RawStyle.foreground` the words, `RawStyle.textStyle` their style, `RawStyle.minimumSize` its height, `RawStyle.corners` each corner's step (one per corner)."
+  }
+}

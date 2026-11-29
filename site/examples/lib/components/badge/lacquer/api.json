@@ -1,0 +1,9 @@
+{
+  "widget": "LacquerBadge",
+  "parameters": {
+    "count": "What it counts.",
+    "child": "What it stands on; null: the pill on its own.",
+    "maxCount": "The largest count shown in full.",
+    "semanticLabel": "What a screen reader hears; null: the count."
+  }
+}

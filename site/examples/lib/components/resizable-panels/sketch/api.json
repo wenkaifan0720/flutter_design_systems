@@ -1,0 +1,13 @@
+{
+  "widget": "SketchSplitView",
+  "parameters": {
+    "first": "The start (or top) pane.",
+    "second": "The other pane.",
+    "axis": "Which way the panes stand.",
+    "initialFraction": "Where the line starts, 0 to 1.",
+    "minFirst": "The first pane's least size.",
+    "minSecond": "The second pane's least size.",
+    "onChanged": "Called as the line moves.",
+    "semanticLabel": "What a screen reader calls the line; null: the app's words."
+  }
+}

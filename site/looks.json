@@ -172,6 +172,26 @@
     "corners": "A part's corners are fixed (ui_core's `cornerFreedom: fixed`): a keycap's profile is the look, so a style's `corners` leaves them as they are.",
     "sheetOnBar": true
   },
+  "lacquer": {
+    "name": "Lacquer",
+    "package": "lacquer_ui",
+    "swatch": "#c9a35b",
+    "fontLoader": "lacquerLoadFonts",
+    "theme": "LacquerThemeData",
+    "palettes": [
+      "Laque noire",
+      "Laque rouge",
+      "Coquille",
+      "Galuchat",
+      "Macassar",
+      "Lapis"
+    ],
+    "corners": "Lacquer keeps ui_core's `RawShapeScheme` on `LacquerThemeData.shapeScheme`, held to its bands (`LacquerThemeData.shapeLimits`). Small parts are square to the eye at 1 or 2 px; a card steps its corners twice at the medium step (12), and a dialog and a sheet at the large (16). A part's corners move together, one step on all four (`cornerFreedom: uniform`, none to medium), through its style's `corners`, and a card's stepped cut takes its size from it. `style.shape` stays the raw path and wins over all of this.",
+    "effects": "`LacquerOrnament` on `LacquerThemeData.ornament`, or `LacquerHost(ornament:)`, sets how much of the ornament an app wears, one knob per layer: `frame` (ribbed, chevron, pearl or plain), `trim`, `sectionRules`, `polish` and `grain`. Three presets: `LacquerOrnament.full` (the default), `.quiet` (the frame's two strings alone, half the polish, flat materials) and `.plain` (the identity alone); `copyWith` moves one knob. The brass line, the lacquer fill, the turned hardware and inlaid keyboard focus stay in every setting, as do the contrast, touch-floor and RTL laws.",
+    "effectsMatch": "ornament:",
+    "sheetOnBar": true,
+    "sheetNote": "Lacquer’s sheet stands on the scaffold’s bar of places on a phone; from 1024 px wide it opens as the dialog."
+  },
   "ledger": {
     "name": "Ledger",
     "package": "ledger_ui",
@@ -256,6 +276,27 @@
     ],
     "corners": "Corners, line widths and shadows belong to the appearance and are not settings: Retro Desktop opens none of ui_core's `RawShapeScheme`. One appearance rounds push buttons, popups and tabs by 4; the other is square everywhere.",
     "sheetOnBar": true
+  },
+  "sketch": {
+    "name": "Sketch",
+    "package": "sketch_ui",
+    "swatch": "#2453c0",
+    "fontLoader": "sketchLoadFonts",
+    "theme": "SketchThemeData",
+    "palettes": [
+      "Blue",
+      "Graphite",
+      "Indigo ink",
+      "Sepia",
+      "Forest",
+      "Plum"
+    ],
+    "corners": "Sketch's own corners are square: every step of `SketchShapes.scheme` is 0, and only `RawCorner.full` rounds, for a pill or a circle. `SketchShapes.limits` opens each step inside a band (0 to 6 for `extraSmall`, up to 0 to 16 for `large` and `extraLarge`) and lets a part take a step per corner (`cornerFreedom: perCorner`) through its style's `corners`. The pencil draws round them, start and end mirror right to left, and a shape stays symmetric about its upright middle.",
+    "shapeMatch": "RawShapeScheme(",
+    "shapeLines": 36,
+    "effects": "`SketchEffects` on `SketchThemeData.effects`, or `SketchHost(effects:)`, holds the decorative layers, each its own knob: `wobble`, `overshoot`, `secondPass`, `hatch`, `drawOn`, `pageTravel` and `tilt`. Three presets start you off: `SketchEffects.full` (the default), `.quiet` (a calmer hand with the loud layers off) and `.plain` (a steady line, square corners met exactly, flat tints, still motion); `copyWith` moves one knob. No knob reaches the fine steady line on a regular shape, the handwritten labels, or the contrast, touch-target, text-size and RTL laws.",
+    "sheetOnBar": true,
+    "sheetNote": "Sketch’s sheet stands on the bottom bar on a phone; from 1024 px wide it opens as the dialog."
   },
   "studio": {
     "name": "Studio",

@@ -1,0 +1,15 @@
+{
+  "widget": "SketchOtpField",
+  "parameters": {
+    "length": "How many figures.",
+    "controller": "Holds the figures; the field keeps its own when null.",
+    "focusNode": "Its focus node.",
+    "onChanged": "Called as the figures change.",
+    "onCompleted": "Called once every box holds a figure.",
+    "isError": "Whether the code is wrong: every box in the danger ink.",
+    "obscureText": "Whether the figures show as dots.",
+    "enabled": "Whether it takes input.",
+    "autofocus": "Whether it takes focus when it first appears.",
+    "semanticLabel": "What a screen reader calls it; \"One-time code\" when null."
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "widget": "LacquerMedia",
+  "parameters": {
+    "image": "The picture; null shows the empty frame.",
+    "semanticLabel": "What it shows, for a screen reader.",
+    "aspectRatio": "Its shape.",
+    "fit": "How the picture fills the frame."
+  }
+}

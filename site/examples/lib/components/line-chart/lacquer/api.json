@@ -1,0 +1,15 @@
+{
+  "widget": "LacquerLineChart",
+  "parameters": {
+    "series": "The data.",
+    "semanticLabel": "The chart's name, said first.",
+    "xAxis": "What the x values are.",
+    "categories": "A band axis's category names.",
+    "formatX": "The x values in words; null: the reader's numbers or dates.",
+    "formatY": "The y values in words; null: the reader's numbers.",
+    "yIncludesZero": "Whether the y scale reaches 0.",
+    "height": "The chart's height.",
+    "semanticSummary": "What a screen reader hears of the data; null: a sentence built from it.",
+    "onActivePointChanged": "The picked point changed (null: none)."
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "widget": "SketchSectionHeader",
+  "parameters": {
+    "text": "The section's name.",
+    "trailing": "A key at its end (\"See all\")."
+  }
+}

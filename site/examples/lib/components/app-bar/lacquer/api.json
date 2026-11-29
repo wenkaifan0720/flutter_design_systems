@@ -1,0 +1,11 @@
+{
+  "widget": "LacquerAppBar",
+  "parameters": {
+    "title": "The page's name.",
+    "onBack": "What the back button does; null, none.",
+    "backLabel": "The back button's name to a screen reader; when null, the locale's (`RawWidgetsLocalizations.backButtonTooltip`).",
+    "closes": "Whether the back button closes (a cross) rather than goes back.",
+    "actions": "Buttons at its end.",
+    "style": "Overrides, over `LacquerThemeData.appBarStyle`: fill, foreground, padding, text style."
+  }
+}

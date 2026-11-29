@@ -1,0 +1,9 @@
+{
+  "widget": "LacquerTabBar",
+  "parameters": {
+    "tabs": "The tabs.",
+    "value": "The current tab's value.",
+    "onChanged": "Called with the tab chosen.",
+    "semanticLabel": "The bar's name, for a screen reader."
+  }
+}

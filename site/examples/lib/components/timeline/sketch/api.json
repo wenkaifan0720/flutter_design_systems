@@ -1,0 +1,6 @@
+{
+  "widget": "SketchTimeline",
+  "parameters": {
+    "entries": "Its entries."
+  }
+}

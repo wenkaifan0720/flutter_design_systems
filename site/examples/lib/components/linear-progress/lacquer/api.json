@@ -1,0 +1,7 @@
+{
+  "widget": "LacquerProgressBar",
+  "parameters": {
+    "value": "How far along, 0 to 1; null while unknown.",
+    "semanticLabel": "What it measures, for a screen reader."
+  }
+}

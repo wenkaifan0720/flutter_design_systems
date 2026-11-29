@@ -1,0 +1,16 @@
+{
+  "widget": "LacquerOtpField",
+  "parameters": {
+    "length": "How many characters.",
+    "controller": "The code, for a caller that reads or sets it.",
+    "focusNode": "{@macro design.focusNode}",
+    "onChanged": "Called as the code changes.",
+    "onCompleted": "Called with the whole code once every well is filled.",
+    "enabled": "Whether it takes input.",
+    "isError": "Whether the code was wrong: the seal stands after the last well.",
+    "obscureText": "Whether the characters are hidden.",
+    "autofocus": "{@macro design.autofocus}",
+    "semanticLabel": "Its name to a screen reader; null: \"One-time code\".",
+    "style": "Overrides, over `LacquerThemeData.textFieldStyle`: `fill` the wells, `textStyle` the characters."
+  }
+}

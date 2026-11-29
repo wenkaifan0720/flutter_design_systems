@@ -1,0 +1,16 @@
+{
+  "widget": "LacquerDatePicker",
+  "parameters": {
+    "value": "The chosen day; null shows `hintText`.",
+    "onChanged": "Called with the day chosen; null turns the field off.",
+    "firstDate": "The first day it offers.",
+    "lastDate": "The last day it offers.",
+    "labelText": "What it asks for, over it.",
+    "hintText": "Words shown while no day is chosen.",
+    "helperText": "Help under it.",
+    "errorText": "What is wrong, under it.",
+    "currentDate": "Today; null: the clock's.",
+    "selectableDayPredicate": "Whether a day may be chosen; null: all between the bounds.",
+    "style": "Overrides, over `LacquerThemeData.selectStyle`: `fill` the well, `foreground` the date, `corners` its outline."
+  }
+}

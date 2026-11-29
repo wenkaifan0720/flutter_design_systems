@@ -1,0 +1,16 @@
+{
+  "widget": "LacquerRangeSlider",
+  "parameters": {
+    "values": "The range's two ends.",
+    "onChanged": "Called with the new range as a thumb moves; null turns it off.",
+    "min": "The least value.",
+    "max": "The most.",
+    "divisions": "How many steps; smooth when null.",
+    "minGap": "How near the two ends may come.",
+    "onChangeStart": "Called as a drag starts.",
+    "onChangeEnd": "Called as it ends.",
+    "semanticFormatterCallback": "How a screen reader says each end; by default a whole percentage of the range.",
+    "startLabel": "The lower thumb's name to a screen reader; null: the words' own.",
+    "endLabel": "The upper thumb's name to a screen reader."
+  }
+}

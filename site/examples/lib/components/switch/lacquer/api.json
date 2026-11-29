@@ -1,0 +1,9 @@
+{
+  "widget": "LacquerSwitch",
+  "parameters": {
+    "value": "On or off.",
+    "onChanged": "Called with the next value; null turns it off.",
+    "semanticLabel": "Its name, for a screen reader.",
+    "focusNode": "{@macro design.focusNode}"
+  }
+}

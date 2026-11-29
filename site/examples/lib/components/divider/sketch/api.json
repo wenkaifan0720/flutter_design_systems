@@ -1,0 +1,7 @@
+{
+  "widget": "SketchDivider",
+  "parameters": {
+    "indent": "Its start's inset.",
+    "endIndent": "Its end's inset."
+  }
+}

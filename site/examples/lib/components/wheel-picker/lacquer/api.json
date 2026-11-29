@@ -1,0 +1,12 @@
+{
+  "widget": "LacquerWheelPicker",
+  "parameters": {
+    "items": "What it offers.",
+    "value": "The chosen one.",
+    "onChanged": "Called with the one chosen; null turns it off.",
+    "labelOf": "An item's words.",
+    "semanticLabel": "Its name to a screen reader.",
+    "visibleRows": "How many rows show.",
+    "width": "Its width."
+  }
+}

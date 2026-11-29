@@ -1,0 +1,10 @@
+{
+  "widget": "LacquerSplitButton",
+  "parameters": {
+    "label": "The main action's words (set in tracked capitals).",
+    "onPressed": "The main action; null turns the main part off (the menu stays).",
+    "actions": "The menu's actions.",
+    "menuLabel": "The menu part's name to a screen reader.",
+    "style": "Overrides, over the theme's button style: `fill` the plate, `foreground` the words, `corners` its outline."
+  }
+}

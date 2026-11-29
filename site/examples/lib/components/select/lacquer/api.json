@@ -1,0 +1,15 @@
+{
+  "widget": "LacquerSelect",
+  "parameters": {
+    "items": "The choices.",
+    "value": "The chosen value; null shows `hintText`.",
+    "onChanged": "Called with a new choice; null turns the select off.",
+    "labelText": "The words over the select.",
+    "semanticLabel": "The select's name for a screen reader, when there is no `labelText`.",
+    "hintText": "The words shown while nothing is chosen.",
+    "helperText": "Help under it.",
+    "errorText": "What is wrong, under it.",
+    "focusNode": "{@macro design.focusNode}",
+    "style": "Overrides, over `LacquerThemeData.selectStyle`."
+  }
+}

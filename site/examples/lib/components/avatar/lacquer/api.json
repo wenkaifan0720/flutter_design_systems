@@ -1,0 +1,8 @@
+{
+  "widget": "LacquerAvatar",
+  "parameters": {
+    "name": "Their name: said aloud, and its initials shown with no `image`.",
+    "image": "Their picture.",
+    "size": "Its width and height."
+  }
+}

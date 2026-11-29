@@ -1,0 +1,10 @@
+{
+  "widget": "LacquerLink",
+  "parameters": {
+    "label": "The words.",
+    "onPressed": "What a press does; null turns it off.",
+    "focusNode": "{@macro design.focusNode}",
+    "autofocus": "{@macro design.autofocus}",
+    "style": "Overrides, over `LacquerThemeData.textButtonStyle`: `foreground` the words, `textStyle` their style."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "widget": "LacquerChip",
+  "parameters": {
+    "label": "Its words.",
+    "selected": "Whether it is chosen.",
+    "onSelected": "Called with the next value; null turns it off.",
+    "icon": "A glyph before the words.",
+    "style": "Overrides, over `LacquerThemeData.chipStyle`."
+  }
+}

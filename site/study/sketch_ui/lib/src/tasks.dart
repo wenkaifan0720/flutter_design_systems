@@ -1,0 +1,508 @@
+part of '../stint_sketch.dart';
+
+extension _Tasks on _WorkspaceState {
+  Widget tasks() => NavigatorPopHandler<void>(
+    onPopWithResult: (_) => taskNavigator.currentState?.maybePop(),
+    // The routes keep nodes of their own, as the app's navigator's do. Under
+    // a container that merges, a route's node comes only when a list opens
+    // over it, and on the web the field's input moves into it and loses the
+    // focus the tap just gave it.
+    child: Semantics(
+      explicitChildNodes: true,
+      child: Navigator(
+        key: taskNavigator,
+        onGenerateRoute: (_) => _root(
+          (ctx) => ListenableBuilder(
+            listenable: c,
+            builder: (ctx, _) => LayoutBuilder(
+              builder: (_, panes) {
+                // Side by side, each pane has its own toaster: a notice
+                // stands in the pane it is about, never across the seam.
+                final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
+                return RawListDetail<String>(
+                  selectedItem: c.draft?.task.id,
+                  onSelectedItemChanged: (id) {
+                    if (id == null) c.openTask(null);
+                  },
+                  listWidth: 462,
+                  listBuilder: (_) =>
+                      notices.list(sideBySide: sideBySide, child: taskList()),
+                  detailRouteBuilder: (builder) =>
+                      MaterialPageRoute<void>(builder: builder),
+                  detailBuilder: (_, id) => notices.detail(
+                    sideBySide: sideBySide,
+                    child: LayoutBuilder(
+                      builder: (ctx, box) => box.maxWidth < 96
+                          ? const SizedBox.shrink()
+                          : _Editor(key: ValueKey(id), studio: this, id: id),
+                    ),
+                  ),
+                  // The pane keeps its bar with no task open, so the bar runs
+                  // the window's width.
+                  emptyDetailBuilder: (_) => SketchScreen(
+                    topBar: SketchAppBar(title: w.taskDetail),
+                    scroll: false,
+                    body: _centred(
+                      Visibility(
+                        visible: c.hasRowToOpen,
+                        child: SketchStatusView(
+                          status: SketchStatus.empty,
+                          icon: LucideIcons.clipboardList,
+                          title: w.chooseTask,
+                          message: w.chooseTaskHelp,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  void reset() {
+    search.clear();
+    c.filter((f) => f.reset());
+  }
+
+  Widget taskList() {
+    final f = c.filters, result = c.visible;
+    final noMatches = c.data.tasks.isNotEmpty && f.active;
+    final topBar = SketchAppBar(
+      title: w.tasks,
+      actions: [glyphKey(LucideIcons.refreshCw, w.refresh, c.refresh), command],
+    );
+    Widget chip(String label, VoidCallback clear) =>
+        SketchChip(label: label, selected: true, onSelected: (_) => clear());
+    final controls = <Widget>[
+      Semantics(
+        label: w.search,
+        child: SketchSearchField(
+          controller: search,
+          hintText: w.search,
+          onChanged: (v) => c.filter((f) => f.search = v),
+        ),
+      ),
+      // Side by side while each key's words fit its half on one line.
+      StintPair(
+        first: SketchButton(
+          icon: const Icon(LucideIcons.listFilter),
+          onPressed: filterSheet,
+          child: Text(
+            f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
+          ),
+        ),
+        second: SketchButton(
+          icon: Icon(c.selecting ? LucideIcons.x : LucideIcons.squareCheck),
+          onPressed: () => c.toggleSelection(),
+          child: Text(c.selecting ? w.stopSelecting : w.select),
+        ),
+        spacing: SketchSpacing.small,
+        runSpacing: SketchSpacing.small,
+      ),
+      if (f.count > 0)
+        RawChipGroup(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            if (f.status != TaskStatus.all)
+              chip(
+                w.statusName(f.status),
+                () => c.filter((f) => f.status = TaskStatus.all),
+              ),
+            if (f.project.isNotEmpty)
+              chip(
+                c.projectName(f.project),
+                () => c.filter((f) => f.project = ''),
+              ),
+            if (f.assignee.isNotEmpty)
+              chip(
+                c.personName(f.assignee),
+                () => c.filter((f) => f.assignee = ''),
+              ),
+          ],
+        ),
+      if (c.selecting)
+        RawChipGroup(
+          spacing: 8,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            SketchTag(
+              label: w.selected(c.selected.length),
+              tone: SketchTone.info,
+            ),
+            glyphKey(LucideIcons.listChecks, w.selectAll, c.selectResults),
+            if (c.selected.isNotEmpty)
+              actions(c.selected, w.selected(c.selected.length)),
+          ],
+        ),
+    ];
+    final empty = noMatches
+        ? SketchStatusView(
+            status: SketchStatus.empty,
+            icon: LucideIcons.searchX,
+            title: w.noMatches,
+            message: w.searchHelp,
+            actions: [SketchButton(onPressed: reset, child: Text(w.reset))],
+          )
+        : SketchStatusView(
+            status: SketchStatus.empty,
+            icon: LucideIcons.partyPopper,
+            title: w.noTasks,
+            message: w.allClear,
+          );
+    if (c.state != DataState.ready) {
+      return SketchPullToRefresh(
+        onRefresh: c.refresh,
+        child: SketchScreen(
+          topBar: topBar,
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: SketchSpacing.regular,
+            children: [...controls, dataBody(() => empty)],
+          ),
+        ),
+      );
+    }
+    // The rows build as they scroll into view, straight on the paper with a
+    // pencilled rule between them.
+    return SketchPullToRefresh(
+      onRefresh: c.refresh,
+      child: SketchScreen(
+        topBar: topBar,
+        scroll: false,
+        body: CustomScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          slivers: [
+            SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: SketchSpacing.regular,
+                children: [
+                  ...controls,
+                  // An empty list stands in the same page as a full one, so
+                  // the search field the reader is typing in stays put
+                  // (rebuilt elsewhere, it would lose the keys on the web).
+                  if (result.isEmpty)
+                    empty
+                  else
+                    SketchSectionHeader(w.totalTasks(result.length)),
+                ],
+              ),
+            ),
+            SliverList.builder(
+              itemCount: result.length,
+              itemBuilder: (_, i) => KeyedSubtree(
+                key: ValueKey('task-frame-row-${result[i].id}'),
+                child: _taskRow(result[i], i < result.length - 1),
+              ),
+            ),
+            const SliverToBoxAdapter(
+              child: SizedBox(height: SketchSpacing.large),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _taskRow(Task t, bool rule) {
+    final ids = {t.id};
+    final selected = c.selecting
+        ? c.selected.contains(t.id)
+        : c.draft?.task.id == t.id;
+    Widget tile = SketchListTile(
+      leading: ExcludeSemantics(
+        child: c.selecting
+            ? _Lead(child: _CheckMark(value: selected))
+            : _Avatar(id: t.assignee, name: c.personName(t.assignee)),
+      ),
+      // A task's name may take a second line rather than lose its end.
+      title: Text(w.text(t.title), maxLines: 2),
+      subtitle: Text(
+        '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
+      ),
+      selected: selected,
+      onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
+    );
+    if (c.selecting) {
+      tile = MergeSemantics(
+        child: Semantics(checked: selected, child: tile),
+      );
+    }
+    final swipe = SketchSwipeRow(
+      endActions: [
+        SketchSwipeAction(
+          label: t.done ? w.reopen : w.complete,
+          onPressed: () => act(ids, () => c.changeTasks(ids, done: !t.done)),
+        ),
+        SketchSwipeAction(
+          label: w.delete,
+          isDestructiveAction: true,
+          onPressed: () => remove(ids),
+        ),
+      ],
+      child: tile,
+    );
+    // A row with onTap is one button and takes in what it holds, so the
+    // actions key stands beside it, its own node, inset from the page's end
+    // as the avatar is from its start.
+    final row = c.selecting
+        ? swipe
+        : Row(
+            children: [
+              Expanded(child: swipe),
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  end: SketchSpacing.regular,
+                ),
+                child: actions(ids, t.id),
+              ),
+            ],
+          );
+    if (!rule) return row;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        row,
+        const SketchDivider(indent: SketchSpacing.regular),
+      ],
+    );
+  }
+
+  Widget actions(Set<String> ids, String label) {
+    final done = c.data.tasks
+        .where((t) => ids.contains(t.id))
+        .every((t) => t.done);
+    final name = '${w.actions}${w.dot}$label';
+    return SketchMenu(
+      semanticLabel: w.actions,
+      items: [
+        SketchMenuItem(
+          label: done ? w.reopen : w.complete,
+          icon: done ? LucideIcons.rotateCcw : LucideIcons.check,
+          onPressed: () => act(ids, () => c.changeTasks(ids, done: !done)),
+        ),
+        SketchMenuItem(
+          label: w.move,
+          icon: LucideIcons.folderInput,
+          onPressed: () => move(ids),
+        ),
+        // Delete is the loss: its row is printed in the danger ink.
+        SketchMenuItem(
+          label: w.delete,
+          icon: LucideIcons.trash2,
+          isDestructiveAction: true,
+          onPressed: () => remove(ids),
+        ),
+      ],
+      builder: (_, toggle, _) => SketchTooltip(
+        message: name,
+        child: SketchIconButton(
+          icon: const Icon(LucideIcons.ellipsis),
+          semanticLabel: name,
+          onPressed: toggle,
+        ),
+      ),
+    );
+  }
+
+  Future<void> act(Set<String> ids, VoidCallback change) async {
+    if (ids.contains(c.draft?.task.id) && !await mayLeave()) return;
+    if (mounted) change();
+  }
+
+  void remove(Set<String> ids) => act(ids, () {
+    final removed = c.deleteTasks(ids);
+    showSketchToast(
+      notices.forList(context),
+      w.deleted,
+      actionLabel: w.undo,
+      onAction: () => c.undoDelete(removed),
+    );
+  });
+
+  Future<void> move(Set<String> ids) async {
+    final project = await _raise<String>(
+      context: context,
+      cancel: w.cancel,
+      title: w.move,
+      builder: (ctx) => SketchListGroup(
+        children: [
+          for (final p in projects)
+            SketchListTile(
+              leading: _Lead(child: _ProjectMark(project: p.id)),
+              title: Text(w.text(p.name)),
+              onTap: () => Navigator.pop(ctx, p.id),
+            ),
+        ],
+      ),
+    );
+    if (project != null && mounted) {
+      await act(ids, () => c.changeTasks(ids, project: project));
+    }
+  }
+
+  Future<void> filterSheet() async {
+    final f = c.filters;
+    var status = f.status, sort = f.sort;
+    var project = f.project, assignee = f.assignee;
+    await _raise<void>(
+      context: context,
+      cancel: w.cancel,
+      title: w.filters,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, change) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: SketchSpacing.large,
+          children: [
+            LayoutBuilder(
+              builder: (ctx, box) {
+                final paired =
+                    MediaQuery.sizeOf(ctx).width >= 600 &&
+                    box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1) >= 350;
+                const gap = SketchSpacing.regular;
+                final width = paired ? (box.maxWidth - gap) / 2 : box.maxWidth;
+                return Wrap(
+                  spacing: gap,
+                  runSpacing: gap,
+                  children: [
+                    SizedBox(
+                      width: width,
+                      child: SketchSelect<TaskStatus>(
+                        labelText: w.status,
+                        value: status,
+                        items: [
+                          for (final s in TaskStatus.values)
+                            SketchSelectItem(value: s, label: w.statusName(s)),
+                        ],
+                        onChanged: (v) => change(() => status = v),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width,
+                      child: SketchSelect<String>(
+                        labelText: w.project,
+                        value: project,
+                        items: [
+                          SketchSelectItem(value: '', label: w.all),
+                          for (final p in projects)
+                            SketchSelectItem(
+                              value: p.id,
+                              label: w.text(p.name),
+                            ),
+                        ],
+                        onChanged: (v) => change(() => project = v),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width,
+                      child: SketchSelect<String>(
+                        labelText: w.assignee,
+                        value: assignee,
+                        items: [
+                          SketchSelectItem(value: '', label: w.all),
+                          for (final p in team)
+                            SketchSelectItem(
+                              value: p.id,
+                              label: w.text(p.name),
+                            ),
+                        ],
+                        onChanged: (v) => change(() => assignee = v),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width,
+                      child: SketchSelect<TaskSort>(
+                        labelText: w.sort,
+                        value: sort,
+                        items: [
+                          for (final s in TaskSort.values)
+                            SketchSelectItem(value: s, label: w.sortName(s)),
+                        ],
+                        onChanged: (v) => change(() => sort = v),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+            Wrap(
+              spacing: SketchSpacing.small,
+              runSpacing: SketchSpacing.small,
+              children: [
+                SketchButton.primary(
+                  onPressed: () {
+                    c.filter((f) {
+                      f.status = status;
+                      f.sort = sort;
+                      f.project = project;
+                      f.assignee = assignee;
+                    });
+                    Navigator.pop(ctx);
+                  },
+                  child: Text(w.apply),
+                ),
+                SketchButton.text(
+                  onPressed: () {
+                    reset();
+                    Navigator.pop(ctx);
+                  },
+                  child: Text(w.reset),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Stands the empty detail pane's placeholder in the middle of the pane, both
+/// ways, and scrolls it when the pane is shorter than it.
+Widget _centred(Widget child) => LayoutBuilder(
+  builder: (_, box) => SingleChildScrollView(
+    child: ConstrainedBox(
+      constraints: BoxConstraints(minHeight: box.maxHeight),
+      child: Center(child: child),
+    ),
+  ),
+);
+
+/// A short task sheet (Filters, Move, Add entry): on a phone Sketch's
+/// sheet from the foot of the screen; from 600 px a dialog in the middle of
+/// the window, as Start a timer and Sign out are.
+Future<T?> _raise<T>({
+  required BuildContext context,
+  required String title,
+  required String cancel,
+  required WidgetBuilder builder,
+}) {
+  if (MediaQuery.sizeOf(context).width < _tabletWidth) {
+    return showSketchBottomSheet<T>(
+      context: context,
+      title: title,
+      builder: builder,
+    );
+  }
+  return showSketchDialog<T>(
+    context: context,
+    builder: (ctx) => SketchDialog(
+      title: title,
+      content: builder(ctx),
+      actions: [
+        SketchButton.text(
+          onPressed: () => Navigator.pop(ctx),
+          child: Text(cancel),
+        ),
+      ],
+    ),
+  );
+}

@@ -1,0 +1,10 @@
+{
+  "widget": "SketchLink",
+  "parameters": {
+    "label": "The words.",
+    "onPressed": "What a press does; null turns it off.",
+    "focusNode": "Its focus node.",
+    "autofocus": "Whether it takes the focus when it first appears.",
+    "style": "Overrides, over `SketchThemeData.textButtonStyle`: `RawStyle.foreground` the words, `RawStyle.textStyle` their style."
+  }
+}

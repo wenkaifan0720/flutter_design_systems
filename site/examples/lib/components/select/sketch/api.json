@@ -1,0 +1,13 @@
+{
+  "widget": "SketchSelect",
+  "parameters": {
+    "items": "Its choices.",
+    "value": "The chosen value; null shows `hintText`.",
+    "onChanged": "Called with the value chosen; null turns it off.",
+    "labelText": "The words over it.",
+    "hintText": "Words shown while nothing is chosen.",
+    "helperText": "Help under it.",
+    "errorText": "What is wrong, under it.",
+    "semanticLabel": "Its name for a screen reader when there is no `labelText`."
+  }
+}

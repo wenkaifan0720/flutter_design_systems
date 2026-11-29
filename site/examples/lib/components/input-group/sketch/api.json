@@ -1,0 +1,17 @@
+{
+  "widget": "SketchInputGroup",
+  "parameters": {
+    "controller": "The words; the field keeps its own when null.",
+    "focusNode": "Its focus node.",
+    "labelText": "The words over the field.",
+    "hintText": "The words in an empty field.",
+    "helperText": "Help under it.",
+    "errorText": "What is wrong, under it.",
+    "prefixText": "The add-on before the words.",
+    "suffixText": "The add-on after the words.",
+    "keyboardType": "The keyboard to show.",
+    "inputFormatters": "Rules for what may be entered.",
+    "onChanged": "Called as the words change.",
+    "enabled": "Whether it takes input."
+  }
+}

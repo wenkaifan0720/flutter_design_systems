@@ -1,0 +1,8 @@
+{
+  "widget": "SketchListGroup",
+  "parameters": {
+    "children": "The rows.",
+    "header": "The group's name, as a section head over it.",
+    "footer": "A note under it."
+  }
+}

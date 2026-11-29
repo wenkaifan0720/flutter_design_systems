@@ -1,0 +1,11 @@
+{
+  "widget": "SketchSideNavigation",
+  "parameters": {
+    "destinations": "The places.",
+    "selectedIndex": "The current place.",
+    "onDestinationSelected": "Called with the place chosen.",
+    "header": "What stands over the places (the app's name).",
+    "action": "A key under the header (a screen's main action).",
+    "footer": "What stands at the column's foot."
+  }
+}

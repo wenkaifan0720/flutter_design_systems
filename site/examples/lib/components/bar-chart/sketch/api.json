@@ -1,0 +1,12 @@
+{
+  "widget": "SketchBarChart",
+  "parameters": {
+    "series": "The series; a point's x is its category's index.",
+    "categories": "The categories' names.",
+    "semanticLabel": "The chart's name, for a screen reader.",
+    "formatY": "A value in words.",
+    "height": "Its height.",
+    "semanticSummary": "What it shows, in a sentence, for a screen reader.",
+    "onActivePointChanged": "Called as a category is picked (null when none is)."
+  }
+}

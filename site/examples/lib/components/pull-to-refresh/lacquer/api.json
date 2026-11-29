@@ -1,0 +1,7 @@
+{
+  "widget": "LacquerPullToRefresh",
+  "parameters": {
+    "onRefresh": "Fetches again.",
+    "child": "The scrolling content."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "widget": "SketchCarousel",
+  "parameters": {
+    "itemCount": "How many slides.",
+    "itemBuilder": "Builds slide i.",
+    "aspectRatio": "The slides' width over their height.",
+    "semanticLabel": "What a screen reader calls it; null: the app's word for a carousel.",
+    "onPageChanged": "Called as a slide comes to rest."
+  }
+}
