@@ -491,7 +491,7 @@ class BrutalChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: RawButton(
         onPressed: onSelected == null ? null : () => onSelected!(!selected),
         selected: selected,
@@ -682,7 +682,7 @@ class BrutalRating extends StatelessWidget {
                   : c.ink);
           // Each cell stands in its own target (40 under a finger), so a
           // lit cell is a block inside its rules.
-          return TapTargetPadding(
+          return RawTapTargetPadding(
             child: SizedBox.square(
               dimension: side,
               child: ColoredBox(
@@ -957,7 +957,7 @@ class BrutalFileDrop extends StatelessWidget {
                     ),
                   ),
                   if (onRemove != null)
-                    TapTargetPadding(
+                    RawTapTargetPadding(
                       child: RawButton(
                         onPressed: () => onRemove!(file),
                         semanticLabel: 'Remove ${file.name}',

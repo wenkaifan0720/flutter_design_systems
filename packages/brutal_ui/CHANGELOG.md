@@ -1,3 +1,29 @@
+## 0.8.0
+
+- **Requires ui_core 0.9.0**, the release that fixes ui_core's API for 1.0. The ui_core names this library passes on
+  follow it: `RawRadioGroupTraversal` (was `RadioGroupKeyboardFix`), `RawTooltipFocusTrigger` (was
+  `RawTooltipFocusFix`), `RawTapTargetPadding` (was `TapTargetPadding`), `RawRoutePresentation` and
+  `RawRoutePresentationScope` (were `RoutePresentation` and `RoutePresentationScope`), `RawForm(onSubmitted:)` (was
+  `onSubmit:`) and `RawFocusShown.onFocusChange` (was `focused`); a split button's and a scroll area's builders take
+  ui_core's details. ui_core's CHANGELOG lists the rest. The README's and the example's forms say `onSubmitted`.
+- Zine's danger by night is a crimson (`#FF4D6D`), apart from its coral signal, where the two reds stood a step apart;
+  black words on it read at 6.5:1. The other palettes are unchanged.
+- **One import draws an app**: `package:brutal_ui/brutal_ui.dart` carries Flutter's widgets library
+  (`package:flutter/widgets.dart`), as material_ui and cupertino_ui do, so a page needs no import of its own for
+  `Widget`, `StatelessWidget` or `Text`.
+- **`brutal_parts.dart` and `brutal_host.dart` follow semantic versioning** with the main library, as ui_core
+  0.9.0's `host.dart` and `inventory.dart` do: a component copied out on the parts library keeps building on every
+  0.8.x.
+
+### Moving from 0.7
+
+1. Raise the constraint to `brutal_ui: ^0.8.0` and run `dart fix --apply`: it renames ui_core's five classes,
+   `RawForm(onSubmit:)` and `RawFocusShown.focused` where a file imports `brutal_ui.dart` or `brutal_parts.dart`.
+   ui_core's "Moving from 0.8" lists what it leaves to you (a name in a `show` list, a `const` creation, a builder of
+   your own on `RawSplitButton` or `RawScrollArea`).
+2. A file that imports `package:flutter/widgets.dart` beside `brutal_ui.dart` may drop it: the analyzer calls it
+   unnecessary (`unnecessary_import`).
+
 ## 0.7.2
 
 - Requires ui_core 0.8.7: a bottom sheet opened over `BrutalAppShell` ends at the top of its tab bar, where it ran to the screen's foot and covered the bar. The bar stays under the veil and a tap on it closes the sheet. The gallery's filter scene at 390 shows it.

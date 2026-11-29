@@ -3,7 +3,6 @@
 // same colour wherever it was taken or given.
 // ignore_for_file: deprecated_member_use_from_same_package
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _peach = Color(0xFFFFC2A1);

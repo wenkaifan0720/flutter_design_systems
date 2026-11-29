@@ -128,7 +128,7 @@ class BrutalButtonGroup extends StatelessWidget {
     List<BrutalStyle?> layers,
   ) {
     final c = theme.colors;
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: RawButton(
         onPressed: item.onPressed,
         semanticLabel: item.label ?? item.tooltip,
@@ -449,7 +449,7 @@ class BrutalLink extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: RawButton(
         onPressed: onPressed,
         focusNode: focusNode,

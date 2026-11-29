@@ -2,7 +2,6 @@
 // does: in Arabic the 20th reads ٢٠, as its year and the app's other
 // figures do, not 20.
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _app(Locale locale) => WidgetsApp(

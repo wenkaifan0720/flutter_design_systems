@@ -2,7 +2,6 @@
 /// the week's events as a table of rows, each led by its day in a cell.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

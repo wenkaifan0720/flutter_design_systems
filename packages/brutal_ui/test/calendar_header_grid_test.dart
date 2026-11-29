@@ -4,7 +4,6 @@
 // Its cells stood a fixed width, off the grid's columns, and 1 below the
 // table's top (the arrows' tap target is taller than a cell).
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

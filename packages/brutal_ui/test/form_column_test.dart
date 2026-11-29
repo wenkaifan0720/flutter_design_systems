@@ -3,7 +3,6 @@
 // in every preset; a date with its year in Brutal's formats.
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _column(
@@ -168,7 +167,7 @@ void main() {
         _column([
           RawForm(
             key: form,
-            onSubmit: () => sent++,
+            onSubmitted: () => sent++,
             child: BrutalTextField(
               labelText: 'Name',
               validator: (v) =>

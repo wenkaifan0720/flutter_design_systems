@@ -264,7 +264,7 @@ class BrutalTooltip extends StatelessWidget {
               ),
             ),
           ),
-          child: RawTooltipFocusFix(child: child),
+          child: RawTooltipFocusTrigger(child: child),
         ),
       ),
     );

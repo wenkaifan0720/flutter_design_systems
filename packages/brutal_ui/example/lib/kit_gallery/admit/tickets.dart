@@ -2,7 +2,6 @@
 /// and the question before cancelling one.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:qr/qr.dart';

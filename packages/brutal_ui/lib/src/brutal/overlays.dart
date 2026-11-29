@@ -543,7 +543,7 @@ class _SheetScroll extends InheritedWidget {
 /// wide on the hard shadow, laid out as on a phone. It stands 90% of the
 /// screen tall, or as tall as its content when [drawer]; [fullScreen]
 /// raises a whole page instead. Its screen reads the route as a sheet
-/// ([RoutePresentation.sheet]), so the bar's way out is a close. Tapping
+/// ([RawRoutePresentation.sheet]), so the bar's way out is a close. Tapping
 /// the scrim, Escape or a drag down closes it (ui_core's
 /// [RawBottomSheetRoute]). A go_router route's `pageBuilder` returns
 /// it with the route's `state.pageKey`.
@@ -585,8 +585,8 @@ class BrutalSheetPage<T> extends Page<T> {
 
     Widget scoped(Widget child) => BrutalTheme(
       data: theme,
-      child: RoutePresentationScope(
-        presentation: RoutePresentation.sheet,
+      child: RawRoutePresentationScope(
+        presentation: RawRoutePresentation.sheet,
         child: child,
       ),
     );

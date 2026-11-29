@@ -80,7 +80,7 @@ class BrutalBreadcrumb extends StatelessWidget {
               // The page you are on. Its words are its face, in a slot as
               // tall as its links' targets, so a path that wraps keeps one
               // rhythm and one start when the page takes a line of its own.
-              TapTargetPadding(
+              RawTapTargetPadding(
                 minSize: Size(0, RawTapTargets.of(context).floorOn().height),
                 child: Semantics(
                   selected: i == crumbs.length - 1,
@@ -139,7 +139,7 @@ class _StripCell extends StatelessWidget {
     final c = theme.colors;
     final side =
         RawStyleOf(layers, const {}).minimumSize?.height ?? theme.controlHeight;
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: RawButton(
         onPressed: onPressed,
         selected: chosen,
@@ -685,7 +685,7 @@ class BrutalPageDots extends StatelessWidget {
                 child: ExcludeSemantics(child: dot(i)),
               )
             else
-              TapTargetPadding(
+              RawTapTargetPadding(
                 child: RawButton(
                   onPressed: () => onPageChanged!(i),
                   selected: i == page,

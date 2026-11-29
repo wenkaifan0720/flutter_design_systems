@@ -177,7 +177,7 @@ class BrutalCheckbox extends StatelessWidget {
             ),
           ),
         );
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: disabled && isError
               ? Row(
                   mainAxisSize: MainAxisSize.min,
@@ -257,14 +257,14 @@ class _CheckPainter extends CustomPainter {
 /// [BrutalThemeData.radioStyle]'s.
 ///
 /// Build a set's radios in Flutter's [RadioGroup], with a
-/// [RadioGroupKeyboardFix] inside it round them: the group holds the choice,
+/// [RawRadioGroupTraversal] inside it round them: the group holds the choice,
 /// the set is one Tab stop, and the arrow keys move the choice. Inside a
 /// group a radio takes the group's choice, and [enabled] turns it off. On
 /// its own, as Flutter's `Radio`, it reads [groupValue] and calls
 /// [onChanged], and a null [onChanged] disables it.
 ///
 /// ```dart
-/// RadioGroup<String>(groupValue: method, onChanged: (value) => setState(() => method = value!), child: RadioGroupKeyboardFix<String>(child: Column(children: [BrutalRadio<String>(value: 'card', semanticLabel: 'Card'), BrutalRadio<String>(value: 'cash', semanticLabel: 'Cash')])))
+/// RadioGroup<String>(groupValue: method, onChanged: (value) => setState(() => method = value!), child: RawRadioGroupTraversal<String>(child: Column(children: [BrutalRadio<String>(value: 'card', semanticLabel: 'Card'), BrutalRadio<String>(value: 'cash', semanticLabel: 'Cash')])))
 /// ```
 class BrutalRadio<T> extends StatelessWidget {
   /// A radio for [value].
@@ -389,7 +389,7 @@ class _BrutalRadioState<T> extends State<_BrutalRadio<T>> {
               // detector finds only what the face paints.
               child: Listener(
                 behavior: HitTestBehavior.opaque,
-                child: TapTargetPadding(
+                child: RawTapTargetPadding(
                   child: SizedBox.square(
                     dimension: layered.minimumSize?.height ?? 24,
                     child: _Spring(
@@ -561,7 +561,7 @@ class BrutalSwitch extends StatelessWidget {
         // slides the thumb.
         final inked =
             value != (states.contains(WidgetState.pressed) && !disabled);
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: SizedBox(
             width: trackWidth,
             height: trackHeight,
@@ -980,7 +980,7 @@ class _EndIntent extends Intent {
 }
 
 /// The segments' radio group: Flutter's [RadioGroup], with a
-/// [RadioGroupKeyboardFix] round the cells. It owns a node for each segment
+/// [RawRadioGroupTraversal] round the cells. It owns a node for each segment
 /// so that Home and End can move focus to the cell they choose.
 class _SegmentGroup<T> extends StatefulWidget {
   const _SegmentGroup({
@@ -1053,7 +1053,7 @@ class _SegmentGroupState<T> extends State<_SegmentGroup<T>> {
       onChanged: (next) {
         if (next != widget.value) widget.onChanged?.call(next as T);
       },
-      child: RadioGroupKeyboardFix<T>(
+      child: RawRadioGroupTraversal<T>(
         child: Builder(
           builder: (context) => widget.layout(context, [
             for (final (i, value) in widget.values.indexed)

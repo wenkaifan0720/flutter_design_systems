@@ -4,7 +4,6 @@
 // 44 under a 48 floor the weeks stood 4 apart, each rule broken by a strip
 // of the page.
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _pump(WidgetTester tester, Brightness brightness) async {

@@ -5,7 +5,6 @@
 // reads as it did.
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _ascii = RegExp('[0-9]');

@@ -7,7 +7,6 @@ import 'dart:ui' show CheckedState;
 
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
@@ -320,7 +319,7 @@ Widget _siblingRadios({
 }) => RadioGroup<String>(
   groupValue: value,
   onChanged: (next) => change(next!),
-  child: RadioGroupKeyboardFix<String>(
+  child: RawRadioGroupTraversal<String>(
     child: Flex(
       direction: direction,
       mainAxisSize: MainAxisSize.min,
@@ -552,7 +551,7 @@ void _testRadioGroups() {
           RadioGroup<String>(
             groupValue: 'Card',
             onChanged: (next) => presses.add('radio $next'),
-            child: RadioGroupKeyboardFix<String>(
+            child: RawRadioGroupTraversal<String>(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

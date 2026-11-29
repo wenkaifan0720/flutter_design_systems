@@ -4,7 +4,6 @@
 // same height under a pointer, as they were.
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:flutter/semantics.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _pump(

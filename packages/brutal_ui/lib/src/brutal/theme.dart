@@ -906,7 +906,7 @@ class BrutalThemeData with Diagnosticable {
   ///   green lead, cobalt, hot pink and violet blocks.
   /// * `zine`: soft colours on newsprint, a coral signal and a peach lead,
   ///   sky, bubblegum and lilac blocks on a cream page; by night a warm
-  ///   near-black.
+  ///   near-black and a crimson danger, apart from the coral.
   /// * `riso`: risograph inks on a white page, a fluorescent pink signal
   ///   and a yellow lead.
   /// * `blueprint`: cool and technical, a cobalt signal, a periwinkle lead
@@ -1071,7 +1071,8 @@ class BrutalThemeData with Diagnosticable {
     disabled: Color(0xFF8E877C),
     signal: Color(0xFFFF8C6E),
     onSignal: Color(0xFF000000),
-    danger: Color(0xFFFF5A5F),
+    // A crimson, apart from the coral signal; black words on it at 6.5:1.
+    danger: Color(0xFFFF4D6D),
     onDanger: Color(0xFF000000),
     lead: Color(0xFFFFC7A8),
     blue: Color(0xFF97BBFF),

@@ -6,7 +6,6 @@
 // app's own words.
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:flutter/foundation.dart' show SynchronousFuture;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// An app's Polish, as it would give it.

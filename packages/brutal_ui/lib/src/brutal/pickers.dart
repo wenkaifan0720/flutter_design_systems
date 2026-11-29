@@ -433,7 +433,7 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
       scaler.scale(15) * 20 / 15 + 3 * w + 4,
     );
     Widget turn(IconData icon, String label, VoidCallback? onPressed) =>
-        TapTargetPadding(
+        RawTapTargetPadding(
           child: RawButton(
             onPressed: onPressed,
             semanticLabel: label,

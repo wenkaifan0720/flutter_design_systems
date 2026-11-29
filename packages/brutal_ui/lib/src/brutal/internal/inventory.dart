@@ -197,7 +197,7 @@ RawInventory _registry() => RawInventory(
         (chosen, change) => RadioGroup<int>(
           groupValue: chosen,
           onChanged: (value) => change(value!),
-          child: const RadioGroupKeyboardFix<int>(
+          child: const RawRadioGroupTraversal<int>(
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

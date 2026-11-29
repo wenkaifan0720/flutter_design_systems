@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -104,7 +103,7 @@ class _ChoicesState extends State<_Choices> {
             RadioGroup<String>(
               groupValue: _pay,
               onChanged: (v) => setState(() => _pay = v!),
-              child: RadioGroupKeyboardFix<String>(
+              child: RawRadioGroupTraversal<String>(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -365,7 +364,7 @@ Widget kitSpecimenRadio() => kitState(
   (context, chosen, change) => RadioGroup<String>(
     groupValue: chosen,
     onChanged: (value) => change(value!),
-    child: RadioGroupKeyboardFix<String>(
+    child: RawRadioGroupTraversal<String>(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

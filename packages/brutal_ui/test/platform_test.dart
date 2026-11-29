@@ -9,7 +9,6 @@ import 'package:brutal_ui/brutal_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransition;
 import 'package:material_ui/material_ui.dart'
     show MaterialApp, MaterialPageRoute, PageTransitionsTheme, ThemeData;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // Two pages on a router, as go_router lays them: the first opens the second.

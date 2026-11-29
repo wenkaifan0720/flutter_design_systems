@@ -1,6 +1,5 @@
 // The name brutal_ui 0.7.1 gives the lead block's colour, which a palette recolours: renamed_0_7_1.dart calls it
 // as before `dart fix --apply`, renamed_0_7_1.dart.expect as after.
-import 'package:flutter/widgets.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 
 void calls(BuildContext context) {

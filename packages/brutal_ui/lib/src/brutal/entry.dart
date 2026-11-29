@@ -66,7 +66,7 @@ class BrutalFieldButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: RawButton(
         onPressed: onPressed,
         semanticLabel: semanticLabel,
@@ -1945,7 +1945,7 @@ class _Tag extends StatelessWidget {
 }
 
 /// A tag's target: its face laid out [minSize] at least, as a
-/// [TapTargetPadding] stands it, so a [RawChipGroup] sees the face inside it.
+/// [RawTapTargetPadding] stands it, so a [RawChipGroup] sees the face inside it.
 /// A press in the room above or below the face goes to the point of the face
 /// straight across from it (over the cross, the cross), not to the face's
 /// centre (the tag's words, which take no press); the face's own semantics,
@@ -2005,7 +2005,7 @@ class _RenderTagTarget extends RenderTapTargetPadding {
   }
 
   // Nothing of the target merges the face's two nodes (a padded control's
-  // one node, as TapTargetPadding makes it, would read the tag's words as a
+  // one node, as RawTapTargetPadding makes it, would read the tag's words as a
   // button that removes it).
   @override
   void describeSemanticsConfiguration(SemanticsConfiguration config) {}

@@ -200,7 +200,7 @@ class BrutalButton extends StatelessWidget {
                 ],
               )
             : row;
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: ConstrainedBox(
             constraints: BoxConstraints(
               minWidth: minimum.width,
@@ -527,7 +527,7 @@ class BrutalIconButton extends StatelessWidget {
           borderWidth: plain ? 0 : null,
         );
         final side = layered.minimumSize?.height ?? theme.controlHeight;
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: SizedBox.square(
             dimension: side,
             child: AnimatedBrutalSurface(
@@ -633,11 +633,12 @@ class BrutalSplitButton extends StatelessWidget {
           toggle,
         ],
       ),
-      buttonBuilder: (context, part, states, open) {
+      buttonBuilder: (context, details) {
+        final RawSplitButtonDetails(:part, :states, :isOpen) = details;
         // The menu half stays pressed home while its menu is open.
         final now = {
           ...states,
-          if (open && part == RawSplitPart.toggle) WidgetState.pressed,
+          if (isOpen && part == RawSplitPart.toggle) WidgetState.pressed,
         };
         final layered = RawStyleOf(layers, now);
         final face = _buttonFace(
@@ -648,7 +649,7 @@ class BrutalSplitButton extends StatelessWidget {
           layers: layers,
         );
         final height = layered.minimumSize?.height ?? theme.controlHeight;
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: SizedBox(
             height: height,
             width: part == RawSplitPart.toggle ? height : null,
@@ -681,7 +682,7 @@ class BrutalSplitButton extends StatelessWidget {
                     )
                   : Center(
                       child: _Turned(
-                        open: open,
+                        open: isOpen,
                         child: CustomPaint(
                           size: const Size(12, 8),
                           painter: _TrianglePainter(face.foreground),

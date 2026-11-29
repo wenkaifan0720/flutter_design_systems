@@ -6,7 +6,6 @@
 // that holds 3:1, not a mix toward black.
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:brutal_ui/src/brutal/internal/focus_ink.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // The briefs a look's palette is checked in: navy, green, gold, purple and

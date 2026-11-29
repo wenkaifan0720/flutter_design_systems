@@ -220,17 +220,17 @@ class BrutalAppBar extends StatelessWidget implements PreferredSizeWidget {
   });
 
   /// The way out the route implies, for [leading]: a back cell on a pushed
-  /// page, a close cell in a sheet ([RoutePresentation.sheet]), nothing at
+  /// page, a close cell in a sheet ([RawRoutePresentation.sheet]), nothing at
   /// a root. Either pops the route. [key] goes on the cell.
   ///
   /// ```dart
   /// BrutalAppBar(title: 'Event', leading: BrutalAppBar.autoLeading(context))
   /// ```
   static Widget? autoLeading(BuildContext context, {Key? key}) =>
-      switch (RoutePresentation.of(context)) {
-        RoutePresentation.root => null,
-        RoutePresentation.pushed => _ExitCell(key: key, close: false),
-        RoutePresentation.sheet => _ExitCell(key: key, close: true),
+      switch (RawRoutePresentation.of(context)) {
+        RawRoutePresentation.root => null,
+        RawRoutePresentation.pushed => _ExitCell(key: key, close: false),
+        RawRoutePresentation.sheet => _ExitCell(key: key, close: true),
       };
 
   /// The screen's name.

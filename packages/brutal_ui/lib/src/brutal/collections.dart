@@ -429,8 +429,10 @@ class BrutalScrollArea extends StatelessWidget {
           ),
         );
       },
-      frameBuilder: (context, focused, area) => CustomPaint(
-        foregroundPainter: focused ? BrutalInsetFocusPainter(c.ink) : null,
+      frameBuilder: (context, states, area) => CustomPaint(
+        foregroundPainter: states.contains(WidgetState.focused)
+            ? BrutalInsetFocusPainter(c.ink)
+            : null,
         child: area,
       ),
       child: child,

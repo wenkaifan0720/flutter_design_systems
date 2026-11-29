@@ -2,7 +2,6 @@
 // its own, each holding the look's words.
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:brutal_ui/src/brutal/internal/focus_ink.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _six = ['raw', 'poster', 'zine', 'riso', 'blueprint', 'acid'];

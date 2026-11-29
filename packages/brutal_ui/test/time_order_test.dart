@@ -5,7 +5,6 @@
 // And a pager whose gap would hide one page shows that page instead.
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _pump(

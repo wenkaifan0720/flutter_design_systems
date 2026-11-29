@@ -3,7 +3,6 @@
 /// every part's page.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 
 import 'admit.dart';
