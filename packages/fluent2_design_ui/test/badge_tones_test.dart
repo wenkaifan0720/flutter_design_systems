@@ -1,7 +1,6 @@
 // Tones at night: the informative badge, the quiet neutral, stands no farther
 // from the page than the brand's and success's badges, filled or tinted; a
 // filled one's words are no stronger than theirs, and they hold 4.5:1.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:fluent2_design_ui/src/fluent2_design/components/badge/badge.dart'

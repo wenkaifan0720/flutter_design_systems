@@ -188,7 +188,7 @@ class _ArrowPainter extends CustomPainter {
 /// `semanticLabel`), so a screen reader hears "Share" once, as Material's
 /// `IconButton` says it, not "Share, Share"; [excludeFromSemantics] keeps
 /// any message from it. It is Flutter's
-/// [RawTooltip] in Fluent's bubble, with ui_core's [RawTooltipFocusFix]
+/// [RawTooltip] in Fluent's bubble, with ui_core's [RawTooltipFocusTrigger]
 /// (the keyboard's focus shows it) and [RawTooltipPlacement] (where it
 /// goes). Never put an act or the only copy of something needed inside one.
 ///
@@ -302,7 +302,7 @@ class Fluent2Tooltip extends StatelessWidget {
               ),
             ),
           ),
-          child: RawTooltipFocusFix(
+          child: RawTooltipFocusTrigger(
             child: Builder(
               builder: (context) {
                 aim?.anchor = context;

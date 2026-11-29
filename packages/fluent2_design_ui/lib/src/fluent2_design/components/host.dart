@@ -166,7 +166,7 @@ class Fluent2Host extends StatelessWidget {
           // Fluent's tap targets: ui_core's floors, 40 where a finger
           // reaches the controls (Fluent2Layout.hitTargetOf), WCAG's 24 for a
           // pointer; each control lays out at least that big
-          // (TapTargetPadding).
+          // (RawTapTargetPadding).
           child: RawTapTargetScope(
             targets: RawTapTargets(
               input: Fluent2Layout.padded(context)

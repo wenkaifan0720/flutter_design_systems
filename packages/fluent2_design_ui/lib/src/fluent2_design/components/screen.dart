@@ -139,7 +139,9 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
     if (authored != null) {
       return identical(authored, Fluent2AppBar.none) ? null : authored;
     }
-    if (RoutePresentation.of(context) == RoutePresentation.root) return null;
+    if (RawRoutePresentation.of(context) == RawRoutePresentation.root) {
+      return null;
+    }
     return const Fluent2AppBar();
   }
 
@@ -147,9 +149,9 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
     final mq = MediaQuery.of(context);
-    final register = RoutePresentation.of(context);
+    final register = RawRoutePresentation.of(context);
     final bar = _resolveBar(context);
-    if (register == RoutePresentation.sheet &&
+    if (register == RawRoutePresentation.sheet &&
         Fluent2SheetShell.around(context)) {
       return _onCard(context, bar);
     }

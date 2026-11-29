@@ -4,7 +4,6 @@
 // theme's). `flutter test --update-goldens` records them.
 import 'dart:io';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';

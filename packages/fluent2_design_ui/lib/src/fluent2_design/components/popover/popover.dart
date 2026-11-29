@@ -505,7 +505,7 @@ class _TeachButton extends StatelessWidget {
     final t = context.fluent2Theme;
     final c = t.colors;
     final radius = BorderRadius.circular(t.radiusMedium);
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       minSize: Fluent2Layout.tapFloorOf(context),
       child: Fluent2Pressable(
         onPressed: onTap,

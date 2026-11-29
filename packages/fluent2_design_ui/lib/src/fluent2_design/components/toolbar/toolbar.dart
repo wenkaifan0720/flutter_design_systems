@@ -430,7 +430,7 @@ class Fluent2ToolbarToggle<T> {
 /// share a name (such as mail filters). A chosen toggle uses the selected
 /// face and filled glyph. Tab enters the group once. Arrows choose in a
 /// single-choice group (Flutter's [RadioGroup], each toggle a `RawRadio`,
-/// with ui_core's [RadioGroupKeyboardFix] round them) and move focus among
+/// with ui_core's [RawRadioGroupTraversal] round them) and move focus among
 /// independent toggles.
 /// Space and Enter activate the focused item. Read as a radio group or a group of toggles
 /// named [semanticLabel]. It keeps to its toggles' width, and where they don't
@@ -638,7 +638,7 @@ class _ToolbarRadioGroupState<T> extends State<_ToolbarRadioGroup<T>> {
               change({value});
             }
           },
-          child: RadioGroupKeyboardFix<T>(
+          child: RawRadioGroupTraversal<T>(
             child: Builder(
               builder: (context) {
                 final registry = RadioGroup.maybeOf<T>(context);

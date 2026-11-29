@@ -1,7 +1,6 @@
 // A radio group's label is drawn over it, as its doc says, and said once,
 // as the group's name; under a form field the field draws it instead.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

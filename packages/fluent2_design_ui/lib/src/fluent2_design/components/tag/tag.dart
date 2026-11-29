@@ -516,7 +516,7 @@ class Fluent2Tag extends StatelessWidget {
         child: face(enabled ? Fluent2Press.rest : Fluent2Press.disabled),
       );
     }
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       minSize: Fluent2Layout.tapFloorOf(context),
       // The tag's target is this one; the pressable adds none of its own.
       child: Fluent2Pressable(
@@ -840,7 +840,7 @@ class Fluent2InteractionTag extends StatelessWidget {
     );
     if (dismiss == null) {
       return own(
-        TapTargetPadding(
+        RawTapTargetPadding(
           minSize: Fluent2Layout.tapFloorOf(context),
           child: primary,
         ),
@@ -947,13 +947,13 @@ class Fluent2InteractionTag extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Flexible(
-            child: TapTargetPadding(
+            child: RawTapTargetPadding(
               minSize: Fluent2Layout.tapFloorOf(context),
               alignment: AlignmentDirectional.centerEnd,
               child: primary,
             ),
           ),
-          TapTargetPadding(
+          RawTapTargetPadding(
             minSize: Fluent2Layout.tapFloorOf(context),
             alignment: AlignmentDirectional.centerStart,
             child: secondaryPart,

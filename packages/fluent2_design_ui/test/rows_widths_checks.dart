@@ -2,7 +2,6 @@
 // every gallery page and the app screens. Each prints what it names as ROWS, WIDTHS or LIST lines into the log.
 // The row check runs a file per density, so no one file sets the run's floor.
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';

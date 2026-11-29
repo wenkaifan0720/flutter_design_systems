@@ -245,8 +245,8 @@ void main() {
                 onProfile: (_) {},
                 onNotifications: (_) {},
               ),
-              child: RoutePresentationScope(
-                presentation: RoutePresentation.root,
+              child: RawRoutePresentationScope(
+                presentation: RawRoutePresentation.root,
                 child: Fluent2Scaffold(
                   topBar: Fluent2AppBar(
                     title: title,

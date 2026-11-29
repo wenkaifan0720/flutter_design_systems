@@ -662,7 +662,7 @@ class _Fluent2DatePickerState extends State<Fluent2DatePicker> {
             ),
           ),
         ),
-        child: TapTargetPadding(
+        child: RawTapTargetPadding(
           minSize: Fluent2Layout.tapFloorOf(context),
           child: Fluent2FieldButton(
             autofocus: widget.autofocus,

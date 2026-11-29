@@ -6,7 +6,6 @@
 /// the page restyles with the preset and the appearance.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:fluent2_design_ui/fluent2_design_host.dart';
 

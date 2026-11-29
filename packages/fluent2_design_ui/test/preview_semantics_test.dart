@@ -1,7 +1,6 @@
 // A Fluent2Preview's app stands in a semantics container of its own: the route
 // under it stands a modal barrier, which would hide from a screen reader the
 // heading an app places above the preview, and the page before that.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:fluent2_design_ui/fluent2_design_host.dart';

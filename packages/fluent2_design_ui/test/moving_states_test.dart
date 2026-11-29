@@ -3,7 +3,6 @@
 // keyboard's focus, on a phone and on a desk, and at each moment no shadow,
 // glow or focus ring near it is cut flat by a clip.
 import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';

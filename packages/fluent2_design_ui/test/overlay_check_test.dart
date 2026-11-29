@@ -4,7 +4,6 @@
 // list, a menu and a popover, each opened from an anchor high, in the middle
 // and low on a 390 x 844 screen; and each dialog and sheet.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 

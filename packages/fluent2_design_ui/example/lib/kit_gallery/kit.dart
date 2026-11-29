@@ -320,8 +320,8 @@ Widget kitRouterApp({
 
 /// [child] as a route of [register] draws it (a pushed page's bar, a sheet
 /// page's head), for a still that stands on no route of its own.
-Widget kitInRegister(RoutePresentation register, Widget child) =>
-    RoutePresentationScope(presentation: register, child: child);
+Widget kitInRegister(RawRoutePresentation register, Widget child) =>
+    RawRoutePresentationScope(presentation: register, child: child);
 
 /// Northwind's four root tabs, regular glyphs at rest and filled ones
 /// selected, as Fluent's navigation draws them.

@@ -1,7 +1,6 @@
 // A split button's menu and a popover low on a phone open on the side with
 // the room: above their trigger when the room under it is short of what they
 // want, rather than a sliver scrolling under it.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 

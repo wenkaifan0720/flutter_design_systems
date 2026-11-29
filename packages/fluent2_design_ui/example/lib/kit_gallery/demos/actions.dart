@@ -3,7 +3,6 @@
 library;
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 

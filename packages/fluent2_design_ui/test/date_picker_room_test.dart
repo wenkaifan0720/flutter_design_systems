@@ -1,7 +1,6 @@
 // A date field low on a phone opens its calendar where the whole month fits:
 // the calendar stands above the field rather than running off the screen's
 // foot, from a field 300 to 600 px down a 390 x 844 phone.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 

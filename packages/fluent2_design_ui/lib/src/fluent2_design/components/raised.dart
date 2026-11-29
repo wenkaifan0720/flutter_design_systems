@@ -60,8 +60,8 @@ Future<T?> showFluent2Sheet<T>(
       dampingRatio: Fluent2Motion.springDamping,
       stiffness: Fluent2Motion.springGentle,
       builder: (inner, sheet) => themes.wrap(
-        RoutePresentationScope(
-          presentation: RoutePresentation.sheet,
+        RawRoutePresentationScope(
+          presentation: RawRoutePresentation.sheet,
           child: builder(inner, sheet.close),
         ),
       ),
@@ -215,8 +215,8 @@ Future<T?> showFluent2BottomSheet<T>(
           maxHeight: Fluent2Sheet.maxHeight(context),
           child: PrimaryScrollController(
             controller: details.scrollController,
-            child: RoutePresentationScope(
-              presentation: RoutePresentation.sheet,
+            child: RawRoutePresentationScope(
+              presentation: RawRoutePresentation.sheet,
               child: builder(sheetContext),
             ),
           ),

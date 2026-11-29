@@ -3,7 +3,6 @@
 // frame shows the keys elsewhere before they move.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'gallery_support.dart' show loadFluent2TestFonts;

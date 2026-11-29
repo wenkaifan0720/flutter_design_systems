@@ -1,3 +1,33 @@
+## 0.11.0
+
+- Needs ui_core 0.9.0 (and ui_core_test 0.7.0 in tests), the release that fixes ui_core's API for 1.0.
+- **One import draws an app.** The main library re-exports `package:flutter/widgets.dart`, as material_ui and
+  cupertino_ui do: `Widget`, `StatelessWidget`, `SizedBox` and the rest of Flutter's widgets layer come with
+  `package:fluent2_design_ui/fluent2_design_ui.dart`. A file that imports both may drop its widgets import
+  (`dart fix --apply` does: `unnecessary_import`).
+- **The host and parts libraries follow semver** with the main library, as ui_core's `host.dart` and
+  `inventory.dart` do from 0.9.0: `fluent2_design_host.dart` and `fluent2_design_parts.dart` no longer say they
+  may change in any version. Until 1.0.0 a minor release may break any of the three, and says how to move. Both export
+  what they did in 0.10.0.
+- **Breaking:** the behaviours Fluent 2 passes on from ui_core take their 0.9.0 names: `RawRadioGroupTraversal`
+  (was `RadioGroupKeyboardFix`), `RawTooltipFocusTrigger` (`RawTooltipFocusFix`), `RawTapTargetPadding`
+  (`TapTargetPadding`), and in the host library `RawRoutePresentation` and `RawRoutePresentationScope`
+  (`RoutePresentation`, `RoutePresentationScope`), which the main library now carries too. `RawForm.onSubmit` is
+  `onSubmitted` and `RawFocusShown.focused` is `onFocusChange`; `Fluent2Form.onSubmit` keeps its name. ui_core
+  0.9.0's CHANGELOG lists its other changes.
+- A select or a date picker in a labelled `Fluent2FormField` is heard once: one whose `semanticLabel` says the
+  field's label is no longer read as "Format, Format". A required one still says it is required.
+
+### Moving from 0.10
+
+1. Raise the constraint to `fluent2_design_ui: ^0.11.0` and run `dart fix --apply`. It renames the five classes,
+   `onSubmit` and `focused` above in every file that imports Fluent 2's main, parts or host library, and drops an
+   import the main library now covers. It leaves a name in a `show` or `hide` list, in a `const` creation or an
+   `is` test, in Markdown and in comments: rename those by hand, where `dart analyze` names each.
+2. Code that builds on ui_core's own parts takes ui_core 0.9.0's hand edits (its CHANGELOG, "Moving from 0.8"): a
+   split button's `buttonBuilder` and a scroll area's `frameBuilder` read their details and states, a tree
+   controller's `setExpanded` is `expand` and `collapse`, a chart table names its `xHeader`.
+
 ## 0.10.0
 
 - **A Windows 11 flavour**: `Fluent2Flavor.windows` draws WinUI 3's Fluent in place of the web's: `Fluent2Host(flavor: Fluent2Flavor.windows)`, `Fluent2ThemeData.preset(id, brightness, flavor:)`, `copyWith(flavor:)` and `Fluent2ThemeData.from(flavor:)`; `Fluent2Flavor.adaptivePlatformFlavor` picks it on Windows. The web flavour stays the default and draws as 0.9.1 did. On Windows: Mica's fallback ground (a clear ground lets a window plugin's Mica show), layers and cards on WinUI's fills in its card stroke, Segoe UI Variable by name (`Fluent2Typeface.windows`, Selawik behind it), controls 32 tall in WinUI's elevation strokes, corners 4 in the page and 8 over it (`Fluent2ThemeData.windowsShapeScheme`), menus and flyouts on acrylic (rows clear at rest, the glyph column kept), a chosen list row with ListView's accent pill at its start, WinUI's toggle switch, check box, radio button, slider, text box, accent button, navigation pane pill, InfoBar, TeachingTip and content dialog, at WinUI's durations (83, 167 and 250 ms). A theme's own typeface, corners, density and styles still apply on top.

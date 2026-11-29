@@ -12,7 +12,7 @@ import 'package:fluent2_design_ui/fluent2_design_host.dart';
 
 const _width = 390.0;
 
-Widget _screen(RoutePresentation presentation, TextDirection direction) {
+Widget _screen(RawRoutePresentation presentation, TextDirection direction) {
   final theme = Fluent2ThemeData.preset('lapis', Brightness.light);
   return MaterialApp(
     debugShowCheckedModeBanner: false,
@@ -28,7 +28,7 @@ Widget _screen(RoutePresentation presentation, TextDirection direction) {
           onProfile: (_) {},
           onNotifications: (_) {},
         ),
-        child: RoutePresentationScope(
+        child: RawRoutePresentationScope(
           presentation: presentation,
           child: Fluent2Scaffold(
             topBar: Fluent2AppBar(
@@ -89,8 +89,8 @@ void main() {
 
   for (final platform in [TargetPlatform.android, TargetPlatform.macOS]) {
     for (final presentation in [
-      RoutePresentation.root,
-      RoutePresentation.pushed,
+      RawRoutePresentation.root,
+      RawRoutePresentation.pushed,
     ]) {
       for (final direction in TextDirection.values) {
         testWidgets('${platform.name}, ${presentation.name}, '
@@ -117,7 +117,7 @@ void main() {
             // The start: the avatar's face on a root, the back glyph on a
             // pushed page.
             final Rect first;
-            if (presentation == RoutePresentation.root) {
+            if (presentation == RawRoutePresentation.root) {
               final avatar = find.descendant(
                 of: bar,
                 matching: find.byType(Fluent2Avatar),
@@ -151,7 +151,7 @@ void main() {
             final last = t.getRect(
               find
                   .descendant(
-                    of: presentation == RoutePresentation.root
+                    of: presentation == RawRoutePresentation.root
                         ? find.byType(Fluent2Bell)
                         : find.byWidgetPredicate(
                             (w) =>
@@ -188,7 +188,7 @@ void main() {
             }
 
             // The bell's count rides its face, inside the screen.
-            if (presentation == RoutePresentation.root) {
+            if (presentation == RawRoutePresentation.root) {
               final count = t.getRect(find.text('3'));
               expect(count.left, greaterThanOrEqualTo(0));
               expect(count.right, lessThanOrEqualTo(_width - 2));

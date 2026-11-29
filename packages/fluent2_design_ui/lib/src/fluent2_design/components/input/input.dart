@@ -855,7 +855,7 @@ class Fluent2SearchEntry extends StatelessWidget {
     final own = Fluent2Localizations.of(context);
     final hint =
         hintText ?? RawWidgetsLocalizations.of(context).searchFieldLabel;
-    final entry = TapTargetPadding(
+    final entry = RawTapTargetPadding(
       minSize: Fluent2Layout.tapFloorOf(context),
       child: Fluent2Pressable(
         onPressed: onPressed,

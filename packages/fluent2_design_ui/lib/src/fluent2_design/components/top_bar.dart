@@ -147,7 +147,7 @@ class _BackLabel extends InheritedWidget {
 }
 
 /// The head of a page, in the register its route earns
-/// (`RoutePresentation.of`):
+/// (`RawRoutePresentation.of`):
 ///
 /// - a tab's root: on a phone, the account's avatar at the start (it opens
 ///   the profile), the page's [title] in subtitle1 with its [caption] over
@@ -219,10 +219,10 @@ class Fluent2AppBar extends StatelessWidget {
   /// close on a sheet or a cover (the way back on a sheet that closes back,
   /// [Fluent2SheetPage.back]); nothing on a root.
   static Widget? autoLeading(BuildContext context, {Key? key, String? label}) {
-    final register = RoutePresentation.of(context);
-    if (register == RoutePresentation.root) return null;
+    final register = RawRoutePresentation.of(context);
+    if (register == RawRoutePresentation.root) return null;
     final close =
-        register == RoutePresentation.sheet &&
+        register == RawRoutePresentation.sheet &&
         !Fluent2SheetPage.closesBack(context);
     return Fluent2Back(
       key: key,
@@ -240,10 +240,10 @@ class Fluent2AppBar extends StatelessWidget {
     );
     final t = context.fluent2Theme;
     final wide = Fluent2Layout.isWide(context);
-    final register = RoutePresentation.of(context);
+    final register = RawRoutePresentation.of(context);
     final account = Fluent2AccountScope.maybeOf(context);
 
-    if (register == RoutePresentation.sheet &&
+    if (register == RawRoutePresentation.sheet &&
         Fluent2SheetShell.around(context)) {
       final exit = leading ?? autoLeading(context);
       final back = Fluent2SheetPage.closesBack(context);
@@ -297,7 +297,7 @@ class Fluent2AppBar extends StatelessWidget {
       style: style,
     );
 
-    final root = register == RoutePresentation.root;
+    final root = register == RawRoutePresentation.root;
     final lead = root ? null : (leading ?? autoLeading(context));
 
     if (wide) {

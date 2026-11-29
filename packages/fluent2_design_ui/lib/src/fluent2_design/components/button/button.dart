@@ -979,7 +979,7 @@ class Fluent2Button extends StatelessWidget {
     final m = look.metrics;
     return fluent2OwnWidth(
       context,
-      TapTargetPadding(
+      RawTapTargetPadding(
         minSize: Fluent2Layout.tapFloorOf(context),
         child: Fluent2Pressable(
           focusNode: focusNode,
@@ -1172,7 +1172,7 @@ class Fluent2IconButton extends StatelessWidget {
     final on = selected ?? false;
     return fluent2OwnWidth(
       context,
-      TapTargetPadding(
+      RawTapTargetPadding(
         minSize: Fluent2Layout.tapFloorOf(context),
         child: Fluent2Pressable(
           focusNode: focusNode,
@@ -1347,7 +1347,7 @@ class Fluent2ToggleButton extends StatelessWidget {
     final change = onChanged;
     return fluent2OwnWidth(
       context,
-      TapTargetPadding(
+      RawTapTargetPadding(
         minSize: Fluent2Layout.tapFloorOf(context),
         child: Fluent2Pressable(
           focusNode: focusNode,
@@ -1666,7 +1666,7 @@ class Fluent2MenuButton extends StatelessWidget {
     final m = look.metrics;
     return fluent2OwnWidth(
       context,
-      TapTargetPadding(
+      RawTapTargetPadding(
         minSize: Fluent2Layout.tapFloorOf(context),
         child: Fluent2Pressable(
           focusNode: focusNode,
@@ -2015,8 +2015,9 @@ class Fluent2SplitButton extends StatelessWidget {
           for (final a in actions)
             RawSplitAction(label: a.label, onPressed: a.onPressed, data: a),
         ],
-        buttonBuilder: (context, part, states, open) =>
-            part == RawSplitPart.main ? main(states) : toggle(states, open),
+        buttonBuilder: (context, details) => details.part == RawSplitPart.main
+            ? main(details.states)
+            : toggle(details.states, details.isOpen),
         layoutBuilder: (context, main, toggle) => Row(
           mainAxisSize: MainAxisSize.min,
           children: [

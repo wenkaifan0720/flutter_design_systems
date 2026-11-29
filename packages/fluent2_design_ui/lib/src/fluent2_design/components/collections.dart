@@ -389,11 +389,11 @@ class Fluent2ScrollArea extends StatelessWidget {
           ),
         ),
       ),
-      frameBuilder: (context, focused, area) => Stack(
+      frameBuilder: (context, states, area) => Stack(
         fit: StackFit.passthrough,
         children: [
           area,
-          if (focused)
+          if (states.contains(WidgetState.focused))
             const Positioned.fill(
               child: IgnorePointer(child: Fluent2FocusRing()),
             ),

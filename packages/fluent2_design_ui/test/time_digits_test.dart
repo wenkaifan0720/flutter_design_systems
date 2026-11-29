@@ -3,7 +3,6 @@
 // field and list say ٩:٣٠ م (٢١:٣٠ on the 24-hour clock) and
 // showFluent2TimePicker's wheels ٢١ and ٠٥; Persian writes ۹:۳۰ and ۰۵.
 // English keeps 9:30 PM, 21:30, 21 and 05.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 

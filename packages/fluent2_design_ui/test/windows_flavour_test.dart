@@ -2,7 +2,6 @@
 // metric its resource, the web flavour stays 0.9.1's, the flavour moves only
 // what is its own, and the accent holds its contrast on every palette.
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:fluent2_design_ui/src/fluent2_design/internal/windows.dart';

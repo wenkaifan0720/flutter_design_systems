@@ -751,7 +751,7 @@ class _Tab extends StatelessWidget {
     final strong = large ? t.subtitle2 : t.body1Strong;
     // ui_core's bar presses the tab, moves the keys and names it to a screen
     // reader; the face paints its states and Fluent's focus ring.
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       minSize: Fluent2Layout.tapFloorOf(context),
       child: Fluent2KeyRing(
         focused: states.contains(WidgetState.focused),

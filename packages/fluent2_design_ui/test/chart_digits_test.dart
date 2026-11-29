@@ -2,7 +2,6 @@
 // digits: in Arabic a bar's value, a line chart's value axis and what a
 // screen reader hears of each chart, in Arabic-Indic digits.
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 

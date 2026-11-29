@@ -100,7 +100,7 @@ class Fluent2Radio<T> extends StatelessWidget {
     final scope = _RadioScope.of(context);
     final chosen = scope.chosen;
     return MergeSemantics(
-      child: TapTargetPadding(
+      child: RawTapTargetPadding(
         minSize: Fluent2Layout.tapFloorOf(context),
         // On the start keyline by its drawn face, the target growing
         // toward the end.
@@ -351,7 +351,7 @@ class Fluent2Radio<T> extends StatelessWidget {
 /// A group of [Fluent2Radio] options with one selected [value].
 ///
 /// The group is Flutter's [RadioGroup], each option a `RawRadio`, with
-/// ui_core's [RadioGroupKeyboardFix] round them. Tab enters on the selected
+/// ui_core's [RawRadioGroupTraversal] round them. Tab enters on the selected
 /// radio if it is enabled, or the first enabled radio in reading order.
 /// Arrow keys move focus and selection together, skipping disabled options
 /// and wrapping at either end, Left and Right swapped right to left. The group uses
@@ -436,7 +436,7 @@ class _Fluent2RadioGroupState<T> extends State<Fluent2RadioGroup<T>> {
           if (change == null || value == null || value == widget.value) return;
           change(value);
         },
-        child: RadioGroupKeyboardFix<T>(
+        child: RawRadioGroupTraversal<T>(
           child: switch (layout) {
             Fluent2RadioLayout.vertical => Column(
               mainAxisSize: MainAxisSize.min,

@@ -5,7 +5,6 @@
 // theme's fontFamilyFallback reaches every step of the type ramp (a typeface of the app's own too), the host's default
 // words and a part's words.
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 

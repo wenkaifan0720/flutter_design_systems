@@ -324,7 +324,7 @@ class _Crumb extends StatelessWidget {
         child: face(t.textSecondary, t.colors.transparentBackground),
       );
     }
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       minSize: Fluent2Layout.tapFloorOf(context),
       child: Fluent2Pressable(
         onPressed: item.onPressed,

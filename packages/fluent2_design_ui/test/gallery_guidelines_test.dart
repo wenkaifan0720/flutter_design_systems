@@ -10,7 +10,6 @@
 // Contrast reads drawn pixels, which hang on the rasterizer as a golden does: it is tagged `goldens` (run on macOS,
 // left out of `flutter test --exclude-tags goldens` elsewhere); the targets read only semantics and run everywhere.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'gallery_support.dart';

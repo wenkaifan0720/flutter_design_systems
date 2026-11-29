@@ -1,6 +1,5 @@
 // The parts the behaviour law (behaviour_law.dart) runs over, shared by its two files: behaviour_test.dart takes every
 // other part from the first, behaviour_more_test.dart the rest, so neither sets the run's floor.
-import 'package:material_ui/material_ui.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 import 'behaviour_law.dart';

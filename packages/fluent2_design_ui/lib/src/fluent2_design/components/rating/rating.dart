@@ -245,7 +245,7 @@ class Fluent2Rating extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       widthFactor: 1,
       heightFactor: 1,
-      child: TapTargetPadding(
+      child: RawTapTargetPadding(
         minSize: Fluent2Layout.tapFloorOf(context),
         alignment: AlignmentDirectional.centerStart,
         child: rating,

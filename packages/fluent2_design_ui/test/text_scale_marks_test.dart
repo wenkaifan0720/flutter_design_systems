@@ -3,7 +3,6 @@
 // an avatar in a row's register and its initials, and a row's glyph are
 // larger than at 100%; a portrait keeps its size.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 

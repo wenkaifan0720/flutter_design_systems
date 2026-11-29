@@ -5,7 +5,6 @@
 /// a pushed page's footer band with its acts.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 import '../kit.dart';
@@ -145,7 +144,7 @@ Widget kitSpecimenScreenHome() => Stack(
 /// secondary: the band is the page's surface over a hairline, as Fluent
 /// draws no page footer of its own.
 Widget kitSpecimenScreenFooter() => kitInRegister(
-  RoutePresentation.pushed,
+  RawRoutePresentation.pushed,
   Fluent2Scaffold(
     topBar: Fluent2AppBar(
       title: kitW('Design review'),
@@ -233,7 +232,7 @@ Widget kitSpecimenTopBarCommands() => _onGutter(
 );
 
 Widget kitSpecimenTopBarPushed() => kitInRegister(
-  RoutePresentation.pushed,
+  RawRoutePresentation.pushed,
   _onGutter(
     Fluent2AppBar(
       title: kitW('Launch plan.docx'),
@@ -252,7 +251,7 @@ Widget kitSpecimenTopBarPushed() => kitInRegister(
 /// A sheet page's bar on its card: the head, the title and the close the
 /// route derives, under the handle on a phone.
 Widget kitSpecimenTopBarSheet() => kitInRegister(
-  RoutePresentation.sheet,
+  RawRoutePresentation.sheet,
   Fluent2SheetCard(
     child: Builder(
       builder: (context) => Padding(

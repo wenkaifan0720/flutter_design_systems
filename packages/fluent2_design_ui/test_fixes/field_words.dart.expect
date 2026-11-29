@@ -1,6 +1,5 @@
 // The names fluent2_design_ui 0.5.0 renames: field_words.dart calls them as before `dart fix --apply`,
 // field_words.dart.expect as after.
-import 'package:flutter/widgets.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 void calls(BuildContext context) {

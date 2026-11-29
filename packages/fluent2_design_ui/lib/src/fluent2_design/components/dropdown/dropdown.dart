@@ -394,7 +394,7 @@ class _Fluent2SelectState<T> extends State<Fluent2Select<T>> {
             ),
           ),
         ),
-        child: TapTargetPadding(
+        child: RawTapTargetPadding(
           minSize: Fluent2Layout.tapFloorOf(context),
           child: Fluent2FieldButton(
             autofocus: widget.autofocus,

@@ -303,7 +303,7 @@ abstract final class Fluent2Layout {
   /// every platform: the height of a row a finger or a pointer picks, and
   /// the least side of a control a finger reaches. Under a pointer a row
   /// keeps the finger's 40, as Material's desktop density keeps its rows. A
-  /// control's own target is ui_core's `TapTargetPadding`, at the floors
+  /// control's own target is ui_core's `RawTapTargetPadding`, at the floors
   /// `Fluent2Host` declares.
   static double hitTargetOf(BuildContext context) =>
       RawTapTargets.of(context).floorFor(RawInput.touch).height;

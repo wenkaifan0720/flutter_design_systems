@@ -479,8 +479,8 @@ class Fluent2Sheet extends StatelessWidget {
     final navigator = Fluent2Host.navigatorOf(context);
     final themes = InheritedTheme.capture(from: context, to: navigator.context);
     final most = maxHeight(context);
-    Widget shell(BuildContext sheetContext) => RoutePresentationScope(
-      presentation: RoutePresentation.sheet,
+    Widget shell(BuildContext sheetContext) => RawRoutePresentationScope(
+      presentation: RawRoutePresentation.sheet,
       child: Fluent2SheetShell(
         title: title,
         close: close,
@@ -554,8 +554,8 @@ class Fluent2Sheet extends StatelessWidget {
     final t = context.fluent2Theme;
     final most = maxHeight(context);
     Widget card(BuildContext sheetContext, _SheetPlace? place) =>
-        RoutePresentationScope(
-          presentation: RoutePresentation.sheet,
+        RawRoutePresentationScope(
+          presentation: RawRoutePresentation.sheet,
           child: _PageSheetCard(place: place, child: builder(sheetContext)),
         );
     if (Fluent2Layout.isWide(context)) {

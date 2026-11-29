@@ -470,7 +470,7 @@ class Fluent2PressFace extends StatelessWidget {
     if (!padded || !Fluent2Layout.padded(context)) return ringed;
     // Centred, or a joined face against its partner (a split button's
     // halves, a tag's two parts): the target grows away from the join.
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       minSize: Fluent2Layout.tapFloorOf(context),
       alignment: faceAlignment,
       child: ringed,

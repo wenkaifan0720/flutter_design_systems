@@ -6,6 +6,8 @@ import '../../icons.dart';
 import '../../internal/measure.dart';
 import '../../localizations.dart';
 import '../../theme.dart';
+import '../date/date_picker.dart' show Fluent2DatePicker;
+import '../dropdown/dropdown.dart' show Fluent2Select;
 import '../input/field_core.dart';
 import '../pressable/pressable.dart';
 
@@ -385,7 +387,8 @@ class _Validation extends StatelessWidget {
 /// (a spin button's steppers round its entry, a radio group, a segmented
 /// control, toolbar toggles, tags) is named by the label as a group, each
 /// control keeping its own node a screen reader's tap reaches; the label is
-/// read once ([mergeSemantics]).
+/// read once ([mergeSemantics]), a select or a date picker whose
+/// `semanticLabel` is the label's words too.
 ///
 /// ```dart
 /// Fluent2FormField(labelText: 'Email', required: true, helperText: 'We send the invite here.', child: Fluent2TextField(value: email, onChanged: (v) => setState(() => email = v)))
@@ -440,6 +443,27 @@ class Fluent2FormField extends StatelessWidget {
   /// several keep their own (the shared [RawInputDecorator]).
   final bool? mergeSemantics;
 
+  // The name a select or a date picker gives its own node, seen through the
+  // wrappers a form puts round a control.
+  static String? _ownName(Widget w) => switch (w) {
+    Fluent2Select(:final semanticLabel) ||
+    Fluent2DatePicker(:final semanticLabel) => semanticLabel,
+    Align(:final child?) ||
+    Padding(:final child?) ||
+    SizedBox(:final child?) ||
+    ConstrainedBox(:final child?) => _ownName(child),
+    _ => null,
+  };
+
+  // A control whose button already says the label's words: the field draws
+  // the label but does not say it, so it is read once, not "Format, Format".
+  bool get _labelSaid {
+    final own = _ownName(child)?.trim().toLowerCase();
+    return own != null &&
+        own.isNotEmpty &&
+        own == labelText?.trim().toLowerCase();
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
@@ -483,7 +507,7 @@ class Fluent2FormField extends StatelessWidget {
     final help = [if (message != null && !error) message, ?helperText];
     return RawInputDecorator(
       mergeSemantics: mergeSemantics,
-      labelText: words,
+      labelText: _labelSaid ? null : words,
       helperText: help.isEmpty ? null : help.join(' '),
       errorText: error ? message : null,
       required: required,

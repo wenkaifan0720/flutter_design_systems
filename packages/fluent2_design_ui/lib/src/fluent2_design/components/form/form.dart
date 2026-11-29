@@ -51,7 +51,7 @@ class Fluent2Form extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawForm(
-    onSubmit: onSubmit,
+    onSubmitted: onSubmit,
     child: Fluent2FormColumn(child: child),
   );
 

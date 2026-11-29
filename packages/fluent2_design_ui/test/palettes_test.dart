@@ -3,7 +3,6 @@
 // as it reads and its ground.
 // flint has no hue to mark a choice, so its brand inks (a chosen page's, a link's) read stronger than the neutral
 // inks a page not chosen stands in.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
