@@ -174,7 +174,7 @@ class _GroupKey extends StatelessWidget {
         final glyph = item.icon == null
             ? null
             : Icon(item.icon, size: layered.iconSize ?? 20);
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: AnimatedGlossSurface(
             face: face,
             child: SizedBox(
@@ -522,7 +522,8 @@ class GlossSplitButton extends StatelessWidget {
             toggle,
           ],
         ),
-        buttonBuilder: (context, part, states, open) {
+        buttonBuilder: (context, details) {
+          final RawSplitButtonDetails(:part, :states, isOpen: open) = details;
           final layered = RawStyleOf([style, theme.splitButtonStyle], states);
           final disabled = states.contains(WidgetState.disabled);
           final main = part == RawSplitPart.main;
@@ -599,7 +600,7 @@ class GlossSplitButton extends StatelessWidget {
             padding: EdgeInsetsDirectional.only(
               start: main ? 0 : GlossMetrics.seam,
             ),
-            child: TapTargetPadding(
+            child: RawTapTargetPadding(
               child: AnimatedGlossSurface(
                 face: face.copyWith(corners: shape),
                 child: SizedBox(height: height, child: child),
@@ -697,7 +698,7 @@ class GlossLink extends StatelessWidget {
           Directionality.of(context),
         );
         // The reflected light lies on the surface beneath the letters.
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: GlossGlazeHighlight(
             focused: states.contains(WidgetState.focused),
             hovered: states.contains(WidgetState.hovered),

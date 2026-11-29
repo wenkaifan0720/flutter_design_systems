@@ -1,3 +1,37 @@
+## 0.8.0
+
+- Needs ui_core 0.9.0 (and ui_core_test 0.7.0 in tests), the release that fixes ui_core's API for 1.0.
+- **One import draws an app.** The main library re-exports `package:flutter/widgets.dart`, as material_ui and
+  cupertino_ui do: `Widget`, `StatelessWidget`, `SizedBox` and the rest of Flutter's widgets layer come with
+  `package:gloss_ui/gloss_ui.dart`. A file that imports both may drop its widgets import (`dart fix --apply` does:
+  `unnecessary_import`).
+- **The host and parts libraries follow semver** with the main library, as ui_core's `host.dart` and
+  `inventory.dart` do from 0.9.0: `gloss_host.dart` and `gloss_parts.dart` no longer say they may change in any
+  version. Until 1.0.0 a minor release may break any of the three, and says how to move. Both export what they did in
+  0.7.1.
+- **Breaking:** the behaviours Gloss passes on from ui_core take their 0.9.0 names: `RawRadioGroupTraversal` (was
+  `RadioGroupKeyboardFix`), `RawTooltipFocusTrigger` (`RawTooltipFocusFix`), `RawTapTargetPadding`
+  (`TapTargetPadding`), and in the host library `RawRoutePresentation` and `RawRoutePresentationScope`
+  (`RoutePresentation`, `RoutePresentationScope`), which the main library now carries too. `RawForm.onSubmit` is
+  `onSubmitted` and `RawFocusShown.focused` is `onFocusChange`; `GlossForm`, which is `RawForm`, takes
+  `onSubmitted` too. ui_core 0.9.0's CHANGELOG lists its other changes.
+- A list row keeps its start keyline at every text size. From 150% up, where a row's end part (a tag, a switch) no
+  longer fits beside its words, it takes a line of its own under the words, at the row's end, and the leading glyph and
+  the title hold their start edge, as a Material `ListTile`'s do, in both directions; they slid toward the row's end.
+- A swiped row stops at its well's wall: `GlossSwipeRow` cuts the row and the strip it uncovers where the well's 2 px
+  wall begins, so a row's words never cover the rim mid-swipe or open; a press's shade on the row stops there too.
+
+### Moving from 0.7
+
+1. Raise the constraint to `gloss_ui: ^0.8.0` and run `dart fix --apply`. It renames the five classes, `onSubmit`
+   and `focused` above in every file that imports Gloss's main, parts or host library, and drops an import the main
+   library now covers. It leaves a name in a `show` or `hide` list, in a `const` creation or an `is` test, in
+   Markdown and in comments: rename those by hand, where `dart analyze` names each. It leaves
+   `GlossForm(onSubmit:)` too (a parameter passed through a typedef): write `GlossForm(onSubmitted:)`.
+2. Code that builds on ui_core's own parts takes ui_core 0.9.0's hand edits (its CHANGELOG, "Moving from 0.8"): a
+   split button's `buttonBuilder` and a scroll area's `frameBuilder` read their details and states, a tree
+   controller's `setExpanded` is `expand` and `collapse`, a chart table names its `xHeader`.
+
 ## 0.7.1
 
 - A row's action, swiped open, is a Gloss key: the danger key's ruby gel (jade for one that keeps), its glaze, its rim and its lens, raised in the strip the row uncovers. It stands 4 px in from the strip's edges with its corners concentric with the well's, as a row's plate does, so in a well's first and last row it follows the well's corners; its shadow falls below it. It was a flat, square block with a dark rim, filling the strip. Its words fade in as the strip opens, never cut at its sides. The row's words still slide under the well's edge.

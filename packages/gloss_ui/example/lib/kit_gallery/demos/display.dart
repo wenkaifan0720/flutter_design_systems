@@ -2,7 +2,6 @@
 /// faces, ruby badges, tags, media, skeletons and the gauge.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

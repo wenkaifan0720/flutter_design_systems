@@ -4,7 +4,6 @@
 /// and a gel thumb in its troughs carry it.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

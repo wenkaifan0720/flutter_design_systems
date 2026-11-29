@@ -2,7 +2,6 @@
 // bottom bar's last cell, under the name on the rail, a worded key on the
 // sidebar), a pushed page's way out is a back glyph and a sheet's a close,
 // and the states and the plain field do what they say.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_host.dart';
 import 'package:gloss_ui/gloss_ui.dart';

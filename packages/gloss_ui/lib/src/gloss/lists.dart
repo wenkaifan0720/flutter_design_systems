@@ -5,6 +5,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -427,16 +428,11 @@ class GlossListTile extends StatelessWidget {
                 ];
                 if (largeText && trailing != null) {
                   // Measure the actual words and control before deciding
-                  // whether the control needs its own line.
-                  return OverflowBar(
-                    alignment: MainAxisAlignment.spaceBetween,
-                    spacing: GlossSpacing.medium,
-                    overflowSpacing: GlossSpacing.small,
-                    overflowAlignment: OverflowBarAlignment.end,
-                    children: [
-                      heading,
-                      Row(mainAxisSize: MainAxisSize.min, children: end),
-                    ],
+                  // whether the control needs its own line; the words keep
+                  // the row's start either way.
+                  return _WordsAndEnd(
+                    words: heading,
+                    end: Row(mainAxisSize: MainAxisSize.min, children: end),
                   );
                 }
                 return Row(
@@ -501,6 +497,164 @@ class GlossListTile extends StatelessWidget {
         ),
       );
   }
+}
+
+// A row's words and the part at its end, at a large text size: side by side
+// when both fit, the words at the row's start and the end part at its end,
+// centred on each other; else the end part takes a line of its own under the
+// words, at the row's end. The words keep the row's start edge either way, as
+// a Material ListTile's leading and title do (an OverflowBar aligns all its
+// children one way once it stacks, which slid the glyph and title to the end).
+class _WordsAndEnd extends MultiChildRenderObjectWidget {
+  _WordsAndEnd({required Widget words, required Widget end})
+    : super(children: [words, end]);
+
+  @override
+  _RenderWordsAndEnd createRenderObject(BuildContext context) =>
+      _RenderWordsAndEnd(Directionality.of(context));
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderWordsAndEnd renderObject,
+  ) {
+    renderObject.textDirection = Directionality.of(context);
+  }
+}
+
+class _WordsAndEndData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderWordsAndEnd extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _WordsAndEndData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _WordsAndEndData> {
+  _RenderWordsAndEnd(this._textDirection);
+
+  // Between the words and the end part side by side, and between the lines
+  // when it stands under them.
+  static const double _gap = GlossSpacing.medium;
+  static const double _lineGap = GlossSpacing.small;
+
+  TextDirection get textDirection => _textDirection;
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (value == _textDirection) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  RenderBox get _words => firstChild!;
+  RenderBox get _end => lastChild!;
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _WordsAndEndData) {
+      child.parentData = _WordsAndEndData();
+    }
+  }
+
+  bool _sideBySide(double words, double end, double width) =>
+      words + _gap + end <= width;
+
+  @override
+  double computeMinIntrinsicWidth(double height) => math.max(
+    _words.getMinIntrinsicWidth(double.infinity),
+    _end.getMinIntrinsicWidth(double.infinity),
+  );
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _words.getMaxIntrinsicWidth(double.infinity) +
+      _gap +
+      _end.getMaxIntrinsicWidth(double.infinity);
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _height(width, (child, w) => child.getMinIntrinsicHeight(w));
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _height(width, (child, w) => child.getMaxIntrinsicHeight(w));
+
+  double _height(double width, double Function(RenderBox, double) of) {
+    if (_sideBySide(
+      _words.getMaxIntrinsicWidth(double.infinity),
+      _end.getMaxIntrinsicWidth(double.infinity),
+      width,
+    )) {
+      return math.max(of(_words, width), of(_end, width));
+    }
+    return of(_words, width) + _lineGap + of(_end, width);
+  }
+
+  ({Size size, Offset words, Offset end}) _place(
+    BoxConstraints constraints,
+    ChildLayouter layoutChild,
+  ) {
+    final loose = constraints.loosen();
+    final words = layoutChild(_words, loose);
+    final end = layoutChild(_end, loose);
+    final rtl = textDirection == TextDirection.rtl;
+    final width = constraints.hasBoundedWidth
+        ? constraints.maxWidth
+        : words.width + _gap + end.width;
+    final together = _sideBySide(words.width, end.width, width);
+    final height = together
+        ? math.max(words.height, end.height)
+        : words.height + _lineGap + end.height;
+    final size = constraints.constrain(Size(width, height));
+    return (
+      size: size,
+      words: Offset(
+        rtl ? size.width - words.width : 0,
+        together ? (height - words.height) / 2 : 0,
+      ),
+      end: Offset(
+        rtl ? 0 : size.width - end.width,
+        together ? (height - end.height) / 2 : words.height + _lineGap,
+      ),
+    );
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _place(constraints, ChildLayoutHelper.dryLayoutChild).size;
+
+  @override
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) {
+    final placed = _place(constraints, ChildLayoutHelper.dryLayoutChild);
+    final loose = constraints.loosen();
+    var highest = BaselineOffset.noBaseline;
+    for (final (child, at) in [(_words, placed.words), (_end, placed.end)]) {
+      highest = highest.minOf(
+        BaselineOffset(child.getDryBaseline(loose, baseline)) + at.dy,
+      );
+    }
+    return highest.offset;
+  }
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) =>
+      defaultComputeDistanceToHighestActualBaseline(baseline);
+
+  @override
+  void performLayout() {
+    final placed = _place(constraints, ChildLayoutHelper.layoutChild);
+    size = placed.size;
+    (_words.parentData! as _WordsAndEndData).offset = placed.words;
+    (_end.parentData! as _WordsAndEndData).offset = placed.end;
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
 }
 
 class _RowPainter extends CustomPainter {

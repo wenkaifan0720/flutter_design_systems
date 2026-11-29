@@ -172,7 +172,7 @@ class _CrumbLink extends StatelessWidget {
             layered.foreground ??
             (pressed ? Color.lerp(c.jadeInk, c.ink, 0.45)! : c.jadeInk);
         final clear = c.page.withValues(alpha: 0);
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: AnimatedGlossSurface(
             face: GlossFace(
               top: clear,
@@ -332,7 +332,7 @@ class GlossPagination extends StatelessWidget {
         if (current && layered.fill != null) face = face.glazed(layered.fill!);
         // A page's tap is the trough's whole height (a control's); its plate
         // stands inset 4 in it.
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: SizedBox(
             height: theme.controlHeight,
             child: Padding(
@@ -737,7 +737,7 @@ class GlossPageDots extends StatelessWidget {
                   semanticLabel: words.positionLabel(i + 1, pageCount),
                   selected: i == page,
                   semanticSelected: i == page,
-                  builder: (context, states, _) => TapTargetPadding(
+                  builder: (context, states, _) => RawTapTargetPadding(
                     child: SizedBox(
                       width: 24,
                       height: 24,

@@ -3,7 +3,6 @@
 // range slider, left to right and right to left. Each bead keeps a finger's
 // square to press.
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 

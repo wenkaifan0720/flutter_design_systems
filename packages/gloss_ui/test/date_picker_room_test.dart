@@ -3,7 +3,6 @@
 // side, so the calendar stands above the field rather than running off the
 // screen's foot, and shrinks and scrolls only where neither side holds it.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 

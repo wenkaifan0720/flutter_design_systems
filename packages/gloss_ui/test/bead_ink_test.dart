@@ -3,7 +3,6 @@
 // night: by night the slate bead takes the pearl's own ink, not the grey of
 // supporting words, which melts into it.
 // ignore_for_file: avoid_relative_lib_imports
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 

@@ -1,6 +1,5 @@
 // ui_core_test's semantics checks over Shelf, the example app, and every gallery page: each control keeps a node of its
 // own, a field's label is read once, and the places stay in reach, each taking a tap, with a book's page pushed.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
@@ -43,7 +42,17 @@ void main() {
         await t.tap(find.text('Middlemarch'));
         await t.pumpAndSettle();
         problems.addAll(_read(t, 'a book'));
-        await t.tap(find.text('Delete'));
+        // Beside the list the open book's "…" menu holds Delete; on a phone
+        // the book's page shows it.
+        if (width >= 720) {
+          await t.tap(
+            find.byWidgetPredicate(
+              (w) => w is GlossIconButton && w.tooltip == 'More',
+            ),
+          );
+          await t.pumpAndSettle();
+        }
+        await t.tap(find.text('Delete').last);
         await t.pumpAndSettle();
         problems.addAll(_read(t, 'the delete dialog'));
         await _shelf(t, width);

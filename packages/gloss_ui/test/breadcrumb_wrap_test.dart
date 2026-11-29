@@ -2,7 +2,6 @@
 // to: no row ends on a separator, at any width, in either reading
 // direction (one used to end the first row, dangling); and its rows stand
 // one touch target apart, the closest two rows of links can come.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

@@ -1,9 +1,9 @@
 // The example's book rows give their actions to every hand: from the rail's
-// width up each row's "…" menu holds Delete for a pointer and the keys, a
+// width up each row's "…" menu holds Delete for a pointer and the keys (beside
+// the open book, that book's top bar holds it), a
 // swipe is touch's shortcut, the arrow toward the row's start shows the same
 // from the keys, and each asks first.
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
@@ -37,10 +37,34 @@ void main() {
   Finder more(String title) =>
       find.descendant(of: _row(title), matching: find.byType(GlossIconButton));
 
-  for (final (name, size) in [
-    ('desk', const Size(1440, 900)),
-    ('tablet', const Size(700, 900)),
-  ]) {
+  testWidgets('desk: the open book\'s "…" menu deletes it, after asking', (
+    tester,
+  ) async {
+    await _open(tester, const Size(1440, 900));
+    expect(
+      more('Middlemarch'),
+      findsNothing,
+      reason: 'the row keeps to its tag',
+    );
+    // A row opens its book beside the list.
+    await tester.tap(find.text('Middlemarch'));
+    await tester.pumpAndSettle();
+    final menu = find.byWidgetPredicate(
+      (w) => w is GlossIconButton && w.tooltip == 'More',
+    );
+    expect(menu, findsOneWidget, reason: 'the open book shows its menu key');
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: tester.getCenter(menu));
+    addTearDown(mouse.removePointer);
+    await mouse.down(tester.getCenter(menu));
+    await mouse.up();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete').last);
+    await tester.pumpAndSettle();
+    await _confirm(tester, 'Middlemarch');
+  });
+
+  for (final (name, size) in [('tablet', const Size(700, 900))]) {
     testWidgets('$name: a row\'s "…" menu deletes, after asking', (
       tester,
     ) async {

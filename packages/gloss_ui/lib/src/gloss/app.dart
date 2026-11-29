@@ -175,7 +175,8 @@ class GlossScreen extends StatelessWidget {
     final media = MediaQuery.of(context);
     final width = media.size.width;
     final margin = GlossSpacing.pageMargin(width);
-    final sheet = RoutePresentation.of(context) == RoutePresentation.sheet;
+    final sheet =
+        RawRoutePresentation.of(context) == RawRoutePresentation.sheet;
     final bar = topBar;
     final foot = footer;
     // A large title collapses into its bar as the page scrolls: the bar

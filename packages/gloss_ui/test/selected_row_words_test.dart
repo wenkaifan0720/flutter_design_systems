@@ -3,7 +3,6 @@
 // pearl plate under its row (by night they stood at about 3.7:1 on the
 // moonlit pearl; on a row not selected they keep the secondary ink), and a
 // chosen segment's jade words on its pearl, measured at its crown.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

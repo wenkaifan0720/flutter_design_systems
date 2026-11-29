@@ -352,7 +352,7 @@ class GlossRating extends StatelessWidget {
         if (!enabled) return painted;
         // Gloss's own: a press on the last star given takes it back (the
         // pointer's way to none), which ui_core's rating leaves alone.
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: n == value
               ? GestureDetector(
                   behavior: HitTestBehavior.opaque,

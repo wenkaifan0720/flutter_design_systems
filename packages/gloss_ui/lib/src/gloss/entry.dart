@@ -1477,10 +1477,10 @@ class _Tag extends StatelessWidget {
 /// or any Flutter [FormField]) are checked together; a submit that fails
 /// shows every error, moves the focus to the first field that is wrong and
 /// tells a screen reader how many need attention, and one that passes runs
-/// each field's `onSaved`, then [RawForm.onSubmit].
+/// each field's `onSaved`, then [RawForm.onSubmitted].
 ///
 /// ```dart
-/// GlossForm(onSubmit: save, child: GlossTextFormField(labelText: 'Title', validator: (v) => (v ?? '').trim().isEmpty ? 'Enter the title' : null))
+/// GlossForm(onSubmitted: save, child: GlossTextFormField(labelText: 'Title', validator: (v) => (v ?? '').trim().isEmpty ? 'Enter the title' : null))
 /// ```
 typedef GlossForm = RawForm;
 

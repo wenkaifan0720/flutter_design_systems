@@ -2,7 +2,6 @@
 // between the same two ends: a slider's bead at its least stands where
 // the range's lower bead does, at its most where the upper one does (the
 // slider's travel stood 6 px wider at each end).
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

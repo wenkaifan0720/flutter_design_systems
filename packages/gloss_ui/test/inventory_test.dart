@@ -2,7 +2,6 @@
 // every live specimen building and laying out on a phone and a desk, by day and by night, right to left, and at 200%
 // text on a phone, with nothing thrown.
 // ignore_for_file: avoid_relative_lib_imports
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_parts.dart';
 

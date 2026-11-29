@@ -181,7 +181,7 @@ class GlossCheckbox extends StatelessWidget {
             ),
           ),
         );
-        return TapTargetPadding(child: socket);
+        return RawTapTargetPadding(child: socket);
       },
     );
   }
@@ -249,7 +249,7 @@ class GlossRadio<T> extends StatelessWidget {
       checked: chosen,
       inMutuallyExclusiveGroup: true,
       semanticLabel: semanticLabel,
-      builder: (context, states, _) => TapTargetPadding(
+      builder: (context, states, _) => RawTapTargetPadding(
         child: _RadioSocket(chosen: chosen, style: style, states: states),
       ),
     );
@@ -321,7 +321,7 @@ class _RadioSocket extends StatelessWidget {
 /// disables it.
 ///
 /// Built on Flutter's RadioGroup, each row a RawRadio, with ui_core's
-/// RadioGroupKeyboardFix inside the group. Reads [style] as [GlossRadio]
+/// RawRadioGroupTraversal inside the group. Reads [style] as [GlossRadio]
 /// does.
 ///
 /// ```dart
@@ -508,7 +508,7 @@ class _GlossRadioGroupBodyState<T> extends State<_GlossRadioGroupBody<T>> {
         onChanged: (next) {
           if (next != null && next != value) onChanged?.call(next);
         },
-        child: RadioGroupKeyboardFix<T>(
+        child: RawRadioGroupTraversal<T>(
           child: label == null
               ? layout
               : Semantics(label: label, child: layout),
@@ -930,7 +930,7 @@ class _GlossSwitchState extends State<GlossSwitch>
         final layered = RawStyleOf([widget.style, theme.switchStyle], states);
         final disabled = states.contains(WidgetState.disabled);
         final pressed = states.contains(WidgetState.pressed);
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: GestureDetector(
             excludeFromSemantics: true,
             onHorizontalDragStart: enabled
@@ -1278,7 +1278,7 @@ class GlossSegmentedButton<T> extends StatelessWidget {
                         onChanged?.call(segments[i].value);
                       }
                     },
-                    child: RadioGroupKeyboardFix<int>(
+                    child: RawRadioGroupTraversal<int>(
                       child: Row(
                         children: [
                           for (var i = 0; i < segments.length; i++)
@@ -1426,7 +1426,7 @@ class _SegmentState<T> extends State<_Segment<T>> {
             : c.ink);
     final focused = states.contains(WidgetState.focused);
     final pressed = states.contains(WidgetState.pressed);
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: GlossGlazeHighlight(
         focused: focused,
         hovered: states.contains(WidgetState.hovered),
@@ -1564,7 +1564,7 @@ class GlossStepper extends StatelessWidget {
         child: ExcludeFocus(
           child: RawButton(
             onPressed: can ? () => set(value + by) : null,
-            builder: (context, states, _) => TapTargetPadding(
+            builder: (context, states, _) => RawTapTargetPadding(
               child: SizedBox.square(
                 dimension: height,
                 child: AnimatedGlossSurface(
@@ -2086,7 +2086,7 @@ class GlossChip extends StatelessWidget {
         final height = math.max(32.0, theme.controlHeight - 12);
         // Its height is a floor: large words make the capsule taller, never
         // clipped.
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: height),
             child: AnimatedGlossSurface(

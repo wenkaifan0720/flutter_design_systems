@@ -2,7 +2,6 @@
 /// the calendar itself, the time drums, a wheel and the colour well.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 import '../kit.dart';

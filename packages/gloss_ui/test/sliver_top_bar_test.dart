@@ -1,6 +1,5 @@
 // A page that scrolls its own list heads it with the bar as a sliver: the
 // large title collapses into the bar as the list scrolls.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

@@ -5,7 +5,6 @@
 // past each side; from a wider field it starts at the field's start. Below
 // 600 wide the calendar rises in a sheet instead (date_picker_sheet_test).
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

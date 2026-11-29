@@ -492,10 +492,10 @@ class GlossScrollArea extends StatelessWidget {
           ),
         );
       },
-      frameBuilder: (context, focused, area) => GlazePointerBuilder(
+      frameBuilder: (context, states, area) => GlazePointerBuilder(
         enabled: true,
         builder: (over, down) => GlossGlazeHighlight(
-          focused: focused,
+          focused: states.contains(WidgetState.focused),
           hovered: over,
           pressed: down,
           inside: true,
@@ -954,75 +954,82 @@ class GlossSwipeRow extends StatelessWidget {
       0.0,
       glossCorner(theme, RawCorner.medium) - _keyInset,
     );
-    return RawSwipeActions(
-      startActions: [for (final a in startActions) wrap(a)],
-      endActions: [for (final a in endActions) wrap(a)],
-      actionExtent: 88,
-      // The row opens and settles on Gloss's panel spring; a scroll of
-      // the list round it closes it (ui_core's).
-      dampingRatio: GlossMotion.panelDamping,
-      stiffness: GlossMotion.panelStiffness,
-      actionBuilder: (context, action, details) {
-        final a = action.data! as GlossSwipeAction;
-        final pressed = details.states.contains(WidgetState.pressed);
-        final face =
-            (a.isDestructiveAction ? GlossFace.ruby(c) : GlossFace.gel(c))
-                .copyWith(
-                  radius: corner,
-                  // A full swipe that will run it brightens its lens.
-                  lens: details.armed ? 0.9 : null,
-                  travel: pressed ? 1 : 0,
-                  focus: glossGlazeOf(c, details.states),
-                );
-        // Its words show once the key has room for them, never cut at its
-        // sides while the strip opens.
-        final shown = ((details.reveal - 0.6) / 0.35).clamp(0.0, 1.0);
-        final ink = face.foreground.withValues(
-          alpha: face.foreground.a * shown,
-        );
-        return Padding(
-          padding: const EdgeInsets.all(_keyInset),
-          child: AnimatedGlossSurface(
-            face: face,
-            // Its words stay on the key while the strip opens round them.
-            child: ClipRect(
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (a.icon != null)
-                      Icon(
-                        a.icon,
-                        size: MediaQuery.textScalerOf(context).scale(20),
-                        color: ink,
+    // ui_core cuts a slid row at its own start and end, but a Gloss row runs
+    // over its well's wall to the well's edge: it is cut where the wall
+    // begins, so its words never run onto the wall. Nothing a row paints at
+    // rest stands in the wall but the shade a press puts on its floor.
+    return ClipRect(
+      clipper: const _InsideTheWall(),
+      child: RawSwipeActions(
+        startActions: [for (final a in startActions) wrap(a)],
+        endActions: [for (final a in endActions) wrap(a)],
+        actionExtent: 88,
+        // The row opens and settles on Gloss's panel spring; a scroll of
+        // the list round it closes it (ui_core's).
+        dampingRatio: GlossMotion.panelDamping,
+        stiffness: GlossMotion.panelStiffness,
+        actionBuilder: (context, action, details) {
+          final a = action.data! as GlossSwipeAction;
+          final pressed = details.states.contains(WidgetState.pressed);
+          final face =
+              (a.isDestructiveAction ? GlossFace.ruby(c) : GlossFace.gel(c))
+                  .copyWith(
+                    radius: corner,
+                    // A full swipe that will run it brightens its lens.
+                    lens: details.armed ? 0.9 : null,
+                    travel: pressed ? 1 : 0,
+                    focus: glossGlazeOf(c, details.states),
+                  );
+          // Its words show once the key has room for them, never cut at its
+          // sides while the strip opens.
+          final shown = ((details.reveal - 0.6) / 0.35).clamp(0.0, 1.0);
+          final ink = face.foreground.withValues(
+            alpha: face.foreground.a * shown,
+          );
+          return Padding(
+            padding: const EdgeInsets.all(_keyInset),
+            child: AnimatedGlossSurface(
+              face: face,
+              // Its words stay on the key while the strip opens round them.
+              child: ClipRect(
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (a.icon != null)
+                        Icon(
+                          a.icon,
+                          size: MediaQuery.textScalerOf(context).scale(20),
+                          color: ink,
+                        ),
+                      Text(
+                        a.label,
+                        maxLines: 1,
+                        style: theme.textTheme.caption.copyWith(
+                          color: ink,
+                          fontWeight: FontWeight.w600,
+                          // Pressed into the gel, as a gel key's words are.
+                          shadows: [
+                            Shadow(
+                              color: face.edge.withValues(alpha: 0.45 * shown),
+                              offset: const Offset(0, -1),
+                            ),
+                          ],
+                        ),
                       ),
-                    Text(
-                      a.label,
-                      maxLines: 1,
-                      style: theme.textTheme.caption.copyWith(
-                        color: ink,
-                        fontWeight: FontWeight.w600,
-                        // Pressed into the gel, as a gel key's words are.
-                        shadows: [
-                          Shadow(
-                            color: face.edge.withValues(alpha: 0.45 * shown),
-                            offset: const Offset(0, -1),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-        );
-      },
-      // The row brings no floor of its own: the actions only ever fill
-      // the strip it uncovers, so the well it sits in shows through. Off its
-      // rest the row and the strip are cut at their start and end only, so
-      // a key's shadow falls below it as every key's does.
-      child: child,
+          );
+        },
+        // The row brings no floor of its own: the actions only ever fill
+        // the strip it uncovers, so the well it sits in shows through. Off its
+        // rest the row and the strip are cut at their start and end only, so
+        // a key's shadow falls below it as every key's does.
+        child: child,
+      ),
     );
   }
 
@@ -1036,6 +1043,27 @@ class GlossSwipeRow extends StatelessWidget {
       ..add(IntProperty('startActions', startActions.length))
       ..add(IntProperty('endActions', endActions.length));
   }
+}
+
+// How thick a well's wall is, inside its edge: where GlossWell's engraved
+// lines stop (lists.dart), and where a slid row is cut.
+const double _wellWall = 2;
+
+// A swipe row's cut: inside its well's wall at its start and end, open above
+// and below by its own height, past any shadow a key casts.
+class _InsideTheWall extends CustomClipper<Rect> {
+  const _InsideTheWall();
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(
+    _wellWall,
+    -size.height,
+    size.width - _wellWall,
+    size.height * 2,
+  );
+
+  @override
+  bool shouldReclip(_InsideTheWall oldClipper) => false;
 }
 
 /// Pull to refresh: a pull down past the top lowers a pearl bead with an

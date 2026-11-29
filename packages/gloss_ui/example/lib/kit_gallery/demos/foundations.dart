@@ -2,7 +2,6 @@
 /// three depths under one light, and its spacing.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 import '../kit.dart';

@@ -4,7 +4,6 @@ import 'dart:ui' show SemanticsFlags, Tristate;
 
 import 'package:material_ui/material_ui.dart'
     show IconButton, MaterialApp, Scaffold;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

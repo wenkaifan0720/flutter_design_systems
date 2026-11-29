@@ -1,7 +1,6 @@
 // GlossHost takes density: beside palette: and brightness:, and it stands
 // over the palette's themes and over themes of the app's own, by day and by
 // night.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 

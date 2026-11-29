@@ -2,7 +2,6 @@
 /// in gel, a donut and the sparkline.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 import '../kit.dart';

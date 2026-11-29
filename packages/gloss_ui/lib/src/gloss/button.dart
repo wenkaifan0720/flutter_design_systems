@@ -141,7 +141,7 @@ class GlossButton extends StatelessWidget {
         final padding =
             layered.padding(Directionality.of(context)) ?? EdgeInsets.zero;
         final large = MediaQuery.textScalerOf(context).scale(10) >= 15;
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: ConstrainedBox(
             constraints: BoxConstraints(
               minHeight: layered.minimumSize?.height ?? theme.controlHeight,
@@ -381,7 +381,7 @@ class GlossIconButton extends StatelessWidget {
                   : on
                   ? c.jadeInk
                   : c.ink);
-          return TapTargetPadding(
+          return RawTapTargetPadding(
             child: SizedBox.square(
               dimension: side,
               child: _Pressed(
@@ -446,7 +446,7 @@ class GlossIconButton extends StatelessWidget {
             Directionality.of(context),
           ),
         );
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: SizedBox.square(
             dimension: side,
             child: AnimatedGlossSurface(

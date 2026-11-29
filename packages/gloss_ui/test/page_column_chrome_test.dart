@@ -2,7 +2,6 @@
 // column: the title starts where the page's words do and the footer's key
 // ends where they end, left to right and right to left. On a phone both
 // stand on the page's margin as before.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 

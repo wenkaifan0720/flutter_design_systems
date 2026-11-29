@@ -794,7 +794,7 @@ class _Sheet extends StatelessWidget {
 /// edge on a phone and framed, 560 wide, from 600. It stands at most 88%
 /// of the screen tall, or as tall as its content when [drawer];
 /// [fullScreen] raises a whole page instead. Its screen reads the route as
-/// a sheet ([RoutePresentation.sheet]), so the bar's way out is a close. A
+/// a sheet ([RawRoutePresentation.sheet]), so the bar's way out is a close. A
 /// tap on the scrim above it, Escape or Back closes it. A go_router route's
 /// `pageBuilder` returns it with the route's `state.pageKey`.
 ///
@@ -835,8 +835,8 @@ class GlossSheetPage<T> extends Page<T> {
 
     Widget scoped(Widget child) => GlossTheme(
       data: theme,
-      child: RoutePresentationScope(
-        presentation: RoutePresentation.sheet,
+      child: RawRoutePresentationScope(
+        presentation: RawRoutePresentation.sheet,
         child: child,
       ),
     );

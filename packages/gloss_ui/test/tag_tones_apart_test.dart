@@ -3,7 +3,6 @@
 // in HCT, and success stands at least 30 degrees of hue from the accent, on
 // its plate and in its words, so a green palette's accent never reads as
 // done. In jade 0.7.0's accent and success were one green.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';

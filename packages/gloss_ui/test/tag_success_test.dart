@@ -1,7 +1,6 @@
 // A success tag is jade in every palette, by day and by night, or leaf where
 // the gel is itself near jade: a pale plate with its green's words on it at
 // 4.5:1 or more, never the gel's plate, and never the plain grey one.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 

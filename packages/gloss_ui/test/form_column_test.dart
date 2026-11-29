@@ -2,7 +2,6 @@
 // width too. A text field takes part in a form (TextFormField parity): its
 // validator's message stands under the well in ruby, saving hands the words
 // over and resetting brings the first words back.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 

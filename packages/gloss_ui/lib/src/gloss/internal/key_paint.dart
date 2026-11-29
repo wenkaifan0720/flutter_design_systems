@@ -170,7 +170,7 @@ Widget glossKeyPaint(
       ),
     ),
   );
-  return TapTargetPadding(
+  return RawTapTargetPadding(
     child: ConstrainedBox(
       constraints: BoxConstraints(
         minWidth: minimum.width,

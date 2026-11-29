@@ -10,7 +10,6 @@
 // gel's crown and foot; the focus stands 3:1 everywhere.
 // GlossThemeData.from holds the same for any gel and finish, and keeps the
 // porcelain at the look's own tones (a black finish by day was a grey page).
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 

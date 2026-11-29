@@ -3,7 +3,6 @@
 // bar's row; scrolled, it slides under the row, the row's own title comes
 // in, and the page's words keep pace with the finger.
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

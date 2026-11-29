@@ -3,7 +3,6 @@
 // in Polish, the dual in Arabic), at 1 and at 2; and Simmer's own counts
 // read "1 person", "2 people", never "1 people".
 // ignore_for_file: avoid_relative_lib_imports
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

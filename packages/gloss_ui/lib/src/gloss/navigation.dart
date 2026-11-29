@@ -46,16 +46,16 @@ class GlossTopBar extends StatelessWidget {
   });
 
   /// The way out a page's place calls for: none on a root, a pearl back
-  /// bead on a pushed page, a close bead on a sheet ([RoutePresentation]).
+  /// bead on a pushed page, a close bead on a sheet ([RawRoutePresentation]).
   /// Either pops the route. [key] goes on the bead.
   ///
   /// ```dart
   /// GlossTopBar(title: 'Recipe', leading: GlossTopBar.autoLeading(context))
   /// ```
   static Widget? autoLeading(BuildContext context, {Key? key}) {
-    final presentation = RoutePresentation.of(context);
-    if (presentation == RoutePresentation.root) return null;
-    final close = presentation == RoutePresentation.sheet;
+    final presentation = RawRoutePresentation.of(context);
+    if (presentation == RawRoutePresentation.root) return null;
+    final close = presentation == RawRoutePresentation.sheet;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final words = RawWidgetsLocalizations.of(context);
     return _backBead(
@@ -620,7 +620,7 @@ class _PocketFace extends StatelessWidget {
         Directionality.of(context),
       ),
     );
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -714,7 +714,7 @@ class _SideFace extends StatelessWidget {
       );
     }
     final words = layered.foreground ?? c.ink;
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: SizedBox(
         height: math.max(40, theme.controlHeight - 4),
         child: AnimatedGlossSurface(
@@ -1730,7 +1730,7 @@ class _GlossTabBarState extends State<GlossTabBar>
       {...details.states, if (chosen) WidgetState.selected},
     );
     final weight = chosen ? FontWeight.w700 : FontWeight.w600;
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: SizedBox(
         height: height,
         child: GlossGlazeHighlight(

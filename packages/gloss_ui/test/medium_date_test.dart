@@ -1,7 +1,6 @@
 // A date field shows its day in Gloss's one format with the year
 // (GlossFormat.mediumDate: in English its month short, the day, the year,
 // as Material writes it), not the day's name in full.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 

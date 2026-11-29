@@ -1,7 +1,6 @@
 // On a desk a page's footer keys end where its column of fields does, not in
 // the window's far corner: at 1440, beside the app shell's sidebar, the Save
 // key's end lines up with the fields' end, both ways round.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

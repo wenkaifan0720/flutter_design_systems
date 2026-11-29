@@ -665,7 +665,7 @@ class _Card extends StatelessWidget {
 /// long press shows [message] on a small smoke-gel capsule over it. Escape
 /// hides it; the pointer may move onto it and it stays.
 ///
-/// Built on Flutter's RawTooltip, with ui_core's RawTooltipFocusFix (it
+/// Built on Flutter's RawTooltip, with ui_core's RawTooltipFocusTrigger (it
 /// shows on the keyboard's focus) and RawTooltipPlacement (above [child],
 /// below where there is no room); the capsule arrives as Gloss's panels do.
 ///
@@ -715,7 +715,7 @@ class GlossTooltip extends StatelessWidget {
           RawTooltipPlacement.sideOf(context) ?? RawPopoverSide.above,
           _Smoke(message: message, style: style),
         ),
-        child: RawTooltipFocusFix(child: child),
+        child: RawTooltipFocusTrigger(child: child),
       ),
     ),
   );
