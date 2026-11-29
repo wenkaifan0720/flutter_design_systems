@@ -1,0 +1,16 @@
+{
+  "widget": "SketchNumberField",
+  "parameters": {
+    "value": "The number; null is empty.",
+    "onChanged": "Called with the new number; null turns it off.",
+    "min": "The least it may be.",
+    "max": "The most it may be.",
+    "step": "How far a key steps it.",
+    "fractionDigits": "How many figures after the point it shows.",
+    "labelText": "The words over it.",
+    "helperText": "Help under it.",
+    "errorText": "What is wrong, under it.",
+    "semanticLabel": "What a screen reader calls it when there is no `labelText`.",
+    "focusNode": "Its focus node."
+  }
+}

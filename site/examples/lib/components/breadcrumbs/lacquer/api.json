@@ -1,0 +1,6 @@
+{
+  "widget": "LacquerBreadcrumb",
+  "parameters": {
+    "crumbs": "The places, outermost first."
+  }
+}

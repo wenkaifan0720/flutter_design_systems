@@ -1,0 +1,19 @@
+{
+  "widget": "LacquerPasswordField",
+  "parameters": {
+    "controller": "Its words; the field makes its own when null.",
+    "focusNode": "{@macro design.focusNode}",
+    "labelText": "What it asks for, over it.",
+    "hintText": "Words shown while it is empty.",
+    "helperText": "Help under it.",
+    "errorText": "What is wrong, under it.",
+    "onChanged": "Called as the password changes.",
+    "onSubmitted": "Called on the keyboard's action key.",
+    "validator": "In a `RawForm`: what is wrong with the password, or null.",
+    "onSaved": "In a `RawForm`: called with the password when the form saves.",
+    "enabled": "Whether it takes input.",
+    "autofillHints": "What autofill may offer: a password by default; give `AutofillHints.newPassword` where one is made.",
+    "hideOnBlur": "Whether a shown password hides again when the focus leaves it.",
+    "style": "Overrides, over `LacquerThemeData.textFieldStyle`."
+  }
+}

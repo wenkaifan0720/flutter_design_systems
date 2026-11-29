@@ -1,0 +1,17 @@
+{
+  "widget": "SketchSlider",
+  "parameters": {
+    "value": "Where the thumb is.",
+    "onChanged": "Called as it moves; null turns the slider off.",
+    "min": "The least value.",
+    "max": "The most.",
+    "divisions": "How many steps the line has; smooth when null.",
+    "semanticLabel": "Its name, for a screen reader.",
+    "valueText": "The value in words, for a screen reader (\"20 minutes\").",
+    "onChangeStart": "Called as a drag starts.",
+    "onChangeEnd": "Called as it ends.",
+    "focusNode": "The thumb's focus node.",
+    "autofocus": "Whether it takes focus when it first appears.",
+    "style": "Overrides, over `SketchThemeData.sliderStyle`: `RawStyle.fill` the ink of the stretch chosen and the thumb, `RawStyle.edge` the line."
+  }
+}

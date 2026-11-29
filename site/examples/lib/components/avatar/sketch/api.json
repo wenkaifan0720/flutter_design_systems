@@ -1,0 +1,8 @@
+{
+  "widget": "SketchAvatar",
+  "parameters": {
+    "name": "Whose it is.",
+    "image": "Their picture; null shows their initials.",
+    "size": "Its side."
+  }
+}

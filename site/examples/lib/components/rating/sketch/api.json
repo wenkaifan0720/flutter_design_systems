@@ -1,0 +1,11 @@
+{
+  "widget": "SketchRating",
+  "parameters": {
+    "value": "The rating, 0 to `itemCount`.",
+    "onChanged": "Called with the new rating; null shows it read-only.",
+    "itemCount": "How many stars.",
+    "allowHalf": "Whether it takes halves.",
+    "size": "A star's side.",
+    "semanticLabel": "What a screen reader calls it."
+  }
+}

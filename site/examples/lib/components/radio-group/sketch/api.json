@@ -1,0 +1,12 @@
+{
+  "widget": "SketchRadioGroup",
+  "parameters": {
+    "options": "The options, in order.",
+    "groupValue": "The chosen one, or null.",
+    "labelOf": "Each option's words.",
+    "onChanged": "Called with a new choice; null turns the group off.",
+    "isEnabled": "Whether one option can be chosen; all can when null.",
+    "direction": "Down the page or along a row.",
+    "semanticLabel": "What a screen reader calls the group."
+  }
+}

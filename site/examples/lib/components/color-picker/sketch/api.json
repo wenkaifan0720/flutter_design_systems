@@ -1,0 +1,8 @@
+{
+  "widget": "SketchColorPicker",
+  "parameters": {
+    "value": "The colour.",
+    "onChanged": "Called with the new colour.",
+    "showAlpha": "Whether it offers the colour's alpha."
+  }
+}

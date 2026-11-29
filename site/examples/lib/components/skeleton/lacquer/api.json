@@ -1,0 +1,7 @@
+{
+  "widget": "LacquerSkeleton",
+  "parameters": {
+    "width": "Its width; null: as wide as it may.",
+    "height": "Its height."
+  }
+}

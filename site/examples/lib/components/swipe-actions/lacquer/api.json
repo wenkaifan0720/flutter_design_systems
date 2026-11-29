@@ -1,0 +1,8 @@
+{
+  "widget": "LacquerSwipeRow",
+  "parameters": {
+    "child": "The row.",
+    "startActions": "The actions a swipe toward the end shows.",
+    "endActions": "The actions a swipe toward the start shows."
+  }
+}

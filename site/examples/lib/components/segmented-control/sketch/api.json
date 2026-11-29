@@ -1,0 +1,13 @@
+{
+  "widget": "SketchSegmentedButton",
+  "parameters": {
+    "segments": "The segments, in order.",
+    "selected": "The chosen values.",
+    "onSelectionChanged": "Called with the new choice; null turns the row off.",
+    "multiSelectionEnabled": "Whether several can be chosen.",
+    "emptySelectionAllowed": "Whether none may be.",
+    "expand": "Whether the segments share the width they are given; when their words don't fit side by side they stack whatever this says.",
+    "semanticLabel": "What a screen reader calls the row.",
+    "style": "Overrides, over `SketchThemeData.segmentedStyle`, for the chosen segment's box and every segment's words; `RawStyle.corners` gives the row's box and each segment's corners their steps (one per corner)."
+  }
+}

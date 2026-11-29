@@ -1,0 +1,10 @@
+{
+  "widget": "SketchWheelPicker",
+  "parameters": {
+    "columns": "Its columns, for the current `selection`.",
+    "selection": "The chosen row of each column.",
+    "onChanged": "Called with the new rows; null turns it off.",
+    "semanticLabel": "What a screen reader calls it.",
+    "visibleItemCount": "How many rows show."
+  }
+}

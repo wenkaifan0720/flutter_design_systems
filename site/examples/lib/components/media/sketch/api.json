@@ -1,0 +1,9 @@
+{
+  "widget": "SketchMedia",
+  "parameters": {
+    "image": "The picture; null (not chosen or not loaded yet) shows a picture glyph in the frame, named `semanticLabel` all the same.",
+    "semanticLabel": "What it shows, for a screen reader.",
+    "aspectRatio": "Its width over its height.",
+    "fit": "How the picture fills the frame."
+  }
+}

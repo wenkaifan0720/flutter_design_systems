@@ -1,0 +1,15 @@
+{
+  "widget": "SketchButton",
+  "parameters": {
+    "onPressed": "Called on a press; null turns the key off.",
+    "child": "Its words.",
+    "icon": "A glyph before its words; the bin by default with `isDestructiveAction`.",
+    "isDestructiveAction": "Whether it confirms a loss: in the danger ink, the bin before its words.",
+    "small": "A small key (36 high) for a row or a card's foot.",
+    "expand": "Whether it takes the width it is given.",
+    "focusNode": "Its focus node.",
+    "autofocus": "Whether it takes the focus when it first appears.",
+    "semanticLabel": "Its name for a screen reader, when its words are not.",
+    "style": "Overrides, over the theme's style for its kind: `RawStyle.fill` the paper inside, `RawStyle.edge` the line, `RawStyle.foreground` the words, `RawStyle.padding`, `RawStyle.minimumSize`, `RawStyle.textStyle`, `RawStyle.corners` each corner's step (one per corner)."
+  }
+}

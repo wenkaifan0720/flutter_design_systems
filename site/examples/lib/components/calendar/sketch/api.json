@@ -1,0 +1,12 @@
+{
+  "widget": "SketchCalendar",
+  "parameters": {
+    "firstDate": "The first day it offers.",
+    "lastDate": "The last day it offers.",
+    "onDateChanged": "Called with the day chosen; null turns it off.",
+    "selectedDate": "The chosen day.",
+    "currentDate": "Today; null: the clock's.",
+    "selectableDayPredicate": "Whether a day may be chosen; null: every day between the bounds.",
+    "autofocus": "Whether it takes focus when it first appears."
+  }
+}

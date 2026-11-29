@@ -1,0 +1,14 @@
+{
+  "widget": "LacquerAreaChart",
+  "parameters": {
+    "series": "Series to plot.",
+    "semanticLabel": "Screen-reader summary label.",
+    "xAxis": "The labels along the horizontal axis.",
+    "categories": "Optional category labels along the x-axis.",
+    "formatX": "Writes a point’s horizontal value for its readout.",
+    "formatY": "Writes a point’s value for its readout and the axis.",
+    "height": "Chart canvas height in logical pixels.",
+    "semanticSummary": "What a screen reader hears of the whole chart; null, a summary from the data.",
+    "onActivePointChanged": "Called with the point a pointer, a finger or the arrow keys pick; null when none."
+  }
+}

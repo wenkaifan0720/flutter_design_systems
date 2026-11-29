@@ -20,18 +20,20 @@ dependencies:
   appliance_ui: ^0.7.1
   brutal_ui: ^0.7.2
   civic_ui: ^0.9.1
-  clay_ui: ^0.6.4
+  clay_ui: ^0.6.5
   comic_ui: ^0.8.3
-  cyberdeck_ui: ^0.1.0
-  fluent2_design_ui: ^0.9.1
+  cyberdeck_ui: ^0.1.1
+  fluent2_design_ui: ^0.10.0
   frosted_ui: ^0.8.3
   gloss_ui: ^0.7.1
   keycap_ui: ^0.6.3
+  lacquer_ui: ^0.1.0
   ledger_ui: ^0.9.1
   material_expressive_ui: ^0.9.1
   minimal_ui: ^0.9.1
   neumorphism_ui: ^0.9.3
   retro_desktop_ui: ^0.8.2
+  sketch_ui: ^0.1.0
   studio_ui: ^0.8.0
   terminal_ui: ^0.7.3
   stint_material:
@@ -60,6 +62,8 @@ dependencies:
     path: ../study/gloss_ui
   stint_keycap:
     path: ../study/keycap_ui
+  stint_lacquer:
+    path: ../study/lacquer_ui
   stint_ledger:
     path: ../study/ledger_ui
   stint_material_expressive:
@@ -70,6 +74,8 @@ dependencies:
     path: ../study/neumorphism_ui
   stint_retro_desktop:
     path: ../study/retro_desktop_ui
+  stint_sketch:
+    path: ../study/sketch_ui
   stint_studio:
     path: ../study/studio_ui
   stint_terminal:

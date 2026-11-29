@@ -1,0 +1,8 @@
+{
+  "widget": "SketchProgressBar",
+  "parameters": {
+    "value": "How far, 0 to 1.",
+    "semanticLabel": "What it measures, for a screen reader.",
+    "color": "The hatching's colour; the accent when null."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "widget": "LacquerTree",
+  "parameters": {
+    "controller": "The nodes and their state.",
+    "labelOf": "A node's words.",
+    "iconOf": "A node's glyph.",
+    "onActivate": "A node opened (Enter, or a tap on a leaf).",
+    "semanticLabel": "What a screen reader calls it."
+  }
+}

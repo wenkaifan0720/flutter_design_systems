@@ -1,0 +1,282 @@
+part of '../stint_lacquer.dart';
+
+const _places = [
+  LucideIcons.sun,
+  LucideIcons.listChecks,
+  LucideIcons.clock3,
+  LucideIcons.settings2,
+];
+
+class _WorkspaceState extends State<_Workspace> {
+  // The list's and the open task's notices, each in its pane side by side.
+  late final notices = PaneNotices((pane) => LacquerToaster(child: pane));
+  StintController get c => widget.model;
+  StintWords get w => c.words;
+  LacquerThemeData get theme => LacquerTheme.of(context);
+  final search = TextEditingController();
+  final taskNavigator = GlobalKey<NavigatorState>();
+  bool deciding = false;
+  String get modifier =>
+      Theme.of(context).platform == TargetPlatform.macOS ? '⌘' : 'Ctrl+';
+
+  @override
+  void dispose() {
+    search.dispose();
+    super.dispose();
+  }
+
+  Future<bool> mayLeave() async {
+    if (c.draft?.dirty != true) return true;
+    if (deciding) return false;
+    deciding = true;
+    try {
+      final choice = await showLacquerDialog<bool>(
+        context: context,
+        builder: (ctx) => LacquerDialog(
+          title: w.dirty,
+          content: Text(w.leaveMessage),
+          actions: [
+            LacquerButton.text(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(w.cancel),
+            ),
+            // Discard throws the edits away: an outlined key in the danger
+            // ink, never the fill.
+            LacquerButton(
+              isDestructiveAction: true,
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(w.discard),
+            ),
+            LacquerButton.primary(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(w.save),
+            ),
+          ],
+        ),
+      );
+      return mounted && choice != null && (!choice || c.saveTask());
+    } finally {
+      deciding = false;
+    }
+  }
+
+  Future<void> go(Place place) async {
+    if (!await mayLeave() || !mounted) return;
+    if (c.draft != null) {
+      c.openTask(null);
+      await WidgetsBinding.instance.endOfFrame;
+    }
+    if (mounted) c.navigate(place);
+  }
+
+  Future<void> open(Task task) async {
+    if (c.draft?.task.id != task.id && await mayLeave() && mounted) {
+      c.openTask(task);
+    }
+  }
+
+  void save() {
+    if (c.signedIn &&
+        !deciding &&
+        c.place == Place.tasks &&
+        c.draft?.dirty == true &&
+        c.saveTask()) {
+      releaseSaveFocus();
+      showLacquerToast(notices.forDetail(context), w.saved);
+    }
+  }
+
+  void palette() {
+    if (!c.signedIn || deciding) return;
+    showLacquerCommandPalette(
+      context,
+      hintText: w.findCommand,
+      commands: [
+        for (final p in Place.values)
+          LacquerCommand(label: w.place(p), onPressed: () => go(p)),
+        LacquerCommand(label: w.addEntry, onPressed: addTime),
+        if (c.draft != null)
+          LacquerCommand(
+            label: w.save,
+            shortcut: '${modifier}S',
+            onPressed: save,
+          ),
+      ],
+    );
+  }
+
+  /// A square key with [glyph] on it, named by [label].
+  Widget glyphKey(IconData glyph, String label, VoidCallback? action) =>
+      LacquerTooltip(
+        message: label,
+        child: LacquerIconButton(
+          icon: Icon(glyph),
+          semanticLabel: label,
+          onPressed: action,
+        ),
+      );
+
+  // A phone has no keyboard to press K on: there the key shows the search
+  // glyph, as the palette searches the app's commands.
+  Widget get command => MediaQuery.sizeOf(context).width < 600
+      ? glyphKey(LucideIcons.search, w.commands, palette)
+      : glyphKey(LucideIcons.command, '${w.commands}  ${modifier}K', palette);
+
+  Widget dataBody(Widget Function() ready) => switch (c.state) {
+    DataState.ready => ready(),
+    DataState.error => LacquerStatusView(
+      status: LacquerStatus.error,
+      title: w.loadError,
+      message: w.retryHelp,
+      actions: [
+        LacquerButton(
+          icon: const Icon(LucideIcons.refreshCw),
+          onPressed: c.refresh,
+          child: Text(RawWidgetsLocalizations.of(context).retryButtonLabel),
+        ),
+      ],
+    ),
+    // Each coming row a block its height.
+    DataState.loading => Semantics(
+      label: w.loading,
+      liveRegion: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: LacquerSpacing.small,
+        children: [
+          for (var i = 0; i < 4; i++) const LacquerSkeleton(height: _rowHeight),
+        ],
+      ),
+    ),
+  };
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: c,
+    builder: (ctx, _) {
+      if (!c.signedIn) {
+        return LacquerScreen(
+          body: LacquerStatusView(
+            status: LacquerStatus.success,
+            title: w.signedOut,
+            actions: [
+              LacquerButton.primary(
+                onPressed: () => c.signIn(true),
+                child: Text(w.returnToStudio),
+              ),
+            ],
+          ),
+        );
+      }
+      return LacquerScaffold(
+        destinations: [
+          for (final p in Place.values)
+            LacquerDestination(icon: _places[p.index], label: w.place(p)),
+        ],
+        selectedIndex: c.place.index,
+        onDestinationSelected: (i) => go(Place.values[i]),
+        showNavigation: c.draft == null,
+        header: const _StintMark(),
+        // The side column's foot: the account.
+        sideFooter: Semantics(
+          button: true,
+          label: '${w.account}, ${c.personName('maya')}',
+          excludeSemantics: true,
+          child: LacquerListTile(
+            leading: _Avatar(id: 'maya', name: c.personName('maya')),
+            title: c.personName('maya'),
+            subtitle: w.teamName,
+            onTap: () => go(Place.settings),
+          ),
+        ),
+        body: switch (c.place) {
+          Place.today => today(),
+          Place.tasks => tasks(),
+          Place.time => time(),
+          Place.settings => settings(),
+        },
+      );
+    },
+  );
+}
+
+/// Stint's mark: a lacquer plaque with a brass rim and a timer on it, the
+/// name in capitals beside it.
+class _StintMark extends StatelessWidget {
+  const _StintMark();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    final colors = theme.colors;
+    return Semantics(
+      label: 'Stint',
+      header: true,
+      excludeSemantics: true,
+      child: Row(
+        spacing: LacquerSpacing.medium,
+        children: [
+          SizedBox.square(
+            dimension: 36,
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: colors.lacquer,
+                shape: RoundedRectangleBorder(
+                  side: BorderSide(color: colors.metal),
+                  borderRadius: const BorderRadius.all(Radius.circular(8)),
+                ),
+              ),
+              child: Center(
+                child: Icon(
+                  LucideIcons.timer,
+                  size: 18,
+                  color: colors.onLacquer,
+                ),
+              ),
+            ),
+          ),
+          Flexible(child: Text('STINT', style: theme.textTheme.title)),
+        ],
+      ),
+    );
+  }
+}
+
+/// A teammate's avatar: Lacquer's own, with their initials.
+class _Avatar extends StatelessWidget {
+  const _Avatar({super.key, required this.id, required this.name});
+  final String id, name;
+
+  @override
+  Widget build(BuildContext context) =>
+      ExcludeSemantics(child: LacquerAvatar(name: name, size: 36));
+}
+
+/// From this width a short sheet opens as a dialog in the middle of the
+/// window, and the task opens beside the list.
+const double _tabletWidth = 600;
+
+/// A coming row's height while the data loads.
+const double _rowHeight = 56;
+
+/// An error under a group of rows, set in the danger ink as a field sets
+/// its own message.
+class _FieldError extends StatelessWidget {
+  const _FieldError(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context);
+    return Semantics(
+      liveRegion: true,
+      child: Padding(
+        padding: const EdgeInsets.only(top: LacquerSpacing.small),
+        child: Text(
+          text,
+          style: theme.textTheme.secondary.copyWith(color: theme.colors.danger),
+        ),
+      ),
+    );
+  }
+}

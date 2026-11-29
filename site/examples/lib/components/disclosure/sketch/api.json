@@ -1,0 +1,9 @@
+{
+  "widget": "SketchDisclosure",
+  "parameters": {
+    "title": "Its heading.",
+    "child": "What it holds.",
+    "initiallyOpen": "Whether it starts open.",
+    "onOpenChanged": "Called as it opens (true) or closes."
+  }
+}

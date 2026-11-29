@@ -1,0 +1,7 @@
+{
+  "widget": "SketchStepProgress",
+  "parameters": {
+    "steps": "The steps' names, in order.",
+    "currentStep": "The step the reader is on, from 0; `steps`.length when all are done."
+  }
+}

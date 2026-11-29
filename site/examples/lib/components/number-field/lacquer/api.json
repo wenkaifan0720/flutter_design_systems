@@ -1,0 +1,17 @@
+{
+  "widget": "LacquerNumberField",
+  "parameters": {
+    "value": "The number; null for none yet.",
+    "onChanged": "Called with the new number; null turns the field off.",
+    "min": "The least it may be.",
+    "max": "The most it may be.",
+    "step": "How far a plate or an arrow moves it.",
+    "fractionDigits": "The places after the point it keeps.",
+    "width": "The well's width between the plates.",
+    "controller": "Its words, when the caller reads or sets them.",
+    "focusNode": "{@macro design.focusNode}",
+    "autofocus": "{@macro design.autofocus}",
+    "semanticLabel": "Its name to a screen reader.",
+    "style": "Overrides, over `LacquerThemeData.textFieldStyle`: `fill` the well, `foreground` the plates' glyphs."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "widget": "SketchCommandPalette",
+  "parameters": {
+    "commands": "The commands it searches.",
+    "onSelected": "A command run (after its own `SketchCommand.onPressed`).",
+    "hintText": "What the empty box says; null: the app's word for search.",
+    "emptyText": "What it says when nothing matches; null: the app's \"No results\".",
+    "autofocus": "Whether the box takes the focus once built."
+  }
+}

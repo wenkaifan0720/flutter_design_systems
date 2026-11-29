@@ -1,0 +1,8 @@
+{
+  "widget": "LacquerAvatarGroup",
+  "parameters": {
+    "avatars": "The people.",
+    "max": "How many show before a disc counts the rest.",
+    "size": "Each disc's width and height."
+  }
+}

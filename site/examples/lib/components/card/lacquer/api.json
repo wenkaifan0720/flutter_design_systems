@@ -1,0 +1,12 @@
+{
+  "widget": "LacquerCard",
+  "parameters": {
+    "child": "What it holds.",
+    "ornament": "How much ornament it wears.",
+    "hero": "Whether it is the screen's showpiece.",
+    "padding": "The room round `child` inside the frame; 24 (28 on a hero) when null.",
+    "onTap": "What a press does; null, not a button.",
+    "semanticLabel": "Its name to a screen reader, as a button.",
+    "style": "Overrides, over `LacquerThemeData.cardStyle`: fill, edge (the stringing), padding, and `corners`: one step on all four, square to medium (the default), sizes the stepped cut; square leaves none."
+  }
+}

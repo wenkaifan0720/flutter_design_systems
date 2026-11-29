@@ -1,0 +1,9 @@
+{
+  "widget": "SketchDialog",
+  "parameters": {
+    "title": "The dialog's question or name.",
+    "content": "What it says.",
+    "actions": "Its keys, the main one last.",
+    "style": "Overrides, over `SketchThemeData.dialogStyle`: `RawStyle.fill` the paper, `RawStyle.edge` its line, `RawStyle.padding` the room inside, `RawStyle.corners` each corner's step."
+  }
+}

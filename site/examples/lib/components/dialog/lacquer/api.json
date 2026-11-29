@@ -1,0 +1,10 @@
+{
+  "widget": "LacquerDialog",
+  "parameters": {
+    "title": "Its question or name.",
+    "content": "What it says.",
+    "actions": "Its buttons, the main one last.",
+    "crown": "Whether its title and words stand centred (a formal dialog); the ornament is in its border either way.",
+    "style": "Overrides, over `LacquerThemeData.dialogStyle`: fill the panel, padding the room inside it, text style the title."
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "widget": "LacquerSlider",
+  "parameters": {
+    "value": "Where the knob is.",
+    "onChanged": "Called as it moves; null turns it off.",
+    "min": "The least value.",
+    "max": "The most.",
+    "divisions": "How many steps; smooth when null.",
+    "semanticLabel": "Its name, for a screen reader.",
+    "valueText": "The value in words, for a screen reader.",
+    "onChangeStart": "Called as a drag starts.",
+    "onChangeEnd": "Called as it ends.",
+    "focusNode": "{@macro design.focusNode}"
+  }
+}

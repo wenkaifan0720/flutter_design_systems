@@ -1,0 +1,9 @@
+{
+  "widget": "SketchSkeleton",
+  "parameters": {
+    "width": "Its width; null fills the row.",
+    "height": "Its height.",
+    "round": "Whether it is a circle (an avatar's place).",
+    "semanticLabel": "What a screen reader hears; null: it is skipped."
+  }
+}

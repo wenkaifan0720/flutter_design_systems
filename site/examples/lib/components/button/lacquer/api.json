@@ -1,0 +1,14 @@
+{
+  "widget": "LacquerButton",
+  "parameters": {
+    "onPressed": "What a press does; null, the button is off.",
+    "onLongPress": "What a long press does.",
+    "child": "Its words (a `Text` is set in tracked capitals).",
+    "icon": "A glyph before the words.",
+    "isDestructiveAction": "Whether it destroys something: vermilion.",
+    "style": "Overrides, over the theme's button style.",
+    "focusNode": "{@macro design.focusNode}",
+    "autofocus": "{@macro design.autofocus}",
+    "semanticLabel": "The name a screen reader says, when not its words."
+  }
+}

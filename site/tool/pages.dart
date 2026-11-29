@@ -225,11 +225,19 @@ String lookFacts(String id, Json look) {
   if (palettes == null) return '';
   final name = escape(look['name']);
   final theme = look['theme'] as String;
-  final code = shapeBlock(look['package'] as String);
+  final code = shapeBlock(
+    look['package'] as String,
+    match: look['shapeMatch'] as String?,
+    lines: look['shapeLines'] as int? ?? 20,
+  );
   final effects = look['effects'] as String?;
   final effectsCode = effects == null
       ? null
-      : readmeBlock(look['package'] as String, (b) => b.contains('effects:'), 30);
+      : readmeBlock(
+          look['package'] as String,
+          (b) => b.contains(look['effectsMatch'] as String? ?? 'effects:'),
+          30,
+        );
   final sheetNote = look['sheetNote'] is String
       ? ' ${escape(look['sheetNote'])}'
       : '';
@@ -247,9 +255,13 @@ String lookFacts(String id, Json look) {
 </section>''';
 }
 
-/// The README's first Dart block that sets a `shapeScheme`, or else the first
-/// under its Corners heading, at most 20 lines.
-String? shapeBlock(String package) =>
+/// The README's first Dart block that holds the look's [match] (looks.json's
+/// `shapeMatch`), at most [lines] lines; or else its first that sets a
+/// `shapeScheme`, or the first under its Corners heading, at most 20 lines.
+String? shapeBlock(String package, {String? match, int lines = 20}) =>
+    (match == null
+        ? null
+        : readmeBlock(package, (block) => block.contains(match), lines)) ??
     readmeBlock(package, (block) => block.contains('shapeScheme:'), 20) ??
     readmeBlock(package, (_) => true, 20, section: 'Corners');
 

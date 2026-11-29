@@ -1,0 +1,9 @@
+{
+  "widget": "SketchScrollArea",
+  "parameters": {
+    "controller": "Its scroll position; the caller makes it and disposes it.",
+    "child": "What scrolls: a scroll view on `controller`.",
+    "axis": "Which way it scrolls.",
+    "semanticLabel": "What a screen reader calls it."
+  }
+}

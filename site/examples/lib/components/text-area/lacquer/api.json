@@ -1,0 +1,19 @@
+{
+  "widget": "LacquerTextArea",
+  "parameters": {
+    "controller": "Its words; the area makes its own when null.",
+    "focusNode": "{@macro design.focusNode}",
+    "labelText": "What it asks for, over it.",
+    "hintText": "Words shown while it is empty.",
+    "helperText": "Help under it.",
+    "errorText": "What is wrong, under it; the seal stands at its end.",
+    "onChanged": "Called as its words change.",
+    "validator": "In a `RawForm`: what is wrong with its words, or null.",
+    "onSaved": "In a `RawForm`: called with its words when the form saves.",
+    "enabled": "Whether it takes input.",
+    "readOnly": "Whether its words can be read and copied but not changed.",
+    "minLines": "The lines it shows while empty.",
+    "maxLines": "The most lines it grows to before it scrolls; null: any.",
+    "style": "Overrides, over `LacquerThemeData.textFieldStyle`."
+  }
+}

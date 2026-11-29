@@ -1,0 +1,10 @@
+{
+  "widget": "LacquerCommandPalette",
+  "parameters": {
+    "commands": "The commands it searches.",
+    "onSelected": "A command run (after its own `LacquerCommand.onPressed`).",
+    "hintText": "What the empty well says; null: \"Search\".",
+    "emptyText": "What it says when nothing matches; null: \"No results\".",
+    "autofocus": "Whether the well takes the focus once built."
+  }
+}

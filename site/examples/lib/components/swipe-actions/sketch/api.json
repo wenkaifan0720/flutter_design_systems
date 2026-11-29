@@ -1,0 +1,8 @@
+{
+  "widget": "SketchSwipeRow",
+  "parameters": {
+    "child": "The row.",
+    "startActions": "The actions a swipe from the start shows.",
+    "endActions": "The actions a swipe from the end shows."
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "widget": "SketchKbd",
+  "parameters": {
+    "label": "What is printed on the cap.",
+    "semanticLabel": "What a screen reader says for it; null, `label`."
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "widget": "LacquerSpinner",
+  "parameters": {
+    "value": "How far done, 0 to 1; null while it cannot say.",
+    "size": "Its side.",
+    "color": "The ticks' or the arc's colour; null: the theme's brass.",
+    "semanticLabel": "What a screen reader hears; null: \"Loading\"."
+  }
+}

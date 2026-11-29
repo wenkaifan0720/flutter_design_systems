@@ -1,0 +1,9 @@
+{
+  "widget": "SketchNavigationRail",
+  "parameters": {
+    "destinations": "The places.",
+    "selectedIndex": "The current place.",
+    "onDestinationSelected": "Called with the place chosen.",
+    "action": "A key over the places (a screen's main action)."
+  }
+}

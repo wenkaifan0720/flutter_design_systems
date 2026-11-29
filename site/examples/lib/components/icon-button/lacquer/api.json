@@ -1,0 +1,12 @@
+{
+  "widget": "LacquerIconButton",
+  "parameters": {
+    "icon": "The glyph.",
+    "semanticLabel": "Its name to a screen reader.",
+    "onPressed": "What a press does; null, off.",
+    "style": "Overrides, over the theme's icon button style.",
+    "focusNode": "{@macro design.focusNode}",
+    "autofocus": "{@macro design.autofocus}",
+    "selected": "Whether it is on (a toggled tool): its glyph in brass."
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "widget": "LacquerPagination",
+  "parameters": {
+    "page": "The current page, from 1.",
+    "pageCount": "How many pages there are.",
+    "onPageChanged": "A page chosen; null turns the keys off."
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "widget": "SketchCombobox",
+  "parameters": {
+    "options": "What it offers.",
+    "onSelected": "Called with the option taken.",
+    "value": "The option taken; its words fill the box.",
+    "displayStringForOption": "An option's words.",
+    "labelText": "The words over it.",
+    "hintText": "Words shown while it is empty.",
+    "helperText": "Help under it.",
+    "errorText": "What is wrong, under it.",
+    "requireSelection": "Whether the words must end as one of `options`.",
+    "enabled": "Whether it takes input.",
+    "focusNode": "Its focus node."
+  }
+}

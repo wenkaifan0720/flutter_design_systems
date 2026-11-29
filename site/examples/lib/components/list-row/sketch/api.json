@@ -1,0 +1,15 @@
+{
+  "widget": "SketchListTile",
+  "parameters": {
+    "title": "What the row is.",
+    "subtitle": "A line under it.",
+    "leading": "A glyph (or a small picture) at its start.",
+    "trailing": "A widget at its end.",
+    "value": "Words at its end, before the chevron (\"Daily\").",
+    "onTap": "Called on a press; the row is a key when given.",
+    "selected": "Whether it is the chosen row.",
+    "enabled": "Whether it takes presses.",
+    "showChevron": "Whether a chevron stands at its end; a row that opens a page shows one by default.",
+    "style": "Overrides, over `SketchThemeData.listTileStyle`: `RawStyle.foreground` the title's colour, `RawStyle.padding`, `RawStyle.minimumSize`."
+  }
+}

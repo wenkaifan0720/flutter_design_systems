@@ -1,0 +1,7 @@
+{
+  "widget": "SketchPullToRefresh",
+  "parameters": {
+    "onRefresh": "What a pull does; the circle turns until it completes.",
+    "child": "A scroll view."
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "widget": "SketchBadge",
+  "parameters": {
+    "count": "The count.",
+    "child": "What it marks; null: the badge alone.",
+    "maxCount": "The most it writes before \"+\".",
+    "semanticLabel": "What a screen reader hears; null: the figure."
+  }
+}

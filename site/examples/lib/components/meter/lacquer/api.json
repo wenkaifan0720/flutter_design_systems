@@ -1,0 +1,10 @@
+{
+  "widget": "LacquerMeter",
+  "parameters": {
+    "value": "The reading, from 0 to `max`.",
+    "label": "What it measures.",
+    "max": "The top of the scale.",
+    "high": "Past this, the reading turns to the danger red; null: never.",
+    "valueText": "The reading in words; null: a percentage."
+  }
+}

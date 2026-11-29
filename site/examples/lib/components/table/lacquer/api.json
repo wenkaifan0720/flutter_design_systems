@@ -1,0 +1,8 @@
+{
+  "widget": "LacquerTable",
+  "parameters": {
+    "columns": "The columns.",
+    "rows": "The rows, each a word per column.",
+    "minColumnWidth": "The narrowest a column stands before the table scrolls."
+  }
+}

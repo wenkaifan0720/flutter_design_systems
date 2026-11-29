@@ -1,0 +1,14 @@
+{
+  "widget": "LacquerSearchField",
+  "parameters": {
+    "controller": "Its words; the field makes its own when null.",
+    "focusNode": "{@macro design.focusNode}",
+    "hintText": "What the empty field says; null: \"Search\".",
+    "onChanged": "Called as the query changes, and with '' when it is cleared.",
+    "onSubmitted": "Called on the keyboard's search key.",
+    "enabled": "Whether it takes input.",
+    "autofocus": "{@macro design.autofocus}",
+    "semanticLabel": "Its name to a screen reader; null: `hintText`.",
+    "style": "Overrides, over `LacquerThemeData.textFieldStyle`."
+  }
+}

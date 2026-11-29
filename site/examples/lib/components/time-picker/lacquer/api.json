@@ -1,0 +1,9 @@
+{
+  "widget": "LacquerTimePicker",
+  "parameters": {
+    "value": "The chosen time.",
+    "onChanged": "Called with the time chosen; null turns it off.",
+    "minuteInterval": "The minutes it steps by.",
+    "semanticLabel": "Its name to a screen reader."
+  }
+}

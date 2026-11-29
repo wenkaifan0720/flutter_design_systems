@@ -1,0 +1,23 @@
+{
+  "widget": "LacquerInputGroup",
+  "parameters": {
+    "controller": "Its words; the field makes its own when null.",
+    "focusNode": "{@macro design.focusNode}",
+    "labelText": "What it asks for, over it.",
+    "hintText": "Words shown while it is empty.",
+    "helperText": "Help under it.",
+    "errorText": "What is wrong, under it.",
+    "prefixText": "Words at the well's start, behind a hairline (https://).",
+    "suffixText": "Words at the well's end, behind a hairline (pages, min).",
+    "leading": "A glyph at the start, inside the well.",
+    "trailing": "A glyph or a key at the end, inside the well.",
+    "keyboardType": "The keyboard it asks for.",
+    "inputFormatters": "What its input passes through.",
+    "onChanged": "Called as its words change.",
+    "onSubmitted": "Called on the keyboard's action key.",
+    "validator": "In a `RawForm`: what is wrong with its words, or null.",
+    "onSaved": "In a `RawForm`: called with its words when the form saves.",
+    "enabled": "Whether it takes input.",
+    "style": "Overrides, over `LacquerThemeData.textFieldStyle`."
+  }
+}

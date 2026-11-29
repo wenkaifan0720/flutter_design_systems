@@ -1,0 +1,11 @@
+{
+  "widget": "showLacquerToast",
+  "parameters": {
+    "context": "A context under the app’s `CyberdeckToaster`.",
+    "message": "What the notice says.",
+    "title": "A heading over the message, in capitals.",
+    "actionLabel": "Words on the notice’s one key.",
+    "onAction": "Called when that key is pressed.",
+    "duration": "How long the notice stands; null keeps it until it is closed."
+  }
+}

@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart' show FrostedThemeData;
 import 'package:gloss_ui/gloss_ui.dart' show GlossThemeData;
 import 'package:keycap_ui/keycap_ui.dart' show KeycapThemeData;
+import 'package:lacquer_ui/lacquer_ui.dart' show LacquerThemeData;
 import 'package:ledger_ui/ledger_ui.dart' show LedgerThemeData;
 import 'package:material_expressive_ui/material_expressive_ui.dart'
     show ExpressiveThemeData;
@@ -21,6 +22,7 @@ import 'package:minimal_ui/minimal_ui.dart' show MinimalThemeData;
 import 'package:neumorphism_ui/neumorphism_ui.dart' show NeumorphicThemeData;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart'
     show RetroDesktopThemeData;
+import 'package:sketch_ui/sketch_ui.dart' show SketchThemeData;
 import 'package:stint_core/stint_core.dart';
 import 'package:ui_core/ui_core.dart' show RawNamedPalette;
 import 'package:studio_ui/studio_ui.dart' show StudioThemeData;
@@ -38,6 +40,7 @@ final named = <String, List<RawNamedPalette>>{
   'frosted': FrostedThemeData.palettes,
   'gloss': GlossThemeData.palettes,
   'keycap': KeycapThemeData.palettes,
+  'lacquer': LacquerThemeData.palettes,
   'ledger': LedgerThemeData.palettes,
   'material_expressive': [
     ...ExpressiveThemeData.palettes.where(
@@ -50,6 +53,7 @@ final named = <String, List<RawNamedPalette>>{
   'minimal': MinimalThemeData.palettes,
   'neumorphism': NeumorphicThemeData.palettes,
   'retro_desktop': RetroDesktopThemeData.palettes,
+  'sketch': SketchThemeData.palettes,
   'studio': StudioThemeData.palettes,
   'terminal': TermThemeData.palettes,
 };

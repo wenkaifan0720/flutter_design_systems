@@ -1,0 +1,11 @@
+{
+  "widget": "LacquerDisclosure",
+  "parameters": {
+    "title": "Its heading.",
+    "child": "What it holds.",
+    "subtitle": "A line under the heading.",
+    "expanded": "Whether it is open, when the caller keeps it; null: it keeps its own.",
+    "initiallyExpanded": "Whether it starts open when it keeps its own.",
+    "onExpansionChanged": "It opened (true) or closed."
+  }
+}

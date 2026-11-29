@@ -1,0 +1,9 @@
+{
+  "widget": "SketchNavigationBar",
+  "parameters": {
+    "destinations": "The places.",
+    "selectedIndex": "The current place.",
+    "onDestinationSelected": "Called with the place chosen.",
+    "style": "Overrides, over `SketchThemeData.navigationStyle`: `RawStyle.fill` the bar's paper."
+  }
+}
