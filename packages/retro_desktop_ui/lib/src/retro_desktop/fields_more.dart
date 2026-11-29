@@ -59,8 +59,14 @@ class RetroDesktopTextArea extends StatelessWidget {
   /// The words shown while the box is empty.
   final String? hintText;
 
-  /// The words above the box, under it, and the error that replaces them.
-  final String? labelText, helperText, errorText;
+  /// The words above the box.
+  final String? labelText;
+
+  /// The words under the box.
+  final String? helperText;
+
+  /// The error under the box, in place of [helperText].
+  final String? errorText;
 
   /// How many lines the box shows.
   final int lines;
@@ -158,8 +164,14 @@ class RetroDesktopPasswordField extends StatelessWidget {
   /// {@macro retro_desktop.autofocus}
   final bool autofocus;
 
-  /// The words above the box, in it while empty, and under it.
-  final String? labelText, hintText, helperText;
+  /// The words above the box.
+  final String? labelText;
+
+  /// The words in the box while it is empty.
+  final String? hintText;
+
+  /// The words under the box.
+  final String? helperText;
 
   /// The error that replaces the helper.
   final String? errorText;
@@ -167,8 +179,11 @@ class RetroDesktopPasswordField extends StatelessWidget {
   /// Whether the box takes input.
   final bool enabled;
 
-  /// Reports each edit, and the submit key.
-  final ValueChanged<String>? onChanged, onSubmitted;
+  /// Called with the text after each edit.
+  final ValueChanged<String>? onChanged;
+
+  /// Called with the text when the submit key is pressed.
+  final ValueChanged<String>? onSubmitted;
 
   /// Whether the platform should offer a new password rather than a saved one.
   final bool newPassword;
@@ -282,14 +297,23 @@ class RetroDesktopInputGroup extends StatefulWidget {
   /// {@macro retro_desktop.autofocus}
   final bool autofocus;
 
-  /// The words above the box, in it while empty, and under it.
-  final String? labelText, hintText, helperText;
+  /// The words above the box.
+  final String? labelText;
+
+  /// The words in the box while it is empty.
+  final String? hintText;
+
+  /// The words under the box.
+  final String? helperText;
 
   /// The error that replaces the helper.
   final String? errorText;
 
-  /// The fixed words before and after the typed ones.
-  final String? prefix, suffix;
+  /// The fixed words before the typed ones.
+  final String? prefix;
+
+  /// The fixed words after the typed ones.
+  final String? suffix;
 
   /// A widget at the box's start, usually an `Icon`, which takes the box's
   /// icon size and ink.
@@ -304,8 +328,11 @@ class RetroDesktopInputGroup extends StatefulWidget {
   /// The platform keyboard requested.
   final TextInputType? keyboardType;
 
-  /// Reports each edit, and the submit key.
-  final ValueChanged<String>? onChanged, onSubmitted;
+  /// Called with the text after each edit.
+  final ValueChanged<String>? onChanged;
+
+  /// Called with the text when the submit key is pressed.
+  final ValueChanged<String>? onSubmitted;
 
   @override
   State<RetroDesktopInputGroup> createState() => _InputGroupState();
@@ -708,8 +735,14 @@ class RetroDesktopCombobox<T extends Object> extends StatelessWidget {
   /// Reports the option taken.
   final ValueChanged<T>? onSelected;
 
-  /// The words above the box, in it while empty, and under it.
-  final String? labelText, hintText, helperText;
+  /// The words above the box.
+  final String? labelText;
+
+  /// The words in the box while it is empty.
+  final String? hintText;
+
+  /// The words under the box.
+  final String? helperText;
 
   /// The error that replaces the helper.
   final String? errorText;
@@ -1034,9 +1067,14 @@ class RetroDesktopFormField extends StatelessWidget {
   /// The control: a field, a select, a group of boxes.
   final Widget child;
 
-  /// The name above the control, the help under it, and the error that
-  /// replaces the help.
-  final String? labelText, helperText, errorText;
+  /// The name above the control.
+  final String? labelText;
+
+  /// The help under the control.
+  final String? helperText;
+
+  /// The error under the control, in place of [helperText].
+  final String? errorText;
 
   /// Whether the field must be filled.
   final bool required;

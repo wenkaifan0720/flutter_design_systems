@@ -1244,7 +1244,8 @@ class RetroDesktopScaffold extends StatelessWidget {
   /// stands over the page as given.
   final Widget? appBar;
 
-  /// What stands fixed at a pushed page's foot: the one action.
+  /// What stands fixed at a pushed page's foot: the one action. On a desk its keys end where the page's window ends (on
+  /// a desk of windows, where the windows end); on a phone, on a full-bleed page and in a sheet, at the strip's end.
   final Widget? footer;
 
   /// False: [body] takes the height left and scrolls itself.
@@ -1292,13 +1293,15 @@ class RetroDesktopScaffold extends StatelessWidget {
         body is! RetroDesktopWindow &&
         body is! RetroDesktopDesktop;
     final barSubtitle = drawsWindow ? null : bar?.subtitle;
-    // On a desk, where the page's window stands: the page's bar and its footer keep to it.
+    // On a desk, where the page's window stands (a desk of them: where its windows stand): the page's bar and its
+    // footer keep to it.
+    final desk = body;
     final (double, double) Function(double width)? column = fullBleed
         ? null
         : !scroll
         ? (w) => (RetroDesktopSpacing.s24, w - RetroDesktopSpacing.s24)
-        : body is RetroDesktopDesktop
-        ? (w) => _pageColumn(w, span: 12)
+        : desk is RetroDesktopDesktop
+        ? (w) => _deskColumn(w, desk)
         : _pageColumn;
     final showBar =
         chrome != null ||
@@ -1439,7 +1442,7 @@ class RetroDesktopScaffold extends StatelessWidget {
                 ],
               ),
             ),
-            if (footer != null) _Foot(child: footer!),
+            if (footer != null) _Foot(column: column, child: footer!),
           ],
         ),
       ],
@@ -1516,6 +1519,20 @@ class RetroDesktopScaffold extends StatelessWidget {
   return (pad, (pad + span * unit - gutter).roundToDouble());
 }
 
+/// Where [desk]'s windows stand across a desk [width], counted as the desk lays its tiles: 24 in from the start, on a
+/// grid at most 1680 wide that leaves 24 at the end, or the marks' 96 rail and 24 more. Tiles side by side fill the
+/// grid; one tile narrower than its 12 columns ends where its columns end.
+(double, double) _deskColumn(double width, RetroDesktopDesktop desk) {
+  const pad = 24.0, gutter = 24.0, most = 1680.0, rail = 96.0;
+  final room = desk.marks == null ? gutter : rail + gutter;
+  final grid = math.min(width - pad - room, most);
+  final sum = desk.tiles.fold<int>(0, (a, tile) => a + tile.span);
+  if (sum == 0) return (pad, pad + grid);
+  final columns = desk.tiles.length == 1 && sum < 12 ? 12 : sum;
+  final unit = (grid + gutter) / columns;
+  return (pad, (pad + sum * unit - gutter).roundToDouble());
+}
+
 /// The page's column on a desk, for the page's own bar under the shell's menu bar: its way back starts where the window
 /// does, its actions end where it ends.
 class _PageInset extends InheritedWidget {
@@ -1534,11 +1551,22 @@ class _PageInset extends InheritedWidget {
 }
 
 class _Foot extends StatelessWidget {
-  const _Foot({required this.child});
+  const _Foot({required this.child, this.column});
   final Widget child;
+
+  /// Where the page's window stands across the strip's width, on a desk; null: the page has none (full bleed, a sheet).
+  final (double, double) Function(double width)? column;
   @override
   Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
+    final keys = Align(
+      alignment: AlignmentDirectional.centerEnd,
+      heightFactor: 1,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 360),
+        child: child,
+      ),
+    );
     // Notices stand above a page's footer, as above the navigation bar.
     return RawToasterKeepClear(
       child: RetroDesktopPixelPaint(
@@ -1565,17 +1593,27 @@ class _Foot extends StatelessWidget {
                     horizontal: RetroDesktopSpacing.s24,
                     vertical: RetroDesktopSpacing.s10,
                   ),
-                  // At the strip's end, as a dialog's buttons stand at its end: a button its own width, a row of them
-                  // at most 360. The strip runs the screen's width, so its buttons end where it ends, on the desk's
-                  // margin; at the window's end they stood mid-strip on a wide desk.
-                  child: Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    heightFactor: 1,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 360),
-                      child: child,
-                    ),
-                  ),
+                  // At the end of the page's window, as the page's bar keeps to it: the keys stand under the form they
+                  // act on, a button its own width, a row of them at most 360, as a dialog's buttons stand at its end.
+                  // A page with no window of its own (full bleed, a sheet) keeps them at the strip's end.
+                  child: column == null
+                      ? keys
+                      : LayoutBuilder(
+                          builder: (context, box) {
+                            final width =
+                                box.maxWidth + 2 * RetroDesktopSpacing.s24;
+                            final (_, end) = column!(width);
+                            return Padding(
+                              padding: EdgeInsetsDirectional.only(
+                                end: math.max(
+                                  0,
+                                  width - end - RetroDesktopSpacing.s24,
+                                ),
+                              ),
+                              child: keys,
+                            );
+                          },
+                        ),
                 ),
         ),
       ),

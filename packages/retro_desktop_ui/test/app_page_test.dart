@@ -1,5 +1,5 @@
-// An app's pages on a desk and a phone: a description list's glyphs in one column, a desk footer's buttons at the
-// strip's end, a page's title said once on a desk, fields kept to a line that reads (a search to its list), a settings
+// An app's pages on a desk and a phone: a description list's glyphs in one column, a desk footer's buttons at the end
+// of the page's window, a page's title said once on a desk, fields kept to a line that reads (a search to its list), a settings
 // page's group headings in one face, and a form's reset taking its fields back for the next entry.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -81,7 +81,7 @@ void main() {
     );
 
     testWidgets(
-      "on a desk a footer's buttons stand at the strip's end (${direction.name})",
+      "on a desk a footer's buttons end where the page's window ends (${direction.name})",
       (tester) async {
         await _at(
           tester,
@@ -99,10 +99,13 @@ void main() {
           direction: direction,
         );
         final save = tester.getRect(find.byKey(const ValueKey('save')));
+        final window = tester.getRect(find.byType(RetroDesktopWindow));
         expect(
           rtl ? save.left : save.right,
-          moreOrLessEquals(rtl ? 24 : 1440 - 24, epsilon: 4),
+          moreOrLessEquals(rtl ? window.left : window.right, epsilon: 1),
         );
+        // Under the page's window, not at the strip's far end.
+        expect(rtl ? save.left : 1440 - save.right, greaterThan(400));
       },
     );
   }

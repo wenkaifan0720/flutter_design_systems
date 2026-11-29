@@ -546,8 +546,11 @@ class RetroDesktopCells {
   /// The side of one cell, whole lp.
   final double cell;
 
-  /// How much of the canvas may be drawn on.
-  final double width, height;
+  /// How wide a part of the canvas may be drawn on.
+  final double width;
+
+  /// How tall a part of the canvas may be drawn on.
+  final double height;
 
   /// Fills [cells], a set of (x, y) in cells.
   void fill(Iterable<(int, int)> cells, Color color) {

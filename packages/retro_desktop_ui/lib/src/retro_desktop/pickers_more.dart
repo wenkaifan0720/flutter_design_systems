@@ -168,8 +168,11 @@ class RetroDesktopRangeSlider extends StatelessWidget {
   /// Reports a new stretch; null disables the slider.
   final ValueChanged<RawRangeValues>? onChanged;
 
-  /// The ends of the scale.
-  final double min, max;
+  /// The scale's start.
+  final double min;
+
+  /// The scale's end.
+  final double max;
 
   /// How many steps the scale has; null is continuous.
   final int? divisions;
@@ -180,8 +183,11 @@ class RetroDesktopRangeSlider extends StatelessWidget {
   /// A value's words for a screen reader.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// The two grips' names for a screen reader.
-  final String? startLabel, endLabel;
+  /// The start grip's name for a screen reader.
+  final String? startLabel;
+
+  /// The end grip's name for a screen reader.
+  final String? endLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -821,9 +827,11 @@ class RetroDesktopCalendar extends StatelessWidget {
   /// disposes it.
   final RawCalendarController? controller;
 
-  /// The first and last days that can be chosen, when no [controller] is
-  /// handed in.
-  final DateTime? firstDate, lastDate;
+  /// The first day that can be chosen, when no [controller] is handed in.
+  final DateTime? firstDate;
+
+  /// The last day that can be chosen, when no [controller] is handed in.
+  final DateTime? lastDate;
 
   /// The chosen day when no [controller] is handed in; a new value chooses it
   /// and turns to its month.
@@ -1044,8 +1052,11 @@ class RetroDesktopDateRangePicker extends StatefulWidget {
     this.initialMonth,
   });
 
-  /// The first and last days that can be chosen.
-  final DateTime firstDate, lastDate;
+  /// The first day that can be chosen.
+  final DateTime firstDate;
+
+  /// The last day that can be chosen.
+  final DateTime lastDate;
 
   /// The range chosen first.
   final RawDateRange? value;

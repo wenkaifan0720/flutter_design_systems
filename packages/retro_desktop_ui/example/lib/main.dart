@@ -65,10 +65,12 @@ class _ShelfAppState extends State<ShelfApp> {
     title: 'Shelf',
     debugShowCheckedModeBanner: false,
     // ui_core's 30 languages: a device in one of them hears the parts' shared words (Cancel, Close, Today) in it, and
-    // in Arabic or Hebrew the app reads right to left. material_ui gives Material's own words.
+    // in Arabic or Hebrew the app reads right to left. Retro Desktop's delegate sets its dates and numbers in the
+    // app's locale; material_ui gives Material's own words. No flutter_localizations needed.
     supportedLocales: RawWidgetsLocalizations.supportedLocales,
     localizationsDelegates: const [
       RawWidgetsLocalizations.delegate,
+      RetroDesktopLocalizations.delegate,
       ...GlobalMaterialLocalizations.delegates,
     ],
     // One mount for the whole app: the theme by day and by night in the palette, and the notices.

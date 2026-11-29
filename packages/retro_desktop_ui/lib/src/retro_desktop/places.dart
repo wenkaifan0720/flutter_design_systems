@@ -14,8 +14,11 @@ class RetroDesktopNavItem {
     this.badgeLabel,
   });
 
-  /// `label` in the menu bar; `short` under the icon in the strip.
-  final String label, short;
+  /// The name in the menu bar.
+  final String label;
+
+  /// The shorter name under the icon in the strip.
+  final String short;
 
   /// An optional count or status announced with the action.
   final String? badgeLabel;

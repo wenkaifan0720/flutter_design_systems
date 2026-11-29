@@ -176,8 +176,17 @@ class RetroDesktopShapes {
         RetroDesktopAppearance.platinum => const RetroDesktopShapes._platinum(),
       };
 
-  /// Controls, frames, windows and capsules/compact marks respectively.
-  final OutlinedBorder small, medium, large, full;
+  /// A control's corners.
+  final OutlinedBorder small;
+
+  /// A frame's corners.
+  final OutlinedBorder medium;
+
+  /// A window's corners.
+  final OutlinedBorder large;
+
+  /// A capsule's or a compact mark's corners.
+  final OutlinedBorder full;
 
   final OutlinedBorder? _button;
 

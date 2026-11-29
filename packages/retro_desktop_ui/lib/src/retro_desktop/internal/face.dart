@@ -62,8 +62,11 @@ class RetroDesktopRowPlace extends InheritedWidget {
     required super.child,
   });
 
-  /// Whether the row meets the group's top or bottom edge.
-  final bool first, last;
+  /// Whether the row meets the group's top edge.
+  final bool first;
+
+  /// Whether the row meets the group's bottom edge.
+  final bool last;
 
   /// The nearest place, if any.
   static RetroDesktopRowPlace? maybeOf(BuildContext context) =>
@@ -1156,8 +1159,11 @@ class RetroDesktopArrowButtonPainter extends RetroDesktopPixelPainter {
   /// Whether the button is held.
   final bool down;
 
-  /// The bevel's outer and inner strokes.
-  final double outer, inner;
+  /// The bevel's outer stroke.
+  final double outer;
+
+  /// The bevel's inner stroke.
+  final double inner;
   @override
   void paint(RetroDesktopPixelGrid px, Size size) {
     final rect = px.snap(Offset.zero & size);

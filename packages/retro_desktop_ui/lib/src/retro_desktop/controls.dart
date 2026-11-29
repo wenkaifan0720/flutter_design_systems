@@ -355,6 +355,11 @@ class RetroDesktopPopupButton extends StatelessWidget {
 /// checks it as `TextFormField` does in a `Form`: the form's submit shows its error under it and puts the focus on the
 /// first wrong field. An error, given or found, draws a heavier edge round the box and the warning sign before its words.
 ///
+/// A `RawForm`'s reset() (`RawFormState.reset`) clears the field's error and takes its text back to what it first
+/// showed: with a controller, the controller's text when the field was first built (later text, typed or set in code,
+/// is undone); without one, [initialValue]. To empty the field after a save, reset the form and then clear the
+/// controller.
+///
 /// ```dart
 /// RetroDesktopTextField(hintText: 'Search 40 notes', leading: const Icon(RetroDesktopGlyphs.search), trailing: const RetroDesktopKbd('/'))
 /// ```
@@ -425,8 +430,14 @@ class RetroDesktopTextField extends StatefulWidget {
   /// The platform keyboard requested for this input.
   final TextInputType? keyboardType;
 
-  /// Static words above and below the editor; labels never float.
-  final String? labelText, helperText, errorText;
+  /// The words above the editor; a label never floats.
+  final String? labelText;
+
+  /// The words under the editor.
+  final String? helperText;
+
+  /// An error to show under the editor, with the box's heavier edge; while it is given it wins over the [validator]'s.
+  final String? errorText;
 
   /// Whether the editor accepts input.
   final bool enabled;

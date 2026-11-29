@@ -138,7 +138,7 @@ Widget kitScreen({
 );
 
 /// The app's own Material, Cupertino and Widgets words for the gallery's apps: the published example sets Flutter's
-/// (`GlobalMaterialLocalizations.delegates`, from flutter_localizations), as an ordinary app does. Without them the
+/// (`GlobalMaterialLocalizations.delegates`, from material_ui), as an ordinary app does. Without them the
 /// look's theme still gives its parts' Material and Cupertino words.
 List<LocalizationsDelegate<dynamic>> kitHostWords = const [];
 

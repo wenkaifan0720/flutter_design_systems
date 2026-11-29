@@ -1,3 +1,24 @@
+## 0.8.2
+
+- On a desk a page's footer keys end where the page's window ends, under the form they act on; on a desk of windows
+  (`RetroDesktopDesktop`), where its windows end. Since 0.8.1 they stood at the strip's end, on a 1440 desk 472 px past
+  the window's edge. A phone, a full-bleed page and a sheet keep them at the strip's end.
+- A page's own bar under `RetroDesktopAppShell` on a desk of windows keeps to its windows too: its actions ended past
+  them, over the marks' rail or past one tile narrower than the desk.
+- `RetroDesktopHost`: `density`, how much room the parts take in the themes it builds from its palette (by the
+  platform when null). Its doc says which theme it gives by day and by night, and that the window's width picks the
+  desk's or the phone's parts whichever theme it is.
+- `RetroDesktopTextField`'s doc says what a `RawForm`'s `reset()` does to it: it clears the error and takes the text
+  back to what the field first showed, the controller's text when the field was first built (or `initialValue`), undoing
+  text typed or set in code since; to empty the field after a save, clear the controller after it.
+- README: one list of localization delegates (ui_core's, Retro Desktop's and material_ui's), and that an app on
+  material_ui needs no `flutter_localizations`. The example lists the same, now with
+  `RetroDesktopLocalizations.delegate`, so its dates and numbers follow the app's locale, and its pubspec no longer
+  lists `flutter_localizations`. The form clears after a save, and a line says how to check as the reader types
+  (`autovalidateMode`).
+- Docs: every property has a sentence of its own (the colours, the text styles, the fields' label, help and error,
+  and the others that shared one).
+
 ## 0.8.1
 
 - Requires ui_core 0.8.7.

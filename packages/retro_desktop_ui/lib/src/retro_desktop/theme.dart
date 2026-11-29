@@ -98,56 +98,129 @@ class RetroDesktopColors {
   /// Day or night: [Brightness.dark] for the night colours.
   final Brightness brightness;
 
-  /// The desktop: its ground and the weave's two threads; [desktopGlow] is a lighter ground for a host that marks a
-  /// place on the desk (the look's own desk is flat: nothing glows).
-  final Color desktop, desktopThreadLight, desktopThreadDark, desktopGlow;
+  /// The desktop's ground.
+  final Color desktop;
 
-  /// The machine's greys, named for Mac OS 8's Platinum appearance, whose grey plates they are (Chisel draws its
-  /// plates in them too): [platinum] for window bodies, [platinumLight] for raised faces, [platinumDark] for pressed
-  /// ones.
-  final Color platinum, platinumLight, platinumDark;
+  /// The light thread of the desktop's weave.
+  final Color desktopThreadLight;
 
-  /// Bevels: [bevelLight] on the top and the start, [bevelDark] on the bottom and the end, [bevelDarker] the deeper shade of
-  /// ridges and grips. Parts of the bevel, not free colours: retuned, they keep their order of light against the face.
-  final Color bevelLight, bevelDark, bevelDarker;
+  /// The dark thread of the desktop's weave.
+  final Color desktopThreadDark;
 
-  /// [outline] frames a window. [control] outlines a control: a token of its own, so night can lift it off the
-  /// graphite. [controlFace] fills Chisel's checkbox and radio wells: the paper, as a field's, so a well reads as one
-  /// by night too.
-  final Color outline, control, controlFace;
+  /// A lighter ground, for a host that marks a place on the desk (the look's own desk is flat: nothing glows).
+  final Color desktopGlow;
 
-  /// Your content: [paper] for wells, fields and the page of a document, [paperDim] for a dimmer paper beside it,
-  /// [divider] for the rules between rows.
-  final Color paper, paperDim, divider;
+  /// The machine's grey for window bodies, named for Mac OS 8's Platinum appearance, whose grey plates these are
+  /// (Chisel draws its plates in them too).
+  final Color platinum;
 
-  /// Words and data: [text], then [textSecondary] and [textTertiary] for what reads after it.
-  final Color text, textSecondary, textTertiary;
+  /// The machine's grey for raised faces.
+  final Color platinumLight;
 
-  /// The highlight means one thing: the act and now.
-  final Color highlight,
-      highlightDark,
-      highlightMid,
-      highlightContainer,
-      onHighlight;
+  /// The machine's grey for pressed faces.
+  final Color platinumDark;
 
-  /// The default button's face, the scroll thumb's face.
-  final Color highlightFaceTop,
-      highlightFaceMiddle,
-      highlightFaceBottom,
-      thumbTop,
-      thumbBottom;
+  /// The bevel on the top and the start. A part of the bevel, not a free colour: retuned, it keeps its order of light
+  /// against the face, lighter than [bevelDark] and [bevelDarker].
+  final Color bevelLight;
 
-  /// The ink hatch of a data bar; the colour of window shadows; the lamp's glow at night (nothing by day).
-  final Color hatch, shade, glow;
+  /// The bevel on the bottom and the end. A part of the bevel, not a free colour: retuned, it keeps its order of light
+  /// against the face, darker than [bevelLight], lighter than [bevelDarker].
+  final Color bevelDark;
+
+  /// The bevel's deeper shade, on ridges and grips. A part of the bevel, not a free colour: retuned, it stays the
+  /// darkest of the three.
+  final Color bevelDarker;
+
+  /// The line that frames a window.
+  final Color outline;
+
+  /// The line round a control: a token of its own, so night can lift it off the graphite.
+  final Color control;
+
+  /// The fill of Chisel's checkbox and radio wells: the paper, as a field's, so a well reads as one by night too.
+  final Color controlFace;
+
+  /// Your content's ground: wells, fields and the page of a document.
+  final Color paper;
+
+  /// A dimmer paper beside [paper].
+  final Color paperDim;
+
+  /// The rules between rows.
+  final Color divider;
+
+  /// Words and data.
+  final Color text;
+
+  /// What reads after [text].
+  final Color textSecondary;
+
+  /// What reads after [textSecondary].
+  final Color textTertiary;
+
+  /// The highlight, which means one thing: the act and now.
+  final Color highlight;
+
+  /// A deeper step of [highlight].
+  final Color highlightDark;
+
+  /// A middle step of [highlight].
+  final Color highlightMid;
+
+  /// The ground of a selected or lit part, tinted by [highlight]: pale by day, deep by night.
+  final Color highlightContainer;
+
+  /// Words and glyphs that stand on [highlight].
+  final Color onHighlight;
+
+  /// The default button's face at its top.
+  final Color highlightFaceTop;
+
+  /// The default button's face at its middle.
+  final Color highlightFaceMiddle;
+
+  /// The default button's face at its bottom.
+  final Color highlightFaceBottom;
+
+  /// The scroll thumb's face at its top.
+  final Color thumbTop;
+
+  /// The scroll thumb's face at its bottom.
+  final Color thumbBottom;
+
+  /// The ink hatch of a data bar.
+  final Color hatch;
+
+  /// The colour of window shadows.
+  final Color shade;
+
+  /// The lamp's glow at night (nothing by day).
+  final Color glow;
 
   /// The ground under a desktop mark's name.
   final Color markLabel;
 
-  /// A document icon's page and fold, and the lines on it.
-  final Color iconPage, iconFold, iconLine;
+  /// A document icon's page.
+  final Color iconPage;
 
-  /// A title bar box's face, from dark corner to light; a binder ring's face.
-  final Color titleBoxDark, titleBoxLight, binderRingLight, binderRingDark;
+  /// A document icon's fold.
+  final Color iconFold;
+
+  /// The lines on a document icon.
+  final Color iconLine;
+
+  /// A title bar box's face while it is pressed; at rest the face is midway between this and [titleBoxLight].
+  final Color titleBoxDark;
+
+  /// The lighter end of a title bar box's face: at rest the box is painted midway between [titleBoxDark] and this.
+  final Color titleBoxLight;
+
+  /// The lighter end of a binder ring's face: the ring is painted midway between this and [binderRingDark].
+  final Color binderRingLight;
+
+  /// The darker end of a binder ring's face: the ring is painted midway between [binderRingLight] and this.
+  final Color binderRingDark;
 
   /// The ink line round a pixel silhouette.
   final Color pixelOutline;
@@ -498,24 +571,56 @@ class RetroDesktopIllustrationColors {
   /// once given.
   final List<Color> sky;
 
-  /// A day cloud and its shaded foot.
-  final Color cloud, cloudLow;
+  /// A day cloud.
+  final Color cloud;
 
-  /// A sunlit cloud and its foot.
-  final Color cloudLit, cloudLitLow;
+  /// A day cloud's shaded foot.
+  final Color cloudLow;
 
-  /// A night cloud and its foot.
-  final Color cloudNight, cloudNightLow;
+  /// A sunlit cloud.
+  final Color cloudLit;
 
-  /// The sun, the setting sun, the moon and a star.
-  final Color sun, sunset, moon, star;
+  /// A sunlit cloud's foot.
+  final Color cloudLitLow;
 
-  /// Rain, the tower on the skyline, the skyline itself and the sea.
-  final Color rain, tower, skyLine, sea;
+  /// A night cloud.
+  final Color cloudNight;
 
-  /// The alert pictures' inks: the caution triangle's yellow, the stop sign's red, and the blue of the note
-  /// balloon's mark and the tick.
-  final Color caution, stop, note;
+  /// A night cloud's foot.
+  final Color cloudNightLow;
+
+  /// The sun.
+  final Color sun;
+
+  /// The setting sun.
+  final Color sunset;
+
+  /// The moon.
+  final Color moon;
+
+  /// A star.
+  final Color star;
+
+  /// The rain.
+  final Color rain;
+
+  /// The tower on the skyline.
+  final Color tower;
+
+  /// The skyline.
+  final Color skyLine;
+
+  /// The sea.
+  final Color sea;
+
+  /// The caution triangle's yellow, in the alert pictures.
+  final Color caution;
+
+  /// The stop sign's red, in the alert pictures.
+  final Color stop;
+
+  /// The blue of the note balloon's mark and of the tick, in the alert pictures.
+  final Color note;
 
   /// The same inks with the named ones replaced; a [sky] given here is copied.
   RetroDesktopIllustrationColors copyWith({
@@ -1421,13 +1526,41 @@ class RetroDesktopTextTheme {
   /// Whether the styles are a desk's (from 1024 wide up), not a phone's.
   final bool desk;
 
-  /// Jersey 15. `chrome` 20 for title bars, buttons, tabs and menus; `small` 20 and `sub` 24 for section heads; `big` 30 for a
-  /// stat; `head` 30 to 34 for a page's sentence; `title` 40 to 56 for a document's title.
-  final TextStyle chrome, small, sub, big, head, title;
+  /// Jersey 15 at 20, for title bars, buttons, tabs and menus.
+  final TextStyle chrome;
 
-  /// Atkinson. `body` 16 and `row` 16 semi-bold for rows; `read` 17 on 28 to read; `note` 14; `caption` 14 semi-bold for labels;
-  /// `meta` 14 for what is quietest.
-  final TextStyle body, row, read, note, caption, meta;
+  /// Jersey 15 at 20, for section heads.
+  final TextStyle small;
+
+  /// Jersey 15 at 24, for section heads.
+  final TextStyle sub;
+
+  /// Jersey 15 at 30, for a stat.
+  final TextStyle big;
+
+  /// Jersey 15 at 30 to 34, for a page's sentence.
+  final TextStyle head;
+
+  /// Jersey 15 at 40 to 56, for a document's title.
+  final TextStyle title;
+
+  /// Atkinson at 16.
+  final TextStyle body;
+
+  /// Atkinson at 16 semi-bold, for rows.
+  final TextStyle row;
+
+  /// Atkinson at 17 on 28, to read.
+  final TextStyle read;
+
+  /// Atkinson at 14, for a note.
+  final TextStyle note;
+
+  /// Atkinson at 14 semi-bold, for labels.
+  final TextStyle caption;
+
+  /// Atkinson at 14, for what is quietest.
+  final TextStyle meta;
 
   /// Atkinson Mono, 14: values that must align.
   final TextStyle figure;

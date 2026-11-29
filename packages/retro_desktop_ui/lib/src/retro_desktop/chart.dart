@@ -672,8 +672,11 @@ class RetroDesktopSparkline extends StatelessWidget {
   /// The values, oldest first; null leaves a gap.
   final List<double?> values;
 
-  /// The size in logical pixels.
-  final double width, height;
+  /// The width in logical pixels.
+  final double width;
+
+  /// The height in logical pixels.
+  final double height;
 
   /// Formats a value for the accessible reading.
   final String Function(double)? format;

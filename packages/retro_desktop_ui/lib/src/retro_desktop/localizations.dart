@@ -331,7 +331,7 @@ class _StockWords extends RetroDesktopLocalizationsEn {
 }
 
 // The words when no look delegate was supplied, or its stock English: the text menu says the app's own editing words
-// (flutter_localizations gives them in its language); where it gives none, WidgetsApp's English defaults stand in, and
+// (material_ui's delegates give them in its language); where it gives none, WidgetsApp's English defaults stand in, and
 // the Material words say them instead, which the look loads in the app's language (RetroDesktopTheme); else English.
 // A time picker's words and a picker's title are the app's RawWidgetsLocalizations' (ui_core speaks 30 languages; the titles
 // through its RawPickerWords); where they are its English ones, the look's English.

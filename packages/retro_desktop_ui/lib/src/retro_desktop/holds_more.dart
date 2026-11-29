@@ -64,8 +64,11 @@ class RetroDesktopDataTable<R> extends StatelessWidget {
   /// Called when a row is opened (Enter, or a double press).
   final ValueChanged<R>? onActivate;
 
-  /// The boxes' names for a screen reader.
-  final String? selectLabel, selectAllLabel;
+  /// A row's box's name for a screen reader.
+  final String? selectLabel;
+
+  /// The heading's box's name for a screen reader: the box that selects the page's rows.
+  final String? selectAllLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -448,8 +451,11 @@ class RetroDesktopResizable extends StatelessWidget {
   /// Whether the bar takes the focus when it first appears and nothing else has it.
   final bool autofocus;
 
-  /// The panes, start then end (or top then bottom).
-  final Widget first, second;
+  /// The pane at the start (or at the top).
+  final Widget first;
+
+  /// The pane at the end (or at the bottom).
+  final Widget second;
 
   /// Which way they stand.
   final Axis axis;
@@ -457,8 +463,11 @@ class RetroDesktopResizable extends StatelessWidget {
   /// Where the bar starts, 0 to 1.
   final double initialFraction;
 
-  /// The least each pane keeps.
-  final double minFirst, minSecond;
+  /// The least [first] keeps.
+  final double minFirst;
+
+  /// The least [second] keeps.
+  final double minSecond;
 
   /// Reports where the bar moved to.
   final ValueChanged<double>? onChanged;
@@ -1040,8 +1049,11 @@ class RetroDesktopTimelineEntry {
   /// What happened, or will.
   final String title;
 
-  /// When, and a line more.
-  final String? time, note;
+  /// When it happened, or will.
+  final String? time;
+
+  /// A line more under it.
+  final String? note;
 
   /// Whether it has happened.
   final bool done;
@@ -1278,9 +1290,11 @@ class RetroDesktopStatusView extends StatelessWidget {
   /// Which state it reports.
   final RetroDesktopStatus status;
 
-  /// Its head and a line more; loading names itself when [title] is null,
-  /// every other state needs one.
-  final String? title, message;
+  /// Its head; loading names itself when it is null, every other state needs one.
+  final String? title;
+
+  /// A line more under the head.
+  final String? message;
 
   /// Tries again, on an error.
   final VoidCallback? onRetry;

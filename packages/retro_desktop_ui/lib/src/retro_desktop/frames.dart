@@ -858,8 +858,14 @@ class RetroDesktopWindow extends StatelessWidget {
   /// The widget displayed inside this part.
   final Widget child;
 
-  /// The strip under the title bar: a count at its start, [infoEnd] at its end, [infoFlag] an inverted chip before it.
-  final String? info, infoEnd, infoFlag;
+  /// The count at the start of the strip under the title bar.
+  final String? info;
+
+  /// The words at the end of the strip under the title bar.
+  final String? infoEnd;
+
+  /// An inverted chip in the strip under the title bar, before [infoEnd].
+  final String? infoFlag;
 
   /// A `RetroDesktopToolbar`.
   final Widget? toolbar;

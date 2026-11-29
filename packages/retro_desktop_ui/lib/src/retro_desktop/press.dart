@@ -61,11 +61,26 @@ class RetroDesktopPressable extends StatelessWidget {
   /// Long-press action.
   final VoidCallback? onLongPress;
 
-  /// Accessible name, current value and hint.
-  final String? label, value, hint;
+  /// The name a screen reader hears.
+  final String? label;
 
-  /// Accessible selection, check, toggle and expansion states.
-  final bool? selected, checked, toggled, expanded;
+  /// The current value a screen reader hears.
+  final String? value;
+
+  /// The hint a screen reader hears.
+  final String? hint;
+
+  /// Whether a screen reader hears it as selected; null: it has no such state.
+  final bool? selected;
+
+  /// Whether a screen reader hears it as checked; null: it has no such state.
+  final bool? checked;
+
+  /// Whether a screen reader hears it as toggled on; null: it has no such state.
+  final bool? toggled;
+
+  /// Whether a screen reader hears it as expanded; null: it has no such state.
+  final bool? expanded;
 
   /// Whether this is a button.
   final bool button;

@@ -46,8 +46,14 @@ class RetroDesktopMotion {
   /// A surface leaving.
   final Duration leave;
 
-  /// Arrival, departure and state curves.
-  final Curve enter, exit, standard;
+  /// The curve a part arrives on.
+  final Curve enter;
+
+  /// The curve a part leaves on.
+  final Curve exit;
+
+  /// The curve a change of state follows.
+  final Curve standard;
 
   /// A policy with no animation.
   static const still = RetroDesktopMotion();

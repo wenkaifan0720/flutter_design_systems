@@ -467,8 +467,11 @@ class RetroDesktopActionSheet extends StatelessWidget {
   /// The choices, in order.
   final List<RetroDesktopActionSheetAction> actions;
 
-  /// The thing they act on, and a line more.
-  final String? title, message;
+  /// The thing they act on.
+  final String? title;
+
+  /// A line more under [title].
+  final String? message;
 
   /// The cancel button's words; null shows none.
   final String? cancelLabel;

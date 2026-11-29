@@ -200,8 +200,10 @@ hears how many need attention; after that the errors follow the typing. Each fie
 error, and takes the column's width up to a line that reads (`RetroDesktopTextField.measure`, 520), at the column's
 start. A text field's starting words are its `initialValue`, as in Flutter. A `RetroDesktopDateField` raises
 the calendar, and `RetroDesktopFormat.mediumDate` sets a day elsewhere on the page as the field shows it. The page's
-`footer` holds the window's default button; `form.currentState!.reset()` takes every field back to its starting
-value and hides the errors, for the next entry.
+`footer` holds the window's default button; on a desk it ends where the page's window ends, under the form. To clear
+the form after a save, `form.currentState!.reset()` clears the errors and takes each text field back to the words it
+first showed (its controller's text when the field was first built), so clear the controllers after it, as `saved`
+does below.
 
 ```dart
 class AddBookPage extends StatefulWidget {
@@ -213,7 +215,23 @@ class AddBookPage extends StatefulWidget {
 
 class _AddBookPageState extends State<AddBookPage> {
   final form = GlobalKey<RawFormState>();
+  final title = TextEditingController();
   DateTime? started;
+
+  @override
+  void dispose() {
+    title.dispose();
+    super.dispose();
+  }
+
+  // Clear the form after a save: reset() clears the errors and takes each field back to the words it first showed;
+  // clearing the controller then empties it.
+  void saved() {
+    showRetroDesktopSnackBar(context, 'Added ${title.text}', tone: RetroDesktopTone.success);
+    form.currentState!.reset();
+    title.clear();
+    setState(() => started = null);
+  }
 
   @override
   Widget build(BuildContext context) => RetroDesktopScaffold(
@@ -221,13 +239,14 @@ class _AddBookPageState extends State<AddBookPage> {
     footer: RetroDesktopButton('Save', isDefaultAction: true, onPressed: () => form.currentState!.submit()),
     body: RawForm(
       key: form,
-      onSubmit: () => showRetroDesktopSnackBar(context, 'Added', tone: RetroDesktopTone.success),
+      onSubmit: saved,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: RetroDesktopSpacing.s16,
         children: [
           RetroDesktopTextField(
             labelText: 'Title',
+            controller: title,
             validator: (value) => (value ?? '').trim().isEmpty ? 'Enter the title' : null,
           ),
           RetroDesktopDateField(
@@ -244,6 +263,9 @@ class _AddBookPageState extends State<AddBookPage> {
   );
 }
 ```
+
+A field is checked on submit, then as the reader types; `autovalidateMode: AutovalidateMode.onUserInteraction` checks
+it from the first change, as on Flutter's `TextFormField`.
 
 A select is a pop-up button (Platinum) or a sunken field with a drop button (Chisel), opening its list on its field,
 the current choice ticked:
@@ -525,6 +547,8 @@ RetroDesktopTooltip(
 `RetroDesktopDensity` has Flutter's three steps: `standard`, `comfortable` (a fifth more room) and `compact` (a fifth
 less). It changes a part's padding and gaps; its touch target keeps its floor. Left unset, the theme takes
 `RetroDesktopDensity.adaptivePlatformDensity`: compact on macOS, Windows and Linux, standard on touch platforms.
+`RetroDesktopHost(density: ...)` sets it beside `palette`, for the themes the host builds from the palette; a `light`
+or `dark` theme you give it keeps its own.
 
 Each part's component theme (`buttonTheme`, `defaultButtonTheme`, `textFieldTheme` and the rest, set through
 `copyWith`) and each widget's `style:` take a `RetroDesktopStyle`: state-resolved fill, foreground, edge, overlay,
@@ -573,6 +597,29 @@ What keeps the look:
 - **Scripts.** The look's faces (Jersey 15 for window titles and buttons, Atkinson Hyperlegible Next and Mono for the
   rest) cover the Latin alphabet. Other scripts (Arabic, Hebrew, Chinese, Japanese, Devanagari, Thai) are drawn in the
   platform's fallback fonts (on the web, the Noto fonts Flutter fetches), so they read, but without the pixel face.
+
+The delegates, as the example lists them:
+
+```dart
+MaterialApp(
+  // ui_core's 30 languages; in Arabic or Hebrew the app reads right to left.
+  supportedLocales: RawWidgetsLocalizations.supportedLocales,
+  localizationsDelegates: const [
+    // The words every ui_core look shares (Cancel, Close, Today).
+    RawWidgetsLocalizations.delegate,
+    // Retro Desktop's own words, and its dates and numbers in the app's locale.
+    RetroDesktopLocalizations.delegate,
+    // Flutter's words for Material, Cupertino and the widgets, from material_ui.
+    ...GlobalMaterialLocalizations.delegates,
+  ],
+  builder: (context, child) => RetroDesktopHost(child: child!),
+  home: const BooksPage(),
+)
+```
+
+On material_ui an app needs no `flutter_localizations` dependency: `GlobalMaterialLocalizations` comes from
+`package:material_ui`, and `RawWidgetsLocalizations` from ui_core, which retro_desktop_ui re-exports.
+`DefaultRawWidgetsLocalizations.delegate` is English only.
 
 The menu bar wraps titles on narrow screens. Segmented controls stack when their labels outgrow the row, and
 input groups move long prefixes and suffixes above and below the field. Invoice totals stay in view as columns scroll.
