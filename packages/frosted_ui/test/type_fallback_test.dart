@@ -3,7 +3,6 @@
 // style of the theme carries them after any of its own, and the host's default style too, so every word a part sets
 // reaches them. Before, an app copied each of the theme's 25 styles to reach them, and words set in a part's own style
 // missed them.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';

@@ -8,7 +8,6 @@
 // ignore_for_file: prefer_const_constructors, prefer_const_literals_to_create_immutables, prefer_const_declarations, unnecessary_lambdas, avoid_redundant_argument_values, unused_local_variable, unused_element, unnecessary_import, unawaited_futures, discarded_futures, inference_failure_on_instance_creation, inference_failure_on_untyped_parameter, inference_failure_on_function_invocation
 // The parts library's example is this file's own imports:
 // lib/ui/my_card.dart, copied from package:frosted_ui/src/frosted/... and renamed.
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_parts.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';

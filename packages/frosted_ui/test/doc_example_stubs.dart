@@ -4,7 +4,6 @@
 // ignore_for_file: public_member_api_docs
 import 'dart:typed_data';
 
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_host.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 

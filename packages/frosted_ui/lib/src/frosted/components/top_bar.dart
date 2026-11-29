@@ -151,7 +151,7 @@ class _BackLabel extends InheritedWidget {
   bool updateShouldNotify(_BackLabel oldWidget) => label != oldWidget.label;
 }
 
-/// The head of a page, in the register its route earns (`RoutePresentation.of`)
+/// The head of a page, in the register its route earns (`RawRoutePresentation.of`)
 /// its three:
 ///
 /// - a tab's root: the [caption] in the quiet caption type ("October
@@ -255,10 +255,10 @@ class FrostedAppBar extends StatelessWidget {
   static Widget? autoLeading(BuildContext context, {Key? key, String? label}) {
     // The page's own route, not its navigator: a root stays exitless while a
     // sheet or a page stands over it.
-    final register = RoutePresentation.of(context);
-    if (register == RoutePresentation.root) return null;
+    final register = RawRoutePresentation.of(context);
+    if (register == RawRoutePresentation.root) return null;
     final close =
-        register == RoutePresentation.sheet &&
+        register == RawRoutePresentation.sheet &&
         !FrostedSheetPage.closesBack(context);
     return FrostedBack(
       key: key,
@@ -276,10 +276,10 @@ class FrostedAppBar extends StatelessWidget {
     );
     final t = context.frostedTheme;
     final wide = FrostedBreakpoints.isWide(context);
-    final register = RoutePresentation.of(context);
+    final register = RawRoutePresentation.of(context);
     final account = FrostedAccountScope.maybeOf(context);
 
-    if (register == RoutePresentation.sheet &&
+    if (register == RawRoutePresentation.sheet &&
         FrostedSheetShell.around(context)) {
       final exit = leading ?? autoLeading(context);
       final back = FrostedSheetPage.closesBack(context);
@@ -329,7 +329,7 @@ class FrostedAppBar extends StatelessWidget {
             ],
           );
 
-    if (register == RoutePresentation.root) {
+    if (register == RawRoutePresentation.root) {
       final words = Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,

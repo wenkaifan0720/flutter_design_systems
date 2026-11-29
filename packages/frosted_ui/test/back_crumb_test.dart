@@ -1,6 +1,5 @@
 // The desktop crumb over a pushed page goes back on its first activation
 // through the semantics tree, after the place was left and chosen again.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

@@ -302,7 +302,7 @@ class _RadioScope<T> extends InheritedWidget {
 /// [value]; a null [onChanged] leaves them inert. A screen reader hears
 /// [labelText] over a group of radio buttons, each checked or not. Flutter's
 /// [RadioGroup] is the behaviour, each option a [RawRadio], with ui_core's
-/// [RadioGroupKeyboardFix] inside: one Tab stop, on the chosen option (else
+/// [RawRadioGroupTraversal] inside: one Tab stop, on the chosen option (else
 /// the first that can be chosen), and the four arrows choose as they move,
 /// in reading order, wrapping and passing over a disabled option.
 ///
@@ -349,7 +349,7 @@ class FrostedRadioGroup<T> extends StatelessWidget {
         onChanged: (choice) {
           if (choice != null) onChanged?.call(choice);
         },
-        child: RadioGroupKeyboardFix<T>(
+        child: RawRadioGroupTraversal<T>(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -806,7 +806,7 @@ class _KeyRingState extends State<_KeyRing> {
 
   FocusNode get _node => widget.focusNode ?? (_own ??= FocusNode());
 
-  void _changed() => _focus.focused(_node.hasFocus);
+  void _changed() => _focus.onFocusChange(_node.hasFocus);
 
   @override
   void initState() {

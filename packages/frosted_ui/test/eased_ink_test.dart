@@ -2,7 +2,6 @@
 // hue that reads), their colour easing toward the ink they move to, so a night ink stays soft (a pale mint, not a neon
 // green), and never past it: a quiet ink never outshines the ink it eases to, in any preset or seeded theme, by day or
 // by night. Unbounded, Pearl's quiet ink by night walked brighter than the page's ink.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/src/frosted/internal/eased_ink.dart';

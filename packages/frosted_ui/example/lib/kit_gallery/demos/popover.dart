@@ -3,7 +3,6 @@
 /// shown while the pointer rests on its trigger.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
 import '../kit.dart';

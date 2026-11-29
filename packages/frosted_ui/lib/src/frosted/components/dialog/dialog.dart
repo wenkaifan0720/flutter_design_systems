@@ -120,8 +120,8 @@ class FrostedDialog extends StatelessWidget {
         semanticLabel: title,
         isAlert: true,
         builder: (dialogContext) => themes.wrap(
-          RoutePresentationScope(
-            presentation: RoutePresentation.sheet,
+          RawRoutePresentationScope(
+            presentation: RawRoutePresentation.sheet,
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.all(FrostedChromeMetrics.dialogEdge),

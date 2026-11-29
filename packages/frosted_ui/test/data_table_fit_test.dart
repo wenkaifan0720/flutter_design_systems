@@ -2,7 +2,6 @@
 // giving up their inset first, and no word breaks; with larger text it scrolls sideways rather than breaking or
 // cutting a word (Name, Kind and Size were cut at the card's edge at 100% when the checks took their inset).
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 

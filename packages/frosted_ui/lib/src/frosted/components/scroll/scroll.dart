@@ -79,8 +79,11 @@ class FrostedScrollArea extends StatelessWidget {
       visibility: alwaysShown
           ? RawScrollbarVisibility.always
           : RawScrollbarVisibility.auto,
-      frameBuilder: (context, focused, area) =>
-          FrostedFocusRing(shown: focused, radius: 8, child: area),
+      frameBuilder: (context, states, area) => FrostedFocusRing(
+        shown: states.contains(WidgetState.focused),
+        radius: 8,
+        child: area,
+      ),
       trackBuilder: (context, thumb) => AnimatedOpacity(
         opacity:
             thumb.states.contains(WidgetState.hovered) ||

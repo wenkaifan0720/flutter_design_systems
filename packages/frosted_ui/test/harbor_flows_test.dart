@@ -2,7 +2,6 @@
 // saves, and the week strip, the When choices, a revealed Delete and the overview title keep their words at 2x.
 
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 

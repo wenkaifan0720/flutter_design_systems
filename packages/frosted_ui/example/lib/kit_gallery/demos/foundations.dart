@@ -6,7 +6,6 @@
 /// restyles with the preset and the appearance.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/frosted_host.dart';
 

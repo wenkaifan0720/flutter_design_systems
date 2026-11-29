@@ -3908,6 +3908,8 @@ class FrostedThemeData with Diagnosticable {
   /// chroma along the hue, as one line), as little as it takes: each eases
   /// toward the most colour its hue holds at the readable tone nearest the
   /// middle, a tenth of the way at a time, all together.
+  /// Then every two stand apart as a reader sees them too (CIEDE2000):
+  /// an ink still too near eases on alone, and last turns its hue.
   static List<Color> _spreadTones(
     Color quiet,
     List<(Color, List<Color>)> inks, {
@@ -3944,23 +3946,135 @@ class FrostedThemeData with Diagnosticable {
           ),
         ),
     ];
+    Color inkAt(int i, double t) => t == 0
+        ? inks[i].$1
+        : RawPalette.readableTone(
+            from[i]
+                .withTone(lerpDouble(from[i].tone, to[i].tone, t)!)
+                .withChroma(lerpDouble(from[i].chroma, to[i].chroma, t)!)
+                .toColor(),
+            on: inks[i].$2,
+          );
     List<Color> at(double t) => [
-      for (var i = 0; i < inks.length; i++)
-        t == 0
-            ? inks[i].$1
-            : RawPalette.readableTone(
-                from[i]
-                    .withTone(lerpDouble(from[i].tone, to[i].tone, t)!)
-                    .withChroma(lerpDouble(from[i].chroma, to[i].chroma, t)!)
-                    .toColor(),
-                on: inks[i].$2,
-              ),
+      for (var i = 0; i < inks.length; i++) inkAt(i, t),
     ];
-    for (var step = 0; step <= 10; step++) {
-      final set = at(step / 10);
-      if (spread(set)) return set;
+    var step = 0;
+    while (step < 10 && !spread(at(step / 10))) {
+      step++;
     }
-    return at(1);
+    // Then as a reader tells two colours apart (CIEDE2000 10 or more, with
+    // 15° of hue between them under 15): an ink still too near the quiet ink
+    // or an ink before it eases on alone, a tenth of the way at a time.
+    final steps = List<int>.filled(inks.length, step);
+    final set = at(step / 10);
+    for (var round = 0; round < 10; round++) {
+      final all = [quiet, ...set];
+      final near = <int>{
+        for (var i = 0; i < all.length; i++)
+          for (var j = i + 1; j < all.length; j++)
+            if (!_toldApart(all[i], all[j])) j - 1,
+      }..removeWhere((k) => steps[k] >= 10);
+      if (near.isEmpty) break;
+      for (final k in near) {
+        set[k] = inkAt(k, ++steps[k] / 10);
+      }
+    }
+    // An ink easing could not part turns its hue, 5° at a time up to 25°,
+    // whichever way first parts it from the quiet ink and every other.
+    for (var k = 0; k < set.length; k++) {
+      bool clear(Color ink) => [
+        quiet,
+        for (var i = 0; i < set.length; i++)
+          if (i != k) set[i],
+      ].every((other) => _toldApart(ink, other));
+      if (clear(set[k])) continue;
+      final hsl = HSLColor.fromColor(set[k]);
+      for (final turn in const [5, -5, 10, -10, 15, -15, 20, -20, 25, -25]) {
+        final turned = RawPalette.readableTone(
+          hsl.withHue((hsl.hue + turn) % 360).toColor(),
+          on: inks[k].$2,
+        );
+        if (clear(turned)) {
+          set[k] = turned;
+          break;
+        }
+      }
+    }
+    return set;
+  }
+
+  // CIE Lab (D65) of [c].
+  static List<double> _lab(Color c) {
+    double lin(double v) =>
+        v <= .04045 ? v / 12.92 : math.pow((v + .055) / 1.055, 2.4).toDouble();
+    final r = lin(c.r), g = lin(c.g), b = lin(c.b);
+    final x = (.4124564 * r + .3575761 * g + .1804375 * b) / .95047;
+    final y = .2126729 * r + .7151522 * g + .072175 * b;
+    final z = (.0193339 * r + .119192 * g + .9503041 * b) / 1.08883;
+    double f(double t) => t > 216 / 24389
+        ? math.pow(t, 1 / 3).toDouble()
+        : (24389 / 27 * t + 16) / 116;
+    return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
+  }
+
+  // The hue angle of a Lab colour's a and b, in degrees.
+  static double _labHue(double a, double b) {
+    if (a == 0 && b == 0) return 0;
+    final h = math.atan2(b, a) * 180 / math.pi;
+    return h < 0 ? h + 360 : h;
+  }
+
+  // Whether [p] and [q] stand apart as a reader sees them: a CIEDE2000
+  // difference of 10 or more, and 15° of hue between them under 15.
+  static bool _toldApart(Color p, Color q) {
+    const rad = math.pi / 180;
+    final [l1, a1, b1] = _lab(p);
+    final [l2, a2, b2] = _lab(q);
+    final c7 = math.pow(
+      (math.sqrt(a1 * a1 + b1 * b1) + math.sqrt(a2 * a2 + b2 * b2)) / 2,
+      7,
+    );
+    final g = .5 * (1 - math.sqrt(c7 / (c7 + math.pow(25, 7))));
+    final a1p = (1 + g) * a1, a2p = (1 + g) * a2;
+    final c1 = math.sqrt(a1p * a1p + b1 * b1);
+    final c2 = math.sqrt(a2p * a2p + b2 * b2);
+    final h1 = _labHue(a1p, b1), h2 = _labHue(a2p, b2);
+    var dh = 0.0;
+    if (c1 * c2 != 0) {
+      dh = h2 - h1;
+      if (dh > 180) dh -= 360;
+      if (dh < -180) dh += 360;
+    }
+    final dH = 2 * math.sqrt(c1 * c2) * math.sin(dh * rad / 2);
+    final lb = (l1 + l2) / 2, cb = (c1 + c2) / 2;
+    var hb = h1 + h2;
+    if (c1 * c2 != 0) {
+      if ((h1 - h2).abs() > 180) hb += hb < 360 ? 360 : -360;
+      hb /= 2;
+    }
+    final t =
+        1 -
+        .17 * math.cos((hb - 30) * rad) +
+        .24 * math.cos(2 * hb * rad) +
+        .32 * math.cos((3 * hb + 6) * rad) -
+        .2 * math.cos((4 * hb - 63) * rad);
+    final sl =
+        1 + .015 * math.pow(lb - 50, 2) / math.sqrt(20 + math.pow(lb - 50, 2));
+    final sc = 1 + .045 * cb;
+    final sh = 1 + .015 * cb * t;
+    final cb7 = math.pow(cb, 7);
+    final rt =
+        -2 *
+        math.sqrt(cb7 / (cb7 + math.pow(25, 7))) *
+        math.sin(60 * math.exp(-math.pow((hb - 275) / 25, 2)) * rad);
+    final dl = (l2 - l1) / sl, dc = (c2 - c1) / sc, dhh = dH / sh;
+    final de = math.sqrt(dl * dl + dc * dc + dhh * dhh + rt * dc * dhh);
+    if (de < 10) return false;
+    if (de >= 15) return true;
+    final [_, pa, pb] = _lab(p);
+    final [_, qa, qb] = _lab(q);
+    final gap = (_labHue(pa, pb) - _labHue(qa, qb)).abs();
+    return math.min(gap, 360 - gap) >= 15;
   }
 
   /// [ink] where it reads [ratio]:1 on every one of [grounds], its colour

@@ -3,7 +3,6 @@
 // and the last act stands its inset in from it, in either reading direction,
 // alone or in a button row, in an app shell or on a page of its own. The acts
 // never stray to the window's far corner.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_host.dart' show FrostedChromeMetrics;
 import 'package:frosted_ui/frosted_parts.dart' show FrostedFootSlab;

@@ -24,7 +24,7 @@ Widget frostedCapCentred(Text label) => RawCapCenter(
 );
 
 /// [label] cap-centred as [frostedCapCentred], its words painted on the
-/// device-pixel grid ([FrostedPixelSnap]): the 12 px words of a filter chip
+/// device-pixel grid (`FrostedPixelSnap`): the 12 px words of a filter chip
 /// or a segment, so their stems keep pixels of full ink where a screen does
 /// not darken stems.
 Widget frostedCapCentredSnapped(Text label) => RawCapCenter(

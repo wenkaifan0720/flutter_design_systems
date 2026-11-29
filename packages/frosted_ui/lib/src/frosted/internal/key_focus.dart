@@ -80,7 +80,7 @@ class _FrostedKeyFocusState extends State<FrostedKeyFocus> {
       includeSemantics: false,
       canRequestFocus: widget.enabled,
       skipTraversal: !widget.enabled,
-      onFocusChange: _focus.focused,
+      onFocusChange: _focus.onFocusChange,
       onKeyEvent: (node, event) {
         if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
           return KeyEventResult.ignored;

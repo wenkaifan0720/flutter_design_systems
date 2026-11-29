@@ -48,8 +48,8 @@ Future<T?> showFrostedDialog<T>(
       barrierLabel: MaterialLocalizations.of(context).scrimLabel,
       barrierColor: t.materials.scrim,
       builder: (dialogContext) => themes.wrap(
-        RoutePresentationScope(
-          presentation: RoutePresentation.sheet,
+        RawRoutePresentationScope(
+          presentation: RawRoutePresentation.sheet,
           child: SafeArea(
             child: Center(
               child: Padding(
@@ -355,8 +355,8 @@ Future<T?> showFrostedActionSheet<T>(
         );
       },
       pageBuilder: (sheetContext, _, _) => themes.wrap(
-        RoutePresentationScope(
-          presentation: RoutePresentation.sheet,
+        RawRoutePresentationScope(
+          presentation: RawRoutePresentation.sheet,
           child: Align(
             alignment: wide ? Alignment.center : Alignment.bottomCenter,
             child: Builder(builder: builder),
@@ -370,7 +370,7 @@ Future<T?> showFrostedActionSheet<T>(
 /// A few words about [child], raised over it: the toast's ink slab, 8
 /// round, the [message] in the inverse caption, standing 8 over the child
 /// (under it when there is no room above). Flutter's [RawTooltip] runs it,
-/// with ui_core's [RawTooltipFocusFix] and [RawTooltipPlacement]: it shows
+/// with ui_core's [RawTooltipFocusTrigger] and [RawTooltipPlacement]: it shows
 /// while a pointer rests on the child (and on the tip itself), after a long
 /// press (for a moment past the lift), and while the keyboard's focus is on
 /// it; Escape hides it; one shows at a time. A screen reader hears [message]
@@ -467,7 +467,7 @@ class FrostedTooltip extends StatelessWidget {
             padding: bubble.padding,
           ),
           // It shows on the keyboard's focus as well.
-          child: RawTooltipFocusFix(child: child),
+          child: RawTooltipFocusTrigger(child: child),
         ),
       ),
     );

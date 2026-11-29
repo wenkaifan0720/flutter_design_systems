@@ -220,8 +220,8 @@ Widget kitRouterApp({
 
 /// [child] as a route of [register] draws it (a pushed page's bar, a sheet
 /// page's head), for a still that stands on no route of its own.
-Widget kitInRegister(RoutePresentation register, Widget child) =>
-    RoutePresentationScope(presentation: register, child: child);
+Widget kitInRegister(RawRoutePresentation register, Widget child) =>
+    RawRoutePresentationScope(presentation: register, child: child);
 
 /// The sample's five root tabs, Move in the middle drawn as the ink pill (named
 /// Move; the sidebar's ink button says its act, Move money, as the

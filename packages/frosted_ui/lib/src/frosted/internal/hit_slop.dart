@@ -7,7 +7,7 @@ import 'package:ui_core/ui_core.dart';
 import '../theme.dart';
 
 /// Lays [child] out at least a [target] square, as Material pads its
-/// targets (ui_core's [TapTargetPadding]): a 32 point disc stands in a 40
+/// targets (ui_core's [RawTapTargetPadding]): a 32 point disc stands in a 40
 /// square, the floor in force (`FrostedBreakpoints.hitTargetOf`). Placed
 /// inside the control's node and its gesture (a `FrostedPressable` places
 /// its own round its face), the control's layout, the area a tap reaches and
@@ -40,7 +40,7 @@ class FrostedHitSlop extends StatelessWidget {
   final AlignmentDirectional? alignment;
 
   @override
-  Widget build(BuildContext context) => TapTargetPadding(
+  Widget build(BuildContext context) => RawTapTargetPadding(
     minSize: Size.square(target ?? FrostedBreakpoints.hitTargetOf(context)),
     alignment:
         FrostedTargetSide.maybeOf(context) ??

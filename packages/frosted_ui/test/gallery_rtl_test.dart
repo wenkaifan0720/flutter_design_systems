@@ -2,7 +2,6 @@
 // sets it, lays out right to left under its own app (each page is one, whose localizations would set left to right)
 // with nothing overflowing, and its first section's words stand at the right. The everyday tier takes the inventory,
 // every component on one page; the sweep the rest.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';

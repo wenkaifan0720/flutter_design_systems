@@ -1,7 +1,6 @@
 // Frosted's six palettes through ui_core's RawNamedPalette: each one's swatches are its theme's act and canvas, by day and
 // by night; the host and the theme take one; a change of palette eases from the old colours to the new.
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 

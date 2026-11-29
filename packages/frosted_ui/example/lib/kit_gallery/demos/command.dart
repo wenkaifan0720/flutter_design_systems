@@ -6,7 +6,6 @@
 library;
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 

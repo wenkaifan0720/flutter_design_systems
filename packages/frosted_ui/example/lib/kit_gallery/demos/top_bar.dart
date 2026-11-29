@@ -73,7 +73,7 @@ Widget kitTopBarDemo(Brightness brightness) => kitScreen(
       'As a pushed page draws it',
       children: [
         kitInRegister(
-          RoutePresentation.pushed,
+          RawRoutePresentation.pushed,
           const FrostedAppBar(title: 'Account', backLabel: 'Home'),
         ),
       ],
@@ -253,7 +253,7 @@ Widget kitSpecimenScreenHome() => Stack(
 /// and the act that sends it at the foot (DERIVED: the source sets its acts
 /// in the page).
 Widget kitSpecimenScreenFooter() => kitInRegister(
-  RoutePresentation.pushed,
+  RawRoutePresentation.pushed,
   FrostedScaffold(
     topBar: const FrostedAppBar(title: 'Review', backLabel: 'Transfer'),
     footer: FrostedButton('Transfer \$500.00', expand: true, onPressed: () {}),
@@ -361,7 +361,7 @@ Widget kitSpecimenTopBarRoot() =>
     _onLight(const FrostedAppBar(title: 'Spending', caption: 'October 2026'));
 
 Widget kitSpecimenTopBarPushed() => kitInRegister(
-  RoutePresentation.pushed,
+  RawRoutePresentation.pushed,
   _onLight(const FrostedAppBar(title: 'Account', backLabel: 'Home')),
 );
 
@@ -370,7 +370,7 @@ Widget kitSpecimenTopBarPushed() => kitInRegister(
 /// [height] tall when given: the specimen's card is the Category sheet's
 /// 540.
 Widget _sheetHead(FrostedAppBar bar, {double? height}) => kitInRegister(
-  RoutePresentation.sheet,
+  RawRoutePresentation.sheet,
   Builder(
     builder: (context) => SizedBox(
       height: height,

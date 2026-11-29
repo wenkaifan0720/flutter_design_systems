@@ -2,7 +2,6 @@
 // doesn't own the window's foot: 8 over the app shell's tab bar on a root
 // page, the column's width at desktop width. A phone's pushed page keeps its
 // band along the foot.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_host.dart';
 import 'package:frosted_ui/frosted_parts.dart'

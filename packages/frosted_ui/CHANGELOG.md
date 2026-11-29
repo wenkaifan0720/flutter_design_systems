@@ -1,3 +1,36 @@
+## 0.9.0
+
+- Needs ui_core 0.9.0 (and ui_core_test 0.7.0 in tests), the release that fixes ui_core's API for 1.0.
+- **One import draws an app.** The main library re-exports `package:flutter/widgets.dart`, as material_ui and
+  cupertino_ui do: `Widget`, `StatelessWidget`, `SizedBox` and the rest of Flutter's widgets layer come with
+  `package:frosted_ui/frosted_ui.dart`. A file that imports both may drop its widgets import (`dart fix --apply`
+  does: `unnecessary_import`).
+- **The host and parts libraries follow semver** with the main library, as ui_core's `host.dart` and
+  `inventory.dart` do from 0.9.0: `frosted_host.dart` and `frosted_parts.dart` no longer say they may change in any
+  version. Until 1.0.0 a minor release may break any of the three, and says how to move.
+- **Breaking:** the parts library no longer exports `FrostedPixelSnap`, the render plumbing that lays a filter chip's
+  and a segment's words on the device-pixel grid: `frostedCapCentredSnapped` still applies it.
+- **Breaking:** the behaviours Frosted passes on from ui_core take their 0.9.0 names: `RawRadioGroupTraversal` (was
+  `RadioGroupKeyboardFix`), `RawTooltipFocusTrigger` (`RawTooltipFocusFix`), `RawTapTargetPadding`
+  (`TapTargetPadding`), and in the host library `RawRoutePresentation` and `RawRoutePresentationScope`
+  (`RoutePresentation`, `RoutePresentationScope`), which the main library now carries too. `RawForm.onSubmit` is
+  `onSubmitted` and `RawFocusShown.focused` is `onFocusChange`. ui_core 0.9.0's CHANGELOG lists its other changes.
+- A tag's words say which tone it is by their colour in every palette: the info ink stands apart from the quiet one as a
+  reader sees them, where by day in Jade (ΔE 10.3) and Opal (13.9), and by night in Jade (14.3), the two blues stood a
+  step apart. Jade's info by day is a deeper violet-blue, Opal's and Jade's by night a little more blue. The status inks
+  of every other palette are unchanged.
+
+### Moving from 0.8
+
+1. Raise the constraint to `frosted_ui: ^0.9.0` and run `dart fix --apply`. It renames the five classes,
+   `onSubmit` and `focused` above in every file that imports Frosted's main, parts or host library, and drops an
+   import the main library now covers. It leaves a name in a `show` or `hide` list, in a `const` creation or an
+   `is` test, in Markdown and in comments: rename those by hand, where `dart analyze` names each.
+2. A copied component that wrapped its words in `FrostedPixelSnap` calls `frostedCapCentredSnapped(label)` instead.
+3. Code that builds on ui_core's own parts takes ui_core 0.9.0's hand edits (its CHANGELOG, "Moving from 0.8"): a
+   split button's `buttonBuilder` and a scroll area's `frameBuilder` read their details and states, a tree
+   controller's `setExpanded` is `expand` and `collapse`, a chart table names its `xHeader`.
+
 ## 0.8.3
 
 - Requires ui_core 0.8.7.

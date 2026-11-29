@@ -5,8 +5,6 @@
 /// ```dart
 /// import 'package:frosted_ui/frosted_parts.dart';
 /// ```
-///
-/// Outside semver: this library may change in any version, a patch included; the CHANGELOG says how to move.
 library;
 
 export 'package:ui_core/ui_core.dart';
@@ -48,7 +46,6 @@ export 'src/frosted/internal/menu_wake.dart';
 export 'src/frosted/internal/own_size.dart';
 export 'src/frosted/internal/pane_words.dart';
 export 'src/frosted/internal/panel.dart';
-export 'src/frosted/internal/pixel_snap.dart';
 export 'src/frosted/internal/platform_words.dart';
 export 'src/frosted/internal/press_face.dart';
 export 'src/frosted/internal/provider_marks.dart';

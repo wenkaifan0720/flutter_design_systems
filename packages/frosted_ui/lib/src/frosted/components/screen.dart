@@ -155,7 +155,9 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
     if (authored != null) {
       return identical(authored, FrostedAppBar.none) ? null : authored;
     }
-    if (RoutePresentation.of(context) == RoutePresentation.root) return null;
+    if (RawRoutePresentation.of(context) == RawRoutePresentation.root) {
+      return null;
+    }
     return const FrostedAppBar();
   }
 
@@ -179,10 +181,10 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
   Widget _page(BuildContext context, double past) {
     final t = context.frostedTheme;
     final mq = MediaQuery.of(context);
-    final register = RoutePresentation.of(context);
+    final register = RawRoutePresentation.of(context);
     final measured = EdgeInsetsDirectional.only(end: past);
     final bar = _resolveBar(context);
-    if (register == RoutePresentation.sheet &&
+    if (register == RawRoutePresentation.sheet &&
         FrostedSheetShell.around(context)) {
       return _onCard(context, bar);
     }
@@ -198,7 +200,7 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
     // desktop's column), the footer floats on a slab.
     final barUnder = FrostedShellFoot.barUnder(
       context,
-      root: register == RoutePresentation.root,
+      root: register == RawRoutePresentation.root,
     );
     final floats = footer != null && (wide || barUnder);
     // An open keyboard swallows the home-indicator region, so the footer

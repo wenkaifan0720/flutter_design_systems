@@ -29,7 +29,7 @@ import '../../internal/cap.dart';
 /// Tab stop for the strip, Space or Return to press. Several at once,
 /// ui_core's [RawSegmentedButton] is the behaviour: the arrows move between
 /// the toggles. One at a time it is a group of radio buttons, Flutter's
-/// [RadioGroup] with ui_core's [RadioGroupKeyboardFix] inside: Tab lands on
+/// [RadioGroup] with ui_core's [RawRadioGroupTraversal] inside: Tab lands on
 /// the chosen toggle and the four arrows choose as they move, wrapping.
 ///
 /// ```dart
@@ -224,7 +224,7 @@ class FrostedToggleGroup<T> extends StatelessWidget {
             change(<T>{});
           }
         },
-        child: RadioGroupKeyboardFix<T>(
+        child: RawRadioGroupTraversal<T>(
           child: row(context, [
             for (final value in values)
               _ToggleRadio<T>(
@@ -435,7 +435,8 @@ class FrostedSplitButton extends StatelessWidget {
           toggle,
         ],
       ),
-      buttonBuilder: (context, part, states, open) {
+      buttonBuilder: (context, details) {
+        final RawSplitButtonDetails(:part, :states, isOpen: open) = details;
         final main = part == RawSplitPart.main;
         final pressed = states.contains(WidgetState.pressed);
         final off = states.contains(WidgetState.disabled);

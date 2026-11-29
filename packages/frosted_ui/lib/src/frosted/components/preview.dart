@@ -14,7 +14,7 @@ import 'account.dart';
 import 'sheet_page.dart';
 import 'side_bar.dart';
 
-export 'package:ui_core/host.dart' show PreviewPlatform, RoutePresentation;
+export 'package:ui_core/host.dart' show PreviewPlatform, RawRoutePresentation;
 export 'package:ui_core/host.dart' show PreviewDevice, PreviewPlatformDevice;
 
 /// How a previewed page stands in the app: as a nav root over the shell's
