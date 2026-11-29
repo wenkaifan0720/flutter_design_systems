@@ -3,7 +3,6 @@
 // and danger as words, the words on the accent and on danger, the words of
 // a part that is off on its fill, and the pencil outline, the accent and the
 // tones as marks on the page.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 

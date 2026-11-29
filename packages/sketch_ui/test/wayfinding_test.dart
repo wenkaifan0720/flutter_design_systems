@@ -2,7 +2,6 @@
 // steps, the page dots, the menu bar and the command palette.
 import 'dart:ui' show Tristate;
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 

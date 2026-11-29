@@ -3,7 +3,6 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -52,28 +51,35 @@ class ShelfSettings extends StatelessWidget {
             ),
           ),
           gap,
+          // The six inks, one choice of six to a screen reader, each by its
+          // name with its swatches after it.
           SketchField(
             labelText: l10n.ink,
-            child: Wrap(
-              spacing: SketchSpacing.small,
-              runSpacing: SketchSpacing.small,
-              children: [
-                for (final palette in SketchThemeData.palettes)
-                  SketchChip(
-                    label: l10n.palette(palette.id, palette.label),
-                    // A dot of the palette's ink, by day or by night.
-                    avatar: _Swatch(
-                      color:
-                          (theme.colors.brightness == Brightness.dark
-                                  ? palette.darkSwatches
-                                  : palette.swatches)
-                              .first,
+            child: SketchRadioGroup<RawNamedPalette>(
+              semanticLabel: l10n.ink,
+              options: SketchThemeData.palettes,
+              groupValue: SketchThemeData.palettes.firstWhere(
+                (p) => p.id == prefs.palette,
+                orElse: () => SketchThemeData.palettes.first,
+              ),
+              labelOf: (p) => l10n.palette(p.id, p.label),
+              secondaryOf: (p) => Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final color
+                      in (theme.colors.brightness == Brightness.dark
+                              ? p.darkSwatches
+                              : p.swatches)
+                          .take(3))
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        end: SketchSpacing.tight,
+                      ),
+                      child: _Swatch(color: color, edge: theme.colors.pencil),
                     ),
-                    selected: prefs.palette == palette.id,
-                    onSelected: (_) =>
-                        prefs.update((p) => p.palette = palette.id),
-                  ),
-              ],
+                ],
+              ),
+              onChanged: (p) => prefs.update((s) => s.palette = p.id),
             ),
           ),
           gap,
@@ -393,18 +399,19 @@ const double _sideLeast = 440;
 const double _sideMost = 504;
 const double _sideGap = SketchSpacing.huge;
 
-// A palette's ink as a small drawn dot, before its name.
+// One of a palette's swatches as a small circle drawn in pencil.
 class _Swatch extends StatelessWidget {
-  const _Swatch({required this.color});
+  const _Swatch({required this.color, required this.edge});
 
   final Color color;
+  final Color edge;
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
-    dimension: 14,
+    dimension: 16,
     child: SketchFrame(
       seed: color.toARGB32(),
-      ink: SketchInk(round: true, fill: color, edge: color, stroke: 1.2),
+      ink: SketchInk(round: true, fill: color, edge: edge, stroke: 1.2),
     ),
   );
 }

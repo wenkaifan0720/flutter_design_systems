@@ -760,8 +760,9 @@ int _nextSeed = 0x2453;
 
 /// A part's frame: [child] inside a pencil line drawn as [ink] says. A new
 /// [ink] (a press, a hover, a choice) moves on a calm spring; at once under
-/// Reduce Motion. Without a [seed] each frame takes its own, kept while it
-/// stands.
+/// Reduce Motion, and at once when the theme moved with it (a new palette,
+/// day to night), so the part keeps the page's timing. Without a [seed]
+/// each frame takes its own, kept while it stands.
 ///
 /// ```dart
 /// SketchFrame(ink: SketchInk(fill: colors.surface, edge: colors.pencil), child: Padding(padding: const EdgeInsets.all(16), child: content))
@@ -802,6 +803,10 @@ class _SketchFrameState extends State<SketchFrame>
   );
   late SketchInk _from = widget.ink;
   late SketchInk _to = widget.ink;
+  // The theme the ink was last drawn in: a new ink that comes with a new
+  // theme follows the theme's own move, frame by frame, with no spring of
+  // its own behind it.
+  SketchThemeData? _theme;
 
   @override
   void didUpdateWidget(SketchFrame old) {
@@ -809,8 +814,14 @@ class _SketchFrameState extends State<SketchFrame>
     if (widget.ink == _to) return;
     _from = SketchInk.lerp(_from, _to, _t.value);
     _to = widget.ink;
-    if (rawReduceMotionOf(context)) {
-      _t.value = 1;
+    final theme = SketchTheme.of(context);
+    final themed =
+        _theme != null && !identical(theme, _theme) && theme != _theme;
+    if (themed || rawReduceMotionOf(context)) {
+      _t
+        ..stop()
+        ..value = 1;
+      _from = _to;
       return;
     }
     final s = widget.spring ?? SketchMotion.state;
@@ -831,6 +842,7 @@ class _SketchFrameState extends State<SketchFrame>
   @override
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
+    _theme = theme;
     final direction = Directionality.of(context);
     final seed = widget.seed ?? _ownSeed;
     return AnimatedBuilder(
@@ -1203,4 +1215,58 @@ class _ScribblePainter extends CustomPainter {
       old.band != band ||
       old.width != width ||
       old.direction != direction;
+}
+
+/// A tick drawn in two pencil strokes: the mark a chosen menu row, select
+/// option or palette row carries. Paint it for a selection of an app's own (a
+/// row whose whole width is the target, in a selection mode).
+///
+/// ```dart
+/// CustomPaint(size: const Size.square(18), painter: SketchTickPainter(SketchTheme.of(context).colors.accent))
+/// ```
+class SketchTickPainter extends CustomPainter {
+  /// A tick in [color].
+  const SketchTickPainter(this.color, {this.seed = 0x7469});
+
+  /// The pencil's colour.
+  final Color color;
+
+  /// The seed its strokes are drawn from.
+  final int seed;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = SketchRandom(seed);
+    final w = size.width;
+    final h = size.height;
+    final p = Path();
+    SketchPencil.stroke(
+      p,
+      r,
+      Offset(w * 0.12, h * 0.52),
+      Offset(w * 0.4, h * 0.8),
+      0.6,
+      0.6,
+    );
+    SketchPencil.stroke(
+      p,
+      r,
+      Offset(w * 0.38, h * 0.8),
+      Offset(w * 0.9, h * 0.18),
+      0.8,
+      0.8,
+    );
+    canvas.drawPath(
+      p,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(SketchTickPainter old) =>
+      old.color != color || old.seed != seed;
 }

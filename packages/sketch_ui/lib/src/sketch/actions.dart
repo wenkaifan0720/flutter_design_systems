@@ -160,7 +160,7 @@ class _GroupKey extends StatelessWidget {
             : states.contains(WidgetState.hovered)
             ? c.hoverWash
             : null;
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: ConstrainedBox(
             constraints: BoxConstraints(
               minHeight: height - 4,
@@ -312,7 +312,8 @@ class SketchSplitButton extends StatelessWidget {
             ],
           ),
         ),
-        buttonBuilder: (context, part, states, open) {
+        buttonBuilder: (context, details) {
+          final RawSplitButtonDetails(:part, :states, isOpen: open) = details;
           final main = part == RawSplitPart.main;
           final off = states.contains(WidgetState.disabled);
           final ink = off ? (_primary ? c.onAccent : c.inkDisabled) : words;
@@ -323,7 +324,7 @@ class SketchSplitButton extends StatelessWidget {
               : states.contains(WidgetState.hovered)
               ? (_primary ? c.onAccent.withValues(alpha: 0.1) : c.hoverWash)
               : null;
-          return TapTargetPadding(
+          return RawTapTargetPadding(
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: height, minWidth: 40),
               child: ColoredBox(
@@ -461,7 +462,7 @@ class SketchLink extends StatelessWidget {
             : states.contains(WidgetState.hovered)
             ? c.hoverWash
             : null;
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: ColoredBox(
             color: wash ?? const Color(0x00000000),
             child: Padding(

@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 
 import '../kit.dart';

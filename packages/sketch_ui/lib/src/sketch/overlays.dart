@@ -408,7 +408,7 @@ class SketchSheet extends StatelessWidget {
                     end: 0,
                     child: Center(
                       child: RawBottomSheetDragHandle(
-                        builder: (context, states) => TapTargetPadding(
+                        builder: (context, states) => RawTapTargetPadding(
                           alignment: AlignmentDirectional.topCenter,
                           child: SizedBox(
                             width: 48,

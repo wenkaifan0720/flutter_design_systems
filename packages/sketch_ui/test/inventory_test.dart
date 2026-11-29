@@ -1,7 +1,6 @@
 // The inventory answers every row the looks share: a live Sketch part
 // that builds and lays out on a phone, or the reason it is absent, which the
 // gallery reads out.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sketch_ui/sketch_parts.dart';
 

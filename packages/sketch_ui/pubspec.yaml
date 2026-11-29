@@ -1,7 +1,7 @@
 name: sketch_ui
 description: >-
   Flutter controls drawn in pencil on calm paper: hand-lettered labels, frames drawn round regular shapes, hatched fills and six inks, each by day and by night.
-version: 0.1.0
+version: 0.2.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/sketch_ui
 issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
@@ -10,6 +10,15 @@ topics:
   - widgets
   - ui
   - theme
+screenshots:
+  - description: "Sketch on a 1024 × 768 desktop by day: the book list in pencil-drawn boxes on paper beside the open book, hand-lettered headings, a blue Read button."
+    path: screenshots/desktop_light.webp
+  - description: "Sketch on a 375 × 812 phone by day: the book list drawn in pencil on paper, with hatched status tags, above a row of places."
+    path: screenshots/phone_light.webp
+  - description: "Sketch on a 1024 × 768 desktop by night: the same list and open book drawn in light pencil on dark paper."
+    path: screenshots/desktop_dark.webp
+  - description: "Sketch on a 375 × 812 phone by night: the pencil-drawn book list and its row of places on dark paper."
+    path: screenshots/phone_dark.webp
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
@@ -20,7 +29,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^0.8.8
+  ui_core: ^0.9.0
   material_ui: ^1.9.0
   cupertino_ui: ^1.0.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"

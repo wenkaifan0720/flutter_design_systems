@@ -9,6 +9,7 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'choices.dart';
+import 'internal/ink_layers.dart';
 import 'pencil.dart';
 import 'effects.dart';
 import 'theme.dart';
@@ -140,7 +141,10 @@ class SketchDivider extends StatelessWidget {
 }
 
 /// A group of rows in one box drawn round them, straight hairlines between
-/// them, an optional [header] over it and a [footer] note under it.
+/// them, an optional [header] over it and a [footer] note under it. The
+/// rows stand inside the line, which is drawn over them: a
+/// [SketchSwipeRow] slides inside the wall, its actions cut at the line,
+/// and the line runs whole past every row.
 ///
 /// ```dart
 /// SketchListGroup(header: 'Reading', children: [SketchSwitchListTile(title: const Text('Reminders'), value: on, onChanged: setOn)])
@@ -172,7 +176,7 @@ class SketchListGroup extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (header != null) SketchSectionHeader(header!),
-        SketchFrame(
+        SketchWallFrame(
           seed: sketchSeed('group${header ?? children.length}'),
           ink: SketchInk(
             fill: c.surface,

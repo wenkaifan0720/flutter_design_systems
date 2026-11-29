@@ -4,17 +4,23 @@
 /// page's name in the hand over a pencil line.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
+import 'internal/page_column.dart';
 import 'pencil.dart';
 import 'theme.dart';
 
 /// A page's top bar: a back key (or [leading]), the page's [title] in the
-/// hand and its [actions], over a pencil line.
+/// hand and its [actions], over a pencil line. On a [SketchScreen] its
+/// title, its keys and its [bottom] keep to the page's column
+/// ([SketchScreen.maxWidth]), so at a desktop's width the keys end where
+/// the page's content does; its paper and its line run the page's width.
 ///
 /// ```dart
 /// SketchAppBar(title: 'Settings', onBack: () => Navigator.pop(context))
@@ -76,10 +82,10 @@ class SketchAppBar extends StatelessWidget {
   /// The key the route at [context] wants at a bar's start: back on a
   /// pushed page, close on a sheet, none on a root page.
   static Widget? autoLeading(BuildContext context) {
-    final presentation = RoutePresentation.of(context);
-    if (presentation == RoutePresentation.root) return null;
+    final presentation = RawRoutePresentation.of(context);
+    if (presentation == RawRoutePresentation.root) return null;
     void leave() => Navigator.of(context).maybePop();
-    return presentation == RoutePresentation.sheet
+    return presentation == RawRoutePresentation.sheet
         ? closeKey(context, leave)
         : backKey(context, leave);
   }
@@ -93,6 +99,7 @@ class SketchAppBar extends StatelessWidget {
     final wide = media.size.width >= 600;
     final margin = SketchSpacing.pageMargin(media.size.width);
     final start = onBack != null ? backKey(context, onBack!) : leading;
+    final column = SketchPageColumn.maybeOf(context);
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -101,60 +108,63 @@ class SketchAppBar extends StatelessWidget {
         seed: sketchSeed('bar${title ?? ''}'),
         child: ColoredBox(
           color: layered.fill ?? c.paper,
-          child: Padding(
-            padding:
-                layered.padding(Directionality.of(context)) ??
-                EdgeInsetsDirectional.fromSTEB(
-                  start == null ? margin : margin - 8,
-                  media.padding.top,
-                  actions.isEmpty ? margin : margin - 8,
-                  0,
-                ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: wide ? 68 : height),
-                  child: Row(
-                    children: [
-                      if (start != null) ...[
-                        start,
-                        const SizedBox(width: SketchSpacing.small),
-                      ],
-                      Expanded(
-                        child: title == null
-                            ? const SizedBox()
-                            : Semantics(
-                                header: true,
-                                child: RawCapCenter(
-                                  capHeightFactor:
-                                      theme.textTheme.handCapHeightFactor,
-                                  child: Text(
-                                    title!,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style:
-                                        (wide
-                                                ? theme.textTheme.headline
-                                                : theme.textTheme.title)
-                                            .merge(layered.textStyle)
-                                            .copyWith(
-                                              color: layered.foreground,
-                                            ),
+          child: _OnColumn(
+            maxWidth: column == null ? null : column + 2 * margin,
+            child: Padding(
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  EdgeInsetsDirectional.fromSTEB(
+                    start == null ? margin : margin - 8,
+                    media.padding.top,
+                    actions.isEmpty ? margin : margin - 8,
+                    0,
+                  ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: wide ? 68 : height),
+                    child: Row(
+                      children: [
+                        if (start != null) ...[
+                          start,
+                          const SizedBox(width: SketchSpacing.small),
+                        ],
+                        Expanded(
+                          child: title == null
+                              ? const SizedBox()
+                              : Semantics(
+                                  header: true,
+                                  child: RawCapCenter(
+                                    capHeightFactor:
+                                        theme.textTheme.handCapHeightFactor,
+                                    child: Text(
+                                      title!,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style:
+                                          (wide
+                                                  ? theme.textTheme.headline
+                                                  : theme.textTheme.title)
+                                              .merge(layered.textStyle)
+                                              .copyWith(
+                                                color: layered.foreground,
+                                              ),
+                                    ),
                                   ),
                                 ),
-                              ),
-                      ),
-                      for (final action in actions) ...[
-                        const SizedBox(width: SketchSpacing.tight),
-                        action,
+                        ),
+                        for (final action in actions) ...[
+                          const SizedBox(width: SketchSpacing.tight),
+                          action,
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
-                ?bottom,
-              ],
+                  ?bottom,
+                ],
+              ),
             ),
           ),
         ),
@@ -169,6 +179,29 @@ class SketchAppBar extends StatelessWidget {
       ..add(StringProperty('title', title, defaultValue: null))
       ..add(FlagProperty('back', value: onBack != null, ifTrue: 'back'))
       ..add(IntProperty('actions', actions.length));
+  }
+}
+
+// [child] held to [maxWidth] at the start of the width it is given; all of
+// it with no [maxWidth].
+class _OnColumn extends StatelessWidget {
+  const _OnColumn({required this.maxWidth, required this.child});
+
+  final double? maxWidth;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final most = maxWidth;
+    if (most == null) return child;
+    return Align(
+      alignment: AlignmentDirectional.topStart,
+      heightFactor: 1,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: most),
+        child: child,
+      ),
+    );
   }
 }
 
@@ -388,7 +421,7 @@ class SketchNavigationBar extends StatelessWidget {
           destinations,
           selectedIndex,
           onDestinationSelected,
-          (context, d, states, current) => TapTargetPadding(
+          (context, d, states, current) => RawTapTargetPadding(
             child: _stackedPlace(context, d, states, current, itemHeight),
           ),
         );
@@ -583,52 +616,85 @@ class SketchSideNavigation extends StatelessWidget {
         child: SizedBox(
           width: width,
           // A column too short for its places (twice the text, a short
-          // window) scrolls; a tall one keeps its footer at the foot.
+          // window) scrolls; a tall one keeps its footer at the foot. The
+          // foot takes the room the places leave, read from the scroll view
+          // with no intrinsic sizes, so a footer may lay out on a
+          // LayoutBuilder (a list row does).
           child: LayoutBuilder(
-            builder: (context, box) => SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: box.hasBoundedHeight ? box.maxHeight : 0,
+            builder: (context, box) {
+              final places = Padding(
+                padding: EdgeInsets.fromLTRB(
+                  SketchSpacing.medium,
+                  media.padding.top + SketchSpacing.large,
+                  SketchSpacing.medium,
+                  0,
                 ),
-                child: IntrinsicHeight(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      SketchSpacing.medium,
-                      media.padding.top + SketchSpacing.large,
-                      SketchSpacing.medium,
-                      media.padding.bottom + SketchSpacing.regular,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (header != null)
-                          Padding(
-                            padding: const EdgeInsetsDirectional.only(
-                              start: SketchSpacing.medium,
-                              bottom: SketchSpacing.large,
-                            ),
-                            child: DefaultTextStyle(
-                              style: theme.textTheme.headline,
-                              child: header!,
-                            ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (header != null)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          start: SketchSpacing.medium,
+                          bottom: SketchSpacing.large,
+                        ),
+                        child: DefaultTextStyle(
+                          style: theme.textTheme.headline,
+                          child: header!,
+                        ),
+                      ),
+                    if (action != null) ...[
+                      action!,
+                      const SizedBox(height: SketchSpacing.large),
+                    ],
+                    for (final (i, k) in items.indexed) ...[
+                      if (i > 0)
+                        const SizedBox(height: SketchSpacing.tight + 2),
+                      k,
+                    ],
+                  ],
+                ),
+              );
+              final foot = Padding(
+                padding: EdgeInsets.fromLTRB(
+                  SketchSpacing.medium,
+                  0,
+                  SketchSpacing.medium,
+                  media.padding.bottom + SketchSpacing.regular,
+                ),
+                child: footer,
+              );
+              if (!box.hasBoundedHeight) {
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [places, foot],
+                );
+              }
+              return CustomScrollView(
+                slivers: [
+                  SliverToBoxAdapter(child: places),
+                  SliverLayoutBuilder(
+                    builder: (context, rest) => SliverToBoxAdapter(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: math.max(
+                            0,
+                            rest.viewportMainAxisExtent -
+                                rest.precedingScrollExtent,
                           ),
-                        if (action != null) ...[
-                          action!,
-                          const SizedBox(height: SketchSpacing.large),
-                        ],
-                        for (final (i, k) in items.indexed) ...[
-                          if (i > 0)
-                            const SizedBox(height: SketchSpacing.tight + 2),
-                          k,
-                        ],
-                        const Spacer(),
-                        ?footer,
-                      ],
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [foot],
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
-            ),
+                ],
+              );
+            },
           ),
         ),
       ),
@@ -752,7 +818,7 @@ class SketchScaffold extends StatelessWidget {
     return KeyedSubtree(
       key: d.key,
       child: switch (details.mode) {
-        RawNavigationMode.bar => TapTargetPadding(
+        RawNavigationMode.bar => RawTapTargetPadding(
           child: _stackedPlace(
             context,
             d,
@@ -856,8 +922,20 @@ class SketchScaffold extends StatelessWidget {
 
 /// A page on the notebook: its [topBar], its [body] inside the page margin
 /// (16 on a phone, 24 on a tablet, 32 on a desktop) and at most [maxWidth]
-/// wide on its start edge, scrolling, and a [footer] of keys at its foot
-/// under a pencil line: from 600 wide at the column's end.
+/// wide on its start edge, scrolling, and a [footer] of keys under a pencil
+/// line. A [SketchAppBar] in [topBar] keeps its title and its keys to the
+/// same column.
+///
+/// On a phone (under 600 wide) the footer stands fixed at the window's foot,
+/// in the thumb's reach, the page scrolling under its line. From 600 wide,
+/// beside a rail or a side column, its keys stand at the column's end, as
+/// Material's persistent footer buttons stand at the end, and follow the
+/// body, as a form's Save follows its fields: right under the body's end
+/// while the body is shorter than the window, at the window's foot once it
+/// is taller. With [scroll] false the body takes the height left, so the
+/// footer stands at the foot at every width. A toast stands above a footer
+/// at the window's foot, as a Scaffold keeps a snackbar above its footer
+/// buttons.
 ///
 /// ```dart
 /// SketchScreen(topBar: const SketchAppBar(title: 'Settings'), body: settings)
@@ -881,7 +959,9 @@ class SketchScreen extends StatelessWidget {
   /// Its top bar.
   final Widget? topBar;
 
-  /// Keys at its foot (a form's Save).
+  /// Keys at its foot (a form's Save): fixed at the window's foot on a
+  /// phone; from 600 wide at the column's end, right under the body (at the
+  /// window's foot once the body is taller than the window).
   final Widget? footer;
 
   /// Whether the body scrolls.
@@ -904,8 +984,15 @@ class SketchScreen extends StatelessWidget {
     final theme = SketchTheme.of(context);
     final media = MediaQuery.of(context);
     final margin = SketchSpacing.pageMargin(media.size.width);
-    final bar = topBar;
+    final topBar = this.topBar;
+    final bar = topBar == null || fullBleed
+        ? topBar
+        : SketchPageColumn(maxWidth: maxWidth, child: topBar);
     final foot = footer;
+    // From 600 wide a scrolling page's footer follows its body: right under
+    // it while the body is shorter than the window, at the window's foot
+    // once it is taller.
+    final follows = foot != null && scroll && media.size.width >= 600;
     final top = bar == null ? media.padding.top : 0.0;
     final bottom = foot == null ? media.padding.bottom : 0.0;
     final Widget page = fullBleed
@@ -944,7 +1031,7 @@ class SketchScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ?bar,
-            Expanded(child: content),
+            if (follows) Flexible(child: content) else Expanded(child: content),
             // The foot, a pencil line along its top. A toast stands above
             // it, as a Scaffold keeps a snackbar above its footer buttons.
             if (foot != null)

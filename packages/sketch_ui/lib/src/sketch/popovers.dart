@@ -4,6 +4,8 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -86,20 +88,23 @@ class SketchMenu extends StatelessWidget {
     ),
     dampingRatio: SketchMotion.panel.dampingRatio,
     stiffness: SketchMotion.panel.stiffness,
-    anchorBuilder: (context, anchor) => Focus(
-      canRequestFocus: false,
-      skipTraversal: true,
-      includeSemantics: false,
-      onKeyEvent: (node, event) {
-        if (event is! KeyDownEvent ||
-            event.logicalKey != LogicalKeyboardKey.arrowDown ||
-            anchor.isOpen) {
-          return KeyEventResult.ignored;
-        }
-        anchor.open();
-        return KeyEventResult.handled;
-      },
-      child: builder(context, anchor.toggle, anchor.isOpen),
+    anchorBuilder: (context, anchor) => _AnchorOpen(
+      open: anchor.isOpen,
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        includeSemantics: false,
+        onKeyEvent: (node, event) {
+          if (event is! KeyDownEvent ||
+              event.logicalKey != LogicalKeyboardKey.arrowDown ||
+              anchor.isOpen) {
+            return KeyEventResult.ignored;
+          }
+          anchor.open();
+          return KeyEventResult.handled;
+        },
+        child: builder(context, anchor.toggle, anchor.isOpen),
+      ),
     ),
     overlayBuilder: (context, info) => SketchPanelReveal(
       animation: info.animation,
@@ -318,8 +323,10 @@ class SketchPopover extends StatelessWidget {
     ),
     dampingRatio: SketchMotion.panel.dampingRatio,
     stiffness: SketchMotion.panel.stiffness,
-    anchorBuilder: (context, anchor) =>
-        builder(context, anchor.toggle, anchor.isOpen),
+    anchorBuilder: (context, anchor) => _AnchorOpen(
+      open: anchor.isOpen,
+      child: builder(context, anchor.toggle, anchor.isOpen),
+    ),
     overlayBuilder: (context, info) => SketchPanelReveal(
       animation: info.animation,
       below: info.side != RawPopoverSide.above,
@@ -402,6 +409,12 @@ class SketchHoverCard extends StatelessWidget {
 /// it. Where no overlay stands over it, it names [child] for a screen
 /// reader alone.
 ///
+/// As Material's tooltip, it hides when its control takes a press (a click,
+/// or Enter or Space on the focused control) and stays hidden until the
+/// pointer or the focus leaves the control; and it never stands over the
+/// surface its control opened: a [SketchMenu]'s or a [SketchPopover]'s key
+/// keeps its note hidden while the surface is open.
+///
 /// ```dart
 /// SketchTooltip(message: 'Pages read today', child: const Text('42'))
 /// ```
@@ -432,21 +445,25 @@ class SketchTooltip extends StatelessWidget {
         matchAnchorWidth: false,
       ),
       builder: (context, positionDelegate) => MergeSemantics(
-        child: RawTooltip(
-          semanticsTooltip: message,
-          hoverDelay: const Duration(milliseconds: 500),
-          dismissDelay: const Duration(milliseconds: 80),
-          positionDelegate: positionDelegate,
-          tooltipBuilder: (context, animation) => FadeTransition(
-            opacity: animation,
-            child: ExcludeSemantics(
-              child: SketchTheme(
-                data: theme,
-                child: _Tip(message: message),
-              ),
-            ),
+        child: _TipGuard(
+          builder: (context, hidden) => RawTooltip(
+            semanticsTooltip: message,
+            hoverDelay: const Duration(milliseconds: 500),
+            dismissDelay: const Duration(milliseconds: 80),
+            positionDelegate: positionDelegate,
+            tooltipBuilder: (context, animation) => hidden
+                ? const SizedBox.shrink()
+                : FadeTransition(
+                    opacity: animation,
+                    child: ExcludeSemantics(
+                      child: SketchTheme(
+                        data: theme,
+                        child: _Tip(message: message),
+                      ),
+                    ),
+                  ),
+            child: RawTooltipFocusTrigger(child: child),
           ),
-          child: RawTooltipFocusFix(child: child),
         ),
       ),
     );
@@ -456,6 +473,110 @@ class SketchTooltip extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(StringProperty('message', message));
+  }
+}
+
+// Whether the surface a menu's or a popover's key opened is open, for a
+// tooltip round the key: its note stays hidden while it is.
+class _AnchorOpen extends InheritedWidget {
+  const _AnchorOpen({required this.open, required super.child});
+
+  final bool open;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_AnchorOpen>()?.open ?? false;
+
+  @override
+  bool updateShouldNotify(_AnchorOpen oldWidget) => open != oldWidget.open;
+}
+
+// Hides a tooltip whose control took a press, until the pointer or the focus
+// leaves it, and while the surface its control opened is open: a hover that
+// comes back over the key (a menu's opening moves what lies under a resting
+// pointer) shows no note over the menu.
+class _TipGuard extends StatefulWidget {
+  const _TipGuard({required this.builder});
+
+  final Widget Function(BuildContext context, bool hidden) builder;
+
+  @override
+  State<_TipGuard> createState() => _TipGuardState();
+}
+
+class _TipGuardState extends State<_TipGuard> {
+  // A press since the pointer or the focus came.
+  bool _pressed = false;
+  bool _hidden = false;
+  bool _listening = false;
+
+  void _press() {
+    if (_pressed) return;
+    setState(() => _pressed = true);
+  }
+
+  void _release() {
+    if (!_pressed) return;
+    setState(() => _pressed = false);
+  }
+
+  KeyEventResult _earlyKey(KeyEvent event) {
+    if (event is KeyDownEvent &&
+        (event.logicalKey == LogicalKeyboardKey.enter ||
+            event.logicalKey == LogicalKeyboardKey.numpadEnter ||
+            event.logicalKey == LogicalKeyboardKey.space)) {
+      _press();
+    }
+    return KeyEventResult.ignored;
+  }
+
+  void _focusChanged(bool focused) {
+    if (focused && !_listening) {
+      _listening = true;
+      FocusManager.instance.addEarlyKeyEventHandler(_earlyKey);
+    } else if (!focused) {
+      _stopListening();
+      _release();
+    }
+  }
+
+  void _stopListening() {
+    if (!_listening) return;
+    _listening = false;
+    FocusManager.instance.removeEarlyKeyEventHandler(_earlyKey);
+  }
+
+  @override
+  void dispose() {
+    _stopListening();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hidden = _pressed || _AnchorOpen.of(context);
+    if (hidden && !_hidden) {
+      // A note already up goes as the press lands or the surface opens.
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _hidden) RawTooltip.dismissAllToolTips();
+      });
+    }
+    _hidden = hidden;
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      includeSemantics: false,
+      onFocusChange: _focusChanged,
+      child: MouseRegion(
+        opaque: false,
+        onExit: (_) => _release(),
+        child: Listener(
+          onPointerDown: (event) {
+            if (event.kind == PointerDeviceKind.mouse) _press();
+          },
+          child: widget.builder(context, hidden),
+        ),
+      ),
+    );
   }
 }
 

@@ -5,8 +5,6 @@
 /// ```dart
 /// import 'package:sketch_ui/sketch_parts.dart';
 /// ```
-///
-/// Outside semver: this library may change in any version, a patch included; the CHANGELOG says how to move.
 library;
 
 export 'package:ui_core/ui_core.dart';
@@ -16,7 +14,9 @@ export 'sketch_ui.dart';
 export 'sketch_host.dart';
 export 'src/sketch/internal/field_box.dart';
 export 'src/sketch/internal/group_radio.dart';
+export 'src/sketch/internal/ink_layers.dart';
 export 'src/sketch/internal/inventory.dart';
 export 'src/sketch/internal/menu.dart';
+export 'src/sketch/internal/page_column.dart';
 export 'src/sketch/internal/spring.dart';
 export 'src/sketch/internal/state_wash.dart';

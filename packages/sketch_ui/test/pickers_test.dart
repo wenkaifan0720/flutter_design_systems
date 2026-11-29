@@ -1,7 +1,6 @@
 // What each picker does: the calendar, the date and range fields (the
 // day written in the app's locale), the time field and picker, the wheel,
 // the rating, the colour picker and the range slider.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

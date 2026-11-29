@@ -650,11 +650,11 @@ class SketchScrollArea extends StatelessWidget {
           ),
         ),
       ),
-      frameBuilder: (context, focused, area) => SketchFrame(
+      frameBuilder: (context, states, area) => SketchFrame(
         seed: sketchSeed('scroll$semanticLabel'),
         ink: SketchInk(
-          edge: focused ? c.accent : c.hairline,
-          emphasis: focused ? 1 : 0,
+          edge: states.contains(WidgetState.focused) ? c.accent : c.hairline,
+          emphasis: states.contains(WidgetState.focused) ? 1 : 0,
           stroke: theme.stroke,
         ),
         child: Padding(padding: const EdgeInsets.all(2), child: area),

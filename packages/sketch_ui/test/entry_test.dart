@@ -1,7 +1,6 @@
 // What each entry field does: the text area, the search, the password,
 // the add-ons, the code, the number, the combobox, the tags and the file
 // drop, and the spinner.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sketch_ui/sketch_parts.dart' show SketchFieldBox;
 import 'package:sketch_ui/sketch_ui.dart';

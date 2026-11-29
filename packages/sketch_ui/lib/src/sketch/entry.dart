@@ -332,97 +332,99 @@ class _SketchInputGroupState extends State<SketchInputGroup> {
       errorText: widget.errorText,
       enabled: widget.enabled,
       focusNode: _focus,
-      child: SketchFocusShown(
-        node: _focus,
-        builder: (context, focused, shown) => RawInputGroup(
-          focusNode: _focus,
-          enabled: widget.enabled,
-          isError: wrong,
-          builder: (context, states, child) => SketchFieldBox(
+      child: SketchOwnFocus(
+        child: SketchFocusShown(
+          node: _focus,
+          builder: (context, focused, shown) => RawInputGroup(
+            focusNode: _focus,
             enabled: widget.enabled,
-            focused: focused,
-            focusShown: shown,
-            hovered: states.contains(WidgetState.hovered),
             isError: wrong,
-            seed: sketchSeed('group${widget.labelText}'),
-            padding: EdgeInsets.zero,
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final field = Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  child: Center(child: child),
-                );
-                // Add-ons that would leave the words under 120 wide (long
-                // add-ons, twice the text on a phone) stand over and under
-                // the field instead of beside it.
-                if (box.hasBoundedWidth &&
-                    _addOnWidth(context, style, widget.prefixText) +
-                            _addOnWidth(context, style, widget.suffixText) +
-                            120 >
-                        box.maxWidth) {
-                  Widget line(String words) => Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: SketchSpacing.medium,
-                      vertical: SketchSpacing.small,
-                    ),
-                    child: Text(words, style: style),
-                  );
-                  final across = Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: SizedBox(
-                      height: 1,
-                      child: ColoredBox(color: c.pencil),
-                    ),
-                  );
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (widget.prefixText != null) ...[
-                        line(widget.prefixText!),
-                        across,
-                      ],
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: theme.controlHeight,
-                        ),
-                        child: field,
-                      ),
-                      if (widget.suffixText != null) ...[
-                        across,
-                        line(widget.suffixText!),
-                      ],
-                    ],
-                  );
-                }
-                return IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (widget.prefixText != null) ...[
-                        addOn(widget.prefixText!),
-                        rule(),
-                      ],
-                      Expanded(child: field),
-                      if (widget.suffixText != null) ...[
-                        rule(),
-                        addOn(widget.suffixText!),
-                      ],
-                    ],
-                  ),
-                );
-              },
-            ),
-          ),
-          child: Semantics(
-            label: widget.labelText,
-            child: SketchEditable(
-              controller: _text,
-              focusNode: _focus,
-              hintText: widget.hintText,
+            builder: (context, states, child) => SketchFieldBox(
               enabled: widget.enabled,
-              keyboardType: widget.keyboardType,
-              inputFormatters: widget.inputFormatters,
-              onChanged: widget.onChanged,
+              focused: focused,
+              focusShown: shown,
+              hovered: states.contains(WidgetState.hovered),
+              isError: wrong,
+              seed: sketchSeed('group${widget.labelText}'),
+              padding: EdgeInsets.zero,
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final field = Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: Center(child: child),
+                  );
+                  // Add-ons that would leave the words under 120 wide (long
+                  // add-ons, twice the text on a phone) stand over and under
+                  // the field instead of beside it.
+                  if (box.hasBoundedWidth &&
+                      _addOnWidth(context, style, widget.prefixText) +
+                              _addOnWidth(context, style, widget.suffixText) +
+                              120 >
+                          box.maxWidth) {
+                    Widget line(String words) => Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: SketchSpacing.medium,
+                        vertical: SketchSpacing.small,
+                      ),
+                      child: Text(words, style: style),
+                    );
+                    final across = Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: SizedBox(
+                        height: 1,
+                        child: ColoredBox(color: c.pencil),
+                      ),
+                    );
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (widget.prefixText != null) ...[
+                          line(widget.prefixText!),
+                          across,
+                        ],
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: theme.controlHeight,
+                          ),
+                          child: field,
+                        ),
+                        if (widget.suffixText != null) ...[
+                          across,
+                          line(widget.suffixText!),
+                        ],
+                      ],
+                    );
+                  }
+                  return IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (widget.prefixText != null) ...[
+                          addOn(widget.prefixText!),
+                          rule(),
+                        ],
+                        Expanded(child: field),
+                        if (widget.suffixText != null) ...[
+                          rule(),
+                          addOn(widget.suffixText!),
+                        ],
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+            child: Semantics(
+              label: widget.labelText,
+              child: SketchEditable(
+                controller: _text,
+                focusNode: _focus,
+                hintText: widget.hintText,
+                enabled: widget.enabled,
+                keyboardType: widget.keyboardType,
+                inputFormatters: widget.inputFormatters,
+                onChanged: widget.onChanged,
+              ),
             ),
           ),
         ),
@@ -481,7 +483,9 @@ class SketchOtpField extends StatelessWidget {
   /// Whether it takes focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader calls it; "One-time code" when null.
+  /// What a screen reader calls it; null reads
+  /// [RawWidgetsLocalizations.oneTimeCodeLabel], "One-time code" in English,
+  /// in the app's language.
   final String? semanticLabel;
 
   @override
@@ -498,7 +502,7 @@ class SketchOtpField extends StatelessWidget {
       obscureText: obscureText,
       enabled: enabled,
       autofocus: autofocus,
-      semanticLabel: semanticLabel ?? 'One-time code',
+      semanticLabel: semanticLabel,
       layoutBuilder: (context, slots) => Wrap(
         spacing: SketchSpacing.small,
         runSpacing: SketchSpacing.small,
@@ -629,69 +633,73 @@ class _SketchNumberFieldState extends State<SketchNumberField> {
       errorText: widget.errorText,
       enabled: enabled,
       focusNode: _focus,
-      child: SketchFocusShown(
-        node: _focus,
-        builder: (context, focused, shown) => RawNumberField(
-          value: widget.value,
-          onChanged: widget.onChanged,
-          min: widget.min,
-          max: widget.max,
-          step: widget.step,
-          fractionDigits: widget.fractionDigits,
-          focusNode: _focus,
-          semanticLabel: widget.semanticLabel ?? widget.labelText,
-          fieldBuilder: (context, field) => SketchEditable(
-            controller: field.controller,
-            focusNode: field.focusNode,
-            keyboardType: field.keyboardType,
-            inputFormatters: field.inputFormatters,
-            onEditingComplete: field.onEditingComplete,
-            textAlign: TextAlign.center,
-            enabled: enabled,
-          ),
-          buttonBuilder: (context, button) {
-            final off = button.states.contains(WidgetState.disabled);
-            final wash = off
-                ? null
-                : button.states.contains(WidgetState.pressed)
-                ? c.pressWash
-                : button.states.contains(WidgetState.hovered)
-                ? c.hoverWash
-                : null;
-            return SizedBox.square(
-              dimension: 40,
-              child: ColoredBox(
-                color: wash ?? const Color(0x00000000),
-                child: Center(
-                  child: SketchScribble(
-                    shown: button.states.contains(WidgetState.focused),
-                    seed: button.isIncrement ? 0x2b : 0x2d,
-                    child: Icon(
-                      button.isIncrement ? LucideIcons.plus : LucideIcons.minus,
-                      size: 18,
-                      color: off ? c.inkDisabled : c.ink,
+      child: SketchOwnFocus(
+        child: SketchFocusShown(
+          node: _focus,
+          builder: (context, focused, shown) => RawNumberField(
+            value: widget.value,
+            onChanged: widget.onChanged,
+            min: widget.min,
+            max: widget.max,
+            step: widget.step,
+            fractionDigits: widget.fractionDigits,
+            focusNode: _focus,
+            semanticLabel: widget.semanticLabel ?? widget.labelText,
+            fieldBuilder: (context, field) => SketchEditable(
+              controller: field.controller,
+              focusNode: field.focusNode,
+              keyboardType: field.keyboardType,
+              inputFormatters: field.inputFormatters,
+              onEditingComplete: field.onEditingComplete,
+              textAlign: TextAlign.center,
+              enabled: enabled,
+            ),
+            buttonBuilder: (context, button) {
+              final off = button.states.contains(WidgetState.disabled);
+              final wash = off
+                  ? null
+                  : button.states.contains(WidgetState.pressed)
+                  ? c.pressWash
+                  : button.states.contains(WidgetState.hovered)
+                  ? c.hoverWash
+                  : null;
+              return SizedBox.square(
+                dimension: 40,
+                child: ColoredBox(
+                  color: wash ?? const Color(0x00000000),
+                  child: Center(
+                    child: SketchScribble(
+                      shown: button.states.contains(WidgetState.focused),
+                      seed: button.isIncrement ? 0x2b : 0x2d,
+                      child: Icon(
+                        button.isIncrement
+                            ? LucideIcons.plus
+                            : LucideIcons.minus,
+                        size: 18,
+                        color: off ? c.inkDisabled : c.ink,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            );
-          },
-          layoutBuilder: (context, field, decrement, increment) =>
-              SketchFieldBox(
-                enabled: enabled,
-                focused: focused,
-                focusShown: shown,
-                isError: wrong,
-                seed: sketchSeed('number${widget.labelText}'),
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Row(
-                  children: [
-                    decrement,
-                    Expanded(child: field),
-                    increment,
-                  ],
+              );
+            },
+            layoutBuilder: (context, field, decrement, increment) =>
+                SketchFieldBox(
+                  enabled: enabled,
+                  focused: focused,
+                  focusShown: shown,
+                  isError: wrong,
+                  seed: sketchSeed('number${widget.labelText}'),
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Row(
+                    children: [
+                      decrement,
+                      Expanded(child: field),
+                      increment,
+                    ],
+                  ),
                 ),
-              ),
+          ),
         ),
       ),
     );
@@ -772,83 +780,85 @@ class SketchSelect<T> extends StatelessWidget {
       helperText: helperText,
       errorText: errorText,
       enabled: change != null,
-      child: RawPopover(
-        arrowKeyNavigation: true,
-        semanticLabel: labelText ?? semanticLabel,
-        placement: const RawPopoverPlacement(
-          gap: SketchSpacing.tight,
-          margin: SketchSpacing.small,
-          maxWidth: 480,
-        ),
-        dampingRatio: SketchMotion.panel.dampingRatio,
-        stiffness: SketchMotion.panel.stiffness,
-        anchorBuilder: (context, anchor) => Focus(
-          canRequestFocus: false,
-          skipTraversal: true,
-          includeSemantics: false,
-          onKeyEvent: (node, event) {
-            if (event is! KeyDownEvent ||
-                event.logicalKey != LogicalKeyboardKey.arrowDown ||
-                anchor.isOpen ||
-                change == null) {
-              return KeyEventResult.ignored;
-            }
-            anchor.open();
-            return KeyEventResult.handled;
-          },
-          child: SketchPickerBox(
-            onPressed: change == null ? null : anchor.toggle,
-            icon: LucideIcons.chevronDown,
-            text: chosen?.label,
-            hint: hintText,
-            isError: errorText != null,
-            open: anchor.isOpen,
-            // The field's own label names it; this only when it has none.
-            semanticLabel: labelText == null ? semanticLabel : null,
+      child: SketchOwnFocus(
+        child: RawPopover(
+          arrowKeyNavigation: true,
+          semanticLabel: labelText ?? semanticLabel,
+          placement: const RawPopoverPlacement(
+            gap: SketchSpacing.tight,
+            margin: SketchSpacing.small,
+            maxWidth: 480,
           ),
-        ),
-        overlayBuilder: (context, info) => SketchPanelReveal(
-          animation: info.animation,
-          below: info.side != RawPopoverSide.above,
-          child: SketchPanel(
-            maxHeight: info.maxSize.height.clamp(120.0, 360.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final item in items)
-                  RawButton(
-                    onPressed: !item.enabled
-                        ? null
-                        : () {
-                            info.close();
-                            change?.call(item.value);
-                          },
-                    autofocus: chosen == null
-                        ? identical(
-                            item,
-                            items.firstWhere(
-                              (i) => i.enabled,
-                              orElse: () => item,
-                            ),
-                          )
-                        : item.value == value,
-                    selected: item.value == value,
-                    semanticSelected: item.value == value,
-                    semanticLabel: item.label,
-                    excludeSemantics: true,
-                    builder: (context, states, _) => SketchMenuRow(
-                      label: item.label,
-                      enabled: item.enabled,
+          dampingRatio: SketchMotion.panel.dampingRatio,
+          stiffness: SketchMotion.panel.stiffness,
+          anchorBuilder: (context, anchor) => Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            includeSemantics: false,
+            onKeyEvent: (node, event) {
+              if (event is! KeyDownEvent ||
+                  event.logicalKey != LogicalKeyboardKey.arrowDown ||
+                  anchor.isOpen ||
+                  change == null) {
+                return KeyEventResult.ignored;
+              }
+              anchor.open();
+              return KeyEventResult.handled;
+            },
+            child: SketchPickerBox(
+              onPressed: change == null ? null : anchor.toggle,
+              icon: LucideIcons.chevronDown,
+              text: chosen?.label,
+              hint: hintText,
+              isError: errorText != null,
+              open: anchor.isOpen,
+              // The field's own label names it; this only when it has none.
+              semanticLabel: labelText == null ? semanticLabel : null,
+            ),
+          ),
+          overlayBuilder: (context, info) => SketchPanelReveal(
+            animation: info.animation,
+            below: info.side != RawPopoverSide.above,
+            child: SketchPanel(
+              maxHeight: info.maxSize.height.clamp(120.0, 360.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final item in items)
+                    RawButton(
+                      onPressed: !item.enabled
+                          ? null
+                          : () {
+                              info.close();
+                              change?.call(item.value);
+                            },
+                      autofocus: chosen == null
+                          ? identical(
+                              item,
+                              items.firstWhere(
+                                (i) => i.enabled,
+                                orElse: () => item,
+                              ),
+                            )
+                          : item.value == value,
                       selected: item.value == value,
-                      focused: states.contains(WidgetState.focused),
-                      lit:
-                          states.contains(WidgetState.focused) ||
-                          states.contains(WidgetState.hovered) ||
-                          states.contains(WidgetState.pressed),
+                      semanticSelected: item.value == value,
+                      semanticLabel: item.label,
+                      excludeSemantics: true,
+                      builder: (context, states, _) => SketchMenuRow(
+                        label: item.label,
+                        enabled: item.enabled,
+                        selected: item.value == value,
+                        focused: states.contains(WidgetState.focused),
+                        lit:
+                            states.contains(WidgetState.focused) ||
+                            states.contains(WidgetState.hovered) ||
+                            states.contains(WidgetState.pressed),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -949,58 +959,60 @@ class _SketchComboboxState<T extends Object> extends State<SketchCombobox<T>> {
       errorText: widget.errorText,
       enabled: widget.enabled,
       focusNode: _focus,
-      child: RawCombobox<T>(
-        options: widget.options,
-        value: widget.value,
-        onSelected: widget.onSelected,
-        displayStringForOption: widget.displayStringForOption,
-        requireSelection: widget.requireSelection,
-        focusNode: _focus,
-        semanticLabel: widget.labelText,
-        fieldBuilder: (context, field) => SketchFocusShown(
-          node: field.focusNode,
-          builder: (context, focused, shown) => SketchFieldBox(
-            enabled: widget.enabled,
-            focused: focused,
-            focusShown: shown,
-            isError: widget.errorText != null,
-            seed: sketchSeed('combo${widget.labelText}'),
-            padding: const EdgeInsetsDirectional.only(start: 14, end: 10),
-            child: Row(
-              children: [
-                Expanded(
-                  child: SketchEditable(
-                    controller: field.controller,
-                    focusNode: field.focusNode,
-                    hintText: widget.hintText,
-                    enabled: widget.enabled,
-                    onEditingComplete: field.submit,
+      child: SketchOwnFocus(
+        child: RawCombobox<T>(
+          options: widget.options,
+          value: widget.value,
+          onSelected: widget.onSelected,
+          displayStringForOption: widget.displayStringForOption,
+          requireSelection: widget.requireSelection,
+          focusNode: _focus,
+          semanticLabel: widget.labelText,
+          fieldBuilder: (context, field) => SketchFocusShown(
+            node: field.focusNode,
+            builder: (context, focused, shown) => SketchFieldBox(
+              enabled: widget.enabled,
+              focused: focused,
+              focusShown: shown,
+              isError: widget.errorText != null,
+              seed: sketchSeed('combo${widget.labelText}'),
+              padding: const EdgeInsetsDirectional.only(start: 14, end: 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: SketchEditable(
+                      controller: field.controller,
+                      focusNode: field.focusNode,
+                      hintText: widget.hintText,
+                      enabled: widget.enabled,
+                      onEditingComplete: field.submit,
+                    ),
                   ),
-                ),
-                Icon(
-                  LucideIcons.chevronsUpDown,
-                  size: 18,
-                  color: widget.enabled ? c.inkMuted : c.inkDisabled,
-                ),
-              ],
+                  Icon(
+                    LucideIcons.chevronsUpDown,
+                    size: 18,
+                    color: widget.enabled ? c.inkMuted : c.inkDisabled,
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-        optionBuilder: (context, option, states) => SketchMenuRow(
-          label: widget.displayStringForOption(option),
-          enabled: !states.contains(WidgetState.disabled),
-          selected: option == widget.value,
-          lit:
-              states.contains(WidgetState.focused) ||
-              states.contains(WidgetState.hovered) ||
-              states.contains(WidgetState.selected),
-        ),
-        surfaceBuilder: (context, list) => SketchPanel(child: list),
-        emptyBuilder: (context) => Padding(
-          padding: const EdgeInsets.all(SketchSpacing.medium),
-          child: Text(
-            RawWidgetsLocalizations.of(context).noResultsLabel,
-            style: theme.textTheme.bodySmall,
+          optionBuilder: (context, option, states) => SketchMenuRow(
+            label: widget.displayStringForOption(option),
+            enabled: !states.contains(WidgetState.disabled),
+            selected: option == widget.value,
+            lit:
+                states.contains(WidgetState.focused) ||
+                states.contains(WidgetState.hovered) ||
+                states.contains(WidgetState.selected),
+          ),
+          surfaceBuilder: (context, list) => SketchPanel(child: list),
+          emptyBuilder: (context) => Padding(
+            padding: const EdgeInsets.all(SketchSpacing.medium),
+            child: Text(
+              RawWidgetsLocalizations.of(context).noResultsLabel,
+              style: theme.textTheme.bodySmall,
+            ),
           ),
         ),
       ),
@@ -1093,96 +1105,100 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
       helperText: widget.helperText,
       errorText: widget.errorText,
       focusNode: _focus,
-      child: SketchFocusShown(
-        node: _focus,
-        builder: (context, focused, shown) => RawTagInput<T>(
-          values: widget.values,
-          onChanged: widget.onChanged,
-          options: widget.options,
-          onCreate: widget.onCreate,
-          displayStringForOption: widget.displayStringForOption,
-          maxTags: widget.maxTags,
-          focusNode: _focus,
-          semanticLabel: widget.labelText,
-          fieldBuilder: (context, field) => SketchEditable(
-            controller: field.controller,
-            focusNode: field.focusNode,
-            hintText: widget.values.isEmpty ? widget.hintText : null,
-            onEditingComplete: field.submit,
-            minHeight: 32,
-          ),
-          optionBuilder: (context, option, states) => SketchMenuRow(
-            label: widget.displayStringForOption(option),
-            enabled: !states.contains(WidgetState.disabled),
-            lit:
-                states.contains(WidgetState.focused) ||
-                states.contains(WidgetState.hovered) ||
-                states.contains(WidgetState.selected),
-          ),
-          surfaceBuilder: (context, list) => SketchPanel(child: list),
-          tagBuilder: (context, value, tag) {
-            final label = widget.displayStringForOption(value);
-            return SketchFrame(
-              seed: sketchSeed('tag$label'),
-              ink: SketchInk(
-                fill: SketchColors.mix(c.accent, 0.1, c.surface),
-                edge: c.accent,
-                stroke: 1.2,
-                emphasis: tag.focused ? 1 : 0,
-              ),
-              child: Padding(
-                padding: const EdgeInsetsDirectional.only(start: 10),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SketchScribble(
-                      shown: tag.focused,
-                      seed: sketchSeed('tagz$label'),
-                      child: Text(
-                        label,
-                        style: theme.textTheme.bodySmall.copyWith(color: c.ink),
-                      ),
-                    ),
-                    RawButton(
-                      onPressed: tag.onDeleted,
-                      semanticLabel: '${words.deleteButtonTooltip} $label',
-                      excludeSemantics: true,
-                      builder: (context, states, _) => TapTargetPadding(
-                        child: SizedBox.square(
-                          dimension: 30,
-                          child: Icon(
-                            LucideIcons.x,
-                            size: 14,
-                            color: c.inkMuted,
+      child: SketchOwnFocus(
+        child: SketchFocusShown(
+          node: _focus,
+          builder: (context, focused, shown) => RawTagInput<T>(
+            values: widget.values,
+            onChanged: widget.onChanged,
+            options: widget.options,
+            onCreate: widget.onCreate,
+            displayStringForOption: widget.displayStringForOption,
+            maxTags: widget.maxTags,
+            focusNode: _focus,
+            semanticLabel: widget.labelText,
+            fieldBuilder: (context, field) => SketchEditable(
+              controller: field.controller,
+              focusNode: field.focusNode,
+              hintText: widget.values.isEmpty ? widget.hintText : null,
+              onEditingComplete: field.submit,
+              minHeight: 32,
+            ),
+            optionBuilder: (context, option, states) => SketchMenuRow(
+              label: widget.displayStringForOption(option),
+              enabled: !states.contains(WidgetState.disabled),
+              lit:
+                  states.contains(WidgetState.focused) ||
+                  states.contains(WidgetState.hovered) ||
+                  states.contains(WidgetState.selected),
+            ),
+            surfaceBuilder: (context, list) => SketchPanel(child: list),
+            tagBuilder: (context, value, tag) {
+              final label = widget.displayStringForOption(value);
+              return SketchFrame(
+                seed: sketchSeed('tag$label'),
+                ink: SketchInk(
+                  fill: SketchColors.mix(c.accent, 0.1, c.surface),
+                  edge: c.accent,
+                  stroke: 1.2,
+                  emphasis: tag.focused ? 1 : 0,
+                ),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 10),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SketchScribble(
+                        shown: tag.focused,
+                        seed: sketchSeed('tagz$label'),
+                        child: Text(
+                          label,
+                          style: theme.textTheme.bodySmall.copyWith(
+                            color: c.ink,
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-          layoutBuilder: (context, tags, field) => SketchFieldBox(
-            focused: focused,
-            focusShown: shown,
-            isError: widget.errorText != null,
-            seed: sketchSeed('tags${widget.labelText}'),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-            child: Wrap(
-              spacing: SketchSpacing.small,
-              runSpacing: SketchSpacing.small,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                ...tags,
-                ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minWidth: 120,
-                    maxWidth: 480,
+                      RawButton(
+                        onPressed: tag.onDeleted,
+                        semanticLabel: '${words.deleteButtonTooltip} $label',
+                        excludeSemantics: true,
+                        builder: (context, states, _) => RawTapTargetPadding(
+                          child: SizedBox.square(
+                            dimension: 30,
+                            child: Icon(
+                              LucideIcons.x,
+                              size: 14,
+                              color: c.inkMuted,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  child: IntrinsicWidth(child: field),
                 ),
-              ],
+              );
+            },
+            layoutBuilder: (context, tags, field) => SketchFieldBox(
+              focused: focused,
+              focusShown: shown,
+              isError: widget.errorText != null,
+              seed: sketchSeed('tags${widget.labelText}'),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+              child: Wrap(
+                spacing: SketchSpacing.small,
+                runSpacing: SketchSpacing.small,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  ...tags,
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minWidth: 120,
+                      maxWidth: 480,
+                    ),
+                    child: IntrinsicWidth(child: field),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -1249,73 +1265,75 @@ class SketchFileUpload extends StatelessWidget {
       errorText: errorText,
       enabled: enabled,
       mergeSemantics: false,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          CustomPaint(
-            painter: _DashedBox(
-              color: errorText != null
-                  ? c.danger
-                  : enabled
-                  ? c.pencil
-                  : c.inkFaint,
-              stroke: theme.stroke,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(SketchSpacing.large),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    LucideIcons.upload,
-                    size: 24,
-                    color: enabled ? c.inkMuted : c.inkDisabled,
-                  ),
-                  const SizedBox(height: SketchSpacing.small),
-                  Text(
-                    message ?? 'Attach a file to this entry',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodySmall.copyWith(
+      child: SketchOwnFocus(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CustomPaint(
+              painter: _DashedBox(
+                color: errorText != null
+                    ? c.danger
+                    : enabled
+                    ? c.pencil
+                    : c.inkFaint,
+                stroke: theme.stroke,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(SketchSpacing.large),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      LucideIcons.upload,
+                      size: 24,
                       color: enabled ? c.inkMuted : c.inkDisabled,
                     ),
-                  ),
-                  const SizedBox(height: SketchSpacing.medium),
-                  SketchButton(
-                    small: true,
-                    onPressed: onPressed,
-                    icon: const Icon(LucideIcons.paperclip),
-                    child: Text(buttonLabel ?? 'Choose a file'),
-                  ),
-                ],
+                    const SizedBox(height: SketchSpacing.small),
+                    Text(
+                      message ?? 'Attach a file to this entry',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall.copyWith(
+                        color: enabled ? c.inkMuted : c.inkDisabled,
+                      ),
+                    ),
+                    const SizedBox(height: SketchSpacing.medium),
+                    SketchButton(
+                      small: true,
+                      onPressed: onPressed,
+                      icon: const Icon(LucideIcons.paperclip),
+                      child: Text(buttonLabel ?? 'Choose a file'),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          for (final (i, name) in files.indexed)
-            Padding(
-              padding: const EdgeInsets.only(top: SketchSpacing.small),
-              child: Row(
-                children: [
-                  Icon(LucideIcons.file, size: 18, color: c.inkMuted),
-                  const SizedBox(width: SketchSpacing.small),
-                  Expanded(
-                    child: Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.body,
+            for (final (i, name) in files.indexed)
+              Padding(
+                padding: const EdgeInsets.only(top: SketchSpacing.small),
+                child: Row(
+                  children: [
+                    Icon(LucideIcons.file, size: 18, color: c.inkMuted),
+                    const SizedBox(width: SketchSpacing.small),
+                    Expanded(
+                      child: Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.body,
+                      ),
                     ),
-                  ),
-                  if (onRemoved != null)
-                    SketchIconButton(
-                      icon: const Icon(LucideIcons.x),
-                      semanticLabel: '${words.deleteButtonTooltip} $name',
-                      onPressed: () => onRemoved!(i),
-                    ),
-                ],
+                    if (onRemoved != null)
+                      SketchIconButton(
+                        icon: const Icon(LucideIcons.x),
+                        semanticLabel: '${words.deleteButtonTooltip} $name',
+                        onPressed: () => onRemoved!(i),
+                      ),
+                  ],
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

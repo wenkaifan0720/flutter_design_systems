@@ -1337,8 +1337,11 @@ class _InheritedSketchTheme extends InheritedTheme {
       theme.data != old.theme.data;
 }
 
-/// [SketchTheme] that moves to a new [data] (day to night, one palette to
-/// another) on a calm spring; at once under Reduce Motion.
+/// [SketchTheme] that moves to a new [data] (one palette to another, a new
+/// density or effects) on a calm spring, the page and every part on it on
+/// the one timing; at once under Reduce Motion. Day to night, and night to
+/// day, change on one frame: paper and ink cross on the way, and no frame
+/// shows words on a paper of their own grey.
 ///
 /// ```dart
 /// AnimatedSketchTheme(data: night ? SketchThemeData.dark() : SketchThemeData.light(), child: page)
@@ -1379,9 +1382,15 @@ class _AnimatedSketchThemeState extends State<AnimatedSketchTheme>
     super.didUpdateWidget(old);
     if (widget.data == _to) return;
     _from = SketchThemeData.lerp(_from, _to, _t.value);
+    final turns = widget.data.colors.brightness != _from.colors.brightness;
     _to = widget.data;
-    if (rawReduceMotionOf(context)) {
-      _t.value = 1;
+    // Day to night turns on one frame: a lerp of the paper and the ink
+    // passes through frames where the words are the paper's own grey.
+    if (turns || rawReduceMotionOf(context)) {
+      _t
+        ..stop()
+        ..value = 1;
+      _from = _to;
       return;
     }
     _t

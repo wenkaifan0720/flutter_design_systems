@@ -113,6 +113,7 @@ class SketchMenuRow extends StatelessWidget {
     required this.label,
     this.enabled = true,
     this.lit = false,
+    this.hovered = false,
     this.focused = false,
     this.selected = false,
     this.isDestructiveAction = false,
@@ -128,6 +129,10 @@ class SketchMenuRow extends StatelessWidget {
 
   /// Whether the keys or the pointer are on it.
   final bool lit;
+
+  /// Whether the pointer alone is on it, where the keys may stand on another
+  /// row (a command palette's): a lighter wash than [lit]'s.
+  final bool hovered;
 
   /// Whether the keyboard's focus is on it: the zigzag under its words.
   final bool focused;
@@ -157,7 +162,13 @@ class SketchMenuRow extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 40),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: lit && enabled ? c.pressWash : null,
+          color: !enabled
+              ? null
+              : lit
+              ? c.pressWash
+              : hovered
+              ? c.hoverWash
+              : null,
           borderRadius: const BorderRadius.all(Radius.circular(2)),
         ),
         child: Padding(
@@ -215,52 +226,4 @@ class SketchMenuRow extends StatelessWidget {
       ),
     );
   }
-}
-
-/// A tick drawn in two pencil strokes.
-class SketchTickPainter extends CustomPainter {
-  /// A tick in [color].
-  const SketchTickPainter(this.color, {this.seed = 0x7469});
-
-  /// The pencil's colour.
-  final Color color;
-
-  /// The seed its strokes are drawn from.
-  final int seed;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final r = SketchRandom(seed);
-    final w = size.width;
-    final h = size.height;
-    final p = Path();
-    SketchPencil.stroke(
-      p,
-      r,
-      Offset(w * 0.12, h * 0.52),
-      Offset(w * 0.4, h * 0.8),
-      0.6,
-      0.6,
-    );
-    SketchPencil.stroke(
-      p,
-      r,
-      Offset(w * 0.38, h * 0.8),
-      Offset(w * 0.9, h * 0.18),
-      0.8,
-      0.8,
-    );
-    canvas.drawPath(
-      p,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..strokeCap = StrokeCap.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(SketchTickPainter old) =>
-      old.color != color || old.seed != seed;
 }

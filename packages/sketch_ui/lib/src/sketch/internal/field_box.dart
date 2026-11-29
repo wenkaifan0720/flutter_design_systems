@@ -161,7 +161,7 @@ class SketchPickerBox extends StatelessWidget {
       builder: (context, states, _) {
         final enabled = !states.contains(WidgetState.disabled);
         final focused = states.contains(WidgetState.focused);
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: SketchFieldBox(
             enabled: enabled,
             focused: focused || open,
@@ -314,6 +314,21 @@ class SketchEditable extends StatelessWidget {
   }
 }
 
+/// A control that shows its focus itself, its box drawn twice after a key
+/// (a text field, a select, a date): the [SketchField] round it draws no
+/// zigzag under its label for it, as it draws one for any other control
+/// whose focus came from a key.
+class SketchOwnFocus extends StatelessWidget {
+  /// Marks [child].
+  const SketchOwnFocus({super.key, required this.child});
+
+  /// The control.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
 /// Tracks whether [node]'s focus came from a key, for a part that draws
 /// its own box round an editable line.
 class SketchFocusShown extends StatefulWidget {
@@ -356,7 +371,7 @@ class _SketchFocusShownState extends State<SketchFocusShown> {
   }
 
   void _changed() {
-    _watch.focused(widget.node.hasFocus);
+    _watch.onFocusChange(widget.node.hasFocus);
     if (mounted) setState(() {});
   }
 

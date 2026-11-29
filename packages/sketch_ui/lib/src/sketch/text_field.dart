@@ -12,13 +12,18 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'internal/field_box.dart' show SketchOwnFocus;
 import 'pencil.dart';
 import 'theme.dart';
 
 /// Any control with its handwritten label over it and its help or error
 /// under it, as [SketchTextField] stands: a select, a switch, a row of
-/// radios. [focused] scribbles the zigzag under the label (pass whether the
-/// control shows its focus). Built on ui_core's `RawInputDecorator`: one
+/// radios. When the control inside has the focus from a key, the field
+/// scribbles the zigzag under its label: it follows the focus of whatever
+/// stands in it, so a control that takes no focus node (a
+/// [SketchSegmentedButton]) gets it too. Sketch's own fields, whose box is
+/// drawn twice after a key, draw none. [focused] scribbles it as well,
+/// whatever the focus. Built on ui_core's `RawInputDecorator`: one
 /// control takes the label as its name and the error and help as its hint.
 ///
 /// ```dart
@@ -57,8 +62,9 @@ class SketchField extends StatelessWidget {
   /// Whether the control takes input: its label fades when not.
   final bool enabled;
 
-  /// Whether the control shows its focus (after a key): the scribble under
-  /// the label.
+  /// Whether the scribble stands under the label whatever the focus; the
+  /// field draws it by itself while the control inside has the focus from a
+  /// key.
   final bool focused;
 
   /// The control's focus node, so a tap on the label focuses it.
@@ -93,8 +99,10 @@ class SketchField extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: SketchSpacing.small),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: SketchScribble(
-                    shown: focused,
+                  child: _LabelScribble(
+                    field: this,
+                    focused: parts.focused,
+                    forced: focused,
                     seed: sketchSeed(label),
                     child: Text(
                       parts.required ? '$label *' : label,
@@ -152,6 +160,92 @@ class SketchField extends StatelessWidget {
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'));
   }
+}
+
+// The zigzag under a field's label: [forced], or while the control in the
+// field has the focus from a key ([focused] is the decorator's: anything in
+// the field has the focus), unless the focus is in a control that shows it
+// itself (a [SketchOwnFocus] between it and the field).
+class _LabelScribble extends StatefulWidget {
+  const _LabelScribble({
+    required this.field,
+    required this.focused,
+    required this.forced,
+    required this.seed,
+    required this.child,
+  });
+
+  final SketchField field;
+  final bool focused;
+  final bool forced;
+  final int seed;
+  final Widget child;
+
+  @override
+  State<_LabelScribble> createState() => _LabelScribbleState();
+}
+
+class _LabelScribbleState extends State<_LabelScribble> {
+  bool _shown = false;
+  bool _hearing = false;
+  late final RawFocusShown _watch = RawFocusShown((shown) {
+    if (shown == _shown) return;
+    if (_hearing) {
+      _shown = shown;
+    } else if (mounted) {
+      setState(() => _shown = shown);
+    }
+  });
+
+  // Tells the watch whether the field holds the focus; what it hears back
+  // now is read by the build that follows.
+  void _hear(bool focused) {
+    _hearing = true;
+    _watch.onFocusChange(focused);
+    _hearing = false;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _hear(widget.focused);
+  }
+
+  @override
+  void didUpdateWidget(_LabelScribble old) {
+    super.didUpdateWidget(old);
+    if (old.focused != widget.focused) _hear(widget.focused);
+  }
+
+  @override
+  void dispose() {
+    _watch.dispose();
+    super.dispose();
+  }
+
+  // Whether the focus stands in a control that shows it itself, inside this
+  // field.
+  bool _ownFocus() {
+    final focus = FocusManager.instance.primaryFocus?.context;
+    if (focus == null || !focus.mounted) return false;
+    var own = false;
+    focus.visitAncestorElements((element) {
+      if (identical(element.widget, widget.field)) return false;
+      if (element.widget is SketchOwnFocus) {
+        own = true;
+        return false;
+      }
+      return true;
+    });
+    return own;
+  }
+
+  @override
+  Widget build(BuildContext context) => SketchScribble(
+    shown: widget.forced || (_shown && !_ownFocus()),
+    seed: widget.seed,
+    child: widget.child,
+  );
 }
 
 /// A text field: a box drawn round the words on paper pressed in, as tall
@@ -326,7 +420,7 @@ class _SketchTextFieldState extends State<SketchTextField> {
   }
 
   void _changed() {
-    _focusShown.focused(_focus.hasFocus);
+    _focusShown.onFocusChange(_focus.hasFocus);
     if (mounted) setState(() {});
   }
 
@@ -526,7 +620,7 @@ class _SketchTextFieldState extends State<SketchTextField> {
       errorText: errorText,
       enabled: widget.enabled,
       focusNode: _focus,
-      child: box,
+      child: SketchOwnFocus(child: box),
     );
   }
 }

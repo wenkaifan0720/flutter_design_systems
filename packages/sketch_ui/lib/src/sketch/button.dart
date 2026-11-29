@@ -249,7 +249,7 @@ class SketchButton extends StatelessWidget {
       Size(64, height),
       override: layered.corners,
     );
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minHeight: height,
@@ -366,7 +366,7 @@ class SketchIconButton extends StatelessWidget {
             : states.contains(WidgetState.hovered)
             ? c.hoverWash
             : null;
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: SizedBox.square(
             dimension: side,
             child: SketchFrame(

@@ -1,11 +1,14 @@
-// The gallery: run it with `flutter run -t lib/gallery.dart`. Shelf, a reading notebook set in Sketch: the Overview, Books and
+// The gallery, an entry point of its own: `flutter run -t lib/gallery.dart`
+// (lib/main.dart is the small app to copy). Shelf, a reading notebook set in
+// Sketch: the Overview, Books and
 // Settings, moved between by the look's own navigation (the row of places
 // at a phone's foot, the rail from 600, the side column from 1024). The
 // Overview ends in the index of every part's page. A link opens it as the
 // looks' galleries share: `/#/<page>?theme=dark&dir=rtl&text=200`, where
 // the page is a part's page by its id (`buttons`, `fields`...) or a screen
 // by its name (`overview`, `books`, `settings`), or a scene of one
-// (`/#/scene/book`, `delete`, `add`, `addError`, `sort`); `theme=dark` at
+// (`/#/scene/book`, `delete`, `add`, `addError`, `sort`, `lend`,
+// `progress`); `theme=dark` at
 // night, `dir=rtl` or `lang=ar` Arabic right to left (`lang=en&dir=rtl`
 // English right to left), `text=200` the words at twice the size,
 // `density=comfortable|compact` that density, `palette=sepia` that ink,
@@ -15,7 +18,6 @@
 // component the looks share, live in Sketch or absent with its reason
 // (`/#/inventory`).
 import 'package:flutter/scheduler.dart' show timeDilation;
-import 'package:flutter/widgets.dart';
 import 'package:sketch_ui/sketch_parts.dart'
     show RawInventory, RawInventoryGallery, SketchInventory;
 import 'package:sketch_ui/sketch_ui.dart';

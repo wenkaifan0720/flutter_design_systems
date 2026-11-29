@@ -189,7 +189,9 @@ class _TickPainter extends CustomPainter {
 /// A checkbox: a small box drawn round a pencil tick, filled with the ink
 /// when ticked. [value] null is mixed (with [tristate]). [isError] draws
 /// the box in the danger ink, twice. With a [label] the words stand beside it and
-/// the row is the target. Focus after a key: the pencil zigzag under the
+/// the row is the target: the box stands on the row's start edge, where a
+/// field's box and its label start in a column of fields, its wash reaching
+/// past it outward. Focus after a key: the pencil zigzag under the
 /// [label]; without one, a light hatch inside the box.
 ///
 /// ```dart
@@ -270,7 +272,7 @@ class SketchCheckbox extends StatelessWidget {
                 : c.sunk);
         // The hatch shows focus inside a box with no words beside it.
         final hatched = focused && words == null;
-        final box = TapTargetPadding(
+        final box = RawTapTargetPadding(
           child: SizedBox.square(
             dimension: 40,
             child: SketchStateWash(
@@ -325,8 +327,8 @@ class SketchCheckbox extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              box,
-              const SizedBox(width: SketchSpacing.tight),
+              _OnKeyline(child: box),
+              const SizedBox(width: _keylineGap),
               Flexible(
                 child: SketchScribble(
                   shown: focused,
@@ -357,6 +359,34 @@ class SketchCheckbox extends StatelessWidget {
         FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
       );
   }
+}
+
+// The gap between a small control's box on the keyline and its words: the
+// words stand where they stood from the box when its 40 px face was laid
+// out whole (14 from its edge).
+const double _keylineGap =
+    SketchSpacing.tight +
+    (SketchMetrics.stateWash - SketchMetrics.checkSide) / 2;
+
+// A small control's 40 px face beside its words, laid out as wide as its
+// drawn box, so the box stands on the row's start edge (a column's keyline,
+// where a field's box and label start); the wash round it reaches past the
+// edge outward and the row is the target.
+class _OnKeyline extends StatelessWidget {
+  const _OnKeyline({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: SketchMetrics.checkSide,
+    child: OverflowBox(
+      minWidth: 0,
+      maxWidth: double.infinity,
+      fit: OverflowBoxFit.deferToChild,
+      child: child,
+    ),
+  );
 }
 
 /// A radio's face for [states]: a circle drawn round, an inked dot drawn
@@ -455,7 +485,10 @@ class SketchRadioFace extends StatelessWidget {
 
 /// A group of radios, one per option, each a circle drawn round an inked
 /// dot beside its handwritten words, the row its target; one Tab stop,
-/// the arrows choose (Flutter's `RadioGroup`).
+/// the arrows choose (Flutter's `RadioGroup`). Each circle stands on the
+/// row's start edge, where a field's box and its label start in a column of
+/// fields. [secondaryOf] puts a widget after an option's words (a palette's
+/// swatches), as `RadioListTile.secondary` does.
 ///
 /// ```dart
 /// SketchRadioGroup<String>(options: const ['Paper', 'Ebook', 'Audio'], groupValue: format, labelOf: (v) => v, onChanged: setFormat)
@@ -471,6 +504,7 @@ class SketchRadioGroup<T> extends StatelessWidget {
     this.isEnabled,
     this.direction = Axis.vertical,
     this.semanticLabel,
+    this.secondaryOf,
   });
 
   /// The options, in order.
@@ -481,6 +515,11 @@ class SketchRadioGroup<T> extends StatelessWidget {
 
   /// Each option's words.
   final String Function(T value) labelOf;
+
+  /// What shows after an option's words, as `RadioListTile.secondary` does
+  /// (a palette's swatches); null, or a null return, shows nothing. It only
+  /// shows: a screen reader hears the words.
+  final Widget? Function(T value)? secondaryOf;
 
   /// Called with a new choice; null turns the group off.
   final ValueChanged<T>? onChanged;
@@ -508,6 +547,7 @@ class SketchRadioGroup<T> extends StatelessWidget {
           label: labelOf(option),
           builder: (context, states) {
             final off = states.contains(WidgetState.disabled);
+            final secondary = secondaryOf?.call(option);
             return ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 44),
               child: Row(
@@ -515,12 +555,14 @@ class SketchRadioGroup<T> extends StatelessWidget {
                     ? MainAxisSize.max
                     : MainAxisSize.min,
                 children: [
-                  SketchRadioFace(
-                    states: states,
-                    seed: sketchSeed(labelOf(option)),
-                    showsFocus: false,
+                  _OnKeyline(
+                    child: SketchRadioFace(
+                      states: states,
+                      seed: sketchSeed(labelOf(option)),
+                      showsFocus: false,
+                    ),
                   ),
-                  const SizedBox(width: SketchSpacing.tight),
+                  const SizedBox(width: _keylineGap),
                   Flexible(
                     child: SketchScribble(
                       shown: states.contains(WidgetState.focused),
@@ -535,6 +577,10 @@ class SketchRadioGroup<T> extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (secondary != null) ...[
+                    const SizedBox(width: SketchSpacing.small),
+                    secondary,
+                  ],
                 ],
               ),
             );
@@ -609,7 +655,7 @@ class SketchSwitch extends StatelessWidget {
       focusNode: focusNode,
       toggled: value,
       semanticLabel: semanticLabel,
-      builder: (context, states, _) => TapTargetPadding(
+      builder: (context, states, _) => RawTapTargetPadding(
         child: SketchSwitchFace(
           states: states,
           value: value,
@@ -1249,7 +1295,7 @@ class SketchChip extends StatelessWidget {
             ? c.ink
             : c.inkMuted;
         final lead = avatar;
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: ConstrainedBox(
             constraints: BoxConstraints(
               minHeight: theme.density.height(
@@ -1316,18 +1362,25 @@ class SketchChip extends StatelessWidget {
                         if (selected || (icon != null && lead == null))
                           const SizedBox(width: 6),
                         if (lead != null) ...[lead, const SizedBox(width: 6)],
-                        RawCapCenter(
-                          capHeightFactor: theme.textTheme.handCapHeightFactor,
-                          child: Text(
-                            label,
-                            maxLines: 1,
-                            style: theme.textTheme.label
-                                .copyWith(
-                                  fontSize:
-                                      theme.textTheme.label.fontSize! * 0.92,
-                                )
-                                .merge(layered.textStyle)
-                                .copyWith(color: layered.foreground ?? words),
+                        // One line, as Material's chip: a label wider than
+                        // its line fades at the line's end, heard whole.
+                        Flexible(
+                          child: RawCapCenter(
+                            capHeightFactor:
+                                theme.textTheme.handCapHeightFactor,
+                            child: Text(
+                              label,
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.fade,
+                              style: theme.textTheme.label
+                                  .copyWith(
+                                    fontSize:
+                                        theme.textTheme.label.fontSize! * 0.92,
+                                  )
+                                  .merge(layered.textStyle)
+                                  .copyWith(color: layered.foreground ?? words),
+                            ),
                           ),
                         ),
                       ],

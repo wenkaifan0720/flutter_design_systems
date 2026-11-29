@@ -1,7 +1,6 @@
 // Shelf's everyday screens, each the whole app opened on it, by day or by
 // night, left to right or right to left (in Arabic, unless a [Locale] says
 // otherwise): what ui_core's sweep reads as everyday/<id>, at every width.
-import 'package:flutter/widgets.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 
 import 'kit_gallery/shelf/shelf.dart';

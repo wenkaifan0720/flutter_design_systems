@@ -366,6 +366,26 @@ const _calendarPlacement = RawPopoverPlacement(
   preferredExtent: 380,
 );
 
+// A calendar with a Clear key under it, at its end, while the field holds a
+// day and the app takes [clear]: pressing it closes the calendar and empties
+// the field. [clear] null shows the calendar alone.
+Widget _clearable(BuildContext context, Widget calendar, VoidCallback? clear) {
+  if (clear == null) return calendar;
+  return Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.end,
+    children: [
+      calendar,
+      const SizedBox(height: SketchSpacing.small),
+      SketchButton.text(
+        small: true,
+        onPressed: clear,
+        child: Text(RawWidgetsLocalizations.of(context).clearButtonTooltip),
+      ),
+    ],
+  );
+}
+
 Widget _calendarPanel(RawPopoverInfo info, Widget calendar) =>
     SketchPanelReveal(
       animation: info.animation,
@@ -379,10 +399,16 @@ Widget _calendarPanel(RawPopoverInfo info, Widget calendar) =>
 /// A date field: a pencil box showing the chosen day as the app's locale
 /// writes it ("Nov 23, 2026" in English), a calendar glyph at its end.
 /// Pressed, it opens a [SketchCalendar] on a sheet of paper under it;
-/// choosing a day closes it and calls [onChanged].
+/// choosing a day closes it and calls [onChanged]. With [onCleared] a day
+/// can be taken back: while one is chosen a Clear key stands under the
+/// calendar, at its end, and pressing it closes the calendar and calls
+/// [onCleared], where the app sets its day to null.
+///
+/// Write a day elsewhere in the app as the field does, with
+/// `RawWidgetsLocalizations.of(context).formatMediumDate(day)`.
 ///
 /// ```dart
-/// SketchDatePicker(labelText: 'Started on', value: day, firstDate: DateTime(2020), lastDate: DateTime(2030), onChanged: setDay)
+/// SketchDatePicker(labelText: 'Started on', value: day, firstDate: DateTime(2020), lastDate: DateTime(2030), onChanged: setDay, onCleared: () => setDay(null))
 /// ```
 class SketchDatePicker extends StatelessWidget {
   /// A date field at [value].
@@ -398,6 +424,7 @@ class SketchDatePicker extends StatelessWidget {
     this.errorText,
     this.currentDate,
     this.selectableDayPredicate,
+    this.onCleared,
   });
 
   /// The chosen day; null shows [hintText].
@@ -405,6 +432,11 @@ class SketchDatePicker extends StatelessWidget {
 
   /// Called with the day chosen; null turns the field off.
   final ValueChanged<DateTime>? onChanged;
+
+  /// Called by the Clear key under the calendar, which stands there while a
+  /// day is chosen: the app empties its day here. Null shows no Clear key,
+  /// for a day the field must hold.
+  final VoidCallback? onCleared;
 
   /// The first day it offers.
   final DateTime firstDate;
@@ -439,35 +471,46 @@ class SketchDatePicker extends StatelessWidget {
       helperText: helperText,
       errorText: errorText,
       enabled: enabled,
-      child: RawPopover(
-        semanticLabel: labelText,
-        placement: _calendarPlacement,
-        dampingRatio: SketchMotion.panel.dampingRatio,
-        stiffness: SketchMotion.panel.stiffness,
-        anchorBuilder: (context, anchor) => SketchPickerBox(
-          onPressed: enabled ? anchor.toggle : null,
-          icon: LucideIcons.calendar,
-          text: value == null ? null : words.formatMediumDate(value!),
-          spoken: value == null ? null : words.formatFullDate(value!),
-          hint: hintText,
-          isError: errorText != null,
-          open: anchor.isOpen,
-          // The field's own label names it; the hint only when it has none.
-          semanticLabel: labelText == null ? hintText : null,
-        ),
-        overlayBuilder: (context, info) => _calendarPanel(
-          info,
-          SketchCalendar(
-            firstDate: firstDate,
-            lastDate: lastDate,
-            selectedDate: value,
-            currentDate: currentDate,
-            selectableDayPredicate: selectableDayPredicate,
-            autofocus: true,
-            onDateChanged: (day) {
-              info.close();
-              onChanged?.call(day);
-            },
+      child: SketchOwnFocus(
+        child: RawPopover(
+          semanticLabel: labelText,
+          placement: _calendarPlacement,
+          dampingRatio: SketchMotion.panel.dampingRatio,
+          stiffness: SketchMotion.panel.stiffness,
+          anchorBuilder: (context, anchor) => SketchPickerBox(
+            onPressed: enabled ? anchor.toggle : null,
+            icon: LucideIcons.calendar,
+            text: value == null ? null : words.formatMediumDate(value!),
+            spoken: value == null ? null : words.formatFullDate(value!),
+            hint: hintText,
+            isError: errorText != null,
+            open: anchor.isOpen,
+            // The field's own label names it; the hint only when it has none.
+            semanticLabel: labelText == null ? hintText : null,
+          ),
+          overlayBuilder: (context, info) => _calendarPanel(
+            info,
+            _clearable(
+              context,
+              SketchCalendar(
+                firstDate: firstDate,
+                lastDate: lastDate,
+                selectedDate: value,
+                currentDate: currentDate,
+                selectableDayPredicate: selectableDayPredicate,
+                autofocus: true,
+                onDateChanged: (day) {
+                  info.close();
+                  onChanged?.call(day);
+                },
+              ),
+              value == null || onCleared == null
+                  ? null
+                  : () {
+                      info.close();
+                      onCleared!();
+                    },
+            ),
           ),
         ),
       ),
@@ -486,6 +529,9 @@ class SketchDatePicker extends StatelessWidget {
 /// A date-range field: its two ends as the app's locale writes them; it
 /// opens a range calendar (two months side by side where there is room),
 /// and a first day and a last close it and give the span to [onChanged].
+/// With [onCleared] a span can be taken back: while one is chosen a Clear
+/// key stands under the calendar, at its end, and pressing it closes the
+/// calendar and calls [onCleared].
 ///
 /// ```dart
 /// SketchDateRangePicker(labelText: 'Away', value: away, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: setAway)
@@ -503,6 +549,7 @@ class SketchDateRangePicker extends StatelessWidget {
     this.helperText,
     this.errorText,
     this.currentDate,
+    this.onCleared,
   });
 
   /// The chosen span; null shows [hintText].
@@ -510,6 +557,10 @@ class SketchDateRangePicker extends StatelessWidget {
 
   /// Called with the span chosen; null turns the field off.
   final ValueChanged<SketchDateRange>? onChanged;
+
+  /// Called by the Clear key under the calendar, which stands there while a
+  /// span is chosen: the app empties its span here. Null shows no Clear key.
+  final VoidCallback? onCleared;
 
   /// The first day it offers.
   final DateTime firstDate;
@@ -543,41 +594,52 @@ class SketchDateRangePicker extends StatelessWidget {
       helperText: helperText,
       errorText: errorText,
       enabled: enabled,
-      child: RawPopover(
-        semanticLabel: labelText,
-        placement: _calendarPlacement,
-        dampingRatio: SketchMotion.panel.dampingRatio,
-        stiffness: SketchMotion.panel.stiffness,
-        anchorBuilder: (context, anchor) => SketchPickerBox(
-          onPressed: enabled ? anchor.toggle : null,
-          icon: LucideIcons.calendarRange,
-          text: span == null
-              ? null
-              : '${words.formatMediumDate(span.start)} – '
-                    '${words.formatMediumDate(span.end)}',
-          spoken: span == null
-              ? null
-              : '${words.formatFullDate(span.start)} – '
-                    '${words.formatFullDate(span.end)}',
-          hint: hintText,
-          isError: errorText != null,
-          open: anchor.isOpen,
-          // The field's own label names it; the hint only when it has none.
-          semanticLabel: labelText == null ? hintText : null,
-        ),
-        overlayBuilder: (context, info) => _calendarPanel(
-          info,
-          SketchCalendar.range(
-            firstDate: firstDate,
-            lastDate: lastDate,
-            selectedRange: value,
-            currentDate: currentDate,
-            months: wide ? 2 : 1,
-            autofocus: true,
-            onRangeChanged: (range) {
-              info.close();
-              onChanged?.call(range);
-            },
+      child: SketchOwnFocus(
+        child: RawPopover(
+          semanticLabel: labelText,
+          placement: _calendarPlacement,
+          dampingRatio: SketchMotion.panel.dampingRatio,
+          stiffness: SketchMotion.panel.stiffness,
+          anchorBuilder: (context, anchor) => SketchPickerBox(
+            onPressed: enabled ? anchor.toggle : null,
+            icon: LucideIcons.calendarRange,
+            text: span == null
+                ? null
+                : '${words.formatMediumDate(span.start)} – '
+                      '${words.formatMediumDate(span.end)}',
+            spoken: span == null
+                ? null
+                : '${words.formatFullDate(span.start)} – '
+                      '${words.formatFullDate(span.end)}',
+            hint: hintText,
+            isError: errorText != null,
+            open: anchor.isOpen,
+            // The field's own label names it; the hint only when it has none.
+            semanticLabel: labelText == null ? hintText : null,
+          ),
+          overlayBuilder: (context, info) => _calendarPanel(
+            info,
+            _clearable(
+              context,
+              SketchCalendar.range(
+                firstDate: firstDate,
+                lastDate: lastDate,
+                selectedRange: value,
+                currentDate: currentDate,
+                months: wide ? 2 : 1,
+                autofocus: true,
+                onRangeChanged: (range) {
+                  info.close();
+                  onChanged?.call(range);
+                },
+              ),
+              value == null || onCleared == null
+                  ? null
+                  : () {
+                      info.close();
+                      onCleared!();
+                    },
+            ),
           ),
         ),
       ),
@@ -644,75 +706,77 @@ class SketchTimeField extends StatelessWidget {
       errorText: errorText,
       enabled: enabled,
       mergeSemantics: false,
-      child: RawTimeField(
-        value: value,
-        onChanged: onChanged,
-        alwaysUse24HourFormat: alwaysUse24HourFormat,
-        semanticLabel: labelText ?? semanticLabel,
-        frameBuilder: (context, states, segments) => SketchFieldBox(
-          enabled: enabled,
-          focused: states.contains(WidgetState.focused),
-          focusShown: states.contains(WidgetState.focused),
-          hovered: states.contains(WidgetState.hovered),
-          isError: errorText != null,
-          seed: sketchSeed('time$labelText'),
-          padding: const EdgeInsetsDirectional.only(start: 10, end: 12),
-          child: Row(
-            children: [
-              Expanded(
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: segments,
-                ),
-              ),
-              Icon(
-                LucideIcons.clock,
-                size: 20,
-                color: enabled ? c.inkMuted : c.inkDisabled,
-              ),
-            ],
-          ),
-        ),
-        literalBuilder: (context, literal) => Text(
-          literal,
-          style: theme.textTheme.figure.copyWith(color: c.inkMuted),
-        ),
-        segmentBuilder: (context, segment) {
-          final on = segment.states.contains(WidgetState.focused);
-          final touch = RawTapTargets.of(context).touch;
-          // Each segment answers a finger in a 40 dp box; its wash hugs the
-          // figures.
-          return ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: touch.width,
-              minHeight: touch.height,
-            ),
-            child: Center(
-              widthFactor: 1,
-              heightFactor: 1,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: on ? SketchColors.mix(c.accent, 0.18, c.sunk) : null,
-                  borderRadius: const BorderRadius.all(Radius.circular(3)),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 3,
-                    vertical: 4,
+      child: SketchOwnFocus(
+        child: RawTimeField(
+          value: value,
+          onChanged: onChanged,
+          alwaysUse24HourFormat: alwaysUse24HourFormat,
+          semanticLabel: labelText ?? semanticLabel,
+          frameBuilder: (context, states, segments) => SketchFieldBox(
+            enabled: enabled,
+            focused: states.contains(WidgetState.focused),
+            focusShown: states.contains(WidgetState.focused),
+            hovered: states.contains(WidgetState.hovered),
+            isError: errorText != null,
+            seed: sketchSeed('time$labelText'),
+            padding: const EdgeInsetsDirectional.only(start: 10, end: 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: segments,
                   ),
-                  child: Text(
-                    segment.text,
-                    style: theme.textTheme.figure.copyWith(
-                      color: !enabled || segment.isPlaceholder
-                          ? c.inkDisabled
-                          : c.ink,
+                ),
+                Icon(
+                  LucideIcons.clock,
+                  size: 20,
+                  color: enabled ? c.inkMuted : c.inkDisabled,
+                ),
+              ],
+            ),
+          ),
+          literalBuilder: (context, literal) => Text(
+            literal,
+            style: theme.textTheme.figure.copyWith(color: c.inkMuted),
+          ),
+          segmentBuilder: (context, segment) {
+            final on = segment.states.contains(WidgetState.focused);
+            final touch = RawTapTargets.of(context).touch;
+            // Each segment answers a finger in a 40 dp box; its wash hugs the
+            // figures.
+            return ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: touch.width,
+                minHeight: touch.height,
+              ),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: on ? SketchColors.mix(c.accent, 0.18, c.sunk) : null,
+                    borderRadius: const BorderRadius.all(Radius.circular(3)),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 3,
+                      vertical: 4,
+                    ),
+                    child: Text(
+                      segment.text,
+                      style: theme.textTheme.figure.copyWith(
+                        color: !enabled || segment.isPlaceholder
+                            ? c.inkDisabled
+                            : c.ink,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

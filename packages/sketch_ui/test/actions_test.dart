@@ -1,7 +1,6 @@
 // What each grouped action does: the button group, the toggles, the split
 // button, the link and the key cap; and what a mouse over a key shows.
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

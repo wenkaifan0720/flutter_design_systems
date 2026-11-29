@@ -2,7 +2,6 @@
 /// the list and the open book side by side, each pane its own Tab run.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
