@@ -24,6 +24,7 @@ import 'theme.dart';
 import 'component_themes.dart';
 import 'styled.dart';
 import 'internal/cap_label.dart';
+import 'internal/day_ink.dart';
 import 'internal/lamp_line.dart';
 import 'internal/lettering.dart'
     show comicCalendarScaleMost, comicTimeScaleMost;
@@ -417,12 +418,11 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
                                     look.foreground ??
                                     (selected
                                         ? t.colors.onCaption
-                                        // A day the calendar doesn't offer is printed in the second ink before
-                                        // it is screened back, as a disabled field's label is: the screen alone
-                                        // left it near the days that can be chosen.
+                                        // A day the calendar doesn't offer is a tint of the words' ink, as far
+                                        // from the days that can be chosen as Material's disabled day.
                                         : _can(date)
                                         ? t.colors.text
-                                        : t.colors.textSecondary),
+                                        : comicUnofferedDayInk(t.colors)),
                               ),
                         ),
                       ),
@@ -433,7 +433,9 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
                             decoration: ShapeDecoration(
                               color: selected
                                   ? t.colors.onCaption
-                                  : t.colors.text,
+                                  : _can(date)
+                                  ? t.colors.text
+                                  : comicUnofferedDayInk(t.colors),
                               shape: t.shapes.full,
                             ),
                             child: const SizedBox(width: 4, height: 4),

@@ -40,6 +40,7 @@ class ComicTrack extends StatelessWidget {
     this.gap = ComicTrack.inset,
     this.equal = true,
     this.stackWhenNarrow = false,
+    this.expand = false,
     this.cellWidth,
     this.grow = const {},
     this.minHeight,
@@ -72,6 +73,10 @@ class ComicTrack extends StatelessWidget {
   /// Whether choices stack when their labels would otherwise shrink: when even with the room beside each label at its
   /// least ([ComicTrackFace.leastPadding]) the labels don't fit side by side.
   final bool stackWhenNarrow;
+
+  /// Whether the cells share the whole width a bounded row offers, as they share a least width they are given; a
+  /// track that hugs takes only the width its cells need. An unbounded row hugs either way.
+  final bool expand;
 
   /// One cell's width where the row is unbounded; null takes the widest cell's.
   final double? cellWidth;
@@ -130,6 +135,7 @@ class ComicTrack extends StatelessWidget {
           gap: gap,
           equal: equal,
           stackWhenNarrow: stackWhenNarrow,
+          expand: expand,
           cellWidth: cellWidth == null
               ? null
               : math.max(0, cellWidth! - 2 * rim.width / cells.length),
@@ -471,6 +477,7 @@ class _Cells extends MultiChildRenderObjectWidget {
     required this.gap,
     required this.equal,
     required this.stackWhenNarrow,
+    required this.expand,
     required this.cellWidth,
     required this.grow,
     required this.height,
@@ -485,6 +492,7 @@ class _Cells extends MultiChildRenderObjectWidget {
   final double gap;
   final bool equal;
   final bool stackWhenNarrow;
+  final bool expand;
   final double? cellWidth;
   final Set<int> grow;
   final double height;
@@ -499,6 +507,7 @@ class _Cells extends MultiChildRenderObjectWidget {
     ..gap = gap
     ..equal = equal
     ..stackWhenNarrow = stackWhenNarrow
+    ..expand = expand
     ..cellWidth = cellWidth
     ..grow = grow
     ..least = height
@@ -513,6 +522,7 @@ class _Cells extends MultiChildRenderObjectWidget {
     ..gap = gap
     ..equal = equal
     ..stackWhenNarrow = stackWhenNarrow
+    ..expand = expand
     ..cellWidth = cellWidth
     ..grow = grow
     ..least = height
@@ -558,6 +568,13 @@ class _RenderCells extends RenderBox
   set equal(bool v) {
     if (v == _equal) return;
     _equal = v;
+    markNeedsLayout();
+  }
+
+  bool _expand = false;
+  set expand(bool v) {
+    if (v == _expand) return;
+    _expand = v;
     markNeedsLayout();
   }
 
@@ -672,10 +689,10 @@ class _RenderCells extends RenderBox
           if (drawn > room) widths = [for (final w in widths) w * room / drawn];
         }
       } else {
-        // Given more than it needs (a tab bar across its column), the cells share it: the fill covers its cells.
-        if (constraints.minWidth > one * kids.length) {
-          one = constraints.minWidth / kids.length;
-        }
+        // Given more than it needs (a tab bar across its column), the cells share it: the fill covers its cells. A
+        // track that fills ([ComicTrack.expand]) is given the whole bounded row.
+        final given = _expand && room.isFinite ? room : constraints.minWidth;
+        if (given > one * kids.length) one = given / kids.length;
         widths = List.filled(kids.length, one);
       }
     } else {

@@ -776,7 +776,12 @@ final Map<String, DocExample> _examples = {
     void remove([Object? a, Object? b]) {}
     return ComicSwipeActions(
       endActions: [
-        RawSwipeAction(label: 'Delete', onPressed: remove, destructive: true),
+        RawSwipeAction(
+          label: 'Delete',
+          data: ComicGlyphs.trash2,
+          onPressed: remove,
+          destructive: true,
+        ),
       ],
       child: row,
     );

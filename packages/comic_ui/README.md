@@ -160,16 +160,18 @@ class BookPage extends StatelessWidget {
 class BooksPage extends StatelessWidget {
   const BooksPage({super.key});
 
+  static const books = [('Piranesi', 'Reading'), ('Stoner', 'To read'), ('Middlemarch', 'Done')];
+
   @override
   Widget build(BuildContext context) => ComicScaffold(
     topBar: const ComicAppBar(title: 'Books'),
     body: ComicListSection(
       children: [
-        for (final (index, title) in ['Piranesi', 'Stoner'].indexed)
+        for (final (index, (title, status)) in books.indexed)
           ComicListTile(
             isFirst: index == 0,
             title: title,
-            trailing: const ComicTag('To read'),
+            trailing: statusTag(status),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (context) => BookPage(title: title)),
             ),
@@ -178,7 +180,28 @@ class BooksPage extends StatelessWidget {
     ),
   );
 }
+
+/// A book's status, toned for what it says (the table below).
+ComicTag statusTag(String status) => ComicTag(
+  status,
+  tone: switch (status) {
+    'Reading' => ComicSpeaker.currentUser,
+    'Done' => ComicSpeaker.fact,
+    _ => ComicSpeaker.plain,
+  },
+);
 ```
+
+**A status's tone.** A `ComicTag`'s `tone` is a `ComicSpeaker`, one of the comic's voices, and its fill is that voice's:
+choose it by what the status says.
+
+| The status says | `tone:` |
+| --- | --- |
+| Waiting, new, not started (To read) | `ComicSpeaker.plain`, or none |
+| Under way, yours, active (Reading) | `ComicSpeaker.currentUser` |
+| Done, settled, a fact (Done) | `ComicSpeaker.fact` |
+| Today, featured, a notice | `ComicSpeaker.narrator` |
+| Shared, the group's | `ComicSpeaker.group` |
 
 **A dialog: pop it with the answer.** A dialog pops in as a panel on its print, with a short bounce (a cut under
 Reduce Motion). Its buttons pop the route with the answer, which `showComicDialog` returns; Escape, the barrier and the
@@ -205,9 +228,29 @@ Future<void> confirmRemove(BuildContext context, String title) async {
 }
 ```
 
+**A row's actions behind its edge.** `ComicSwipeActions` holds commands behind a row: slide it to show them, or slide
+all the way to run the first. An action's `data`, an `IconData`, is drawn over its words. Keep each one reachable
+another way too: on the row's own page or in a menu.
+
+```dart
+ComicSwipeActions(
+  endActions: [
+    RawSwipeAction(
+      label: 'Remove',
+      data: ComicGlyphs.trash2,
+      destructive: true,
+      onPressed: () => confirmRemove(context, 'Stoner'),
+    ),
+  ],
+  child: ComicListTile(title: 'Stoner', trailing: statusTag('To read'), onPressed: () {}),
+)
+```
+
 **A form.** `RawForm` (ui_core's, exported with comic_ui) checks every field's `validator` on submit: each error
 shows under its field, the first wrong field takes the focus and a screen reader hears how many need attention; after
-that the errors follow the typing. A `ComicDateField` raises the calendar.
+that the errors follow the typing. A `ComicDateField` raises the calendar. A `ComicSwitchRow` is a list's row, as
+`ComicListTile` is: it rules its top edge, its share of the list's rules, so one standing alone in a form takes
+`isFirst: true`.
 
 ```dart
 class AddBookPage extends StatefulWidget {
@@ -220,6 +263,7 @@ class AddBookPage extends StatefulWidget {
 class _AddBookPageState extends State<AddBookPage> {
   final form = GlobalKey<RawFormState>();
   DateTime? started;
+  bool favourite = false;
 
   @override
   Widget build(BuildContext context) => ComicScaffold(
@@ -239,6 +283,13 @@ class _AddBookPageState extends State<AddBookPage> {
             hintText: 'Not yet',
             value: started,
             onChanged: (day) => setState(() => started = day),
+          ),
+          // A list's row rules its top edge, its share of the list's rules: standing alone, it is the first.
+          ComicSwitchRow(
+            isFirst: true,
+            label: 'Favourite',
+            value: favourite,
+            onChanged: (on) => setState(() => favourite = on),
           ),
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -319,33 +370,80 @@ ComicSelect<String>(
 );
 ```
 
-**Settings: the palette picker.** `ComicThemeData.palettes` are the six print runs as ui_core's `RawNamedPalette`: an
-`id` to store, a `label` to show, and `swatchesFor(brightness)`, its colours by day or by night. A `ComicRadio`'s
-`leading` shows the swatches between its mark and its name. Give the chosen one to `ComicHost(palette: ...)`. The
-swatch square, `Swatches` below, is yours to copy: comic_ui ships no swatch part of its own.
+**Settings: appearance, density and the palette picker.** A `ComicSegmentedButton` hugs its segments; with
+`expandedInsets` (Material's name) it fills its row, so two in one column end on one edge. Give the appearance to
+`ComicHost(brightness: ...)` (null follows the device, as the example's does) and the density to
+`ComicHost(density: ...)`. `ComicThemeData.palettes` are
+the six print runs as ui_core's `RawNamedPalette`: an `id` to store, a `label` to show, and
+`swatchesFor(brightness)`, its colours by day or by night. A `ComicRadio`'s `leading` shows the swatches between its
+mark and its name. Give the chosen one to `ComicHost(palette: ...)`. The swatch square, `Swatches` below, is yours to
+copy: comic_ui ships no swatch part of its own.
 
 ```dart
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key, this.palette, this.onPalette});
+  const SettingsPage({
+    super.key,
+    this.mode = ThemeMode.system,
+    this.onMode,
+    this.density = ComicDensity.standard,
+    this.onDensity,
+    this.palette,
+    this.onPalette,
+  });
 
+  final ThemeMode mode;
+  final ValueChanged<ThemeMode>? onMode;
+  final ComicDensity density;
+  final ValueChanged<ComicDensity>? onDensity;
   final RawNamedPalette? palette;
   final ValueChanged<RawNamedPalette>? onPalette;
 
   @override
   Widget build(BuildContext context) => ComicScaffold(
     topBar: const ComicAppBar(title: 'Settings'),
-    body: ComicRadioGroup<RawNamedPalette>(
-      labelText: 'Palette',
-      options: [
-        for (final option in ComicThemeData.palettes)
-          ComicRadio(
-            option,
-            option.label,
-            leading: Swatches(option.swatchesFor(ComicTheme.of(context).brightness)),
+    body: ComicColumn(
+      gap: ComicSpace.wide,
+      children: [
+        ComicFormField(
+          'Appearance',
+          child: ComicSegmentedButton<ThemeMode>(
+            expandedInsets: EdgeInsets.zero,
+            segments: const [
+              ComicButtonSegment(ThemeMode.system, 'System'),
+              ComicButtonSegment(ThemeMode.light, 'Light'),
+              ComicButtonSegment(ThemeMode.dark, 'Dark'),
+            ],
+            value: mode,
+            onChanged: onMode,
           ),
+        ),
+        ComicFormField(
+          'Density',
+          child: ComicSegmentedButton<ComicDensity>(
+            expandedInsets: EdgeInsets.zero,
+            segments: const [
+              ComicButtonSegment(ComicDensity.compact, 'Compact'),
+              ComicButtonSegment(ComicDensity.comfortable, 'Comfortable'),
+              ComicButtonSegment(ComicDensity.standard, 'Standard'),
+            ],
+            value: density,
+            onChanged: onDensity,
+          ),
+        ),
+        ComicRadioGroup<RawNamedPalette>(
+          labelText: 'Palette',
+          options: [
+            for (final option in ComicThemeData.palettes)
+              ComicRadio(
+                option,
+                option.label,
+                leading: Swatches(option.swatchesFor(ComicTheme.of(context).brightness)),
+              ),
+          ],
+          groupValue: palette,
+          onChanged: onPalette,
+        ),
       ],
-      groupValue: palette,
-      onChanged: onPalette,
     ),
   );
 }
@@ -376,8 +474,9 @@ class Swatches extends StatelessWidget {
 ```
 
 **The places: `ComicAppShell`.** On a phone the places are the tab bar at the foot; from 600 wide a rail of glyphs down
-the start; from 1024 wide the masthead's links, with the app's `brand` at its start. `.branches` keeps a stack for each
-place: a pushed page keeps the rail or the masthead while the tab bar steps away, and back pops it. A screen reader hears
+the start; from 1024 wide the masthead's links, with the app's `brand` at its start. On a phone or a tablet the
+`brand` stands on a page's bar only where its `ComicAppBar` has no `title`: a titled page letters its own title, as
+Material's app bar does. `.branches` keeps a stack for each place: a pushed page keeps the rail or the masthead while the tab bar steps away, and back pops it. A screen reader hears
 the places as tabs.
 
 ```dart
@@ -434,6 +533,7 @@ class _ShelfState extends State<Shelf> {
 | The comic's own | `ComicBalloon`, `ComicThought`, `ComicCaption`, `ComicBurst`, `ComicStamp`, `ComicSfx` |
 | Layout | `ComicColumn`, `ComicRow`, `ComicTier`, `ComicFitRow`, `ComicBeside`, `ComicGridOf` |
 | Glyphs | `ComicGlyphs` |
+| Formatting | `ComicFormat`: `date` ("14 Mar 2026", as a date field shows it), `time` ("19:30"), `dot` (the middle dot a meta line's parts are joined with), `dash` (a range's en dash) |
 
 `ComicColumn(gap:, children:)` stacks with a gap; `ComicRow` is not its twin but a row on the 12-column grid, each child
 given its `spans`. For a run of buttons side by side, use Flutter's `Wrap(spacing: ComicSpace.close, children: ...)` or

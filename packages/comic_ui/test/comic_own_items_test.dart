@@ -1,9 +1,10 @@
-// Comic's own: a calendar's days outside its range are printed in the second ink; a description list's term and its
+// Comic's own: a calendar's days outside its range are printed in a tint of the words' ink; a description list's term and its
 // detail, side by side, stand on one baseline.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
+import 'package:comic_ui/src/comic/internal/day_ink.dart';
 
 import 'support.dart';
 
@@ -43,7 +44,7 @@ void main() {
 
   for (final dark in [false, true]) {
     testWidgets(
-      'days past the last date are printed in the second ink / dark: $dark',
+      'days outside the range are printed in a tint of the words\' ink / dark: $dark',
       (tester) async {
         await _pump(
           tester,
@@ -59,8 +60,8 @@ void main() {
         final calendar = find.byType(ComicDatePicker);
         final c = ComicTheme.of(tester.element(calendar)).colors;
         expect(_ink(tester, calendar, '12'), c.text);
-        expect(_ink(tester, calendar, '25'), c.textSecondary);
-        expect(_ink(tester, calendar, '3'), c.textSecondary);
+        expect(_ink(tester, calendar, '25'), comicUnofferedDayInk(c));
+        expect(_ink(tester, calendar, '3'), comicUnofferedDayInk(c));
       },
     );
   }

@@ -1092,7 +1092,7 @@ class ComicReorderableListView<T extends Object> extends StatelessWidget {
 /// Keep every action reachable another way.
 ///
 /// ```dart
-/// ComicSwipeActions(endActions: [RawSwipeAction(label: 'Delete', onPressed: remove, destructive: true)], child: row)
+/// ComicSwipeActions(endActions: [RawSwipeAction(label: 'Delete', data: ComicGlyphs.trash2, onPressed: remove, destructive: true)], child: row)
 /// ```
 class ComicSwipeActions extends StatefulWidget {
   /// Creates a [ComicSwipeActions].

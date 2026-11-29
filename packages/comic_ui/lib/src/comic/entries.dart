@@ -1011,6 +1011,9 @@ class ComicButtonSegment<T> {
 /// label shorter than the widest changes nothing while the widest fits, and past that it is the labels' sum that
 /// counts. A label never shrinks or cuts short.
 ///
+/// It hugs its segments; with [expandedInsets] it fills its row, as Material's does, so the choices of a settings page
+/// (Appearance, Density) end on one edge: `expandedInsets: EdgeInsets.zero`.
+///
 /// It draws no label of its own: in a form, `ComicFormField('Theme', child: ComicSegmentedButton(...))` letters one
 /// over it and names the group.
 ///
@@ -1027,6 +1030,7 @@ class ComicSegmentedButton<T> extends StatefulWidget {
     this.value,
     this.onChanged,
     this.rowSegmentWidth = 104,
+    this.expandedInsets,
   });
 
   /// Its group's name for a screen reader. Null in a [ComicFormField], whose label names it.
@@ -1045,6 +1049,12 @@ class ComicSegmentedButton<T> extends StatefulWidget {
   /// out of it.
   final double rowSegmentWidth;
 
+  /// The room kept clear each side when the trough fills the width it is given, as Material's
+  /// `SegmentedButton.expandedInsets`. Null hugs the segments. Non-null (often [EdgeInsets.zero]) fills the width less
+  /// these insets, the segments sharing it alike while the widest label fits; past that the row gives as it does
+  /// hugging, and a stack takes the full width. In an unbounded row it hugs, [rowSegmentWidth] a segment.
+  final EdgeInsetsGeometry? expandedInsets;
+
   /// {@macro comic.style}
   final ComicStyle? style;
   @override
@@ -1060,6 +1070,13 @@ class ComicSegmentedButton<T> extends StatefulWidget {
       ..add(ObjectFlagProperty<ValueChanged<T>>.has('onChanged', onChanged))
       ..add(
         DoubleProperty('rowSegmentWidth', rowSegmentWidth, defaultValue: 104),
+      )
+      ..add(
+        DiagnosticsProperty<EdgeInsetsGeometry>(
+          'expandedInsets',
+          expandedInsets,
+          defaultValue: null,
+        ),
       )
       ..add(
         DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null),
@@ -1154,28 +1171,32 @@ class _ComicSegmentedState<T> extends State<ComicSegmentedButton<T>> {
         : shape;
     final inner = ComicTrack.cellShape(outer, rim);
     final lit = comicStyleOf(layers, const {WidgetState.selected});
+    final expanded = widget.expandedInsets;
+    Widget trough = Align(
+      alignment: AlignmentDirectional.centerStart,
+      widthFactor: 1,
+      heightFactor: 1,
+      child: ComicTrack(
+        shape: outer,
+        rim: rim,
+        fill: track.fill ?? (c.dark ? c.card : c.control),
+        thumb: lit.fill ?? c.caption,
+        lit: selected < 0 ? null : selected,
+        cellWidth: widget.rowSegmentWidth,
+        stackWhenNarrow: true,
+        expand: expanded != null,
+        cells: [
+          for (var i = 0; i < widget.segments.length; i++)
+            _segment(context, t, layers, inner, i),
+        ],
+      ),
+    );
+    if (expanded != null) trough = Padding(padding: expanded, child: trough);
     return Semantics(
       label: ComicFieldLabel.unsaid(context, widget.semanticLabel, group: true),
       container: true,
       explicitChildNodes: true,
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        widthFactor: 1,
-        heightFactor: 1,
-        child: ComicTrack(
-          shape: outer,
-          rim: rim,
-          fill: track.fill ?? (c.dark ? c.card : c.control),
-          thumb: lit.fill ?? c.caption,
-          lit: selected < 0 ? null : selected,
-          cellWidth: widget.rowSegmentWidth,
-          stackWhenNarrow: true,
-          cells: [
-            for (var i = 0; i < widget.segments.length; i++)
-              _segment(context, t, layers, inner, i),
-          ],
-        ),
-      ),
+      child: trough,
     );
   }
 

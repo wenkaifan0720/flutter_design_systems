@@ -502,7 +502,10 @@ class ComicAppShell extends StatefulWidget {
   /// Whether the tab bar steps away while a page is pushed over a place's first page; the masthead stays.
   final bool hideBarOnPush;
 
-  /// The app's name, lettered at the masthead's start and on a phone's page bar.
+  /// The app's name. From [comicDeskWidth] it is lettered at the masthead's start (and at a sidebar's head, where
+  /// [modeForWidth] gives one). On a phone or a tablet it stands on the bar of a page whose [ComicAppBar] has no
+  /// `title` or `logo`: a titled page letters its own title there, as Material's `AppBar` does, so an app whose first
+  /// pages are titled shows its name only on a desktop.
   final String? brand;
 
   /// The app's one act.

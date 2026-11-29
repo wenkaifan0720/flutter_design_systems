@@ -18,6 +18,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import '../component_themes.dart';
 import '../controls.dart';
 import '../internal/cap_label.dart';
+import '../internal/day_ink.dart';
 import '../internal/field_icon.dart';
 import '../internal/lamp_line.dart';
 import '../internal/list_open.dart';
@@ -1635,8 +1636,12 @@ class _CalendarDay extends StatelessWidget {
         : day.inMonth
         ? 1.0
         : 0.0;
+    // A day the calendar doesn't offer is a tint of the words' ink, as far from the days that can be chosen as
+    // Material's disabled day: the screen alone left it 1.3:1 off them.
     final ink = end
         ? c.onCaption
+        : !day.enabled
+        ? comicUnofferedDayInk(c)
         : day.inMonth
         ? c.text
         : c.textSecondary;

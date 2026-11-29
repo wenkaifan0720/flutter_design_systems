@@ -338,6 +338,7 @@ class SettingsPage extends StatelessWidget {
         ComicFormField(
           'Appearance',
           child: ComicSegmentedButton<ThemeMode>(
+            expandedInsets: EdgeInsets.zero,
             segments: const [
               ComicButtonSegment(ThemeMode.system, 'System'),
               ComicButtonSegment(ThemeMode.light, 'Light'),
