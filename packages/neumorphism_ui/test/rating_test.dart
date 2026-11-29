@@ -2,7 +2,6 @@
 // a hover showing the score a tap would give; the look's stars keep their targets edge to edge, their faces, a sinking
 // star under a finger, and the focus on the star at the score.
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';

@@ -1,6 +1,5 @@
 // A thing you set. Star: NeumorphicDial, the fluted dial: a band with its keys on a phone, whole on a desktop, with latches for its mode, level rows
 // for what it drives and a step line for what it did. Copy it for a page where one value is what you came to change.
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class ControlPage extends StatelessWidget {

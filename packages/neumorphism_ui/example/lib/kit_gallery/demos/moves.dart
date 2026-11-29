@@ -1,7 +1,6 @@
 /// Places within a page and progress through a sequence.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import '../kit.dart';

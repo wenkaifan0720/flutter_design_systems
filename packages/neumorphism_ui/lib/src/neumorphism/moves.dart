@@ -1061,7 +1061,7 @@ class NeumorphicBreadcrumb extends StatelessWidget {
         children: [
           for (final (i, crumb) in crumbs.indexed) ...[
             if (i < crumbs.length - 1) ...[
-              TapTargetPadding(
+              RawTapTargetPadding(
                 minSize: floor,
                 child: NeumorphicTargetOutside(
                   child: NeumorphicLink(
@@ -1083,7 +1083,7 @@ class NeumorphicBreadcrumb extends StatelessWidget {
             ] else
               // The place you are on. Its words are its face, in a slot as tall as its links' targets, so a trail that
               // wraps keeps one rhythm and one start when the place takes a line of its own.
-              TapTargetPadding(
+              RawTapTargetPadding(
                 minSize: Size(0, floor.height),
                 child: Text(
                   crumb.label,

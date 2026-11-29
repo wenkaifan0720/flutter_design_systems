@@ -606,6 +606,7 @@ class _Seed {
     required this.pigmentInk,
     required this.pigmentInkLit,
     required this.onPigment,
+    this.danger = const Color(0xFFB3261E),
   });
   final bool dark;
   final Color ground,
@@ -638,6 +639,10 @@ class _Seed {
       pigmentInkLit,
       onPigment;
 
+  /// The red a failure and a destructive act are walked from: Material's error red, or a crimson where the pigment
+  /// is that red, so the act and the danger never share one red.
+  final Color danger;
+
   NeumorphicColors get colors => NeumorphicColors._(
     dark: dark,
     ground: ground,
@@ -663,9 +668,10 @@ class _Seed {
     inkTertiary: inkTertiary,
     quiet: quiet,
     edge: Color.lerp(quiet, inkTertiary, .45)!,
-    // Material's error red, at the tone of its own hue that reads on the wall and on every face and well.
+    // The seed's red (Material's error red unless the pigment is that red), at the tone of its own hue that reads on
+    // the wall and on every face and well.
     danger: RawPalette.readableTone(
-      const Color(0xFFB3261E),
+      danger,
       on: [ground, faceStart, faceEnd, wellStart, wellEnd],
       ratio: 4.6,
     ),
@@ -855,7 +861,8 @@ const _plaster = _Palette(
   ),
 );
 
-/// Warm lime and Pompeian red: a villa's wall. At night an umber wall by lamplight, the red lifted to vermilion.
+/// Warm lime and Pompeian red: a villa's wall. At night an umber wall by lamplight, the red lifted to vermilion. Its
+/// danger is a crimson, apart from the pigment's red.
 const _pompeii = _Palette(
   _Seed(
     dark: false,
@@ -888,6 +895,7 @@ const _pompeii = _Palette(
     pigmentInk: Color(0xFFA02718),
     pigmentInkLit: Color(0xFF8A1F13),
     onPigment: Color(0xFFFFFFFF),
+    danger: Color(0xFFC41E4E),
   ),
   _Seed(
     dark: true,
@@ -920,6 +928,7 @@ const _pompeii = _Palette(
     pigmentInk: Color(0xFFF6957C),
     pigmentInkLit: Color(0xFFF6957C),
     onPigment: Color(0xFF1E1510),
+    danger: Color(0xFFC41E4E),
   ),
 );
 

@@ -170,7 +170,7 @@ class NeumorphicTap extends StatefulWidget {
   final Size? focusSize;
 
   /// Where the face ([focusSize], or the target moved in by [focusInset]) stands in the target: centred unless a
-  /// control stands its face on a keyline (TapTargetPadding's alignment), so the lift, a wash and the press follow it.
+  /// control stands its face on a keyline (RawTapTargetPadding's alignment), so the lift, a wash and the press follow it.
   final AlignmentGeometry faceAlignment;
 
   /// How far the face runs past the target, side by side, for a part whose face is wider than what it lays out: a
@@ -4071,7 +4071,7 @@ class _NeumorphicTextFieldState extends State<NeumorphicTextField> {
     // ran into the groove's curved end. At 12 its relief stays on the groove's floor.
     final keySize = (control - 24).clamp(24.0, 28.0);
     final keyFloor = (control - keySize) / 2;
-    // The key stands at its target (TapTargetPadding), its face centred: the target's own air round the face stands in
+    // The key stands at its target (RawTapTargetPadding), its face centred: the target's own air round the face stands in
     // for as much of the box's end padding and the gap before the key, so the face keeps its place.
     final keyAir = reveal != null
         ? (_targetSize(context, keySize) - keySize) / 2
@@ -6613,7 +6613,7 @@ class _RenderTapTarget extends RenderShiftedBox {
 
 /// [child], a control whose face is [face] across, laid out at its target (the platform's least however small the
 /// density draws the face, the same on every platform): its box, the area a press reaches and the box a screen reader
-/// outlines are one, as Material's padded tap target lays out (ui_core's TapTargetPadding). The face stands where
+/// outlines are one, as Material's padded tap target lays out (ui_core's RawTapTargetPadding). The face stands where
 /// [alignment] says, the control's [NeumorphicFacePlace]: on the start keyline unless its slot sets another. No
 /// neighbour, nor the parent's edge, takes a press a screen reader says is the control's.
 Widget _padded(
@@ -6622,7 +6622,7 @@ Widget _padded(
   Widget child, {
   AlignmentDirectional alignment = AlignmentDirectional.center,
   double? box,
-}) => TapTargetPadding(
+}) => RawTapTargetPadding(
   minSize: Size.square(box ?? _targetSize(context, face)),
   alignment: alignment,
   child: child,

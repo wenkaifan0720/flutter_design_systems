@@ -1,6 +1,5 @@
 // A latched control differs from an unlatched one with no shadow at all: the latched one carries the pigment, the
 // unlatched one none.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:neumorphism_ui/src/neumorphism/theme.dart'

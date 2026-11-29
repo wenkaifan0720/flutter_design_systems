@@ -1,8 +1,7 @@
-// The example app, Shelf, does what its pages say: a book opens its page
-// beside the places, a delete asks first and pops with the answer, the form
+// The example app, Shelf, does what its pages say: on a phone a book opens its
+// page, on a desk it stands open beside the list, a delete asks first and pops with the answer, the form
 // says what is missing and saves what is there, and settings change the
 // palette and the appearance, each palette shown by its colours.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui_example/main.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -19,38 +18,52 @@ Future<Library> _pump(WidgetTester t, {double width = 390}) async {
 }
 
 void main() {
-  for (final width in [390.0, 1440.0]) {
-    testWidgets(
-      'a book opens its page; a delete asks first (${width.toInt()})',
-      (t) async {
-        final library = await _pump(t, width: width);
-        await t.tap(find.text('Middlemarch'));
-        await t.pumpAndSettle();
-        expect(find.text('George Eliot'), findsOneWidget);
-        // At 1440 the sidebar stays beside the pushed page.
-        expect(
-          find.byType(NeumorphicBrandRow),
-          width > 1000 ? findsOneWidget : findsNothing,
-        );
-        await t.tap(find.text('Delete'));
-        await t.pumpAndSettle();
-        expect(find.text('Delete "Middlemarch"?'), findsOneWidget);
-        await t.tap(find.text('Keep'));
-        await t.pumpAndSettle();
-        expect(library.books.map((b) => b.title), contains('Middlemarch'));
-        await t.tap(find.text('Delete'));
-        await t.pumpAndSettle();
-        await t.tap(find.text('Delete').last);
-        await t.pumpAndSettle();
-        expect(
-          library.books.map((b) => b.title),
-          isNot(contains('Middlemarch')),
-        );
-        expect(find.text('Deleted "Middlemarch"'), findsOneWidget);
-        expect(find.text('Stoner'), findsOneWidget);
-      },
+  testWidgets('on a phone a book opens its page; a delete asks first', (
+    t,
+  ) async {
+    final library = await _pump(t);
+    await t.tap(find.text('Middlemarch'));
+    await t.pumpAndSettle();
+    expect(find.text('George Eliot'), findsOneWidget);
+    await t.tap(find.text('Delete'));
+    await t.pumpAndSettle();
+    expect(find.text('Delete "Middlemarch"?'), findsOneWidget);
+    await t.tap(find.text('Keep'));
+    await t.pumpAndSettle();
+    expect(library.books.map((b) => b.title), contains('Middlemarch'));
+    await t.tap(find.text('Delete'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Delete').last);
+    await t.pumpAndSettle();
+    expect(library.books.map((b) => b.title), isNot(contains('Middlemarch')));
+    expect(find.text('Deleted "Middlemarch"'), findsOneWidget);
+    expect(find.text('Stoner'), findsOneWidget);
+  });
+
+  testWidgets('on a desk the open book stands beside the list; Cancel puts '
+      'its fields back, Save keeps the change', (t) async {
+    final library = await _pump(t, width: 1440);
+    Finder field(String text) => find.byWidgetPredicate(
+      (w) => w is EditableText && w.controller.text == text,
     );
-  }
+    // The first book stands open beside the list, the sidebar beside both.
+    expect(field('John Williams'), findsOneWidget);
+    expect(find.byType(NeumorphicBrandRow), findsOneWidget);
+    await t.tap(find.text('Middlemarch'));
+    await t.pumpAndSettle();
+    await t.enterText(field('George Eliot'), 'Mary Ann Evans');
+    await t.pump();
+    await t.tap(find.text('Cancel'));
+    await t.pumpAndSettle();
+    expect(field('George Eliot'), findsOneWidget);
+    await t.enterText(field('George Eliot'), 'Mary Ann Evans');
+    await t.tap(find.text('Save'));
+    await t.pumpAndSettle();
+    expect(
+      library.books.firstWhere((b) => b.title == 'Middlemarch').author,
+      'Mary Ann Evans',
+    );
+  });
 
   testWidgets('the form says what is missing, then saves', (t) async {
     final library = await _pump(t);
@@ -59,11 +72,11 @@ void main() {
     await t.tap(find.text('Save'));
     await t.pumpAndSettle();
     expect(find.text('Enter the title'), findsOneWidget);
-    await t.enterText(find.byType(EditableText).first, 'Piranesi');
+    await t.enterText(find.byType(EditableText).first, 'Wolf Hall');
     await t.tap(find.text('Save'));
     await t.pumpAndSettle();
-    expect(library.books.last.title, 'Piranesi');
-    expect(find.text('Piranesi'), findsOneWidget);
+    expect(library.books.last.title, 'Wolf Hall');
+    expect(find.text('Wolf Hall'), findsOneWidget);
   });
 
   testWidgets('settings change the palette and the appearance', (t) async {

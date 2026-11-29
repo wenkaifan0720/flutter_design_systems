@@ -1,7 +1,6 @@
 // The inventory: Neumorphism answers every one of the shared rows, once, with a live specimen that is the row's own
 // class (`Neumorphic<Stem>`); and the gallery that lists them lays every specimen out, at a phone's width and a
 // desktop's, by day and by night.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:neumorphism_ui/neumorphism_host.dart';

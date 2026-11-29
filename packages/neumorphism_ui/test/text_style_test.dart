@@ -2,7 +2,6 @@
 // is built under a bare WidgetsApp whose only styling is the package's theme. The app's own text style is the one
 // MaterialApp gives text outside a Material (red monospace, a yellow double underline), so any text the theme does not
 // reach shows it, and the test fails on it.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';

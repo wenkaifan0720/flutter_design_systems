@@ -1904,7 +1904,7 @@ class NeumorphicTooltip extends StatelessWidget {
           ),
         ),
         // Shows the tip while the control has the keys' focus, as a hover does.
-        child: RawTooltipFocusFix(
+        child: RawTooltipFocusTrigger(
           // The tip points at the child's middle: a round key under it stands its face there, not at its target's
           // start.
           child: NeumorphicFacePlace(

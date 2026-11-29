@@ -1,7 +1,6 @@
 // The shipped words in another language: a picker's titles are ui_core's (RawPickerWords) and numbers are written in
 // the reader's digits and separators through ui_core's formatDecimal and formatPercent, Arabic's in Arabic-Indic
 // digits. English reads as it did.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 

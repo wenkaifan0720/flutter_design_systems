@@ -1,6 +1,5 @@
 // A control in a labelled form field is named once: the field's label and the control's own name, in the same words,
 // are heard as one name, not twice (a slider, a switch, a rating).
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';

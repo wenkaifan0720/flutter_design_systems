@@ -820,7 +820,7 @@ void main() {
         var rect = face;
         final reaches = find.ancestor(
           of: target,
-          matching: find.byType(TapTargetPadding),
+          matching: find.byType(RawTapTargetPadding),
         );
         if (reaches.evaluate().isNotEmpty &&
             find

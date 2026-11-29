@@ -1,6 +1,5 @@
 // NeumorphicHost takes a density and a shape scheme next to its palette and brightness, and they stand over the theme
 // by day and by night: a stored palette and a depth from the app's settings go together without building both themes.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 

@@ -1,6 +1,5 @@
 // A person or an account. Star: three NeumorphicGauges set straight in the wall, under a monogram and a name. Copy it for an account, a member, a settings
 // home: who this is, how they stand, what they've set. No card around the head: it stands on the wall.
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class ProfilePage extends StatelessWidget {

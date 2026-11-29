@@ -3,7 +3,6 @@
 // key beside it keeps the ink, and out of use it goes quiet as any key does.
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 

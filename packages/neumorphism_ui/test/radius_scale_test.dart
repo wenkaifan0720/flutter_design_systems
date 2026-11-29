@@ -1,6 +1,5 @@
 // Radii stay on the look's scale (controls 8 to 12, a card 20 at most) unless the thing is an object drawn from its
 // own size, and a page writes no radius of its own.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';

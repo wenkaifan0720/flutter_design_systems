@@ -4,7 +4,6 @@
 // opened by the pointer lights nothing until the pointer or the keys move, one opened by the keys lights its first
 // row; and the lit row has the menu's inset round it, inside the scroll, so its lift never meets the menu's edge.
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';

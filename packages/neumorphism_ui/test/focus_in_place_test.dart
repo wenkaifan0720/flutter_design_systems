@@ -6,7 +6,6 @@
 // - A part out of use keeps its moulding, shallower: its light and shade stand between none and a live part's.
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

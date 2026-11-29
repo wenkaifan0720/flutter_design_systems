@@ -1,7 +1,6 @@
 /// Records a page reads: a timeline, terms and details, a meter, a page's status.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import '../kit.dart';

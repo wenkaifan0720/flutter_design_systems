@@ -1,7 +1,6 @@
 // The pigment can't spread: it's out of the barrel, a part takes no colour of the page's, and a page has one act.
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:neumorphism_ui/src/neumorphism/theme.dart'

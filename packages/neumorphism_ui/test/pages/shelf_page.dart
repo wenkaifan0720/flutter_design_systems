@@ -1,7 +1,6 @@
 // A shelf of things with pictures. Star: NeumorphicPictureCard in a NeumorphicGridOf: a picture in a pressed well, its words on the raised slab under it,
 // latches to narrow it. A piece with no photograph is drawn by its glyph on a raised cap, not left a hole; one keeps its slot to show the missing
 // state, the look's mark in the same well, dark at night. Copy it for a catalogue, a library, a set of places.
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 // A slot, or the piece's glyph when it has no photograph.

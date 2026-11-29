@@ -1367,9 +1367,9 @@ class NeumorphicScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final chrome = NeumorphicChromeScope.maybeOf(context);
-    final register = RoutePresentation.of(context);
-    final sheet = register == RoutePresentation.sheet;
-    final root = register == RoutePresentation.root;
+    final register = RawRoutePresentation.of(context);
+    final sheet = register == RawRoutePresentation.sheet;
+    final root = register == RawRoutePresentation.root;
     final showRail = t.desk && chrome != null && !sheet;
     // Under a NeumorphicAppShell a phone's root page stands under the shell's header, as it stands under the brand in
     // a preview's frame. The shell draws its own pilaster at a desktop's width, so it publishes only the head.
@@ -1790,11 +1790,11 @@ class NeumorphicAppBar extends StatelessWidget {
 
   /// The route's own exit: the way back on a pushed page, the close on a sheet, nothing on a root.
   static Widget? autoLeading(BuildContext context, {Key? key}) {
-    final register = RoutePresentation.of(context);
-    if (register == RoutePresentation.root) return null;
+    final register = RawRoutePresentation.of(context);
+    if (register == RawRoutePresentation.root) return null;
     return NeumorphicBackButton(
       key: key,
-      close: register == RoutePresentation.sheet,
+      close: register == RawRoutePresentation.sheet,
       onPressed: () => Navigator.of(context).maybePop(),
     );
   }

@@ -1,6 +1,5 @@
 // A failed list is the empty list's sibling: the same well and dome, the dome carrying the warning mark, never a bare
 // dome that reads as a missing icon.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 

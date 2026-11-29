@@ -2,7 +2,6 @@
 // its arrows and the sheet's close and buttons span one width; on a phone the sheet spans the screen and the month the
 // sheet. A day that arrives under a still pointer, as the sheet opens, stays at rest until the pointer moves.
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:neumorphism_ui/src/neumorphism/internal/day_face.dart';

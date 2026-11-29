@@ -1,6 +1,5 @@
 // A preview on a page keeps the page: its app's first route puts up a modal barrier, whose semantics hide whatever was
 // painted before it in the same container, so the preview's app stands in a container of its own.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:neumorphism_ui/neumorphism_host.dart';

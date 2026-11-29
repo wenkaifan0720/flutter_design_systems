@@ -1,6 +1,5 @@
 // What a screen reader hears of a chosen thing: a toggle button reads as a button that is selected, and the gallery's
 // selectable rooms, rows of a data table, read as checkable rows rather than buttons.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 

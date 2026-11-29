@@ -1,7 +1,6 @@
 // On a reading page (760 wide) at a desk, a description list takes the page's column, as a list section does: its
 // details end where the section's rows and the page's words end. It had kept to 480 at the start, its values ending
 // about 110 px short of the edit key above them. On a phone it takes the width it is given.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 

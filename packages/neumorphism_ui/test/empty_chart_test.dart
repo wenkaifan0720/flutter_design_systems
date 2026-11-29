@@ -1,5 +1,4 @@
 // A chart with no data says so, in the look's empty state, with no empty axis.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 

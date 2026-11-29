@@ -476,8 +476,10 @@ class _NeumorphicScrollAreaState extends State<NeumorphicScrollArea> {
           ),
         );
       },
-      frameBuilder: (context, focused, area) => CustomPaint(
-        foregroundPainter: focused ? neumorphicFocusLift(t, region) : null,
+      frameBuilder: (context, states, area) => CustomPaint(
+        foregroundPainter: states.contains(WidgetState.focused)
+            ? neumorphicFocusLift(t, region)
+            : null,
         child: area,
       ),
       child: handed

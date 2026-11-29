@@ -4,7 +4,6 @@
 // ends on.
 import 'dart:ui' show PointerDeviceKind;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show ShaderMaskLayer;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

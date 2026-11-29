@@ -1,6 +1,5 @@
 // A select opened from the keys lands on its chosen option: with its third
 // option chosen, Enter opens it and that option holds the focus.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';

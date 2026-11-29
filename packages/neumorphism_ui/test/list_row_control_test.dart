@@ -1,7 +1,6 @@
 // A row that opens and holds a control of its own (a row's menu key) keeps the control inside its band, as a key of
 // its own: a screen reader hears the row and the control as two buttons, a tap on the words opens the row and a tap
 // on the control presses only the control.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 

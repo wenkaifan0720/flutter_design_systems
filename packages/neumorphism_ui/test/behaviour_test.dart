@@ -272,7 +272,7 @@ void main() {
           : find
                 .ancestor(
                   of: find.byIcon(NeumorphicGlyphs.minus),
-                  matching: find.byType(TapTargetPadding),
+                  matching: find.byType(RawTapTargetPadding),
                 )
                 .first;
       final box = tester.getRect(target);

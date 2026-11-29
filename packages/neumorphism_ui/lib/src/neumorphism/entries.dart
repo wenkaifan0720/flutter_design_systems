@@ -1169,12 +1169,12 @@ class NeumorphicCheckbox extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final mark = t.shapes.corner(6);
-    // Laid out at its target (TapTargetPadding), the mark on the start keyline unless its slot says otherwise: the
+    // Laid out at its target (RawTapTargetPadding), the mark on the start keyline unless its slot says otherwise: the
     // press, the one spoken node and the box are one, so the words or key beside it never take a press a screen reader
     // says is the mark's. Handed a column's whole width, it stands at the start.
     final place = NeumorphicFacePlace.of(context);
     return NeumorphicOwnRoot(
-      child: TapTargetPadding(
+      child: RawTapTargetPadding(
         minSize: NeumorphicChromeMetrics.targetOf(context),
         alignment: place,
         child: NeumorphicTap(
@@ -1590,7 +1590,7 @@ class NeumorphicRadioGroup<T> extends StatelessWidget {
         onChanged: (next) {
           if (next != null && next != value) onChanged?.call(next);
         },
-        child: RadioGroupKeyboardFix<T>(
+        child: RawRadioGroupTraversal<T>(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

@@ -6,7 +6,6 @@
 //
 // The words are drawn in the test's own face, a box to a letter (the look's faces are not loaded), so a part's words
 // mirror as exactly as its relief.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

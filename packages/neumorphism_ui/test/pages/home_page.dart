@@ -1,7 +1,6 @@
 // The look's home. Star: NeumorphicRelief, whole on a phone and a desktop: a set of grouped things as one casting, what's on lit, one
 // flagged. Copy it for the one page of an app that shows everything at a glance. Use the relief once in an app. Other pages take a
 // compact hero.
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class HomePage extends StatelessWidget {

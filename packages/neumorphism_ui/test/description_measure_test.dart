@@ -1,7 +1,6 @@
 // A description list on a wide page keeps each detail near its term: the list stands at a reading page's measure
 // (760) at the start, its rules too; on a phone it takes the width it is given.
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 

@@ -476,7 +476,9 @@ class NeumorphicSplitButton extends StatelessWidget {
           ),
         ),
       ),
-      buttonBuilder: (context, part, states, open) {
+      buttonBuilder: (context, details) {
+        final RawSplitButtonDetails(part: part, states: states, isOpen: open) =
+            details;
         final isMain = part == RawSplitPart.main;
         final faceStates = {
           ...states,

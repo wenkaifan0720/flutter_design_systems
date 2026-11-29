@@ -1,6 +1,5 @@
 // The testing recipe the README gives: a list tile is tapped by the tile (its words take no taps of their own), a
 // button by its type and words, and neumorphicLoadFonts() loads the look's faces in a widget test too.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 

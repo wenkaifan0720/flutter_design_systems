@@ -2,7 +2,6 @@
 // stands below slides, it never jumps), and the error mark at its end fades in as the entry gives it room. A date
 // field's calendar crosses to the mark, and a label lights in the pigment's ink as its field takes the focus, easing
 // across. Under Reduce Motion each cuts.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';

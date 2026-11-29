@@ -4,8 +4,6 @@ library;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/widgets.dart';
-
 import 'package:neumorphism_ui/neumorphism_parts.dart';
 
 /// A moulded pediment beneath a moon and stars. Use as demo art in a relief's

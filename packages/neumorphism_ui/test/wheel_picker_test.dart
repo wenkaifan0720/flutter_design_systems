@@ -1,7 +1,6 @@
 // The wheel picker on ui_core's RawPicker: one tab stop that the keys turn (Up and Down, Page keys, Home and
 // End, typed letters), a tap on a row, a screen reader's steps, and the look's own: a press on the wheel gives it the
 // keys, and the well deepens round its lens with keyboard focus.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';

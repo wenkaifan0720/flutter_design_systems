@@ -3,7 +3,6 @@
 // tap presses alone. An action with words still goes under the words in a narrow tile. At twice the text in a narrow
 // tile the title wraps word by word and the key holds its place; only when the title's widest word can't fit beside
 // the key does the key go under the words, so no word is broken.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';

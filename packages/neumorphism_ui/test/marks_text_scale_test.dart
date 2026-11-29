@@ -1,7 +1,6 @@
 // Tags, monograms and the glyph in an icon well grow with the reader's text, as the words beside them do, and each
 // mark holds what it draws: at 130% and 200% a tag's words, a monogram's letters and a well's glyph are as large as
 // the page's words at that size.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 

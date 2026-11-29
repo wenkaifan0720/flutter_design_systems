@@ -1,6 +1,5 @@
 // The first dashboard. Star: NeumorphicDayTray, a day as a pressed tray of raised tiles, under a compact NeumorphicSpanDial that counts what's on now.
 // Copy it for a page about time: what's on, what's next, what's still free. The dial is a band on a phone and whole on a desktop; the tray is the page.
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class AgendaPage extends StatelessWidget {

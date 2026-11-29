@@ -1,7 +1,6 @@
 // The gallery walked as a reader walks it: the phone's drawer and the desk's rail, the Overview's tour, a preset and
 // the appearance across every page, the Customize panel, and every widget the package exports live on some page. The
 // parts' own examples are gallery_live_test's.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:neumorphism_ui/neumorphism_host.dart';

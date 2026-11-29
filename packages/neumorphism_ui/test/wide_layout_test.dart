@@ -6,7 +6,6 @@
 // - examples on the column's edge: the time picker's readout starts where its hour row does (it stood centred); an
 //   example's drawn face, not its target, stands on the edge;
 // - a tab bar and a month keep to their cells from 600 up; a sheet floating in a wide window drops its handle.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -204,7 +203,7 @@ void main() {
   });
 
   // An example starts on the column's edge with its drawn face, never its target. The target is laid out (ui_core's
-  // TapTargetPadding at centerStart): the face on the edge, the target growing toward the end, so the box, the press
+  // RawTapTargetPadding at centerStart): the face on the edge, the target growing toward the end, so the box, the press
   // and the spoken node are one, and no neighbour or parent's edge takes a press a screen reader says is the control's.
   Rect faceIn(WidgetTester tester, Finder control, Type face) => tester.getRect(
     find.descendant(of: control, matching: find.byType(face)).first,

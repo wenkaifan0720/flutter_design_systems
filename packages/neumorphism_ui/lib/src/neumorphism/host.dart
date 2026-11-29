@@ -182,8 +182,8 @@ class NeumorphicSheetPage<T> extends Page<T> {
         ),
         child: NeumorphicTheme(
           data: t,
-          child: RoutePresentationScope(
-            presentation: RoutePresentation.sheet,
+          child: RawRoutePresentationScope(
+            presentation: RawRoutePresentation.sheet,
             child: ClipRRect(
               borderRadius: desk
                   ? BorderRadius.circular(t.shapes.corner(24).radius)
@@ -211,8 +211,8 @@ class NeumorphicSheetPage<T> extends Page<T> {
         reverseTransitionDuration: motion.leave,
         transitionsBuilder: (context, animation, _, child) =>
             FadeTransition(opacity: animation, child: child),
-        pageBuilder: (sheetContext, _, _) => RoutePresentationScope(
-          presentation: RoutePresentation.sheet,
+        pageBuilder: (sheetContext, _, _) => RawRoutePresentationScope(
+          presentation: RawRoutePresentation.sheet,
           child: ColoredBox(
             color: t.colors.ground,
             child: current(sheetContext),

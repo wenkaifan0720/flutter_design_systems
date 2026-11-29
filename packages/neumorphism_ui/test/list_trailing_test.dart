@@ -1,7 +1,6 @@
 // A list row's end: a row that opens says its words and its status, not its mark; its menu key is a stop of its own;
 // a long status keeps to its share beside the words or goes under them, never past the row; the rule between rows
 // runs under the status and the key.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';

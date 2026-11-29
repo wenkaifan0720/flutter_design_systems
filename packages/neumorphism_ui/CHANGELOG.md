@@ -1,3 +1,30 @@
+## 0.10.0
+
+- Needs ui_core 0.9.0, the API ui_core keeps for 1.0. neumorphism_ui's libraries pass ui_core's on, so its renames
+  reach an app through them: see Moving from 0.9.3.
+- **The main library carries Flutter's widgets.** `package:neumorphism_ui/neumorphism_ui.dart` exports
+  `package:flutter/widgets.dart`, as material_ui and cupertino_ui do: one import draws an app, and an import of the
+  widgets beside it is unnecessary.
+- **`neumorphism_host.dart` and `neumorphism_parts.dart` follow semantic versioning** with the main library, as ui_core
+  0.9.0's `host.dart` and `inventory.dart` do: a patch or a minor no longer moves a name in them.
+- Pompeii's danger is a crimson, apart from the pigment's red: a Save, an Edit or a live status in Pompeii no longer
+  reads as a failure or a Delete, by day or by night. The danger keeps Material's error red in every other palette.
+
+### Moving from 0.9.3
+
+1. Raise the constraint to `neumorphism_ui: ^0.10.0` and run `dart fix --apply`. In a file that imports
+   `neumorphism_ui.dart`, `neumorphism_host.dart` or `neumorphism_parts.dart` it makes ui_core 0.9.0's renames:
+   `RadioGroupKeyboardFix` is `RawRadioGroupTraversal`, `RawTooltipFocusFix` is `RawTooltipFocusTrigger`,
+   `TapTargetPadding` is `RawTapTargetPadding`, `RoutePresentation` and `RoutePresentationScope` are
+   `RawRoutePresentation` and `RawRoutePresentationScope`, `RawForm(onSubmit:)` is `onSubmitted` and
+   `RawFocusShown.focused` is `onFocusChange`.
+2. By hand, where `dart analyze` points: the builder edits and the others ui_core's CHANGELOG lists under "Moving
+   from 0.8" (a split button's `buttonBuilder` and a scroll area's `frameBuilder` take details and states,
+   `setExpanded`, `RawChartTable`'s `xHeader`, `DisplayFormat`, `RawCalendarController.hovered` and
+   `RawOtpField(semanticLabel: null)`).
+3. Remove an `import 'package:flutter/widgets.dart';` that stands beside `neumorphism_ui.dart`, and a
+   `material_ui.dart` import in a file that uses nothing of Material's own: the analyzer calls them unnecessary now.
+
 ## 0.9.3
 
 - `NeumorphicAppShell` gives each place's root page its top on a phone or a tablet: under 1024 wide a root

@@ -3,7 +3,6 @@
 // the panel, the keyboard's place the same a little deeper, and a row held under a finger presses in plain only while
 // it is held: none of them reads as a second choice or a rule between rows.
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

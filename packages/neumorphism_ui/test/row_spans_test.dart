@@ -2,7 +2,6 @@
 // up to 12 read as a 12-column grid; a row whose spans don't still fills, each child taking its share.
 // Side by side, Tab walks each section to its end before the next, as the tree (and a browser) reads them. Below the
 // desk a row stacks, unless it is given `from`: then it stands side by side wherever the row itself is that wide.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';

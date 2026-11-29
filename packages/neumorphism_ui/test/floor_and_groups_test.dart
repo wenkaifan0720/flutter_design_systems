@@ -3,7 +3,6 @@
 // than the floor is its own target. A medium key stands at the medium line, the density's control height, so it shares
 // a row's height with the buttons beside it. A breadcrumb's places stand in a chip group (ui_core's RawChipGroup): each link's
 // reach takes the room between the words, so the words and their chevrons keep the look's spacing.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -44,13 +43,13 @@ Future<void> _pump(
 
 /// The reach round the first control drawing [of]: its tap target's box.
 Rect _reach(WidgetTester tester, Finder of) => tester.getRect(
-  find.ancestor(of: of, matching: find.byType(TapTargetPadding)).first,
+  find.ancestor(of: of, matching: find.byType(RawTapTargetPadding)).first,
 );
 
 /// The face inside the reach round [of].
 Rect _face(WidgetTester tester, Finder of) {
   final target = tester.renderObject(
-    find.ancestor(of: of, matching: find.byType(TapTargetPadding)).first,
+    find.ancestor(of: of, matching: find.byType(RawTapTargetPadding)).first,
   );
   final face = (target as RenderObjectWithChildMixin<RenderBox>).child!;
   return face.localToGlobal(Offset.zero) & face.size;

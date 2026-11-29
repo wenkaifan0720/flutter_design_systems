@@ -2,7 +2,6 @@
 // shadow gone, in every preset and mode, on the wall, in a slab and in a well.
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 

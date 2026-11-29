@@ -4,7 +4,6 @@
 // figures), and the hours' keys stand above the minutes', at a phone's
 // width and a desktop's, on either face.
 import 'package:flutter/rendering.dart' show RenderParagraph;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 

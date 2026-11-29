@@ -1,7 +1,6 @@
 // A select's open list starts on its field's leading edge at the field's width, and widens past it only as far as its
 // widest option needs: the chosen one is set bold with its check at its end, so a face that hugs its options would
 // break "Living room" onto two lines in a list held to the face. An option's words stay on one line.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 

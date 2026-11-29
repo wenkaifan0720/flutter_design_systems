@@ -1,7 +1,6 @@
 // NeumorphicThemeData.from in ui_core's palette maths: the wall keeps the ground's hue in a soft material's band (no
 // darker than tone 85 by day, no lighter than tone 20 by night), the pigment keeps its hue as it takes a tone that
 // reads, and the pigment's fill carries white words by day and the wall's ink by night.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 

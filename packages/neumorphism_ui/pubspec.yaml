@@ -1,7 +1,7 @@
 name: neumorphism_ui
 description: >-
   Neumorphism for Flutter: every part is moulded from one wall colour, raised or pressed in by paired light and shadow, with one pigment marking what acts.
-version: 0.9.3
+version: 0.10.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/neumorphism_ui
 issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
@@ -12,16 +12,14 @@ topics:
   - theme
   - neumorphism
 screenshots:
-  - description: "Hearth, a home app, on Neumorphism at 1440 px by day, a thermostat dial beside the lights, and the same home on a 390 px phone by night."
-    path: screenshots/hero_home.png
-  - description: "A checkout at night with address fields, a delivery choice, a quantity stepper and the pigment's one act, Pay."
-    path: screenshots/hearth-checkout-1440-night.png
-  - description: "An account on a phone by day, with a portrait card of the home's details above the form's text fields."
-    path: screenshots/hearth-form-390-day.png
-  - description: "Settings by day, with rows of switches beside a volume dial moulded from the wall."
-    path: screenshots/hearth-settings-1440-day.png
-  - description: "A list of devices at night on a phone, with a search field and each device's state."
-    path: screenshots/hearth-list-390-night.png
+  - description: "Neumorphism on a 1024 × 768 desktop by day: a sidebar, the book list on a raised panel beside the open book's form, pressed-in fields, a blue Save."
+    path: screenshots/desktop_light.webp
+  - description: "Neumorphism on a 375 × 812 phone by day: the book list with monograms and status pills, above a raised tab bar."
+    path: screenshots/phone_light.webp
+  - description: "Neumorphism on a 1024 × 768 desktop by night: the same list and form moulded from blue-slate, a cobalt Save."
+    path: screenshots/desktop_dark.webp
+  - description: "Neumorphism on a 375 × 812 phone by night: the book list and the tab bar moulded from blue-slate."
+    path: screenshots/phone_dark.webp
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
@@ -32,7 +30,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^0.8.7
+  ui_core: ^0.9.0
   material_ui: ^1.9.0
   cupertino_ui: ^1.0.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
@@ -43,9 +41,9 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^0.6.3
+  ui_core_test: ^0.7.0
   # The layout review, in the repository alone (publish_to: none).
-  ui_core_review: ^0.2.2
+  ui_core_review: ^0.3.0
 
 flutter:
   fonts:

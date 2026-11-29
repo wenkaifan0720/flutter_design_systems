@@ -1,7 +1,6 @@
 /// Calendar and clock values, inline and raised in the look's own sheets.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import '../kit.dart';

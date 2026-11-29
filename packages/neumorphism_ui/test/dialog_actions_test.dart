@@ -1,7 +1,6 @@
 // A dialog's keys stand side by side at the end while they fit. When they don't (long labels on a 390-wide phone, or
 // the words at twice the size), they stack, each as wide as the slab, the main key (the last) on top, in both reading
 // directions: never a staircase of keys at their own widths. A side sheet's keys at its foot do the same.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:ui_core_review/ui_core_review.dart'

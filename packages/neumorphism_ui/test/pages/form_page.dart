@@ -1,6 +1,5 @@
 // A form. Star: pressed fields with a printed edge, big choice wells with an LED, a stepper, one act. Copy it for anything a person fills in. Every field
 // holds its edge with no shadow; what's selected carries the pigment and bold words, so a flat screen still tells you.
-import 'package:flutter/widgets.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 class FormPage extends StatelessWidget {

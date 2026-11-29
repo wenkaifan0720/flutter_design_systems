@@ -1,7 +1,6 @@
 // A select field's words keep 8 px of well above and below their lines once those outgrow the 48 px well, as a text
 // field's do (under that, centred in it, 7 or more): at twice the size the well held "Every weekday" with its descender
 // 2 px off the foot. At the look's own size the field keeps its 48 px height.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 

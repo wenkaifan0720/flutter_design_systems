@@ -1,6 +1,5 @@
 // The everyday parts hold up on a 390 px phone: each takes the width its row hands it, and a row written by hand beside
 // them keeps its words.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
