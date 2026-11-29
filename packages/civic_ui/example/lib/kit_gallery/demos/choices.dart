@@ -1,7 +1,6 @@
 // Choices: radios with hints, checkboxes under a question, a select for a
 // long list, several answers from a long list, and switches for settings
 // that act at once.
-import 'package:material_ui/material_ui.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 import '../kit.dart';

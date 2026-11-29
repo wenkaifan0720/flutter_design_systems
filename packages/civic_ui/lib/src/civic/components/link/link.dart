@@ -131,7 +131,7 @@ class CivicLink extends StatelessWidget {
   }
 
   Widget _pressable(VoidCallback? onPressed, {required bool link}) {
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       alignment: AlignmentDirectional.centerStart,
       child: RawButton(
         onPressed: onPressed,

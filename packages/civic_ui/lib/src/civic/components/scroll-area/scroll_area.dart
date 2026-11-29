@@ -95,8 +95,8 @@ class CivicScrollArea extends StatelessWidget {
         );
       },
       frameBuilder: focusable
-          ? (context, focused, area) => CivicSpringValue(
-              value: focused ? 1 : 0,
+          ? (context, states, area) => CivicSpringValue(
+              value: states.contains(WidgetState.focused) ? 1 : 0,
               spring: CivicMotion.focus,
               effects: true,
               child: area,

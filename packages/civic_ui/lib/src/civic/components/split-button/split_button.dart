@@ -179,36 +179,39 @@ class CivicSplitButton extends StatelessWidget {
       ),
       // The pressable centres a face at its own size: each is told to take
       // its slot's height, and spanning, the action its width.
-      buttonBuilder: (context, part, states, open) => SizedBox(
-        width: stretch && part == RawSplitPart.main ? double.infinity : null,
-        height: double.infinity,
-        child: switch (part) {
-          RawSplitPart.main => CivicButtonFace(
-            states: states,
-            kind: kind,
-            style: style,
-            outerEnd: false,
-            child: Text(label),
-          ),
-          RawSplitPart.toggle => CivicButtonFace(
-            states: states,
-            kind: kind,
-            style: style,
-            outerStart: false,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: CivicSpacing.s12,
+      buttonBuilder: (context, details) {
+        final RawSplitButtonDetails(:part, :states, :isOpen) = details;
+        return SizedBox(
+          width: stretch && part == RawSplitPart.main ? double.infinity : null,
+          height: double.infinity,
+          child: switch (part) {
+            RawSplitPart.main => CivicButtonFace(
+              states: states,
+              kind: kind,
+              style: style,
+              outerEnd: false,
+              child: Text(label),
             ),
-            child: CivicSpringValue(
-              value: open ? 1 : 0,
-              spring: CivicMotion.state,
-              builder: (context, turn, _) => Transform.rotate(
-                angle: turn * math.pi,
-                child: const Icon(LucideIcons.chevronDown, size: 24),
+            RawSplitPart.toggle => CivicButtonFace(
+              states: states,
+              kind: kind,
+              style: style,
+              outerStart: false,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: CivicSpacing.s12,
+              ),
+              child: CivicSpringValue(
+                value: isOpen ? 1 : 0,
+                spring: CivicMotion.state,
+                builder: (context, turn, _) => Transform.rotate(
+                  angle: turn * math.pi,
+                  child: const Icon(LucideIcons.chevronDown, size: 24),
+                ),
               ),
             ),
-          ),
-        },
-      ),
+          },
+        );
+      },
       itemBuilder: (context, action, states) {
         final a = action.data! as CivicSplitAction;
         return CivicMenuRow(

@@ -3,7 +3,6 @@
 // links in words.
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:civic_ui/civic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

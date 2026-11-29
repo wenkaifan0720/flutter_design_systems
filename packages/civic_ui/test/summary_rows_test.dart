@@ -4,7 +4,6 @@
 // a row without one has no target, so it keeps its padding whole (it stood
 // 6 nearer its rule than its neighbours on the 40 floor).
 import 'package:civic_ui/civic_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

@@ -3,7 +3,6 @@
 // calendar gives it, the weeks' plates meeting; it stood on Civic's own 48
 // under a finger and 44 under a pointer.
 import 'package:civic_ui/civic_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

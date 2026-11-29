@@ -39,7 +39,8 @@ void main() {
 
   test('every Dart block in the README compiles', () {
     final blocks = _blocks();
-    expect(blocks, hasLength(greaterThan(6)));
+    // The README's template keeps one Dart block: the first app.
+    expect(blocks, hasLength(1));
     final dir = Directory('test/zz_readme_blocks')..createSync(recursive: true);
     addTearDown(() => dir.deleteSync(recursive: true));
     for (final (i, block) in blocks.indexed) {

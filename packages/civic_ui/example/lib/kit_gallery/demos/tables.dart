@@ -1,7 +1,6 @@
 // Facts in columns: a plain table, and one whose columns sort, whose rows
 // tick (with what can be done to them over it) and whose pages follow
 // under it.
-import 'package:material_ui/material_ui.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 import '../kit.dart';

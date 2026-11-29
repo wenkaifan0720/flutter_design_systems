@@ -99,7 +99,7 @@ class CivicIconButton extends StatelessWidget {
 
   Widget _button(BuildContext context) {
     final t = context.civicTheme;
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: RawButton(
         onPressed: onPressed,
         focusNode: focusNode,

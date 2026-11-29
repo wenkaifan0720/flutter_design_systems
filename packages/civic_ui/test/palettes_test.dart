@@ -4,7 +4,6 @@
 // error's red, the focus's yellow); a picker's swatch is the action it
 // gives, its label and id its own, and an app's stored id finds it again.
 import 'package:civic_ui/civic_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 double _hueGap(Color a, Color b) {

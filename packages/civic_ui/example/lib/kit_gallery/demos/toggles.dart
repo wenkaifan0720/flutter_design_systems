@@ -1,7 +1,6 @@
 // Toggles, chips and keys: a toggle group to show some of a list, a
 // segmented control for one view of it, chips to filter and to remove a
 // filter, and the keys a shortcut takes, named in a sentence.
-import 'package:material_ui/material_ui.dart';
 import 'package:civic_ui/civic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

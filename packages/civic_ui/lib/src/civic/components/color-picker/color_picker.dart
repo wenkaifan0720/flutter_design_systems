@@ -115,7 +115,7 @@ class CivicColorPicker extends StatelessWidget {
                 child: RadioGroup<int>(
                   groupValue: picked < 0 ? null : picked,
                   onChanged: (i) => controller.color = swatches[i!].color,
-                  child: RadioGroupKeyboardFix<int>(
+                  child: RawRadioGroupTraversal<int>(
                     child: Wrap(
                       spacing: CivicSpacing.s16,
                       runSpacing: CivicSpacing.s8,
@@ -258,7 +258,7 @@ class _SwatchState extends State<_Swatch> {
     final text = context.civicText;
     final swatch = widget.swatch;
     final chosen = widget.chosen;
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       // One node for the swatch: RawRadio's (checked, one of a group, its
       // focus and its tap), with its name.
       child: MergeSemantics(

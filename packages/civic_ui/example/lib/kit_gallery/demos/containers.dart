@@ -1,7 +1,6 @@
 // What holds a page's things: cards (a plain one and one that is a link,
 // at rest and focused), sections of guidance under "Show all sections",
 // and the grid that stands cards side by side as the room allows.
-import 'package:material_ui/material_ui.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 import '../kit.dart';

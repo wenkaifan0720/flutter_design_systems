@@ -1,7 +1,6 @@
 // A service's figures drawn: lines over months, bars by quarter, an area
 // of what is waiting, the parts of a whole, and a trend beside its words.
 // Each tells its series apart by more than colour and folds out as a table.
-import 'package:material_ui/material_ui.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 import '../kit.dart';

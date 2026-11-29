@@ -2,7 +2,6 @@
 // languages. Civic's inventory specimen said "Hour" and "Minute" in English in every one.
 // ignore_for_file: avoid_relative_lib_imports
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../example/lib/kit_gallery/kit.dart';

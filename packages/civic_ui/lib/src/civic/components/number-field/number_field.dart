@@ -129,7 +129,7 @@ class CivicNumberField extends StatelessWidget {
           style: style,
         ),
       ),
-      buttonBuilder: (context, button) => TapTargetPadding(
+      buttonBuilder: (context, button) => RawTapTargetPadding(
         child: SizedBox(
           width: CivicMetrics.controlHeight,
           child: CivicChoiceFace(

@@ -1,7 +1,6 @@
 // A full corner is held to Civic's extra large, and debug says so once,
 // however many parts ask for it.
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

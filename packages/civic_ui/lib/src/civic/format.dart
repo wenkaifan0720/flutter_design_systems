@@ -9,7 +9,6 @@
 library;
 
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/host.dart';
 import 'package:ui_core/ui_core.dart';
 
 /// Formats dates, times and numbers for Civic services.
@@ -34,15 +33,11 @@ abstract final class CivicFormat {
     bool cents = false,
   }) {
     final whole = minorUnits.abs() % 100 == 0;
-    return DisplayFormat.money(
-      minorUnits,
-      symbol: symbol,
-      cents: cents || !whole,
-    );
+    return _English.money(minorUnits, symbol: symbol, cents: cents || !whole);
   }
 
   /// A count with thousands separators: "1,240".
-  static String count(int value) => DisplayFormat.count(value);
+  static String count(int value) => _English.count(value);
 
   /// A count with its noun: "1 permit", "3 permits"; [many] for a plural
   /// that is not the noun and an s ("2 people").
@@ -159,10 +154,10 @@ abstract final class CivicFormat {
   static String _dayMonth(DateTime d) => '${d.day} ${month(d)}';
 
   /// The month in full: "November".
-  static String month(DateTime d) => DisplayFormat.month(d, short: false);
+  static String month(DateTime d) => _English.month(d);
 
   /// The day of the week in full: "Saturday".
-  static String weekday(DateTime d) => DisplayFormat.weekday(d, short: false);
+  static String weekday(DateTime d) => _English.weekday(d);
 
   /// Two days as a range in English: "3 to 14 November 2026" in one month,
   /// "28 October to 14 November 2026" in one year, else both in full.
@@ -192,7 +187,7 @@ abstract final class CivicFormat {
   /// Use [time] to follow the device’s clock setting.
   static String clock(DateTime d, {required bool twentyFourHour}) {
     if (twentyFourHour) {
-      return DisplayFormat.clock(d, twentyFourHour: true);
+      return _English.clock24(d);
     }
     if (d.minute == 0 && d.hour == 0) return 'midnight';
     if (d.minute == 0 && d.hour == 12) return 'midday';
@@ -227,5 +222,76 @@ abstract final class CivicFormat {
     if (days == -1) return 'yesterday';
     if (days == 1) return 'tomorrow';
     return d.year == now.year ? _dayMonth(d) : _date(d, false);
+  }
+}
+
+/// Civic's own copy of the English formats ui_core 0.8 shared as
+/// `DisplayFormat`, which ui_core 0.9.0 no longer exports.
+abstract final class _English {
+  static const List<String> _months = <String>[
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+
+  static const List<String> _weekdays = <String>[
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday',
+  ];
+
+  /// Currency from minor units; the sign leads the symbol: `-$12.00`.
+  static String money(
+    int minorUnits, {
+    required String symbol,
+    bool cents = true,
+  }) {
+    final negative = minorUnits < 0;
+    final absolute = minorUnits.abs();
+    final whole = absolute ~/ 100;
+    final remainder = absolute % 100;
+    final body = cents
+        ? '${_grouped(whole)}.${remainder.toString().padLeft(2, '0')}'
+        : _grouped(remainder >= 50 ? whole + 1 : whole);
+    return '${negative ? '-' : ''}$symbol$body';
+  }
+
+  /// A count with thousands separators: "1,240"; the sign leads.
+  static String count(int value) =>
+      '${value < 0 ? '-' : ''}${_grouped(value.abs())}';
+
+  /// The month in full: "November".
+  static String month(DateTime d) => _months[d.month - 1];
+
+  /// The day of the week in full: "Saturday".
+  static String weekday(DateTime d) => _weekdays[d.weekday - 1];
+
+  /// The 24-hour clock, the hour zero-padded: "07:05".
+  static String clock24(DateTime d) => '${_two(d.hour)}:${_two(d.minute)}';
+
+  static String _two(int value) => value.toString().padLeft(2, '0');
+
+  static String _grouped(int value) {
+    final digits = value.toString();
+    final buffer = StringBuffer();
+    for (var index = 0; index < digits.length; index += 1) {
+      final fromEnd = digits.length - index;
+      if (index > 0 && fromEnd % 3 == 0) buffer.write(',');
+      buffer.write(digits[index]);
+    }
+    return buffer.toString();
   }
 }

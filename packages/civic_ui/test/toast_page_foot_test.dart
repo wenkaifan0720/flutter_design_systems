@@ -2,7 +2,6 @@
 // app-sized window), as a Scaffold keeps a snackbar above its persistent
 // footer buttons: on a 900 window "Changes saved" covered the page's Save.
 import 'package:civic_ui/civic_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

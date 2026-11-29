@@ -10,7 +10,6 @@ import 'dart:async';
 
 import 'package:civic_ui/civic_ui.dart';
 import 'package:civic_ui/src/civic/internal/spring.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../example/lib/kit_gallery/kit.dart';

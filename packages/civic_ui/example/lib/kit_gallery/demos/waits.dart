@@ -1,7 +1,6 @@
 // What a page shows while the reader waits: a wait in words by its arc,
 // how far an upload has come, an allowance against its limit, rows still
 // on their way, and a list a pull fetches again (with its button).
-import 'package:material_ui/material_ui.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 import '../kit.dart';

@@ -1,7 +1,6 @@
 // The dialog, the sheets, the command palette and the toast, open as a
 // page shows them.
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:civic_ui/civic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

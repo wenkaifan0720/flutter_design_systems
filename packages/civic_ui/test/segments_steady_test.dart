@@ -4,7 +4,6 @@
 // between the two as a long answer was chosen, the tick widening it).
 import 'package:civic_ui/civic_parts.dart' show RenderCivicFitRow, CivicFitRow;
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _segments = [

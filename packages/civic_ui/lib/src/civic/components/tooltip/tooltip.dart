@@ -102,7 +102,7 @@ class CivicTooltip extends StatelessWidget {
                     builder: (context, presence) => _plate(context, presence),
                   ),
                 ),
-          child: RawTooltipFocusFix(child: child),
+          child: RawTooltipFocusTrigger(child: child),
         ),
       ),
     );

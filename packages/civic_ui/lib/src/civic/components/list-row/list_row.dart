@@ -15,10 +15,12 @@ import '../../theme.dart';
 
 /// A row of a list: its [title] in bold ink, a [subtitle] (its meta line)
 /// under it, a [leading] glyph before them, a [trailing] status (a
-/// [CivicTag]). On a wide row the status stands at the end while the title
-/// and the meta line each still fit on one line beside it; on a phone's row
-/// (every row of the list alike), or when they would not fit, it stands on a
-/// line of its own under the title, so neither breaks for the status.
+/// [CivicTag]). On a phone (a window narrower than [CivicLayout.medium]) the
+/// status stands on a line of its own under the title, every row of the list
+/// alike. On a wider window it stands at the end, however narrow the list's
+/// column, the title and the meta line wrapping beside it between their
+/// words; only a status wider than two fifths of the row, or a word too wide
+/// for the room beside it, stands under the title there.
 /// A row that goes somewhere ([onTap]) is pressed whole, at least 56 high,
 /// and ends in a chevron in the action colour pointing the way the words
 /// read; never an underlined link. A pointer over it greys the row, a press
@@ -174,7 +176,10 @@ class CivicListRow extends StatelessWidget {
             words: named(
               _Beside(
                 gap: CivicSpacing.s12,
-                textScale: MediaQuery.textScalerOf(context).scale(16) / 16,
+                phone:
+                    (MediaQuery.maybeSizeOf(context)?.width ??
+                        CivicLayout.medium) <
+                    CivicLayout.medium,
                 title: DefaultTextStyle.merge(
                   style: text.label
                       .merge(so.textStyle)
@@ -801,17 +806,17 @@ class _RenderRowLine extends RenderBox
       defaultHitTestChildren(result, position: position);
 }
 
-/// A row's title, its meta line and its status. Side by side (the title over
-/// the meta line, the status at the end) only on a wide row where each line
-/// of words fits beside the status on one line; otherwise the status stands on
-/// its own line under the title, at the start, and the meta line under it, so
-/// neither the title nor the meta line breaks for the status. A phone's rows
-/// (narrower than [_RenderBeside._narrowest] at the text size) always stack,
-/// every row of a list alike.
+/// A row's title, its meta line and its status. On a phone ([phone]) the
+/// status stands on its own line under the title, at the start, and the meta
+/// line under it, every row of a list alike. On a wider window they stand
+/// side by side (the title over the meta line, the status at the end), the
+/// words wrapping between their words beside the status; they stack there
+/// too only when the status would take more than [_RenderBeside._share] of
+/// the row or a word would not fit beside it.
 class _Beside extends MultiChildRenderObjectWidget {
   _Beside({
     required this.gap,
-    required this.textScale,
+    required this.phone,
     required Widget title,
     Widget? subtitle,
     Widget? status,
@@ -820,14 +825,16 @@ class _Beside extends MultiChildRenderObjectWidget {
        super(children: [title, ?subtitle, ?status]);
 
   final double gap;
-  final double textScale;
+
+  /// Whether the window is a phone's: the status stands under the title.
+  final bool phone;
   final bool hasSubtitle;
   final bool hasStatus;
 
   @override
   _RenderBeside createRenderObject(BuildContext context) => _RenderBeside(
     gap,
-    textScale,
+    phone,
     Directionality.of(context),
     hasSubtitle,
     hasStatus,
@@ -837,7 +844,7 @@ class _Beside extends MultiChildRenderObjectWidget {
   void updateRenderObject(BuildContext context, _RenderBeside renderObject) {
     renderObject
       ..gap = gap
-      ..textScale = textScale
+      ..phone = phone
       ..textDirection = Directionality.of(context)
       ..hasSubtitle = hasSubtitle
       ..hasStatus = hasStatus;
@@ -852,7 +859,7 @@ class _RenderBeside extends RenderBox
         RenderBoxContainerDefaultsMixin<RenderBox, _BesideData> {
   _RenderBeside(
     this._gap,
-    this._textScale,
+    this._phone,
     this._textDirection,
     this._hasSubtitle,
     this._hasStatus,
@@ -861,21 +868,16 @@ class _RenderBeside extends RenderBox
   /// The most of the row's width the status takes beside the words.
   static const double _share = 0.4;
 
-  /// The narrowest row, in points at the body's own size, that stands its
-  /// status beside the words: below it (a phone, a list pane) the status
-  /// stands under the title, the same in every row of a list.
-  static const double _narrowest = 440;
-
   /// Between the title and the meta line.
   static const double _lines = CivicSpacing.s4;
 
   /// Round the status when it stands under the title.
   static const double _round = CivicSpacing.s8;
 
-  double _textScale;
-  set textScale(double value) {
-    if (value == _textScale) return;
-    _textScale = value;
+  bool _phone;
+  set phone(bool value) {
+    if (value == _phone) return;
+    _phone = value;
     markNeedsLayout();
   }
 
@@ -919,16 +921,19 @@ class _RenderBeside extends RenderBox
   double get _statusWidth =>
       _status?.getMaxIntrinsicWidth(double.infinity) ?? 0;
 
-  /// Whether the status stands under the title in a row [width] wide.
+  /// Whether the status stands under the title in a row [width] wide: on a
+  /// phone, or where it would take more than its share of the row or a word
+  /// of the title or the meta line would not fit beside it. Beside it the
+  /// words wrap between their words.
   bool _stacks(double width) {
     if (_status == null || !width.isFinite) return false;
-    if (width / _textScale < _narrowest) return true;
+    if (_phone) return true;
     final status = _statusWidth;
     if (status > width * _share) return true;
     final room = width - status - _gap;
     final sub = _sub;
-    return _title.getMaxIntrinsicWidth(double.infinity) > room ||
-        (sub != null && sub.getMaxIntrinsicWidth(double.infinity) > room);
+    return _title.getMinIntrinsicWidth(double.infinity) > room ||
+        (sub != null && sub.getMinIntrinsicWidth(double.infinity) > room);
   }
 
   @override

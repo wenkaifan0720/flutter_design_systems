@@ -86,6 +86,55 @@ class BooksPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final shelf = ShelfScope.of(context);
     final books = shelf.books;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Where there is room for both, the list keeps its column and the
+        // open book's form stands beside it; on a phone a row pushes the
+        // book's page.
+        final split = books.isNotEmpty && constraints.maxWidth >= splitWidth;
+        final open = !split
+            ? null
+            : shelf.byId(shelf.selected ?? '') ?? books.first;
+        final list = _list(context, shelf, books, open);
+        if (open == null) return list;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(width: listWidth, child: list),
+            Expanded(
+              child: CivicScreen(
+                topBar: const CivicTopBar(title: 'Book'),
+                body: BookForm(
+                  key: ValueKey(open.id),
+                  heading: open.title,
+                  saveLabel: 'Save changes',
+                  initial: open,
+                  cancellable: true,
+                  onSaved: (changed) {
+                    shelf.put(changed);
+                    CivicToast.show(context, 'Saved “${changed.title}”');
+                  },
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// The width from which the list and the open book stand side by side.
+  static const double splitWidth = 720;
+
+  /// The list's column beside the open book.
+  static const double listWidth = 440;
+
+  Widget _list(
+    BuildContext context,
+    Shelf shelf,
+    List<Book> books,
+    Book? open,
+  ) {
     return CivicScreen(
       topBar: const CivicTopBar(title: 'Books'),
       body: Column(
@@ -130,13 +179,17 @@ class BooksPage extends StatelessWidget {
                         label: book.status.label,
                         tone: book.status.tone,
                       ),
+                      selected: book.id == open?.id,
+                      showChevron: open == null,
                       // A page pushed on the Books place: the rail or the
                       // side navigation stays beside it.
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (context) => BookPage(id: book.id),
-                        ),
-                      ),
+                      onTap: open != null
+                          ? () => shelf.select(book.id)
+                          : () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (context) => BookPage(id: book.id),
+                              ),
+                            ),
                     ),
                   ),
               ],
@@ -294,6 +347,7 @@ class BookForm extends StatefulWidget {
     required this.saveLabel,
     required this.onSaved,
     this.initial,
+    this.cancellable = false,
   });
 
   final String heading;
@@ -304,6 +358,10 @@ class BookForm extends StatefulWidget {
 
   /// The book being changed; null for a new one.
   final Book? initial;
+
+  /// Whether a Cancel stands beside Save, putting every answer back to the
+  /// book as saved.
+  final bool cancellable;
 
   @override
   State<BookForm> createState() => _BookFormState();
@@ -350,6 +408,19 @@ class _BookFormState extends State<BookForm> {
         started: _started,
       ),
     );
+  }
+
+  void _revert() {
+    final book = widget.initial;
+    _title.text = book?.title ?? '';
+    _author.text = book?.author ?? '';
+    setState(() {
+      _format = book?.format ?? BookFormat.paperback;
+      _status = book?.status ?? BookStatus.toRead;
+      _favourite = book?.favourite ?? false;
+      _started = book?.started;
+      _titleError = null;
+    });
   }
 
   @override
@@ -415,7 +486,18 @@ class _BookFormState extends State<BookForm> {
         lastDate: DateTime(2100),
         onChanged: (day) => setState(() => _started = day),
       ),
-      CivicButton(onPressed: _save, child: Text(widget.saveLabel)),
+      if (widget.cancellable)
+        CivicButtonGroup(
+          children: [
+            CivicButton(onPressed: _save, child: Text(widget.saveLabel)),
+            CivicButton.secondary(
+              onPressed: _revert,
+              child: const Text('Cancel'),
+            ),
+          ],
+        )
+      else
+        CivicButton(onPressed: _save, child: Text(widget.saveLabel)),
     ],
   );
 }
@@ -605,6 +687,62 @@ class Shelf extends ChangeNotifier {
           author: 'Chinua Achebe',
           format: BookFormat.audiobook,
         ),
+        Book(
+          id: '6',
+          title: 'Stoner',
+          author: 'John Williams',
+          status: BookStatus.done,
+          favourite: true,
+          started: DateTime(2026, 9, 2),
+        ),
+        Book(
+          id: '7',
+          title: 'The Remains of the Day',
+          author: 'Kazuo Ishiguro',
+          format: BookFormat.hardback,
+          status: BookStatus.reading,
+          started: DateTime(2026, 11, 18),
+        ),
+        Book(
+          id: '8',
+          title: 'Pachinko',
+          author: 'Min Jin Lee',
+          format: BookFormat.ebook,
+          status: BookStatus.reading,
+          started: DateTime(2026, 11, 3),
+        ),
+        Book(
+          id: '9',
+          title: 'Piranesi',
+          author: 'Susanna Clarke',
+          format: BookFormat.hardback,
+          status: BookStatus.done,
+          favourite: true,
+          started: DateTime(2026, 7, 14),
+        ),
+        const Book(
+          id: '10',
+          title: 'The Overstory',
+          author: 'Richard Powers',
+          format: BookFormat.audiobook,
+        ),
+        const Book(
+          id: '11',
+          title: 'A Gentleman in Moscow',
+          author: 'Amor Towles',
+        ),
+        const Book(
+          id: '12',
+          title: 'Never Let Me Go',
+          author: 'Kazuo Ishiguro',
+          format: BookFormat.ebook,
+        ),
+        const Book(
+          id: '13',
+          title: 'Gilead',
+          author: 'Marilynne Robinson',
+          format: BookFormat.hardback,
+        ),
       ]);
 
   final List<Book> _books;
@@ -626,8 +764,19 @@ class Shelf extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The id of the book open beside the list, where the window has room for
+  /// both; null opens the first.
+  String? get selected => _selected;
+  String? _selected;
+
+  void select(String id) {
+    _selected = id;
+    notifyListeners();
+  }
+
   void remove(String id) {
     _books.removeWhere((b) => b.id == id);
+    if (_selected == id) _selected = null;
     notifyListeners();
   }
 

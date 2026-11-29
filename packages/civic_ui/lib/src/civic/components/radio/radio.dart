@@ -128,7 +128,7 @@ class _CivicRadioGroupState<T> extends State<CivicRadioGroup<T>> {
       child: RadioGroup<T>(
         groupValue: widget.groupValue,
         onChanged: onChanged ?? _none,
-        child: RadioGroupKeyboardFix<T>(
+        child: RawRadioGroupTraversal<T>(
           child: _CivicRadioGroupEnabled(
             enabled: onChanged != null,
             // In an app the answers stand on a card, each a row; on the site

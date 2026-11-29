@@ -233,7 +233,7 @@ class _ChosenState extends State<_Chosen> {
       if (enabled && _pressed) WidgetState.pressed,
       if (widget.tag.focused) WidgetState.focused,
     };
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: MouseRegion(
         cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
         onEnter: (_) => setState(() => _hovered = true),

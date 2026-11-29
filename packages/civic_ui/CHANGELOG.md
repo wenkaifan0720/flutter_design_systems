@@ -1,3 +1,39 @@
+## 0.10.0
+
+- **Requires ui_core 0.9.0**, the release that fixes ui_core's API for 1.0. The ui_core names this library passes on
+  follow it: `RawRadioGroupTraversal` (was `RadioGroupKeyboardFix`), `RawTooltipFocusTrigger` (was
+  `RawTooltipFocusFix`), `RawTapTargetPadding` (was `TapTargetPadding`), `RawRoutePresentation` and
+  `RawRoutePresentationScope` (were `RoutePresentation` and `RoutePresentationScope`), `RawForm(onSubmitted:)` (was
+  `onSubmit:`) and `RawFocusShown.onFocusChange` (was `focused`). `civic_host.dart` no longer passes on `MediaSlot`
+  or `DisplayFormat`; `CivicFormat` writes what it wrote. ui_core's CHANGELOG lists the rest.
+- **A desktop's narrow list keeps each status beside its title.** A `CivicListRow` stood its status (a `CivicTag`)
+  under its title in any row narrower than 440, so on a 1024 window, where the list shares the page with the open
+  item, every tag dropped under its title, as on a phone. The status now stands under the title on a phone's window
+  (narrower than `CivicLayout.medium`), every row alike; on a wider one it stands at the row's end however narrow the
+  column, the title and the line under it wrapping beside it between their words, and stands under the title only
+  when it would take more than two fifths of the row or a word of the title or the line under it would not fit
+  beside it.
+- **A heading never breaks a word.** `CivicPageHeading`, `CivicSectionHeader`, a panel's title and an empty state's
+  set a word wider than their column smaller, by what that word needs, down to three quarters of their size
+  (`CivicFitWords.least`, in `civic_parts.dart`); a word wider still stands on one line, cut with an ellipsis. A field's label that is
+  the page's heading (`isPageHeading`) sets smaller the same way. In the example's open book on a 1024 window,
+  "Middlemarch" had broken as "Middlemarc" over "h".
+- **One import draws an app**: `package:civic_ui/civic_ui.dart` carries Flutter's widgets library
+  (`package:flutter/widgets.dart`), as material_ui and cupertino_ui do, so a page needs no import of its own for
+  `Widget`, `StatelessWidget` or `Text`.
+- **`civic_parts.dart` and `civic_host.dart` follow semantic versioning** with the main library, as ui_core 0.9.0's
+  `host.dart` and `inventory.dart` do: a component copied out on the parts library keeps building on every 0.10.x.
+- The README's desktop pictures show the list's tags at the end of their rows and the open book's title whole.
+
+### Moving from 0.9
+
+1. Raise the constraint to `civic_ui: ^0.10.0` and run `dart fix --apply`: it renames ui_core's five classes,
+   `RawForm(onSubmit:)` and `RawFocusShown.focused` where a file imports `civic_ui.dart`, `civic_parts.dart` or
+   `civic_host.dart`. ui_core's "Moving from 0.8" lists what it leaves to you (a name in a `show` list, a `const`
+   creation, a builder of your own on `RawSplitButton` or `RawScrollArea`, `DisplayFormat`).
+2. A file that imports `package:flutter/widgets.dart` beside `civic_ui.dart` may drop it: the analyzer calls it
+   unnecessary (`unnecessary_import`).
+
 ## 0.9.1
 
 - Needs ui_core 0.8.7.

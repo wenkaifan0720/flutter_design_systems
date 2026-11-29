@@ -106,7 +106,7 @@ class _CivicDetailsState extends State<CivicDetails> {
     final t = context.civicTheme;
     final text = context.civicText;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final summary = TapTargetPadding(
+    final summary = RawTapTargetPadding(
       alignment: AlignmentDirectional.centerStart,
       child: RawButton(
         onPressed: _toggle,

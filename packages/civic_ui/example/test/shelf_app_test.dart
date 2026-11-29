@@ -1,12 +1,13 @@
 // The example app, Shelf, as a reader uses it: a book opened from the list
-// and back again on a phone and beside the side navigation on a desktop;
+// and back again on a phone, and open beside the list on a desktop, its
+// title heading a 1024 window's narrow column whole;
 // a book added (its missing title said first), one deleted after the
 // dialog's answer, and the appearance and palette changed.
 import 'package:civic_ui/civic_ui.dart';
 import 'package:civic_ui_example/main.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
 
 Future<void> _open(WidgetTester tester, {double width = 390}) async {
   tester.view.physicalSize = Size(width, 900);
@@ -31,26 +32,59 @@ Future<void> _wait(WidgetTester tester) async {
 }
 
 void main() {
-  for (final width in [390.0, 1440.0]) {
-    testWidgets('a book opens on a page of its own and back returns to the '
-        'list (${width.toInt()})', (tester) async {
-      await _open(tester, width: width);
-      expect(find.text('Your reading list'), findsOneWidget);
-      await tester.tap(find.text('Middlemarch'));
-      await tester.pumpAndSettle();
-      expect(find.text('George Eliot'), findsOneWidget);
-      // A phone's bar steps aside for the pushed page; a desktop's side
-      // navigation stays beside it.
-      expect(
-        find.text('Settings').hitTestable(),
-        width < 600 ? findsNothing : findsOneWidget,
-      );
-      await tester.tap(find.byIcon(LucideIcons.chevronLeft));
-      await tester.pumpAndSettle();
-      expect(find.text('Your reading list'), findsOneWidget);
-      expect(find.text('Settings').hitTestable(), findsOneWidget);
-    });
-  }
+  testWidgets('a book opens on a page of its own and back returns to the '
+      'list on a phone', (tester) async {
+    await _open(tester);
+    expect(find.text('Your reading list'), findsOneWidget);
+    await tester.tap(find.text('Middlemarch'));
+    await tester.pumpAndSettle();
+    expect(find.text('George Eliot'), findsOneWidget);
+    // A phone's bar steps aside for the pushed page; a desktop's side
+    // navigation stays beside it.
+    expect(find.text('Settings').hitTestable(), findsNothing);
+    await tester.tap(find.byIcon(LucideIcons.chevronLeft));
+    await tester.pumpAndSettle();
+    expect(find.text('Your reading list'), findsOneWidget);
+    expect(find.text('Settings').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('on a desk the open book stands beside the list; Cancel puts '
+      'its answers back, Save changes keeps the change', (tester) async {
+    await _open(tester, width: 1440);
+    Finder field(String text) => find.byWidgetPredicate(
+      (w) => w is EditableText && w.controller.text == text,
+    );
+    // The first book stands open beside the list.
+    expect(field('George Eliot'), findsOneWidget);
+    await _press(tester, find.text('Beloved'));
+    await tester.enterText(field('Toni Morrison'), 'Chloe Wofford');
+    await tester.pump();
+    await _press(tester, find.text('Cancel'));
+    expect(field('Toni Morrison'), findsOneWidget);
+    await tester.enterText(field('Toni Morrison'), 'Chloe Wofford');
+    await _press(tester, find.text('Save changes'));
+    // The row says it as the field does.
+    expect(find.textContaining('Chloe Wofford'), findsNWidgets(2));
+    await _wait(tester);
+  });
+
+  testWidgets('on a 1024 window the open book heads its narrow column with '
+      'its title whole, on one line', (tester) async {
+    await _open(tester, width: 1024);
+    final heading = tester.renderObject<RenderParagraph>(
+      find.descendant(
+        of: find.byType(CivicPageHeading),
+        matching: find.text('Middlemarch'),
+      ),
+    );
+    final lines = heading
+        .getBoxesForSelection(
+          const TextSelection(baseOffset: 0, extentOffset: 11),
+        )
+        .map((b) => b.top.round())
+        .toSet();
+    expect(lines, hasLength(1));
+  });
 
   testWidgets('a book without a title is not saved: the problem is said at '
       'the top and at the field', (tester) async {

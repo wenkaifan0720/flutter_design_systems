@@ -94,7 +94,7 @@ class CivicTopBar extends StatelessWidget {
   /// The way out the route at [context] earns, for [leading]: back (a
   /// chevron that points the way back in either reading direction) on a
   /// page pushed over another, close on a task raised over the app
-  /// ([RoutePresentation.sheet]), nothing on an app's first page. Each says
+  /// ([RawRoutePresentation.sheet]), nothing on an app's first page. Each says
   /// its name in the reader's language; [key] goes on the control.
   ///
   /// ```dart
@@ -103,14 +103,14 @@ class CivicTopBar extends StatelessWidget {
   static Widget? autoLeading(BuildContext context, {Key? key}) {
     final words = RawWidgetsLocalizations.of(context);
     void leave() => Navigator.maybePop(context);
-    return switch (RoutePresentation.of(context)) {
-      RoutePresentation.root => null,
-      RoutePresentation.pushed => backButton(
+    return switch (RawRoutePresentation.of(context)) {
+      RawRoutePresentation.root => null,
+      RawRoutePresentation.pushed => backButton(
         context,
         key: key,
         onPressed: leave,
       ),
-      RoutePresentation.sheet => CivicIconButton(
+      RawRoutePresentation.sheet => CivicIconButton(
         key: key,
         icon: LucideIcons.x,
         semanticLabel: words.closeButtonLabel,

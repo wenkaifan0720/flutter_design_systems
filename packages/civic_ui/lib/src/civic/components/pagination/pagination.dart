@@ -268,7 +268,7 @@ class _PageNumber extends StatelessWidget {
     final address = url;
     final pressed = onPressed;
     Widget face(VoidCallback? onPressed, {required bool link}) =>
-        TapTargetPadding(
+        RawTapTargetPadding(
           child: RawButton(
             onPressed: onPressed,
             // A link to its page when it has an address; else a button.

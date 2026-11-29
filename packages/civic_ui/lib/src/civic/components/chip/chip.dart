@@ -96,7 +96,7 @@ class CivicChip extends StatelessWidget {
         ? null
         : () => change(!selected);
     final icon = this.icon;
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: RawButton(
         onPressed: press,
         focusNode: focusNode,

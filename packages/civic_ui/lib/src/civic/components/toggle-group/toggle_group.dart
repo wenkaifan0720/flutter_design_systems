@@ -224,7 +224,7 @@ class _CivicChoiceGroup<T> extends StatelessWidget {
         child: Text(segment?.label ?? '$value'),
       );
       // A band's faces fill their equal shares, seam to seam.
-      return TapTargetPadding(
+      return RawTapTargetPadding(
         child: joined ? SizedBox(width: double.infinity, child: face) : face,
       );
     }
@@ -418,7 +418,7 @@ class _CivicSegmentRadiosState<T> extends State<_CivicSegmentRadios<T>> {
     onChanged: (next) {
       if (next != widget.value) widget.onChanged?.call(next as T);
     },
-    child: RadioGroupKeyboardFix<T>(
+    child: RawRadioGroupTraversal<T>(
       child: Builder(
         builder: (context) => widget.layout(context, [
           for (final value in widget.values)

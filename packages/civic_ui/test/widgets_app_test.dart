@@ -4,7 +4,6 @@
 // night, with nothing thrown and no localizations of the app's own.
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

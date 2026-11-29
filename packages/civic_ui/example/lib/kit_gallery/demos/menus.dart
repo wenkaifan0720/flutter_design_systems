@@ -2,7 +2,6 @@
 // control on a press or the keys, never on a hover alone, each action also
 // in sight on the page.
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:civic_ui/civic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

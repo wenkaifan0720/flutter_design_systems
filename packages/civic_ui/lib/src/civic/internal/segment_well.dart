@@ -52,7 +52,7 @@ class CivicDateSegment extends StatelessWidget {
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     final gap = gapFor(context, style);
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: gap - 2),
         child: CivicSpringValue(

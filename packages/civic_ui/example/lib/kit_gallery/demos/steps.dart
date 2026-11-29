@@ -1,6 +1,5 @@
 // Where a reader is: the steps of a form, the page marks under slides, and
 // the carousel that turns only when the reader turns it.
-import 'package:material_ui/material_ui.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 import '../kit.dart';

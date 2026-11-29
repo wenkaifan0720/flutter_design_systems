@@ -2,7 +2,6 @@
 // Civic's words for dates, times, sums and counts: the plain shapes a
 // public service prints, the same on every machine.
 import 'package:civic_ui/civic_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

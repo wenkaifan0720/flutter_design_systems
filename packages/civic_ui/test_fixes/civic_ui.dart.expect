@@ -1,6 +1,5 @@
 // The names civic_ui 0.5.0 and 0.8.0 rename: civic_ui.dart calls them as before `dart fix --apply`,
 // civic_ui.dart.expect as after.
-import 'package:flutter/widgets.dart';
 import 'package:civic_ui/civic_host.dart';
 import 'package:civic_ui/civic_ui.dart';
 
