@@ -1,7 +1,6 @@
 // At a desk a page's footer act keeps to the page's column: on a form (maxWidth 640) the Save key ends where the
 // page's field ends, in either reading direction, alone or in a row of buttons, in an app shell or on a page of its
 // own. It never strays to the window's far corner.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

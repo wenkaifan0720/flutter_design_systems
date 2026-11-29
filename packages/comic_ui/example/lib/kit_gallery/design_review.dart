@@ -1,7 +1,6 @@
 /// Ordinary product screens, built from the same public components as the gallery.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 import 'kit.dart';

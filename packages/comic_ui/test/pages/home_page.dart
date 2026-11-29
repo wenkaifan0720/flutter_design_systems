@@ -1,7 +1,6 @@
 // The look's home, and the one page with the whole `ComicCover`: masthead, corner boxes, one burst, the cast at its foot. Beside it a
 // `ComicClaim` on your dots, then a tier of five `ComicEventPanel`s, a `ComicTally`, and a strip of `ComicMarkPanel`s. Copy it for the
 // first page of a thing people share. Every other page opens on a compact panel, not this.
-import 'package:material_ui/material_ui.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

@@ -5,7 +5,6 @@
 // of each other, at least a dot's radius of page between neighbours, so the screen reads as dots, never a checker.
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 

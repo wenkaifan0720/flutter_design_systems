@@ -599,7 +599,7 @@ class _ChoosingDotsState extends State<_ChoosingDots> {
       onDecrease: at > 0 ? () => _go(at - 1) : null,
       child: FocusableActionDetector(
         mouseCursor: SystemMouseCursors.click,
-        onFocusChange: _focusShown.focused,
+        onFocusChange: _focusShown.onFocusChange,
         onShowHoverHighlight: (v) {
           if (!v) setState(() => _hovered = null);
         },

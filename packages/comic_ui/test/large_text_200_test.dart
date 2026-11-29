@@ -4,7 +4,6 @@
 // - a key-value row keeps "Member since" whole; a tier of picture cards stacks rather than break their titles;
 // - a toggle group letters every label at one size; the time picker keeps "Minute" whole;
 // - a field can hold its own direction, so a member number's groups keep their order in a right-to-left app.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';

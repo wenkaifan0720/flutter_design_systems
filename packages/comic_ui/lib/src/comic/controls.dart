@@ -3463,7 +3463,7 @@ class _Action extends StatelessWidget {
         : EdgeInsets.only(left: lead);
     final placed = lead == 0
         ? drawn
-        : TapTargetPadding(
+        : RawTapTargetPadding(
             minSize: Size.square(ComicTapTarget.targetOf(context)),
             child: ComicOutward(
               margin: room,

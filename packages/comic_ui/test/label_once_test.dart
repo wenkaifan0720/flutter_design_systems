@@ -1,6 +1,5 @@
 // A control inside ComicFormField is heard with the field's label once: a control that names itself the same way
 // says it no more, and a segmented choice is a group whose segments keep nodes of their own.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';

@@ -1,7 +1,6 @@
 // A desktop page keeps a readable column: on a wide window a page's panels and fields stand no
 // wider than the column, on the masthead's start keyline, and its title's actions and its footer end where the column
 // ends. A phone's page keeps its whole width; a full-bleed page takes the window.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 

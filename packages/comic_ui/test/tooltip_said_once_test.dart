@@ -2,7 +2,6 @@
 // once: a top bar's back key with the tooltip "Back" is "Back", not "Back, Back" (as Material's IconButton says its
 // tooltip once). A tooltip with words of its own stays the control's tooltip.
 import 'package:flutter/semantics.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:material_ui/material_ui.dart'

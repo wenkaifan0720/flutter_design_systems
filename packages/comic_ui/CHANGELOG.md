@@ -1,3 +1,49 @@
+## 0.9.0
+
+- **Requires ui_core 0.9.0**, the release that fixes ui_core's API for 1.0. The ui_core names this library passes on
+  follow it: `RawRadioGroupTraversal` (was `RadioGroupKeyboardFix`), `RawTooltipFocusTrigger` (was
+  `RawTooltipFocusFix`), `RawTapTargetPadding` (was `TapTargetPadding`), `RawRoutePresentation` and
+  `RawRoutePresentationScope` (were `RoutePresentation` and `RoutePresentationScope`), `RawForm(onSubmitted:)` (was
+  `onSubmit:`) and `RawFocusShown.onFocusChange` (was `focused`). `comic_host.dart` no longer passes on `MediaSlot`
+  or `DisplayFormat`. ui_core's CHANGELOG lists the rest.
+- **The open book turns like a page.** `ComicPanelSwitcher` (new) changes a pane in place as Comic changes a page:
+  its new child drawn whole and revealed over the old one from the reading start behind a hard ink rule in 160 ms,
+  the old one standing under it, taking no press and not heard; a cut under Reduce Motion, and no wipe when the child
+  stays the same widget. In the example on a desk the open book stands in one, keyed by its book: choosing another
+  book wipes its form in, where the form had snapped to the next book in one frame. A save keeps the pane. The
+  gallery's Navigation page shows it under tabs, in "A pane that changes".
+- The README opens with four pictures of the example, on a 1024 desktop and a 375 phone, by day and by night, and
+  follows the family's order: one install line, a first app, making it yours and good to know. On a wide window the
+  example opens the first book beside the list, its Remove in the open book's bar.
+- **One import draws an app**: `package:comic_ui/comic_ui.dart` carries Flutter's widgets library
+  (`package:flutter/widgets.dart`), as material_ui and cupertino_ui do, so a page needs no import of its own for
+  `Widget`, `StatelessWidget` or `Text`.
+- **`comic_parts.dart` and `comic_host.dart` follow semantic versioning** with the main library, as ui_core 0.9.0's
+  `host.dart` and `inventory.dart` do: a component copied out on the parts library keeps building on every 0.9.x.
+  The README said the parts library could change between releases.
+- **Breaking:** `comicPlainReach`, `comicMarkedLetterReach` and `comicReachingSignReach`, the lettering's reach
+  measured from the bundled fonts, leave `comic_parts.dart`: a table measured again whenever the fonts change is no
+  promise. The lettering helpers that read it stay.
+- A rating in a labelled `ComicFormField` is heard once: a `ComicRating` whose `semanticLabel` says the field's
+  label is no longer read as "Score, Score". `ComicRating.semanticLabel` is optional: in a labelled field, leave it
+  out and the field's label names it.
+- Pulp's and Newsstand's danger is a crimson, apart from the act's red: an error or a Delete no longer reads like a
+  Save or a link in those two red-act palettes (Newsstand's danger and its act's words were ΔE 7 apart). The other
+  palettes keep the look's danger.
+- A fact tag or caption is the contour's ink lettered in paper by night too, as by day: by night it was a lit control,
+  near the plain paper beside it.
+
+### Moving from 0.8
+
+1. Raise the constraint to `comic_ui: ^0.9.0` and run `dart fix --apply`: it renames ui_core's five classes,
+   `RawForm(onSubmit:)` and `RawFocusShown.focused` where a file imports `comic_ui.dart`, `comic_parts.dart` or
+   `comic_host.dart`. ui_core's "Moving from 0.8" lists what it leaves to you (a name in a `show` list, a `const`
+   creation, a builder of your own on `RawSplitButton` or `RawScrollArea`, `DisplayFormat`).
+2. A file that imports `package:flutter/widgets.dart` beside `comic_ui.dart` may drop it: the analyzer calls it
+   unnecessary (`unnecessary_import`).
+3. A copied part that read `comicPlainReach`, `comicMarkedLetterReach` or `comicReachingSignReach` keeps a copy of
+   the table (`lib/src/comic/internal/lettering_reach.dart` in this release) in the app.
+
 ## 0.8.3
 
 - `ComicSegmentedButton.expandedInsets`, Material's `SegmentedButton` name: given, the trough fills the width it stands in less those insets, the segments sharing it alike while the widest label fits, so the choices of one settings column (Appearance's System, Light and Dark over Density's Compact, Comfortable and Standard) end on one edge. Past that the row gives as a hugging one does, and a stack takes the full width. Null hugs the segments, as before; in an unbounded row it hugs. The README's settings example and the example's Appearance fill their column.

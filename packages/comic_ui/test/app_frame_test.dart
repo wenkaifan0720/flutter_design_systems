@@ -1,6 +1,5 @@
 // The app frame's parts beside and under a page: a drawer stands its own width in a Row, a tab bar under a page draws
 // one rule, and on a desktop the top bar's words and the footer's act keep to the page's column.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 

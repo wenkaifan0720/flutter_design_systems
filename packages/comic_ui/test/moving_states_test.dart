@@ -3,7 +3,6 @@
 // or rim is cut flat by a clip round it in any of them; the check reads only the casts that reach the control
 // (near:), so a long page costs nothing.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:comic_ui/comic_ui.dart';

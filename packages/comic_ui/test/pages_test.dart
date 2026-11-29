@@ -1,6 +1,5 @@
 // The example pages are what a unit copies, so they stand under the same law as the parts: every preset, both modes,
 // a small phone, a phone and a desktop, no exception, no overflow, and no column crushed to a word's width.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';

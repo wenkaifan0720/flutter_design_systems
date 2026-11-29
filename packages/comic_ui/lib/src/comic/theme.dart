@@ -1024,6 +1024,7 @@ class _Seed {
     this.currentUserDot,
     this.track,
     this.scene,
+    this.danger,
   });
   final Color background,
       card,
@@ -1045,6 +1046,10 @@ class _Seed {
   final Color? coverRay, lampDot, art1, art3, art4, currentUserDot;
   final Color? track;
   final _Scene? scene;
+
+  /// The danger ink where the look's own red stands too near the act's (a red act): a crimson, so a Save never reads
+  /// as a failure. Null keeps the appearance's default.
+  final Color? danger;
 }
 
 /// A scene's inks, when a print run wants them exact.
@@ -1177,6 +1182,11 @@ ComicColors _dress(_Seed s, {required bool dark}) {
         sc?.ray ??
         (dark ? _mix(s.card, s.shade, .1) : _mix(s.caption, _white, .6)),
     highlight: _mix(s.shade, _white, dark ? .1 : .2),
+    status: s.danger == null
+        ? null
+        : (dark ? ComicTones.dark : ComicTones.light).copyWith(
+            danger: s.danger,
+          ),
   );
 }
 
@@ -1326,7 +1336,7 @@ final _Palette _reprint = _Palette(
 );
 
 /// Newsstand: the glossy cover. White panels on a cool grey rack, a hot red act, cyan captions, a green group. At night
-/// charcoal and a hot red, the captions marigold.
+/// charcoal and a hot red, the captions marigold. Its danger is a crimson, apart from the act's red.
 final _Palette _newsstand = _Palette(
   const _Seed(
     background: Color(0xFFD8E2E4),
@@ -1350,6 +1360,7 @@ final _Palette _newsstand = _Palette(
     onPaper: Color(0xFF111114),
     onPaperSecondary: Color(0xFF55555C),
     hint: Color(0xFF66666E),
+    danger: Color(0xFFA01848),
   ),
   const _Seed(
     background: Color(0xFF09090C),
@@ -1373,11 +1384,12 @@ final _Palette _newsstand = _Palette(
     onPaper: Color(0xFF111114),
     onPaperSecondary: Color(0xFF55555C),
     hint: Color(0xFF66666E),
+    danger: Color(0xFFFF9CC0),
   ),
 );
 
 /// Pulp: cheap paper. Manila stock, a blood-red act with paper letters, mustard captions, a bottle-green group. At night
-/// a tobacco brown under a lamp.
+/// a tobacco brown under a lamp. Its danger is a crimson, apart from the act's red.
 final _Palette _pulp = _Palette(
   const _Seed(
     background: Color(0xFFE6D3A8),
@@ -1401,6 +1413,7 @@ final _Palette _pulp = _Palette(
     onPaper: Color(0xFF24140A),
     onPaperSecondary: Color(0xFF5B4131),
     hint: Color(0xFF6A5040),
+    danger: Color(0xFFA01848),
   ),
   const _Seed(
     background: Color(0xFF120B06),
@@ -1425,6 +1438,7 @@ final _Palette _pulp = _Palette(
     onPaper: Color(0xFF24140A),
     onPaperSecondary: Color(0xFF5B4131),
     hint: Color(0xFF6A5040),
+    danger: Color(0xFFFF9CC0),
   ),
 );
 
@@ -2666,6 +2680,104 @@ class ComicPageTransitionsBuilder extends PageTransitionsBuilder {
   ) => rawReduceMotionOf(context)
       ? child
       : _PanelWipe(animation: animation, child: child);
+}
+
+/// Comic's panel wipe for a pane whose content changes in place: the item open beside a list, a detail that follows a
+/// choice. When [child] becomes another widget (another key or type, as `AnimatedSwitcher` tells them apart), the new
+/// one is revealed over the old from the reading start behind a hard ink rule, as [ComicPageTransitionsBuilder] turns a
+/// page, in 160 ms; the old one stands whole under it until it is covered, taking no pointer and not heard. Under Reduce
+/// Motion the change is a cut. A child that stays the same widget updates in place, with no wipe.
+///
+/// Key the child by what it shows, so a change to the item's fields keeps the pane and choosing another item wipes it
+/// in:
+///
+/// ```dart
+/// ComicPanelSwitcher(
+///   child: ComicPanel(
+///     key: ValueKey(issue.id),
+///     caption: issue.title,
+///     child: Text(issue.blurb),
+///   ),
+/// )
+/// ```
+class ComicPanelSwitcher extends StatefulWidget {
+  /// Wipes [child] in over the one before it whenever it becomes another widget.
+  const ComicPanelSwitcher({super.key, required this.child});
+
+  /// What the pane shows.
+  final Widget child;
+
+  @override
+  State<ComicPanelSwitcher> createState() => _ComicPanelSwitcherState();
+}
+
+class _ComicPanelSwitcherState extends State<ComicPanelSwitcher>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _wipe = AnimationController(
+    vsync: this,
+    duration: const ComicPageTransitionsBuilder().transitionDuration,
+    value: 1,
+  )..addStatusListener(_settled);
+
+  // Each child stands under a key of its own turn, so the one leaving keeps its state while it is covered.
+  int _turn = 0;
+  Widget? _leaving;
+
+  void _settled(AnimationStatus status) {
+    if (status == AnimationStatus.completed && _leaving != null) {
+      setState(() => _leaving = null);
+    }
+  }
+
+  @override
+  void didUpdateWidget(ComicPanelSwitcher old) {
+    super.didUpdateWidget(old);
+    if (Widget.canUpdate(old.child, widget.child)) return;
+    if (rawReduceMotionOf(context)) {
+      _leaving = null;
+      _turn++;
+      _wipe.value = 1;
+      return;
+    }
+    _leaving = old.child;
+    _turn++;
+    _wipe.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _wipe.dispose();
+    super.dispose();
+  }
+
+  Widget _pane(
+    int turn,
+    Widget child,
+    Animation<double> animation,
+    bool leaving,
+  ) => KeyedSubtree(
+    key: ValueKey<int>(turn),
+    child: IgnorePointer(
+      ignoring: leaving,
+      child: ExcludeSemantics(
+        excluding: leaving,
+        child: _PanelWipe(animation: animation, child: child),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final leaving = _leaving;
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        if (leaving != null)
+          _pane(_turn - 1, leaving, kAlwaysCompleteAnimation, true),
+        _pane(_turn, widget.child, _wipe, false),
+      ],
+    );
+  }
 }
 
 // The page revealed from the reading start up to [animation]'s share of its width, a hard ink rule on the edge; whole,

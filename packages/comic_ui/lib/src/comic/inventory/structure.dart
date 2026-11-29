@@ -13,6 +13,8 @@ import '../localizations.dart';
 import '../moves.dart';
 import '../internal/pop.dart';
 import '../internal/reach.dart' show RingInClip;
+import '../internal/row_frame.dart' show RowFrame, RowReach;
+import '../frames.dart' show comicPanelInset;
 import '../press.dart';
 import '../raised.dart';
 import '../rows.dart';
@@ -730,8 +732,8 @@ class ComicScrollArea extends StatelessWidget {
           ),
         ),
       ),
-      frameBuilder: (context, focused, area) => ComicHighlight(
-        states: focused ? _focused : _none,
+      frameBuilder: (context, states, area) => ComicHighlight(
+        states: states.contains(WidgetState.focused) ? _focused : _none,
         shape: t.shapes.small,
         wash: false,
         child: area,
@@ -1089,7 +1091,8 @@ class ComicReorderableListView<T extends Object> extends StatelessWidget {
 
 /// A row with commands hidden behind its edge: slide it to show them, press one, or slide all the way to run the first.
 /// A destructive one is inked in the danger tone. An action's `data`, when it is an `IconData`, is drawn over its words.
-/// Keep every action reachable another way.
+/// In a `ComicListSection` the row slides up to the section's rim and its commands run to the rim. Keep every action
+/// reachable another way.
 ///
 /// ```dart
 /// ComicSwipeActions(endActions: [RawSwipeAction(label: 'Delete', data: ComicGlyphs.trash2, onPressed: remove, destructive: true)], child: row)
@@ -1205,101 +1208,145 @@ class _ComicSwipeActionsState extends State<ComicSwipeActions> {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), c = t.colors;
-    // A slid row is cut at the row's edge, so it never runs over what stands beside the row; while the keyboard is in
-    // the row the cut stands the ring's width further out, so the row's own ring shows whole.
-    return ClipRect(
-      clipper: _SwipeClip(_rowFocused ? t.focus.gap + t.focus.width : 0),
-      child: RingInClip(
-        child: RawSwipeActions(
-          startActions: widget.startActions,
-          endActions: widget.endActions,
-          actionExtent: _extent(context, t),
-          fullSwipe: widget.fullSwipe,
-          onOpenChanged: widget.onOpenChanged,
-          initiallyOpen: widget.initiallyOpen,
-          actionBuilder: (context, action, state) {
-            final fill = action.destructive ? c.tones.danger : c.caption;
-            final ink = action.destructive ? c.card : c.onCaption;
-            // A plate runs the row's full height and takes the control step, as
-            // every framed part does; its wash and its pop take that same plate.
-            final plate = t.shapes.small;
-            final face = ComicHighlight(
-              states: state.states,
-              shape: plate,
-              washColor: ink,
-              ring: false,
-              child: DecoratedBox(
-                decoration: ShapeDecoration(color: fill, shape: plate),
-                child: ClipRect(
-                  child: OverflowBox(
-                    maxWidth: double.infinity,
-                    child: Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (action.data is IconData)
-                            Icon(
-                              action.data! as IconData,
-                              size: 20,
-                              color: ink,
-                            ),
-                          Text(
-                            action.label,
-                            softWrap: false,
-                            style: t.type.small.copyWith(
-                              color: ink,
-                              fontWeight: state.armed ? FontWeight.w700 : null,
-                            ),
+    // While the keyboard is in the row the cut stands the ring's width further out, so the row's own ring shows whole.
+    final ring = _rowFocused ? t.focus.gap + t.focus.width : 0.0;
+    // In a list section the strip runs to the section's rim: the row slides up to the rim and its keys reach it, never
+    // over it, while the row itself keeps its place.
+    final rim = _sectionRim(context, t);
+    Widget row = Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      includeSemantics: false,
+      onFocusChange: (focused) => setState(() => _rowFocused = focused),
+      child: widget.child,
+    );
+    if (rim != null) row = Padding(padding: rim.edges, child: row);
+    final strip = RingInClip(
+      child: RawSwipeActions(
+        startActions: widget.startActions,
+        endActions: widget.endActions,
+        actionExtent: _extent(context, t),
+        fullSwipe: widget.fullSwipe,
+        onOpenChanged: widget.onOpenChanged,
+        initiallyOpen: widget.initiallyOpen,
+        actionBuilder: (context, action, state) {
+          final fill = action.destructive ? c.tones.danger : c.caption;
+          final ink = action.destructive ? c.card : c.onCaption;
+          // A plate runs the row's full height and takes the control step, as
+          // every framed part does; its wash and its pop take that same plate.
+          final plate = t.shapes.small;
+          final face = ComicHighlight(
+            states: state.states,
+            shape: plate,
+            washColor: ink,
+            ring: false,
+            child: DecoratedBox(
+              decoration: ShapeDecoration(color: fill, shape: plate),
+              child: ClipRect(
+                child: OverflowBox(
+                  maxWidth: double.infinity,
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (action.data is IconData)
+                          Icon(action.data! as IconData, size: 20, color: ink),
+                        Text(
+                          action.label,
+                          softWrap: false,
+                          style: t.type.small.copyWith(
+                            color: ink,
+                            fontWeight: state.armed ? FontWeight.w700 : null,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
-            );
-            if (!state.states.contains(WidgetState.focused)) return face;
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                face,
-                // The plates stand edge to edge in a clipped strip, so the keyboard's plate pops inside itself: its
-                // print along its bottom and end, a band of the card inside it.
-                Positioned.fill(
-                  child: PopInside(
-                    child: ComicHighlight(
-                      states: state.states,
-                      shape: plate,
-                      wash: false,
-                      ringGap: c.card,
-                      child: const SizedBox.expand(),
-                    ),
+            ),
+          );
+          if (!state.states.contains(WidgetState.focused)) return face;
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              face,
+              // The plates stand edge to edge in a clipped strip, so the keyboard's plate pops inside itself: its
+              // print along its bottom and end, a band of the card inside it.
+              Positioned.fill(
+                child: PopInside(
+                  child: ComicHighlight(
+                    states: state.states,
+                    shape: plate,
+                    wash: false,
+                    ringGap: c.card,
+                    child: const SizedBox.expand(),
                   ),
                 ),
-              ],
-            );
-          },
-          child: Focus(
-            canRequestFocus: false,
-            skipTraversal: true,
-            includeSemantics: false,
-            onFocusChange: (focused) => setState(() => _rowFocused = focused),
-            child: widget.child,
+              ),
+            ],
+          );
+        },
+        child: row,
+      ),
+    );
+    if (rim == null) {
+      // Alone, a slid row is cut at the row's edge, so it never runs over what stands beside the row.
+      return ClipRect(clipper: _SwipeClip(EdgeInsets.all(ring)), child: strip);
+    }
+    // Cut at the rim at either side, above the first row and below the last; between rows at the row's own edge.
+    return RowReach(
+      reach: rim.edges,
+      child: ClipRect(
+        clipper: _SwipeClip(
+          EdgeInsets.only(
+            top: rim.first ? 0 : ring,
+            bottom: rim.last ? 0 : ring,
           ),
         ),
+        child: strip,
       ),
     );
   }
 }
 
+/// Where a list section's rim stands from one of its rows, read as `ComicListSection` lays them out: null outside a
+/// section, or beside another row's action. The section pads its rows by its panel's inset at either side and by the
+/// gap its rows' reach leaves of that inset above and below; its first row adds the group's end above itself, its last
+/// below. swipe_row_rim_test measures the panel's rim itself, so the two stay tied.
+({EdgeInsets edges, bool first, bool last})? _sectionRim(
+  BuildContext context,
+  ComicThemeData t,
+) {
+  if (RowFrame.maybeOf(context) == null) return null;
+  final direction = Directionality.of(context);
+  final inset =
+      (comicStyleOf([t.cardTheme], const {}).padding(direction) ??
+              comicPanelInset(t))
+          .resolve(direction);
+  final gap = inset.left - RowFrame.reachOf(context).left;
+  final ends = RowFrame.endsOf(context);
+  final first = ends.top > 0, last = ends.bottom > 0;
+  return (
+    edges: EdgeInsets.fromLTRB(
+      inset.left,
+      first ? ends.top + gap : 0,
+      inset.right,
+      last ? ends.bottom + gap : 0,
+    ),
+    first: first,
+    last: last,
+  );
+}
+
 class _SwipeClip extends CustomClipper<Rect> {
   const _SwipeClip(this.room);
 
-  /// How far past the row's edge the cut stands.
-  final double room;
+  /// How far past the row's edges the cut stands.
+  final EdgeInsets room;
 
   @override
-  Rect getClip(Size size) => (Offset.zero & size).inflate(room);
+  Rect getClip(Size size) => room.inflateRect(Offset.zero & size);
 
   @override
   bool shouldReclip(_SwipeClip old) => old.room != room;

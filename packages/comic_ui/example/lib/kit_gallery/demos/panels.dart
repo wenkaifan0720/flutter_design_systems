@@ -1,7 +1,6 @@
 /// Each is a ComicPanel already laid out, on plain data: a page stands them in a ComicTier and doesn't write their insides.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 import '../kit.dart';

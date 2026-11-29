@@ -1,7 +1,6 @@
 // A collection, and finding something in it. The star is `ComicMarkPanel` in a `ComicTier` that makes a strip on a phone: a wall of
 // things, each a panel of a comic. A search and `ComicChip`s stand first, and `ComicPictureCard`s hold whatever has a picture. One
 // tier leans (`slanted`), once on the page. Copy it for a gallery, a shelf or search results.
-import 'package:material_ui/material_ui.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

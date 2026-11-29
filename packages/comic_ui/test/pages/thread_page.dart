@@ -2,7 +2,6 @@
 // `ComicCaption` that narrates the time. Beside it what's pending and who's in it, so the column carries the page;
 // `ComicVoicePanel`s hold what's worth keeping and `ComicReply` stands at the foot. Copy it for a thread, a feed of what
 // people said, the comments under something.
-import 'package:material_ui/material_ui.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

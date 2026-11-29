@@ -740,7 +740,7 @@ class ComicPressFace extends StatelessWidget {
             Transform.translate(offset: Offset(0, y), child: face),
       );
     }
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       minSize: Size.square(ComicTapTarget.targetOf(context)),
       alignment: targetAlignment,
       child: face,

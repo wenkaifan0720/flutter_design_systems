@@ -16,6 +16,7 @@ import 'layout.dart';
 import 'theme.dart';
 import 'press.dart';
 import 'component_themes.dart';
+import 'internal/pop.dart' show PopInside;
 import 'internal/row_frame.dart';
 import 'internal/cap_label.dart';
 import 'internal/style_guard.dart';
@@ -475,8 +476,8 @@ class ComicListTile extends StatelessWidget {
   /// plain row of words, not a disabled one.
   final bool enabled;
 
-  /// Overrides the spoken row name. By default it is [title], [subtitle] and the words of a [trailing] tag or text,
-  /// as they are drawn; a [leading] mark is left out of it.
+  /// Overrides the spoken row name. By default it is a [leading] `Icon`'s `semanticLabel`, [title], [subtitle] and
+  /// the words of a [trailing] tag or text, as they are drawn; a mark with no label of its own is left out of it.
   final String? semanticLabel;
 
   /// Whether the row is the chosen one: lit, and said as selected.
@@ -491,7 +492,10 @@ class ComicListTile extends StatelessWidget {
   /// Secondary explanatory text.
   final String? note;
 
-  /// A `ComicPerson`, an `Icon`, a `ComicCheckbox`, a `ComicMedia(width: 56)`: its own width stays.
+  /// A `ComicPerson`, an `Icon`, a `ComicCheckbox`, a `ComicMedia(width: 56)`: its own width stays. A mark that means
+  /// something (a favourite's heart) says so with its `Icon.semanticLabel`, read first in the row's name, as
+  /// Material's `ListTile` reads it; kept in its room while hidden (`Visibility.maintain`, so titles line up) it speaks
+  /// only while it shows. A mark with no label (a monogram, a picture) is left out of the name.
   final Widget? leading;
 
   /// A figure or a `ComicTag` beside the title, or below when it needs more room: a status, read with the row's name.
@@ -502,6 +506,15 @@ class ComicListTile extends StatelessWidget {
   /// A `ComicButton(size: ComicButtonSize.small)` or `ComicButton`, one or two words. It keeps its own node, apart
   /// from the row's.
   final Widget? action;
+
+  // What a leading mark says, when it names itself as Material's Icon does: its semanticLabel. A mark kept in its room
+  // while hidden (`Visibility.maintain`, so the titles line up) speaks only while it shows.
+  static String? _spokenLead(Widget? part) => switch (part) {
+    Icon(:final semanticLabel?) when semanticLabel.isNotEmpty => semanticLabel,
+    Visibility(:final visible, :final child) =>
+      visible ? _spokenLead(child) : null,
+    _ => null,
+  };
 
   // What a trailing part says, when the row is read with it: a tag's word, a figure's text.
   static String? _spoken(Widget? part) => switch (part) {
@@ -653,11 +666,14 @@ class ComicListTile extends StatelessWidget {
         );
       },
     );
-    // An app's own status in the row is read after the row's own words, merged into the row's name; its mark is not.
+    // An app's own status in the row is read after the row's own words, merged into the row's name; its mark is read
+    // first when it has a label of its own, and is otherwise left out.
     final merged = trailing is _ShownPart && semanticLabel == null;
+    final markSaid = _spokenLead(leading);
     final Widget named = merged
         ? Semantics(
             label: [
+              ?markSaid,
               title,
               if (subtitle?.isNotEmpty == true) subtitle!,
             ].join(', '),
@@ -803,6 +819,7 @@ class ComicListTile extends StatelessWidget {
             ? null
             : semanticLabel ??
                   [
+                    ?markSaid,
                     title,
                     if (subtitle?.isNotEmpty == true) subtitle!,
                     if (_spoken(trailing) case final said? when said.isNotEmpty)
@@ -811,13 +828,33 @@ class ComicListTile extends StatelessWidget {
         value: note,
         selected: selected ? true : null,
         outline: grouped == null ? null : WidgetStatePropertyAll(grouped),
-        builder: (context, states) => lights == null
-            ? face
-            : RowLit(
+        // Rows stand edge to edge, ruled apart, so the keyboard's row pops inside itself (its print along its bottom
+        // and end, a band of the card inside it), never lifting over the rule or the row beside it.
+        ring: false,
+        builder: (context, states) => Stack(
+          fit: StackFit.passthrough,
+          children: [
+            if (lights == null)
+              face
+            else
+              RowLit(
                 lights: lights,
                 lit: selected || states.pressed,
                 child: face,
               ),
+            Positioned.fill(
+              child: PopInside(
+                child: ComicHighlight(
+                  states: {if (states.focused) WidgetState.focused},
+                  shape: grouped ?? t.shapes.small,
+                  wash: false,
+                  ringGap: t.colors.card,
+                  child: const SizedBox.expand(),
+                ),
+              ),
+            ),
+          ],
+        ),
       );
     } else if (selected && lights != null) {
       row = RowLit(lights: lights, lit: true, child: row);

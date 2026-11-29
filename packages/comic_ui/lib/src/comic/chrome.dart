@@ -1001,7 +1001,8 @@ class ComicScaffold extends StatelessWidget {
     final t = ComicTheme.of(context);
     final c = t.colors;
     final chrome = ComicChromeScope.maybeOf(context);
-    final sheet = RoutePresentation.of(context) == RoutePresentation.sheet;
+    final sheet =
+        RawRoutePresentation.of(context) == RawRoutePresentation.sheet;
     final inset = t.desk
         ? const EdgeInsets.fromLTRB(
             ComicSpace.tier,
@@ -1321,11 +1322,11 @@ class ComicAppBar extends StatelessWidget {
 
   /// The route's own exit: the way back on a pushed page, the close on a sheet, nothing on a root.
   static Widget? autoLeading(BuildContext context, {Key? key}) {
-    final register = RoutePresentation.of(context);
-    if (register == RoutePresentation.root) return null;
+    final register = RawRoutePresentation.of(context);
+    if (register == RawRoutePresentation.root) return null;
     return ComicBackButton(
       key: key,
-      close: register == RoutePresentation.sheet,
+      close: register == RawRoutePresentation.sheet,
       onPressed: () => Navigator.of(context).maybePop(),
     );
   }
@@ -1335,7 +1336,8 @@ class ComicAppBar extends StatelessWidget {
     final t = ComicTheme.of(context);
     final c = t.colors;
     final chrome = ComicChromeScope.maybeOf(context);
-    final sheet = RoutePresentation.of(context) == RoutePresentation.sheet;
+    final sheet =
+        RawRoutePresentation.of(context) == RawRoutePresentation.sheet;
     final exit = leading ?? autoLeading(context);
     final gap = t.desk ? 18.0 : 10.0;
     // Under ComicAppShell on a desktop the shell's masthead carries the app's name, its places and its act: the page's

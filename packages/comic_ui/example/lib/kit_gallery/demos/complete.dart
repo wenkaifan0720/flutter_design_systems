@@ -3,7 +3,6 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 import '../kit.dart';

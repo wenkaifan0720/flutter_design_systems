@@ -1,6 +1,5 @@
 // ComicHost takes density next to palette and brightness, and stands it over both themes it builds; a theme given
 // whole (light:, dark:) keeps its own.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

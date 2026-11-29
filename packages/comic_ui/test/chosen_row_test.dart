@@ -1,6 +1,5 @@
 // A chosen row's words stay on the list's line: its yellow plate reaches past them at either side, rather than
 // stepping them in from every other row's.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:comic_ui/src/comic/press.dart' show ComicStateDecoration;

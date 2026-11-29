@@ -1,7 +1,6 @@
 // Equal rebuilt data must not repaint; changes with the same row count must.
 // Distinct non-const values model data rebuilt by a parent.
 // ignore_for_file: prefer_const_constructors, prefer_const_literals_to_create_immutables
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 

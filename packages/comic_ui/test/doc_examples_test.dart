@@ -400,6 +400,16 @@ final Map<String, DocExample> _examples = {
     captionIcon: ComicGlyphs.calendar,
     child: ComicListTile(isFirst: true, title: 'Fri 4 Dec'),
   ),
+  'ComicPanelSwitcher': (context) {
+    final issue = (id: 7, title: 'No. 7', blurb: 'The lake, at night.');
+    return ComicPanelSwitcher(
+      child: ComicPanel(
+        key: ValueKey(issue.id),
+        caption: issue.title,
+        child: Text(issue.blurb),
+      ),
+    );
+  },
   'ComicTier': (context) {
     const a = Text('A');
     const b = Text('B');

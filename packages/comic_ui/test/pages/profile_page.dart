@@ -1,7 +1,6 @@
 // One person and their settings. The star is `ComicLineup`: a drawn cast shoulder to shoulder with their names on captions. `ComicFacts`
 // gives their figures, `ComicSwitchRow`s and `ComicListTile`s are the settings. Copy it for a profile, an account page, a list of
 // people. Busts come from `ComicBust`, or a person takes initials or a picture from `slotId`.
-import 'package:material_ui/material_ui.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

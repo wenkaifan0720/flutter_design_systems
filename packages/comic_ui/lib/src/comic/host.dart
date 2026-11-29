@@ -170,8 +170,8 @@ class ComicSheetPage<T> extends Page<T> {
         ),
         child: ComicTheme(
           data: t,
-          child: RoutePresentationScope(
-            presentation: RoutePresentation.sheet,
+          child: RawRoutePresentationScope(
+            presentation: RawRoutePresentation.sheet,
             child: DecoratedBox(
               decoration: ShapeDecoration(
                 color: t.colors.card,
@@ -193,8 +193,8 @@ class ComicSheetPage<T> extends Page<T> {
       return MaterialPageRoute<T>(
         settings: this,
         fullscreenDialog: true,
-        builder: (sheetContext) => RoutePresentationScope(
-          presentation: RoutePresentation.sheet,
+        builder: (sheetContext) => RawRoutePresentationScope(
+          presentation: RawRoutePresentation.sheet,
           child: ColoredBox(
             color: t.colors.background,
             child: current(sheetContext),

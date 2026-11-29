@@ -1,7 +1,6 @@
 // A combobox reads as a select does: it ends in the same chevron at the same place, and a combobox that starts on one
 // of its options offers them all, not only the one it holds. An empty field's caret stands before its hint, not over
 // its first letter; until the caret comes, the hint stands where a select's value does.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:comic_ui/src/comic/press.dart' show ComicStateDecoration;

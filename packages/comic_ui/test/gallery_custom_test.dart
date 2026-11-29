@@ -4,7 +4,6 @@
 // shapes. Comic's corners and type sizes are the look's own: the panel offers neither (0.2.0). `flutter test --update-goldens` records them.
 import 'dart:io';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 

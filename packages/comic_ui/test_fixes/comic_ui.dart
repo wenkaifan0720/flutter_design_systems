@@ -1,6 +1,5 @@
 // The names comic_ui 0.5.0 renames: comic_ui.dart calls them as before `dart fix --apply`,
 // comic_ui.dart.expect as after.
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 void calls(BuildContext context) {

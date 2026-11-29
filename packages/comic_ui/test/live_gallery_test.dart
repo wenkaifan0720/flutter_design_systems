@@ -2,7 +2,6 @@
 // and the drawer from the app bar's menu button on a phone; it builds without an error and the app bar names it. Between
 // them the pages build every component the package exports: an export no live page shows fails here, as the census in
 // shape_system_test fails for the specimen gallery.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 

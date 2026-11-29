@@ -1,5 +1,4 @@
 // Check painted text against each enclosing outline, including a clear gutter.
-import 'package:flutter/widgets.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';

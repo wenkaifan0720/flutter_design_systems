@@ -1,7 +1,6 @@
 // Comic's page change: a panel wipe from the reading start, the page whole at full ink inside it; a cut under Reduce
 // Motion.
 import 'package:comic_ui/comic_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
     show MaterialApp, MaterialPageRoute;

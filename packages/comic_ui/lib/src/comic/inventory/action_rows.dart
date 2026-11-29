@@ -371,7 +371,8 @@ class ComicSplitButton extends StatelessWidget {
           ),
         ),
       ),
-      buttonBuilder: (context, part, states, open) {
+      buttonBuilder: (context, details) {
+        final RawSplitButtonDetails(:part, :states, :isOpen) = details;
         final ink = look.foreground ?? c.onPrimary;
         final face = ConstrainedBox(
           constraints: BoxConstraints(
@@ -402,7 +403,7 @@ class ComicSplitButton extends StatelessWidget {
                           ),
                         )
                       : Icon(
-                          open
+                          isOpen
                               ? ComicGlyphs.chevronUp
                               : ComicGlyphs.chevronDown,
                           size: 20,

@@ -1,7 +1,6 @@
 /// The rows a list is built from.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 import '../kit.dart';

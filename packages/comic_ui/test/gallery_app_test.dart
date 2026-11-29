@@ -1,5 +1,4 @@
 // The example's controls change the mounted gallery at phone and desktop widths.
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart' show JSONMethodCodec, MethodCall;
 import 'package:flutter_test/flutter_test.dart';

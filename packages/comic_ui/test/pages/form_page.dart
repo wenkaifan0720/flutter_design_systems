@@ -1,7 +1,6 @@
 // Making something new. The star is `ComicFormField`: a square label, one control, a line of help, in panels. A `ComicBalloon` asks the
 // question, `ComicChoices` picks from a few, `ComicNumberField` counts, and one `ComicButton.filled` ends it. Copy it for a composer, a sign-up,
 // any page whose job is one form.
-import 'package:material_ui/material_ui.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 class FormPage extends StatefulWidget {

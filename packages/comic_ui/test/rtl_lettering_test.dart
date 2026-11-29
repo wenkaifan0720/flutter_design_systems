@@ -1,7 +1,6 @@
 // Words in a right-to-left script (Arabic, Hebrew) are set in the text face wherever Comic letters a part: the lettering
 // face has none of their letters, and with it first in the family list an engine draws them as its missing-glyph boxes
 // (the docs' Stint in Arabic showed its page title and its buttons as solid boxes). Latin words keep the lettering.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 

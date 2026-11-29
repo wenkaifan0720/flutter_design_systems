@@ -2,7 +2,6 @@
 /// own specimens: every component the package exports is live on at least one of them, and every one responds.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:comic_ui/comic_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -208,6 +207,7 @@ final List<LivePage> livePages = [
       kitSection('The side nav', children: [kitSpecimenSideNav()]),
       kitSection('The rail', children: [kitSpecimenRail()]),
       kitSection('Tabs', children: [kitSpecimenTabs()]),
+      kitSection('A pane that changes', children: [_pane()]),
       kitSection('Breadcrumbs', children: [kitSpecimenBreadcrumbs()]),
       kitSection('Pagination', children: [kitSpecimenPagination()]),
       kitSection('A menu bar', children: [kitSpecimenMenuBar()]),
@@ -798,6 +798,37 @@ Widget _masthead() => kitState<int>(
     child: ComicAppBar(title: kitTabs(context)[active].label),
   ),
 );
+
+/// Tabs over a pane: the chosen tab's panel wipes in over the one before it, as a page turns.
+Widget _pane() => kitState<int>(0, (context, chosen, change) {
+  final tabs = [
+    kitSay(context, 'All'),
+    kitSay(context, 'Saved'),
+    kitSay(context, 'Read'),
+  ];
+  return ComicColumn(
+    gap: 12,
+    children: [
+      ComicTabBar(tabs: tabs, selectedIndex: chosen, onTap: change),
+      ComicPanelSwitcher(
+        child: ComicPanel(
+          key: ValueKey(chosen),
+          caption: tabs[chosen],
+          child: Text(
+            kitSay(context, _paneWords[chosen]),
+            style: ComicTheme.of(context).type.body,
+          ),
+        ),
+      ),
+    ],
+  );
+});
+
+const _paneWords = [
+  'Every issue on the shelf.',
+  'The issues you kept for later.',
+  'The issues you have finished.',
+];
 
 /// A theme that eases: the same panel moves between day and night over the motion's state duration.
 Widget _easing() => kitState<bool>(

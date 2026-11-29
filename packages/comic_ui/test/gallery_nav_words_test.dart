@@ -2,7 +2,6 @@
 // holds a word longer than its row. At 300% text "Overview" broke mid-word ("Overvie / w").
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show JSONMethodCodec, MethodCall;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 

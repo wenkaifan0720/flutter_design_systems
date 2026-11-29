@@ -1,6 +1,5 @@
 // The star is `ComicListTile` under a compact `ComicSplash`: what's waiting on someone, then a day in `ComicTimedRow`s. Copy it
 // for a day, an inbox of asks, a list of things to confirm.
-import 'package:material_ui/material_ui.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

@@ -2,7 +2,6 @@
 // their left-to-right twins stand, reflected across the screen, at the same height and size. The words themselves
 // still read in their own direction; only their places mirror.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 

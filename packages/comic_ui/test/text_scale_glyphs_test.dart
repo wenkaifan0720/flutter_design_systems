@@ -1,6 +1,5 @@
 // At twice the text size a tag's glyph, a chip's and a segment's grow with their words, and a monogram's head grows
 // with the name beside it (to twice at most).
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 

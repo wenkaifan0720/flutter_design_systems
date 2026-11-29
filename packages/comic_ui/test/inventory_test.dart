@@ -1,6 +1,5 @@
 // The shared inventory: every row is answered, by the class an app of another look would name, and each specimen paints.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:comic_ui/comic_host.dart';

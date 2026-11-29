@@ -3,7 +3,6 @@
 // built, and reset() writes it back and takes the error away; Material's own TextFormField does the same. Words typed
 // since go, even across a rebuild. reset() and then clearing the controller empties the field, as the README's
 // "clear the form after a save" snippet does.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:material_ui/material_ui.dart'

@@ -1,6 +1,5 @@
 // The Foundations page's print runs: six across on a desk, each its run's panel on its gutter, so the strip reads as
 // the six side by side; two across on a phone.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 

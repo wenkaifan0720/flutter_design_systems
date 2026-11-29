@@ -1,7 +1,6 @@
 // The state matrix: one row per part an app can press, disable or mark wrong. A builder returning null leaves that state's
 // cell blank; the reason is in the pack's DECISIONS.md. `press` is false for a part with no pressed look of its own (a
 // field takes the caret, a slider takes the thumb).
-import 'package:flutter/widgets.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 /// Which states one cell of the matrix shows.

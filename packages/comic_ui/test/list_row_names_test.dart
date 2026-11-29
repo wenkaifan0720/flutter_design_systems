@@ -1,6 +1,5 @@
 // A list row's name, as a screen reader hears it: its title, its meta and its status tag, never its monogram; a control
 // at its end keeps a node of its own; the rule over a row reaches its action's column.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 

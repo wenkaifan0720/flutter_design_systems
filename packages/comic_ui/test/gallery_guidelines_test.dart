@@ -6,7 +6,6 @@
 // Shantell Sans's thin strokes at 11 to 13 px are only ever anti-aliased; it flags small words whose ink passes. Where it flags
 // a page, the words are read again with their own ink (`inkedContrastFailures`), and only that reading fails the test.
 // Every page is read the second way too, so no word escapes either reading.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 

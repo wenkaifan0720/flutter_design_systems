@@ -1,7 +1,6 @@
 // A breadcrumb trail that wraps on a phone starts every run on the trail's keyline, in either direction: a step after
 // the first leads with its separator, so a wrapped run starts with the chevron where the first step's words start, and
 // no run ends on a chevron.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 

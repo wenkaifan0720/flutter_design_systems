@@ -1,7 +1,6 @@
 // A menu bar's item marked isDestructiveAction (Delete) sets its words in
 // the danger tone, as Comic's other menus set a destructive row's; the rest
 // keep the text ink.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 

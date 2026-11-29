@@ -1,7 +1,6 @@
 // The six ordinary screens in the example, with real open routes and menus.
 import 'dart:io';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 

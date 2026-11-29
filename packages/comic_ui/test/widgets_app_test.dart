@@ -2,7 +2,6 @@
 // its parts takes typing and a tick, opens a dialog that Escape closes, by day and by night, with nothing thrown and no
 // localizations of the app's own.
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 

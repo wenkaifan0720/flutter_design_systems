@@ -149,6 +149,7 @@ const _flows = <String, String>{
       'a row of stars, each in its own target, standing at the start',
   'ComicTier': 'its panels share a row the width it is given',
   'ComicPanelStack': 'panels in a column, sharing the height',
+  'ComicPanelSwitcher': 'the pane it holds, at that pane\'s size; while it wipes, the pane before stands under it',
   'ComicBalloon': 'hugs its words up to the width; fill: takes it. The path is drawn to its size',
   'ComicThought': 'hugs its words; the cloud paints to its size',
   'ComicBenDay': 'paints to its size',

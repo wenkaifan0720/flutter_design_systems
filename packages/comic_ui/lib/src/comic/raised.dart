@@ -1706,7 +1706,7 @@ class _RenderSaidOnce extends RenderMergeSemantics {
 /// ([ComicTooltipFace]), under the child, centred on it.
 ///
 /// It shows when a pointer rests on the child for [waitDuration], at once when the keyboard's focus reaches it
-/// (ui_core's [RawTooltipFocusFix]), and after a long press. The pointer may move onto the balloon and it stays; Escape
+/// (ui_core's [RawTooltipFocusTrigger]), and after a long press. The pointer may move onto the balloon and it stays; Escape
 /// hides it; one shows at a time. [RawTooltipPlacement] sets it below the child, or above where too little room is
 /// left below. A screen reader hears [message] as the child's tooltip, once: where the message says the child's own
 /// label again (a Back key's "Back"), it is heard once, not "Back, Back".
@@ -1786,7 +1786,7 @@ class ComicTooltip extends StatelessWidget {
               ),
             ),
           ),
-          child: RawTooltipFocusFix(child: child),
+          child: RawTooltipFocusTrigger(child: child),
         ),
       ),
     );

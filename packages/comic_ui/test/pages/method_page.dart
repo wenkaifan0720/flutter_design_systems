@@ -1,7 +1,6 @@
 // One thing, whole, step by step. The star is `ComicStepPanel` in tiers: numbered panels with a drawn object and a sound effect, one of
 // them `long` where the wait is. A compact `ComicSplash` opens it and `ComicFigures` give the times. Copy it for a how-to, a recipe, a
 // setup, any detail page that has an order to it.
-import 'package:material_ui/material_ui.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

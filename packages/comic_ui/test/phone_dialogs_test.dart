@@ -2,7 +2,6 @@
 // top; and the date picker's month fits the dialog, all seven days across, Sunday whole.
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 

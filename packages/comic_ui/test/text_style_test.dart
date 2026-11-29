@@ -2,7 +2,6 @@
 // is built under a bare WidgetsApp whose root text style IS that fallback, with only Comic's theme installed in its
 // builder. Then every press on the page is pressed once, so each menu, dialog, sheet, picker, toast and tooltip it
 // opens is drawn in an Overlay or a new route, and every paragraph and edited line on screen must carry a Comic face.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';

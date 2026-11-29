@@ -5,7 +5,6 @@ import 'package:comic_ui/comic_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 // The example exports live specimens only from its own app.
 // ignore_for_file: avoid_relative_lib_imports

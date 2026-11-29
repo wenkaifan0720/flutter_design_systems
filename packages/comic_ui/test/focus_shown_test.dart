@@ -1,7 +1,6 @@
 // A part of Comic's own on a FocusableActionDetector shows its focus as a browser's :focus-visible does: after a key,
 // not after a press of a mouse, which on the web focuses what it clicks (the slider's knob, the page dots).
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';

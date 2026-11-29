@@ -14,6 +14,7 @@ import 'theme.dart';
 import 'localizations.dart';
 import 'press.dart';
 import 'internal/cap_label.dart';
+import 'internal/field_label.dart';
 import 'internal/lettering.dart' show comicDisplayFor, comicMarkedLeading;
 import 'knobs.dart' show ComicSpace;
 
@@ -652,7 +653,7 @@ class ComicRating extends StatelessWidget {
   /// Creates a rating input.
   const ComicRating({
     super.key,
-    required this.semanticLabel,
+    this.semanticLabel = '',
     required this.value,
     this.of = 5,
     this.onChanged,
@@ -660,7 +661,9 @@ class ComicRating extends StatelessWidget {
     this.clearable = true,
   }) : assert(value >= 0 && value <= of);
 
-  /// The question, as a screen reader names the group.
+  /// The question, as a screen reader names the group; empty, it gives none
+  /// of its own. Inside a labelled `ComicFormField` leave it out: the field's
+  /// label is its name, and the same words given here are heard once.
   final String semanticLabel;
 
   /// Stars chosen, from 0 (none) to [of].
@@ -687,7 +690,10 @@ class ComicRating extends StatelessWidget {
     // first inks on the column's keyline as the read-only stars do; the stars sit a floor apart. The marks of a press
     // (the dots under the pointer, the chosen disc) fill the star's own round face, which pops under the keyboard.
     return Semantics(
-      label: semanticLabel,
+      label: ComicFieldLabel.unsaid(
+        context,
+        semanticLabel.isEmpty ? null : semanticLabel,
+      ),
       value: words.rating(value, of),
       container: true,
       explicitChildNodes: true,
@@ -719,7 +725,7 @@ class ComicRating extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: ''))
       ..add(IntProperty('value', value))
       ..add(IntProperty('of', of, defaultValue: 5))
       ..add(ObjectFlagProperty<ValueChanged<int>>.has('onChanged', onChanged))

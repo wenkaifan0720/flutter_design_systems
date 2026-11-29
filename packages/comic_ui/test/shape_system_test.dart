@@ -152,6 +152,7 @@ Widget _extras(ComicThemeData theme) => MaterialApp(
               builder: (_, _) => const SizedBox(),
             ),
             const ComicToneMark(ComicTone.success),
+            const ComicPanelSwitcher(child: Text('A pane')),
             SizedBox(
               height: 200,
               child: ComicTextContextMenu(

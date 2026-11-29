@@ -9,7 +9,6 @@ import 'package:comic_ui/src/comic/raised.dart'
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _root = Key('root');

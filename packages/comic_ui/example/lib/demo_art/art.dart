@@ -4,8 +4,6 @@ import 'package:flutter/foundation.dart';
 
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart';
-
 import 'art_data.dart';
 
 import 'package:comic_ui/comic_parts.dart';

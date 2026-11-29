@@ -1,7 +1,6 @@
 // A row's swipe commands hold their words in from the plate's sides, as every face does (ui_core_test's
 // DesignFaceInsetCheck): "Archive" and "Delete" at a phone's width, by day and by night, left to right and right to
 // left, and at twice the text size.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:comic_ui/comic_ui.dart';

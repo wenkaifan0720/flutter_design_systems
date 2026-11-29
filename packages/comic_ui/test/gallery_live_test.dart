@@ -1,6 +1,5 @@
 // Exercise the actual specimen builders shipped in the example, not replicas.
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 

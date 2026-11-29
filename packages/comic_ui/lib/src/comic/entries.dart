@@ -671,7 +671,7 @@ class ComicRadio<T> {
 
 /// A group of exclusive choices, drawn as small inked caption boxes.
 ///
-/// The group is Flutter's [RadioGroup], each option a `RawRadio`, with ui_core's [RadioGroupKeyboardFix] round them:
+/// The group is Flutter's [RadioGroup], each option a `RawRadio`, with ui_core's [RawRadioGroupTraversal] round them:
 /// Tab stops once, on the chosen option (on the first that can be chosen while none is, or while the chosen one is
 /// turned off), and the arrows move and choose, Left and Right swapped right to left. A screen reader hears a radio
 /// group named [labelText], each option a radio.
@@ -785,7 +785,7 @@ class _ComicRadioGroupState<T> extends State<ComicRadioGroup<T>> {
       groupValue: widget.groupValue,
       // RadioGroup takes no null: a group that takes no choice gives a no-op and turns each option off.
       onChanged: _choose,
-      child: RadioGroupKeyboardFix<T>(
+      child: RawRadioGroupTraversal<T>(
         child: Semantics(
           label: widget.labelText,
           // Under the group, where each option finds it.

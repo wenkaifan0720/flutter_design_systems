@@ -1,7 +1,6 @@
 // Money and counts, drawn. The star is `ComicFlow`: ribbons true to their amounts into one burst. A `ComicClaim` on your dots says where
 // you stand first, `ComicShares` splits a total, `ComicUnits` counts by month and `ComicBarList` ranks. Copy it for a dashboard, a budget
 // or any page whose data is who owes, who did and how much.
-import 'package:material_ui/material_ui.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

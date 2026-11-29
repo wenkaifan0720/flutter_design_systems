@@ -271,7 +271,7 @@ class _ComicSliderState extends State<ComicSlider> {
                   : _dragging
                   ? SystemMouseCursors.grabbing
                   : SystemMouseCursors.grab,
-              onFocusChange: _focusShown.focused,
+              onFocusChange: _focusShown.onFocusChange,
               onShowHoverHighlight: (value) => setState(() => _hovered = value),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -440,12 +440,27 @@ class _SliderInk extends CustomPainter {
     // Under the keyboard the thumb pops off the rail, as every part does: it lifts up and to the start off a hard
     // print of itself, down and to the end.
     final end = rtl ? -1.0 : 1.0;
-    final knob = focused
+    var knob = focused
         ? rest.shift(Offset(-end * _focusLift, -_focusLift))
         : rest;
-    if (focused) {
+    var print = focused
+        ? rest.shift(Offset(end * focus.width, focus.width))
+        : null;
+    // At either end of the track the thumb keeps within the slider's edges, as the rail does: the knob with its ink,
+    // and under the keyboard its lift and its print, stand in by what would pass the edge. Along the track it stands
+    // on its value.
+    final from = math.min(knob.left - _knobInk / 2, print?.left ?? knob.left);
+    final to = math.max(knob.right + _knobInk / 2, print?.right ?? knob.right);
+    final inward = from < 0
+        ? -from
+        : to > size.width
+        ? size.width - to
+        : 0.0;
+    knob = knob.shift(Offset(inward, 0));
+    print = print?.shift(Offset(inward, 0));
+    if (print != null) {
       canvas.drawPath(
-        thumb.getOuterPath(rest.shift(Offset(end * focus.width, focus.width))),
+        thumb.getOuterPath(print),
         paint
           ..style = PaintingStyle.fill
           ..color = colors.nightLine,
@@ -462,7 +477,7 @@ class _SliderInk extends CustomPainter {
       knobPath,
       paint
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.5
+        ..strokeWidth = _knobInk
         ..color = colors.nightLine,
     );
   }
@@ -484,3 +499,6 @@ class _SliderInk extends CustomPainter {
 }
 
 const double _focusLift = 2;
+
+// The knob's inked outline, drawn on its edge.
+const double _knobInk = 2.5;

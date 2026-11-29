@@ -5,8 +5,6 @@
 /// ```dart
 /// import 'package:comic_ui/comic_parts.dart';
 /// ```
-///
-/// Outside semver: this library may change in any version, a patch included; the CHANGELOG says how to move.
 library;
 
 export 'package:ui_core/ui_core.dart';
@@ -28,7 +26,6 @@ export 'src/comic/internal/key_focus.dart';
 export 'src/comic/internal/lamp_line.dart';
 export 'src/comic/internal/lettered.dart';
 export 'src/comic/internal/lettering.dart';
-export 'src/comic/internal/lettering_reach.dart';
 export 'src/comic/internal/list_open.dart';
 export 'src/comic/internal/menu_open.dart';
 export 'src/comic/internal/menu_rows.dart';

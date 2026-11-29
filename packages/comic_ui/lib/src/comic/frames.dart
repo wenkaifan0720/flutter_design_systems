@@ -24,7 +24,8 @@ enum ComicSpeaker {
   /// The narrator's caption fill (`ComicColors.caption`).
   narrator,
 
-  /// A full-ink label: the contour's ink by day, a lit control by night.
+  /// A full-ink label: the contour's ink, lettered in paper, by day and by
+  /// night (a lit control by night read as plain paper).
   fact,
 
   /// Yours: the act's fill (`ComicColors.primary`).
@@ -41,8 +42,7 @@ enum ComicSpeaker {
 (Color, Color) comicToneInks(ComicSpeaker tone, ComicColors c) =>
     switch (tone) {
       ComicSpeaker.narrator => (c.caption, c.onCaption),
-      ComicSpeaker.fact =>
-        c.dark ? (c.control, c.onPaper) : (c.outline, c.paper),
+      ComicSpeaker.fact => (c.outline, c.paper),
       ComicSpeaker.currentUser => (c.primary, c.onPrimary),
       ComicSpeaker.group => (c.shade, c.onShade),
       ComicSpeaker.plain => (c.paper, c.onPaper),
