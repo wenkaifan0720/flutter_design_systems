@@ -127,6 +127,7 @@ class _EditorState extends State<_Editor> {
                     },
                   ),
                   LacquerDatePicker(
+                    currentDate: studyToday,
                     labelText: w.due,
                     value: t.due,
                     firstDate: DateTime(2020),

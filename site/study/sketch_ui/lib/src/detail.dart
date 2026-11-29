@@ -123,6 +123,7 @@ class _EditorState extends State<_Editor> {
                     },
                   ),
                   SketchDatePicker(
+                    currentDate: studyToday,
                     labelText: w.due,
                     value: t.due,
                     firstDate: DateTime(2020),
@@ -167,37 +168,53 @@ class _EditorState extends State<_Editor> {
                   ),
                   labelled(
                     w.labels,
-                    // Under large text on a phone a chip's words can outgrow
-                    // the page, as Sketch's chip keeps its words on one line:
-                    // there the labels stand as ticked rows, each row the
-                    // target.
-                    MediaQuery.sizeOf(context).width < _tabletWidth &&
-                            MediaQuery.textScalerOf(context).scale(16) > 24
-                        ? SketchListGroup(
-                            children: [
-                              for (final l in Label.values)
-                                _CheckRow(
-                                  title: w.labelName(l),
-                                  value: t.labels.contains(l),
-                                  onChanged: (_) => d.toggle(l),
+                    // Sketch's chip keeps its words on one line, so a label
+                    // wider than the page (Arabic under large text) would run
+                    // past it: when the widest chip can't stand in the line,
+                    // the labels stand as ticked rows, each row the target.
+                    LayoutBuilder(
+                      builder: (context, box) {
+                        final widest = Label.values
+                            .map(
+                              (l) => textWidth(
+                                context,
+                                w.labelName(l),
+                                SketchTheme.of(context).textTheme.label,
+                              ),
+                            )
+                            .fold(0.0, (a, b) => a > b ? a : b);
+                        // The tick, its gap, the sides and the pencil's slack.
+                        final fits =
+                            widest + 16 + 6 + 2 * SketchSpacing.medium + 8 <=
+                            box.maxWidth;
+                        return fits
+                            ? Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: RawChipGroup(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: [
+                                    for (final l in Label.values)
+                                      SketchChip(
+                                        label: w.labelName(l),
+                                        selected: t.labels.contains(l),
+                                        onSelected: (_) => d.toggle(l),
+                                      ),
+                                  ],
                                 ),
-                            ],
-                          )
-                        : Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: RawChipGroup(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                for (final l in Label.values)
-                                  SketchChip(
-                                    label: w.labelName(l),
-                                    selected: t.labels.contains(l),
-                                    onSelected: (_) => d.toggle(l),
-                                  ),
-                              ],
-                            ),
-                          ),
+                              )
+                            : SketchListGroup(
+                                children: [
+                                  for (final l in Label.values)
+                                    _CheckRow(
+                                      title: w.labelName(l),
+                                      value: t.labels.contains(l),
+                                      onChanged: (_) => d.toggle(l),
+                                    ),
+                                ],
+                              );
+                      },
+                    ),
                   ),
                   SketchListGroup(
                     children: [

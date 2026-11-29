@@ -113,7 +113,15 @@ extension _TimeAndSettings on _WorkspaceState {
                   title: w.text(e.note),
                   subtitle:
                       '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
-                  value: w.duration(e.end - e.start),
+                  // The duration in the reading face's figures: the look's
+                  // figure face is its 38 display numerals.
+                  trailing: Text(
+                    w.duration(e.end - e.start),
+                    style: type.body.copyWith(
+                      color: colors.ink,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
                 ),
             ]),
       ],
@@ -424,6 +432,7 @@ class _EntrySheetState extends State<_EntrySheet> {
         spacing: LacquerSpacing.regular,
         children: [
           LacquerDatePicker(
+            currentDate: studyToday,
             labelText: w.date,
             value: d.date,
             firstDate: DateTime(2020),

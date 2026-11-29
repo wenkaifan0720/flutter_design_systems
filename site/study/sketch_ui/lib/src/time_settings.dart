@@ -427,6 +427,7 @@ class _EntrySheetState extends State<_EntrySheet> {
         spacing: SketchSpacing.regular,
         children: [
           SketchDatePicker(
+            currentDate: studyToday,
             labelText: w.date,
             value: d.date,
             firstDate: DateTime(2020),

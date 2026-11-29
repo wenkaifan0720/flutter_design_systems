@@ -129,12 +129,13 @@ class _Workspace extends StatefulWidget {
 }
 
 /// Lacquer's six palettes, its own (laque noire) first, for a host's palette
-/// menu. Each swatch is the palette's lacquer by night.
+/// menu. Each swatch is the palette's ground by night, the lacquer it is
+/// named for: every palette chooses in red, so its ground tells it apart.
 final _palettes = [
   for (final palette in LacquerThemeData.palettes)
     StintPalette(
       palette.id,
-      LacquerThemeData.preset(palette.id, Brightness.dark).colors.lacquer,
+      LacquerThemeData.preset(palette.id, Brightness.dark).colors.ground,
       label: palette.label,
     ),
 ];
