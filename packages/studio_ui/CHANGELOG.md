@@ -1,3 +1,15 @@
+## 0.9.0
+
+- Needs ui_core 0.9.0, the API ui_core keeps for 1.0. studio_ui's libraries pass ui_core's on, so its renames reach an app through them: see Moving from 0.8.0.
+- **The main library carries Flutter's widgets.** `package:studio_ui/studio_ui.dart` exports `package:flutter/widgets.dart`, as material_ui and cupertino_ui do: one import draws an app, and an import of the widgets beside it is unnecessary.
+- **`studio_host.dart` and `studio_parts.dart` follow semantic versioning** with the main library, as ui_core 0.9.0's `host.dart` and `inventory.dart` do: a patch or a minor no longer moves a name in them.
+
+### Moving from 0.8.0
+
+1. Raise the constraint to `studio_ui: ^0.9.0` and run `dart fix --apply`. In a file that imports `studio_ui.dart`, `studio_host.dart` or `studio_parts.dart` it makes ui_core 0.9.0's renames: `RadioGroupKeyboardFix` is `RawRadioGroupTraversal`, `RawTooltipFocusFix` is `RawTooltipFocusTrigger`, `TapTargetPadding` is `RawTapTargetPadding`, `RoutePresentation` and `RoutePresentationScope` are `RawRoutePresentation` and `RawRoutePresentationScope`, `RawForm(onSubmit:)` is `onSubmitted` and `RawFocusShown.focused` is `onFocusChange`. `StudioForm` keeps its `onSubmit`.
+2. By hand, where `dart analyze` points: the builder edits and the others ui_core's CHANGELOG lists under "Moving from 0.8" (a split button's `buttonBuilder` and a scroll area's `frameBuilder` take details and states, `setExpanded`, `RawChartTable`'s `xHeader`, `DisplayFormat`, `RawCalendarController.hovered` and `RawOtpField(semanticLabel: null)`).
+3. Remove an `import 'package:flutter/widgets.dart';` that stands beside `studio_ui.dart`, and a `material_ui.dart` import in a file that uses nothing of Material's own: the analyzer calls them unnecessary now.
+
 ## 0.8.0
 
 - Requires ui_core 0.8.8: a press on a `StudioRangeFader`'s track takes the keyboard's focus on the cap it moves, so the arrows after it move that cap (they moved the control focused before it); a sheet covers a page's foot and stands on the navigation bar only; a date field's calendar on a desk opens below the field where it fits; a toast without an action leaves after its time under a screen reader.

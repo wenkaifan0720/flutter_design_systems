@@ -2,7 +2,6 @@
 // standing past its row or its column, as ui_core_test's
 // DesignOverflowCheck reads them.
 // ignore_for_file: avoid_relative_lib_imports
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';

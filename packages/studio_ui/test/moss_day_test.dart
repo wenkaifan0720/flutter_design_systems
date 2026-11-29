@@ -4,7 +4,6 @@
 // top stays under white, proud of the panel, and nothing else moves.
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 

@@ -3,7 +3,6 @@
 /// every part's page.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 import 'data.dart';

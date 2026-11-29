@@ -194,7 +194,7 @@ class StudioHoverCard extends StatelessWidget {
 /// it stays; Escape hides it; one shows at a time. A screen reader hears
 /// [message] as the thing's tooltip.
 ///
-/// Built on Flutter's RawTooltip, with ui_core's RawTooltipFocusFix (it
+/// Built on Flutter's RawTooltip, with ui_core's RawTooltipFocusTrigger (it
 /// shows on the keyboard's focus) and RawTooltipPlacement (above the thing,
 /// below where there is no room); Studio paints the readout, fading it in
 /// and out with the tooltip.
@@ -287,7 +287,7 @@ class StudioTooltip extends StatelessWidget {
               ),
             ),
           ),
-          child: RawTooltipFocusFix(child: child),
+          child: RawTooltipFocusTrigger(child: child),
         ),
       ),
     );

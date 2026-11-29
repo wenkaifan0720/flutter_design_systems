@@ -2,7 +2,6 @@
 // bar's metal), as a Scaffold keeps a snackbar above its persistent footer
 // buttons: on a phone "Changes saved" stood over the page's Save.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 

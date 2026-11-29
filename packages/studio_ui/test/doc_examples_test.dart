@@ -1,5 +1,4 @@
 // lib/ui/my_card.dart, copied from package:studio_ui/src/studio/... and renamed.
-import 'package:flutter/widgets.dart';
 import 'package:studio_ui/studio_parts.dart';
 
 import 'package:material_ui/material_ui.dart'

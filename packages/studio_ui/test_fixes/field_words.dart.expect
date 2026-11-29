@@ -1,6 +1,5 @@
 // The names studio_ui 0.3.0 renames: field_words.dart calls them as before `dart fix --apply`,
 // field_words.dart.expect as after.
-import 'package:flutter/widgets.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 void calls(BuildContext context) {

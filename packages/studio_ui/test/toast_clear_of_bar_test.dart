@@ -4,7 +4,6 @@
 // screen covers the bar, and the toast stands over the foot until it goes.
 import 'dart:async' show unawaited;
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 

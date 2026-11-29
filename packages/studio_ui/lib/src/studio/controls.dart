@@ -360,7 +360,7 @@ class _StudioFaderState extends State<StudioFader> {
             ? SystemMouseCursors.click
             : SystemMouseCursors.basic,
         onShowHoverHighlight: (v) => setState(() => _hovered = v),
-        onFocusChange: _focusShown.focused,
+        onFocusChange: _focusShown.onFocusChange,
         shortcuts: _stepKeys(rtl, widget.axis),
         actions: {
           _StepIntent: CallbackAction<_StepIntent>(
@@ -688,7 +688,7 @@ class _StudioKnobState extends State<StudioKnob>
         mouseCursor: enabled
             ? SystemMouseCursors.resizeUpDown
             : SystemMouseCursors.basic,
-        onFocusChange: _focusShown.focused,
+        onFocusChange: _focusShown.onFocusChange,
         shortcuts: _stepKeys(rtl, Axis.vertical),
         actions: {
           _StepIntent: CallbackAction<_StepIntent>(

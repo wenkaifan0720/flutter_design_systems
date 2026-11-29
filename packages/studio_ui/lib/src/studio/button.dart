@@ -159,7 +159,7 @@ class StudioButton extends StatelessWidget {
             child: Text(label),
           ),
         );
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: ConstrainedBox(
             constraints: BoxConstraints(
               minWidth: minimum.width,
@@ -399,7 +399,7 @@ class StudioIconButton extends StatelessWidget {
               ),
         );
         final side = layered.minimumSize?.height ?? theme.controlHeight;
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: SizedBox.square(
             dimension: side,
             child: AnimatedStudioSurface(
@@ -516,7 +516,7 @@ class StudioTransportKey extends StatelessWidget {
           // lights its rim as well.
           rim: studioLitFocus(c, states, lit: lit),
         );
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: SizedBox.square(
             dimension: size,
             child: AnimatedStudioSurface(

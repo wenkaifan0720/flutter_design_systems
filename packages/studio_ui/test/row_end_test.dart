@@ -4,7 +4,6 @@
 // rather than pushing the title out. An avatar of the title's own name stays
 // out of the row's name.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';

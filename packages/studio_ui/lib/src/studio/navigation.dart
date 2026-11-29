@@ -97,7 +97,7 @@ class StudioAppBar extends StatelessWidget {
   });
 
   /// The way out the route implies, for [leading]: a back key on a pushed
-  /// page, a close key in a sheet ([RoutePresentation.sheet]), nothing at a
+  /// page, a close key in a sheet ([RawRoutePresentation.sheet]), nothing at a
   /// root. Either pops the route. [key] goes on the key, for a test or a
   /// walk to find it by.
   ///
@@ -107,15 +107,15 @@ class StudioAppBar extends StatelessWidget {
   static Widget? autoLeading(BuildContext context, {Key? key}) {
     final words = RawWidgetsLocalizations.of(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    return switch (RoutePresentation.of(context)) {
-      RoutePresentation.root => null,
-      RoutePresentation.pushed => StudioIconButton(
+    return switch (RawRoutePresentation.of(context)) {
+      RawRoutePresentation.root => null,
+      RawRoutePresentation.pushed => StudioIconButton(
         key: key,
         icon: Icon(rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft),
         tooltip: words.backButtonTooltip,
         onPressed: () => Navigator.maybePop(context),
       ),
-      RoutePresentation.sheet => StudioIconButton(
+      RawRoutePresentation.sheet => StudioIconButton(
         key: key,
         icon: const Icon(LucideIcons.x),
         tooltip: words.closeButtonLabel,
@@ -1076,7 +1076,7 @@ class _StudioTabBarState extends State<StudioTabBar>
                       ? c.legend
                       : layered.foreground ?? c.legendMuted;
                 }
-                return TapTargetPadding(
+                return RawTapTargetPadding(
                   child: SizedBox(
                     height: height,
                     child: Padding(

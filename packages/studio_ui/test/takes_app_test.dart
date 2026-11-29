@@ -1,9 +1,8 @@
 // The example, Takes, as an adopter would use it, at a phone's width, a
-// rail's and a desktop's: an episode opens over the list while the three
-// places stay in reach of a screen reader, the form checks its fields before
-// it saves, deleting asks first, and settings change the appearance and the
-// palette, each palette's colours beside its name.
-import 'package:flutter/widgets.dart';
+// rail's and a desktop's: an episode opens over the list (beside it on a wide
+// window) while the three places stay in reach of a screen reader, the form
+// checks its fields before it saves, deleting asks first, and settings change
+// the appearance and the palette, each palette's colours beside its name.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
@@ -34,6 +33,12 @@ Finder _button(String tooltip) => find.byWidgetPredicate(
   (w) => w is StudioIconButton && w.tooltip == tooltip,
 );
 
+// Whether an episode stands open beside the list, as on a wide window.
+bool _beside() => find
+    .byWidgetPredicate((w) => w is EpisodeForm && w.beside)
+    .evaluate()
+    .isNotEmpty;
+
 /// A place by what a screen reader hears.
 Finder _place(String label) =>
     find.bySemanticsLabel(RegExp('^$label(\n.*)?Tab \\d of 3', dotAll: true));
@@ -59,7 +64,11 @@ void main() {
             .check(tester.element(find.byType(EpisodesPage).first))
             .verify();
         await _tap(tester, find.text('The quiet booth'));
-        expect(find.byType(EpisodePage), findsOneWidget);
+        // A wide window opens it beside the list; narrower ones push its page.
+        expect(
+          find.byType(EpisodePage),
+          _beside() ? findsNothing : findsOneWidget,
+        );
         expect(find.text('Roomtone'), findsWidgets);
         if (width < 600) {
           // On a phone the key bank steps away for a pushed page, and back
@@ -90,8 +99,11 @@ void main() {
       const DesignControlNodesCheck(look: _look).check(form).verify();
       await tester.enterText(find.byType(EditableText).at(0), 'Room 4');
       await tester.enterText(find.byType(EditableText).at(1), 'Roomtone');
-      await _tap(tester, find.text('Save'));
-      expect(find.byType(EpisodeForm), findsNothing);
+      await _tap(tester, find.text('Save').first);
+      expect(
+        find.byWidgetPredicate((w) => w is EpisodeForm && !w.beside),
+        findsNothing,
+      );
       expect(find.text('Room 4'), findsOneWidget);
       expect(find.text('Saved "Room 4"'), findsOneWidget);
       await _toastsDone(tester);
@@ -99,12 +111,16 @@ void main() {
 
     testWidgets('deleting an episode asks first $at', (tester) async {
       await _app(tester, width);
+      // A wide window opens the episode beside the list, its Delete in the
+      // episode's bar; narrower ones push its page.
+      final beside = _beside();
       await _tap(tester, find.text('Tape, again'));
-      await _tap(tester, find.text('Delete'));
+      Finder delete() => beside ? _button('Delete') : find.text('Delete');
+      await _tap(tester, delete());
       expect(find.text('Delete "Tape, again"?'), findsOneWidget);
       await _tap(tester, find.text('Keep'));
-      expect(find.byType(EpisodePage), findsOneWidget);
-      await _tap(tester, find.text('Delete'));
+      expect(find.byType(EpisodePage), beside ? findsNothing : findsOneWidget);
+      await _tap(tester, delete());
       await _tap(tester, find.text('Delete').last);
       expect(find.byType(EpisodePage), findsNothing);
       expect(find.text('Tape, again'), findsNothing);

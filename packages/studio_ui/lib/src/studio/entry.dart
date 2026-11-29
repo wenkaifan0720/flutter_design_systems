@@ -135,7 +135,7 @@ class _WindowKey extends StatelessWidget {
     return RawButton(
       onPressed: onPressed,
       semanticLabel: label,
-      builder: (context, states, _) => TapTargetPadding(
+      builder: (context, states, _) => RawTapTargetPadding(
         child: SizedBox.square(
           dimension: 28,
           child: AnimatedStudioSurface(

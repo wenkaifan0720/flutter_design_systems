@@ -696,7 +696,9 @@ class StudioSplitKey extends StatelessWidget {
           toggle,
         ],
       ),
-      buttonBuilder: (context, part, states, open) {
+      buttonBuilder: (context, details) {
+        final RawSplitButtonDetails(part: part, states: states, isOpen: open) =
+            details;
         final now = {
           ...states,
           if (open && part == RawSplitPart.toggle) WidgetState.pressed,
@@ -721,7 +723,7 @@ class StudioSplitKey extends StatelessWidget {
               );
         final ink = face.foreground ?? c.onKey;
         final glowing = lit && !now.contains(WidgetState.disabled);
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: SizedBox(
             height: height,
             width: part == RawSplitPart.toggle ? height * 0.8 : null,
@@ -868,7 +870,7 @@ class StudioLink extends StatelessWidget {
               decorationColor: disabled ? c.disabled : c.legendMuted,
             )
             .merge(layered.textStyle);
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: AnimatedStudioSurface(
             face: c.recessFace.copyWith(
               radius: theme.radiusSmall,

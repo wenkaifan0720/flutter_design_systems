@@ -7,8 +7,8 @@ void main() => runApp(
   MaterialApp(
     builder: (context, child) => StudioHost(child: child!),
     home: const StudioScreen(
-      topBar: StudioAppBar(title: 'Library'),
-      body: StudioDisplay(child: Text('Rooms that sound right, 38 min.')),
+      topBar: StudioAppBar(title: 'Episodes'),
+      body: StudioListGroup(children: [StudioListTile(title: 'Room tone')]),
     ),
   ),
 );

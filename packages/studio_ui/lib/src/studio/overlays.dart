@@ -358,7 +358,7 @@ class _AtTheFoot extends StatelessWidget {
 /// ui_core's RawBottomSheetRoute: a drag takes it down, focus moves in
 /// and back), 90% of the screen tall, or as tall as its content when
 /// [drawer]; with [fullScreen] it rises as a whole page of metal instead (a
-/// page route). Its screen reads [RoutePresentation.sheet]. A go_router
+/// page route). Its screen reads [RawRoutePresentation.sheet]. A go_router
 /// route's `pageBuilder` returns it with the route's `state.pageKey`.
 ///
 /// ```dart
@@ -399,8 +399,8 @@ class StudioSheetPage<T> extends Page<T> {
 
     Widget scoped(Widget child) => StudioTheme(
       data: theme,
-      child: RoutePresentationScope(
-        presentation: RoutePresentation.sheet,
+      child: RawRoutePresentationScope(
+        presentation: RawRoutePresentation.sheet,
         child: child,
       ),
     );

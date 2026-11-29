@@ -9,7 +9,6 @@
 // `density=comfortable|compact` that density. `?slow=8` runs every animation eight times slower; `?a11y=1` turns the
 // semantics on from the start.
 import 'package:flutter/scheduler.dart' show timeDilation;
-import 'package:flutter/widgets.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 import 'gallery_pages.dart';

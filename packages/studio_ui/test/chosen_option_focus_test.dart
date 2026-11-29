@@ -2,7 +2,6 @@
 // select's chosen option; a date picker's calendar, on the chosen day. No
 // frame shows the keys elsewhere before they move.
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 

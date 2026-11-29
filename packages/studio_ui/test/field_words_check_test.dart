@@ -3,7 +3,6 @@
 // as ui_core_test's DesignFieldWordsCheck reads them, a field round another
 // control (a select, a date picker, a form field) on the node that names it.
 import 'package:flutter/semantics.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';

@@ -2,7 +2,6 @@
 // body's end, not at the window's far corner: a form's page on its 600
 // measure, another page on the 1200 column. The strip of metal still spans
 // the window. Right to left the act stands at the column's other end.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

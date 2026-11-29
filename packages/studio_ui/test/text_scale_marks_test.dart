@@ -2,7 +2,6 @@
 // the words beside them do, up to the 40 px a row's avatar takes; a 40 px
 // avatar keeps its size. A tag's words grow; its lamp stays 6 px.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 

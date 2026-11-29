@@ -2,7 +2,6 @@
 // lights its legend and keeps its lamp, as a latched key does. An unlit lamp
 // on the one day that is both current and chosen read as off.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 

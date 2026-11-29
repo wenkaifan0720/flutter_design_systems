@@ -3,7 +3,6 @@
 // and a tag input's suggestions, a date picker's and a date range picker's
 // calendar, a menu and a popover, each opened from an anchor high, in the
 // middle and low on a 390 x 844 screen; and each dialog and sheet.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';

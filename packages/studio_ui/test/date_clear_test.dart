@@ -4,7 +4,6 @@
 // field the form must have (clearable: false). The span field the same. The key's word is ui_core's for emptying a field, in the
 // app's language, and it stands at the calendar's end in either direction.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 

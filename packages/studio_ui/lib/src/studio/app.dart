@@ -201,7 +201,8 @@ class StudioScreen extends StatelessWidget {
     final media = MediaQuery.of(context);
     final width = media.size.width;
     final margin = StudioSpacing.pageMargin(width);
-    final sheet = RoutePresentation.of(context) == RoutePresentation.sheet;
+    final sheet =
+        RawRoutePresentation.of(context) == RawRoutePresentation.sheet;
     final bar = topBar;
     final foot = footer;
     // What the page keeps clear: the status bar with no bar over it, the

@@ -3,7 +3,6 @@
 // 4.5:1 where an app lays them: on the chassis, by day and by night, in the
 // look's own light and in an app's.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';

@@ -110,7 +110,7 @@ class StudioBreadcrumb extends StatelessWidget {
                     style,
                     theme.breadcrumbStyle,
                   ], states);
-                  return TapTargetPadding(
+                  return RawTapTargetPadding(
                     child: AnimatedStudioSurface(
                       face: c.recessFace.copyWith(
                         radius: theme.radiusSmall,
@@ -432,7 +432,7 @@ class StudioPageDots extends StatelessWidget {
                     semanticSelected: i == index,
                     builder: (context, states, _) {
                       final c = StudioTheme.of(context).colors;
-                      return TapTargetPadding(
+                      return RawTapTargetPadding(
                         child: Container(
                           padding: const EdgeInsets.all(StudioSpacing.tight),
                           decoration: BoxDecoration(

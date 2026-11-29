@@ -2,8 +2,6 @@
 // under dark figures, by night dark glass under lit figures, the figures at
 // 4.5:1 or more on the glass's darker end and the dim figures at 3:1, for
 // Studio's own colours and for a brand's.
-import 'dart:ui';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 

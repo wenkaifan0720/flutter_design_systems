@@ -3,8 +3,6 @@
 /// preview frame and platform) and Studio's own part of it. An app that draws its screens from
 /// `package:studio_ui/studio_ui.dart` does not need this library; the look's own chrome, example and tests import it
 /// beside that one.
-///
-/// Outside semver: this library may change in any version, a patch included; the CHANGELOG says how to move.
 library;
 
 export 'package:ui_core/host.dart';

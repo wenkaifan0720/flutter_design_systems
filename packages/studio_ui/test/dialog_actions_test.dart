@@ -2,7 +2,6 @@
 // full width at one height, the main action first, when they do not; ui_core
 // reads them so too on phones from 320 to 390.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';

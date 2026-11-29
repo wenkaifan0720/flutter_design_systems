@@ -3,7 +3,6 @@
 // its words in the palette's lit legend on the readout's backlit glass, its
 // lamp on; a failure's words are red. Each reads at 4.5:1 on its glass.
 // Graphite has no hue: its lit tag is told by its lamp.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';

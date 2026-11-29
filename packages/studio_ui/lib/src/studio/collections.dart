@@ -460,14 +460,16 @@ class StudioScrollArea extends StatelessWidget {
       },
       // The frame is only its focus ring: the area lies on the glass it
       // scrolls in, and a face of its own would shade it.
-      frameBuilder: (context, focused, area) => AnimatedStudioSurface(
+      frameBuilder: (context, states, area) => AnimatedStudioSurface(
         face: StudioFace(
           fill: const Color(0x00000000),
           fillLow: const Color(0x00000000),
           depth: StudioDepth.level,
           presence: 0,
           radius: StudioTheme.of(context).radiusSmall,
-          focus: focused ? c.focusRing : c.focusRing.withValues(alpha: 0),
+          focus: states.contains(WidgetState.focused)
+              ? c.focusRing
+              : c.focusRing.withValues(alpha: 0),
         ),
         child: area,
       ),

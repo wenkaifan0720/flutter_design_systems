@@ -1957,7 +1957,7 @@ class StudioChip extends StatelessWidget {
             semanticSelected: selected,
             excludeSemantics: onDeleted == null,
             builder: (context, states, _) =>
-                TapTargetPadding(child: body(states)),
+                RawTapTargetPadding(child: body(states)),
           )
         : Semantics(
             label: label,
@@ -2183,7 +2183,7 @@ class _StudioRatingState extends State<StudioRating> {
       itemBuilder: (context, item) {
         // The same room for a dead lens as a live one: a rating that stops
         // taking a score keeps its place.
-        final cell = TapTargetPadding(
+        final cell = RawTapTargetPadding(
           child: Padding(
             padding: const EdgeInsets.all(StudioSpacing.hair),
             child: lens(item.index, item.states),

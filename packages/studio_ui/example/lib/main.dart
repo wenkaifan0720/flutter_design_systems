@@ -37,6 +37,7 @@ class Episode {
     this.status = Status.draft,
     this.recorded,
     this.explicit = false,
+    this.notes = '',
   });
 
   String title;
@@ -44,6 +45,7 @@ class Episode {
   Status status;
   DateTime? recorded;
   bool explicit;
+  String notes;
 }
 
 /// The episodes, and the app's appearance: what every page reads and changes.
@@ -54,6 +56,8 @@ class Library extends ChangeNotifier {
       show: 'Roomtone',
       status: Status.published,
       recorded: DateTime(2026, 10, 14),
+      notes:
+          'Keep the room hiss at the top. Send the cut to Ana for the intro.',
     ),
     Episode(
       title: 'The quiet booth',
@@ -69,7 +73,44 @@ class Library extends ChangeNotifier {
       recorded: DateTime(2026, 11, 3),
       explicit: true,
     ),
+    Episode(
+      title: 'Mics on the stairwell',
+      show: 'Field Notes',
+      status: Status.published,
+      recorded: DateTime(2026, 9, 2),
+    ),
+    Episode(title: 'A bell in the next street', show: 'Field Notes'),
+    Episode(
+      title: 'Splicing by hand',
+      show: 'Side B',
+      status: Status.published,
+      recorded: DateTime(2026, 8, 21),
+    ),
+    Episode(title: 'Low end, no room', show: 'Roomtone'),
+    Episode(
+      title: 'Night bus',
+      show: 'Field Notes',
+      status: Status.editing,
+      recorded: DateTime(2026, 11, 24),
+    ),
+    Episode(title: 'Second chair', show: 'Side B'),
+    Episode(
+      title: 'The long fade',
+      show: 'Side B',
+      status: Status.published,
+      recorded: DateTime(2026, 7, 9),
+    ),
+    Episode(title: 'Wind on the mic', show: 'Field Notes'),
+    Episode(title: 'Dead air', show: 'Roomtone'),
   ];
+
+  /// The episode open beside the list, where the window has room for both.
+  Episode? selected;
+
+  void select(Episode episode) {
+    selected = episode;
+    notifyListeners();
+  }
 
   /// The palette, one of [StudioThemeData.palettes]; an app would store its
   /// id and find it again in the list.
@@ -85,6 +126,7 @@ class Library extends ChangeNotifier {
 
   void delete(Episode episode) {
     episodes.remove(episode);
+    if (selected == episode) selected = null;
     notifyListeners();
   }
 
@@ -187,7 +229,47 @@ class EpisodesPage extends StatelessWidget {
         for (final episode in library.episodes)
           if (only == null || episode.status == only) episode,
       ];
-      return StudioScreen(
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          // Where there is room for both, the list keeps its column and the
+          // open episode's form stands beside it; on a phone a row pushes the
+          // episode's page.
+          final split =
+              episodes.isNotEmpty && constraints.maxWidth >= splitWidth;
+          final open = !split
+              ? null
+              : episodes.contains(library.selected)
+              ? library.selected!
+              : episodes.first;
+          final list = _list(context, episodes, open);
+          if (open == null) return list;
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(width: listWidth, child: list),
+              Expanded(
+                child: EpisodeForm(
+                  key: ObjectKey(open),
+                  library: library,
+                  episode: open,
+                  beside: true,
+                ),
+              ),
+            ],
+          );
+        },
+      );
+    },
+  );
+
+  /// The width from which the list and the open episode stand side by side.
+  static const double splitWidth = 720;
+
+  /// The list's column beside the open episode.
+  static const double listWidth = 440;
+
+  Widget _list(BuildContext context, List<Episode> episodes, Episode? open) =>
+      StudioScreen(
         maxWidth: pageMeasure,
         topBar: StudioAppBar(
           title: only?.label ?? 'Episodes',
@@ -219,19 +301,53 @@ class EpisodesPage extends StatelessWidget {
                         episode.status.label,
                         tone: episode.status.tone,
                       ),
-                      showChevron: true,
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (context) =>
-                              EpisodePage(library: library, episode: episode),
-                        ),
-                      ),
+                      selected: episode == open,
+                      showChevron: open == null,
+                      onTap: open != null
+                          ? () => library.select(episode)
+                          : () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (context) => EpisodePage(
+                                  library: library,
+                                  episode: episode,
+                                ),
+                              ),
+                            ),
                     ),
                 ],
               ),
       );
-    },
+}
+
+/// Asks first, then deletes [episode] and says so; [leave] pops the episode's own
+/// page after.
+Future<void> deleteEpisode(
+  BuildContext context,
+  Library library,
+  Episode episode, {
+  bool leave = false,
+}) async {
+  // The dialog pops with the answer: true to delete, false or null to keep.
+  final sure = await showStudioDialog<bool>(
+    context: context,
+    isAlert: true,
+    builder: (context) => StudioDialog(
+      title: 'Delete "${episode.title}"?',
+      content: const Text('Its takes go with it. This cannot be undone.'),
+      actions: [
+        StudioButton('Keep', onPressed: () => Navigator.of(context).pop(false)),
+        StudioButton.lit(
+          'Delete',
+          isDestructiveAction: true,
+          onPressed: () => Navigator.of(context).pop(true),
+        ),
+      ],
+    ),
   );
+  if (sure != true || !context.mounted) return;
+  library.delete(episode);
+  if (leave) Navigator.of(context).pop();
+  showStudioToast(context, 'Deleted "${episode.title}"');
 }
 
 class EpisodePage extends StatelessWidget {
@@ -239,33 +355,6 @@ class EpisodePage extends StatelessWidget {
 
   final Library library;
   final Episode episode;
-
-  Future<void> _delete(BuildContext context) async {
-    // The dialog pops with the answer: true to delete, false or null to keep.
-    final sure = await showStudioDialog<bool>(
-      context: context,
-      isAlert: true,
-      builder: (context) => StudioDialog(
-        title: 'Delete "${episode.title}"?',
-        content: const Text('Its takes go with it. This cannot be undone.'),
-        actions: [
-          StudioButton(
-            'Keep',
-            onPressed: () => Navigator.of(context).pop(false),
-          ),
-          StudioButton.lit(
-            'Delete',
-            isDestructiveAction: true,
-            onPressed: () => Navigator.of(context).pop(true),
-          ),
-        ],
-      ),
-    );
-    if (sure != true || !context.mounted) return;
-    library.delete(episode);
-    Navigator.of(context).pop();
-    showStudioToast(context, 'Deleted "${episode.title}"');
-  }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -306,7 +395,8 @@ class EpisodePage extends StatelessWidget {
         footer: StudioButton(
           'Delete',
           isDestructiveAction: true,
-          onPressed: () => _delete(context),
+          onPressed: () =>
+              deleteEpisode(context, library, episode, leave: true),
         ),
       );
     },
@@ -316,12 +406,21 @@ class EpisodePage extends StatelessWidget {
 // ── A form ──────────────────────────────────────────────────────────────────
 
 class EpisodeForm extends StatefulWidget {
-  const EpisodeForm({super.key, required this.library, this.episode});
+  const EpisodeForm({
+    super.key,
+    required this.library,
+    this.episode,
+    this.beside = false,
+  });
 
   final Library library;
 
   /// The episode to edit; null adds one.
   final Episode? episode;
+
+  /// Whether the form stands beside the list (saving keeps it open) rather
+  /// than on a page of its own (saving goes back).
+  final bool beside;
 
   @override
   State<EpisodeForm> createState() => _EpisodeFormState();
@@ -335,6 +434,13 @@ class _EpisodeFormState extends State<EpisodeForm> {
     recorded: widget.episode?.recorded,
     explicit: widget.episode?.explicit ?? false,
   );
+  late final _notes = TextEditingController(text: widget.episode?.notes);
+
+  @override
+  void dispose() {
+    _notes.dispose();
+    super.dispose();
+  }
 
   void _save() {
     final episode = widget.episode ?? Episode(title: '', show: '');
@@ -343,10 +449,24 @@ class _EpisodeFormState extends State<EpisodeForm> {
       ..show = _draft.show
       ..status = _draft.status
       ..recorded = _draft.recorded
-      ..explicit = _draft.explicit;
+      ..explicit = _draft.explicit
+      ..notes = _notes.text.trim();
     widget.library.save(episode);
-    Navigator.of(context).pop();
+    if (!widget.beside) Navigator.of(context).pop();
     showStudioToast(context, 'Saved "${episode.title}"');
+  }
+
+  /// Puts every field back to the episode as saved.
+  void _revert(BuildContext context) {
+    final episode = widget.episode!;
+    StudioForm.reset(context);
+    _notes.text = episode.notes;
+    setState(() {
+      _draft
+        ..status = episode.status
+        ..recorded = episode.recorded
+        ..explicit = episode.explicit;
+    });
   }
 
   @override
@@ -356,7 +476,22 @@ class _EpisodeFormState extends State<EpisodeForm> {
     child: StudioScreen(
       maxWidth: pageMeasure,
       topBar: StudioAppBar(
-        title: widget.episode == null ? 'New episode' : 'Edit',
+        title: widget.beside
+            ? widget.episode!.title
+            : widget.episode == null
+            ? 'New episode'
+            : 'Edit',
+        // Beside the list the open episode's Delete stands in its bar; on a phone
+        // the episode's own page has it.
+        actions: [
+          if (widget.beside)
+            StudioIconButton(
+              icon: const Icon(LucideIcons.trash2),
+              tooltip: 'Delete',
+              onPressed: () =>
+                  deleteEpisode(context, widget.library, widget.episode!),
+            ),
+        ],
       ),
       // The form's column: every field the column's width, 16 apart.
       body: Column(
@@ -397,15 +532,33 @@ class _EpisodeFormState extends State<EpisodeForm> {
             value: _draft.explicit,
             onChanged: (value) => setState(() => _draft.explicit = value),
           ),
+          StudioTextField(
+            labelText: 'Notes',
+            controller: _notes,
+            minLines: 3,
+            maxLines: 6,
+          ),
         ],
       ),
       // Under the form: submit checks every field, shows what is wrong and
       // moves focus to the first, or saves.
       footer: Builder(
-        builder: (context) => StudioButton.lit(
-          'Save',
-          onPressed: () => StudioForm.submit(context),
-        ),
+        builder: (context) => widget.beside
+            ? Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                spacing: StudioSpacing.small,
+                children: [
+                  StudioButton('Cancel', onPressed: () => _revert(context)),
+                  StudioButton.lit(
+                    'Save',
+                    onPressed: () => StudioForm.submit(context),
+                  ),
+                ],
+              )
+            : StudioButton.lit(
+                'Save',
+                onPressed: () => StudioForm.submit(context),
+              ),
       ),
     ),
   );

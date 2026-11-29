@@ -82,7 +82,7 @@ class StudioCheckbox extends StatelessWidget {
     checked: value,
     isError: isError,
     semanticLabel: semanticLabel,
-    builder: (context, states, _) => TapTargetPadding(
+    builder: (context, states, _) => RawTapTargetPadding(
       child: _CheckKey(
         value: value,
         isError: isError,
@@ -429,7 +429,7 @@ class StudioRadio<T> extends StatelessWidget {
       checked: chosen,
       inMutuallyExclusiveGroup: true,
       semanticLabel: semanticLabel,
-      builder: (context, states, _) => TapTargetPadding(
+      builder: (context, states, _) => RawTapTargetPadding(
         child: _RadioKey(chosen: chosen, style: style, states: states),
       ),
     );
@@ -500,7 +500,7 @@ class _RadioKey extends StatelessWidget {
 /// it.
 ///
 /// Built on Flutter's RadioGroup, each row a RawRadio, with ui_core's
-/// RadioGroupKeyboardFix inside the group. Reads [style] as [StudioRadio]
+/// RawRadioGroupTraversal inside the group. Reads [style] as [StudioRadio]
 /// does.
 ///
 /// ```dart
@@ -669,7 +669,7 @@ class _StudioRadioGroupBodyState<T> extends State<_StudioRadioGroupBody<T>> {
         onChanged: (next) {
           if (next != null && next != value) onChanged?.call(next);
         },
-        child: RadioGroupKeyboardFix<T>(
+        child: RawRadioGroupTraversal<T>(
           child: label == null
               ? layout
               : Semantics(label: label, child: layout),
@@ -898,7 +898,7 @@ class _StudioSwitchState extends State<StudioSwitch>
           );
           final cue = studioControlLight(states);
           final pressed = states.contains(WidgetState.pressed);
-          return TapTargetPadding(
+          return RawTapTargetPadding(
             child: GestureDetector(
               onHorizontalDragStart: enabled
                   ? (_) => setState(() => _dragging = true)
@@ -1325,7 +1325,7 @@ class _StudioSegmentedButtonState<T> extends State<StudioSegmentedButton<T>> {
                         widget.onChanged?.call(segments[i].value);
                       }
                     },
-                    child: RadioGroupKeyboardFix<int>(
+                    child: RawRadioGroupTraversal<int>(
                       child: Wrap(
                         children: [
                           for (var i = 0; i < segments.length; i++)

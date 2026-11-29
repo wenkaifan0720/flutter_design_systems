@@ -46,7 +46,7 @@ class StudioForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      RawForm(onSubmit: onSubmit, child: child);
+      RawForm(onSubmitted: onSubmit, child: child);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

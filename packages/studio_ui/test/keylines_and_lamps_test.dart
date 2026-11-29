@@ -16,7 +16,6 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 
@@ -361,7 +360,7 @@ void main() {
           final shot = await shoot(tester);
           final lenses = find.descendant(
             of: find.byType(StudioRating),
-            matching: find.byType(TapTargetPadding),
+            matching: find.byType(RawTapTargetPadding),
           );
           expect(lenses, findsNWidgets(5));
           // A lens's star: the one sized paint in it.

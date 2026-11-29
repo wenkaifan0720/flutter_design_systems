@@ -2,7 +2,6 @@
 // key, by day and by night, in every palette: its cap is graphite warmed by
 // the danger light, its legend reads at 4.5:1 down the whole cap, and its lamp
 // is red. An ordinary destructive key's red legend reads at 4.5:1 too.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';

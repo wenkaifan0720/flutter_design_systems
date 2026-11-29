@@ -1,6 +1,5 @@
 // StudioHost(density:) sets both brightnesses' density at every window
 // width, with any palette; null keeps the palette's standard.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
