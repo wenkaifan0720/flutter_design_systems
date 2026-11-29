@@ -3,7 +3,6 @@
 // value, the x axis reads from the right in RTL, and the series' tones
 // read 3:1 in every lacquer.
 import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 

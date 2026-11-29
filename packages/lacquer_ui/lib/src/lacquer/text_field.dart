@@ -716,7 +716,7 @@ class _LacquerSelectState<T> extends State<LacquerSelect<T>> {
                 : chosen == null
                 ? c.inkMuted
                 : c.ink;
-            return TapTargetPadding(
+            return RawTapTargetPadding(
               child: LacquerSpringValue(
                 value: focus ? 1 : 0,
                 spring: LacquerMotion.focus,
@@ -915,7 +915,9 @@ class LacquerMenuPanel extends StatelessWidget {
 }
 
 /// One row of a menu: its words on the panel, the lit row lifted, the
-/// chosen one with a brass check at its end.
+/// chosen one with a brass check at its end. Where the keys light one row
+/// and the pointer rests on another (a command palette's), the pointer's row
+/// is [hovered]: the polish alone, so one row reads as the lit one.
 ///
 /// ```dart
 /// const LacquerMenuRow(label: 'Fiction', chosen: true)
@@ -927,6 +929,7 @@ class LacquerMenuRow extends StatelessWidget {
     required this.label,
     this.chosen = false,
     this.lit = false,
+    this.hovered = false,
     this.enabled = true,
     this.leading,
     this.trailing,
@@ -941,6 +944,10 @@ class LacquerMenuRow extends StatelessWidget {
 
   /// Whether it is the lit row.
   final bool lit;
+
+  /// Whether the pointer rests on it while the keys light another row: the
+  /// lit row's faint polish without its brass lines.
+  final bool hovered;
 
   /// Whether it can be chosen.
   final bool enabled;
@@ -969,16 +976,23 @@ class LacquerMenuRow extends StatelessWidget {
         value: lit && enabled ? 1 : 0,
         spring: LacquerMotion.hover,
         spatial: false,
-        // The lit row (the keyboard's, or the pointer's) takes a faint
-        // polish and the brass end lines inside its ends, never red.
+        // The lit row (the keyboard's, or in a menu the pointer's) takes a
+        // faint polish and the brass end lines inside its ends, never red; a
+        // hovered row takes the polish alone.
         builder: (context, t, child) => CustomPaint(
           foregroundPainter: _MenuRowLines(c.accent, t),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: c.ink.withValues(alpha: 0.08 * t),
-              borderRadius: BorderRadius.circular(
-                math.max(0, theme.shapeScheme.corners.small - 2),
+          child: LacquerSpringValue(
+            value: (lit || hovered) && enabled ? 1 : 0,
+            spring: LacquerMotion.hover,
+            spatial: false,
+            builder: (context, polish, child) => DecoratedBox(
+              decoration: BoxDecoration(
+                color: c.ink.withValues(alpha: 0.08 * polish),
+                borderRadius: BorderRadius.circular(
+                  math.max(0, theme.shapeScheme.corners.small - 2),
+                ),
               ),
+              child: child,
             ),
             child: child,
           ),

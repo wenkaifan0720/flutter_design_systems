@@ -541,9 +541,11 @@ class _FolioAddBookPageState extends State<FolioAddBookPage> {
           },
         ),
         const SizedBox(height: LacquerSpacing.regular),
+        // On the form's edge, as the fields' labels are.
         LacquerSwitchListTile(
           title: w.clubPick,
           subtitle: w.clubShelfToo,
+          contentPadding: EdgeInsets.zero,
           value: _club,
           onChanged: (v) => setState(() => _club = v),
         ),

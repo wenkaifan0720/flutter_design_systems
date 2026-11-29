@@ -206,7 +206,7 @@ class LacquerButton extends StatelessWidget {
           final textStyle = theme.textTheme.button
               .copyWith(color: ink)
               .merge(layered.textStyle);
-          return TapTargetPadding(
+          return RawTapTargetPadding(
             child: ConstrainedBox(
               constraints: BoxConstraints(
                 minHeight: height,
@@ -391,7 +391,7 @@ class LacquerIconButton extends StatelessWidget {
               layered.foreground ??
               (off ? c.inkDisabled : (selected ? c.accent : c.ink));
           final side = layered.minimumSize?.shortestSide ?? size;
-          return TapTargetPadding(
+          return RawTapTargetPadding(
             child: SizedBox.square(
               dimension: side,
               child: Transform.translate(

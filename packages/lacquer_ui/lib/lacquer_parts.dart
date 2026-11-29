@@ -5,8 +5,6 @@
 /// ```dart
 /// import 'package:lacquer_ui/lacquer_parts.dart';
 /// ```
-///
-/// Outside semver: this library may change in any version, a patch included; the CHANGELOG says how to move.
 library;
 
 export 'package:ui_core/ui_core.dart';
@@ -24,7 +22,6 @@ export 'src/lacquer/internal/inventory.dart';
 export 'src/lacquer/internal/keep_in_view.dart';
 export 'src/lacquer/internal/paint.dart';
 export 'src/lacquer/internal/plate.dart';
-export 'src/lacquer/internal/row_toggle.dart';
 export 'src/lacquer/internal/spring_value.dart';
 export 'src/lacquer/internal/states.dart';
 export 'src/lacquer/internal/tracking.dart';

@@ -8,7 +8,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
@@ -211,7 +210,7 @@ List<(int, int)> changed(Shot a, Shot b, [Rect? area]) {
 Rect? faceOf(WidgetTester tester, Finder control) {
   final pads = find.descendant(
     of: control,
-    matching: find.byType(TapTargetPadding),
+    matching: find.byType(RawTapTargetPadding),
   );
   if (pads.evaluate().isEmpty) return null;
   final box = tester.renderObject<RenderBox>(pads.first);

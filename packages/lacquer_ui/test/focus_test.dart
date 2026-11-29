@@ -5,7 +5,6 @@
 // it, never a ring or a halo) and shows at 3:1 or more against its rest.
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 

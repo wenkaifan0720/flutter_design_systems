@@ -515,8 +515,10 @@ class LacquerScrollArea extends StatelessWidget {
           ),
         );
       },
-      frameBuilder: (context, focused, area) =>
-          LacquerFocusLines(focused: focused, child: area),
+      frameBuilder: (context, states, area) => LacquerFocusLines(
+        focused: states.contains(WidgetState.focused),
+        child: area,
+      ),
       child: child,
     );
   }

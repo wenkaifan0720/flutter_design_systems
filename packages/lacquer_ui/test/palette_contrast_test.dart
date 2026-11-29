@@ -3,7 +3,6 @@
 // on lacquer, the brass line on the grounds it is drawn on, the shagreen of
 // a switch turned on, and a monogram's letter on its tile at rest and
 // chosen.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 

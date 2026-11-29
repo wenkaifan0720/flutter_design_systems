@@ -3,7 +3,6 @@
 // under its own words, and derives a brass ink 4.5:1 on the ground. A navy
 // brand by night drew a disclosure's chevron at 1.74:1, a pastel one by day
 // at 1.51:1 (the contrast sweep's five briefs).
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 

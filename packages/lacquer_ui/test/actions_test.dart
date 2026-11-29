@@ -1,6 +1,5 @@
 // What each grouped action does: the button group, the toggles, the split
 // button, the link and the key cap.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

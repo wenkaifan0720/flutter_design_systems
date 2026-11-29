@@ -2,7 +2,6 @@
 /// capped with brass, a donut and a sparkline.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 import '../kit.dart';

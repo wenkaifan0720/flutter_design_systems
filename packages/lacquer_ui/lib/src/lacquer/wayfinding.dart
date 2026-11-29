@@ -658,7 +658,7 @@ class LacquerPageDots extends StatelessWidget {
                     excludeSemantics: true,
                     // The platform's floor: a finger's 40, a pointer's 24.
                     builder: (context, states, _) =>
-                        TapTargetPadding(child: dot(i, states)),
+                        RawTapTargetPadding(child: dot(i, states)),
                   ),
         ],
       ),
@@ -878,8 +878,9 @@ class LacquerCommand {
 
 /// A command palette: a search well over the commands it finds, grouped
 /// under brass capitals, on a lacquer panel. Up and Down walk the list;
-/// Enter runs the lit one. [showLacquerCommandPalette] opens it over the
-/// page.
+/// Enter runs the lit one. The lit command takes the brass lines; a row the
+/// pointer rests on takes the polish alone, so one row reads as the lit one.
+/// [showLacquerCommandPalette] opens it over the page.
 ///
 /// ```dart
 /// LacquerCommandPalette(
@@ -953,11 +954,12 @@ class LacquerCommandPalette extends StatelessWidget {
           enabled: command.enabled,
           leading: given.icon == null ? null : Icon(given.icon),
           trailing: given.shortcut == null ? null : Text(given.shortcut!),
-          // The lit command: the focus stays in the well.
+          // The lit command is the keys' (the focus stays in the well); the
+          // pointer's row is only hovered, so two rows never read as lit.
           lit:
               states.contains(WidgetState.focused) ||
-              states.contains(WidgetState.hovered) ||
               states.contains(WidgetState.pressed),
+          hovered: states.contains(WidgetState.hovered),
         );
       },
       groupBuilder: (context, group) => Padding(

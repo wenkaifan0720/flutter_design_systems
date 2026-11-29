@@ -491,7 +491,7 @@ class _PickerWell extends StatelessWidget {
         final open = anchor.isOpen;
         final focus = states.contains(WidgetState.focused) || open;
         final hover = states.contains(WidgetState.hovered);
-        return TapTargetPadding(
+        return RawTapTargetPadding(
           child: LacquerSpringValue(
             value: focus ? 1 : 0,
             spring: LacquerMotion.focus,
@@ -589,6 +589,10 @@ const RawPopoverPlacement _calendarPlacement = RawPopoverPlacement(
 /// writes it ("Nov 23, 2026" in English), a calendar glyph at its end.
 /// Pressed, it opens the calendar in a lacquer panel; choosing a day closes
 /// it and calls [onChanged].
+///
+/// It shows a day with `RawWidgetsLocalizations.formatMediumDate`; use
+/// the same elsewhere (a list row's date, a detail's), so a day reads alike
+/// across the app: `RawWidgetsLocalizations.of(context).formatMediumDate(day)`.
 ///
 /// ```dart
 /// LacquerDatePicker(labelText: 'Started on', value: day, firstDate: DateTime(2020), lastDate: DateTime(2030), onChanged: setDay)

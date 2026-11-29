@@ -2,7 +2,6 @@
 // keeps its words 4.5:1; a page arrives at its place (the light moves
 // across it, the page does not slide).
 // ignore_for_file: avoid_relative_lib_imports
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 

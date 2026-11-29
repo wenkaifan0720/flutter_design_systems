@@ -916,28 +916,29 @@ abstract final class LacquerMetrics {
 
 /// Lacquer's spacing, on a 4 px grid.
 abstract final class LacquerSpacing {
-  /// 2.
+  /// 2 px: the finest step.
   static const double hairline = 2;
 
-  /// 4.
+  /// 4 px: between the places in a side column.
   static const double tight = 4;
 
-  /// 8.
+  /// 8 px: between buttons in a row.
   static const double small = 8;
 
-  /// 12.
+  /// 12 px: between a mark and its words.
   static const double medium = 12;
 
-  /// 16.
+  /// 16 px: a phone's page margin.
   static const double regular = 16;
 
-  /// 24.
+  /// 24 px: a tablet's page margin; a page's top, under its app bar or
+  /// none; between fields in a form.
   static const double large = 24;
 
-  /// 32.
+  /// 32 px: between groups on a page; a desk's page margin.
   static const double extraLarge = 32;
 
-  /// 48.
+  /// 48 px: under a scrolling page's last part.
   static const double huge = 48;
 
   /// A page's margin at [width]: 16 on a phone, 24 on a tablet, 32 on a

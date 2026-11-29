@@ -2,7 +2,6 @@
 /// carousel, a reorderable list, a swipe row, pull to refresh and a tree.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

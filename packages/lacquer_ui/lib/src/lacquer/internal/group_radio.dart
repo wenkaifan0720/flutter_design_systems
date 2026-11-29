@@ -15,7 +15,7 @@ typedef LacquerGroupRadioFace = Widget Function(
 /// the chosen radio (or the first that can be chosen), and the arrows choose
 /// as they move. [value] is chosen; [onChanged] hears a new choice, and null
 /// when the chosen radio lets up ([LacquerGroupRadio.toggleable]). ui_core's
-/// [RadioGroupKeyboardFix] stands inside, round [child], until Flutter's own
+/// [RawRadioGroupTraversal] stands inside, round [child], until Flutter's own
 /// fixes do; [semanticLabel] names the group. Each radio in [child] is a
 /// [LacquerGroupRadio].
 class LacquerGroupRadios<T> extends StatelessWidget {
@@ -46,7 +46,7 @@ class LacquerGroupRadios<T> extends StatelessWidget {
     onChanged: (choice) {
       if (choice != value) onChanged(choice);
     },
-    child: RadioGroupKeyboardFix<T>(
+    child: RawRadioGroupTraversal<T>(
       child: semanticLabel == null
           ? child
           : Semantics(label: semanticLabel, child: child),
@@ -113,7 +113,7 @@ class _LacquerGroupRadioState<T> extends State<LacquerGroupRadio<T>> {
     _node.addListener(_moved);
   }
 
-  void _moved() => _shown.focused(_node.hasFocus);
+  void _moved() => _shown.onFocusChange(_node.hasFocus);
 
   // A click while it can be chosen, else the pointer round it.
   static final WidgetStateProperty<MouseCursor> _cursor =

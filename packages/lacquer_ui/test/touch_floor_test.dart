@@ -3,7 +3,6 @@
 // least 40 px each way. Words that link inside a line of text (a link, a
 // breadcrumb's crumb) are exempt, as they are on the web.
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_parts.dart';
 

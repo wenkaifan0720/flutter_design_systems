@@ -1,7 +1,6 @@
 // Brass is the line. A destructive button's rim, inlay and
 // focus lines are brass, never red; by day Remove does not look like Save
 // (its own deeper fill), its words 4.5:1 on it.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 

@@ -384,7 +384,8 @@ class LacquerDescription {
 }
 
 /// Terms and what they say: each term in tracked capitals, its words
-/// beside it on a wide screen and under it on a phone, hairlines between.
+/// beside it on a wide screen (the two on one baseline) and under it on a
+/// phone, hairlines between.
 ///
 /// ```dart
 /// LacquerDescriptionList(
@@ -427,7 +428,10 @@ class LacquerDescriptionList extends StatelessWidget {
                   ),
                   child: beside
                       ? Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          // The small capitals and the words beside them
+                          // stand on one line, as type set together does.
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
                           children: [
                             SizedBox(
                               width: box.maxWidth / 3,
@@ -1011,8 +1015,10 @@ class LacquerMedia extends StatelessWidget {
   }
 }
 
-/// A place a part will stand once it loads: a block of hairline tone that
-/// breathes slowly (still under Reduce Motion). A screen reader skips it.
+/// A place a part will stand once it loads: a block in the hairline's tone
+/// that breathes slowly between its full and half strength (still, at full,
+/// under Reduce Motion), so it is never louder than the rows it stands for.
+/// A screen reader skips it.
 ///
 /// ```dart
 /// const LacquerSkeleton(width: 160)
@@ -1067,10 +1073,12 @@ class _LacquerSkeletonState extends State<LacquerSkeleton>
           height: widget.height,
           child: DecoratedBox(
             decoration: ShapeDecoration(
-              color: Color.lerp(
-                c.line,
-                c.lineStrong,
-                Curves.easeInOut.transform(_breath.value),
+              // The hairline between rows, at full and half strength: never
+              // louder than a row's own line, on whatever lacquer it stands.
+              color: c.line.withValues(
+                alpha:
+                    c.line.a *
+                    (1 - 0.5 * Curves.easeInOut.transform(_breath.value)),
               ),
               shape: lacquerShape(theme, RawCorner.extraSmall),
             ),

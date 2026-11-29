@@ -598,7 +598,9 @@ class LacquerOtpField extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Its name to a screen reader; null: "One-time code".
+  /// Its name to a screen reader; null reads
+  /// [RawWidgetsLocalizations.oneTimeCodeLabel], "One-time code" in English,
+  /// in the app's language.
   final String? semanticLabel;
 
   /// Overrides, over [LacquerThemeData.textFieldStyle]: `fill` the wells,
@@ -625,7 +627,7 @@ class LacquerOtpField extends StatelessWidget {
         autofocus: autofocus,
         // A code reads left to right in every script.
         textDirection: TextDirection.ltr,
-        semanticLabel: semanticLabel ?? 'One-time code',
+        semanticLabel: semanticLabel,
         layoutBuilder: (context, slots) => Row(
           mainAxisSize: MainAxisSize.min,
           children: [

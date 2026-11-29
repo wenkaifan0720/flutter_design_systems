@@ -77,7 +77,7 @@ class LacquerCheckbox extends StatelessWidget {
       mixed: value == null,
       semanticLabel: semanticLabel,
       excludeSemantics: true,
-      builder: (context, states, _) => TapTargetPadding(
+      builder: (context, states, _) => RawTapTargetPadding(
         child: LacquerCheckFace(states: states, value: value, style: style),
       ),
     );
@@ -287,7 +287,7 @@ class LacquerRadio<T> extends StatelessWidget {
       inMutuallyExclusiveGroup: true,
       semanticLabel: semanticLabel,
       excludeSemantics: true,
-      builder: (context, states, _) => TapTargetPadding(
+      builder: (context, states, _) => RawTapTargetPadding(
         child: LacquerRadioFace(states: states, chosen: chosen),
       ),
     );
@@ -423,9 +423,10 @@ class _RadioPainter extends CustomPainter {
       old.direction != direction;
 }
 
-/// A group of radios, each a cabochon with its words beside it. Tab
-/// reaches the group once, at its choice; the arrows choose. A screen
-/// reader hears each row as a radio named by its words.
+/// A group of radios, each a cabochon with its words beside it and, with
+/// [secondaryOf], something of its own at the row's end. Tab reaches the
+/// group once, at its choice; the arrows choose. A screen reader hears each
+/// row as a radio named by its words.
 ///
 /// ```dart
 /// LacquerRadioGroup<String>(options: const ['Title', 'Author'], groupValue: sort, labelOf: (s) => s, onChanged: setSort)
@@ -441,6 +442,7 @@ class LacquerRadioGroup<T> extends StatelessWidget {
     this.isEnabled,
     this.direction = Axis.vertical,
     this.semanticLabel,
+    this.secondaryOf,
   });
 
   /// The choices.
@@ -451,6 +453,33 @@ class LacquerRadioGroup<T> extends StatelessWidget {
 
   /// A choice's words.
   final String Function(T value) labelOf;
+
+  /// What stands at a choice's end, as Material's
+  /// `RadioListTile.secondary`: a palette's swatches, a glyph. It is the
+  /// row's to press, and a screen reader hears the row by its words alone;
+  /// null for a choice, nothing.
+  ///
+  /// A palette picker, each lacquer's label and its swatches:
+  ///
+  /// ```dart
+  /// LacquerRadioGroup<RawNamedPalette>(
+  ///   options: LacquerThemeData.palettes,
+  ///   groupValue: palette,
+  ///   labelOf: (p) => p.label,
+  ///   secondaryOf: (p) => Row(
+  ///     mainAxisSize: MainAxisSize.min,
+  ///     children: [
+  ///       for (final c in p.swatchesFor(Brightness.dark))
+  ///         Padding(
+  ///           padding: const EdgeInsetsDirectional.only(start: 4),
+  ///           child: SizedBox.square(dimension: 16, child: ColoredBox(color: c)),
+  ///         ),
+  ///     ],
+  ///   ),
+  ///   onChanged: (p) => palette = p,
+  /// )
+  /// ```
+  final Widget? Function(T value)? secondaryOf;
 
   /// Called with a new choice; null turns the group off.
   final ValueChanged<T>? onChanged;
@@ -478,26 +507,34 @@ class LacquerRadioGroup<T> extends StatelessWidget {
           label: labelOf(option),
           builder: (context, states) {
             final off = states.contains(WidgetState.disabled);
+            final secondary = secondaryOf?.call(option);
+            final words = Text(
+              labelOf(option),
+              style: theme.textTheme.body.copyWith(
+                color: off ? c.inkDisabled : c.ink,
+              ),
+            );
+            final column = direction == Axis.vertical;
             return ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 44),
               child: Row(
-                mainAxisSize: direction == Axis.vertical
-                    ? MainAxisSize.max
-                    : MainAxisSize.min,
+                mainAxisSize: column ? MainAxisSize.max : MainAxisSize.min,
                 children: [
                   LacquerRadioFace(
                     states: states,
                     chosen: option == groupValue,
                   ),
                   const SizedBox(width: LacquerSpacing.medium),
-                  Flexible(
-                    child: Text(
-                      labelOf(option),
-                      style: theme.textTheme.body.copyWith(
-                        color: off ? c.inkDisabled : c.ink,
-                      ),
-                    ),
-                  ),
+                  // In a column the words take the row and the secondary
+                  // stands at its end; in a wrapping row it follows them.
+                  if (secondary != null && column)
+                    Expanded(child: words)
+                  else
+                    Flexible(child: words),
+                  if (secondary != null) ...[
+                    const SizedBox(width: LacquerSpacing.medium),
+                    secondary,
+                  ],
                 ],
               ),
             );
@@ -559,7 +596,7 @@ class LacquerSwitch extends StatelessWidget {
     toggled: value,
     semanticLabel: semanticLabel,
     excludeSemantics: true,
-    builder: (context, states, _) => TapTargetPadding(
+    builder: (context, states, _) => RawTapTargetPadding(
       child: LacquerSwitchFace(states: states, value: value),
     ),
   );
@@ -735,6 +772,11 @@ class _SwitchPainter extends CustomPainter {
 /// end, the whole row taking the press. A screen reader hears one switch
 /// named by the row.
 ///
+/// In a [LacquerListGroup] it keeps a list row's inset, 14 in from both
+/// ends. In a form, among fields whose labels stand on the form's edge, give
+/// it `contentPadding: EdgeInsets.zero`: its words then start where their
+/// labels do and its switch ends where the fields end.
+///
 /// ```dart
 /// LacquerSwitchListTile(title: 'Borrowed from the library', value: borrowed, onChanged: (v) => setState(() => borrowed = v))
 /// ```
@@ -746,6 +788,7 @@ class LacquerSwitchListTile extends StatelessWidget {
     this.subtitle,
     required this.value,
     required this.onChanged,
+    this.contentPadding,
   });
 
   /// Its words.
@@ -760,6 +803,11 @@ class LacquerSwitchListTile extends StatelessWidget {
   /// Called with the next value; null turns it off.
   final ValueChanged<bool>? onChanged;
 
+  /// The room round its words and its switch, as Material's
+  /// `SwitchListTile.contentPadding`; null, a list row's: 8 above and
+  /// below, 14 at either end. `EdgeInsets.zero` sets it on a form's edge.
+  final EdgeInsetsGeometry? contentPadding;
+
   @override
   Widget build(BuildContext context) => RawButton(
     onPressed: onChanged == null ? null : () => onChanged!(!value),
@@ -771,6 +819,7 @@ class LacquerSwitchListTile extends StatelessWidget {
       title: title,
       subtitle: subtitle,
       states: states,
+      padding: contentPadding,
       face: LacquerSwitchFace(states: states, value: value),
     ),
   );
@@ -779,7 +828,8 @@ class LacquerSwitchListTile extends StatelessWidget {
 /// A row that is a checkbox: its [title] (and [subtitle]) and a checkbox at
 /// its end, the whole row taking the press, laid out and weighted as a
 /// [LacquerSwitchListTile] so the two stand together in one group. A
-/// screen reader hears one checkbox named by the row.
+/// screen reader hears one checkbox named by the row. In a form, give it
+/// `contentPadding: EdgeInsets.zero`, as the switch row.
 ///
 /// ```dart
 /// LacquerCheckboxListTile(title: 'Count audiobooks as read', value: audio, onChanged: (v) => setState(() => audio = v))
@@ -792,6 +842,7 @@ class LacquerCheckboxListTile extends StatelessWidget {
     this.subtitle,
     required this.value,
     required this.onChanged,
+    this.contentPadding,
   });
 
   /// Its words.
@@ -806,6 +857,11 @@ class LacquerCheckboxListTile extends StatelessWidget {
   /// Called with the next value; null turns it off.
   final ValueChanged<bool>? onChanged;
 
+  /// The room round its words and its checkbox, as Material's
+  /// `CheckboxListTile.contentPadding`; null, a list row's: 8 above and
+  /// below, 14 at either end.
+  final EdgeInsetsGeometry? contentPadding;
+
   @override
   Widget build(BuildContext context) => RawButton(
     onPressed: onChanged == null ? null : () => onChanged!(!value),
@@ -817,25 +873,29 @@ class LacquerCheckboxListTile extends StatelessWidget {
       title: title,
       subtitle: subtitle,
       states: states,
+      padding: contentPadding,
       face: LacquerCheckFace(states: states, value: value),
     ),
   );
 }
 
 // A switch's or a checkbox's row: the words at its start in the body's
-// weight, the face at its end, 14 in from both ends as a list row's are.
+// weight, the face at its end, 14 in from both ends as a list row's are
+// unless [padding] says otherwise.
 class _ToggleRow extends StatelessWidget {
   const _ToggleRow({
     required this.title,
     required this.subtitle,
     required this.states,
     required this.face,
+    this.padding,
   });
 
   final String title;
   final String? subtitle;
   final Set<WidgetState> states;
   final Widget face;
+  final EdgeInsetsGeometry? padding;
 
   @override
   Widget build(BuildContext context) {
@@ -845,10 +905,12 @@ class _ToggleRow extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 56),
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          vertical: LacquerSpacing.small,
-          horizontal: 14,
-        ),
+        padding:
+            padding ??
+            const EdgeInsets.symmetric(
+              vertical: LacquerSpacing.small,
+              horizontal: 14,
+            ),
         child: Row(
           children: [
             Expanded(
@@ -924,7 +986,7 @@ class LacquerChip extends StatelessWidget {
       excludeSemantics: true,
       // A chip's face is 32 high, so its target is the touch floor under a
       // pointer too: a filter is a finger's control wherever it stands.
-      builder: (context, states, _) => TapTargetPadding(
+      builder: (context, states, _) => RawTapTargetPadding(
         minSize: RawTapTargets.of(context).touch,
         child: LacquerStateSprings(
           states: states,
@@ -1729,7 +1791,7 @@ class _LacquerTabBarState<T> extends State<LacquerTabBar<T>>
                     c.onLacquer,
                     v.select.clamp(0.0, 1.0),
                   )!;
-            return TapTargetPadding(
+            return RawTapTargetPadding(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
                 child: CustomPaint(

@@ -346,6 +346,36 @@ Widget _row(
   );
 }
 
+/// Where a one-line app bar title's baseline stands below the bar's top
+/// inset on a desk, at the text size in effect: the side column's header
+/// stands its own there.
+double _barTitleBaseline(BuildContext context) {
+  final theme = LacquerTheme.of(context);
+  final media = MediaQuery.of(context);
+  final layered = RawStyleOf([theme.appBarStyle], const {});
+  final painter = TextPainter(
+    text: TextSpan(
+      text: 'Hx',
+      style:
+          (media.size.width >= 600
+                  ? theme.textTheme.display
+                  : theme.textTheme.display.copyWith(fontSize: 27))
+              .merge(layered.textStyle),
+    ),
+    textDirection: Directionality.of(context),
+    textScaler: media.textScaler,
+    maxLines: 1,
+  )..layout();
+  final baseline = painter.computeDistanceToActualBaseline(
+    TextBaseline.alphabetic,
+  );
+  // The title's padding in the bar: 8 above, 12 below, centred in its 64.
+  final words = painter.height + LacquerSpacing.small + LacquerSpacing.medium;
+  painter.dispose();
+  final row = words > LacquerAppBar.height ? words : LacquerAppBar.height;
+  return (row - words) / 2 + LacquerSpacing.small + baseline;
+}
+
 /// The places' frame for [mode]: a bar at the foot, a rail or a side column
 /// holding [keys]; the side column's [header] and [footer].
 Widget _placesFrame(
@@ -408,7 +438,7 @@ Widget _placesFrame(
           child: Padding(
             padding: EdgeInsets.fromLTRB(
               LacquerSpacing.regular,
-              media.padding.top + LacquerSpacing.large,
+              media.padding.top + (header == null ? LacquerSpacing.large : 0),
               LacquerSpacing.regular,
               media.padding.bottom + LacquerSpacing.regular,
             ),
@@ -421,7 +451,23 @@ Widget _placesFrame(
                       start: 14,
                       bottom: LacquerSpacing.large,
                     ),
-                    child: header,
+                    // The app's name in the title's face, its baseline on
+                    // the app bar title's: a plain Text reads as the
+                    // column's name beside the page's.
+                    child: DefaultTextStyle.merge(
+                      style: theme.textTheme.title.copyWith(
+                        color: c.ink,
+                        letterSpacing: lacquerTracking(
+                          context,
+                          theme.textTheme.title.letterSpacing ?? 0,
+                        ),
+                      ),
+                      child: Baseline(
+                        baseline: _barTitleBaseline(context),
+                        baselineType: TextBaseline.alphabetic,
+                        child: header,
+                      ),
+                    ),
                   ),
                 for (final (i, k) in keys.indexed) ...[
                   if (i > 0) const SizedBox(height: LacquerSpacing.tight),
@@ -453,7 +499,7 @@ List<Widget> _placeKeys(
         tab: true,
         excludeSemantics: true,
         builder: (context, states, _) => switch (mode) {
-          RawNavigationMode.bar => TapTargetPadding(
+          RawNavigationMode.bar => RawTapTargetPadding(
             child: _stacked(context, d, states, i == selectedIndex),
           ),
           RawNavigationMode.rail || RawNavigationMode.top => SizedBox(
@@ -619,7 +665,9 @@ class LacquerNavigationDrawer extends StatelessWidget {
   /// Called with the place chosen.
   final ValueChanged<int> onDestinationSelected;
 
-  /// What stands above the places: the app's name.
+  /// What stands above the places: the app's name. Its words stand in
+  /// [LacquerTextTheme.title] in ink unless they say otherwise, the first
+  /// baseline on an app bar title's, so `Text('Shelf')` is enough.
   final Widget? header;
 
   /// What stands at the column's foot.
@@ -725,7 +773,11 @@ class LacquerScaffold extends StatelessWidget {
   /// Whether the phone's bar steps away while a page is pushed.
   final bool hideBarOnPush;
 
-  /// The side column's header (from 1024): the app's name.
+  /// The side column's header (from 1024): the app's name. Its words stand
+  /// in [LacquerTextTheme.title] in ink unless they say otherwise, the
+  /// first baseline on the app bar title's beside it, so `Text('Shelf')`
+  /// is enough. The app bar's band keeps to the page: the column is its own
+  /// lacquer, closed by its brass string.
   final Widget? header;
 
   /// The side column's foot.
@@ -747,7 +799,7 @@ class LacquerScaffold extends StatelessWidget {
     return KeyedSubtree(
       key: d.key,
       child: switch (details.mode) {
-        RawNavigationMode.bar => TapTargetPadding(
+        RawNavigationMode.bar => RawTapTargetPadding(
           child: _stacked(context, d, details.states, current),
         ),
         RawNavigationMode.rail || RawNavigationMode.top => SizedBox(
@@ -816,9 +868,13 @@ class LacquerScaffold extends StatelessWidget {
 }
 
 /// A page on the lacquer: its [topBar], its [body] inside the page margin
-/// (16 on a phone, 24 on a tablet, 32 on a desk) and at most [maxWidth]
-/// wide on its start edge, scrolling, and a [footer] of buttons at its
-/// foot.
+/// (16 on a phone, 24 on a tablet, 32 on a desk) and 24 below the top bar's
+/// band, at most [maxWidth] wide on its start edge, scrolling, and a
+/// [footer] of buttons at its foot.
+///
+/// [maxWidth] is [pageWidth] (1040) unless given: a list's or a set of
+/// panes' measure. A form on a desk reads better narrower, its fields about
+/// a line of text long: give it `maxWidth: 640`.
 ///
 /// ```dart
 /// LacquerScreen(topBar: const LacquerAppBar(title: 'Settings'), body: settings)
@@ -851,7 +907,8 @@ class LacquerScreen extends StatelessWidget {
   /// Whether the body runs edge to edge.
   final bool fullBleed;
 
-  /// The widest the body stands.
+  /// The widest the body stands: [pageWidth] for a list or panes, 640 for
+  /// a form on a desk.
   final double maxWidth;
 
   /// The body's scroll controller.
@@ -874,7 +931,9 @@ class LacquerScreen extends StatelessWidget {
         : Padding(
             padding: EdgeInsets.fromLTRB(
               margin,
-              (bar == null ? LacquerSpacing.large : LacquerSpacing.small) + top,
+              // 24 under the bar's band, as at the top of a page with none:
+              // a form's first label stands clear of the brass.
+              LacquerSpacing.large + top,
               margin,
               (scroll ? LacquerSpacing.huge : LacquerSpacing.large) + bottom,
             ),

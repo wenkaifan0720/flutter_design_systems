@@ -2,7 +2,6 @@
 // under a pointer as under a finger (their face stays 32).
 // ignore_for_file: avoid_relative_lib_imports
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 

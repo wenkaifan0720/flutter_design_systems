@@ -4,6 +4,8 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -98,20 +100,24 @@ class LacquerMenu extends StatelessWidget {
     ),
     dampingRatio: LacquerMotion.panel.dampingRatio,
     stiffness: LacquerMotion.panel.stiffness,
-    anchorBuilder: (context, anchor) => Focus(
-      canRequestFocus: false,
-      skipTraversal: true,
-      includeSemantics: false,
-      onKeyEvent: (node, event) {
-        if (event is! KeyDownEvent ||
-            event.logicalKey != LogicalKeyboardKey.arrowDown ||
-            anchor.isOpen) {
-          return KeyEventResult.ignored;
-        }
-        anchor.open();
-        return KeyEventResult.handled;
-      },
-      child: builder(context, anchor.toggle, anchor.isOpen),
+    // A tooltip round the key stays hidden while the menu is open.
+    anchorBuilder: (context, anchor) => _LacquerAnchorOpen(
+      open: anchor.isOpen,
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        includeSemantics: false,
+        onKeyEvent: (node, event) {
+          if (event is! KeyDownEvent ||
+              event.logicalKey != LogicalKeyboardKey.arrowDown ||
+              anchor.isOpen) {
+            return KeyEventResult.ignored;
+          }
+          anchor.open();
+          return KeyEventResult.handled;
+        },
+        child: builder(context, anchor.toggle, anchor.isOpen),
+      ),
     ),
     overlayBuilder: (context, info) => LacquerMenuReveal(
       animation: info.animation,
@@ -409,8 +415,11 @@ class LacquerPopover extends StatelessWidget {
     ),
     dampingRatio: LacquerMotion.panel.dampingRatio,
     stiffness: LacquerMotion.panel.stiffness,
-    anchorBuilder: (context, anchor) =>
-        builder(context, anchor.toggle, anchor.isOpen),
+    // A tooltip round the key stays hidden while the popover is open.
+    anchorBuilder: (context, anchor) => _LacquerAnchorOpen(
+      open: anchor.isOpen,
+      child: builder(context, anchor.toggle, anchor.isOpen),
+    ),
     overlayBuilder: (context, info) => LacquerMenuReveal(
       animation: info.animation,
       below: info.side != RawPopoverSide.above,
@@ -497,6 +506,12 @@ class LacquerHoverCard extends StatelessWidget {
 /// over the app's navigator) it shows nothing and names [child] for a
 /// screen reader alone.
 ///
+/// As Material's tooltip, it hides when its control takes a press (a click,
+/// or Enter or Space on the focused control) and stays hidden until the
+/// pointer or the focus leaves the control; and it never stands over the
+/// surface its control opened: a [LacquerMenu]'s or a [LacquerPopover]'s key
+/// keeps its tip hidden while the surface is open.
+///
 /// ```dart
 /// LacquerTooltip(message: 'Pages read today', child: const Text('42'))
 /// ```
@@ -528,30 +543,34 @@ class LacquerTooltip extends StatelessWidget {
       // One node with the control: a screen reader hears the control and its
       // tip together.
       builder: (context, positionDelegate) => MergeSemantics(
-        child: RawTooltip(
-          semanticsTooltip: message,
-          hoverDelay: const Duration(milliseconds: 500),
-          dismissDelay: const Duration(milliseconds: 80),
-          // The tip arrives and goes on a spring of its own (_TipPresence):
-          // the tooltip's animation says only whether it shows, and keeps the
-          // tip up while the spring takes it away.
-          animationStyle: const AnimationStyle(
-            duration: Duration.zero,
-            reverseDuration: Duration(milliseconds: 300),
-          ),
-          positionDelegate: positionDelegate,
-          tooltipBuilder: (context, shown) => _TipPresence(
-            shown: shown,
-            builder: (context, presence) => _TipReveal(
-              presence: presence,
-              above:
-                  (RawTooltipPlacement.sideOf(context) ??
-                      RawPopoverSide.above) ==
-                  RawPopoverSide.above,
-              child: _Tip(message: message),
+        child: _LacquerTipGuard(
+          builder: (context, hidden) => RawTooltip(
+            semanticsTooltip: message,
+            hoverDelay: const Duration(milliseconds: 500),
+            dismissDelay: const Duration(milliseconds: 80),
+            // The tip arrives and goes on a spring of its own (_TipPresence):
+            // the tooltip's animation says only whether it shows, and keeps the
+            // tip up while the spring takes it away.
+            animationStyle: const AnimationStyle(
+              duration: Duration.zero,
+              reverseDuration: Duration(milliseconds: 300),
             ),
+            positionDelegate: positionDelegate,
+            tooltipBuilder: (context, shown) => hidden
+                ? const SizedBox.shrink()
+                : _TipPresence(
+                    shown: shown,
+                    builder: (context, presence) => _TipReveal(
+                      presence: presence,
+                      above:
+                          (RawTooltipPlacement.sideOf(context) ??
+                              RawPopoverSide.above) ==
+                          RawPopoverSide.above,
+                      child: _Tip(message: message),
+                    ),
+                  ),
+            child: RawTooltipFocusTrigger(child: child),
           ),
-          child: RawTooltipFocusFix(child: child),
         ),
       ),
     );
@@ -561,6 +580,112 @@ class LacquerTooltip extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(StringProperty('message', message));
+  }
+}
+
+// Whether the surface a menu's or a popover's key opened is open, for a
+// tooltip round the key: its tip stays hidden while it is.
+class _LacquerAnchorOpen extends InheritedWidget {
+  const _LacquerAnchorOpen({required this.open, required super.child});
+
+  final bool open;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_LacquerAnchorOpen>()?.open ??
+      false;
+
+  @override
+  bool updateShouldNotify(_LacquerAnchorOpen oldWidget) =>
+      open != oldWidget.open;
+}
+
+// Hides a tooltip whose control took a press, until the pointer or the focus
+// leaves it, and while the surface its control opened is open: a hover that
+// comes back over the key (a menu's opening moves what lies under a resting
+// pointer) shows no tip over the menu.
+class _LacquerTipGuard extends StatefulWidget {
+  const _LacquerTipGuard({required this.builder});
+
+  final Widget Function(BuildContext context, bool hidden) builder;
+
+  @override
+  State<_LacquerTipGuard> createState() => _LacquerTipGuardState();
+}
+
+class _LacquerTipGuardState extends State<_LacquerTipGuard> {
+  // A press since the pointer or the focus came.
+  bool _pressed = false;
+  bool _hidden = false;
+  bool _listening = false;
+
+  void _press() {
+    if (_pressed) return;
+    setState(() => _pressed = true);
+  }
+
+  void _release() {
+    if (!_pressed) return;
+    setState(() => _pressed = false);
+  }
+
+  KeyEventResult _earlyKey(KeyEvent event) {
+    if (event is KeyDownEvent &&
+        (event.logicalKey == LogicalKeyboardKey.enter ||
+            event.logicalKey == LogicalKeyboardKey.numpadEnter ||
+            event.logicalKey == LogicalKeyboardKey.space)) {
+      _press();
+    }
+    return KeyEventResult.ignored;
+  }
+
+  void _focusChanged(bool focused) {
+    if (focused && !_listening) {
+      _listening = true;
+      FocusManager.instance.addEarlyKeyEventHandler(_earlyKey);
+    } else if (!focused) {
+      _stopListening();
+      _release();
+    }
+  }
+
+  void _stopListening() {
+    if (!_listening) return;
+    _listening = false;
+    FocusManager.instance.removeEarlyKeyEventHandler(_earlyKey);
+  }
+
+  @override
+  void dispose() {
+    _stopListening();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hidden = _pressed || _LacquerAnchorOpen.of(context);
+    if (hidden && !_hidden) {
+      // A tip already up goes as the press lands or the surface opens.
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _hidden) RawTooltip.dismissAllToolTips();
+      });
+    }
+    _hidden = hidden;
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      includeSemantics: false,
+      onFocusChange: _focusChanged,
+      child: MouseRegion(
+        opaque: false,
+        onExit: (_) => _release(),
+        child: Listener(
+          onPointerDown: (event) {
+            if (event.kind == PointerDeviceKind.mouse) _press();
+          },
+          child: widget.builder(context, hidden),
+        ),
+      ),
+    );
   }
 }
 

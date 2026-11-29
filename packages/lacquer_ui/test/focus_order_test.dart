@@ -1,7 +1,6 @@
 // On a desktop's Settings, Tab finishes each column top to
 // bottom before the next, and stops only where focus shows.
 // ignore_for_file: avoid_relative_lib_imports
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 

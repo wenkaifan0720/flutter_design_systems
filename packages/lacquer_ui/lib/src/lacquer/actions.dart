@@ -172,7 +172,7 @@ class _GroupButton extends StatelessWidget {
           final layered = RawStyleOf([style, theme.buttonStyle], states);
           final off = states.contains(WidgetState.disabled);
           final ink = layered.foreground ?? (off ? c.inkDisabled : c.ink);
-          return TapTargetPadding(
+          return RawTapTargetPadding(
             child: ConstrainedBox(
               constraints: BoxConstraints(
                 minHeight: LacquerMetrics.controlHeight,
@@ -536,7 +536,8 @@ class LacquerSplitButton extends StatelessWidget {
             ],
           ),
         ),
-        buttonBuilder: (context, part, states, open) {
+        buttonBuilder: (context, details) {
+          final RawSplitButtonDetails(:part, :states, isOpen: open) = details;
           final main = part == RawSplitPart.main;
           return LacquerStateSprings(
             states: {...states, if (!main && open) WidgetState.pressed},
@@ -545,7 +546,7 @@ class LacquerSplitButton extends StatelessWidget {
               final ink = off
                   ? c.inkDisabled
                   : (layered.foreground ?? look.ink);
-              return TapTargetPadding(
+              return RawTapTargetPadding(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
                     minHeight: height,
@@ -686,7 +687,7 @@ class LacquerLink extends StatelessWidget {
           final layered = RawStyleOf([style, theme.textButtonStyle], states);
           final off = states.contains(WidgetState.disabled);
           final ink = layered.foreground ?? (off ? c.inkDisabled : c.accent);
-          return TapTargetPadding(
+          return RawTapTargetPadding(
             child: CustomPaint(
               painter: PlatePainter(
                 Plate(

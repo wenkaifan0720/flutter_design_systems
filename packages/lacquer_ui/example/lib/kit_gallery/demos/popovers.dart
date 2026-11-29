@@ -2,7 +2,6 @@
 /// a tooltip, each on a raised lacquer panel.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

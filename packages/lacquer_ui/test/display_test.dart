@@ -1,7 +1,6 @@
 // What each display part does: the disclosure, the tables, the description
 // list, the timeline, the avatars, the badge, the picture, the skeleton,
 // the meter, the banner, the status view and the divider.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

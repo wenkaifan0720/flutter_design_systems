@@ -1,6 +1,5 @@
 // Words on brass keep 4.5:1 in every lacquer, by night and by day, across
 // the middle of the fill where words stand.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 // ignore: implementation_imports

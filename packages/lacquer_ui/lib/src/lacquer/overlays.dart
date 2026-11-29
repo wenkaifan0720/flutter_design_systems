@@ -151,8 +151,10 @@ class _PanelPainter extends CustomPainter {
 /// A dialog: a Deco panel, its corners stepped, its ornament in its
 /// border (the theme's [LacquerFrame]), its [title] in
 /// Marcellus, its [content] and its [actions] at the foot.
-/// Below 600 wide the actions share the row; wider they stand at its end;
-/// when they do not fit they stack, the main one on top (ui_core's
+/// Below 600 wide the actions share the row. Wider, they stand centred under
+/// a [crown]ed dialog's centred title and words, the panel symmetric; with
+/// [crown] false they stand at the row's end, under words that start at its
+/// start. When they do not fit they stack, the main one on top (ui_core's
 /// `RawActionBar`). When it confirms a loss, its last action is
 /// `LacquerButton.primary(isDestructiveAction: true)`.
 ///
@@ -179,8 +181,9 @@ class LacquerDialog extends StatelessWidget {
   /// Its buttons, the main one last.
   final List<Widget> actions;
 
-  /// Whether its title and words stand centred (a formal dialog); the
-  /// ornament is in its border either way.
+  /// Whether its title and words stand centred and, from 600 wide, its
+  /// actions too (a formal dialog); when false they stand at the start and
+  /// the actions at the end. The ornament is in its border either way.
   final bool crown;
 
   /// Overrides, over [LacquerThemeData.dialogStyle]: fill the panel,
@@ -240,9 +243,12 @@ class LacquerDialog extends StatelessWidget {
                   RawActionBar(
                     spacing: LacquerSpacing.small,
                     overflowSpacing: LacquerSpacing.small,
-                    // Centred under the centred title: a Deco panel is
-                    // symmetric.
-                    alignment: MainAxisAlignment.center,
+                    // Centred under a crowned dialog's centred title (a
+                    // Deco panel is symmetric); at the end under words that
+                    // start at the start.
+                    alignment: crown
+                        ? MainAxisAlignment.center
+                        : MainAxisAlignment.end,
                     expanded: narrow,
                     children: actions,
                   ),
@@ -445,7 +451,7 @@ class LacquerSheet extends StatelessWidget {
               children: [
                 Center(
                   child: RawBottomSheetDragHandle(
-                    builder: (context, states) => TapTargetPadding(
+                    builder: (context, states) => RawTapTargetPadding(
                       alignment: AlignmentDirectional.topCenter,
                       child: LacquerSpringValue(
                         value: states.contains(WidgetState.focused) ? 1 : 0,
