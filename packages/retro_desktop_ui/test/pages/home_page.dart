@@ -1,7 +1,6 @@
 // The look's home, and the only page that keeps its star whole on a phone: a day tile, what's left of the day and its tasks,
 // in the one active window, with the month, the recent list and the folders tiled beside it. Its star is RetroDesktopHeroHeader on a
 // RetroDesktopDayTile, in folder tabs. Copy it for the one screen a person opens to see where everything stands.
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:retro_desktop_ui/retro_desktop_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

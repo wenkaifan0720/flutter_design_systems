@@ -2,7 +2,6 @@
 // alert laid over a neighbour can't hide a word on other data. An app gets these for nothing and can't get them wrong.
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';

@@ -3,7 +3,6 @@
 // first built (or its initialValue), undoing text typed or set in code
 // since; clearing the controller after it empties the field. As the
 // README's "clear the form after a save" snippet does it.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';

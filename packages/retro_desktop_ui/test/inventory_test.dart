@@ -1,7 +1,6 @@
 // The inventory (looks/INVENTORY.md): Retro Desktop answers every one of the shared rows, once, with a specimen that
 // is one of its own parts or a reason it leaves the row out; and the gallery that lists them lays every specimen out,
 // in both appearances, at a phone's width and a desktop's, by day and by night.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:retro_desktop_ui/retro_desktop_host.dart';

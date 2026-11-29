@@ -238,8 +238,8 @@ class RetroDesktopSheetPage<T> extends Page<T> {
         ),
         child: RetroDesktopTheme(
           data: currentTheme,
-          child: RoutePresentationScope(
-            presentation: RoutePresentation.sheet,
+          child: RawRoutePresentationScope(
+            presentation: RawRoutePresentation.sheet,
             child: retroDesktopFace(
               states: const {},
               component: currentTheme.sheetTheme,
@@ -260,8 +260,8 @@ class RetroDesktopSheetPage<T> extends Page<T> {
         settings: this,
         fullscreenDialog: true,
         motion: RetroDesktopMotion.of(context),
-        pageBuilder: (sheetContext, _, _) => RoutePresentationScope(
-          presentation: RoutePresentation.sheet,
+        pageBuilder: (sheetContext, _, _) => RawRoutePresentationScope(
+          presentation: RawRoutePresentation.sheet,
           child: ColoredBox(
             color: RetroDesktopTheme.of(sheetContext).colors.platinum,
             child: current(sheetContext),

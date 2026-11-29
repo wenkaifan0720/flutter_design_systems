@@ -5,7 +5,6 @@
 // dialogs, sheets, pickers, snack bars, tooltips), is set in one of the
 // look's faces with a colour, never Flutter's fallback (the yellow double
 // underline).
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';

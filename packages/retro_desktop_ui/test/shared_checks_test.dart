@@ -8,7 +8,6 @@
 //   on the field's.
 // What a check misreads on these screens is named by kind, with its reason, in misreads.dart; the rest must be empty.
 // ignore_for_file: avoid_relative_lib_imports — the example app's pages are what this test checks; example/ is not a dependency of the package.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';

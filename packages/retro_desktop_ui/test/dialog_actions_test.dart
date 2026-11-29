@@ -2,7 +2,6 @@
 // phone, or the words at twice the size), they stand in one column at the trailing end, each as wide as the widest,
 // the default one (the last) on top, in both reading directions: never two in a row and one below, never a staircase
 // of different widths.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:ui_core_review/ui_core_review.dart'

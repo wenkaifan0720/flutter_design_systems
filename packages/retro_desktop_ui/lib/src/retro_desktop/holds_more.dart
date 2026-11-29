@@ -341,9 +341,9 @@ class RetroDesktopScrollArea extends StatelessWidget {
       semanticLabel: semanticLabel,
       focusNode: focusNode,
       autofocus: autofocus,
-      frameBuilder: (context, focused, area) => RetroDesktopHighlight(
+      frameBuilder: (context, states, area) => RetroDesktopHighlight(
         shape: t.shapes.small,
-        focused: focused,
+        focused: states.contains(WidgetState.focused),
         child: area,
       ),
       trackBuilder: (context, thumb) => DecoratedBox(
@@ -887,7 +887,7 @@ class _ReorderRowState extends State<_ReorderRow> {
 
   @override
   Widget build(BuildContext context) => FocusableActionDetector(
-    onFocusChange: _focus.focused,
+    onFocusChange: _focus.onFocusChange,
     child: RetroDesktopHighlight(
       shape: retroDesktopItemShape(RetroDesktopTheme.of(context)),
       focused: _ring,

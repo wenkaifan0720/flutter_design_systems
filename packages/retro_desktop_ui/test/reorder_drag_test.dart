@@ -2,7 +2,6 @@
 // leaves a dotted outline under the pointer and a line where it will land; no
 // row moves until the drop; the drop reports the move; a drop off the list
 // changes nothing.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 

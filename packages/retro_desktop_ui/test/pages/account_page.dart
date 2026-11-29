@@ -1,7 +1,6 @@
 // Asking for something, and keeping it set: fields in a labelled group, choices with notes, checkboxes for on and off, and the
 // one action at the window's foot. Its stars are RetroDesktopGroupBox and RetroDesktopChoices in the active window. Copy it for sign-up,
 // a booking, an order, settings, a profile. This form uses RetroDesktopCheckRow for its on/off settings.
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

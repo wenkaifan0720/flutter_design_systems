@@ -3,7 +3,6 @@
 // they end at its left edge. On a desk of windows they end where the windows
 // do, short of the marks' rail. A phone, and a page with no window of its
 // own, keep them at the strip's end.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';

@@ -2,7 +2,6 @@
 // the select's keyboard menu, the switch's one node and Space, the radio group's arrows, the segments, the slider's
 // snapping, the calendar's keys across months, time values, the date dialog's result, the page marks' roving focus,
 // and these controls laid out together at 2x type, in both directions, at four widths.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';

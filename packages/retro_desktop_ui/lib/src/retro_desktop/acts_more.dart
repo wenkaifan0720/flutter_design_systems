@@ -487,7 +487,9 @@ class RetroDesktopSplitButton extends StatelessWidget {
       minimumSize: Size(least, least),
       layoutBuilder: (context, main, toggle) =>
           _joined(context, [main, toggle]),
-      buttonBuilder: (context, part, states, open) {
+      buttonBuilder: (context, details) {
+        final RawSplitButtonDetails(part: part, states: states, isOpen: open) =
+            details;
         final face = part == RawSplitPart.main
             ? _segment(context, states, label: label, icon: icon)
             : _segment(

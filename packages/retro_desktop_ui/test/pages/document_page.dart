@@ -1,7 +1,6 @@
 // One thing to read and work from: where it lives, a big title, its words, a checklist, and what's attached tiled beside it,
 // with an alert laid over the column's top when something is due. Its star is RetroDesktopDocument in the active window. Copy it
 // for a note, a brief, a recipe, an article, a plan. An alert that would hide a word steps down into its own column.
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

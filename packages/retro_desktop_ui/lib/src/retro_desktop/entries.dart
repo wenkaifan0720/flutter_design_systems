@@ -31,6 +31,7 @@ Widget _labelled(
   String? helper,
   String? error,
   bool group = false,
+  bool said = false,
 }) {
   if (label == null && helper == null && error == null) return child;
   final t = RetroDesktopTheme.of(context);
@@ -45,9 +46,14 @@ Widget _labelled(
           padding: EdgeInsets.only(
             bottom: group ? RetroDesktopSpacing.s8 : RetroDesktopSpacing.s6,
           ),
-          child: Text(
-            label,
-            style: group ? t.textTheme.small : t.textTheme.body,
+          // Silent when the control says it itself (a select's button), so
+          // it is heard once.
+          child: ExcludeSemantics(
+            excluding: said,
+            child: Text(
+              label,
+              style: group ? t.textTheme.small : t.textTheme.body,
+            ),
           ),
         ),
       child,
@@ -1218,6 +1224,7 @@ class _SelectState<T> extends State<RetroDesktopSelect<T>> {
       context,
       press,
       label: widget.labelText,
+      said: true,
       helper: widget.helperText,
       error: widget.errorText,
     );
@@ -1533,6 +1540,7 @@ class RetroDesktopRadio<T> {
     this.value,
     this.label, {
     this.subtitle,
+    this.secondary,
     this.enabled = true,
   });
 
@@ -1544,6 +1552,11 @@ class RetroDesktopRadio<T> {
 
   /// Supporting text shown with the main content.
   final String? subtitle;
+
+  /// What shows after the label, on its line, as `RadioListTile.secondary`
+  /// does (a palette's swatches); null shows nothing. A screen reader hears
+  /// the label alone, and a press on it chooses the option.
+  final Widget? secondary;
 
   /// Whether the part accepts user interaction.
   final bool enabled;
@@ -1644,7 +1657,7 @@ class RetroDesktopRadioGroup<T> extends StatelessWidget {
           onChanged: (next) {
             if (next != null && next != value) onChanged?.call(next);
           },
-          child: RadioGroupKeyboardFix<T>(
+          child: RawRadioGroupTraversal<T>(
             child: _hugged(
               context,
               Column(
@@ -1941,6 +1954,12 @@ class _RadioOptionState<T> extends State<_RadioOption<T>>
             if (radio.downPosition != null) WidgetState.pressed,
             if (widget.error) WidgetState.error,
           };
+          final Widget words = t.chisel
+              ? _WordsFocus(
+                  states: states,
+                  child: Text(option.label, style: t.textTheme.body),
+                )
+              : Text(option.label, style: t.textTheme.body);
           return Semantics(
             label: option.label,
             hint: option.subtitle,
@@ -2017,16 +2036,20 @@ class _RadioOptionState<T> extends State<_RadioOption<T>>
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                if (t.chisel)
-                                  _WordsFocus(
-                                    states: states,
-                                    child: Text(
-                                      option.label,
-                                      style: t.textTheme.body,
-                                    ),
+                                // The secondary right after the words, not at
+                                // the row's far end.
+                                if (option.secondary case final secondary?)
+                                  Row(
+                                    children: [
+                                      Flexible(child: words),
+                                      const SizedBox(
+                                        width: RetroDesktopSpacing.s8,
+                                      ),
+                                      secondary,
+                                    ],
                                   )
                                 else
-                                  Text(option.label, style: t.textTheme.body),
+                                  words,
                                 if (option.subtitle != null)
                                   Text(
                                     option.subtitle!,

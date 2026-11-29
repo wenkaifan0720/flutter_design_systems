@@ -1,7 +1,6 @@
 // A shelf of things to look at: filters in the toolbar, then pictures with a figure on each, two across on a phone and three on
 // a desktop, with the folders beside them. Its star is RetroDesktopPictureCard, which takes the media slot; a picture still missing
 // at night stays dark with the look's mark. Copy it for a catalogue, a menu, listings, search results.
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

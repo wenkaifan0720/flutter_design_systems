@@ -1,6 +1,5 @@
 // A window's shadow is its own outline, hard, right and down, active or not, in Platinum by day and by night; Chisel's
 // window stands on its bevel and casts none.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 

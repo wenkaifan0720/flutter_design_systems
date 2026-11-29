@@ -4,7 +4,6 @@
 // presets as named palettes; and a host that is at once by default, an app opting into a cross-fade.
 import 'package:material_ui/material_ui.dart'
     show MaterialApp, MaterialPageRoute;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 

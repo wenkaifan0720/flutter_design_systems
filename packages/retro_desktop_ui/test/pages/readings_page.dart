@@ -1,7 +1,6 @@
 // A reading now and how it runs: one big figure and what it means, the next hours as a strip, then the days as one shape, the
 // amounts as bars and the quiet facts. Its star is RetroDesktopFigureHero with RetroDesktopHourStrip under it. Copy it for anything
 // measured through time: weather, power, a tide, a dose. Name the sky's kinds with `RetroDesktopSkyCondition`, or leave the strip out.
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

@@ -1,7 +1,6 @@
 // RetroDesktopThemeData.from in ui_core's palette maths: the machine's grey keeps the supplied colour's hue at the
 // period's lightness (no darker than tone 85 by day, no lighter than 34 by night), and the highlight keeps the brand
 // colour's hue as it takes a tone that reads.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 

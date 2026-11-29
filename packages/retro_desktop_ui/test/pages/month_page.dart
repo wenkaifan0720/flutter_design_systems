@@ -1,7 +1,6 @@
 // A month at a glance: what falls on each day as marks you can count, this week lit, and the chosen day's list beside it. Its
 // star is RetroDesktopMonthGrid in the active window. Copy it for bookings, shifts, a habit, anything on dates. A phone keeps the
 // grid whole and sets the day's list under it. Days with more than the cell can hold say so in their marks, not in words.
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

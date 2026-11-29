@@ -3,7 +3,6 @@
 // 24 from Cancel, so it never reads as Cancel beside it. On a desk, where the alert's buttons stand in one row.
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';

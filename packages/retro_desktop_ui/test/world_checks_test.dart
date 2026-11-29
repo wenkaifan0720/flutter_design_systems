@@ -1,7 +1,6 @@
 // The shared world checks (world_checks.dart, the same file in every look): the everyday parts mirror right to left,
 // every gallery page holds at twice the text size, and every gallery page meets Flutter's guidelines by day and by
 // night (text contrast read from the ink; see the guidelines group).
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:ui_core_review/ui_core_review.dart' show DesignOverflowCheck;

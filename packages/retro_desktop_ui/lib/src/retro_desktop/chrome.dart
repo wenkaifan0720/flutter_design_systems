@@ -1268,8 +1268,8 @@ class RetroDesktopScaffold extends StatelessWidget {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
     final chrome = RetroDesktopChromeScope.maybeOf(context);
-    final presentation = RoutePresentation.of(context);
-    final sheet = presentation == RoutePresentation.sheet;
+    final presentation = RawRoutePresentation.of(context);
+    final sheet = presentation == RawRoutePresentation.sheet;
     final bar = appBar is RetroDesktopAppBar
         ? appBar! as RetroDesktopAppBar
         : null;
@@ -1277,7 +1277,7 @@ class RetroDesktopScaffold extends StatelessWidget {
 
     final leading =
         bar?.leading ??
-        (presentation == RoutePresentation.root
+        (presentation == RawRoutePresentation.root
             ? null
             : RetroDesktopAppBar.autoLeading(context));
     final actions = bar?.actions ?? const <Widget>[];
@@ -1777,11 +1777,11 @@ class RetroDesktopAppBar extends StatelessWidget {
 
   /// The route's own exit: the way back on a pushed page, the close on a sheet, nothing on a root.
   static Widget? autoLeading(BuildContext context, {Key? key}) {
-    final presentation = RoutePresentation.of(context);
-    if (presentation == RoutePresentation.root) return null;
+    final presentation = RawRoutePresentation.of(context);
+    if (presentation == RawRoutePresentation.root) return null;
     return RetroDesktopBackButton(
       key: key,
-      close: presentation == RoutePresentation.sheet,
+      close: presentation == RawRoutePresentation.sheet,
       onPressed: () => Navigator.of(context).maybePop(),
     );
   }

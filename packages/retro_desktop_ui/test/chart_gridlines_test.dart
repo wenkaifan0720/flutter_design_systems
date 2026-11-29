@@ -1,6 +1,5 @@
 // A chart names every gridline at a round value, the names falling evenly down the axis, in both appearances by
 // day and by night.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 

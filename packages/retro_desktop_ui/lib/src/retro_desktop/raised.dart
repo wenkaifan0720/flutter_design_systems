@@ -2016,7 +2016,7 @@ class RetroDesktopTooltip extends StatelessWidget {
           ),
         ),
         // Shows the tip while the control has the keys' focus, as a hover does.
-        child: RawTooltipFocusFix(child: child),
+        child: RawTooltipFocusTrigger(child: child),
       ),
     ),
   );

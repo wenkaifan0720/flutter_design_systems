@@ -12,7 +12,7 @@ import 'package:ui_core/ui_core.dart';
 import 'theme.dart';
 import 'chrome_metrics.dart';
 
-/// A control's reach, ui_core's `TapTargetPadding` at the look's floors: the area a press reaches, the box a screen reader
+/// A control's reach, ui_core's `RawTapTargetPadding` at the look's floors: the area a press reaches, the box a screen reader
 /// outlines and the layout are one. On a phone at least the touch floor each way (`RawTapTargets.of(context).touch`, 40 by default) to a finger, its drawing
 /// unchanged at [alignment] in it (the middle, unless the drawing must keep an edge where it was); on a desk at least
 /// [RetroDesktopChromeMetrics.target] logical pixels high and at least the pointer's floor wide (`RawTapTargets`, 24), so a face starts where its column
@@ -77,7 +77,7 @@ class RetroDesktopReach extends StatelessWidget {
         child: child,
       );
     }
-    return TapTargetPadding(
+    return RawTapTargetPadding(
       minSize: reach,
       alignment: alignment,
       child: _OwnHeight(alignment: alignment, child: child),

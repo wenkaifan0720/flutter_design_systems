@@ -89,7 +89,7 @@ class RetroDesktopBreadcrumb extends StatelessWidget {
               // A place that isn't a link: its words are its face, in a slot
               // as tall as its links' reach, so a trail that wraps keeps one
               // rhythm and one start when it takes a line of its own.
-              TapTargetPadding(
+              RawTapTargetPadding(
                 minSize: Size(0, RetroDesktopReach.floor(context).height),
                 child: Semantics(
                   selected: i == items.length - 1,

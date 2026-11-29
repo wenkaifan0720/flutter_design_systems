@@ -524,7 +524,7 @@ void main() {
             platform == TargetPlatform.iOS;
         // On a touch screen the reach pads across as well as down, to ui_core's
         // touch floor; on a desk down to the desk's 40 and to the pointer floor
-        // across, 24 (ui_core's TapTargetPadding).
+        // across, 24 (ui_core's RawTapTargetPadding).
         expect(
           tester.getSize(find.byType(RetroDesktopPressable)),
           touch ? RawTapTargets.fallback.touch : const Size(24, 40),

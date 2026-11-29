@@ -3,8 +3,6 @@ import 'package:flutter/foundation.dart';
 
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart';
-
 import 'package:retro_desktop_ui/retro_desktop_parts.dart';
 
 /// Decorative desktop object used by the catalog examples.

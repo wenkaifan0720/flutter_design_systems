@@ -1,7 +1,6 @@
 // How much of a whole is taken, and by what: a gauge standing against its limit, then the parts as a tree of bars and a table
 // with a total. Its stars are RetroDesktopGaugeBlock in the active window and RetroDesktopTreeBars. Copy it for a budget, a quota, a
 // stock level, hours on a contract, anything counted against a limit. Set figures in a table's own mono columns.
-import 'package:flutter/widgets.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

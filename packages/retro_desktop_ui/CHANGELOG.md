@@ -1,3 +1,32 @@
+## 0.9.0
+
+- Needs ui_core 0.9.0, the API ui_core keeps for 1.0. retro_desktop_ui's libraries pass ui_core's on, so its renames
+  reach an app through them: see Moving from 0.8.2.
+- **The main library carries Flutter's widgets.** `package:retro_desktop_ui/retro_desktop_ui.dart` exports
+  `package:flutter/widgets.dart`, as material_ui and cupertino_ui do: one import draws an app, and an import of the
+  widgets beside it is unnecessary.
+- **`retro_desktop_host.dart` and `retro_desktop_parts.dart` follow semantic versioning** with the main library, as
+  ui_core 0.9.0's `host.dart` and `inventory.dart` do: a patch or a minor no longer moves a name in them.
+- A labelled `RetroDesktopSelect` is heard once: its button says `labelText`, and the label drawn over it is now
+  silent, where a screen reader read "Format" on the label and again on the button.
+- `RetroDesktopRadio.secondary`: what shows after an option's label, on its line, as `RadioListTile.secondary` does
+  (a palette's swatches). A screen reader hears the label alone, and a press on it chooses the option.
+
+### Moving from 0.8.2
+
+1. Raise the constraint to `retro_desktop_ui: ^0.9.0` and run `dart fix --apply`. In a file that imports
+   `retro_desktop_ui.dart`, `retro_desktop_host.dart` or `retro_desktop_parts.dart` it makes ui_core 0.9.0's
+   renames: `RadioGroupKeyboardFix` is `RawRadioGroupTraversal`, `RawTooltipFocusFix` is `RawTooltipFocusTrigger`,
+   `TapTargetPadding` is `RawTapTargetPadding`, `RoutePresentation` and `RoutePresentationScope` are
+   `RawRoutePresentation` and `RawRoutePresentationScope`, `RawForm(onSubmit:)` is `onSubmitted` and
+   `RawFocusShown.focused` is `onFocusChange`.
+2. By hand, where `dart analyze` points: the builder edits and the others ui_core's CHANGELOG lists under "Moving
+   from 0.8" (a split button's `buttonBuilder` and a scroll area's `frameBuilder` take details and states,
+   `setExpanded`, `RawChartTable`'s `xHeader`, `DisplayFormat`, `RawCalendarController.hovered` and
+   `RawOtpField(semanticLabel: null)`).
+3. Remove an `import 'package:flutter/widgets.dart';` that stands beside `retro_desktop_ui.dart`, and a
+   `material_ui.dart` import in a file that uses nothing of Material's own: the analyzer calls them unnecessary now.
+
 ## 0.8.2
 
 - On a desk a page's footer keys end where the page's window ends, under the form they act on; on a desk of windows

@@ -43,13 +43,13 @@ Future<void> _pump(
 
 /// The reach round the first control drawing [of]: its tap target's box.
 Rect _reach(WidgetTester tester, Finder of) => tester.getRect(
-  find.ancestor(of: of, matching: find.byType(TapTargetPadding)).first,
+  find.ancestor(of: of, matching: find.byType(RawTapTargetPadding)).first,
 );
 
 /// The face inside the reach round [of].
 Rect _face(WidgetTester tester, Finder of) {
   final target = tester.renderObject(
-    find.ancestor(of: of, matching: find.byType(TapTargetPadding)).first,
+    find.ancestor(of: of, matching: find.byType(RawTapTargetPadding)).first,
   );
   final face = (target as RenderObjectWithChildMixin<RenderBox>).child!;
   return face.localToGlobal(Offset.zero) & face.size;

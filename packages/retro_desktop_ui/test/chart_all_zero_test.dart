@@ -1,6 +1,5 @@
 // A chart whose every value is zero (an empty week) stands on a scale from 0 up, as Material's charts and the other
 // looks' do: no gridline below zero under data that has none.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 

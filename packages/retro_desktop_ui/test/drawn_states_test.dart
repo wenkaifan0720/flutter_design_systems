@@ -5,7 +5,6 @@
 // a stepper is as wide as its value and dims its value when disabled; Chisel
 // greys a checkbox or radio while it is held.
 import 'package:flutter/foundation.dart' show listEquals;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 

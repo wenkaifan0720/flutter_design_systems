@@ -1,7 +1,6 @@
 // RetroDesktopHost takes the density beside the palette, as an app's
 // settings offer both: the themes it builds from the palette stand at that
 // density, and a theme the app gives keeps its own.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';

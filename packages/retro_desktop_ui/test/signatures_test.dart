@@ -1,6 +1,5 @@
 // Each signature part with odd data: empty, one, many, long words, RTL. No overflow, no exception, at 320 and 1440, light
 // and dark. The real faces are loaded, so a long word is measured as it would be on a device.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

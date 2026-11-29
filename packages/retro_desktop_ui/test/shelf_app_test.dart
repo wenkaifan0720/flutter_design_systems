@@ -1,6 +1,9 @@
-// The example app, as a reader copies it: the shelf pushes a book's page and its dialog removes the book; the form
-// checks its fields, focuses the first wrong one, adds the book and clears; settings turn the appearance and the palette.
+// The example app, as a reader copies it: the shelf opens a book (beside the list on a desk, on its own page at a
+// phone's width) and a dialog removes it; the form checks its fields, focuses the first wrong one, adds the book
+// and clears; settings turn the appearance and the palette.
 // At a phone's width the places are the strip at the foot, on a desk the menu bar.
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
@@ -38,27 +41,47 @@ void main() {
       (tester) async {
         await openApp(tester, width);
         expect(RetroDesktopAppShell.modeFor(width), mode);
-        expect(find.text('Stoner'), findsOneWidget);
+        // On a desk the first book stands open beside the list, its Remove in
+        // the book's bar; at a phone's width a row pushes the book's page.
+        final beside = find.byType(BookForm).evaluate().isNotEmpty;
+        expect(find.text('Stoner'), beside ? findsWidgets : findsOneWidget);
         await tester.tap(find.text('Piranesi'));
         await settle(tester);
-        expect(find.textContaining('Started'), findsOneWidget);
-        expect(
-          find.text('Read'),
-          findsOneWidget,
-          reason: "The page says where the book stands",
+        final open = find.byWidgetPredicate(
+          (w) => w is BookForm && w.book.title == 'Piranesi',
         );
-        await tester.tap(find.text('Remove book'));
+        if (beside) {
+          expect(
+            open,
+            findsOneWidget,
+            reason: 'The book opens beside the list',
+          );
+        } else {
+          expect(find.textContaining('Started'), findsOneWidget);
+          expect(
+            find.text('Read'),
+            findsOneWidget,
+            reason: "The page says where the book stands",
+          );
+        }
+        final remove = beside
+            ? find.byWidgetPredicate(
+                (w) =>
+                    w is RetroDesktopIconButton && w.semanticLabel == 'Remove',
+              )
+            : find.text('Remove book');
+        await tester.tap(remove);
         await settle(tester);
         expect(find.byType(RetroDesktopDialog), findsOneWidget);
         await tester.tap(find.text('Keep'));
         await settle(tester);
         expect(find.byType(RetroDesktopDialog), findsNothing);
         expect(
-          find.textContaining('Started'),
+          beside ? open : find.textContaining('Started'),
           findsOneWidget,
-          reason: 'Keep keeps the page',
+          reason: 'Keep keeps the book open',
         );
-        await tester.tap(find.text('Remove book'));
+        await tester.tap(remove);
         await settle(tester);
         await tester.tap(find.text('Remove'));
         await settle(tester);
@@ -68,7 +91,7 @@ void main() {
           reason: 'Back on the shelf, the book gone',
         );
         expect(find.text('Removed Piranesi'), findsOneWidget);
-        expect(find.text('Stoner'), findsOneWidget);
+        expect(find.text('Stoner'), beside ? findsWidgets : findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
@@ -78,7 +101,17 @@ void main() {
     tester,
   ) async {
     await openApp(tester, 1440);
-    await tester.tap(find.text('Piranesi'));
+    // On a desk a row opens its book beside the list; a page pushed over the
+    // desk, a book's here, still starts its way back where its window does.
+    final form = find.byType(BookForm);
+    final book = tester.widget<BookForm>(form).book;
+    unawaited(
+      Navigator.of(tester.element(form)).push(
+        MaterialPageRoute<void>(
+          builder: (context) => BookPage(book: book, onRemove: (_) {}),
+        ),
+      ),
+    );
     await settle(tester);
     expect(
       tester.getRect(find.byType(RetroDesktopBackButton)).left,
