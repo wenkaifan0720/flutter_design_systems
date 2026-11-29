@@ -1,7 +1,9 @@
 // Shelf, the example app, works end to end: a book opens on its own page
 // beside the sidebar, deleting it asks first and Undo brings it back where it
 // stood, saving the form without a title says so at the field, and a palette
-// chosen in Settings colours the app.
+// chosen in Settings colours the app. The palettes are a radio group, one
+// choice of six to a screen reader, where they had been six buttons; at the
+// end of a phone page its last line stands clear of the dock's fade.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:clay_ui_example/main.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -92,6 +94,65 @@ void main() {
       ClayThemeData.preset('mint', Brightness.light).colors.accent,
     );
   });
+  testWidgets('the palettes in Settings are one choice of six', (tester) async {
+    final handle = tester.ensureSemantics();
+    final shelf = await _open(tester, 390);
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    expect(ClayThemeData.palettes, hasLength(6));
+    for (final palette in ClayThemeData.palettes) {
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(palette.label)),
+        isSemantics(
+          label: palette.label,
+          isInMutuallyExclusiveGroup: true,
+          hasCheckedState: true,
+          isChecked: palette.id == shelf.palette.id,
+          hasTapAction: true,
+          hasFocusAction: true,
+          isFocusable: true,
+          hasEnabledState: true,
+          isEnabled: true,
+        ),
+        reason: '${palette.label} is not a radio of the group',
+      );
+    }
+    handle.dispose();
+  });
+
+  testWidgets("at a phone page's end its last line stands clear of the "
+      "dock's fade", (tester) async {
+    await _open(tester, 390);
+    // A short phone, so the page scrolls.
+    tester.view.physicalSize = const Size(390, 640);
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    final page = find
+        .descendant(
+          of: find.ancestor(
+            of: find.text('Colour'),
+            matching: find.byType(ClayScreen),
+          ),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final position = tester.state<ScrollableState>(page).position;
+    expect(position.maxScrollExtent, greaterThan(0));
+    position.jumpTo(position.maxScrollExtent);
+    await tester.pumpAndSettle();
+    final last = tester
+        .widgetList(find.descendant(of: page, matching: find.byType(RichText)))
+        .map((line) => tester.getRect(find.byWidget(line)).bottom)
+        .reduce((a, b) => a > b ? a : b);
+    final fade =
+        tester.getRect(find.byType(ClayNavigationBar)).top - ClaySpacing.large;
+    expect(
+      last,
+      lessThanOrEqualTo(fade),
+      reason: 'the last line ends at $last, in the fade from $fade',
+    );
+  });
+
   testWidgets("the reading goal's slider says a count of books", (
     tester,
   ) async {

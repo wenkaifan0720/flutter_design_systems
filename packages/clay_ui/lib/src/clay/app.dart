@@ -14,6 +14,7 @@ import 'package:ui_core/ui_core.dart';
 import 'app_shell.dart';
 import 'button.dart';
 import 'display.dart';
+import 'internal/page_column.dart';
 import 'navigation.dart';
 import 'overlays.dart';
 import 'page_transitions.dart';
@@ -131,7 +132,8 @@ class ClayHost extends StatelessWidget {
 }
 
 /// A page: its [topBar] (a pushed page's way back stands in it), its [body]
-/// on the ground in the page's margins, no wider than 1080 px, and its
+/// on the ground in the page's margins, no wider than 1080 px (or
+/// [maxWidth], from the start of that column), and its
 /// [footer] fixed at its foot, the page fading into the ground above it:
 /// the page's one coral key in reach. On a phone the footer takes the page's
 /// width; on a rail or a sidebar (from 600 wide) its keys stand at the start
@@ -139,6 +141,10 @@ class ClayHost extends StatelessWidget {
 /// fields say. A toast stands above the footer, as a Scaffold keeps a
 /// snackbar above its persistent footer buttons. In a sheet it is as tall as
 /// its content allows and stands on the sheet's clay.
+///
+/// Under a [topBar] the body starts a small step below the bar, which holds
+/// the room under its title itself; with no bar it starts below the status
+/// bar, a large step down.
 ///
 /// ```dart
 /// ClayScreen(topBar: ClayTopBar(title: 'Drink water', leading: ClayTopBar.autoLeading(context)), body: const Text('Eight glasses a day.'))
@@ -153,7 +159,8 @@ class ClayScreen extends StatelessWidget {
     this.scroll = true,
     this.fullBleed = false,
     this.scrollController,
-  });
+    this.maxWidth,
+  }) : assert(maxWidth == null || maxWidth > 0);
 
   /// The page's content.
   final Widget body;
@@ -176,10 +183,29 @@ class ClayScreen extends StatelessWidget {
   /// The page's scroll controller.
   final ScrollController? scrollController;
 
+  /// The widest the page's own column stands, inside its margins, at the
+  /// start of the page's column: [ClayMetrics.readingWidth] for a list or a
+  /// form a reader follows down the page. The [topBar] (its title, its
+  /// actions, a large title and what stands under it) and the [footer] stand
+  /// on the same column, so the bar's actions end where the body does, left
+  /// to right and right to left, and toasts keep clear of the footer on it.
+  /// Null: the page's column, [ClayMetrics.pageWidth]; a wider value stands
+  /// at that width. With [fullBleed] it is left out: the body takes the
+  /// whole width, and the bar and the footer the page's column.
+  ///
+  /// ```dart
+  /// ClayScreen(maxWidth: ClayMetrics.readingWidth, topBar: const ClayTopBar(title: 'Add a book'), body: const Text('Title, author, format.'))
+  /// ```
+  final double? maxWidth;
+
   @override
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
     final ground = theme.colors.ground;
+    final own =
+        fullBleed || maxWidth == null || maxWidth! >= ClayMetrics.pageWidth
+        ? null
+        : maxWidth;
     final media = MediaQuery.of(context);
     final width = media.size.width;
     final margin = ClaySpacing.pageMargin(width);
@@ -195,7 +221,7 @@ class ClayScreen extends StatelessWidget {
         : Padding(
             padding: EdgeInsets.fromLTRB(
               margin,
-              ClaySpacing.large + top,
+              (bar == null ? ClaySpacing.large : ClaySpacing.small) + top,
               margin,
               ClaySpacing.extraLarge + ShellInsets.of(context) + bottom,
             ),
@@ -210,7 +236,12 @@ class ClayScreen extends StatelessWidget {
               constraints: BoxConstraints(
                 maxWidth: ClayMetrics.pageWidth + 2 * margin,
               ),
-              child: page,
+              child: clayOwnColumn(
+                margin: margin,
+                maxWidth: own,
+                heightFactor: scroll ? 1 : null,
+                child: page,
+              ),
             ),
           );
     final Widget content = scroll
@@ -253,32 +284,37 @@ class ClayScreen extends StatelessWidget {
         mainAxisSize: sheet ? MainAxisSize.min : MainAxisSize.max,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ?bar,
+          if (bar != null) ClayPageColumn(maxWidth: own, child: bar),
           if (sheet) Flexible(child: above) else Expanded(child: above),
           if (foot != null)
-            // Toasts stand above the foot, as above the dock. Beside a rail
-            // or a sidebar its keys start where the page's column does, under
-            // the fields of a form however wide it is.
-            RawToasterKeepClear(
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: ClayMetrics.pageWidth + 2 * margin,
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      margin,
-                      ClaySpacing.medium,
-                      margin,
-                      ClaySpacing.medium + media.padding.bottom,
+            // Toasts stand above the foot, as above the dock, which is kept
+            // clear on the page's column (its own, when it has one). Beside a
+            // rail or a sidebar its keys start where the page's column does,
+            // under the fields of a form however wide it is.
+            Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: ClayMetrics.pageWidth + 2 * margin,
+                ),
+                child: clayOwnColumn(
+                  margin: margin,
+                  maxWidth: own,
+                  child: RawToasterKeepClear(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        margin,
+                        ClaySpacing.medium,
+                        margin,
+                        ClaySpacing.medium + media.padding.bottom,
+                      ),
+                      child: framed
+                          ? Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: IntrinsicWidth(child: foot),
+                            )
+                          : foot,
                     ),
-                    child: framed
-                        ? Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: IntrinsicWidth(child: foot),
-                          )
-                        : foot,
                   ),
                 ),
               ),
@@ -296,6 +332,7 @@ class ClayScreen extends StatelessWidget {
     properties
       ..add(FlagProperty('scroll', value: scroll, ifTrue: 'scroll'))
       ..add(FlagProperty('fullBleed', value: fullBleed, ifTrue: 'fullBleed'))
+      ..add(DoubleProperty('maxWidth', maxWidth, defaultValue: null))
       ..add(
         DiagnosticsProperty<ScrollController>(
           'scrollController',

@@ -14,7 +14,9 @@ lists, dialogs, sheets and toasts, with matching light and dark themes.
 flutter pub add clay_ui material_ui lucide_icons_flutter
 ```
 
-`material_ui` is Flutter's Material as a package (from Flutter 3.50 it leaves the SDK): your app's `MaterialApp`.
+`material_ui` is Flutter's Material as a package (from Flutter 3.50 it leaves the SDK): your app's `MaterialApp`. A
+project made by `flutter create` on Flutter 3.50 already depends on it, so pub's notice that `material_ui` is already
+in `dependencies` is expected.
 Import `package:clay_ui/clay_ui.dart` and `package:material_ui/material_ui.dart` (it brings Flutter's widgets); Clay's
 library doesn't export `flutter/widgets.dart`. It re-exports ui_core, so `RawWidgetsLocalizations` and the `Raw*`
 parts come with it. Clay's own parts draw their glyphs from Lucide; the snippets below use `LucideIcons` from
@@ -85,6 +87,10 @@ class App extends StatelessWidget {
 (from `cupertino_ui`) or a bare `WidgetsApp` the host goes in the same place; a field is Flutter's Material text
 field underneath, so list the same delegates there too. `ClayHost` takes a `density` beside its `palette` and
 `brightness`, which stands over the theme by day and by night: `ClayHost(density: ClayDensity.compact, child: child!)`.
+`ClayDensity` has three: `standard` (the look's own, the tallest controls), `comfortable` (one step in) and
+`compact` (two steps in); null keeps each theme's own, which for a palette's theme follows the platform as Material's
+does. That default follows the platform, not the window's width: compact on macOS, Windows and Linux (a browser on one
+included, however narrow its window), standard on Android and iOS.
 A `theme` or `darkTheme` you give is used as it is, and the one you leave out is the palette's in that brightness. The
 window's width changes neither: the parts follow the width themselves.
 
@@ -194,8 +200,10 @@ class BooksPage extends StatelessWidget {
 
 ### Forms
 
-Stand the fields in a `Column` with `ClaySpacing.large` between them, in a column of a readable width (the example
-holds its pages to 640 from the start edge). Every field takes the column's width. A control that is not a field (a
+Stand the fields in a `Column` with `ClaySpacing.large` between them, on a page held to a readable width:
+`ClayScreen(maxWidth: ClayMetrics.readingWidth, ...)` holds its body to 640 from the start of the page's column, and
+its top bar (the title, the actions, a large title) and its footer keep to the same column, so at 1440 the bar's
+actions end where the fields do. Every field takes the column's width. A control that is not a field (a
 segmented button, a slider) takes its label and help from `ClayFormField`, so its words start where a field's do. A
 switch in a form stands in a `ClayFormField` too, its label above it like a field's. A
 slider says its value as a percentage of its range, as Material's does; give it `semanticFormatterCallback` to say
@@ -203,8 +211,9 @@ a count instead: `semanticFormatterCallback: (goal) => '${goal.round()} books'`.
 Check the answers when the reader saves: give each problem to its field's `errorText`, in words, and move the focus
 to the first one. A `ClayDatePicker` with a null `value` is an optional date; a chosen day prints in the app's locale,
 as Material's dates do: Oct 2, 2026 in English, 2 Oct 2026 in British English (`Locale('en', 'GB')` in
-`supportedLocales`). That is `MaterialLocalizations.of(context).formatMediumDate(day)`; write a day the same way
-elsewhere on the page with it. The page's one coral key stands in `ClayScreen`'s `footer`: on a phone across the
+`supportedLocales`). That is `RawWidgetsLocalizations.of(context).formatMediumDate(day)`; write a day the same way
+elsewhere on the page with it. (Material's `MaterialLocalizations.formatMediumDate` is another format, with the
+weekday and no year.) The page's one coral key stands in `ClayScreen`'s `footer`: on a phone across the
 foot, in the thumb's reach; from 600 wide, beside a rail or a sidebar, at the start of the page's column, under the
 form's fields.
 
@@ -247,6 +256,7 @@ class _AddBookFormState extends State<AddBookForm> {
 
   @override
   Widget build(BuildContext context) => ClayScreen(
+    maxWidth: ClayMetrics.readingWidth,
     topBar: const ClayTopBar(title: 'Add a book'),
     footer: ClayButton.filled('Save book', onPressed: _save),
     body: Column(
@@ -402,8 +412,10 @@ Future<void> confirmDelete(BuildContext context, String title, {required VoidCal
 ### Let the reader choose a palette
 
 `ClayThemeData.palettes` are the six, each with an id to store, a label to show and the swatches it gives by day and
-by night (its accent first). Show each by its colour as it shows now (`swatchesFor` the theme's brightness), a ball of
-clay beside its name; the row in force is `selected`. Hand the chosen one to the host.
+by night (its accent first). The picker is a radio group, as `RawNamedPalette`'s docs say, so a screen reader hears one
+choice of six: a `ClayRadioGroup` under a `ClayFormField` that names it, each palette by its colour as it shows now
+(`swatchesFor` the theme's brightness), a ball of clay before its name (`leadingOf`). Hand the chosen one to the
+host.
 
 ```dart
 import 'package:clay_ui/clay_ui.dart';
@@ -418,24 +430,23 @@ class PalettePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = ClayTheme.of(context).colors;
-    return ClayGroup(
-      header: 'Colour',
-      children: [
-        for (final p in ClayThemeData.palettes)
-          ClayListTile(
-            // Its accent as it shows now, beside its name.
-            leading: SizedBox.square(
-              dimension: 24,
-              child: ClaySurface(
-                face: ClayFace.raised(colors, color: p.swatchesFor(colors.brightness).first, radius: 12),
-              ),
-            ),
-            title: p.label,
-            selected: p.id == palette.id,
-            showChevron: false,
-            onTap: () => onChanged(p),
+    return ClayFormField(
+      labelText: 'Colour',
+      // The label names the group; each palette is a radio of its own.
+      mergeSemantics: false,
+      child: ClayRadioGroup<RawNamedPalette>(
+        options: ClayThemeData.palettes,
+        groupValue: palette,
+        labelOf: (p) => p.label,
+        // Its accent as it shows now, before its name.
+        leadingOf: (p) => SizedBox.square(
+          dimension: 24,
+          child: ClaySurface(
+            face: ClayFace.raised(colors, color: p.swatchesFor(colors.brightness).first, radius: 12),
           ),
-      ],
+        ),
+        onChanged: onChanged,
+      ),
     );
   }
 }

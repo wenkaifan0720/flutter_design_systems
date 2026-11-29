@@ -93,24 +93,19 @@ class _ShelfShellState extends State<ShelfShell> {
   );
 }
 
-/// A page's column of parts, a list or a form, 24 apart: at most 640
-/// wide, from the page's start, a line a reader can follow.
+/// A page's column of parts, a list or a form, 24 apart. Its page holds it
+/// to a line a reader can follow (ClayScreen.maxWidth), and the page's top
+/// bar and footer keep to the same column.
 class ShelfColumn extends StatelessWidget {
   const ShelfColumn({super.key, required this.children});
 
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: AlignmentDirectional.topStart,
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 640),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: ClaySpacing.large,
-        children: children,
-      ),
-    ),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: ClaySpacing.large,
+    children: children,
   );
 }
 
@@ -124,6 +119,7 @@ class BooksPage extends StatelessWidget {
     final shelf = ShelfScope.of(context);
     final books = shelf.books;
     return ClayScreen(
+      maxWidth: ClayMetrics.readingWidth,
       topBar: const ClayTopBar(title: 'Books'),
       body: ShelfColumn(
         children: [
@@ -205,6 +201,7 @@ class BookPage extends StatelessWidget {
       ),
     ];
     return ClayScreen(
+      maxWidth: ClayMetrics.readingWidth,
       topBar: ClayTopBar(
         title: book.title,
         leading: ClayTopBar.autoLeading(context),
@@ -382,6 +379,7 @@ class _BookFormPageState extends State<BookFormPage> {
     // form's column ends.
     final phone = MediaQuery.sizeOf(context).width < ClayMetrics.railBreakpoint;
     return ClayScreen(
+      maxWidth: ClayMetrics.readingWidth,
       topBar: ClayTopBar(
         title: widget.title,
         leading: ClayTopBar.autoLeading(context),
@@ -463,6 +461,7 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final shelf = ShelfScope.of(context);
     return ClayScreen(
+      maxWidth: ClayMetrics.readingWidth,
       topBar: const ClayTopBar(title: 'Settings'),
       body: ShelfColumn(
         children: [
@@ -481,20 +480,16 @@ class SettingsPage extends StatelessWidget {
           ),
           // The six palettes, each by its colour as it shows now and its
           // name; an app stores the id. The label names the group.
+          // A radio group: a screen reader hears one choice of six.
           ClayFormField(
             labelText: 'Colour',
             mergeSemantics: false,
-            child: ClayGroup(
-              children: [
-                for (final palette in ClayThemeData.palettes)
-                  ClayListTile(
-                    leading: PaletteSwatch(palette: palette),
-                    title: palette.label,
-                    selected: palette.id == shelf.palette.id,
-                    showChevron: false,
-                    onTap: () => shelf.palette = palette,
-                  ),
-              ],
+            child: ClayRadioGroup<RawNamedPalette>(
+              options: ClayThemeData.palettes,
+              groupValue: shelf.palette,
+              labelOf: (palette) => palette.label,
+              leadingOf: (palette) => PaletteSwatch(palette: palette),
+              onChanged: (palette) => shelf.palette = palette,
             ),
           ),
           ClayFormField(

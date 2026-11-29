@@ -49,7 +49,9 @@ abstract final class ClayMetrics {
   /// A list row's least height, before density.
   static const double rowHeight = 56;
 
-  /// The widest a column of reading or of a form stands.
+  /// The widest a column of reading or of a form stands: a page holds its
+  /// own column to it with `ClayScreen(maxWidth: ClayMetrics.readingWidth)`,
+  /// and its top bar and footer keep to the same column.
   static const double readingWidth = 640;
 
   /// The widest a page's body stands, inside the page's margins. On a

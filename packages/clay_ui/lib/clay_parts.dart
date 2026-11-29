@@ -19,6 +19,7 @@ export 'src/clay/internal/entry_parts.dart';
 export 'src/clay/internal/inventory.dart';
 export 'src/clay/internal/keys_shown.dart';
 export 'src/clay/internal/menu.dart';
+export 'src/clay/internal/page_column.dart';
 export 'src/clay/internal/platform_words.dart';
 export 'src/clay/internal/radio.dart';
 export 'src/clay/internal/slices.dart';

@@ -494,6 +494,10 @@ class ClayRadioMark extends StatelessWidget {
 /// Space chooses. A screen reader hears each row as a radio, checked or not.
 /// A null [onChanged] disables it.
 ///
+/// A row can show a swatch or a glyph between its cup and its words
+/// ([leadingOf]): a palette picker is a group of these, each palette by its
+/// colour and its name, so a screen reader hears one choice of six.
+///
 /// ```dart
 /// ClayRadioGroup<String>(options: const ['morning', 'evening'], groupValue: 'morning', labelOf: (v) => v == 'morning' ? 'Morning' : 'Evening', onChanged: (v) {})
 /// ```
@@ -505,6 +509,7 @@ class ClayRadioGroup<T> extends StatelessWidget {
     required this.groupValue,
     required this.labelOf,
     required this.onChanged,
+    this.leadingOf,
     this.isEnabled,
     this.direction = Axis.vertical,
     this.semanticLabel,
@@ -519,6 +524,15 @@ class ClayRadioGroup<T> extends StatelessWidget {
 
   /// The words beside a choice's cup, which a screen reader says too.
   final String Function(T value) labelOf;
+
+  /// A swatch or a glyph between a choice's cup and its words, as a list
+  /// row's leading part: decoration, which a screen reader does not hear;
+  /// null for a choice (or the group) with none.
+  ///
+  /// ```dart
+  /// ClayRadioGroup<RawNamedPalette>(options: ClayThemeData.palettes, groupValue: ClayThemeData.palettes.first, labelOf: (p) => p.label, leadingOf: (p) => Icon(LucideIcons.circle, color: p.swatchesFor(Brightness.light).first), onChanged: (p) {})
+  /// ```
+  final Widget? Function(T value)? leadingOf;
 
   /// Called with the choice made; null disables the group.
   final ValueChanged<T>? onChanged;
@@ -549,6 +563,7 @@ class ClayRadioGroup<T> extends StatelessWidget {
           enabled: change != null && (isEnabled?.call(option) ?? true),
           builder: (context, states) {
             final off = states.contains(WidgetState.disabled);
+            final leading = leadingOf?.call(option);
             return ConstrainedBox(
               constraints: BoxConstraints(minHeight: theme.controlHeight),
               child: Row(
@@ -562,6 +577,19 @@ class ClayRadioGroup<T> extends StatelessWidget {
                     style: style,
                   ),
                   const SizedBox(width: ClaySpacing.medium),
+                  if (leading != null) ...[
+                    // Decoration: the row's words name the choice.
+                    ExcludeSemantics(
+                      child: IconTheme.merge(
+                        data: IconThemeData(
+                          size: 20,
+                          color: off ? c.inkDisabled : c.inkSecondary,
+                        ),
+                        child: leading,
+                      ),
+                    ),
+                    const SizedBox(width: ClaySpacing.medium),
+                  ],
                   Flexible(
                     child: Text(
                       labelOf(option),

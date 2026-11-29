@@ -16,6 +16,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'fonts.dart';
+import 'internal/page_column.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -25,6 +26,10 @@ import 'theme.dart';
 /// 150%. [large] sets the title big under the bar on a phone and a tablet,
 /// on up to two lines; on a desk it stays on the bar's line. From 600 the
 /// bar stands on the page's column ([ClayMetrics.pageWidth]), over the body.
+/// On a [ClayScreen] held to a narrower column of its own
+/// ([ClayScreen.maxWidth]) the bar keeps to that column too: its actions end
+/// where the body ends, and a large title and what stands under the bar
+/// keep to it.
 ///
 /// ```dart
 /// ClayTopBar(title: 'Habits', onBack: () {})
@@ -118,6 +123,7 @@ class ClayTopBar extends StatelessWidget {
     final top = MediaQuery.paddingOf(context).top;
     final width = MediaQuery.sizeOf(context).width;
     final margin = ClaySpacing.pageMargin(width);
+    final own = ClayPageColumn.maxWidthOf(context);
     final large = this.large && width < ClayMetrics.sidebarBreakpoint;
     final ink = layered.foreground ?? c.ink;
     final lead =
@@ -187,38 +193,43 @@ class ClayTopBar extends StatelessWidget {
             constraints: BoxConstraints(
               maxWidth: ClayMetrics.pageWidth + 2 * margin,
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                row,
-                if (large)
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: margin,
-                      end: margin,
-                      bottom: ClaySpacing.medium,
-                    ),
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.display.copyWith(color: ink),
+            // On a page held to a column of its own, at that column.
+            child: clayOwnColumn(
+              margin: margin,
+              maxWidth: own,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  row,
+                  if (large)
+                    Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        start: margin,
+                        end: margin,
+                        bottom: ClaySpacing.medium,
+                      ),
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.display.copyWith(color: ink),
+                        ),
                       ),
                     ),
-                  ),
-                if (bottom != null)
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: margin,
-                      end: margin,
-                      bottom: ClaySpacing.medium,
+                  if (bottom != null)
+                    Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        start: margin,
+                        end: margin,
+                        bottom: ClaySpacing.medium,
+                      ),
+                      child: bottom,
                     ),
-                    child: bottom,
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
