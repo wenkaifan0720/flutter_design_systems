@@ -190,6 +190,52 @@ class RecipePage extends StatelessWidget {
 }
 ```
 
+### Row actions
+
+A row's actions go in its own menu, a trailing "…" `GlossMenu`, which a pointer, the keys and a screen reader all
+reach. Wrap the row in a `GlossSwipeRow` with the same actions as touch's shortcut: a swipe slides the row aside to
+show them as gel keys, and a full swipe does the outermost. A mouse can drag a row too, but nothing on it shows that
+it slides, so the menu is how a desk finds them. From the keys, with focus on the row, the arrow toward its start
+shows its end actions and focuses the first; Escape closes it. A row that has no room for the key beside its other
+parts on a phone (a status tag, at a large text size) can show its menu from `GlossMetrics.railBreakpoint` up, where a
+pointer is likely, as the example's book rows do; on a phone the swipe is the way in.
+
+```dart
+import 'package:gloss_ui/gloss_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+class RecipeRow extends StatelessWidget {
+  const RecipeRow({super.key, required this.name, required this.onOpen, required this.onRemove});
+
+  final String name;
+  final VoidCallback onOpen;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) => GlossSwipeRow(
+    // Touch's shortcut: a swipe toward the row's start shows Remove.
+    endActions: [GlossSwipeAction(label: 'Remove', isDestructiveAction: true, onPressed: onRemove)],
+    child: GlossListTile(
+      title: name,
+      onTap: onOpen,
+      // The same action in the row's menu, for a pointer, the keys and a screen reader.
+      trailing: GlossMenu(
+        alignEnd: true,
+        items: [
+          GlossMenuItem(label: 'Remove', icon: LucideIcons.trash2, isDestructiveAction: true, onPressed: onRemove),
+        ],
+        builder: (context, toggle, open) => GlossIconButton.plain(
+          icon: const Icon(LucideIcons.ellipsis),
+          tooltip: 'More',
+          onPressed: toggle,
+        ),
+      ),
+    ),
+  );
+}
+```
+
 ### Forms
 
 `GlossTextFormField` is a Flutter `FormField`: put it in a `Form` (`GlossForm` is the same widget), and
@@ -255,6 +301,34 @@ class _NewRecipePageState extends State<NewRecipePage> {
     footer: GlossButton.filled('Save', onPressed: _save),
   );
 }
+```
+
+On a desk the page's column runs to 1080 wide, and every field takes its width. To hold a form to a readable width,
+put it in a `ConstrainedBox` at the column's start:
+
+```dart
+import 'package:gloss_ui/gloss_ui.dart';
+import 'package:material_ui/material_ui.dart';
+
+GlossScreen(
+  topBar: const GlossTopBar(title: 'New recipe'),
+  body: Align(
+    alignment: AlignmentDirectional.topStart,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 560),
+      child: Form(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: GlossSpacing.regular,
+          children: [
+            GlossTextFormField(labelText: 'Name'),
+            GlossTextFormField(labelText: 'Serves'),
+          ],
+        ),
+      ),
+    ),
+  ),
+)
 ```
 
 An error stays under its field until the next `validate()`. Set the form's `autovalidateMode` to
@@ -356,7 +430,8 @@ Future<void> remove(BuildContext context) async {
 ### The palette picker
 
 `GlossThemeData.palettes` are the six gels, each a `RawNamedPalette`: an `id` to store, a `label` to show, and
-the swatches to draw beside it (`swatchesFor` the brightness shown). Hand the chosen one to the host.
+the swatches to draw beside it (`swatchesFor` the brightness shown; the first is the gel). Hand the chosen one to the
+host. `PaletteSwatch` is a swatch to copy.
 
 ```dart
 import 'package:gloss_ui/gloss_ui.dart';
@@ -377,22 +452,31 @@ class PalettePicker extends StatelessWidget {
         options: GlossThemeData.palettes,
         groupValue: palette,
         labelOf: (p) => p.label,
-        // Each palette by its name, its colours right after it.
-        trailingOf: (p) => Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 4,
-          children: [
-            for (final color in p.swatchesFor(brightness))
-              DecoratedBox(
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-                child: const SizedBox.square(dimension: 14),
-              ),
-          ],
-        ),
+        // Each palette by its name, its gel right after it.
+        trailingOf: (p) => PaletteSwatch(p.swatchesFor(brightness).first),
         onChanged: onChanged,
       ),
     );
   }
+}
+
+/// A palette's colour as a picker shows it: a disc in a hairline, so a pale
+/// colour reads on a pale page and a dark one on a dark page.
+class PaletteSwatch extends StatelessWidget {
+  const PaletteSwatch(this.color, {super.key});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 20,
+    child: DecoratedBox(
+      decoration: ShapeDecoration(
+        color: color,
+        shape: CircleBorder(side: BorderSide(color: GlossTheme.of(context).colors.inkSecondary)),
+      ),
+    ),
+  );
 }
 ```
 
@@ -468,6 +552,49 @@ sheets, tabs and toasts respect reduced motion. Controls stand at ui_core's touc
 `RawTapTargetScope`. Below 600 wide the date pickers open their month in a sheet, as Material's open full width on a
 phone.
 
+Gloss parts follow the ambient text scale, the system's text size or the app's own: words, rows, keys and fields
+grow with it and rows reflow. To offer a text-size setting, set the scale in the app's `builder`, above `GlossHost`.
+A slider shows its value in its field's label:
+
+```dart
+import 'package:gloss_ui/gloss_ui.dart';
+import 'package:material_ui/material_ui.dart';
+
+class TextSizeApp extends StatefulWidget {
+  const TextSizeApp({super.key});
+
+  @override
+  State<TextSizeApp> createState() => _TextSizeAppState();
+}
+
+class _TextSizeAppState extends State<TextSizeApp> {
+  double _size = 1;
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    // The app's text size, above the host: every part follows it.
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(_size)),
+      child: GlossHost(child: child!),
+    ),
+    home: GlossScreen(
+      topBar: const GlossTopBar(title: 'Settings'),
+      body: GlossFormField(
+        labelText: 'Text size: ${(_size * 100).round()}%',
+        child: GlossSlider(
+          value: _size,
+          min: 0.8,
+          max: 1.6,
+          divisions: 8,
+          semanticFormatterCallback: (value) => '${(value * 100).round()}%',
+          onChanged: (value) => setState(() => _size = value),
+        ),
+      ),
+    ),
+  );
+}
+```
+
 ## Right to left and languages
 
 Controls follow the ambient `Directionality`, the light and its shadows included. For the parts' words and dates in
@@ -498,6 +625,15 @@ class App extends StatelessWidget {
 Use `glossPlural` for phrases that depend on a count, and `GlossFormat.mediumDate` for a day in the reader's
 language.
 
+```dart
+import 'package:gloss_ui/gloss_ui.dart';
+import 'package:material_ui/material_ui.dart';
+
+// "1 book", "12 books", and each language's own forms of a count.
+String bookCount(BuildContext context, int count) =>
+    glossPlural(context, count, one: '$count book', other: '$count books');
+```
+
 ## Example
 
 `example/lib/main.dart` is Shelf, one app to copy: the host by day, by night or as the platform is, the shell with
@@ -508,7 +644,7 @@ dinners, with every component on its page.
 ## Requirements
 
 Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. The package depends on ui_core
-^0.8.4 and re-exports it, so `RawWidgetsLocalizations`, `RawNamedPalette` and the `Raw*` parts come with the one
+^0.8.8 and re-exports it, so `RawWidgetsLocalizations`, `RawNamedPalette` and the `Raw*` parts come with the one
 import.
 
 ## Licence

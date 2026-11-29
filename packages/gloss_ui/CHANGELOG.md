@@ -1,3 +1,9 @@
+## 0.7.1
+
+- A row's action, swiped open, is a Gloss key: the danger key's ruby gel (jade for one that keeps), its glaze, its rim and its lens, raised in the strip the row uncovers. It stands 4 px in from the strip's edges with its corners concentric with the well's, as a row's plate does, so in a well's first and last row it follows the well's corners; its shadow falls below it. It was a flat, square block with a dark rim, filling the strip. Its words fade in as the strip opens, never cut at its sides. The row's words still slide under the well's edge.
+- `GlossSwipeRow` says how a pointer and the keys reach its actions. The swipe is touch's shortcut; a pointer finds the same actions in the row's own "…" `GlossMenu`; from the keys, with focus on the row, the arrow toward its start shows its end actions and focuses the first. The README's "Row actions" shows the pattern, and the example's book rows carry it: Delete behind a swipe and, from the rail's width up, in each row's menu, both asking first.
+- The README shows a `glossPlural` call; says that Gloss parts follow the ambient text scale and that a text-size setting goes in the app's `builder`, above `GlossHost`, with a slider that shows its value in its field's label; gives a palette swatch to copy (`PaletteSwatch`, the example's too); and holds a form to a readable width on a desk. Its requirements name ui_core ^0.8.8.
+
 ## 0.7.0
 
 - Requires ui_core 0.8.8: a phone's date sheet stands on the app shell's bar and covers the page's foot, where it stopped above a page's footer.

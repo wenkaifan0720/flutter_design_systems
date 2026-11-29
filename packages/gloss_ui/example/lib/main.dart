@@ -1,9 +1,10 @@
 // Shelf: a small reading list on Gloss, the whole app in one file. The host
 // over the navigator (light, dark or the platform's, the palette, and the
 // toasts), the app shell with three places and its one act, a list with a
-// pushed detail, a form with validation and a date, a dialog popped with its
-// answer, and settings with the six palettes. Copy it, rename it, and grow
-// it.
+// pushed detail and its actions (a swipe, and the row's "…" menu for a
+// pointer and the keys), a form with validation and a date, a dialog popped
+// with its answer, and settings with the six palettes. Copy it, rename it,
+// and grow it.
 
 import 'package:material_ui/material_ui.dart';
 import 'package:gloss_ui/gloss_ui.dart';
@@ -227,28 +228,7 @@ class BooksPage extends StatelessWidget {
                 ),
                 children: [
                   for (final book in books)
-                    GlossListTile(
-                      // A book's glyph, a star on a favourite: an avatar's
-                      // initials are for people's names.
-                      leading: book.favourite
-                          ? const Icon(
-                              LucideIcons.star,
-                              semanticLabel: 'Favourite',
-                            )
-                          : const Icon(LucideIcons.bookOpen),
-                      title: book.title,
-                      subtitle: book.author,
-                      trailing: GlossTag(
-                        book.status.label,
-                        tone: book.status.tone,
-                      ),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (context) =>
-                              BookPage(library: library, book: book),
-                        ),
-                      ),
-                    ),
+                    BookRow(library: library, book: book),
                 ],
               ),
       );
@@ -256,37 +236,110 @@ class BooksPage extends StatelessWidget {
   );
 }
 
+/// A book's row. Its actions: a swipe is touch's shortcut to Delete, and
+/// from the rail's width up, where a pointer is likely and the row has room
+/// beside its tag, its "…" menu holds the same for a pointer and the keys.
+/// On a phone the book's own page has Delete too.
+class BookRow extends StatelessWidget {
+  const BookRow({super.key, required this.library, required this.book});
+
+  final Library library;
+  final Book book;
+
+  @override
+  Widget build(BuildContext context) {
+    final tag = GlossTag(book.status.label, tone: book.status.tone);
+    final wide =
+        MediaQuery.sizeOf(context).width >= GlossMetrics.railBreakpoint;
+    return GlossSwipeRow(
+      endActions: [
+        GlossSwipeAction(
+          label: 'Delete',
+          isDestructiveAction: true,
+          onPressed: () => deleteBook(context, library, book),
+        ),
+      ],
+      child: GlossListTile(
+        // A book's glyph, a star on a favourite: an avatar's initials are for
+        // people's names.
+        leading: book.favourite
+            ? const Icon(LucideIcons.star, semanticLabel: 'Favourite')
+            : const Icon(LucideIcons.bookOpen),
+        title: book.title,
+        subtitle: book.author,
+        trailing: !wide
+            ? tag
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: GlossSpacing.small,
+                children: [
+                  tag,
+                  GlossMenu(
+                    alignEnd: true,
+                    items: [
+                      GlossMenuItem(
+                        label: 'Delete',
+                        icon: LucideIcons.trash2,
+                        isDestructiveAction: true,
+                        onPressed: () => deleteBook(context, library, book),
+                      ),
+                    ],
+                    builder: (context, toggle, open) => GlossIconButton.plain(
+                      icon: const Icon(LucideIcons.ellipsis),
+                      tooltip: 'More',
+                      onPressed: toggle,
+                    ),
+                  ),
+                ],
+              ),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (context) => BookPage(library: library, book: book),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Asks first, then deletes [book] and says so; [leave] pops the book's own
+/// page after.
+Future<void> deleteBook(
+  BuildContext context,
+  Library library,
+  Book book, {
+  bool leave = false,
+}) async {
+  // The dialog pops with the answer: true to delete, false or null to keep.
+  final sure = await showGlossDialog<bool>(
+    context: context,
+    builder: (context) => GlossDialog(
+      title: 'Delete "${book.title}"?',
+      content: const Text('It leaves your shelf. This cannot be undone.'),
+      actions: [
+        GlossDialogAction(
+          label: 'Keep',
+          onPressed: () => Navigator.of(context).pop(false),
+        ),
+        GlossDialogAction(
+          label: 'Delete',
+          isDestructiveAction: true,
+          onPressed: () => Navigator.of(context).pop(true),
+        ),
+      ],
+    ),
+  );
+  if (sure != true || !context.mounted) return;
+  library.delete(book);
+  if (leave) Navigator.of(context).pop();
+  showGlossToast(context, 'Deleted "${book.title}"');
+}
+
 class BookPage extends StatelessWidget {
   const BookPage({super.key, required this.library, required this.book});
 
   final Library library;
   final Book book;
-
-  Future<void> _delete(BuildContext context) async {
-    // The dialog pops with the answer: true to delete, false or null to keep.
-    final sure = await showGlossDialog<bool>(
-      context: context,
-      builder: (context) => GlossDialog(
-        title: 'Delete "${book.title}"?',
-        content: const Text('It leaves your shelf. This cannot be undone.'),
-        actions: [
-          GlossDialogAction(
-            label: 'Keep',
-            onPressed: () => Navigator.of(context).pop(false),
-          ),
-          GlossDialogAction(
-            label: 'Delete',
-            isDestructiveAction: true,
-            onPressed: () => Navigator.of(context).pop(true),
-          ),
-        ],
-      ),
-    );
-    if (sure != true || !context.mounted) return;
-    library.delete(book);
-    Navigator.of(context).pop();
-    showGlossToast(context, 'Deleted "${book.title}"');
-  }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -331,7 +384,7 @@ class BookPage extends StatelessWidget {
         footer: GlossButton(
           'Delete',
           isDestructiveAction: true,
-          onPressed: () => _delete(context),
+          onPressed: () => deleteBook(context, library, book, leave: true),
         ),
       );
     },
@@ -492,10 +545,12 @@ class SettingsPage extends StatelessWidget {
               options: GlossThemeData.palettes,
               groupValue: library.palette,
               labelOf: (palette) => palette.label,
-              // Each palette by its name and its colours, as they show by day
-              // or by night.
-              trailingOf: (palette) => Swatches(
-                palette.swatchesFor(GlossTheme.of(context).colors.brightness),
+              // Each palette by its name and its gel, as it shows by day or
+              // by night.
+              trailingOf: (palette) => PaletteSwatch(
+                palette
+                    .swatchesFor(GlossTheme.of(context).colors.brightness)
+                    .first,
               ),
               onChanged: (palette) => library.setAppearance(palette: palette),
             ),
@@ -506,20 +561,19 @@ class SettingsPage extends StatelessWidget {
   );
 }
 
-/// A palette's colour as a picker shows it: its first swatch (the gel, the
-/// most telling) as a disc, in a hairline so a pale colour reads on a pale
-/// page and a dark one on a dark page.
-class Swatches extends StatelessWidget {
-  const Swatches(this.colors, {super.key});
+/// A palette's colour as a picker shows it: a disc in a hairline, so a pale
+/// colour reads on a pale page and a dark one on a dark page.
+class PaletteSwatch extends StatelessWidget {
+  const PaletteSwatch(this.color, {super.key});
 
-  final List<Color> colors;
+  final Color color;
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension: 20,
     child: DecoratedBox(
       decoration: ShapeDecoration(
-        color: colors.first,
+        color: color,
         shape: CircleBorder(
           side: BorderSide(color: GlossTheme.of(context).colors.inkSecondary),
         ),
