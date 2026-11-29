@@ -8,7 +8,7 @@
 // its entry makes first, as the docs say the caller does.
 import 'package:material_ui/material_ui.dart'
     show DefaultMaterialLocalizations, Material, TextField;
-import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:flutter/services.dart' show LogicalKeyboardKey, rootBundle;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -27,6 +27,17 @@ T _own<T extends ChangeNotifier>(T value) {
 }
 
 final Map<String, DocExample> _examples = {
+  'RawSegmentedButton.layoutBuilder': (context) => RawSegmentedButton<String>(
+    options: const ['day', 'week', 'month'],
+    selected: const {'week'},
+    onSelectionChanged: (next) {},
+    layoutBuilder: (context, items) =>
+        Row(children: [for (final item in items) Expanded(child: item)]),
+    itemBuilder: (context, value, states) => SizedBox(
+      width: double.infinity,
+      child: Text(value, textAlign: TextAlign.center),
+    ),
+  ),
   'RawControlBox': (context) =>
       const RawControlBox(minHeight: 40, child: Text('Save')),
   'RawTextEntryBox': (context) {
@@ -1123,6 +1134,7 @@ const Set<String> _hostAppOnly = {
 /// The checks' files, which ui_core_test and ui_core_review carry.
 const Set<String> _checksFiles = {
   'alignment.dart',
+  'font_manifest.dart',
   'checkable_check.dart',
   'contrast_check.dart',
   'cursor_check.dart',
@@ -1221,7 +1233,18 @@ class _LookRadioState<T> extends State<LookRadio<T>> {
   );
 }
 
+/// [RawCapCenter.capHeightFactorOf]'s example: a test of a look that bundles
+/// the font (cap_height_factor_test.dart reads a font file the same way).
+Future<void> _capHeightFactorOf() async {
+  final font = await rootBundle.load('assets/fonts/Mine-Regular.ttf');
+  expect(RawCapCenter.capHeightFactorOf(font), closeTo(0.711, 0.0005));
+}
+
 void main() {
+  test("the font reader's example compiles", () {
+    expect(_capHeightFactorOf, isNotNull);
+  });
+
   tearDown(() {
     for (final dispose in _disposers) {
       dispose();

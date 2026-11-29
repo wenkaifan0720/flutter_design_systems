@@ -1,0 +1,5 @@
+dartdoc:
+  categories:
+    "Recipes":
+      markdown: doc/recipes.md
+  categoryOrder: ["Recipes"]

@@ -543,6 +543,8 @@ class _LeaveArrows extends Action<DirectionalFocusIntent> {
 /// ```dart
 /// RawPopover(anchorBuilder: (context, anchor) => GestureDetector(onTap: anchor.toggle, child: const Text('More')), overlayBuilder: (context, info) => const Text('Details'))
 /// ```
+///
+/// {@category Recipes}
 class RawPopover extends StatefulWidget {
   /// A surface anchored to [anchorBuilder]'s widget.
   const RawPopover({

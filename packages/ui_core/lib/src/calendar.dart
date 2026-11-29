@@ -451,6 +451,8 @@ class RawCalendarHeaderDetails {
 /// ```dart
 /// RawCalendarDatePicker(controller: controller, dayBuilder: (context, day, states) => Text(day.label))
 /// ```
+///
+/// {@category Recipes}
 class RawCalendarDatePicker extends StatefulWidget {
   /// A calendar over [controller].
   const RawCalendarDatePicker({

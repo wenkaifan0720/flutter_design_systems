@@ -20,6 +20,11 @@ part of '../alignment.dart';
 /// - **Read at all**: each of [words] is said somewhere: `the words "We
 ///   never share it" are read nowhere`.
 ///
+/// Words under a [RawInputDecorator] are that field's, whatever its control
+/// (a date field's segments, a group): read on the node it says its field's
+/// name or hint on, or inside it, they pass; read on a node of their own,
+/// the message names that field, not the nearest text field.
+///
 /// Give [words] the help and the error a field on the screen shows. A
 /// [RawInputDecorator] given them as its `helperText` and `errorText` reads
 /// them on its control's node; what a look draws of them it leaves out of
@@ -60,15 +65,36 @@ class DesignFieldWordsCheck {
       );
     }
     final placed = _placedNodes(semantics, View.of(context).devicePixelRatio);
+    final rects = {for (final (node, rect) in placed) node: rect};
+    final decorated = _decoratedFields(context);
+    _DecoratedField? decoratorOf(SemanticsNode node) {
+      final rect = rects[node];
+      for (final field in decorated) {
+        if (field.holds(node, rect)) return field;
+      }
+      return null;
+    }
+
     final fields = [
       for (final (node, rect) in placed)
         if (!node.isMergedIntoParent &&
             node.getSemanticsData().flagsCollection.isTextField)
           (node, rect),
     ];
-    bool inField(SemanticsNode node) {
+    // Read with a field: on a text field's node or inside it, or on the node
+    // a RawInputDecorator says its field's words on (its name, or the help
+    // and error as its hint: a date field's, a group's) or inside that.
+    bool inField(SemanticsNode node, String word) {
       for (SemanticsNode? n = node; n != null; n = n.parent) {
-        if (n.getSemanticsData().flagsCollection.isTextField) return true;
+        final d = n.getSemanticsData();
+        if (d.flagsCollection.isTextField) return true;
+        final field = decoratorOf(n);
+        if (field == null) continue;
+        final name = field.name;
+        if (d.hint.contains(word) ||
+            (name != null && name.isNotEmpty && d.label.contains(name))) {
+          return true;
+        }
       }
       return false;
     }
@@ -88,7 +114,7 @@ class DesignFieldWordsCheck {
           d.tooltip,
         ].any((w) => w.contains(word));
         if (!says) continue;
-        if (inField(node)) {
+        if (inField(node, word)) {
           withField = true;
         } else if (apart == null ||
             (_live(apart.$1) && !d.flagsCollection.isLiveRegion)) {
@@ -114,7 +140,12 @@ class DesignFieldWordsCheck {
         continue;
       }
       final rect = apart.$2;
-      final field = fields.isEmpty
+      // Words a RawInputDecorator's field draws are that field's, whatever
+      // text field stands nearer.
+      final decorator =
+          decoratorOf(apart.$1) ??
+          decorated.where((f) => f.draws(word)).firstOrNull;
+      final field = decorator != null || fields.isEmpty
           ? null
           : fields.reduce(
               (a, b) =>
@@ -124,10 +155,15 @@ class DesignFieldWordsCheck {
                   : a,
             );
       final name = field?.$1.getSemanticsData().label.split('\n').first;
+      final drawnIn = decorator?.name;
+      final whose = decorator != null
+          ? 'the field${drawnIn == null || drawnIn.isEmpty ? '' : ' "$drawnIn"'} it is drawn in'
+          : field == null
+          ? 'any text field'
+          : 'the text field${name == null || name.isEmpty ? '' : ' "$name"'}';
       found.add(
         'the words "$word" are read on a node of their own at '
-        '${_px(rect.left)}, ${_px(rect.top)}, apart from '
-        '${field == null ? 'any text field' : 'the text field${name == null || name.isEmpty ? '' : ' "$name"'}'}: '
+        '${_px(rect.left)}, ${_px(rect.top)}, apart from $whose: '
         "a field's help and error are read with it (a RawInputDecorator's "
         'helperText and errorText, the drawn words left out of the tree)',
       );
@@ -137,4 +173,69 @@ class DesignFieldWordsCheck {
 
   static bool _live(SemanticsNode node) =>
       node.getSemanticsData().flagsCollection.isLiveRegion;
+}
+
+// A field a RawInputDecorator builds: its label, its box, and the nodes its
+// render objects make, as a debug build maps the render tree to the
+// semantics tree (null in a release build: then the nodes in its box).
+class _DecoratedField {
+  _DecoratedField(this.name, this.box, this.nodes) : rect = _global(box);
+
+  final String? name;
+  final RenderBox box;
+  final Rect rect;
+  final Set<SemanticsNode>? nodes;
+
+  // Whether a paragraph it lays out draws [word].
+  bool draws(String word) {
+    var found = false;
+    void visit(RenderObject r) {
+      if (found) return;
+      if (r is RenderParagraph &&
+          r.text.toPlainText(includeSemanticsLabels: false).contains(word)) {
+        found = true;
+        return;
+      }
+      r.visitChildren(visit);
+    }
+
+    visit(box);
+    return found;
+  }
+
+  bool holds(SemanticsNode node, Rect? at) {
+    final own = nodes;
+    if (own != null) return own.contains(node);
+    return at != null && rect.inflate(1).contains(at.center);
+  }
+}
+
+// The fields RawInputDecorators build under [context].
+List<_DecoratedField> _decoratedFields(BuildContext context) {
+  final found = <_DecoratedField>[];
+  void visit(Element e) {
+    final w = e.widget;
+    if (w is RawInputDecorator) {
+      final box = e.findRenderObject();
+      if (box is RenderBox && box.attached && box.hasSize) {
+        Set<SemanticsNode>? nodes;
+        if (!kReleaseMode) {
+          final own = <SemanticsNode>{};
+          void read(RenderObject r) {
+            final node = r.debugSemantics;
+            if (node != null && node.attached) own.add(node);
+            r.visitChildren(read);
+          }
+
+          read(box);
+          nodes = own;
+        }
+        found.add(_DecoratedField(w.labelText, box, nodes));
+      }
+    }
+    e.visitChildElements(visit);
+  }
+
+  if (context is Element) visit(context);
+  return found;
 }

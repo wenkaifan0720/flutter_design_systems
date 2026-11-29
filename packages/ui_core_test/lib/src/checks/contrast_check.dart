@@ -29,7 +29,9 @@ part of '../alignment.dart';
 /// can't be taken (a disabled `CupertinoButton`, or `DropdownButton` arrow
 /// and all). A button with no focus of its own (`CupertinoDialogAction`) is
 /// read, as are words beside live controls under a focus that holds theirs. So are words no one sees (in a transparent colour or
-/// opacity, off stage, clipped away, painted over), words drawn over a
+/// opacity, off stage, clipped away, painted over, covered by an overlay
+/// drawn after them in the pixels read: an open popover, menu or dialog over
+/// the page, which never counts as the test's own font), words drawn over a
 /// ground of more than one colour (a picture, a gradient), whose ground no
 /// one colour names, and words over a ground the boundary it reads holds
 /// translucent. It reads the outermost repaint boundary drawing the words,
@@ -132,6 +134,7 @@ class DesignContrastCheck {
         runAsync,
       );
       final global = _global(p);
+      final viewId = _viewIdOf(p);
       final hint = entries.any((e) {
         final both = e.intersect(global);
         return both.width > 0 &&
@@ -139,6 +142,12 @@ class DesignContrastCheck {
             both.width * both.height >= global.width * global.height * 0.5;
       });
       for (final run in _ContrastRun.of(p, boundary, drawn)) {
+        // Words an overlay drawn later covers in the pixels read (an open
+        // popover, menu or dialog over the page) show nothing of their own:
+        // neither their contrast nor their font can be read.
+        if (viewId != null && _covered(p, boundary, run.rect, viewId)) {
+          continue;
+        }
         if (run.testFont) {
           fallback.add('"${run.text}"');
           continue;
@@ -231,6 +240,81 @@ class DesignContrastCheck {
       }
     }
     return DesignAlignmentReport(look, faults, advisories: findings);
+  }
+
+  // Whether something an overlay draws after [p] stands over its run at
+  // [rect] (in [boundary]) in the pixels read: the first box a pointer hits
+  // at the run's start, middle or end is in [boundary], is neither [p] nor
+  // round it, and is drawn by a later child of an Overlay than [p]'s own (a
+  // popover over its field, a menu or a dialog's surface over the page). A
+  // route's barrier is not: the page shows through it, and is read as it
+  // shows. Nor is a box stacked over the words inside one page (a row's
+  // ink): that is the page's own drawing.
+  // The view [o] is drawn in, from its pipeline's root (a RenderView), so a
+  // check run from above every View (a tester's root element) finds it too.
+  static int? _viewIdOf(RenderObject o) {
+    RenderObject? up = o;
+    while (up != null && up is! RenderView) {
+      up = up.parent;
+    }
+    return up is RenderView ? up.flutterView.viewId : null;
+  }
+
+  static bool _covered(
+    RenderParagraph p,
+    RenderRepaintBoundary boundary,
+    Rect rect,
+    int viewId,
+  ) {
+    final toScreen = boundary.getTransformTo(null);
+    final inset = math.min(rect.width / 4, 4.0);
+    for (final x in [rect.left + inset, rect.center.dx, rect.right - inset]) {
+      final at = MatrixUtils.transformPoint(
+        toScreen,
+        Offset(x, rect.center.dy),
+      );
+      RenderObject? top;
+      for (final entry in _pathAt(at, viewId)) {
+        if (entry.target case final RenderObject target) {
+          top = target;
+          break;
+        }
+      }
+      if (top == null || top is! RenderBox) continue;
+      if (_isWithin(top, p) || _isWithin(p, top)) continue;
+      if (!_isWithin(top, boundary) || _isBarrier(top)) continue;
+      if (_overlayDrawsAfter(top, p)) return true;
+    }
+    return false;
+  }
+
+  // Whether [over] is drawn by a later child of an Overlay than [under]: the
+  // nearest box round both is an Overlay's, which visits its children in the
+  // order it paints them (each entry, then its portals' overlay children).
+  static bool _overlayDrawsAfter(RenderObject over, RenderObject under) {
+    final chain = <RenderObject>[];
+    for (RenderObject? up = under; up != null; up = up.parent) {
+      chain.add(up);
+    }
+    RenderObject? overChild;
+    for (RenderObject? up = over; up != null; up = up.parent) {
+      final at = chain.indexOf(up);
+      if (at > 0) {
+        if (up.runtimeType.toString() != '_RenderTheater') return false;
+        final underChild = chain[at - 1];
+        var order = 0;
+        var overAt = -1;
+        var underAt = -1;
+        up.visitChildren((c) {
+          if (identical(c, overChild)) overAt = order;
+          if (identical(c, underChild)) underAt = order;
+          order++;
+        });
+        return overAt > underAt && underAt >= 0;
+      }
+      overChild = up;
+    }
+    return false;
   }
 
   // A level as set: 3:1, 4.5:1, 2.65:1.
@@ -410,6 +494,7 @@ class _ContrastRun {
     required this.ink,
     required this.ground,
     required this.ratio,
+    required this.rect,
     this.testFont = false,
   });
 
@@ -423,6 +508,9 @@ class _ContrastRun {
   final int ink;
   final int ground;
   final double ratio;
+
+  // Where it is drawn in the boundary read.
+  final Rect rect;
   final bool testFont;
 
   // The runs of [p] drawn in [boundary] ([drawn]) that can be read: shown,
@@ -561,6 +649,7 @@ class _ContrastRun {
       ink: ink,
       ground: ground.colour,
       ratio: ratio,
+      rect: rect,
       testFont: testFont,
     );
   }

@@ -26,8 +26,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart' show MouseCursorSession;
 import 'package:flutter/widgets.dart';
 
+import 'date_field.dart' show RawDateField, RawTimeField;
 import 'internal/announce.dart';
 import 'internal/field_words.dart';
 import 'localizations.dart';
@@ -135,6 +137,8 @@ typedef RawInputDecoratorBuilder = Widget Function(
 /// ```dart
 /// RawInputDecorator(labelText: 'Email', builder: (context, parts) => Column(children: [?parts.label, parts.control]), child: const Text('field'))
 /// ```
+///
+/// {@category Recipes}
 class RawInputDecorator extends StatefulWidget {
   /// A field around [child].
   const RawInputDecorator({
@@ -347,13 +351,20 @@ class _RawFieldState extends State<RawInputDecorator> {
       label: label == null
           ? null
           : ExcludeSemantics(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: widget.enabled && node != null
-                    ? node.requestFocus
-                    : null,
-                child: Text(label),
-              ),
+              child: widget.enabled && node != null
+                  // A tap on the label focuses the control, and the label
+                  // shows the cursor the control shows: a text entry's text
+                  // cursor (Material's text field shows it over its label
+                  // too), else the click cursor.
+                  ? MouseRegion(
+                      cursor: _LabelCursor(node),
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: node.requestFocus,
+                        child: Text(label),
+                      ),
+                    )
+                  : Text(label),
             ),
       helper: help == null ? null : ExcludeSemantics(child: Text(help)),
       // The control's hint carries the error. Where the platform takes
@@ -385,6 +396,56 @@ class _RawFieldState extends State<RawInputDecorator> {
   }
 }
 
+/// The cursor over a field's label, which focuses [node]'s control on a tap:
+/// read as the pointer arrives, as the control may be built after the label.
+/// The text cursor over a text entry's label ([EditableText], or ui_core's
+/// typed date and time fields), as Material's text field shows it over its
+/// whole decoration; the click cursor over any other control's.
+@immutable
+class _LabelCursor extends MouseCursor {
+  const _LabelCursor(this.node);
+
+  final FocusNode node;
+
+  MouseCursor get _shown {
+    final context = node.context;
+    if (context == null || !context.mounted) return SystemMouseCursors.click;
+    final text =
+        context.widget is EditableText ||
+        context.findAncestorWidgetOfExactType<EditableText>() != null ||
+        context.findAncestorWidgetOfExactType<RawDateField>() != null ||
+        context.findAncestorWidgetOfExactType<RawTimeField>() != null;
+    return text ? SystemMouseCursors.text : SystemMouseCursors.click;
+  }
+
+  @override
+  MouseCursorSession createSession(int device) =>
+      _LabelCursorSession(this, device, _shown.createSession(device));
+
+  @override
+  String get debugDescription => _shown.debugDescription;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _LabelCursor && identical(other.node, node);
+
+  @override
+  int get hashCode => node.hashCode;
+}
+
+// A session of the cursor [_LabelCursor] resolved to when the pointer came.
+class _LabelCursorSession extends MouseCursorSession {
+  _LabelCursorSession(super.cursor, super.device, this._shown);
+
+  final MouseCursorSession _shown;
+
+  @override
+  Future<void> activate() => _shown.activate();
+
+  @override
+  void dispose() => _shown.dispose();
+}
+
 /// A [FormField] whose control [RawForm] can focus: give [focusNode]
 /// to the control.
 ///
@@ -396,6 +457,8 @@ class _RawFieldState extends State<RawInputDecorator> {
 /// ```dart
 /// RawFormField<String>(validator: (value) => (value ?? '').isEmpty ? 'Required' : null, builder: (field) => Text(field.errorText ?? ''))
 /// ```
+///
+/// {@category Recipes}
 class RawFormField<T> extends FormField<T> {
   /// A form field validated by [validator], built by [builder].
   RawFormField({

@@ -573,6 +573,82 @@ void main() {
     expect(report.advisories, isEmpty);
   });
 
+  // ui_core_test 1.0.0 (core_r7 entry 14): words an open popover covers are
+  // skipped, never read as the test's own font or as 1:1.
+  // A look's test may run it from the root element, above every View
+  // (`tester.binding.rootElement!`): it finds the view from what it reads.
+  for (final (away, fromRoot) in [
+    (false, false),
+    (true, false),
+    (false, true),
+    (true, true),
+  ]) {
+    testWidgets(
+      '${away ? 'words beside an open popover are read as before' : 'words an open popover covers are left out'}'
+      '${fromRoot ? ', from the root element' : ''}',
+      (tester) async {
+        final controller = OverlayPortalController();
+        final page = OverlayEntry(
+          builder: (context) => Center(
+            child: OverlayPortal(
+              controller: controller,
+              overlayChildBuilder: (context) => Positioned(
+                left: away ? 0 : 150,
+                top: away ? 0 : 140,
+                width: away ? 120 : 300,
+                height: away ? 60 : 120,
+                child: ColoredBox(
+                  color: _white,
+                  child: Text(
+                    'Mon Tue Wed Thu Fri\nSat Sun Mon Tue Wed\n'
+                    'Thu Fri Sat Sun Mon\nTue Wed Thu Fri Sat',
+                    style: _words(const Color(0xFF202020), size: 22),
+                  ),
+                ),
+              ),
+              child: ColoredBox(
+                color: away ? const Color(0xFF888888) : const Color(0xFF1F3A68),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Text(
+                    'Save book',
+                    style: _words(away ? const Color(0xFF777777) : _white),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await _pump(
+          tester,
+          SizedBox(
+            width: 600,
+            height: 400,
+            child: Overlay(initialEntries: [page]),
+          ),
+        );
+        controller.show();
+        await tester.pump();
+        final report = await const DesignContrastCheck(look: 'Fixture').check(
+          fromRoot ? tester.binding.rootElement! : _key.currentContext!,
+          runAsync: tester.runAsync,
+        );
+        if (away) {
+          expect(report.problems, [contains('words "Save book"')]);
+        } else {
+          expect(report.problems, isEmpty);
+          expect(
+            report.advisories.where((a) => a.contains('Save book')),
+            isEmpty,
+          );
+        }
+        page.remove();
+        await tester.pump();
+        page.dispose();
+      },
+    );
+  }
+
   testWidgets("words in the test's own font give that one problem", (
     tester,
   ) async {

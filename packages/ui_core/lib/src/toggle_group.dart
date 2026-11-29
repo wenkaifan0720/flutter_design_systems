@@ -37,6 +37,8 @@ typedef RawSegmentBuilder<T> = Widget Function(
 /// ```dart
 /// RawSegmentedButton<String>(options: const ['day', 'week'], selected: const {'day'}, onSelectionChanged: (next) {}, itemBuilder: (context, value, states) => Text(value))
 /// ```
+///
+/// {@category Recipes}
 class RawSegmentedButton<T> extends StatefulWidget {
   /// A group of [options], [selected] chosen.
   const RawSegmentedButton({
@@ -96,6 +98,31 @@ class RawSegmentedButton<T> extends StatefulWidget {
 
   /// Lays out the items; null puts them in a row or column at their own
   /// size.
+  ///
+  /// Each item is laid out under the constraints the layout gives it: a
+  /// [Row]'s loose ones (its face's own width; across the row, up to the
+  /// row's height), an [Expanded]'s tight width (that width), a
+  /// stretched cross axis's tight height. It never stands smaller than
+  /// [minimumSize], and its face is given loose constraints up to the
+  /// item's size and centred in it. So a face drawn edge to edge across an
+  /// even share of the row (a segment's fill) sizes itself to what it is
+  /// offered, as a [SizedBox.expand] does, and the layout hands out the
+  /// shares:
+  ///
+  /// ```dart
+  /// RawSegmentedButton<String>(
+  ///   options: const ['day', 'week', 'month'],
+  ///   selected: const {'week'},
+  ///   onSelectionChanged: (next) {},
+  ///   layoutBuilder: (context, items) => Row(
+  ///     children: [for (final item in items) Expanded(child: item)],
+  ///   ),
+  ///   itemBuilder: (context, value, states) => SizedBox(
+  ///     width: double.infinity,
+  ///     child: Text(value, textAlign: TextAlign.center),
+  ///   ),
+  /// )
+  /// ```
   final Widget Function(BuildContext context, List<Widget> items)?
   layoutBuilder;
 

@@ -79,6 +79,8 @@ typedef RawButtonBuilder = Widget Function(
 /// ```dart
 /// RawButton(onPressed: () {}, semanticLabel: 'Save', builder: (context, states, child) => Opacity(opacity: states.contains(WidgetState.pressed) ? 0.6 : 1, child: const Text('Save')))
 /// ```
+///
+/// {@category Recipes}
 class RawButton extends StatefulWidget {
   /// A pressable area drawn by [builder].
   const RawButton({

@@ -14,6 +14,12 @@ enum RawInput {
   touch,
 
   /// A pointer: a target at least [RawTapTargets.pointer].
+  ///
+  /// That floor is 24 by 24 unless the look raises it: a tap target, not a
+  /// face's height. A face that stands taller on a desk (a 36 px button or
+  /// field) sets its own height, as a [ConstrainedBox] or a
+  /// `RawControlBox(minHeight: 36)` does; [RawTapTargetPadding] grows it to
+  /// 24 there, no more.
   pointer;
 
   /// The input [platform] is reached by: [touch] on Android, iOS and
@@ -190,6 +196,13 @@ class RawTapTargetScope extends InheritedTheme {
 /// The child is laid out under the constraints the target is given, as if
 /// nothing stood round it; the target grows round it as far as they let.
 ///
+/// It grows a control to the floor and no further, and the floor is a tap
+/// target, not a face: under a pointer it is 24 by 24 ([RawInput.pointer])
+/// unless the look raises it. A face that stands 36 tall on a desk and 40
+/// under a finger sets its own height for each (its own [ConstrainedBox], a
+/// `RawControlBox`'s `minHeight`, read from [RawTapTargets.inputOn]); this
+/// padding never makes a face taller than 24 there.
+///
 /// ```dart
 /// RawTapTargetPadding(
 ///   child: RawButton(onPressed: onPressed, builder: face),
@@ -209,6 +222,8 @@ class RawTapTargetScope extends InheritedTheme {
 ///
 ///  * [RawTapTargets], the floors a look declares.
 ///  * `DesignTapTargetCheck`, which holds a screen to them.
+///
+/// {@category Recipes}
 class RawTapTargetPadding extends SingleChildRenderObjectWidget {
   /// Lays [child] out at least [minSize], placed by [alignment].
   const RawTapTargetPadding({

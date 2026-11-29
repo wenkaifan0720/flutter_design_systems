@@ -8,7 +8,7 @@ it, so an app that uses a look rarely imports it directly. Add it to build a loo
 
 ```yaml
 dependencies:
-  ui_core: ^0.9.0
+  ui_core: ^1.0.0
 ```
 
 ```dart
@@ -16,56 +16,225 @@ import 'package:ui_core/ui_core.dart';
 ```
 
 The [component docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/) show each behaviour drawn by the
-looks built on it; the API reference is on pub.dev.
+looks built on it; the API reference is on pub.dev, with [recipes](https://pub.dev/documentation/ui_core/latest/topics/Recipes-topic.html) for the controls most designs need.
+To build a design of your own with an AI coding agent, see [the skill](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/skills/ui_core_design_system) under Recipes.
 
-A button of your own, for example: `RawButton` keeps the press, the keys, focus, hover and what a screen reader
-hears, and its builder draws the button for each set of states.
+## Start a new app
+
+An app with a design of its own needs neither Material nor Cupertino. Start from an empty project and add ui_core
+and Flutter's localizations:
+
+```sh
+flutter create --empty notes
+cd notes
+flutter pub add ui_core
+flutter pub add flutter_localizations --sdk=flutter
+```
+
+Then take Material out:
+
+- In `pubspec.yaml`, delete `uses-material-design: true` under `flutter:`. It bundles the Material Icons font, which
+  a design of its own never draws.
+- `lib/main.dart` starts as a `MaterialApp`. Host the app in Flutter's `WidgetsApp` instead, the host Material and
+  Cupertino build theirs on. `RawWidgetsLocalizations.delegate` gives it the words ui_core says itself, in 30
+  languages, and `GlobalWidgetsLocalizations.delegate` each language's reading direction; `pageRouteBuilder` gives
+  every page pushed by name the design's transition.
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:ui_core/ui_core.dart';
+
+import 'first_screen.dart';
+
+void main() => runApp(const NotesApp());
+
+/// The app: Flutter's WidgetsApp under the design's theme, no Material.
+class NotesApp extends StatelessWidget {
+  const NotesApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return NotesTheme(
+      data: const NotesThemeData(),
+      child: WidgetsApp(
+        color: const Color(0xFF2563EB),
+        textStyle: const TextStyle(fontSize: 16, color: Color(0xFF0F172A)),
+        // The words ui_core says itself (Close, Today, "Slide 2 of 5") in 30
+        // languages, and each language's reading direction.
+        localizationsDelegates: const [
+          RawWidgetsLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: RawWidgetsLocalizations.supportedLocales,
+        // Every page the app pushes by name plays the design's transition.
+        pageRouteBuilder: <T>(settings, builder) => RawPageRoute<T>(
+          settings: settings,
+          transitionsBuilder: const FadeUpwardsPageTransitionsBuilder(),
+          builder: builder,
+        ),
+        home: const HomeScreen(),
+      ),
+    );
+  }
+}
+```
+
+## Your first screen
+
+The design's values live in a theme of its own: a class of its colours (later its type, shapes and motion), put over
+the app by an `InheritedWidget`, as Material's `Theme` is. Each part is a ui_core widget whose builder paints it
+from that theme. `NotesButton` is `RawButton` with a face of its own: `RawButton` keeps the press, the keys, focus,
+hover and what a screen reader hears, `RawTapTargetPadding` gives it the tap target the platform's input needs, and
+`RawControlBox` the face's own height. `RawPageRoute` opens the next page with the design's transition, iOS's swipe
+back round it on iOS and a fade under Reduce Motion. The app above imports this file as `first_screen.dart`.
 
 ```dart
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-class InkButton extends StatelessWidget {
-  const InkButton({super.key, required this.label, this.onPressed});
+@immutable
+class NotesThemeData {
+  const NotesThemeData({
+    this.accent = const Color(0xFF2563EB),
+    this.accentPressed = const Color(0xFF1D4ED8),
+    this.onAccent = const Color(0xFFFFFFFF),
+    this.page = const Color(0xFFF8FAFC),
+    this.ink = const Color(0xFF0F172A),
+    this.muted = const Color(0xFFCBD5E1),
+  });
+
+  final Color accent;
+  final Color accentPressed;
+  final Color onAccent;
+  final Color page;
+  final Color ink;
+  final Color muted;
+}
+
+/// Puts [data] over its subtree, as Material's Theme does.
+class NotesTheme extends InheritedWidget {
+  const NotesTheme({super.key, required this.data, required super.child});
+
+  final NotesThemeData data;
+
+  static NotesThemeData of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<NotesTheme>()?.data ??
+      const NotesThemeData();
+
+  @override
+  bool updateShouldNotify(NotesTheme oldWidget) => data != oldWidget.data;
+}
+
+/// The design's button. RawButton keeps the press, the keys, focus, hover
+/// and what a screen reader hears; its builder paints each set of states.
+class NotesButton extends StatelessWidget {
+  const NotesButton({super.key, required this.label, this.onPressed});
 
   final String label;
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
-    return RawButton(
-      onPressed: onPressed,
-      semanticLabel: label,
-      minimumSize: const Size(40, 40),
-      builder: (context, states, child) {
-        final pressed = states.contains(WidgetState.pressed);
-        final focused = states.contains(WidgetState.focused);
-        final disabled = states.contains(WidgetState.disabled);
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            color: disabled
-                ? const Color(0xFFCBD5E1)
-                : pressed
-                ? const Color(0xFF1D4ED8)
-                : const Color(0xFF2563EB),
-            borderRadius: BorderRadius.circular(8),
-            border: focused
-                ? Border.all(color: const Color(0xFF93C5FD), width: 2)
-                : null,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            child: Text(
-              label,
-              style: const TextStyle(color: Color(0xFFFFFFFF)),
+    final theme = NotesTheme.of(context);
+    // At least the tap target the platform's input needs (40 for a finger,
+    // 24 for a pointer), the face centred in it.
+    return RawTapTargetPadding(
+      child: RawButton(
+        onPressed: onPressed,
+        semanticLabel: label,
+        builder: (context, states, child) {
+          final pressed = states.contains(WidgetState.pressed);
+          final focused = states.contains(WidgetState.focused);
+          final disabled = states.contains(WidgetState.disabled);
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              color: disabled
+                  ? theme.muted
+                  : pressed
+                  ? theme.accentPressed
+                  : theme.accent,
+              borderRadius: BorderRadius.circular(8),
+              border: focused ? Border.all(color: theme.ink, width: 2) : null,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              // The face's own height: 40 under a finger or a pointer.
+              child: RawControlBox(
+                minHeight: 40,
+                child: Text(label, style: TextStyle(color: theme.onAccent)),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// The first screen: the design's page and a button that opens a note.
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: NotesTheme.of(context).page,
+      child: Center(
+        child: NotesButton(
+          label: 'Open note',
+          onPressed: () => Navigator.of(context).push(
+            RawPageRoute<void>(
+              transitionsBuilder: const FadeUpwardsPageTransitionsBuilder(),
+              builder: (context) => const NoteScreen(),
             ),
           ),
-        );
-      },
+        ),
+      ),
+    );
+  }
+}
+
+/// The page the button opens.
+class NoteScreen extends StatelessWidget {
+  const NoteScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = NotesTheme.of(context);
+    return ColoredBox(
+      color: theme.page,
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 16,
+            children: [
+              Text('A note', style: TextStyle(fontSize: 24, color: theme.ink)),
+              NotesButton(
+                label: 'Back',
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
 ```
+
+## Recipes
+
+The [recipes](https://pub.dev/documentation/ui_core/latest/topics/Recipes-topic.html) build eight controls most designs need from ui_core's parts: a text field, a date field,
+a switch row, a slider, a segmented choice, a list row, a dialog and an app shell. Each names its parts and says which
+of them paints, which takes taps, which sets the mouse cursor and which carries what a screen reader hears.
+
+To build your own design on ui_core with an AI coding agent, give it the
+[ui_core_design_system skill](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/skills/ui_core_design_system). It is for an app's own design, neither Material nor Cupertino: it writes
+the design's laws and theme, builds each part the screens need on ui_core in every state, and reviews the result
+with ui_core_test.
 
 ## Build a look of your own
 
@@ -235,6 +404,71 @@ class _InkAppShellState extends State<InkAppShell> {
 }
 ```
 
+A destination carries an `IconData`, as Material's `NavigationDestination` does, and the shell never draws it: the
+look's `destinationBuilder` does. A design without an icon font names its glyphs with code points of its own, const
+and with no `fontFamily`, and draws each by its code point (a `CustomPaint`, an SVG, a picture) rather than through
+`Icon`, which would look the code point up in a font. `RawNavigationDestination.data` carries anything else a
+destination needs (a badge's count, a picture).
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+abstract final class InkGlyphs {
+  static const notes = IconData(0xE001);
+  static const search = IconData(0xE002);
+}
+
+const inkDestinations = [
+  RawNavigationDestination(label: 'Notes', icon: InkGlyphs.notes),
+  RawNavigationDestination(label: 'Search', icon: InkGlyphs.search),
+];
+
+/// Draws one of [InkGlyphs] by its code point: a destinationBuilder builds
+/// `InkGlyph(destination.icon, color: ...)`.
+class InkGlyph extends StatelessWidget {
+  const InkGlyph(this.icon, {super.key, required this.color});
+
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: const Size.square(24),
+    painter: _GlyphPainter(icon.codePoint, color),
+  );
+}
+
+class _GlyphPainter extends CustomPainter {
+  _GlyphPainter(this.codePoint, this.color);
+
+  final int codePoint;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pen = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    switch (codePoint) {
+      case 0xE001: // Three ruled lines.
+        for (final y in [7.0, 12.0, 17.0]) {
+          canvas.drawLine(Offset(5, y), Offset(19, y), pen);
+        }
+      case 0xE002: // A lens and its handle.
+        canvas
+          ..drawCircle(const Offset(10, 10), 5, pen)
+          ..drawLine(const Offset(14, 14), const Offset(19, 19), pen);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GlyphPainter oldDelegate) =>
+      oldDelegate.codePoint != codePoint || oldDelegate.color != color;
+}
+```
+
 A page pushes onto its own destination's stack with `Navigator.of(context).push`; a page pushed on the app's root
 navigator (`Navigator.of(context, rootNavigator: true)`) covers the whole shell, as a full-screen editor does.
 
@@ -334,7 +568,9 @@ which never reads it: on a Mac it plays the Cupertino slide. So a look exposes i
 `PageTransitionsBuilder`s, which fits both Materials' `PageTransitionsTheme`:
 
 ```dart
-/// The look's push: the page fades in over the one under it.
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
 class ComicPageTransitionsBuilder extends PageTransitionsBuilder {
   const ComicPageTransitionsBuilder();
 
@@ -351,7 +587,9 @@ class ComicPageTransitionsBuilder extends PageTransitionsBuilder {
 const Map<TargetPlatform, PageTransitionsBuilder> comicPageTransitions = {
   TargetPlatform.android: ComicPageTransitionsBuilder(),
   // iOS's swipe back from the screen's edge, round the look's push.
-  TargetPlatform.iOS: SwipeBackPageTransitionsBuilder(ComicPageTransitionsBuilder()),
+  TargetPlatform.iOS: SwipeBackPageTransitionsBuilder(
+    ComicPageTransitionsBuilder(),
+  ),
   TargetPlatform.macOS: ComicPageTransitionsBuilder(),
   // ...
 };
@@ -367,9 +605,13 @@ Its example and its README put it in the app's `ThemeData`, Flutter's or materia
 ```dart
 import 'package:material_ui/material_ui.dart';
 
+import 'comic_page_transitions.dart';
+
 Widget comicApp({required Widget home}) => MaterialApp(
   theme: ThemeData(
-    pageTransitionsTheme: const PageTransitionsTheme(builders: comicPageTransitions),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: comicPageTransitions,
+    ),
   ),
   home: home,
 );
@@ -418,6 +660,7 @@ pubspec):
 
 ```dart
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:ui_core/ui_core.dart';
 
 const localizationsDelegates = [
   RawWidgetsLocalizations.delegate,
@@ -454,8 +697,8 @@ delegate first in `localizationsDelegates`:
 ```dart
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
-/// The app's English dates: the day first, in every region.
 class AppWords extends DefaultRawWidgetsLocalizations {
   const AppWords();
 
@@ -482,10 +725,7 @@ class AppWordsDelegate extends LocalizationsDelegate<RawWidgetsLocalizations> {
   bool shouldReload(AppWordsDelegate old) => false;
 }
 
-const appDelegates = [
-  AppWordsDelegate(),
-  RawWidgetsLocalizations.delegate,
-];
+const appDelegates = [AppWordsDelegate(), RawWidgetsLocalizations.delegate];
 ```
 
 ## A look's palette
@@ -499,6 +739,9 @@ a charcoal, never brown. ui_core_test's `DesignContrastCheck.sweep` reads a scre
 most, by day and by night.
 
 ```dart
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
 const brand = Color(0xFF1B3A6B);
 const page = Color(0xFFFFFFFF);
 const panel = Color(0xFFF2F4F8);
@@ -510,6 +753,9 @@ A look offers its palettes by name as `RawNamedPalette`s: an `id` the app stores
 swatches by day and by night. An app builds its own picker from them:
 
 ```dart
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
 Widget paletteRow(RawNamedPalette palette, Brightness brightness) => Row(
   children: [
     for (final colour in palette.swatchesFor(brightness))
@@ -550,6 +796,9 @@ A look puts the scheme on its theme data, holds it to its limits there, and lerp
 API stays its own. A sketch:
 
 ```dart
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
 class InkThemeData {
   /// Ink's theme, the app's [shapeScheme] held to Ink's limits.
   InkThemeData({RawShapeScheme shapeScheme = const RawShapeScheme()})
@@ -595,7 +844,9 @@ A look lets them through as far as its design allows, set by `cornerFreedom` on 
 look's limits.
 
 ```dart
-// An app: a card with two diagonal corners cut, the others square.
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
 const cut = RawStyle(
   corners: WidgetStatePropertyAll(
     RawCorners(topEnd: RawCorner.none, bottomStart: RawCorner.none),
@@ -640,7 +891,6 @@ takes null: its calendar opens with no day struck (`RawCalendarController(select
 ```dart
 import 'package:flutter/widgets.dart';
 
-/// The column a form's fields stand in, each at the column's width.
 class InkFormColumn extends StatelessWidget {
   const InkFormColumn({super.key, required this.children});
 
@@ -748,8 +998,8 @@ parameter's documentation says what the behaviour does given none (most make the
 
 ui_core needs Flutter 3.47 or later (Dart 3.13), and depends on Flutter alone.
 
-All three libraries follow semantic versioning together. Until 1.0.0 a minor release (0.x.0) may break, and its
-CHANGELOG says how to move, under "Moving from"; `dart fix --apply` makes each rename (`lib/fix_data.yaml`, kept
-through 1.x). From 1.0.0 a breaking change waits for the next major: a name renamed in a minor keeps its old name,
-deprecated, until then, and `dart fix` moves it. A patch never changes the API. Raising the Flutter floor is a minor
-release, never a patch, with a CHANGELOG line.
+All three libraries follow semantic versioning together. From 1.0.0 a breaking change waits for the next major release:
+a name renamed in a minor keeps its old name, deprecated, until then, and `dart fix --apply` moves it
+(`lib/fix_data.yaml`, which also holds the renames made before 1.0.0 and keeps them through 1.x). A minor release
+adds; a patch never changes the API. Raising the Flutter floor is a minor release, never a patch, with a CHANGELOG
+line. Moving from a 0.x release, each of its CHANGELOG entries says how, under "Moving from".

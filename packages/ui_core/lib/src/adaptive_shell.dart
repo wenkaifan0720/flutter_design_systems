@@ -105,6 +105,8 @@ enum RawNavigationMode {
 typedef RawNavigationModeForWidth = RawNavigationMode Function(double width);
 
 /// A destination: its name and glyphs, as Material's NavigationDestination.
+///
+/// {@category Recipes}
 @immutable
 class RawNavigationDestination {
   /// A destination named [label].
@@ -119,7 +121,15 @@ class RawNavigationDestination {
   /// Its name, and what a screen reader calls it.
   final String label;
 
-  /// Its glyph.
+  /// Its glyph, which the look's `destinationBuilder` draws; the shell draws
+  /// nothing of it itself.
+  ///
+  /// A design with no icon font names its glyphs with code points of its own,
+  /// const and with no `fontFamily` (`IconData(0xE001)`), and its
+  /// `destinationBuilder` draws each by its [IconData.codePoint] (a
+  /// `CustomPaint`, an SVG, a picture) rather than through `Icon`, which would
+  /// look the code point up in a font. [data] carries anything else a
+  /// destination needs. The README's "A look's app shell" shows one.
   final IconData icon;
 
   /// Its glyph while selected; null: [icon].
@@ -447,6 +457,8 @@ enum RawBranchBackBehavior {
 /// ```dart
 /// RawAdaptiveShell(destinations: const [RawNavigationDestination(label: 'Home', icon: IconData(0xe318)), RawNavigationDestination(label: 'Mail', icon: IconData(0xe158))], selectedIndex: 0, onDestinationSelected: (index) {}, destinationBuilder: (context, destination, details) => Text(destination.label), navigationBuilder: (context, details) => Row(children: details.destinations), body: const Text('Home'))
 /// ```
+///
+/// {@category Recipes}
 class RawAdaptiveShell extends StatefulWidget {
   /// A shell over the app's own [body].
   const RawAdaptiveShell({

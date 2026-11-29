@@ -1,3 +1,32 @@
+## 1.0.0
+
+The first stable release. The API is 0.9.0's, with no removal, rename or signature change, and from here it follows
+semantic versioning: a breaking change waits for 2.0.0. Two additions and two fixes come with it.
+
+- **Docs for a design of your own.** The README starts a new app without Material (`flutter create --empty`, a
+  `WidgetsApp` host with ui_core's localizations) and builds a first screen on it (a theme of its own as an
+  `InheritedWidget`, a `RawButton` face, a `RawPageRoute`). The new Recipes page (`doc/recipes.md`, a dartdoc
+  category) builds a text field, a date field, a switch row, a slider, a segmented choice, a list row, a dialog and an
+  app shell, and says which part of each paints, takes taps, sets the cursor and carries what a screen reader hears.
+  Every sample in the README and the recipes shows its imports and compiles under the package's tests
+  (`test/readme_samples_test.dart`). The README and the library doc link the ui_core_design_system skill, for building
+  your own design on ui_core with an AI coding agent.
+- **Added `RawCapCenter.capHeightFactorOf(ByteData font)`**, which reads a font file's cap height over its em (the
+  OS/2 table's `sCapHeight` over the head table's `unitsPerEm`), null where the file does not say.
+  `RawCapCenter.capHeightFactor` lists the factors measured from each platform's system face and 36 common Google Fonts
+  families.
+- **Fixed: a field's label shows the cursor its control shows.** A tap on a `RawInputDecorator`'s label focuses its
+  control, but a pointer over the label showed the basic arrow. It shows the text cursor over a text entry's label, as
+  Material's `TextField` does over its label, and the click cursor over any other control's.
+- **Fixed: a date or time field shows the text cursor.** `RawDateField` and `RawTimeField` showed the basic arrow over
+  their segments. They show the text cursor while they take input, as Material's date field (a text field) does; off,
+  they defer to what is under them.
+- Docs: `RawNavigationDestination.icon` and the README say how a design with no icon font names its glyphs (const code
+  points of its own with no `fontFamily`, drawn by its `destinationBuilder`). `RawInput.pointer` and
+  `RawTapTargetPadding` say the pointer's floor of 24 is a target, not a face's height. `RawSegmentedButton.layoutBuilder`
+  says what constraints its items are given. A test holds that an empty `RawCalendarDatePicker` marks no day chosen.
+- The README's versioning section says what 1.0.0 promises.
+
 ## 0.9.0
 
 The release that fixes the API for 1.0.0: every breaking change 1.0 needed lands here, and 1.0.0 keeps the last 0.9.x's

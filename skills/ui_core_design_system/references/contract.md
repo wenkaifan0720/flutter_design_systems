@@ -3,7 +3,7 @@
 ui_core gives the design every behaviour a part needs and no paint. The
 design wraps each part's ui_core widget, reads the states it reports, and
 draws its own face for them. This page says how to wire each kind of part
-on ui_core 0.9.0, and ends with the API each kind of part is painted on.
+on ui_core 1.0, and ends with the API each kind of part is painted on.
 
 ui_core names its parts in Flutter's `Raw*` form, as Flutter names its
 unstyled widgets. The older `Design*` names left in 0.8.0, and the four
@@ -125,8 +125,9 @@ content in a box of the control height, centred, with even leading.
 
 **`RawCapCenter(capHeightFactor:, child:)`** moves a one-line label so its
 capitals, not its line box, sit on the face's middle. The factor is the
-family's cap height over its size (Roboto 0.711; read it from the font's
-`OS/2` table for another family). Use the same factor for every label and
+family's cap height over its size (Roboto 0.711; `RawCapCenter.capHeightFactor`'s
+documentation lists the platforms' faces and common Google Fonts, and
+`RawCapCenter.capHeightFactorOf(bytes)` reads it from a font file). Use the same factor for every label and
 the text field's entry, so a row of mixed parts lines up.
 
 **`RawDensity`** shrinks or grows faces (`height(double)`,
@@ -220,6 +221,8 @@ handle colours (`cursorColor`, a `TextSelectionTheme`), or Material's show.
   these, not copies),
   `required`, `invalid`, `enabled`, `focused`. Words drawn beside the
   decorator instead are read on a node of their own, apart from the field.
+  A tap on its label focuses the entry, and a pointer over the label shows
+  the text cursor, as over Material's.
 - **A press anywhere on the face focuses the entry.** Leave that tap out of
   the semantics tree, as Flutter's own field does, so the entry stays the
   field's one node while controls come and go beside it.
@@ -629,6 +632,23 @@ is true. The design's own moments play from `RawHaptics`
 (`selectionChanged`, `longPress`, `thresholdCrossed`), as
 `RawHaptics.of(context).selectionChanged?.call()`, so an app can swap or
 silence them all with a `RawHapticsScope`.
+
+## Recipes
+
+ui_core's [recipes](https://pub.dev/documentation/ui_core/latest/topics/Recipes-topic.html) build eight controls most designs need, each
+with a face of placeholder colours to repaint in the design's own. Which part
+does what:
+
+| Control | Paints | Takes taps | Sets the cursor | Carries semantics |
+|---|---|---|---|---|
+| Text field | the decorator's builder (frame, label, help, error) | the editable, anywhere in `RawTextEntryBox`; the label focuses it | the editable: text; the label: text | the editable's node, named by `RawInputDecorator` |
+| Date field | `segmentBuilder`, `literalBuilder`, the popover's surface, `dayBuilder` | each segment; the opener's `RawButton`; each day | segments: text; opener and days: click | `RawDateField` and its segments; the opener; each day by its whole date |
+| Switch row | the `RawButton`'s builder (row and track) | the `RawButton`, the whole row | click | the `RawButton` with `toggled` (a switch, no button) |
+| Slider | the track and `RawValueHandle`'s builder | the track's `GestureDetector`, which sets `dragging` | handle: grab, grabbing; track: click | the handle (a slider) |
+| Segmented choice | `itemBuilder`, a frame round the group | each item, at least `minimumSize` | click | a radio group of radios |
+| List row | the `RawButton`'s builder | the `RawButton`, the whole row | click | one button merging its words (`mergeSemantics: false` with a control of its own inside) |
+| Dialog | `frameBuilder`, `titleBuilder`, `actionBuilder`, the barrier colour | each action; the barrier when `barrierDismissible` | click on the actions | the route: an alert dialog named by its title |
+| App shell | `destinationBuilder`, `navigationBuilder` | each destination | click | a tab bar of tabs, or the navigation menu |
 
 ## Parts and the API they are painted on
 

@@ -313,6 +313,8 @@ class RawModalRoute<T> extends PopupRoute<T> {
 ///   ),
 /// )
 /// ```
+///
+/// {@category Recipes}
 class RawModalDialogRoute<T> extends RawModalRoute<T> {
   /// A dialog whose page [builder] paints. A barrier tap closes a dialog,
   /// and an alert only when [barrierDismissible] is true.
@@ -531,6 +533,8 @@ typedef RawAlertDialogPartBuilder = Widget Function(
 ///   ),
 /// )
 /// ```
+///
+/// {@category Recipes}
 class RawAlertDialog extends StatefulWidget {
   /// A dialog's layout of [title], [content] and [actions].
   const RawAlertDialog({

@@ -186,9 +186,15 @@ typedef RawDateFieldFrameBuilder = Widget Function(
 /// clears it and then moves back, Left and Right move as drawn, a typed
 /// separator moves on, Enter calls [onEditingComplete].
 ///
+/// A pointer over the field shows the text cursor while it takes input, as
+/// over Material's date field (a text field); a segment's face that wants
+/// another wraps itself in a [MouseRegion] of its own.
+///
 /// ```dart
 /// RawDateField(value: DateTime(2026, 11, 16), onChanged: (day) {}, segmentBuilder: (context, details) => Text(details.text))
 /// ```
+///
+/// {@category Recipes}
 class RawDateField extends StatefulWidget {
   /// A date field showing [value].
   const RawDateField({
@@ -1323,6 +1329,9 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
       child: FocusTraversalGroup(
         policy: OrderedTraversalPolicy(),
         child: MouseRegion(
+          // The text cursor over the whole field while it takes input, as
+          // over Material's date field (a text field); off, it defers.
+          cursor: enabled ? SystemMouseCursors.text : MouseCursor.defer,
           onEnter: (_) => setState(() => _hovered = true),
           onExit: (_) => setState(() => _hovered = false),
           child: GestureDetector(

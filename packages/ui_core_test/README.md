@@ -9,27 +9,37 @@ A design system's tests take it as a dev dependency, as an app takes `flutter_te
 
 ```yaml
 dev_dependencies:
-  ui_core_test: ^0.7.0
+  ui_core_test: ^1.0.0
 ```
 
 ```dart
 import 'package:ui_core_test/ui_core_test.dart';
 ```
 
-A test pumps a screen (a showcase page, an app screen), then checks it from its root:
+A test loads the package's fonts once, pumps a screen (a showcase page, an app screen), then checks it from its root:
 
 ```dart
-testWidgets('the settings screen reads right', (tester) async {
-  await tester.pumpWidget(const MyApp());
-  final screen = tester.element(find.byType(MyApp));
-  const DesignCheckableCheck(look: 'Mine').check(screen).verify();
-  const DesignTextFieldNameCheck(look: 'Mine').check(screen).verify();
-  final labels = await const DesignLabelCheck(look: 'Mine').check(
-    screen,
-    runAsync: tester.runAsync,
-  );
-  labels.verify();
-});
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core_test/ui_core_test.dart';
+
+import 'package:my_app/main.dart';
+
+void main() {
+  // Every family in the package's FontManifest.json, for the checks that read
+  // pixels: a family left out is drawn in the test's own font.
+  setUpAll(loadFontManifest);
+
+  testWidgets('the settings screen reads right', (tester) async {
+    await tester.pumpWidget(const MyApp());
+    final screen = tester.element(find.byType(MyApp));
+    const DesignCheckableCheck(look: 'Mine').check(screen).verify();
+    const DesignTextFieldNameCheck(look: 'Mine').check(screen).verify();
+    final labels = await const DesignLabelCheck(
+      look: 'Mine',
+    ).check(screen, runAsync: tester.runAsync);
+    labels.verify();
+  });
+}
 ```
 
 ## As Flutter's accessibility guidelines
@@ -39,10 +49,18 @@ testWidgets('the settings screen reads right', (tester) async {
 check's own lines:
 
 ```dart
+import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/guidelines.dart';
 
-await expectLater(tester, meetsGuideline(checkableRoleGuideline));
-await expectLater(tester, meetsGuideline(textFieldNameGuideline));
+import 'package:my_app/main.dart';
+
+void main() {
+  testWidgets('the settings screen meets the guidelines', (tester) async {
+    await tester.pumpWidget(const MyApp());
+    await expectLater(tester, meetsGuideline(checkableRoleGuideline));
+    await expectLater(tester, meetsGuideline(textFieldNameGuideline));
+  });
+}
 ```
 
 `checkableRoleGuideline`, `fieldSemanticsGuideline`, `textFieldNameGuideline`, `tapTargetReachGuideline`,
@@ -130,9 +148,43 @@ What is drawn wrong, from the painted pixels where only they show it (each check
 The checks that read pixels read what is painted, and only that: not an `IndexedStack`'s other children, nor what
 `Offstage` or `Visibility` keeps laid out, nor what a transform scales to nothing (an empty checkbox's check), nor a
 list's rows laid out past what it shows (its cache extent); the rest of the screen is read without them. Before any of
-them, a test loads every font family in the package's FontManifest.json and lets the screen's images decode (each
-check's documentation shows how); text drawn in the test's own font fails the label check once, with that reason, and
+them, a test loads every font family in the package's FontManifest.json (`setUpAll(loadFontManifest)`) and lets the
+screen's images decode (each check's documentation shows how); text drawn in the test's own font fails the label check once, with that reason, and
 a screen repainted since its last frame stops a check with that reason.
+
+## What each check takes
+
+Every check is made with `look`, the design's name, which its messages carry. The table gives what else it needs, made
+and run; `screen` is the element a test checks from (`tester.element(find.byType(MyApp))`), and the checks that read
+pixels take the tester's `runAsync`. Each check's documentation has its optional arguments (tolerances, floors).
+
+| Check | Made with | Run with |
+| --- | --- | --- |
+| `DesignCheckableCheck` | `look` | `check(screen)` |
+| `DesignRadioGroupCheck` | `look` | `await check(group, before: node, sendKeyEvent: tester.sendKeyEvent, pump: tester.pump)`: `group` an element inside the group, `before` the focus node of the control just before it (`Focus.of(tester.element(find.text('Previous')))`) |
+| `DesignFieldSemanticsCheck` | `look` | `check(screen)` |
+| `DesignTextFieldNameCheck` | `look` | `check(screen)` |
+| `DesignFieldNodesCheck` | `look` | `final before = check.read(screen);`, then type, pump and `check(before, screen)` |
+| `DesignTooltipNodeCheck` | `look` | `check(screen)` |
+| `DesignControlNodesCheck` | `look` | `check(screen)` |
+| `DesignNavigationCheck` | `look` | `check(screen, destinations: ['Home', 'Search'])`, with a page pushed in the body |
+| `DesignListSideCheck` | `look` | `check(screen)`, with the list open |
+| `DesignFieldWordsCheck` | `look`, `words`: the help and error words of the fields on the screen | `check(screen)` |
+| `DesignOverlayCheck` | `look` | `check(screen)`, with the overlay open |
+| `DesignOverflowCheck` | `look` | `check(screen)` |
+| `DesignDialogActionsCheck` | `look`, `actions`: the action labels as a screen reader reads them, in the order given | `check(dialog)` |
+| `DesignTapTargetCheck` | `look` | `check(screen)` |
+| `DesignCursorCheck` | `look` | `check(screen)` |
+| `DesignLabelCheck` | `look` | `await check(screen, runAsync: tester.runAsync)`, or `await checkDensities(densities: ..., screen: ..., pump: tester.pumpWidget, runAsync: tester.runAsync)` |
+| `DesignFaceInsetCheck` | `look` | `await check(screen, runAsync: tester.runAsync)` |
+| `DesignContrastCheck` | `look` | `await check(screen, runAsync: tester.runAsync)`, or `await sweep(show: ..., screen: ..., runAsync: tester.runAsync)` |
+| `DesignWordBreakCheck` | `look` | `check(screen)` |
+| `DesignClipCheck` | `look` | `check(screen)` |
+| `DesignShadowClipCheck` | `look` | `await check(screen, runAsync: tester.runAsync)` |
+| `DesignToneCheck` | `look` | `check(sets)`: the look's `DesignToneSet`s |
+
+Each returns a `DesignAlignmentReport`: `verify()` fails the test with its problems, and `advisories` lists what it
+reports without failing.
 
 ## A package's colours
 
@@ -151,7 +203,7 @@ ui_core's widgets took `Raw` (0.6.0): a check is named for what it reads in a de
 
 ## Versions and what counts as breaking
 
-Version 0.7.0 takes ui_core ^0.9.0 and requires Flutter 3.47 or later (Dart 3.13), no newer
+Version 1.0.0 takes ui_core ^1.0.0 and requires Flutter 3.47 or later (Dart 3.13), no newer
 Flutter than the ui_core it takes.
 
 ui_core_test follows semantic versioning, and for a checks package what a check counts as a fault is part of its API: a

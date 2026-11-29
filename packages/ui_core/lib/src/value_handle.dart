@@ -35,6 +35,8 @@ typedef RawHandleBuilder = Widget Function(
 /// ```dart
 /// RawValueHandle(value: 0.5, onChanged: (value) {}, semanticLabel: 'Volume', builder: (context, states) => const SizedBox(width: 20, height: 20))
 /// ```
+///
+/// {@category Recipes}
 class RawValueHandle extends StatefulWidget {
   /// A handle at [value].
   const RawValueHandle({

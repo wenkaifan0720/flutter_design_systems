@@ -1,5 +1,9 @@
 /// What every look stands on: the press, focus and semantics every control is built on, motion, and the headless
 /// behaviours each look paints. Every look's package depends on it and re-exports it.
+///
+/// To build a design of your own on it, start with the README's "Start a new app" and the Recipes category. For an AI
+/// coding agent building your own design on it, the
+/// [ui_core_design_system skill](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/skills/ui_core_design_system) carries the same recipes and the review that goes with them.
 library;
 
 export 'src/action_bar.dart';

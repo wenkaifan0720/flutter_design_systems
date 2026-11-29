@@ -275,6 +275,13 @@ Future<void> _radioGroupCheck(WidgetTester tester, FocusNode before) async {
   report.verify();
 }
 
+/// How [DesignRadioGroupCheck]'s docs find the node of the control before
+/// a group; checks_100_test.dart runs the check on a node no Focus holds.
+FocusNode _radioBefore(WidgetTester tester) {
+  final before = Focus.of(tester.element(find.text('Notifications')));
+  return before;
+}
+
 /// [DesignLabelCheck.checkDensities]'s example, run by
 /// label_check_test.dart.
 Future<void> _labelDensities(
@@ -302,11 +309,17 @@ Future<void> _settleImages(WidgetTester tester) async {
   await tester.pump();
 }
 
+// loadFontManifest's example.
+void _fontManifest() {
+  setUpAll(loadFontManifest);
+}
+
 /// The checks' files: ui_core_test's whole lib, and part of the source tree
 /// it is made from, whose other files' examples are ui_core's and the
 /// review's.
 const Set<String> _checksFiles = {
   'alignment.dart',
+  'font_manifest.dart',
   'checkable_check.dart',
   'contrast_check.dart',
   'cursor_check.dart',
@@ -332,6 +345,7 @@ const Set<String> _checksFiles = {
 
 void main() {
   test('the checks the examples call are compiled here', () {
+    expect(_fontManifest, isNotNull);
     expect(_labelCheck, isNotNull);
     expect(_faceInsetCheck, isNotNull);
     expect(_contrastCheck, isNotNull);
@@ -341,6 +355,7 @@ void main() {
     expect(_fitChecks, isNotNull);
     expect(_screenChecks, isNotNull);
     expect(_radioGroupCheck, isNotNull);
+    expect(_radioBefore, isNotNull);
     expect(_nodeAndSideChecks, isNotNull);
     expect(_fieldNodesCheck, isNotNull);
     expect(_checks050, isNotNull);

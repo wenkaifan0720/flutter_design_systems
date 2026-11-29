@@ -2,6 +2,8 @@
 /// its own box.
 library;
 
+import 'dart:typed_data' show ByteData;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
@@ -64,6 +66,8 @@ import 'internal/label_line.dart';
 /// ```dart
 /// RawCapCenter(capHeightFactor: 0.711, child: Text('Save'))
 /// ```
+///
+/// {@category Recipes}
 class RawCapCenter extends SingleChildRenderObjectWidget {
   /// Draws [child], a one-line label or text entry, with its capitals on its
   /// box's middle.
@@ -75,11 +79,94 @@ class RawCapCenter extends SingleChildRenderObjectWidget {
 
   /// The height of the label's capitals as a fraction of its font size: the
   /// typeface's cap height (its OS/2 table's `sCapHeight`) over its units per
-  /// em (its head table's `unitsPerEm`), read once from the font file.
+  /// em (its head table's `unitsPerEm`), read once from the font file
+  /// ([capHeightFactorOf] reads it from a font asset's bytes).
   ///
-  /// Most text faces fall between 0.66 and 0.73 (Inter 0.728, Roboto 0.711,
-  /// DM Sans 0.700); a pixel face can sit well below that (0.556).
+  /// Measured from the font files (regular weight; one factor holds for every
+  /// weight and width of these families). A label in the platform's own
+  /// face (no `fontFamily`) takes its platform's:
+  ///
+  /// | Platform | System face | Factor |
+  /// | --- | --- | --- |
+  /// | iOS, iPadOS, macOS | SF Pro | 0.705 |
+  /// | watchOS | SF Compact | 0.667 |
+  /// | Android, Fuchsia | Roboto | 0.711 |
+  /// | Windows | Segoe UI | 0.700 |
+  /// | Linux: Ubuntu | Ubuntu Sans (Ubuntu before 23.10: Ubuntu) | 0.693 |
+  /// | Linux: GNOME 48 on | Adwaita Sans | 0.728 |
+  /// | Linux: GNOME before 48 | Cantarell | 0.694 \* |
+  /// | Linux: KDE Plasma, many others | Noto Sans | 0.714 |
+  /// | Linux: no other face | DejaVu Sans | 0.729 \* |
+  ///
+  /// \* The file has no `sCapHeight` (an OS/2 table before version 2): the
+  /// factor is its capital H's height.
+  ///
+  /// Google Fonts families:
+  ///
+  /// | Family | Factor | Family | Factor | Family | Factor |
+  /// | --- | --- | --- | --- | --- | --- |
+  /// | Inter | 0.728 | Lato | 0.717 | Merriweather | 0.743 |
+  /// | Roboto | 0.711 | Montserrat | 0.700 | Playfair Display | 0.708 |
+  /// | Open Sans | 0.714 | Poppins | 0.698 | Lora | 0.700 |
+  /// | Noto Sans | 0.714 | Raleway | 0.710 | Noto Serif | 0.714 |
+  /// | Source Sans 3 | 0.660 | Nunito | 0.705 | Source Serif 4 | 0.670 |
+  /// | IBM Plex Sans | 0.698 | Work Sans | 0.660 | Instrument Serif | 0.720 |
+  /// | DM Sans | 0.700 | Manrope | 0.720 | Roboto Mono | 0.711 |
+  /// | Plus Jakarta Sans | 0.745 | Geist | 0.710 | JetBrains Mono | 0.730 |
+  /// | Space Grotesk | 0.700 | Public Sans | 0.723 | IBM Plex Mono | 0.698 |
+  /// | Figtree | 0.700 | Outfit | 0.676 | Rubik | 0.700 |
+  /// | Sora | 0.730 | Jost | 0.700 | Barlow | 0.700 |
+  /// | Atkinson Hyperlegible Next | 0.668 | Bricolage Grotesque | 0.660 | Jersey 15 (pixel) | 0.556 |
+  ///
+  /// A few files' `sCapHeight` is not their capitals' height: Caveat's says
+  /// 0.610 and its H stands 0.720, Bangers' 0.721 against 0.740, Nunito's
+  /// 0.705 against 0.711. Give the capitals' height where they differ: the
+  /// label is drawn by its glyphs, not by the table.
   final double capHeightFactor;
+
+  /// The cap height factor a font file declares ([capHeightFactor]): its OS/2
+  /// table's `sCapHeight` over its head table's `unitsPerEm`, from the bytes
+  /// of a TrueType or OpenType file (a collection's first font), as
+  /// `rootBundle.load('assets/fonts/Mine-Regular.ttf')` gives them.
+  ///
+  /// Null where the bytes are not such a file (a WOFF, say), or the file
+  /// declares no cap height (an OS/2 table before version 2, as Cantarell's
+  /// and DejaVu Sans'): give those faces their capital H's height. A test
+  /// can hold a look's constant to its bundled font with it:
+  ///
+  /// ```dart
+  /// final font = await rootBundle.load('assets/fonts/Mine-Regular.ttf');
+  /// expect(RawCapCenter.capHeightFactorOf(font), closeTo(0.711, 0.0005));
+  /// ```
+  static double? capHeightFactorOf(ByteData font) {
+    try {
+      var base = 0;
+      if (font.getUint32(0) == 0x74746366) base = font.getUint32(12); // ttcf
+      final version = font.getUint32(base);
+      // TrueType outlines (1.0, or Apple's 'true'), or CFF ones ('OTTO').
+      if (version != 0x00010000 &&
+          version != 0x74727565 &&
+          version != 0x4F54544F) {
+        return null;
+      }
+      int? head;
+      int? os2;
+      final tables = font.getUint16(base + 4);
+      for (var i = 0; i < tables; i++) {
+        final entry = base + 12 + 16 * i;
+        final tag = font.getUint32(entry);
+        if (tag == 0x68656164) head = font.getUint32(entry + 8); // head
+        if (tag == 0x4F532F32) os2 = font.getUint32(entry + 8); // OS/2
+      }
+      if (head == null || os2 == null || font.getUint16(os2) < 2) return null;
+      final unitsPerEm = font.getUint16(head + 18);
+      final capHeight = font.getInt16(os2 + 88);
+      if (unitsPerEm == 0 || capHeight <= 0) return null;
+      return capHeight / unitsPerEm;
+    } on RangeError {
+      return null;
+    }
+  }
 
   @override
   RenderCapCenter createRenderObject(BuildContext context) =>

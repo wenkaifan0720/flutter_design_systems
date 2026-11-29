@@ -1,3 +1,21 @@
+## 1.0.0
+
+- **Needs ui_core 1.0.0.** The first stable release: from here a check that fails a design it passed before
+  waits for 2.0.0 (the README's "Versions and what counts as breaking").
+- **Added `loadFontManifest`**, which loads every font family in the package's FontManifest.json, for the checks that
+  read pixels: `setUpAll(loadFontManifest)`.
+- `DesignCursorCheck` names the region it read, not the field round it: a field's label, whose tap focuses the field,
+  is "the label of the field "Due" (a tap on it focuses the field)", and another tap region in a field is "a tap region
+  "…" in the field "…"". Only the words change.
+- `DesignFieldWordsCheck` reads the words drawn anywhere under a `RawInputDecorator` as that field's. A date field's help
+  and error, read with the field, were named as standing apart from the nearest text field, since a date field's
+  control is no text field; words that do stand apart are named with the field they are drawn in.
+- `DesignContrastCheck` skips words an overlay drawn after them covers (an open popover or menu over the page): they were
+  read against the overlay's colours, and failed.
+- `DesignRadioGroupCheck` says when `before` is a focus node no `Focus` holds: it failed with "a second Tab stays in
+  the group", which sent the reader to the group. Its documentation shows how to find the previous control's node.
+- README: what each check is made with and run with, the font loader, and samples that show their imports.
+
 ## 0.7.0
 
 - **Breaking:** needs ui_core 0.9.0.
