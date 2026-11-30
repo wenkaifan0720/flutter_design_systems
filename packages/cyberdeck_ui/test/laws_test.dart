@@ -5,8 +5,7 @@
 // ignore_for_file: avoid_relative_lib_imports
 import 'dart:convert';
 
-import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:cyberdeck_ui/src/cyberdeck/internal/cut.dart';
+import 'package:cyberdeck_ui/cyberdeck_parts.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, debugDefaultTargetPlatformOverride;
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../example/lib/kit_gallery/shelf/shelf.dart';
+import 'palettes.dart';
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -40,10 +40,10 @@ void main() {
   testWidgets(
     'secondary button keeps >= 4.5:1 label on every press transition frame (all 6 palettes night & day)',
     (tester) async {
-      for (final palette in CyberdeckThemeData.palettes) {
+      for (final palette in cyberdeckPalettes) {
         for (final brightness in Brightness.values) {
           final controller = WidgetStatesController();
-          final theme = CyberdeckThemeData.preset(palette.id, brightness);
+          final theme = cyberdeckPreset(palette.id, brightness);
           await tester.pumpWidget(
             MaterialApp(
               home: CyberdeckTheme(
@@ -66,7 +66,7 @@ void main() {
             final faceBox = tester.widget<DecoratedBox>(
               find
                   .descendant(
-                    of: find.byType(DeckFace),
+                    of: find.byType(CyberdeckFace),
                     matching: find.byType(DecoratedBox),
                   )
                   .first,
@@ -94,9 +94,9 @@ void main() {
   testWidgets(
     'pressed chip and filled readout keys clear 4.5:1 across all 6 palettes night & day',
     (tester) async {
-      for (final palette in CyberdeckThemeData.palettes) {
+      for (final palette in cyberdeckPalettes) {
         for (final brightness in Brightness.values) {
-          final theme = CyberdeckThemeData.preset(palette.id, brightness);
+          final theme = cyberdeckPreset(palette.id, brightness);
           final c = theme.colors;
           final controller = WidgetStatesController({WidgetState.pressed});
           await tester.pumpWidget(
@@ -125,10 +125,10 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
-          final chipFace = tester.widget<DeckFace>(
+          final chipFace = tester.widget<CyberdeckFace>(
             find.descendant(
               of: find.byType(CyberdeckChip),
-              matching: find.byType(DeckFace),
+              matching: find.byType(CyberdeckFace),
             ),
           );
           expect(
@@ -155,7 +155,7 @@ void main() {
     tester,
   ) async {
     for (final brightness in Brightness.values) {
-      final theme = CyberdeckThemeData.preset('acid', brightness);
+      final theme = cyberdeckPreset('acid', brightness);
       await tester.pumpWidget(
         MaterialApp(
           home: CyberdeckTheme(
@@ -171,7 +171,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final face = tester.widget<DeckFace>(find.byType(DeckFace));
+      final face = tester.widget<CyberdeckFace>(find.byType(CyberdeckFace));
       expect(
         cyberdeckContrast(face.edge, theme.colors.ground),
         greaterThanOrEqualTo(3.0),
@@ -183,8 +183,8 @@ void main() {
   testWidgets(
     'Flare & Ice Day hazard stripes and section index blocks clear contrast',
     (tester) async {
-      for (final palette in CyberdeckThemeData.palettes) {
-        final theme = CyberdeckThemeData.preset(palette.id, Brightness.light);
+      for (final palette in cyberdeckPalettes) {
+        final theme = cyberdeckPreset(palette.id, Brightness.light);
         final c = theme.colors;
         await tester.pumpWidget(
           MaterialApp(
@@ -212,7 +212,7 @@ void main() {
             matching: find.byType(CustomPaint),
           ),
         );
-        final stripe = (hazardPaint.painter! as DeckHazardPainter).color;
+        final stripe = (hazardPaint.painter! as CyberdeckHazardPainter).color;
         expect(
           cyberdeckContrast(stripe, hazardBox.color),
           greaterThanOrEqualTo(3.0),
@@ -243,7 +243,7 @@ void main() {
     'disabled slider active track outranks inactive track in night and day',
     (tester) async {
       for (final brightness in Brightness.values) {
-        final theme = CyberdeckThemeData.preset('acid', brightness);
+        final theme = cyberdeckPreset('acid', brightness);
         await tester.pumpWidget(
           MaterialApp(
             home: CyberdeckTheme(
@@ -305,7 +305,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       final stackFinder = find.ancestor(
-        of: find.byType(DeckCachedHudGrid),
+        of: find.byType(CyberdeckCachedHudGrid),
         matching: find.byType(Stack),
       );
       final stackRect = tester.getRect(stackFinder.first);
@@ -504,7 +504,7 @@ void main() {
           .getTopLeft(find.descendant(of: frame, matching: find.text('Acid')))
           .dx;
       final title2 = tester
-          .getTopLeft(find.descendant(of: frame, matching: find.text('Ice')))
+          .getTopLeft(find.descendant(of: frame, matching: find.text('Neon')))
           .dx;
       expect((idx1 - idx2).abs(), lessThanOrEqualTo(0.5));
       expect((title1 - title2).abs(), lessThanOrEqualTo(0.5));
@@ -515,7 +515,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: CyberdeckTheme(
-          data: CyberdeckThemeData.preset('acid', Brightness.dark),
+          data: cyberdeckPreset('acid', Brightness.dark),
           child: const CyberdeckScreen(
             body: CyberdeckCard(hero: true, child: Text('Solo card')),
           ),
@@ -523,8 +523,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final soloScope = tester.widget<DeckScreenBusScope>(
-      find.byType(DeckScreenBusScope),
+    final soloScope = tester.widget<CyberdeckScreenBusScope>(
+      find.byType(CyberdeckScreenBusScope),
     );
     expect(
       soloScope.registry.hasNodes,

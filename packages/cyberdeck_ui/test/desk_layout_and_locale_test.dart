@@ -8,12 +8,15 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:cyberdeck_ui/cyberdeck_parts.dart'
+    show cyberdeckContrast, cyberdeckRegisteredFamily;
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../example/lib/kit_gallery/shelf/shelf.dart';
+import 'palettes.dart';
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -321,9 +324,9 @@ void main() {
           reason: 'Six palettes spans both columns at 1440',
         );
         final chips = find.byType(CyberdeckChip);
-        expect(chips, findsNWidgets(CyberdeckThemeData.palettes.length));
+        expect(chips, findsNWidgets(shelfPalettes.length));
         final tops = {
-          for (var i = 0; i < CyberdeckThemeData.palettes.length; i++)
+          for (var i = 0; i < shelfPalettes.length; i++)
             tester.getRect(chips.at(i)).top.round(),
         };
         expect(tops, hasLength(1), reason: 'no palette chip wraps alone');
@@ -598,9 +601,9 @@ void main() {
     testWidgets(
       'CyberdeckTag inside a selected CyberdeckListTile keeps >= 4.5:1 contrast across all 6 palettes',
       (tester) async {
-        for (final p in CyberdeckThemeData.palettes) {
+        for (final p in cyberdeckPalettes) {
           for (final b in Brightness.values) {
-            final theme = CyberdeckThemeData.preset(p.id, b);
+            final theme = cyberdeckPreset(p.id, b);
             await tester.pumpWidget(
               MaterialApp(
                 home: CyberdeckTheme(
@@ -824,7 +827,7 @@ void main() {
               .reduce(math.min);
         }
 
-        for (final p in CyberdeckThemeData.palettes) {
+        for (final p in cyberdeckPalettes) {
           for (final b in Brightness.values) {
             var value = false;
             late StateSetter setLocal;
@@ -832,7 +835,8 @@ void main() {
               MaterialApp(
                 key: ValueKey('grip_${p.id}_${b.name}'),
                 home: CyberdeckHost(
-                  palette: p,
+                  theme: cyberdeckPreset(p.id, Brightness.light),
+                  darkTheme: cyberdeckPreset(p.id, Brightness.dark),
                   brightness: b,
                   child: Center(
                     child: StatefulBuilder(

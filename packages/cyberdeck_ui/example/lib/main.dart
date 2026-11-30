@@ -1,13 +1,12 @@
 // Shelf: a reading list in Cyberdeck, one file to copy as the start of an
-// app. CyberdeckHost stands above the navigator (night, day or the
-// platform's, in one of the six palettes); CyberdeckScaffold.branches holds
+// app. CyberdeckApp is the whole app, with no Material (night, day or the
+// platform's, in Cyberdeck's palette or one of the app's own); CyberdeckScaffold.branches holds
 // three places; the list pushes a book's page, which asks before it deletes
 // it and offers an undo; the form says what is missing; settings choose
 // night or day and the palette. Run the gallery of every part with
 // `flutter run -t lib/gallery.dart`.
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,6 +15,22 @@ Future<void> main() async {
   await cyberdeckLoadFonts();
   runApp(const ShelfApp());
 }
+
+/// A palette of the app's own, beside Cyberdeck's: its first swatch the
+/// fill ink (the primary action, a selection), its second the line ink
+/// (outlines, the focus), its third the mark ink, by day and by night.
+const RawNamedPalette neon = RawNamedPalette(
+  id: 'neon',
+  label: 'Neon',
+  swatches: [Color(0xFF00A86B), Color(0xFF5B3FC4), Color(0xFFC03A1F)],
+  darkSwatches: [Color(0xFF7CFFB2), Color(0xFFB49BFF), Color(0xFFFF5A3D)],
+);
+
+/// The palettes Settings offers.
+const List<RawNamedPalette> shelfPalettes = [
+  CyberdeckThemeData.defaultPalette,
+  neon,
+];
 
 /// Where a book stands: waiting, being read, or read to the end.
 enum Status {
@@ -85,7 +100,7 @@ class ShelfApp extends StatefulWidget {
 class _ShelfAppState extends State<ShelfApp> {
   // Null follows the device, by night or by day.
   Brightness? brightness;
-  RawNamedPalette palette = CyberdeckThemeData.palettes.first;
+  RawNamedPalette palette = CyberdeckThemeData.defaultPalette;
   int place = 0;
   final books = <Book>[
     Book(
@@ -163,25 +178,19 @@ class _ShelfAppState extends State<ShelfApp> {
   }
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => CyberdeckApp(
     title: 'Shelf',
-    theme: ThemeData(
-      pageTransitionsTheme: const PageTransitionsTheme(
-        builders: cyberdeckPageTransitions,
-      ),
-    ),
-    localizationsDelegates: const [
-      ...GlobalMaterialLocalizations.delegates,
-      RawWidgetsLocalizations.delegate,
-    ],
+    palette: palette,
+    brightness: brightness,
     supportedLocales: const [Locale('en'), Locale('ar')],
-    builder: (context, child) =>
-        CyberdeckHost(palette: palette, brightness: brightness, child: child!),
     home: CyberdeckScaffold.branches(
       destinations: const [
-        CyberdeckDestination(icon: LucideIcons.library, label: 'Books'),
-        CyberdeckDestination(icon: LucideIcons.plus, label: 'Add'),
-        CyberdeckDestination(icon: LucideIcons.settings, label: 'Settings'),
+        CyberdeckDestination(icon: Icon(LucideIcons.library), label: 'Books'),
+        CyberdeckDestination(icon: Icon(LucideIcons.plus), label: 'Add'),
+        CyberdeckDestination(
+          icon: Icon(LucideIcons.settings),
+          label: 'Settings',
+        ),
       ],
       selectedIndex: place,
       onDestinationSelected: (i) => setState(() => place = i),
@@ -288,7 +297,7 @@ class _Books extends StatelessWidget {
             onTap: open != null
                 ? () => onSelect(book)
                 : () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
+                    CyberdeckPageRoute<void>(
                       builder: (context) =>
                           _BookPage(book: book, onDelete: onDelete),
                     ),
@@ -447,7 +456,7 @@ Future<bool> confirmDelete(BuildContext context, Book book) async {
     context: context,
     builder: (context) => CyberdeckDialog(
       title: 'Delete “${book.title}”?',
-      isDestructive: true,
+      isDestructiveAction: true,
       content: const Text('The book leaves your shelf.'),
       actions: [
         CyberdeckButton(
@@ -557,33 +566,6 @@ class _AddBookState extends State<_AddBook> {
   );
 }
 
-// A palette's swatches in the current night or day.
-class _Swatches extends StatelessWidget {
-  const _Swatches(this.palette);
-
-  final RawNamedPalette palette;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.cyberdeckTheme.colors;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (final swatch in palette.swatchesFor(colors.brightness))
-          Container(
-            width: 14,
-            height: 14,
-            margin: const EdgeInsetsDirectional.only(end: 4),
-            decoration: BoxDecoration(
-              color: swatch,
-              border: Border.all(color: colors.edge),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
 class _Settings extends StatelessWidget {
   const _Settings({
     required this.brightness,
@@ -610,18 +592,17 @@ class _Settings extends StatelessWidget {
             CyberdeckSegment(value: Brightness.light, label: 'Day'),
             CyberdeckSegment(value: Brightness.dark, label: 'Night'),
           ],
-          selected: brightness,
+          value: brightness,
           semanticLabel: 'Theme',
-          onSelectionChanged: onBrightness,
+          onChanged: onBrightness,
         ),
         const CyberdeckSectionHeader(title: 'Palette'),
-        // Each palette by its name, its swatches after it (the first is the
-        // fill ink), outlined so a pale one shows on the ground.
+        // Each palette by its name, its inks after it.
         CyberdeckRadioGroup<RawNamedPalette>(
-          options: CyberdeckThemeData.palettes,
+          options: shelfPalettes,
           groupValue: palette,
           labelOf: (p) => p.label,
-          secondaryOf: (p) => _Swatches(p),
+          secondaryOf: (p) => CyberdeckPaletteSwatch(palette: p),
           semanticLabel: 'Palette',
           onChanged: onPalette,
         ),

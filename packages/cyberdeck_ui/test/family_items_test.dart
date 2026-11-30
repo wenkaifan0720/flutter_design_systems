@@ -11,14 +11,15 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:cyberdeck_ui/src/cyberdeck/internal/cut.dart';
+import 'package:cyberdeck_ui/cyberdeck_parts.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'palettes.dart';
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -63,7 +64,11 @@ Widget _menuWithTip() => CyberdeckMenu(
   semanticLabel: 'Task actions',
   items: [
     CyberdeckMenuItem(label: 'Mark done', onPressed: () {}),
-    CyberdeckMenuItem(label: 'Delete', isDestructive: true, onPressed: () {}),
+    CyberdeckMenuItem(
+      label: 'Delete',
+      isDestructiveAction: true,
+      onPressed: () {},
+    ),
   ],
   anchorBuilder: (_, anchor) => CyberdeckTooltip(
     message: _tip,
@@ -366,7 +371,7 @@ void main() {
               padding: const EdgeInsets.all(16),
               child: CyberdeckDialog(
                 title: title,
-                isDestructive: true,
+                isDestructiveAction: true,
                 actions: [
                   CyberdeckButton(
                     onPressed: () {},
@@ -459,8 +464,14 @@ void main() {
         CyberdeckScaffold.branches(
           navigatorKeys: [books, GlobalKey<NavigatorState>()],
           destinations: const [
-            CyberdeckDestination(icon: LucideIcons.libraryBig, label: 'Books'),
-            CyberdeckDestination(icon: LucideIcons.settings, label: 'Settings'),
+            CyberdeckDestination(
+              icon: Icon(LucideIcons.libraryBig),
+              label: 'Books',
+            ),
+            CyberdeckDestination(
+              icon: Icon(LucideIcons.settings),
+              label: 'Settings',
+            ),
           ],
           selectedIndex: 0,
           onDestinationSelected: (_) {},
@@ -530,23 +541,25 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      for (final (field, name) in [
-        (find.byType(CyberdeckDatePicker), 'Date started'),
-        (find.byType(CyberdeckSelect<String>), 'Project'),
+      // An empty select with no hint shows no words and says none, as
+      // Material's DropdownMenu; an empty date field shows and says its hint.
+      for (final (field, name, said) in [
+        (find.byType(CyberdeckDatePicker), 'Date started', true),
+        (find.byType(CyberdeckSelect<String>), 'Project', value != null),
       ]) {
         final heard = _heard(tester, field);
         expect(heard.label, name);
-        expect(heard.value, isNotEmpty);
+        expect(heard.value, said ? isNotEmpty : isEmpty);
       }
     }
     handle.dispose();
   });
 
   test('the night grid stays near the ground, off the figures', () {
-    for (final palette in CyberdeckThemeData.palettes) {
-      final c = CyberdeckColors.preset(palette.id, Brightness.dark);
-      final line = cyberdeckContrast(deckGridLineColor(c), c.ground);
-      final node = cyberdeckContrast(deckGridNodeColor(c), c.ground);
+    for (final palette in cyberdeckPalettes) {
+      final c = cyberdeckPaletteColors(palette.id, Brightness.dark);
+      final line = cyberdeckContrast(cyberdeckGridLineColor(c), c.ground);
+      final node = cyberdeckContrast(cyberdeckGridNodeColor(c), c.ground);
       expect(line, greaterThan(1), reason: '${palette.id}: the line shows');
       expect(line, lessThan(1.15), reason: '${palette.id}: line');
       expect(node, greaterThan(line), reason: '${palette.id}: node over line');
@@ -563,8 +576,11 @@ void main() {
         CyberdeckScaffold(
           header: const Text('Shelf'),
           destinations: const [
-            CyberdeckDestination(icon: LucideIcons.libraryBig, label: 'Books'),
-            CyberdeckDestination(icon: LucideIcons.plus, label: 'Add'),
+            CyberdeckDestination(
+              icon: Icon(LucideIcons.libraryBig),
+              label: 'Books',
+            ),
+            CyberdeckDestination(icon: Icon(LucideIcons.plus), label: 'Add'),
           ],
           selectedIndex: 0,
           onDestinationSelected: (_) {},
@@ -583,17 +599,17 @@ void main() {
   });
 
   test('keyboard focus never takes the ink controls carry at rest', () {
-    for (final palette in CyberdeckThemeData.palettes) {
+    for (final palette in cyberdeckPalettes) {
       for (final brightness in Brightness.values) {
-        final c = CyberdeckColors.preset(palette.id, brightness);
+        final c = cyberdeckPaletteColors(palette.id, brightness);
         final why = '${palette.id} ${brightness.name}';
         expect(
-          deckInksApart(deckFocusInk(c), deckRailColor(c)),
+          cyberdeckInksApart(cyberdeckFocusInk(c), cyberdeckRailColor(c)),
           isTrue,
           reason: why,
         );
         expect(
-          cyberdeckContrast(deckFocusInk(c), c.ground),
+          cyberdeckContrast(cyberdeckFocusInk(c), c.ground),
           greaterThanOrEqualTo(3),
           reason: why,
         );
@@ -662,7 +678,7 @@ void main() {
           .color;
     }
 
-    final c = CyberdeckColors.preset('acid', Brightness.dark);
+    final c = cyberdeckPaletteColors('acid', Brightness.dark);
     expect(await ink(0.5), c.fill);
     expect(await ink(0.75), c.warning);
     expect(await ink(0.95), c.danger);
@@ -682,8 +698,8 @@ void main() {
                 CyberdeckSegment(value: 'open', label: 'Open'),
                 CyberdeckSegment(value: 'done', label: 'Done'),
               ],
-              selected: 'open',
-              onSelectionChanged: (_) {},
+              value: 'open',
+              onChanged: (_) {},
             ),
           ),
         ),
@@ -696,7 +712,7 @@ void main() {
     );
   });
 
-  testWidgets('switch and checkbox rows keep a String title, heard as a name', (
+  testWidgets('switch and checkbox rows take a Widget title, heard as a name', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();
@@ -705,12 +721,12 @@ void main() {
         Column(
           children: [
             CyberdeckSwitchListTile(
-              title: 'Sync to the cloud',
+              title: const Text('Sync to the cloud'),
               value: true,
               onChanged: (_) {},
             ),
             CyberdeckCheckboxListTile(
-              title: 'Lent out',
+              title: const Text('Lent out'),
               value: false,
               onChanged: (_) {},
             ),
@@ -764,8 +780,8 @@ void main() {
   });
 
   // The family's README installs with one line and shows no version: pub.dev
-  // shows the release's beside it.
-  test("the README is the release's: Lucide, material_ui, theme", () {
+  // shows the release's beside it. Its first app is CyberdeckApp alone.
+  test("the README is the release's: one line, CyberdeckApp, theme", () {
     final readme = File('README.md').readAsStringSync();
     for (final file in ['README.md', 'CHANGELOG.md', 'pubspec.yaml']) {
       expect(
@@ -774,12 +790,15 @@ void main() {
         reason: file,
       );
     }
-    expect(
-      readme,
-      contains('flutter pub add cyberdeck_ui material_ui lucide_icons_flutter'),
-    );
-    expect(readme, contains("material_ui is Flutter's Material library"));
-    expect(readme, contains('lucide_icons_flutter (`LucideIcons.library`'));
+    expect(readme, contains('flutter pub add cyberdeck_ui\n'));
+    expect(readme, contains('`CyberdeckApp` imports neither'));
+    expect(readme, contains('(`flutter pub add lucide_icons_flutter`)'));
+    final first = RegExp(r'```dart\n([\s\S]*?)```')
+        .allMatches(readme)
+        .map((m) => m.group(1)!)
+        .firstWhere((b) => b.contains('runApp('));
+    expect(first, contains('CyberdeckApp('));
+    expect(first, isNot(contains('material')));
     for (final words in [
       '`context.cyberdeckTheme`',
       '`colors`',

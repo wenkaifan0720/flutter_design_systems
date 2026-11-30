@@ -13,36 +13,47 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
-import 'internal/cut.dart';
-import 'internal/label.dart';
+import 'cut.dart';
+import 'label.dart';
 import 'lists.dart' show CyberdeckHazard;
 import 'theme.dart';
 
 /// A dialog: a panel cut 18 on a line of the fill ink, a 10 px band of
 /// hazard stripes across its top, its [title] in condensed capitals, its
-/// [content], and its [actions] at its foot (the main one last). With
-/// [isDestructive] the band and the line take the danger ink: kept for a
+/// [content], and its [actions] at its foot (the main one last). An [icon]
+/// stands in for the diamond before the title. With
+/// [isDestructiveAction] the band and the line take the danger ink: kept for a
 /// dialog that confirms a loss. Reads [CyberdeckThemeData.dialogStyle]
 /// (`fill`, `edge`, `shape`).
 ///
 /// ```dart
-/// showCyberdeckDialog(context: context, builder: (context) => CyberdeckDialog(title: 'Delete book?', isDestructive: true, actions: [CyberdeckButton(onPressed: keep, child: const Text('Keep')), CyberdeckButton.primary(isDestructiveAction: true, onPressed: delete, child: const Text('Delete'))]))
+/// showCyberdeckDialog(context: context, builder: (context) => CyberdeckDialog(title: 'Delete book?', isDestructiveAction: true, actions: [CyberdeckButton(onPressed: keep, child: const Text('Keep')), CyberdeckButton.primary(isDestructiveAction: true, onPressed: delete, child: const Text('Delete'))]))
 /// ```
 class CyberdeckDialog extends StatelessWidget {
   /// A dialog reading [title].
   const CyberdeckDialog({
     super.key,
     required this.title,
+    this.icon,
     this.content,
     this.actions = const [],
-    this.isDestructive = false,
+    this.isDestructiveAction = false,
     this.style,
   });
 
-  /// What the dialog asks or says.
+  /// What the dialog asks or says, set in condensed capitals: Cyberdeck's
+  /// lettering, so a String.
   final String title;
 
+  /// Before the title in place of the diamond, any widget, sized 20 and
+  /// inked as the diamond (the danger ink with [isDestructiveAction]).
+  final Widget? icon;
+
   /// More: a sentence, a field.
+  ///
+  /// It shrinks to the room the dialog has under its title and over its
+  /// actions; content that may run longer goes in a scroll view
+  /// (`SingleChildScrollView`, a `ListView`), which then scrolls there.
   final Widget? content;
 
   /// Its buttons, the main one last.
@@ -50,7 +61,7 @@ class CyberdeckDialog extends StatelessWidget {
 
   /// Whether it confirms a loss: the hazard band and the line in the danger
   /// ink.
-  final bool isDestructive;
+  final bool isDestructiveAction;
 
   /// Overrides, over [CyberdeckThemeData.dialogStyle].
   final CyberdeckStyle? style;
@@ -62,13 +73,13 @@ class CyberdeckDialog extends StatelessWidget {
     final fx = theme.effects;
     final layered = RawStyleOf([style, theme.dialogStyle], const {});
     final dir = Directionality.of(context);
-    final border = deckBorder(
+    final border = cyberdeckBorder(
       theme,
       RawCorner.extraLarge,
       corners: layered.corners,
       shape: layered.shape,
     );
-    final ink = isDestructive ? c.danger : (layered.edge ?? c.fillEdge);
+    final ink = isDestructiveAction ? c.danger : (layered.edge ?? c.fillEdge);
     final narrow = MediaQuery.sizeOf(context).width < 400;
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 480),
@@ -86,7 +97,7 @@ class CyberdeckDialog extends StatelessWidget {
           ),
           child: CustomPaint(
             foregroundPainter: fx.frameBrackets
-                ? DeckCornerClampsPainter(
+                ? CyberdeckCornerClampsPainter(
                     border: border,
                     color: ink,
                     direction: dir,
@@ -115,117 +126,139 @@ class CyberdeckDialog extends StatelessWidget {
                       child: SizedBox(
                         height: CyberdeckSpacing.medium,
                         child: CyberdeckHazard(
-                          color: isDestructive ? c.danger : null,
+                          color: isDestructiveAction ? c.danger : null,
                         ),
                       ),
                     ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      CyberdeckSpacing.large,
-                      CyberdeckSpacing.large,
-                      CyberdeckSpacing.large,
-                      CyberdeckSpacing.regular,
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // The diamond centres on the title's first line,
-                            // however many lines the title takes.
-                            Builder(
-                              builder: (context) => Padding(
-                                padding: EdgeInsets.only(
-                                  top:
-                                      ((_titleLineHeight(
-                                                    context,
-                                                    title,
-                                                    deckLabelStyle(
+                  Flexible(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        CyberdeckSpacing.large,
+                        CyberdeckSpacing.large,
+                        CyberdeckSpacing.large,
+                        CyberdeckSpacing.regular,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // The diamond centres on the title's first line,
+                              // however many lines the title takes.
+                              Builder(
+                                builder: (context) => Padding(
+                                  padding: EdgeInsets.only(
+                                    top:
+                                        ((_titleLineHeight(
                                                       context,
-                                                      theme.textTheme.headline,
-                                                    ),
-                                                  ) -
-                                                  10) /
-                                              2)
-                                          .clamp(0.0, double.infinity),
-                                ),
-                                child: ExcludeSemantics(
-                                  child: CustomPaint(
-                                    size: const Size.square(10),
-                                    painter: _DialogDiamondPainter(
-                                      isDestructive ? c.danger : c.fillEdge,
+                                                      title,
+                                                      cyberdeckLabelStyle(
+                                                        context,
+                                                        theme
+                                                            .textTheme
+                                                            .headline,
+                                                      ),
+                                                    ) -
+                                                    (icon == null ? 10 : 20)) /
+                                                2)
+                                            .clamp(0.0, double.infinity),
+                                  ),
+                                  child: switch (icon) {
+                                    final glyph? => IconTheme.merge(
+                                      data: IconThemeData(
+                                        size: 20,
+                                        color: isDestructiveAction
+                                            ? c.danger
+                                            : c.fillEdge,
+                                      ),
+                                      child: SizedBox.square(
+                                        dimension: 20,
+                                        child: Center(child: glyph),
+                                      ),
                                     ),
+                                    null => ExcludeSemantics(
+                                      child: CustomPaint(
+                                        size: const Size.square(10),
+                                        painter: _DialogDiamondPainter(
+                                          isDestructiveAction
+                                              ? c.danger
+                                              : c.fillEdge,
+                                        ),
+                                      ),
+                                    ),
+                                  },
+                                ),
+                              ),
+                              const SizedBox(width: CyberdeckSpacing.small),
+                              Expanded(
+                                child: DefaultTextStyle(
+                                  style: cyberdeckLabelStyle(
+                                    context,
+                                    theme.textTheme.headline,
+                                  ),
+                                  child: Semantics(
+                                    header: true,
+                                    child: cyberdeckCaps(context, Text(title)),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (content != null) ...[
+                            const SizedBox(height: CyberdeckSpacing.small),
+                            Flexible(
+                              child: DefaultTextStyle(
+                                style: theme.textTheme.body.copyWith(
+                                  color: c.inkMuted,
+                                ),
+                                child: content!,
+                              ),
+                            ),
+                          ],
+                          if (actions.isNotEmpty) ...[
+                            const SizedBox(height: CyberdeckSpacing.regular),
+                            ExcludeSemantics(
+                              child: SizedBox(
+                                height: 8,
+                                child: CustomPaint(
+                                  painter: _DialogDividerPainter(
+                                    ruleColor: c.rule,
+                                    nodeColor: ink,
+                                    showNodes: fx.connectors,
                                   ),
                                 ),
                               ),
                             ),
-                            const SizedBox(width: CyberdeckSpacing.small),
-                            Expanded(
-                              child: DefaultTextStyle(
-                                style: deckLabelStyle(
-                                  context,
-                                  theme.textTheme.headline,
-                                ),
-                                child: Semantics(
-                                  header: true,
-                                  child: deckCaps(context, Text(title)),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        if (content != null) ...[
-                          const SizedBox(height: CyberdeckSpacing.small),
-                          DefaultTextStyle(
-                            style: theme.textTheme.body.copyWith(
-                              color: c.inkMuted,
-                            ),
-                            child: content!,
-                          ),
-                        ],
-                        if (actions.isNotEmpty) ...[
-                          const SizedBox(height: CyberdeckSpacing.regular),
-                          ExcludeSemantics(
-                            child: SizedBox(
-                              height: 8,
-                              child: CustomPaint(
-                                painter: _DialogDividerPainter(
-                                  ruleColor: c.rule,
-                                  nodeColor: ink,
-                                  showNodes: fx.connectors,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: CyberdeckSpacing.medium),
-                          if (narrow && actions.length > 1)
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                for (final (i, a)
-                                    in (isDestructive
-                                            ? actions
-                                            : actions.reversed)
-                                        .indexed) ...[
-                                  if (i > 0)
-                                    const SizedBox(
-                                      height: CyberdeckSpacing.small,
-                                    ),
-                                  a,
+                            const SizedBox(height: CyberdeckSpacing.medium),
+                            if (narrow && actions.length > 1)
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  for (final (i, a)
+                                      in (isDestructiveAction
+                                              ? actions
+                                              : actions.reversed)
+                                          .indexed) ...[
+                                    if (i > 0)
+                                      const SizedBox(
+                                        height: CyberdeckSpacing.small,
+                                      ),
+                                    a,
+                                  ],
                                 ],
-                              ],
-                            )
-                          else
-                            Wrap(
-                              alignment: WrapAlignment.end,
-                              spacing: CyberdeckSpacing.small,
-                              runSpacing: CyberdeckSpacing.small,
-                              children: actions,
-                            ),
+                              )
+                            else
+                              Wrap(
+                                alignment: WrapAlignment.end,
+                                spacing: CyberdeckSpacing.small,
+                                runSpacing: CyberdeckSpacing.small,
+                                children: actions,
+                              ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ],
@@ -400,13 +433,13 @@ class CyberdeckSheet extends StatelessWidget {
                       child: title == null
                           ? const SizedBox.shrink()
                           : DefaultTextStyle(
-                              style: deckLabelStyle(
+                              style: cyberdeckLabelStyle(
                                 context,
                                 theme.textTheme.headline,
                               ),
                               child: Semantics(
                                 header: true,
-                                child: deckCaps(context, Text(title!)),
+                                child: cyberdeckCaps(context, Text(title!)),
                               ),
                             ),
                     ),
@@ -555,7 +588,7 @@ class _Toast extends StatelessWidget {
     final layered = RawStyleOf([style, theme.toastStyle], const {});
     final words = RawWidgetsLocalizations.of(context);
     final dir = Directionality.of(context);
-    final (:border, :defaultCut) = deckCut(
+    final (:border, :defaultCut) = cyberdeckCut(
       theme,
       RawCorner.medium,
       corners: layered.corners,
@@ -571,11 +604,11 @@ class _Toast extends StatelessWidget {
       child: Semantics(
         liveRegion: true,
         container: true,
-        child: DeckPips(
+        child: CyberdeckPips(
           shown: details.focused,
           color: c.focus,
           border: border,
-          spec: DeckPipSpec.cut(defaultCut),
+          spec: CyberdeckPipSpec.cut(defaultCut),
           child: DecoratedBox(
             decoration: ShapeDecoration(
               color: layered.fill ?? c.raised,
@@ -650,8 +683,9 @@ class _Toast extends StatelessWidget {
 }
 
 /// Shows a toast at the foot of the screen: [message] (and a [title]), with
-/// an [actionLabel] button calling [onAction]. It leaves after [duration];
-/// null keeps it until it is closed.
+/// an [actionLabel] button calling [onAction]. It leaves after [duration],
+/// never under 4 s, or under 10 s with an action, so it can be read and
+/// reached; null keeps it until it is closed.
 ///
 /// ```dart
 /// showCyberdeckToast(context, 'Book deleted', actionLabel: 'Undo', onAction: undo)
@@ -669,9 +703,19 @@ RawToastController showCyberdeckToast(
     title: title,
     actionLabel: actionLabel,
     onAction: onAction,
-    duration: duration,
+    duration: switch (duration) {
+      null => null,
+      final d when actionLabel != null && d < _toastWithAction =>
+        _toastWithAction,
+      final d when d < _toastLeast => _toastLeast,
+      final d => d,
+    },
   ),
 );
+
+// The least a toast stays: one to read, one with an action to reach.
+const Duration _toastLeast = Duration(seconds: 4);
+const Duration _toastWithAction = Duration(seconds: 10);
 
 // The height of one line of a dialog's [title], set as the title is (in
 // capitals, in [style], at the app's text scale and weight).
@@ -815,13 +859,13 @@ class CyberdeckSideSheet extends StatelessWidget {
                     child: title == null
                         ? const SizedBox.shrink()
                         : DefaultTextStyle(
-                            style: deckLabelStyle(
+                            style: cyberdeckLabelStyle(
                               context,
                               theme.textTheme.headline,
                             ),
                             child: Semantics(
                               header: true,
-                              child: deckCaps(context, Text(title!)),
+                              child: cyberdeckCaps(context, Text(title!)),
                             ),
                           ),
                   ),
@@ -897,7 +941,7 @@ class CyberdeckActionSheetItem {
     required this.label,
     required this.onPressed,
     this.icon,
-    this.isDestructive = false,
+    this.isDestructiveAction = false,
   });
 
   /// Visible label.
@@ -906,11 +950,11 @@ class CyberdeckActionSheetItem {
   /// Callback invoked when selected.
   final VoidCallback onPressed;
 
-  /// Optional leading icon.
-  final IconData? icon;
+  /// A leading icon, any widget, sized and inked by the row's `IconTheme`.
+  final Widget? icon;
 
   /// Whether the action confirms a destructive change.
-  final bool isDestructive;
+  final bool isDestructiveAction;
 }
 
 /// A list of cut action buttons shown inside [showCyberdeckActionSheet].
@@ -933,8 +977,13 @@ class CyberdeckActionSheet extends StatelessWidget {
       for (final (i, item) in actions.indexed) ...[
         if (i > 0) const SizedBox(height: CyberdeckSpacing.small),
         CyberdeckButton(
-          icon: item.icon == null ? null : Icon(item.icon, size: 18),
-          isDestructiveAction: item.isDestructive,
+          icon: item.icon == null
+              ? null
+              : IconTheme.merge(
+                  data: const IconThemeData(size: 18),
+                  child: item.icon!,
+                ),
+          isDestructiveAction: item.isDestructiveAction,
           onPressed: () {
             Navigator.of(context).pop();
             item.onPressed();
@@ -1005,7 +1054,7 @@ class CyberdeckPopover extends StatelessWidget {
     final c = theme.colors;
     final dir = Directionality.of(context);
     final layered = RawStyleOf([style, theme.menuStyle], const {});
-    final border = deckBorder(
+    final border = cyberdeckBorder(
       theme,
       RawCorner.medium,
       corners: layered.corners,
@@ -1087,7 +1136,7 @@ class CyberdeckHoverCard extends StatelessWidget {
     final c = theme.colors;
     final dir = Directionality.of(context);
     final layered = RawStyleOf([style, theme.menuStyle], const {});
-    final border = deckBorder(
+    final border = cyberdeckBorder(
       theme,
       RawCorner.medium,
       corners: layered.corners,
@@ -1164,7 +1213,7 @@ class CyberdeckTooltip extends StatelessWidget {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.tagStyle], const {});
-    final border = deckBorder(
+    final border = cyberdeckBorder(
       theme,
       RawCorner.extraSmall,
       corners: layered.corners,
@@ -1345,7 +1394,7 @@ class CyberdeckMenuItem {
     this.onPressed,
     this.icon,
     this.shortcut,
-    this.isDestructive = false,
+    this.isDestructiveAction = false,
   });
 
   /// Visible label.
@@ -1354,14 +1403,14 @@ class CyberdeckMenuItem {
   /// Action invoked when selected; null disables the item.
   final VoidCallback? onPressed;
 
-  /// Optional leading icon.
-  final IconData? icon;
+  /// A leading icon, any widget, sized and inked by the row's `IconTheme`.
+  final Widget? icon;
 
   /// Optional keyboard shortcut hint (e.g. `Ctrl+D`).
   final String? shortcut;
 
   /// Whether the item represents a destructive action.
-  final bool isDestructive;
+  final bool isDestructiveAction;
 }
 
 /// A flat cut dropdown menu panel triggered by [anchorBuilder]. Uses
@@ -1407,7 +1456,7 @@ class CyberdeckMenu extends StatelessWidget {
     final c = theme.colors;
     final dir = Directionality.of(context);
     final layered = RawStyleOf([style, theme.menuStyle], const {});
-    final border = deckBorder(
+    final border = cyberdeckBorder(
       theme,
       RawCorner.medium,
       corners: layered.corners,
@@ -1490,13 +1539,13 @@ class _DeckMenuRow extends StatelessWidget {
                 states.contains(WidgetState.focused) ||
                 states.contains(WidgetState.pressed));
         final fill = active
-            ? (item.isDestructive ? c.danger : c.fill)
+            ? (item.isDestructiveAction ? c.danger : c.fill)
             : c.raised;
         final ink = off
             ? c.inkFaint
             : active
-            ? (item.isDestructive ? c.onDanger : c.onFill)
-            : (item.isDestructive ? c.danger : c.ink);
+            ? (item.isDestructiveAction ? c.onDanger : c.onFill)
+            : (item.isDestructiveAction ? c.danger : c.ink);
         return RawTapTargetPadding(
           child: ColoredBox(
             color: fill,
@@ -1508,7 +1557,10 @@ class _DeckMenuRow extends StatelessWidget {
               child: Row(
                 children: [
                   if (item.icon != null) ...[
-                    Icon(item.icon, size: 16, color: ink),
+                    IconTheme.merge(
+                      data: IconThemeData(size: 16, color: ink),
+                      child: item.icon!,
+                    ),
                     const SizedBox(width: CyberdeckSpacing.small),
                   ],
                   Expanded(
@@ -1575,7 +1627,7 @@ class CyberdeckContextMenu extends StatelessWidget {
     final c = theme.colors;
     final dir = Directionality.of(context);
     final layered = RawStyleOf([style, theme.menuStyle], const {});
-    final border = deckBorder(
+    final border = cyberdeckBorder(
       theme,
       RawCorner.medium,
       corners: layered.corners,

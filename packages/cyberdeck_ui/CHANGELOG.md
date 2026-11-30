@@ -1,3 +1,157 @@
+## 0.3.0
+
+- Requires ui_core 1.0.0 (ui_core_test 1.0.0 for the checks), the first stable ui_core, whose API is 0.9.0's. Its
+  fixes come with it: a field's label shows the cursor its control shows (the text cursor over a text entry's label,
+  as Material's does), and `RawDateField` and `RawTimeField` show the text cursor while they take input.
+- `CyberdeckApp` and `CyberdeckApp.router`: an app on Cyberdeck alone, on Flutter's `WidgetsApp`, as `CupertinoApp` is
+  Cupertino's. It takes `CupertinoApp`'s parameters (routes, router, title, locales, shortcuts, actions, scroll
+  behaviour, restoration) with `theme`, `darkTheme`, `palette`, `brightness` and `effects`, and installs
+  `CyberdeckHost` (theme, effects, toasts), Cyberdeck's page change for every page pushed by name (`CyberdeckPageRoute`,
+  new and public, for `Navigator.push` and a `WidgetsApp`'s `pageRouteBuilder`), the body's type as the default text
+  style, a scroll with Cyberdeck's flat bar on a desktop and a stretch on Android, ui_core's words, each language's
+  reading direction, and English words for a text field's copy and paste menu in any language. The README's first app,
+  the example and the gallery run on it and import no material_ui, and the install line adds cyberdeck_ui alone.
+  `MaterialApp`, `CupertinoApp` or `WidgetsApp` with `builder: CyberdeckHost` keeps working.
+- `CyberdeckHost`, and so `CyberdeckApp`, paints the theme's ground under the app: a page that paints none (a bare
+  `Text`, a route mid-transition) reads on Cyberdeck's ground, not on the window's black. A tree row's and a segment's
+  hover, focus and press wash their own surface instead of replacing it, so a row never shows what lies under it.
+- **Breaking.** One palette ships, Cyberdeck's own, acid: `CyberdeckThemeData.of(brightness)`, named for a picker by
+  `CyberdeckThemeData.defaultPalette`. `CyberdeckThemeData.palettes`, `.presets`, `.preset` and
+  `CyberdeckColors.preset` are gone, with the five other palettes (ice, magenta, toxic, amber, flare): the docs site
+  shows them as code to copy, built on the public API. `CyberdeckThemeData.fromPalette`, `CyberdeckApp(palette:)` and
+  `CyberdeckHost(palette:)` take an app's own `RawNamedPalette`, its three swatches the fill, line and mark inks.
+  README: "Palettes" is "Colour".
+- **Breaking.** Icons are widgets, as Material's are: Cyberdeck draws no icons of its own. `CyberdeckDestination`'s
+  `icon` and `selectedIcon`, `CyberdeckMenuItem.icon`, `CyberdeckActionSheetItem.icon`, `CyberdeckEmptyState.icon`,
+  `CyberdeckLink.icon` and `CyberdeckToggleGroup.iconOf` take a `Widget` (an `Icon`, an SVG), sized and inked by
+  the part; they took an `IconData`.
+- **Breaking.** Cyberdeck's shape law, now written in `CyberdeckThemeData`'s documentation and held: a part's corners
+  are symmetric (across the part, top for bottom, or about the middle). A style's `corners` that break it take
+  their mirror across the part, or the start side's; before, a single corner could be cut alone.
+- `CyberdeckThemeData(cuts:)`: which corners every part cuts, `CyberdeckCuts.all` (the default), `.top`, `.bottom`
+  or `.diagonal`, mirrored right to left. `CyberdeckThemeData(lineStyle:)`: every part's edge
+  `CyberdeckLineStyle.solid` (the default), `.dashed` or `.doubled`. Both go through `from`, `copyWith` and `lerp`.
+- `CyberdeckThemeData.from(fontCapHeight:, fontFamilyFallback:)` and `CyberdeckTextTheme.from(capHeightFactor:,
+  fontFamilyFallback:)`: an app's face centres labels on its own capitals, falls back to its own faces and then to
+  Cyberdeck's Arabic face (before, an app's face lost the Arabic face), and takes the width axis, so a variable face
+  with one condenses the capitals. `CyberdeckTextTheme.capHeightFactor` is new.
+- `CyberdeckDialog(icon:)` stands a widget before the title in place of the diamond; `CyberdeckAppBar(leading:)` a
+  widget at the bar's start in place of the back button.
+- `showCyberdeckToast` keeps a toast at least 4 s, and at least 10 s with an action, whatever `duration` asks.
+- **Breaking.** One name for a destructive act: `CyberdeckDialog`, `CyberdeckActionSheetItem` and `CyberdeckMenuItem`
+  take `isDestructiveAction`, as `CyberdeckButton` and Cupertino's actions do; they took `isDestructive`.
+- **Breaking.** A single choice says `value` and `onChanged`: `CyberdeckSegmentedButton(value:, onChanged:)`, as
+  `CyberdeckRadioGroup`, `CyberdeckSelect` and `CyberdeckTabBar` do; it took `selected` and `onSelectionChanged`,
+  the multi-choice names. `CyberdeckPageDots(count:, selectedIndex:, onChanged:)` takes the family's names for page
+  dots; it took `current` and `onSelected`.
+- **Breaking.** `CyberdeckMedia(image:, semanticLabel:)`: `image` is an `ImageProvider` (an `AssetImage`, a
+  `NetworkImage`), cut to the frame's corners, the schematic plate showing while there is none or it fails to load;
+  `semanticLabel` names it, as everywhere else in the look. It took `alt`, an `image` widget, and a `slotId` from an
+  app builder's convention, now gone.
+- **Breaking.** `CyberdeckColorPicker(value:, onChanged:)`: the colour is `value`, as a slider's is, and a null
+  `onChanged` turns the picker off. It took `color`, and `onChanged` could not be null.
+- **Breaking.** The main library is the parts an app places. Moved to `cyberdeck_parts.dart`: the controls' faces
+  (`CyberdeckCheckFace`, `CyberdeckRadioFace`, `CyberdeckSwitchFace`, `CyberdeckTabFace`), `cyberdeckContrast` (ui_core's
+  `RawPalette.contrastRatio` does the same), `cyberdeckRegisteredFamily` and the gallery's inventory
+  (`CyberdeckInventoryGallery`, `cyberdeckInventory`).
+- **Breaking** for a part of your own: the parts library's 41 `Deck` and `deck` names take the package's prefix
+  (`DeckFace` is `CyberdeckFace`, `deckBorder` is `cyberdeckBorder`, `DeckHazardPainter` is `CyberdeckHazardPainter`,
+  `DeckCachedHudGrid` is `CyberdeckCachedHudGrid`), and the typedef `DeckRadioFace` is `CyberdeckGroupRadioBuilder`.
+- **Breaking.** A part's words follow the reader's language. Twelve were `String`s with an English default, heard and
+  shown in English in every language; each is now `String?`. Null means the reader's word from
+  `RawWidgetsLocalizations` (Arabic or German in an app in either), or no words where ui_core has none, and a string
+  is shown as given:
+  - `CyberdeckAppBar.backLabel` (null: the platform's word for back)
+  - `CyberdeckCommandPalette.hintText` and `showCyberdeckCommandPalette(hintText:)` (null: the word for search)
+  - `CyberdeckOtpField.semanticLabel` (null: the word for a one-time code)
+  - `CyberdeckCombobox.hintText` (null: the word for search)
+  - `CyberdeckDatePicker.hintText` (null: the words for choosing a date)
+  - `CyberdeckCarousel.semanticLabel` and `CyberdeckRating.semanticLabel`
+  - `CyberdeckSelect.hintText`, `CyberdeckTagInput.hintText` and `CyberdeckDateRangePicker.hintText` (null: no
+    placeholder, as Material's DropdownMenu shows none)
+  - `CyberdeckFileUpload.subtitle` (null: no line; the default was the example's own `CSV, JSON, or EPUB up to 10 MB`)
+  - `CyberdeckFileUpload.buttonLabel` is required: no language has a word for it, so the app names its action, as it
+    does a button's
+- The words no parameter set follow the reader's language too: a pagination's and a carousel's previous and next
+  buttons, each page's `3 of 10`, the page dots', and a time picker's name without a label.
+- **Breaking.** `CyberdeckSwitchListTile` and `CyberdeckCheckboxListTile` take `title: Widget` and
+  `subtitle: Widget?`, as Material's SwitchListTile and CheckboxListTile and Cyberdeck's own `CyberdeckListTile` do. The
+  row's strong body face comes from a `DefaultTextStyle`, and a screen reader hears one switch or checkbox named by the
+  row's words (the title, then the subtitle). Before, the title was a `String` and the subtitle a hint heard after a
+  pause.
+- A row in a `CyberdeckDataFrame` stands clear of its sides: `CyberdeckSwitchListTile`, `CyberdeckCheckboxListTile`
+  and `CyberdeckRadioGroup`'s rows take a list row's inset there, their words and controls 16 in from both sides,
+  where they touched the frame's edge and its corner clamps (since 0.1.0). The frame has no padding of its own, and
+  its list rows already carried the inset. Among a form's fields the rows stand on the labels' edge, as before. The
+  switch and checkbox rows take `contentPadding`, as Material's do. A test puts rows, fields and tiles in every
+  frame and panel (data frame, card, dialog, bottom and side sheet, disclosure), left to right and right to left,
+  and holds each 12 or more from both sides.
+- `CyberdeckPaletteSwatch`: a palette as a settings choice shows it. It is a 40 by 16 cut plate of the palette's inks,
+  the fill ink first and widest, edged and ruled in the ink of the words around it so every ink shows on any ground by
+  night and by day, a chosen row's fill block too. It goes in a `CyberdeckRadioGroup`'s `secondaryOf`, a menu row or a
+  segment, and says nothing to a screen reader (the row names the palette). The example's settings use it.
+- The census of choices: `CyberdeckToggleGroup`, `CyberdeckSegmentedButton` and `CyberdeckChip` read as ui_core's
+  `RawSegmentedButton` does (one choice as radios in a group, many as toggle buttons), with a test each.
+- The main library re-exports the text input types Material's and Cupertino's text fields carry (`TextInputType`,
+  `TextInputAction`, `TextCapitalization`, `SmartDashesType`, `SmartQuotesType`), so a `CyberdeckTextField`'s
+  `keyboardType` and `textInputAction` need no import of `package:flutter/services.dart`.
+- `CyberdeckBusRegistry`'s constructor is documented.
+
+### Moving from 0.2
+
+1. Raise the constraint to `cyberdeck_ui: ^0.3.0`.
+2. Wrap a switch or checkbox row's words in a `Text` (`dart analyze` points at each; `dart fix` can't wrap an
+   argument):
+
+   ```dart
+   // 0.2
+   CyberdeckSwitchListTile(title: 'Sync to the cloud', subtitle: 'Every 15 minutes', value: sync, onChanged: setSync)
+   // 0.3
+   CyberdeckSwitchListTile(title: const Text('Sync to the cloud'), subtitle: const Text('Every 15 minutes'), value: sync, onChanged: setSync)
+   ```
+
+3. Give each `CyberdeckFileUpload` its `buttonLabel` (`'Choose file'` was the default), and its `subtitle` if it
+   showed the default line.
+4. Code that passes the twelve words is unchanged. Code that reads one as a `String` now reads a `String?`. An app
+   that relied on an English default now gets the reader's word, or no placeholder for a select, a tag input or a date
+   range: pass the words to keep them.
+5. An import of `package:flutter/services.dart` kept only for `TextInputType`, `TextInputAction` or
+   `TextCapitalization` beside `cyberdeck_ui.dart` is now unnecessary (`unnecessary_import`): remove it.
+
+6. `MaterialApp(builder: (context, child) => CyberdeckHost(child: child!))` keeps working. To drop Material, build
+   `CyberdeckApp(home: ...)` instead and remove the material_ui import.
+7. Palettes: `CyberdeckThemeData.preset('acid', brightness)` is `CyberdeckThemeData.of(brightness)`; a picker over
+   `CyberdeckThemeData.palettes` offers `CyberdeckThemeData.defaultPalette` and the app's own. For ice, magenta, toxic,
+   amber or flare, copy its code from the docs site and give its themes to `CyberdeckApp(theme:, darkTheme:)`.
+8. Rename `isDestructive:` to `isDestructiveAction:` on `CyberdeckDialog`, `CyberdeckActionSheetItem` and
+   `CyberdeckMenuItem`; `selected:` and `onSelectionChanged:` to `value:` and `onChanged:` on
+   `CyberdeckSegmentedButton`; `current:` and `onSelected:` to `selectedIndex:` and `onChanged:` on
+   `CyberdeckPageDots`; `color:` to `value:` on `CyberdeckColorPicker` (`dart analyze` points at each).
+9. `CyberdeckMedia`: rename `alt:` to `semanticLabel:`, and give the picture as a provider:
+
+   ```dart
+   // 0.2
+   CyberdeckMedia(alt: 'Cover', image: Image.asset('assets/cover.webp'))
+   // 0.3
+   CyberdeckMedia(semanticLabel: 'Cover', image: const AssetImage('assets/cover.webp'))
+   ```
+
+10. Code that uses a face, `cyberdeckContrast`, `cyberdeckRegisteredFamily` or the inventory adds
+    `import 'package:cyberdeck_ui/cyberdeck_parts.dart';` (or calls `RawPalette.contrastRatio`). A part of your own
+    built on the parts library renames its `Deck` names to `Cyberdeck` and its `deck` names to `cyberdeck`.
+11. Wrap each icon given to a destination, a menu item, an action sheet item, an empty state, a link or a toggle
+    group in an `Icon` (`dart analyze` points at each):
+
+    ```dart
+    // 0.2
+    CyberdeckDestination(icon: LucideIcons.library, label: 'Books')
+    // 0.3
+    CyberdeckDestination(icon: Icon(LucideIcons.library), label: 'Books')
+    ```
+
+12. A style that cut one corner alone, or two uneven ones, now draws them symmetric (a debug build says so once):
+    give the mirror corner too, or pick a theme-wide `cuts` pattern.
+
 ## 0.2.0
 
 - Requires ui_core 0.9.0, the API ui_core 1.0 keeps. **Breaking**, through the main library, which re-exports ui_core: its behaviours are named for what they do (`RawRadioGroupTraversal`, which a `CyberdeckRadioGroup`'s arrows go round by, was `RadioGroupKeyboardFix`; `RawTooltipFocusTrigger`, `RawTapTargetPadding`, `RawRoutePresentation` and `RawRoutePresentationScope` the same), and the rest of ui_core 0.9.0's list (its CHANGELOG, "Moving from 0.8").

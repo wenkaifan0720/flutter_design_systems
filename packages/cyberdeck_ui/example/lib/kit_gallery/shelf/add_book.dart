@@ -3,7 +3,6 @@
 /// widths with its action keys at the column's end on wider screens.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 import 'shelf.dart';
@@ -120,9 +119,9 @@ class _AddBookPageState extends State<AddBookPage> {
             CyberdeckSegment(value: 'essays', label: l10n.shelfName('essays')),
             CyberdeckSegment(value: 'poetry', label: l10n.shelfName('poetry')),
           ],
-          selected: shelf,
+          value: shelf,
           semanticLabel: l10n.specShelf,
-          onSelectionChanged: (v) => setState(() => shelf = v),
+          onChanged: (v) => setState(() => shelf = v),
         ),
         const SizedBox(height: CyberdeckSpacing.regular),
         CyberdeckDatePicker(
@@ -134,12 +133,12 @@ class _AddBookPageState extends State<AddBookPage> {
         ),
         const SizedBox(height: CyberdeckSpacing.small),
         CyberdeckCheckboxListTile(
-          title: l10n.borrowedFromLibrary,
+          title: Text(l10n.borrowedFromLibrary),
           value: borrowed,
           onChanged: (v) => setState(() => borrowed = v!),
         ),
         CyberdeckSwitchListTile(
-          title: l10n.remindBeforeDue,
+          title: Text(l10n.remindBeforeDue),
           value: remind && borrowed,
           onChanged: borrowed ? (v) => setState(() => remind = v) : null,
         ),

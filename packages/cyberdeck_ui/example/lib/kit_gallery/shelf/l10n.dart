@@ -26,7 +26,7 @@ class ShelfLocalizations {
     Locale('ar'),
   ];
 
-  /// The delegate to install on `MaterialApp.localizationsDelegates`.
+  /// The delegate to install on `CyberdeckApp.localizationsDelegates`.
   static const LocalizationsDelegate<ShelfLocalizations> delegate =
       _ShelfLocalizationsDelegate();
 

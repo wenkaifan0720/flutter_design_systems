@@ -22,9 +22,9 @@ class SettingsPage extends StatelessWidget {
     final t = theme.textTheme;
     final brightness = theme.colors.brightness;
     final wide = MediaQuery.sizeOf(context).width >= CyberdeckMetrics.wideWidth;
-    final activePalette = CyberdeckThemeData.palettes.firstWhere(
+    final activePalette = shelfPalettes.firstWhere(
       (p) => p.id == prefs.palette,
-      orElse: () => CyberdeckThemeData.palettes.first,
+      orElse: () => shelfPalettes.first,
     );
 
     final appearance = <Widget>[
@@ -39,9 +39,9 @@ class SettingsPage extends StatelessWidget {
           CyberdeckSegment(value: Brightness.light, label: l10n.themeDay),
           CyberdeckSegment(value: Brightness.dark, label: l10n.themeNight),
         ],
-        selected: prefs.brightness,
+        value: prefs.brightness,
         semanticLabel: l10n.labelTheme,
-        onSelectionChanged: (v) => prefs.update((p) => p.brightness = v),
+        onChanged: (v) => prefs.update((p) => p.brightness = v),
       ),
       const SizedBox(height: CyberdeckSpacing.regular),
       CyberdeckFieldLabel(l10n.labelLanguage),
@@ -50,9 +50,9 @@ class SettingsPage extends StatelessWidget {
           CyberdeckSegment(value: 'en', label: 'English'),
           CyberdeckSegment(value: 'ar', label: 'العربية'),
         ],
-        selected: prefs.locale.languageCode == 'ar' ? 'ar' : 'en',
+        value: prefs.locale.languageCode == 'ar' ? 'ar' : 'en',
         semanticLabel: l10n.labelLanguage,
-        onSelectionChanged: (code) => prefs.setLocale(Locale(code)),
+        onChanged: (code) => prefs.setLocale(Locale(code)),
       ),
       const SizedBox(height: CyberdeckSpacing.regular),
       CyberdeckFieldLabel(l10n.labelPalette),
@@ -64,10 +64,10 @@ class SettingsPage extends StatelessWidget {
           trailingLabel: l10n.colActive,
         ),
         children: [
-          for (var i = 0; i < CyberdeckThemeData.palettes.length; i++)
+          for (var i = 0; i < shelfPalettes.length; i++)
             Builder(
               builder: (context) {
-                final p = CyberdeckThemeData.palettes[i];
+                final p = shelfPalettes[i];
                 final selected = p.id == prefs.palette;
                 return CyberdeckListTile(
                   index: l10n.code(i + 1),
@@ -78,7 +78,7 @@ class SettingsPage extends StatelessWidget {
                   title: Text(l10n.paletteName(p.id, p.label)),
                   selected: selected,
                   trailing: selected ? const Icon(LucideIcons.check) : null,
-                  showRule: i < CyberdeckThemeData.palettes.length - 1,
+                  showRule: i < shelfPalettes.length - 1,
                   onTap: () => prefs.update((s) => s.palette = p.id),
                 );
               },
@@ -105,7 +105,7 @@ class SettingsPage extends StatelessWidget {
             label: l10n.presetPlain,
           ),
         ],
-        selected: prefs.effects == CyberdeckEffects.full
+        value: prefs.effects == CyberdeckEffects.full
             ? CyberdeckEffects.full
             : prefs.effects == CyberdeckEffects.quiet
             ? CyberdeckEffects.quiet
@@ -113,7 +113,7 @@ class SettingsPage extends StatelessWidget {
             ? CyberdeckEffects.plain
             : null,
         semanticLabel: l10n.labelEffectsPreset,
-        onSelectionChanged: (v) {
+        onChanged: (v) {
           if (v != null) prefs.update((p) => p.effects = v);
         },
       ),
@@ -125,53 +125,53 @@ class SettingsPage extends StatelessWidget {
           CyberdeckSegment(value: CyberdeckGrid.faint, label: l10n.gridFaint),
           CyberdeckSegment(value: CyberdeckGrid.off, label: l10n.gridOff),
         ],
-        selected: prefs.effects.grid,
+        value: prefs.effects.grid,
         semanticLabel: l10n.labelBackgroundGrid,
-        onSelectionChanged: (v) =>
+        onChanged: (v) =>
             prefs.update((p) => p.effects = p.effects.copyWith(grid: v)),
       ),
       const SizedBox(height: CyberdeckSpacing.small),
       CyberdeckSwitchListTile(
-        title: l10n.fxFrameBrackets,
-        subtitle: l10n.fxFrameBracketsSub,
+        title: Text(l10n.fxFrameBrackets),
+        subtitle: Text(l10n.fxFrameBracketsSub),
         value: prefs.effects.frameBrackets,
         onChanged: (v) => prefs.update(
           (p) => p.effects = p.effects.copyWith(frameBrackets: v),
         ),
       ),
       CyberdeckSwitchListTile(
-        title: l10n.fxBusConnectors,
-        subtitle: l10n.fxBusConnectorsSub,
+        title: Text(l10n.fxBusConnectors),
+        subtitle: Text(l10n.fxBusConnectorsSub),
         value: prefs.effects.connectors,
         onChanged: (v) =>
             prefs.update((p) => p.effects = p.effects.copyWith(connectors: v)),
       ),
       CyberdeckSwitchListTile(
-        title: l10n.fxHazardStripes,
-        subtitle: l10n.fxHazardStripesSub,
+        title: Text(l10n.fxHazardStripes),
+        subtitle: Text(l10n.fxHazardStripesSub),
         value: prefs.effects.hazardStripes,
         onChanged: (v) => prefs.update(
           (p) => p.effects = p.effects.copyWith(hazardStripes: v),
         ),
       ),
       CyberdeckSwitchListTile(
-        title: l10n.fxRulerTicks,
-        subtitle: l10n.fxRulerTicksSub,
+        title: Text(l10n.fxRulerTicks),
+        subtitle: Text(l10n.fxRulerTicksSub),
         value: prefs.effects.rulerTicks,
         onChanged: (v) =>
             prefs.update((p) => p.effects = p.effects.copyWith(rulerTicks: v)),
       ),
       CyberdeckSwitchListTile(
-        title: l10n.fxSectionIndices,
-        subtitle: l10n.fxSectionIndicesSub,
+        title: Text(l10n.fxSectionIndices),
+        subtitle: Text(l10n.fxSectionIndicesSub),
         value: prefs.effects.sectionIndices,
         onChanged: (v) => prefs.update(
           (p) => p.effects = p.effects.copyWith(sectionIndices: v),
         ),
       ),
       CyberdeckSwitchListTile(
-        title: l10n.fxReadoutCasing,
-        subtitle: l10n.fxReadoutCasingSub,
+        title: Text(l10n.fxReadoutCasing),
+        subtitle: Text(l10n.fxReadoutCasingSub),
         value: prefs.effects.readoutCasing,
         onChanged: (v) => prefs.update(
           (p) => p.effects = p.effects.copyWith(readoutCasing: v),
@@ -197,13 +197,13 @@ class SettingsPage extends StatelessWidget {
         onChanged: (v) => prefs.update((p) => p.goal = v),
       ),
       CyberdeckSwitchListTile(
-        title: l10n.labelReminders,
-        subtitle: l10n.labelRemindersSub,
+        title: Text(l10n.labelReminders),
+        subtitle: Text(l10n.labelRemindersSub),
         value: prefs.reminders,
         onChanged: (v) => prefs.update((p) => p.reminders = v),
       ),
       CyberdeckSwitchListTile(
-        title: l10n.labelShowFinished,
+        title: Text(l10n.labelShowFinished),
         value: prefs.showFinished,
         onChanged: (v) => prefs.update((p) => p.showFinished = v),
       ),

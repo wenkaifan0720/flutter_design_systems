@@ -1,7 +1,6 @@
 import 'dart:ui' as ui;
 
-import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:cyberdeck_ui/src/cyberdeck/internal/cut.dart';
+import 'package:cyberdeck_ui/cyberdeck_parts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,12 +8,14 @@ import 'package:material_ui/material_ui.dart'
     as material
     show DefaultMaterialLocalizations;
 
+import 'palettes.dart';
+
 const _square = RawCorners.all(RawCorner.none);
 const _diagonal = RawCorners(
   topEnd: RawCorner.none,
   bottomStart: RawCorner.none,
 );
-const _tabSquares = {DeckCorner.bottomStart, DeckCorner.bottomEnd};
+const _tabSquares = {CyberdeckCorner.bottomStart, CyberdeckCorner.bottomEnd};
 
 enum _Part {
   field(14, RawCorner.medium),
@@ -36,9 +37,9 @@ enum _Part {
   final double legs;
   final RawCorner step;
 
-  Set<DeckCorner> get defaultSquares => switch (this) {
+  Set<CyberdeckCorner> get defaultSquares => switch (this) {
     tab => _tabSquares,
-    row => deckAllCorners,
+    row => cyberdeckAllCorners,
     _ => const {},
   };
 
@@ -49,9 +50,9 @@ enum _Part {
     _ => const Offset(3, 3),
   };
 
-  List<DeckCorner> get pipCorners => this == checkbox
-      ? const [DeckCorner.topStart, DeckCorner.bottomEnd]
-      : DeckCorner.values;
+  List<CyberdeckCorner> get pipCorners => this == checkbox
+      ? const [CyberdeckCorner.topStart, CyberdeckCorner.bottomEnd]
+      : CyberdeckCorner.values;
 
   (double, double) get armWidths => switch (this) {
     tab || segment => (2, 1),
@@ -100,8 +101,8 @@ enum _Part {
         CyberdeckSegment(value: 1, label: 'All'),
         CyberdeckSegment(value: 2, label: 'Unread'),
       ],
-      selected: 1,
-      onSelectionChanged: _change,
+      value: 1,
+      onChanged: _change,
       style: style,
     ),
     row => CyberdeckListTile(
@@ -116,7 +117,11 @@ enum _Part {
     ),
     sideNav || barNav => CyberdeckScaffold(
       destinations: [
-        CyberdeckDestination(icon: Icons.book, label: 'Books', style: style),
+        CyberdeckDestination(
+          icon: const Icon(Icons.book),
+          label: 'Books',
+          style: style,
+        ),
       ],
       selectedIndex: 0,
       onDestinationSelected: _change,
@@ -145,16 +150,18 @@ Widget _host(Widget child, TextDirection direction) => MaterialApp(
 );
 
 Offset _cornerPoint(
-  DeckCorner corner,
+  CyberdeckCorner corner,
   Rect bounds,
   TextDirection direction,
   Offset gap,
   double x,
   double y,
 ) {
-  final top = corner == DeckCorner.topStart || corner == DeckCorner.topEnd;
+  final top =
+      corner == CyberdeckCorner.topStart || corner == CyberdeckCorner.topEnd;
   final start =
-      corner == DeckCorner.topStart || corner == DeckCorner.bottomStart;
+      corner == CyberdeckCorner.topStart ||
+      corner == CyberdeckCorner.bottomStart;
   final left = start == (direction == TextDirection.ltr);
   return Offset(
     left ? bounds.left - gap.dx + x : bounds.right + gap.dx - x,
@@ -163,7 +170,7 @@ Offset _cornerPoint(
 }
 
 Path _legacyTriangle(
-  DeckCorner corner,
+  CyberdeckCorner corner,
   Rect bounds,
   TextDirection direction,
   _Part part,
@@ -175,7 +182,7 @@ Path _legacyTriangle(
   ], true);
 
 Path _visiblePath(
-  DeckPipSpec spec,
+  CyberdeckPipSpec spec,
   RawCornerBorder border,
   Rect bounds,
   TextDirection direction,
@@ -192,14 +199,19 @@ void main() {
     for (final part in _Part.values) {
       testWidgets('${part.name} pips in ${direction.name}', (tester) async {
         final only = RawCorners.only(topStart: part.step);
+        // The shape law keeps a part's corners symmetric: one corner cut
+        // alone takes its mirror (the start side's win), and a diagonal over
+        // a tab's top pair, uneven, takes its given corners' mirrors.
         final cases = [
           (null, part.defaultSquares),
-          (only, deckAllCorners.difference({DeckCorner.topStart})),
+          (only, {CyberdeckCorner.bottomStart, CyberdeckCorner.bottomEnd}),
           (
             _diagonal,
-            {...part.defaultSquares, DeckCorner.topEnd, DeckCorner.bottomStart},
+            part.defaultSquares.isEmpty
+                ? {CyberdeckCorner.topEnd, CyberdeckCorner.bottomStart}
+                : cyberdeckAllCorners,
           ),
-          (_square, deckAllCorners),
+          (_square, cyberdeckAllCorners),
         ];
         for (final (override, resolvedSquares) in cases) {
           final style = override == null
@@ -208,7 +220,9 @@ void main() {
           await tester.pumpWidget(_host(part.control(style), direction));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
-          final pip = tester.widget<DeckPips>(find.byType(DeckPips).first);
+          final pip = tester.widget<CyberdeckPips>(
+            find.byType(CyberdeckPips).first,
+          );
           final bounds = Offset.zero & tester.getSize(find.byWidget(pip));
           final path = _visiblePath(pip.spec, pip.border, bounds, direction);
           expect(pip.spec.corners, unorderedEquals(part.pipCorners));
@@ -217,7 +231,7 @@ void main() {
           final squares = part == _Part.radio
               ? part.defaultSquares
               : resolvedSquares;
-          for (final corner in DeckCorner.values) {
+          for (final corner in CyberdeckCorner.values) {
             Offset point(double x, double y) =>
                 _cornerPoint(corner, bounds, direction, part.gap, x, y);
             final triangle = pip.spec.triangle(corner, bounds, direction);
@@ -290,7 +304,8 @@ void main() {
       _host(const CyberdeckTextField(), TextDirection.ltr),
     );
     final field = find.byType(CyberdeckTextField);
-    bool shown() => tester.widget<DeckPips>(find.byType(DeckPips)).shown;
+    bool shown() =>
+        tester.widget<CyberdeckPips>(find.byType(CyberdeckPips)).shown;
     await tester.tap(field);
     await tester.pump();
     expect(shown(), isFalse);
@@ -317,19 +332,19 @@ void main() {
     await tester.pumpWidget(
       _host(_Part.button.control(style), TextDirection.ltr),
     );
-    final pip = tester.widget<DeckPips>(find.byType(DeckPips));
+    final pip = tester.widget<CyberdeckPips>(find.byType(CyberdeckPips));
     expect(pip.spec.legs, 14);
     expect(pip.border.style, RawCornerStyle.round);
     expect(pip.border.borderRadius.resolve(TextDirection.ltr).topLeft.x, 12);
   });
   test('a smaller bevel leaves a shape between the triangle and the L', () {
-    final theme = CyberdeckThemeData.preset('acid', Brightness.dark);
+    final theme = cyberdeckPreset('acid', Brightness.dark);
     const bounds = Rect.fromLTWH(0, 0, 96, 44);
     const direction = TextDirection.ltr;
-    final part = deckCut(theme, RawCorner.medium);
-    final spec = DeckPipSpec.cut(part.defaultCut);
-    final square = deckBorder(theme, RawCorner.none);
-    final small = deckBorder(theme, RawCorner.extraSmall);
+    final part = cyberdeckCut(theme, RawCorner.medium);
+    final spec = CyberdeckPipSpec.cut(part.defaultCut);
+    final square = cyberdeckBorder(theme, RawCorner.none);
+    final small = cyberdeckBorder(theme, RawCorner.extraSmall);
     final squarePath = _visiblePath(spec, square, bounds, direction);
     final smallPath = _visiblePath(spec, small, bounds, direction);
     final defaultPath = _visiblePath(spec, part.border, bounds, direction);
@@ -360,8 +375,10 @@ void main() {
     );
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
-    final focused = find.byWidgetPredicate((w) => w is DeckPips && w.shown);
-    final pip = tester.widget<DeckPips>(focused);
+    final focused = find.byWidgetPredicate(
+      (w) => w is CyberdeckPips && w.shown,
+    );
+    final pip = tester.widget<CyberdeckPips>(focused);
     final face = tester.getRect(focused);
     final viewport = tester.getRect(find.byType(SingleChildScrollView));
     final path = _visiblePath(
@@ -388,11 +405,11 @@ void main() {
     );
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
-    final pip = tester.widget<DeckPips>(find.byType(DeckPips));
+    final pip = tester.widget<CyberdeckPips>(find.byType(CyberdeckPips));
     expect(pip.shown, isTrue);
     expect(pip.spec.gap, Offset.zero);
     expect(pip.spec.legs, 7.5);
-    expect(pip.spec.corners, unorderedEquals(DeckCorner.values));
+    expect(pip.spec.corners, unorderedEquals(CyberdeckCorner.values));
     final size = tester.getSize(find.byWidget(pip));
     expect(size, const Size.square(22));
     final path = _visiblePath(
@@ -426,7 +443,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final pip = tester.widget<DeckPips>(find.byType(DeckPips));
+    final pip = tester.widget<CyberdeckPips>(find.byType(CyberdeckPips));
     final r = pip.border.borderRadius.resolve(TextDirection.ltr);
     expect(r.topLeft.x, 8);
     expect(r.topRight.x, 8);
@@ -505,8 +522,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final scope = tester.widget<DeckScreenBusScope>(
-      find.byType(DeckScreenBusScope),
+    final scope = tester.widget<CyberdeckScreenBusScope>(
+      find.byType(CyberdeckScreenBusScope),
     );
     expect(scope.registry.hasNodes, isFalse);
 
@@ -528,8 +545,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final withNodes = tester.widget<DeckScreenBusScope>(
-      find.byType(DeckScreenBusScope),
+    final withNodes = tester.widget<CyberdeckScreenBusScope>(
+      find.byType(CyberdeckScreenBusScope),
     );
     expect(withNodes.registry.hasNodes, isTrue);
   });

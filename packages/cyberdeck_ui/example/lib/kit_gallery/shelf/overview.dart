@@ -204,7 +204,7 @@ class OverviewPage extends StatelessWidget {
         spacing: CyberdeckSpacing.medium,
         runSpacing: CyberdeckSpacing.medium,
         children: [
-          for (final p in CyberdeckThemeData.palettes)
+          for (final p in shelfPalettes)
             CyberdeckChip(
               label: Text(l10n.paletteName(p.id, p.label)),
               selected: p.id == prefs.palette,
@@ -248,7 +248,7 @@ class OverviewPage extends StatelessWidget {
         CyberdeckReadout(label: l10n.readoutVer, value: l10n.digits('0.1.0')),
         CyberdeckReadout(
           label: l10n.readoutPalettes,
-          value: l10n.code(CyberdeckThemeData.palettes.length),
+          value: l10n.code(shelfPalettes.length),
         ),
       ],
       children: [

@@ -10,8 +10,8 @@ import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/cut.dart';
-import 'internal/label.dart';
+import 'cut.dart';
+import 'label.dart';
 import 'theme.dart';
 
 // The width a finger reaches the thumb by.
@@ -295,7 +295,7 @@ class _ValuePlate extends StatelessWidget {
       child: DecoratedBox(
         decoration: ShapeDecoration(
           color: color,
-          shape: deckBorder(theme, RawCorner.small),
+          shape: cyberdeckBorder(theme, RawCorner.small),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(
@@ -309,7 +309,7 @@ class _ValuePlate extends StatelessWidget {
             style: theme.textTheme.mono.copyWith(
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
-              color: deckBestInk(color, [c.onFill, c.ground, c.ink]),
+              color: cyberdeckBestInk(color, [c.onFill, c.ground, c.ink]),
             ),
           ),
         ),
@@ -333,7 +333,7 @@ class _Thumb extends StatelessWidget {
   // Four focus triangles at the 22x22 diamond box corners (legs 7.5):
   // diagonal gap from triangle hypotenuse to diamond edge = (11 - 7.5)/sqrt(2) = 2.48 px,
   // close to the radio's ~2.8 px clearance.
-  static const _pipSpec = DeckPipSpec(gap: Offset.zero, legs: 7.5);
+  static const _pipSpec = CyberdeckPipSpec(gap: Offset.zero, legs: 7.5);
 
   @override
   Widget build(BuildContext context) {
@@ -342,10 +342,10 @@ class _Thumb extends StatelessWidget {
     final hovered = states.contains(WidgetState.hovered);
     final disabled = states.contains(WidgetState.disabled);
     final outer = hovered && !held && !disabled
-        ? deckMix(color, c.ink, 0.16)
+        ? cyberdeckMix(color, c.ink, 0.16)
         : color;
     final duration = CyberdeckMotion.of(context, CyberdeckMotion.state);
-    return DeckPips(
+    return CyberdeckPips(
       shown: states.contains(WidgetState.focused),
       color: c.focus,
       border: _border,
@@ -680,14 +680,14 @@ class CyberdeckRangeSlider extends StatelessWidget {
           final pressed = states.contains(WidgetState.pressed);
           final focused = states.contains(WidgetState.focused);
           return Center(
-            child: DeckPips(
+            child: CyberdeckPips(
               shown: focused,
               color: c.focus,
               border: const RawCornerBorder(
                 style: RawCornerStyle.bevel,
                 borderRadius: BorderRadius.all(Radius.circular(11)),
               ),
-              spec: const DeckPipSpec(gap: Offset.zero, legs: 7.5),
+              spec: const CyberdeckPipSpec(gap: Offset.zero, legs: 7.5),
               child: CustomPaint(
                 size: const Size.square(22),
                 painter: _DiamondThumbPainter(
@@ -770,7 +770,7 @@ class CyberdeckRating extends StatelessWidget {
     this.itemCount = 5,
     this.allowHalf = false,
     this.readOnly = false,
-    this.semanticLabel = 'Rating',
+    this.semanticLabel,
   });
 
   /// Current rating value.
@@ -788,8 +788,11 @@ class CyberdeckRating extends StatelessWidget {
   /// Whether the control is display-only.
   final bool readOnly;
 
-  /// Screen-reader label.
-  final String semanticLabel;
+  /// What a screen reader calls the rating.
+  ///
+  /// Null: the reader's word for it ([RawWidgetsLocalizations.ratingLabel]),
+  /// in any of ui_core's languages; a string is shown as given.
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -814,13 +817,13 @@ class CyberdeckRating extends StatelessWidget {
       ),
       itemBuilder: (context, details) {
         final focused = details.states.contains(WidgetState.focused);
-        final border = deckBorder(theme, RawCorner.extraSmall);
+        final border = cyberdeckBorder(theme, RawCorner.extraSmall);
         return RawTapTargetPadding(
-          child: DeckPips(
+          child: CyberdeckPips(
             shown: focused,
             color: c.focus,
             border: border,
-            spec: const DeckPipSpec.cut(4),
+            spec: const CyberdeckPipSpec.cut(4),
             child: SizedBox.square(
               dimension: 24,
               child: CustomPaint(
@@ -944,11 +947,11 @@ class CyberdeckMeter extends StatelessWidget {
               if (label != null)
                 Expanded(
                   child: DefaultTextStyle(
-                    style: deckLabelStyle(
+                    style: cyberdeckLabelStyle(
                       context,
                       theme.textTheme.caption.copyWith(color: c.inkMuted),
                     ),
-                    child: deckCaps(context, Text(label!)),
+                    child: cyberdeckCaps(context, Text(label!)),
                   ),
                 ),
               Text(

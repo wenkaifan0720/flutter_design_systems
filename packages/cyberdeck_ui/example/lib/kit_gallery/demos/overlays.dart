@@ -27,7 +27,7 @@ class _Overlays extends StatelessWidget {
           ),
           const CyberdeckDialog(
             title: 'Delete “Piranesi”?',
-            isDestructive: true,
+            isDestructiveAction: true,
             content: Text(
               'The book and its 3 notes leave your shelf. This can’t be undone.',
             ),
@@ -39,7 +39,7 @@ class _Overlays extends StatelessWidget {
                   context: context,
                   builder: (context) => CyberdeckDialog(
                     title: 'Delete “Piranesi”?',
-                    isDestructive: true,
+                    isDestructiveAction: true,
                     content: const Text(
                       'The book and its 3 notes leave your shelf. This can’t be undone.',
                     ),

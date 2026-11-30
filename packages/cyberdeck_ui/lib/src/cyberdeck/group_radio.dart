@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 /// Builds a Deck group's face from its radio's states.
-typedef DeckRadioFace = Widget Function(
+typedef CyberdeckGroupRadioBuilder = Widget Function(
   BuildContext context,
   Set<WidgetState> states,
 );
@@ -13,13 +13,13 @@ typedef DeckRadioFace = Widget Function(
 /// A group of radios as Flutter's [RadioGroup] makes one: one Tab stop, at
 /// the chosen radio (or the first that can be chosen), and the arrows choose
 /// as they move. [value] is chosen; [onChanged] hears a new choice, and null
-/// when the chosen radio lets up ([DeckGroupRadio.toggleable]). ui_core's
+/// when the chosen radio lets up ([CyberdeckGroupRadio.toggleable]). ui_core's
 /// [RawRadioGroupTraversal] stands inside, round [child], until Flutter's own
 /// fixes do; [semanticLabel] names the group. Each radio in [child] is a
-/// [DeckGroupRadio].
-class DeckGroupRadios<T> extends StatelessWidget {
+/// [CyberdeckGroupRadio].
+class CyberdeckGroupRadios<T> extends StatelessWidget {
   /// A group whose chosen radio stands for [value].
-  const DeckGroupRadios({
+  const CyberdeckGroupRadios({
     required this.value,
     required this.onChanged,
     required this.child,
@@ -67,9 +67,9 @@ class DeckGroupRadios<T> extends StatelessWidget {
 /// radio's states, the whole face its target. With [toggleable], a press on
 /// the chosen radio lets it up. Turned off when [enabled] is false or no
 /// group stands above it.
-class DeckGroupRadio<T> extends StatefulWidget {
+class CyberdeckGroupRadio<T> extends StatefulWidget {
   /// A radio standing for [value].
-  const DeckGroupRadio({
+  const CyberdeckGroupRadio({
     required this.value,
     required this.enabled,
     required this.label,
@@ -88,16 +88,16 @@ class DeckGroupRadio<T> extends StatefulWidget {
   final String label;
 
   /// Draws its face.
-  final DeckRadioFace builder;
+  final CyberdeckGroupRadioBuilder builder;
 
   /// Whether a press on it, chosen, lets it up.
   final bool toggleable;
 
   @override
-  State<DeckGroupRadio<T>> createState() => _DeckGroupRadioState<T>();
+  State<CyberdeckGroupRadio<T>> createState() => _DeckGroupRadioState<T>();
 }
 
-class _DeckGroupRadioState<T> extends State<DeckGroupRadio<T>> {
+class _DeckGroupRadioState<T> extends State<CyberdeckGroupRadio<T>> {
   final FocusNode _node = FocusNode();
 
   // A click while it can be chosen, else the pointer round it.

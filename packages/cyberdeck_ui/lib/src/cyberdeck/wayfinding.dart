@@ -9,8 +9,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'actions.dart' show CyberdeckKbd;
 import 'button.dart';
-import 'internal/cut.dart';
-import 'internal/label.dart';
+import 'cut.dart';
+import 'label.dart';
 import 'overlays.dart' show showCyberdeckDialog;
 import 'text_field.dart';
 import 'theme.dart';
@@ -45,7 +45,7 @@ class CyberdeckBreadcrumb extends StatelessWidget {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final dir = Directionality.of(context);
-    final border = deckBorder(theme, RawCorner.extraSmall);
+    final border = cyberdeckBorder(theme, RawCorner.extraSmall);
     return Wrap(
       spacing: CyberdeckSpacing.tight,
       runSpacing: CyberdeckSpacing.tight,
@@ -69,11 +69,11 @@ class CyberdeckBreadcrumb extends StatelessWidget {
                 vertical: CyberdeckSpacing.tight,
               ),
               child: DefaultTextStyle(
-                style: deckLabelStyle(
+                style: cyberdeckLabelStyle(
                   context,
                   theme.textTheme.caption.copyWith(color: c.ink),
                 ),
-                child: deckCaps(context, Text(item.label)),
+                child: cyberdeckCaps(context, Text(item.label)),
               ),
             )
           else
@@ -84,24 +84,24 @@ class CyberdeckBreadcrumb extends StatelessWidget {
                 final focused = states.contains(WidgetState.focused);
                 final hovered = states.contains(WidgetState.hovered);
                 return RawTapTargetPadding(
-                  child: DeckPips(
+                  child: CyberdeckPips(
                     shown: focused,
                     color: c.focus,
                     border: border,
-                    spec: const DeckPipSpec.cut(4),
+                    spec: const CyberdeckPipSpec.cut(4),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: CyberdeckSpacing.tight,
                         vertical: CyberdeckSpacing.tight,
                       ),
                       child: DefaultTextStyle(
-                        style: deckLabelStyle(
+                        style: cyberdeckLabelStyle(
                           context,
                           theme.textTheme.caption.copyWith(
                             color: hovered ? c.ink : c.lineInk,
                           ),
                         ),
-                        child: deckCaps(context, Text(item.label)),
+                        child: cyberdeckCaps(context, Text(item.label)),
                       ),
                     ),
                   ),
@@ -143,10 +143,11 @@ class CyberdeckPagination extends StatelessWidget {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final dir = Directionality.of(context);
-    final border = deckBorder(theme, RawCorner.small);
+    final border = cyberdeckBorder(theme, RawCorner.small);
     final start = (page - 2).clamp(1, pageCount);
     final end = (start + 4).clamp(1, pageCount);
     final pages = [for (var p = start; p <= end; p++) p];
+    final words = RawWidgetsLocalizations.of(context);
     return Wrap(
       spacing: CyberdeckSpacing.tight,
       runSpacing: CyberdeckSpacing.tight,
@@ -158,7 +159,7 @@ class CyberdeckPagination extends StatelessWidget {
                 ? LucideIcons.chevronRight
                 : LucideIcons.chevronLeft,
           ),
-          semanticLabel: 'Previous page',
+          semanticLabel: words.previousPageTooltip,
           onPressed: onPageChanged != null && page > 1
               ? () => onPageChanged!(page - 1)
               : null,
@@ -167,19 +168,19 @@ class CyberdeckPagination extends StatelessWidget {
           RawButton(
             selected: p == page,
             semanticSelected: p == page,
-            semanticLabel: 'Page $p of $pageCount',
+            semanticLabel: words.positionLabel(p, pageCount),
             onPressed: onPageChanged == null ? null : () => onPageChanged!(p),
             builder: (context, states, _) {
               final active = p == page;
               final focused = states.contains(WidgetState.focused);
               final hovered = states.contains(WidgetState.hovered);
               return RawTapTargetPadding(
-                child: DeckPips(
+                child: CyberdeckPips(
                   shown: focused,
                   color: c.focus,
                   border: border,
-                  spec: const DeckPipSpec.cut(6),
-                  child: DeckFace(
+                  spec: const CyberdeckPipSpec.cut(6),
+                  child: CyberdeckFace(
                     fill: active
                         ? c.fill
                         : hovered
@@ -213,7 +214,7 @@ class CyberdeckPagination extends StatelessWidget {
                 ? LucideIcons.chevronLeft
                 : LucideIcons.chevronRight,
           ),
-          semanticLabel: 'Next page',
+          semanticLabel: words.nextPageTooltip,
           onPressed: onPageChanged != null && page < pageCount
               ? () => onPageChanged!(page + 1)
               : null,
@@ -260,7 +261,7 @@ class CyberdeckStepProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
-    final border = deckBorder(theme, RawCorner.extraSmall);
+    final border = cyberdeckBorder(theme, RawCorner.extraSmall);
     return Wrap(
       spacing: CyberdeckSpacing.medium,
       runSpacing: CyberdeckSpacing.small,
@@ -309,13 +310,13 @@ class CyberdeckStepProgress extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   DefaultTextStyle(
-                    style: deckLabelStyle(
+                    style: cyberdeckLabelStyle(
                       context,
                       theme.textTheme.caption.copyWith(
                         color: i <= currentStep ? c.ink : c.inkMuted,
                       ),
                     ),
-                    child: deckCaps(context, Text(step.label)),
+                    child: cyberdeckCaps(context, Text(step.label)),
                   ),
                   if (step.subtitle != null)
                     Text(step.subtitle!, style: theme.textTheme.secondary),
@@ -332,41 +333,42 @@ class CyberdeckStepProgress extends StatelessWidget {
 /// Cut bar / diamond page indicator dots for carousels and paged flows.
 ///
 /// ```dart
-/// CyberdeckPageDots(count: 4, current: 1, onSelected: (_) {})
+/// CyberdeckPageDots(count: 4, selectedIndex: 1, onChanged: (_) {})
 /// ```
 class CyberdeckPageDots extends StatelessWidget {
-  /// [count] indicators with zero-based [current] active.
+  /// [count] indicators with zero-based [selectedIndex] active.
   const CyberdeckPageDots({
     super.key,
     required this.count,
-    required this.current,
-    this.onSelected,
+    required this.selectedIndex,
+    this.onChanged,
   });
 
   /// Total page count.
   final int count;
 
   /// Active zero-based index.
-  final int current;
+  final int selectedIndex;
 
   /// Optional tap callback to jump directly to a page.
-  final ValueChanged<int>? onSelected;
+  final ValueChanged<int>? onChanged;
 
   @override
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final activeInk = c.brightness == Brightness.dark ? c.fill : c.fillEdge;
+    final words = RawWidgetsLocalizations.of(context);
     return Semantics(
-      label: 'Page ${current + 1} of $count',
+      label: words.positionLabel(selectedIndex + 1, count),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           for (var i = 0; i < count; i++)
             RawButton(
-              onPressed: onSelected == null ? null : () => onSelected!(i),
-              semanticLabel: 'Page ${i + 1}',
-              semanticSelected: i == current,
+              onPressed: onChanged == null ? null : () => onChanged!(i),
+              semanticLabel: words.positionLabel(i + 1, count),
+              semanticSelected: i == selectedIndex,
               builder: (context, states, _) => RawTapTargetPadding(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
@@ -374,12 +376,12 @@ class CyberdeckPageDots extends StatelessWidget {
                   ),
                   child: AnimatedContainer(
                     duration: CyberdeckMotion.state,
-                    width: i == current ? 20 : 8,
+                    width: i == selectedIndex ? 20 : 8,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: i == current ? activeInk : c.rule,
+                      color: i == selectedIndex ? activeInk : c.rule,
                       border: Border.all(
-                        color: i == current ? c.fillEdge : c.edge,
+                        color: i == selectedIndex ? c.fillEdge : c.edge,
                       ),
                     ),
                   ),
@@ -420,8 +422,8 @@ class CyberdeckMenuBar extends StatelessWidget {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final dir = Directionality.of(context);
-    final border = deckBorder(theme, RawCorner.small);
-    final panelBorder = deckBorder(theme, RawCorner.medium);
+    final border = cyberdeckBorder(theme, RawCorner.small);
+    final panelBorder = cyberdeckBorder(theme, RawCorner.medium);
     return RawMenuBar(
       menus: menus,
       semanticLabel: semanticLabel,
@@ -493,7 +495,7 @@ class CyberdeckMenuBar extends StatelessWidget {
             : c.ink;
         if (top) {
           return RawTapTargetPadding(
-            child: DeckFace(
+            child: CyberdeckFace(
               fill: fill,
               edge: active ? c.fillEdge : c.surface,
               foreground: ink,
@@ -504,11 +506,11 @@ class CyberdeckMenuBar extends StatelessWidget {
                   vertical: CyberdeckSpacing.small,
                 ),
                 child: DefaultTextStyle(
-                  style: deckLabelStyle(
+                  style: cyberdeckLabelStyle(
                     context,
                     theme.textTheme.caption.copyWith(color: fg),
                   ),
-                  child: deckCaps(context, Text(entry.label)),
+                  child: cyberdeckCaps(context, Text(entry.label)),
                 ),
               ),
             ),
@@ -560,7 +562,7 @@ class CyberdeckCommandPalette extends StatelessWidget {
     super.key,
     required this.commands,
     this.onSelected,
-    this.hintText = 'Type a command…',
+    this.hintText,
     this.maxHeight = 320,
     this.autofocus = false,
   });
@@ -571,8 +573,11 @@ class CyberdeckCommandPalette extends StatelessWidget {
   /// Called when a command is selected.
   final ValueChanged<RawCommand>? onSelected;
 
-  /// Search input placeholder.
-  final String hintText;
+  /// The search field's placeholder.
+  ///
+  /// Null: the reader's word for it ([RawWidgetsLocalizations.searchFieldLabel]),
+  /// in any of ui_core's languages; a string is shown as given.
+  final String? hintText;
 
   /// Maximum list height.
   final double maxHeight;
@@ -585,7 +590,7 @@ class CyberdeckCommandPalette extends StatelessWidget {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final dir = Directionality.of(context);
-    final border = deckBorder(theme, RawCorner.large);
+    final border = cyberdeckBorder(theme, RawCorner.large);
     return DecoratedBox(
       decoration: ShapeDecoration(
         color: c.raised,
@@ -605,7 +610,9 @@ class CyberdeckCommandPalette extends StatelessWidget {
             fieldBuilder: (context, field) => CyberdeckTextField(
               controller: field.controller,
               focusNode: field.focusNode,
-              hintText: hintText,
+              hintText:
+                  hintText ??
+                  RawWidgetsLocalizations.of(context).searchFieldLabel,
               leading: Icon(LucideIcons.search, size: 18, color: c.inkMuted),
               onSubmitted: (_) => field.submit(),
             ),
@@ -617,11 +624,11 @@ class CyberdeckCommandPalette extends StatelessWidget {
                 CyberdeckSpacing.tight,
               ),
               child: DefaultTextStyle(
-                style: deckLabelStyle(
+                style: cyberdeckLabelStyle(
                   context,
                   theme.textTheme.caption.copyWith(color: c.inkMuted),
                 ),
-                child: deckCaps(context, Text(group)),
+                child: cyberdeckCaps(context, Text(group)),
               ),
             ),
             emptyBuilder: (context) => Padding(
@@ -672,13 +679,16 @@ class CyberdeckCommandPalette extends StatelessWidget {
 
 /// Opens a modal [CyberdeckCommandPalette] inside a [showCyberdeckDialog] route.
 ///
+/// [hintText] is the palette's placeholder: null for the reader's word for
+/// search ([CyberdeckCommandPalette.hintText]).
+///
 /// ```dart
 /// showCyberdeckCommandPalette(context: context, commands: [RawCommand(label: 'Settings', onPressed: () {})])
 /// ```
 Future<RawCommand?> showCyberdeckCommandPalette({
   required BuildContext context,
   required List<RawCommand> commands,
-  String hintText = 'Type a command…',
+  String? hintText,
 }) => showCyberdeckDialog<RawCommand>(
   context: context,
   builder: (dialogContext) => ConstrainedBox(

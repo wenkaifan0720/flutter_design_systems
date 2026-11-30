@@ -9,14 +9,13 @@ library;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:ui_core/host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'choices.dart' show CyberdeckCheckFace;
 import 'feedback.dart' show CyberdeckSpinner;
-import 'internal/cut.dart';
-import 'internal/label.dart';
+import 'cut.dart';
+import 'label.dart';
 import 'lists.dart' show CyberdeckTagTone;
 import 'theme.dart';
 import 'wayfinding.dart' show CyberdeckPageDots;
@@ -62,7 +61,7 @@ class _CyberdeckDisclosureState extends State<CyberdeckDisclosure> {
     final c = theme.colors;
     final dir = Directionality.of(context);
     final layered = RawStyleOf([widget.style, theme.cardStyle], const {});
-    final border = deckBorder(
+    final border = cyberdeckBorder(
       theme,
       RawCorner.medium,
       corners: layered.corners,
@@ -87,11 +86,11 @@ class _CyberdeckDisclosureState extends State<CyberdeckDisclosure> {
               final focused = states.contains(WidgetState.focused);
               final hovered = states.contains(WidgetState.hovered);
               return RawTapTargetPadding(
-                child: DeckPips(
+                child: CyberdeckPips(
                   shown: focused,
                   color: c.focus,
                   border: border,
-                  spec: const DeckPipSpec.cut(10),
+                  spec: const CyberdeckPipSpec.cut(10),
                   child: ColoredBox(
                     color: hovered
                         ? c.ink.withValues(alpha: 0.06)
@@ -115,11 +114,11 @@ class _CyberdeckDisclosureState extends State<CyberdeckDisclosure> {
                           const SizedBox(width: CyberdeckSpacing.small),
                           Expanded(
                             child: DefaultTextStyle(
-                              style: deckLabelStyle(
+                              style: cyberdeckLabelStyle(
                                 context,
                                 theme.textTheme.label,
                               ),
-                              child: deckCaps(context, Text(widget.title)),
+                              child: cyberdeckCaps(context, Text(widget.title)),
                             ),
                           ),
                         ],
@@ -172,7 +171,7 @@ class CyberdeckTable extends StatelessWidget {
     final c = theme.colors;
     final dir = Directionality.of(context);
     final layered = RawStyleOf([style, theme.cardStyle], const {});
-    final border = deckBorder(
+    final border = cyberdeckBorder(
       theme,
       RawCorner.medium,
       corners: layered.corners,
@@ -211,11 +210,11 @@ class CyberdeckTable extends StatelessWidget {
                     for (final col in columns)
                       Expanded(
                         child: DefaultTextStyle(
-                          style: deckLabelStyle(
+                          style: cyberdeckLabelStyle(
                             context,
                             theme.textTheme.caption.copyWith(color: c.inkMuted),
                           ),
-                          child: deckCaps(context, Text(col)),
+                          child: cyberdeckCaps(context, Text(col)),
                         ),
                       ),
                   ],
@@ -294,7 +293,7 @@ class CyberdeckDataTable<R> extends StatelessWidget {
     final c = theme.colors;
     final dir = Directionality.of(context);
     final layered = RawStyleOf([style, theme.cardStyle], const {});
-    final border = deckBorder(
+    final border = cyberdeckBorder(
       theme,
       RawCorner.medium,
       corners: layered.corners,
@@ -345,13 +344,13 @@ class CyberdeckDataTable<R> extends StatelessWidget {
               children: [
                 Flexible(
                   child: DefaultTextStyle(
-                    style: deckLabelStyle(
+                    style: cyberdeckLabelStyle(
                       context,
                       theme.textTheme.caption.copyWith(
                         color: sort != null ? c.ink : c.inkMuted,
                       ),
                     ),
-                    child: deckCaps(context, Text(col.label)),
+                    child: cyberdeckCaps(context, Text(col.label)),
                   ),
                 ),
                 if (sort != null) ...[
@@ -436,7 +435,7 @@ class CyberdeckDivider extends StatelessWidget {
           child: CustomPaint(
             painter: _DividerPainter(
               ruleColor: c.rule,
-              nodeColor: deckRailColor(c),
+              nodeColor: cyberdeckRailColor(c),
               showNodes: showNodes,
             ),
           ),
@@ -453,11 +452,11 @@ class CyberdeckDivider extends StatelessWidget {
             horizontal: CyberdeckSpacing.small,
           ),
           child: DefaultTextStyle(
-            style: deckLabelStyle(
+            style: cyberdeckLabelStyle(
               context,
               theme.textTheme.caption.copyWith(color: c.inkMuted),
             ),
-            child: deckCaps(context, Text(label!)),
+            child: cyberdeckCaps(context, Text(label!)),
           ),
         ),
         Expanded(
@@ -646,7 +645,7 @@ class CyberdeckCarousel extends StatelessWidget {
     required this.itemCount,
     required this.itemBuilder,
     this.height = 180,
-    this.semanticLabel = 'Carousel',
+    this.semanticLabel,
   });
 
   /// Number of slides.
@@ -658,15 +657,19 @@ class CyberdeckCarousel extends StatelessWidget {
   /// Viewport height.
   final double height;
 
-  /// Screen-reader label.
-  final String semanticLabel;
+  /// What a screen reader calls the carousel.
+  ///
+  /// Null: the reader's word for it ([RawWidgetsLocalizations.carouselLabel]),
+  /// in any of ui_core's languages; a string is shown as given.
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final dir = Directionality.of(context);
-    final border = deckBorder(theme, RawCorner.large);
+    final border = cyberdeckBorder(theme, RawCorner.large);
+    final words = RawWidgetsLocalizations.of(context);
     return RawCarousel(
       itemCount: itemCount,
       itemBuilder: itemBuilder,
@@ -696,13 +699,13 @@ class CyberdeckCarousel extends StatelessWidget {
                       ? LucideIcons.chevronRight
                       : LucideIcons.chevronLeft,
                 ),
-                semanticLabel: 'Previous slide',
+                semanticLabel: words.previousPageTooltip,
                 onPressed: controls.previous,
               ),
               CyberdeckPageDots(
                 count: controls.count,
-                current: controls.page,
-                onSelected: controls.goToPage,
+                selectedIndex: controls.page,
+                onChanged: controls.goToPage,
               ),
               CyberdeckIconButton(
                 icon: Icon(
@@ -710,7 +713,7 @@ class CyberdeckCarousel extends StatelessWidget {
                       ? LucideIcons.chevronLeft
                       : LucideIcons.chevronRight,
                 ),
-                semanticLabel: 'Next slide',
+                semanticLabel: words.nextPageTooltip,
                 onPressed: controls.next,
               ),
             ],
@@ -828,11 +831,11 @@ class CyberdeckSwipeActions extends StatelessWidget {
           color: fill,
           child: Center(
             child: DefaultTextStyle(
-              style: deckLabelStyle(
+              style: cyberdeckLabelStyle(
                 context,
                 theme.textTheme.caption.copyWith(color: ink),
               ),
-              child: deckCaps(context, Text(action.label)),
+              child: cyberdeckCaps(context, Text(action.label)),
             ),
           ),
         );
@@ -914,10 +917,14 @@ class CyberdeckTreeView<T extends Object> extends StatelessWidget {
       rowBuilder: (context, item) {
         final sel = item.selected;
         final focused = item.states.contains(WidgetState.focused);
+        final hovered = item.states.contains(WidgetState.hovered);
+        // A wash over the row's own surface, never see-through.
         final fill = sel
             ? c.fill
             : focused
-            ? c.ink.withValues(alpha: 0.08)
+            ? Color.alphaBlend(c.ink.withValues(alpha: 0.08), c.surface)
+            : hovered
+            ? Color.alphaBlend(c.ink.withValues(alpha: 0.05), c.surface)
             : c.surface;
         final ink = sel ? c.onFill : c.ink;
         return ConstrainedBox(
@@ -1025,7 +1032,7 @@ class CyberdeckTimeline extends StatelessWidget {
                           ? (c.brightness == Brightness.dark
                                 ? c.fill
                                 : c.fillEdge)
-                          : deckRailColor(c),
+                          : cyberdeckRailColor(c),
                       railColor: c.rule,
                       isFirst: i == 0,
                       isLast: i == items.length - 1,
@@ -1149,7 +1156,7 @@ class CyberdeckAvatar extends StatelessWidget {
     final c = theme.colors;
     final dir = Directionality.of(context);
     final layered = RawStyleOf([style, theme.tagStyle], const {});
-    final border = deckBorder(
+    final border = cyberdeckBorder(
       theme,
       RawCorner.small,
       corners: layered.corners,
@@ -1258,7 +1265,7 @@ class CyberdeckBadge extends StatelessWidget {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.tagStyle], const {});
-    final border = deckBorder(
+    final border = cyberdeckBorder(
       theme,
       RawCorner.extraSmall,
       corners: layered.corners,
@@ -1298,32 +1305,29 @@ class CyberdeckBadge extends StatelessWidget {
   }
 }
 
-/// A chamfered media frame resolving a declared media slot through ui_core's
-/// [MediaSlotImage] with a Cyberdeck dashed-schematic fallback.
+/// A chamfered frame for a picture: [image] cut to the frame's corners, or,
+/// while there is none or it fails to load, a schematic plate naming it.
 ///
 /// ```dart
-/// const CyberdeckMedia(slotId: 'cover', alt: 'Book cover', aspectRatio: 16 / 9)
+/// const CyberdeckMedia(image: AssetImage('assets/cover.webp'), semanticLabel: 'Book cover', aspectRatio: 3 / 4)
 /// ```
 class CyberdeckMedia extends StatelessWidget {
-  /// A media container for [slotId] or an explicit [image].
+  /// A frame for [image], heard as [semanticLabel].
   const CyberdeckMedia({
     super.key,
-    required this.alt,
-    this.slotId,
+    required this.semanticLabel,
     this.image,
     this.aspectRatio = 16 / 9,
     this.fit = BoxFit.cover,
     this.style,
   });
 
-  /// Accessible description and fallback caption.
-  final String alt;
+  /// What the picture shows, for a screen reader; the plate's caption while
+  /// there is no picture.
+  final String semanticLabel;
 
-  /// Optional ui_core media slot identifier.
-  final String? slotId;
-
-  /// Optional explicit image widget.
-  final Widget? image;
+  /// The picture; null shows the plate.
+  final ImageProvider? image;
 
   /// Frame aspect ratio.
   final double aspectRatio;
@@ -1340,7 +1344,7 @@ class CyberdeckMedia extends StatelessWidget {
     final c = theme.colors;
     final dir = Directionality.of(context);
     final layered = RawStyleOf([style, theme.cardStyle], const {});
-    final border = deckBorder(
+    final border = cyberdeckBorder(
       theme,
       RawCorner.medium,
       corners: layered.corners,
@@ -1355,7 +1359,7 @@ class CyberdeckMedia extends StatelessWidget {
             Icon(LucideIcons.image, size: 24, color: c.inkFaint),
             const SizedBox(height: CyberdeckSpacing.tight),
             Text(
-              alt.toUpperCase(),
+              semanticLabel.toUpperCase(),
               style: theme.textTheme.mono.copyWith(
                 fontSize: 11,
                 color: c.inkMuted,
@@ -1365,14 +1369,18 @@ class CyberdeckMedia extends StatelessWidget {
         ),
       ),
     );
-    final content =
-        image ??
-        (slotId == null
-            ? fallback
-            : MediaSlotImage(slotId: slotId!, fit: fit, fallback: fallback));
+    Widget content = fallback;
+    if (image case final picture?) {
+      content = Image(
+        image: picture,
+        fit: fit,
+        excludeFromSemantics: true,
+        errorBuilder: (context, error, stack) => fallback,
+      );
+    }
     return Semantics(
       image: true,
-      label: alt,
+      label: semanticLabel,
       child: AspectRatio(
         aspectRatio: aspectRatio,
         child: DecoratedBox(
@@ -1432,7 +1440,7 @@ class CyberdeckDescriptionList extends StatelessWidget {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.cardStyle], const {});
-    final border = deckBorder(
+    final border = cyberdeckBorder(
       theme,
       RawCorner.medium,
       corners: layered.corners,
@@ -1465,11 +1473,11 @@ class CyberdeckDescriptionList extends StatelessWidget {
                   children: [
                     Expanded(
                       child: DefaultTextStyle(
-                        style: deckLabelStyle(
+                        style: cyberdeckLabelStyle(
                           context,
                           theme.textTheme.caption.copyWith(color: c.inkMuted),
                         ),
-                        child: deckCaps(context, Text(entry.term)),
+                        child: cyberdeckCaps(context, Text(entry.term)),
                       ),
                     ),
                     const SizedBox(width: CyberdeckSpacing.medium),

@@ -11,8 +11,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/cut.dart';
-import 'internal/label.dart';
+import 'cut.dart';
+import 'label.dart';
 import 'theme.dart';
 
 /// The words over a field: small tracked capitals in the muted ink, red
@@ -45,7 +45,7 @@ class CyberdeckFieldLabel extends StatelessWidget {
     final c = theme.colors;
     final pipColor = !enabled
         ? c.inkFaint
-        : (isError ? c.danger : deckRailColor(c));
+        : (isError ? c.danger : cyberdeckRailColor(c));
     return Padding(
       padding: const EdgeInsets.only(bottom: CyberdeckSpacing.small),
       child: Row(
@@ -60,12 +60,13 @@ class CyberdeckFieldLabel extends StatelessWidget {
           const SizedBox(width: CyberdeckSpacing.small),
           Flexible(
             child: DefaultTextStyle(
-              style: deckLabelStyle(context, theme.textTheme.caption).copyWith(
-                color: !enabled
-                    ? c.inkFaint
-                    : (isError ? c.danger : c.inkMuted),
-              ),
-              child: deckCaps(context, Text(text)),
+              style: cyberdeckLabelStyle(context, theme.textTheme.caption)
+                  .copyWith(
+                    color: !enabled
+                        ? c.inkFaint
+                        : (isError ? c.danger : c.inkMuted),
+                  ),
+              child: cyberdeckCaps(context, Text(text)),
             ),
           ),
         ],
@@ -371,7 +372,7 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
     final oneLine = widget.maxLines == 1;
     final height = layered.minimumSize?.height ?? theme.controlHeight;
     final dir = Directionality.of(context);
-    final (:border, :defaultCut) = deckCut(
+    final (:border, :defaultCut) = cyberdeckCut(
       theme,
       RawCorner.medium,
       corners: layered.corners,
@@ -423,12 +424,14 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
     final pad = CyberdeckSpacing.medium + theme.density.paddingDelta / 2;
     final base = layered.fill ?? (widget.enabled ? c.well : c.disabled);
     final fill = states.contains(WidgetState.hovered)
-        ? deckOver(base, c.ink, 0.05)
+        ? cyberdeckOver(base, c.ink, 0.05)
         : base;
     const cap = 26.0;
     final clampInk = wrong
         ? c.danger
-        : (states.contains(WidgetState.hovered) ? c.line : deckRailColor(c));
+        : (states.contains(WidgetState.hovered)
+              ? c.line
+              : cyberdeckRailColor(c));
     final fieldEdge =
         layered.edge ??
         (!widget.enabled
@@ -444,14 +447,14 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
         behavior: HitTestBehavior.opaque,
         excludeFromSemantics: true,
         onTap: widget.enabled ? _focus.requestFocus : null,
-        child: DeckPips(
+        child: CyberdeckPips(
           shown:
               widget.enabled &&
               (_pipFocus.value || forced.contains(WidgetState.focused)),
           color: c.focus,
           border: border,
-          spec: DeckPipSpec.cut(defaultCut),
-          child: DeckFace(
+          spec: CyberdeckPipSpec.cut(defaultCut),
+          child: CyberdeckFace(
             border: border,
             fill: fill,
             edge: fieldEdge,
@@ -462,13 +465,13 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
             duration: CyberdeckMotion.of(context, CyberdeckMotion.state),
             builder: (context, fg) => CustomPaint(
               foregroundPainter: !widget.enabled
-                  ? DeckDashedBevelPainter(
+                  ? CyberdeckDashedBevelPainter(
                       border: border,
                       color: c.inkFaint,
                       direction: dir,
                     )
                   : (theme.effects.frameBrackets
-                        ? DeckCornerClampsPainter(
+                        ? CyberdeckCornerClampsPainter(
                             border: border,
                             color: clampInk,
                             direction: dir,

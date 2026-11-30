@@ -3,21 +3,24 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
-import 'theme.dart';
-
-/// The preset the gallery shows.
-String kitShownPreset = kitPreset;
+/// A palette of an app's own, as the gallery's Shelf offers one beside
+/// Cyberdeck's: its swatches the fill, line and mark inks, by day and by
+/// night ([CyberdeckThemeData.fromPalette]).
+const RawNamedPalette kitOwnPalette = RawNamedPalette(
+  id: 'neon',
+  label: 'Neon',
+  swatches: [Color(0xFF00A86B), Color(0xFF5B3FC4), Color(0xFFC03A1F)],
+  darkSwatches: [Color(0xFF7CFFB2), Color(0xFFB49BFF), Color(0xFFFF5A3D)],
+);
 
 /// A theme the gallery shows instead of the preset (a brand's).
 CyberdeckThemeData Function(Brightness brightness)? kitShownTheme;
 
 /// The theme a gallery page wears.
 CyberdeckThemeData kitTheme(Brightness brightness) =>
-    kitShownTheme?.call(brightness) ??
-    CyberdeckThemeData.preset(kitShownPreset, brightness);
+    kitShownTheme?.call(brightness) ?? CyberdeckThemeData.of(brightness);
 
 /// Marks a page as shown inside the gallery's own app, so it builds no app
 /// of its own.
@@ -37,23 +40,12 @@ class KitGalleryScope extends InheritedWidget {
 Widget kitApp({required Brightness brightness, required Widget home}) =>
     Semantics(
       container: true,
-      child: MaterialApp(
+      child: CyberdeckApp(
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: cyberdeckPageTransitions,
-          ),
-        ),
-        localizationsDelegates: const [
-          RawWidgetsLocalizations.delegate,
-          DefaultMaterialLocalizations.delegate,
-          DefaultWidgetsLocalizations.delegate,
-        ],
+        theme: kitTheme(brightness),
+        darkTheme: kitTheme(brightness),
+        brightness: brightness,
         supportedLocales: RawWidgetsLocalizations.supportedLocales,
-        builder: (context, child) => CyberdeckTheme(
-          data: kitTheme(brightness),
-          child: CyberdeckToaster(child: child ?? const SizedBox.shrink()),
-        ),
         home: home,
       ),
     );

@@ -57,7 +57,7 @@ class _ChoicesState extends State<_Choices> {
             ],
           ),
           CyberdeckCheckboxListTile(
-            title: 'Borrowed from the library',
+            title: const Text('Borrowed from the library'),
             value: lent,
             onChanged: (v) => setState(() => lent = v!),
           ),
@@ -79,13 +79,13 @@ class _ChoicesState extends State<_Choices> {
         title: 'Switches',
         children: [
           CyberdeckSwitchListTile(
-            title: 'Sync to the cloud',
-            subtitle: 'Every 15 minutes',
+            title: const Text('Sync to the cloud'),
+            subtitle: const Text('Every 15 minutes'),
             value: sync,
             onChanged: (v) => setState(() => sync = v),
           ),
           CyberdeckSwitchListTile(
-            title: 'Reading reminders',
+            title: const Text('Reading reminders'),
             value: remind,
             onChanged: (v) => setState(() => remind = v),
           ),
@@ -116,9 +116,9 @@ class _ChoicesState extends State<_Choices> {
               CyberdeckSegment(value: 'essays', label: 'Essays'),
               CyberdeckSegment(value: 'poetry', label: 'Poetry'),
             ],
-            selected: shelf,
+            value: shelf,
             semanticLabel: 'Shelf',
-            onSelectionChanged: (v) => setState(() => shelf = v),
+            onChanged: (v) => setState(() => shelf = v),
           ),
         ],
       ),

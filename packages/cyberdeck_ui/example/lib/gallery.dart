@@ -9,11 +9,10 @@
 // scene of one (`/#/scene/book`, `delete`, `undo`, `addInvalid`);
 // `theme=dark` at night and `theme=light` by day (else the device's),
 // `dir=rtl` or `lang=ar` Arabic right to left, `text=200` the words at twice
-// the size, `palette=ice` a palette. `?slow=8` runs every animation eight
+// the size, `palette=neon` a palette. `?slow=8` runs every animation eight
 // times slower; `?a11y=1` turns the semantics on from the start.
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:flutter/scheduler.dart' show timeDilation;
-import 'package:material_ui/material_ui.dart';
 
 import 'gallery_pages.dart';
 import 'kit_gallery/shelf/shelf.dart';
@@ -64,16 +63,11 @@ Future<void> main() async {
         _ => null,
       },
       initialPalette:
-          palette != null && CyberdeckThemeData.presets.contains(palette)
+          palette != null && shelfPalettes.any((p) => p.id == palette)
           ? palette
           : null,
       initialDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
       initialLocale: rtl ? const Locale('ar') : const Locale('en'),
-      localizationsDelegates: const [
-        ...GlobalMaterialLocalizations.delegates,
-        RawWidgetsLocalizations.delegate,
-        ShelfLocalizations.delegate,
-      ],
       // `text=200` is a percentage, `text=2` a factor.
       textScale: text == null ? null : (text > 5 ? text / 100 : text),
       parts: [

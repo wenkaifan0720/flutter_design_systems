@@ -1,6 +1,5 @@
 // The app frame: the host, the screen and the page change, a block cut in
 // from the reading end.
-import 'package:material_ui/material_ui.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -37,7 +36,7 @@ class _Frame extends StatelessWidget {
                   : LucideIcons.arrowRight,
             ),
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
+              CyberdeckPageRoute<void>(
                 builder: (context) => CyberdeckScreen(
                   topBar: CyberdeckAppBar(
                     title: 'Pushed',

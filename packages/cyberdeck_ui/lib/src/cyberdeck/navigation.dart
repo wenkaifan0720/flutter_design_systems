@@ -14,8 +14,8 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
-import 'internal/cut.dart';
-import 'internal/label.dart';
+import 'cut.dart';
+import 'label.dart';
 import 'lists.dart';
 import 'theme.dart';
 
@@ -98,7 +98,7 @@ class CyberdeckStatusStrip extends StatelessWidget {
     final fx = theme.effects;
     final night = c.brightness == Brightness.dark;
     final layered = RawStyleOf([style], const {});
-    final border = deckBorder(theme, RawCorner.extraSmall);
+    final border = cyberdeckBorder(theme, RawCorner.extraSmall);
     return Wrap(
       spacing: fx.readoutCasing
           ? CyberdeckSpacing.small
@@ -109,7 +109,7 @@ class CyberdeckStatusStrip extends StatelessWidget {
           Builder(
             builder: (context) {
               final accent = switch (item.tone) {
-                CyberdeckTagTone.neutral => deckRailColor(c),
+                CyberdeckTagTone.neutral => cyberdeckRailColor(c),
                 CyberdeckTagTone.info => c.info,
                 CyberdeckTagTone.success => c.success,
                 CyberdeckTagTone.warning => c.warning,
@@ -129,14 +129,14 @@ class CyberdeckStatusStrip extends StatelessWidget {
                   child: _ReadoutLine(
                     lead: const SizedBox.shrink(),
                     label: DefaultTextStyle(
-                      style: deckLabelStyle(
+                      style: cyberdeckLabelStyle(
                         context,
                         theme.textTheme.caption.copyWith(
                           fontSize: 11,
                           color: c.inkMuted,
                         ),
                       ),
-                      child: deckCaps(context, _readoutText(item.label)),
+                      child: cyberdeckCaps(context, _readoutText(item.label)),
                     ),
                     gap: const SizedBox(width: CyberdeckSpacing.tight),
                     value: _readoutText(
@@ -192,14 +192,14 @@ class CyberdeckStatusStrip extends StatelessWidget {
                             ),
                           ),
                     label: DefaultTextStyle(
-                      style: deckLabelStyle(
+                      style: cyberdeckLabelStyle(
                         context,
                         theme.textTheme.caption.copyWith(
                           fontSize: 11,
                           color: keyInk,
                         ),
                       ),
-                      child: deckCaps(context, _readoutText(item.label)),
+                      child: cyberdeckCaps(context, _readoutText(item.label)),
                     ),
                     gap: Container(
                       width: 1,
@@ -399,8 +399,10 @@ class _RenderReadoutLine extends RenderBox
 /// A page's top bar: its [title] in condensed capitals (28 on a phone, 34
 /// from 600), a back button when [onBack] is set, [actions] at its end,
 /// optional [readouts] rendered via [CyberdeckStatusStrip], over a stepped
-/// calibrated HUD rule. Reads [CyberdeckThemeData.appBarStyle] (`fill` for
-/// its ground, `edge` for the rule).
+/// calibrated HUD rule. A [leading] widget (a menu button, a logo) stands at
+/// its start in place of the back button and the masthead bar. Reads
+/// [CyberdeckThemeData.appBarStyle] (`fill` for its ground, `edge` for the
+/// rule).
 ///
 /// ```dart
 /// CyberdeckAppBar(title: 'Settings', onBack: () => Navigator.pop(context))
@@ -410,16 +412,22 @@ class CyberdeckAppBar extends StatelessWidget {
   const CyberdeckAppBar({
     super.key,
     required this.title,
+    this.leading,
     this.onBack,
-    this.backLabel = 'Back',
+    this.backLabel,
     this.actions = const [],
     this.subtitle,
     this.readouts = const [],
     this.style,
   });
 
-  /// The page's name.
+  /// The page's name, set in condensed capitals: Cyberdeck's lettering, so
+  /// a String.
   final String title;
+
+  /// At the bar's start, in place of the back button ([onBack] is then not
+  /// shown) and the masthead bar: an icon button, a logo.
+  final Widget? leading;
 
   /// A line under the title, in the read-out face (a count, a code).
   final String? subtitle;
@@ -431,7 +439,10 @@ class CyberdeckAppBar extends StatelessWidget {
   final VoidCallback? onBack;
 
   /// What a screen reader calls the back button.
-  final String backLabel;
+  ///
+  /// Null: the reader's word for it ([RawWidgetsLocalizations.backButtonTooltip]),
+  /// in any of ui_core's languages; a string is shown as given.
+  final String? backLabel;
 
   /// Icon buttons at the bar's end.
   final List<Widget> actions;
@@ -450,7 +461,7 @@ class CyberdeckAppBar extends StatelessWidget {
     final wide = media.size.width >= CyberdeckMetrics.tabletWidth;
     final margin = CyberdeckSpacing.pageMargin(media.size.width);
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final words = deckLabelStyle(
+    final words = cyberdeckLabelStyle(
       context,
       (wide ? theme.textTheme.display : theme.textTheme.title),
     );
@@ -460,15 +471,15 @@ class CyberdeckAppBar extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(color: layered.fill ?? c.surface),
         child: CustomPaint(
-          painter: DeckTopTrimPainter(
+          painter: CyberdeckTopTrimPainter(
             accentColor: night ? c.fill : c.fillEdge,
-            partnerColor: deckRailColor(c),
+            partnerColor: cyberdeckRailColor(c),
             ruleColor: c.rule,
             direction: dir,
             crownLength: wide ? 148 : 88,
             showCrowns: fx.frameBrackets,
           ),
-          foregroundPainter: DeckRuleTrackPainter(
+          foregroundPainter: CyberdeckRuleTrackPainter(
             color: layered.edge ?? c.rule,
             subColor: c.edge.withValues(alpha: 0.55),
             direction: dir,
@@ -481,7 +492,7 @@ class CyberdeckAppBar extends StatelessWidget {
           ),
           child: Padding(
             padding: EdgeInsetsDirectional.only(
-              start: onBack == null ? margin : margin - 8,
+              start: onBack == null && leading == null ? margin : margin - 8,
               end: actions.isEmpty ? margin : margin - 8,
               top: media.padding.top + (wide ? 14 : 10),
               bottom: wide ? 14 : 12,
@@ -492,12 +503,18 @@ class CyberdeckAppBar extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    if (onBack != null) ...[
+                    if (leading case final lead?) ...[
+                      lead,
+                      const SizedBox(width: CyberdeckSpacing.tight),
+                    ] else if (onBack != null) ...[
                       CyberdeckIconButton(
                         icon: Icon(
                           rtl ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
                         ),
-                        semanticLabel: backLabel,
+                        semanticLabel:
+                            backLabel ??
+                            RawWidgetsLocalizations.of(context)
+                                .backButtonTooltip,
                         onPressed: onBack,
                       ),
                       const SizedBox(width: CyberdeckSpacing.tight),
@@ -523,7 +540,7 @@ class CyberdeckAppBar extends StatelessWidget {
                               style: words,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              child: deckCaps(context, Text(title)),
+                              child: cyberdeckCaps(context, Text(title)),
                             ),
                             if (subtitle != null)
                               Text(
@@ -558,23 +575,29 @@ class CyberdeckAppBar extends StatelessWidget {
   }
 }
 
-/// One of the app's places: its glyph and its name.
+/// One of the app's places: its icon and its name. The icon is any widget
+/// (an `Icon`, an SVG, a painted glyph), sized and inked by the place's
+/// `IconTheme`.
 ///
 /// ```dart
-/// const CyberdeckDestination(icon: LucideIcons.library, label: 'Books')
+/// const CyberdeckDestination(icon: Icon(LucideIcons.library), label: 'Books')
 /// ```
 @immutable
 class CyberdeckDestination {
   /// A place called [label].
   const CyberdeckDestination({
     required this.icon,
+    this.selectedIcon,
     required this.label,
     this.key,
     this.style,
   });
 
-  /// Its glyph.
-  final IconData icon;
+  /// Its icon.
+  final Widget icon;
+
+  /// Its icon while it is the chosen place; null: [icon].
+  final Widget? selectedIcon;
 
   /// Its name.
   final String label;
@@ -733,7 +756,7 @@ class CyberdeckScaffold extends StatelessWidget {
               foregroundPainter: _DockTopRailPainter(
                 ruleColor: c.rule,
                 accentColor: night ? c.fill : c.fillEdge,
-                partnerColor: deckRailColor(c),
+                partnerColor: cyberdeckRailColor(c),
                 showAccents: fx.frameBrackets,
               ),
               child: Padding(
@@ -761,9 +784,9 @@ class CyberdeckScaffold extends StatelessWidget {
             border: BorderDirectional(end: BorderSide(color: c.rule)),
           ),
           child: CustomPaint(
-            painter: DeckTopTrimPainter(
+            painter: CyberdeckTopTrimPainter(
               accentColor: night ? c.fill : c.fillEdge,
-              partnerColor: deckRailColor(c),
+              partnerColor: cyberdeckRailColor(c),
               ruleColor: c.rule,
               direction: dir,
               crownLength: 48,
@@ -804,9 +827,9 @@ class CyberdeckScaffold extends StatelessWidget {
         return DecoratedBox(
           decoration: BoxDecoration(color: ground),
           child: CustomPaint(
-            painter: DeckTopTrimPainter(
+            painter: CyberdeckTopTrimPainter(
               accentColor: night ? c.fill : c.fillEdge,
-              partnerColor: deckRailColor(c),
+              partnerColor: cyberdeckRailColor(c),
               ruleColor: c.rule,
               direction: dir,
               crownLength: 108,
@@ -840,8 +863,11 @@ class CyberdeckScaffold extends StatelessWidget {
                         // The app's name in the title style, in capitals as
                         // the app bar sets its title: a plain Text will do.
                         child: DefaultTextStyle(
-                          style: deckLabelStyle(context, theme.textTheme.title),
-                          child: deckCaps(context, header!),
+                          style: cyberdeckLabelStyle(
+                            context,
+                            theme.textTheme.title,
+                          ),
+                          child: cyberdeckCaps(context, header!),
                         ),
                       ),
                       const SizedBox(height: CyberdeckSpacing.large),
@@ -899,7 +925,7 @@ class CyberdeckScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final destinations = [
       for (final d in this.destinations)
-        RawNavigationDestination(label: d.label, icon: d.icon),
+        RawNavigationDestination(label: d.label, icon: _noGlyph, data: d),
     ];
     final branches = this.branches;
     if (branches != null) {
@@ -957,7 +983,7 @@ class _BarItem extends StatelessWidget {
     final pressed = states.contains(WidgetState.pressed);
     final clear = c.ground.withValues(alpha: 0);
     final layered = RawStyleOf([d.style, theme.navigationStyle], states);
-    final (:border, :defaultCut) = deckCut(
+    final (:border, :defaultCut) = cyberdeckCut(
       theme,
       RawCorner.small,
       cut: 6,
@@ -992,15 +1018,15 @@ class _BarItem extends StatelessWidget {
                       )
                     : null,
               ),
-            DeckPips(
+            CyberdeckPips(
               shown: states.contains(WidgetState.focused),
               color: c.focus,
               border: border,
-              spec: DeckPipSpec.cut(defaultCut),
+              spec: CyberdeckPipSpec.cut(defaultCut),
               child: SizedBox(
                 width: 54,
                 height: 28,
-                child: DeckFace(
+                child: CyberdeckFace(
                   border: border,
                   fill: fill,
                   edge: current ? c.fillEdge : clear,
@@ -1011,27 +1037,32 @@ class _BarItem extends StatelessWidget {
                   duration: CyberdeckMotion.of(context, CyberdeckMotion.state),
                   builder: (context, fg) => CustomPaint(
                     foregroundPainter: current
-                        ? DeckSideNotchesPainter(
+                        ? CyberdeckSideNotchesPainter(
                             color: fg,
                             depth: 2.5,
                             height: 6,
                             inset: 1,
                           )
                         : null,
-                    child: Center(child: Icon(d.icon, size: 20, color: fg)),
+                    child: Center(
+                      child: IconTheme.merge(
+                        data: IconThemeData(size: 20, color: fg),
+                        child: current ? d.selectedIcon ?? d.icon : d.icon,
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
             const SizedBox(height: CyberdeckSpacing.tight),
             DefaultTextStyle(
-              style: deckLabelStyle(
+              style: cyberdeckLabelStyle(
                 context,
                 theme.textTheme.nav,
               ).copyWith(color: current ? c.ink : c.inkMuted),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              child: deckCaps(context, Text(d.label)),
+              child: cyberdeckCaps(context, Text(d.label)),
             ),
           ],
         ),
@@ -1058,7 +1089,7 @@ class _SideItem extends StatelessWidget {
     final pressed = states.contains(WidgetState.pressed);
     final clear = c.ground.withValues(alpha: 0);
     final layered = RawStyleOf([d.style, theme.navigationStyle], states);
-    final (:border, :defaultCut) = deckCut(
+    final (:border, :defaultCut) = cyberdeckCut(
       theme,
       RawCorner.small,
       corners: layered.corners,
@@ -1077,7 +1108,7 @@ class _SideItem extends StatelessWidget {
     final showConnector = theme.effects.connectors && (current || hovered);
     final traceInk = current
         ? c.fillEdge
-        : (hovered ? deckRailColor(c) : c.ground.withValues(alpha: 0));
+        : (hovered ? cyberdeckRailColor(c) : c.ground.withValues(alpha: 0));
     return CustomPaint(
       foregroundPainter: showConnector
           ? _NavBridgePainter(
@@ -1092,14 +1123,14 @@ class _SideItem extends StatelessWidget {
           start: CyberdeckSpacing.small,
           end: CyberdeckSpacing.regular,
         ),
-        child: DeckPips(
+        child: CyberdeckPips(
           shown: states.contains(WidgetState.focused),
           color: c.focus,
           border: border,
-          spec: DeckPipSpec.cut(defaultCut),
+          spec: CyberdeckPipSpec.cut(defaultCut),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 44),
-            child: DeckFace(
+            child: CyberdeckFace(
               border: border,
               fill: fill,
               edge: current && c.brightness == Brightness.light
@@ -1112,7 +1143,7 @@ class _SideItem extends StatelessWidget {
               duration: CyberdeckMotion.of(context, CyberdeckMotion.state),
               builder: (context, fg) => CustomPaint(
                 foregroundPainter: current
-                    ? DeckSideNotchesPainter(
+                    ? CyberdeckSideNotchesPainter(
                         color: fg,
                         depth: 3.0,
                         height: 7.0,
@@ -1125,17 +1156,20 @@ class _SideItem extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Icon(d.icon, size: 20, color: fg),
+                      IconTheme.merge(
+                        data: IconThemeData(size: 20, color: fg),
+                        child: current ? d.selectedIcon ?? d.icon : d.icon,
+                      ),
                       const SizedBox(width: CyberdeckSpacing.medium),
                       Expanded(
                         child: DefaultTextStyle(
-                          style: deckLabelStyle(
+                          style: cyberdeckLabelStyle(
                             context,
                             theme.textTheme.tab,
                           ).copyWith(color: current ? fg : c.ink),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          child: deckCaps(context, Text(d.label)),
+                          child: cyberdeckCaps(context, Text(d.label)),
                         ),
                       ),
                     ],
@@ -1228,7 +1262,7 @@ class CyberdeckScreen extends StatefulWidget {
 }
 
 class _CyberdeckScreenState extends State<CyberdeckScreen> {
-  final DeckBusRegistry _busRegistry = DeckBusRegistry();
+  final CyberdeckBusRegistry _busRegistry = CyberdeckBusRegistry();
   final GlobalKey _busViewportKey = GlobalKey();
 
   @override
@@ -1303,10 +1337,10 @@ class _CyberdeckScreenState extends State<CyberdeckScreen> {
               child: content,
             )
           : content;
-      final scopedContent = DeckScreenBusScope(
+      final scopedContent = CyberdeckScreenBusScope(
         busOffset: margin - busInset,
         busColor: c.fillEdge,
-        nodeColor: deckRailColor(c),
+        nodeColor: cyberdeckRailColor(c),
         registry: _busRegistry,
         enabled: busAllowed,
         scopeKey: _busViewportKey,
@@ -1319,11 +1353,11 @@ class _CyberdeckScreenState extends State<CyberdeckScreen> {
           children: [
             if (showGrid)
               Positioned.fill(
-                child: DeckCachedHudGrid(
+                child: CyberdeckCachedHudGrid(
                   gridColor: fx.grid == CyberdeckGrid.faint
-                      ? deckGridLineColorFaint(c)
-                      : deckGridLineColor(c),
-                  nodeColor: deckGridNodeColor(c),
+                      ? cyberdeckGridLineColorFaint(c)
+                      : cyberdeckGridLineColor(c),
+                  nodeColor: cyberdeckGridNodeColor(c),
                   openBayRuleColor: c.rule,
                   openBayReticleColor: c.edge.withValues(alpha: 0.45),
                   accentColor: c.fillEdge,
@@ -1341,7 +1375,7 @@ class _CyberdeckScreenState extends State<CyberdeckScreen> {
                 child: IgnorePointer(
                   child: RepaintBoundary(
                     child: CustomPaint(
-                      painter: DeckViewportFramePainter(
+                      painter: CyberdeckViewportFramePainter(
                         bracketColor: c.fillEdge,
                         busColor: c.fillEdge.withValues(alpha: 0.42),
                         ruleColor: c.rule,
@@ -1555,7 +1589,7 @@ class _CyberdeckTabBarState extends State<CyberdeckTabBar>
       ),
     );
     return CustomPaint(
-      foregroundPainter: DeckRuleTrackPainter(
+      foregroundPainter: CyberdeckRuleTrackPainter(
         color: rule,
         subColor: c.edge.withValues(alpha: 0.55),
         direction: dir,
@@ -1597,7 +1631,7 @@ class _CyberdeckTabBarState extends State<CyberdeckTabBar>
                         RawTab(label: t, enabled: enabled),
                     ],
                     tabBuilder: (context, tab, details) {
-                      final gap = DeckPipSpec.tab.gap;
+                      final gap = CyberdeckPipSpec.tab.gap;
                       return Padding(
                         padding: EdgeInsetsDirectional.fromSTEB(
                           details.index == 0 ? gap.dx : 0,
@@ -1668,7 +1702,7 @@ class CyberdeckTabFace extends StatelessWidget {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.tabBarStyle], states);
-    final border = deckCut(
+    final border = cyberdeckCut(
       theme,
       RawCorner.small,
       cut: 6,
@@ -1690,16 +1724,16 @@ class CyberdeckTabFace extends StatelessWidget {
         ? c.ink
         : c.inkMuted;
     final night = c.brightness == Brightness.dark;
-    return DeckPips(
+    return CyberdeckPips(
       shown: states.contains(WidgetState.focused),
       color: c.focus,
       border: border,
-      spec: DeckPipSpec.tab,
+      spec: CyberdeckPipSpec.tab,
       child: ConstrainedBox(
         constraints: const BoxConstraints(
           minHeight: CyberdeckMetrics.tabHeight,
         ),
-        child: DeckFace(
+        child: CyberdeckFace(
           border: border,
           fill: selected
               ? (off ? c.disabled : block)
@@ -1718,7 +1752,7 @@ class CyberdeckTabFace extends StatelessWidget {
             child: Center(
               widthFactor: 1,
               heightFactor: 1,
-              child: DeckLabel(
+              child: CyberdeckLabel(
                 color: fg,
                 style: theme.textTheme.tab,
                 icon: ExcludeSemantics(
@@ -1960,3 +1994,8 @@ class _TabDiamondPainter extends CustomPainter {
   bool shouldRepaint(_TabDiamondPainter old) =>
       old.filled != filled || old.color != color;
 }
+
+// ui_core's destination asks for an icon it never draws: Cyberdeck's builders
+// draw each [CyberdeckDestination.icon] widget, carried as the destination's
+// data.
+const IconData _noGlyph = IconData(0xE001);

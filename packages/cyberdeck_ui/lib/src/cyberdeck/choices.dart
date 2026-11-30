@@ -5,13 +5,16 @@
 /// block that slides; with the rows a switch or a checkbox ends.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/cut.dart';
-import 'internal/group_radio.dart';
-import 'internal/label.dart';
+import 'cut.dart';
+import 'frame.dart';
+import 'group_radio.dart';
+import 'label.dart';
 import 'theme.dart';
 
 // How much a small toggle shrinks under a press.
@@ -151,7 +154,7 @@ class CyberdeckCheckFace extends StatelessWidget {
     final error = states.contains(WidgetState.error);
     final hovered = states.contains(WidgetState.hovered);
     final pressed = states.contains(WidgetState.pressed);
-    final (:border, :defaultCut) = deckCut(
+    final (:border, :defaultCut) = cyberdeckCut(
       theme,
       RawCorner.extraSmall,
       corners: layered.corners,
@@ -162,14 +165,14 @@ class CyberdeckCheckFace extends StatelessWidget {
         layered.fill ??
         (pressed
             ? (on
-                  ? deckMix(
+                  ? cyberdeckMix(
                       base,
                       const Color(0xFF000000),
                       base.computeLuminance() > 0.25 ? 0.12 : 0.18,
                     )
-                  : deckOver(base, c.ink, 0.18))
+                  : cyberdeckOver(base, c.ink, 0.18))
             : hovered
-            ? deckOver(base, on ? c.onFill : c.ink, 0.09)
+            ? cyberdeckOver(base, on ? c.onFill : c.ink, 0.09)
             : base);
     final edge =
         layered.edge ??
@@ -181,18 +184,20 @@ class CyberdeckCheckFace extends StatelessWidget {
     final mark = layered.foreground ?? c.onFill;
     final duration = CyberdeckMotion.of(context, CyberdeckMotion.toggle);
     final dir = Directionality.of(context);
-    final clampInk = error ? c.danger : (pressed ? c.line : deckRailColor(c));
-    return DeckPips(
+    final clampInk = error
+        ? c.danger
+        : (pressed ? c.line : cyberdeckRailColor(c));
+    return CyberdeckPips(
       shown: states.contains(WidgetState.focused),
       color: c.focus,
       border: border,
-      spec: DeckPipSpec.checkbox(defaultCut),
+      spec: CyberdeckPipSpec.checkbox(defaultCut),
       child: _small(
         context,
         states,
         SizedBox.square(
           dimension: CyberdeckMetrics.checkbox,
-          child: DeckFace(
+          child: CyberdeckFace(
             border: border,
             fill: fill,
             edge: edge,
@@ -204,7 +209,7 @@ class CyberdeckCheckFace extends StatelessWidget {
             builder: (context, fg) => CustomPaint(
               foregroundPainter: on
                   ? null
-                  : DeckCornerClampsPainter(
+                  : CyberdeckCornerClampsPainter(
                       border: border,
                       color: clampInk,
                       direction: dir,
@@ -393,9 +398,9 @@ class CyberdeckRadioFace extends StatelessWidget {
     final fill =
         layered.fill ??
         (pressed
-            ? deckOver(c.well, c.ink, 0.2)
+            ? cyberdeckOver(c.well, c.ink, 0.2)
             : hovered
-            ? deckOver(c.well, c.ink, 0.09)
+            ? cyberdeckOver(c.well, c.ink, 0.09)
             : c.well);
     final edge =
         layered.edge ??
@@ -406,17 +411,17 @@ class CyberdeckRadioFace extends StatelessWidget {
             : c.edge);
     final stone = layered.foreground ?? (night ? c.fill : c.fillEdge);
     final duration = CyberdeckMotion.of(context, CyberdeckMotion.toggle);
-    return DeckPips(
+    return CyberdeckPips(
       shown: states.contains(WidgetState.focused),
       color: c.focus,
       border: border,
-      spec: DeckPipSpec.radio,
+      spec: CyberdeckPipSpec.radio,
       child: _small(
         context,
         states,
         SizedBox.square(
           dimension: box,
-          child: DeckFace(
+          child: CyberdeckFace(
             border: border,
             fill: fill,
             edge: edge,
@@ -427,7 +432,7 @@ class CyberdeckRadioFace extends StatelessWidget {
             duration: duration,
             builder: (context, fg) => CustomPaint(
               painter: _RadioReticlePainter(
-                color: pressed ? c.line : (on ? deckRailColor(c) : c.edge),
+                color: pressed ? c.line : (on ? cyberdeckRailColor(c) : c.edge),
                 selected: on,
               ),
               child: Center(
@@ -495,18 +500,15 @@ class CyberdeckRadioGroup<T> extends StatelessWidget {
   final bool Function(T value)? isEnabled;
 
   /// What shows after an option's words, as `RadioListTile.secondary` does
-  /// (a palette's swatches); null, or null for an option, shows nothing. A
-  /// screen reader hears the words alone.
+  /// (a palette's [CyberdeckPaletteSwatch]); null, or null for an option,
+  /// shows nothing. A screen reader hears the words alone.
   ///
   /// ```dart
   /// CyberdeckRadioGroup<RawNamedPalette>(
-  ///   options: CyberdeckThemeData.palettes,
+  ///   options: [CyberdeckThemeData.defaultPalette, ownPalette],
   ///   groupValue: palette,
   ///   labelOf: (p) => p.label,
-  ///   secondaryOf: (p) => Row(mainAxisSize: MainAxisSize.min, children: [
-  ///     for (final s in p.swatchesFor(brightness))
-  ///       Container(width: 14, height: 14, color: s),
-  ///   ]),
+  ///   secondaryOf: (p) => CyberdeckPaletteSwatch(palette: p),
   ///   onChanged: setPalette,
   /// )
   /// ```
@@ -525,16 +527,20 @@ class CyberdeckRadioGroup<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final change = onChanged;
+    // In a data frame the rows carry its inset: the radio's edge, not its
+    // 40 dp target, stands on it.
+    final inset = CyberdeckDataFrameScope.insetOf(context);
+    final framed = inset > 0 && direction == Axis.vertical;
     final rows = [
       for (final option in options)
-        DeckGroupRadio<T>(
+        CyberdeckGroupRadio<T>(
           key: ObjectKey(option),
           value: option,
           enabled: change != null && (isEnabled?.call(option) ?? true),
           label: labelOf(option),
           builder: (context, states) {
             final off = states.contains(WidgetState.disabled);
-            return ConstrainedBox(
+            final row = ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 44),
               child: Row(
                 mainAxisSize: direction == Axis.vertical
@@ -566,10 +572,22 @@ class CyberdeckRadioGroup<T> extends StatelessWidget {
                 ],
               ),
             );
+            return framed
+                ? Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      start: math.max(
+                        0,
+                        inset - (40 - CyberdeckMetrics.radio) / 2,
+                      ),
+                      end: inset,
+                    ),
+                    child: row,
+                  )
+                : row;
           },
         ),
     ];
-    return DeckGroupRadios<T>(
+    return CyberdeckGroupRadios<T>(
       value: groupValue,
       onChanged: (v) {
         if (v != null) change?.call(v);
@@ -674,7 +692,7 @@ class CyberdeckSwitchFace extends StatelessWidget {
     final on = states.contains(WidgetState.selected);
     final hovered = states.contains(WidgetState.hovered);
     final pressed = states.contains(WidgetState.pressed);
-    final (border: track, :defaultCut) = deckCut(
+    final (border: track, :defaultCut) = cyberdeckCut(
       theme,
       RawCorner.small,
       cut: 7,
@@ -690,14 +708,14 @@ class CyberdeckSwitchFace extends StatelessWidget {
         layered.fill ??
         (pressed
             ? (on
-                  ? deckMix(
+                  ? cyberdeckMix(
                       base,
                       const Color(0xFF000000),
                       base.computeLuminance() > 0.25 ? 0.12 : 0.18,
                     )
-                  : deckOver(base, c.ink, 0.18))
+                  : cyberdeckOver(base, c.ink, 0.18))
             : hovered
-            ? deckOver(base, on ? c.onFill : c.ink, 0.09)
+            ? cyberdeckOver(base, on ? c.onFill : c.ink, 0.09)
             : base);
     final edge =
         layered.edge ??
@@ -706,17 +724,17 @@ class CyberdeckSwitchFace extends StatelessWidget {
         layered.foreground ?? (on ? c.onFill : (pressed ? c.ink : c.inkMuted));
     final desiredGrip = on ? c.fill : c.well;
     final duration = CyberdeckMotion.of(context, CyberdeckMotion.toggle);
-    return DeckPips(
+    return CyberdeckPips(
       shown: states.contains(WidgetState.focused),
       color: c.focus,
       border: track,
-      spec: DeckPipSpec.cut(defaultCut),
+      spec: CyberdeckPipSpec.cut(defaultCut),
       child: AnimatedOpacity(
         opacity: states.contains(WidgetState.disabled) ? 0.4 : 1,
         duration: duration,
         child: SizedBox.fromSize(
           size: CyberdeckMetrics.switchTrack,
-          child: DeckFace(
+          child: CyberdeckFace(
             border: track,
             fill: fill,
             edge: edge,
@@ -732,9 +750,9 @@ class CyberdeckSwitchFace extends StatelessWidget {
               ),
               foregroundPainter: on
                   ? null
-                  : DeckCornerClampsPainter(
+                  : CyberdeckCornerClampsPainter(
                       border: track,
-                      color: deckRailColor(c),
+                      color: cyberdeckRailColor(c),
                       direction: Directionality.of(context),
                       strokeWidth: 2,
                       wing: 2.5,
@@ -764,7 +782,11 @@ class CyberdeckSwitchFace extends StatelessWidget {
                           painter: _GripPainter(
                             cyberdeckContrast(desiredGrip, fg) >= 3.5
                                 ? desiredGrip
-                                : deckBestInk(fg, [c.well, c.onFill, c.ink]),
+                                : cyberdeckBestInk(fg, [
+                                    c.well,
+                                    c.onFill,
+                                    c.ink,
+                                  ]),
                           ),
                         ),
                       ),
@@ -799,14 +821,11 @@ class _GripPainter extends CustomPainter {
 }
 
 /// A row that is a switch: its [title] (and [subtitle]) and a switch at its
-/// end, the whole row taking the press. A screen reader hears one switch
-/// named by the row.
-///
-/// Its [title] is a String, where `CyberdeckListTile`'s is a Widget: the
-/// switch takes its name from it. The two will match in 0.2.0.
+/// end, the whole row taking the press, as Material's SwitchListTile. A screen
+/// reader hears one switch named by the row's words.
 ///
 /// ```dart
-/// CyberdeckSwitchListTile(title: 'Sync to the cloud', value: sync, onChanged: (v) => setState(() => sync = v))
+/// CyberdeckSwitchListTile(title: const Text('Sync to the cloud'), value: sync, onChanged: (v) => setState(() => sync = v))
 /// ```
 class CyberdeckSwitchListTile extends StatelessWidget {
   /// A switch row reading [title].
@@ -817,16 +836,25 @@ class CyberdeckSwitchListTile extends StatelessWidget {
     required this.onChanged,
     this.subtitle,
     this.leading,
+    this.contentPadding,
   });
 
-  /// The row's words: the switch's name.
-  final String title;
+  /// The row's words, usually a [Text]: the switch's name. Drawn in the row's
+  /// strong body face.
+  final Widget title;
 
-  /// A supporting line.
-  final String? subtitle;
+  /// A supporting line under [title], usually a [Text], in the secondary face.
+  final Widget? subtitle;
 
   /// A glyph at its start.
   final Widget? leading;
+
+  /// The row's padding. Null keeps 8 above and below its words and, in a
+  /// `CyberdeckDataFrame`, a list row's 16 in from both sides, clear of the
+  /// frame's corner clamps; elsewhere, as among a form's fields, its words
+  /// stand on the labels' edge and its control on the fields' end. As
+  /// Material's `ListTile.contentPadding`.
+  final EdgeInsetsGeometry? contentPadding;
 
   /// Whether it is on.
   final bool value;
@@ -839,16 +867,14 @@ class CyberdeckSwitchListTile extends StatelessWidget {
     final change = onChanged;
     return RawButton(
       onPressed: change == null ? null : () => change(!value),
-      semanticLabel: title,
-      semanticHint: subtitle,
       toggled: value,
       selected: value,
-      excludeSemantics: true,
       builder: (context, states, _) => _ToggleRow(
         states: states,
         title: title,
         subtitle: subtitle,
         leading: leading,
+        contentPadding: contentPadding,
         control: CyberdeckSwitchFace(states: states),
       ),
     );
@@ -856,13 +882,11 @@ class CyberdeckSwitchListTile extends StatelessWidget {
 }
 
 /// A row that is a checkbox: its [title] (and [subtitle]) and a checkbox at
-/// its end, the whole row taking the press.
-///
-/// Its [title] is a String, where `CyberdeckListTile`'s is a Widget: the
-/// checkbox takes its name from it. The two will match in 0.2.0.
+/// its end, the whole row taking the press, as Material's CheckboxListTile. A
+/// screen reader hears one checkbox named by the row's words.
 ///
 /// ```dart
-/// CyberdeckCheckboxListTile(title: 'Lent out', value: lent, onChanged: (v) => setState(() => lent = v!))
+/// CyberdeckCheckboxListTile(title: const Text('Lent out'), value: lent, onChanged: (v) => setState(() => lent = v!))
 /// ```
 class CyberdeckCheckboxListTile extends StatelessWidget {
   /// A checkbox row reading [title].
@@ -873,16 +897,25 @@ class CyberdeckCheckboxListTile extends StatelessWidget {
     required this.onChanged,
     this.subtitle,
     this.leading,
+    this.contentPadding,
   });
 
-  /// The row's words: the checkbox's name.
-  final String title;
+  /// The row's words, usually a [Text]: the checkbox's name. Drawn in the
+  /// row's strong body face.
+  final Widget title;
 
-  /// A supporting line.
-  final String? subtitle;
+  /// A supporting line under [title], usually a [Text], in the secondary face.
+  final Widget? subtitle;
 
   /// A glyph at its start.
   final Widget? leading;
+
+  /// The row's padding. Null keeps 8 above and below its words and, in a
+  /// `CyberdeckDataFrame`, a list row's 16 in from both sides, clear of the
+  /// frame's corner clamps; elsewhere, as among a form's fields, its words
+  /// stand on the labels' edge and its control on the fields' end. As
+  /// Material's `ListTile.contentPadding`.
+  final EdgeInsetsGeometry? contentPadding;
 
   /// Whether it is checked.
   final bool value;
@@ -895,15 +928,13 @@ class CyberdeckCheckboxListTile extends StatelessWidget {
     final change = onChanged;
     return RawButton(
       onPressed: change == null ? null : () => change(!value),
-      semanticLabel: title,
-      semanticHint: subtitle,
       checked: value,
-      excludeSemantics: true,
       builder: (context, states, _) => _ToggleRow(
         states: states,
         title: title,
         subtitle: subtitle,
         leading: leading,
+        contentPadding: contentPadding,
         control: CyberdeckCheckFace(value: value, states: states),
       ),
     );
@@ -916,13 +947,15 @@ class _ToggleRow extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.leading,
+    required this.contentPadding,
     required this.control,
   });
 
   final Set<WidgetState> states;
-  final String title;
-  final String? subtitle;
+  final Widget title;
+  final Widget? subtitle;
   final Widget? leading;
+  final EdgeInsetsGeometry? contentPadding;
   final Widget control;
 
   @override
@@ -937,7 +970,12 @@ class _ToggleRow extends StatelessWidget {
       color: hovered
           ? c.ink.withValues(alpha: 0.05)
           : c.ink.withValues(alpha: 0),
-      padding: const EdgeInsets.symmetric(vertical: CyberdeckSpacing.small),
+      padding:
+          contentPadding ??
+          EdgeInsets.symmetric(
+            horizontal: CyberdeckDataFrameScope.insetOf(context),
+            vertical: CyberdeckSpacing.small,
+          ),
       child: Row(
         children: [
           if (leading != null) ...[
@@ -952,18 +990,18 @@ class _ToggleRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  title,
+                DefaultTextStyle.merge(
                   style: theme.textTheme.bodyStrong.copyWith(
                     color: off ? c.inkFaint : c.ink,
                   ),
+                  child: title,
                 ),
                 if (subtitle != null)
-                  Text(
-                    subtitle!,
+                  DefaultTextStyle.merge(
                     style: theme.textTheme.secondary.copyWith(
                       color: off ? c.inkFaint : c.inkMuted,
                     ),
+                    child: subtitle!,
                   ),
               ],
             ),
@@ -1034,7 +1072,7 @@ class CyberdeckChip extends StatelessWidget {
         final hovered = states.contains(WidgetState.hovered);
         final pressed = states.contains(WidgetState.pressed);
         final off = states.contains(WidgetState.disabled);
-        final (:border, :defaultCut) = deckCut(
+        final (:border, :defaultCut) = cyberdeckCut(
           theme,
           RawCorner.small,
           corners: layered.corners,
@@ -1043,13 +1081,13 @@ class CyberdeckChip extends StatelessWidget {
         final dir = Directionality.of(context);
         final fill = on
             ? (pressed
-                  ? deckMix(
+                  ? cyberdeckMix(
                       c.fill,
                       const Color(0xFF000000),
                       c.fill.computeLuminance() > 0.25 ? 0.10 : 0.18,
                     )
                   : (hovered
-                        ? deckMix(
+                        ? cyberdeckMix(
                             c.fill,
                             const Color(0xFFFFFFFF),
                             c.fill.computeLuminance() > 0.25 ? 0.10 : 0.08,
@@ -1061,19 +1099,19 @@ class CyberdeckChip extends StatelessWidget {
                   : (off
                         ? c.disabled
                         : (hovered
-                              ? deckOver(c.surface, c.line, 0.12)
+                              ? cyberdeckOver(c.surface, c.line, 0.12)
                               : c.surface)));
-        final pressedOnFocus = deckBestInk(c.focus, [
+        final pressedOnFocus = cyberdeckBestInk(c.focus, [
           c.ground,
           const Color(0xFFFFFFFF),
           const Color(0xFF0B0912),
         ]);
         return RawTapTargetPadding(
-          child: DeckPips(
+          child: CyberdeckPips(
             shown: states.contains(WidgetState.focused),
             color: c.focus,
             border: border,
-            spec: DeckPipSpec.cut(defaultCut),
+            spec: CyberdeckPipSpec.cut(defaultCut),
             child: AnimatedSlide(
               offset: Offset(0, pressed ? 2 / CyberdeckMetrics.chipHeight : 0),
               duration: CyberdeckMotion.of(context, CyberdeckMotion.state),
@@ -1081,7 +1119,7 @@ class CyberdeckChip extends StatelessWidget {
                 constraints: const BoxConstraints(
                   minHeight: CyberdeckMetrics.chipHeight,
                 ),
-                child: DeckFace(
+                child: CyberdeckFace(
                   border: border,
                   fill: layered.fill ?? fill,
                   edge:
@@ -1100,21 +1138,21 @@ class CyberdeckChip extends StatelessWidget {
                   duration: CyberdeckMotion.of(context, CyberdeckMotion.state),
                   builder: (context, fg) => CustomPaint(
                     foregroundPainter: off
-                        ? DeckDashedBevelPainter(
+                        ? CyberdeckDashedBevelPainter(
                             border: border,
                             color: c.inkFaint,
                             direction: dir,
                           )
                         : (on
-                              ? DeckSideNotchesPainter(
+                              ? CyberdeckSideNotchesPainter(
                                   color: fg,
                                   depth: 2.5,
                                   height: 6,
                                   inset: 1,
                                 )
-                              : DeckCornerClampsPainter(
+                              : CyberdeckCornerClampsPainter(
                                   border: border,
-                                  color: pressed ? fg : deckRailColor(c),
+                                  color: pressed ? fg : cyberdeckRailColor(c),
                                   direction: dir,
                                   strokeWidth: 2,
                                   wing: 3,
@@ -1129,7 +1167,7 @@ class CyberdeckChip extends StatelessWidget {
                       child: Center(
                         widthFactor: 1,
                         heightFactor: 1,
-                        child: DeckLabel(
+                        child: CyberdeckLabel(
                           color: fg,
                           style: theme.textTheme.labelSmall.merge(
                             layered.textStyle,
@@ -1143,7 +1181,7 @@ class CyberdeckChip extends StatelessWidget {
                                     filled: on || pressed,
                                     color: on || pressed || off
                                         ? fg
-                                        : deckRailColor(c),
+                                        : cyberdeckRailColor(c),
                                   ),
                                 ),
                               ),
@@ -1198,15 +1236,15 @@ class CyberdeckSegment<T> {
 /// so its label stands as a text field's does.
 ///
 /// ```dart
-/// CyberdeckSegmentedButton<String>(segments: const [CyberdeckSegment(value: 'all', label: 'All'), CyberdeckSegment(value: 'unread', label: 'Unread')], selected: filter, onSelectionChanged: setFilter)
+/// CyberdeckSegmentedButton<String>(segments: const [CyberdeckSegment(value: 'all', label: 'All'), CyberdeckSegment(value: 'unread', label: 'Unread')], value: filter, onChanged: setFilter)
 /// ```
 class CyberdeckSegmentedButton<T> extends StatelessWidget {
   /// A control over [segments].
   const CyberdeckSegmentedButton({
     super.key,
     required this.segments,
-    required this.selected,
-    required this.onSelectionChanged,
+    required this.value,
+    required this.onChanged,
     this.semanticLabel,
     this.style,
   });
@@ -1215,10 +1253,10 @@ class CyberdeckSegmentedButton<T> extends StatelessWidget {
   final List<CyberdeckSegment<T>> segments;
 
   /// The chosen value.
-  final T selected;
+  final T value;
 
   /// Called with a new choice; null turns the control off.
-  final ValueChanged<T>? onSelectionChanged;
+  final ValueChanged<T>? onChanged;
 
   /// The control's name, for a screen reader.
   final String? semanticLabel;
@@ -1230,10 +1268,10 @@ class CyberdeckSegmentedButton<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
-    final change = onSelectionChanged;
-    final frame = deckBorder(theme, RawCorner.medium);
+    final change = onChanged;
+    final frame = cyberdeckBorder(theme, RawCorner.medium);
     final layered = RawStyleOf([style, theme.segmentedButtonStyle], const {});
-    final cell = deckCut(
+    final cell = cyberdeckCut(
       theme,
       RawCorner.small,
       cut: 7,
@@ -1241,12 +1279,12 @@ class CyberdeckSegmentedButton<T> extends StatelessWidget {
       shape: layered.shape,
     ).border;
     final n = segments.length;
-    final index = segments.indexWhere((s) => s.value == selected);
+    final index = segments.indexWhere((s) => s.value == value);
     final x = n <= 1 || index < 0 ? -1.0 : -1 + 2 * index / (n - 1);
     final duration = CyberdeckMotion.of(context, CyberdeckMotion.strip);
     final height = theme.controlHeight;
-    return DeckGroupRadios<T>(
-      value: selected,
+    return CyberdeckGroupRadios<T>(
+      value: value,
       onChanged: (v) {
         if (v != null) change?.call(v);
       },
@@ -1295,7 +1333,7 @@ class CyberdeckSegmentedButton<T> extends StatelessWidget {
                           child: change == null
                               ? null
                               : CustomPaint(
-                                  painter: DeckSideNotchesPainter(
+                                  painter: CyberdeckSideNotchesPainter(
                                     color: c.onFill,
                                     depth: 2.5,
                                     height: 6,
@@ -1310,7 +1348,7 @@ class CyberdeckSegmentedButton<T> extends StatelessWidget {
                   children: [
                     for (final (i, s) in segments.indexed)
                       Expanded(
-                        child: DeckGroupRadio<T>(
+                        child: CyberdeckGroupRadio<T>(
                           key: ObjectKey(s.value),
                           value: s.value,
                           enabled: change != null && s.enabled,
@@ -1335,11 +1373,11 @@ class CyberdeckSegmentedButton<T> extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(
                                 vertical: CyberdeckMetrics.inset,
                               ),
-                              child: DeckPips(
+                              child: CyberdeckPips(
                                 shown: states.contains(WidgetState.focused),
                                 color: c.focus,
                                 border: cell,
-                                spec: DeckPipSpec.tab,
+                                spec: CyberdeckPipSpec.tab,
                                 child: DecoratedBox(
                                   decoration: ShapeDecoration(
                                     color: hovered && !on
@@ -1352,7 +1390,7 @@ class CyberdeckSegmentedButton<T> extends StatelessWidget {
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: CyberdeckSpacing.small,
                                       ),
-                                      child: DeckLabel(
+                                      child: CyberdeckLabel(
                                         color: fg,
                                         style: theme.textTheme.labelSmall,
                                         icon: s.icon,
@@ -1488,4 +1526,89 @@ class _ChipDiamondPainter extends CustomPainter {
   @override
   bool shouldRepaint(_ChipDiamondPainter old) =>
       old.filled != filled || old.color != color;
+}
+
+/// A palette as a settings choice shows it: a small cut plate holding the
+/// palette's inks by night or by day (the fill ink first and widest, then the
+/// line and the mark), edged and ruled in the ink of the words around it, so
+/// every ink shows on any ground those words read on: a screen by night or
+/// by day, a chosen row's fill block. Sized for a radio group's
+/// [CyberdeckRadioGroup.secondaryOf], a menu row or a segment ([size], 40 by
+/// 16). Silent to a screen reader: the row names the palette.
+///
+/// ```dart
+/// CyberdeckRadioGroup<RawNamedPalette>(options: [CyberdeckThemeData.defaultPalette, ownPalette], groupValue: palette, labelOf: (p) => p.label, secondaryOf: (p) => CyberdeckPaletteSwatch(palette: p), onChanged: (p) => setState(() => palette = p))
+/// ```
+class CyberdeckPaletteSwatch extends StatelessWidget {
+  /// A swatch of [palette]'s inks.
+  const CyberdeckPaletteSwatch({
+    super.key,
+    required this.palette,
+    this.brightness,
+  });
+
+  /// The palette shown.
+  final RawNamedPalette palette;
+
+  /// Which face of [palette] to show; null for the theme's (the one the app
+  /// shows now).
+  final Brightness? brightness;
+
+  /// The swatch's size: 40 by 16, a line of a row's words high.
+  static const Size size = Size(40, 16);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    final inks = palette.swatchesFor(brightness ?? c.brightness);
+    final edge = DefaultTextStyle.of(context).style.color ?? c.ink;
+    final border = cyberdeckBorder(theme, RawCorner.extraSmall);
+    final rule = theme.stroke;
+    return ExcludeSemantics(
+      child: SizedBox.fromSize(
+        size: size,
+        child: ClipPath(
+          clipper: ShapeBorderClipper(
+            shape: border,
+            textDirection: Directionality.of(context),
+          ),
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: ShapeDecoration(
+              shape: border.copyWith(
+                side: BorderSide(color: edge, width: rule),
+              ),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, ink) in inks.indexed) ...[
+                  if (i > 0)
+                    SizedBox(
+                      width: rule,
+                      child: ColoredBox(color: edge),
+                    ),
+                  Expanded(
+                    flex: i == 0 ? 2 : 1,
+                    child: ColoredBox(color: ink),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('palette', palette.id))
+      ..add(
+        EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
+      );
+  }
 }

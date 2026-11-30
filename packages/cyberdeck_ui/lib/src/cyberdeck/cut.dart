@@ -1,6 +1,6 @@
 // Cyberdeck's material: a flat block with its corners cut, the corner pips
 // that show the keyboard's focus, and the hazard stripes. Every part draws
-// with these, and resolves its corners in one place ([deckBorder]).
+// with these, and resolves its corners in one place ([cyberdeckBorder]).
 import 'dart:async' show scheduleMicrotask;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -9,7 +9,7 @@ import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../theme.dart';
+import 'theme.dart';
 
 /// A part's outline: the one place its corners are resolved, so the pips,
 /// the hover wash and the stroke follow whatever corners it has.
@@ -17,18 +17,20 @@ import '../theme.dart';
 /// A style's [shape] is the raw path, as Material's `ButtonStyle.shape`:
 /// a [RawCornerBorder], or a bevelled or rounded rectangle border, is drawn
 /// as given, outside the look's limits. Otherwise a style's [corners] go over
-/// the part's own ([step] on every corner), held to
-/// [CyberdeckThemeData.shapeLimits] (a step per corner, none to extra large)
-/// and drawn in [theme]'s corner scale. Start and end mirror in RTL.
-RawCornerBorder deckBorder(
+/// the part's own ([step] on the corners [CyberdeckThemeData.cuts] names),
+/// held to [CyberdeckThemeData.shapeLimits] (a step per corner, none to extra
+/// large) and to the shape law (symmetric corners, [_symmetric]), and drawn
+/// in [theme]'s corner scale. Start and end mirror in RTL. Either way the
+/// edge is drawn in [CyberdeckThemeData.lineStyle].
+RawCornerBorder cyberdeckBorder(
   CyberdeckThemeData theme,
   RawCorner step, {
   RawCorners? corners,
   OutlinedBorder? shape,
-}) => deckCut(theme, step, corners: corners, shape: shape).border;
+}) => cyberdeckCut(theme, step, corners: corners, shape: shape).border;
 
 /// The face a part paints, alongside the default cut that sizes its pips.
-({RawCornerBorder border, double defaultCut}) deckCut(
+({RawCornerBorder border, double defaultCut}) cyberdeckCut(
   CyberdeckThemeData theme,
   RawCorner step, {
   RawCorners? corners,
@@ -39,11 +41,19 @@ RawCornerBorder deckBorder(
   final scale = theme.shapeScheme.corners;
   final defaultCut = cut ?? scale.radius(step);
   final given = _asGiven(shape);
-  if (given != null) return (border: given, defaultCut: defaultCut);
-  final held = CyberdeckThemeData.shapeLimits.clampCorners(
+  if (given != null) {
+    return (
+      border: _LinedBorder.of(given, theme.lineStyle),
+      defaultCut: defaultCut,
+    );
+  }
+  final held = _symmetric(
+    CyberdeckThemeData.shapeLimits.clampCorners(
+      corners,
+      base: own ?? _patterned(theme.cuts, step),
+      look: 'Cyberdeck',
+    ),
     corners,
-    base: own ?? RawCorners.all(step),
-    look: 'Cyberdeck',
   );
   final drawn = cut == null
       ? scale
@@ -55,7 +65,224 @@ RawCornerBorder deckBorder(
           RawCorner.extraLarge => scale.copyWith(extraLarge: cut),
           RawCorner.none || RawCorner.full => scale,
         };
-  return (border: drawn.borderOf(held), defaultCut: defaultCut);
+  return (
+    border: _LinedBorder.of(drawn.borderOf(held), theme.lineStyle),
+    defaultCut: defaultCut,
+  );
+}
+
+// [step] on the corners [cuts] names, the others square.
+RawCorners _patterned(CyberdeckCuts cuts, RawCorner step) => switch (cuts) {
+  CyberdeckCuts.all => RawCorners.all(step),
+  CyberdeckCuts.top => RawCorners.only(topStart: step, topEnd: step),
+  CyberdeckCuts.bottom => RawCorners.only(bottomStart: step, bottomEnd: step),
+  CyberdeckCuts.diagonal => RawCorners.only(topStart: step, bottomEnd: step),
+};
+
+// The corners uneven ones have already been reported for, once each.
+final Set<RawCorners> _toldUneven = {};
+
+// The shape law on [held], the corners a part draws once [given] (a style's)
+// went over its own: symmetric across the part, top for bottom, or about the
+// middle, as they stand; else each corner given takes its mirror across the
+// part unless that mirror is given too; else the start side's corners win.
+RawCorners _symmetric(RawCorners held, RawCorners? given) {
+  RawCorner at(RawCorner? c) => c ?? RawCorner.none;
+  bool even(RawCorner ts, RawCorner te, RawCorner bs, RawCorner be) =>
+      (ts == te && bs == be) ||
+      (ts == bs && te == be) ||
+      (ts == be && te == bs);
+  var ts = at(held.topStart), te = at(held.topEnd);
+  var bs = at(held.bottomStart), be = at(held.bottomEnd);
+  if (given == null || given.isEmpty || even(ts, te, bs, be)) return held;
+  if (given.topStart != null && given.topEnd == null) te = ts;
+  if (given.topEnd != null && given.topStart == null) ts = te;
+  if (given.bottomStart != null && given.bottomEnd == null) be = bs;
+  if (given.bottomEnd != null && given.bottomStart == null) bs = be;
+  if (!even(ts, te, bs, be)) {
+    te = ts;
+    be = bs;
+  }
+  final out = RawCorners(
+    topStart: ts,
+    topEnd: te,
+    bottomStart: bs,
+    bottomEnd: be,
+  );
+  assert(() {
+    if (_toldUneven.add(given)) {
+      debugPrint(
+        'Cyberdeck draws a part\'s corners symmetric: $given came to $held, '
+        'drawn as $out (see CyberdeckThemeData, the shape law).',
+      );
+    }
+    return true;
+  }());
+  return out;
+}
+
+// A cut outline whose edge draws as [line]: dashed or doubled here, solid as
+// [RawCornerBorder] draws it. copyWith, scale and lerp keep the line, so a
+// part that sets its edge's ink (border.copyWith(side: ...)) keeps it too.
+//
+// RawCornerBorder's == takes any RawCornerBorder with the same fields as
+// equal, so a solid border would equal a dashed one and a change of line go
+// unpainted. The line is tagged on [maxRadius], which a corner that is not
+// full never reads (only a full corner's radius stops at it), so the two
+// differ from either side.
+class _LinedBorder extends RawCornerBorder {
+  const _LinedBorder._(
+    this.line, {
+    super.side,
+    super.style,
+    super.borderRadius,
+    super.full,
+    super.maxRadius,
+  });
+
+  factory _LinedBorder(
+    CyberdeckLineStyle line, {
+    BorderSide side = BorderSide.none,
+    RawCornerStyle style = RawCornerStyle.round,
+    BorderRadiusGeometry borderRadius = BorderRadius.zero,
+    bool full = false,
+    double? maxRadius,
+  }) => _LinedBorder._(
+    line,
+    side: side,
+    style: style,
+    borderRadius: borderRadius,
+    full: full,
+    maxRadius: full ? maxRadius : _tag(line),
+  );
+
+  // A line's tag, far past any radius drawn.
+  static double? _tag(CyberdeckLineStyle line) => switch (line) {
+    CyberdeckLineStyle.solid => null,
+    CyberdeckLineStyle.dashed => 1e9,
+    CyberdeckLineStyle.doubled => 2e9,
+  };
+
+  // [border] drawn in [line]: as it is when solid.
+  static RawCornerBorder of(RawCornerBorder border, CyberdeckLineStyle line) {
+    if (border is _LinedBorder && border.line == line) return border;
+    if (line == CyberdeckLineStyle.solid) {
+      if (border is! _LinedBorder) return border;
+      return RawCornerBorder(
+        side: border.side,
+        style: border.style,
+        borderRadius: border.borderRadius,
+        full: border.full,
+        maxRadius: border.full ? border.maxRadius : null,
+      );
+    }
+    return _LinedBorder(
+      line,
+      side: border.side,
+      style: border.style,
+      borderRadius: border.borderRadius,
+      full: border.full,
+      maxRadius: border.maxRadius,
+    );
+  }
+
+  final CyberdeckLineStyle line;
+
+  @override
+  RawCornerBorder copyWith({
+    BorderSide? side,
+    RawCornerStyle? style,
+    BorderRadiusGeometry? borderRadius,
+    bool? full,
+    double? maxRadius,
+  }) => _LinedBorder(
+    line,
+    side: side ?? this.side,
+    style: style ?? this.style,
+    borderRadius: borderRadius ?? this.borderRadius,
+    full: full ?? this.full,
+    maxRadius: maxRadius ?? this.maxRadius,
+  );
+
+  @override
+  RawCornerBorder scale(double t) => _LinedBorder(
+    line,
+    side: side.scale(t),
+    style: style,
+    borderRadius: borderRadius * t,
+    full: full,
+    maxRadius: maxRadius == null ? null : maxRadius! * t,
+  );
+
+  static CyberdeckLineStyle _lineOf(ShapeBorder? s) =>
+      s is _LinedBorder ? s.line : CyberdeckLineStyle.solid;
+
+  static ShapeBorder? _keep(ShapeBorder? s, CyberdeckLineStyle line) =>
+      s is RawCornerBorder ? of(s, line) : s;
+
+  @override
+  ShapeBorder? lerpFrom(ShapeBorder? a, double t) =>
+      _keep(super.lerpFrom(a, t), t < 0.5 ? _lineOf(a) : line);
+
+  @override
+  ShapeBorder? lerpTo(ShapeBorder? b, double t) =>
+      _keep(super.lerpTo(b, t), t < 0.5 ? line : _lineOf(b));
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    final w = side.width;
+    if (line == CyberdeckLineStyle.solid ||
+        side.style == BorderStyle.none ||
+        w <= 0) {
+      super.paint(canvas, rect, textDirection: textDirection);
+      return;
+    }
+    final paint = Paint()
+      ..color = side.color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w;
+    // The outline [d] in from [rect]'s edge, its corners concentric.
+    Path along(double d) =>
+        inset(EdgeInsets.all(d))
+            .getOuterPath(rect.deflate(d), textDirection: textDirection);
+    final centre = -side.strokeOffset / 2;
+    switch (line) {
+      case CyberdeckLineStyle.doubled:
+        canvas.drawPath(along(centre), paint);
+        if (rect.shortestSide >= 24) {
+          canvas.drawPath(along(centre + 2 * w), paint);
+        }
+      case CyberdeckLineStyle.dashed:
+        canvas.drawPath(_dashes(along(centre), 6 * w, 4 * w), paint);
+      case CyberdeckLineStyle.solid:
+        break;
+    }
+  }
+
+  // [source] in dashes of about [dash] with gaps of about [gap], stretched
+  // so a whole number of them goes round each closed outline.
+  static Path _dashes(Path source, double dash, double gap) {
+    final out = Path();
+    for (final metric in source.computeMetrics()) {
+      final n = math.max(1, (metric.length / (dash + gap)).round());
+      final period = metric.length / n;
+      final on = period * dash / (dash + gap);
+      for (var i = 0; i < n; i++) {
+        out.addPath(
+          metric.extractPath(i * period, i * period + on),
+          Offset.zero,
+        );
+      }
+    }
+    return out;
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is _LinedBorder && other.line == line && super == other;
+
+  @override
+  int get hashCode => Object.hash(super.hashCode, line);
 }
 
 // A style's shape as a corner border, as given; null for one the pips
@@ -73,7 +300,7 @@ RawCornerBorder? _asGiven(OutlinedBorder? shape) => switch (shape) {
 };
 
 /// Which corners carry a pip, start-relative.
-enum DeckCorner {
+enum CyberdeckCorner {
   /// The top corner at the reading start.
   topStart,
 
@@ -88,46 +315,49 @@ enum DeckCorner {
 }
 
 /// Every corner.
-const Set<DeckCorner> deckAllCorners = {
-  DeckCorner.topStart,
-  DeckCorner.topEnd,
-  DeckCorner.bottomEnd,
-  DeckCorner.bottomStart,
+const Set<CyberdeckCorner> cyberdeckAllCorners = {
+  CyberdeckCorner.topStart,
+  CyberdeckCorner.topEnd,
+  CyberdeckCorner.bottomEnd,
+  CyberdeckCorner.bottomStart,
 };
 
 /// The fixed triangles for a part and the offset of their exclusion contour.
 @immutable
-class DeckPipSpec {
+class CyberdeckPipSpec {
   /// Equal [legs] at [corners], anchored [gap] outside the bounds.
-  const DeckPipSpec({
+  const CyberdeckPipSpec({
     required this.legs,
     this.gap = const Offset(CyberdeckMetrics.pipGap, CyberdeckMetrics.pipGap),
     this.faceInset = const EdgeInsets.all(-1),
-    this.corners = deckAllCorners,
+    this.corners = cyberdeckAllCorners,
     this.clipToBox = false,
   });
 
   /// For a cut block, size every triangle from the part's default cut.
-  const DeckPipSpec.cut(
+  const CyberdeckPipSpec.cut(
     double defaultCut, {
-    Set<DeckCorner> corners = deckAllCorners,
+    Set<CyberdeckCorner> corners = cyberdeckAllCorners,
   }) : this(
          legs: (defaultCut < 4 ? 4 : defaultCut) + CyberdeckMetrics.pipReach,
          corners: corners,
        );
 
   /// Two marks for the checkbox, at the top start and bottom end.
-  static DeckPipSpec checkbox(double defaultCut) => DeckPipSpec.cut(
+  static CyberdeckPipSpec checkbox(double defaultCut) => CyberdeckPipSpec.cut(
     defaultCut,
-    corners: const {DeckCorner.topStart, DeckCorner.bottomEnd},
+    corners: const {CyberdeckCorner.topStart, CyberdeckCorner.bottomEnd},
   );
 
   /// Four marks at the box corners, with the diamond between them.
-  static const DeckPipSpec radio = DeckPipSpec(gap: Offset.zero, legs: 8);
+  static const CyberdeckPipSpec radio = CyberdeckPipSpec(
+    gap: Offset.zero,
+    legs: 8,
+  );
 
   /// Keeps the tab's original anchors in the narrow gutter along the strip.
   /// The vertical mask follows the face edge so the 1 px arm stays visible.
-  static const DeckPipSpec tab = DeckPipSpec(
+  static const CyberdeckPipSpec tab = CyberdeckPipSpec(
     gap: Offset(4, 1),
     legs: 9,
     faceInset: EdgeInsets.symmetric(horizontal: -2),
@@ -135,7 +365,7 @@ class DeckPipSpec {
 
   /// A row's marks stay within its bounds, including during focus motion,
   /// sized to crisp 3x14 px corner brackets legible at 1x.
-  static const DeckPipSpec row = DeckPipSpec(
+  static const CyberdeckPipSpec row = CyberdeckPipSpec(
     gap: Offset(-1, -1),
     legs: 14,
     faceInset: EdgeInsets.all(CyberdeckSpacing.tight),
@@ -152,16 +382,18 @@ class DeckPipSpec {
   final EdgeInsets faceInset;
 
   /// The corners that carry a mark.
-  final Set<DeckCorner> corners;
+  final Set<CyberdeckCorner> corners;
 
   /// Whether to confine the settling marks to the part's box.
   final bool clipToBox;
 
   /// The full triangle at [corner], before the face eats into it.
-  Path triangle(DeckCorner corner, Rect box, TextDirection direction) {
-    final top = corner == DeckCorner.topStart || corner == DeckCorner.topEnd;
+  Path triangle(CyberdeckCorner corner, Rect box, TextDirection direction) {
+    final top =
+        corner == CyberdeckCorner.topStart || corner == CyberdeckCorner.topEnd;
     final start =
-        corner == DeckCorner.topStart || corner == DeckCorner.bottomStart;
+        corner == CyberdeckCorner.topStart ||
+        corner == CyberdeckCorner.bottomStart;
     final left = start == (direction == TextDirection.ltr);
     final origin = Offset(
       left ? box.left - gap.dx : box.right + gap.dx,
@@ -206,7 +438,7 @@ class DeckPipSpec {
 
   @override
   bool operator ==(Object other) =>
-      other is DeckPipSpec &&
+      other is CyberdeckPipSpec &&
       other.gap == gap &&
       other.legs == legs &&
       other.faceInset == faceInset &&
@@ -225,8 +457,8 @@ class DeckPipSpec {
 }
 
 /// Picks the ink where a row's mark falls on its face, including a selection.
-Color deckFocusOnFace(CyberdeckColors colors, Color fill) {
-  final focus = deckFocusInk(colors);
+Color cyberdeckFocusOnFace(CyberdeckColors colors, Color fill) {
+  final focus = cyberdeckFocusInk(colors);
   if (fill.a == 0) return focus;
   final grounds = [
     Color.alphaBlend(fill, colors.ground),
@@ -243,26 +475,27 @@ Color deckFocusOnFace(CyberdeckColors colors, Color fill) {
 
 /// Whether the parts below stand on a block of the fill ink (a chosen row's
 /// action): a plain icon button there takes the ink on the fill.
-class DeckOnFill extends InheritedWidget {
+class CyberdeckOnFill extends InheritedWidget {
   /// [child] on the fill ink while [on].
-  const DeckOnFill({super.key, required this.on, required super.child});
+  const CyberdeckOnFill({super.key, required this.on, required super.child});
 
   /// Whether it stands on the fill ink.
   final bool on;
 
   /// Whether the parts at [context] stand on the fill ink.
   static bool of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<DeckOnFill>()?.on ?? false;
+      context.dependOnInheritedWidgetOfExactType<CyberdeckOnFill>()?.on ??
+      false;
 
   @override
-  bool updateShouldNotify(DeckOnFill oldWidget) => on != oldWidget.on;
+  bool updateShouldNotify(CyberdeckOnFill oldWidget) => on != oldWidget.on;
 }
 
 /// The pips round [child]: the cut corners filled solid in [color], a gap
 /// off the cut, closing in from 108% over 90 ms while [shown].
-class DeckPips extends StatefulWidget {
+class CyberdeckPips extends StatefulWidget {
   /// Pips round [child] while [shown].
-  const DeckPips({
+  const CyberdeckPips({
     super.key,
     required this.shown,
     required this.color,
@@ -285,16 +518,16 @@ class DeckPips extends StatefulWidget {
   final RawCornerBorder border;
 
   /// Where and how big.
-  final DeckPipSpec spec;
+  final CyberdeckPipSpec spec;
 
   /// The part.
   final Widget child;
 
   @override
-  State<DeckPips> createState() => _DeckPipsState();
+  State<CyberdeckPips> createState() => _DeckPipsState();
 }
 
-class _DeckPipsState extends State<DeckPips>
+class _DeckPipsState extends State<CyberdeckPips>
     with SingleTickerProviderStateMixin {
   late final AnimationController _t = AnimationController(
     vsync: this,
@@ -303,7 +536,7 @@ class _DeckPipsState extends State<DeckPips>
   );
 
   @override
-  void didUpdateWidget(DeckPips old) {
+  void didUpdateWidget(CyberdeckPips old) {
     super.didUpdateWidget(old);
     if (old.shown == widget.shown) return;
     if (CyberdeckMotion.of(context, CyberdeckMotion.pips) == Duration.zero) {
@@ -325,7 +558,9 @@ class _DeckPipsState extends State<DeckPips>
   // ink is the one controls' corners carry at rest.
   Color _ink(BuildContext context) {
     final colors = CyberdeckTheme.of(context).colors;
-    return widget.color == colors.focus ? deckFocusInk(colors) : widget.color;
+    return widget.color == colors.focus
+        ? cyberdeckFocusInk(colors)
+        : widget.color;
   }
 
   @override
@@ -356,7 +591,7 @@ class _PipPainter extends CustomPainter {
   final Color color;
   final Color? onFaceColor;
   final RawCornerBorder border;
-  final DeckPipSpec spec;
+  final CyberdeckPipSpec spec;
   final TextDirection direction;
 
   Size? _lastSize;
@@ -417,9 +652,9 @@ class _PipPainter extends CustomPainter {
 /// A flat cut block: [fill] inside [border], an [edge] line of [width]
 /// along its inside, both moving to new values in a short linear blend.
 /// [builder] draws what stands on it in the blended [foreground].
-class DeckFace extends ImplicitlyAnimatedWidget {
+class CyberdeckFace extends ImplicitlyAnimatedWidget {
   /// A block in [border].
-  const DeckFace({
+  const CyberdeckFace({
     super.key,
     required this.border,
     required this.fill,
@@ -450,10 +685,10 @@ class DeckFace extends ImplicitlyAnimatedWidget {
   final Widget Function(BuildContext context, Color foreground) builder;
 
   @override
-  AnimatedWidgetBaseState<DeckFace> createState() => _DeckFaceState();
+  AnimatedWidgetBaseState<CyberdeckFace> createState() => _DeckFaceState();
 }
 
-class _DeckFaceState extends AnimatedWidgetBaseState<DeckFace> {
+class _DeckFaceState extends AnimatedWidgetBaseState<CyberdeckFace> {
   ColorTween? _fill;
   ColorTween? _edge;
   ColorTween? _fg;
@@ -496,7 +731,7 @@ class _DeckFaceState extends AnimatedWidgetBaseState<DeckFace> {
           : endFg;
       fg = cyberdeckContrast(bestEndpoint, fill) >= 4.6
           ? bestEndpoint
-          : deckBestInk(fill, const [_white, _black]);
+          : cyberdeckBestInk(fill, const [_white, _black]);
     } else {
       fg = _fg!.evaluate(animation)!;
     }
@@ -515,9 +750,9 @@ class _DeckFaceState extends AnimatedWidgetBaseState<DeckFace> {
 }
 
 /// Hazard stripes: [color] bands 7 px wide at -45 degrees, 7 px apart.
-class DeckHazardPainter extends CustomPainter {
+class CyberdeckHazardPainter extends CustomPainter {
   /// Stripes in [color].
-  const DeckHazardPainter(this.color);
+  const CyberdeckHazardPainter(this.color);
 
   /// The bands' ink.
   final Color color;
@@ -547,21 +782,21 @@ class DeckHazardPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(DeckHazardPainter old) => old.color != color;
+  bool shouldRepaint(CyberdeckHazardPainter old) => old.color != color;
 }
 
 /// [a] mixed [t] of the way to [b].
-Color deckMix(Color a, Color b, double t) => Color.lerp(a, b, t)!;
+Color cyberdeckMix(Color a, Color b, double t) => Color.lerp(a, b, t)!;
 
 /// [base] with [layer] at [alpha] laid over it: the hover wash.
-Color deckOver(Color base, Color layer, double alpha) =>
+Color cyberdeckOver(Color base, Color layer, double alpha) =>
     Color.alphaBlend(layer.withValues(alpha: alpha), base);
 
 const Color _white = Color(0xFFFFFFFF);
 const Color _black = Color(0xFF000000);
 
 /// Picks the candidate ink with highest WCAG contrast against [background].
-Color deckBestInk(Color background, List<Color> candidates) {
+Color cyberdeckBestInk(Color background, List<Color> candidates) {
   var best = candidates.first;
   var bestRatio = cyberdeckContrast(best, background);
   for (var i = 1; i < candidates.length; i++) {
@@ -577,7 +812,7 @@ Color deckBestInk(Color background, List<Color> candidates) {
 
 /// A button's inks for a widget state set: its block's `fill`, its `edge` line
 /// of `width`, and the `foreground` of its words.
-typedef DeckButtonFace = ({
+typedef CyberdeckButtonFace = ({
   Color fill,
   Color edge,
   double width,
@@ -585,7 +820,7 @@ typedef DeckButtonFace = ({
 });
 
 /// The inks of a button of the given kind in [states].
-DeckButtonFace deckButtonFace(
+CyberdeckButtonFace cyberdeckButtonFace(
   CyberdeckThemeData theme,
   Set<WidgetState> states, {
   bool primary = false,
@@ -611,9 +846,9 @@ DeckButtonFace deckButtonFace(
     final on = destructive ? c.onDanger : c.onFill;
     final lightBase = base.computeLuminance() > 0.25;
     final fill = pressed
-        ? deckMix(base, _black, lightBase ? 0.10 : 0.18)
+        ? cyberdeckMix(base, _black, lightBase ? 0.10 : 0.18)
         : hovered
-        ? deckMix(base, _white, lightBase ? 0.10 : 0.08)
+        ? cyberdeckMix(base, _white, lightBase ? 0.10 : 0.08)
         : base;
     return (
       fill: fill,
@@ -638,7 +873,7 @@ DeckButtonFace deckButtonFace(
   }
   if (pressed) {
     final focus = destructive ? c.danger : c.focus;
-    final onPressed = deckBestInk(focus, [
+    final onPressed = cyberdeckBestInk(focus, [
       c.ground,
       _white,
       const Color(0xFF0B0912),
@@ -661,22 +896,22 @@ DeckButtonFace deckButtonFace(
 /// The contrasting partner ink for stepped plinths, corner locks and trace
 /// lines: each palette's `line` ink in both Night and Day (falling back to
 /// `focus` when `line` equals `fill`, as in Ice Night).
-Color deckRailColor(CyberdeckColors colors, {bool destructive = false}) {
+Color cyberdeckRailColor(CyberdeckColors colors, {bool destructive = false}) {
   if (destructive) return colors.danger;
   return colors.line == colors.fill ? colors.focus : colors.line;
 }
 
 /// The keyboard focus pips' ink: [CyberdeckColors.focus], unless that is the
-/// ink controls' cut corners carry at rest ([deckRailColor], the line ink by
+/// ink controls' cut corners carry at rest ([cyberdeckRailColor], the line ink by
 /// night) or near it, when the pips take the words' ink, or where that is
 /// near it too (Ice and Amber by night, their locks already white or bone)
 /// the line's ink for words ([CyberdeckColors.lineInk]): the first that
 /// stands apart from the rest ink and reads 3:1 on the ground. Focus never
 /// reads as a field, a checkbox or a switch at rest.
-Color deckFocusInk(CyberdeckColors colors) {
-  final rest = deckRailColor(colors);
+Color cyberdeckFocusInk(CyberdeckColors colors) {
+  final rest = cyberdeckRailColor(colors);
   for (final ink in [colors.focus, colors.ink, colors.lineInk]) {
-    if (deckInksApart(ink, rest) &&
+    if (cyberdeckInksApart(ink, rest) &&
         cyberdeckContrast(ink, colors.ground) >= 3) {
       return ink;
     }
@@ -686,7 +921,7 @@ Color deckFocusInk(CyberdeckColors colors) {
 
 /// Whether two inks read as different at a glance: at least 100 apart in
 /// RGB (0 to 255 a channel), so white and bone, or navy and teal, do not.
-bool deckInksApart(Color a, Color b) {
+bool cyberdeckInksApart(Color a, Color b) {
   final dr = (a.r - b.r) * 255;
   final dg = (a.g - b.g) * 255;
   final db = (a.b - b.b) * 255;
@@ -710,9 +945,9 @@ void drawDeckDiamond(Canvas canvas, Offset center, double radius, Paint paint) {
 /// Armored HUD corner-lock brackets hugging the inside of a resolved
 /// [RawCornerBorder], following any symmetric or per-corner `RawCorners`
 /// override and mirroring cleanly in RTL.
-class DeckCornerClampsPainter extends CustomPainter {
+class CyberdeckCornerClampsPainter extends CustomPainter {
   /// Clamps in [color] around [border].
-  const DeckCornerClampsPainter({
+  const CyberdeckCornerClampsPainter({
     required this.border,
     required this.color,
     required this.direction,
@@ -833,7 +1068,7 @@ class DeckCornerClampsPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(DeckCornerClampsPainter old) =>
+  bool shouldRepaint(CyberdeckCornerClampsPainter old) =>
       old.border != border ||
       old.color != color ||
       old.direction != direction ||
@@ -847,9 +1082,9 @@ class DeckCornerClampsPainter extends CustomPainter {
 
 /// A dashed chamfered schematic outline for offline / disabled controls:
 /// zero ornament behind words.
-class DeckDashedBevelPainter extends CustomPainter {
+class CyberdeckDashedBevelPainter extends CustomPainter {
   /// Dashed border along [border] in [color].
-  const DeckDashedBevelPainter({
+  const CyberdeckDashedBevelPainter({
     required this.border,
     required this.color,
     required this.direction,
@@ -900,7 +1135,7 @@ class DeckDashedBevelPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(DeckDashedBevelPainter old) =>
+  bool shouldRepaint(CyberdeckDashedBevelPainter old) =>
       old.border != border ||
       old.color != color ||
       old.direction != direction ||
@@ -911,9 +1146,9 @@ class DeckDashedBevelPainter extends CustomPainter {
 
 /// Symmetric inward triangular cartridge notches on the start and end edges
 /// of a flat cyber block (buttons, selected rows).
-class DeckSideNotchesPainter extends CustomPainter {
+class CyberdeckSideNotchesPainter extends CustomPainter {
   /// Two symmetric inward triangles in [color].
-  const DeckSideNotchesPainter({
+  const CyberdeckSideNotchesPainter({
     required this.color,
     this.depth = 3.5,
     this.height = 8.0,
@@ -959,7 +1194,7 @@ class DeckSideNotchesPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(DeckSideNotchesPainter old) =>
+  bool shouldRepaint(CyberdeckSideNotchesPainter old) =>
       old.color != color ||
       old.depth != depth ||
       old.height != height ||
@@ -968,9 +1203,9 @@ class DeckSideNotchesPainter extends CustomPainter {
 
 /// A flat stepped mechanical chassis rail centered strictly within the bottom
 /// flat span of a control, clear of all four corner focus pips.
-class DeckSteppedRailPainter extends CustomPainter {
+class CyberdeckSteppedRailPainter extends CustomPainter {
   /// A flat stepped rail in [color].
-  const DeckSteppedRailPainter({
+  const CyberdeckSteppedRailPainter({
     required this.color,
     required this.inset,
     this.gap = 1.5,
@@ -1010,7 +1245,7 @@ class DeckSteppedRailPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(DeckSteppedRailPainter old) =>
+  bool shouldRepaint(CyberdeckSteppedRailPainter old) =>
       old.color != color ||
       old.inset != inset ||
       old.gap != gap ||
@@ -1019,9 +1254,9 @@ class DeckSteppedRailPainter extends CustomPainter {
 
 /// A calibrated horizontal HUD rule: main bar + symmetric double-beveled datum
 /// block + micro ruler ticks + upright telemetry tail blocks + diamond end node.
-class DeckRuleTrackPainter extends CustomPainter {
+class CyberdeckRuleTrackPainter extends CustomPainter {
   /// A calibrated rule track in [color] with secondary ticks in [subColor].
-  const DeckRuleTrackPainter({
+  const CyberdeckRuleTrackPainter({
     required this.color,
     required this.subColor,
     required this.direction,
@@ -1139,7 +1374,7 @@ class DeckRuleTrackPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(DeckRuleTrackPainter old) =>
+  bool shouldRepaint(CyberdeckRuleTrackPainter old) =>
       old.color != color ||
       old.subColor != subColor ||
       old.direction != direction ||
@@ -1158,7 +1393,7 @@ class DeckRuleTrackPainter extends CustomPainter {
 ///   low enough that a line beside a figure never reads as one of its strokes.
 /// - Day: pure white (`raised`) drafting lines over warm paper (min text
 ///   contrast >= 5.7:1, higher than plain ground).
-Color deckGridLineColor(CyberdeckColors colors) =>
+Color cyberdeckGridLineColor(CyberdeckColors colors) =>
     colors.brightness == Brightness.dark
     // A line beside a figure on the open ground never reads as one of its
     // strokes (a 3 as a ]).
@@ -1167,7 +1402,7 @@ Color deckGridLineColor(CyberdeckColors colors) =>
 
 /// Quieter half-strength orthogonal grid line ink for [CyberdeckGrid.faint]:
 /// even closer to `ground` so text contrast stays strictly above 5.2:1.
-Color deckGridLineColorFaint(CyberdeckColors colors) =>
+Color cyberdeckGridLineColorFaint(CyberdeckColors colors) =>
     colors.brightness == Brightness.dark
     ? Color.alphaBlend(colors.rule.withValues(alpha: 0.22), colors.ground)
     : Color.alphaBlend(colors.raised.withValues(alpha: 0.55), colors.ground);
@@ -1177,7 +1412,7 @@ Color deckGridLineColorFaint(CyberdeckColors colors) =>
 ///   line as the line is above the ground, so an arm beside a figure never
 ///   reads as one of its strokes (min text contrast >= 4.52:1).
 /// - Day: `rule` blended at 24% over `ground` (min text contrast >= 4.58:1).
-Color deckGridNodeColor(CyberdeckColors colors) =>
+Color cyberdeckGridNodeColor(CyberdeckColors colors) =>
     colors.brightness == Brightness.dark
     ? Color.alphaBlend(colors.rule.withValues(alpha: 0.72), colors.ground)
     : Color.alphaBlend(colors.rule.withValues(alpha: 0.24), colors.ground);
@@ -1186,7 +1421,10 @@ Color deckGridNodeColor(CyberdeckColors colors) =>
 /// inside a [CyberdeckScreen], activating the vertical bus spine only when at
 /// least two nodes are mounted so 0-node and single-node screens never paint
 /// an orphan bus line.
-class DeckBusRegistry extends ChangeNotifier {
+class CyberdeckBusRegistry extends ChangeNotifier {
+  /// An empty registry: no node plugs into the bus yet.
+  CyberdeckBusRegistry();
+
   final Set<Object> _tokens = {};
   bool _disposed = false;
   bool _scheduled = false;
@@ -1228,10 +1466,10 @@ class DeckBusRegistry extends ChangeNotifier {
 /// Inherited screen-level bus geometry provided by [CyberdeckScreen] so
 /// section headers, hero cards and data frames plug straight into the
 /// start-edge vertical bus line without hard-coding page margins.
-class DeckScreenBusScope extends InheritedWidget {
+class CyberdeckScreenBusScope extends InheritedWidget {
   /// Exposes [busOffset] (distance from padded content start back to the
   /// vertical HUD bus spine) and [registry] to descendants.
-  const DeckScreenBusScope({
+  const CyberdeckScreenBusScope({
     super.key,
     required this.busOffset,
     required this.busColor,
@@ -1253,7 +1491,7 @@ class DeckScreenBusScope extends InheritedWidget {
   final Color nodeColor;
 
   /// Screen-owned registry tracking mounted bus nodes.
-  final DeckBusRegistry registry;
+  final CyberdeckBusRegistry registry;
 
   /// Whether descendants may tap into the start-edge bus.
   final bool enabled;
@@ -1267,11 +1505,11 @@ class DeckScreenBusScope extends InheritedWidget {
   final double? startMargin;
 
   /// Nearest bus scope, or null outside [CyberdeckScreen].
-  static DeckScreenBusScope? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<DeckScreenBusScope>();
+  static CyberdeckScreenBusScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<CyberdeckScreenBusScope>();
 
   @override
-  bool updateShouldNotify(DeckScreenBusScope old) =>
+  bool updateShouldNotify(CyberdeckScreenBusScope old) =>
       old.busOffset != busOffset ||
       old.busColor != busColor ||
       old.nodeColor != nodeColor ||
@@ -1282,11 +1520,11 @@ class DeckScreenBusScope extends InheritedWidget {
 }
 
 /// Registers a major block (section header, hero card, data frame) with the
-/// enclosing [CyberdeckScreen]'s [DeckBusRegistry] and paints its connecting
+/// enclosing [CyberdeckScreen]'s [CyberdeckBusRegistry] and paints its connecting
 /// trace + diamond junction onto the vertical start-edge bus spine.
-class DeckBusNode extends StatefulWidget {
+class CyberdeckBusNode extends StatefulWidget {
   /// Connects [child] to the enclosing screen's vertical bus at height [tapY].
-  const DeckBusNode({
+  const CyberdeckBusNode({
     super.key,
     required this.tapY,
     required this.traceColor,
@@ -1311,16 +1549,16 @@ class DeckBusNode extends StatefulWidget {
   final Widget child;
 
   @override
-  State<DeckBusNode> createState() => _DeckBusNodeState();
+  State<CyberdeckBusNode> createState() => _DeckBusNodeState();
 }
 
-class _DeckBusNodeState extends State<DeckBusNode> {
-  DeckBusRegistry? _registry;
+class _DeckBusNodeState extends State<CyberdeckBusNode> {
+  CyberdeckBusRegistry? _registry;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final scope = DeckScreenBusScope.maybeOf(context);
+    final scope = CyberdeckScreenBusScope.maybeOf(context);
     final next = scope != null && scope.enabled ? scope.registry : null;
     if (_registry != next) {
       _registry?.detach(this);
@@ -1338,7 +1576,7 @@ class _DeckBusNodeState extends State<DeckBusNode> {
 
   @override
   Widget build(BuildContext context) {
-    final scope = DeckScreenBusScope.maybeOf(context);
+    final scope = CyberdeckScreenBusScope.maybeOf(context);
     if (scope == null || !scope.enabled || scope.busOffset <= 0) {
       return widget.child;
     }
@@ -1515,7 +1753,7 @@ class _RenderDeckBusTap extends RenderProxyBox {
       context.canvas
         ..save()
         ..translate(offset.dx, offset.dy);
-      DeckBusTapPainter(
+      CyberdeckBusTapPainter(
         busOffset: _busOffset,
         tapY: _tapY,
         traceColor: _traceColor,
@@ -1533,9 +1771,9 @@ class _RenderDeckBusTap extends RenderProxyBox {
 /// Paints a crisp horizontal connecting trace + solid diamond junction node
 /// plugging a major block (section header, hero card, data frame) into the
 /// vertical start-edge HUD bus line.
-class DeckBusTapPainter extends CustomPainter {
+class CyberdeckBusTapPainter extends CustomPainter {
   /// Connects from the part's start edge back by [busOffset] at height [tapY].
-  const DeckBusTapPainter({
+  const CyberdeckBusTapPainter({
     required this.busOffset,
     required this.tapY,
     required this.traceColor,
@@ -1592,7 +1830,7 @@ class DeckBusTapPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(DeckBusTapPainter old) =>
+  bool shouldRepaint(CyberdeckBusTapPainter old) =>
       old.busOffset != busOffset ||
       old.tapY != tapY ||
       old.traceColor != traceColor ||
@@ -1605,9 +1843,9 @@ class DeckBusTapPainter extends CustomPainter {
 /// Architectural top trim rail for HUD mastheads (AppBar & Sidebar):
 /// full-width rule anchored by a symmetric double-beveled accent crown and
 /// matching double-beveled partner bar.
-class DeckTopTrimPainter extends CustomPainter {
+class CyberdeckTopTrimPainter extends CustomPainter {
   /// Top trim rail in [accentColor] + [partnerColor] over [ruleColor].
-  const DeckTopTrimPainter({
+  const CyberdeckTopTrimPainter({
     required this.accentColor,
     required this.partnerColor,
     required this.ruleColor,
@@ -1679,7 +1917,7 @@ class DeckTopTrimPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(DeckTopTrimPainter old) =>
+  bool shouldRepaint(CyberdeckTopTrimPainter old) =>
       old.accentColor != accentColor ||
       old.partnerColor != partnerColor ||
       old.ruleColor != ruleColor ||
@@ -1694,9 +1932,9 @@ class DeckTopTrimPainter extends CustomPainter {
 /// - In open desktop bays beyond [contentSpan] (zero text): higher-contrast
 ///   diagnostic grid, vertical bay boundary rail, graduated outer calibration
 ///   ruler scale, and corner reticle markers.
-class DeckHudGridPainter extends CustomPainter {
+class CyberdeckHudGridPainter extends CustomPainter {
   /// HUD coordinate field over [size].
-  const DeckHudGridPainter({
+  const CyberdeckHudGridPainter({
     required this.gridColor,
     required this.nodeColor,
     required this.openBayRuleColor,
@@ -1880,7 +2118,7 @@ class DeckHudGridPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(DeckHudGridPainter old) =>
+  bool shouldRepaint(CyberdeckHudGridPainter old) =>
       old.gridColor != gridColor ||
       old.nodeColor != nodeColor ||
       old.openBayRuleColor != openBayRuleColor ||
@@ -1894,11 +2132,11 @@ class DeckHudGridPainter extends CustomPainter {
       old.showRuler != showRuler;
 }
 
-/// Caches [DeckHudGridPainter] into a [ui.Picture] per `(size, configuration)`
+/// Caches [CyberdeckHudGridPainter] into a [ui.Picture] per `(size, configuration)`
 /// inside a [RepaintBoundary] so scrolling repaints zero grid geometry.
-class DeckCachedHudGrid extends StatefulWidget {
+class CyberdeckCachedHudGrid extends StatefulWidget {
   /// A cached HUD grid layer.
-  const DeckCachedHudGrid({
+  const CyberdeckCachedHudGrid({
     super.key,
     required this.gridColor,
     required this.nodeColor,
@@ -1962,10 +2200,10 @@ class DeckCachedHudGrid extends StatefulWidget {
   }
 
   @override
-  State<DeckCachedHudGrid> createState() => _DeckCachedHudGridState();
+  State<CyberdeckCachedHudGrid> createState() => _DeckCachedHudGridState();
 }
 
-class _DeckCachedHudGridState extends State<DeckCachedHudGrid> {
+class _DeckCachedHudGridState extends State<CyberdeckCachedHudGrid> {
   ui.Picture? _picture;
   Size? _cachedSize;
 
@@ -1976,7 +2214,7 @@ class _DeckCachedHudGridState extends State<DeckCachedHudGrid> {
   }
 
   @override
-  void didUpdateWidget(DeckCachedHudGrid old) {
+  void didUpdateWidget(CyberdeckCachedHudGrid old) {
     super.didUpdateWidget(old);
     if (old.gridColor != widget.gridColor ||
         old.nodeColor != widget.nodeColor ||
@@ -2004,7 +2242,7 @@ class _DeckCachedHudGridState extends State<DeckCachedHudGrid> {
     _invalidate();
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder, Offset.zero & size);
-    DeckHudGridPainter(
+    CyberdeckHudGridPainter(
       gridColor: widget.gridColor,
       nodeColor: widget.nodeColor,
       openBayRuleColor: widget.openBayRuleColor,
@@ -2019,7 +2257,7 @@ class _DeckCachedHudGridState extends State<DeckCachedHudGrid> {
     ).paint(canvas, size);
     _picture = recorder.endRecording();
     _cachedSize = size;
-    DeckCachedHudGrid.recordCount++;
+    CyberdeckCachedHudGrid.recordCount++;
     return _picture!;
   }
 
@@ -2076,7 +2314,7 @@ class _PictureReplayPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
-    DeckCachedHudGrid.paintCount++;
+    CyberdeckCachedHudGrid.paintCount++;
     canvas.drawPicture(pictureFor(size));
   }
 
@@ -2102,9 +2340,9 @@ class _PictureReplayPainter extends CustomPainter {
 /// (the cards' and data frames' own corner locks) is shown. The vertical bus
 /// line paints only when [showBusOverride] is true or [registry] reports active
 /// bus nodes, preventing stray lines on plain screens.
-class DeckViewportFramePainter extends CustomPainter {
+class CyberdeckViewportFramePainter extends CustomPainter {
   /// Viewport frame in [bracketColor] and [busColor] with hairline [ruleColor].
-  DeckViewportFramePainter({
+  CyberdeckViewportFramePainter({
     required this.bracketColor,
     required this.busColor,
     required this.ruleColor,
@@ -2142,11 +2380,11 @@ class DeckViewportFramePainter extends CustomPainter {
   /// Whether to paint the 4 outer viewport corner brackets (tablet/desktop).
   final bool showBrackets;
 
-  /// Explicit bus override; null automatically tracks [DeckBusRegistry.hasNodes].
+  /// Explicit bus override; null automatically tracks [CyberdeckBusRegistry.hasNodes].
   final bool? showBusOverride;
 
   /// Registry tracking mounted bus-tapping headers/frames.
-  final DeckBusRegistry registry;
+  final CyberdeckBusRegistry registry;
 
   /// Whether to paint micro ruler ticks along the start bus spine.
   final bool showTicks;
@@ -2261,7 +2499,7 @@ class DeckViewportFramePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(DeckViewportFramePainter old) =>
+  bool shouldRepaint(CyberdeckViewportFramePainter old) =>
       old.bracketColor != bracketColor ||
       old.busColor != busColor ||
       old.ruleColor != ruleColor ||

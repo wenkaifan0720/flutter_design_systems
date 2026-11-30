@@ -203,6 +203,71 @@ class CyberdeckPage<T> extends Page<T> {
   Route<T> createRoute(BuildContext context) => _CyberdeckPageRoute<T>(this);
 }
 
+/// A page pushed with Cyberdeck's change ([CyberdeckPageTransitionsBuilder];
+/// on iOS a swipe from the leading edge takes it back), as
+/// `CupertinoPageRoute` pushes Cupertino's: what `CyberdeckApp` pushes for
+/// [WidgetsApp.home] and every page pushed by name, and what an app pushes
+/// itself with [Navigator.push].
+///
+/// ```dart
+/// Navigator.of(context).push(CyberdeckPageRoute<void>(builder: (context) => const Text('detail')))
+/// ```
+class CyberdeckPageRoute<T> extends PageRoute<T> {
+  /// A route whose page [builder] builds.
+  CyberdeckPageRoute({
+    required this.builder,
+    super.settings,
+    super.fullscreenDialog,
+    this.maintainState = true,
+  });
+
+  /// Builds the page.
+  final WidgetBuilder builder;
+
+  @override
+  final bool maintainState;
+
+  PageTransitionsBuilder get _builder =>
+      cyberdeckPageTransitions[defaultTargetPlatform] ??
+      const CyberdeckPageTransitionsBuilder();
+
+  @override
+  Color? get barrierColor => null;
+
+  @override
+  String? get barrierLabel => null;
+
+  @override
+  Duration get transitionDuration => _builder.transitionDuration;
+
+  @override
+  Duration get reverseTransitionDuration => _builder.reverseTransitionDuration;
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => builder(context);
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => _builder.buildTransitions<T>(
+    this,
+    context,
+    animation,
+    secondaryAnimation,
+    child,
+  );
+
+  @override
+  String get debugLabel => '${super.debugLabel}(${settings.name})';
+}
+
 class _CyberdeckPageRoute<T> extends PageRoute<T> {
   _CyberdeckPageRoute(CyberdeckPage<T> page)
     : super(settings: page, fullscreenDialog: page.fullscreenDialog);

@@ -10,8 +10,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/cut.dart';
-import 'internal/label.dart';
+import 'cut.dart';
+import 'frame.dart';
+import 'label.dart';
 import 'theme.dart';
 
 /// The hazard stripes' inks on [colors]: the fill ink's stripes, over whichever
@@ -53,7 +54,7 @@ class CyberdeckHazard extends StatelessWidget {
       child: ColoredBox(
         color: inks.under,
         child: CustomPaint(
-          painter: DeckHazardPainter(inks.stripe),
+          painter: CyberdeckHazardPainter(inks.stripe),
           size: Size.infinite,
         ),
       ),
@@ -107,7 +108,7 @@ class CyberdeckCard extends StatelessWidget {
     final fx = theme.effects;
     final layered = RawStyleOf([style, theme.cardStyle], states);
     final dir = Directionality.of(context);
-    final (:border, :defaultCut) = deckCut(
+    final (:border, :defaultCut) = cyberdeckCut(
       theme,
       RawCorner.large,
       corners: layered.corners,
@@ -117,13 +118,13 @@ class CyberdeckCard extends StatelessWidget {
     final pressed = states.contains(WidgetState.pressed);
     final base = layered.fill ?? c.surface;
     final fill = pressed
-        ? deckOver(base, c.ink, 0.12)
+        ? cyberdeckOver(base, c.ink, 0.12)
         : hovered
-        ? deckOver(base, c.ink, 0.05)
+        ? cyberdeckOver(base, c.ink, 0.05)
         : base;
     final edge =
         layered.edge ?? (hero ? c.fillEdge : c.edge.withValues(alpha: 0.7));
-    final clampInk = hero ? c.fillEdge : deckRailColor(c);
+    final clampInk = hero ? c.fillEdge : cyberdeckRailColor(c);
     final cut = border.borderRadius.resolve(dir).topRight.x;
     final showHazard = hero && fx.hazardStripes;
     final pad =
@@ -134,7 +135,7 @@ class CyberdeckCard extends StatelessWidget {
           CyberdeckSpacing.regular,
           CyberdeckSpacing.regular,
         );
-    final body = DeckFace(
+    final body = CyberdeckFace(
       border: border,
       fill: fill,
       edge: edge,
@@ -143,7 +144,7 @@ class CyberdeckCard extends StatelessWidget {
       duration: CyberdeckMotion.of(context, CyberdeckMotion.state),
       builder: (context, _) => CustomPaint(
         foregroundPainter: fx.frameBrackets
-            ? DeckCornerClampsPainter(
+            ? CyberdeckCornerClampsPainter(
                 border: border,
                 color: clampInk,
                 direction: dir,
@@ -183,15 +184,15 @@ class CyberdeckCard extends StatelessWidget {
         ),
       ),
     );
-    final pips = DeckPips(
+    final pips = CyberdeckPips(
       shown: states.contains(WidgetState.focused),
       color: c.focus,
       border: border,
-      spec: DeckPipSpec.cut(defaultCut),
+      spec: CyberdeckPipSpec.cut(defaultCut),
       child: body,
     );
     if (!hero) return pips;
-    return DeckBusNode(
+    return CyberdeckBusNode(
       tapY: 26,
       traceColor: c.fillEdge,
       strokeWidth: 2,
@@ -263,7 +264,7 @@ class CyberdeckSectionHeader extends StatelessWidget {
     final tab = layered.fill ?? c.fill;
     final rule = layered.fill ?? (night ? c.fill : c.fillEdge);
     final words = layered.foreground ?? c.onFill;
-    final textStyle = deckLabelStyle(
+    final textStyle = cyberdeckLabelStyle(
       context,
       theme.textTheme.label.copyWith(
         fontSize: 15,
@@ -279,7 +280,7 @@ class CyberdeckSectionHeader extends StatelessWidget {
     const ruleWidth = 3.0;
     const tickBand = 4.0;
     final borderWidth = theme.stroke * 1.5;
-    // Align the bar's bottom border with the top of DeckRuleTrackPainter's
+    // Align the bar's bottom border with the top of CyberdeckRuleTrackPainter's
     // 3 px rule (drawn at y = size.height - ruleWidth - tickBand) so the
     // square foot welds seamlessly into the rule with zero seam or overhang.
     final barBottomInset =
@@ -295,20 +296,20 @@ class CyberdeckSectionHeader extends StatelessWidget {
         top: CyberdeckSpacing.large,
         bottom: CyberdeckSpacing.medium,
       ),
-      child: DeckBusNode(
+      child: CyberdeckBusNode(
         tapY: 20,
         traceColor: rule,
         strokeWidth: 2.5,
         nodeRadius: 4.2,
         child: CustomPaint(
-          foregroundPainter: DeckRuleTrackPainter(
+          foregroundPainter: CyberdeckRuleTrackPainter(
             color: rule,
             subColor: c.edge.withValues(alpha: 0.65),
             direction: dir,
             ruleWidth: ruleWidth,
             showTicks: fx.rulerTicks,
             endDiamond: fx.rulerTicks,
-            tailBlockColor: deckRailColor(c),
+            tailBlockColor: cyberdeckRailColor(c),
             tailBlockCount: trailing == null && fx.rulerTicks ? 3 : 0,
           ),
           child: Padding(
@@ -381,7 +382,7 @@ class CyberdeckSectionHeader extends StatelessWidget {
                                         Flexible(
                                           child: DefaultTextStyle(
                                             style: textStyle,
-                                            child: deckCaps(
+                                            child: cyberdeckCaps(
                                               context,
                                               Text(title),
                                             ),
@@ -441,20 +442,6 @@ class _SelectedRowScope extends InheritedWidget {
   bool updateShouldNotify(_SelectedRowScope old) => old.selected != selected;
 }
 
-class _DataFrameScope extends InheritedWidget {
-  const _DataFrameScope({required this.trailingWidth, required super.child});
-
-  final double? trailingWidth;
-
-  static double? trailingWidthOf(BuildContext context) => context
-      .dependOnInheritedWidgetOfExactType<_DataFrameScope>()
-      ?.trailingWidth;
-
-  @override
-  bool updateShouldNotify(_DataFrameScope old) =>
-      old.trailingWidth != trailingWidth;
-}
-
 /// Column header bar for a ruled data manifest inside [CyberdeckDataFrame]:
 /// aligns with [CyberdeckListTile]'s optional `index` column and `trailing`
 /// status column on both compact phone and desktop widths.
@@ -495,11 +482,11 @@ class CyberdeckListHeader extends StatelessWidget {
     // Each column rule stands the least gap off the title column on a phone,
     // where the title needs every grid step, and colGap off it on a desk.
     final ruleGap = compact ? CyberdeckSpacing.tight : colGap;
-    final rawTrailingW = _DataFrameScope.trailingWidthOf(context);
+    final rawTrailingW = CyberdeckDataFrameScope.trailingWidthOf(context);
     final trailingW = rawTrailingW == null
         ? null
         : rawTrailingW * math.max(1.0, textScale);
-    final cap = deckLabelStyle(
+    final cap = cyberdeckLabelStyle(
       context,
       theme.textTheme.caption.copyWith(color: c.inkMuted),
     );
@@ -521,7 +508,7 @@ class CyberdeckListHeader extends StatelessWidget {
                   constraints: BoxConstraints(minWidth: indexW),
                   child: DefaultTextStyle(
                     style: cap,
-                    child: deckCaps(context, Text(indexLabel!)),
+                    child: cyberdeckCaps(context, Text(indexLabel!)),
                   ),
                 ),
                 Container(
@@ -533,14 +520,14 @@ class CyberdeckListHeader extends StatelessWidget {
               ExcludeSemantics(
                 child: CustomPaint(
                   size: const Size.square(5),
-                  painter: _SolidDiamondPainter(deckRailColor(c)),
+                  painter: _SolidDiamondPainter(cyberdeckRailColor(c)),
                 ),
               ),
               const SizedBox(width: CyberdeckSpacing.small),
               Expanded(
                 child: DefaultTextStyle(
                   style: cap,
-                  child: deckCaps(context, Text(titleLabel)),
+                  child: cyberdeckCaps(context, Text(titleLabel)),
                 ),
               ),
               if (trailingLabel != null && !stackTrailing) ...[
@@ -561,14 +548,14 @@ class CyberdeckListHeader extends StatelessWidget {
                       alignment: AlignmentDirectional.centerEnd,
                       child: DefaultTextStyle(
                         style: cap,
-                        child: deckCaps(context, Text(trailingLabel!)),
+                        child: cyberdeckCaps(context, Text(trailingLabel!)),
                       ),
                     ),
                   )
                 else
                   DefaultTextStyle(
                     style: cap,
-                    child: deckCaps(context, Text(trailingLabel!)),
+                    child: cyberdeckCaps(context, Text(trailingLabel!)),
                   ),
               ],
             ],
@@ -594,6 +581,13 @@ class CyberdeckListHeader extends StatelessWidget {
 ///
 /// Pass [trailingWidth] when rows share a trailing column so header and row
 /// column dividers align along one continuous vertical rule.
+///
+/// The frame has no padding of its own: its rows carry its inset, their words
+/// and controls 16 in from both sides, clear of the corner clamps. These are
+/// [CyberdeckListTile], [CyberdeckListHeader], `CyberdeckSwitchListTile`,
+/// `CyberdeckCheckboxListTile` and `CyberdeckRadioGroup`'s rows. Anything
+/// else, such as a field or a paragraph, goes in a [CyberdeckCard], which pads
+/// what it holds.
 ///
 /// ```dart
 /// CyberdeckDataFrame(header: const CyberdeckListHeader(indexLabel: 'No.', titleLabel: 'Title'), children: rows)
@@ -626,23 +620,23 @@ class CyberdeckDataFrame extends StatelessWidget {
     final c = theme.colors;
     final dir = Directionality.of(context);
     final layered = RawStyleOf([style, theme.cardStyle], const {});
-    final border = deckCut(
+    final border = cyberdeckCut(
       theme,
       RawCorner.medium,
       corners: layered.corners,
       shape: layered.shape,
     ).border;
-    final clampInk = deckRailColor(c);
-    return DeckBusNode(
+    final clampInk = cyberdeckRailColor(c);
+    return CyberdeckBusNode(
       tapY: 20,
       traceColor: c.fillEdge,
       strokeWidth: 2,
       nodeRadius: 3.6,
-      child: _DataFrameScope(
+      child: CyberdeckDataFrameScope(
         trailingWidth: trailingWidth,
         child: CustomPaint(
           foregroundPainter: theme.effects.frameBrackets
-              ? DeckCornerClampsPainter(
+              ? CyberdeckCornerClampsPainter(
                   border: border,
                   color: clampInk,
                   direction: dir,
@@ -794,7 +788,7 @@ class CyberdeckListTile extends StatelessWidget {
     final muted = on ? c.onFill.withValues(alpha: 0.92) : c.inkMuted;
     final colDivider = on ? c.onFill.withValues(alpha: 0.35) : c.rule;
     final direction = Directionality.of(context);
-    final border = deckCut(
+    final border = cyberdeckCut(
       theme,
       on ? RawCorner.small : RawCorner.none,
       cut: on ? 8 : null,
@@ -809,7 +803,7 @@ class CyberdeckListTile extends StatelessWidget {
         trailing != null &&
         screenW < CyberdeckMetrics.tabletWidth &&
         textScale >= 1.5;
-    final rawTrailingW = _DataFrameScope.trailingWidthOf(context);
+    final rawTrailingW = CyberdeckDataFrameScope.trailingWidthOf(context);
     final trailingW = rawTrailingW == null
         ? null
         : rawTrailingW * math.max(1.0, textScale);
@@ -957,7 +951,7 @@ class CyberdeckListTile extends StatelessWidget {
                 padding: EdgeInsetsDirectional.only(
                   end: math.max(0.0, innerHPad - CyberdeckSpacing.small),
                 ),
-                child: DeckOnFill(on: on, child: control),
+                child: CyberdeckOnFill(on: on, child: control),
               ),
             ],
           );
@@ -974,7 +968,7 @@ class CyberdeckListTile extends StatelessWidget {
       ),
       child: CustomPaint(
         foregroundPainter: on
-            ? DeckSideNotchesPainter(
+            ? CyberdeckSideNotchesPainter(
                 color: ink,
                 depth: compact ? 2.5 : 3.5,
                 height: 8,
@@ -988,12 +982,12 @@ class CyberdeckListTile extends StatelessWidget {
       padding: on
           ? const EdgeInsets.all(CyberdeckSpacing.tight)
           : EdgeInsets.zero,
-      child: DeckPips(
+      child: CyberdeckPips(
         shown: states.contains(WidgetState.focused),
         color: c.focus,
         border: border,
-        spec: DeckPipSpec.row,
-        onFaceColor: deckFocusOnFace(c, fill),
+        spec: CyberdeckPipSpec.row,
+        onFaceColor: cyberdeckFocusOnFace(c, fill),
         child: ClipPath(
           clipper: ShapeBorderClipper(shape: border, textDirection: direction),
           child: row,
@@ -1149,7 +1143,7 @@ class CyberdeckTag extends StatelessWidget {
           };
       fill = filled ? c.fill : null;
     }
-    final border = deckBorder(theme, RawCorner.small);
+    final border = cyberdeckBorder(theme, RawCorner.small);
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: CyberdeckMetrics.tagHeight),
       child: DecoratedBox(
@@ -1175,7 +1169,7 @@ class CyberdeckTag extends StatelessWidget {
                 ),
                 const SizedBox(width: CyberdeckSpacing.tight),
               ],
-              DeckLabel(
+              CyberdeckLabel(
                 color: ink,
                 style: theme.textTheme.tag,
                 child: Text(label),

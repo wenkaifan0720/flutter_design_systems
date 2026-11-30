@@ -6,13 +6,13 @@
 // ignore_for_file: avoid_relative_lib_imports
 import 'dart:convert';
 
-import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:cyberdeck_ui/src/cyberdeck/internal/cut.dart';
+import 'package:cyberdeck_ui/cyberdeck_parts.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../example/lib/everyday_screens.dart';
+import 'palettes.dart';
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -190,7 +190,7 @@ void main() {
           of: find.text('Acid'),
           matching: find.byType(CyberdeckListTile),
         );
-        final expectedKeyline = CyberdeckColors.preset(
+        final expectedKeyline = cyberdeckPaletteColors(
           'acid',
           brightness,
         ).onFill;
@@ -214,7 +214,7 @@ void main() {
     'Cached HUD ground grid records once and repaints zero times on scroll',
     (tester) async {
       for (final size in const [Size(390, 844), Size(1440, 900)]) {
-        DeckCachedHudGrid.resetPaintMetrics();
+        CyberdeckCachedHudGrid.resetPaintMetrics();
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
         final settings = everydayScreens.firstWhere((s) => s.id == 'settings');
@@ -222,8 +222,8 @@ void main() {
           settings.app(Brightness.dark, TextDirection.ltr),
         );
         await tester.pumpAndSettle();
-        expect(DeckCachedHudGrid.recordCount, 1);
-        final paintsBeforeScroll = DeckCachedHudGrid.paintCount;
+        expect(CyberdeckCachedHudGrid.recordCount, 1);
+        final paintsBeforeScroll = CyberdeckCachedHudGrid.paintCount;
         final scroller = find.byType(SingleChildScrollView).first;
         await tester.drag(scroller, const Offset(0, -280));
         for (var i = 0; i < 6; i++) {
@@ -231,12 +231,12 @@ void main() {
         }
         await tester.pumpAndSettle();
         expect(
-          DeckCachedHudGrid.recordCount,
+          CyberdeckCachedHudGrid.recordCount,
           1,
           reason: 'HUD grid Picture must not re-record during scroll ($size)',
         );
         expect(
-          DeckCachedHudGrid.paintCount,
+          CyberdeckCachedHudGrid.paintCount,
           paintsBeforeScroll,
           reason:
               'RepaintBoundary must prevent grid repaint during scroll ($size)',

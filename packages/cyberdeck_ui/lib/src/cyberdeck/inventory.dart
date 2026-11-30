@@ -174,6 +174,7 @@ final RawInventory cyberdeckInventory = RawInventory(
       (context) => CyberdeckTagInput<String>(
         values: const ['Sci-fi'],
         options: const ['Sci-fi', 'Classic', 'Essay'],
+        hintText: 'Add tag…',
         onChanged: (_) {},
       ),
     ),
@@ -221,8 +222,8 @@ final RawInventory cyberdeckInventory = RawInventory(
           CyberdeckSegment(value: 'quiet', label: 'Quiet'),
           CyberdeckSegment(value: 'plain', label: 'Plain'),
         ],
-        selected: 'full',
-        onSelectionChanged: (_) {},
+        value: 'full',
+        onChanged: (_) {},
       ),
     ),
     RawInventoryEntry.present(
@@ -239,8 +240,12 @@ final RawInventory cyberdeckInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'FileUpload',
-      (context) =>
-          CyberdeckFileUpload(title: 'Import shelf CSV', onPick: () {}),
+      (context) => CyberdeckFileUpload(
+        title: 'Import shelf CSV',
+        subtitle: 'CSV, JSON, or EPUB up to 10 MB',
+        buttonLabel: 'Choose file',
+        onPick: () {},
+      ),
     ),
     RawInventoryEntry.present(
       'DatePicker',
@@ -290,7 +295,7 @@ final RawInventory cyberdeckInventory = RawInventory(
     RawInventoryEntry.present(
       'ColorPicker',
       (context) => CyberdeckColorPicker(
-        color: const Color(0xFFF3EE00),
+        value: const Color(0xFFF3EE00),
         onChanged: (_) {},
       ),
     ),
@@ -318,8 +323,14 @@ final RawInventory cyberdeckInventory = RawInventory(
         child: CyberdeckScaffold(
           modeForWidth: (_) => RawNavigationMode.bar,
           destinations: const [
-            CyberdeckDestination(icon: LucideIcons.library, label: 'Books'),
-            CyberdeckDestination(icon: LucideIcons.settings, label: 'Settings'),
+            CyberdeckDestination(
+              icon: Icon(LucideIcons.library),
+              label: 'Books',
+            ),
+            CyberdeckDestination(
+              icon: Icon(LucideIcons.settings),
+              label: 'Settings',
+            ),
           ],
           selectedIndex: 0,
           onDestinationSelected: (_) {},
@@ -334,8 +345,14 @@ final RawInventory cyberdeckInventory = RawInventory(
         child: CyberdeckScaffold(
           modeForWidth: (_) => RawNavigationMode.rail,
           destinations: const [
-            CyberdeckDestination(icon: LucideIcons.library, label: 'Books'),
-            CyberdeckDestination(icon: LucideIcons.settings, label: 'Settings'),
+            CyberdeckDestination(
+              icon: Icon(LucideIcons.library),
+              label: 'Books',
+            ),
+            CyberdeckDestination(
+              icon: Icon(LucideIcons.settings),
+              label: 'Settings',
+            ),
           ],
           selectedIndex: 0,
           onDestinationSelected: (_) {},
@@ -350,8 +367,14 @@ final RawInventory cyberdeckInventory = RawInventory(
         child: CyberdeckScaffold(
           modeForWidth: (_) => RawNavigationMode.sidebar,
           destinations: const [
-            CyberdeckDestination(icon: LucideIcons.library, label: 'Books'),
-            CyberdeckDestination(icon: LucideIcons.settings, label: 'Settings'),
+            CyberdeckDestination(
+              icon: Icon(LucideIcons.library),
+              label: 'Books',
+            ),
+            CyberdeckDestination(
+              icon: Icon(LucideIcons.settings),
+              label: 'Settings',
+            ),
           ],
           selectedIndex: 0,
           onDestinationSelected: (_) {},
@@ -394,7 +417,8 @@ final RawInventory cyberdeckInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'PageDots',
-      (context) => CyberdeckPageDots(count: 4, current: 1, onSelected: (_) {}),
+      (context) =>
+          CyberdeckPageDots(count: 4, selectedIndex: 1, onChanged: (_) {}),
     ),
     RawInventoryEntry.present(
       'MenuBar',
@@ -430,8 +454,14 @@ final RawInventory cyberdeckInventory = RawInventory(
         height: 160,
         child: CyberdeckScaffold(
           destinations: const [
-            CyberdeckDestination(icon: LucideIcons.library, label: 'Books'),
-            CyberdeckDestination(icon: LucideIcons.settings, label: 'Settings'),
+            CyberdeckDestination(
+              icon: Icon(LucideIcons.library),
+              label: 'Books',
+            ),
+            CyberdeckDestination(
+              icon: Icon(LucideIcons.settings),
+              label: 'Settings',
+            ),
           ],
           selectedIndex: 0,
           onDestinationSelected: (_) {},
@@ -615,7 +645,7 @@ final RawInventory cyberdeckInventory = RawInventory(
       'Media',
       (context) => const SizedBox(
         width: 220,
-        child: CyberdeckMedia(alt: 'Cover specimen'),
+        child: CyberdeckMedia(semanticLabel: 'Cover specimen'),
       ),
     ),
     RawInventoryEntry.present(
@@ -640,7 +670,7 @@ final RawInventory cyberdeckInventory = RawInventory(
       'Dialog',
       (context) => const CyberdeckDialog(
         title: 'Delete book?',
-        isDestructive: true,
+        isDestructiveAction: true,
         content: Text('This cannot be undone.'),
       ),
     ),
@@ -670,7 +700,7 @@ final RawInventory cyberdeckInventory = RawInventory(
           CyberdeckActionSheetItem(label: 'Rename', onPressed: () {}),
           CyberdeckActionSheetItem(
             label: 'Delete',
-            isDestructive: true,
+            isDestructiveAction: true,
             onPressed: () {},
           ),
         ],
@@ -711,7 +741,7 @@ final RawInventory cyberdeckInventory = RawInventory(
           CyberdeckMenuItem(label: 'Rename', onPressed: () {}),
           CyberdeckMenuItem(
             label: 'Delete',
-            isDestructive: true,
+            isDestructiveAction: true,
             onPressed: () {},
           ),
         ],

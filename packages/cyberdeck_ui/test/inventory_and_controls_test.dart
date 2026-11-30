@@ -2,6 +2,12 @@
 // 88-part component surface (plus the 1 deliberately absent row).
 import 'dart:convert';
 
+import 'package:cyberdeck_ui/cyberdeck_parts.dart'
+    show
+        cyberdeckRegisteredFamily,
+        cyberdeckInventory,
+        CyberdeckInventoryGallery,
+        RawInventoryRow;
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -481,7 +487,7 @@ void main() {
                 children: [
                   CyberdeckCheckboxListTile(
                     value: checked,
-                    title: 'Finished',
+                    title: const Text('Finished'),
                     onChanged: (v) => setState(() => checked = v ?? false),
                   ),
                   CyberdeckRadioGroup<String>(
@@ -492,7 +498,7 @@ void main() {
                   ),
                   CyberdeckSwitchListTile(
                     value: switched,
-                    title: 'Reminders',
+                    title: const Text('Reminders'),
                     onChanged: (v) => setState(() => switched = v),
                   ),
                   CyberdeckSegmentedButton<String>(
@@ -500,8 +506,8 @@ void main() {
                       CyberdeckSegment(value: 'full', label: 'Full'),
                       CyberdeckSegment(value: 'plain', label: 'Plain'),
                     ],
-                    selected: seg,
-                    onSelectionChanged: (v) => setState(() => seg = v),
+                    value: seg,
+                    onChanged: (v) => setState(() => seg = v),
                   ),
                   CyberdeckChip(
                     label: const Text('Sci-fi'),
@@ -514,6 +520,7 @@ void main() {
                   ),
                   CyberdeckFileUpload(
                     title: 'Import CSV',
+                    buttonLabel: 'Choose file',
                     onPick: () => setState(() => pickedFile++),
                   ),
                   const CyberdeckFormField(
@@ -658,7 +665,7 @@ void main() {
                   selectedIndex: 1,
                   onChanged: (_) {},
                 ),
-                CyberdeckColorPicker(color: color, onChanged: (c) => color = c),
+                CyberdeckColorPicker(value: color, onChanged: (c) => color = c),
               ],
             ),
             locale: const Locale('en', 'US'),
@@ -708,8 +715,8 @@ void main() {
                   ),
                   CyberdeckPageDots(
                     count: 3,
-                    current: dot,
-                    onSelected: (i) => setState(() => dot = i),
+                    selectedIndex: dot,
+                    onChanged: (i) => setState(() => dot = i),
                   ),
                   CyberdeckMenuBar(
                     menus: [

@@ -1,5 +1,7 @@
 // Full 89-row component inventory gallery: 88 live Cyberdeck specimens plus
 // the explicit reason FloatingActionButton is deliberately absent.
+import 'package:cyberdeck_ui/cyberdeck_parts.dart'
+    show CyberdeckInventoryGallery, cyberdeckInventory;
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 import '../kit.dart';

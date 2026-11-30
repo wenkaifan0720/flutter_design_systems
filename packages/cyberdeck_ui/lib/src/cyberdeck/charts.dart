@@ -9,7 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/cut.dart';
+import 'cut.dart';
 import 'theme.dart';
 
 List<Color> _seriesPalette(CyberdeckColors c) => [
@@ -407,7 +407,7 @@ class _DeckCartesianChart extends StatelessWidget {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.cardStyle], const {});
-    final border = deckBorder(
+    final border = cyberdeckBorder(
       theme,
       RawCorner.medium,
       corners: layered.corners,

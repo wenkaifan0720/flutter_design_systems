@@ -5,14 +5,15 @@
 //   hover, press, disabled field values, hints, filled readout keys, selected
 //   subtitles, and HUD grid.
 // - Every palette exposes three distinct swatches in night and day.
-import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:cyberdeck_ui/src/cyberdeck/internal/cut.dart';
+import 'package:cyberdeck_ui/cyberdeck_parts.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'palettes.dart';
+
 void main() {
-  for (final palette in CyberdeckThemeData.palettes) {
+  for (final palette in cyberdeckPalettes) {
     for (final brightness in Brightness.values) {
-      final theme = CyberdeckThemeData.preset(palette.id, brightness);
+      final theme = cyberdeckPreset(palette.id, brightness);
       final c = theme.colors;
 
       for (final (name, under) in [
@@ -25,7 +26,7 @@ void main() {
             '${ratio.toStringAsFixed(2)}:1', () {
           expect(ratio, greaterThanOrEqualTo(3));
         });
-        final rail = deckRailColor(c);
+        final rail = cyberdeckRailColor(c);
         final railRatio = cyberdeckContrast(rail, under);
         test('${palette.id} ${brightness.name}: rail/clamp ink on the $name, '
             '${railRatio.toStringAsFixed(2)}:1', () {
@@ -36,7 +37,7 @@ void main() {
       test(
         '${palette.id} ${brightness.name}: day restores palette line ink',
         () {
-          final rail = deckRailColor(c);
+          final rail = cyberdeckRailColor(c);
           if (c.line != c.fill) {
             expect(rail, c.line);
           } else {
@@ -63,8 +64,8 @@ void main() {
       test(
         '${palette.id} ${brightness.name}: HUD grid texture holds 4.5:1 text contrast',
         () {
-          final gridLine = deckGridLineColor(c);
-          final gridNode = deckGridNodeColor(c);
+          final gridLine = cyberdeckGridLineColor(c);
+          final gridNode = cyberdeckGridNodeColor(c);
           for (final (bgName, bg) in [
             ('gridLine', gridLine),
             ('gridNode', gridNode),
@@ -123,7 +124,7 @@ void main() {
               ('hover', const {WidgetState.hovered}),
               ('press', const {WidgetState.pressed}),
             ]) {
-              final face = deckButtonFace(
+              final face = cyberdeckButtonFace(
                 theme,
                 states,
                 primary: true,
@@ -157,15 +158,15 @@ void main() {
         '${palette.id} ${brightness.name}: secondary button rest/hover/press >= 4.5:1',
         () {
           for (final destructive in const [false, true]) {
-            final rest = deckButtonFace(
+            final rest = cyberdeckButtonFace(
               theme,
               const {},
               destructive: destructive,
             );
-            final hover = deckButtonFace(theme, const {
+            final hover = cyberdeckButtonFace(theme, const {
               WidgetState.hovered,
             }, destructive: destructive);
-            final press = deckButtonFace(theme, const {
+            final press = cyberdeckButtonFace(theme, const {
               WidgetState.pressed,
             }, destructive: destructive);
             final restFill = Color.alphaBlend(rest.fill, c.surface);
@@ -201,7 +202,7 @@ void main() {
           c.ink.withValues(alpha: .05),
           c.ink.withValues(alpha: .10),
         ]) {
-          final ink = deckFocusOnFace(c, fill);
+          final ink = cyberdeckFocusOnFace(c, fill);
           for (final surface in [c.ground, c.surface, c.raised]) {
             expect(
               cyberdeckContrast(ink, Color.alphaBlend(fill, surface)),

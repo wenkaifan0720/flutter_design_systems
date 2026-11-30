@@ -3,6 +3,8 @@
 /// [CyberdeckTheme.of] (or `context.cyberdeckTheme`).
 library;
 
+import 'dart:ui' show lerpDouble;
+
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoLocalizations, DefaultCupertinoLocalizations;
 import 'package:flutter/foundation.dart';
@@ -19,7 +21,8 @@ import 'page_transitions.dart';
 /// Its `corners` slot gives a part a step per corner ([RawCorners]), over
 /// the part's own: [RawCorner.none] leaves a corner square, any other step
 /// cuts it in the theme's scale, held to [CyberdeckThemeData.shapeLimits]
-/// (`perCorner`, none to extra large). The button, icon button, text field,
+/// (`perCorner`, none to extra large) and to the look's shape law: the
+/// corners stay symmetric ([CyberdeckThemeData] says how). The button, icon button, text field,
 /// checkbox, switch, chip, card and dialog read it, and their focus pips
 /// follow the corners they have. Its `shape` slot is the raw path, as
 /// Material's: a corner border given is drawn as it is, and wins.
@@ -46,7 +49,7 @@ double cyberdeckContrast(Color a, Color b) => RawPalette.contrastRatio(a, b);
 /// outline that acts and for the focus; [mark] for a chart's second series.
 ///
 /// ```dart
-/// CyberdeckColors.preset('ice', Brightness.dark).fill
+/// CyberdeckThemeData.night().colors.fill
 /// ```
 @immutable
 class CyberdeckColors with Diagnosticable {
@@ -153,29 +156,12 @@ class CyberdeckColors with Diagnosticable {
   final Color onDanger;
 
   /// The night inks of the default palette, acid.
-  static final CyberdeckColors night = preset('acid', Brightness.dark);
+  static final CyberdeckColors night = _palettes['acid']!.build(
+    Brightness.dark,
+  );
 
   /// The day inks of the default palette, acid.
-  static final CyberdeckColors day = preset('acid', Brightness.light);
-
-  /// The palette [name] (one of [CyberdeckThemeData.presets]) for
-  /// [brightness].
-  ///
-  /// ```dart
-  /// CyberdeckColors.preset('amber', Brightness.light)
-  /// ```
-  static CyberdeckColors preset(String name, Brightness brightness) {
-    final inks = _palettes[name];
-    assert(
-      inks != null,
-      'Cyberdeck has no palette $name; it offers ${_palettes.keys.join(', ')}.',
-    );
-    return _cache[(name, brightness)] ??= (inks ?? _palettes['acid']!).build(
-      brightness,
-    );
-  }
-
-  static final Map<(String, Brightness), CyberdeckColors> _cache = {};
+  static final CyberdeckColors day = _palettes['acid']!.build(Brightness.light);
 
   /// A brand's inks over the default palette: its [fill] for the primary
   /// action and a selection, its [line] for outlines and the focus. The
@@ -191,7 +177,9 @@ class CyberdeckColors with Diagnosticable {
     Color? fill,
     Color? line,
   }) {
-    final base = preset('acid', brightness);
+    final base = brightness == Brightness.dark
+        ? CyberdeckColors.night
+        : CyberdeckColors.day;
     final f = fill ?? base.fill;
     final l = line ?? base.line;
     final onFill =
@@ -444,118 +432,8 @@ const Map<String, _Palette> _palettes = {
       0xFFB8127F,
       null,
     ),
-  ),
-  // Cyan fills and lines, yellow marks; by night the pips take the words'
-  // ink, since the line and the fill are one ink.
-  'ice': _Palette(
-    night: (
-      0xFF2FE3FF,
-      0xFF04131A,
-      0xFF2FE3FF,
-      0xFF2FE3FF,
-      0xFF2FE3FF,
-      0xFFF3E600,
-      0xFFF4F2FB,
-    ),
-    day: (
-      0xFF0A6A80,
-      0xFFFFFFFF,
-      0xFF0A6A80,
-      0xFF284B7A,
-      0xFF244675,
-      0xFF8A6D00,
-      0xFF07586B,
-    ),
-  ),
-  // Magenta fills, cyan lines, yellow marks.
-  'magenta': _Palette(
-    night: (
-      0xFFFF3FC2,
-      0xFF14000D,
-      0xFFFF3FC2,
-      0xFF2FE3FF,
-      0xFF2FE3FF,
-      0xFFF3E600,
-      null,
-    ),
-    day: (
-      0xFFB0127A,
-      0xFFFFFFFF,
-      0xFFB0127A,
-      0xFF0A6E85,
-      0xFF0A6A80,
-      0xFF8A6D00,
-      0xFF990E6A,
-    ),
-  ),
-  // Lime fills, violet lines, cyan marks.
-  'toxic': _Palette(
-    night: (
-      0xFFB4FF2E,
-      0xFF0B0912,
-      0xFFB4FF2E,
-      0xFFB49BFF,
-      0xFFB49BFF,
-      0xFF2FE3FF,
-      null,
-    ),
-    day: (
-      0xFFB4FF2E,
-      0xFF0B0912,
-      0xFF0B0912,
-      0xFF5B3FC4,
-      0xFF5B3FC4,
-      0xFF0A6E85,
-      null,
-    ),
-    nightStatus: (0xFF7FC8FF, 0xFF8FD0A3, 0xFFF0A066, 0xFFFF4F6E, 0xFF12000A),
-    dayStatus: (0xFF1F5F8F, 0xFF0B7442, 0xFF8A5A00, 0xFFA3124F, 0xFFFFFFFF),
-  ),
-  // Amber fills, bone lines, red-orange marks.
-  'amber': _Palette(
-    night: (
-      0xFFFFB000,
-      0xFF140B00,
-      0xFFFFB000,
-      0xFFE9E4D8,
-      0xFFFFC23D,
-      0xFFFF5A3D,
-      null,
-    ),
-    day: (
-      0xFFFFB000,
-      0xFF140B00,
-      0xFF0B0912,
-      0xFF3D3A4A,
-      0xFF8A5A00,
-      0xFFC03A1F,
-      null,
-    ),
-    nightStatus: (0xFF8FA6FF, 0xFF44F0A2, 0xFFFF7A5C, 0xFFFF4F8B, 0xFF12000A),
-    dayStatus: (0xFF2443C4, 0xFF0B7442, 0xFF9A3A00, 0xFFB51034, 0xFFFFFFFF),
-  ),
-  // Bone-white fills, orange lines, cyan marks; by day, ink fills.
-  'flare': _Palette(
-    night: (
-      0xFFF4F2FB,
-      0xFF0B0912,
-      0xFFF4F2FB,
-      0xFFFF6A1A,
-      0xFFFF8A45,
-      0xFF2FE3FF,
-      null,
-    ),
-    day: (
-      0xFF0B0912,
-      0xFFFFFFFF,
-      0xFF0B0912,
-      0xFFC24400,
-      0xFFB03E00,
-      0xFF0A6E85,
-      null,
-    ),
-    nightStatus: (0xFF8FA6FF, 0xFF44F0A2, 0xFFFFD23F, 0xFFFF4F6E, 0xFF12000A),
-    dayStatus: (0xFF2443C4, 0xFF0B7442, 0xFF7A6200, 0xFFB51034, 0xFFFFFFFF),
+    nightStatus: _nightStatus,
+    dayStatus: _dayStatus,
   ),
 };
 
@@ -589,18 +467,45 @@ class CyberdeckTextTheme with Diagnosticable {
     required this.tag,
     required this.nav,
     required this.mono,
+    this.capHeightFactor = cyberdeckCapHeightFactor,
   });
 
   /// Cyberdeck's type in [colors]' inks, in [family] (Saira when null) from
   /// [package].
+  ///
+  /// An app's face takes the width axis as Saira does, so a variable face
+  /// with one condenses the capitals as far as its axis goes (a face without
+  /// one sets them at its own width); [capHeightFactor] is its capitals'
+  /// height over its size (its OS/2 cap height over its units per em), which
+  /// centres labels on their capitals. Its letters fall back to
+  /// [fontFamilyFallback] (names as Flutter registers them), then to
+  /// Cyberdeck's Arabic face.
+  ///
+  /// ```dart
+  /// CyberdeckTextTheme.from(CyberdeckColors.night, family: 'Jost', capHeightFactor: 0.7)
+  /// ```
   factory CyberdeckTextTheme.from(
     CyberdeckColors colors, {
     String? family,
     String? package,
+    double? capHeightFactor,
+    List<String>? fontFamilyFallback,
   }) {
     final own = family == null;
-    final fam = family ?? cyberdeckFontFamily;
-    final pkg = own ? cyberdeckFontPackage : package;
+    // An app's face goes by its registered name, so Cyberdeck's Arabic face
+    // can follow it from Cyberdeck's own package.
+    final fam = own
+        ? cyberdeckFontFamily
+        : package == null
+        ? family
+        : 'packages/$package/$family';
+    final pkg = own ? cyberdeckFontPackage : null;
+    final fallback = own
+        ? const [cyberdeckArabicFontFamily]
+        : [
+            ...?fontFamilyFallback,
+            cyberdeckRegisteredFamily(cyberdeckArabicFontFamily),
+          ];
     TextStyle face(
       double size,
       double height, {
@@ -613,13 +518,14 @@ class CyberdeckTextTheme with Diagnosticable {
       inherit: false,
       fontFamily: fam,
       package: pkg,
-      fontFamilyFallback: own ? const [cyberdeckArabicFontFamily] : null,
+      fontFamilyFallback: fallback,
       fontSize: size,
       height: height / size,
       fontWeight: FontWeight.values[(weight ~/ 100) - 1],
-      fontVariations: own
-          ? [FontVariation('wght', weight), FontVariation('wdth', width)]
-          : [FontVariation('wght', weight)],
+      fontVariations: [
+        FontVariation('wght', weight),
+        FontVariation('wdth', width),
+      ],
       letterSpacing: tracking * size,
       color: color ?? colors.ink,
       fontFeatures: features,
@@ -661,7 +567,7 @@ class CyberdeckTextTheme with Diagnosticable {
         inherit: false,
         fontFamily: own ? cyberdeckMonoFontFamily : fam,
         package: pkg,
-        fontFamilyFallback: own ? const [cyberdeckArabicFontFamily] : null,
+        fontFamilyFallback: fallback,
         fontSize: 13.5,
         height: 19 / 13.5,
         color: colors.inkMuted,
@@ -670,8 +576,13 @@ class CyberdeckTextTheme with Diagnosticable {
         leadingDistribution: TextLeadingDistribution.even,
         decoration: TextDecoration.none,
       ),
+      capHeightFactor: capHeightFactor ?? cyberdeckCapHeightFactor,
     );
   }
+
+  /// The capitals' height as a fraction of the size: what `RawCapCenter`
+  /// centres a label by. Saira's is 0.688.
+  final double capHeightFactor;
 
   /// A screen's title on a tablet or a desktop: condensed capitals.
   final TextStyle display;
@@ -762,15 +673,18 @@ class CyberdeckTextTheme with Diagnosticable {
       tag: at(12),
       nav: at(13),
       mono: at(14),
+      capHeightFactor: lerpDouble(a.capHeightFactor, b.capHeightFactor, t)!,
     );
   }
 
   @override
   bool operator ==(Object other) =>
-      other is CyberdeckTextTheme && listEquals(other._styles, _styles);
+      other is CyberdeckTextTheme &&
+      other.capHeightFactor == capHeightFactor &&
+      listEquals(other._styles, _styles);
 
   @override
-  int get hashCode => Object.hashAll(_styles);
+  int get hashCode => Object.hash(capHeightFactor, Object.hashAll(_styles));
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -953,6 +867,52 @@ enum CyberdeckGrid {
 
   /// No background grid; pages rest on flat [CyberdeckColors.ground].
   off,
+}
+
+/// Which corners Cyberdeck cuts, theme-wide ([CyberdeckThemeData.cuts]).
+///
+/// Every pattern keeps the look's shape law (see [CyberdeckThemeData]): a
+/// part's corners are symmetric, and start and end swap right to left. The
+/// pattern shapes every part cut on all four corners; a tab, cut on its top
+/// pair over its panel, keeps its own.
+///
+/// ```dart
+/// CyberdeckThemeData.night().copyWith(cuts: CyberdeckCuts.diagonal)
+/// ```
+enum CyberdeckCuts {
+  /// All four corners: Cyberdeck's own.
+  all,
+
+  /// The top pair; the bottom corners square.
+  top,
+
+  /// The bottom pair; the top corners square.
+  bottom,
+
+  /// The top corner at the reading start and the bottom corner at the
+  /// reading end: a pair symmetric about the middle.
+  diagonal,
+}
+
+/// How Cyberdeck draws a part's edge ([CyberdeckThemeData.lineStyle]): at the
+/// theme's stroke weight ([CyberdeckThemeData.stroke]), in the part's own
+/// ink, following its cut.
+///
+/// ```dart
+/// CyberdeckThemeData.night().copyWith(lineStyle: CyberdeckLineStyle.dashed)
+/// ```
+enum CyberdeckLineStyle {
+  /// One unbroken line: Cyberdeck's own.
+  solid,
+
+  /// Dashes six strokes long, four apart, spaced evenly round the outline
+  /// so the pattern closes on itself.
+  dashed,
+
+  /// Two lines a stroke apart, the inner one following the cut. A part
+  /// under 24 px across (a checkbox, a radio's stone) keeps one line: two
+  /// would fill it.
+  doubled,
 }
 
 /// Decorative HUD layers on a [CyberdeckThemeData].
@@ -1164,15 +1124,29 @@ class CyberdeckEffects with Diagnosticable {
 /// | extra large | 18 | 12 to 26 | a dialog and a sheet, the largest cut |
 /// | stroke | 1 | 1 to 2 | flat lines; heavier reads as a frame |
 /// | depth | none | not drawn | flat: no shadow |
-/// | a part's corners | per corner | none to extra large | an app may square or re-cut any corner of one part; the look's own stay symmetric |
+/// | a part's corners | per corner | none to extra large | an app may square or re-cut any corner of one part, kept symmetric (the shape law below) |
+/// | [cuts] | all | all, top, bottom, diagonal | which corners every part cuts; each pattern symmetric |
+/// | [lineStyle] | solid | solid, dashed, doubled | the edge's line; no glow (no depth), no corner-only brackets (the corners are the focus pips') |
 /// | a part's full corner | extra large | not drawn | a corner cut to the middle turns a block into an arrow |
 ///
 /// A part's own corners come from its style's `corners` ([CyberdeckStyle]),
 /// a step per corner, held by [shapeLimits]; its `shape` is the raw path.
 /// Radios keep their diamond geometry and skip this corner freedom.
 ///
+/// The shape law: a part's corners are symmetric. They mirror across the
+/// part (each top corner as the other, each bottom corner as the other),
+/// flip top for bottom (each side's pair alike), or turn about the middle
+/// (each corner as the one opposite); start and end swap right to left.
+/// A style's corners that break it take their mirror across the part, unless
+/// that mirror is given too; what is still uneven takes the start side's (a
+/// debug build says so once). [cuts] keeps it for every part at once.
+///
+/// The cuts' size is [shapeScheme]'s, each step within its band: `shapeScheme:
+/// RawShapeScheme(corners: cyberdeckShapeScheme.corners.scaled(1.25))` cuts
+/// a quarter deeper everywhere.
+///
 /// ```dart
-/// CyberdeckThemeData.preset('toxic', Brightness.dark)
+/// CyberdeckThemeData.of(Brightness.dark)
 /// ```
 @immutable
 class CyberdeckThemeData with Diagnosticable {
@@ -1183,6 +1157,8 @@ class CyberdeckThemeData with Diagnosticable {
     RawDensity? density,
     RawShapeScheme shapeScheme = cyberdeckShapeScheme,
     this.effects = CyberdeckEffects.full,
+    this.cuts = CyberdeckCuts.all,
+    this.lineStyle = CyberdeckLineStyle.solid,
     this.buttonStyle,
     this.primaryButtonStyle,
     this.textButtonStyle,
@@ -1217,6 +1193,8 @@ class CyberdeckThemeData with Diagnosticable {
     required this.density,
     required this.shapeScheme,
     required this.effects,
+    required this.cuts,
+    required this.lineStyle,
     required this.buttonStyle,
     required this.primaryButtonStyle,
     required this.textButtonStyle,
@@ -1273,60 +1251,56 @@ class CyberdeckThemeData with Diagnosticable {
       ? CyberdeckThemeData.night(density: density, effects: effects)
       : CyberdeckThemeData.day(density: density, effects: effects);
 
-  /// The palettes by name, each by night and by day: `acid` (the default),
-  /// `ice`, `magenta`, `toxic`, `amber` and `flare`.
-  static const List<String> presets = [
-    'acid',
-    'ice',
-    'magenta',
-    'toxic',
-    'amber',
-    'flare',
-  ];
+  /// Cyberdeck's own palette, acid, as ui_core's [RawNamedPalette], for an
+  /// app's palette picker beside its own: its swatches are the fill, line
+  /// and mark inks, by day and by night. [CyberdeckThemeData.fromPalette]
+  /// gives its theme, as [CyberdeckThemeData.of] does.
+  static const RawNamedPalette defaultPalette = RawNamedPalette(
+    id: 'acid',
+    label: 'Acid',
+    swatches: [Color(0xFFF3E600), Color(0xFF0A6E85), Color(0xFFB8127F)],
+    darkSwatches: [Color(0xFFF3E600), Color(0xFF2FE3FF), Color(0xFFFF3FC2)],
+  );
 
-  /// The six palettes as ui_core's [RawNamedPalette]s, for an app's palette
-  /// picker: each one's id is its preset's (one of [presets]), its swatches
-  /// its fill, line and mark inks, by day and by night.
-  /// [CyberdeckThemeData.preset] with the id gives its theme, and
-  /// `CyberdeckHost` takes one as its `palette`.
+  /// [palette]'s theme for [brightness]. [defaultPalette] is Cyberdeck's
+  /// own; an app's own palette gives its first swatch the fill's job (the
+  /// primary action, a selection), its second the line's (outlines, the
+  /// focus) and its third the mark's (a chart's second series), each by day
+  /// and by night, kept readable as [CyberdeckColors.from] keeps a brand's.
   ///
   /// ```dart
-  /// CyberdeckThemeData.preset(CyberdeckThemeData.palettes[3].id, Brightness.dark)
+  /// const neon = RawNamedPalette(
+  ///   id: 'neon',
+  ///   label: 'Neon',
+  ///   swatches: [Color(0xFF00A86B), Color(0xFF5B3FC4), Color(0xFFC03A1F)],
+  ///   darkSwatches: [Color(0xFF7CFFB2), Color(0xFFB49BFF), Color(0xFFFF5A3D)],
+  /// );
+  /// final theme = CyberdeckThemeData.fromPalette(neon, Brightness.dark);
   /// ```
-  static final List<RawNamedPalette> palettes = [
-    for (final id in presets)
-      RawNamedPalette(
-        id: id,
-        label: '${id[0].toUpperCase()}${id.substring(1)}',
-        swatches: _swatches(CyberdeckColors.preset(id, Brightness.light)),
-        darkSwatches: _swatches(CyberdeckColors.preset(id, Brightness.dark)),
-      ),
-  ];
-
-  static List<Color> _swatches(CyberdeckColors c) => [
-    c.fill,
-    c.line == c.fill ? c.focus : c.line,
-    c.mark,
-  ];
-
-  /// The palette [name], one of [presets], for [brightness].
-  ///
-  /// ```dart
-  /// CyberdeckThemeData.preset('magenta', Brightness.light)
-  /// ```
-  factory CyberdeckThemeData.preset(
-    String name,
+  factory CyberdeckThemeData.fromPalette(
+    RawNamedPalette palette,
     Brightness brightness, {
     RawDensity? density,
     RawShapeScheme shapeScheme = cyberdeckShapeScheme,
     CyberdeckEffects effects = CyberdeckEffects.full,
   }) {
-    assert(
-      presets.contains(name),
-      'Cyberdeck has no preset $name; it offers ${presets.join(', ')}.',
+    final dark = brightness == Brightness.dark;
+    if (palette == defaultPalette) {
+      return CyberdeckThemeData(
+        colors: dark ? CyberdeckColors.night : CyberdeckColors.day,
+        density: density,
+        shapeScheme: shapeScheme,
+        effects: effects,
+      );
+    }
+    final inks = palette.swatchesFor(brightness);
+    final colors = CyberdeckColors.from(
+      brightness: brightness,
+      fill: inks.isEmpty ? null : inks[0],
+      line: inks.length > 1 ? inks[1] : null,
     );
     return CyberdeckThemeData(
-      colors: CyberdeckColors.preset(name, brightness),
+      colors: inks.length > 2 ? colors.copyWith(mark: inks[2]) : colors,
       density: density,
       shapeScheme: shapeScheme,
       effects: effects,
@@ -1334,8 +1308,10 @@ class CyberdeckThemeData with Diagnosticable {
   }
 
   /// A brand's Cyberdeck: its [fill] and [line] inks ([CyberdeckColors.from]),
-  /// set in [fontFamily] when given. The cut, the pips and the inks' jobs
-  /// stay the look's.
+  /// set in [fontFamily] when given ([CyberdeckTextTheme.from] says how its
+  /// [fontCapHeight] and [fontFamilyFallback] are read), its corners cut in
+  /// [cuts] and its edges drawn in [lineStyle]. The cut, the pips and the inks'
+  /// jobs stay the look's.
   ///
   /// ```dart
   /// CyberdeckThemeData.from(brightness: Brightness.dark, fill: const Color(0xFF7CFFB2))
@@ -1346,9 +1322,13 @@ class CyberdeckThemeData with Diagnosticable {
     Color? line,
     String? fontFamily,
     String? fontPackage,
+    double? fontCapHeight,
+    List<String>? fontFamilyFallback,
     RawDensity? density,
     RawShapeScheme shapeScheme = cyberdeckShapeScheme,
     CyberdeckEffects effects = CyberdeckEffects.full,
+    CyberdeckCuts cuts = CyberdeckCuts.all,
+    CyberdeckLineStyle lineStyle = CyberdeckLineStyle.solid,
   }) {
     final colors = CyberdeckColors.from(
       brightness: brightness,
@@ -1363,10 +1343,14 @@ class CyberdeckThemeData with Diagnosticable {
               colors,
               family: fontFamily,
               package: fontPackage,
+              capHeightFactor: fontCapHeight,
+              fontFamilyFallback: fontFamilyFallback,
             ),
       density: density,
       shapeScheme: shapeScheme,
       effects: effects,
+      cuts: cuts,
+      lineStyle: lineStyle,
     );
   }
 
@@ -1407,6 +1391,12 @@ class CyberdeckThemeData with Diagnosticable {
 
   /// Which decorative HUD layers are painted; defaults to [CyberdeckEffects.full].
   final CyberdeckEffects effects;
+
+  /// Which corners every part cuts; defaults to [CyberdeckCuts.all].
+  final CyberdeckCuts cuts;
+
+  /// How a part's edge is drawn; defaults to [CyberdeckLineStyle.solid].
+  final CyberdeckLineStyle lineStyle;
 
   /// `CyberdeckButton`: the outlined, secondary action.
   final CyberdeckStyle? buttonStyle;
@@ -1488,8 +1478,9 @@ class CyberdeckThemeData with Diagnosticable {
   double get controlHeight =>
       (CyberdeckMetrics.controlHeight + density.heightDelta).clamp(32, 56);
 
-  /// The capitals' height as a fraction of the size, for `RawCapCenter`.
-  double get capHeightFactor => cyberdeckCapHeightFactor;
+  /// The capitals' height as a fraction of the size, for `RawCapCenter`:
+  /// [textTheme]'s.
+  double get capHeightFactor => textTheme.capHeightFactor;
 
   List<CyberdeckStyle?> get _styles => [
     buttonStyle,
@@ -1527,6 +1518,8 @@ class CyberdeckThemeData with Diagnosticable {
     RawDensity? density,
     RawShapeScheme? shapeScheme,
     CyberdeckEffects? effects,
+    CyberdeckCuts? cuts,
+    CyberdeckLineStyle? lineStyle,
     CyberdeckStyle? buttonStyle,
     CyberdeckStyle? primaryButtonStyle,
     CyberdeckStyle? textButtonStyle,
@@ -1557,6 +1550,8 @@ class CyberdeckThemeData with Diagnosticable {
     density: density ?? this.density,
     shapeScheme: shapeScheme ?? this.shapeScheme,
     effects: effects ?? this.effects,
+    cuts: cuts ?? this.cuts,
+    lineStyle: lineStyle ?? this.lineStyle,
     buttonStyle: buttonStyle ?? this.buttonStyle,
     primaryButtonStyle: primaryButtonStyle ?? this.primaryButtonStyle,
     textButtonStyle: textButtonStyle ?? this.textButtonStyle,
@@ -1600,6 +1595,8 @@ class CyberdeckThemeData with Diagnosticable {
       density: RawDensity.lerp(a.density, b.density, t),
       shapeScheme: RawShapeScheme.lerp(a.shapeScheme, b.shapeScheme, t),
       effects: CyberdeckEffects.lerp(a.effects, b.effects, t),
+      cuts: t < 0.5 ? a.cuts : b.cuts,
+      lineStyle: t < 0.5 ? a.lineStyle : b.lineStyle,
       buttonStyle: at(0),
       primaryButtonStyle: at(1),
       textButtonStyle: at(2),
@@ -1635,6 +1632,8 @@ class CyberdeckThemeData with Diagnosticable {
       other.density == density &&
       other.shapeScheme == shapeScheme &&
       other.effects == effects &&
+      other.cuts == cuts &&
+      other.lineStyle == lineStyle &&
       listEquals(other._styles, _styles);
 
   @override
@@ -1644,6 +1643,8 @@ class CyberdeckThemeData with Diagnosticable {
     density,
     shapeScheme,
     effects,
+    cuts,
+    lineStyle,
     Object.hashAll(_styles),
   );
 
@@ -1660,6 +1661,20 @@ class CyberdeckThemeData with Diagnosticable {
           'effects',
           effects,
           defaultValue: CyberdeckEffects.full,
+        ),
+      )
+      ..add(
+        EnumProperty<CyberdeckCuts>(
+          'cuts',
+          cuts,
+          defaultValue: CyberdeckCuts.all,
+        ),
+      )
+      ..add(
+        EnumProperty<CyberdeckLineStyle>(
+          'lineStyle',
+          lineStyle,
+          defaultValue: CyberdeckLineStyle.solid,
         ),
       );
   }

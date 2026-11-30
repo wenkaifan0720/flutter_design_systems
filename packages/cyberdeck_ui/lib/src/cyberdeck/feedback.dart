@@ -10,8 +10,8 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
-import 'internal/cut.dart';
-import 'internal/label.dart';
+import 'cut.dart';
+import 'label.dart';
 import 'lists.dart' show CyberdeckTagTone;
 import 'theme.dart';
 
@@ -91,7 +91,7 @@ class CyberdeckBanner extends StatelessWidget {
     final c = theme.colors;
     final dir = Directionality.of(context);
     final layered = RawStyleOf([style, theme.cardStyle], const {});
-    final border = deckBorder(
+    final border = cyberdeckBorder(
       theme,
       RawCorner.medium,
       corners: layered.corners,
@@ -138,13 +138,13 @@ class CyberdeckBanner extends StatelessWidget {
                             children: [
                               if (title != null)
                                 DefaultTextStyle(
-                                  style: deckLabelStyle(
+                                  style: cyberdeckLabelStyle(
                                     context,
                                     theme.textTheme.label.copyWith(
                                       color: c.ink,
                                     ),
                                   ),
-                                  child: deckCaps(context, Text(title!)),
+                                  child: cyberdeckCaps(context, Text(title!)),
                                 ),
                               Text(
                                 message,
@@ -201,7 +201,7 @@ class CyberdeckEmptyState extends StatelessWidget {
     super.key,
     required this.title,
     this.message,
-    this.icon = LucideIcons.inbox,
+    this.icon = const Icon(LucideIcons.inbox),
     this.action,
     this.style,
   });
@@ -212,8 +212,9 @@ class CyberdeckEmptyState extends StatelessWidget {
   /// Supporting explanation.
   final String? message;
 
-  /// Schematic icon above the title.
-  final IconData icon;
+  /// The schematic icon above the title: any widget, sized and inked by
+  /// the state's `IconTheme`.
+  final Widget icon;
 
   /// Optional call-to-action button.
   final Widget? action;
@@ -227,7 +228,7 @@ class CyberdeckEmptyState extends StatelessWidget {
     final c = theme.colors;
     final dir = Directionality.of(context);
     final layered = RawStyleOf([style, theme.cardStyle], const {});
-    final border = deckBorder(
+    final border = cyberdeckBorder(
       theme,
       RawCorner.large,
       corners: layered.corners,
@@ -251,14 +252,17 @@ class CyberdeckEmptyState extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Icon(icon, size: 28, color: deckRailColor(c)),
+              IconTheme.merge(
+                data: IconThemeData(size: 28, color: cyberdeckRailColor(c)),
+                child: icon,
+              ),
               const SizedBox(height: CyberdeckSpacing.medium),
               DefaultTextStyle(
-                style: deckLabelStyle(context, theme.textTheme.heading),
+                style: cyberdeckLabelStyle(context, theme.textTheme.heading),
                 textAlign: TextAlign.center,
                 child: Semantics(
                   header: true,
-                  child: deckCaps(context, Text(title)),
+                  child: cyberdeckCaps(context, Text(title)),
                 ),
               ),
               if (message != null) ...[
@@ -503,7 +507,7 @@ class _CyberdeckSkeletonState extends State<CyberdeckSkeleton>
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([widget.style, theme.cardStyle], const {});
-    final border = deckBorder(
+    final border = cyberdeckBorder(
       theme,
       RawCorner.extraSmall,
       corners: layered.corners,
@@ -565,14 +569,14 @@ class CyberdeckStatusView extends StatelessWidget {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.cardStyle], const {});
-    final border = deckBorder(
+    final border = cyberdeckBorder(
       theme,
       RawCorner.large,
       corners: layered.corners,
       shape: layered.shape,
     );
     final accent = switch (kind) {
-      CyberdeckStatusKind.loading => deckRailColor(c),
+      CyberdeckStatusKind.loading => cyberdeckRailColor(c),
       CyberdeckStatusKind.error => c.danger,
       CyberdeckStatusKind.success => c.success,
       CyberdeckStatusKind.empty => c.edge,
@@ -611,11 +615,11 @@ class CyberdeckStatusView extends StatelessWidget {
             visual,
             const SizedBox(height: CyberdeckSpacing.medium),
             DefaultTextStyle(
-              style: deckLabelStyle(context, theme.textTheme.heading),
+              style: cyberdeckLabelStyle(context, theme.textTheme.heading),
               textAlign: TextAlign.center,
               child: Semantics(
                 header: true,
-                child: deckCaps(context, Text(title)),
+                child: cyberdeckCaps(context, Text(title)),
               ),
             ),
             if (message != null) ...[

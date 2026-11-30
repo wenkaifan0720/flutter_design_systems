@@ -10,8 +10,7 @@
 import 'dart:convert';
 import 'dart:ui' as ui;
 
-import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:cyberdeck_ui/src/cyberdeck/internal/cut.dart';
+import 'package:cyberdeck_ui/cyberdeck_parts.dart';
 import 'package:flutter/foundation.dart'
     show
         DiagnosticPropertiesBuilder,
@@ -24,6 +23,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../example/lib/kit_gallery/shelf/shelf.dart';
+import 'palettes.dart';
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -48,8 +48,8 @@ Future<void> _loadFonts() async {
 /// each knob test proves off removes that exact layer and ONLY that layer.
 class _LayerAudit {
   _LayerAudit(WidgetTester tester) {
-    final grids = tester.widgetList<DeckCachedHudGrid>(
-      find.byType(DeckCachedHudGrid),
+    final grids = tester.widgetList<CyberdeckCachedHudGrid>(
+      find.byType(CyberdeckCachedHudGrid),
     );
     gridCount = grids.length;
     gridOpenBay = grids.any((g) => g.showOpenBay);
@@ -69,17 +69,17 @@ class _LayerAudit {
     for (final cp in paints) {
       for (final p in [cp.painter, cp.foregroundPainter]) {
         if (p == null) continue;
-        if (p is DeckViewportFramePainter) {
+        if (p is CyberdeckViewportFramePainter) {
           if (p.showBrackets) viewportBrackets = true;
           if (p.showBusOverride ?? p.registry.hasNodes) viewportBus = true;
           if (p.showTicks && (p.showBusOverride ?? p.registry.hasNodes)) {
             viewportTicks = true;
           }
-        } else if (p is DeckCornerClampsPainter) {
+        } else if (p is CyberdeckCornerClampsPainter) {
           cornerClamps++;
-        } else if (p is DeckTopTrimPainter) {
+        } else if (p is CyberdeckTopTrimPainter) {
           if (p.showCrowns) topCrowns = true;
-        } else if (p is DeckRuleTrackPainter) {
+        } else if (p is CyberdeckRuleTrackPainter) {
           if (p.showTicks) ruleTicks = true;
         } else {
           final name = p.runtimeType.toString();
@@ -106,7 +106,9 @@ class _LayerAudit {
         .length;
 
     busScopeEnabled = tester
-        .widgetList<DeckScreenBusScope>(find.byType(DeckScreenBusScope))
+        .widgetList<CyberdeckScreenBusScope>(
+          find.byType(CyberdeckScreenBusScope),
+        )
         .any((s) => s.enabled);
 
     sectionIndex01 = find
@@ -155,8 +157,8 @@ Widget _probeApp(
     effects: effects,
     child: CyberdeckScaffold(
       destinations: const [
-        CyberdeckDestination(icon: LucideIcons.layoutGrid, label: 'Deck'),
-        CyberdeckDestination(icon: LucideIcons.library, label: 'Books'),
+        CyberdeckDestination(icon: Icon(LucideIcons.layoutGrid), label: 'Deck'),
+        CyberdeckDestination(icon: Icon(LucideIcons.library), label: 'Books'),
       ],
       selectedIndex: 0,
       onDestinationSelected: (_) {},
@@ -333,7 +335,8 @@ void main() {
           of: find.byType(CyberdeckSectionHeader),
           matching: find.byWidgetPredicate(
             (w) =>
-                w is CustomPaint && w.foregroundPainter is DeckRuleTrackPainter,
+                w is CustomPaint &&
+                w.foregroundPainter is CyberdeckRuleTrackPainter,
           ),
         );
         final trackBox = tester.getRect(rulePaint);
@@ -343,7 +346,7 @@ void main() {
             matching: find.byType(ClipPath),
           ),
         );
-        // DeckRuleTrackPainter draws its 3 px rule across
+        // CyberdeckRuleTrackPainter draws its 3 px rule across
         // [trackBox.bottom - 7.0, trackBox.bottom - 4.0]. The bar's square
         // bottom (with 1.5 px border inside) must sit squarely inside that
         // band with zero gap above and zero overhang below.
@@ -580,10 +583,10 @@ void main() {
   );
 
   test('Contrast law holds across all 6 palettes night & day in faint grid and inline readouts', () {
-    for (final palette in CyberdeckThemeData.palettes) {
+    for (final palette in cyberdeckPalettes) {
       for (final brightness in Brightness.values) {
-        final c = CyberdeckColors.preset(palette.id, brightness);
-        final faintGrid = deckGridLineColorFaint(c);
+        final c = cyberdeckPaletteColors(palette.id, brightness);
+        final faintGrid = cyberdeckGridLineColorFaint(c);
         for (final (name, fg) in [
           ('ink', c.ink),
           ('inkMuted', c.inkMuted),
@@ -650,9 +653,9 @@ void main() {
               expect(r.height, greaterThanOrEqualTo(40));
             }
 
-            // Identity core stays on even in plain: beveled DeckFace + DeckPips present
-            expect(find.byType(DeckFace), findsWidgets);
-            expect(find.byType(DeckPips), findsWidgets);
+            // Identity core stays on even in plain: beveled CyberdeckFace + CyberdeckPips present
+            expect(find.byType(CyberdeckFace), findsWidgets);
+            expect(find.byType(CyberdeckPips), findsWidgets);
           }
         }
       } finally {
@@ -677,14 +680,14 @@ void main() {
       await tester.pumpAndSettle();
 
       // Starts at Full
-      expect(find.byType(DeckCachedHudGrid), findsOneWidget);
+      expect(find.byType(CyberdeckCachedHudGrid), findsOneWidget);
       expect(find.text('EFFECTS'), findsOneWidget);
 
       // Tap Plain preset
       await tester.ensureVisible(find.text('PLAIN'));
       await tester.tap(find.text('PLAIN'));
       await tester.pumpAndSettle();
-      expect(find.byType(DeckCachedHudGrid), findsNothing);
+      expect(find.byType(CyberdeckCachedHudGrid), findsNothing);
       expect(
         find.descendant(
           of: find.byType(CyberdeckSectionHeader),
@@ -696,7 +699,7 @@ void main() {
       // Tap Quiet preset -> faint grid returns and indices return
       await tester.tap(find.text('QUIET'));
       await tester.pumpAndSettle();
-      expect(find.byType(DeckCachedHudGrid), findsOneWidget);
+      expect(find.byType(CyberdeckCachedHudGrid), findsOneWidget);
       expect(
         find.descendant(
           of: find.byType(CyberdeckSectionHeader),

@@ -11,8 +11,7 @@
 // ignore_for_file: avoid_relative_lib_imports
 import 'dart:convert';
 
-import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:cyberdeck_ui/src/cyberdeck/internal/cut.dart';
+import 'package:cyberdeck_ui/cyberdeck_parts.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoApp;
 import 'package:flutter/foundation.dart'
     show TargetPlatform, debugDefaultTargetPlatformOverride;
@@ -44,8 +43,8 @@ Future<void> _loadFonts() async {
 
 Widget _samplePage(VoidCallback onSave) => CyberdeckScaffold(
   destinations: const [
-    CyberdeckDestination(icon: LucideIcons.library, label: 'Books'),
-    CyberdeckDestination(icon: LucideIcons.settings, label: 'Settings'),
+    CyberdeckDestination(icon: Icon(LucideIcons.library), label: 'Books'),
+    CyberdeckDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
   ],
   selectedIndex: 0,
   onDestinationSelected: (_) {},
@@ -150,11 +149,11 @@ void main() {
               builder: (context, setState) => CyberdeckScaffold.branches(
                 destinations: const [
                   CyberdeckDestination(
-                    icon: LucideIcons.library,
+                    icon: Icon(LucideIcons.library),
                     label: 'Books',
                   ),
                   CyberdeckDestination(
-                    icon: LucideIcons.settings,
+                    icon: Icon(LucideIcons.settings),
                     label: 'Settings',
                   ),
                 ],
@@ -263,9 +262,12 @@ void main() {
             builder: (context, child) => CyberdeckHost(child: child!),
             home: CyberdeckScaffold.branches(
               destinations: const [
-                CyberdeckDestination(icon: LucideIcons.plus, label: 'Add'),
                 CyberdeckDestination(
-                  icon: LucideIcons.settings,
+                  icon: Icon(LucideIcons.plus),
+                  label: 'Add',
+                ),
+                CyberdeckDestination(
+                  icon: Icon(LucideIcons.settings),
                   label: 'Settings',
                 ),
               ],
@@ -344,9 +346,12 @@ void main() {
             builder: (context, child) => CyberdeckHost(child: child!),
             home: CyberdeckScaffold.branches(
               destinations: const [
-                CyberdeckDestination(icon: LucideIcons.library, label: 'Books'),
                 CyberdeckDestination(
-                  icon: LucideIcons.settings,
+                  icon: Icon(LucideIcons.library),
+                  label: 'Books',
+                ),
+                CyberdeckDestination(
+                  icon: Icon(LucideIcons.settings),
                   label: 'Settings',
                 ),
               ],
@@ -568,7 +573,9 @@ void main() {
         // Tap does NOT show focus pips.
         await tester.tap(find.text('GO'));
         await tester.pumpAndSettle();
-        for (final pip in tester.widgetList<DeckPips>(find.byType(DeckPips))) {
+        for (final pip in tester.widgetList<CyberdeckPips>(
+          find.byType(CyberdeckPips),
+        )) {
           expect(
             pip.shown,
             isFalse,
@@ -580,7 +587,7 @@ void main() {
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.pumpAndSettle();
         final shownPips = tester
-            .widgetList<DeckPips>(find.byType(DeckPips))
+            .widgetList<CyberdeckPips>(find.byType(CyberdeckPips))
             .where((p) => p.shown)
             .toList();
         expect(shownPips, isNotEmpty);

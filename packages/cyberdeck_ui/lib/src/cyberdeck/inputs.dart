@@ -15,8 +15,8 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
-import 'internal/cut.dart';
-import 'internal/label.dart';
+import 'cut.dart';
+import 'label.dart';
 import 'text_field.dart';
 import 'theme.dart';
 
@@ -313,7 +313,7 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
           widget.style,
           theme.textFieldStyle,
         ], states);
-        final (:border, :defaultCut) = deckCut(
+        final (:border, :defaultCut) = cyberdeckCut(
           theme,
           RawCorner.medium,
           corners: layered.corners,
@@ -326,12 +326,12 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
             : focused
             ? c.line
             : c.edge;
-        return DeckPips(
+        return CyberdeckPips(
           shown: focused,
           color: isError ? c.danger : c.focus,
           border: border,
-          spec: DeckPipSpec.cut(defaultCut),
-          child: DeckFace(
+          spec: CyberdeckPipSpec.cut(defaultCut),
+          child: CyberdeckFace(
             fill: layered.fill ?? (widget.enabled ? c.well : c.disabled),
             edge: layered.edge ?? edge,
             width: theme.stroke * (focused || isError ? 1.5 : 1),
@@ -456,7 +456,7 @@ class CyberdeckOtpField extends StatelessWidget {
     this.enabled = true,
     this.isError = false,
     this.obscureText = false,
-    this.semanticLabel = 'One-time code',
+    this.semanticLabel,
     this.style,
   });
 
@@ -484,8 +484,11 @@ class CyberdeckOtpField extends StatelessWidget {
   /// Hides entered characters with bullets.
   final bool obscureText;
 
-  /// Screen-reader label.
-  final String semanticLabel;
+  /// What a screen reader calls the code's cells.
+  ///
+  /// Null: the reader's word for it ([RawWidgetsLocalizations.oneTimeCodeLabel]),
+  /// in any of ui_core's languages; a string is shown as given.
+  final String? semanticLabel;
 
   /// Overrides, over [CyberdeckThemeData.textFieldStyle].
   final CyberdeckStyle? style;
@@ -518,7 +521,7 @@ class CyberdeckOtpField extends StatelessWidget {
             if (slot.isError) WidgetState.error,
           },
         );
-        final (:border, :defaultCut) = deckCut(
+        final (:border, :defaultCut) = cyberdeckCut(
           theme,
           RawCorner.small,
           corners: layered.corners,
@@ -533,12 +536,12 @@ class CyberdeckOtpField extends StatelessWidget {
             : slot.filled
             ? c.fillEdge
             : c.edge;
-        return DeckPips(
+        return CyberdeckPips(
           shown: slot.active && slot.focused,
           color: slot.isError ? c.danger : c.focus,
           border: border,
-          spec: DeckPipSpec.cut(defaultCut),
-          child: DeckFace(
+          spec: CyberdeckPipSpec.cut(defaultCut),
+          child: CyberdeckFace(
             fill: layered.fill ?? (slot.enabled ? c.well : c.disabled),
             edge: layered.edge ?? edge,
             width: theme.stroke * (slot.active || slot.isError ? 1.5 : 1),
@@ -639,14 +642,14 @@ class CyberdeckNumberField extends StatelessWidget {
         final off = btn.states.contains(WidgetState.disabled);
         final pressed = btn.states.contains(WidgetState.pressed);
         final focused = btn.states.contains(WidgetState.focused);
-        final border = deckBorder(theme, RawCorner.small);
+        final border = cyberdeckBorder(theme, RawCorner.small);
         return RawTapTargetPadding(
-          child: DeckPips(
+          child: CyberdeckPips(
             shown: focused,
             color: c.focus,
             border: border,
-            spec: const DeckPipSpec.cut(6),
-            child: DeckFace(
+            spec: const CyberdeckPipSpec.cut(6),
+            child: CyberdeckFace(
               fill: off
                   ? c.disabled
                   : pressed
@@ -679,13 +682,13 @@ class CyberdeckNumberField extends StatelessWidget {
       fieldBuilder: (context, details) {
         final focused = details.states.contains(WidgetState.focused);
         final off = details.states.contains(WidgetState.disabled);
-        final border = deckBorder(theme, RawCorner.small);
-        return DeckPips(
+        final border = cyberdeckBorder(theme, RawCorner.small);
+        return CyberdeckPips(
           shown: focused,
           color: c.focus,
           border: border,
-          spec: const DeckPipSpec.cut(6),
-          child: DeckFace(
+          spec: const CyberdeckPipSpec.cut(6),
+          child: CyberdeckFace(
             fill: off ? c.disabled : c.well,
             edge: off
                 ? c.rule
@@ -767,7 +770,7 @@ class CyberdeckSelect<T> extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.labelText,
-    this.hintText = 'Choose…',
+    this.hintText,
     this.errorText,
     this.style,
   });
@@ -784,8 +787,9 @@ class CyberdeckSelect<T> extends StatelessWidget {
   /// Optional label above the select box.
   final String? labelText;
 
-  /// Placeholder text when [value] is null.
-  final String hintText;
+  /// The words shown while [value] is null; null for none, as Material's
+  /// DropdownMenu shows none.
+  final String? hintText;
 
   /// Optional validation error message.
   final String? errorText;
@@ -817,7 +821,7 @@ class CyberdeckSelect<T> extends StatelessWidget {
         builder: (context, states, _) {
           final focused = states.contains(WidgetState.focused);
           final layered = RawStyleOf([style, theme.selectStyle], states);
-          final (:border, :defaultCut) = deckCut(
+          final (:border, :defaultCut) = cyberdeckCut(
             theme,
             RawCorner.medium,
             corners: layered.corners,
@@ -831,12 +835,12 @@ class CyberdeckSelect<T> extends StatelessWidget {
               ? c.line
               : c.edge;
           return RawTapTargetPadding(
-            child: DeckPips(
+            child: CyberdeckPips(
               shown: focused,
               color: isError ? c.danger : c.focus,
               border: border,
-              spec: DeckPipSpec.cut(defaultCut),
-              child: DeckFace(
+              spec: CyberdeckPipSpec.cut(defaultCut),
+              child: CyberdeckFace(
                 fill: layered.fill ?? (enabled ? c.well : c.disabled),
                 edge: layered.edge ?? edge,
                 width: theme.stroke * (anchor.isOpen || focused ? 1.5 : 1),
@@ -852,7 +856,7 @@ class CyberdeckSelect<T> extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            chosen?.label ?? hintText,
+                            chosen?.label ?? hintText ?? '',
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.body.copyWith(color: fg),
                           ),
@@ -875,7 +879,7 @@ class CyberdeckSelect<T> extends StatelessWidget {
         },
       ),
       overlayBuilder: (context, info) {
-        final border = deckBorder(theme, RawCorner.medium);
+        final border = cyberdeckBorder(theme, RawCorner.medium);
         return CyberdeckTheme(
           data: theme,
           child: ConstrainedBox(
@@ -999,7 +1003,7 @@ class CyberdeckCombobox<T extends Object> extends StatelessWidget {
     this.value,
     this.displayStringForOption = RawAutocomplete.defaultStringForOption,
     this.labelText,
-    this.hintText = 'Filter…',
+    this.hintText,
     this.style,
   });
 
@@ -1018,8 +1022,11 @@ class CyberdeckCombobox<T extends Object> extends StatelessWidget {
   /// Optional label above the field.
   final String? labelText;
 
-  /// Placeholder hint.
-  final String hintText;
+  /// The field's placeholder.
+  ///
+  /// Null: the reader's word for it ([RawWidgetsLocalizations.searchFieldLabel]),
+  /// in any of ui_core's languages; a string is shown as given.
+  final String? hintText;
 
   /// Overrides, over [CyberdeckThemeData.textFieldStyle].
   final CyberdeckStyle? style;
@@ -1029,18 +1036,20 @@ class CyberdeckCombobox<T extends Object> extends StatelessWidget {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final dir = Directionality.of(context);
-    final border = deckBorder(theme, RawCorner.medium);
+    final border = cyberdeckBorder(theme, RawCorner.medium);
+    final hint =
+        hintText ?? RawWidgetsLocalizations.of(context).searchFieldLabel;
     return RawCombobox<T>(
       options: options,
       value: value,
       onSelected: onSelected,
       displayStringForOption: displayStringForOption,
-      semanticLabel: labelText ?? hintText,
+      semanticLabel: labelText ?? hint,
       fieldBuilder: (context, field) => CyberdeckTextField(
         controller: field.controller,
         focusNode: field.focusNode,
         labelText: labelText,
-        hintText: hintText,
+        hintText: hint,
         style: style,
         trailing: Icon(
           field.isOpen ? LucideIcons.chevronUp : LucideIcons.chevronDown,
@@ -1119,7 +1128,7 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
     this.displayStringForOption = RawAutocomplete.defaultStringForOption,
     this.onCreate,
     this.labelText,
-    this.hintText = 'Add tag…',
+    this.hintText,
     this.style,
   });
 
@@ -1141,8 +1150,8 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
   /// Optional field label.
   final String? labelText;
 
-  /// Placeholder text.
-  final String hintText;
+  /// The field's placeholder; null for none.
+  final String? hintText;
 
   /// Overrides, over [CyberdeckThemeData.textFieldStyle].
   final CyberdeckStyle? style;
@@ -1152,8 +1161,8 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final dir = Directionality.of(context);
-    final chipBorder = deckBorder(theme, RawCorner.extraSmall);
-    final panelBorder = deckBorder(theme, RawCorner.medium);
+    final chipBorder = cyberdeckBorder(theme, RawCorner.extraSmall);
+    final panelBorder = cyberdeckBorder(theme, RawCorner.medium);
     final input = RawTagInput<T>(
       values: values,
       onChanged: onChanged,
@@ -1197,13 +1206,16 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               DefaultTextStyle(
-                style: deckLabelStyle(
+                style: cyberdeckLabelStyle(
                   context,
                   theme.textTheme.caption.copyWith(
                     color: tag.focused ? c.onFill : c.ink,
                   ),
                 ),
-                child: deckCaps(context, Text(displayStringForOption(value))),
+                child: cyberdeckCaps(
+                  context,
+                  Text(displayStringForOption(value)),
+                ),
               ),
               const SizedBox(width: CyberdeckSpacing.tight),
               GestureDetector(
@@ -1286,15 +1298,15 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
 /// and optional selected file list.
 ///
 /// ```dart
-/// CyberdeckFileUpload(title: 'Import shelf CSV', onPick: () {})
+/// CyberdeckFileUpload(title: 'Import shelf CSV', buttonLabel: 'Choose file', onPick: () {})
 /// ```
 class CyberdeckFileUpload extends StatelessWidget {
   /// A file upload zone titled [title].
   const CyberdeckFileUpload({
     super.key,
     required this.title,
-    this.subtitle = 'CSV, JSON, or EPUB up to 10 MB',
-    this.buttonLabel = 'Choose file',
+    required this.buttonLabel,
+    this.subtitle,
     this.files = const [],
     this.onPick,
     this.style,
@@ -1303,10 +1315,11 @@ class CyberdeckFileUpload extends StatelessWidget {
   /// Primary prompt inside the zone.
   final String title;
 
-  /// Accepted formats or size limit hint.
+  /// A line under [title]: the formats or the size it takes. Null for none.
   final String? subtitle;
 
-  /// Action button label.
+  /// The button's words (`Choose file`): the app's own, as a button's child
+  /// is.
   final String buttonLabel;
 
   /// Currently selected file names.
@@ -1324,7 +1337,7 @@ class CyberdeckFileUpload extends StatelessWidget {
     final c = theme.colors;
     final dir = Directionality.of(context);
     final layered = RawStyleOf([style, theme.cardStyle], const {});
-    final border = deckBorder(
+    final border = cyberdeckBorder(
       theme,
       RawCorner.large,
       corners: layered.corners,
@@ -1348,11 +1361,11 @@ class CyberdeckFileUpload extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Icon(LucideIcons.upload, size: 24, color: deckRailColor(c)),
+              Icon(LucideIcons.upload, size: 24, color: cyberdeckRailColor(c)),
               const SizedBox(height: CyberdeckSpacing.small),
               DefaultTextStyle(
-                style: deckLabelStyle(context, theme.textTheme.label),
-                child: deckCaps(context, Text(title)),
+                style: cyberdeckLabelStyle(context, theme.textTheme.label),
+                child: cyberdeckCaps(context, Text(title)),
               ),
               if (subtitle != null) ...[
                 const SizedBox(height: CyberdeckSpacing.tight),

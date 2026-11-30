@@ -75,19 +75,19 @@ class _NavigationState extends State<_Navigation> {
               child: CyberdeckScaffold(
                 destinations: const [
                   CyberdeckDestination(
-                    icon: LucideIcons.library,
+                    icon: Icon(LucideIcons.library),
                     label: 'Books',
                   ),
                   CyberdeckDestination(
-                    icon: LucideIcons.search,
+                    icon: Icon(LucideIcons.search),
                     label: 'Search',
                   ),
                   CyberdeckDestination(
-                    icon: LucideIcons.chartBar,
+                    icon: Icon(LucideIcons.chartBar),
                     label: 'Stats',
                   ),
                   CyberdeckDestination(
-                    icon: LucideIcons.settings,
+                    icon: Icon(LucideIcons.settings),
                     label: 'Settings',
                   ),
                 ],

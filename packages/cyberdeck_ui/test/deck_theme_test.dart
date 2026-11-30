@@ -3,15 +3,29 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 void main() {
-  test('all six palettes build night and day with valid contrast', () {
-    expect(CyberdeckThemeData.palettes.length, 6);
-    for (final p in CyberdeckThemeData.palettes) {
+  test("Cyberdeck's palette and an app's own read, night and day", () {
+    const neon = RawNamedPalette(
+      id: 'neon',
+      label: 'Neon',
+      swatches: [Color(0xFF00A86B), Color(0xFF5B3FC4), Color(0xFFC03A1F)],
+      darkSwatches: [Color(0xFF7CFFB2), Color(0xFFB49BFF), Color(0xFFFF5A3D)],
+    );
+    for (final p in [CyberdeckThemeData.defaultPalette, neon]) {
       for (final b in Brightness.values) {
-        final theme = CyberdeckThemeData.preset(p.id, b);
-        final c = theme.colors;
-        expect(cyberdeckContrast(c.ink, c.ground), greaterThanOrEqualTo(4.5));
-        expect(cyberdeckContrast(c.ink, c.surface), greaterThanOrEqualTo(4.5));
-        expect(cyberdeckContrast(c.onFill, c.fill), greaterThanOrEqualTo(4.5));
+        final c = CyberdeckThemeData.fromPalette(p, b).colors;
+        expect(c.brightness, b);
+        expect(
+          RawPalette.contrastRatio(c.ink, c.ground),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(
+          RawPalette.contrastRatio(c.ink, c.surface),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(
+          RawPalette.contrastRatio(c.onFill, c.fill),
+          greaterThanOrEqualTo(4.5),
+        );
       }
     }
   });
@@ -26,12 +40,6 @@ void main() {
       base: const RawCorners.all(RawCorner.medium),
     );
     expect(clamped.topStart, RawCorner.extraLarge);
-  });
-
-  test('inventory covers 88 present rows and 1 deliberately absent FAB', () {
-    expect(() => cyberdeckInventory.verify(), returnsNormally);
-    expect(cyberdeckInventory.entries.where((e) => e.isPresent).length, 88);
-    expect(cyberdeckInventory.entries.where((e) => !e.isPresent).length, 1);
   });
 
   testWidgets('CyberdeckHost renders screen, button, and locale date picker', (
