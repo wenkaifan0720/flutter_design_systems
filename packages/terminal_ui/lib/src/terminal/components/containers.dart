@@ -42,7 +42,8 @@ class _Rule extends StatelessWidget {
   );
 }
 
-/// A part that opens to show more: `▸ title`, pressed `▾ title` with
+/// A part that opens to show more: `▸ title` (`title ◂` right to left),
+/// pressed `▾ title` with
 /// [child] revealed under it from its top line, a short reveal with no
 /// bounce (none under Reduce Motion).
 ///
@@ -127,8 +128,14 @@ class _TermDisclosureState extends State<TermDisclosure> {
                     children: [
                       SizedBox(
                         width: grid.cols(2),
+                        // Closed, it points along the line; open, down at
+                        // what it shows.
                         child: Text(
-                          _open ? '▾' : '▸',
+                          _open
+                              ? '▾'
+                              : Directionality.of(context) == TextDirection.rtl
+                              ? '◂'
+                              : '▸',
                           style: theme.textStyle.copyWith(
                             color: own.edge ?? theme.accent,
                           ),

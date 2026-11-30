@@ -1,3 +1,12 @@
+## 1.0.1
+
+- Requires ui_core 1.0.1 (ui_core_test 1.0.1 for the checks): on a desktop, a `TermScrollArea` shows one scroll bar,
+  Terminal's, under `TermApp` and under a `MaterialApp` with `TermHost`; on ui_core 1.0.0 the app's own bar showed over
+  it.
+- `TermDisclosure`: closed, its mark points along the line in both reading directions: `▸` left to right, `◂`
+  right to left (it showed `▸` in both), as `TermTree`'s does; open, `▾`. A test reads every chevron mark's
+  direction from the pixels (tree, disclosure, select) in both directions.
+
 ## 1.0.0
 
 1.0: from here a breaking change costs a major version.
