@@ -9,8 +9,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'display.dart' show ApplianceAvatar, ApplianceTag;
-import 'internal/control_light.dart';
-import 'internal/corners.dart';
+import 'shared/control_light.dart';
+import 'shared/corners.dart';
 import 'material.dart';
 import 'theme.dart';
 

@@ -43,8 +43,8 @@ void main() {
       tester,
       ApplianceNavigationBar(
         destinations: const [
-          ApplianceDestination(label: 'Home', icon: Icons.home),
-          ApplianceDestination(label: 'Shop', icon: Icons.store),
+          ApplianceDestination(label: 'Home', icon: Icon(Icons.home)),
+          ApplianceDestination(label: 'Shop', icon: Icon(Icons.store)),
         ],
         selectedIndex: 0,
         onSelected: (_) {},

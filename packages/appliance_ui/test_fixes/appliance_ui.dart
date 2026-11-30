@@ -1,4 +1,5 @@
 // Each name appliance_ui 0.3.0 renamed, used once; dart fix renames it (appliance_ui.dart.expect).
+import 'package:appliance_ui/appliance_host.dart';
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -50,11 +51,12 @@ void constructors() {
     helper: any,
     error: any,
   );
-  ApplianceInput(label: any, hint: any, error: any, obscure: any);
   ApplianceFieldMessage(helper: any, error: any);
   ApplianceCommandPalette(commands: any, hint: any);
   ApplianceSlider(value: any, onChanged: any, valueText: any);
   AppliancePreview(child: any, activeIndex: any);
+  // 1.0.0: ApplianceForm is RawForm, whose onSubmit is onSubmitted.
+  ApplianceForm(onSubmit: any, child: any);
 }
 
 void fields(
@@ -70,7 +72,6 @@ void fields(
   ApplianceTagInput<String> tagInput,
   ApplianceDatePicker datePicker,
   ApplianceDateRangePicker dateRangePicker,
-  ApplianceInput input,
   ApplianceFieldMessage fieldMessage,
   ApplianceCommandPalette commandPalette,
   ApplianceSlider slider,
@@ -112,10 +113,6 @@ void fields(
   dateRangePicker.hint;
   dateRangePicker.helper;
   dateRangePicker.error;
-  input.label;
-  input.hint;
-  input.error;
-  input.obscure;
   fieldMessage.helper;
   fieldMessage.error;
   commandPalette.hint;

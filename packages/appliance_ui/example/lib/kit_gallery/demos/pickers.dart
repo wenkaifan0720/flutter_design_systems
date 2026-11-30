@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:appliance_ui/appliance_ui.dart';
 
 import '../kit.dart';
@@ -8,22 +10,6 @@ Widget kitPickersDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'Pickers',
   sections: const [_Pickers()],
-);
-
-/// A slow lookup of the shops that stock a kettle, as a server answers.
-Future<Iterable<String>> _stockists(String words) => Future.delayed(
-  const Duration(milliseconds: 1200),
-  () => const [
-    'Leith Hardware',
-    'Portobello Kitchens',
-    'Musselburgh Electric',
-  ].where((s) => s.toLowerCase().contains(words.toLowerCase())),
-);
-
-/// A lookup with no connection: it fails after a moment.
-Future<Iterable<String>> _offline(String words) => Future.delayed(
-  const Duration(milliseconds: 600),
-  () => throw StateError('No connection'),
 );
 
 class _Pickers extends StatefulWidget {
@@ -52,8 +38,46 @@ class _PickersState extends State<_Pickers> {
   );
   final _colour = RawColorController(const Color(0xFFEE6A26));
 
+  // The lookups' answers wait on timers the page cancels as it leaves, as an
+  // app drops its requests when their screen closes.
+  final _waits = <Timer>{};
+
+  Future<T> _answer<T>(Duration after, T Function() reply) {
+    final done = Completer<T>();
+    late final Timer wait;
+    wait = Timer(after, () {
+      _waits.remove(wait);
+      try {
+        done.complete(reply());
+      } on Object catch (error, stack) {
+        done.completeError(error, stack);
+      }
+    });
+    _waits.add(wait);
+    return done.future;
+  }
+
+  /// A slow lookup of the shops that stock a kettle, as a server answers.
+  Future<Iterable<String>> _stockists(String words) => _answer(
+    const Duration(milliseconds: 1200),
+    () => const [
+      'Leith Hardware',
+      'Portobello Kitchens',
+      'Musselburgh Electric',
+    ].where((s) => s.toLowerCase().contains(words.toLowerCase())),
+  );
+
+  /// A lookup with no connection: it fails after a moment.
+  Future<Iterable<String>> _offline(String words) => _answer(
+    const Duration(milliseconds: 600),
+    () => throw StateError('No connection'),
+  );
+
   @override
   void dispose() {
+    for (final wait in _waits) {
+      wait.cancel();
+    }
     _calendar.dispose();
     _colour.dispose();
     super.dispose();
@@ -178,6 +202,7 @@ class _PickersState extends State<_Pickers> {
         children: [
           ApplianceDropZone(
             label: 'Drop a photo of the receipt',
+            buttonLabel: 'Choose a file',
             hint: 'PNG or JPG, up to 10 MB',
             icon: const Icon(LucideIcons.imageUp),
             active: _over,

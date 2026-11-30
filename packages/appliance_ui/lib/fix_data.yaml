@@ -517,61 +517,6 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'errorText'
-  - title: "Use ApplianceInput's new parameter names"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      constructor: ''
-      inClass: 'ApplianceInput'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'labelText'
-      - kind: 'renameParameter'
-        oldName: 'hint'
-        newName: 'hintText'
-      - kind: 'renameParameter'
-        oldName: 'error'
-        newName: 'errorText'
-      - kind: 'renameParameter'
-        oldName: 'obscure'
-        newName: 'obscureText'
-  - title: "Rename to 'labelText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'label'
-      inClass: 'ApplianceInput'
-    changes:
-      - kind: 'rename'
-        newName: 'labelText'
-  - title: "Rename to 'hintText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'hint'
-      inClass: 'ApplianceInput'
-    changes:
-      - kind: 'rename'
-        newName: 'hintText'
-  - title: "Rename to 'errorText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'error'
-      inClass: 'ApplianceInput'
-    changes:
-      - kind: 'rename'
-        newName: 'errorText'
-  - title: "Rename to 'obscureText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'obscure'
-      inClass: 'ApplianceInput'
-    changes:
-      - kind: 'rename'
-        newName: 'obscureText'
   - title: "Use ApplianceFieldMessage's new parameter names"
     date: 2026-11-23
     element:
@@ -644,7 +589,8 @@ transforms:
   - title: "Use AppliancePreview's new parameter names"
     date: 2026-11-23
     element:
-      uris: *uris
+      # 1.0.0: AppliancePreview is the host library's.
+      uris: &hostUris ['appliance_host.dart', 'appliance_parts.dart']
       constructor: ''
       inClass: 'AppliancePreview'
     changes:
@@ -654,7 +600,7 @@ transforms:
   - title: "Rename to 'selectedIndex'"
     date: 2026-11-23
     element:
-      uris: *uris
+      uris: *hostUris
       field: 'activeIndex'
       inClass: 'AppliancePreview'
     changes:
@@ -747,3 +693,15 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'from'
+  # 1.0.0: ApplianceForm is ui_core's RawForm, whose onSubmit is onSubmitted from ui_core 0.9.0. ui_core's own fix
+  # renames it where a call names RawForm; this one where it names ApplianceForm.
+  - title: "Rename to 'onSubmitted'"
+    date: 2026-11-29
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'ApplianceForm'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'onSubmit'
+        newName: 'onSubmitted'

@@ -129,7 +129,7 @@ void main() {
         const places = ['Home', 'Search', 'Basket', 'Orders', 'Settings'];
         final destinations = [
           for (final s in places)
-            ApplianceDestination(label: s, icon: Icons.home),
+            ApplianceDestination(label: s, icon: const Icon(Icons.home)),
         ];
         await _show(
           tester,

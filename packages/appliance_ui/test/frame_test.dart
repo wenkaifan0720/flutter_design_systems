@@ -1,10 +1,11 @@
-// The app frame (frame.dart), on what it draws: a place's page
+// The app frame (app.dart, preview.dart), on what it draws: a place's page
 // framed by its places and the app's act, each keyed on its hit target, at
 // a phone's, a tablet's and a desk's width; a pushed page's bar finds its
 // way back, a sheet's its close key, a place's nothing; the router's pages
-// raise and close; a phone's key strip yields to a pushed page; the states
-// a page shows while its data comes and when it cannot; the preset by name.
+// raise and close; a phone's key strip yields to a pushed page; the default
+// palette.
 import 'package:appliance_ui/appliance_ui.dart';
+import 'package:appliance_ui/appliance_host.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -48,7 +49,7 @@ void main() {
         AppliancePreview(
           tabs: _tabs,
           action: ApplianceShellAction(
-            icon: LucideIcons.plus,
+            icon: const Icon(LucideIcons.plus),
             label: 'New list',
             accent: true,
             onPressed: (_) => acted++,
@@ -194,54 +195,20 @@ void main() {
     expect(find.byType(ApplianceNavigationRail), findsOneWidget);
   });
 
-  testWidgets('loading and failing: the words, and a key to try again', (
-    tester,
-  ) async {
-    _size(tester, 390);
-    var tries = 0;
-    await tester.pumpWidget(
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        builder: (context, app) => ApplianceHost(child: app!),
-        home: ApplianceScreen(
-          body: Column(
-            children: [
-              const ApplianceLoadingState(),
-              ApplianceErrorState(
-                title: 'Could not load the orders',
-                message: 'Check the connection.',
-                onRetry: () => tries++,
-              ),
-              const ApplianceInput(labelText: 'Order number'),
-            ],
-          ),
-        ),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(find.text('Loading'), findsOneWidget);
-    expect(find.text('Could not load the orders'), findsOneWidget);
-    await tester.tap(find.text('Try again'));
-    await tester.pump();
-    expect(tries, 1);
-    await tester.enterText(find.byType(ApplianceInput), '204118');
-    await tester.pump();
-    expect(find.text('204118'), findsOneWidget);
-    // The ring turns for as long as it stands; take it down.
-    await tester.pumpWidget(const SizedBox());
-  });
-
-  test('the preset by name', () {
+  test('the default palette is warm', () {
+    expect(ApplianceThemeData.defaultPalette.id, 'warm');
     expect(
-      [for (final p in ApplianceThemeData.palettes) p.id],
-      ['warm', 'mint', 'butter', 'powder', 'blush', 'slate'],
-    );
-    expect(
-      ApplianceThemeData.preset('warm', Brightness.dark).colors,
+      ApplianceThemeData.fromPalette(
+        ApplianceThemeData.defaultPalette,
+        Brightness.dark,
+      ).colors,
       ApplianceThemeData.dark().colors,
     );
     expect(
-      ApplianceThemeData.preset('warm', Brightness.light).colors,
+      ApplianceThemeData.fromPalette(
+        ApplianceThemeData.defaultPalette,
+        Brightness.light,
+      ).colors,
       ApplianceThemeData.light().colors,
     );
   });

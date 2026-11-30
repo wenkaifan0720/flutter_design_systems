@@ -2,11 +2,13 @@
 // their own, clear of the 2.6:1 a faint figure falls under (2.85:1 or more)
 // on the housing and a faceplate, and the month's own days read at least
 // 2.5 times as strongly, by day and by night and in every finish.
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:appliance_ui/appliance_parts.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core_test/ui_core_test.dart';
+
+import 'palettes.dart';
 
 final _stage = GlobalKey();
 
@@ -47,9 +49,9 @@ Color _ink(WidgetTester tester, String figure) => tester
 void main() {
   setUpAll(applianceLoadFonts);
 
-  for (final name in [for (final p in ApplianceThemeData.palettes) p.id]) {
+  for (final name in [for (final p in appliancePalettes) p.id]) {
     for (final brightness in Brightness.values) {
-      final theme = ApplianceThemeData.preset(name, brightness);
+      final theme = paletteNamed(name).theme(brightness);
       final c = theme.colors;
 
       // February 2027 opens on a Monday: the 31st of January stands before

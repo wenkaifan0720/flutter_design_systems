@@ -16,7 +16,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'feedback.dart';
-import 'internal/glyphs.dart';
+import 'shared/glyphs.dart';
+import 'localizations.dart';
 import 'material.dart';
 import 'theme.dart';
 
@@ -128,7 +129,9 @@ class _Idle extends StatelessWidget {
     final c = theme.colors;
     return Center(
       child: loading
-          ? const ApplianceProgressRing(semanticLabel: 'Loading')
+          ? ApplianceProgressRing(
+              semanticLabel: RawWidgetsLocalizations.of(context).loadingLabel,
+            )
           : Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -214,7 +217,7 @@ class _SeriesChart extends StatefulWidget {
   final double height;
   final String Function(double value)? valueText;
   final bool loading;
-  final String emptyLabel;
+  final String? emptyLabel;
   final ApplianceStyle? style;
 
   @override
@@ -223,9 +226,24 @@ class _SeriesChart extends StatefulWidget {
 
 class _SeriesChartState extends State<_SeriesChart> {
   final FocusNode _focus = FocusNode(debugLabel: 'ApplianceChart');
+  // The focus shows for the keyboard only: a tap or a click that focuses it
+  // lights nothing.
+  bool _ring = false;
+  late final RawFocusShown _shown = RawFocusShown((on) {
+    if (mounted && on != _ring) setState(() => _ring = on);
+  });
+
+  void _focusChanged() => _shown.onFocusChange(_focus.hasFocus);
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_focusChanged);
+  }
 
   @override
   void dispose() {
+    _shown.dispose();
     _focus.dispose();
     super.dispose();
   }
@@ -251,22 +269,22 @@ class _SeriesChartState extends State<_SeriesChart> {
         s.color ?? traces[i % traces.length],
     ];
     if (widget.loading || _empty) {
+      final emptyLabel =
+          widget.emptyLabel ??
+          RawWidgetsLocalizations.of(context).emptyValueLabel;
       // Nothing to pick: the window says why.
       return Semantics(
         container: true,
         label: widget.loading
             ? widget.semanticLabel
-            : '${widget.semanticLabel}, ${widget.emptyLabel}',
+            : '${widget.semanticLabel}, $emptyLabel',
         child: _Window(
           height: widget.height,
           focused: false,
           style: widget.style,
           child: ExcludeSemantics(
             excluding: !widget.loading,
-            child: _Idle(
-              loading: widget.loading,
-              emptyLabel: widget.emptyLabel,
-            ),
+            child: _Idle(loading: widget.loading, emptyLabel: emptyLabel),
           ),
         ),
       );
@@ -367,14 +385,10 @@ class _SeriesChartState extends State<_SeriesChart> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ListenableBuilder(
-          listenable: _focus,
-          builder: (context, child) => _Window(
-            height: widget.height,
-            focused: _focus.hasFocus,
-            style: widget.style,
-            child: child!,
-          ),
+        _Window(
+          height: widget.height,
+          focused: _ring,
+          style: widget.style,
           child: chart,
         ),
         if (widget.series.length > 1) ...[
@@ -670,7 +684,7 @@ class ApplianceLineChart extends StatelessWidget {
     this.height = 200,
     this.valueText,
     this.loading = false,
-    this.emptyLabel = 'No readings yet',
+    this.emptyLabel,
     this.style,
   });
 
@@ -692,8 +706,9 @@ class ApplianceLineChart extends StatelessWidget {
   /// Whether its readings are still coming: the ring turns in the window.
   final bool loading;
 
-  /// What the window says when there are no readings.
-  final String emptyLabel;
+  /// What the window says when there are no readings; null reads the
+  /// reader's word for empty ("Empty").
+  final String? emptyLabel;
 
   /// The window's style, over [ApplianceThemeData.chartStyle].
   final ApplianceStyle? style;
@@ -734,7 +749,7 @@ class ApplianceAreaChart extends StatelessWidget {
     this.height = 200,
     this.valueText,
     this.loading = false,
-    this.emptyLabel = 'No readings yet',
+    this.emptyLabel,
     this.style,
   });
 
@@ -756,8 +771,9 @@ class ApplianceAreaChart extends StatelessWidget {
   /// Whether its readings are still coming.
   final bool loading;
 
-  /// What the window says when there are no readings.
-  final String emptyLabel;
+  /// What the window says when there are no readings; null reads the
+  /// reader's word for empty ("Empty").
+  final String? emptyLabel;
 
   /// The window's style, over [ApplianceThemeData.chartStyle].
   final ApplianceStyle? style;
@@ -792,7 +808,7 @@ class ApplianceBarChart extends StatelessWidget {
     this.height = 200,
     this.valueText,
     this.loading = false,
-    this.emptyLabel = 'No readings yet',
+    this.emptyLabel,
     this.style,
   });
 
@@ -814,8 +830,9 @@ class ApplianceBarChart extends StatelessWidget {
   /// Whether its readings are still coming.
   final bool loading;
 
-  /// What the window says when there are no readings.
-  final String emptyLabel;
+  /// What the window says when there are no readings; null reads the
+  /// reader's word for empty ("Empty").
+  final String? emptyLabel;
 
   /// The window's style, over [ApplianceThemeData.chartStyle].
   final ApplianceStyle? style;
@@ -850,7 +867,7 @@ class ApplianceDonutChart extends StatefulWidget {
     this.size = 168,
     this.valueText,
     this.loading = false,
-    this.emptyLabel = 'No readings yet',
+    this.emptyLabel,
     this.style,
   });
 
@@ -869,8 +886,9 @@ class ApplianceDonutChart extends StatefulWidget {
   /// Whether its readings are still coming.
   final bool loading;
 
-  /// What the window says when there are none.
-  final String emptyLabel;
+  /// What the window says when there are none; null reads the reader's word
+  /// for empty ("Empty").
+  final String? emptyLabel;
 
   /// The window's style, over [ApplianceThemeData.chartStyle].
   final ApplianceStyle? style;
@@ -887,11 +905,27 @@ class ApplianceDonutChart extends StatefulWidget {
 
 class _ApplianceDonutChartState extends State<ApplianceDonutChart> {
   final FocusNode _focus = FocusNode(debugLabel: 'ApplianceDonutChart');
+  // The focus shows for the keyboard only: a tap or a click that focuses it
+  // lights nothing.
+  bool _ring = false;
+  late final RawFocusShown _shown = RawFocusShown((on) {
+    if (mounted && on != _ring) setState(() => _ring = on);
+  });
+
+  void _focusChanged() => _shown.onFocusChange(_focus.hasFocus);
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_focusChanged);
+  }
+
   // The slice picked, for the legend.
   int? _at;
 
   @override
   void dispose() {
+    _shown.dispose();
     _focus.dispose();
     super.dispose();
   }
@@ -920,15 +954,18 @@ class _ApplianceDonutChartState extends State<ApplianceDonutChart> {
     ];
     final Widget ring;
     if (widget.loading || empty) {
+      final emptyLabel =
+          widget.emptyLabel ??
+          RawWidgetsLocalizations.of(context).emptyValueLabel;
       // Nothing to pick: the window says why.
       ring = Semantics(
         container: true,
         label: widget.loading
             ? widget.semanticLabel
-            : '${widget.semanticLabel}, ${widget.emptyLabel}',
+            : '${widget.semanticLabel}, $emptyLabel',
         child: ExcludeSemantics(
           excluding: !widget.loading,
-          child: _Idle(loading: widget.loading, emptyLabel: widget.emptyLabel),
+          child: _Idle(loading: widget.loading, emptyLabel: emptyLabel),
         ),
       );
     } else {
@@ -959,7 +996,9 @@ class _ApplianceDonutChartState extends State<ApplianceDonutChart> {
                     style: t.figure.copyWith(color: c.onDisplay),
                   ),
                   Text(
-                    a == null ? 'Total' : widget.slices[a].$1,
+                    a == null
+                        ? ApplianceLocalizations.of(context).totalLabel
+                        : widget.slices[a].$1,
                     style: t.legend.copyWith(color: _faint(c, 0.65)),
                   ),
                 ],
@@ -976,14 +1015,10 @@ class _ApplianceDonutChartState extends State<ApplianceDonutChart> {
       children: [
         SizedBox(
           width: widget.size,
-          child: ListenableBuilder(
-            listenable: _focus,
-            builder: (context, child) => _Window(
-              height: widget.size,
-              focused: _focus.hasFocus,
-              style: widget.style,
-              child: child!,
-            ),
+          child: _Window(
+            height: widget.size,
+            focused: _ring,
+            style: widget.style,
             child: ring,
           ),
         ),

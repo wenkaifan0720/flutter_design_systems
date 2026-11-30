@@ -55,8 +55,8 @@ void main() {
     tester,
   ) async {
     _size(tester, 390);
-    final theme = ApplianceThemeData.preset(
-      ApplianceThemeData.palettes.first.id,
+    final theme = ApplianceThemeData.fromPalette(
+      ApplianceThemeData.defaultPalette,
       Brightness.light,
     );
     await tester.pumpWidget(
@@ -85,9 +85,12 @@ void main() {
           Builder(
             builder: (context) => ApplianceScaffold(
               destinations: const [
-                ApplianceDestination(icon: LucideIcons.library, label: 'Books'),
                 ApplianceDestination(
-                  icon: LucideIcons.bookOpen,
+                  icon: Icon(LucideIcons.library),
+                  label: 'Books',
+                ),
+                ApplianceDestination(
+                  icon: Icon(LucideIcons.bookOpen),
                   label: 'Reading',
                 ),
               ],
@@ -99,7 +102,7 @@ void main() {
               ),
               action: act
                   ? ApplianceShellAction(
-                      icon: LucideIcons.plus,
+                      icon: const Icon(LucideIcons.plus),
                       label: 'Add a book',
                       onPressed: (_) {},
                     )

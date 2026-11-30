@@ -15,7 +15,7 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
-import 'internal/corners.dart';
+import 'shared/corners.dart';
 import 'material.dart';
 import 'menus.dart';
 import 'theme.dart';
@@ -806,6 +806,9 @@ class _Toast extends StatelessWidget {
 /// Shows a toast saying [message] from the nearest [ApplianceToaster]: what
 /// just happened, with an optional [actionLabel] and [onAction] (Undo).
 ///
+/// It stays [duration]: unless given, 4 s, or 10 s with an action, time to
+/// reach its key. [persist] keeps it until it is dismissed.
+///
 /// ```dart
 /// showApplianceToast(context, 'Added to basket', actionLabel: 'Undo', onAction: () {})
 /// ```
@@ -815,14 +818,17 @@ RawToastController showApplianceToast(
   String? title,
   String? actionLabel,
   VoidCallback? onAction,
-  Duration? duration = const Duration(seconds: 4),
+  Duration? duration,
+  bool persist = false,
 }) => RawToaster.of(context).show(
   RawToast(
     message: message,
     title: title,
     actionLabel: actionLabel,
     onAction: onAction,
-    duration: duration,
+    duration: persist
+        ? null
+        : duration ?? Duration(seconds: actionLabel == null ? 4 : 10),
   ),
 );
 
@@ -1077,7 +1083,7 @@ class ApplianceActionSheet extends StatelessWidget {
     required this.onCancel,
     this.title,
     this.message,
-    this.cancelLabel = 'Cancel',
+    this.cancelLabel,
     this.style,
   });
 
@@ -1093,8 +1099,8 @@ class ApplianceActionSheet extends StatelessWidget {
   /// A line more on it.
   final String? message;
 
-  /// The cancel key's legend.
-  final String cancelLabel;
+  /// The cancel key's legend; null reads the reader's word ("Cancel").
+  final String? cancelLabel;
 
   /// Its style, over [ApplianceThemeData.dialogStyle]: textStyle (the title).
   final ApplianceStyle? style;
@@ -1160,7 +1166,11 @@ class ApplianceActionSheet extends StatelessWidget {
                     ),
                   ),
                 const SizedBox(height: ApplianceSpacing.regular),
-                ApplianceButton(cancelLabel, onPressed: onCancel),
+                ApplianceButton(
+                  cancelLabel ??
+                      RawWidgetsLocalizations.of(context).cancelButtonLabel,
+                  onPressed: onCancel,
+                ),
               ],
             ),
           ),
@@ -1189,7 +1199,7 @@ Future<void> showApplianceActionSheet({
   required List<ApplianceSheetAction> actions,
   String? title,
   String? message,
-  String cancelLabel = 'Cancel',
+  String? cancelLabel,
 }) => showApplianceSheet<void>(
   context: context,
   semanticLabel: title,

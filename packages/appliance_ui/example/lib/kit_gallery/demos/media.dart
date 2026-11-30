@@ -58,7 +58,6 @@ class _Media extends StatelessWidget {
               SizedBox(
                 width: 220,
                 child: ApplianceMedia(
-                  slotId: 'appliance_kettle',
                   semanticLabel: 'A cream kettle',
                   aspectRatio: 4 / 3,
                   placeholder: Icon(LucideIcons.cookingPot),
@@ -67,7 +66,6 @@ class _Media extends StatelessWidget {
               SizedBox(
                 width: 220,
                 child: ApplianceMedia(
-                  slotId: 'appliance_toaster',
                   semanticLabel: 'A two-slice toaster',
                   aspectRatio: 4 / 3,
                   placeholder: Icon(LucideIcons.croissant),

@@ -3,7 +3,7 @@
 // ignore_for_file: avoid_relative_lib_imports — the example's pages are what this test checks; example/ is not a dependency of the package.
 import 'dart:convert';
 
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:appliance_ui/appliance_parts.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';

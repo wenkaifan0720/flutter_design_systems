@@ -13,14 +13,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/corners.dart';
-import 'internal/glyphs.dart';
+import 'shared/corners.dart';
+import 'shared/glyphs.dart';
 import 'dates.dart' show ApplianceDatePicker;
+import 'localizations.dart';
 import 'material.dart';
 import 'select.dart' show ApplianceSelect;
 import 'text_field.dart';
 import 'theme.dart';
-import 'internal/field_frame.dart';
+import 'shared/field_frame.dart';
 
 /// A small key standing inside a well's end: a search's clear key, a
 /// password's eye. Its target reaches the floor round it.
@@ -102,8 +103,8 @@ class ApplianceSearchField extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.hintText,
-    this.semanticLabel = 'Search',
-    this.clearLabel = 'Clear',
+    this.semanticLabel,
+    this.clearLabel,
     this.onChanged,
     this.onSubmitted,
     this.enabled = true,
@@ -120,11 +121,13 @@ class ApplianceSearchField extends StatefulWidget {
   /// What the well says while it is empty.
   final String? hintText;
 
-  /// The field's name for a screen reader.
-  final String semanticLabel;
+  /// The field's name for a screen reader; null reads the reader's word
+  /// ("Search").
+  final String? semanticLabel;
 
-  /// The clear key's name for a screen reader.
-  final String clearLabel;
+  /// The clear key's name for a screen reader; null reads the reader's word
+  /// ("Clear").
+  final String? clearLabel;
 
   /// Called as the words change.
   final ValueChanged<String>? onChanged;
@@ -200,13 +203,17 @@ class _ApplianceSearchFieldState extends State<ApplianceSearchField> {
     controller: _controller,
     focusNode: _focus,
     hintText: widget.hintText,
-    semanticLabel: widget.semanticLabel,
+    semanticLabel:
+        widget.semanticLabel ??
+        RawWidgetsLocalizations.of(context).searchFieldLabel,
     leading: const ApplianceGlyph(ApplianceLensPainter.new),
     trailing: _controller.text.isEmpty || !widget.enabled
         ? null
         : _WellKey(
             icon: const ApplianceGlyph(ApplianceCrossPainter.new),
-            semanticLabel: widget.clearLabel,
+            semanticLabel:
+                widget.clearLabel ??
+                RawWidgetsLocalizations.of(context).clearButtonTooltip,
             onPressed: _clear,
           ),
     onChanged: widget.onChanged,
@@ -270,7 +277,7 @@ class AppliancePasswordField extends StatelessWidget {
     super.key,
     this.controller,
     this.focusNode,
-    this.labelText = 'Password',
+    this.labelText,
     this.helperText,
     this.errorText,
     this.onChanged,
@@ -288,7 +295,8 @@ class AppliancePasswordField extends StatelessWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// The words over the well.
+  /// The words over the well, which a screen reader names the field by;
+  /// null says [ApplianceLocalizations.passwordLabel] ("Password").
   final String? labelText;
 
   /// Help under the well.
@@ -325,7 +333,7 @@ class AppliancePasswordField extends StatelessWidget {
     builder: (context, password) => ApplianceTextField(
       controller: controller,
       focusNode: focusNode,
-      labelText: labelText,
+      labelText: labelText ?? ApplianceLocalizations.of(context).passwordLabel,
       helperText: helperText,
       errorText: errorText,
       obscureText: password.obscured,
@@ -618,7 +626,7 @@ class ApplianceOtpField extends StatelessWidget {
     this.focusNode,
     this.onChanged,
     this.onCompleted,
-    this.semanticLabel = 'One-time code',
+    this.semanticLabel,
     this.isError = false,
     this.enabled = true,
     this.autofocus = false,
@@ -641,7 +649,8 @@ class ApplianceOtpField extends StatelessWidget {
   /// Called with the code once every cell is full.
   final ValueChanged<String>? onCompleted;
 
-  /// The field's name for a screen reader.
+  /// The field's name for a screen reader; null reads the reader's words
+  /// ("One-time code").
   final String? semanticLabel;
 
   /// Whether the code is wrong: the cells' rims turn red.

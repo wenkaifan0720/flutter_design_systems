@@ -22,9 +22,9 @@ void _size(WidgetTester tester, Size size) {
 }
 
 const _places = [
-  ApplianceDestination(icon: Icons.home_outlined, label: 'Home'),
-  ApplianceDestination(icon: Icons.shopping_bag_outlined, label: 'Shop'),
-  ApplianceDestination(icon: Icons.settings_outlined, label: 'Settings'),
+  ApplianceDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
+  ApplianceDestination(icon: Icon(Icons.shopping_bag_outlined), label: 'Shop'),
+  ApplianceDestination(icon: Icon(Icons.settings_outlined), label: 'Settings'),
 ];
 
 void main() {

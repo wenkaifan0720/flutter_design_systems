@@ -4,6 +4,9 @@
 // ignore_for_file: deprecated_member_use, deprecated_member_use_from_same_package
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palettes.dart';
+
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 const _rounder = RawShapeScheme(
@@ -37,9 +40,9 @@ double _faceRadius(WidgetTester tester, Finder part) => tester
 
 void main() {
   test("the default corners are Appliance's own, in every palette", () {
-    for (final p in ApplianceThemeData.palettes) {
+    for (final p in appliancePalettes) {
       for (final b in Brightness.values) {
-        final t = ApplianceThemeData.preset(p.id, b);
+        final t = paletteNamed(p.id).theme(b);
         expect(t.shapeScheme, ApplianceThemeData.defaultShapeScheme);
         expect(_radii(t), [6, 10, 10, 12, 14, 16]);
       }
@@ -77,10 +80,7 @@ void main() {
     expect(t.shapeScheme.depth, isNull);
     // The constructor holds them too, not only copyWith.
     final made = ApplianceThemeData(
-      colors: ApplianceColors.preset(
-        ApplianceThemeData.palettes.first.id,
-        Brightness.light,
-      ),
+      colors: warm.colors(Brightness.light),
       shapeScheme: const RawShapeScheme(
         corners: RawCornerScale(
           extraSmall: 0,

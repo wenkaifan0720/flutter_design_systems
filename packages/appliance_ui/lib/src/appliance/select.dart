@@ -10,13 +10,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/corners.dart';
-import 'internal/glyphs.dart';
-import 'internal/keep_in_view.dart';
-import 'internal/type_ahead.dart';
+import 'shared/corners.dart';
+import 'shared/glyphs.dart';
+import 'shared/keep_in_view.dart';
+import 'shared/type_ahead.dart';
 import 'material.dart';
 import 'theme.dart';
-import 'internal/field_frame.dart';
+import 'shared/field_frame.dart';
 
 /// One choice in an [ApplianceSelect].
 @immutable

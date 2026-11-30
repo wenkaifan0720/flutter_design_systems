@@ -11,22 +11,19 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:appliance_ui/appliance_ui.dart';
-
-import 'theme.dart';
-
-/// The palette the gallery shows (an id of ApplianceThemeData.palettes).
-String kitShownPreset = kitPreset;
 
 /// A live theme override, for a test or the example.
 ApplianceThemeData Function(Brightness brightness)? kitShownTheme;
 
 /// The shown theme in either appearance.
-ApplianceThemeData kitTheme(Brightness brightness) =>
-    kitShownTheme?.call(brightness) ??
-    ApplianceThemeData.preset(kitShownPreset, brightness);
+ApplianceThemeData kitTheme(Brightness brightness) {
+  final shown = kitShownTheme?.call(brightness);
+  if (shown != null) return shown;
+  const palette = ApplianceThemeData.defaultPalette;
+  return ApplianceThemeData.fromPalette(palette, brightness);
+}
 
 /// Marks pages that share the example's app and navigator.
 class KitGalleryScope extends InheritedWidget {
@@ -56,30 +53,20 @@ SingleActivator kitShortcut(LogicalKeyboardKey key) {
 String kitShortcutLabel(BuildContext context, LogicalKeyboardKey key) =>
     rawShortcutLabel(context, kitShortcut(key), appleSymbols: false);
 
-/// [home] as an app of its own, lit by [brightness]: the theme over the
-/// navigator, toasts over the app. It stands in a semantics container, so
+/// [home] as an app of its own, lit by [brightness]: an [ApplianceApp], the
+/// theme over the navigator, toasts over the app. It stands in a semantics container, so
 /// that inside a host's preview its first page's barrier hides nothing of the
 /// host's.
 Widget kitApp({required Brightness brightness, required Widget home}) =>
     Semantics(
       container: true,
-      child: MaterialApp(
+      child: ApplianceApp(
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: appliancePageTransitions,
-          ),
-        ),
-        localizationsDelegates: const [
-          RawWidgetsLocalizations.delegate,
-          DefaultMaterialLocalizations.delegate,
-          DefaultWidgetsLocalizations.delegate,
-        ],
+        theme: kitTheme(brightness),
+        darkTheme: kitTheme(brightness),
+        brightness: brightness,
+        localizationsDelegates: const [RawWidgetsLocalizations.delegate],
         supportedLocales: RawWidgetsLocalizations.supportedLocales,
-        builder: (context, child) => ApplianceTheme(
-          data: kitTheme(brightness),
-          child: ApplianceToaster(child: child ?? const SizedBox.shrink()),
-        ),
         home: home,
       ),
     );

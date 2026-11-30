@@ -209,11 +209,13 @@ class _TablesState extends State<_Tables> {
             }),
           ),
           ApplianceSwipeActions(
-            startActions: [RawSwipeAction(label: 'Save', onPressed: () {})],
+            startActions: [
+              ApplianceSwipeAction(label: 'Save', onPressed: () {}),
+            ],
             endActions: [
-              RawSwipeAction(
+              ApplianceSwipeAction(
                 label: 'Remove',
-                destructive: true,
+                isDestructiveAction: true,
                 onPressed: () {},
               ),
             ],

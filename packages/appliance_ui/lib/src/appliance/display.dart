@@ -7,11 +7,10 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/host.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/corners.dart';
-import 'internal/state_plate.dart';
+import 'shared/corners.dart';
+import 'shared/state_plate.dart';
 import 'material.dart';
 import 'theme.dart';
 
@@ -47,7 +46,6 @@ class ApplianceAvatar extends StatelessWidget {
     super.key,
     required this.name,
     this.image,
-    this.slotId,
     this.size = 40,
     this.style,
   });
@@ -55,13 +53,9 @@ class ApplianceAvatar extends StatelessWidget {
   /// Whose: their initials, and their name for a screen reader.
   final String name;
 
-  /// Their picture (a `NetworkImage`, an `AssetImage`); over [slotId] when
-  /// both are given. Null with no [slotId] shows the initials.
+  /// Their picture (a `NetworkImage`, an `AssetImage`); null shows the
+  /// initials.
   final ImageProvider? image;
-
-  /// Their picture's media slot (`assets/media/<slotId>.jpg`); null with no
-  /// [image] shows the initials.
-  final String? slotId;
 
   /// Its diameter.
   final double size;
@@ -94,14 +88,13 @@ class ApplianceAvatar extends StatelessWidget {
         ),
       ),
     );
-    final picture = image;
-    final slot = slotId;
+    final picture = _shown(initials);
     // The ring round the picture: two hairlines on a large one, one on a
     // small one.
     final ring = side >= 40 ? ApplianceSpacing.nudge : ApplianceSpacing.hair;
     return Semantics(
       label: name,
-      image: picture != null || slot != null,
+      image: picture != null,
       child: ExcludeSemantics(
         child: SizedBox.square(
           dimension: side,
@@ -117,13 +110,7 @@ class ApplianceAvatar extends StatelessWidget {
             ),
             child: Padding(
               padding: EdgeInsets.all(ring),
-              child: ClipOval(
-                child: picture != null
-                    ? _picture(picture, initials)
-                    : slot != null
-                    ? MediaSlotImage(slotId: slot, fallback: initials)
-                    : initials,
-              ),
+              child: ClipOval(child: picture ?? initials),
             ),
           ),
         ),
@@ -138,6 +125,13 @@ class ApplianceAvatar extends StatelessWidget {
       ..add(StringProperty('name', name))
       ..add(DoubleProperty('size', size, defaultValue: 40));
   }
+
+  // The picture: [image]'s; null, none.
+  Widget? _shown(Widget initials) {
+    final picture = image;
+    if (picture != null) return _picture(picture, initials);
+    return null;
+  }
 }
 
 /// An avatar group: portholes overlapping in a row, each ringed in the
@@ -151,7 +145,6 @@ class ApplianceAvatarGroup extends StatelessWidget {
   const ApplianceAvatarGroup({
     super.key,
     required this.names,
-    this.slotIds = const {},
     this.max = 4,
     this.size = 32,
     this.style,
@@ -159,9 +152,6 @@ class ApplianceAvatarGroup extends StatelessWidget {
 
   /// Whose, in order.
   final List<String> names;
-
-  /// Their pictures' media slots, by name.
-  final Map<String, String> slotIds;
 
   /// The most portholes, the last counting the rest.
   final int max;
@@ -204,13 +194,7 @@ class ApplianceAvatarGroup extends StatelessWidget {
               for (final (i, name) in shown.indexed)
                 PositionedDirectional(
                   start: step * i,
-                  child: ringed(
-                    ApplianceAvatar(
-                      name: name,
-                      slotId: slotIds[name],
-                      size: size,
-                    ),
-                  ),
+                  child: ringed(ApplianceAvatar(name: name, size: size)),
                 ),
               if (over)
                 PositionedDirectional(
@@ -373,34 +357,26 @@ class ApplianceTag extends StatelessWidget {
 /// An image in a frame, with a placeholder until it loads.
 ///
 /// A picture behind a window: sunk in the panel with a thin frame, the
-/// picture ([image], or its media slot's) filling it; until it comes, the
+/// picture ([image]) filling it; until it comes, the
 /// window's floor and [placeholder] (a glyph) stand in.
 ///
 /// ```dart
-/// const ApplianceMedia(slotId: 'kettle', semanticLabel: 'A cream kettle', aspectRatio: 4 / 3)
+/// const ApplianceMedia(image: AssetImage('assets/kettle.jpg'), semanticLabel: 'A cream kettle', aspectRatio: 4 / 3, placeholder: Icon(LucideIcons.cookingPot))
 /// ```
 class ApplianceMedia extends StatelessWidget {
-  /// A window on [image], or on [slotId]'s picture.
+  /// A window on [image].
   const ApplianceMedia({
     super.key,
     this.image,
-    this.slotId,
     required this.semanticLabel,
     this.aspectRatio = 16 / 9,
     this.placeholder,
     this.style,
-  }) : assert(
-         image != null || slotId != null,
-         'ApplianceMedia needs an image or a slotId.',
-       );
+  });
 
-  /// The picture (a `NetworkImage`, an `AssetImage`); over [slotId] when
-  /// both are given.
+  /// The picture (a `NetworkImage`, an `AssetImage`); null, the window's
+  /// floor and [placeholder] stand alone.
   final ImageProvider? image;
-
-  /// The picture's media slot (`assets/media/<slotId>.jpg`), when there is
-  /// no [image].
-  final String? slotId;
 
   /// What it shows, for a screen reader.
   final String semanticLabel;
@@ -465,15 +441,20 @@ class ApplianceMedia extends StatelessWidget {
                   inset: ApplianceMetrics.windowInset,
                   direction: direction,
                 ),
-                child: image != null
-                    ? _picture(image!, floor)
-                    : MediaSlotImage(slotId: slotId!, fallback: floor),
+                child: _window(floor),
               ),
             ),
           ),
         ),
       ),
     );
+  }
+
+  // The picture in the window: [image]'s, else the floor.
+  Widget _window(Widget floor) {
+    final picture = image;
+    if (picture != null) return _picture(picture, floor);
+    return floor;
   }
 
   @override
@@ -483,7 +464,6 @@ class ApplianceMedia extends StatelessWidget {
       ..add(
         DiagnosticsProperty<ImageProvider>('image', image, defaultValue: null),
       )
-      ..add(StringProperty('slotId', slotId, defaultValue: null))
       ..add(DoubleProperty('aspectRatio', aspectRatio));
   }
 }

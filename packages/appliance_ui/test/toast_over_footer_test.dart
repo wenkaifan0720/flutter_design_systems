@@ -6,8 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _places = [
-  ApplianceDestination(icon: Icons.home_outlined, label: 'Home'),
-  ApplianceDestination(icon: Icons.storefront_outlined, label: 'Shop'),
+  ApplianceDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
+  ApplianceDestination(icon: Icon(Icons.storefront_outlined), label: 'Shop'),
 ];
 
 Widget _page(String title) => ApplianceScreen(

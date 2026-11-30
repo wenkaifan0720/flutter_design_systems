@@ -12,15 +12,16 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'feedback.dart';
-import 'internal/bare_field.dart';
-import 'internal/corners.dart';
-import 'internal/glyphs.dart';
-import 'internal/control_light.dart';
+import 'shared/bare_field.dart';
+import 'shared/corners.dart';
+import 'shared/glyphs.dart';
+import 'shared/control_light.dart';
+import 'localizations.dart';
 import 'material.dart';
 import 'menus.dart';
 import 'select.dart';
 import 'theme.dart';
-import 'internal/field_frame.dart';
+import 'shared/field_frame.dart';
 
 // The ui_core types this part's API takes, through the look's barrel.
 export 'package:ui_core/ui_core.dart' show RawColorController;
@@ -158,7 +159,7 @@ class ApplianceCombobox<T extends Object> extends StatefulWidget {
     this.helperText,
     this.errorText,
     this.semanticLabel,
-    this.emptyLabel = 'Nothing matches',
+    this.emptyLabel,
     this.requireSelection = false,
     this.enabled = true,
     this.controller,
@@ -199,8 +200,9 @@ class ApplianceCombobox<T extends Object> extends StatefulWidget {
   /// The field's name for a screen reader, when [labelText] is not shown.
   final String? semanticLabel;
 
-  /// What the list says when nothing fits the words.
-  final String emptyLabel;
+  /// What the list says when nothing fits the words; null reads the reader's
+  /// words ("No results").
+  final String? emptyLabel;
 
   /// Whether leaving the field puts back the chosen option's words.
   final bool requireSelection;
@@ -289,7 +291,11 @@ class _ApplianceComboboxState<T extends Object>
         focusNode: _focus,
         semanticLabel: widget.semanticLabel ?? widget.labelText,
         surfaceBuilder: _plate,
-        emptyBuilder: (context) => _nothing(context, widget.emptyLabel),
+        emptyBuilder: (context) => _nothing(
+          context,
+          widget.emptyLabel ??
+              RawWidgetsLocalizations.of(context).noResultsLabel,
+        ),
         optionBuilder: (context, option, states) => ApplianceMenuRow(
           style: _onTheWords,
           label: _words(option),
@@ -310,32 +316,39 @@ class _ApplianceComboboxState<T extends Object>
             cursor: widget.enabled
                 ? SystemMouseCursors.text
                 : SystemMouseCursors.basic,
-            child: AnimatedApplianceSurface(
-              face: layered.on(_wellFace(theme, states, error: error)),
-              child: Padding(
-                padding: const EdgeInsetsDirectional.only(
-                  start: ApplianceSpacing.medium,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: RawCapCenter(
-                        capHeightFactor: theme.capHeightFactor,
-                        child: ApplianceBareField(
-                          controller: field.controller,
-                          focusNode: field.focusNode,
-                          minHeight: theme.controlHeight,
-                          hint: widget.hintText,
-                          semanticLabel:
-                              widget.semanticLabel ?? widget.labelText,
-                          expanded: field.isOpen,
-                          enabled: widget.enabled,
-                          onEditingComplete: field.submit,
+            // The well's ground: a press anywhere in it (its inset before
+            // the words included) is the words', as a text field's is.
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onTap: widget.enabled ? field.focusNode.requestFocus : null,
+              child: AnimatedApplianceSurface(
+                face: layered.on(_wellFace(theme, states, error: error)),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    start: ApplianceSpacing.medium,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: RawCapCenter(
+                          capHeightFactor: theme.capHeightFactor,
+                          child: ApplianceBareField(
+                            controller: field.controller,
+                            focusNode: field.focusNode,
+                            minHeight: theme.controlHeight,
+                            hint: widget.hintText,
+                            semanticLabel:
+                                widget.semanticLabel ?? widget.labelText,
+                            expanded: field.isOpen,
+                            enabled: widget.enabled,
+                            onEditingComplete: field.submit,
+                          ),
                         ),
                       ),
-                    ),
-                    _ListLegend(field: field, enabled: widget.enabled),
-                  ],
+                      _ListLegend(field: field, enabled: widget.enabled),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -454,7 +467,8 @@ class ApplianceTagInput<T extends Object> extends StatefulWidget {
   /// The field's name for a screen reader, when [labelText] is not shown.
   final String? semanticLabel;
 
-  /// A remove key's name for a screen reader; "Remove" otherwise.
+  /// A remove key's name for a screen reader; null says the reader's word
+  /// ([RawWidgetsLocalizations.tagInputDeleteLabel], "Remove").
   final String? deleteLabel;
 
   /// The most choices.
@@ -569,7 +583,17 @@ class _ApplianceTagInputState<T extends Object>
                             minWidth: 96,
                             maxWidth: 240,
                           ),
-                          child: IntrinsicWidth(child: field),
+                          // The inset beside the entry is the well's ground,
+                          // outside the entry's node: the node is what a
+                          // tap on the words reaches.
+                          child: IntrinsicWidth(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: ApplianceSpacing.tight,
+                              ),
+                              child: field,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -582,23 +606,19 @@ class _ApplianceTagInputState<T extends Object>
             label: _words(value),
             focused: tag.focused,
             enabled: _enabled,
-            removeLabel: '${widget.deleteLabel ?? 'Remove'} ${_words(value)}',
+            removeLabel:
+                '${widget.deleteLabel ?? RawWidgetsLocalizations.of(context).tagInputDeleteLabel} ${_words(value)}',
             onRemove: _enabled ? tag.onDeleted : null,
           ),
-          fieldBuilder: (context, field) => Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: ApplianceSpacing.tight,
-            ),
-            child: ApplianceBareField(
-              controller: field.controller,
-              focusNode: field.focusNode,
-              minHeight: _tagRow(context, theme),
-              hint: widget.values.isEmpty ? widget.hintText : null,
-              semanticLabel: widget.semanticLabel ?? widget.labelText,
-              expanded: field.isOpen,
-              enabled: _enabled,
-              onEditingComplete: field.submit,
-            ),
+          fieldBuilder: (context, field) => ApplianceBareField(
+            controller: field.controller,
+            focusNode: field.focusNode,
+            minHeight: _tagRow(context, theme),
+            hint: widget.values.isEmpty ? widget.hintText : null,
+            semanticLabel: widget.semanticLabel ?? widget.labelText,
+            expanded: field.isOpen,
+            enabled: _enabled,
+            onEditingComplete: field.submit,
           ),
         ),
       ),
@@ -745,7 +765,8 @@ class ApplianceChip extends StatelessWidget {
   /// Removes it; null: no remove key.
   final VoidCallback? onDeleted;
 
-  /// The remove key's name for a screen reader; "Remove [label]" otherwise.
+  /// The remove key's name for a screen reader; null says the reader's word
+  /// ([RawWidgetsLocalizations.tagInputDeleteLabel], "Remove") and [label].
   final String? deleteLabel;
 
   /// A glyph before the words.
@@ -843,7 +864,9 @@ class ApplianceChip extends StatelessWidget {
               const SizedBox(width: ApplianceSpacing.tight),
               RawButton(
                 onPressed: onDeleted,
-                semanticLabel: deleteLabel ?? 'Remove $label',
+                semanticLabel:
+                    deleteLabel ??
+                    '${RawWidgetsLocalizations.of(context).tagInputDeleteLabel} $label',
                 excludeSemantics: true,
                 builder: (context, s, _) => RawTapTargetPadding(
                   child: SizedBox.square(
@@ -950,7 +973,7 @@ class ApplianceDropZone extends StatelessWidget {
     super.key,
     required this.label,
     required this.onPressed,
-    this.buttonLabel = 'Choose a file',
+    this.buttonLabel,
     this.hint,
     this.icon,
     this.active = false,
@@ -963,8 +986,9 @@ class ApplianceDropZone extends StatelessWidget {
   /// Chooses a file; null disables the tray.
   final VoidCallback? onPressed;
 
-  /// The key's legend.
-  final String buttonLabel;
+  /// The key's legend; null says [ApplianceLocalizations.chooseFileLabel]
+  /// ("Choose a file").
+  final String? buttonLabel;
 
   /// What it takes ("PNG or JPG, up to 10 MB").
   final String? hint;
@@ -1044,7 +1068,9 @@ class ApplianceDropZone extends StatelessWidget {
             const SizedBox(height: ApplianceSpacing.regular),
             RawButton(
               onPressed: onPressed,
-              semanticLabel: buttonLabel,
+              semanticLabel:
+                  buttonLabel ??
+                  ApplianceLocalizations.of(context).chooseFileLabel,
               excludeSemantics: true,
               builder: (context, states, _) {
                 final pressed = states.contains(WidgetState.pressed);
@@ -1072,7 +1098,9 @@ class ApplianceDropZone extends StatelessWidget {
                           child: RawCapCenter(
                             capHeightFactor: theme.capHeightFactor,
                             child: Text(
-                              buttonLabel,
+                              buttonLabel ??
+                                  ApplianceLocalizations.of(context)
+                                      .chooseFileLabel,
                               style: t.label.copyWith(color: face.foreground),
                             ),
                           ),

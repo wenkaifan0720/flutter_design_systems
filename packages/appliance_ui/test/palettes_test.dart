@@ -1,16 +1,20 @@
-// Appliance's six palettes (ApplianceThemeData.palettes): warm first, each the
-// warm plastic at its own tones in another hue with a signal of its own.
+// Appliance's six palettes as the docs site gives them (the fixtures in palettes.dart,
+// built with ApplianceColors.from): warm first, the package's own, each the
+// warm plastic at its own tones in another hue with a signal of its own. An
+// app's own palette (ApplianceThemeData.fromPalette) lights its signal.
 // Every word and legend reads 4.5:1 on what it sits on, the signal's words
 // too, and the focus stands 3:1, by day and by night.
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:appliance_ui/appliance_parts.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palettes.dart';
 
 typedef _Pick = Color Function(ApplianceColors c);
 
 void main() {
   test('six finishes, warm first', () {
     expect(
-      [for (final p in ApplianceThemeData.palettes) p.id],
+      [for (final p in appliancePalettes) p.id],
       ['warm', 'mint', 'butter', 'powder', 'blush', 'slate'],
     );
   });
@@ -21,26 +25,49 @@ void main() {
         : ApplianceColors.light;
 
     test('${b.name}: warm is the look by day and by night', () {
-      expect(ApplianceColors.preset('warm', b), warm);
-      expect(ApplianceThemeData.preset('warm', b).colors, warm);
+      expect(paletteNamed('warm').colors(b), warm);
+      expect(paletteNamed('warm').theme(b).colors, warm);
+      expect(
+        ApplianceThemeData.fromPalette(
+          ApplianceThemeData.defaultPalette,
+          b,
+        ).colors,
+        warm,
+      );
+    });
+
+    test("${b.name}: an app's own palette, its signal and its plastic", () {
+      const sea = RawNamedPalette(
+        id: 'sea',
+        label: 'Sea',
+        swatches: [Color(0xFF1F6FA8), Color(0xFFE3EEF6)],
+        darkSwatches: [Color(0xFF1F6FA8), Color(0xFF32373C)],
+      );
+      expect(
+        ApplianceThemeData.fromPalette(sea, b).colors,
+        ApplianceColors.from(
+          brightness: b,
+          signal: const Color(0xFF1F6FA8),
+          finish: const Color(0xFFE3EEF6),
+        ),
+      );
     });
 
     test('${b.name}: each finish its own signal', () {
       final signals = {
-        for (final p in ApplianceThemeData.palettes)
-          ApplianceColors.preset(p.id, b).signal,
+        for (final p in appliancePalettes) paletteNamed(p.id).colors(b).signal,
       };
-      expect(signals, hasLength(ApplianceThemeData.palettes.length));
+      expect(signals, hasLength(appliancePalettes.length));
     });
 
-    for (final name in [for (final p in ApplianceThemeData.palettes) p.id]) {
-      final c = ApplianceThemeData.preset(name, b).colors;
+    for (final name in [for (final p in appliancePalettes) p.id]) {
+      final c = paletteNamed(name).theme(b).colors;
       final housing = [c.housingTop, c.housingBottom];
       final plates = [c.face, c.well];
       final keys = [c.keyTop, c.keyBottom];
 
       test('${b.name}, $name: its theme wears its colours', () {
-        expect(c, ApplianceColors.preset(name, b));
+        expect(c, paletteNamed(name).colors(b));
         expect(c.brightness, b);
       });
 

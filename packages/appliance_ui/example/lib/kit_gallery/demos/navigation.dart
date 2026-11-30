@@ -11,14 +11,14 @@ Widget kitNavigationDemo(Brightness brightness) => kitScreen(
 );
 
 const _places = [
-  ApplianceDestination(icon: LucideIcons.house, label: 'Home'),
-  ApplianceDestination(icon: LucideIcons.layoutGrid, label: 'Shop'),
+  ApplianceDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+  ApplianceDestination(icon: Icon(LucideIcons.layoutGrid), label: 'Shop'),
   ApplianceDestination(
-    icon: LucideIcons.shoppingBasket,
+    icon: Icon(LucideIcons.shoppingBasket),
     label: 'Basket',
     badge: '3',
   ),
-  ApplianceDestination(icon: LucideIcons.settings, label: 'Settings'),
+  ApplianceDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
 ];
 
 class _Navigation extends StatefulWidget {

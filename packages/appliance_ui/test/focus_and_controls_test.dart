@@ -8,7 +8,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:appliance_ui/appliance_parts.dart';
 import 'package:material_ui/material_ui.dart' show Icons, MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -440,8 +440,9 @@ void main() {
         onChanged: (v) => value = v,
       ),
     );
-    final decrease = find.bySemanticsLabel('Decrease Estimate');
-    final increase = find.bySemanticsLabel('Increase Estimate');
+    // Unnamed keys are named by their signed step in the reader's digits.
+    final decrease = find.bySemanticsLabel('Estimate −15');
+    final increase = find.bySemanticsLabel('Estimate +15');
     await show();
     await tester.tap(increase);
     expect(value, 60);

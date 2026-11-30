@@ -9,9 +9,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/corners.dart';
-import 'internal/glyphs.dart';
-import 'internal/menu_paint.dart';
+import 'shared/corners.dart';
+import 'shared/glyphs.dart';
+import 'shared/menu_paint.dart';
 import 'material.dart';
 import 'menus.dart';
 import 'select.dart';
@@ -528,7 +528,7 @@ class ApplianceBanner extends StatelessWidget {
     this.tone = ApplianceBannerTone.info,
     this.action,
     this.onClose,
-    this.closeLabel = 'Dismiss',
+    this.closeLabel,
     this.style,
   });
 
@@ -547,8 +547,9 @@ class ApplianceBanner extends StatelessWidget {
   /// Closes it; null: no close key.
   final VoidCallback? onClose;
 
-  /// The close key's name for a screen reader.
-  final String closeLabel;
+  /// The close key's name for a screen reader; null reads the reader's word
+  /// ("Close").
+  final String? closeLabel;
 
   /// Its style, over [ApplianceThemeData.bannerStyle].
   final ApplianceStyle? style;
@@ -631,7 +632,9 @@ class ApplianceBanner extends StatelessWidget {
               if (close != null)
                 RawButton(
                   onPressed: close,
-                  semanticLabel: closeLabel,
+                  semanticLabel:
+                      closeLabel ??
+                      RawWidgetsLocalizations.of(context).closeButtonLabel,
                   excludeSemantics: true,
                   builder: (context, states, _) {
                     final pressed = states.contains(WidgetState.pressed);

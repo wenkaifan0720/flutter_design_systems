@@ -5,6 +5,8 @@ import 'dart:math' as math;
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'palettes.dart';
+
 // CIE Lab (D65) and CIEDE2000, so a pair is told apart as a reader tells it: by the difference, and by the hue.
 List<double> _lab(Color c) {
   double lin(double v) =>
@@ -87,9 +89,9 @@ String _say(Color p, Color q) =>
 
 void main() {
   test('the danger stands apart from the signal and its words', () {
-    for (final p in ApplianceThemeData.palettes) {
+    for (final p in appliancePalettes) {
       for (final b in Brightness.values) {
-        final c = ApplianceThemeData.preset(p.id, b).colors;
+        final c = paletteNamed(p.id).theme(b).colors;
         for (final (name, signal) in [
           ('signal', c.signal),
           ('signal words', c.signalInk),

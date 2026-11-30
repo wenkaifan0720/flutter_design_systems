@@ -174,13 +174,13 @@ void main() {
   });
 
   testWidgets('a rating takes a press on a star', (tester) async {
-    var value = 3;
+    var value = 3.0;
     await tester.pumpWidget(
       _app(
         Center(
           child: StatefulBuilder(
             builder: (context, setState) => ApplianceRating(
-              value: value.toDouble(),
+              value: value,
               semanticLabel: 'Your rating',
               onChanged: (v) => setState(() => value = v),
             ),
@@ -250,9 +250,12 @@ void main() {
           StatefulBuilder(
             builder: (context, setState) => ApplianceScaffold(
               destinations: const [
-                ApplianceDestination(icon: IconData(0x41), label: 'Home'),
-                ApplianceDestination(icon: IconData(0x42), label: 'Shop'),
-                ApplianceDestination(icon: IconData(0x43), label: 'Orders'),
+                ApplianceDestination(icon: Icon(IconData(0x41)), label: 'Home'),
+                ApplianceDestination(icon: Icon(IconData(0x42)), label: 'Shop'),
+                ApplianceDestination(
+                  icon: Icon(IconData(0x43)),
+                  label: 'Orders',
+                ),
               ],
               selectedIndex: place,
               onSelected: (i) => setState(() => place = i),

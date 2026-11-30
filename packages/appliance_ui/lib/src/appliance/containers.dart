@@ -14,13 +14,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/corners.dart';
+import 'shared/corners.dart';
 import 'actions.dart';
 import 'button.dart';
 import 'choices.dart';
 import 'feedback.dart';
-import 'internal/spring_value.dart';
+import 'shared/spring_value.dart';
 import 'lists.dart';
+import 'localizations.dart';
 import 'material.dart';
 import 'theme.dart';
 import 'wayfinding.dart';
@@ -478,7 +479,8 @@ class ApplianceDataTable<R> extends StatelessWidget {
                     RawDataTableSelection.all => true,
                   },
                   tristate: true,
-                  semanticLabel: 'Select every row on the page',
+                  semanticLabel: ApplianceLocalizations.of(context)
+                      .selectPageLabel,
                   onChanged: (_) => controller.togglePage(),
                 ),
               ),
@@ -570,9 +572,8 @@ class ApplianceDataTable<R> extends StatelessWidget {
               lead: Center(
                 child: ApplianceCheckbox(
                   value: row.selected,
-                  semanticLabel: rowLabel == null
-                      ? 'Select row'
-                      : 'Select ${rowLabel!(row.row)}',
+                  semanticLabel: ApplianceLocalizations.of(context)
+                      .selectRowLabel(rowLabel?.call(row.row)),
                   onChanged: (_) => row.toggle(),
                 ),
               ),
@@ -749,7 +750,7 @@ class ApplianceSplitView extends StatelessWidget {
     this.onChanged,
     this.minFirst = 160,
     this.minSecond = 160,
-    this.semanticLabel = 'Resize panes',
+    this.semanticLabel,
   });
 
   /// The first pane.
@@ -776,8 +777,9 @@ class ApplianceSplitView extends StatelessWidget {
   /// The second pane's least extent.
   final double minSecond;
 
-  /// The grip's name for a screen reader.
-  final String semanticLabel;
+  /// The grip's name for a screen reader; null reads the reader's word
+  /// ("Resize").
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -902,6 +904,7 @@ class ApplianceCarousel extends StatelessWidget {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
     final direction = Directionality.of(context);
+    final words = RawWidgetsLocalizations.of(context);
     final outer = applianceOuterCorners(
       theme,
       look,
@@ -955,7 +958,7 @@ class ApplianceCarousel extends StatelessWidget {
             children: [
               ApplianceIconButton(
                 icon: const _Arrow(back: true),
-                semanticLabel: 'Previous slide',
+                semanticLabel: words.previousPageTooltip,
                 onPressed: controls.previous,
               ),
               const SizedBox(width: ApplianceSpacing.small),
@@ -967,7 +970,7 @@ class ApplianceCarousel extends StatelessWidget {
               const SizedBox(width: ApplianceSpacing.small),
               ApplianceIconButton(
                 icon: const _Arrow(),
-                semanticLabel: 'Next slide',
+                semanticLabel: words.nextPageTooltip,
                 onPressed: controls.next,
               ),
             ],
@@ -1143,16 +1146,37 @@ class ApplianceReorderableList<T extends Object> extends StatelessWidget {
   }
 }
 
+/// One key behind an [ApplianceSwipeActions] row.
+///
+/// ```dart
+/// ApplianceSwipeAction(label: 'Remove', isDestructiveAction: true, onPressed: () {})
+/// ```
+@immutable
+class ApplianceSwipeAction {
+  /// A key reading [label] that does [onPressed].
+  const ApplianceSwipeAction({
+    required this.label,
+    required this.onPressed,
+    this.isDestructiveAction = false,
+  });
+
+  /// Its words.
+  final String label;
+
+  /// What it does.
+  final VoidCallback onPressed;
+
+  /// Whether it destroys something: a red key, as Appliance's dialogs mark
+  /// one.
+  final bool isDestructiveAction;
+}
+
 /// Swipe actions: a row slid aside to show the keys behind it, a
 /// destructive one red. Slid far enough, the nearest one runs. A screen
 /// reader finds them among the row's actions.
 ///
-/// Its actions are ui_core's [RawSwipeAction]s, whose red flag is
-/// `destructive: true`; Appliance's own keys and dialogs say
-/// `isDestructiveAction`.
-///
 /// ```dart
-/// ApplianceSwipeActions(endActions: [RawSwipeAction(label: 'Remove', destructive: true, onPressed: () {})], child: const ApplianceListTile(title: 'Kettle'))
+/// ApplianceSwipeActions(endActions: [ApplianceSwipeAction(label: 'Remove', isDestructiveAction: true, onPressed: () {})], child: const ApplianceListTile(title: 'Kettle'))
 /// ```
 class ApplianceSwipeActions extends StatelessWidget {
   /// [child], with [startActions] and [endActions] behind it.
@@ -1167,18 +1191,24 @@ class ApplianceSwipeActions extends StatelessWidget {
   final Widget child;
 
   /// The keys a swipe toward the end shows.
-  final List<RawSwipeAction> startActions;
+  final List<ApplianceSwipeAction> startActions;
 
   /// The keys a swipe toward the start shows.
-  final List<RawSwipeAction> endActions;
+  final List<ApplianceSwipeAction> endActions;
 
   @override
   Widget build(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
+    RawSwipeAction wrap(ApplianceSwipeAction a) => RawSwipeAction(
+      label: a.label,
+      onPressed: a.onPressed,
+      destructive: a.isDestructiveAction,
+      data: a,
+    );
     return RawSwipeActions(
-      startActions: startActions,
-      endActions: endActions,
+      startActions: [for (final a in startActions) wrap(a)],
+      endActions: [for (final a in endActions) wrap(a)],
       actionExtent: 88,
       actionBuilder: (context, action, details) {
         final pressed = details.states.contains(WidgetState.pressed);
@@ -1343,47 +1373,54 @@ class ApplianceTree<T extends Object> extends StatelessWidget {
                   ? c.focus
                   : c.focus.withValues(alpha: 0),
             ),
-            child: SizedBox(
-              height: theme.controlHeight - 4,
-              child: Row(
-                children: [
-                  SizedBox(width: item.row.depth * 20.0),
-                  SizedBox(
-                    width: 36,
-                    child: item.hasChildren
-                        ? GestureDetector(
-                            onTap: item.toggle,
-                            behavior: HitTestBehavior.opaque,
-                            child: Center(
-                              child: ApplianceSpringValue(
-                                value: item.expanded ? 1 : 0,
-                                spring: ApplianceMotion.lid,
-                                builder: (context, v, _) =>
-                                    _Hinge(turn: v, color: c.printMuted),
+            // Every depth the same height: a control's, growing with large
+            // text so the words stay inside the row and its highlight.
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: theme.controlHeight - 4),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: ApplianceSpacing.tight,
+                ),
+                child: Row(
+                  children: [
+                    SizedBox(width: item.row.depth * 20.0),
+                    SizedBox(
+                      width: 36,
+                      child: item.hasChildren
+                          ? GestureDetector(
+                              onTap: item.toggle,
+                              behavior: HitTestBehavior.opaque,
+                              child: Center(
+                                child: ApplianceSpringValue(
+                                  value: item.expanded ? 1 : 0,
+                                  spring: ApplianceMotion.lid,
+                                  builder: (context, v, _) =>
+                                      _Hinge(turn: v, color: c.printMuted),
+                                ),
                               ),
-                            ),
-                          )
-                        : null,
-                  ),
-                  Expanded(
-                    child: RawCapCenter(
-                      capHeightFactor: theme.capHeightFactor,
-                      child: Text(
-                        labelOf(item.row.node),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.body.copyWith(
-                          color: c.print,
-                          fontWeight: item.selected ? FontWeight.w600 : null,
+                            )
+                          : null,
+                    ),
+                    Expanded(
+                      child: RawCapCenter(
+                        capHeightFactor: theme.capHeightFactor,
+                        child: Text(
+                          labelOf(item.row.node),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.body.copyWith(
+                            color: c.print,
+                            fontWeight: item.selected ? FontWeight.w600 : null,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  if (item.selected) ...[
-                    const ApplianceLamp(lit: true),
-                    const SizedBox(width: ApplianceSpacing.medium),
+                    if (item.selected) ...[
+                      const ApplianceLamp(lit: true),
+                      const SizedBox(width: ApplianceSpacing.medium),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),

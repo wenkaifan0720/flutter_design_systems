@@ -10,9 +10,9 @@ import 'package:appliance_ui/appliance_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
 const _places = [
-  ApplianceDestination(icon: LucideIcons.listChecks, label: 'Lists'),
-  ApplianceDestination(icon: LucideIcons.plus, label: 'Add'),
-  ApplianceDestination(icon: LucideIcons.settings, label: 'Settings'),
+  ApplianceDestination(icon: Icon(LucideIcons.listChecks), label: 'Lists'),
+  ApplianceDestination(icon: Icon(LucideIcons.plus), label: 'Add'),
+  ApplianceDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
 ];
 
 class _Shell extends StatefulWidget {

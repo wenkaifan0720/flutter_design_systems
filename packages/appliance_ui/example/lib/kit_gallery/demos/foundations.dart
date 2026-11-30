@@ -6,7 +6,7 @@ import '../kit.dart';
 Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'Type and colour',
-  sections: const [_Depths(), _OwnCorners(), _Type(), _Colours(), _Finishes()],
+  sections: const [_Depths(), _OwnCorners(), _Type(), _Colours(), _OwnColour()],
 );
 
 class _Depths extends StatelessWidget {
@@ -120,8 +120,27 @@ class _Colours extends StatelessWidget {
 
 // Each of Appliance's finishes at the page's brightness: a piece of its
 // housing holding a key, a latched key and the signal key, named under it.
-class _Finishes extends StatelessWidget {
-  const _Finishes();
+
+/// An app's own colour: a palette of its own beside Appliance's, each the
+/// same three keys on its housing.
+class _OwnColour extends StatelessWidget {
+  const _OwnColour();
+
+  static const _palettes = [
+    ApplianceThemeData.defaultPalette,
+    RawNamedPalette(
+      id: 'sea',
+      label: 'Sea',
+      swatches: [Color(0xFF1F6FA8), Color(0xFFE3EEF6)],
+      darkSwatches: [Color(0xFF1F6FA8), Color(0xFF32373C)],
+    ),
+    RawNamedPalette(
+      id: 'indigo',
+      label: 'Indigo',
+      swatches: [Color(0xFF4B4FA8), Color(0xFFE9E8F6)],
+      darkSwatches: [Color(0xFF4B4FA8), Color(0xFF35353E)],
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -143,97 +162,88 @@ class _Finishes extends StatelessWidget {
       ),
     );
     return KitSection(
-      title: 'Finishes',
+      title: 'Your own colour',
       note:
-          'Six finishes, each the warm plastic at the same tones in another '
-          'hue with a signal of its own: warm, mint, butter, powder, blush and '
-          'slate (ApplianceThemeData.preset).',
+          "Appliance's own palette, warm, and two of an app's own: a "
+          'RawNamedPalette whose first swatch is the signal and second the '
+          'plastic (ApplianceThemeData.fromPalette).',
       children: [
-        LayoutBuilder(
-          builder: (context, box) {
-            // Six, three or two across, so the rows come out even.
-            const gap = ApplianceSpacing.small;
-            final across = box.maxWidth >= 6 * 132 + 5 * gap
-                ? 6
-                : box.maxWidth >= 3 * 132 + 2 * gap
-                ? 3
-                : 2;
-            final width = ((box.maxWidth - (across - 1) * gap) / across)
-                .floorToDouble();
-            return KitRow(
-              children: [
-                for (final name in [
-                  for (final p in ApplianceThemeData.palettes) p.id,
-                ])
-                  SizedBox(
-                    width: width,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+        KitRow(
+          children: [
+            for (final palette in _palettes)
+              SizedBox(
+                width: 180,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ApplianceTheme(
+                      data: ApplianceThemeData.fromPalette(palette, brightness),
+                      child: Builder(
+                        builder: (context) {
+                          final theme = context.applianceTheme;
+                          final c = theme.colors;
+                          final s = theme.textTheme.label.copyWith(
+                            fontSize: 13,
+                          );
+                          return DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [c.housingTop, c.housingBottom],
+                              ),
+                              borderRadius: BorderRadius.circular(
+                                theme.radiusKey,
+                              ),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(
+                                ApplianceSpacing.small,
+                              ),
+                              child: Row(
+                                children: [
+                                  key(
+                                    ApplianceFace.key(c, radius: 6),
+                                    'Off',
+                                    s,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  key(
+                                    ApplianceFace.keyDown(c, radius: 6),
+                                    'Eco',
+                                    s,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  key(
+                                    ApplianceFace(
+                                      top: c.signalTop,
+                                      bottom: c.signalBottom,
+                                      lift: 1,
+                                      radius: BorderRadius.circular(6),
+                                      foreground: c.onSignal,
+                                    ),
+                                    'Go',
+                                    s,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: ApplianceSpacing.small),
+                    Row(
+                      spacing: ApplianceSpacing.tight,
                       children: [
-                        ApplianceTheme(
-                          data: ApplianceThemeData.preset(name, brightness),
-                          child: Builder(
-                            builder: (context) {
-                              final theme = context.applianceTheme;
-                              final c = theme.colors;
-                              final s = theme.textTheme.label.copyWith(
-                                fontSize: 13,
-                              );
-                              return DecoratedBox(
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
-                                    colors: [c.housingTop, c.housingBottom],
-                                  ),
-                                  borderRadius: BorderRadius.circular(
-                                    theme.radiusKey,
-                                  ),
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(
-                                    ApplianceSpacing.small,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      key(
-                                        ApplianceFace.key(c, radius: 6),
-                                        'Off',
-                                        s,
-                                      ),
-                                      const SizedBox(width: 4),
-                                      key(
-                                        ApplianceFace.keyDown(c, radius: 6),
-                                        'Eco',
-                                        s,
-                                      ),
-                                      const SizedBox(width: 4),
-                                      key(
-                                        ApplianceFace(
-                                          top: c.signalTop,
-                                          bottom: c.signalBottom,
-                                          lift: 1,
-                                          radius: BorderRadius.circular(6),
-                                          foreground: c.onSignal,
-                                        ),
-                                        'Go',
-                                        s,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                        const SizedBox(height: ApplianceSpacing.small),
-                        Text(name, style: page.textTheme.secondary),
+                        AppliancePaletteSwatch(palette, size: 20),
+                        Text(palette.label, style: page.textTheme.secondary),
                       ],
                     ),
-                  ),
-              ],
-            );
-          },
+                  ],
+                ),
+              ),
+          ],
         ),
       ],
     );

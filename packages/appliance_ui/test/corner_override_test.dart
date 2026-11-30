@@ -126,6 +126,7 @@ final Map<String, _Part> _parts = {
   'ApplianceOtpField': (s) => ApplianceOtpField(style: s),
   'ApplianceDropZone': (s) => ApplianceDropZone(
     label: 'Drop a photo',
+    buttonLabel: 'Choose a file',
     hint: 'PNG',
     style: s,
     onPressed: () {},
@@ -170,7 +171,6 @@ final Map<String, _Part> _parts = {
     child: const Text('Keep warm'),
   ),
   'ApplianceMedia': (s) => ApplianceMedia(
-    slotId: 'kettle',
     semanticLabel: 'A kettle',
     aspectRatio: 4 / 3,
     style: s,

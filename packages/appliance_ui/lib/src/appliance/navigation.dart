@@ -230,16 +230,22 @@ class ApplianceAppBar extends StatelessWidget {
 /// One place an app's navigation goes to.
 @immutable
 class ApplianceDestination {
-  /// The place called [label], marked by [icon].
+  /// The place called [label], marked by [icon] ([selectedIcon] while it is
+  /// the current place).
   const ApplianceDestination({
     required this.icon,
+    this.selectedIcon,
     required this.label,
     this.badge,
     this.key,
   });
 
-  /// Its glyph.
-  final IconData icon;
+  /// Its glyph: an [Icon], an SVG or a mark of the app's own, which the key
+  /// sizes and colours through [IconTheme].
+  final Widget icon;
+
+  /// Its glyph while it is the current place; null: [icon].
+  final Widget? selectedIcon;
 
   /// Its name.
   final String label;
@@ -253,6 +259,10 @@ class ApplianceDestination {
 }
 
 void _ignore(int _) {}
+
+// ui_core's destination takes an IconData it never draws: Appliance's key
+// draws the destination's own glyph, a widget.
+const IconData _drawnByTheKey = IconData(0x20);
 
 /// A navigation key's face: raised, or latched down when current.
 ApplianceFace _navFace(
@@ -330,7 +340,7 @@ class _BadgedIcon extends StatelessWidget {
   });
 
   /// The destination's glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// The glyph's size.
   final double size;
@@ -343,7 +353,13 @@ class _BadgedIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final glyph = Icon(icon, size: size, color: color);
+    final glyph = IconTheme.merge(
+      data: IconThemeData(size: size, color: color),
+      child: SizedBox.square(
+        dimension: size,
+        child: Center(child: icon),
+      ),
+    );
     final count = badge;
     if (count == null) return glyph;
     return Stack(
@@ -370,7 +386,7 @@ class _BadgedIcon extends StatelessWidget {
 /// states, then [ApplianceThemeData.navigationStyle]'s.
 ///
 /// ```dart
-/// ApplianceNavigationBar(destinations: const [ApplianceDestination(icon: LucideIcons.house, label: 'Home'), ApplianceDestination(icon: LucideIcons.shoppingBasket, label: 'Basket')], selectedIndex: index, onSelected: (i) => setState(() => index = i))
+/// ApplianceNavigationBar(destinations: const [ApplianceDestination(icon: Icon(LucideIcons.house), label: 'Home'), ApplianceDestination(icon: Icon(LucideIcons.shoppingBasket), label: 'Basket')], selectedIndex: index, onSelected: (i) => setState(() => index = i))
 /// ```
 class ApplianceNavigationBar extends StatelessWidget {
   /// A key strip over [destinations].
@@ -470,7 +486,7 @@ class _ActKey extends StatelessWidget {
     final label = action.label;
     void press() => action.onPressed(context);
     if (wide && label != null && label.isNotEmpty) {
-      final icon = Icon(action.icon);
+      final icon = action.icon;
       return KeyedSubtree(
         key: action.key,
         child: action.accent
@@ -500,7 +516,10 @@ class _ActKey extends StatelessWidget {
               child: AnimatedApplianceSurface(
                 face: face,
                 child: Center(
-                  child: Icon(action.icon, size: 22, color: face.foreground),
+                  child: IconTheme.merge(
+                    data: IconThemeData(size: 22, color: face.foreground),
+                    child: action.icon,
+                  ),
                 ),
               ),
             ),
@@ -655,7 +674,7 @@ Widget _stackedFace(
             mainAxisSize: MainAxisSize.min,
             children: [
               _BadgedIcon(
-                icon: d.icon,
+                icon: current ? d.selectedIcon ?? d.icon : d.icon,
                 size: layered.iconSize ?? 20,
                 color: face.foreground,
                 badge: d.badge,
@@ -703,7 +722,13 @@ Widget _rowKey(
         children: [
           ApplianceLamp(lit: current),
           const SizedBox(width: ApplianceSpacing.medium),
-          Icon(d.icon, size: layered.iconSize ?? 18, color: face.foreground),
+          IconTheme.merge(
+            data: IconThemeData(
+              size: layered.iconSize ?? 18,
+              color: face.foreground,
+            ),
+            child: current ? d.selectedIcon ?? d.icon : d.icon,
+          ),
           const SizedBox(width: ApplianceSpacing.medium),
           Expanded(
             child: RawCapCenter(
@@ -1130,7 +1155,7 @@ class ApplianceSideNavigation extends StatelessWidget {
 /// key when [accent], a plain key otherwise.
 ///
 /// ```dart
-/// ApplianceShellAction(icon: LucideIcons.plus, label: 'New list', accent: true, onPressed: (context) {})
+/// ApplianceShellAction(icon: const Icon(LucideIcons.plus), label: 'New list', accent: true, onPressed: (context) {})
 /// ```
 @immutable
 class ApplianceShellAction with Diagnosticable {
@@ -1143,8 +1168,9 @@ class ApplianceShellAction with Diagnosticable {
     this.key,
   });
 
-  /// The glyph it wears.
-  final IconData icon;
+  /// The glyph it wears: an [Icon], an SVG or a mark of the app's own,
+  /// sized and coloured through [IconTheme].
+  final Widget icon;
 
   /// What it does, run with a context under the app's navigator.
   final void Function(BuildContext context) onPressed;
@@ -1162,7 +1188,7 @@ class ApplianceShellAction with Diagnosticable {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(StringProperty('label', label, defaultValue: null))
       ..add(FlagProperty('accent', value: accent, ifTrue: 'accent'));
   }
@@ -1294,7 +1320,8 @@ class ApplianceScaffold extends StatelessWidget {
       for (final d in destinations)
         RawNavigationDestination(
           label: d.badge == null ? d.label : '${d.label}, ${d.badge}',
-          icon: d.icon,
+          // The key draws the destination's own glyph (destinationBuilder).
+          icon: _drawnByTheKey,
         ),
     ];
     Widget destinationBuilder(

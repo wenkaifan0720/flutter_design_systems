@@ -19,9 +19,9 @@ Widget _list(TextDirection direction, {ApplianceStyle? style}) => WidgetsApp(
             for (final title in ['Stoner', 'Pachinko'])
               ApplianceSwipeActions(
                 endActions: [
-                  RawSwipeAction(
+                  ApplianceSwipeAction(
                     label: 'Delete',
-                    destructive: true,
+                    isDestructiveAction: true,
                     onPressed: () {},
                   ),
                 ],

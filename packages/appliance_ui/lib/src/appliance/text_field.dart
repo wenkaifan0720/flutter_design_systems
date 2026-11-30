@@ -11,11 +11,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/control_light.dart';
+import 'shared/control_light.dart';
 import 'material.dart';
 import 'theme.dart';
-import 'internal/field_frame.dart';
-import 'internal/message_reveal.dart';
+import 'shared/field_frame.dart';
+import 'shared/message_reveal.dart';
 
 /// The words over a field: printed on the panel, 14 px medium, 8 px above
 /// the well.

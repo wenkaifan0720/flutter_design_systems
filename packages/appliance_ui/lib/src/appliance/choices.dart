@@ -14,9 +14,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/spring_value.dart';
-import 'internal/control_light.dart';
-import 'internal/corners.dart';
+import 'shared/spring_value.dart';
+import 'shared/control_light.dart';
+import 'shared/corners.dart';
 import 'material.dart';
 import 'theme.dart';
 
@@ -1668,8 +1668,8 @@ class ApplianceStepper extends StatelessWidget {
     this.max = 99,
     this.step = 1,
     this.semanticLabel,
-    this.decreaseLabel = 'Decrease',
-    this.increaseLabel = 'Increase',
+    this.decreaseLabel,
+    this.increaseLabel,
     this.valueText,
     this.style,
   }) : assert(min <= value && value <= max),
@@ -1693,11 +1693,15 @@ class ApplianceStepper extends StatelessWidget {
   /// What the number counts, for a screen reader.
   final String? semanticLabel;
 
-  /// What a screen reader calls the minus key, before [semanticLabel].
-  final String decreaseLabel;
+  /// What a screen reader calls the minus key, before [semanticLabel]; null
+  /// names it by its step in the reader's digits, after [semanticLabel]
+  /// ("Quantity −1").
+  final String? decreaseLabel;
 
-  /// What a screen reader calls the plus key, before [semanticLabel].
-  final String increaseLabel;
+  /// What a screen reader calls the plus key, before [semanticLabel]; null
+  /// names it by its step in the reader's digits, after [semanticLabel]
+  /// ("Quantity +1").
+  final String? increaseLabel;
 
   /// A number as the window shows it and a screen reader hears it ("45 min");
   /// the number in the reader's digits otherwise.
@@ -1706,8 +1710,19 @@ class ApplianceStepper extends StatelessWidget {
   /// Its style, over [ApplianceThemeData.stepperStyle].
   final ApplianceStyle? style;
 
-  String _name(String verb) =>
-      semanticLabel == null ? verb : '$verb $semanticLabel';
+  // A key's name: the words given, before what it counts; else what it counts
+  // and the signed step in the reader's digits, which reads in any language.
+  String _name(
+    RawWidgetsLocalizations words,
+    String? verb, {
+    required bool up,
+  }) {
+    if (verb != null) {
+      return semanticLabel == null ? verb : '$verb $semanticLabel';
+    }
+    final signed = '${up ? '+' : '−'}${words.formatDecimal(step)}';
+    return semanticLabel == null ? signed : '$semanticLabel $signed';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1824,7 +1839,7 @@ class ApplianceStepper extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            stepKey(false, _name(decreaseLabel)),
+            stepKey(false, _name(words, decreaseLabel, up: false)),
             const SizedBox(width: ApplianceSpacing.small),
             // The window's node: its name and its number, once.
             Semantics(
@@ -1852,7 +1867,7 @@ class ApplianceStepper extends StatelessWidget {
               ),
             ),
             const SizedBox(width: ApplianceSpacing.small),
-            stepKey(true, _name(increaseLabel)),
+            stepKey(true, _name(words, increaseLabel, up: true)),
           ],
         ),
       ),

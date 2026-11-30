@@ -5,13 +5,13 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoLocalizations, DefaultCupertinoLocalizations;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
+import 'shared/platform_words.dart';
 import 'page_transitions.dart';
 
 /// How one part of Appliance looks, as Material's `ButtonStyle` is: every
@@ -137,22 +137,26 @@ abstract final class ApplianceMotion {
     stiffness: 2600,
   );
 
-  /// A key coming back up on its spring: a touch of give.
+  /// A key coming back up on its spring: a touch of give, settled within
+  /// 150 ms.
   static const ({double dampingRatio, double stiffness}) release = (
     dampingRatio: 0.72,
-    stiffness: 1500,
+    stiffness: 2000,
   );
 
-  /// A switch's cap or a selector's block snapping through to its detent.
+  /// A switch's cap or a selector's block snapping through to its detent,
+  /// settled within 150 ms.
   static const ({double dampingRatio, double stiffness}) snap = (
     dampingRatio: 0.8,
-    stiffness: 900,
+    stiffness: 1900,
   );
 
-  /// A lamp lighting or going out, a print changing colour.
+  /// A lamp lighting or going out, a tick latching, a print changing
+  /// colour: settled within 150 ms, so a frequent control never lags a
+  /// finger.
   static const ({double dampingRatio, double stiffness}) lamp = (
     dampingRatio: 1,
-    stiffness: 1200,
+    stiffness: 2200,
   );
 
   /// A lid (a dialog, a menu, a select's list) rising and settling.
@@ -321,30 +325,6 @@ class ApplianceColors with Diagnosticable {
     if (signal != null) colors = _signalled(colors, signal);
     return colors;
   }
-
-  /// Appliance's palette [name] (one of [ApplianceThemeData.palettes]) for
-  /// [brightness]: `warm` ([light] and [dark]: warm-white plastic, an
-  /// orange signal), `mint` (mint plastic, a petrol signal), `butter`
-  /// (cream plastic, a grape signal), `powder` (powder-blue plastic, a blue
-  /// signal), `blush` (pink plastic, a berry signal) or `slate` (cool grey
-  /// plastic, an amber signal). Each is the warm plastic at its own
-  /// tones in another hue ([ApplianceColors.from]), so every legend reads as
-  /// it does in warm. An unknown name gives warm.
-  ///
-  /// ```dart
-  /// final mint = ApplianceColors.preset('mint', Brightness.dark);
-  /// ```
-  factory ApplianceColors.preset(String name, Brightness brightness) {
-    final finish = _finishes[name];
-    if (finish == null) return brightness == Brightness.dark ? dark : light;
-    return _presets[(name, brightness)] ??= ApplianceColors.from(
-      brightness: brightness,
-      finish: finish.plastic,
-      signal: finish.signal,
-    );
-  }
-
-  static final Map<(String, Brightness), ApplianceColors> _presets = {};
 
   /// Day or night.
   final Brightness brightness;
@@ -677,8 +657,38 @@ ApplianceColors _signalled(ApplianceColors base, Color signal) {
   final hsl = HSLColor.fromColor(key.fill);
   Color shift(double by) =>
       hsl.withLightness((hsl.lightness + by).clamp(0.0, 1.0)).toColor();
+  // A signal in a lamp's own hue (a green brand, a red one) would read as
+  // the ready lamp or the danger lamp: that lamp turns to 40° from the
+  // signal, the side it already stood, at a tone that still reads where it
+  // stands. Measured on the signal as given against the day's lamps, so day
+  // and night agree; warm's orange stands 31° from red, so 30° is the least
+  // apart.
+  final asked = HSLColor.fromColor(signal).hue;
+  Color apart(Color lamp, Color dayLamp, List<Color> on, double ratio) {
+    final d = (HSLColor.fromColor(dayLamp).hue - asked + 540) % 360 - 180;
+    if (d.abs() >= 30) return lamp;
+    final hue = (asked + (d < 0 ? -40 : 40) + 360) % 360;
+    final l = HSLColor.fromColor(lamp);
+    return RawPalette.readableTone(
+      l.withHue(hue).toColor(),
+      on: on,
+      ratio: ratio,
+    );
+  }
+
   return base.copyWith(
     signal: key.fill,
+    danger: apart(base.danger, ApplianceColors.light.danger, [
+      base.housingTop,
+      base.housingBottom,
+      base.face,
+      base.well,
+    ], 4.5),
+    ready: apart(base.ready, ApplianceColors.light.ready, [
+      base.housingTop,
+      base.housingBottom,
+      base.face,
+    ], 3),
     // The moulding's light and shade, each at the nearest tone where the
     // legend still reads 4.5:1.
     signalTop: RawPalette.readableTone(shift(0.08), on: [key.ink]),
@@ -706,26 +716,6 @@ ApplianceColors _signalled(ApplianceColors base, Color signal) {
     ),
   );
 }
-
-// A finish of Appliance beside warm (ApplianceColors.light and dark): the
-// plastic's tint and the signal.
-class _Finish {
-  const _Finish(this.plastic, this.signal);
-
-  final Color plastic;
-  final Color signal;
-}
-
-// Appliance's finishes beside warm.
-const Map<String, _Finish> _finishes = {
-  // Petrol, not green: the ready lamp is green.
-  'mint': _Finish(Color(0xFFD9EDE4), Color(0xFF0F7C8C)),
-  // Grape and berry, not red: the danger lamp is red.
-  'butter': _Finish(Color(0xFFF3E7C2), Color(0xFF7A4FB0)),
-  'powder': _Finish(Color(0xFFD5E2EF), Color(0xFF2F6BC2)),
-  'blush': _Finish(Color(0xFFF2DADD), Color(0xFFA63A8F)),
-  'slate': _Finish(Color(0xFFCDD2D8), Color(0xFFF0A81C)),
-};
 
 /// Appliance's text styles: four a screen reads in (a title, the body, a
 /// secondary line and a key's label), the caps legend printed over a group,
@@ -908,9 +898,9 @@ class ApplianceTextTheme with Diagnosticable {
 /// per part, as Flutter's `ThemeData` holds a `ButtonStyle` per button.
 ///
 /// [ApplianceThemeData.light] and [ApplianceThemeData.dark] are warm, the
-/// look's default finish; [ApplianceThemeData.preset] gives each of its six
-/// palettes ([palettes]) and [ApplianceThemeData.from] recolours the finish
-/// and the signal for a brand.
+/// look's own palette ([defaultPalette]); [ApplianceThemeData.fromPalette]
+/// builds an app's own palette, and [ApplianceThemeData.from] recolours the
+/// finish and the signal for a brand.
 ///
 /// ```dart
 /// ApplianceTheme(data: ApplianceThemeData.light(), child: child)
@@ -923,6 +913,7 @@ class ApplianceThemeData with Diagnosticable {
     ApplianceTextTheme? textTheme,
     RawDensity? density,
     this.texture = true,
+    this.capHeightFactor = applianceCapHeightFactor,
     RawShapeScheme? shapeScheme,
     this.buttonStyle,
     this.filledButtonStyle,
@@ -967,81 +958,57 @@ class ApplianceThemeData with Diagnosticable {
   factory ApplianceThemeData.dark({RawDensity? density}) =>
       ApplianceThemeData(colors: ApplianceColors.dark, density: density);
 
-  /// The look's six palettes, the first its default, each by day and by
-  /// night: what an app's palette picker lists (each [RawNamedPalette] its
-  /// label, and its signal key and its plastic as swatches) and the
-  /// [RawNamedPalette.id] an app stores and hands back to [preset] or
-  /// [ApplianceHost.palette]. warm: warm-white plastic, an orange signal;
-  /// mint: mint plastic, a petrol signal; butter: cream plastic, a grape
-  /// signal; powder: powder-blue plastic, a blue signal; blush: pink
-  /// plastic, a berry signal; slate: cool grey plastic, an amber signal. No
-  /// signal is green or red, so the ready lamp and the danger lamp stay
-  /// apart from it.
-  static const List<RawNamedPalette> palettes = <RawNamedPalette>[
-    RawNamedPalette(
-      id: 'warm',
-      label: 'Warm',
-      swatches: [Color(0xFFEE6A26), Color(0xFFF7F6F2)],
-      darkSwatches: [Color(0xFFEE6A26), Color(0xFF383733)],
-    ),
-    RawNamedPalette(
-      id: 'mint',
-      label: 'Mint',
-      swatches: [Color(0xFF0F7C8C), Color(0xFFE7FBF2)],
-      darkSwatches: [Color(0xFF0F7C8C), Color(0xFF323836)],
-    ),
-    RawNamedPalette(
-      id: 'butter',
-      label: 'Butter',
-      swatches: [Color(0xFF7A4FB0), Color(0xFFFFF6DC)],
-      darkSwatches: [Color(0xFF7A4FB0), Color(0xFF3A372D)],
-    ),
-    RawNamedPalette(
-      id: 'powder',
-      label: 'Powder',
-      swatches: [Color(0xFF2F6BC2), Color(0xFFF0F7FF)],
-      darkSwatches: [Color(0xFF2F6BC2), Color(0xFF33373B)],
-    ),
-    RawNamedPalette(
-      id: 'blush',
-      label: 'Blush',
-      swatches: [Color(0xFFA63A8F), Color(0xFFFFF3F4)],
-      darkSwatches: [Color(0xFFA63A8F), Color(0xFF3F3436)],
-    ),
-    RawNamedPalette(
-      id: 'slate',
-      label: 'Slate',
-      swatches: [Color(0xFFF0A81C), Color(0xFFF2F6FD)],
-      darkSwatches: [Color(0xFFF0A81C), Color(0xFF33383B)],
-    ),
-  ];
+  /// Appliance's own palette, warm: warm-white plastic and an orange
+  /// signal, by day and by night. [ApplianceHost] and [ApplianceApp] take it
+  /// when they are given no palette. An app's own is a [RawNamedPalette] whose
+  /// first swatch is its signal and second its plastic
+  /// ([ApplianceThemeData.fromPalette]).
+  static const RawNamedPalette defaultPalette = RawNamedPalette(
+    id: 'warm',
+    label: 'Warm',
+    swatches: [Color(0xFFEE6A26), Color(0xFFF7F6F2)],
+    darkSwatches: [Color(0xFFEE6A26), Color(0xFF383733)],
+  );
 
-  /// The palette [id], one of [palettes], for [brightness]
-  /// ([ApplianceColors.preset]).
+  /// [palette] for [brightness]: Appliance's own ([ApplianceThemeData.light]
+  /// or [ApplianceThemeData.dark]) for [defaultPalette]; an app's own
+  /// [RawNamedPalette] lights the signal in its first swatch and moulds the
+  /// plastic toward its second ([ApplianceThemeData.from]), its words and
+  /// focus at the tones that read.
   ///
   /// ```dart
-  /// ApplianceThemeData.preset('mint', Brightness.dark)
+  /// ApplianceThemeData.fromPalette(const RawNamedPalette(id: 'sea', label: 'Sea', swatches: [Color(0xFF1F6FA8), Color(0xFFE3EEF6)], darkSwatches: [Color(0xFF5AA7E0), Color(0xFF14212B)]), Brightness.light)
   /// ```
-  factory ApplianceThemeData.preset(
-    String id,
+  factory ApplianceThemeData.fromPalette(
+    RawNamedPalette palette,
     Brightness brightness, {
     RawDensity? density,
   }) {
-    assert(
-      palettes.any((p) => p.id == id),
-      'Appliance has no palette "$id": ${[for (final p in palettes) p.id]}',
-    );
-    return ApplianceThemeData(
-      colors: ApplianceColors.preset(id, brightness),
+    if (palette == defaultPalette) {
+      return ApplianceThemeData(
+        colors: brightness == Brightness.dark
+            ? ApplianceColors.dark
+            : ApplianceColors.light,
+        density: density,
+      );
+    }
+    final swatches = palette.swatches;
+    return ApplianceThemeData.from(
+      brightness: brightness,
+      signal: swatches.isEmpty ? null : swatches.first,
+      finish: swatches.length < 2 ? null : swatches[1],
       density: density,
     );
   }
 
   /// [brightness]'s Appliance, or a brand's: the plastic tinted toward
   /// [finish] and the signal in [signal] ([ApplianceColors.from]), set in
-  /// [fontFamily] when given. Given none of the three, it is
+  /// [fontFamily] when given, its legends centred by [capHeightFactor] (the
+  /// face's cap height over its size; Barlow's 0.7 unless given). Given none of the three, it is
   /// [ApplianceThemeData.light] or [ApplianceThemeData.dark]. Corners, light
-  /// and depth stay the look's.
+  /// and depth stay the look's. A signal within 30° of the ready lamp's
+  /// green or the danger lamp's red turns that lamp 40° away from it, so a
+  /// green or red brand never reads as a status.
   ///
   /// ```dart
   /// ApplianceThemeData.from(brightness: Brightness.light, signal: const Color(0xFF2F7D5B))
@@ -1052,6 +1019,7 @@ class ApplianceThemeData with Diagnosticable {
     Color? signal,
     String? fontFamily,
     String? fontPackage,
+    double? capHeightFactor,
     RawDensity? density,
   }) {
     final colors = ApplianceColors.from(
@@ -1068,6 +1036,7 @@ class ApplianceThemeData with Diagnosticable {
               family: fontFamily,
               package: fontPackage,
             ),
+      capHeightFactor: capHeightFactor ?? applianceCapHeightFactor,
       density: density,
     );
   }
@@ -1118,7 +1087,10 @@ class ApplianceThemeData with Diagnosticable {
   /// proportion; no stroke and no depth. An app's part may take its own
   /// step on each corner (a part's style's `corners`), held to the steps
   /// from extra small to extra large or a capsule: a moulded corner is never
-  /// sharp, and a capsule key is a form appliances are moulded in.
+  /// sharp, and a capsule key is a form appliances are moulded in. Each
+  /// corner may take its own step, as moulded parts do (a remote's corner
+  /// key, a rocker's half, a tab); a part reads calmest with its corners
+  /// alike side to side.
   static const RawShapeLimits shapeLimits = RawShapeLimits(
     extraSmall: RawBand(4, 8),
     small: RawBand(6, 14),
@@ -1248,8 +1220,11 @@ class ApplianceThemeData with Diagnosticable {
   double get controlHeight =>
       ApplianceMetrics.controlHeight + density.heightDelta;
 
-  /// The typeface's cap height as a fraction of its size.
-  double get capHeightFactor => applianceCapHeightFactor;
+  /// The typeface's cap height as a fraction of its size: what centres a
+  /// key's legend, a field's words and a bar's title on their capitals.
+  /// Barlow's 0.7 unless given; set the face's own with another
+  /// [ApplianceThemeData.from] `fontFamily`, or its legends sit off centre.
+  final double capHeightFactor;
 
   /// A copy with the given settings replaced. New [colors] with no
   /// [textTheme] recolour the text theme, keeping its face and sizes.
@@ -1258,6 +1233,7 @@ class ApplianceThemeData with Diagnosticable {
     ApplianceTextTheme? textTheme,
     RawDensity? density,
     bool? texture,
+    double? capHeightFactor,
     RawShapeScheme? shapeScheme,
     ApplianceStyle? buttonStyle,
     ApplianceStyle? filledButtonStyle,
@@ -1296,6 +1272,7 @@ class ApplianceThemeData with Diagnosticable {
             : this.textTheme._recoloured(this.colors, colors)),
     density: density ?? this.density,
     texture: texture ?? this.texture,
+    capHeightFactor: capHeightFactor ?? this.capHeightFactor,
     shapeScheme: shapeScheme ?? this.shapeScheme,
     buttonStyle: buttonStyle ?? this.buttonStyle,
     filledButtonStyle: filledButtonStyle ?? this.filledButtonStyle,
@@ -1373,6 +1350,8 @@ class ApplianceThemeData with Diagnosticable {
       textTheme: ApplianceTextTheme.lerp(a.textTheme, b.textTheme, t),
       density: RawDensity.lerp(a.density, b.density, t),
       texture: t < 0.5 ? a.texture : b.texture,
+      capHeightFactor:
+          a.capHeightFactor + (b.capHeightFactor - a.capHeightFactor) * t,
       shapeScheme: RawShapeScheme.lerp(a.shapeScheme, b.shapeScheme, t),
       buttonStyle: at(0),
       filledButtonStyle: at(1),
@@ -1412,6 +1391,7 @@ class ApplianceThemeData with Diagnosticable {
       other.textTheme == textTheme &&
       other.density == density &&
       other.texture == texture &&
+      other.capHeightFactor == capHeightFactor &&
       other.shapeScheme == shapeScheme &&
       listEquals(other._styles, _styles);
 
@@ -1421,6 +1401,7 @@ class ApplianceThemeData with Diagnosticable {
     textTheme,
     density,
     texture,
+    capHeightFactor,
     shapeScheme,
     Object.hashAll(_styles),
   );
@@ -1433,6 +1414,7 @@ class ApplianceThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<ApplianceTextTheme>('textTheme', textTheme))
       ..add(DiagnosticsProperty<RawDensity>('density', density))
       ..add(FlagProperty('texture', value: texture, ifFalse: 'no texture'))
+      ..add(DoubleProperty('capHeightFactor', capHeightFactor))
       ..add(DiagnosticsProperty<RawShapeScheme>('shapeScheme', shapeScheme));
   }
 }
@@ -1503,7 +1485,11 @@ class ApplianceTheme extends StatelessWidget {
                 data: IconThemeData(color: colors.print, size: 20),
                 child: DefaultTextStyle(
                   style: data.textTheme.body,
-                  child: child,
+                  // Appliance's bar on a desktop, never Material's.
+                  child: ScrollConfiguration(
+                    behavior: ApplianceScrollBehavior(colors.printMuted),
+                    child: child,
+                  ),
                 ),
               ),
             ),
@@ -1522,13 +1508,13 @@ class ApplianceTheme extends StatelessWidget {
                   MaterialLocalizations,
                 ) ==
                 null)
-              const _MaterialWords(),
+              applianceMaterialWords,
             if (Localizations.of<CupertinoLocalizations>(
                   context,
                   CupertinoLocalizations,
                 ) ==
                 null)
-              const _CupertinoWords(),
+              applianceCupertinoWords,
           ];
     if (missing.isNotEmpty) {
       final direction = Directionality.maybeOf(context);
@@ -1633,6 +1619,10 @@ class AnimatedApplianceTheme extends StatefulWidget {
 
 class _AnimatedApplianceThemeState extends State<AnimatedApplianceTheme>
     with SingleTickerProviderStateMixin {
+  // The whole panel's light changing (day to night): slower than a lamp, as
+  // a room's light is, settled in about 380 ms.
+  static const double _fadeStiffness = 300;
+
   late final AnimationController _t = AnimationController(vsync: this)
     ..value = 1;
   late ApplianceThemeData _from = widget.data;
@@ -1650,13 +1640,7 @@ class _AnimatedApplianceThemeState extends State<AnimatedApplianceTheme>
     }
     _t
       ..value = 0
-      ..springTo(
-        1,
-        rawSpring(
-          dampingRatio: 1,
-          stiffness: ApplianceMotion.lamp.stiffness / 4,
-        ),
-      );
+      ..springTo(1, rawSpring(dampingRatio: 1, stiffness: _fadeStiffness));
   }
 
   @override
@@ -1682,32 +1666,57 @@ extension ApplianceThemeContext on BuildContext {
   ApplianceThemeData get applianceTheme => ApplianceTheme.of(this);
 }
 
-// The words of the Material and Cupertino libraries Appliance is built on,
-// which ApplianceTheme gives its parts when the app gives none: English.
-class _MaterialWords extends LocalizationsDelegate<MaterialLocalizations> {
-  const _MaterialWords();
+/// How a scroll looks under Appliance: a thin bar in [thumb] on a desktop (macOS,
+/// Windows, Linux, a browser on one), the stretch on Android, and nothing of
+/// Material's. [ApplianceTheme] installs it, so an app's own scroll views
+/// take it under [ApplianceApp] and under any other app widget's host; a part
+/// that draws its own bar (`ApplianceScrollArea`) turns this one off for its
+/// scroll view.
+///
+/// ```dart
+/// ScrollConfiguration(behavior: ApplianceScrollBehavior(ApplianceTheme.of(context).colors.printMuted), child: ListView(children: const [Text('Kettle')]))
+/// ```
+@immutable
+class ApplianceScrollBehavior extends ScrollBehavior {
+  /// A behaviour whose bar is drawn in [thumb].
+  const ApplianceScrollBehavior(this.thumb);
+
+  /// The bar's colour, drawn at a little under half its strength.
+  final Color thumb;
 
   @override
-  bool isSupported(Locale locale) => true;
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => switch (getPlatform(context)) {
+    TargetPlatform.macOS ||
+    TargetPlatform.windows ||
+    TargetPlatform.linux => RawScrollbar(
+      controller: details.controller,
+      thumbColor: thumb.withValues(alpha: 0.45),
+      thickness: 6,
+      radius: const Radius.circular(3),
+      child: child,
+    ),
+    _ => child,
+  };
 
   @override
-  Future<MaterialLocalizations> load(Locale locale) =>
-      DefaultMaterialLocalizations.load(const Locale('en'));
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => switch (getPlatform(context)) {
+    TargetPlatform.android => StretchingOverscrollIndicator(
+      axisDirection: details.direction,
+      clipBehavior: details.decorationClipBehavior ?? Clip.hardEdge,
+      child: child,
+    ),
+    _ => child,
+  };
 
   @override
-  bool shouldReload(_MaterialWords old) => false;
-}
-
-class _CupertinoWords extends LocalizationsDelegate<CupertinoLocalizations> {
-  const _CupertinoWords();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<CupertinoLocalizations> load(Locale locale) =>
-      DefaultCupertinoLocalizations.load(const Locale('en'));
-
-  @override
-  bool shouldReload(_CupertinoWords old) => false;
+  bool shouldNotify(ApplianceScrollBehavior oldDelegate) =>
+      thumb != oldDelegate.thumb;
 }

@@ -4,7 +4,7 @@
 // faceplate, a well and a key, its focus 3:1, and a cream finish
 // leaves the night plastic a warm graphite at its own tones. A toast's action
 // reads on the toast.
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:appliance_ui/appliance_parts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

@@ -236,7 +236,7 @@ class _FadersState extends State<_Faders> {
             children: [
               ApplianceRating(
                 value: _stars,
-                onChanged: (v) => setState(() => _stars = v.toDouble()),
+                onChanged: (v) => setState(() => _stars = v),
               ),
               const ApplianceRating(value: 3.5, semanticLabel: 'Rated'),
             ],

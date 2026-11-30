@@ -11,7 +11,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/spring_value.dart';
+import 'shared/spring_value.dart';
 import 'material.dart';
 import 'theme.dart';
 
@@ -893,7 +893,7 @@ class ApplianceRating extends StatefulWidget {
     required this.value,
     this.onChanged,
     this.count = 5,
-    this.semanticLabel = 'Rating',
+    this.semanticLabel,
     this.size = 24,
     this.style,
   });
@@ -901,14 +901,15 @@ class ApplianceRating extends StatefulWidget {
   /// How many stars are lit (in part, for a shown average).
   final double value;
 
-  /// Called with the stars chosen; null shows the rating only.
-  final ValueChanged<int>? onChanged;
+  /// Called with the stars chosen, a whole number of them, as the [value]
+  /// it shows is a number of stars; null shows the rating only.
+  final ValueChanged<double>? onChanged;
 
   /// How many stars.
   final int count;
 
-  /// Its name for a screen reader.
-  final String semanticLabel;
+  /// Its name for a screen reader; null reads the reader's word ("Rating").
+  final String? semanticLabel;
 
   /// A star's size.
   final double size;
@@ -930,9 +931,24 @@ class ApplianceRating extends StatefulWidget {
 
 class _ApplianceRatingState extends State<ApplianceRating> {
   final FocusNode _focus = FocusNode(debugLabel: 'ApplianceRating');
+  // The focus shows for the keyboard only: a tap or a click that focuses it
+  // lights nothing.
+  bool _ring = false;
+  late final RawFocusShown _shown = RawFocusShown((on) {
+    if (mounted && on != _ring) setState(() => _ring = on);
+  });
+
+  void _focusChanged() => _shown.onFocusChange(_focus.hasFocus);
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_focusChanged);
+  }
 
   @override
   void dispose() {
+    _shown.dispose();
     _focus.dispose();
     super.dispose();
   }
@@ -948,7 +964,7 @@ class _ApplianceRatingState extends State<ApplianceRating> {
     final enabled = widget.onChanged != null;
     final rating = RawRating(
       value: widget.value.clamp(0, widget.count).toDouble(),
-      onChanged: enabled ? (v) => widget.onChanged!(v.round()) : null,
+      onChanged: enabled ? (v) => widget.onChanged!(v.roundToDouble()) : null,
       readOnly: !enabled,
       itemCount: widget.count,
       semanticLabel: widget.semanticLabel,
@@ -971,17 +987,13 @@ class _ApplianceRatingState extends State<ApplianceRating> {
       ),
     );
     if (!enabled) return rating;
-    return ListenableBuilder(
-      listenable: _focus,
-      builder: (context, child) => DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(ApplianceSpacing.small),
-          border: Border.all(
-            color: _focus.hasFocus ? c.focus : c.focus.withValues(alpha: 0),
-            width: ApplianceMetrics.focusWidth,
-          ),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(ApplianceSpacing.small),
+        border: Border.all(
+          color: _ring ? c.focus : c.focus.withValues(alpha: 0),
+          width: ApplianceMetrics.focusWidth,
         ),
-        child: child,
       ),
       child: rating,
     );

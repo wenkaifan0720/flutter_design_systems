@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'text_field.dart';
+import 'theme.dart';
 
 /// The fields of a form, checked together, as Flutter's `Form` is: a
 /// submit that finds a wrong field shows every error, moves focus to the
@@ -23,20 +24,20 @@ import 'text_field.dart';
 /// The behaviour is ui_core's (`RawForm`); it paints nothing.
 ///
 /// ```dart
-/// ApplianceForm(onSubmit: save, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: [ApplianceTextFormField(labelText: 'Name', validator: (value) => (value ?? '').trim().isEmpty ? 'Enter a name' : null)]))
+/// ApplianceForm(onSubmitted: save, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: [ApplianceTextFormField(labelText: 'Name', validator: (value) => (value ?? '').trim().isEmpty ? 'Enter a name' : null)]))
 /// ```
 class ApplianceForm extends StatelessWidget {
   /// A form round [child].
-  const ApplianceForm({super.key, required this.child, this.onSubmit});
+  const ApplianceForm({super.key, required this.child, this.onSubmitted});
 
   /// The fields, laid out as the page likes.
   final Widget child;
 
   /// Called by [submit] when every field is fine, after each field's
   /// `onSaved`.
-  final VoidCallback? onSubmit;
+  final VoidCallback? onSubmitted;
 
-  /// Checks the form round [context]: true, and [onSubmit] called, when
+  /// Checks the form round [context]: true, and [onSubmitted] called, when
   /// every field is fine.
   static bool submit(BuildContext context) => RawForm.of(context).submit();
 
@@ -45,12 +46,14 @@ class ApplianceForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      RawForm(onSubmitted: onSubmit, child: child);
+      RawForm(onSubmitted: onSubmitted, child: child);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(ObjectFlagProperty<VoidCallback>.has('onSubmit', onSubmit));
+    properties.add(
+      ObjectFlagProperty<VoidCallback>.has('onSubmitted', onSubmitted),
+    );
   }
 }
 
@@ -103,6 +106,7 @@ class ApplianceTextFormField extends StatefulWidget {
     this.autofocus = false,
     this.maxLines = 1,
     this.minLines,
+    this.style,
   }) : assert(
          initialValue == null || controller == null,
          'the words come from initialValue or from controller, not both',
@@ -182,6 +186,10 @@ class ApplianceTextFormField extends StatefulWidget {
 
   /// The fewest lines the well shows.
   final int? minLines;
+
+  /// The well's style, over [ApplianceThemeData.textFieldStyle], as an
+  /// [ApplianceTextField]'s.
+  final ApplianceStyle? style;
 
   @override
   State<ApplianceTextFormField> createState() => _ApplianceTextFormFieldState();
@@ -368,6 +376,7 @@ class _ApplianceTextFormFieldState extends State<ApplianceTextFormField> {
         autofocus: widget.autofocus,
         maxLines: widget.maxLines,
         minLines: widget.minLines,
+        style: widget.style,
         onChanged: widget.onChanged,
         onSubmitted: widget.onFieldSubmitted,
       );

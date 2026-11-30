@@ -269,9 +269,9 @@ void main() {
             children: [
               ApplianceSwipeActions(
                 endActions: [
-                  RawSwipeAction(
+                  ApplianceSwipeAction(
                     label: 'Remove',
-                    destructive: true,
+                    isDestructiveAction: true,
                     onPressed: () {},
                   ),
                 ],

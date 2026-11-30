@@ -286,7 +286,7 @@ void main() {
             direction: direction,
           );
           final gesture = await t.startGesture(
-            t.getCenter(find.bySemanticsLabel('Dismiss')),
+            t.getCenter(find.bySemanticsLabel('Close')),
           );
           await t.pumpAndSettle();
           (await _photo(t)).inset(8, 12, right: !right);
@@ -379,7 +379,7 @@ void main() {
         ),
         keys.copyWith(keyTop: _outer, face: _outer, display: _inner),
       );
-      final toast = showApplianceToast(page, 'Saved', duration: null);
+      final toast = showApplianceToast(page, 'Saved', persist: true);
       await t.pumpAndSettle();
       (await _photo(t)).inset(4, 16, bothEnds: true);
       toast.dismiss();
@@ -409,7 +409,7 @@ void main() {
           onDisplay: _inner,
         ),
       );
-      final toast = showApplianceToast(page, 'Saved', duration: null);
+      final toast = showApplianceToast(page, 'Saved', persist: true);
       await t.pumpAndSettle();
       final before = await _photo(t);
       final gesture = await t.startGesture(

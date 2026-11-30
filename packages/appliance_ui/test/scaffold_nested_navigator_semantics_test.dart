@@ -28,8 +28,14 @@ void main() {
               ApplianceHost(brightness: Brightness.light, child: app!),
           home: ApplianceScaffold(
             destinations: const [
-              ApplianceDestination(icon: LucideIcons.house, label: 'Home'),
-              ApplianceDestination(icon: LucideIcons.listTodo, label: 'Tasks'),
+              ApplianceDestination(
+                icon: Icon(LucideIcons.house),
+                label: 'Home',
+              ),
+              ApplianceDestination(
+                icon: Icon(LucideIcons.listTodo),
+                label: 'Tasks',
+              ),
             ],
             selectedIndex: 1,
             onSelected: (_) {},

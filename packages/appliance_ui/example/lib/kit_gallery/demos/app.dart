@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:appliance_ui/appliance_ui.dart';
+import 'package:appliance_ui/appliance_host.dart';
 
 import '../kit.dart';
 
@@ -7,7 +7,7 @@ import '../kit.dart';
 Widget kitAppDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'App frame',
-  sections: const [_Frame(), _States(), _Framed(), _Pages()],
+  sections: const [_Frame(), _Framed(), _Pages()],
 );
 
 class _Frame extends StatelessWidget {
@@ -28,7 +28,7 @@ class _Frame extends StatelessWidget {
         ApplianceButton(
           'Push a page',
           onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
+            AppliancePageRoute<void>(
               builder: (context) => ApplianceScreen(
                 topBar: ApplianceAppBar(
                   title: 'Pushed',
@@ -44,30 +44,6 @@ class _Frame extends StatelessWidget {
       ],
     );
   }
-}
-
-/// What a page shows while its data comes, and when it cannot.
-class _States extends StatelessWidget {
-  const _States();
-
-  @override
-  Widget build(BuildContext context) => KitSection(
-    title: 'Loading and failing',
-    note: 'ApplianceLoadingState, ApplianceErrorState, ApplianceInput.',
-    children: [
-      const AppliancePanel(
-        child: ApplianceLoadingState(label: 'Loading the orders'),
-      ),
-      AppliancePanel(
-        child: ApplianceErrorState(
-          title: 'Could not load the orders',
-          message: 'Check the connection, then try again.',
-          onRetry: () => showApplianceToast(context, 'Trying again'),
-        ),
-      ),
-      const ApplianceInput(labelText: 'Order number', hintText: 'Six figures'),
-    ],
-  );
 }
 
 /// A page as the app frames it, without the router.
@@ -97,7 +73,7 @@ class _Framed extends StatelessWidget {
                   ApplianceTab(LucideIcons.package, 'Orders'),
                 ],
                 action: ApplianceShellAction(
-                  icon: LucideIcons.plus,
+                  icon: const Icon(LucideIcons.plus),
                   label: 'New list',
                   accent: true,
                   onPressed: (_) {},

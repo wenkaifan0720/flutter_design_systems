@@ -498,17 +498,29 @@ class LarderFrameState extends State<LarderFrame> {
     // About stands last; on a phone it leaves the key strip (five keys, not
     // six) and Settings' Help opens it.
     final places = [
-      const ApplianceDestination(icon: LucideIcons.house, label: 'Home'),
-      const ApplianceDestination(icon: LucideIcons.layoutGrid, label: 'Shop'),
+      const ApplianceDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+      const ApplianceDestination(
+        icon: Icon(LucideIcons.layoutGrid),
+        label: 'Shop',
+      ),
       ApplianceDestination(
-        icon: LucideIcons.shoppingBasket,
+        icon: Icon(LucideIcons.shoppingBasket),
         label: 'Basket',
         badge: count == 0 ? null : '$count',
       ),
-      const ApplianceDestination(icon: LucideIcons.package, label: 'Orders'),
-      const ApplianceDestination(icon: LucideIcons.settings, label: 'Settings'),
+      const ApplianceDestination(
+        icon: Icon(LucideIcons.package),
+        label: 'Orders',
+      ),
+      const ApplianceDestination(
+        icon: Icon(LucideIcons.settings),
+        label: 'Settings',
+      ),
       if (wide)
-        const ApplianceDestination(icon: LucideIcons.info, label: 'About'),
+        const ApplianceDestination(
+          icon: Icon(LucideIcons.info),
+          label: 'About',
+        ),
     ];
     final page = switch (_place) {
       LarderPlace.overview => LarderOverview(parts: widget.parts),

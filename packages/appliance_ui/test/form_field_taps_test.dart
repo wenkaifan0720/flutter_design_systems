@@ -155,7 +155,7 @@ const _taken = [
 void main() {
   setUpAll(applianceLoadFonts);
 
-  Finder increase() => find.bySemanticsLabel(RegExp('^Increase'));
+  Finder increase() => find.bySemanticsLabel('Estimate +15');
 
   testWidgets('each control in a field takes the pointer\'s tap', (
     tester,
@@ -186,7 +186,7 @@ void main() {
     for (final (control, name) in [
       (find.text('High'), 'High'),
       (find.text('Review'), 'Review'),
-      (increase(), 'Increase'),
+      (increase(), 'Estimate +15'),
       (find.byType(ApplianceSwitch), 'Reminder'),
       (find.byType(ApplianceCheckbox), 'Done'),
       (find.text('PM'), 'PM'),

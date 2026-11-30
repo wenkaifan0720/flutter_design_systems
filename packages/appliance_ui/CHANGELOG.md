@@ -1,3 +1,141 @@
+## 1.0.0
+
+- **1.0.** Appliance's API is stable: from 1.0.0 a change that breaks an app comes only in a major release. This
+  release needs ui_core 1.0.1, whose API is stable too.
+- **`ApplianceApp`: Appliance's own app widget**, on Flutter's `WidgetsApp` as `CupertinoApp` is, with its parameters
+  (`home`, `routes`, `ApplianceApp.router`, `locale`, `builder` and the rest) and Appliance's own: `theme`,
+  `darkTheme`, `palette`, `brightness` (null follows the device) and `density`. It mounts `ApplianceHost`, raises
+  every route in Appliance's page change (`AppliancePageRoute`, now public, for `Navigator.push`), scrolls with
+  Appliance's bar, and gives the parts ui_core's words and the Material and Cupertino words a text field's menu reads.
+  An app needs no MaterialApp and no material_ui import: the README installs `appliance_ui` alone. `MaterialApp`,
+  `CupertinoApp` or `WidgetsApp` with `ApplianceHost` in its `builder` works as before.
+- **One palette and your own.** The package carries Appliance's own palette, warm (`ApplianceThemeData.defaultPalette`),
+  and the ways to build yours: `ApplianceThemeData.from(signal:, finish:)` for a brand's colour, `ApplianceColors.light`
+  or `.dark` with `copyWith` for every colour, and `ApplianceThemeData.fromPalette` for an app's own
+  `RawNamedPalette`s in a palette menu. The five other palettes (mint, butter, powder, blush, slate) are code to copy
+  on the docs site; the suite keeps checking them as custom palettes. The README's Palettes section is now Colour.
+- **A green or red brand never reads as a status.** `ApplianceThemeData.from(signal:)` with a signal within 30° of
+  the ready lamp's green or the danger lamp's red turns that lamp 40° away from it, at a tone that still reads (4.5:1
+  for danger's words, 3:1 for the ready lamp), so a bank's green key and the ready lamp no longer look alike.
+- **Destinations take widgets for their icons**, as Flutter's `NavigationDestination` does: `ApplianceDestination(icon:,
+  selectedIcon:)` and `ApplianceShellAction(icon:)` take a `Widget` (an `Icon`, an image, a badge of the app's own),
+  drawn at the bar's icon size and colour. `ApplianceTab`, the host library's list of places, keeps its `IconData`.
+- **A typeface's cap height.** `ApplianceThemeData.capHeightFactor` (and `from(capHeightFactor:)`, `copyWith`) is the
+  face's cap height over its size, Barlow's 0.7 by default, which every key centres its legend by; give another face's
+  with `fontFamily:` so the legends stay centred.
+- **`ApplianceTextFormField(style:)`** styles the well over the theme's text field style, as `ApplianceTextField(style:)`
+  does.
+- **A toast stays long enough to act on.** `showApplianceToast` stands 4 seconds, 10 with an action (time to reach
+  its key), unless given a `duration`; `persist: true` keeps it until it is dismissed.
+- **Keys settle faster.** A key's release and a selector's snap settle within 150 ms, as its press does, so a quick run of presses never meets a key still moving. So does a lamp, a tick or a print changing colour (`ApplianceMotion.lamp` 1200 to 2200); a theme's change keeps its slower fade.
+- **A tree's rows stand alike at every depth.** Each row is a control's height at least and grows with large text, so
+  at 200% the words stay inside the row and its highlight (they spilled over its top); the highlight clears the
+  guide line at every depth, by day and by night, in either direction.
+- **A time picker follows the reader's clock.** `ApplianceTimePicker.twentyFourHour` left null (now the default)
+  follows the device's 24-hour setting, then the language's clock: 12 hours in American English, 24 in German. It
+  was always 24 hours.
+- **`AppliancePagination.onChanged` is optional**: null shows the pages with every key off, as the other controls do.
+- **`ApplianceMedia` stands without a picture**: with no `image`, its floor and `placeholder` show.
+- **A palette swatch.** `AppliancePaletteSwatch(palette)` draws `ApplianceThemeData.defaultPalette` (or an app's
+  own `RawNamedPalette`) beside its name in a settings choice: a finish sample, a chip of the palette's plastic with
+  its signal lit as a lamp in it, as they show by day or by night. Its parting line and the shade it casts are the
+  theme's, so it keeps its edge on the housing, a faceplate or a latched row, by day and by night, however close its
+  plastic is to that ground. It takes an icon's size where it stands (the ambient `IconTheme`), so it goes after a
+  radio option's words (`ApplianceRadioGroup(secondaryOf: AppliancePaletteSwatch.new)`), in a menu row's `leading`
+  or in a segment's `icon`, and a screen reader hears the name beside it. The example's settings and the gallery's
+  finishes use it.
+- **The text input types come with the main library.** It re-exports `SmartDashesType`, `SmartQuotesType`,
+  `TextCapitalization`, `TextInputAction` and `TextInputType` from `package:flutter/services.dart`, as material_ui's
+  and cupertino_ui's text fields do: a field's `textCapitalization` or `textInputAction` no longer needs a services
+  import. A file that imported services for these alone may drop that import (`unnecessary_import`).
+- **Words in the reader's language.** A part's own words were English defaults typed `String`. Each is now
+  `String?`: null says ui_core's `RawWidgetsLocalizations` word in the app's language, and words given show as given.
+  `ApplianceSearchField.semanticLabel` ("Search") and `.clearLabel` ("Clear"), `ApplianceOtpField.semanticLabel`
+  ("One-time code"), `ApplianceRating.semanticLabel` ("Rating"), `ApplianceBanner.closeLabel` ("Close"; was
+  "Dismiss"), `ApplianceActionSheet.cancelLabel` and `showApplianceActionSheet(cancelLabel:)` ("Cancel"),
+  `ApplianceCombobox.emptyLabel` ("No results"; was "Nothing matches"), `ApplianceCommandPalette.hintText` ("Search";
+  was "Type a command"), its `emptyLabel` ("No results"; was "No command matches") and
+  `showApplianceCommandPalette(hint:)`, `ApplianceDatePicker.hintText` and `ApplianceDateRangePicker.hintText`
+  ("Select date"; were "Choose a day" and "Choose the days"), `ApplianceSplitView.semanticLabel` ("Resize") and the
+  four charts' `emptyLabel` ("Empty"). `ApplianceStepper.decreaseLabel` and `.increaseLabel` left null name the keys
+  by what the stepper counts and the signed step in the reader's digits ("Servings −1", "Servings +1"; were
+  "Decrease Servings" and "Increase Servings"). Words that had no parameter come from the reader's words too:
+  the calendar's previous and next month keys, a carousel's and a pagination's previous and next page keys, a page's
+  position ("3 of 9", with its figures in the reader's digits) and a chart's loading lamp.
+- **Words ui_core has none for come from `ApplianceLocalizations`**, English by default, which an app in another
+  language gives through its `localizationsDelegates`: a drop zone's key (`chooseFileLabel`, "Choose a file", under
+  `ApplianceDropZone.buttonLabel`, now `String?`), a password field's label (`passwordLabel`, "Password", under
+  `AppliancePasswordField.labelText`), a breadcrumb's and a pagination's group names (`breadcrumbLabel`,
+  `paginationLabel`, under their `semanticLabel`, now `String?`), a data table's select boxes (`selectPageLabel`,
+  `selectRowLabel`), a donut chart's "Total" (`totalLabel`) and a time column's step keys (`stepLabel`, "More hours").
+  They were English in every app.
+- **Focus shows for the keyboard only.** `ApplianceRating`'s frame and a chart's window (line, area, bar and donut)
+  lit their ring whenever they held the focus, so a part the reader had tabbed to stayed ringed once they took up the
+  pointer; now, as on every other Appliance part, the ring shows only while the keyboard is in use.
+- **A tap reaches what a screen reader outlines.** A date or date range picker opens from a press on its label too,
+  as a field's label focuses the field; a press anywhere in the combobox's, the tag input's or the command palette's
+  well (its lens and its inset included) puts the caret in it; the time picker's figures show the grab cursor they
+  drag with.
+- Every choice control announces as ui_core's `RawSegmentedButton` does, and a test holds each to it: a segmented
+  button and a one-choice toggle group read as radios in a group (checked, one of a mutually exclusive group), a
+  many-choice toggle group and a latching chip as toggle buttons (selected or not).
+- **Breaking:** `ApplianceForm(onSubmit:)` is `onSubmitted`, as `RawForm` and Flutter's text fields name it
+  (`dart fix` renames it).
+- **Breaking:** `AppliancePreview` and `AppliancePresentation` leave the main library for the host library
+  (`appliance_host.dart`), beside the rest of the host layer: an app frames itself with `ApplianceScaffold`; the
+  preview frames one page for a docs site or a test.
+- **Breaking:** the words above that were `String` are `String?`. Passing words is unchanged; code that reads one of
+  these fields handles null.
+- **Breaking:** `ApplianceDestination.icon`, `.selectedIcon` and `ApplianceShellAction.icon` are `Widget`s;
+  `ApplianceRating.onChanged` is a `ValueChanged<double>`, as its `value` is; `ApplianceTimePicker.twentyFourHour` is
+  `bool?`; `ApplianceSwipeActions` takes `ApplianceSwipeAction`s; `showApplianceToast(duration: null)` is the default
+  time, and `persist: true` keeps a toast.
+- **Breaking: the main library is the parts an app places.** The five palettes, the generated pages' stand-ins, the
+  media slots a page generator fills and the helpers a copied part uses leave it; "Moving from 0.8" lists each with
+  what to use instead.
+
+### Moving from 0.8
+
+1. Raise the constraint to `appliance_ui: ^1.0.0` (and `ui_core: ^1.0.1` where the app names ui_core itself) and
+   run `dart fix --apply`: it renames `ApplianceForm(onSubmit:)` to `onSubmitted`.
+2. A file that names `AppliancePreview` or `AppliancePresentation` imports
+   `package:appliance_ui/appliance_host.dart`. `dart fix` cannot add an import; `dart analyze` names each use.
+3. An app in a language other than English gives Appliance's own words: a
+   `LocalizationsDelegate<ApplianceLocalizations>` whose class overrides its words (`chooseFileLabel`, `passwordLabel`,
+   `breadcrumbLabel`, `paginationLabel`, `selectPageLabel`, `selectRowLabel`, `totalLabel`, `stepLabel`).
+4. A test that found a part by an old English default finds the reader's word: "Servings +1" (was "Increase
+   Servings"), "Close" (was "Dismiss"), "No results" (was "Nothing matches" and "No command matches"), "Search" (was
+   "Type a command"), "Select date" (was "Choose a day"), "3 of 9" (was "Page 3 of 9").
+5. A file that imported `package:flutter/services.dart` only for the text input types may drop it.
+6. An app on `MaterialApp` with `ApplianceHost` in its `builder` may move to `ApplianceApp` (the same parameters,
+   and `theme`, `darkTheme`, `palette`, `brightness`, `density`) and drop material_ui; it need not.
+7. The palettes: `ApplianceThemeData.palettes`, `ApplianceThemeData.preset(id, brightness)` and
+   `ApplianceColors.preset(name, brightness)` are gone. Appliance's own is `ApplianceThemeData.defaultPalette`,
+   `ApplianceThemeData.light()`/`.dark()` and `ApplianceColors.light`/`.dark`. For mint, butter, powder, blush or
+   slate, copy its palette from the docs site (a `RawNamedPalette` for `ApplianceThemeData.fromPalette`, or its
+   `ApplianceThemeData.from(signal:, finish:)`) and pass the themes to `ApplianceApp(theme:, darkTheme:)` or
+   `ApplianceHost(light:, dark:)`; a stored palette id the app no longer offers falls back to
+   `ApplianceThemeData.defaultPalette`.
+8. A destination's or a shell action's icon is a widget: write `icon: Icon(LucideIcons.house)` where it said
+   `icon: LucideIcons.house` (and `selectedIcon:` the same way).
+9. `ApplianceRating(onChanged:)` receives a `double` (a whole number of stars): `(stars) => setState(() => rating =
+   stars)` with a `double rating`, or `stars.round()` where the app keeps an `int`.
+10. `ApplianceSwipeActions`' actions are `ApplianceSwipeAction(label:, onPressed:, isDestructiveAction:)` where they
+    were `RawSwipeAction(label:, onPressed:, destructive:)`.
+11. `showApplianceToast(duration: null)` kept a toast until dismissed; write `persist: true`.
+12. `ApplianceTimePicker` without `twentyFourHour` follows the reader's clock; pass `twentyFourHour: true` to keep 24
+    hours everywhere.
+13. `ApplianceLoadingState` and `ApplianceErrorState` are gone: write `ApplianceStatusView(status:
+    ApplianceStatus.working, title: ...)` and `ApplianceStatusView(status: ApplianceStatus.error, title: ...,
+    message: ...)`. `ApplianceInput` is gone: write `ApplianceTextField`.
+14. `ApplianceAvatar(slotId:)`, `ApplianceAvatarGroup(slotIds:)` and `ApplianceMedia(slotId:)` (the media slots
+    a page generator filled) are gone: pass an `ImageProvider` (`AssetImage`, `NetworkImage`) as `image`.
+15. `ApplianceTab` (one place as a preview declares it) moved to `package:appliance_ui/appliance_host.dart`, beside
+    `AppliancePreview`; an app's own places are `ApplianceDestination`s.
+16. The helpers a copied part uses (the corners, the control lamp, the field frame, the menu painting, the spring, the
+    status plate, the type-ahead) are in `package:appliance_ui/appliance_parts.dart`, as they always were for a
+    copy; nothing in the main library changed for them.
+
 ## 0.8.0
 
 - **Requires ui_core 0.9.0**, the release that fixes ui_core's API for 1.0. The ui_core names this library passes on
