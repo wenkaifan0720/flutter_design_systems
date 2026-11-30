@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show RawDialogAction, RawMenuEntry, RawToast;
@@ -37,7 +36,7 @@ class _PlantsScreenState extends State<PlantsScreen> {
       title: 'Plants',
       actions: [
         TendIconButton(
-          icon: Icons.settings_outlined,
+          icon: TendGlyphs.settings,
           semanticLabel: 'Settings',
           onPressed: () => Navigator.of(context).push(
             TendPageRoute<void>(builder: (context) => const SettingsScreen()),
@@ -48,7 +47,7 @@ class _PlantsScreenState extends State<PlantsScreen> {
         alignment: AlignmentDirectional.centerEnd,
         child: TendButton(
           'Add a plant',
-          icon: Icons.add,
+          icon: TendGlyphs.add,
           onPressed: () => openPlant(context, null),
         ),
       ),
@@ -72,13 +71,13 @@ class _PlantsScreenState extends State<PlantsScreen> {
               TendToolbar(
                 toggles: [
                   TendToolbarToggle(
-                    icon: Icons.chair_outlined,
+                    icon: TendGlyphs.indoors,
                     semanticLabel: 'Indoor plants',
                     isSelected: _indoor,
                     onPressed: () => setState(() => _indoor = !_indoor),
                   ),
                   TendToolbarToggle(
-                    icon: Icons.park_outlined,
+                    icon: TendGlyphs.outdoors,
                     semanticLabel: 'Outdoor plants',
                     isSelected: _outdoor,
                     onPressed: () => setState(() => _outdoor = !_outdoor),
@@ -90,7 +89,7 @@ class _PlantsScreenState extends State<PlantsScreen> {
           const SizedBox(height: 16),
           if (shown.isEmpty)
             TendNotice(
-              icon: Icons.water_drop_outlined,
+              icon: TendGlyphs.water,
               title: _show == _Show.thirsty
                   ? 'Nobody is thirsty'
                   : 'No plants here',
@@ -189,7 +188,7 @@ class _PlantRow extends StatelessWidget {
           TendTooltip(
             message: 'Water now',
             child: TendIconButton(
-              icon: Icons.water_drop_outlined,
+              icon: TendGlyphs.water,
               semanticLabel: 'Water ${plant.name}',
               onPressed: () => _water(context),
             ),

@@ -27,7 +27,7 @@ A quiet design, where restraint and alignment are the whole test.
 > > screen by name, ready to pump with sample data) and
 > > `Widget designHost(BuildContext context, Widget child, Brightness brightness)`
 > > (the design's theme, and whatever the screens read, round `child`, as the
-> > app's `MaterialApp.builder` puts it). Its tests run leak-tracked. Finish
+> > app's `WidgetsApp.builder` puts it). Its tests run leak-tracked. Finish
 > > when the skill's checks pass and you have read every picture.
 
 ## What a pass looks like

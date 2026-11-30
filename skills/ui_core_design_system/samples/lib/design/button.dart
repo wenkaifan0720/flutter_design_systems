@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'face.dart';
+import 'glyphs.dart';
 import 'theme.dart';
 
 /// A [TendButton]'s kind.
@@ -135,7 +136,7 @@ class TendButton extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (icon != null) ...[
-                      Icon(icon, size: styled.iconSize ?? 18),
+                      TendGlyph(icon, size: styled.iconSize ?? 18),
                       const SizedBox(width: 8),
                     ],
                     Flexible(
@@ -177,7 +178,7 @@ class TendButton extends StatelessWidget {
 /// Flutter's `IconButton(isSelected:)` is, never as a switch.
 ///
 /// ```dart
-/// TendIconButton(icon: const IconData(0xe5d2), semanticLabel: 'Menu', onPressed: () {})
+/// TendIconButton(icon: TendGlyphs.more, semanticLabel: 'More', onPressed: () {})
 /// ```
 class TendIconButton extends StatelessWidget {
   /// A button showing [icon], named [semanticLabel].
@@ -235,7 +236,7 @@ class TendIconButton extends StatelessWidget {
             shape: const CircleBorder(),
             child: SizedBox.square(
               dimension: theme.density.height(theme.controlHeight),
-              child: Icon(icon, size: 20),
+              child: TendGlyph(icon, size: 20),
             ),
           );
         },

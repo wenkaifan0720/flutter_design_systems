@@ -107,7 +107,7 @@ class RawControlBox extends StatelessWidget {
 /// `Semantics(hint: ...)`.
 ///
 /// ```dart
-/// RawTextEntryBox(minHeight: 40, controller: controller, hint: const Text('Search'), child: TextField(controller: controller, decoration: null))
+/// RawTextEntryBox(minHeight: 40, controller: controller, hint: const Text('Search'), child: EditableText(controller: controller, focusNode: focusNode, style: const TextStyle(fontSize: 16), cursorColor: const Color(0xFF1B1F24), backgroundCursorColor: const Color(0xFF8C959F)))
 /// ```
 ///
 /// {@category Recipes}

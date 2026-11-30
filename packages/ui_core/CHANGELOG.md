@@ -1,3 +1,17 @@
+## 1.0.1
+
+- **Fixed: one scrollbar in a scroll area.** On desktop, `RawScrollArea` turns off the app's own scrollbar (Material's,
+  Cupertino's or a `WidgetsApp`'s), which showed over the look's, for its scroll view; one nested in the area keeps it.
+- Docs: the README says which two parts take a duration (`RawCarousel.duration`, `RawAdaptiveShell.branches`'
+  `transitionDuration`), lists `RawStyle`'s eleven slots with `corners`, builds a lined-up text entry on
+  `EditableText` (Material's `TextField` is a note for looks drawn with material_ui), leads its page transitions with
+  `RawPage` under a `WidgetsApp`, and says no check in ui_core_test reads `RawKeylineRegion`. host.dart's library doc
+  says who it is for, and `NavTab`, `ShellAction` and `MediaSlotImage` are documented without the words of the tool
+  they came from. `RawAlertDialog.actionWidgets` says what happens when `actions` is given too. `RawTextEntryBox`'s
+  example is an `EditableText`; `ShellInsets`, `RawInventoryGallery`, `RawSpacingScope` and `RawTapTargetScope` have
+  examples. The app shell recipe names the file it imports. The pubspec description no
+  longer counts the controls.
+
 ## 1.0.0
 
 The first stable release. The API is 0.9.0's, with no removal, rename or signature change, and from here it follows

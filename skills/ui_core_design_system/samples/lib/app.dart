@@ -1,13 +1,16 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 import 'design/design.dart';
 import 'garden.dart';
 import 'screens/plants.dart';
 
-/// Tend, the app: its garden over everything, Flutter's [MaterialApp] for
-/// the routes, text editing and localizations, and its own design in the
-/// app's builder, so every route, dialog and toast stands under it.
+/// Tend, the app: its garden over everything, Flutter's [WidgetsApp] for the
+/// routes, the keys and the localizations, and its own design in the app's
+/// builder, so every route, dialog and toast stands under it. It stands on no
+/// Material or Cupertino: the design paints every part.
 class TendApp extends StatefulWidget {
   /// The app, on [garden], or on a garden of examples when none is given.
   const TendApp({super.key, this.garden});
@@ -35,29 +38,24 @@ class _TendAppState extends State<TendApp> {
     garden: _garden,
     child: ListenableBuilder(
       listenable: _garden,
-      builder: (context, _) => MaterialApp(
+      builder: (context, _) => WidgetsApp(
         title: 'Tend',
+        color: TendColors.day.accent,
         debugShowCheckedModeBanner: false,
         // ui_core's built-in words (Close, Back, the scrim's name) in the
-        // reader's language, beside Flutter's own.
+        // reader's language, and each language's reading direction.
         localizationsDelegates: const [
           RawWidgetsLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
+          GlobalWidgetsLocalizations.delegate,
         ],
         supportedLocales: RawWidgetsLocalizations.supportedLocales,
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: tendPageTransitions,
-          ),
-        ),
         builder: (context, child) =>
             tendHost(context, child!, _brightness(context)),
-        // The first screen stands on the design's route too: Material's
-        // route under a RawPageRoute is never told to play its exit.
-        onGenerateRoute: (settings) => TendPageRoute<void>(
-          settings: settings,
-          builder: (context) => const PlantsScreen(),
-        ),
+        // Every page, the first too, stands on the design's route: its push,
+        // the swipe back on iOS and a fade under Reduce Motion.
+        pageRouteBuilder: <T>(settings, builder) =>
+            TendPageRoute<T>(settings: settings, builder: builder),
+        home: const PlantsScreen(),
       ),
     ),
   );

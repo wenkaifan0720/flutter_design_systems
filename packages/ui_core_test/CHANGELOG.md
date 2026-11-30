@@ -1,3 +1,7 @@
+## 1.0.1
+
+- README: names every check that is not a guideline (ten of them), and leaves the release history to this file.
+
 ## 1.0.0
 
 - **Needs ui_core 1.0.0.** The first stable release: from here a check that fails a design it passed before

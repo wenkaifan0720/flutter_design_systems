@@ -43,8 +43,8 @@ class NavTab {
   /// The location of the branch's root page, e.g. `/today`.
   final String location;
 
-  /// The walkthrough key of the step that selects this tab, set on the
-  /// tab's hit target; null when no declared step taps it.
+  /// A key set on the tab's hit target, so a test or a driver can find and
+  /// tap it; null sets none.
   final Key? key;
 
   /// The ground the branch's root stands on. It paints the BAR only, while
@@ -72,8 +72,8 @@ class ShellAction {
   /// The glyph the act wears.
   final IconData icon;
 
-  /// The act: the declared step's write and the route it lands
-  /// on, run with a context under the router.
+  /// What the act does, run with a context under the app's
+  /// navigator (or router).
   final void Function(BuildContext context) onPressed;
 
   /// What the act does, announced for an icon-only control; a system may
@@ -85,8 +85,8 @@ class ShellAction {
   /// system's accent rather than its quieter default.
   final bool accent;
 
-  /// The walkthrough key of the declared step the act performs, set on the
-  /// act's hit target.
+  /// A key set on the act's hit target, so a test or a driver can find and
+  /// tap it; null sets none.
   final Key? key;
 }
 
@@ -171,6 +171,10 @@ class ChromeGroundScope extends InheritedWidget {
 /// published by a system's shell over its branch container (and by a
 /// preview that stands the bar under a lone page), spent by the system's
 /// screen on its scroll padding and by its toast on its inset.
+///
+/// ```dart
+/// ShellInsets(bottomInset: 80, child: const Text('Today'))
+/// ```
 class ShellInsets extends InheritedWidget {
   /// Creates a [ShellInsets].
   const ShellInsets({

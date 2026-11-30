@@ -98,12 +98,14 @@ EOF
 fi
 
 # G4: behaviour from ui_core: no Material parts, nothing hand-rolled.
-parts='ElevatedButton|TextButton|OutlinedButton|FilledButton|IconButton|FloatingActionButton|Checkbox|Switch|Radio|Slider|showDialog|showModalBottomSheet|showDatePicker|MaterialPageRoute|AlertDialog|SimpleDialog|Scaffold|AppBar|ListTile|DropdownButton|DropdownMenu|PopupMenuButton|SnackBar|Tooltip|Chip|TabBar|NavigationBar|Card|InkWell|FocusableActionDetector'
+parts='ElevatedButton|TextButton|OutlinedButton|FilledButton|IconButton|FloatingActionButton|Checkbox|Switch|Radio|Slider|showDialog|showModalBottomSheet|showDatePicker|MaterialPageRoute|AlertDialog|SimpleDialog|Scaffold|AppBar|ListTile|DropdownButton|DropdownMenu|PopupMenuButton|SnackBar|Tooltip|Chip|TabBar|NavigationBar|Card|InkWell|FocusableActionDetector|MaterialApp|CupertinoApp|TextField|Material'
 grep -rnE "(^|[^.A-Za-z0-9_])($parts)(<[^(]*>)?\(" "$app/lib" | grep -vE ':[0-9]+: *//' >"$log/G4.txt"
+# One design system an app: no Material or Cupertino library under it.
+grep -rnE "^import 'package:(material_ui/|cupertino_ui/|flutter/material\.dart|flutter/cupertino\.dart)" "$app/lib" >>"$log/G4.txt"
 material="$(wc -l <"$log/G4.txt" | tr -d ' ')"
 taps="$(grep -rln "onTap:" "$app/lib" | xargs grep -l "GestureDetector(" 2>/dev/null | wc -l | tr -d ' ')"
 if [ "$material" != 0 ]; then
-  gate G4 FAIL "$material Material part(s) or hand-rolled focus in lib: see $log/G4.txt"
+  gate G4 FAIL "$material Material part(s), Material import(s) or hand-rolled focus in lib: see $log/G4.txt"
 elif [ "$taps" != 0 ]; then
   gate G4 REVIEW "$taps file(s) in lib have a GestureDetector with onTap: each must not be a part's only press"
 else

@@ -139,6 +139,10 @@ class RawTapTargets with Diagnosticable {
 
 /// Declares the [targets] a look's controls stand at for the subtree, as a
 /// theme does; [RawTapTargets.of] reads them.
+///
+/// ```dart
+/// RawTapTargetScope(targets: const RawTapTargets(touch: Size.square(48)), child: const Text('App'))
+/// ```
 class RawTapTargetScope extends InheritedTheme {
   /// Declares [targets] for [child].
   const RawTapTargetScope({

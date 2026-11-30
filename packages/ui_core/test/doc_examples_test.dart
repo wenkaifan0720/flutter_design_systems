@@ -6,8 +6,6 @@
 //
 // An example may name `controller` or `focusNode`: the caller's own, which
 // its entry makes first, as the docs say the caller does.
-import 'package:material_ui/material_ui.dart'
-    show DefaultMaterialLocalizations, Material, TextField;
 import 'package:flutter/services.dart' show LogicalKeyboardKey, rootBundle;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,22 +40,39 @@ final Map<String, DocExample> _examples = {
       const RawControlBox(minHeight: 40, child: Text('Save')),
   'RawTextEntryBox': (context) {
     final controller = _own(TextEditingController());
-    return Localizations(
-      locale: const Locale('en'),
-      delegates: const [
-        DefaultMaterialLocalizations.delegate,
-        DefaultWidgetsLocalizations.delegate,
-      ],
-      child: Material(
-        child: RawTextEntryBox(
-          minHeight: 40,
-          controller: controller,
-          hint: const Text('Search'),
-          child: TextField(controller: controller, decoration: null),
-        ),
+    final focusNode = _own(FocusNode());
+    return RawTextEntryBox(
+      minHeight: 40,
+      controller: controller,
+      hint: const Text('Search'),
+      child: EditableText(
+        controller: controller,
+        focusNode: focusNode,
+        style: const TextStyle(fontSize: 16),
+        cursorColor: const Color(0xFF1B1F24),
+        backgroundCursorColor: const Color(0xFF8C959F),
       ),
     );
   },
+  'ShellInsets': (context) =>
+      const ShellInsets(bottomInset: 80, child: Text('Today')),
+  'RawSpacingScope': (context) =>
+      const RawSpacingScope(spacing: RawSpacing(grid: 2), child: Text('App')),
+  'RawTapTargetScope, one line': (context) => const RawTapTargetScope(
+    targets: RawTapTargets(touch: Size.square(48)),
+    child: Text('App'),
+  ),
+  'RawInventoryGallery': (context) => const RawInventoryGallery(
+    inventory: RawInventory(
+      look: 'Sample',
+      entries: [
+        RawInventoryEntry.absent(
+          'FloatingActionButton',
+          'A floating action button is Material vocabulary',
+        ),
+      ],
+    ),
+  ),
   'ChromeGroundScope': (context) =>
       const ChromeGroundScope(ground: ChromeGround.media, child: Text('Reel')),
   'DefaultRawWidgetsLocalizations': (context) =>

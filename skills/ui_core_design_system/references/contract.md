@@ -199,11 +199,13 @@ stop when the chosen radio is turned off, and right-to-left arrows.
 
 ## Text fields
 
-Typing is Flutter's `TextField`: the IME, selection, autofill, spell check,
-the text-field role. The design sets its `decoration` to null and draws
-everything round it. `TextField` asks for a `Material` above it; a design on
-no Material adds a transparent one. Give it the design's cursor, selection and
-handle colours (`cursorColor`, a `TextSelectionTheme`), or Material's show.
+Typing is Flutter's `EditableText`: the IME, the caret and selection,
+autofill, the text-field role. The design draws everything round it and gives
+it the design's type and colours (`style`, `cursorColor`,
+`backgroundCursorColor`, `selectionColor`). Tend keeps it in one part,
+`TendEntry`, that its field and its combobox share. `TextField` is
+Material's: it asks for a `Material` above it, which an app on its own design
+does not have.
 
 - **`RawTextEntryBox`** stands the editable at the control height with
   one line centred, the hint drawn on the typed text's baseline while the
@@ -229,9 +231,12 @@ handle colours (`cursorColor`, a `TextSelectionTheme`), or Material's show.
 - **`RawForm`** and **`RawFormField`** validate and save a form.
 
 ```dart
-if (Material.maybeOf(context) == null) {
-  entry = Material(type: MaterialType.transparency, child: entry);
-}
+final entry = TendEntry(
+  controller: _controller,
+  focusNode: _focusNode,
+  enabled: widget.enabled,
+  onChanged: widget.onChanged,
+);
 // The words go to the decorator, which reads them with the field; the
 // design draws the parts it hands back.
 return RawInputDecorator(
@@ -563,11 +568,11 @@ entry = Semantics(expanded: field.isOpen, child: entry);
 
 ```dart
 fieldBuilder: (context, field) {
-  Widget entry = TextField(
+  Widget entry = TendEntry(
     controller: field.controller,
     focusNode: field.focusNode,
     onEditingComplete: field.submit,
-    decoration: null,
+  );
 ```
 
 A calendar takes its field's width on a phone; from 600 px it keeps its own
@@ -575,16 +580,8 @@ A calendar takes its field's width on a phone; from 600 px it keeps its own
 
 ## Pages and where a screen stands
 
-The design owns its push and pop: a `PageTransitionsBuilder` and a map for
-`PageTransitionsTheme(builders:)`, keeping the iOS swipe back with
-`SwipeBackPageTransitionsBuilder`:
-
-```dart
-TargetPlatform.iOS: SwipeBackPageTransitionsBuilder(
-  TendPageTransitionsBuilder(),
-),
-```
-
+The design owns its push and pop: a `PageTransitionsBuilder`, which the
+app's `pageRouteBuilder` hands every page through the design's route.
 `RawPageRoute` (`Navigator.push`, with a `transitionsBuilder`) and `RawPage`
 (a router's pages) play the design's builder, wrap the swipe back round it
 on iOS alone, and fade under Reduce Motion.
@@ -613,7 +610,9 @@ final at = RawRoutePresentation.of(context);
 final label = at.dismissLabel(context);
 if (label == null) return const SizedBox.shrink();
 return TendIconButton(
-  icon: at == RawRoutePresentation.sheet ? Icons.close : Icons.arrow_back,
+  icon: at == RawRoutePresentation.sheet
+      ? TendGlyphs.close
+      : TendGlyphs.back,
   semanticLabel: label,
   onPressed: () => Navigator.maybePop(context),
 );
@@ -663,7 +662,7 @@ what it already announces, and which keys it takes.
 | Button, icon button, chip, card or row that acts | `RawButton` |
 | Checkbox, switch, toggle button | `RawButton(checked:, mixed:)`, `RawButton(toggled:)`, `RawButton(semanticSelected:)` |
 | Radio group | `RadioGroup`, `RawRadio`, `RawRadioGroupTraversal` |
-| Text field, search field | `TextField`, `RawTextEntryBox`, `RawInputDecorator` |
+| Text field, search field | `EditableText`, `RawTextEntryBox`, `RawInputDecorator` |
 | Segmented control | `RawSegmentedButton` |
 | Split button | `RawSplitButton` |
 | Toolbar, a grid of choices | `RawRovingFocusGroup`, `RawRovingFocusItem` |

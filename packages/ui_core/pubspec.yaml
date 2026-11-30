@@ -1,8 +1,8 @@
 name: ui_core
 description: >-
-  Headless behaviours for Flutter design systems: the state, keyboard, focus and semantics of 40 controls, routes
-  and overlays, with every pixel left to the design system.
-version: 1.0.0
+  Headless behaviours for Flutter design systems: the state, keyboard, focus and semantics of controls, routes and
+  overlays, with every pixel left to the design system.
+version: 1.0.1
 topics:
   - design-system
   - widgets

@@ -9,7 +9,7 @@ A design system's tests take it as a dev dependency, as an app takes `flutter_te
 
 ```yaml
 dev_dependencies:
-  ui_core_test: ^1.0.0
+  ui_core_test: ^1.0.1
 ```
 
 ```dart
@@ -65,8 +65,10 @@ void main() {
 
 `checkableRoleGuideline`, `fieldSemanticsGuideline`, `textFieldNameGuideline`, `tapTargetReachGuideline`,
 `cursorGuideline`, `labelPlacementGuideline`, `tooltipNodeGuideline`, `listSideGuideline`, `overlayGuideline`,
-`overflowGuideline`, `controlNodesGuideline` and `contrastFloorGuideline`. The radio group check,
-the field nodes check and the navigation check are not: one presses keys, one types and one needs a page pushed, and a guideline reads a screen without
+`overflowGuideline`, `controlNodesGuideline` and `contrastFloorGuideline`. Only these twelve are guidelines. The
+other ten checks (radio group, field nodes, navigation, field words, dialog actions, face inset, word break, clip, shadow
+clip and tone) run as the next section shows. Three of them could not be guidelines: the radio group check presses
+keys, the field nodes check types and the navigation check needs a page pushed, and a guideline reads a screen without
 changing it. The guidelines library imports `flutter_test`; the main library does not, so the
 checks also run in an app (each takes the tester's `pump` and `runAsync` as functions).
 
@@ -203,7 +205,7 @@ ui_core's widgets took `Raw` (0.6.0): a check is named for what it reads in a de
 
 ## Versions and what counts as breaking
 
-Version 1.0.0 takes ui_core ^1.0.0 and requires Flutter 3.47 or later (Dart 3.13), no newer
+Version 1.0.1 takes ui_core ^1.0.1 and requires Flutter 3.47 or later (Dart 3.13), no newer
 Flutter than the ui_core it takes.
 
 ui_core_test follows semantic versioning, and for a checks package what a check counts as a fault is part of its API: a
@@ -227,10 +229,5 @@ A report's lines are written for people: their wording may change in a minor or 
 problem's exact words may need its words updated. What `verify` passes and fails does not change within a line.
 
 From 1.0.0 on, a ui_core minor needs no ui_core_test release: the caret takes it.
-
-0.1.x's layout review (the alignment matrix, the keyline, row, width, spacing and field-parts checks) holds a look's own
-grid and taste, and 0.6.x's package checks (`DesignDocsCheck`, `DesignReadmeCheck`, `DesignExampleDepsCheck`) held a
-package to the release rules of the repository ui_core_test comes from. Neither is what is wrong in any design, and neither
-is published any more.
 
 See the CHANGELOG for changes to measurements and migration instructions.

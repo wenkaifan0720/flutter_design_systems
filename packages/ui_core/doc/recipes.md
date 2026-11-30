@@ -772,6 +772,9 @@ Parts: `RawAdaptiveShell.branches` (the mode for the width, a navigator per dest
 | Sets the cursor | Each destination: the click cursor. |
 | Carries semantics | The shell: a bar or a header is a tab bar and its destinations tabs, a rail or a sidebar the navigation menu; the selected one says so. |
 
+It imports `ink_glyphs.dart`: save the README's glyphs sample (`InkGlyphs`, `inkDestinations` and `InkGlyph`, in "A
+look's app shell") under that name beside it.
+
 ```dart
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';

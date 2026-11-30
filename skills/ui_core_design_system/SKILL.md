@@ -34,12 +34,16 @@ To install the skill, copy this folder into the project's `.claude/skills/`
 (or `~/.claude/skills/` for every project). The app takes:
 
 ```text
-flutter pub add ui_core:^1.0.0 material_ui
+flutter pub add ui_core:^1.0.0
+flutter pub add flutter_localizations --sdk=flutter
 flutter pub add 'dev:ui_core_test:^1.0.0' dev:leak_tracker_flutter_testing
 ```
 
-material_ui gives the app `MaterialApp`, `TextField` and Flutter's
-localizations; the design paints over them.
+The app stands on Flutter's `WidgetsApp`, with no Material or Cupertino
+under it: an app depends on one design system, its own. flutter_localizations
+gives each language its reading direction beside ui_core's words. Delete
+`uses-material-design: true` from the pubspec: the design draws its own
+glyphs.
 
 ## Flutter habits that differ
 
@@ -79,6 +83,10 @@ right form.
   Arabic), not `'${day.date.day}'`.
 - Built-in words come from `RawWidgetsLocalizations.of(context)`, not
   `MaterialLocalizations`.
+- The app is a `WidgetsApp`, not a `MaterialApp` or a `CupertinoApp`, and
+  takes no material_ui: typing is `EditableText` (`TextField` asks for a
+  `Material` above it), and a glyph is the design's own (`TendGlyph`), not
+  one of `Icons`.
 - A field's words are strings named as `InputDecoration` names them:
   `labelText`, `hintText`, `helperText`, `errorText`. In Flutter `label`,
   `hint`, `helper` and `error` are `Widget` slots. The label, help and error
@@ -151,24 +159,23 @@ child: RawTapTargetScope(
 (`RawSpacing(grid: 8)`), and its gaps, insets and control heights are
 multiples of it.
 
-The app installs the design in its `MaterialApp`'s `builder`, so every
-route, dialog and toast stands under it, with the design's page transitions
-in `ThemeData`:
+The app installs the design in its `WidgetsApp`'s `builder`, so every
+route, dialog and toast stands under it, and every page on the design's
+route:
 
 ```dart
-theme: ThemeData(
-  pageTransitionsTheme: const PageTransitionsTheme(
-    builders: tendPageTransitions,
-  ),
-),
+localizationsDelegates: const [
+  RawWidgetsLocalizations.delegate,
+  GlobalWidgetsLocalizations.delegate,
+],
+supportedLocales: RawWidgetsLocalizations.supportedLocales,
 builder: (context, child) =>
     tendHost(context, child!, _brightness(context)),
-// The first screen stands on the design's route too: Material's
-// route under a RawPageRoute is never told to play its exit.
-onGenerateRoute: (settings) => TendPageRoute<void>(
-  settings: settings,
-  builder: (context) => const PlantsScreen(),
-),
+// Every page, the first too, stands on the design's route: its push,
+// the swipe back on iOS and a fade under Reduce Motion.
+pageRouteBuilder: <T>(settings, builder) =>
+    TendPageRoute<T>(settings: settings, builder: builder),
+home: const PlantsScreen(),
 ```
 
 ```dart
@@ -184,7 +191,9 @@ Widget tendHost(BuildContext context, Widget child, Brightness brightness) {
 }
 ```
 
-The same builder works under `CupertinoApp` and `WidgetsApp`.
+The design needs nothing above it but a `WidgetsApp`; an app that already
+stands on Material or Cupertino moves its screens over, rather than keeping
+two design systems.
 
 The builder only installs the design. A sign-in gate goes in the router (a
 `GoRouter` redirect, or the first route), never as
@@ -299,7 +308,7 @@ return TendScaffold(
   title: 'Plants',
   actions: [
     TendIconButton(
-      icon: Icons.settings_outlined,
+      icon: TendGlyphs.settings,
       semanticLabel: 'Settings',
       onPressed: () => Navigator.of(context).push(
         TendPageRoute<void>(builder: (context) => const SettingsScreen()),

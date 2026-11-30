@@ -1,7 +1,7 @@
-/// The one media-slot resolver: how a declared slot id becomes a picture.
+/// The one media-slot resolver: how a slot id becomes a picture.
 ///
 /// A slot resolves to the bundled `assets/media/<slotId>.jpg`, or to the
-/// durable URL the host-authored `assets/media/remote.json` maps it to
+/// durable URL the app's optional manifest of remote pictures maps it to
 /// (`{"slots": {"<slotId>": "https://…"}}`). Pending images paint the
 /// caller's placeholder, retry while mounted and settle without a new app
 /// build; a screen never fetches a picture itself. A look's photo and
@@ -18,10 +18,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 // Where a slot's picture comes from: the bundled file, or the URL the
-// host-authored manifest maps it to.
+// app's manifest maps it to.
 abstract final class _MediaSlotSource {
-  // The host-authored map from slot id to durable URL. Optional: a
-  // bundled or offline app carries none.
+  // The app's map from slot id to durable URL. Optional: a bundled or
+  // offline app carries none.
   static const String remoteManifest = 'assets/media/remote.json';
 
   // The bundled picture for [slotId].
@@ -32,7 +32,7 @@ abstract final class _MediaSlotSource {
 
   // The slot → URL map [bundle] carries in remoteManifest, read once per
   // bundle. A missing or unreadable manifest reads as empty and is not
-  // remembered, so a live-preview rebuild that adds remote media is seen.
+  // remembered, so a manifest added later (a hot reload) is seen.
   static Future<Map<String, String>> remoteUrls(AssetBundle bundle) {
     return _remotes[bundle] ??= () async {
       try {
@@ -42,7 +42,7 @@ abstract final class _MediaSlotSource {
         return slots.map((key, value) => MapEntry(key, value as String));
       } catch (_) {
         // Bundled/offline apps need no remote manifest. Do not retain a
-        // miss across a live-preview rebuild that introduces remote media.
+        // miss, so a manifest added later is read.
         _remotes[bundle] = null;
         return <String, String>{};
       }
@@ -50,10 +50,10 @@ abstract final class _MediaSlotSource {
   }
 }
 
-/// Trusted image delivery for one declared media slot, shared by a
+/// Trusted image delivery for one media slot, shared by a
 /// system's photo and avatar components. [fallback] stands in while the
 /// picture is pending and whenever it misses, so a pending image never
-/// delays layout, first paint or publication.
+/// delays layout or first paint.
 ///
 /// A bundled picture starts at once, even while the optional remote
 /// manifest is still loading. A remote one that fails retries while
@@ -74,7 +74,7 @@ class MediaSlotImage extends StatefulWidget {
     super.key,
   });
 
-  /// The declared slot id.
+  /// The slot id.
   final String slotId;
 
   /// What stands in while the picture is pending or missing: the system's

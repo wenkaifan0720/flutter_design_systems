@@ -570,6 +570,9 @@ class RawAlertDialog extends StatefulWidget {
   /// Complete action controls in reading order, as an alternative to
   /// [actions]. Each keeps its own semantics, focus and activation. Set
   /// autofocus on the safe action when the dialog opens.
+  ///
+  /// Give this or [actions], not both: with both, a debug build asserts,
+  /// and a release build shows these first, then [actions].
   final List<Widget> actionWidgets;
 
   /// Paints an action from [actions]. Defaults to its label.

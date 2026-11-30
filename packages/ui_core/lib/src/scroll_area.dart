@@ -6,6 +6,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -74,6 +75,9 @@ typedef RawScrollAreaFrameBuilder = Widget Function(
 
 /// [child], a scroll view on [controller], with a scrollbar from
 /// [thumbBuilder] (and [trackBuilder]) on its end edge (or bottom).
+///
+/// The area turns off the app's own scrollbar for its scroll view (the one on
+/// [controller]); a scroll view nested in [child] keeps it.
 ///
 /// ```dart
 /// RawScrollArea(controller: controller, thumbBuilder: (context, thumb) => const ColoredBox(color: Color(0x66000000)), child: SingleChildScrollView(controller: controller, child: const Text('Terms')))
@@ -427,7 +431,13 @@ class _RawScrollAreaState extends State<RawScrollArea> {
                 setState(() {});
                 return false;
               },
-              child: widget.child,
+              child: ScrollConfiguration(
+                behavior: _AreaScrollBehavior(
+                  ScrollConfiguration.of(context),
+                  widget.controller,
+                ),
+                child: widget.child,
+              ),
             ),
           ),
         ),
@@ -471,4 +481,68 @@ class _RawScrollAreaState extends State<RawScrollArea> {
       ),
     );
   }
+}
+
+// The app's scroll behaviour less its scrollbar on the area's own scroll view,
+// whose bar the area paints: on desktop the app's behaviour adds one of its
+// own (Material's Scrollbar, CupertinoScrollbar, or the RawScrollbar of a bare
+// WidgetsApp), which would draw over the look's. A scroll view nested in the
+// area, on another controller, keeps the app's bar; overscroll, drag devices,
+// physics and the rest stay the app's.
+class _AreaScrollBehavior extends ScrollBehavior {
+  const _AreaScrollBehavior(this.parent, this.controller);
+
+  final ScrollBehavior parent;
+  final ScrollController controller;
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => identical(details.controller, controller)
+      ? child
+      : parent.buildScrollbar(context, child, details);
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => parent.buildOverscrollIndicator(context, child, details);
+
+  @override
+  TargetPlatform getPlatform(BuildContext context) =>
+      parent.getPlatform(context);
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => parent.dragDevices;
+
+  @override
+  MultitouchDragStrategy getMultitouchDragStrategy(BuildContext context) =>
+      parent.getMultitouchDragStrategy(context);
+
+  @override
+  Set<LogicalKeyboardKey> get pointerAxisModifiers =>
+      parent.pointerAxisModifiers;
+
+  @override
+  GestureVelocityTrackerBuilder velocityTrackerBuilder(BuildContext context) =>
+      parent.velocityTrackerBuilder(context);
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) =>
+      parent.getScrollPhysics(context);
+
+  @override
+  ScrollViewKeyboardDismissBehavior getKeyboardDismissBehavior(
+    BuildContext context,
+  ) => parent.getKeyboardDismissBehavior(context);
+
+  @override
+  bool shouldNotify(covariant _AreaScrollBehavior oldDelegate) =>
+      !identical(controller, oldDelegate.controller) ||
+      parent.runtimeType != oldDelegate.parent.runtimeType ||
+      (!identical(parent, oldDelegate.parent) &&
+          parent.shouldNotify(oldDelegate.parent));
 }

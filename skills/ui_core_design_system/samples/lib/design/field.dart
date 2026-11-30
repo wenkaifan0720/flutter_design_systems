@@ -3,24 +3,17 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart'
-    show
-        Material,
-        MaterialType,
-        TextField,
-        TextSelectionTheme,
-        TextSelectionThemeData;
 import 'package:ui_core/ui_core.dart';
 
+import 'entry.dart';
 import 'face.dart';
 import 'lists.dart';
 import 'theme.dart';
 
 /// A one-line text field with a label above, a hint inside, and help or an
-/// error below: Flutter's [TextField] for the typing (IME, selection,
-/// autofill, a screen reader's text field), its decoration null, inside the
-/// design's own box; ui_core's [RawInputDecorator] for the label, help and
-/// error a screen reader hears with the field.
+/// error below: the design's [TendEntry] (Flutter's `EditableText`) for the
+/// typing, inside the design's own box; ui_core's [RawInputDecorator] for the
+/// label, help and error a screen reader hears with the field.
 ///
 /// Its words are strings, named as Flutter's `InputDecoration` names them:
 /// [labelText], [hintText], [helperText], [errorText].
@@ -120,29 +113,13 @@ class _TendTextFieldState extends State<TendTextField> {
   Widget build(BuildContext context) {
     final theme = TendTheme.of(context);
     final c = theme.colors;
-    final entryStyle = theme.body.copyWith(height: 1.2);
-    Widget entry = TextField(
+    final entryStyle = TendEntry.styleOf(theme);
+    final entry = TendEntry(
       controller: _controller,
       focusNode: _focusNode,
       enabled: widget.enabled,
       onChanged: widget.onChanged,
-      decoration: null,
-      style: entryStyle,
-      cursorColor: c.accent,
     );
-    // The selection and its handles in the design's colours, not Material's.
-    entry = TextSelectionTheme(
-      data: TextSelectionThemeData(
-        cursorColor: c.accent,
-        selectionColor: c.accent.withValues(alpha: .24),
-        selectionHandleColor: c.accent,
-      ),
-      child: entry,
-    );
-    // A design that stands on no Material: TextField asks for one above it.
-    if (Material.maybeOf(context) == null) {
-      entry = Material(type: MaterialType.transparency, child: entry);
-    }
     // The words go to the decorator, which reads them with the field; the
     // design draws the parts it hands back.
     return RawInputDecorator(

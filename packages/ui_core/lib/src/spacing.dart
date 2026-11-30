@@ -53,6 +53,10 @@ class RawSpacing with Diagnosticable {
 
 /// Declares the [spacing] a look's parts stand on for the subtree, as a
 /// theme does; [RawSpacing.of] reads it.
+///
+/// ```dart
+/// RawSpacingScope(spacing: const RawSpacing(grid: 2), child: const Text('App'))
+/// ```
 class RawSpacingScope extends InheritedTheme {
   /// Declares [spacing] for [child].
   const RawSpacingScope({

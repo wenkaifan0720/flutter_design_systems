@@ -8,7 +8,7 @@ it, so an app that uses a look rarely imports it directly. Add it to build a loo
 
 ```yaml
 dependencies:
-  ui_core: ^1.0.0
+  ui_core: ^1.0.1
 ```
 
 ```dart
@@ -538,8 +538,12 @@ A part shows its focus as a browser's `:focus-visible` decides: after a key, not
 
 ## Motion
 
-Motion is springs only: a look's motion tokens are (damping ratio, stiffness) pairs, run through `rawSpring`,
-`RawMotionPolicy` and `springTo`, and nothing takes a duration or an easing curve. Under Reduce Motion,
+Motion is springs: a look's motion tokens are (damping ratio, stiffness) pairs, run through `rawSpring`,
+`RawMotionPolicy` and `springTo`, and no easing curve is taken anywhere. Two parts take a duration, for motion a
+look sets the length of: `RawCarousel.duration`, how long a turn takes, and `RawAdaptiveShell.branches`'
+`transitionDuration`, how long its `transitionBuilder`'s change of destination takes (`Duration.zero` switches at
+once, as Reduce Motion does). The other durations are timings, not motion (a tooltip's open delay, a carousel's
+autoplay interval, a field's debounce). Under Reduce Motion,
 `RawMotionPolicy.of(context)` critically damps every spatial spring (one that moves, resizes or reshapes
 something) at its own stiffness, so nothing overshoots or bounces, and turns every effects spring (opacity, colour)
 into a short fade: critically damped at a stiffness of at least 3800 (`RawMotionPolicy.reducedEffectsStiffness`),
@@ -561,11 +565,11 @@ or as you act, not once in `didChangeDependencies`.
 
 ### A look's page transitions
 
-An app's `MaterialPageRoute` plays the push its own Material theme names. A look's library stands on material_ui, so a
-`PageTransitionsTheme` it installs in the Material theme it builds is material_ui's. An app on Flutter's own
-`MaterialApp`, as most apps that take a look are, and every look's example, pushes Flutter's `MaterialPageRoute`,
-which never reads it: on a Mac it plays the Cupertino slide. So a look exposes its push as a map of widgets-level
-`PageTransitionsBuilder`s, which fits both Materials' `PageTransitionsTheme`:
+An app on a `WidgetsApp` host, as "Start a new app" builds it, pushes `RawPage` (`RawPageRoute` for
+`Navigator.push`) with the look's builder, as the end of this section shows. An app hosted in a `MaterialApp` pushes
+Flutter's `MaterialPageRoute`, which plays the push its Material theme names and never reads a theme a look builds for
+itself: on a Mac it plays the Cupertino slide. So a look exposes its push as a map of widgets-level
+`PageTransitionsBuilder`s, which a `RawPage` takes one of and a Material theme's `PageTransitionsTheme` takes whole:
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -600,7 +604,7 @@ which a look's own push replaces. `SwipeBackPageTransitionsBuilder` keeps it rou
 drives the swipe, the page follows it and the page under it shows, as on every iOS screen; otherwise the look's push
 and pop play. `rawSwipeBack(map)` wraps a map's iOS entry the same way, for a map built at run time.
 
-Its example and its README put it in the app's `ThemeData`, Flutter's or material_ui's, whichever the app is on:
+In an app hosted in a `MaterialApp`, the map goes in the app's `ThemeData`:
 
 ```dart
 import 'package:material_ui/material_ui.dart';
@@ -638,8 +642,8 @@ haptic gives a scope a table that records.
 
 ## Styling a part
 
-A look's parts take a `style:` of one shape, `RawStyle`, as Material's buttons take a `ButtonStyle`: ten slots
-(fill, foreground, edge, overlay, side, shape, padding, minimumSize, textStyle, iconSize), each a
+A look's parts take a `style:` of one shape, `RawStyle`, as Material's buttons take a `ButtonStyle`: eleven slots
+(fill, foreground, edge, overlay, side, shape, corners, padding, minimumSize, textStyle, iconSize), each a
 `WidgetStateProperty` that resolves for the part's states. A part reads each slot from its `style:`, then its
 component theme, then the look's theme-wide knobs, then the look's default; `RawStyleOf` reads the first two
 for a part's states. Each look names it as its own (`ComicStyle`, `FrostedStyle`), so a style is written and read
@@ -942,13 +946,15 @@ face's centre from the drawn pixels (its README says how it reads a screen). Wha
 - content centred in a box of that height, rather than padding added to a line height;
 - even leading (`TextLeadingDistribution.even`) on control labels, so a label's line box is centred on its glyphs;
 - a row that centres its controls, never one aligned to the bottom or the top;
-- a theme under the design system that pins its density: Material's `ThemeData.visualDensity` is compact on
-  desktop unless the theme says otherwise, and tests run as Android, so no test sees it;
-- a text entry that is a `TextField` (validated by the design system's own `FormField`, never a
-  `TextFormField`, which builds a decoration even when given none) inside the design system's own box, its
-  decoration null or collapsed with `contentPadding`, `constraints`, `isDense` and `visualDensity` all set, its
-  one line centred by alignment, and its icons, counter, help and error the design system's own widgets: a decoration
-  field left unset is filled from the platform and the host theme.
+- one density, the design system's, on every platform;
+- a text entry that is an `EditableText` (as the text field recipe builds it) inside the design system's own box, its
+  one line centred by alignment, and its icons, counter, help and error the design system's own widgets.
+
+Good to know: a look drawn with material_ui pins its theme's `ThemeData.visualDensity`, which is compact on desktop
+unless the theme says otherwise (tests run as Android, so no test sees it). A Material `TextField` in such a look is
+validated by the design system's own `FormField`, never a `TextFormField`, which builds a decoration even when given
+none, and its decoration is null or collapsed with `contentPadding`, `constraints`, `isDense` and
+`visualDensity` all set: a decoration field left unset is filled from the platform and the host theme.
 
 `RawControlBox` is that box for a control, its content centred and its text given even leading.
 `RawTextEntryBox` is the same for a text entry: one line centred, several starting where one stands, the hint on
@@ -962,7 +968,7 @@ face, a tab, a title bar) then centres the capitals, within half a device pixel 
 as FreeType, also snaps the capitals' top to the pixel grid, which can add up to half a pixel). It takes the
 typeface's cap height as
 a fraction of its font size (`capHeightFactor`, the font's OS/2 cap height over its units per em). An icon beside
-the label is not moved. Around a one-line `TextField` (or `RawTextEntryBox`) it does the same for the typed
+the label is not moved. Around a one-line text entry (an `EditableText`, a `TextField`, or a `RawTextEntryBox`) it does the same for the typed
 text and the hint, and the caret, the selection and taps move with them.
 
 What the eye compares in a row is the capitals: a 13 px button label and a 14 px field's text look level when their
@@ -972,8 +978,8 @@ capitals' middles are, whatever their baselines. A design system whose labels an
 A card's contents drift the same way across rows: a title at 16, rows' words at 26, a checkbox at 22, a chevron that
 stops short of the switches above it. A keyline is the line what starts a row (or ends one) sits on. A design
 system's card and section widgets put `RawKeylineRegion` around their content (it lays out and paints nothing,
-and names any nested level the card means, such as words after an avatar), so a test can read every card's keylines
-on a screen; a face its pixels cannot show (one the colour of the ground, a pane of glass), or a picture with things
+and names any nested level the card means, such as words after an avatar), for a keyline review of your own to read
+every card's keylines on a screen; no check in ui_core_test reads it. A face its pixels cannot show (one the colour of the ground, a pane of glass), or a picture with things
 placed on it, wears `RawKeylineFace`. A page that shows examples in a column marks each section with
 `startAligned: true`.
 

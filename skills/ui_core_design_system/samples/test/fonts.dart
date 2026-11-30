@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// The fonts the pixel checks read: Roboto for the words and Material's
-/// icons for the glyphs, from the Flutter SDK's own cache. A design loads the
+/// The fonts the pixel checks read: Roboto for the words, from the Flutter
+/// SDK's own cache (the design draws its glyphs itself). A design loads the
 /// families its FontManifest.json lists; a family left out is drawn in the
 /// test's own font, whose boxes stand on the baseline and read as off-centre.
 Future<void> loadTendFonts(WidgetTester tester) async {
@@ -17,8 +17,5 @@ Future<void> loadTendFonts(WidgetTester tester) async {
           ..addFont(read('Roboto-Regular.ttf'))
           ..addFont(read('Roboto-Medium.ttf')))
         .load();
-    await (FontLoader(
-      'MaterialIcons',
-    )..addFont(read('MaterialIcons-Regular.otf'))).load();
   });
 }

@@ -11,8 +11,9 @@ import 'package:flutter/widgets.dart';
 /// line, and its switches, chevrons and selects end on another.
 ///
 /// It lays out and paints nothing. A look's own card and section widgets put
-/// it around their content once, so a keyline check can read every screen
-/// built from them.
+/// it around their content once, so a keyline review of your own can read
+/// every screen built from them. No check in `package:ui_core_test` reads it
+/// or its fields; its checks read [RawKeylineFace].
 ///
 /// A page that shows examples in a column marks each section too, with
 /// [startAligned], so every example starts on the column's edge.

@@ -1059,6 +1059,10 @@ typedef RawInventoryRowBuilder = Widget Function(
 /// The look paints it through [groupBuilder] and [rowBuilder]; without
 /// them each row is its name over its specimen or its reason, in the
 /// ambient text style.
+///
+/// ```dart
+/// RawInventoryGallery(inventory: const RawInventory(look: 'Sample', entries: [RawInventoryEntry.absent('FloatingActionButton', 'A floating action button is Material vocabulary')]))
+/// ```
 class RawInventoryGallery extends StatelessWidget {
   /// A gallery of [inventory].
   const RawInventoryGallery({
