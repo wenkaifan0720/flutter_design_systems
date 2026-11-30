@@ -21,7 +21,7 @@ import 'button.dart';
 import 'fonts.dart';
 import 'surface.dart';
 import 'theme.dart';
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 
 /// A Gloss top bar: the grained chrome along a page's top, its [title]
 /// letterpressed at the start, a pearl back bead before it when [onBack]
@@ -553,8 +553,12 @@ class _RenderLargeTitleRegion extends RenderShiftedBox {
   }
 }
 
-/// One of an app's places, for [GlossNavigationBar], [GlossNavigationRail]
-/// and [GlossSidebar].
+// What ui_core's shell is handed for a place's glyph, which it never draws:
+// Gloss's faces draw the destination's own widget.
+const IconData _drawnByTheDestination = IconData(0x20);
+
+/// One of an app's places, for [GlossNavigationBar], [GlossNavigationRail],
+/// [GlossSidebar] and [GlossAppShell].
 @immutable
 class GlossDestination {
   /// A place called [label], shown by [icon].
@@ -568,11 +572,12 @@ class GlossDestination {
   /// The key for this destination's navigation cell.
   final Key? key;
 
-  /// Its glyph.
-  final IconData icon;
+  /// Its glyph: an [Icon] (sized and inked by the bar, the rail or the
+  /// sidebar), an SVG, a painted mark.
+  final Widget icon;
 
   /// Its glyph while it is the current place; [icon] when null.
-  final IconData? selectedIcon;
+  final Widget? selectedIcon;
 
   /// Its name.
   final String label;
@@ -630,11 +635,11 @@ class _PocketFace extends StatelessWidget {
             child: AnimatedGlossSurface(
               face: pocket,
               child: Center(
-                child: Icon(
-                  chosen
+                child: IconTheme.merge(
+                  data: const IconThemeData(size: 22),
+                  child: chosen
                       ? destination.selectedIcon ?? destination.icon
                       : destination.icon,
-                  size: 22,
                 ),
               ),
             ),
@@ -734,12 +739,14 @@ class _SideFace extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(
-                  chosen
+                IconTheme.merge(
+                  data: IconThemeData(
+                    size: 20,
+                    color: chosen ? c.jadeInk : c.inkSecondary,
+                  ),
+                  child: chosen
                       ? destination.selectedIcon ?? destination.icon
                       : destination.icon,
-                  size: 20,
-                  color: chosen ? c.jadeInk : c.inkSecondary,
                 ),
                 const SizedBox(width: GlossSpacing.medium),
                 Expanded(
@@ -928,7 +935,7 @@ Widget _sideFrame(
 /// per slot; the current place sits in a pocket pressed into the bar.
 ///
 /// ```dart
-/// GlossNavigationBar(destinations: const [GlossDestination(icon: LucideIcons.house, label: 'Today'), GlossDestination(icon: LucideIcons.bookOpen, label: 'Recipes')], selectedIndex: 0, onDestinationSelected: (index) {})
+/// GlossNavigationBar(destinations: const [GlossDestination(icon: Icon(LucideIcons.house), label: 'Today'), GlossDestination(icon: Icon(LucideIcons.bookOpen), label: 'Recipes')], selectedIndex: 0, onDestinationSelected: (index) {})
 /// ```
 class GlossNavigationBar extends StatelessWidget {
   /// A bar over [destinations], [selectedIndex] current.
@@ -990,7 +997,7 @@ class GlossNavigationBar extends StatelessWidget {
 /// stacked, the current one in a pocket pressed into it.
 ///
 /// ```dart
-/// GlossNavigationRail(destinations: const [GlossDestination(icon: LucideIcons.house, label: 'Today'), GlossDestination(icon: LucideIcons.bookOpen, label: 'Recipes')], selectedIndex: 0, onDestinationSelected: (index) {})
+/// GlossNavigationRail(destinations: const [GlossDestination(icon: Icon(LucideIcons.house), label: 'Today'), GlossDestination(icon: Icon(LucideIcons.bookOpen), label: 'Recipes')], selectedIndex: 0, onDestinationSelected: (index) {})
 /// ```
 class GlossNavigationRail extends StatelessWidget {
   /// A rail over [destinations], [selectedIndex] current.
@@ -1068,7 +1075,7 @@ class GlossNavigationRail extends StatelessWidget {
 /// its glyph jade. A pointer over a row shades it a breath.
 ///
 /// ```dart
-/// GlossSidebar(destinations: const [GlossDestination(icon: LucideIcons.house, label: 'Today'), GlossDestination(icon: LucideIcons.bookOpen, label: 'Recipes')], selectedIndex: 0, onDestinationSelected: (index) {})
+/// GlossSidebar(destinations: const [GlossDestination(icon: Icon(LucideIcons.house), label: 'Today'), GlossDestination(icon: Icon(LucideIcons.bookOpen), label: 'Recipes')], selectedIndex: 0, onDestinationSelected: (index) {})
 /// ```
 class GlossSidebar extends StatelessWidget {
   /// A sidebar over [destinations], [selectedIndex] current.
@@ -1173,7 +1180,7 @@ class GlossSidebar extends StatelessWidget {
 /// `StatefulShellRoute`) uses [GlossAppShell.router].
 ///
 /// ```dart
-/// GlossAppShell(header: const GlossBrand('Shelf'), destinations: const [RawNavigationDestination(label: 'Books', icon: LucideIcons.bookOpen), RawNavigationDestination(label: 'Settings', icon: LucideIcons.settings)], branches: [(context) => const Text('Books'), (context) => const Text('Settings')])
+/// GlossAppShell(header: const GlossBrand('Shelf'), destinations: const [GlossDestination(icon: Icon(LucideIcons.bookOpen), label: 'Books'), GlossDestination(icon: Icon(LucideIcons.settings), label: 'Settings')], branches: [(context) => const Text('Books'), (context) => const Text('Settings')])
 /// ```
 class GlossAppShell extends StatefulWidget {
   /// A frame over [destinations], each opening its page from [branches].
@@ -1203,7 +1210,7 @@ class GlossAppShell extends StatefulWidget {
   /// pushed over a place's root); a rail or a sidebar stays.
   ///
   /// ```dart
-  /// GlossAppShell.router(destinations: const [RawNavigationDestination(label: 'Books', icon: LucideIcons.bookOpen), RawNavigationDestination(label: 'Settings', icon: LucideIcons.settings)], selectedIndex: 0, onDestinationSelected: (index) {}, body: const Text('Books'))
+  /// GlossAppShell.router(destinations: const [GlossDestination(icon: Icon(LucideIcons.bookOpen), label: 'Books'), GlossDestination(icon: Icon(LucideIcons.settings), label: 'Settings')], selectedIndex: 0, onDestinationSelected: (index) {}, body: const Text('Books'))
   /// ```
   const GlossAppShell.router({
     super.key,
@@ -1220,9 +1227,10 @@ class GlossAppShell extends StatefulWidget {
        backBehavior = RawBranchBackBehavior.firstDestination,
        hideBarOnPush = false;
 
-  /// The app's places, two to five, in order. A place whose
-  /// [RawNavigationDestination.data] is a [Key] carries it on its cell.
-  final List<RawNavigationDestination> destinations;
+  /// The app's places, two to five, in order, each a [GlossDestination] (its
+  /// glyph a widget); one with a [GlossDestination.key] carries it on its
+  /// cell.
+  final List<GlossDestination> destinations;
 
   /// Each place's root page, in [destinations]' order; null in
   /// [GlossAppShell.router].
@@ -1326,14 +1334,11 @@ class _GlossAppShellState extends State<GlossAppShell> {
     RawNavigationDestination destination,
     RawDestinationDetails details,
   ) {
-    final d = GlossDestination(
-      icon: destination.icon,
-      selectedIcon: destination.selectedIcon,
-      label: destination.label,
-    );
-    final key = destination.data;
+    // ui_core's shell draws nothing of a place's glyph: each destination
+    // rides in its data, and Gloss's faces draw its widget.
+    final d = destination.data! as GlossDestination;
     return KeyedSubtree(
-      key: key is Key ? key : null,
+      key: d.key,
       child: details.mode == RawNavigationMode.sidebar
           ? _SideFace(destination: d, states: details.states, style: null)
           : _PocketFace(destination: d, states: details.states, style: null),
@@ -1400,7 +1405,14 @@ class _GlossAppShellState extends State<GlossAppShell> {
     final branches = widget.branches;
     final shell = branches == null
         ? RawAdaptiveShell(
-            destinations: widget.destinations,
+            destinations: [
+              for (final d in widget.destinations)
+                RawNavigationDestination(
+                  label: d.label,
+                  icon: _drawnByTheDestination,
+                  data: d,
+                ),
+            ],
             selectedIndex: _selected,
             onDestinationSelected: _select,
             modeForWidth: _modeFor,
@@ -1410,7 +1422,14 @@ class _GlossAppShellState extends State<GlossAppShell> {
             body: widget.body!,
           )
         : RawAdaptiveShell.branches(
-            destinations: widget.destinations,
+            destinations: [
+              for (final d in widget.destinations)
+                RawNavigationDestination(
+                  label: d.label,
+                  icon: _drawnByTheDestination,
+                  data: d,
+                ),
+            ],
             branches: branches,
             navigatorKeys: widget.navigatorKeys,
             backBehavior: widget.backBehavior,
@@ -1503,7 +1522,7 @@ class GlossBrand extends StatelessWidget {
 /// with its glyph and its words.
 ///
 /// ```dart
-/// GlossActKey(icon: LucideIcons.plus, label: 'Add book', onPressed: () {})
+/// GlossActKey(icon: const Icon(LucideIcons.plus), label: 'Add book', onPressed: () {})
 /// ```
 class GlossActKey extends StatelessWidget {
   /// An act named [label], wearing [icon].
@@ -1515,10 +1534,12 @@ class GlossActKey extends StatelessWidget {
     this.accent = true,
   });
 
-  /// Its glyph.
-  final IconData icon;
+  /// Its glyph: an [Icon] (sized and inked by the key), an SVG, a painted
+  /// mark.
+  final Widget icon;
 
-  /// Its words: on the sidebar's key, else its tooltip and name.
+  /// Its words: on the sidebar's key, else its tooltip and name. Empty,
+  /// the bead wears its glyph alone at every width.
   final String label;
 
   /// Called when it is pressed; null puts it out of use.
@@ -1530,9 +1551,13 @@ class GlossActKey extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wide =
+        label.isNotEmpty &&
         MediaQuery.sizeOf(context).width >= GlossMetrics.sidebarBreakpoint;
     if (wide) {
-      final glyph = Icon(icon, size: 18);
+      final glyph = IconTheme.merge(
+        data: const IconThemeData(size: 18),
+        child: icon,
+      );
       return accent
           ? GlossButton.filled(label, onPressed: onPressed, icon: glyph)
           : GlossButton(label, onPressed: onPressed, icon: glyph);
@@ -1541,13 +1566,9 @@ class GlossActKey extends StatelessWidget {
         ? GlossIconButton.filled(
             onPressed: onPressed,
             tooltip: label,
-            icon: Icon(icon),
+            icon: icon,
           )
-        : GlossIconButton(
-            onPressed: onPressed,
-            tooltip: label,
-            icon: Icon(icon),
-          );
+        : GlossIconButton(onPressed: onPressed, tooltip: label, icon: icon);
   }
 
   @override

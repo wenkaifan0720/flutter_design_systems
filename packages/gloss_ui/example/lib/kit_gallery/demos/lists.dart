@@ -237,14 +237,14 @@ class _CollectionsState extends State<_Collections> {
                 startActions: [
                   GlossSwipeAction(
                     label: 'Plan',
-                    icon: LucideIcons.calendarPlus,
+                    icon: const Icon(LucideIcons.calendarPlus),
                     onPressed: () {},
                   ),
                 ],
                 endActions: [
                   GlossSwipeAction(
                     label: 'Delete',
-                    icon: LucideIcons.trash2,
+                    icon: const Icon(LucideIcons.trash2),
                     isDestructiveAction: true,
                     onPressed: () {},
                   ),
@@ -280,9 +280,11 @@ class _CollectionsState extends State<_Collections> {
                     child: GlossTree<_Shelf>(
                       controller: _tree,
                       labelOf: (s) => s.name,
-                      iconOf: (s) => s.children.isEmpty
-                          ? LucideIcons.package
-                          : LucideIcons.folder,
+                      iconOf: (s) => Icon(
+                        s.children.isEmpty
+                            ? LucideIcons.package
+                            : LucideIcons.folder,
+                      ),
                     ),
                   ),
                   second: GlossScrollArea(

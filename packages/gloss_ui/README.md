@@ -1,8 +1,8 @@
 # gloss_ui
 
 Gloss is a skeuomorphic design system for Flutter: glossy buttons, recessed panels and sunken fields on a glazed
-off-white surface, across a full kit of navigation, forms, lists, overlays and charts, in six palettes by day and by
-night.
+off-white surface, across a full kit of navigation, forms, lists, overlays and charts, in Gloss's own jade or a
+colour of your own, by day and by night.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/desktop_light.webp" width="72.7%" alt="Gloss on a 1024 × 768 desktop by day: the book list in a recessed panel beside the open book's form, and the sidebar with its glossy Add a book button.">
@@ -20,19 +20,17 @@ reference](https://pub.dev/documentation/gloss_ui/latest/)
 ## Install
 
 ```sh
-flutter pub add gloss_ui material_ui lucide_icons_flutter
+flutter pub add gloss_ui lucide_icons_flutter
 ```
 
 ## A first app
 
 ```dart
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(
-  MaterialApp(
-    builder: (context, child) => GlossHost(child: child!),
-    home: const GlossScreen(
+  const GlossApp(
+    home: GlossScreen(
       topBar: GlossTopBar(title: 'Books', large: true),
       body: GlossWell(children: [GlossListTile(title: 'Middlemarch')]),
     ),
@@ -40,51 +38,72 @@ void main() => runApp(
 );
 ```
 
+`GlossApp` is the whole app: Gloss's theme by day and by night, its porcelain page, its toasts, its page motion (the
+iOS swipe back included), its words and each language's reading direction, with no other import. On Flutter 3.50 or
+later a new project's `lib/main.dart` imports material_ui and builds a `MaterialApp`; replace it with this.
+
 `example/lib/main.dart` grows this into Shelf, the app in the pictures: three destinations and a main action, a book
 list that opens each book beside it on a wide window and on its own page on a phone, row actions, a form that checks
-itself and takes a date, a dialog, and settings with the six palettes. `example/lib/gallery.dart`
+itself and takes a date, a dialog, and settings with two palettes, Gloss's own and one moulded in Shelf's colour,
+each with its swatch. `example/lib/gallery.dart`
 (`flutter run -t lib/gallery.dart`) is Simmer, a week of dinners, with every part on its page.
 
 ## What's inside
 
 | Group | Parts |
 |---|---|
-| Shell and navigation | `GlossHost`, `GlossAppShell`, `GlossBrand`, `GlossActKey`, `GlossScreen`, `GlossPage`, `GlossSheetPage`, `GlossTopBar`, `GlossSliverTopBar`, `GlossTabBar`, `GlossNavigationBar`, `GlossNavigationRail`, `GlossSidebar`, `GlossBreadcrumb`, `GlossPagination`, `GlossPageDots`, `GlossStepProgress`, `GlossMenuBar`, `GlossCommandPalette` |
+| Shell and navigation | `GlossApp`, `GlossHost`, `GlossPageRoute`, `GlossAppShell`, `GlossBrand`, `GlossActKey`, `GlossScreen`, `GlossPage`, `GlossSheetPage`, `GlossTopBar`, `GlossSliverTopBar`, `GlossTabBar`, `GlossNavigationBar`, `GlossNavigationRail`, `GlossSidebar`, `GlossBreadcrumb`, `GlossPagination`, `GlossPageDots`, `GlossStepProgress`, `GlossMenuBar`, `GlossCommandPalette` |
 | Forms | `GlossButton` (`.filled`, `.text`), `GlossIconButton`, `GlossButtonGroup`, `GlossSplitButton`, `GlossToggle`, `GlossToggleGroup`, `GlossLink`, `GlossKbd`, `GlossForm`, `GlossFormField`, `GlossTextField`, `GlossTextFormField`, `GlossTextArea`, `GlossPasswordField`, `GlossSearchField`, `GlossInputGroup`, `GlossOtpField`, `GlossTagInput`, `GlossSelect`, `GlossCombobox`, `GlossRadioGroup`, `GlossRadio`, `GlossCheckbox`, `GlossSwitch`, `GlossSegmentedButton`, `GlossChip`, `GlossSlider`, `GlossRangeSlider`, `GlossStepper`, `GlossRating`, `GlossColorPicker`, `GlossFileDrop`, `GlossDatePicker`, `GlossDateRangePicker`, `GlossCalendar`, `GlossTimePicker`, `GlossWheelPicker` |
 | Lists and data | `GlossWell`, `GlossListTile`, `GlossSectionHeader`, `GlossSwipeRow`, `GlossReorderableList`, `GlossTree`, `GlossDescriptionList`, `GlossTable`, `GlossDataTable`, `GlossDisclosure`, `GlossCarousel`, `GlossSplitView`, `GlossScrollArea`, `GlossPullToRefresh`, `GlossCard`, `GlossAvatar`, `GlossAvatarGroup`, `GlossMedia`, `GlossDivider` |
 | Overlays | `GlossDialog`, `showGlossDialog`, `showGlossSheet`, `showGlossSideSheet`, `showGlossActionSheet`, `GlossMenu`, `GlossPopover`, `GlossHoverCard`, `GlossTooltip` |
-| Feedback | `showGlossToast`, `GlossTag`, `GlossBadge`, `GlossBanner`, `GlossLoadingState`, `GlossErrorState`, `GlossSkeleton`, `GlossSpinner`, `GlossProgressBar`, `GlossMeter`, `GlossTimeline` |
+| Feedback | `showGlossToast`, `GlossTag`, `GlossBadge`, `GlossBanner`, `GlossSkeleton`, `GlossSpinner`, `GlossProgressBar`, `GlossMeter`, `GlossTimeline` |
 | Charts | `GlossLineChart`, `GlossAreaChart`, `GlossBarChart`, `GlossPieChart`, `GlossSparkline` |
 
-## Palettes
+## Colour
 
-`GlossThemeData.palettes` holds six accent colours on the same off-white surface, each by day and by night:
+Gloss's own colours are the default: jade, a deep green gel on the glazed off-white porcelain by day and the same
+objects in low light by night (`GlossThemeData.light()` and `GlossThemeData.dark()`, or `GlossThemeData.jade(brightness)`),
+which `GlossApp` and `GlossHost` use when you give no theme.
 
-- **Jade** (`jade`, the default): Gloss's own deep green.
-- **Sapphire** (`sapphire`): a royal blue.
-- **Amethyst** (`amethyst`): a violet.
-- **Amber** (`amber`): a burnt orange.
-- **Rose** (`rose`): a raspberry pink.
-- **Teal** (`teal`): a blue-green.
+**Your own.** `GlossThemeData.from(gel: color, brightness: brightness)` moulds the glossy buttons (Gloss calls their
+colour the gel) in any colour, at the nearest shade a white label reads on (5.3:1 on the gel's middle), and `finish:`
+tints the porcelain and the pale secondary surfaces toward a hue at the look's own tones. Words, links, the focus and
+errors move to the nearest tone that reads on every ground they stand on (the page, a bar, a well, a porcelain tile:
+4.5:1, the focus 3:1), whatever colours you give. Hand the two to the app:
 
-Each is a `RawNamedPalette`: an `id` to store, a `label` to show and `swatchesFor(brightness)`, whose first swatch is
-the accent and whose second is the page, the same in all six. So a picker draws the accent alone, as a disc in a thin
-ring of `GlossTheme.of(context).colors.inkSecondary` so a pale accent shows on a pale page;
-`GlossRadioGroup(trailingOf:)` sets it after each name, as the example's settings do. Hand the chosen palette to
-`GlossHost(palette:)`. `GlossThemeData.preset(id, brightness)` builds a stored id's theme again, and an id it doesn't
-know gives jade. Success stays green in every palette (`GlossTagTone.success`, `GlossBannerTone.success`), so it never
-reads as the accent; in jade's own palette a success tag takes a yellower green.
+```dart
+GlossApp(
+  theme: GlossThemeData.from(gel: const Color(0xFF7A3E8E)),
+  darkTheme: GlossThemeData.from(
+    gel: const Color(0xFF7A3E8E),
+    brightness: Brightness.dark,
+  ),
+  home: const GlossScreen(
+    topBar: GlossTopBar(title: 'Books'),
+    body: GlossWell(children: [GlossListTile(title: 'Middlemarch')]),
+  ),
+)
+```
+
+Success stays green in every theme (`GlossTagTone.success`, `GlossBannerTone.success`), so it never reads as the gel;
+in jade's own a success tag takes a yellower green.
+
+**Checking it.** ui_core_test's contrast and tone checks hold a theme to the same bars in a widget test: run them over
+every page of your app in both appearances, as this package's own tests do for jade and five gels of their own.
+
+**A palette picker.** A picker is a `GlossRadioGroup<RawNamedPalette>` with
+`trailingOf: (palette) => GlossPaletteSwatch(palette)`, as the example's settings do: a `RawNamedPalette` holds an
+`id` to store, a `label` to show and the gel and page to draw it by, and `GlossPaletteSwatch` draws it as a glazed
+bead in a dish of the page, ringed in the quieter ink so it keeps its edge on every ground by day and by night, at an
+icon's size. The [docs site](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss/) has five more
+gels as code to copy: sapphire, amethyst, amber, rose and teal.
 
 ## Make it yours
 
-- **Light and dark.** `GlossHost(brightness:)` left null follows the platform; `Brightness.light` or `Brightness.dark`
-  pins it. The host eases every change of palette or appearance.
-- **Your own colours.** `GlossThemeData.from(gel:)` makes the glossy buttons (Gloss calls their colour the gel) in any
-  colour, at the nearest shade a white label reads on, and `finish:` tints the page and the pale secondary surfaces
-  toward a hue; words, links, the focus and errors still read on every background. `GlossHost(theme:, darkTheme:)`
-  takes such themes in place of a palette.
-- **Density.** `GlossHost(density:)` sets how tight the controls stand, by day and by night, over the palette's or
-  your themes' own. Left null it follows the platform (`GlossDensity.adaptivePlatformDensity`): `GlossDensity.compact`
+- **Light and dark.** `GlossApp(brightness:)` left null follows the platform; `Brightness.light` or `Brightness.dark`
+  pins it. The app eases every change of theme or appearance.
+- **Density.** `GlossApp(density:)` sets how tight the controls stand, by day and by night, over the
+  themes' own. Left null it follows the platform (`GlossDensity.adaptivePlatformDensity`): `GlossDensity.compact`
   on a desktop, `GlossDensity.standard` on a phone; `GlossDensity.comfortable` is one step tighter than standard and
   compact two. The window's width changes none of this: the parts follow the width themselves.
 - **Corners.** `GlossThemeData.shapeScheme` holds five corner radii, 7, 12, 16, 18 and 24 (a checkbox, a field, a
@@ -96,22 +115,23 @@ reads as the accent; in jade's own palette a success tag takes a yellower green.
   (`GlossThemeData.buttonStyle`, `GlossThemeData.listTileStyle` and the rest). `GlossTheme(data:)` themes a subtree
   and `AnimatedGlossTheme` eases between two; `GlossTheme.of(context)` (or `context.glossTheme`) reads the theme in
   scope, and its `textTheme.secondary` is the style for supporting words.
-- **Pages.** Give the app's `ThemeData` `PageTransitionsTheme(builders: glossPageTransitions)` so a push moves as
-  Gloss's pages do, the iOS swipe back included.
+- **Pages.** `GlossApp` pushes every page on a `GlossPageRoute`, so a push moves as Gloss's pages do, the iOS
+  swipe back included; under another app, give its `pageRouteBuilder` (or a `Navigator`'s pages) a `GlossPageRoute`.
 - **Parts of your own.** A `GlossSurface` draws a `GlossFace`: raised like a button, level, or sunken like a field, as
-  Gloss's own parts do. `glossLetterpress` gives text the pressed-in look of Gloss's titles, `glossToneInk` the text
-  colour for a status tone, and `GlossSpacing` (on a 4 px grid) and `GlossMetrics` the sizes and breakpoints.
+  Gloss's own parts do. `glossLetterpress` gives text the pressed-in look of Gloss's titles, `glossWeightAxis` the
+  variable face's weight for a style that changes `fontWeight`, `paintGlossFace` paints a face on a canvas of your
+  own, `package:gloss_ui/gloss_parts.dart`'s `glossToneInk` the text colour for a status tone, and `GlossSpacing` (on a 4 px grid) and `GlossMetrics` the sizes and breakpoints.
 
 ## Good to know
 
-- **Imports.** `package:gloss_ui/gloss_ui.dart` holds every part, `GlossHost` and `GlossAppShell` included, and
-  re-exports Flutter's widgets and ui_core (`RawNamedPalette`, `RawWidgetsLocalizations`, the `Raw*` parts), so a page
-  needs no other import. `package:material_ui/material_ui.dart` brings `MaterialApp`; import it rather than
-  `package:flutter/material.dart`, which Flutter deprecates for it. Gloss draws Lucide's icons: name them from `package:lucide_icons_flutter/lucide_icons.dart`
-  (`LucideIcons.bookOpen`).
-- **The host.** `GlossHost`, in the app's `builder`, is the one mount: it picks the light or dark theme, holds the
-  toasts and eases a change of palette or appearance. A `CupertinoApp` (from cupertino_ui) or a bare `WidgetsApp`
-  takes the same `builder:`. Call `await glossLoadFonts()` after `WidgetsFlutterBinding.ensureInitialized()` and
+- **Imports.** `package:gloss_ui/gloss_ui.dart` holds every part, `GlossApp`, `GlossHost` and `GlossAppShell`
+  included, and re-exports Flutter's widgets and ui_core (`RawNamedPalette`, `RawWidgetsLocalizations`, the `Raw*`
+  parts), so an app needs no other import. Gloss draws Lucide's icons: name them from
+  `package:lucide_icons_flutter/lucide_icons.dart` (`LucideIcons.bookOpen`).
+- **The app and the host.** `GlossApp` is a `WidgetsApp` with Gloss installed, as `CupertinoApp` is Cupertino's: it
+  mounts a `GlossHost` over its navigator, which picks the light or dark theme, paints the porcelain page, gives an
+  app's own text Gloss's ink, holds the toasts and eases a change of theme or appearance. Under a `MaterialApp`, a
+  `CupertinoApp` or a bare `WidgetsApp`, put a `GlossHost` in its `builder:`. Call `await glossLoadFonts()` after `WidgetsFlutterBinding.ensureInitialized()` and
   before `runApp` so the first frame is drawn in the bundled typeface.
 - **The shell.** `GlossAppShell` puts its destinations in a bottom navigation bar on a phone, in a rail from 600 wide
   (`GlossMetrics.railBreakpoint`) and in a sidebar from 1024 (`GlossMetrics.sidebarBreakpoint`). With `branches` each
@@ -163,25 +183,22 @@ reads as the accent; in jade's own palette a success tag takes a yellower green.
   wheel pickers, and F6 moves between the navigation and the page. Focus brightens the highlight on a glossy control,
   and a sunken field or a row lights its edge in the accent colour (under a pointer a whole row brightens).
 - **Text size.** Gloss follows the ambient text scale, the system's or the app's: words, rows, buttons and fields grow
-  and rows reflow. To offer a text-size setting, set `MediaQuery`'s `textScaler` in the app's `builder`, above
-  `GlossHost`. `GlossSlider` draws no value of its own: show it in its `GlossFormField`'s label ("Text size: 120%"),
+  and rows reflow. To offer a text-size setting, set `MediaQuery`'s `textScaler` in `GlossApp`'s `builder`. `GlossSlider` draws no value of its own: show it in its `GlossFormField`'s label ("Text size: 120%"),
   and give `semanticFormatterCallback` the same words, since a screen reader otherwise hears the slider's position in
   its range as a percentage.
 - **Motion and touch.** Dialogs, sheets, tabs and toasts respect reduced motion. Controls stand at ui_core's touch
   floor of 40 by 40, or at an app's `RawTapTargetScope`. Charts expose their values to screen readers and scale their
   axis labels with the text size.
 - **Languages and right to left.** Controls follow the ambient `Directionality`, the light and its shadows included.
-  For the parts' words and dates in ui_core's 30 languages, give the app
-  `localizationsDelegates: [RawWidgetsLocalizations.delegate, ...GlobalMaterialLocalizations.delegates]` and
-  `supportedLocales: RawWidgetsLocalizations.supportedLocales`; material_ui carries Material's, Cupertino's and the
-  widgets' localizations, Arabic's and Hebrew's direction included, so no `flutter_localizations` is needed.
-  `glossPlural(context, count, one: '$count book', other: '$count books')` words a count in each language's forms
-  (`zero`, `two`, `few` and `many` when they differ).
+  `GlossApp` carries ui_core's words and each language's reading direction: give it
+  `supportedLocales: RawWidgetsLocalizations.supportedLocales` for the parts' words and dates in ui_core's 30
+  languages, Arabic and Hebrew right to left, and your own delegates in `localizationsDelegates`. Word a count in each
+  language's forms with `package:intl`'s `Intl.plural` (or your localizations' plurals), never by concatenation.
 
 ## Platforms and requirements
 
 Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. gloss_ui depends on ui_core
-^0.9.0 and re-exports it, so `RawWidgetsLocalizations`, `RawNamedPalette` and the `Raw*` parts come with the one
+^1.0.0 and re-exports it, so `RawWidgetsLocalizations`, `RawNamedPalette` and the `Raw*` parts come with the one
 import; it builds on material_ui, cupertino_ui and lucide_icons_flutter.
 
 ## Licence and notices

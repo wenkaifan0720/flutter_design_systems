@@ -5,6 +5,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
+import 'palette_fixtures.dart';
+
 Future<void> _show(WidgetTester t, double width, Widget body) async {
   t.view.devicePixelRatio = 1;
   t.view.physicalSize = Size(width, 900);
@@ -17,7 +19,7 @@ Future<void> _show(WidgetTester t, double width, Widget body) async {
         initialEntries: [
           OverlayEntry(
             builder: (context) => GlossTheme(
-              data: GlossThemeData.preset('jade', Brightness.light),
+              data: testTheme('jade', Brightness.light),
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(

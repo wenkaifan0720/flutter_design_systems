@@ -3,6 +3,10 @@
 // 4.5:1 or more, never the gel's plate, and never the plain grey one.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
+import 'package:gloss_ui/src/gloss/display.dart'
+    show glossAccentPlate, glossSuccessPlate;
+
+import 'palette_fixtures.dart';
 
 double _contrast(Color a, Color b) {
   final x = a.computeLuminance(), y = b.computeLuminance();
@@ -15,11 +19,11 @@ double _hueGap(Color a, Color b) {
 }
 
 void main() {
-  for (final palette in GlossThemeData.palettes) {
+  for (final palette in testPalettes) {
     for (final brightness in Brightness.values) {
       testWidgets('a success tag is its green, ${palette.id}, '
           '${brightness.name}', (tester) async {
-        final theme = GlossThemeData.preset(palette.id, brightness);
+        final theme = testTheme(palette.id, brightness);
         final c = theme.colors;
         await tester.pumpWidget(
           Directionality(

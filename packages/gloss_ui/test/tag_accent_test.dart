@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'palette_fixtures.dart';
+
 double _contrast(Color a, Color b) {
   final x = a.computeLuminance(), y = b.computeLuminance();
   return (math.max(x, y) + .05) / (math.min(x, y) + .05);
@@ -54,7 +56,7 @@ void main() {
         'rose',
         'teal',
       ]) {
-        final data = GlossThemeData.preset(id, b);
+        final data = testTheme(id, b);
         final c = data.colors;
         final face = await _plate(t, data);
         final plate = RawHct.fromColor(face.middle);
@@ -81,12 +83,12 @@ void main() {
           child: Directionality(
             textDirection: TextDirection.ltr,
             child: GlossTheme(
-              data: GlossThemeData.preset('sapphire', Brightness.light),
+              data: testTheme('sapphire', Brightness.light),
               child: Center(
                 child: GlossTag(
                   'Reading',
                   tone: _accent,
-                  icon: LucideIcons.bookOpen,
+                  icon: const Icon(LucideIcons.bookOpen),
                 ),
               ),
             ),

@@ -21,11 +21,8 @@ Future<GlobalKey> _pump(WidgetTester tester) async {
       ),
       home: GlossAppShell(
         destinations: const [
-          RawNavigationDestination(icon: LucideIcons.chefHat, label: 'Recipes'),
-          RawNavigationDestination(
-            icon: LucideIcons.calendarDays,
-            label: 'Plan',
-          ),
+          GlossDestination(icon: Icon(LucideIcons.chefHat), label: 'Recipes'),
+          GlossDestination(icon: Icon(LucideIcons.calendarDays), label: 'Plan'),
         ],
         selectedIndex: 0,
         onDestinationSelected: (_) {},

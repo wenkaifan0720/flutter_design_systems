@@ -5,6 +5,7 @@ library;
 import 'package:gloss_ui/gloss_ui.dart';
 
 import '../kit.dart';
+import '../plural.dart';
 
 /// The pickers page.
 Widget kitPickersDemo(Brightness brightness) => kitScreen(
@@ -163,7 +164,7 @@ class _DrumsState extends State<_Drums> {
         items: const [1, 2, 3, 4, 5, 6, 7, 8],
         value: _servings,
         labelOf: (n) =>
-            glossPlural(context, n, one: '1 serving', other: '$n servings'),
+            kitPlural(context, n, one: '1 serving', other: '$n servings'),
         semanticLabel: 'Servings',
         onChanged: (n) => setState(() => _servings = n),
       ),

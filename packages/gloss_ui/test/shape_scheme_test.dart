@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'palette_fixtures.dart';
+
 RawShapeScheme _scheme({
   RawCornerStyle style = RawCornerStyle.round,
   double extraSmall = 7,
@@ -60,9 +62,9 @@ void main() {
     expect(_steps(s), [7, 12, 16, 18, 24]);
     expect(s.stroke, isNull);
     expect(s.depth, isNull);
-    for (final p in GlossThemeData.palettes) {
+    for (final p in testPalettes) {
       for (final b in Brightness.values) {
-        expect(GlossThemeData.preset(p.id, b).shapeScheme, s, reason: p.id);
+        expect(testTheme(p.id, b).shapeScheme, s, reason: p.id);
       }
     }
   });

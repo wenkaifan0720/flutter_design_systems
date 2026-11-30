@@ -54,11 +54,8 @@ void main() {
               data: GlossThemeData.light(),
               child: GlossAppShell(
                 destinations: const [
-                  RawNavigationDestination(icon: IconData(0x41), label: 'Team'),
-                  RawNavigationDestination(
-                    icon: IconData(0x42),
-                    label: 'Inbox',
-                  ),
+                  GlossDestination(icon: Icon(IconData(0x41)), label: 'Team'),
+                  GlossDestination(icon: Icon(IconData(0x42)), label: 'Inbox'),
                 ],
                 selectedIndex: 0,
                 onDestinationSelected: (_) {},

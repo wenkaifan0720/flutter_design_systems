@@ -12,6 +12,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'art.dart';
 import 'data.dart';
 import 'simmer.dart';
+import '../plural.dart';
 
 /// Recipes.
 class SimmerRecipes extends StatefulWidget {
@@ -149,7 +150,7 @@ class _SimmerRecipesState extends State<SimmerRecipes> {
         bottom: GlossSpacing.small,
       ),
       child: Text(
-        glossPlural(
+        kitPlural(
           context,
           shown.length,
           one: '1 recipe',

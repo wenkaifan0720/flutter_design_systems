@@ -23,10 +23,10 @@ void main() {
           home: GlossAppShell(
             header: const GlossBrand('Shelf'),
             destinations: const [
-              RawNavigationDestination(label: 'Books', icon: LucideIcons.book),
-              RawNavigationDestination(
+              GlossDestination(label: 'Books', icon: Icon(LucideIcons.book)),
+              GlossDestination(
                 label: 'Settings',
-                icon: LucideIcons.settings,
+                icon: Icon(LucideIcons.settings),
               ),
             ],
             selectedIndex: 0,

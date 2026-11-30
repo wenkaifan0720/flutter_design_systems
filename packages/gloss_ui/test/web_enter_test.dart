@@ -83,8 +83,8 @@ void main() {
     'a card': (hit) => GlossCard(onTap: hit, child: const Text('Tonight')),
     'a place in the bar below': (hit) => GlossNavigationBar(
       destinations: const [
-        GlossDestination(icon: _glyph, label: 'Today'),
-        GlossDestination(icon: _glyph, label: 'List'),
+        GlossDestination(icon: Icon(_glyph), label: 'Today'),
+        GlossDestination(icon: Icon(_glyph), label: 'List'),
       ],
       selectedIndex: 1,
       onDestinationSelected: (_) => hit(),

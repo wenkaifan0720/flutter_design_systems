@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'palette_fixtures.dart';
+
 Future<double> _glyph(
   WidgetTester t,
   double scale,
@@ -20,7 +22,7 @@ Future<double> _glyph(
       child: Directionality(
         textDirection: TextDirection.ltr,
         child: GlossTheme(
-          data: GlossThemeData.preset('jade', Brightness.light),
+          data: testTheme('jade', Brightness.light),
           child: Center(child: part),
         ),
       ),
@@ -33,8 +35,12 @@ void main() {
   testWidgets("a segment's glyph grows with its words", (t) async {
     final part = GlossSegmentedButton<int>(
       segments: const [
-        GlossSegment(value: 0, label: 'Grid', icon: LucideIcons.layoutGrid),
-        GlossSegment(value: 1, label: 'List', icon: LucideIcons.list),
+        GlossSegment(
+          value: 0,
+          label: 'Grid',
+          icon: Icon(LucideIcons.layoutGrid),
+        ),
+        GlossSegment(value: 1, label: 'List', icon: Icon(LucideIcons.list)),
       ],
       selected: 0,
       onChanged: (_) {},
@@ -50,7 +56,7 @@ void main() {
     const part = GlossTag(
       'Vegetarian',
       tone: GlossTagTone.accent,
-      icon: LucideIcons.leaf,
+      icon: Icon(LucideIcons.leaf),
     );
     final base = await _glyph(t, 1, part, LucideIcons.leaf);
     expect(

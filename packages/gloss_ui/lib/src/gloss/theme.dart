@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
-import 'internal/platform_words.dart';
+import 'parts/platform_words.dart';
 import 'page_transitions.dart';
 
 export 'package:ui_core/ui_core.dart' show RawNamedPalette;
@@ -142,8 +142,8 @@ abstract final class GlossMotion {
   /// A key's press and return: a little give on the way back.
   static const double pressDamping = 0.78;
 
-  /// A key's press and return.
-  static const double pressStiffness = 1400;
+  /// A key's press and return: within 1% of where it goes by 140 ms.
+  static const double pressStiffness = 2200;
 
   /// A bead or a thumb snapping to its new place.
   static const double snapDamping = 0.72;
@@ -151,8 +151,9 @@ abstract final class GlossMotion {
   /// A bead or a thumb snapping to its new place.
   static const double snapStiffness = 700;
 
-  /// A glaze, a light or a word changing colour: no overshoot.
-  static const double colorStiffness = 1100;
+  /// A glaze, a light or a word changing colour: no overshoot, within 1% of
+  /// where it goes by 141 ms.
+  static const double colorStiffness = 2200;
 
   /// A dialog, a sheet, a menu or a toast arriving or leaving.
   static const double panelDamping = 0.9;
@@ -754,8 +755,9 @@ class GlossTextTheme with Diagnosticable {
 
 /// Everything Gloss's parts read: [colors], [textTheme], [density], and one
 /// part theme ([GlossStyle]) per part, each applied under a part's own
-/// `style:`. Gloss's six gels are [GlossThemeData.preset]s; a brand's own is
-/// [GlossThemeData.from].
+/// `style:`.
+/// Gloss's own is jade ([GlossThemeData.light] and
+/// [GlossThemeData.dark]); a brand's own is [GlossThemeData.from].
 @immutable
 class GlossThemeData with Diagnosticable {
   /// A theme of [colors] (and [textTheme], set from them when null) at
@@ -823,15 +825,15 @@ class GlossThemeData with Diagnosticable {
          look: 'Gloss',
        );
 
-  /// The jade preset by day.
+  /// Gloss's own, jade, by day.
   factory GlossThemeData.light({GlossDensity? density}) =>
       GlossThemeData(colors: const GlossColors.light(), density: density);
 
-  /// The jade preset by night.
+  /// Gloss's own, jade, by night.
   factory GlossThemeData.dark({GlossDensity? density}) =>
       GlossThemeData(colors: const GlossColors.dark(), density: density);
 
-  /// The jade preset, the look's own, by [brightness].
+  /// Gloss's own, jade, by [brightness].
   factory GlossThemeData.jade(Brightness brightness, {GlossDensity? density}) =>
       brightness == Brightness.dark
       ? GlossThemeData.dark(density: density)
@@ -950,80 +952,6 @@ class GlossThemeData with Diagnosticable {
     );
   }
 
-  /// Gloss's six gels on the same porcelain, as an app's palette picker
-  /// shows them: each one's [RawNamedPalette.id] to store, its label, and
-  /// its gel and its page as swatches, by day and by night. Jade, the look's
-  /// own, comes first and is the default; then sapphire, amethyst, amber,
-  /// rose and teal. [GlossThemeData.preset] builds each by id, and
-  /// `GlossHost.palette` mounts one. Any other colour is
-  /// [GlossThemeData.from]'s.
-  ///
-  /// ```dart
-  /// GlossHost(palette: GlossThemeData.palettes.firstWhere((p) => p.id == 'teal'), child: const Text('Home'))
-  /// ```
-  static const List<RawNamedPalette> palettes = <RawNamedPalette>[
-    RawNamedPalette(
-      id: 'jade',
-      label: 'Jade',
-      swatches: [Color(0xFF0E7652), Color(0xFFE6E9ED)],
-      darkSwatches: [Color(0xFF0F7A55), Color(0xFF1B1E22)],
-    ),
-    RawNamedPalette(
-      id: 'sapphire',
-      label: 'Sapphire',
-      swatches: [Color(0xFF1E5BC6), Color(0xFFE6E9ED)],
-      darkSwatches: [Color(0xFF1E5BC6), Color(0xFF1B1E22)],
-    ),
-    RawNamedPalette(
-      id: 'amethyst',
-      label: 'Amethyst',
-      swatches: [Color(0xFF7B3FB5), Color(0xFFE6E9ED)],
-      darkSwatches: [Color(0xFF7B3FB5), Color(0xFF1B1E22)],
-    ),
-    RawNamedPalette(
-      id: 'amber',
-      label: 'Amber',
-      swatches: [Color(0xFFAC5200), Color(0xFFE6E9ED)],
-      darkSwatches: [Color(0xFFAC5200), Color(0xFF1B1E22)],
-    ),
-    RawNamedPalette(
-      id: 'rose',
-      label: 'Rose',
-      swatches: [Color(0xFFC0306E), Color(0xFFE6E9ED)],
-      darkSwatches: [Color(0xFFC0306E), Color(0xFF1B1E22)],
-    ),
-    RawNamedPalette(
-      id: 'teal',
-      label: 'Teal',
-      swatches: [Color(0xFF007684), Color(0xFFE6E9ED)],
-      darkSwatches: [Color(0xFF007684), Color(0xFF1B1E22)],
-    ),
-  ];
-
-  /// The palette [id] (one of [palettes]' ids) by [brightness]. An id
-  /// Gloss doesn't know (a choice stored by another version) is jade's.
-  factory GlossThemeData.preset(
-    String id,
-    Brightness brightness, {
-    GlossDensity? density,
-  }) {
-    final gel = switch (id) {
-      'sapphire' => const Color(0xFF1E5BC6),
-      'amethyst' => const Color(0xFF7B3FB5),
-      'amber' => const Color(0xFFC25E00),
-      'rose' => const Color(0xFFC0306E),
-      'teal' => const Color(0xFF007C8A),
-      _ => null,
-    };
-    return gel == null
-        ? GlossThemeData.jade(brightness, density: density)
-        : GlossThemeData.from(
-            gel: gel,
-            brightness: brightness,
-            density: density,
-          );
-  }
-
   /// The glazes and inks.
   final GlossColors colors;
 
@@ -1138,10 +1066,13 @@ class GlossThemeData with Diagnosticable {
   /// The navigation's part theme (bar, rail and sidebar).
   final GlossStyle? navigationStyle;
 
-  /// The dialog's and the sheet's part theme.
+  /// The dialog's and the sheet's part theme: a glaze on the panel
+  /// (`fill`) and its rim (`edge`); on a [GlossDialog], its corners and
+  /// padding too.
   final GlossStyle? dialogStyle;
 
-  /// The toast's part theme.
+  /// The toast's part theme: a glaze on the pearl (`fill`), its rim
+  /// (`edge`) and its padding.
   final GlossStyle? toastStyle;
 
   /// The button group's part theme (its keys).
@@ -1607,7 +1538,7 @@ class GlossTheme extends StatelessWidget {
 
   static final GlossThemeData _fallback = GlossThemeData.light();
 
-  /// The theme above [context], or the jade preset by day when there is none.
+  /// The theme above [context], or Gloss's own, jade, by day when there is none.
   static GlossThemeData of(BuildContext context) =>
       maybeOf(context) ?? _fallback;
 

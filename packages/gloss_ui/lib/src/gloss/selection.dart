@@ -14,11 +14,11 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'button.dart';
 import 'feedback.dart';
 import 'lists.dart';
-import 'internal/glaze_state.dart';
+import 'parts/glaze_state.dart';
 import 'surface.dart';
 import 'text_field.dart';
 import 'theme.dart';
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 
 /// A range's two ends.
 @immutable
@@ -327,9 +327,9 @@ class GlossRating extends StatelessWidget {
         final lead = n == math.max(1, value);
         final painted = SizedBox.square(
           dimension: enabled ? math.max(size + 8, 36) : size + 4,
-          child: GlazePointerBuilder(
+          child: GlossGlazePointerBuilder(
             enabled: enabled,
-            builder: (hovered, pressed) => animatedGlazePaint(
+            builder: (hovered, pressed) => glossAnimatedGlazePaint(
               context,
               glossGlazeOf(c, {
                 if (lead && star.states.contains(WidgetState.focused))
@@ -516,10 +516,13 @@ class GlossFile {
   final double? progress;
 }
 
-String _size(int bytes) {
-  if (bytes < 1024) return '$bytes B';
-  if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(0)} KB';
-  return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+// A file's size in the reader's digits: 240 KB, 1.5 MB (1,5 MB in German).
+String _size(RawWidgetsLocalizations words, int bytes) {
+  if (bytes < 1024) return '${words.formatDecimal(bytes)} B';
+  if (bytes < 1024 * 1024) {
+    return '${words.formatDecimal((bytes / 1024).round())} KB';
+  }
+  return '${words.formatDecimal(bytes / (1024 * 1024), fractionDigits: 1)} MB';
 }
 
 /// A file drop: a deep tray pressed into the page, a glyph and a key to
@@ -528,7 +531,7 @@ String _size(int bytes) {
 /// ([onChoose]).
 ///
 /// ```dart
-/// GlossFileDrop(labelText: 'Photos', onChoose: () {}, files: const [GlossFile(name: 'risotto.jpg', bytes: 240000)])
+/// GlossFileDrop(labelText: 'Photos', chooseLabel: 'Choose photos', onChoose: () {}, files: const [GlossFile(name: 'risotto.jpg', bytes: 240000)])
 /// ```
 class GlossFileDrop extends StatelessWidget {
   /// A file drop.
@@ -539,7 +542,7 @@ class GlossFileDrop extends StatelessWidget {
     this.onRemove,
     this.labelText,
     this.hintText,
-    this.chooseLabel = 'Choose files',
+    this.chooseLabel,
   });
 
   /// Opens the app's chooser; null disables it.
@@ -557,8 +560,9 @@ class GlossFileDrop extends StatelessWidget {
   /// What the tray says.
   final String? hintText;
 
-  /// The key's words.
-  final String chooseLabel;
+  /// The key's words: what it chooses (Add photos, Choose a recipe card);
+  /// null is "Choose files".
+  final String? chooseLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -599,7 +603,7 @@ class GlossFileDrop extends StatelessWidget {
                 ],
                 const SizedBox(height: GlossSpacing.regular),
                 GlossButton(
-                  chooseLabel,
+                  chooseLabel ?? 'Choose files',
                   onPressed: onChoose,
                   icon: const Icon(LucideIcons.paperclip),
                 ),
@@ -643,7 +647,7 @@ class GlossFileDrop extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              _size(file.bytes),
+                              _size(words, file.bytes),
                               style: theme.textTheme.secondary,
                             ),
                             if (file.progress != null) ...[

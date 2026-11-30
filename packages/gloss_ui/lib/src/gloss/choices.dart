@@ -13,11 +13,11 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'fonts.dart';
-import 'internal/glaze_state.dart';
-import 'internal/socket_rim.dart';
+import 'parts/glaze_state.dart';
+import 'parts/socket_rim.dart';
 import 'surface.dart';
 import 'theme.dart';
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 
 /// A 0-to-1 value that springs to [target] whenever it changes: what a
 /// control's moving part rides on.
@@ -151,7 +151,7 @@ class GlossCheckbox extends StatelessWidget {
             target: on ? 1 : 0,
             damping: GlossMotion.pressDamping,
             stiffness: GlossMotion.snapStiffness,
-            builder: (context, t) => animatedGlazePaint(
+            builder: (context, t) => glossAnimatedGlazePaint(
               context,
               glossGlazeOf(c, states),
               (light) => _SocketPainter(
@@ -290,7 +290,7 @@ class _RadioSocket extends StatelessWidget {
       dimension: size,
       child: _Sprung(
         target: chosen ? 1 : 0,
-        builder: (context, t) => animatedGlazePaint(
+        builder: (context, t) => glossAnimatedGlazePaint(
           context,
           glossGlazeOf(c, states),
           (light) => _SocketPainter(
@@ -949,7 +949,7 @@ class _GlossSwitchState extends State<GlossSwitch>
                 height: _height,
                 child: AnimatedBuilder(
                   animation: _position,
-                  builder: (context, _) => animatedGlazePaint(
+                  builder: (context, _) => glossAnimatedGlazePaint(
                     context,
                     glossGlazeOf(c, states),
                     (light) => _SwitchPainter(
@@ -1125,8 +1125,9 @@ class GlossSegment<T> {
   /// Its words.
   final String label;
 
-  /// A glyph before its words.
-  final IconData? icon;
+  /// A glyph before its words: an [Icon] (sized and inked by the segment),
+  /// an SVG, a painted mark.
+  final Widget? icon;
 }
 
 /// A Gloss segmented control: a capsule trough pressed into the surface,
@@ -1442,10 +1443,12 @@ class _SegmentState<T> extends State<_Segment<T>> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (segment.icon != null) ...[
-                    Icon(
-                      segment.icon,
-                      size: MediaQuery.textScalerOf(context).scale(18),
-                      color: colour,
+                    IconTheme.merge(
+                      data: IconThemeData(
+                        size: MediaQuery.textScalerOf(context).scale(18),
+                        color: colour,
+                      ),
+                      child: segment.icon!,
                     ),
                     const SizedBox(width: GlossSpacing.tight + 2),
                   ],
@@ -1538,7 +1541,8 @@ class GlossStepper extends StatelessWidget {
     final c = theme.colors;
     final enabled = onChanged != null;
     void set(int next) => onChanged?.call(next.clamp(min, max));
-    final words = format?.call(value) ?? '$value';
+    final digits = RawWidgetsLocalizations.of(context);
+    final words = format?.call(value) ?? digits.formatDecimal(value);
     final figure = theme.textTheme.label.copyWith(
       color: enabled ? c.ink : c.inkDisabled,
       fontFeatures: const [FontFeature.tabularFigures()],
@@ -1591,7 +1595,7 @@ class GlossStepper extends StatelessWidget {
       onChanged: enabled ? (v) => set(v.round()) : null,
       semanticLabel: semanticLabel,
       semanticFormatterCallback: (v) =>
-          format?.call(v.round()) ?? '${v.round()}',
+          format?.call(v.round()) ?? digits.formatDecimal(v.round()),
       focusNode: focusNode,
       axis: Axis.vertical,
       mouseCursor: SystemMouseCursors.basic,

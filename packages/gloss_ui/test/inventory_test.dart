@@ -4,6 +4,7 @@
 // ignore_for_file: avoid_relative_lib_imports
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_parts.dart';
+import 'package:gloss_ui/src/gloss/internal/inventory.dart';
 
 import '../example/lib/kit_gallery/kit.dart';
 

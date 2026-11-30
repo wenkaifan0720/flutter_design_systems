@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
+import 'palette_fixtures.dart';
+
 Future<void> _show(
   WidgetTester tester,
   GlossThemeData theme, [
@@ -49,10 +51,10 @@ void main() {
   setUpAll(glossLoadFonts);
 
   for (final b in Brightness.values) {
-    for (final name in [for (final p in GlossThemeData.palettes) p.id]) {
+    for (final name in [for (final p in testPalettes) p.id]) {
       testWidgets("${b.name}, $name: a selected row's supporting words read "
           'on its pearl plate', (tester) async {
-        final theme = GlossThemeData.preset(name, b);
+        final theme = testTheme(name, b);
         await _show(tester, theme);
         final c = theme.colors;
         final plate = GlossFace.pearl(c);
@@ -72,7 +74,7 @@ void main() {
 
       testWidgets("${b.name}, $name: a chosen segment's words read on its "
           'pearl', (tester) async {
-        final theme = GlossThemeData.preset(name, b);
+        final theme = testTheme(name, b);
         await _show(
           tester,
           theme,

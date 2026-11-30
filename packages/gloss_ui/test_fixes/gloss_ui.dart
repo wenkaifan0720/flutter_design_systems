@@ -1,19 +1,8 @@
 // The names gloss_ui 0.3.0 and 0.6.0 rename: gloss_ui.dart calls them as before `dart fix --apply`,
 // gloss_ui.dart.expect as after.
-import 'package:flutter/widgets.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 void calls(BuildContext context) {
-  final v1 = GlossInput(
-    hint: 'Text',
-    label: 'Text',
-    error: 'Text',
-    obscure: true,
-  );
-  print(v1.hint);
-  print(v1.label);
-  print(v1.error);
-  print(v1.obscure);
   final v2 = GlossSearchField(hint: 'Text');
   print(v2.hint);
   final v3 = GlossPasswordField(
@@ -122,7 +111,12 @@ void calls(BuildContext context) {
   final v12 = GlossFieldMessage(helper: 'Text', error: 'Text');
   print(v12.helper);
   print(v12.error);
-  final v13 = GlossFileDrop(onChoose: () {}, label: 'Text', hint: 'Text');
+  final v13 = GlossFileDrop(
+    onChoose: () {},
+    chooseLabel: 'Text',
+    label: 'Text',
+    hint: 'Text',
+  );
   print(v13.label);
   print(v13.hint);
   final v14 = GlossCommandPalette(commands: const [], hint: 'Text');

@@ -3,10 +3,9 @@
 // toasts), the app shell with three places and its one act, a list with a
 // pushed detail and its actions (a swipe, and the row's "…" menu for a
 // pointer and the keys), a form with validation and a date, a dialog popped
-// with its answer, and settings with the six palettes. Copy it, rename it,
-// and grow it.
+// with its answer, and settings with two palettes, Gloss's own and one of
+// Shelf's. Copy it, rename it, and grow it.
 
-import 'package:material_ui/material_ui.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -111,8 +110,9 @@ class Library extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The palette, one of [GlossThemeData.palettes].
-  RawNamedPalette palette = GlossThemeData.palettes.first;
+  /// The palette, one of [shelfPalettes]; an app would store its id and find
+  /// it again there.
+  RawNamedPalette palette = shelfPalettes.first;
 
   /// Light or dark; null follows the platform.
   Brightness? brightness;
@@ -139,6 +139,45 @@ class Library extends ChangeNotifier {
   }
 }
 
+// The palettes
+
+/// Shelf's gels by palette id: none for Gloss's own (jade), a plum for
+/// Shelf's own.
+const Map<String, Color> _gels = {'plum': Color(0xFF7A3E8E)};
+
+/// [palette]'s theme in [brightness]: Gloss's own, or one moulded in Shelf's
+/// gel.
+GlossThemeData shelfTheme(RawNamedPalette palette, Brightness brightness) {
+  final gel = _gels[palette.id];
+  return gel == null
+      ? GlossThemeData.jade(brightness)
+      : GlossThemeData.from(gel: gel, brightness: brightness);
+}
+
+RawNamedPalette _named(String id, String label) {
+  final bare = RawNamedPalette(
+    id: id,
+    label: label,
+    swatches: const [],
+    darkSwatches: const [],
+  );
+  final day = shelfTheme(bare, Brightness.light).colors;
+  final night = shelfTheme(bare, Brightness.dark).colors;
+  return RawNamedPalette(
+    id: id,
+    label: label,
+    // The gel, then the page it stands on: what the swatch draws.
+    swatches: [day.jade, day.page],
+    darkSwatches: [night.jade, night.page],
+  );
+}
+
+/// The palettes the settings offer, Gloss's own first.
+final List<RawNamedPalette> shelfPalettes = [
+  _named('jade', 'Jade'),
+  _named('plum', 'Plum'),
+];
+
 // The app
 
 class ShelfApp extends StatelessWidget {
@@ -149,31 +188,18 @@ class ShelfApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: library,
-    builder: (context, _) => MaterialApp(
+    // The one mount: the theme by day and by night (easing between them and
+    // between palettes), the porcelain page, the toasts, Gloss's push for
+    // every page, and every part's words (ui_core's shared labels in 30
+    // languages: on a device in one of them the parts' words and dates follow
+    // it, and Arabic or Hebrew reads right to left).
+    builder: (context, _) => GlossApp(
       title: 'Shelf',
       debugShowCheckedModeBanner: false,
-      // ui_core's 30 languages: on a device in one of them the parts' shared
-      // words (Cancel, Close, Today) and dates follow it, and Arabic or
-      // Hebrew reads right to left. material_ui's delegates give Material's,
-      // Cupertino's and the widgets' own.
       supportedLocales: RawWidgetsLocalizations.supportedLocales,
-      localizationsDelegates: const [
-        RawWidgetsLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
-      // A push moves as Gloss's pages do.
-      theme: ThemeData(
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: glossPageTransitions,
-        ),
-      ),
-      // The one mount: the palette by day and by night (easing between
-      // them) and the toasts.
-      builder: (context, child) => GlossHost(
-        palette: library.palette,
-        brightness: library.brightness,
-        child: child!,
-      ),
+      theme: shelfTheme(library.palette, Brightness.light),
+      darkTheme: shelfTheme(library.palette, Brightness.dark),
+      brightness: library.brightness,
       home: Shell(library: library),
     ),
   );
@@ -197,7 +223,7 @@ class _ShellState extends State<Shell> {
   void _add() {
     setState(() => _place = 0);
     _navigators.first.currentState?.push(
-      MaterialPageRoute<void>(
+      GlossPageRoute<void>(
         builder: (context) => BookForm(library: widget.library),
       ),
     );
@@ -209,14 +235,14 @@ class _ShellState extends State<Shell> {
     // The app's one act: a gel key in the bar, under the name on the rail,
     // a worded key in the sidebar.
     action: GlossActKey(
-      icon: LucideIcons.plus,
+      icon: const Icon(LucideIcons.plus),
       label: 'Add a book',
       onPressed: _add,
     ),
     destinations: const [
-      RawNavigationDestination(label: 'Books', icon: LucideIcons.libraryBig),
-      RawNavigationDestination(label: 'Reading', icon: LucideIcons.bookOpen),
-      RawNavigationDestination(label: 'Settings', icon: LucideIcons.settings),
+      GlossDestination(label: 'Books', icon: Icon(LucideIcons.libraryBig)),
+      GlossDestination(label: 'Reading', icon: Icon(LucideIcons.bookOpen)),
+      GlossDestination(label: 'Settings', icon: Icon(LucideIcons.settings)),
     ],
     selectedIndex: _place,
     onDestinationSelected: (index) => setState(() => _place = index),
@@ -303,12 +329,7 @@ class BooksPage extends StatelessWidget {
             ),
           )
         : GlossWell(
-            header: glossPlural(
-              context,
-              books.length,
-              one: '1 book',
-              other: '${books.length} books',
-            ),
+            header: books.length == 1 ? '1 book' : '${books.length} books',
             children: [
               for (final book in books)
                 BookRow(
@@ -378,7 +399,7 @@ class BookRow extends StatelessWidget {
                     items: [
                       GlossMenuItem(
                         label: 'Delete',
-                        icon: LucideIcons.trash2,
+                        icon: const Icon(LucideIcons.trash2),
                         isDestructiveAction: true,
                         onPressed: () => deleteBook(context, library, book),
                       ),
@@ -395,7 +416,7 @@ class BookRow extends StatelessWidget {
         onTap: beside
             ? () => library.select(book)
             : () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
+                GlossPageRoute<void>(
                   builder: (context) => BookPage(library: library, book: book),
                 ),
               ),
@@ -457,7 +478,7 @@ class BookPage extends StatelessWidget {
               icon: const Icon(LucideIcons.pencil),
               tooltip: 'Edit',
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
+                GlossPageRoute<void>(
                   builder: (context) => BookForm(library: library, book: book),
                 ),
               ),
@@ -589,7 +610,7 @@ class _BookFormState extends State<BookForm> {
             items: [
               GlossMenuItem(
                 label: 'Delete',
-                icon: LucideIcons.trash2,
+                icon: const Icon(LucideIcons.trash2),
                 isDestructiveAction: true,
                 onPressed: () =>
                     deleteBook(context, widget.library, widget.book!),
@@ -711,41 +732,16 @@ class SettingsPage extends StatelessWidget {
           GlossFormField(
             labelText: 'Palette',
             child: GlossRadioGroup<RawNamedPalette>(
-              options: GlossThemeData.palettes,
+              options: shelfPalettes,
               groupValue: library.palette,
               labelOf: (palette) => palette.label,
-              // Each palette by its name and its gel, as it shows by day or
-              // by night.
-              trailingOf: (palette) => PaletteSwatch(
-                palette
-                    .swatchesFor(GlossTheme.of(context).colors.brightness)
-                    .first,
-              ),
+              // Each palette by its name and its swatch, as it shows by day
+              // or by night.
+              trailingOf: (palette) => GlossPaletteSwatch(palette),
               onChanged: (palette) => library.setAppearance(palette: palette),
             ),
           ),
         ],
-      ),
-    ),
-  );
-}
-
-/// A palette's colour as a picker shows it: a disc in a hairline, so a pale
-/// colour reads on a pale page and a dark one on a dark page.
-class PaletteSwatch extends StatelessWidget {
-  const PaletteSwatch(this.color, {super.key});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: 20,
-    child: DecoratedBox(
-      decoration: ShapeDecoration(
-        color: color,
-        shape: CircleBorder(
-          side: BorderSide(color: GlossTheme.of(context).colors.inkSecondary),
-        ),
       ),
     ),
   );

@@ -12,6 +12,7 @@ import 'planner.dart';
 import 'recipes.dart';
 import 'search.dart';
 import 'simmer.dart';
+import '../plural.dart';
 
 /// Today.
 class SimmerHome extends StatelessWidget {
@@ -127,7 +128,7 @@ class SimmerHome extends StatelessWidget {
       children: [
         GlossListTile(
           leading: const Icon(LucideIcons.shoppingBasket),
-          title: glossPlural(
+          title: kitPlural(
             context,
             left,
             one: '1 thing to buy',

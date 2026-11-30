@@ -12,9 +12,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/corners.dart' show glossCornersOutline, glossFullCorner;
+import 'parts/corners.dart' show glossCornersOutline, glossFullCorner;
 
-export 'internal/corners.dart' show glossFullCorner;
+export 'parts/corners.dart' show glossFullCorner;
 import 'theme.dart';
 
 const Color _clear = Color(0x00000000);
@@ -965,9 +965,6 @@ class GlossGlazeHighlight extends StatelessWidget {
     );
   }
 }
-
-/// A [GlossGlazeHighlight] for a part drawn with earlier versions of Gloss.
-typedef GlossFocusHalo = GlossGlazeHighlight;
 
 class _GlazePainter extends CustomPainter {
   _GlazePainter(

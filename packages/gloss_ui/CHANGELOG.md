@@ -1,3 +1,110 @@
+## 1.0.0
+
+- **1.0.** Gloss's API is stable: from 1.0.0 a change that breaks an app comes only in a major release. It needs
+  ui_core 1.0.0 (and ui_core_test 1.0.0 in tests), the first stable ui_core, whose API is 0.9.0's.
+- **GlossApp.** `GlossApp` (and `GlossApp.router`) is a `WidgetsApp` with Gloss installed, as `CupertinoApp` is
+  Cupertino's: one import draws an app, with no Material app around it. It mounts a `GlossHost` over its navigator,
+  pushes every page on a `GlossPageRoute` (Gloss's page motion, the iOS swipe back included), and gives every part its
+  words (ui_core's `RawWidgetsLocalizations`) and each language its reading direction. It takes `WidgetsApp`'s
+  parameters and Gloss's `theme`, `darkTheme`, `brightness` and `density`. The example, the gallery and the README
+  build on it.
+- **An app's own text reads in Gloss's ink.** `GlossHost` sets the theme's body style in its ink over the app, as
+  `CupertinoApp` gives `WidgetsApp` its theme's text style: a bare `Text` with no screen around it read in Flutter's
+  fallback style, not Gloss's. It now reads 4.5:1 or more on the page by day and by night, in jade and in a theme from
+  `GlossThemeData.from` (the package's family test reads it), and the page and the ink ease with the theme.
+- **One theme in the package, and yours.** The package carries Gloss's own, jade (`GlossThemeData.light()`,
+  `dark()`, `jade(brightness)`), and `GlossThemeData.from(gel:, finish:)` for a colour of your own;
+  `GlossThemeData.palettes`, `GlossThemeData.preset` and `GlossHost.palette` leave it. The other five gels
+  (sapphire, amethyst, amber, rose, teal) are on the docs site as code to copy, each built through `from`, which the
+  package's tests run every part in.
+- **Toasts stay long enough to read.** `showGlossToast` holds a toast 4 seconds at least, 10 with an action key, long
+  enough to read it and reach the key; a shorter `duration` is held to that (null still keeps it until closed).
+- **A palette swatch.** `GlossPaletteSwatch(palette)` draws a palette (a `RawNamedPalette`) beside its name in a settings choice: the palette's gel as a glazed bead set in a dish of its
+  page, as they show by day or by night, ringed in the theme's quieter ink (`inkSecondary`) so it keeps its edge on
+  every ground (3:1 or more against the page, a well, a pearl key, porcelain and the bar, in each palette by day and
+  by night). It takes an icon's size where it stands (the ambient `IconTheme`, 20 in a Gloss app), so it goes after a
+  radio's words (`GlossRadioGroup.trailingOf`) or where an icon goes; a screen reader hears the name beside it. The
+  example's settings and the gallery's Foundations page use it, in place of hand-made discs whose ring faded by night.
+- **The text input types come with the main library.** It re-exports `SmartDashesType`, `SmartQuotesType`,
+  `TextCapitalization`, `TextInputAction` and `TextInputType` from `package:flutter/services.dart`, as material_ui's
+  and cupertino_ui's text fields do: a field's `textCapitalization` or `textInputAction` no longer needs a services
+  import (`dart fix --apply` drops one that showed only these: `unnecessary_import`).
+- **Figures in the reader's digits.** A badge's count and its "99+", an avatar stack's "+3", a step's number, a
+  stepper's value (and what a screen reader hears of it, when no `format` is given), a meter's and a progress bar's
+  share, and a file's size in a file drop are written through ui_core's `formatDecimal` and `formatPercent`, as the
+  pickers' digits already were: Arabic's digits in Arabic, "1,5 MB" in German. English reads as before.
+- **Words from ui_core.** A skeleton's "Loading" and a one-time code field's name (`GlossOtpField.semanticLabel` when
+  null) come from `RawWidgetsLocalizations` (`loadingLabel`, `oneTimeCodeLabel`) in the app's language; they were
+  English.
+- **A shell act without words wears its glyph.** `glossShellActKey` (the host's act) gave an action with no
+  `ShellAction.label` the English word "New". It now shows the bead with its glyph alone at every width, named by
+  nothing more, as `ShellAction.label` says; give the action its label. `GlossActKey` with an empty `label` does the
+  same.
+- **The dialog's and the toast's part themes take hold.** `GlossThemeData.dialogStyle` and `toastStyle` were read by
+  no part. `dialogStyle` now glazes (`fill`) and rims (`edge`) every dialog's and sheet's panel, and sets a
+  `GlossDialog`'s corners and padding; `toastStyle` glazes and rims the toast's pearl and sets its padding.
+  `GlossDialog` takes its own `style:` over the theme's.
+- **A tree's rows hold their words at every text size.** A `GlossTree` row is 40 at least and grows with its words
+  (at 200% its labels were cut at the row's 36), and its disclosure is a 40 square, the family's least target.
+- **A press settles within 150 ms.** A key's press and return rides a stiffer spring (`GlossMotion.pressStiffness`
+  2200, was 1400) with the same small give, and a glaze's or a word's colour change eases on a 2200 spring
+  (`colorStiffness`, was 1100): each comes within 1% of where it goes by about 140 ms, where they took 175 and 200.
+- **A scroll area shows one bar.** On a desktop the app's scroll behaviour drew its own bar beside
+  `GlossScrollArea`'s well and bead; the scroll area now turns it off for its view, under `GlossApp` and under a
+  `GlossHost` in another app, on ui_core 1.0.0 and later.
+- `GlossFileDrop.chooseLabel` is a `String?`: null is "Choose files", as before; give the key's words for what it
+  chooses (Add photos, Choose a recipe card).
+- **The helpers Gloss's parts are built from are in the parts library.** A part copied out of the package to make
+  your own compiles on public API alone: `gloss_parts.dart` now exports what the parts reach for, the chevron and the
+  dial bead (`GlossChevron`, `GlossDialBead`, `glossBeadInk`), the corner helpers (`glossCorner`,
+  `glossCornersOf`, `GlossCornerClipper` and their kin), the field's frame and well (`GlossFieldFrame`,
+  `GlossEntryWell`, `GlossEntryText`), the glaze under a pointer (`GlossGlazePointerSurface`,
+  `GlossGlazePointerBuilder`), the keys' paint (`glossKeyPaint`, `GlossKeyKind`), the menus' panel and rows
+  (`glossPanelFace`, `glossRowPlate`), a chart's label stride and a socket's rim.
+- **Breaking: the main library keeps to what an app builds with.** The helpers a copied part reaches for leave
+  `gloss_ui.dart` for `gloss_parts.dart`, the library for customising a copied part: `glossAccentPlate`,
+  `glossSuccessPlate`, `glossToneInk`, `glossRegisteredFamily`, `GlossChevronPainter`, `glossPanelArrival`,
+  `glossFocusGlow`, `glossFocusOf`, `glossGlazeOf`, `glossOutline` and `paintGlossHalo`. `glossLetterpress`,
+  `glossWeightAxis` and `paintGlossFace`, which an app's own chrome uses, stay.
+- **Breaking:** `glossPlural`, `glossPluralCategory` and `GlossPluralCategory` leave the package: no Gloss part
+  used them, and counted words belong to the app's localizations (`package:intl`'s `Intl.plural`). The gallery keeps
+  its own copy for its Arabic edition (`example/lib/kit_gallery/plural.dart`).
+- **Breaking:** `GlossInput`, `GlossLoadingState` and `GlossErrorState` leave the package: `GlossTextField` is the
+  one plain field (it takes the same `labelText`, `hintText`, `errorText` and `obscureText`), and a page whose data
+  is on its way or lost shows a `GlossSpinner` or a `GlossBanner` with a retry key in its own layout. `GlossFocusHalo`,
+  the old name of `GlossGlazeHighlight`, is gone (`dart fix` renames it).
+- **Breaking: glyphs are widgets.** Every part that shows an app's glyph takes a `Widget` (an `Icon`, an SVG, a
+  painted mark), sized and inked through `IconTheme`, where it took `IconData`, as its buttons, icon buttons and
+  chips already did: `GlossDestination.icon` and `selectedIcon`, `GlossSegment.icon`, `GlossTag.icon`,
+  `GlossMenuItem.icon`, `GlossMenuRow.icon`, `GlossCommand.icon`, `GlossSwipeAction.icon`,
+  `GlossSheetAction.icon`, `GlossToggle.icon`, `GlossButtonGroupItem.icon`, `GlossActKey.icon` and
+  `GlossTree.iconOf`. The host's `GlossTab` and `GlossShellAction` keep `IconData`, as ui_core's `ShellAction`.
+- **Breaking:** `GlossAppShell` takes `GlossDestination`s (a glyph widget each, and a `key` for its cell) where it
+  took ui_core's `RawNavigationDestination`: the bar, the rail and the sidebar draw the destination's own widget.
+
+### Moving from 0.8
+
+1. Raise the constraint to `gloss_ui: ^1.0.0` (and `ui_core: ^1.0.0` where the app names ui_core itself).
+2. Build the app on `GlossApp`: `GlossApp(theme:, darkTheme:, brightness:, home:)` in place of
+   `MaterialApp(builder: (context, child) => GlossHost(...), theme: ThemeData(pageTransitionsTheme: ...))`; drop the
+   material_ui import and `GlobalMaterialLocalizations` (give `supportedLocales: RawWidgetsLocalizations.supportedLocales`
+   for ui_core's 30 languages). An app that keeps its `MaterialApp` keeps `GlossHost` in its `builder:`.
+3. A palette other than jade: build it with `GlossThemeData.from(gel:)` and hand the two themes to
+   `GlossApp(theme:, darkTheme:)` (or `GlossHost(theme:, darkTheme:)`); the docs site's Colour page has sapphire,
+   amethyst, amber, rose and teal as code to copy. A stored palette id is the app's to map to a theme.
+4. Code that uses a helper listed above imports `package:gloss_ui/gloss_parts.dart` (it holds the main library too).
+5. Replace `glossPlural(context, n, one: ..., other: ...)` with `Intl.plural(n, one: ..., other: ...)` from
+   `package:intl`, or your localizations' plurals.
+6. Replace `GlossInput` with `GlossTextField` (the same parameters), and `GlossLoadingState` / `GlossErrorState`
+   with your page's own spinner or banner. Run `dart fix --apply` for `GlossFocusHalo`.
+7. A `GlossShellAction` or `ShellAction` the host shows takes a `label`, which Gloss prints on a desktop's sidebar key
+   and gives the bead as its name.
+8. Wrap each glyph handed to a part in an `Icon`: `GlossMenuItem(label: 'Delete', icon: const Icon(LucideIcons.trash2),
+   onPressed: delete)`; a tree's `iconOf` returns one (`iconOf: (node) => Icon(node.glyph)`). `dart analyze` names
+   each place ("The argument type 'IconData' can't be assigned to the parameter type 'Widget?'").
+9. A `GlossAppShell`'s `RawNavigationDestination(label: 'Books', icon: LucideIcons.bookOpen, data: key)` is
+   `GlossDestination(icon: const Icon(LucideIcons.bookOpen), label: 'Books', key: key)`.
+
 ## 0.8.0
 
 - Needs ui_core 0.9.0 (and ui_core_test 0.7.0 in tests), the release that fixes ui_core's API for 1.0.

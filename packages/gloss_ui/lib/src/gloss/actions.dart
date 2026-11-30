@@ -8,9 +8,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
-import 'internal/chevron.dart';
-import 'internal/menu_parts.dart';
-import 'internal/corners.dart';
+import 'parts/chevron.dart';
+import 'parts/menu_parts.dart';
+import 'parts/corners.dart';
 import 'popovers.dart';
 import 'surface.dart';
 import 'theme.dart';
@@ -35,8 +35,9 @@ class GlossButtonGroupItem {
   /// What the key does; null disables it.
   final VoidCallback? onPressed;
 
-  /// The key's glyph, before its words.
-  final IconData? icon;
+  /// The key's glyph, before its words: an [Icon] (sized and inked by the
+  /// key), an SVG, a painted mark.
+  final Widget? icon;
 }
 
 /// A row of pearl keys set side by side in one trough: a toolbar.
@@ -173,7 +174,10 @@ class _GroupKey extends StatelessWidget {
         );
         final glyph = item.icon == null
             ? null
-            : Icon(item.icon, size: layered.iconSize ?? 20);
+            : IconTheme.merge(
+                data: IconThemeData(size: layered.iconSize ?? 20),
+                child: item.icon!,
+              );
         return RawTapTargetPadding(
           child: AnimatedGlossSurface(
             face: face,
@@ -242,8 +246,9 @@ class GlossToggle<T> {
   /// says.
   final String label;
 
-  /// Its glyph.
-  final IconData? icon;
+  /// Its glyph: an [Icon] (sized and inked by the toggle), an SVG, a
+  /// painted mark.
+  final Widget? icon;
 
   /// Whether it can be pressed.
   final bool enabled;
@@ -401,7 +406,10 @@ class GlossToggleGroup<T> extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           if (toggle.icon != null)
-                            Icon(toggle.icon, size: layered.iconSize ?? 20),
+                            IconTheme.merge(
+                              data: IconThemeData(size: layered.iconSize ?? 20),
+                              child: toggle.icon!,
+                            ),
                           if (toggle.icon != null && !only)
                             const SizedBox(width: GlossSpacing.small),
                           if (!only)

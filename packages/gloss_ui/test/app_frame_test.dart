@@ -119,31 +119,20 @@ void main() {
     },
   );
 
-  testWidgets('the error state retries; the plain field hides a password', (
-    tester,
-  ) async {
-    var tries = 0;
+  testWidgets('the text field hides a password', (tester) async {
     await _at(
       tester,
       390,
       GlossPreview(
         child: GlossScreen(
-          body: Column(
-            children: [
-              GlossErrorState(
-                title: 'Could not load',
-                message: 'Check your connection.',
-                onRetry: () => tries++,
-              ),
-              const GlossInput(labelText: 'Password', obscureText: true),
-            ],
+          body: GlossTextField(
+            labelText: 'Password',
+            obscureText: true,
+            onChanged: (_) {},
           ),
         ),
       ),
     );
-    await tester.tap(find.text('Try again'));
-    await tester.pump();
-    expect(tries, 1);
     final editable = tester.widget<EditableText>(find.byType(EditableText));
     expect(editable.obscureText, isTrue);
   });

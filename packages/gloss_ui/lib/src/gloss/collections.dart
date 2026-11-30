@@ -14,14 +14,14 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'button.dart';
 import 'display.dart';
 import 'feedback.dart';
-import 'internal/chevron.dart';
-import 'internal/glaze_state.dart';
-import 'internal/menu_parts.dart' show glossRowGlaze;
-import 'internal/socket_rim.dart';
+import 'parts/chevron.dart';
+import 'parts/glaze_state.dart';
+import 'parts/menu_parts.dart' show glossRowGlaze;
+import 'parts/socket_rim.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'wayfinding.dart';
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 
 /// A column of a [GlossDataTable].
 class GlossDataColumn<R> extends RawDataColumn<R> {
@@ -492,7 +492,7 @@ class GlossScrollArea extends StatelessWidget {
           ),
         );
       },
-      frameBuilder: (context, states, area) => GlazePointerBuilder(
+      frameBuilder: (context, states, area) => GlossGlazePointerBuilder(
         enabled: true,
         builder: (over, down) => GlossGlazeHighlight(
           focused: states.contains(WidgetState.focused),
@@ -504,7 +504,12 @@ class GlossScrollArea extends StatelessWidget {
           child: area,
         ),
       ),
-      child: child,
+      // Its well and bead are the view's one bar: the app's scroll
+      // behaviour draws none of its own over it on a desktop.
+      child: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+        child: child,
+      ),
     );
   }
 
@@ -702,7 +707,7 @@ class GlossCarousel extends StatelessWidget {
         children: [
           AspectRatio(
             aspectRatio: aspectRatio,
-            child: GlazePointerSurface(
+            child: GlossGlazePointerSurface(
               enabled: itemCount > 0,
               face: GlossFace.well(
                 c,
@@ -895,8 +900,9 @@ class GlossSwipeAction {
   /// What it does.
   final VoidCallback onPressed;
 
-  /// Its glyph.
-  final IconData? icon;
+  /// Its glyph: an [Icon] (sized and inked by the action), an SVG, a
+  /// painted mark.
+  final Widget? icon;
 
   /// Whether it destroys something: ruby gel.
   final bool isDestructiveAction;
@@ -997,10 +1003,12 @@ class GlossSwipeRow extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (a.icon != null)
-                        Icon(
-                          a.icon,
-                          size: MediaQuery.textScalerOf(context).scale(20),
-                          color: ink,
+                        IconTheme.merge(
+                          data: IconThemeData(
+                            size: MediaQuery.textScalerOf(context).scale(20),
+                            color: ink,
+                          ),
+                          child: a.icon!,
                         ),
                       Text(
                         a.label,
@@ -1171,8 +1179,9 @@ class GlossTree<T extends Object> extends StatelessWidget {
   /// A node's words.
   final String Function(T node) labelOf;
 
-  /// A node's glyph.
-  final IconData? Function(T node)? iconOf;
+  /// A node's glyph: an [Icon] (sized and inked by the row), an SVG, a
+  /// painted mark.
+  final Widget? Function(T node)? iconOf;
 
   /// A node opened (Enter, a press).
   final ValueChanged<T>? onActivate;
@@ -1242,8 +1251,17 @@ class GlossTree<T extends Object> extends StatelessWidget {
         );
         final ink = layered.foreground ?? (item.selected ? c.jadeInk : c.ink);
         final icon = iconOf?.call(item.row.node);
+        // A row is 40 at least (its disclosure a 40 square), grows with
+        // its words at a large text size, and follows a roomier density.
+        final words = theme.textTheme.body;
+        final line =
+            MediaQuery.textScalerOf(context).scale(words.fontSize ?? 15) *
+            (words.height ?? 1.6);
         return SizedBox(
-          height: theme.controlHeight - 4,
+          height: math.max(
+            theme.controlHeight - 4,
+            math.max(40.0, line + GlossSpacing.small * 2),
+          ),
           child: Row(
             children: [
               for (var d = 0; d < item.row.depth; d++)
@@ -1273,7 +1291,7 @@ class GlossTree<T extends Object> extends StatelessWidget {
                   child: Row(
                     children: [
                       SizedBox(
-                        width: 32,
+                        width: 40,
                         child: item.hasChildren
                             ? MouseRegion(
                                 cursor: SystemMouseCursors.click,
@@ -1310,10 +1328,12 @@ class GlossTree<T extends Object> extends StatelessWidget {
                             : null,
                       ),
                       if (icon != null) ...[
-                        Icon(
-                          icon,
-                          size: MediaQuery.textScalerOf(context).scale(18),
-                          color: ink,
+                        IconTheme.merge(
+                          data: IconThemeData(
+                            size: MediaQuery.textScalerOf(context).scale(18),
+                            color: ink,
+                          ),
+                          child: icon,
                         ),
                         const SizedBox(width: GlossSpacing.small),
                       ],

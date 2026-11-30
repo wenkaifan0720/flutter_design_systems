@@ -7,6 +7,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
+import 'package:gloss_ui/src/gloss/fonts.dart' show glossRegisteredFamily;
 
 // Gloss's own faces.
 Future<void> _loadFonts() async {

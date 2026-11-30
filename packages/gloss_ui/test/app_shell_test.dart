@@ -22,14 +22,14 @@ Widget _app() => MaterialApp(
     header: const GlossBrand('Shelf'),
     action: GlossActKey(
       key: _act,
-      icon: LucideIcons.plus,
+      icon: const Icon(LucideIcons.plus),
       label: 'Add book',
       onPressed: () {},
     ),
     destinations: const [
-      RawNavigationDestination(label: 'Books', icon: LucideIcons.bookOpen),
-      RawNavigationDestination(label: 'Reading', icon: LucideIcons.bookmark),
-      RawNavigationDestination(label: 'Settings', icon: LucideIcons.settings),
+      GlossDestination(label: 'Books', icon: Icon(LucideIcons.bookOpen)),
+      GlossDestination(label: 'Reading', icon: Icon(LucideIcons.bookmark)),
+      GlossDestination(label: 'Settings', icon: Icon(LucideIcons.settings)),
     ],
     branches: [
       (context) => GlossScreen(

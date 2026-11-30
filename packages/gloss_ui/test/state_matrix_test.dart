@@ -8,6 +8,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:gloss_ui/src/gloss/fonts.dart' show glossRegisteredFamily;
 
 import '../example/lib/kit_gallery/kit.dart';
 
@@ -164,9 +165,9 @@ final _parts = <_Part>[
     'Navigation bar',
     (s, d, e) => GlossNavigationBar(
       destinations: const [
-        GlossDestination(icon: LucideIcons.chefHat, label: 'Recipes'),
-        GlossDestination(icon: LucideIcons.calendarDays, label: 'Plan'),
-        GlossDestination(icon: LucideIcons.settings, label: 'Settings'),
+        GlossDestination(icon: Icon(LucideIcons.chefHat), label: 'Recipes'),
+        GlossDestination(icon: Icon(LucideIcons.calendarDays), label: 'Plan'),
+        GlossDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
       ],
       selectedIndex: s ? 1 : 0,
       onDestinationSelected: (_) {},

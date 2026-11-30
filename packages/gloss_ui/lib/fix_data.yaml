@@ -2,91 +2,6 @@
 # their before and after (`dart fix --compare-to-golden test_fixes`).
 version: 1
 transforms:
-
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: ['gloss_ui.dart']
-      constructor: ''
-      inClass: 'GlossInput'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'hint'
-        newName: 'hintText'
-
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: ['gloss_ui.dart']
-      field: 'hint'
-      inClass: 'GlossInput'
-    changes:
-      - kind: 'rename'
-        newName: 'hintText'
-
-  - title: "Rename to 'labelText'"
-    date: 2026-11-22
-    element:
-      uris: ['gloss_ui.dart']
-      constructor: ''
-      inClass: 'GlossInput'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'labelText'
-
-  - title: "Rename to 'labelText'"
-    date: 2026-11-22
-    element:
-      uris: ['gloss_ui.dart']
-      field: 'label'
-      inClass: 'GlossInput'
-    changes:
-      - kind: 'rename'
-        newName: 'labelText'
-
-  - title: "Rename to 'errorText'"
-    date: 2026-11-22
-    element:
-      uris: ['gloss_ui.dart']
-      constructor: ''
-      inClass: 'GlossInput'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'error'
-        newName: 'errorText'
-
-  - title: "Rename to 'errorText'"
-    date: 2026-11-22
-    element:
-      uris: ['gloss_ui.dart']
-      field: 'error'
-      inClass: 'GlossInput'
-    changes:
-      - kind: 'rename'
-        newName: 'errorText'
-
-  - title: "Rename to 'obscureText'"
-    date: 2026-11-22
-    element:
-      uris: ['gloss_ui.dart']
-      constructor: ''
-      inClass: 'GlossInput'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'obscure'
-        newName: 'obscureText'
-
-  - title: "Rename to 'obscureText'"
-    date: 2026-11-22
-    element:
-      uris: ['gloss_ui.dart']
-      field: 'obscure'
-      inClass: 'GlossInput'
-    changes:
-      - kind: 'rename'
-        newName: 'obscureText'
-
   - title: "Rename to 'hintText'"
     date: 2026-11-22
     element:
@@ -1505,3 +1420,13 @@ transforms:
         newElement:
           uris: ['package:gloss_ui/gloss_host.dart']
           enum: 'GlossPresentation'
+
+  # 1.0.0: GlossFocusHalo, the old name of GlossGlazeHighlight, leaves.
+  - title: "Rename to 'GlossGlazeHighlight'"
+    date: 2026-11-29
+    element:
+      uris: ['gloss_ui.dart']
+      typedef: 'GlossFocusHalo'
+    changes:
+      - kind: 'rename'
+        newName: 'GlossGlazeHighlight'

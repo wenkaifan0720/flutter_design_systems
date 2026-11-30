@@ -9,6 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'data.dart';
 import 'simmer.dart';
+import '../plural.dart';
 
 /// Settings.
 class SimmerSettings extends StatelessWidget {
@@ -69,7 +70,7 @@ class SimmerSettings extends StatelessWidget {
         GlossListTile(
           leading: const Icon(LucideIcons.users),
           title: 'Cooking for',
-          subtitle: glossPlural(
+          subtitle: kitPlural(
             context,
             prefs.household,
             one: '1 person',

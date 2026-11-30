@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
+import 'package:gloss_ui/src/gloss/fonts.dart' show glossRegisteredFamily;
 
 import '../example/lib/kit_gallery/demos/charts.dart';
 import '../example/lib/kit_gallery/simmer/simmer.dart';

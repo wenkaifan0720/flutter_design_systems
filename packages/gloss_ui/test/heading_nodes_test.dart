@@ -49,12 +49,9 @@ void main() {
                 GlossHost(theme: GlossThemeData.light(), child: child!),
             home: GlossAppShell(
               destinations: const [
-                RawNavigationDestination(
-                  icon: LucideIcons.house,
-                  label: 'Today',
-                ),
-                RawNavigationDestination(
-                  icon: LucideIcons.bookOpen,
+                GlossDestination(icon: Icon(LucideIcons.house), label: 'Today'),
+                GlossDestination(
+                  icon: Icon(LucideIcons.bookOpen),
                   label: 'Recipes',
                 ),
               ],

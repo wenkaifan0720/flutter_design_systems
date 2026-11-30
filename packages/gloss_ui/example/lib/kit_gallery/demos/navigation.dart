@@ -8,10 +8,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../kit.dart';
 
 const _places = [
-  GlossDestination(icon: LucideIcons.house, label: 'Today'),
-  GlossDestination(icon: LucideIcons.bookOpen, label: 'Recipes'),
-  GlossDestination(icon: LucideIcons.calendarDays, label: 'Plan'),
-  GlossDestination(icon: LucideIcons.shoppingBasket, label: 'List'),
+  GlossDestination(icon: Icon(LucideIcons.house), label: 'Today'),
+  GlossDestination(icon: Icon(LucideIcons.bookOpen), label: 'Recipes'),
+  GlossDestination(icon: Icon(LucideIcons.calendarDays), label: 'Plan'),
+  GlossDestination(icon: Icon(LucideIcons.shoppingBasket), label: 'List'),
 ];
 
 /// The navigation page.
@@ -232,19 +232,19 @@ class _Palette extends StatelessWidget {
         GlossCommand(
           label: 'Find a recipe',
           group: 'Go',
-          icon: LucideIcons.search,
+          icon: const Icon(LucideIcons.search),
           onPressed: () {},
         ),
         GlossCommand(
           label: 'Open the plan',
           group: 'Go',
-          icon: LucideIcons.calendarDays,
+          icon: const Icon(LucideIcons.calendarDays),
           onPressed: () {},
         ),
         GlossCommand(
           label: 'New shopping list',
           group: 'Make',
-          icon: LucideIcons.shoppingBasket,
+          icon: const Icon(LucideIcons.shoppingBasket),
           shortcut: 'Ctrl L',
           onPressed: () {},
         ),

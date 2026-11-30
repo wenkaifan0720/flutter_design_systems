@@ -9,10 +9,10 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
-import 'internal/menu_parts.dart';
+import 'parts/menu_parts.dart';
 import 'surface.dart';
 import 'theme.dart';
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 
 /// One row of a [GlossMenu].
 @immutable
@@ -32,8 +32,9 @@ class GlossMenuItem {
   /// What it does; the menu closes first. Null disables it.
   final VoidCallback? onPressed;
 
-  /// Its glyph, before its words.
-  final IconData? icon;
+  /// Its glyph, before its words: an [Icon] (sized and inked by the row),
+  /// an SVG, a painted mark.
+  final Widget? icon;
 
   /// The keys that do it too, written at the row's end (⌘D).
   final String? shortcut;
@@ -65,8 +66,9 @@ class GlossMenuRow extends StatelessWidget {
   /// Its states: hovered or focused lights it, pressed sinks it.
   final Set<WidgetState> states;
 
-  /// Its glyph.
-  final IconData? icon;
+  /// Its glyph: an [Icon] (sized and inked by the row), an SVG, a painted
+  /// mark.
+  final Widget? icon;
 
   /// At its end: a shortcut's words, a chevron to a submenu.
   final Widget? trailing;
@@ -133,7 +135,10 @@ class GlossMenuRow extends StatelessWidget {
           child: Row(
             children: [
               if (icon != null) ...[
-                Icon(icon, size: layered.iconSize ?? 18, color: ink),
+                IconTheme.merge(
+                  data: IconThemeData(size: layered.iconSize ?? 18, color: ink),
+                  child: icon!,
+                ),
                 const SizedBox(width: GlossSpacing.medium),
               ],
               Expanded(

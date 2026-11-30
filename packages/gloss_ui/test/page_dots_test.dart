@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
+import 'palette_fixtures.dart';
+
 final _shot = GlobalKey();
 
 Future<void> _show(
@@ -77,11 +79,11 @@ void main() {
   setUpAll(glossLoadFonts);
 
   for (final brightness in Brightness.values) {
-    for (final gel in [for (final p in GlossThemeData.palettes) p.id]) {
+    for (final gel in [for (final p in testPalettes) p.id]) {
       testWidgets('the dots read on the page, $gel, $brightness', (
         tester,
       ) async {
-        final theme = GlossThemeData.preset(gel, brightness);
+        final theme = testTheme(gel, brightness);
         await _show(
           tester,
           const GlossPageDots(pageCount: 4, page: 0),

@@ -34,8 +34,8 @@ void _none() {}
 void _ignore(Object? _) {}
 
 const _places = [
-  GlossDestination(icon: LucideIcons.chefHat, label: 'Recipes'),
-  GlossDestination(icon: LucideIcons.calendarDays, label: 'Plan'),
+  GlossDestination(icon: Icon(LucideIcons.chefHat), label: 'Recipes'),
+  GlossDestination(icon: Icon(LucideIcons.calendarDays), label: 'Plan'),
 ];
 
 Future<void> _show(

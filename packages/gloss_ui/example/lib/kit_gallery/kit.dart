@@ -3,7 +3,6 @@
 /// laid out with.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 import 'theme.dart';
@@ -16,8 +15,22 @@ GlossThemeData Function(Brightness brightness)? kitShownTheme;
 
 /// The theme a demo shows in.
 GlossThemeData kitTheme(Brightness brightness) =>
-    kitShownTheme?.call(brightness) ??
-    GlossThemeData.preset(kitShownPreset, brightness);
+    kitShownTheme?.call(brightness) ?? GlossThemeData.jade(brightness);
+
+/// Gloss's own palette as a palette choice names it: jade's gel and page by
+/// day and by night, for [GlossPaletteSwatch].
+final RawNamedPalette kitJade = RawNamedPalette(
+  id: 'jade',
+  label: 'Jade',
+  swatches: [
+    GlossThemeData.light().colors.jade,
+    GlossThemeData.light().colors.page,
+  ],
+  darkSwatches: [
+    GlossThemeData.dark().colors.jade,
+    GlossThemeData.dark().colors.page,
+  ],
+);
 
 /// Marks a demo shown inside the gallery's own app, which brings its theme.
 class KitGalleryScope extends InheritedWidget {
@@ -32,25 +45,15 @@ class KitGalleryScope extends InheritedWidget {
   bool updateShouldNotify(KitGalleryScope oldWidget) => false;
 }
 
-/// An app round [home], in Gloss at [brightness].
+/// An app round [home], in Gloss at [brightness]: a [GlossApp], as an app
+/// on gloss_ui is.
 Widget kitApp({required Brightness brightness, required Widget home}) =>
-    MaterialApp(
+    GlossApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: glossPageTransitions,
-        ),
-      ),
-      localizationsDelegates: const [
-        RawWidgetsLocalizations.delegate,
-        DefaultMaterialLocalizations.delegate,
-        DefaultWidgetsLocalizations.delegate,
-      ],
+      theme: kitTheme(Brightness.light),
+      darkTheme: kitTheme(Brightness.dark),
+      brightness: brightness,
       supportedLocales: RawWidgetsLocalizations.supportedLocales,
-      builder: (context, child) => GlossTheme(
-        data: kitTheme(brightness),
-        child: GlossToaster(child: child ?? const SizedBox.shrink()),
-      ),
       home: home,
     );
 

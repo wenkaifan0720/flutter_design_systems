@@ -501,12 +501,9 @@ void main() {
           StatefulBuilder(
             builder: (context, setState) => GlossAppShell(
               destinations: const [
-                RawNavigationDestination(icon: IconData(0x41), label: 'Today'),
-                RawNavigationDestination(
-                  icon: IconData(0x42),
-                  label: 'Recipes',
-                ),
-                RawNavigationDestination(icon: IconData(0x43), label: 'Plan'),
+                GlossDestination(icon: Icon(IconData(0x41)), label: 'Today'),
+                GlossDestination(icon: Icon(IconData(0x42)), label: 'Recipes'),
+                GlossDestination(icon: Icon(IconData(0x43)), label: 'Plan'),
               ],
               selectedIndex: place,
               onDestinationSelected: (i) => setState(() => place = i),

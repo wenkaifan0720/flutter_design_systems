@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'palette_fixtures.dart';
+
 Future<void> _show(WidgetTester t, Widget body, {double width = 390}) async {
   t.view.devicePixelRatio = 1;
   t.view.physicalSize = Size(width, 700);
@@ -16,7 +18,7 @@ Future<void> _show(WidgetTester t, Widget body, {double width = 390}) async {
     WidgetsApp(
       color: const Color(0xFF0E7652),
       builder: (context, _) => GlossTheme(
-        data: GlossThemeData.preset('jade', Brightness.light),
+        data: testTheme('jade', Brightness.light),
         child: Padding(padding: const EdgeInsets.all(16), child: body),
       ),
     ),

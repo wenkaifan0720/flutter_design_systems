@@ -8,8 +8,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
-import 'internal/corners.dart';
-import 'internal/key_paint.dart';
+import 'parts/corners.dart';
+import 'parts/key_paint.dart';
 import 'surface.dart';
 import 'theme.dart';
 

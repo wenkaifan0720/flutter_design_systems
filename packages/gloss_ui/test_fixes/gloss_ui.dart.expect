@@ -4,16 +4,6 @@ import 'package:gloss_ui/gloss_host.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 void calls(BuildContext context) {
-  final v1 = GlossInput(
-    hintText: 'Text',
-    labelText: 'Text',
-    errorText: 'Text',
-    obscureText: true,
-  );
-  print(v1.hintText);
-  print(v1.labelText);
-  print(v1.errorText);
-  print(v1.obscureText);
   final v2 = GlossSearchField(hintText: 'Text');
   print(v2.hintText);
   final v3 = GlossPasswordField(
@@ -122,7 +112,12 @@ void calls(BuildContext context) {
   final v12 = GlossFieldMessage(helperText: 'Text', errorText: 'Text');
   print(v12.helperText);
   print(v12.errorText);
-  final v13 = GlossFileDrop(onChoose: () {}, labelText: 'Text', hintText: 'Text');
+  final v13 = GlossFileDrop(
+    onChoose: () {},
+    chooseLabel: 'Text',
+    labelText: 'Text',
+    hintText: 'Text',
+  );
   print(v13.labelText);
   print(v13.hintText);
   final v14 = GlossCommandPalette(commands: const [], hintText: 'Text');

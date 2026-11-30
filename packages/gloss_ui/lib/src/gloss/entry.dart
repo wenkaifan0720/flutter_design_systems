@@ -13,14 +13,14 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 import 'feedback.dart' show GlossSpinner;
 import 'fonts.dart';
-import 'internal/chevron.dart';
-import 'internal/entry_parts.dart';
-import 'internal/field_frame.dart';
-import 'internal/glaze_state.dart';
-import 'internal/menu_parts.dart';
+import 'parts/chevron.dart';
+import 'parts/entry_parts.dart';
+import 'parts/field_frame.dart';
+import 'parts/glaze_state.dart';
+import 'parts/menu_parts.dart';
 import 'surface.dart';
 import 'text_field.dart';
 import 'theme.dart';
@@ -552,7 +552,7 @@ class _GlossInputGroupState extends State<GlossInputGroup>
           ], states);
           return SizedBox(
             height: theme.controlHeight,
-            child: GlazePointerSurface(
+            child: GlossGlazePointerSurface(
               enabled: widget.enabled,
               face:
                   glossEntryFace(
@@ -693,7 +693,8 @@ class GlossOtpField extends StatelessWidget {
   /// Whether it takes the focus when it first shows.
   final bool autofocus;
 
-  /// What a screen reader calls it.
+  /// What a screen reader calls it; null says ui_core's word
+  /// (`RawWidgetsLocalizations.oneTimeCodeLabel`, One-time code).
   final String? semanticLabel;
 
   /// This field's own style, over [GlossThemeData.otpFieldStyle].
@@ -723,7 +724,7 @@ class GlossOtpField extends StatelessWidget {
         obscureText: obscureText,
         autofocus: autofocus,
         textDirection: TextDirection.ltr,
-        semanticLabel: semanticLabel ?? 'One-time code',
+        semanticLabel: semanticLabel,
         layoutBuilder: (context, slots) => Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -748,7 +749,7 @@ class GlossOtpField extends StatelessWidget {
           final box = SizedBox(
             width: 44,
             height: theme.controlHeight + 4,
-            child: GlazePointerSurface(
+            child: GlossGlazePointerSurface(
               enabled: slot.enabled,
               face:
                   glossEntryFace(
@@ -1335,7 +1336,7 @@ class _TagWellState extends State<_TagWell> {
             : SystemMouseCursors.basic,
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: theme.controlHeight),
-          child: GlazePointerSurface(
+          child: GlossGlazePointerSurface(
             enabled: widget.enabled,
             face:
                 glossEntryFace(
@@ -1410,7 +1411,7 @@ class _Tag extends StatelessWidget {
         children: [
           SizedBox(
             height: _tagHeight(theme),
-            child: GlazePointerSurface(
+            child: GlossGlazePointerSurface(
               enabled: enabled,
               face: GlossFace.pearl(c).copyWith(
                 foreground: enabled ? c.ink : c.inkDisabled,

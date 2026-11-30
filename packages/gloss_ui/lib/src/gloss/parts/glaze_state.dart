@@ -9,7 +9,7 @@ import '../surface.dart';
 import '../theme.dart';
 
 /// Animates the light going into a custom-painted part.
-Widget animatedGlazePaint(
+Widget glossAnimatedGlazePaint(
   BuildContext context,
   Color light,
   CustomPainter Function(Color light) painter, {
@@ -29,9 +29,9 @@ Widget animatedGlazePaint(
 
 /// A glazed face whose child handles the actual pointer gestures. Observing
 /// the pointer here leaves editing, selection and dragging with the child.
-class GlazePointerSurface extends StatelessWidget {
+class GlossGlazePointerSurface extends StatelessWidget {
   /// Places [child] on the interactive [face].
-  const GlazePointerSurface({
+  const GlossGlazePointerSurface({
     super.key,
     required this.face,
     required this.enabled,
@@ -48,7 +48,7 @@ class GlazePointerSurface extends StatelessWidget {
   final Widget? child;
 
   @override
-  Widget build(BuildContext context) => GlazePointerBuilder(
+  Widget build(BuildContext context) => GlossGlazePointerBuilder(
     enabled: enabled,
     builder: (over, pressed) {
       final pointer = glossGlazeOf(GlossTheme.of(context).colors, {
@@ -67,9 +67,9 @@ class GlazePointerSurface extends StatelessWidget {
 }
 
 /// Supplies pointer state without joining the child's gesture arena.
-class GlazePointerBuilder extends StatefulWidget {
+class GlossGlazePointerBuilder extends StatefulWidget {
   /// Observes pointer changes in the area produced by [builder].
-  const GlazePointerBuilder({
+  const GlossGlazePointerBuilder({
     super.key,
     required this.enabled,
     required this.builder,
@@ -81,10 +81,11 @@ class GlazePointerBuilder extends StatefulWidget {
   /// Builds the part from the current pointer state.
   final Widget Function(bool hovered, bool pressed) builder;
   @override
-  State<GlazePointerBuilder> createState() => _GlazePointerBuilderState();
+  State<GlossGlazePointerBuilder> createState() =>
+      _GlossGlazePointerBuilderState();
 }
 
-class _GlazePointerBuilderState extends State<GlazePointerBuilder> {
+class _GlossGlazePointerBuilderState extends State<GlossGlazePointerBuilder> {
   bool _over = false;
   int? _pointer;
 

@@ -10,6 +10,7 @@ import 'art.dart';
 import 'data.dart';
 import 'recipes.dart';
 import 'simmer.dart';
+import '../plural.dart';
 
 /// The search page, opened on [initialQuery].
 class SimmerSearch extends StatefulWidget {
@@ -117,7 +118,7 @@ class _SimmerSearchState extends State<SimmerSearch> {
             bottom: GlossSpacing.small,
           ),
           child: Text(
-            glossPlural(
+            kitPlural(
               context,
               recipes.length,
               one: '1 recipe',
@@ -155,7 +156,7 @@ class _SimmerSearchState extends State<SimmerSearch> {
                 GlossListTile(
                   leading: Icon(_glyphOf(name)),
                   title: name,
-                  trailingText: glossPlural(
+                  trailingText: kitPlural(
                     context,
                     n,
                     one: 'In 1 recipe',

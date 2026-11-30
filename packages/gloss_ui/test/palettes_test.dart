@@ -1,7 +1,6 @@
-// Gloss's six gels (GlossThemeData.palettes, ui_core's RawNamedPalette):
-// jade first, the look's own, then five more on the same porcelain; each
-// palette's swatches are its theme's gel and page by day and by night, and
-// the host takes one and eases a change. On each, by day and by night, words
+// Gloss's own (jade) and five gels an app moulds through
+// GlossThemeData.from (the docs site's palettes), on the same porcelain; the
+// host takes an app's themes and eases a change of palette. On each, by day and by night, words
 // read 4.5:1 on the page, a bar, a well (its floor and the rim's shadow at
 // its top, as painted) and a porcelain tile; the ink reads 4.5:1 and the
 // supporting words and the jade's 3:1 at least on a pearl part's crown and
@@ -12,6 +11,8 @@
 // porcelain at the look's own tones (a black finish by day was a grey page).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
+
+import 'palette_fixtures.dart';
 
 String _hex(Color c) => '#${c.toARGB32().toRadixString(16)}';
 
@@ -49,23 +50,7 @@ void _reads(GlossColors c, String name) {
 }
 
 void main() {
-  final ids = [for (final p in GlossThemeData.palettes) p.id];
-
-  test('six gels, jade first, each its theme in swatches', () {
-    expect(ids, ['jade', 'sapphire', 'amethyst', 'amber', 'rose', 'teal']);
-    for (final p in GlossThemeData.palettes) {
-      expect(p.label, p.id[0].toUpperCase() + p.id.substring(1));
-      for (final b in Brightness.values) {
-        final c = GlossThemeData.preset(p.id, b).colors;
-        expect(p.swatchesFor(b), [c.jade, c.page], reason: '${p.id} ${b.name}');
-      }
-    }
-    // A choice stored by another version is jade's.
-    expect(
-      GlossThemeData.preset('cobalt', Brightness.light).colors,
-      const GlossColors.light(),
-    );
-  });
+  final ids = [for (final p in testPalettes) p.id];
 
   for (final b in Brightness.values) {
     testWidgets('${b.name}: the host takes a palette and eases a change', (
@@ -75,7 +60,8 @@ void main() {
       Widget app(RawNamedPalette palette) => Directionality(
         textDirection: TextDirection.ltr,
         child: GlossHost(
-          palette: palette,
+          theme: testTheme(palette.id),
+          darkTheme: testTheme(palette.id, Brightness.dark),
           brightness: b,
           child: Builder(
             builder: (context) {
@@ -85,8 +71,8 @@ void main() {
           ),
         ),
       );
-      final jade = GlossThemeData.palettes.first;
-      final teal = GlossThemeData.palettes.last;
+      final jade = testPalettes.first;
+      final teal = testPalettes.last;
       await t.pumpWidget(app(jade));
       expect(GlossTheme.of(seen).colors.jade, jade.swatchesFor(b).first);
       await t.pumpWidget(app(teal));
@@ -105,19 +91,17 @@ void main() {
         : const GlossColors.light();
 
     test('${b.name}: jade is the look by day and by night', () {
-      expect(GlossThemeData.preset('jade', b).colors, jade);
+      expect(GlossThemeData.jade(b).colors, jade);
     });
 
     test('${b.name}: each gel its own', () {
-      final gels = {
-        for (final name in ids) GlossThemeData.preset(name, b).colors.jade,
-      };
+      final gels = {for (final name in ids) testTheme(name, b).colors.jade};
       expect(gels, hasLength(ids.length));
     });
 
     for (final name in ids) {
       test('${b.name}, $name: every word reads where it stands', () {
-        final c = GlossThemeData.preset(name, b).colors;
+        final c = testTheme(name, b).colors;
         expect(c.brightness, b);
         _reads(c, '$name ${b.name}');
       });

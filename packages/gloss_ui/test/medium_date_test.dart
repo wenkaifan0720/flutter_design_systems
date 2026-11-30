@@ -4,6 +4,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
+import 'palette_fixtures.dart';
+
 void main() {
   testWidgets('a date field shows the medium date with its year', (t) async {
     final day = DateTime(2026, 11, 26);
@@ -12,7 +14,7 @@ void main() {
       WidgetsApp(
         color: const Color(0xFF0E7652),
         builder: (context, _) => GlossTheme(
-          data: GlossThemeData.preset('jade', Brightness.light),
+          data: testTheme('jade', Brightness.light),
           child: Builder(
             builder: (context) {
               medium = GlossFormat.mediumDate(context, day);

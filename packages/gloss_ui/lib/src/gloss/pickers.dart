@@ -14,9 +14,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'fonts.dart';
-import 'internal/field_frame.dart';
-import 'internal/menu_parts.dart';
-import 'internal/corners.dart';
+import 'parts/field_frame.dart';
+import 'parts/menu_parts.dart';
+import 'parts/corners.dart';
 import 'overlays.dart' show showGlossSheet;
 import 'popovers.dart';
 import 'surface.dart';

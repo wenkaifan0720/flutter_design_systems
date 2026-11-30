@@ -235,7 +235,7 @@ class GlossEntryWell extends StatelessWidget {
         onTap: enabled ? focusNode?.requestFocus : null,
         child: SizedBox(
           height: height ?? theme.controlHeight,
-          child: GlazePointerSurface(
+          child: GlossGlazePointerSurface(
             enabled: enabled,
             face: face,
             child: Row(

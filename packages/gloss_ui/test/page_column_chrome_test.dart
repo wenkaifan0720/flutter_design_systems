@@ -5,6 +5,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
+import 'palette_fixtures.dart';
+
 const _words = Key('words');
 
 Future<void> _show(WidgetTester t, double width, TextDirection dir) async {
@@ -17,7 +19,7 @@ Future<void> _show(WidgetTester t, double width, TextDirection dir) async {
       builder: (context, _) => Directionality(
         textDirection: dir,
         child: GlossTheme(
-          data: GlossThemeData.preset('jade', Brightness.light),
+          data: testTheme('jade', Brightness.light),
           child: GlossScreen(
             topBar: const GlossTopBar(title: 'Books'),
             body: const SizedBox(

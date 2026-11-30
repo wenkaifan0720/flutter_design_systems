@@ -6,7 +6,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:gloss_ui/src/gloss/internal/chevron.dart';
+import 'package:gloss_ui/gloss_parts.dart' show GlossDialBead;
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 // The words of the widget the keys are on.

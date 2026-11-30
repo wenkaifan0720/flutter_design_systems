@@ -7,10 +7,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/label_stride.dart';
+import 'parts/label_stride.dart';
 import 'surface.dart';
 import 'theme.dart';
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 
 /// One series of figures in a chart.
 @immutable

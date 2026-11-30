@@ -9,6 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'art.dart';
 import 'data.dart';
 import 'simmer.dart';
+import '../plural.dart';
 
 /// The week planner.
 class SimmerPlanner extends StatefulWidget {
@@ -55,7 +56,7 @@ class _SimmerPlannerState extends State<SimmerPlanner> {
       builder: (context) => GlossDialog(
         title: 'Delete this week’s plan?',
         content: Text(
-          glossPlural(
+          kitPlural(
             context,
             _planned,
             one: 'The one dinner in it goes back to your recipes. The shopping list stays as it is.',
@@ -171,7 +172,7 @@ class _SimmerPlannerState extends State<SimmerPlanner> {
               frame.makeShoppingList(servings);
               showGlossToast(
                 context,
-                glossPlural(
+                kitPlural(
                   context,
                   count,
                   one: 'The list has 1 dinner in it',
@@ -256,7 +257,7 @@ class _DayRow extends StatelessWidget {
               if (r != null)
                 GlossMenuItem(
                   label: 'Night off',
-                  icon: LucideIcons.moon,
+                  icon: const Icon(LucideIcons.moon),
                   onPressed: () => onPut(null),
                 ),
             ],

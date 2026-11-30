@@ -11,11 +11,11 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
-import 'internal/key_paint.dart';
-import 'internal/glaze_state.dart';
+import 'parts/key_paint.dart';
+import 'parts/glaze_state.dart';
 import 'surface.dart';
 import 'theme.dart';
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 
 /// One of a [GlossDialog]'s keys.
 @immutable
@@ -58,6 +58,7 @@ class GlossDialog extends StatelessWidget {
     required this.title,
     this.content,
     this.actions = const [],
+    this.style,
   });
 
   /// What it asks.
@@ -69,6 +70,10 @@ class GlossDialog extends StatelessWidget {
   /// Its keys, in reading order; the confirm last.
   final List<GlossDialogAction> actions;
 
+  /// Its own style, over [GlossThemeData.dialogStyle]: a glaze on the
+  /// panel (`fill`), its rim (`edge`), its corners and its padding.
+  final GlossStyle? style;
+
   /// The widest it stands.
   static const double maxWidth = 440;
 
@@ -76,6 +81,8 @@ class GlossDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
+    final layered = RawStyleOf([style, theme.dialogStyle], const {});
+    final direction = Directionality.of(context);
     // In its route a dialog stands a margin in from the screen's edges,
     // centred; shown at rest in a page it stands at its column's start with
     // no margin, as a card does. Either way it is as wide as it may be (up to
@@ -116,11 +123,20 @@ class GlossDialog extends StatelessWidget {
         child: child,
       ),
       frameBuilder: (context, details, child) => GlossSurface(
-        face: _panel(theme),
+        face: _panel(theme, style).copyWith(
+          corners: glossCornersOf(
+            theme,
+            layered,
+            RawCorner.extraLarge,
+            direction,
+          ),
+        ),
         child: RawKeylineRegion(
           label: 'Dialog',
           child: Padding(
-            padding: const EdgeInsets.all(GlossSpacing.large),
+            padding:
+                layered.padding(direction) ??
+                const EdgeInsets.all(GlossSpacing.large),
             child: child,
           ),
         ),
@@ -160,24 +176,30 @@ class GlossDialog extends StatelessWidget {
   }
 }
 
-/// A raised porcelain panel: a dialog's, a sheet's.
-GlossFace _panel(GlossThemeData theme) {
+/// A raised porcelain panel: a dialog's, a sheet's, glazed and rimmed as
+/// [style] and the theme's [GlossThemeData.dialogStyle] say.
+GlossFace _panel(GlossThemeData theme, [GlossStyle? style]) {
   final c = theme.colors;
-  return GlossFace.porcelain(
-    c,
-    radius: glossCorner(theme, RawCorner.extraLarge),
-  ).copyWith(
-    top: c.brightness == Brightness.light
-        ? const Color(0xFFFFFFFF)
-        : const Color(0xFF343A41),
-    middle: c.brightness == Brightness.light
-        ? const Color(0xFFF7F8FA)
-        : const Color(0xFF2B3036),
-    bottom: c.brightness == Brightness.light
-        ? const Color(0xFFF1F3F5)
-        : const Color(0xFF272B31),
-    lift: 1,
-  );
+  final layered = RawStyleOf([style, theme.dialogStyle], const {});
+  var face =
+      GlossFace.porcelain(
+        c,
+        radius: glossCorner(theme, RawCorner.extraLarge),
+      ).copyWith(
+        top: c.brightness == Brightness.light
+            ? const Color(0xFFFFFFFF)
+            : const Color(0xFF343A41),
+        middle: c.brightness == Brightness.light
+            ? const Color(0xFFF7F8FA)
+            : const Color(0xFF2B3036),
+        bottom: c.brightness == Brightness.light
+            ? const Color(0xFFF1F3F5)
+            : const Color(0xFF272B31),
+        lift: 1,
+      );
+  if (layered.fill != null) face = face.glazed(layered.fill!);
+  if (layered.edge != null) face = face.copyWith(edge: layered.edge);
+  return face;
 }
 
 /// Shows the dialog [builder] makes over a dimmed page: it rises from 96%
@@ -1133,8 +1155,9 @@ class GlossSheetAction<T> {
   /// What the sheet closes with when it is pressed.
   final T value;
 
-  /// Its glyph.
-  final IconData? icon;
+  /// Its glyph: an [Icon] (sized and inked by the key), an SVG, a painted
+  /// mark.
+  final Widget? icon;
 
   /// Whether it destroys something: danger ink.
   final bool isDestructiveAction;
@@ -1253,7 +1276,7 @@ class _ActionSheet<T> extends StatelessWidget {
                         if (i > 0) const SizedBox(height: GlossSpacing.small),
                         GlossButton(
                           a.label,
-                          icon: a.icon == null ? null : Icon(a.icon),
+                          icon: a.icon,
                           isDestructiveAction: a.isDestructiveAction,
                           onPressed: a.enabled
                               ? () => navigator.pop<T>(a.value)
@@ -1335,10 +1358,13 @@ class _Toast extends StatelessWidget {
     final opacity = details.animation.drive(
       Animatable<double>.fromCallback((v) => v.clamp(0.0, 1.0)),
     );
-    final face = GlossFace.pearl(c, radius: 26).copyWith(
+    final layered = RawStyleOf([theme.toastStyle], const {});
+    var face = GlossFace.pearl(c, radius: 26).copyWith(
       lens: c.brightness == Brightness.light ? 0.55 : 0.2,
       focus: glossFocusOf(c, focused: details.focused),
     );
+    if (layered.fill != null) face = face.glazed(layered.fill!);
+    if (layered.edge != null) face = face.copyWith(edge: layered.edge);
     return FadeTransition(
       opacity: opacity,
       child: AnimatedBuilder(
@@ -1350,16 +1376,18 @@ class _Toast extends StatelessWidget {
         child: Semantics(
           liveRegion: true,
           container: true,
-          child: GlazePointerSurface(
+          child: GlossGlazePointerSurface(
             enabled: true,
             face: face,
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 52),
               child: Padding(
-                padding: const EdgeInsetsDirectional.only(
-                  start: GlossSpacing.large - 4,
-                  end: GlossSpacing.small - 2,
-                ),
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    const EdgeInsetsDirectional.only(
+                      start: GlossSpacing.large - 4,
+                      end: GlossSpacing.small - 2,
+                    ),
                 child: Row(
                   children: [
                     Expanded(
@@ -1417,7 +1445,8 @@ class _Toast extends StatelessWidget {
 
 /// Shows [message] in a toast at the foot of the screen for [duration]
 /// (null keeps it until closed), with an [actionLabel] key that runs
-/// [onAction].
+/// [onAction]. It stays 4 seconds at least, 10 with an action key, long
+/// enough to read it and reach the key: a shorter [duration] is held to that.
 ///
 /// ```dart
 /// showGlossToast(context, 'Added to Thursday', actionLabel: 'Undo')
@@ -1429,12 +1458,15 @@ RawToastController showGlossToast(
   String? actionLabel,
   VoidCallback? onAction,
   Duration? duration = const Duration(seconds: 4),
-}) => RawToaster.of(context).show(
-  RawToast(
-    message: message,
-    title: title,
-    actionLabel: actionLabel,
-    onAction: onAction,
-    duration: duration,
-  ),
-);
+}) {
+  final floor = Duration(seconds: actionLabel == null ? 4 : 10);
+  return RawToaster.of(context).show(
+    RawToast(
+      message: message,
+      title: title,
+      actionLabel: actionLabel,
+      onAction: onAction,
+      duration: duration == null || duration > floor ? duration : floor,
+    ),
+  );
+}

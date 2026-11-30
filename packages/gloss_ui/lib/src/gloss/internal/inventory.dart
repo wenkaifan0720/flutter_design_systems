@@ -30,9 +30,9 @@ void _none() {}
 void _ignore(Object? _) {}
 
 const _places = [
-  GlossDestination(icon: LucideIcons.chefHat, label: 'Recipes'),
-  GlossDestination(icon: LucideIcons.calendarDays, label: 'Plan'),
-  GlossDestination(icon: LucideIcons.shoppingBasket, label: 'Shopping'),
+  GlossDestination(icon: Icon(LucideIcons.chefHat), label: 'Recipes'),
+  GlossDestination(icon: Icon(LucideIcons.calendarDays), label: 'Plan'),
+  GlossDestination(icon: Icon(LucideIcons.shoppingBasket), label: 'Shopping'),
 ];
 
 final _first = DateTime(2026, 11);
@@ -238,6 +238,7 @@ RawInventory _registry() => RawInventory(
       (_) => const GlossFileDrop(
         onChoose: _none,
         hintText: 'A photo of the dish',
+        chooseLabel: 'Choose files',
         files: [GlossFile(name: 'risotto.jpg', bytes: 240000)],
       ),
     ),
@@ -398,10 +399,7 @@ RawInventory _registry() => RawInventory(
       (_) => SizedBox(
         height: 360,
         child: GlossAppShell(
-          destinations: [
-            for (final d in _places)
-              RawNavigationDestination(label: d.label, icon: d.icon),
-          ],
+          destinations: _places,
           branches: [
             for (final d in _places)
               (context) => GlossScreen(
@@ -474,7 +472,7 @@ RawInventory _registry() => RawInventory(
         endActions: [
           GlossSwipeAction(
             label: 'Delete',
-            icon: LucideIcons.trash2,
+            icon: Icon(LucideIcons.trash2),
             isDestructiveAction: true,
             onPressed: _none,
           ),

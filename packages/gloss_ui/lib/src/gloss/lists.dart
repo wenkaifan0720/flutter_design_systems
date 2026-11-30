@@ -11,11 +11,11 @@ import 'package:ui_core/ui_core.dart';
 
 import 'display.dart' show GlossAvatar;
 import 'fonts.dart';
-import 'internal/glaze_state.dart';
-import 'internal/menu_parts.dart' show glossRowGlaze;
+import 'parts/glaze_state.dart';
+import 'parts/menu_parts.dart' show glossRowGlaze;
 import 'surface.dart';
 import 'theme.dart';
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 
 /// A section's head: its words letterpressed into the page, in sentence
 /// case, 8 px above the well it heads, on the rows' keyline.
@@ -288,7 +288,7 @@ class GlossListTile extends StatelessWidget {
           ? theme.rowHeight
           : theme.rowHeight + 16;
       final largeText = MediaQuery.textScalerOf(context).scale(10) >= 15;
-      return animatedGlazePaint(
+      return glossAnimatedGlazePaint(
         context,
         glossGlazeOf(c, states),
         (light) => _RowPainter(

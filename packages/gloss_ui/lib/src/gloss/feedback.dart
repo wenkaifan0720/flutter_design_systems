@@ -15,7 +15,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'button.dart';
 import 'surface.dart';
 import 'theme.dart';
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 
 /// What kind of news a [GlossBanner] brings.
 enum GlossBannerTone {
@@ -576,7 +576,9 @@ class GlossProgressBar extends StatelessWidget {
     final known = value?.clamp(0.0, 1.0);
     return Semantics(
       label: semanticLabel ?? RawWidgetsLocalizations.of(context).loadingLabel,
-      value: known == null ? null : '${(known * 100).round()}%',
+      value: known == null
+          ? null
+          : RawWidgetsLocalizations.of(context).formatPercent(known),
       excludeSemantics: true,
       child: SizedBox(
         height: height,

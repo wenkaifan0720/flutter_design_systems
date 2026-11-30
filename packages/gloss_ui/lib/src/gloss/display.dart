@@ -13,12 +13,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'feedback.dart';
 import 'fonts.dart';
-import 'internal/chevron.dart';
-import 'internal/menu_parts.dart' show glossRowGlaze;
-import 'internal/socket_rim.dart';
+import 'parts/chevron.dart';
+import 'parts/menu_parts.dart' show glossRowGlaze;
+import 'parts/socket_rim.dart';
 import 'surface.dart';
 import 'theme.dart';
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 
 /// A disclosure: a title that opens to [child] under it, its chevron in a
 /// small pearl bead turning over as it opens.
@@ -960,7 +960,7 @@ class GlossAvatarGroup extends StatelessWidget {
                     face: GlossFace.pearl(c).copyWith(lift: 0, lens: 0),
                     child: Center(
                       child: Text(
-                        '+$rest',
+                        '+${RawWidgetsLocalizations.of(context).formatDecimal(rest)}',
                         textScaler: TextScaler.noScaling,
                         style: theme.textTheme.caption.copyWith(
                           color: c.inkSecondary,
@@ -1033,7 +1033,10 @@ class GlossBadge extends StatelessWidget {
         Directionality.of(context),
       ),
     );
-    final words = count > maxCount ? '$maxCount+' : '$count';
+    final digits = RawWidgetsLocalizations.of(context);
+    final words = count > maxCount
+        ? '${digits.formatDecimal(maxCount)}+'
+        : digits.formatDecimal(count);
     final bead = Semantics(
       label: semanticLabel ?? words,
       excludeSemantics: true,
@@ -1243,8 +1246,9 @@ class GlossTag extends StatelessWidget {
   /// Its glaze.
   final GlossTagTone tone;
 
-  /// A glyph before the words.
-  final IconData? icon;
+  /// A glyph before the words: an [Icon] (sized and inked by the tag), an
+  /// SVG, a painted mark.
+  final Widget? icon;
 
   /// Its own style, over [GlossThemeData.tagStyle].
   final GlossStyle? style;
@@ -1302,10 +1306,12 @@ class GlossTag extends StatelessWidget {
             children: [
               if (icon != null) ...[
                 // The glyph grows with the words beside it.
-                Icon(
-                  icon,
-                  size: MediaQuery.textScalerOf(context).scale(14),
-                  color: ink,
+                IconTheme.merge(
+                  data: IconThemeData(
+                    size: MediaQuery.textScalerOf(context).scale(14),
+                    color: ink,
+                  ),
+                  child: icon!,
                 ),
                 const SizedBox(width: GlossSpacing.tight),
               ],
@@ -1493,7 +1499,7 @@ class _GlossSkeletonState extends State<GlossSkeleton>
     final well = GlossFace.well(c, radius: widget.radius).copyWith(lift: -0.5);
     final light = c.brightness == Brightness.light;
     return Semantics(
-      label: 'Loading',
+      label: RawWidgetsLocalizations.of(context).loadingLabel,
       excludeSemantics: true,
       child: SizedBox(
         width: widget.width,
@@ -1570,7 +1576,8 @@ class GlossMeter extends StatelessWidget {
     final layered = RawStyleOf([style, theme.meterStyle], const {});
     final share = max <= 0 ? 0.0 : (value / max).clamp(0.0, 1.0);
     final over = high != null && value > high!;
-    final said = valueText ?? '${(share * 100).round()}%';
+    final said =
+        valueText ?? RawWidgetsLocalizations.of(context).formatPercent(share);
     // An app's corners for the groove, the gel inside concentric with it.
     final groove = glossCornersOf(
       theme,

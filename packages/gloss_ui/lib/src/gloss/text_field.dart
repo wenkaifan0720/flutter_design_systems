@@ -8,11 +8,11 @@ import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
-import 'internal/entry_parts.dart';
-import 'internal/field_frame.dart';
-import 'internal/glaze_state.dart';
+import 'parts/entry_parts.dart';
+import 'parts/field_frame.dart';
+import 'parts/glaze_state.dart';
 import 'theme.dart';
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 
 /// A field's label: [text] in the label face, 8 px above its field.
 ///
@@ -345,7 +345,7 @@ class _GlossTextFieldState extends State<GlossTextField> {
         behavior: HitTestBehavior.opaque,
         excludeFromSemantics: true,
         onTap: widget.enabled ? _focus.requestFocus : null,
-        child: GlazePointerSurface(
+        child: GlossGlazePointerSurface(
           enabled: widget.enabled,
           face: face,
           child: Row(

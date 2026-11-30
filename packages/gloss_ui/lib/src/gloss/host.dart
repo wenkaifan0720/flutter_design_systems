@@ -34,19 +34,22 @@ class GlossTab {
   final Key? key;
 
   /// This place as a [GlossAppShell]'s destination, its [key] on its cell.
-  RawNavigationDestination get destination =>
-      RawNavigationDestination(label: label, icon: icon, data: key);
+  GlossDestination get destination =>
+      GlossDestination(icon: Icon(icon), label: label, key: key);
 }
 
 /// A host's act ([action], a [GlossShellAction] or ui_core's [ShellAction])
 /// as the shell's [GlossActKey], keyed with its key; pressed, it calls the
-/// act with the context it stands in.
+/// act with the context it stands in. Gloss prints the act's words on a
+/// desktop's sidebar key and names the bead with them: give the action its
+/// [ShellAction.label]. Without one the bead wears its glyph alone at every
+/// width and is named by nothing more, as [ShellAction.label] says.
 Widget glossShellActKey(ShellAction action) => Builder(
   builder: (context) => KeyedSubtree(
     key: action.key,
     child: GlossActKey(
-      icon: action.icon,
-      label: action.label ?? 'New',
+      icon: Icon(action.icon),
+      label: action.label ?? '',
       accent: action.accent,
       onPressed: () => action.onPressed(context),
     ),
@@ -57,7 +60,7 @@ Widget glossShellActKey(ShellAction action) => Builder(
 /// bead in the chrome when [accent], a pearl one when not.
 ///
 /// ```dart
-/// GlossShellAction(icon: LucideIcons.plus, accent: true, onPressed: (context) => openNewRecipe(context))
+/// GlossShellAction(icon: LucideIcons.plus, label: 'New recipe', accent: true, onPressed: (context) => openNewRecipe(context))
 /// ```
 class GlossShellAction extends ShellAction {
   /// An act wearing [icon].

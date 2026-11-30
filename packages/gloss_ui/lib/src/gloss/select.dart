@@ -7,12 +7,12 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
-import 'internal/chevron.dart';
-import 'internal/field_frame.dart';
-import 'internal/menu_parts.dart';
+import 'parts/chevron.dart';
+import 'parts/field_frame.dart';
+import 'parts/menu_parts.dart';
 import 'surface.dart';
 import 'theme.dart';
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 
 /// One choice of a [GlossSelect].
 @immutable

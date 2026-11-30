@@ -11,9 +11,9 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'fonts.dart';
-import 'internal/entry_parts.dart';
-import 'internal/menu_parts.dart';
-import 'internal/corners.dart';
+import 'parts/entry_parts.dart';
+import 'parts/menu_parts.dart';
+import 'parts/corners.dart';
 import 'popovers.dart';
 import 'surface.dart';
 import 'theme.dart';
@@ -619,7 +619,8 @@ class _StepBead extends StatelessWidget {
                 child: done
                     ? const Icon(LucideIcons.check, size: 16)
                     : Text(
-                        '${index + 1}',
+                        RawWidgetsLocalizations.of(context)
+                            .formatDecimal(index + 1),
                         style: theme.textTheme.caption.copyWith(
                           fontWeight: FontWeight.w700,
                           fontVariations: glossWeightAxis(FontWeight.w700),
@@ -939,8 +940,9 @@ class GlossCommand {
   /// The heading it lists under.
   final String? group;
 
-  /// Its glyph.
-  final IconData? icon;
+  /// Its glyph: an [Icon] (sized and inked by the row), an SVG, a painted
+  /// mark.
+  final Widget? icon;
 
   /// The keys that do it too.
   final String? shortcut;
