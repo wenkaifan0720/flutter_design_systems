@@ -7,6 +7,9 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/frosted_host.dart';
 
@@ -92,10 +95,7 @@ void main() {
 
   for (final brightness in Brightness.values) {
     final day = brightness == Brightness.light ? 'day' : 'night';
-    final t = FrostedThemeData.preset(
-      FrostedThemeData.palettes.first.id,
-      brightness,
-    );
+    final t = testTheme(testPalettes.first.id, brightness);
 
     testWidgets('by $day no letter of the helper shows round the open '
         "list's corner", (tester) async {

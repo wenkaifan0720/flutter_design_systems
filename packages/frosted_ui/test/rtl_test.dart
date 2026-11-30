@@ -5,7 +5,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:frosted_ui/frosted_host.dart';
+import 'package:frosted_ui/src/frosted/format.dart';
 
 import 'world_checks.dart';
 
@@ -68,15 +68,19 @@ void main() {
         .clearAccessibilityFeaturesTestValue(),
   );
   const tabs = [
-    FrostedNavItem(FrostedGlyphs.house, 'Home'),
-    FrostedNavItem(FrostedGlyphs.receipt, 'Activity'),
-    FrostedNavItem(FrostedGlyphs.person, 'Profile'),
+    FrostedNavItem(Icon(FrostedGlyphs.house), 'Home'),
+    FrostedNavItem(Icon(FrostedGlyphs.receipt), 'Activity'),
+    FrostedNavItem(Icon(FrostedGlyphs.person), 'Profile'),
   ];
 
   _mirrors(
     'a button with a glyph',
     Center(
-      child: FrostedButton('Add', icon: FrostedGlyphs.add, onPressed: () {}),
+      child: FrostedButton(
+        'Add',
+        icon: const Icon(FrostedGlyphs.add),
+        onPressed: () {},
+      ),
     ),
     find.byIcon(FrostedGlyphs.add),
   );
@@ -84,7 +88,11 @@ void main() {
     'a chip with a glyph',
     Align(
       alignment: AlignmentDirectional.centerStart,
-      child: FrostedChip('Vegan', icon: FrostedGlyphs.check, onPressed: () {}),
+      child: FrostedChip(
+        'Vegan',
+        icon: const Icon(FrostedGlyphs.check),
+        onPressed: () {},
+      ),
     ),
     find.byIcon(FrostedGlyphs.check),
   );
@@ -256,26 +264,6 @@ void main() {
     );
   });
 
-  testWidgets('a card number keeps its groups in order right to left', (
-    t,
-  ) async {
-    await _probe(
-      t,
-      TextDirection.rtl,
-      const FrostedCardNumber(
-        number: '4242424242427730',
-        expires: '09/29',
-        cvc: '317',
-        name: 'Maren Holt',
-      ),
-      find.text('7730'),
-    );
-    expect(
-      t.getRect(find.text('4242').first).left,
-      lessThan(t.getRect(find.text('7730')).left),
-    );
-  });
-
   testWidgets('a badge count and a clock keep their order right to left', (
     t,
   ) async {
@@ -309,36 +297,6 @@ void main() {
     );
     expect(find.byIcon(FrostedGlyphs.chevronLeft), findsOneWidget);
     expect(find.byIcon(FrostedGlyphs.forward), findsOneWidget);
-  });
-
-  testWidgets("a move's arrow points from its source to its destination", (
-    t,
-  ) async {
-    await _probe(
-      t,
-      TextDirection.rtl,
-      Builder(
-        builder: (context) => FrostedRoute(
-          fromName: 'Everyday',
-          fromIcon: FrostedGlyphs.wallet,
-          fromHue: context.frostedTheme.hues.cyan,
-          toName: 'Savings',
-          toIcon: FrostedGlyphs.landmark,
-          toHue: context.frostedTheme.hues.seafoam,
-        ),
-      ),
-      find.byIcon(FrostedGlyphs.arrowRight),
-    );
-    // The arrow mirrors itself; a second flip turned it back.
-    final flip = t.widget<Transform>(
-      find
-          .ancestor(
-            of: find.byIcon(FrostedGlyphs.arrowRight),
-            matching: find.byType(Transform),
-          )
-          .first,
-    );
-    expect(flip.transform.isIdentity(), isTrue);
   });
 
   test('the glyphs that point a way turn round right to left', () {

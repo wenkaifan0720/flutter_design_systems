@@ -3,8 +3,11 @@
 // green), and never past it: a quiet ink never outshines the ink it eases to, in any preset or seeded theme, by day or
 // by night. Unbounded, Pearl's quiet ink by night walked brighter than the page's ink.
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:frosted_ui/src/frosted/internal/eased_ink.dart';
+import 'package:frosted_ui/src/frosted/parts/eased_ink.dart';
 
 const _white = Color(0xFFFFFFFF);
 const _black = Color(0xFF000000);
@@ -51,8 +54,8 @@ void main() {
   for (final brightness in Brightness.values) {
     test('the quiet inks stay quieter than the ink (${brightness.name})', () {
       final themes = [
-        for (final p in [for (final p in FrostedThemeData.palettes) p.id])
-          FrostedThemeData.preset(p, brightness),
+        for (final p in [for (final p in testPalettes) p.id])
+          testTheme(p, brightness),
         for (final accent in const [
           Color(0xFF1F3A68),
           Color(0xFF2E7D32),

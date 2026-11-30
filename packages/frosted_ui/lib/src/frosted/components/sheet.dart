@@ -7,17 +7,17 @@ import 'package:ui_core/ui_core.dart';
 import '../glyphs.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/face.dart';
-import 'glass.dart';
-import '../internal/styled.dart';
-import '../internal/grabber.dart';
-import '../internal/soft_routes.dart';
+import '../parts/act_row.dart';
+import '../parts/cap.dart';
+import '../parts/face.dart';
+import '../parts/grabber.dart';
+import '../parts/soft_routes.dart';
+import '../parts/styled.dart';
 import '../theme.dart';
+import 'glass.dart';
 import 'host.dart';
 import 'icon-button/round_button.dart';
 import 'menu/menu.dart';
-import '../internal/cap.dart';
-import '../internal/act_row.dart';
 
 export 'package:ui_core/ui_core.dart' show RawSheetEdge;
 
@@ -28,7 +28,7 @@ export 'package:ui_core/ui_core.dart' show RawSheetEdge;
 /// draws it, and [FrostedSheetShell] heads its card with it.
 ///
 /// ```dart
-/// FrostedSheetHead(title: 'Category', close: FrostedIconButton(FrostedGlyphs.close, semanticLabel: RawWidgetsLocalizations.of(context).closeButtonLabel, size: FrostedIconButtonSize.small, onPressed: close))
+/// FrostedSheetHead(title: 'Category', close: FrostedIconButton(Icon(FrostedGlyphs.close), semanticLabel: RawWidgetsLocalizations.of(context).closeButtonLabel, size: FrostedIconButtonSize.small, onPressed: close))
 /// ```
 class FrostedSheetHead extends StatelessWidget {
   /// Creates a [FrostedSheetHead].
@@ -192,7 +192,7 @@ class FrostedSheetShell extends StatelessWidget {
               title: title,
               close: close
                   ? FrostedIconButton(
-                      FrostedGlyphs.close,
+                      const Icon(FrostedGlyphs.close),
                       key: closeKey,
                       semanticLabel: RawWidgetsLocalizations.of(context)
                           .closeButtonLabel,
@@ -461,7 +461,7 @@ class FrostedSheet extends StatelessWidget {
                 FrostedSheetHead(
                   title: title,
                   close: FrostedIconButton(
-                    FrostedGlyphs.close,
+                    const Icon(FrostedGlyphs.close),
                     semanticLabel: RawWidgetsLocalizations.of(context)
                         .closeButtonLabel,
                     size: FrostedIconButtonSize.small,

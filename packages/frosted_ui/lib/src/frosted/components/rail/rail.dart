@@ -179,12 +179,16 @@ class _RailDestination extends StatelessWidget {
                   ),
                   color: selected ? t.glass.navCurrent : null,
                 ),
-                child: Icon(
-                  selected ? (item.selectedIcon ?? item.icon) : item.icon,
-                  size: FrostedChromeMetrics.navGlyph,
-                  color: selected
-                      ? t.colorScheme.textPrimary
-                      : t.colorScheme.textTertiary,
+                child: IconTheme.merge(
+                  data: IconThemeData(
+                    size: FrostedChromeMetrics.navGlyph,
+                    color: selected
+                        ? t.colorScheme.textPrimary
+                        : t.colorScheme.textTertiary,
+                  ),
+                  child: selected
+                      ? (item.selectedIcon ?? item.icon)
+                      : item.icon,
                 ),
               ),
               Text(

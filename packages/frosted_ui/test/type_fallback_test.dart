@@ -5,6 +5,9 @@
 // missed them.
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
 
 import 'gallery_support.dart';
@@ -55,10 +58,7 @@ void main() {
         '(${brightness.name})', () {
       for (final theme in [
         FrostedThemeData(brightness: brightness, fontFamilyFallback: _jp),
-        FrostedThemeData.preset(
-          'garnet',
-          brightness,
-        ).copyWith(fontFamilyFallback: _jp),
+        testTheme('garnet', brightness).copyWith(fontFamilyFallback: _jp),
         FrostedThemeData.from(
           accent: const Color(0xFF1F3A68),
           brightness: brightness,
@@ -75,7 +75,7 @@ void main() {
   }
 
   test('a new fallback replaces the last; a style\'s own stays first', () {
-    final first = FrostedThemeData.preset(
+    final first = testTheme(
       'opal',
       Brightness.light,
     ).copyWith(fontFamilyFallback: const ['NotoSansJP']);
@@ -105,7 +105,7 @@ void main() {
     tester,
   ) async {
     kitShownTheme = (b) =>
-        FrostedThemeData.preset(kitPreset, b).copyWith(fontFamilyFallback: _jp);
+        testTheme(kitPreset, b).copyWith(fontFamilyFallback: _jp);
     addTearDown(() => kitShownTheme = null);
     final missed = <String>[];
     for (final page in galleryPages) {

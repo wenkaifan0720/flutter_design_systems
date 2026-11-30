@@ -4,12 +4,12 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
 import '../../format.dart';
-import '../../internal/cut.dart';
-import '../../internal/face.dart';
-import '../../internal/styled.dart';
+import '../../parts/cap.dart';
+import '../../parts/cut.dart';
+import '../../parts/face.dart';
+import '../../parts/styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
-import '../../internal/cap.dart';
 
 /// How large a [FrostedAvatar] stands, and the size of its initials.
 enum FrostedAvatarSize {

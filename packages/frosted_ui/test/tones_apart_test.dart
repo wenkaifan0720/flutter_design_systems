@@ -6,6 +6,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
 
 // CIE Lab (D65) and CIEDE2000, so a pair is told apart as a reader tells it: by the difference, and by the hue.
@@ -89,10 +92,10 @@ String _say(Color p, Color q) =>
     'ΔE ${_deltaE(p, q).toStringAsFixed(1)}, hues ${_hueGap(p, q).toStringAsFixed(0)}° apart';
 
 void main() {
-  for (final palette in FrostedThemeData.palettes) {
+  for (final palette in testPalettes) {
     for (final b in Brightness.values) {
       test('${palette.id} ${b.name}: every two tones\' inks stand apart', () {
-        final t = FrostedThemeData.preset(palette.id, b);
+        final t = testTheme(palette.id, b);
         const tones = FrostedTone.values;
         for (var i = 0; i < tones.length; i++) {
           for (var j = i + 1; j < tones.length; j++) {

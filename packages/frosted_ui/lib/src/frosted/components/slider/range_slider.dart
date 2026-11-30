@@ -3,10 +3,10 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/face.dart';
-import '../../internal/panel.dart';
+import '../../parts/dim.dart';
+import '../../parts/face.dart';
+import '../../parts/panel.dart';
 import '../../theme.dart';
-import '../../internal/dim.dart';
 
 export 'package:ui_core/ui_core.dart' show RawRangeValues;
 

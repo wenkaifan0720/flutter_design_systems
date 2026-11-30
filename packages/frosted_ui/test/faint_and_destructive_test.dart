@@ -3,9 +3,12 @@
 // the danger hue, its word holding 4.5:1 on the tint. Every preset, day and night.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:frosted_ui/src/frosted/internal/dim.dart';
-import 'package:frosted_ui/src/frosted/internal/face.dart';
+import 'package:frosted_ui/src/frosted/parts/dim.dart';
+import 'package:frosted_ui/src/frosted/parts/face.dart';
 
 Future<void> _pump(WidgetTester tester, String preset, Brightness b) async {
   tester.view.physicalSize = const Size(390, 400);
@@ -15,8 +18,8 @@ Future<void> _pump(WidgetTester tester, String preset, Brightness b) async {
     MaterialApp(
       debugShowCheckedModeBanner: false,
       builder: (context, page) => FrostedHost(
-        theme: FrostedThemeData.preset(preset, Brightness.light),
-        darkTheme: FrostedThemeData.preset(preset, Brightness.dark),
+        theme: testTheme(preset, Brightness.light),
+        darkTheme: testTheme(preset, Brightness.dark),
         brightness: b,
         child: page!,
       ),
@@ -39,14 +42,14 @@ Future<void> _pump(WidgetTester tester, String preset, Brightness b) async {
 }
 
 void main() {
-  for (final preset in [for (final p in FrostedThemeData.palettes) p.id]) {
+  for (final preset in [for (final p in testPalettes) p.id]) {
     for (final b in Brightness.values) {
       testWidgets('$preset ${b.name}: an ink act out of use is faint glass '
           'with a readable word; a destructive act holds 4.5:1', (
         tester,
       ) async {
         await _pump(tester, preset, b);
-        final t = FrostedThemeData.preset(preset, b);
+        final t = testTheme(preset, b);
         final ground = t.colorScheme.background.withValues(alpha: 1);
         // Out of use: the quiet ink, not dimmed again.
         final save = tester.widget<Text>(find.text('Save'));

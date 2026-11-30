@@ -7,8 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:frosted_ui/src/frosted/internal/dim.dart';
-import 'package:frosted_ui/src/frosted/internal/face.dart';
+import 'package:frosted_ui/src/frosted/parts/dim.dart';
+import 'package:frosted_ui/src/frosted/parts/face.dart';
 
 Future<void> _pump(
   WidgetTester t,
@@ -77,7 +77,8 @@ void main() {
           brightness: brightness,
         );
         final theme = _theme(t, find.byType(FrostedSnackBar));
-        final glyph = t.widget<Icon>(
+        final glyph = _drawnIcon(
+          t,
           find.descendant(
             of: find.byType(FrostedSnackBar),
             matching: find.byType(Icon),
@@ -120,30 +121,6 @@ void main() {
     );
     expect(
       fades.evaluate().every((e) => (e.widget as FrostedFade).opacity == 1),
-      isTrue,
-    );
-  });
-
-  testWidgets('a person not chosen keeps the name in its ink', (t) async {
-    await _pump(
-      t,
-      const FrostedPeople(
-        children: [
-          FrostedPerson('Jonah Reyes', selected: true),
-          FrostedPerson('Priya Anand', dimmed: true),
-        ],
-      ),
-    );
-    final theme = _theme(t, find.byType(FrostedPeople));
-    expect(
-      t.widget<Text>(find.text('Priya')).style!.color,
-      theme.colorScheme.textSecondary,
-    );
-    expect(
-      find
-          .ancestor(of: find.text('Priya'), matching: find.byType(Opacity))
-          .evaluate()
-          .every((e) => (e.widget as Opacity).opacity == 1),
       isTrue,
     );
   });
@@ -212,4 +189,16 @@ void main() {
       }
     }
   });
+}
+
+// The glyph as it is drawn: its own ink and size, else its IconTheme's (a
+// part hands its glyph a size and an ink through IconTheme).
+Icon _drawnIcon(WidgetTester t, Finder glyph) {
+  final icon = t.widget<Icon>(glyph);
+  final theme = IconTheme.of(t.element(glyph));
+  return Icon(
+    icon.icon,
+    color: icon.color ?? theme.color,
+    size: icon.size ?? theme.size,
+  );
 }

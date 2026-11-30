@@ -69,45 +69,6 @@ void main() {
     expect(lines.textDirection, TextDirection.ltr);
   });
 
-  testWidgets('right to left a fan runs from the start, with its rows', (
-    t,
-  ) async {
-    Widget fan() => Builder(
-      builder: (context) {
-        final hues = context.frostedTheme.hues;
-        return Padding(
-          padding: const EdgeInsets.all(16),
-          child: FrostedFan(
-            source: hues.cyan,
-            label: 'Scheduled, from Everyday',
-            flows: [
-              FrostedFanEnd(
-                amount: 400,
-                hue: hues.azure,
-                title: 'Emergency fund',
-              ),
-            ],
-          ),
-        );
-      },
-    );
-    double flipOf() => t
-        .widget<Transform>(
-          find
-              .descendant(
-                of: find.byType(FrostedFan),
-                matching: find.byType(Transform),
-              )
-              .first,
-        )
-        .transform
-        .storage[0];
-    await _pump(t, fan());
-    expect(flipOf(), -1);
-    await _pump(t, fan(), rtl: false);
-    expect(flipOf(), 1);
-  });
-
   testWidgets('the inventory stands at the gutter, not twice it', (t) async {
     await _pump(
       t,

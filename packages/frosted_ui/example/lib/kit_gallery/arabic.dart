@@ -109,8 +109,6 @@ class _FrostedArabic extends FrostedLocalizationsEn {
   @override
   String get notifications => 'الإشعارات';
   @override
-  String get swap => 'تبديل';
-  @override
   String get send => 'إرسال';
   @override
   String get stop => 'إيقاف';
@@ -127,47 +125,39 @@ class _FrostedArabic extends FrostedLocalizationsEn {
   @override
   String get month => 'الشهر';
   @override
-  String get chooseMonth => 'اختر الشهر';
-  @override
   String get quickActions => 'إجراءات سريعة';
-  @override
-  String get quickAmounts => 'مبالغ سريعة';
   @override
   String get icon => 'الأيقونة';
   @override
   String get balance => 'الرصيد';
   @override
-  String get frozen => 'مجمّدة';
-  @override
-  String get cardNumber => 'رقم البطاقة';
-  @override
-  String get expires => 'تنتهي';
-  @override
   String get name => 'الاسم';
-  @override
-  String get newGoal => 'هدف جديد';
-  @override
-  String get newGoalNote => 'ادّخر لشيء جديد';
   @override
   String get moneyIn => 'الأموال الواردة';
   @override
   String get spent => 'مصروف';
   @override
-  String get net => 'الصافي';
-  @override
   String get kept => 'المتبقي';
-  @override
-  String get autopay => 'دفع تلقائي';
   @override
   String get unread => 'غير مقروء';
   @override
-  String get move => 'نقل';
-  @override
   String get selectAll => 'تحديد الكل';
   @override
-  String get cardPayment => 'دفع بالبطاقة';
-  @override
   String get working => 'جارٍ العمل…';
+  @override
+  String backTo(String place) => 'العودة إلى $place';
+  @override
+  String get overBudget => 'تجاوز الميزانية';
+  @override
+  String partOf(String part, String whole) => '$part من $whole';
+  @override
+  String get dayComplete => 'أُنجز';
+  @override
+  String get dayMissed => 'فات';
+  @override
+  String get dayCurrent => 'اليوم';
+  @override
+  String get dayUpcoming => 'قادم';
   @override
   String get previous => 'السابق';
   @override
@@ -176,16 +166,6 @@ class _FrostedArabic extends FrostedLocalizationsEn {
   String page(int page, int count) => 'الصفحة $page من $count';
   @override
   String step(int step, int count) => 'الخطوة $step من $count';
-  // Arabic's six plural forms (CLDR): zero, one, two, few (3 to 10 in the
-  // last two digits), many (11 to 99), other.
-  @override
-  String visits(int count) => switch (count) {
-    0 => 'لا زيارات',
-    1 => 'زيارة واحدة',
-    2 => 'زيارتان',
-    _ when count % 100 >= 3 && count % 100 <= 10 => '$count زيارات',
-    _ => '$count زيارة',
-  };
   @override
   String get remove => 'إزالة';
   @override
@@ -224,8 +204,6 @@ class _FrostedArabic extends FrostedLocalizationsEn {
   String get pullToRefresh => 'اسحب للتحديث';
   @override
   String get releaseToRefresh => 'أفلت للتحديث';
-  @override
-  String get pending => 'معلّقة';
 }
 
 /// How many transactions a day holds, in the shown language (Arabic counts

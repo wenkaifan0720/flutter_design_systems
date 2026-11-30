@@ -8,6 +8,9 @@
 //   quiet ink that reads 4.5:1 on all of it, in Frosted's own palette and the five briefs, by day and by night.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
@@ -15,7 +18,6 @@ import 'gallery_support.dart';
 
 // The gallery is the example app; a test reads its pages from there.
 // ignore_for_file: avoid_relative_lib_imports
-import '../example/lib/kit_gallery/kit.dart';
 import '../example/lib/kit_gallery/theme.dart';
 
 GalleryPage _page(String id) => galleryPages.firstWhere((p) => p.id == id);
@@ -39,28 +41,9 @@ void main() {
     }
   }
 
-  testWidgets('people not chosen read 4.5:1 beside the one chosen, in its '
-      'own palette and the five briefs', (t) async {
-    addTearDown(() => kitShownTheme = null);
-    final report = await const DesignContrastCheck(look: 'Frosted').sweep(
-      show: (palette, brightness) async {
-        kitShownTheme = palette == null
-            ? null
-            : (b) =>
-                  FrostedThemeData.from(accent: palette.accent, brightness: b);
-        await pumpGalleryPage(t, _page('marks'), kitPreset, brightness);
-      },
-      screen: () =>
-          t.element(sections().firstWhere((s) => s.$1 == 'One chosen').$2),
-      runAsync: t.runAsync,
-    );
-    expect(report.problems, isEmpty);
-    expect(report.advisories, isEmpty);
-  });
-
   testWidgets('a dimmed avatar\'s initials read 4.5:1 whatever quiet ink an '
       'app gives its theme', (t) async {
-    final own = FrostedThemeData.preset('opal', Brightness.light);
+    final own = testTheme('opal', Brightness.light);
     final faint = own.copyWith(
       colorScheme: own.colorScheme.copyWith(
         textSecondary: const Color(0xFF9A98A6),

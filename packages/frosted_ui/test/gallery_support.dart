@@ -7,6 +7,9 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
 
 // The gallery is the example app; a test reads its pages from there.
@@ -63,7 +66,7 @@ Future<void> settle(WidgetTester tester) async {
 
 /// Every preset by day and by night.
 Iterable<(String, Brightness)> get presetsAndModes sync* {
-  for (final preset in [for (final p in FrostedThemeData.palettes) p.id]) {
+  for (final preset in [for (final p in testPalettes) p.id]) {
     for (final b in Brightness.values) {
       yield (preset, b);
     }

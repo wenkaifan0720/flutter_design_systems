@@ -2,7 +2,7 @@
 
 Frosted is a design system for Flutter made of frosted glass: translucent panes rimmed with light over a pale canvas
 washed with colour, one ink button for each page's main action, across a full kit of navigation, forms, lists,
-overlays, money parts and charts, in six palettes by day and by night.
+overlays, amounts and charts, in Opal's colours by day and by night or in a palette built from a colour of your own.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/desktop_light.webp" width="72.7%" alt="Frosted on a 1024 × 768 desktop by day: the book list in a glass panel beside the open book's form, over a pale canvas washed with colour.">
@@ -20,19 +20,17 @@ reference](https://pub.dev/documentation/frosted_ui/latest/)
 ## Install
 
 ```sh
-flutter pub add frosted_ui material_ui
+flutter pub add frosted_ui
 ```
 
 ## A first app
 
 ```dart
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(
-  MaterialApp(
-    builder: (context, child) => FrostedHost(child: child!),
-    home: const FrostedScaffold(
+  const FrostedApp(
+    home: FrostedScaffold(
       topBar: FrostedAppBar(title: 'Books'),
       body: FrostedListTile(title: 'Stoner', meta: 'John Williams'),
     ),
@@ -40,11 +38,15 @@ void main() => runApp(
 );
 ```
 
+`FrostedApp` is the whole app: Frosted's theme by day and by night, its page motion, its thin scroll bar on a desktop,
+its words and each language's reading direction, with no other import. On Flutter 3.50 or later a new project's
+`lib/main.dart` imports material_ui and builds a `MaterialApp`; replace it with this.
+
 `example/lib/main.dart` grows this into Shelf, the app in the pictures: three destinations, a book list that opens
 each book beside it on a wide window and on its own page on a phone, a form that checks itself and takes a date, a
-dialog answered, and settings with the six palettes. `example/lib/gallery.dart` (`flutter run -t lib/gallery.dart`)
-sets every part on its page, in each palette, by day and by night, with Harbor, a fuller banking app, and a Customize
-panel (palette, your own accent, density, backdrop, direction, text size).
+dialog answered, and settings with two palettes, Opal and one built from Shelf's green, each with its swatch.
+`example/lib/gallery.dart` (`flutter run -t lib/gallery.dart`) sets every part on its page, by day and by night, with a
+Customize panel (your own accent, density, backdrop, direction, text size).
 
 ## What's inside
 
@@ -52,41 +54,56 @@ panel (palette, your own accent, density, backdrop, direction, text size).
 |---|---|
 | Shell and navigation | `FrostedHost`, `FrostedAppShell`, `FrostedWordmark`, `FrostedScaffold`, `FrostedPage`, `FrostedAppBar`, `FrostedTabBar`, `FrostedNavigationBar`, `FrostedNavigationRail`, `FrostedNavigationDrawer`, `FrostedBreadcrumb`, `FrostedPagination`, `FrostedStepProgress`, `FrostedPageDots`, `FrostedMenuBar`, `FrostedCommand` |
 | Forms | `FrostedButton` (`.glass`, `.destructive`), `FrostedIconButton`, `FrostedButtonRow`, `FrostedButtonGroup`, `FrostedSplitButton`, `FrostedToggleGroup`, `FrostedLink`, `FrostedKbd`, `FrostedFormField`, `FrostedTextField`, `FrostedTextFormField`, `FrostedTextArea`, `FrostedPasswordField`, `FrostedSearchField`, `FrostedNumberField`, `FrostedAmountField`, `FrostedInputGroup`, `FrostedInputOtp`, `FrostedSelect`, `FrostedCombobox`, `FrostedMultiSelect`, `FrostedRadioGroup`, `FrostedCheckbox`, `FrostedSwitch`, `FrostedSegmentedButton`, `FrostedChip`, `FrostedFilterChipGroup`, `FrostedSlider`, `FrostedRangeSlider`, `FrostedRating`, `FrostedColorPicker`, `FrostedFileUpload`, `FrostedDateField`, `FrostedCalendar`, `FrostedDatePicker`, `FrostedDateRangePicker`, `FrostedTimePicker` |
-| Lists and data | `FrostedRowGroup`, `FrostedListSection`, `FrostedListTile`, `FrostedSettingsGroup`, `FrostedFormSection`, `FrostedSwitchRow`, `FrostedCheckRow`, `FrostedValueRow`, `FrostedFormRow`, `FrostedPickerRow`, `FrostedDescriptionList`, `FrostedKeyValue`, `FrostedSwipeActions`, `FrostedReorderableListView`, `FrostedTreeView`, `FrostedTable`, `FrostedDataTable`, `FrostedDisclosure`, `FrostedCarouselView`, `FrostedCard`, `FrostedAvatar`, `FrostedAvatarGroup`, `FrostedMonogram`, `FrostedMedia`, `FrostedAmount`, `FrostedMoney`, `FrostedTransactionRow`, `FrostedCreditCard` |
+| Lists and data | `FrostedRowGroup`, `FrostedListSection`, `FrostedListTile`, `FrostedSettingsGroup`, `FrostedFormSection`, `FrostedSwitchRow`, `FrostedCheckRow`, `FrostedValueRow`, `FrostedFormRow`, `FrostedPickerRow`, `FrostedDescriptionList`, `FrostedKeyValue`, `FrostedSwipeActions`, `FrostedReorderableListView`, `FrostedTreeView`, `FrostedTable`, `FrostedDataTable`, `FrostedDisclosure`, `FrostedCarouselView`, `FrostedCard`, `FrostedAvatar`, `FrostedAvatarGroup`, `FrostedMonogram`, `FrostedMedia`, `FrostedAmount`, `FrostedMoney` |
 | Overlays | `FrostedDialog`, `showFrostedDialog`, `showFrostedBottomSheet`, `FrostedActionSheet`, `showFrostedMenu`, `FrostedContextMenu`, `FrostedPopover`, `FrostedHoverCard`, `FrostedTooltip` |
 | Feedback | `FrostedToast`, `FrostedTag`, `FrostedBadge`, `FrostedBanner`, `FrostedEmptyState`, `FrostedErrorState`, `FrostedLoadingState`, `FrostedSkeleton`, `FrostedLinearProgressIndicator`, `FrostedCircularProgressIndicator`, `FrostedMeter`, `FrostedTimeline` |
 | Charts | `FrostedLineChart`, `FrostedAreaChart`, `FrostedBarChart`, `FrostedPieChart`, `FrostedSparkline` |
 
-## Palettes
+## Colour
 
-`FrostedThemeData.palettes` holds six, each designed by day and by night:
+Opal is the default: `FrostedThemeData.opal(brightness)`, an ink button under pastel washes of colour on a pale canvas
+by day and on deep glass by night, which `FrostedApp` and `FrostedHost` use when you give no theme.
 
-- **Opal** (`opal`, the default): an ink button under pastel washes of colour.
-- **Quartz** (`quartz`): a violet on cool greys.
-- **Garnet** (`garnet`): a crimson on white.
-- **Glacier** (`glacier`): a sea teal on blue-grey.
-- **Jade** (`jade`): a deep green, on navy by night.
-- **Copper** (`copper`): a burnt orange on warm stone.
+**Your own.** `FrostedThemeData.from(accent: color, brightness: brightness)` builds the whole palette from one colour:
+the act, its pressed and faint steps, the canvas's washes and the glass tints, moving what it derives until words read
+4.5:1 on every ground they stand on, whatever colour you give. Hand the two to the app:
 
-Each is a `RawNamedPalette`: an `id` to store, a `label` to show and `swatchesFor(brightness)`, the main button's
-colour and the canvas, which a picker draws beside each name (`FrostedRadio(suffix:)`, as the example's settings do).
-Hand the chosen palette to `FrostedHost(palette:)`; `FrostedThemeData.preset(id, brightness)` builds a stored id's
-theme again, and an id it doesn't know gives Opal. `FrostedThemeData.opal()` to `.copper()` build each by name. A
-spectrum of pastel hues (`FrostedThemeData.hues`) names an app's categories, and the danger, warning and success
-colours stay apart from every palette's main colour.
+```dart
+FrostedApp(
+  theme: FrostedThemeData.from(accent: const Color(0xFF00834A)),
+  darkTheme: FrostedThemeData.from(
+    accent: const Color(0xFF00834A),
+    brightness: Brightness.dark,
+  ),
+  home: const FrostedScaffold(
+    topBar: FrostedAppBar(title: 'Books'),
+    body: FrostedListTile(title: 'Stoner'),
+  ),
+)
+```
+
+**Checking it.** ui_core_test's contrast and tone checks hold a theme to the same bars in a widget test: run them over
+every page of your app in both appearances, as this package's own tests do for Opal and five accents of their own.
+
+**A palette picker.** A picker is a `FrostedRadioGroup<RawNamedPalette>` of
+`FrostedRadio(palette, palette.label, suffix: FrostedPaletteSwatch(palette))`, as the example's settings do: a
+`RawNamedPalette` holds an `id` to store, a `label` to show and the act and canvas to draw it by, and
+`FrostedPaletteSwatch` draws it as one split disc, the act over the canvas, ringed so it keeps its edge on every ground
+by day and by night. The [docs site](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted/) has
+five more palettes as code to copy: quartz, garnet, glacier, jade and copper. A spectrum of pastel hues
+(`FrostedThemeData.hues`) names an app's categories, and the danger, warning and success colours stay apart from every
+palette's act.
 
 ## Make it yours
 
-- **Light and dark.** `FrostedHost(brightness:)` left null follows the platform; `Brightness.light` or
-  `Brightness.dark` pins it. A change of palette or brightness eases across.
-- **Your own colours.** `FrostedThemeData.from(accent:, brightness:)` builds the whole palette from one colour,
-  moving what it derives until words read 4.5:1 on every ground they stand on. `FrostedHost(theme:, darkTheme:)`
-  takes such themes: a light theme given is the light theme whatever `palette` says, a dark theme left out is the
-  light theme's night, and `palette` still eases a change between palette themes. The shadows and the glass tints
-  come with the palette and `copyWith` doesn't take them, so glass never turns to paint; `opaqueMaterials: true` is
-  the solid form, for high contrast.
+- **Light and dark.** `FrostedApp(brightness:)` left null follows the platform; `Brightness.light` or
+  `Brightness.dark` pins it. A change of theme or brightness eases across.
+- **Your own colours.** `FrostedApp(theme:, darkTheme:)` (and `FrostedHost`'s) takes the themes the Colour section
+  builds; a dark theme left out is the light theme's night. The shadows and the glass tints come with the palette and
+  `copyWith` doesn't take them, so glass never turns to paint; `opaqueMaterials: true` is the solid form, for high
+  contrast.
 - **Density.** `FrostedDensity.standard`, `.comfortable` (one step tighter, as Flutter's `VisualDensity` names it)
-  and `.compact` (two steps). `FrostedHost(density:)` stands over both themes, so a stored palette and a density go
+  and `.compact` (two steps). `FrostedApp(density:)` stands over both themes, so a stored palette and a density go
   together; left null it is `FrostedDensity.adaptivePlatformDensity`: compact on macOS, Windows and Linux, standard on
   touch. Each step takes 4 off the height of a button, a chip, a segment and a toggle, and off list, settings, form and
   menu rows; a field keeps its line's height, and no target goes under 40.
@@ -97,6 +114,9 @@ colours stay apart from every palette's main colour.
   them. `theme.corner(step, own)` moves a corner of your own part as Frosted's move. The ink button (`FrostedButton`)
   keeps its pill: corners or a shape that square its ends fail a debug assert. A switch's bead, a slider's thumb, a
   radio and a calendar's day stay round.
+- **Icons.** Every part that shows an app's glyph takes a widget: an `Icon` of `FrostedGlyphs` or of any set, an
+  SVG, a painted mark. The part sizes and inks it through `IconTheme`, so `Icon(FrostedGlyphs.house)` with no size or
+  colour takes the part's.
 - **Typeface.** `FrostedTypeface.app(display:, text:)` sets a brand's own faces, or faces for a script the bundled
   ones lack.
 - **One part, or one subtree.** A value comes from the part's `style:`, then its component theme
@@ -108,27 +128,30 @@ colours stay apart from every palette's main colour.
   `FrostedMotion` are the constants for parts of your own.
 - **What stays.** The canvas's washes of light, the rim of light along each pane's top, the hues, the ink button's
   pill, a press read as the face dimming, the 40 px target floor and the motion.
-- **Pages.** `FrostedTheme` hands Frosted's page motion to an app on material_ui: a pushed page clears in as it
+- **Pages.** `FrostedApp` pushes its routes on `FrostedPageRoute`; push your own pages on it too. `FrostedTheme` hands
+  the same motion to an app on material_ui: a pushed page clears in as it
   settles 24 px toward the end, on every platform, and on iOS a drag from the leading edge still goes back. On
   Flutter's own `MaterialApp` (`package:flutter/material.dart`), give its theme
   `PageTransitionsTheme(builders: frostedPageTransitions)`. A `FrostedPage` moves so wherever it is pushed.
 
 ## Good to know
 
-- **Imports.** `package:frosted_ui/frosted_ui.dart` holds every part and re-exports Flutter's widgets and ui_core (the
-  `Raw*` parts, `RawNamedPalette`, `RawWidgetsLocalizations`), so a page needs no other import.
-  `package:material_ui/material_ui.dart` brings `MaterialApp`; import it rather than `package:flutter/material.dart`.
-  On a Flutter 3.50 template material_ui is already there, and `flutter pub add frosted_ui` is enough. `FrostedGlyphs`
+- **Imports.** `package:frosted_ui/frosted_ui.dart` holds every part and re-exports Flutter's widgets, ui_core (the
+  `Raw*` parts, `RawNamedPalette`, `RawWidgetsLocalizations`) and the text input types a field takes
+  (`TextInputAction`, `TextInputType`, `TextCapitalization`, `SmartDashesType`, `SmartQuotesType`), so a page needs no
+  other import. `FrostedGlyphs`
   are the icons Frosted draws, everyday ones among them (`book`, `settings`, `heart`, `star`, `edit`); for others
   add lucide_icons_flutter, the set they come from, import `package:lucide_icons_flutter/lucide_icons.dart` and name
   `LucideIcons.bookmark`.
-- **The host.** `FrostedHost`, in the app's `builder`, is the one mount: it picks the light or dark theme, holds the
-  toasts, eases a change of palette or brightness and caps the text scale at 200%. A `CupertinoApp` (from
-  cupertino_ui) or a bare `WidgetsApp` takes the same `builder:`. Call `await frostedLoadFonts()` after
+- **The app and the host.** `FrostedApp` (or `FrostedApp.router`) mounts `FrostedHost` over its navigator; an app
+  that keeps its `MaterialApp` (import `package:material_ui/material_ui.dart` rather than
+  `package:flutter/material.dart`), a `CupertinoApp` or a bare `WidgetsApp` mounts `FrostedHost` in its `builder:`.
+  The host picks the light or dark theme, holds the toasts, eases a change of theme or brightness and caps the text
+  scale at 200%. Call `await frostedLoadFonts()` after
   `WidgetsFlutterBinding.ensureInitialized()` and before `runApp` so the first frame is set in the bundled faces.
   `FrostedHost.navigatorOf(context)` reaches the navigator over the whole app.
-- **The shell.** `FrostedAppShell` puts its destinations in a floating glass tab bar at a phone's foot and in a
-  sidebar from 1024 wide; pass the current one in `selectedIndex` and change it in `onDestinationSelected`. Each
+- **The shell.** `FrostedAppShell` puts its destinations (`FrostedNavItem(Icon(FrostedGlyphs.house), 'Home')`, with a
+  `selectedIcon` for the chosen one) in a floating glass tab bar at a phone's foot and in a sidebar from 1024 wide; pass the current one in `selectedIndex` and change it in `onDestinationSelected`. Each
   destination keeps its own stack of pages: a pushed page keeps the sidebar beside it while the tab bar steps away
   (`hideBarOnPush`), back pops it, and choosing the current destination again pops to its first page. `header` is the
   sidebar's top, often a `FrostedWordmark('Shelf', logo:)` (the app's name as written, beside its logo); `footer` is
@@ -159,14 +182,20 @@ colours stay apart from every palette's main colour.
   was last built, so `reset()` brings the typed words back: to clear a form after a save, reset it, then clear the
   controllers.
 - **Dates and amounts.** `FrostedDateField` shows its day as "Nov 9, 2026" and opens Frosted's calendar;
-  `FrostedFormat.date(day, year: true)` writes the same. `FrostedFormat` writes US English dates and dollars: for
-  another currency or language, hand the parts that take words your own.
+  `RawWidgetsLocalizations.of(context).formatMediumDate(day)` writes the same, in the reader's language, and its
+  `formatDecimal`, `formatPercent` and `formatTimeOfDay` write numbers, shares and times. Frosted's money parts
+  (`FrostedAmount`, `FrostedMoney`, `FrostedAmountField`) print US dollars in Western digits: for another currency, hand the parts that
+  take words your own.
 - **Dialogs and toasts.** `FrostedDialog.show` raises a dialog over the whole app and completes with true when
   confirmed, false when declined and null when dismissed; a dialog of your own through `showFrostedDialog` pops its
   route with the answer. `FrostedToast.show(context, message, actionLabel:, onAction:)` offers an undo.
 - **Labels.** A control's `label` is drawn (a button's words, a row's title, a field's `labelText`); a control that
-  draws no words (an icon button, a switch alone, a slider) is named by its `semanticLabel`. A button takes an
-  `IconData` for its optional `icon`.
+  draws no words (an icon button, a switch alone, a slider) is named by its `semanticLabel`. A button takes a widget
+  for its optional `icon`.
+- **Words are Strings.** A button's label, a row's, a dialog's and a bar's title and a tab's name are Strings because
+  Frosted sets them itself: the ink button holds the width its heavier pressed weight needs so a press never reflows
+  the row, the bars, tabs and chips centre their words on the cap height, and each is what a screen reader says. What
+  goes beside the words has its own slot (`leading`, `trailing`, `action`, a radio's `suffix`).
 - **Keyboard and focus.** Every control takes a `focusNode` and `autofocus`; Tab moves on, Enter and Space act, the
   arrow keys move a slider and a rating, and a radio group or a one-at-a-time toggle group is one Tab stop whose
   arrows choose. While the keyboard holds a part its frost clears and its rim lights white, and by day it lifts a
@@ -176,19 +205,19 @@ colours stay apart from every palette's main colour.
   check, dot or tick stands 9.7:1 or more. An unchosen part at rest and an empty opening (an empty check, an unchosen
   radio, an off switch) stand 1.2:1 to 1.37:1 by day, under WCAG 1.4.11's 3:1: each shows by its lit rim and inner
   shade, and by its label.
-- **Glass on the web.** Three parts blur what is behind them, each in its own clip: the navigation bar, the frost
-  under the top bar and the pearl credit card. Tiles, sheets and menus are translucent without a blur, so a long page
+- **Glass on the web.** Two parts blur what is behind them, each in its own clip: the navigation bar and the
+  frost under the top bar. Tiles, sheets and menus are translucent without a blur, so a long page
   costs no blur, and the canvas's washes are painted once and cached.
 - **Text size and motion.** Pages lay out up to 200% text and controls grow taller rather than cut their words. Every
   change of state eases from where it is, and Reduce Motion makes each a cut; dialogs and sheets ride ui_core's
   springs, with no overshoot.
 - **Touch.** Targets are 40 px or more (ui_core's floor, WCAG 2.2's minimum); chips in a group reach into the room
   between them.
-- **Languages and right to left.** Under a right-to-left `Directionality` every part mirrors; figures, times, card
-  numbers, keycaps, the wordmark and charts' time axes stay left to right. Give the app `localizationsDelegates:
-  [RawWidgetsLocalizations.delegate, FrostedLocalizations.delegate, ...GlobalMaterialLocalizations.delegates]` and
-  `supportedLocales: RawWidgetsLocalizations.supportedLocales`: ui_core's words in 30 languages, Frosted's own (Send,
-  Swap, Pending, Frozen) in English, and Material's from material_ui, so no `flutter_localizations` is needed. To
+- **Languages and right to left.** Under a right-to-left `Directionality` every part mirrors; figures, times, keycaps, the wordmark and charts' time axes stay left to right. `FrostedApp` installs the words: give it
+  `supportedLocales: RawWidgetsLocalizations.supportedLocales` for ui_core's words in 30 languages, Frosted's own
+  (Send, Done, Try again, Notifications) in English, and the copy and paste menu's in each, so no
+  `flutter_localizations` is needed. Under a `MaterialApp`, give it `localizationsDelegates:
+  [RawWidgetsLocalizations.delegate, FrostedLocalizations.delegate, ...GlobalMaterialLocalizations.delegates]`. To
   translate Frosted's words, extend `FrostedLocalizationsEn` and register a delegate for your locale, as the gallery's
   Arabic one does. The bundled faces carry Latin; Arabic, Hebrew, Chinese, Japanese, Hindi and Thai fall back to the
   platform's fonts.
@@ -196,7 +225,7 @@ colours stay apart from every palette's main colour.
 ## Platforms and requirements
 
 Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. frosted_ui depends on ui_core
-^0.9.0 and re-exports it, so `RawWidgetsLocalizations`, `RawNamedPalette` and the `Raw*` parts come with the one
+^1.0.0 and re-exports it, so `RawWidgetsLocalizations`, `RawNamedPalette` and the `Raw*` parts come with the one
 import; it builds on material_ui, cupertino_ui and lucide_icons_flutter.
 
 ## Licence and notices

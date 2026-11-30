@@ -1443,25 +1443,6 @@ transforms:
     element:
       uris: *uris
       constructor: ''
-      inClass: 'FrostedMonthSwitch'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'semanticLabel'
-  - title: "Rename to 'semanticLabel'"
-    date: 2026-11-26
-    element:
-      uris: *uris
-      field: 'label'
-      inClass: 'FrostedMonthSwitch'
-    changes:
-      - kind: 'rename'
-        newName: 'semanticLabel'
-  - title: "Rename to 'semanticLabel'"
-    date: 2026-11-26
-    element:
-      uris: *uris
-      constructor: ''
       inClass: 'FrostedQuickActions'
     changes:
       - kind: 'renameParameter'
@@ -1473,63 +1454,6 @@ transforms:
       uris: *uris
       field: 'label'
       inClass: 'FrostedQuickActions'
-    changes:
-      - kind: 'rename'
-        newName: 'semanticLabel'
-  - title: "Rename to 'semanticLabel'"
-    date: 2026-11-26
-    element:
-      uris: *uris
-      constructor: ''
-      inClass: 'FrostedActionTiles'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'semanticLabel'
-  - title: "Rename to 'semanticLabel'"
-    date: 2026-11-26
-    element:
-      uris: *uris
-      field: 'label'
-      inClass: 'FrostedActionTiles'
-    changes:
-      - kind: 'rename'
-        newName: 'semanticLabel'
-  - title: "Rename to 'semanticLabel'"
-    date: 2026-11-26
-    element:
-      uris: *uris
-      constructor: ''
-      inClass: 'FrostedQuickAmounts'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'semanticLabel'
-  - title: "Rename to 'semanticLabel'"
-    date: 2026-11-26
-    element:
-      uris: *uris
-      field: 'label'
-      inClass: 'FrostedQuickAmounts'
-    changes:
-      - kind: 'rename'
-        newName: 'semanticLabel'
-  - title: "Rename to 'semanticLabel'"
-    date: 2026-11-26
-    element:
-      uris: *uris
-      constructor: ''
-      inClass: 'FrostedSwapButton'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'semanticLabel'
-  - title: "Rename to 'semanticLabel'"
-    date: 2026-11-26
-    element:
-      uris: *uris
-      field: 'label'
-      inClass: 'FrostedSwapButton'
     changes:
       - kind: 'rename'
         newName: 'semanticLabel'
@@ -1996,25 +1920,6 @@ transforms:
     element:
       uris: *uris
       constructor: ''
-      inClass: 'FrostedInsight'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'semanticLabel'
-  - title: "Rename to 'semanticLabel'"
-    date: 2026-11-26
-    element:
-      uris: *uris
-      field: 'label'
-      inClass: 'FrostedInsight'
-    changes:
-      - kind: 'rename'
-        newName: 'semanticLabel'
-  - title: "Rename to 'semanticLabel'"
-    date: 2026-11-26
-    element:
-      uris: *uris
-      constructor: ''
       inClass: 'FrostedNavigationRail'
     changes:
       - kind: 'renameParameter'
@@ -2040,63 +1945,3 @@ transforms:
       - kind: 'renameParameter'
         oldName: 'label'
         newName: 'semanticLabel'
-  - title: "Import 'package:frosted_ui/frosted_host.dart'"
-    date: 2026-11-26
-    element:
-      uris: ['frosted_ui.dart']
-      class: 'FrostedNavigationBar'
-    changes:
-      - kind: 'replacedBy'
-        newElement:
-          uris: ['package:frosted_ui/frosted_host.dart']
-          class: 'FrostedNavigationBar'
-  - title: "Import 'package:frosted_ui/frosted_host.dart'"
-    date: 2026-11-26
-    element:
-      uris: ['frosted_ui.dart']
-      class: 'FrostedNavItem'
-    changes:
-      - kind: 'replacedBy'
-        newElement:
-          uris: ['package:frosted_ui/frosted_host.dart']
-          class: 'FrostedNavItem'
-  - title: "Import 'package:frosted_ui/frosted_host.dart'"
-    date: 2026-11-26
-    element:
-      uris: ['frosted_ui.dart']
-      class: 'FrostedNavAction'
-    changes:
-      - kind: 'replacedBy'
-        newElement:
-          uris: ['package:frosted_ui/frosted_host.dart']
-          class: 'FrostedNavAction'
-  - title: "Import 'package:frosted_ui/frosted_host.dart'"
-    date: 2026-11-26
-    element:
-      uris: ['frosted_ui.dart']
-      class: 'FrostedNavigationRail'
-    changes:
-      - kind: 'replacedBy'
-        newElement:
-          uris: ['package:frosted_ui/frosted_host.dart']
-          class: 'FrostedNavigationRail'
-  - title: "Import 'package:frosted_ui/frosted_host.dart'"
-    date: 2026-11-26
-    element:
-      uris: ['frosted_ui.dart']
-      class: 'FrostedNavigationDrawer'
-    changes:
-      - kind: 'replacedBy'
-        newElement:
-          uris: ['package:frosted_ui/frosted_host.dart']
-          class: 'FrostedNavigationDrawer'
-  - title: "Import 'package:frosted_ui/frosted_host.dart'"
-    date: 2026-11-26
-    element:
-      uris: ['frosted_ui.dart']
-      class: 'FrostedSidebarAction'
-    changes:
-      - kind: 'replacedBy'
-        newElement:
-          uris: ['package:frosted_ui/frosted_host.dart']
-          class: 'FrostedSidebarAction'

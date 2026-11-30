@@ -5,11 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/face.dart';
-import '../../internal/key_focus.dart';
-import '../../internal/styled.dart';
+import '../../parts/dim.dart';
+import '../../parts/face.dart';
+import '../../parts/key_focus.dart';
+import '../../parts/styled.dart';
 import '../../theme.dart';
-import '../../internal/dim.dart';
 
 /// A slider: a value along a glass tube 6 tall (the prism bar's track in its
 /// hairline), filled to the value in accent ink, under a

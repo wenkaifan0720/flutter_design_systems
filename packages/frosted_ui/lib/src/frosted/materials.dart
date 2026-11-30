@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/face.dart';
+import 'parts/face.dart';
 import 'theme.dart';
 
 /// What a Frosted surface is made of. Every surface but [paint] is glass: what

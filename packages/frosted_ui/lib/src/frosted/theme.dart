@@ -10,21 +10,16 @@ import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:ui_core/host.dart';
 
+import 'baked_tokens.dart';
 import 'component_themes.dart';
 import 'components/page_motion.dart';
 import 'fonts.dart';
 
-import 'internal/eased_ink.dart';
-import 'internal/platform_words.dart';
-import 'internal/rest_ring.dart';
-import 'internal/themes/atrium.g.dart';
-import 'internal/themes/frost.g.dart';
-import 'internal/themes/instrument.g.dart';
-import 'internal/themes/platinum.g.dart';
-import 'internal/themes/tokens.dart';
-import 'internal/themes/wayfinding.g.dart';
 import 'knobs.dart';
 import 'materials.dart';
+import 'parts/eased_ink.dart';
+import 'parts/platform_words.dart';
+import 'parts/rest_ring.dart';
 
 export 'package:ui_core/ui_core.dart' show RawNamedPalette;
 
@@ -44,14 +39,10 @@ export 'knobs.dart';
 /// Pages never write raw numbers, hex colours or TextStyles; everything
 /// routes through this file's names.
 ///
-/// The theme instances come from [FrostedThemeData.preset], one for each of
-/// [FrostedThemeData.palettes] by day and by night: `opal`, the look's own
-/// (its values written in `_Source` at the end of this file, its night
-/// in `_Night`), and five baked themes (light and dark both designed, in
-/// `internal/themes/`) dressed in the same roles through
-/// `FrostedThemeData._fromTokens`: `quartz` (platinum), `garnet` (atrium),
-/// `glacier` (frost), `jade` (wayfinding) and `copper` (instrument).
-/// [FrostedThemeData.from] dresses the same roles from any colour.
+/// The look's own theme is `opal` ([FrostedThemeData.opal]), by day and by
+/// night (its values written in `_Source` at the end of this file, its night
+/// in `_Night`); [FrostedThemeData.from] dresses the same roles from any
+/// colour, on the platinum tokens in `internal/themes/`.
 
 /// The spacing scale: the 4 point grid and the half steps Frosted pads its
 /// rows, chips and tiles in (6, 10, 14).
@@ -385,28 +376,6 @@ abstract final class FrostedInsets {
     FrostedSpacing.s32,
     FrostedSpacing.s40,
   );
-}
-
-/// A fixed spacer of one [FrostedSpacing] step, as wide as it is tall.
-///
-/// ```dart
-/// Column(children: [title, const FrostedGap(FrostedSpacing.s12), body])
-/// ```
-class FrostedGap extends StatelessWidget {
-  /// A spacer [size] across and [size] tall.
-  const FrostedGap(this.size, {super.key});
-
-  /// Its width and its height.
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(width: size, height: size);
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(DoubleProperty('size', size));
-  }
 }
 
 /// Responsive layout invariants shared by Frosted apps.
@@ -1810,7 +1779,7 @@ BoxShadow _css(double y, double blur, double spread, Color color) => BoxShadow(
 
 /// Theme-dependent tokens: colour roles, the glass, the inks, the spectrum,
 /// the washes of light, the shadows, the resolved type scale and the corner
-/// language. Built by [FrostedThemeData.preset] with every role materialised:
+/// language. Built by [FrostedThemeData]'s constructors with every role materialised:
 /// components read values, they never derive them. A plain value:
 /// [FrostedTheme] carries it down the tree.
 ///
@@ -2908,16 +2877,14 @@ class FrostedThemeData with Diagnosticable {
     );
   }
 
-  /// The theme of [palette] (one of [palettes]; null is the default, opal)
-  /// in [brightness], with any knob set: what `FrostedThemeData()` gives, as
-  /// Material's `ThemeData()` does.
+  /// Opal, the look's own theme, in [brightness], with any knob set: what
+  /// `FrostedThemeData()` gives, as Material's `ThemeData()` does.
   ///
   /// ```dart
   /// FrostedTheme(data: FrostedThemeData(density: FrostedDensity.compact), child: app)
   /// ```
   factory FrostedThemeData({
     Brightness brightness = Brightness.light,
-    RawNamedPalette? palette,
     FrostedDensity? density,
     FrostedTypeface? typeface,
     FrostedComponentThemes? components,
@@ -2925,7 +2892,7 @@ class FrostedThemeData with Diagnosticable {
     bool? opaqueMaterials,
     List<String>? fontFamilyFallback,
     RawShapeScheme? shapeScheme,
-  }) => preset((palette ?? palettes.first).id, brightness).copyWith(
+  }) => _preset('opal', brightness).copyWith(
     density: density,
     typeface: typeface,
     components: components,
@@ -2938,28 +2905,7 @@ class FrostedThemeData with Diagnosticable {
   /// Opal, the default: the look as it was drawn, a pale canvas under
   /// three washes of light, glass tiles and one ink act.
   factory FrostedThemeData.opal([Brightness brightness = Brightness.light]) =>
-      preset('opal', brightness);
-
-  /// Quartz: cool greys and a violet act.
-  factory FrostedThemeData.quartz([Brightness brightness = Brightness.light]) =>
-      preset('quartz', brightness);
-
-  /// Garnet: warm whites and a crimson act.
-  factory FrostedThemeData.garnet([Brightness brightness = Brightness.light]) =>
-      preset('garnet', brightness);
-
-  /// Glacier: cold glass and a teal act.
-  factory FrostedThemeData.glacier([
-    Brightness brightness = Brightness.light,
-  ]) => preset('glacier', brightness);
-
-  /// Jade: soft whites and a green act.
-  factory FrostedThemeData.jade([Brightness brightness = Brightness.light]) =>
-      preset('jade', brightness);
-
-  /// Copper: warm greys and an orange act.
-  factory FrostedThemeData.copper([Brightness brightness = Brightness.light]) =>
-      preset('copper', brightness);
+      _preset('opal', brightness);
 
   /// A theme dressed from a few colours, as Material's `ColorScheme.fromSeed`
   /// is: [accent] wears the act (every button, chip and toggle that is on),
@@ -3063,8 +3009,8 @@ class FrostedThemeData with Diagnosticable {
     // Colour only: Opal's type (the look's own scale and tracking; the base
     // set's tracking widened every label), in the dressed inks.
     return dressed.copyWith(
-      textTheme: preset(
-        palettes.first.id,
+      textTheme: _preset(
+        'opal',
         brightness,
       ).textTheme._inkedAs(dressed.textTheme),
       fontFamilyFallback: fontFamilyFallback,
@@ -3072,12 +3018,12 @@ class FrostedThemeData with Diagnosticable {
   }
 
   /// This theme's dark appearance, wearing this theme's knobs: itself when
-  /// it is dark, else its palette's dark one (opal's for a theme that is
-  /// none of [palettes]). What a media ground (a full-bleed photograph or video)
+  /// it is dark, else its own theme's dark one (opal's for a theme
+  /// [FrostedThemeData.from] made). What a media ground (a full-bleed photograph or video)
   /// draws its chrome in when [FrostedTheme] names no dark theme.
   FrostedThemeData get darkTwin {
     if (isDark) return this;
-    return _twins[this] ??= preset(id, Brightness.dark).copyWith(
+    return _twins[this] ??= _preset(id, Brightness.dark).copyWith(
       density: _density,
       typeface: typeface,
       components: components,
@@ -3091,133 +3037,17 @@ class FrostedThemeData with Diagnosticable {
     'frosted dark',
   );
 
-  /// Frosted's six palettes, for an app's palette picker, the first the
-  /// default: each one's act and canvas as its swatches, by day and by
-  /// night, and the [RawNamedPalette.id] an app stores and hands back to
-  /// [preset], [FrostedThemeData.new] or `FrostedHost.palette`. Opal acts
-  /// in the ink under its pastel washes, Quartz in a violet on cool greys,
-  /// Garnet in a crimson on white, Glacier in a sea teal on blue-grey, Jade
-  /// in a deep green (on navy at night) and Copper in a burnt orange on warm
-  /// stone. Any other colour is [FrostedThemeData.from]'s.
-  ///
-  /// ```dart
-  /// FrostedHost(
-  ///   palette: FrostedThemeData.palettes.firstWhere((p) => p.id == saved),
-  ///   child: child,
-  /// )
-  /// ```
-  static const List<RawNamedPalette> palettes = <RawNamedPalette>[
-    RawNamedPalette(
-      id: 'opal',
-      label: 'Opal',
-      swatches: [Color(0xFF15151D), Color(0xFFF3F3F7)],
-      darkSwatches: [Color(0xFFF3F2FA), Color(0xFF0E0D15)],
-    ),
-    RawNamedPalette(
-      id: 'quartz',
-      label: 'Quartz',
-      swatches: [Color(0xFF5B50E6), Color(0xFFF4F4F6)],
-      darkSwatches: [Color(0xFF8B82F5), Color(0xFF0C0C0E)],
-    ),
-    RawNamedPalette(
-      id: 'garnet',
-      label: 'Garnet',
-      swatches: [Color(0xFFC42648), Color(0xFFFFFFFF)],
-      darkSwatches: [Color(0xFFFF8FA3), Color(0xFF1C1B1A)],
-    ),
-    RawNamedPalette(
-      id: 'glacier',
-      label: 'Glacier',
-      swatches: [Color(0xFF0B7D8C), Color(0xFFF3F7F9)],
-      darkSwatches: [Color(0xFF3FB6C6), Color(0xFF0F1A1F)],
-    ),
-    RawNamedPalette(
-      id: 'jade',
-      label: 'Jade',
-      swatches: [Color(0xFF00834A), Color(0xFFF2F4F6)],
-      darkSwatches: [Color(0xFF4D9A68), Color(0xFF101B2B)],
-    ),
-    RawNamedPalette(
-      id: 'copper',
-      label: 'Copper',
-      swatches: [Color(0xFFC7470A), Color(0xFFECEBE8)],
-      darkSwatches: [Color(0xFFFF7A33), Color(0xFF201F1D)],
-    ),
-  ];
-
-  /// The theme of the palette [id] (one of [palettes]' ids) in
-  /// [brightness], one instance for each id and appearance. An id this
-  /// version doesn't offer (one an app stored before its palette was
-  /// retired) gives the default, opal, so a stored choice never stops an
-  /// app.
-  ///
-  /// ```dart
-  /// FrostedThemeData.preset(FrostedThemeData.palettes[2].id, Brightness.dark)
-  /// ```
-  static FrostedThemeData preset(String id, Brightness brightness) {
+  // The theme [id] names in [brightness], one instance for each; opal's for
+  // an id it doesn't know.
+  static FrostedThemeData _preset(String id, Brightness brightness) {
     final dark = brightness == Brightness.dark;
     return switch (id) {
-      'quartz' => dark ? _quartzDark : _quartzLight,
-      'garnet' => dark ? _garnetDark : _garnetLight,
-      'glacier' => dark ? _glacierDark : _glacierLight,
-      'jade' => dark ? _jadeDark : _jadeLight,
-      'copper' => dark ? _copperDark : _copperLight,
       _ => dark ? _frostedDark : _frostedLight,
     };
   }
 
   static final FrostedThemeData _frostedLight = _opal(Brightness.light);
   static final FrostedThemeData _frostedDark = _opal(Brightness.dark);
-  static final FrostedThemeData _quartzLight = FrostedThemeData._fromTokens(
-    'quartz',
-    platinumTokens,
-    Brightness.light,
-  );
-  static final FrostedThemeData _quartzDark = FrostedThemeData._fromTokens(
-    'quartz',
-    platinumTokens,
-    Brightness.dark,
-  );
-  static final FrostedThemeData _garnetLight = FrostedThemeData._fromTokens(
-    'garnet',
-    atriumTokens,
-    Brightness.light,
-  );
-  static final FrostedThemeData _garnetDark = FrostedThemeData._fromTokens(
-    'garnet',
-    atriumTokens,
-    Brightness.dark,
-  );
-  static final FrostedThemeData _glacierLight = FrostedThemeData._fromTokens(
-    'glacier',
-    frostTokens,
-    Brightness.light,
-  );
-  static final FrostedThemeData _glacierDark = FrostedThemeData._fromTokens(
-    'glacier',
-    frostTokens,
-    Brightness.dark,
-  );
-  static final FrostedThemeData _jadeLight = FrostedThemeData._fromTokens(
-    'jade',
-    wayfindingTokens,
-    Brightness.light,
-  );
-  static final FrostedThemeData _jadeDark = FrostedThemeData._fromTokens(
-    'jade',
-    wayfindingTokens,
-    Brightness.dark,
-  );
-  static final FrostedThemeData _copperLight = FrostedThemeData._fromTokens(
-    'copper',
-    instrumentTokens,
-    Brightness.light,
-  );
-  static final FrostedThemeData _copperDark = FrostedThemeData._fromTokens(
-    'copper',
-    instrumentTokens,
-    Brightness.dark,
-  );
 
   /// The bundled display face every title and figure is set in: Bricolage
   /// Grotesque, one variable file whose weight and optical-size axes every
@@ -3675,7 +3505,8 @@ class FrostedThemeData with Diagnosticable {
     );
   }
 
-  /// Which palette this theme is (one of [palettes]' ids).
+  /// The theme's name: `opal` for the look's own, what
+  /// [FrostedThemeData.from] was given for an app's.
   final String id;
 
   /// Which appearance this theme is.
@@ -5868,8 +5699,8 @@ class FrostedTheme extends StatelessWidget {
   /// there is none.
   static FrostedThemeData of(BuildContext context) =>
       maybeOf(context) ??
-      FrostedThemeData.preset(
-        FrostedThemeData.palettes.first.id,
+      FrostedThemeData._preset(
+        'opal',
         MediaQuery.maybePlatformBrightnessOf(context) ?? Brightness.light,
       );
 

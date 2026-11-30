@@ -27,7 +27,7 @@ Future<void> _pump(
             title: 'New book',
             actions: [
               FrostedIconButton(
-                FrostedGlyphs.more,
+                const Icon(FrostedGlyphs.more),
                 semanticLabel: 'More',
                 onPressed: () {},
               ),

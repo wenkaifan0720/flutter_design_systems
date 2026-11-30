@@ -36,11 +36,8 @@ Future<void> _pump(WidgetTester tester) async {
           FrostedHost(brightness: Brightness.light, child: app!),
       home: FrostedAppShell(
         destinations: const [
-          RawNavigationDestination(label: 'Books', icon: FrostedGlyphs.house),
-          RawNavigationDestination(
-            label: 'Settings',
-            icon: FrostedGlyphs.person,
-          ),
+          FrostedNavItem(Icon(FrostedGlyphs.house), 'Books'),
+          FrostedNavItem(Icon(FrostedGlyphs.person), 'Settings'),
         ],
         branches: [
           (context) => const _Books(),

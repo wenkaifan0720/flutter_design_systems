@@ -83,7 +83,7 @@ void main() {
           trailing: const FrostedTag('Due Friday'),
           onPressed: () {},
           action: FrostedIconButton(
-            FrostedGlyphs.more,
+            const Icon(FrostedGlyphs.more),
             semanticLabel: 'More',
             onPressed: () {},
           ),

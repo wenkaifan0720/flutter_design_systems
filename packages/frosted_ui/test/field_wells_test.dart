@@ -4,8 +4,11 @@
 // well glass, as the text field's box is.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:frosted_ui/src/frosted/internal/face.dart';
+import 'package:frosted_ui/src/frosted/parts/face.dart';
 
 Iterable<FrostedMaterial> _faces(WidgetTester tester, Type part) => tester
     .widgetList<FrostedFace>(
@@ -18,10 +21,7 @@ Iterable<FrostedMaterial> _faces(WidgetTester tester, Type part) => tester
 
 void main() {
   for (final brightness in Brightness.values) {
-    final t = FrostedThemeData.preset(
-      FrostedThemeData.palettes.first.id,
-      brightness,
-    );
+    final t = testTheme(testPalettes.first.id, brightness);
 
     testWidgets('by ${brightness.name} the one-time code stands in wells, as '
         'the text field does', (tester) async {

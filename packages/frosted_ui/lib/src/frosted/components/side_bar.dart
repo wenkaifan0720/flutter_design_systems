@@ -1,25 +1,23 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/host.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/css_shadow.dart';
-import '../internal/face.dart';
-import 'wordmark/wordmark.dart';
+import '../parts/chosen_plate.dart';
+import '../parts/css_shadow.dart';
+import '../parts/dim.dart';
+import '../parts/face.dart';
 import '../theme.dart';
 import 'account.dart';
 import 'avatar/avatar.dart';
 import 'nav_bar.dart';
 import 'pressable/pressable.dart';
-import '../internal/chosen_plate.dart';
-import '../internal/dim.dart';
+import 'wordmark/wordmark.dart';
 
 /// The desktop sidebar from 1024 wide: a column 240 wide down the window's left
 /// edge in a translucent white over the light, a hairline at its right edge, 28
 /// above its parts, 20 at their start, 16 at their end and 24 under them, 24
 /// between: the app's wordmark ([brand], its mark on the ink), the main act as
-/// the ink button (the tab the phone draws as the pill, or the shell's
-/// [action]), the tabs as links in pills (the selected one on the brighter
+/// the ink button (the tab the phone draws as the pill), the tabs as links in pills (the selected one on the brighter
 /// glass, its glyph and word in the ink), and at the foot the account: the
 /// avatar, the name and its quiet line, on the lit pill while its profile is
 /// shown. On a page that lights none ([noneCurrent]: the notifications) no
@@ -41,7 +39,6 @@ class FrostedNavigationDrawer extends StatelessWidget {
     this.onDestinationSelected,
     this.header,
     this.footer,
-    this.action,
     this.brand,
     this.profileCurrent = false,
     this.noneCurrent = false,
@@ -65,9 +62,6 @@ class FrostedNavigationDrawer extends StatelessWidget {
   /// What stands at the foot in place of the account.
   final Widget? footer;
 
-  /// The shell's act, drawn as the ink button under the wordmark.
-  final ShellAction? action;
-
   /// The app's wordmark.
   final String? brand;
 
@@ -84,11 +78,7 @@ class FrostedNavigationDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.frostedTheme;
     final account = FrostedAccountScope.maybeOf(context);
-    final act = action;
-    final actTab = FrostedNavigationBar.actTab(
-      items.length,
-      action: act != null,
-    );
+    final actTab = FrostedNavigationBar.actTab(items.length, action: false);
     final name = brand;
     final select = onDestinationSelected;
     // The sidebar is a bar of glass the page's backdrop runs on under,
@@ -141,13 +131,6 @@ class FrostedNavigationDrawer extends StatelessWidget {
                       !profileCurrent &&
                       !noneCurrent,
                   onPressed: select == null ? null : () => select(actTab),
-                )
-              else if (act != null)
-                FrostedSidebarAction(
-                  key: act.key,
-                  icon: act.icon,
-                  label: act.label ?? '',
-                  onPressed: () => act.onPressed(context),
                 ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -189,9 +172,6 @@ class FrostedNavigationDrawer extends StatelessWidget {
           onDestinationSelected,
         ),
       )
-      ..add(
-        DiagnosticsProperty<ShellAction>('action', action, defaultValue: null),
-      )
       ..add(StringProperty('brand', brand, defaultValue: null))
       ..add(
         FlagProperty(
@@ -212,7 +192,7 @@ class FrostedNavigationDrawer extends StatelessWidget {
 /// (Move money).
 ///
 /// ```dart
-/// FrostedSidebarAction(icon: FrostedGlyphs.arrowRightLeft, label: 'Move money', onPressed: openMove)
+/// FrostedSidebarAction(icon: Icon(FrostedGlyphs.arrowRightLeft), label: 'Move money', onPressed: openMove)
 /// ```
 class FrostedSidebarAction extends StatelessWidget {
   /// Creates a [FrostedSidebarAction].
@@ -227,7 +207,7 @@ class FrostedSidebarAction extends StatelessWidget {
   });
 
   /// The act's glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// The act's words.
   final String label;
@@ -280,10 +260,12 @@ class FrostedSidebarAction extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: FrostedChromeMetrics.sideActGap,
             children: [
-              Icon(
-                icon,
-                size: FrostedChromeMetrics.sideActGlyph,
-                color: t.colorScheme.onButton,
+              IconTheme.merge(
+                data: IconThemeData(
+                  size: FrostedChromeMetrics.sideActGlyph,
+                  color: t.colorScheme.onButton,
+                ),
+                child: icon,
               ),
               Flexible(
                 child: Text(
@@ -304,7 +286,7 @@ class FrostedSidebarAction extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(StringProperty('label', label))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
@@ -346,10 +328,12 @@ class _Link extends StatelessWidget {
       builder: (context, shown) => Row(
         spacing: FrostedChromeMetrics.navLinkGap,
         children: [
-          Icon(
-            selected ? (item.selectedIcon ?? item.icon) : item.icon,
-            size: FrostedChromeMetrics.navGlyph,
-            color: shown.$1,
+          IconTheme.merge(
+            data: IconThemeData(
+              size: FrostedChromeMetrics.navGlyph,
+              color: shown.$1,
+            ),
+            child: selected ? (item.selectedIcon ?? item.icon) : item.icon,
           ),
           Expanded(
             child: Text(

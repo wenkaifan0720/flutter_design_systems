@@ -12,8 +12,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:frosted_ui/src/frosted/internal/face.dart';
+import 'package:frosted_ui/src/frosted/parts/face.dart';
 
 void _none() {}
 
@@ -56,13 +59,6 @@ final _parts = <String, Widget Function()>{
     max: 100,
     semanticLabel: 'Alert at',
     onChanged: _drop,
-  ),
-  'card': () => const FrostedCreditCard(
-    balance: 1326.44,
-    limit: 4000,
-    mask: '4821',
-    brand: 'Harbor',
-    onPressed: _none,
   ),
   'menu row': () => const FrostedMenu<String>(
     items: [
@@ -238,9 +234,9 @@ void main() {
   }
 
   test('the day lift is close and faint in every palette', () {
-    for (final palette in FrostedThemeData.palettes) {
+    for (final palette in testPalettes) {
       for (final mode in Brightness.values) {
-        final t = FrostedThemeData(palette: palette, brightness: mode);
+        final t = testTheme(palette.id, mode);
         final lift = frostedLift(t, 1);
         if (mode == Brightness.dark) {
           expect(lift, isEmpty, reason: '${palette.id} by night');

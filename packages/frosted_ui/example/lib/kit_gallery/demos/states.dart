@@ -30,11 +30,11 @@ Widget kitStatesDemo(Brightness brightness) => kitScreen(
             ),
             FrostedButton.glass(
               kitSay('Copy card number'),
-              icon: LucideIcons.copy,
+              icon: Icon(LucideIcons.copy),
               onPressed: () => FrostedToast.show(
                 context,
                 kitSay('Card number copied'),
-                icon: LucideIcons.copy,
+                icon: Icon(LucideIcons.copy),
               ),
             ),
           ]),
@@ -66,10 +66,12 @@ Widget kitSpecimenToastMoved() => FrostedSnackBar(
 );
 
 Widget kitSpecimenToastCopied() =>
-    FrostedSnackBar(kitSay('Card number copied'), icon: LucideIcons.copy);
+    FrostedSnackBar(kitSay('Card number copied'), icon: Icon(LucideIcons.copy));
 
-Widget kitSpecimenToastSent() =>
-    FrostedSnackBar(kitSay('Request sent to Jonah'), icon: FrostedGlyphs.send);
+Widget kitSpecimenToastSent() => FrostedSnackBar(
+  kitSay('Request sent to Jonah'),
+  icon: Icon(FrostedGlyphs.send),
+);
 
 Widget kitSpecimenLoadingState() =>
     FrostedLoadingState(message: kitSay('Loading your accounts'));
@@ -88,7 +90,7 @@ Widget kitSpecimenEmptyState() => FrostedEmptyState(
     'Nothing in October matches the Money in filter. Clear filters to search every transaction.',
   ),
   actionLabel: kitSay('Clear filters'),
-  actionIcon: LucideIcons.x,
+  actionIcon: Icon(LucideIcons.x),
   onAction: () {},
 );
 

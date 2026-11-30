@@ -6,16 +6,16 @@ import 'package:ui_core/ui_core.dart';
 import '../../chrome_metrics.dart';
 import '../../editing.dart';
 import '../../glyphs.dart';
-import '../../internal/bare_field.dart';
-import '../../internal/face.dart';
-import '../../internal/field_owner.dart';
-import '../../internal/hit_slop.dart';
-import '../../internal/well.dart';
 import '../../localizations.dart';
+import '../../parts/bare_field.dart';
+import '../../parts/face.dart';
+import '../../parts/field_owner.dart';
+import '../../parts/hit_slop.dart';
+import '../../parts/well.dart';
 import '../../theme.dart';
+import '../actions/actions.dart' show FrostedButtonGroup;
 import '../forms/forms.dart';
 import '../icon-button/round_button.dart';
-import '../actions/actions.dart' show FrostedButtonGroup;
 import '../choices/choices.dart'
     show FrostedChoices, FrostedRadioGroup, FrostedRating;
 import '../color_picker/color_picker.dart' show FrostedColorPicker;
@@ -25,9 +25,9 @@ import '../controls/controls.dart'
         FrostedIconPicker,
         FrostedSegmentedButton,
         FrostedSwitch;
+import '../../parts/dim.dart';
 import '../slider/slider.dart' show FrostedSlider;
 import '../toggle/toggle.dart' show FrostedToggleGroup;
-import '../../internal/dim.dart';
 
 // ---------------------------------------------------------------------------
 // Password field
@@ -120,7 +120,7 @@ class FrostedPasswordField extends StatelessWidget {
           newPassword ? AutofillHints.newPassword : AutofillHints.password,
         ],
         trailing: FrostedIconButton(
-          password.obscured ? FrostedGlyphs.show : FrostedGlyphs.hide,
+          Icon(password.obscured ? FrostedGlyphs.show : FrostedGlyphs.hide),
           semanticLabel: password.toggleLabel,
           size: FrostedIconButtonSize.small,
           onPressed: enabled ? password.toggle : null,

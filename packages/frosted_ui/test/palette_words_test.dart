@@ -40,15 +40,6 @@ void main() {
     });
   }
 
-  for (final palette in [for (final p in FrostedThemeData.palettes) p.id]) {
-    for (final brightness in Brightness.values) {
-      testWidgets('a pane\'s share, note and due days read in $palette '
-          '(${brightness.name})', (t) async {
-        await reads(t, 'card', palette, brightness);
-      });
-    }
-  }
-
   for (final palette in ['opal', 'quartz']) {
     testWidgets('a switch row that cannot be used is off in $palette', (
       t,

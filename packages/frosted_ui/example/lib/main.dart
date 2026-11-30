@@ -1,12 +1,10 @@
-// Shelf: a small reading list on Frosted, the whole app in one file. The host
+// Shelf: a small reading list on Frosted, the whole app in one file. The app
 // over the navigator (light, dark or the platform's, the palette, and the
 // toasts), the shell with three places, a list with a pushed detail, a form
 // with validation and a date, a dialog popped with its answer, and settings
-// with the six palettes. Copy it, rename it, and grow it.
-import 'dart:math' as math;
+// with two palettes, Frosted's own and one of Shelf's. Copy it, rename it,
+// and grow it.
 
-import 'package:flutter/foundation.dart' show listEquals;
-import 'package:material_ui/material_ui.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -111,8 +109,9 @@ class Library extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The palette, one of [FrostedThemeData.palettes].
-  RawNamedPalette palette = FrostedThemeData.palettes.first;
+  /// The palette, one of [shelfPalettes]; an app would store its id and find
+  /// it again in the list.
+  RawNamedPalette palette = shelfPalettes.first;
 
   /// Light or dark; null follows the platform.
   Brightness? brightness;
@@ -142,6 +141,49 @@ class Library extends ChangeNotifier {
 /// How wide a page's column grows on a wide window.
 const double _measure = 760;
 
+// The palettes
+
+/// Shelf's accents by palette id: none for Frosted's own (opal), jade's green
+/// for Shelf's own.
+const Map<String, Color> _accents = {'jade': Color(0xFF00834A)};
+
+/// [palette]'s theme in [brightness]: Frosted's own, or one built from
+/// Shelf's accent.
+FrostedThemeData shelfTheme(RawNamedPalette palette, Brightness brightness) {
+  final accent = _accents[palette.id];
+  return accent == null
+      ? FrostedThemeData.opal(brightness)
+      : FrostedThemeData.from(
+          accent: accent,
+          brightness: brightness,
+          id: palette.id,
+        );
+}
+
+RawNamedPalette _named(String id, String label) {
+  final bare = RawNamedPalette(
+    id: id,
+    label: label,
+    swatches: const [],
+    darkSwatches: const [],
+  );
+  final day = shelfTheme(bare, Brightness.light);
+  final night = shelfTheme(bare, Brightness.dark);
+  return RawNamedPalette(
+    id: id,
+    label: label,
+    // The act, then the canvas it stands on: what the swatch draws.
+    swatches: [day.colorScheme.accent, day.colorScheme.background],
+    darkSwatches: [night.colorScheme.accent, night.colorScheme.background],
+  );
+}
+
+/// The palettes the settings offer, Frosted's own first.
+final List<RawNamedPalette> shelfPalettes = [
+  _named('opal', 'Opal'),
+  _named('jade', 'Jade'),
+];
+
 // The app
 
 class ShelfApp extends StatelessWidget {
@@ -152,24 +194,17 @@ class ShelfApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: library,
-    builder: (context, _) => MaterialApp(
+    // The one mount: the theme by day and by night (easing between them and
+    // between palettes), the toasts, Frosted's push for every page, and
+    // every part's words (the shared labels in 30 languages and Frosted's
+    // own).
+    builder: (context, _) => FrostedApp(
       title: 'Shelf',
       debugShowCheckedModeBanner: false,
-      // The parts' own words in 30 languages, and Material's: material_ui
-      // brings Flutter's translations, so no flutter_localizations.
-      localizationsDelegates: const [
-        RawWidgetsLocalizations.delegate,
-        FrostedLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
       supportedLocales: RawWidgetsLocalizations.supportedLocales,
-      // The one mount: the palette by day and by night (easing between
-      // them), Frosted's page motion, and the toasts.
-      builder: (context, child) => FrostedHost(
-        palette: library.palette,
-        brightness: library.brightness,
-        child: child!,
-      ),
+      theme: shelfTheme(library.palette, Brightness.light),
+      darkTheme: shelfTheme(library.palette, Brightness.dark),
+      brightness: library.brightness,
       home: Shell(library: library),
     ),
   );
@@ -191,9 +226,9 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) => FrostedAppShell(
     header: const FrostedWordmark('Shelf'),
     destinations: const [
-      RawNavigationDestination(label: 'Books', icon: LucideIcons.libraryBig),
-      RawNavigationDestination(label: 'Reading', icon: LucideIcons.bookOpen),
-      RawNavigationDestination(label: 'Settings', icon: LucideIcons.settings),
+      FrostedNavItem(Icon(LucideIcons.libraryBig), 'Books'),
+      FrostedNavItem(Icon(LucideIcons.bookOpen), 'Reading'),
+      FrostedNavItem(Icon(LucideIcons.settings), 'Settings'),
     ],
     selectedIndex: _place,
     onDestinationSelected: (index) => setState(() => _place = index),
@@ -272,13 +307,13 @@ class BooksPage extends StatelessWidget {
     maxWidth: _measure,
     topBar: FrostedAppBar(
       title: title,
-      caption: FrostedFormat.plural(books.length, 'book'),
+      caption: books.length == 1 ? '1 book' : '${books.length} books',
       actions: [
         FrostedIconButton(
-          FrostedGlyphs.add,
+          Icon(FrostedGlyphs.add),
           semanticLabel: 'Add a book',
           onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
+            FrostedPageRoute<void>(
               builder: (context) => BookForm(library: library, parent: title),
             ),
           ),
@@ -306,7 +341,7 @@ class BooksPage extends StatelessWidget {
                   onPressed: open != null
                       ? () => library.select(book)
                       : () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
+                          FrostedPageRoute<void>(
                             builder: (context) => BookPage(
                               library: library,
                               book: book,
@@ -367,10 +402,10 @@ class BookPage extends StatelessWidget {
           backLabel: parent,
           actions: [
             FrostedIconButton(
-              LucideIcons.pencil,
+              Icon(LucideIcons.pencil),
               semanticLabel: 'Edit',
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
+                FrostedPageRoute<void>(
                   builder: (context) => BookForm(
                     library: library,
                     book: book,
@@ -395,7 +430,8 @@ class BookPage extends StatelessWidget {
               label: 'Started',
               value: started == null
                   ? 'Not yet'
-                  : FrostedFormat.date(started, year: true),
+                  : RawWidgetsLocalizations.of(context)
+                        .formatMediumDate(started),
             ),
             FrostedKeyValue(
               label: 'Favourite',
@@ -504,7 +540,7 @@ class _BookFormState extends State<BookForm> {
       actions: [
         if (widget.beside)
           FrostedIconButton(
-            FrostedGlyphs.delete,
+            Icon(FrostedGlyphs.delete),
             semanticLabel: 'Delete',
             onPressed: () => deleteBook(context, widget.library, widget.book!),
           ),
@@ -599,22 +635,18 @@ class SettingsPage extends StatelessWidget {
                     ),
             ),
           ),
-          FrostedRadioGroup<String>(
+          FrostedRadioGroup<RawNamedPalette>(
             labelText: 'Palette',
-            value: library.palette.id,
-            onChanged: (id) => library.setAppearance(
-              palette: FrostedThemeData.palettes.firstWhere((p) => p.id == id),
-            ),
+            value: library.palette,
+            onChanged: (palette) => library.setAppearance(palette: palette),
             // Each palette by its name and its colours, as they show by day
             // or by night.
             options: [
-              for (final palette in FrostedThemeData.palettes)
+              for (final palette in shelfPalettes)
                 FrostedRadio(
-                  palette.id,
+                  palette,
                   palette.label,
-                  suffix: Swatches(
-                    palette.swatchesFor(FrostedTheme.of(context).brightness),
-                  ),
+                  suffix: FrostedPaletteSwatch(palette),
                 ),
             ],
           ),
@@ -622,58 +654,4 @@ class SettingsPage extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// A palette's colours as a picker shows them, as Material's palette
-/// pickers do: one disc split between them, the most telling on top, in a
-/// hairline so a pale colour reads on a pale page and a dark one on a dark
-/// page.
-class Swatches extends StatelessWidget {
-  const Swatches(this.colors, {super.key});
-
-  final List<Color> colors;
-
-  @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: 24,
-    child: CustomPaint(
-      painter: _SplitDisc(
-        colors,
-        FrostedTheme.of(context).colorScheme.textSecondary,
-      ),
-    ),
-  );
-}
-
-class _SplitDisc extends CustomPainter {
-  _SplitDisc(this.colors, this.ring);
-
-  final List<Color> colors;
-  final Color ring;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final disc = Offset.zero & size;
-    final share = 2 * math.pi / colors.length;
-    for (final (i, color) in colors.indexed) {
-      canvas.drawArc(
-        disc,
-        -3 * math.pi / 4 + share * i,
-        share,
-        true,
-        Paint()..color = color,
-      );
-    }
-    canvas.drawCircle(
-      disc.center,
-      size.shortestSide / 2 - .5,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..color = ring,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_SplitDisc old) =>
-      !listEquals(old.colors, colors) || old.ring != ring;
 }

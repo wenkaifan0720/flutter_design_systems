@@ -7,7 +7,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:frosted_ui/src/frosted/internal/hit_slop.dart';
+import 'package:frosted_ui/src/frosted/parts/hit_slop.dart';
 
 import 'tiers.dart';
 

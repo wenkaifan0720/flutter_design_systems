@@ -7,15 +7,15 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
 import '../../glyphs.dart';
-import '../../internal/chosen_plate.dart';
-import '../../internal/face.dart';
-import '../../internal/menu_wake.dart';
-import '../../internal/panel.dart';
+import '../../parts/cap.dart';
+import '../../parts/chosen_plate.dart';
+import '../../parts/dim.dart';
+import '../../parts/face.dart';
+import '../../parts/menu_wake.dart';
+import '../../parts/panel.dart';
 import '../../theme.dart';
 import '../controls/controls.dart';
 import '../pressable/pressable.dart' show FrostedPointerHover;
-import '../../internal/dim.dart';
-import '../../internal/cap.dart';
 
 // ---------------------------------------------------------------------------
 // Toggle group

@@ -15,8 +15,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/frosted_host.dart';
-import 'package:frosted_ui/src/frosted/internal/face.dart';
-import 'package:frosted_ui/src/frosted/internal/panel.dart';
+import 'package:frosted_ui/src/frosted/parts/face.dart';
+import 'package:frosted_ui/src/frosted/parts/panel.dart';
 
 Widget _host(FrostedThemeData t, Widget child) => MaterialApp(
   debugShowCheckedModeBanner: false,

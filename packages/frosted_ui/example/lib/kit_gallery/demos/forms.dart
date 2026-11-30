@@ -164,13 +164,13 @@ Widget kitSpecimenFormRowValue() => FrostedSettingsGroup(
   children: [
     FrostedFormRow(
       label: kitSay('Currency'),
-      leading: LucideIcons.coins,
+      leading: Icon(LucideIcons.coins),
       value: kitSay('USD'),
       onPressed: () {},
     ),
     FrostedFormRow(
       label: kitSay('Member since'),
-      leading: LucideIcons.calendar,
+      leading: Icon(LucideIcons.calendar),
       // The profile's own year (controls.dart): one person, one date.
       value: kitSay('October 2023'),
     ),
@@ -183,7 +183,7 @@ Widget kitSpecimenFormRowControl() => FrostedSettingsGroup(
     FrostedFormRow(
       label: kitSay('Round-ups'),
       detail: kitSay('Save the change from Harbor Card'),
-      leading: LucideIcons.piggyBank,
+      leading: Icon(LucideIcons.piggyBank),
       trailing: FrostedSwitch(
         value: true,
         onChanged: (_) {},
@@ -192,7 +192,7 @@ Widget kitSpecimenFormRowControl() => FrostedSettingsGroup(
     ),
     FrostedFormRow(
       label: kitSay('Card freeze'),
-      leading: LucideIcons.snowflake,
+      leading: Icon(LucideIcons.snowflake),
       trailing: FrostedSwitch(
         value: false,
         onChanged: (_) {},
@@ -207,12 +207,12 @@ Widget kitSpecimenFormRowChevron() => FrostedSettingsGroup(
   children: [
     FrostedFormRow(
       label: kitSay('Linked accounts'),
-      leading: LucideIcons.link,
+      leading: Icon(LucideIcons.link),
       onPressed: () {},
     ),
     FrostedFormRow(
       label: kitSay('Export statements'),
-      leading: LucideIcons.download,
+      leading: Icon(LucideIcons.download),
       onPressed: () {},
     ),
   ],

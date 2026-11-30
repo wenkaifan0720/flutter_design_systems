@@ -595,61 +595,6 @@ void main() {
     expect(find.bySemanticsLabel('Lisbon in May'), findsOneWidget);
   });
 
-  group('sign-in', () {
-    testWidgets('names its provider, hears its press and goes inert while a '
-        'window is open', (t) async {
-      final seen = <String>[];
-      await _pump(
-        t,
-        Column(
-          children: [
-            FrostedSignInButton('apple', onPressed: () => seen.add('apple')),
-            FrostedSignInButton('google', onPressed: () => seen.add('google')),
-            FrostedSignInButton('email', onPressed: () => seen.add('email')),
-            FrostedSignInButton(
-              'sso',
-              label: 'Use single sign-on',
-              onPressed: () {},
-            ),
-            FrostedSignInButton('apple', busy: true, onPressed: () {}),
-          ],
-        ),
-      );
-      expect(find.text('Continue with Apple'), findsOneWidget);
-      expect(find.text('Continue with Google'), findsOneWidget);
-      expect(find.text('Continue with email'), findsOneWidget);
-      expect(find.text('Use single sign-on'), findsOneWidget);
-      expect(find.text('Working…'), findsOneWidget);
-      await t.tap(find.text('Continue with Apple'));
-      await t.tap(find.text('Continue with Google'));
-      await t.tap(find.text('Continue with email'));
-      expect(seen, ['apple', 'google', 'email']);
-    });
-
-    testWidgets('a stack hears which provider was chosen; without a callback '
-        'every button is disabled', (t) async {
-      final seen = <String>[];
-      await _pump(
-        t,
-        Column(
-          children: [
-            FrostedSignInStack(
-              const ['apple', 'google', 'email'],
-              leadWithFirst: false,
-              onPressed: seen.add,
-            ),
-            const FrostedSignInStack(['google']),
-          ],
-        ),
-      );
-      await t.tap(find.text('Continue with Google').first);
-      expect(seen, ['google']);
-      final buttons = find.byType(FrostedSignInButton);
-      expect(buttons, findsNWidgets(4));
-      expect(t.widget<FrostedSignInButton>(buttons.last).onPressed, isNull);
-    });
-  });
-
   group('FrostedSwipeActions', () {
     testWidgets('a drag uncovers the actions, the first nearest the edge; a '
         'press on one does it and closes the row', (t) async {
@@ -660,13 +605,13 @@ void main() {
           trailing: [
             FrostedSwipeAction(
               label: 'Delete',
-              icon: LucideIcons.trash2,
+              icon: const Icon(LucideIcons.trash2),
               tone: FrostedSwipeTone.destructive,
               onPressed: () => done.add('delete'),
             ),
             FrostedSwipeAction(
               label: 'Pin',
-              icon: LucideIcons.pin,
+              icon: const Icon(LucideIcons.pin),
               tone: FrostedSwipeTone.accent,
               onPressed: () => done.add('pin'),
             ),
@@ -700,7 +645,7 @@ void main() {
           trailing: [
             FrostedSwipeAction(
               label: 'Delete',
-              icon: LucideIcons.trash2,
+              icon: const Icon(LucideIcons.trash2),
               tone: FrostedSwipeTone.destructive,
               onPressed: () => done.add('delete'),
             ),
@@ -728,7 +673,7 @@ void main() {
           leading: const [
             FrostedSwipeAction(
               label: 'Paid',
-              icon: LucideIcons.check,
+              icon: Icon(LucideIcons.check),
               onPressed: _noop0,
             ),
           ],
@@ -772,9 +717,12 @@ void main() {
     await t.tap(find.text('30'));
     await t.tap(find.text('31'), warnIfMissed: false);
     expect(seen, [DateTime(2026, 10, 28), DateTime(2026, 10, 30)]);
-    expect(find.bySemanticsLabel(RegExp('Wednesday .*missed')), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('Wednesday, .*missed')),
+      findsOneWidget,
+    );
     expect(find.bySemanticsLabel(RegExp('.*to come')), findsNWidgets(2));
-    expect(find.bySemanticsLabel(RegExp('Monday .*kept')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Monday, .*kept')), findsOneWidget);
   });
 
   testWidgets('a keycap and a lone badge are as wide as their words, and a '
@@ -805,8 +753,8 @@ void main() {
       t,
       FrostedNavigationBar(
         items: const [
-          FrostedNavItem(FrostedGlyphs.house, 'Home'),
-          FrostedNavItem(FrostedGlyphs.person, 'You'),
+          FrostedNavItem(Icon(FrostedGlyphs.house), 'Home'),
+          FrostedNavItem(Icon(FrostedGlyphs.person), 'You'),
         ],
         onDestinationSelected: went.add,
       ),
@@ -819,8 +767,8 @@ void main() {
       t,
       const FrostedNavigationBar(
         items: [
-          FrostedNavItem(FrostedGlyphs.house, 'Home'),
-          FrostedNavItem(FrostedGlyphs.person, 'You'),
+          FrostedNavItem(Icon(FrostedGlyphs.house), 'Home'),
+          FrostedNavItem(Icon(FrostedGlyphs.person), 'You'),
         ],
       ),
     );

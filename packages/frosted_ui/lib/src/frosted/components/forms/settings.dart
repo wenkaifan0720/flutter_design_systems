@@ -8,17 +8,16 @@ import 'package:ui_core/ui_core.dart' show RawCorner;
 import '../../glyphs.dart';
 
 import '../../chrome_metrics.dart';
+import '../../parts/cap.dart';
+import '../../parts/dim.dart';
+import '../../parts/flush_end.dart';
+import '../../parts/hit_slop.dart';
+import '../../parts/row_height.dart';
 import '../../theme.dart';
 import '../controls/controls.dart';
 import '../marks/marks.dart';
 import '../pressable/pressable.dart';
 import '../structure/structure.dart';
-import 'forms.dart';
-import '../../internal/dim.dart';
-import '../../internal/flush_end.dart';
-import '../../internal/hit_slop.dart';
-import '../../internal/row_height.dart';
-import '../../internal/cap.dart';
 
 /// A tile's head: the title at 20 point, at least 24 tall, [gap] over what
 /// follows (4 on a settings tile, 16 on a form tile).
@@ -432,7 +431,7 @@ class FrostedFormRow extends StatelessWidget {
   final String? detail;
 
   /// A glyph before the label, from the Lucide set.
-  final IconData? leading;
+  final Widget? leading;
 
   /// The setting's current value, at the end.
   final String? value;
@@ -540,9 +539,7 @@ class FrostedFormRow extends StatelessWidget {
     properties
       ..add(StringProperty('label', label))
       ..add(StringProperty('detail', detail, defaultValue: null))
-      ..add(
-        DiagnosticsProperty<IconData>('leading', leading, defaultValue: null),
-      )
+      ..add(DiagnosticsProperty<Widget>('leading', leading, defaultValue: null))
       ..add(StringProperty('value', value, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
@@ -584,9 +581,7 @@ class FrostedFieldPair extends StatelessWidget {
 }
 
 /// A form: its fields, rows and pickers 16 apart in a column, in a tile with
-/// [title] in its head 16 over them, or [bare] on a sheet's body. A
-/// [FrostedSwapButton] among the children is the gap between its two pickers:
-/// none is added round it.
+/// [title] in its head 16 over them, or [bare] on a sheet's body.
 ///
 /// ```dart
 /// FrostedFormSection(title: 'New goal', children: [name, FrostedFieldPair(target, date), icons])
@@ -619,10 +614,7 @@ class FrostedFormSection extends StatelessWidget {
         if (title case final title? when !bare)
           _TileHead(title, gap: FrostedChromeMetrics.formGap),
         for (var i = 0; i < children.length; i++) ...[
-          if (i > 0 &&
-              children[i] is! FrostedSwapButton &&
-              children[i - 1] is! FrostedSwapButton)
-            const SizedBox(height: FrostedChromeMetrics.formGap),
+          if (i > 0) const SizedBox(height: FrostedChromeMetrics.formGap),
           children[i],
         ],
       ],

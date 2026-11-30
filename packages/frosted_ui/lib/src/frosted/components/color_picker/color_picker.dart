@@ -3,9 +3,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/face.dart';
-import '../../internal/panel.dart';
 import '../../localizations.dart';
+import '../../parts/face.dart';
+import '../../parts/panel.dart';
 import '../../theme.dart';
 import '../forms/forms.dart';
 

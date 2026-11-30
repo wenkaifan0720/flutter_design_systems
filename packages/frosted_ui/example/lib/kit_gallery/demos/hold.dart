@@ -58,7 +58,7 @@ Widget kitHoldDemo(Brightness brightness) => kitScreen(
             3,
             label: '3 unread',
             child: FrostedIconButton(
-              FrostedGlyphs.bell,
+              Icon(FrostedGlyphs.bell),
               semanticLabel: 'Notifications',
               onPressed: () {},
             ),

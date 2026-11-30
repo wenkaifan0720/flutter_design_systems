@@ -3,7 +3,6 @@
 library;
 
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:frosted_ui/frosted_host.dart';
 
 import '../kit.dart';
 

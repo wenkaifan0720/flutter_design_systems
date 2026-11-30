@@ -3,8 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/face.dart';
-import '../../internal/panel.dart';
+import '../../parts/face.dart';
+import '../../parts/panel.dart';
 import '../../theme.dart';
 
 /// What a [FrostedSwipeAction] is lit as: [quiet] the wash in a hairline,
@@ -37,7 +37,7 @@ class FrostedSwipeAction {
   final String label;
 
   /// The glyph, from the Lucide set.
-  final IconData icon;
+  final Widget icon;
 
   /// What the action does.
   final VoidCallback onPressed;
@@ -62,7 +62,7 @@ class FrostedSwipeAction {
 /// tall ([FrostedBreakpoints.hitTargetOf]).
 ///
 /// ```dart
-/// FrostedSwipeActions(trailing: [FrostedSwipeAction(label: 'Delete', icon: FrostedGlyphs.delete, tone: FrostedSwipeTone.destructive, onPressed: delete)], fullSwipe: true, child: row)
+/// FrostedSwipeActions(trailing: [FrostedSwipeAction(label: 'Delete', icon: Icon(FrostedGlyphs.delete), tone: FrostedSwipeTone.destructive, onPressed: delete)], fullSwipe: true, child: row)
 /// ```
 class FrostedSwipeActions extends StatelessWidget {
   /// [child] with [leading] and [trailing] actions behind its edges.
@@ -269,7 +269,10 @@ class _Tile extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         spacing: FrostedSpacing.s4,
         children: [
-          Icon(action.icon, size: FrostedIconSize.i20, color: ink),
+          IconTheme.merge(
+            data: IconThemeData(size: FrostedIconSize.i20, color: ink),
+            child: action.icon,
+          ),
           Text(
             action.label.toUpperCase(),
             maxLines: 1,

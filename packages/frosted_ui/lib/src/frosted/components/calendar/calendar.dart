@@ -6,14 +6,14 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
 import '../../glyphs.dart';
-import '../../internal/face.dart';
-import '../../internal/hit_slop.dart';
-import '../../internal/ink_on.dart';
-import '../../internal/today_ring.dart';
+import '../../parts/dim.dart';
+import '../../parts/face.dart';
+import '../../parts/hit_slop.dart';
+import '../../parts/ink_on.dart';
+import '../../parts/shared_words.dart';
+import '../../parts/today_ring.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
-import '../../internal/dim.dart';
-import '../../internal/shared_words.dart';
 
 export 'package:ui_core/ui_core.dart' show RawDateRange;
 

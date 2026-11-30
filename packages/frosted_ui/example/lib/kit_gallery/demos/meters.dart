@@ -7,7 +7,6 @@
 library;
 
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../kit.dart';
 
@@ -23,7 +22,6 @@ Widget kitMetersDemo(Brightness brightness) => kitScreen(
         kitSpecimenTrackPace(),
         kitSpecimenTrackAllocation(),
         kitSpecimenTrackSpending(),
-        kitSpecimenSplitBar(),
       ],
     ),
     kitSection(
@@ -47,13 +45,6 @@ Widget kitMetersDemo(Brightness brightness) => kitScreen(
         kitSpecimenMeterSmall(),
       ],
     ),
-    kitSection('Over bar', children: [kitSpecimenOverBar()]),
-    kitSection('Compare', children: [kitSpecimenCompareBars()]),
-    kitSection('Merchants', children: [kitSpecimenMerchantBars()]),
-    kitSection('In and out', children: [kitSpecimenInOut()]),
-    kitSection('Statement', children: [kitSpecimenStatement()]),
-    kitSection('Visit strip', children: [kitSpecimenVisitStrip()]),
-    kitSection('Balance changes', children: [kitSpecimenBalanceChanges()]),
     kitSection('Done', children: [kitSpecimenDoneMark()]),
   ],
 );
@@ -250,14 +241,6 @@ Widget kitSpecimenTrackSpending() => Builder(
   },
 );
 
-/// A split's two shares, each named inside its band.
-Widget kitSpecimenSplitBar() => Builder(
-  builder: (context) => FrostedSplitBar(
-    hue: context.frostedTheme.hues.lemon,
-    shares: const [FrostedShare('You', 14), FrostedShare('Jonah', 14)],
-  ),
-);
-
 /// The least tracks of a move: \$500 leaving Everyday, \$500 arriving in
 /// Savings.
 Widget kitSpecimenTrackMove() => Builder(
@@ -353,151 +336,6 @@ Widget kitSpecimenMeterSmall() => Builder(
     hue: context.frostedTheme.hues.mint,
     size: FrostedMeterSize.small,
   ),
-);
-
-/// Dining out over its budget on the large over bar.
-Widget kitSpecimenOverBar() => Builder(
-  builder: (context) => FrostedBudgetBar(
-    spent: 286.40,
-    budget: 250,
-    hue: context.frostedTheme.hues.coral,
-    size: FrostedBudgetBarSize.large,
-  ),
-);
-
-/// Dining out month by month, the \$250 budget's tick on both.
-Widget kitSpecimenCompareBars() => Builder(
-  builder: (context) {
-    final hue = context.frostedTheme.hues.coral;
-    return FrostedCompareBars(
-      children: [
-        FrostedCompareRow(
-          name: 'September',
-          amount: 263.10,
-          fraction: 263.10 / 286.40,
-          hue: hue,
-          tick: 250 / 286.40,
-        ),
-        FrostedCompareRow(
-          name: 'October so far',
-          amount: 286.40,
-          fraction: 1,
-          hue: hue,
-          tick: 250 / 286.40,
-        ),
-      ],
-    );
-  },
-);
-
-/// Dining out's merchants in October, each a link.
-Widget kitSpecimenMerchantBars() => Builder(
-  builder: (context) {
-    final hue = context.frostedTheme.hues.coral;
-    return FrostedMerchantBars(
-      children: [
-        FrostedMerchant(
-          name: 'Blue Fern Café',
-          subtitle: '13 visits',
-          amount: 84.25,
-          fraction: 1,
-          hue: hue,
-          onPressed: () {},
-        ),
-        FrostedMerchant(
-          name: 'Rosemary & Rye',
-          subtitle: '3 visits',
-          amount: 65.49,
-          fraction: 65.49 / 84.25,
-          hue: hue,
-          onPressed: () {},
-        ),
-        FrostedMerchant(
-          name: 'Noodle Hall',
-          subtitle: '3 visits',
-          amount: 57.45,
-          fraction: 57.45 / 84.25,
-          hue: hue,
-          onPressed: () {},
-        ),
-        FrostedMerchant(
-          name: 'Mesa Taqueria',
-          subtitle: '2 visits',
-          amount: 38.40,
-          fraction: 38.40 / 84.25,
-          hue: hue,
-          onPressed: () {},
-        ),
-      ],
-    );
-  },
-);
-
-/// October's money in against what went out, where it went and what was
-/// kept.
-Widget kitSpecimenInOut() => Builder(
-  builder: (context) {
-    final h = context.frostedTheme.hues;
-    return FrostedInOut(
-      moneyIn: 6825,
-      spent: 2486.12,
-      bands: [
-        FrostedBand(1150, hue: h.periwinkle, name: 'Rent & home'),
-        FrostedBand(412.36, hue: h.orchid, name: 'Groceries'),
-        FrostedBand(286.40, hue: h.coral, name: 'Dining out'),
-        FrostedBand(214.75, hue: h.apricot, name: 'Shopping'),
-        FrostedBand(143.45, hue: h.lemon, name: 'Fun'),
-        FrostedBand(118.20, hue: h.mint, name: 'Transport'),
-        FrostedBand(96, hue: h.teal, name: 'Health'),
-        FrostedBand(64.96, hue: h.sky, name: 'Subscriptions'),
-      ],
-    );
-  },
-);
-
-/// The credit card's statement: paid Oct 12, closed Oct 28, due Nov 12.
-Widget kitSpecimenStatement() => FrostedStatementTimeline(
-  paid: DateTime(2026, 10, 12),
-  closed: DateTime(2026, 10, 28),
-  due: DateTime(2026, 11, 12),
-  paidAmount: 1180.22,
-  closedAmount: 1326.44,
-);
-
-/// Mesa Taqueria's September: two visits on the 3rd, the record's own on
-/// the 29th.
-Widget kitSpecimenVisitStrip() => Builder(
-  builder: (context) => FrostedVisitStrip(
-    month: DateTime(2026, 9),
-    visits: [DateTime(2026, 9, 3), DateTime(2026, 9, 3), DateTime(2026, 9, 29)],
-    current: DateTime(2026, 9, 29),
-    hue: context.frostedTheme.hues.coral,
-  ),
-);
-
-/// Everyday and Savings after \$500 moves between them.
-Widget kitSpecimenBalanceChanges() => Builder(
-  builder: (context) {
-    final h = context.frostedTheme.hues;
-    return FrostedBalanceChanges(
-      children: [
-        FrostedBalanceChange(
-          name: 'Everyday',
-          icon: LucideIcons.wallet,
-          hue: h.cyan,
-          before: 6248.30,
-          after: 5748.30,
-        ),
-        FrostedBalanceChange(
-          name: 'Savings',
-          icon: LucideIcons.landmark,
-          hue: h.seafoam,
-          before: 21500,
-          after: 22000,
-        ),
-      ],
-    );
-  },
 );
 
 /// A transfer sent: the check in its rings.

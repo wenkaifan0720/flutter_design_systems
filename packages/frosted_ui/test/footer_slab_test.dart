@@ -5,7 +5,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_host.dart';
 import 'package:frosted_ui/frosted_parts.dart'
-    show FrostedFootGlass, FrostedFootSlab, FrostedFace;
+    show FrostedFace, FrostedFootGlass, FrostedFootSlab;
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
@@ -48,8 +48,8 @@ Future<void> _pump(WidgetTester tester, Size size) async {
           FrostedHost(brightness: Brightness.light, child: app!),
       home: FrostedAppShell(
         destinations: const [
-          RawNavigationDestination(label: 'Books', icon: FrostedGlyphs.house),
-          RawNavigationDestination(label: 'Add', icon: FrostedGlyphs.add),
+          FrostedNavItem(Icon(FrostedGlyphs.house), 'Books'),
+          FrostedNavItem(Icon(FrostedGlyphs.add), 'Add'),
         ],
         branches: [
           (context) => const _Books(),

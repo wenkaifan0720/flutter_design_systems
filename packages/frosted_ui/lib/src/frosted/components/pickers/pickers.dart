@@ -6,23 +6,23 @@ import 'package:flutter/widgets.dart';
 
 import '../../chrome_metrics.dart';
 import '../../glyphs.dart';
-import '../../internal/face.dart';
-import '../../internal/styled.dart';
-import '../../internal/today_ring.dart';
-import '../../internal/panel.dart' show frostedRingFor;
 import '../../localizations.dart';
+import '../../parts/dim.dart';
+import '../../parts/face.dart';
+import '../../parts/panel.dart' show frostedRingFor;
+import '../../parts/styled.dart';
+import '../../parts/today_ring.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../forms/forms.dart';
 import '../pressable/pressable.dart';
 import '../raise/raise.dart';
-import '../../internal/dim.dart';
 
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/shared_words.dart';
-import '../../internal/act_row.dart';
-import '../../internal/ink_on.dart';
+import '../../parts/act_row.dart';
+import '../../parts/ink_on.dart';
+import '../../parts/shared_words.dart';
 
 // ---------------------------------------------------------------------------
 // Time of day

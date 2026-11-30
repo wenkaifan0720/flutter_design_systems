@@ -3,12 +3,12 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../glyphs.dart';
-import '../../internal/face.dart';
-import '../../internal/hit_slop.dart';
 import '../../localizations.dart';
+import '../../parts/dim.dart';
+import '../../parts/face.dart';
+import '../../parts/hit_slop.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
-import '../../internal/dim.dart';
 
 /// One step of a [FrostedBreadcrumb]: its [label], and where a press takes
 /// the reader ([onPressed]); the last step is the page itself.

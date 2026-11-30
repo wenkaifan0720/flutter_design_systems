@@ -6,6 +6,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/frosted_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -29,8 +32,8 @@ Future<void> _pump(
     MaterialApp(
       debugShowCheckedModeBanner: false,
       builder: (BuildContext context, Widget? page) => FrostedHost(
-        theme: FrostedThemeData.preset(preset, Brightness.light),
-        darkTheme: FrostedThemeData.preset(preset, Brightness.dark),
+        theme: testTheme(preset, Brightness.light),
+        darkTheme: testTheme(preset, Brightness.dark),
         brightness: brightness,
         child: page!,
       ),
@@ -96,7 +99,7 @@ class _OwnerState<T> extends State<_Owner<T>> {
 
 /// One of everything, as a page would set it.
 Widget _everything(BuildContext context) {
-  final th = context.frostedTheme;
+  // ignore: prefer_const_constructors
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -132,31 +135,6 @@ Widget _everything(BuildContext context) {
       ),
       const FrostedPercent(115),
       const FrostedPercent(71, size: FrostedPercentSize.small),
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          FrostedMonogram('Blue Fern Café', hue: th.hues.coral),
-          FrostedIconMark(LucideIcons.wallet, hue: th.hues.cyan),
-          const FrostedIconMark(LucideIcons.repeat, quiet: true),
-          FrostedDateBlock(
-            DateTime(2026, 11, 1),
-            soon: true,
-            hue: th.hues.periwinkle,
-          ),
-          const FrostedTransactionMark.move(),
-          const FrostedTag('On track', tone: FrostedTone.success),
-          const FrostedTag('Credit', variant: FrostedTagVariant.glass),
-          FrostedSwatch(th.hues.orchid),
-          const FrostedCheckbox(value: true, semanticLabel: 'Done'),
-        ],
-      ),
-      const FrostedPeople(
-        children: [
-          FrostedPerson('Jonah Reyes', selected: true),
-          FrostedPerson('Priya Anand', note: '\$42.10', dimmed: true),
-        ],
-      ),
     ],
   );
 }
@@ -180,7 +158,7 @@ void main() {
     testWidgets('each amount is read aloud as one, in every preset and mode', (
       t,
     ) async {
-      for (final preset in [for (final p in FrostedThemeData.palettes) p.id]) {
+      for (final preset in [for (final p in testPalettes) p.id]) {
         for (final brightness in Brightness.values) {
           await _pump(
             t,
@@ -718,14 +696,14 @@ void main() {
             return Row(
               children: [
                 FrostedIconMark(
-                  LucideIcons.wallet,
+                  const Icon(LucideIcons.wallet),
                   hue: th.hues.cyan,
                   label: 'Everyday',
                 ),
-                const FrostedIconMark(LucideIcons.house),
-                const FrostedIconMark(LucideIcons.repeat, quiet: true),
+                const FrostedIconMark(Icon(LucideIcons.house)),
+                const FrostedIconMark(Icon(LucideIcons.repeat), quiet: true),
                 FrostedIconMark(
-                  LucideIcons.plane,
+                  const Icon(LucideIcons.plane),
                   hue: th.hues.sunset,
                   size: FrostedMarkSize.large,
                 ),
@@ -743,7 +721,7 @@ void main() {
         t.renderObject(find.byIcon(LucideIcons.house)).debugSemantics,
         isNull,
       );
-      Icon icon(IconData data) => t.widget<Icon>(find.byIcon(data));
+      Icon icon(IconData data) => _drawnIcon(t, find.byIcon(data));
       expect(icon(LucideIcons.wallet).color, th.hues.cyan.ink);
       expect(icon(LucideIcons.wallet).size, 18);
       expect(icon(LucideIcons.house).color, th.colorScheme.textTertiary);
@@ -797,45 +775,6 @@ void main() {
       },
     );
 
-    testWidgets("FrostedTransactionMark draws each kind of record's mark", (
-      t,
-    ) async {
-      await _pump(
-        t,
-        Builder(
-          builder: (context) => Row(
-            children: [
-              FrostedTransactionMark.purchase(
-                'Blue Fern Café',
-                hue: context.frostedTheme.hues.coral,
-              ),
-              const FrostedTransactionMark.income('Northwind Studio'),
-              const FrostedTransactionMark.move(),
-              const FrostedTransactionMark.payment(),
-            ],
-          ),
-        ),
-      );
-      final th = _theme(t, FrostedTransactionMark);
-      expect(find.text('BF'), findsOneWidget);
-      expect(find.text('NS'), findsOneWidget);
-      expect(_style(t, 'NS').color, th.hues.emerald.ink);
-      expect(find.byIcon(LucideIcons.arrowLeftRight), findsOneWidget);
-      expect(find.byIcon(LucideIcons.creditCard), findsOneWidget);
-      // A merchant's or a payer's initials repeat the row's title beside
-      // them: decoration. A move's and a payment's glyph say what they are.
-      for (final name in ['Blue Fern Café', 'Northwind Studio']) {
-        expect(find.bySemanticsLabel(name), findsNothing, reason: name);
-      }
-      for (final name in ['Move', 'Card payment']) {
-        expect(
-          _node(t, name),
-          isSemantics(label: name, isImage: true),
-          reason: name,
-        );
-      }
-    });
-
     testWidgets(
       'FrostedTag prints its words as written in its tone, 24 tall; figures '
       "inside it a size up; the glass pill keeps the card's inks",
@@ -847,14 +786,14 @@ void main() {
               FrostedTag('Pending'),
               FrostedTag(
                 'On track',
-                icon: LucideIcons.check,
+                icon: Icon(LucideIcons.check),
                 tone: FrostedTone.success,
               ),
               FrostedTag('Behind', tone: FrostedTone.warning),
               FrostedTag('Over', tone: FrostedTone.danger),
               FrostedTag(
                 'Frozen',
-                icon: LucideIcons.snowflake,
+                icon: Icon(LucideIcons.snowflake),
                 tone: FrostedTone.info,
               ),
               FrostedTag('results', figure: '13'),
@@ -873,7 +812,7 @@ void main() {
         expect(_style(t, 'Behind').color, th.colorScheme.warning);
         expect(_style(t, 'Over').color, th.colorScheme.over);
         expect(_style(t, 'Frozen').color, th.colorScheme.cold);
-        expect(t.widget<Icon>(find.byIcon(LucideIcons.snowflake)).size, 14);
+        expect(_drawnIcon(t, find.byIcon(LucideIcons.snowflake)).size, 14);
         expect(_style(t, '13').fontSize, 14);
         expect(_style(t, '13').fontFamily, FrostedThemeData.face);
         expect(_style(t, 'Credit').color, th.pearl.textSecondary);
@@ -896,7 +835,7 @@ void main() {
             FrostedTag(
               'interest',
               lead: '+\$73.42',
-              icon: LucideIcons.arrowUpRight,
+              icon: Icon(LucideIcons.arrowUpRight),
               tone: FrostedTone.success,
             ),
             FrostedTag('·', lead: '\$1,259.82', figure: '0.53%'),
@@ -971,94 +910,15 @@ void main() {
     });
 
     testWidgets(
-      'FrostedPerson toggles its choice; without a callback it only says it; '
-      'FrostedPeople shares the width',
-      (t) async {
-        bool? chosen;
-        await _pump(
-          t,
-          FrostedPeople(
-            children: [
-              FrostedPerson(
-                'Jonah Reyes',
-                selected: true,
-                onChanged: (v) => chosen = v,
-              ),
-              FrostedPerson(
-                'Priya Anand',
-                note: '\$42.10',
-                onChanged: (v) => chosen = v,
-              ),
-              const FrostedPerson('Sam Okoro', dimmed: true),
-              const FrostedPerson('Ines Park'),
-            ],
-          ),
-        );
-        final th = _theme(t, FrostedPerson);
-        expect(find.text('Jonah'), findsOneWidget);
-        expect(find.text('JR'), findsOneWidget);
-        expect(
-          _node(t, 'Jonah Reyes'),
-          isSemantics(
-            label: 'Jonah Reyes',
-            isButton: true,
-            isSelected: true,
-            hasTapAction: true,
-          ),
-        );
-        expect(_style(t, 'Jonah').color, th.colorScheme.textPrimary);
-        expect(_style(t, 'Jonah').fontWeight, FontWeight.w600);
-        expect(_style(t, 'Priya').color, th.colorScheme.textSecondary);
-        await t.tap(find.text('Jonah'));
-        expect(chosen, isFalse);
-        await t.tap(find.text('Priya'));
-        expect(chosen, isTrue);
-        expect(
-          _node(t, 'Priya Anand, \$42.10'),
-          isSemantics(isSelected: false, hasTapAction: true),
-        );
-        expect(_node(t, 'Sam Okoro'), isSemantics(hasTapAction: false));
-        // The pearl steps back as a dimmed avatar does.
-        expect(
-          t
-              .widget<FrostedAvatar>(
-                find.descendant(
-                  of: find.byType(FrostedPerson).at(2),
-                  matching: find.byType(FrostedAvatar),
-                ),
-              )
-              .dimmed,
-          isTrue,
-        );
-        // Only the pearl steps back: the name keeps its ink (law 8).
-        expect(
-          find
-              .ancestor(of: find.text('Sam'), matching: find.byType(Opacity))
-              .evaluate()
-              .every((e) => (e.widget as Opacity).opacity == 1),
-          isTrue,
-        );
-        // Each person takes a quarter of the row, 8 apart; the pearl is 52.
-        final widths = [
-          for (var i = 0; i < 4; i++)
-            t.getSize(find.byType(FrostedPerson).at(i)).width,
-        ];
-        expect(widths.toSet().length, 1);
-        expect(widths.first, closeTo((350 - 3 * 8) / 4, 0.01));
-        expect(
-          t.getSize(find.byType(FrostedAvatar).first),
-          const Size.square(52),
-        );
-      },
-    );
-
-    testWidgets(
       'FrostedButtonRow halves its line as `.btn-row` does, a word longer than '
       "its half's inset room eating into it, centred and whole; columns 2 "
       "keeps a lone act's half at the line's start",
       (t) async {
-        Widget act(String word) =>
-            FrostedButton.glass(word, icon: LucideIcons.flag, onPressed: () {});
+        Widget act(String word) => FrostedButton.glass(
+          word,
+          icon: const Icon(LucideIcons.flag),
+          onPressed: () {},
+        );
         await _pump(
           t,
           FrostedButtonRow(children: [act('Split'), act('Report it')]),
@@ -1212,4 +1072,16 @@ void main() {
       );
     });
   });
+}
+
+// The glyph as it is drawn: its own ink and size, else its IconTheme's (a
+// part hands its glyph a size and an ink through IconTheme).
+Icon _drawnIcon(WidgetTester t, Finder glyph) {
+  final icon = t.widget<Icon>(glyph);
+  final theme = IconTheme.of(t.element(glyph));
+  return Icon(
+    icon.icon,
+    color: icon.color ?? theme.color,
+    size: icon.size ?? theme.size,
+  );
 }

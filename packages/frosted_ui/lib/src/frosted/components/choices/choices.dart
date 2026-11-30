@@ -7,19 +7,20 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
 import '../../glyphs.dart';
-import '../../internal/face.dart';
-import '../../internal/hit_slop.dart';
-import '../../internal/well.dart';
-import '../../internal/styled.dart';
 import '../../localizations.dart';
+import '../../parts/cap.dart';
+import '../../parts/dim.dart';
+import '../../parts/face.dart';
+import '../../parts/hit_slop.dart';
+import '../../parts/one_choice.dart';
+import '../../parts/styled.dart';
+import '../../parts/well.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../forms/forms.dart' show FrostedSelectOption;
 import '../marks/marks.dart' show FrostedCheckbox;
 import '../pressable/pressable.dart';
 import '../progress/progress.dart';
-import '../../internal/dim.dart';
-import '../../internal/cap.dart';
 
 /// One choice of a [FrostedRadioGroup]: its [value], its [label], a quiet
 /// [note] under it, what follows its words ([suffix]: a palette's
@@ -409,7 +410,7 @@ class FrostedRadioGroup<T> extends StatelessWidget {
 /// ```
 ///
 /// ```dart
-/// FrostedChip('ines@park.studio', icon: FrostedGlyphs.email, onDeleted: () => remove(email))
+/// FrostedChip('ines@park.studio', icon: Icon(FrostedGlyphs.email), onDeleted: () => remove(email))
 /// ```
 class FrostedChip extends StatelessWidget {
   /// A chip saying [label].
@@ -449,7 +450,7 @@ class FrostedChip extends StatelessWidget {
   final String? deleteLabel;
 
   /// A glyph before the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether it takes presses.
   final bool isEnabled;
@@ -501,7 +502,7 @@ class FrostedChip extends StatelessWidget {
       final ink = s.foreground ?? t.colorScheme.textPrimary;
       // Chosen, the glass stays glass: a check printed where its glyph
       // stands and a little more frost, never a fill of ink.
-      final lead = on ? FrostedGlyphs.check : icon;
+      final lead = on ? const Icon(FrostedGlyphs.check) : icon;
       final fill = s.fill;
       final side = s.side;
       final (edge, edges) = side == null
@@ -535,7 +536,10 @@ class FrostedChip extends StatelessWidget {
               spacing: FrostedSpacing.s4,
               children: [
                 if (lead case final lead?)
-                  Icon(lead, size: s.iconSize ?? 14, color: ink),
+                  IconTheme.merge(
+                    data: IconThemeData(size: s.iconSize ?? 14, color: ink),
+                    child: lead,
+                  ),
                 frostedCapCentred(
                   Text(
                     label,
@@ -636,7 +640,7 @@ class FrostedChip extends StatelessWidget {
       ..add(DiagnosticsProperty<bool>('selected', selected, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onDeleted', onDeleted))
       ..add(StringProperty('deleteLabel', deleteLabel, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
         FlagProperty(
           'isEnabled',
@@ -1305,7 +1309,7 @@ class FrostedCheckRow extends StatelessWidget {
 /// One value of a few, as a run of chips (tiles of Material's
 /// `ChoiceChip`): each option a [FrostedChip], the chosen one lit, wrapping
 /// onto a new line when the row runs out, 8 apart. A screen reader hears a
-/// group named [semanticLabel] of buttons, the chosen one selected. A null
+/// group named [semanticLabel] of radios, the chosen one checked. A null
 /// [onChanged] leaves them inert; a disabled option stands faded.
 ///
 /// ```dart
@@ -1343,18 +1347,20 @@ class FrostedChoices<T> extends StatelessWidget {
       child: FocusTraversalGroup(
         // The chips stand 8 apart, their targets taking the room between
         // them (ui_core's chip group), so a run reads as one group.
-        child: RawChipGroup(
-          spacing: FrostedSpacing.s8,
-          runSpacing: FrostedSpacing.s8,
-          children: [
-            for (final o in options)
-              FrostedChip(
-                o.label,
-                selected: o.value == value,
-                isEnabled: o.enabled && change != null,
-                onPressed: change == null ? null : () => change(o.value),
-              ),
-          ],
+        child: FrostedOneChoice(
+          child: RawChipGroup(
+            spacing: FrostedSpacing.s8,
+            runSpacing: FrostedSpacing.s8,
+            children: [
+              for (final o in options)
+                FrostedChip(
+                  o.label,
+                  selected: o.value == value,
+                  isEnabled: o.enabled && change != null,
+                  onPressed: change == null ? null : () => change(o.value),
+                ),
+            ],
+          ),
         ),
       ),
     );

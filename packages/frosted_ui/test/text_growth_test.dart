@@ -27,7 +27,7 @@ Future<void> _pump(WidgetTester t, Widget part, {double scale = 1}) async {
 void main() {
   final marks = <String, (Widget, Finder)>{
     'tag': (
-      const FrostedTag('Reading', icon: FrostedGlyphs.check),
+      const FrostedTag('Reading', icon: Icon(FrostedGlyphs.check)),
       find.byType(FrostedTag),
     ),
     'monogram': (
@@ -35,7 +35,7 @@ void main() {
       find.byType(FrostedMonogram),
     ),
     'glyph token': (
-      const FrostedIconMark(FrostedGlyphs.wallet),
+      const FrostedIconMark(Icon(FrostedGlyphs.wallet)),
       find.byType(FrostedIconMark),
     ),
     'date block': (
@@ -61,14 +61,18 @@ void main() {
   testWidgets("a tag's words, figure and glyph grow with it and stay inside", (
     t,
   ) async {
-    const part = FrostedTag('results', figure: '13', icon: FrostedGlyphs.check);
+    const part = FrostedTag(
+      'results',
+      figure: '13',
+      icon: Icon(FrostedGlyphs.check),
+    );
     await _pump(t, part);
     final words = t.widget<Text>(find.text('results')).style!.fontSize!;
-    final glyph = t.widget<Icon>(find.byType(Icon)).size!;
+    final glyph = _drawnIcon(t, find.byType(Icon)).size!;
     await _pump(t, part, scale: 2);
     final tag = t.getRect(find.byType(FrostedTag));
     expect(t.widget<Text>(find.text('results')).style!.fontSize, words * 2);
-    expect(t.widget<Icon>(find.byType(Icon)).size, glyph * 2);
+    expect(_drawnIcon(t, find.byType(Icon)).size, glyph * 2);
     for (final f in [
       find.text('results'),
       find.text('13'),
@@ -117,4 +121,16 @@ void main() {
     expect(RegExp('Piranesi').allMatches(heard).length, 1, reason: heard);
     semantics.dispose();
   });
+}
+
+// The glyph as it is drawn: its own ink and size, else its IconTheme's (a
+// part hands its glyph a size and an ink through IconTheme).
+Icon _drawnIcon(WidgetTester t, Finder glyph) {
+  final icon = t.widget<Icon>(glyph);
+  final theme = IconTheme.of(t.element(glyph));
+  return Icon(
+    icon.icon,
+    color: icon.color ?? theme.color,
+    size: icon.size ?? theme.size,
+  );
 }

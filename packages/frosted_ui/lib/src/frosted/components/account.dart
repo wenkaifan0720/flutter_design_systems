@@ -227,7 +227,7 @@ class FrostedBell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FrostedIconButton(
-    FrostedGlyphs.bell,
+    const Icon(FrostedGlyphs.bell),
     semanticLabel: FrostedLocalizations.of(context).unreadNotifications(unread),
     badge: unread > 0,
     onPressed: onPressed,

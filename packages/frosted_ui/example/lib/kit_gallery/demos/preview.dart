@@ -205,7 +205,7 @@ class _Figure extends StatelessWidget {
       spacing: FrostedSpacing.s4,
       children: [
         Text(
-          FrostedFormat.money(amount),
+          kitMoney(context, amount),
           style: t.textTheme.displaySmall.tabular,
         ),
         if (note case final note?)
@@ -227,7 +227,7 @@ class _Spending extends StatelessWidget {
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FrostedGap(FrostedSpacing.s24),
+        SizedBox.square(dimension: FrostedSpacing.s24),
         _Figure(2486.12, note: '\$213.88 left of \$2,700'),
       ],
     ),
@@ -244,7 +244,7 @@ class _Account extends StatelessWidget {
       backLabel: 'Home',
       actions: [
         FrostedIconButton(
-          LucideIcons.share,
+          Icon(LucideIcons.share),
           semanticLabel: 'Share',
           onPressed: () {},
         ),
@@ -252,7 +252,10 @@ class _Account extends StatelessWidget {
     ),
     body: const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [FrostedGap(FrostedSpacing.s24), _Figure(6248.30)],
+      children: [
+        SizedBox.square(dimension: FrostedSpacing.s24),
+        _Figure(6248.30),
+      ],
     ),
   );
 }

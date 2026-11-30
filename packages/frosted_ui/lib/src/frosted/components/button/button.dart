@@ -6,18 +6,18 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawCornerBorder;
 
 import '../../chrome_metrics.dart';
-import '../../internal/act_row.dart';
-import '../../internal/face.dart';
-import '../../internal/footer_band.dart';
-import '../../internal/ink_on.dart';
-import '../../internal/measure.dart';
-import '../../internal/own_size.dart';
-import '../../internal/styled.dart';
+import '../../parts/act_row.dart';
+import '../../parts/cap.dart';
+import '../../parts/dim.dart';
+import '../../parts/face.dart';
+import '../../parts/footer_band.dart';
+import '../../parts/ink_on.dart';
+import '../../parts/measure.dart';
+import '../../parts/own_size.dart';
+import '../../parts/styled.dart';
 import '../../theme.dart';
 import '../glass.dart';
 import '../pressable/pressable.dart';
-import '../../internal/dim.dart';
-import '../../internal/cap.dart';
 
 // The two faces a [FrostedButton] wears, one per constructor.
 enum _Face { ink, glass, danger }
@@ -74,7 +74,7 @@ const LinearGradient _shadedLight = LinearGradient(
 /// ```
 ///
 /// ```dart
-/// FrostedButton.glass('Clear filters', icon: FrostedGlyphs.close, onPressed: clear)
+/// FrostedButton.glass('Clear filters', icon: Icon(FrostedGlyphs.close), onPressed: clear)
 /// ```
 ///
 /// ```dart
@@ -82,7 +82,7 @@ const LinearGradient _shadedLight = LinearGradient(
 /// ```
 ///
 /// ```dart
-/// FrostedButton.destructive('Delete task', icon: FrostedGlyphs.delete, onPressed: delete)
+/// FrostedButton.destructive('Delete task', icon: Icon(FrostedGlyphs.delete), onPressed: delete)
 /// ```
 class FrostedButton extends StatelessWidget {
   /// Creates the page's or the sheet's one act: the word on the ink with a
@@ -147,7 +147,7 @@ class FrostedButton extends StatelessWidget {
   final _Face _face;
 
   /// A glyph before the word, from the Lucide set.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether the button takes all the width it is given, 48 tall (a
   /// sheet's foot, a row of two); from 600 wide, at most 320 of it.
@@ -309,15 +309,17 @@ class FrostedButton extends StatelessWidget {
             ? FrostedChromeMetrics.buttonSmallGap
             : FrostedChromeMetrics.buttonGap,
         children: [
-          if (icon != null)
-            Icon(
-              icon,
-              size:
-                  s.iconSize ??
-                  (small
-                      ? FrostedChromeMetrics.buttonSmallGlyph
-                      : FrostedChromeMetrics.buttonGlyph),
-              color: ink,
+          if (icon case final icon?)
+            IconTheme.merge(
+              data: IconThemeData(
+                size:
+                    s.iconSize ??
+                    (small
+                        ? FrostedChromeMetrics.buttonSmallGlyph
+                        : FrostedChromeMetrics.buttonGlyph),
+                color: ink,
+              ),
+              child: icon,
             ),
           Flexible(child: word),
         ],
@@ -493,7 +495,7 @@ class FrostedButton extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(FlagProperty('expand', value: expand, ifTrue: 'expand'))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
@@ -739,7 +741,7 @@ class _RenderSpill extends RenderShiftedBox {
 /// never in their height.
 ///
 /// ```dart
-/// FrostedButtonRow(children: [FrostedButton.glass('Cancel', onPressed: cancel), FrostedButton('Freeze', icon: FrostedGlyphs.snowflake, onPressed: freeze)])
+/// FrostedButtonRow(children: [FrostedButton.glass('Cancel', onPressed: cancel), FrostedButton('Freeze', icon: Icon(FrostedGlyphs.snowflake), onPressed: freeze)])
 /// ```
 ///
 /// ```dart

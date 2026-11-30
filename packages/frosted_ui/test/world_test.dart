@@ -27,7 +27,11 @@ Widget _screen(
       spacing: 12,
       children: [
         const FrostedTabBar(tabs: ['Spending', 'Income'], onChanged: _drop),
-        FrostedButton('Pay', icon: FrostedGlyphs.creditCard, onPressed: () {}),
+        FrostedButton(
+          'Pay',
+          icon: const Icon(FrostedGlyphs.creditCard),
+          onPressed: () {},
+        ),
         const FrostedSegmentedButton<int>(
           label: 'Period',
           value: 0,

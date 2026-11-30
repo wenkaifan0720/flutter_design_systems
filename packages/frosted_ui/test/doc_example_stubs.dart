@@ -7,6 +7,8 @@ import 'dart:typed_data';
 import 'package:frosted_ui/frosted_host.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
+import 'palette_fixtures.dart';
+
 final List<VoidCallback> _disposers = [];
 
 /// [value], disposed by [disposeOwned] once the example's tree is gone.
@@ -52,6 +54,7 @@ String? plan = 'free';
 String? country = 'Portugal';
 String site = 'harbor';
 String query = '';
+String paletteId = 'opal';
 String notes = '';
 String password = '';
 String name = 'Lisbon in May';
@@ -136,7 +139,7 @@ void setVolume([Object? _]) {}
 void setAlertAt([Object? _]) {}
 void saveAlertAt([Object? _]) {}
 Future<void> reload([Object? _]) async {}
-String money(int cents) => FrostedFormat.money(cents / 100);
+String money(int cents) => '\$${(cents / 100).toStringAsFixed(2)}';
 
 // Its data.
 final FrostedThemeData theme = FrostedThemeData.opal();
@@ -164,9 +167,9 @@ const List<FrostedButtonSegment<String>> segments = [
   FrostedButtonSegment('1y', '1Y'),
 ];
 const List<FrostedNavItem> tabs = [
-  FrostedNavItem(FrostedGlyphs.house, 'Home'),
-  FrostedNavItem(FrostedGlyphs.wallet, 'Accounts'),
-  FrostedNavItem(FrostedGlyphs.search, 'Search'),
+  FrostedNavItem(Icon(FrostedGlyphs.house), 'Home'),
+  FrostedNavItem(Icon(FrostedGlyphs.wallet), 'Accounts'),
+  FrostedNavItem(Icon(FrostedGlyphs.search), 'Search'),
 ];
 const List<String> months = ['Aug', 'Sep', 'Oct'];
 const List<String> shortMonths = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
@@ -182,23 +185,6 @@ final List<num> closingByDay = [for (var i = 0; i < 28; i++) 2479.82 - i * 20];
 final List<num> spentByDay = [for (var i = 0; i < 28; i++) i * 90];
 final List<num> balance = [for (var i = 0; i < 28; i++) 6248.30 - i * 30];
 const num opening = 6248.30;
-const List<FrostedAxisMark> axis = [
-  FrostedAxisMark.first('Oct 1'),
-  FrostedAxisMark(14, 'Oct 15'),
-];
-const List<FrostedAxisMark> octoberAxis = axis;
-const List<FrostedAxisMark> novemberAxis = [
-  FrostedAxisMark.first('Nov 1'),
-  FrostedAxisMark(14, 'Nov 15'),
-];
-const List<FrostedAxisMark> goalAxis = [
-  FrostedAxisMark.first('Nov'),
-  FrostedAxisMark(4, 'May'),
-];
-final List<FrostedFanEnd> scheduled = [
-  FrostedFanEnd(amount: 1150, hue: theme.hues.periwinkle, title: 'Rent'),
-  FrostedFanEnd(amount: 250, hue: theme.hues.sunset, title: 'Lisbon in May'),
-];
 List<String> tasks = ['Pay rent', 'Call the bank'];
 const List<String> countries = ['Portugal', 'Spain', 'France'];
 const List<String> tags = ['Travel', 'Food', 'Home'];
@@ -265,3 +251,6 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const SizedBox();
 }
+
+/// The palettes a settings page offers.
+List<RawNamedPalette> get palettes => testPalettes;

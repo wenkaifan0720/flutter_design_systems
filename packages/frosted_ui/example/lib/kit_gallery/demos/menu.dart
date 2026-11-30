@@ -26,7 +26,7 @@ Widget _quietAmount(double amount) => Builder(
   builder: (context) {
     final t = context.frostedTheme;
     return Text(
-      FrostedFormat.money(amount),
+      kitMoney(context, amount),
       style: t.textTheme.amountSmall.c(t.colorScheme.textSecondary),
     );
   },
@@ -106,7 +106,7 @@ class _MonthState extends State<_Month> {
         builder: (anchor) => FrostedButton.glass(
           kitSay(month),
           size: FrostedButtonSize.small,
-          icon: LucideIcons.chevronDown,
+          icon: Icon(LucideIcons.chevronDown),
           onPressed: () async {
             final picked = await FrostedMenu.show<String>(
               anchor,

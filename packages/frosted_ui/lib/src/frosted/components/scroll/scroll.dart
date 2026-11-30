@@ -3,8 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../glyphs.dart';
-import '../../internal/face.dart';
 import '../../localizations.dart';
+import '../../parts/face.dart';
 import '../../theme.dart';
 import '../icon-button/round_button.dart';
 import '../move/move.dart';
@@ -128,7 +128,12 @@ class FrostedScrollArea extends StatelessWidget {
           ),
         );
       },
-      child: child,
+      // The area draws its own bar: the one the app's scroll behaviour
+      // would add on a desktop stays off, so one bar shows.
+      child: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+        child: child,
+      ),
     );
   }
 
@@ -434,7 +439,7 @@ class FrostedCarouselView extends StatelessWidget {
       layoutBuilder: (context, viewport, controls) {
         Widget step(IconData glyph, String name, VoidCallback? go) =>
             FrostedIconButton(
-              glyph,
+              Icon(glyph),
               semanticLabel: name,
               size: FrostedIconButtonSize.small,
               onPressed: go,

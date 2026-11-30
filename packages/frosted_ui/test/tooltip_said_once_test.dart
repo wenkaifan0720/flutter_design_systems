@@ -29,7 +29,7 @@ void main() {
       const FrostedTooltip(
         message: 'Back',
         child: FrostedIconButton(
-          FrostedGlyphs.back,
+          Icon(FrostedGlyphs.back),
           semanticLabel: 'Back',
           onPressed: _none,
         ),
@@ -49,7 +49,7 @@ void main() {
       const FrostedTooltip(
         message: 'Copy the link',
         child: FrostedIconButton(
-          FrostedGlyphs.share,
+          Icon(FrostedGlyphs.share),
           semanticLabel: 'Share',
           onPressed: _none,
         ),

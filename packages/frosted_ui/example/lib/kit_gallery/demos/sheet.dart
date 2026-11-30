@@ -64,7 +64,7 @@ class _RaiseState extends State<_Raise> {
             ),
             FrostedButton.glass(
               kitSay('Freeze card'),
-              icon: LucideIcons.snowflake,
+              icon: Icon(LucideIcons.snowflake),
               onPressed: () => FrostedSheet.show<void>(
                 context,
                 title: kitSay('Freeze your card?'),
@@ -77,7 +77,7 @@ class _RaiseState extends State<_Raise> {
                   ),
                   FrostedButton(
                     kitSay('Freeze'),
-                    icon: LucideIcons.snowflake,
+                    icon: Icon(LucideIcons.snowflake),
                     onPressed: () => Navigator.of(sheet).pop(),
                   ),
                 ],
@@ -249,7 +249,7 @@ Widget kitSpecimenSheetFreeze() => FrostedSheetShell(
     FrostedButton.glass(kitSay('Cancel'), onPressed: () {}),
     FrostedButton(
       kitSay('Freeze'),
-      icon: LucideIcons.snowflake,
+      icon: Icon(LucideIcons.snowflake),
       onPressed: () {},
     ),
   ],

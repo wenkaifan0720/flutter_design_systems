@@ -17,6 +17,9 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:ui_core_review/ui_core_review.dart';
 
@@ -70,6 +73,17 @@ const _misreadRows = {
 /// page; the rest of the page's rows are still held. Read again with each
 /// ui_core_test.
 const _misreadRowProblems = {
+  // ui_core_test 1.0.0 reads an off switch by day from below its track's
+  // top: the glass track's upper rim is a white light on the white canvas,
+  // which it takes for ground, so the off "Weekly summary" reads 3 px under
+  // the on "Bills" beside it, whose act-tinted track it sees whole. Laid out,
+  // both tracks start at the same y, day and night.
+  'selection': [
+    'standard day · a switch "Weekly summary" beside a switch "Bills": '
+        'its top is level with theirs as laid out',
+    'compact day · a switch "Weekly summary" beside a switch "Bills": '
+        'its top is level with theirs as laid out',
+  ],
   // ui_core_test 0.1.1 (outlined and bevelled faces read against their
   // ground) reads the remove key inside the unchosen "Ines Park" chip, by
   // night only, 1 px short of the chosen "Design" chip beside it. 0.1.3 and
@@ -80,6 +94,22 @@ const _misreadRowProblems = {
     'compact night · a button "Remove Ines Park" beside a button "Design": '
         'its bottom is level with theirs as laid out',
   ],
+};
+
+/// Single problems the width reader reports that the page does not have, by
+/// page; the rest of the page's controls are still held. Read again with each
+/// ui_core_test.
+const _misreadWidthProblems = {
+  // From frosted_ui 1.0.0 a segmented pill's segments are radios, as
+  // RawSegmentedButton's, so ui_core_test 0.7.0 reads the pill as a segmented
+  // control, measured by the face round it. The pill's band is the recessed
+  // well, glass with no edge the reader takes for a face, so it reads past it
+  // to the face the pill stands on. Laid out, the inventory's pill is its two
+  // segments wide (130) at the line's start, and the form's labelled fill
+  // pill takes the form's column with the text fields over it (716 at 1024),
+  // as FrostedSegmentedButton.fill says.
+  'forms': ['a segmented control "Today": '],
+  'inventory': ['a segmented control "Day": '],
 };
 
 const _misreadWidths = {
@@ -169,7 +199,7 @@ Future<void> _pump(
   FrostedDensity density,
 ) async {
   kitShownTheme = (b) =>
-      FrostedThemeData.preset(kitShownPreset, b).copyWith(density: density);
+      testTheme(kitShownPreset, b).copyWith(density: density);
   tester.view.physicalSize = Size(width, 844);
   await tester.pumpWidget(
     RepaintBoundary(
@@ -205,12 +235,8 @@ final _faces = find.byWidgetPredicate(
 /// name a problem gives them.
 const _ownWidth = {
   'FrostedSegmentedButton': 'segmented',
-  'FrostedQuickAmounts': 'quick amounts',
   'FrostedIconPicker': 'icon picker',
   'FrostedQuickActions': 'quick actions',
-  'FrostedActionTiles': 'ways to move money',
-  'FrostedCreditCard': 'credit card',
-  'FrostedMonthSwitch': 'month switch',
 };
 
 String _kind(Widget w) => w.runtimeType.toString().split('<').first;
@@ -226,16 +252,9 @@ Rect _onScreen(Element e) {
   );
 }
 
-/// What [e] draws: the union of its faces (a credit card: its pearl).
+/// What [e] draws: the union of its faces.
 Rect _drawn(Element e) {
-  final faces = find
-      .descendant(
-        of: _the(e),
-        matching: _kind(e.widget) == 'FrostedCreditCard'
-            ? find.byType(AspectRatio)
-            : _faces,
-      )
-      .evaluate();
+  final faces = find.descendant(of: _the(e), matching: _faces).evaluate();
   return faces.map(_onScreen).reduce((a, b) => a.expandToInclude(b));
 }
 
@@ -303,7 +322,11 @@ void main() {
             runAsync: tester.runAsync,
           );
           problems.addAll([
-            for (final p in report.problems) '${width.round()} · $p',
+            for (final p in report.problems)
+              if (!(_misreadWidthProblems[page.id] ?? const <String>[]).any(
+                p.startsWith,
+              ))
+                '${width.round()} · $p',
           ]);
         }
         print('CHECK widths ${page.id} ${problems.length}');

@@ -6,7 +6,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/frosted_host.dart';
-import 'package:frosted_ui/src/frosted/internal/dim.dart';
+import 'package:frosted_ui/src/frosted/parts/dim.dart';
 
 /// Pumps [child] across a phone's page, 20 in from each side, on Frosted's
 /// canvas; nothing may throw.
@@ -396,7 +396,7 @@ void main() {
       await _pump(
         t,
         FrostedIconButton(
-          FrostedGlyphs.share,
+          const Icon(FrostedGlyphs.share),
           semanticLabel: 'Shared',
           selected: true,
           onPressed: () {},
@@ -500,7 +500,7 @@ void main() {
           child: FrostedTooltip(
             message: 'Share with your team',
             child: FrostedIconButton(
-              FrostedGlyphs.share,
+              const Icon(FrostedGlyphs.share),
               semanticLabel: 'Share',
               onPressed: () {},
             ),
@@ -526,7 +526,7 @@ void main() {
           child: FrostedTooltip(
             message: 'Share with your team',
             child: FrostedIconButton(
-              FrostedGlyphs.share,
+              const Icon(FrostedGlyphs.share),
               semanticLabel: 'Share',
               onPressed: () {},
             ),

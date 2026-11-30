@@ -20,13 +20,13 @@ Widget kitActionsDemo(Brightness brightness) => kitScreen(
             items: [
               FrostedButtonGroupItem(
                 label: 'Undo',
-                icon: FrostedGlyphs.undo,
+                icon: Icon(FrostedGlyphs.undo),
                 showLabel: false,
                 onPressed: () {},
               ),
               FrostedButtonGroupItem(
                 label: 'Redo',
-                icon: FrostedGlyphs.redo,
+                icon: Icon(FrostedGlyphs.redo),
                 showLabel: false,
                 onPressed: () {},
               ),
@@ -69,13 +69,13 @@ Widget kitSpecimenButtonGroup() => Center(
     items: [
       FrostedButtonGroupItem(
         label: 'Undo',
-        icon: FrostedGlyphs.undo,
+        icon: Icon(FrostedGlyphs.undo),
         showLabel: false,
         onPressed: () {},
       ),
       FrostedButtonGroupItem(
         label: 'Redo',
-        icon: FrostedGlyphs.redo,
+        icon: Icon(FrostedGlyphs.redo),
         showLabel: false,
         onPressed: () {},
       ),

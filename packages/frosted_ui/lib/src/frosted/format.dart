@@ -1,13 +1,13 @@
-/// Frosted's display formatting: the money, days, clock times and counts a
-/// screen prints, in the shapes the look writes them
-/// ("−$1,326.44", "Mon, Oct 26", "8:12 AM", "In 4 days").
+/// The look's own English display formats: the money, days, clock times and
+/// counts its parts print, in the shapes the look writes them
+/// ("−$1,326.44", "Mon, Oct 26", "8:12 AM", "In 4 days"). Their words and
+/// digits are English only, so since 1.0.0 the main library leaves them out:
+/// the parts library carries them for a copied part that prints through them,
+/// and an app formats through `RawWidgetsLocalizations` (`formatMediumDate`,
+/// `formatDecimal`, `formatTimeOfDay` and the rest).
 ///
 /// Amounts use US dollars and comma grouping. Relative dates use the
 /// reference day supplied by the caller.
-///
-/// ```dart
-/// Text(FrostedFormat.money(-1326.44), style: t.textTheme.amount)
-/// ```
 abstract final class FrostedFormat {
   /// The true minus (U+2212) every negative amount carries.
   static const String minus = '−';

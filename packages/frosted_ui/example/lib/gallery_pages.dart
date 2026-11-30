@@ -18,7 +18,6 @@ import 'kit_gallery/demos/slider.dart';
 import 'kit_gallery/demos/dialog.dart';
 import 'kit_gallery/demos/action_bar.dart';
 import 'kit_gallery/demos/composer.dart';
-import 'kit_gallery/demos/sign_in.dart';
 import 'kit_gallery/demos/swipe.dart';
 import 'kit_gallery/demos/image.dart';
 import 'kit_gallery/demos/week.dart';
@@ -26,7 +25,6 @@ import 'kit_gallery/demos/inputs.dart';
 import 'kit_gallery/demos/selection.dart';
 import 'kit_gallery/demos/forms.dart';
 import 'kit_gallery/demos/meters.dart';
-import 'kit_gallery/demos/card.dart';
 import 'kit_gallery/demos/progress.dart';
 import 'kit_gallery/demos/hold.dart';
 import 'kit_gallery/demos/move.dart';
@@ -72,7 +70,6 @@ const List<GalleryPage> galleryPages = [
   (id: 'dialog', title: 'Dialogs', build: kitDialogDemo),
   (id: 'action-bar', title: 'Action bar', build: kitActionBarDemo),
   (id: 'composer', title: 'Message composer', build: kitComposerDemo),
-  (id: 'sign-in', title: 'Sign-in buttons', build: kitSignInDemo),
   (id: 'swipe', title: 'Swipe actions', build: kitSwipeDemo),
   (id: 'image', title: 'Images', build: kitImageDemo),
   (id: 'week', title: 'Week strip', build: kitWeekDemo),
@@ -84,7 +81,6 @@ const List<GalleryPage> galleryPages = [
   ),
   (id: 'forms', title: 'Settings and forms', build: kitFormsDemo),
   (id: 'meters', title: 'Meters and budget bars', build: kitMetersDemo),
-  (id: 'card', title: 'Cards and goals', build: kitCardDemo),
   (id: 'progress', title: 'Progress and skeletons', build: kitProgressDemo),
   (id: 'hold', title: 'Expansion, tables and timelines', build: kitHoldDemo),
   (

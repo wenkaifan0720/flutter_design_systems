@@ -3,76 +3,61 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/host.dart';
 import 'package:ui_core/ui_core.dart' show RawCorner;
 
 import '../chrome_metrics.dart';
-import '../internal/css_shadow.dart';
-import '../internal/face.dart';
-import '../internal/key_focus.dart';
-import '../internal/sliding_pill.dart';
-import '../internal/styled.dart';
+import '../parts/chosen_plate.dart';
+import '../parts/css_shadow.dart';
+import '../parts/dim.dart';
+import '../parts/face.dart';
+import '../parts/key_focus.dart';
+import '../parts/sliding_pill.dart';
+import '../parts/styled.dart';
 import '../theme.dart';
-import '../internal/chosen_plate.dart';
-import '../internal/dim.dart';
 
 /// One destination of the tab bar and the sidebar, as generated apps
 /// declare a tab: its [icon], the [label] printed under it (and spoken) and
 /// the walkthrough [key] set on its hit target, positionally. While selected
-/// it wears its [selectedIcon] (null wears [icon] in the ink); its root
-/// stands on its [ground]. As the app's main act (the ink pill in the tab
+/// it wears its [selectedIcon] (null wears [icon] in the ink). Its glyphs are
+/// widgets (an [Icon], an SVG, a painted mark), sized and inked through
+/// [IconTheme]. As the app's main act (the ink pill in the tab
 /// bar's middle), the sidebar's ink button prints its [actionLabel]
 /// ([FrostedNavItem.action]).
 ///
 /// ```dart
-/// FrostedNavItem(FrostedGlyphs.chartPie, 'Spending', ValueKey('open-spending'))
+/// FrostedNavItem(Icon(FrostedGlyphs.chartPie), 'Spending', key: ValueKey('open-spending'))
 /// ```
 @immutable
 class FrostedNavItem {
   /// Creates a [FrostedNavItem].
-  const FrostedNavItem(this.icon, this.label, [this.key])
-    : selectedIcon = null,
-      ground = ChromeGround.surface,
-      actionLabel = null;
+  const FrostedNavItem(this.icon, this.label, {this.key, this.selectedIcon})
+    : actionLabel = null;
 
   /// The app's main act as a tab (the ink pill on a phone), whose ink
   /// button in the sidebar says [actionLabel]: "Move money" where the pill is
   /// "Move".
   ///
   /// ```dart
-  /// FrostedNavItem.action(FrostedGlyphs.arrowRightLeft, 'Move', actionLabel: 'Move money')
+  /// FrostedNavItem.action(Icon(FrostedGlyphs.arrowRightLeft), 'Move', actionLabel: 'Move money')
   /// ```
   const FrostedNavItem.action(
     this.icon,
     this.label, {
     required String this.actionLabel,
     this.key,
-  }) : selectedIcon = null,
-       ground = ChromeGround.surface;
-
-  /// The item a runtime [NavTab] asks for.
-  FrostedNavItem.fromTab(NavTab tab)
-    : icon = tab.icon,
-      label = tab.label,
-      selectedIcon = tab.selectedIcon,
-      key = tab.key,
-      ground = tab.ground,
-      actionLabel = null;
+  }) : selectedIcon = null;
 
   /// The destination's glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// The destination's name.
   final String label;
 
   /// The glyph while it is the current destination; null keeps [icon].
-  final IconData? selectedIcon;
+  final Widget? selectedIcon;
 
   /// A key for its tab.
   final Key? key;
-
-  /// The ground its page stands on (the canvas, or media under the bar).
-  final ChromeGround ground;
 
   /// The words the sidebar's ink button prints when this tab is the app's
   /// main act: "Move money" where the pill is called "Move". Null prints
@@ -108,7 +93,6 @@ class FrostedNavigationBar extends StatelessWidget {
     required this.items,
     this.selectedIndex = 0,
     this.onDestinationSelected,
-    this.action,
     this.accessory,
     this.solid = false,
     this.style,
@@ -126,9 +110,6 @@ class FrostedNavigationBar extends StatelessWidget {
 
   /// Called with the index of the pressed tab.
   final ValueChanged<int>? onDestinationSelected;
-
-  /// The shell's act, drawn as the ink pill in the slab's middle.
-  final ShellAction? action;
 
   /// What rides over the slab (a now-playing strip).
   final Widget? accessory;
@@ -188,11 +169,7 @@ class FrostedNavigationBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.frostedTheme;
     final inset = MediaQuery.paddingOf(context).bottom;
-    final act = action;
-    final actTab = FrostedNavigationBar.actTab(
-      items.length,
-      action: act != null,
-    );
+    final actTab = FrostedNavigationBar.actTab(items.length, action: false);
     final go = onDestinationSelected;
     final cells = <Widget>[
       for (final (i, item) in items.indexed)
@@ -215,24 +192,7 @@ class FrostedNavigationBar extends StatelessWidget {
             ),
           ),
     ];
-    if (act != null) {
-      cells.insert(
-        FrostedNavigationBar.actIndex(items.length),
-        _ActCell(
-          child: FrostedNavAction(
-            key: act.key,
-            icon: act.icon,
-            label: act.label ?? '',
-            lit: act.accent,
-            onPressed: () => act.onPressed(context),
-          ),
-        ),
-      );
-    }
     final cellTabs = <int?>[for (var i = 0; i < items.length; i++) i];
-    if (act != null) {
-      cellTabs.insert(FrostedNavigationBar.actIndex(items.length), null);
-    }
     final s = FrostedStyleLayers(
       style,
       t.components.navigationBar,
@@ -350,9 +310,6 @@ class FrostedNavigationBar extends StatelessWidget {
           'onDestinationSelected',
           onDestinationSelected,
         ),
-      )
-      ..add(
-        DiagnosticsProperty<ShellAction>('action', action, defaultValue: null),
       )
       ..add(FlagProperty('solid', value: solid, ifTrue: 'solid'))
       ..add(
@@ -516,11 +473,15 @@ class _Tab extends StatelessWidget {
             duration: motion.base,
             switchInCurve: motion.curve,
             switchOutCurve: motion.curve,
-            child: Icon(
-              glyph,
-              key: ValueKey(glyph),
-              size: FrostedChromeMetrics.tabGlyph,
-              color: ink,
+            child: KeyedSubtree(
+              key: ValueKey(selected && item.selectedIcon != null),
+              child: IconTheme.merge(
+                data: IconThemeData(
+                  size: FrostedChromeMetrics.tabGlyph,
+                  color: ink,
+                ),
+                child: glyph,
+              ),
             ),
           ),
           Text(
@@ -543,7 +504,7 @@ class _Tab extends StatelessWidget {
 /// named [label]. The tab bar stands its middle tab or the shell's act as one.
 ///
 /// ```dart
-/// FrostedNavAction(icon: FrostedGlyphs.arrowRightLeft, label: 'Move', selected: true, onPressed: openMove)
+/// FrostedNavAction(icon: Icon(FrostedGlyphs.arrowRightLeft), label: 'Move', selected: true, onPressed: openMove)
 /// ```
 class FrostedNavAction extends StatelessWidget {
   /// Creates a [FrostedNavAction].
@@ -559,7 +520,7 @@ class FrostedNavAction extends StatelessWidget {
   });
 
   /// The act's glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// The word on the pill, and what a screen reader says.
   final String label;
@@ -600,7 +561,13 @@ class FrostedNavAction extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: FrostedChromeMetrics.movePillGap,
       children: [
-        Icon(icon, size: FrostedChromeMetrics.movePillGlyph, color: ink),
+        IconTheme.merge(
+          data: IconThemeData(
+            size: FrostedChromeMetrics.movePillGlyph,
+            color: ink,
+          ),
+          child: icon,
+        ),
         Text(
           label,
           maxLines: 1,
@@ -687,7 +654,7 @@ class FrostedNavAction extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(StringProperty('label', label))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(

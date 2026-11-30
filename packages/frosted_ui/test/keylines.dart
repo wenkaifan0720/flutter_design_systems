@@ -29,11 +29,7 @@ const keylineControls = {
 };
 
 /// The faces a keyline reads by their box: a mark drawn round a glyph or initials.
-const keylineFaces = {
-  'FrostedTransactionMark',
-  'FrostedAvatar',
-  'FrostedWordmark',
-};
+const keylineFaces = {'FrostedAvatar', 'FrostedWordmark'};
 
 /// The edges one keyline may wander by: anti-aliasing and a glyph's own side bearing (Lucide draws 2 of 24 in from
 /// its box, 1.5 at 18).

@@ -11,9 +11,12 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:frosted_ui/src/frosted/internal/face.dart';
-import 'package:frosted_ui/src/frosted/internal/panel.dart';
+import 'package:frosted_ui/src/frosted/parts/face.dart';
+import 'package:frosted_ui/src/frosted/parts/panel.dart';
 
 Widget _host(FrostedThemeData t, Widget child) => MaterialApp(
   debugShowCheckedModeBanner: false,
@@ -47,7 +50,7 @@ Finder _faceOf(Finder text, FrostedMaterial material) => find.ancestor(
 
 void main() {
   for (final brightness in Brightness.values) {
-    final t = FrostedThemeData.preset('opal', brightness);
+    final t = testTheme('opal', brightness);
 
     testWidgets('a combobox list over a card frosts what lies under it '
         '(${brightness.name})', (tester) async {

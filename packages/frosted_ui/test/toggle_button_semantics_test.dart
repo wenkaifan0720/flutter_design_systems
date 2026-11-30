@@ -48,7 +48,7 @@ void main() {
           ),
           for (final on in [true, false])
             FrostedIconButton(
-              FrostedGlyphs.share,
+              const Icon(FrostedGlyphs.share),
               semanticLabel: on ? 'Shared' : 'Not shared',
               selected: on,
               onPressed: () {},
@@ -93,7 +93,7 @@ void main() {
       ),
     );
     SemanticsNode day(String name) =>
-        tester.getSemantics(find.bySemanticsLabel(RegExp('^$name ')));
+        tester.getSemantics(find.bySemanticsLabel(RegExp('^$name, ')));
     final monday = day('Monday');
     expect(
       monday,

@@ -3,6 +3,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
 
 const _chips = ['All', 'Money in', 'Pending', 'Harbor Card'];
@@ -17,10 +20,7 @@ void main() {
       tester.view.physicalSize = Size(390 * dpr, 300 * dpr);
       tester.view.devicePixelRatio = dpr;
       addTearDown(tester.view.reset);
-      final t = FrostedThemeData.preset(
-        FrostedThemeData.palettes.first.id,
-        Brightness.light,
-      );
+      final t = testTheme(testPalettes.first.id, Brightness.light);
       await tester.pumpWidget(
         MaterialApp(
           debugShowCheckedModeBanner: false,

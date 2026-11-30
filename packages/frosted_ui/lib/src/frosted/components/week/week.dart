@@ -6,8 +6,9 @@ import '../../glyphs.dart';
 
 import '../../chrome_metrics.dart';
 import '../../format.dart';
-import '../../internal/face.dart';
-import '../../internal/cap.dart';
+import '../../localizations.dart';
+import '../../parts/cap.dart';
+import '../../parts/face.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
 
@@ -168,15 +169,9 @@ class FrostedWeekStrip extends StatelessWidget {
           ),
         ],
       );
-      final said = switch (state) {
-        FrostedDayStatus.complete => 'kept',
-        FrostedDayStatus.missed => 'missed',
-        FrostedDayStatus.current => 'today',
-        FrostedDayStatus.upcoming => 'to come',
-      };
       final spoken =
-          '${FrostedFormat.weekday(date, short: false)} '
-          '${FrostedFormat.date(date)}, $said';
+          '${RawWidgetsLocalizations.of(context).formatFullDate(date)}, '
+          '${_dayWord(FrostedLocalizations.of(context), state)}';
       final tappable = onChanged != null && state != FrostedDayStatus.upcoming;
       if (!tappable) {
         return Semantics(label: spoken, excludeSemantics: true, child: column);
@@ -239,3 +234,12 @@ class FrostedWeekStrip extends StatelessWidget {
       ..add(DiagnosticsProperty<FrostedHue>('hue', hue, defaultValue: null));
   }
 }
+
+// A week day's state, in the app's language.
+String _dayWord(FrostedLocalizations words, FrostedDayStatus status) =>
+    switch (status) {
+      FrostedDayStatus.complete => words.dayComplete,
+      FrostedDayStatus.missed => words.dayMissed,
+      FrostedDayStatus.current => words.dayCurrent,
+      FrostedDayStatus.upcoming => words.dayUpcoming,
+    };

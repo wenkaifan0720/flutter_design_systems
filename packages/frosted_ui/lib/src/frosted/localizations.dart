@@ -61,9 +61,6 @@ abstract class FrostedLocalizations {
   /// The bell in the app bar.
   String get notifications;
 
-  /// The swap between two pickers (from and to).
-  String get swap;
-
   /// A composer's send.
   String get send;
 
@@ -88,14 +85,8 @@ abstract class FrostedLocalizations {
   /// A month switch's spoken name.
   String get month;
 
-  /// A month switch's button that opens the months.
-  String get chooseMonth;
-
   /// A row of quick actions' spoken name.
   String get quickActions;
-
-  /// A row of quick amounts' spoken name.
-  String get quickAmounts;
 
   /// An icon picker's spoken name.
   String get icon;
@@ -103,32 +94,8 @@ abstract class FrostedLocalizations {
   /// A card's balance.
   String get balance;
 
-  /// A credit card's kind.
-  String get credit;
-
-  /// A debit card's kind.
-  String get debit;
-
-  /// A frozen card's word.
-  String get frozen;
-
-  /// A card's number.
-  String get cardNumber;
-
-  /// A card's expiry.
-  String get expires;
-
-  /// A card's security code.
-  String get cvc;
-
   /// A card's holder.
   String get name;
-
-  /// The tile that starts a new goal.
-  String get newGoal;
-
-  /// Its second line.
-  String get newGoalNote;
 
   /// Money in, over a split of in and out.
   String get moneyIn;
@@ -136,27 +103,15 @@ abstract class FrostedLocalizations {
   /// Money out, over the same split.
   String get spent;
 
-  /// What is kept, in the same split.
-  String get net;
-
   /// The kept share of a split, named.
   String get kept;
-
-  /// A statement's automatic payment.
-  String get autopay;
 
   /// An unread note's dot.
   String get unread;
 
-  /// A move between accounts.
-  String get move;
-
   /// Select all: a table's checkbox over every row. (The text menu says
   /// Material's word, in the app's language.)
   String get selectAll;
-
-  /// A payment by card.
-  String get cardPayment;
 
   /// A number field's minus, for [what].
   String lower(String what);
@@ -167,14 +122,33 @@ abstract class FrostedLocalizations {
   /// The bell with [count] unread.
   String unreadNotifications(int count);
 
-  /// A sign-in button for [provider].
-  String continueWith(String provider);
-
   /// An act whose work is under way.
   String get working;
 
-  /// A move from one account to another.
-  String fromTo(String from, String to);
+  // The finance parts' words round their figures. Each figure comes in
+  // already written ("$1,150.00", "Oct 26", "42%"), so a language orders
+  // the words round it as it reads.
+
+  /// A back button's spoken name toward [place]: "Back to Home".
+  String backTo(String place);
+
+  /// A budget pane's meter past its budget, to a screen reader.
+  String get overBudget;
+
+  /// [part] of [whole]: "$2,840 of $4,000", a goal's or a budget's progress.
+  String partOf(String part, String whole);
+
+  /// A week day that was kept, to a screen reader after its date.
+  String get dayComplete;
+
+  /// A week day that was missed, to a screen reader after its date.
+  String get dayMissed;
+
+  /// Today in a week strip, to a screen reader after its date.
+  String get dayCurrent;
+
+  /// A week day still to come, to a screen reader after its date.
+  String get dayUpcoming;
 
   /// The step back through pages.
   String get previous;
@@ -187,11 +161,6 @@ abstract class FrostedLocalizations {
 
   /// A step's place among [count].
   String step(int step, int count);
-
-  /// A row of [count] visit dots, as a screen reader hears it: "1 visit",
-  /// "13 visits". A language says it in its own plural forms (Arabic has
-  /// six). English here, so words written against 0.2.0 still build.
-  String visits(int count) => count == 1 ? '1 visit' : '$count visits';
 
   /// A chip's remove button.
   String get remove;
@@ -306,9 +275,6 @@ abstract class FrostedLocalizations {
 
   /// A list's pull, once armed.
   String get releaseToRefresh;
-
-  /// A transaction not yet settled, under its amount.
-  String get pending;
 }
 
 /// Frosted's English words.
@@ -330,9 +296,6 @@ class FrostedLocalizationsEn extends FrostedLocalizations {
 
   @override
   String get notifications => 'Notifications';
-
-  @override
-  String get swap => 'Swap';
 
   @override
   String get send => 'Send';
@@ -359,13 +322,7 @@ class FrostedLocalizationsEn extends FrostedLocalizations {
   String get month => 'Month';
 
   @override
-  String get chooseMonth => 'Choose month';
-
-  @override
   String get quickActions => 'Quick actions';
-
-  @override
-  String get quickAmounts => 'Quick amounts';
 
   @override
   String get icon => 'Icon';
@@ -374,31 +331,7 @@ class FrostedLocalizationsEn extends FrostedLocalizations {
   String get balance => 'Balance';
 
   @override
-  String get credit => 'Credit';
-
-  @override
-  String get debit => 'Debit';
-
-  @override
-  String get frozen => 'Frozen';
-
-  @override
-  String get cardNumber => 'Card number';
-
-  @override
-  String get expires => 'Expires';
-
-  @override
-  String get cvc => 'CVC';
-
-  @override
   String get name => 'Name';
-
-  @override
-  String get newGoal => 'New goal';
-
-  @override
-  String get newGoalNote => 'Save toward something new';
 
   @override
   String get moneyIn => 'Money in';
@@ -407,25 +340,13 @@ class FrostedLocalizationsEn extends FrostedLocalizations {
   String get spent => 'Spent';
 
   @override
-  String get net => 'Net';
-
-  @override
   String get kept => 'Kept';
-
-  @override
-  String get autopay => 'Autopay';
 
   @override
   String get unread => 'Unread';
 
   @override
-  String get move => 'Move';
-
-  @override
   String get selectAll => 'Select all';
-
-  @override
-  String get cardPayment => 'Card payment';
 
   @override
   String lower(String what) => 'Lower $what';
@@ -438,13 +359,28 @@ class FrostedLocalizationsEn extends FrostedLocalizations {
       count > 0 ? 'Notifications, $count unread' : 'Notifications';
 
   @override
-  String continueWith(String provider) => 'Continue with $provider';
-
-  @override
   String get working => 'Working…';
 
   @override
-  String fromTo(String from, String to) => 'From $from to $to';
+  String backTo(String place) => 'Back to $place';
+
+  @override
+  String get overBudget => 'Over budget';
+
+  @override
+  String partOf(String part, String whole) => '$part of $whole';
+
+  @override
+  String get dayComplete => 'kept';
+
+  @override
+  String get dayMissed => 'missed';
+
+  @override
+  String get dayCurrent => 'today';
+
+  @override
+  String get dayUpcoming => 'to come';
 
   @override
   String get previous => 'Previous';
@@ -586,9 +522,6 @@ class FrostedLocalizationsEn extends FrostedLocalizations {
 
   @override
   String get releaseToRefresh => 'Release to refresh';
-
-  @override
-  String get pending => 'Pending';
 
   @override
   String time(int hour, int minute) {

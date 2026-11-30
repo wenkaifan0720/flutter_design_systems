@@ -4,23 +4,23 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:ui_core_review/ui_core_review.dart';
 
 void main() {
   test('the status tones keep apart in each palette, by day and by night', () {
     const DesignToneCheck(look: 'Frosted').check([
-      for (final palette in FrostedThemeData.palettes)
+      for (final palette in testPalettes)
         for (final brightness in Brightness.values)
           DesignToneSet(
             palette: palette.label,
             brightness: brightness,
             tones: {
               for (final tone in FrostedTone.values)
-                tone.name: FrostedThemeData.preset(
-                  palette.id,
-                  brightness,
-                ).toneInk(tone),
+                tone.name: testTheme(palette.id, brightness).toneInk(tone),
             },
           ),
     ]).verify();

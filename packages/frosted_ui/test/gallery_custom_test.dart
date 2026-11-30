@@ -5,6 +5,9 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
 
 // The panel is the example app's; a test reads its settings from there.
@@ -45,10 +48,7 @@ void main() {
 
   test('the panel untouched is the preset as designed', () {
     for (final b in Brightness.values) {
-      expect(
-        const GalleryCustom().theme('opal', b),
-        FrostedThemeData.preset('opal', b),
-      );
+      expect(const GalleryCustom().theme('opal', b), testTheme('opal', b));
     }
   });
 

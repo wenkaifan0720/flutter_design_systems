@@ -204,11 +204,7 @@ void semanticLabels(
   FrostedCarouselView b1,
   FrostedFilterChipGroup<Object> b2,
   FrostedSwitch b3,
-  FrostedMonthSwitch b4,
   FrostedQuickActions b5,
-  FrostedActionTiles b6,
-  FrostedQuickAmounts b7,
-  FrostedSwapButton b8,
   FrostedTabBar b9,
   FrostedBreadcrumb b10,
   FrostedPagination b11,
@@ -231,7 +227,6 @@ void semanticLabels(
   FrostedTreeView<Object> b28,
   FrostedCard b29,
   FrostedFacedCard b30,
-  FrostedInsight b31,
   FrostedNavigationRail b32,
 ) {
   FrostedScrollArea(label: d);
@@ -239,11 +234,7 @@ void semanticLabels(
   FrostedCarouselView.builder(label: d);
   FrostedFilterChipGroup<Object>(label: d);
   FrostedSwitch(label: d);
-  FrostedMonthSwitch(label: d);
   FrostedQuickActions(label: d);
-  FrostedActionTiles(label: d);
-  FrostedQuickAmounts(label: d);
-  FrostedSwapButton(label: d);
   FrostedTabBar(label: d);
   FrostedBreadcrumb(label: d);
   FrostedPagination(label: d);
@@ -270,18 +261,13 @@ void semanticLabels(
   FrostedCard.hero(label: d);
   FrostedCard.ghost(label: d);
   FrostedFacedCard(label: d);
-  FrostedInsight(label: d);
   FrostedNavigationRail(label: d);
   FrostedMenu.show<Object>(d, items: d, label: d);
   b0.label;
   b1.label;
   b2.label;
   b3.label;
-  b4.label;
   b5.label;
-  b6.label;
-  b7.label;
-  b8.label;
   b9.label;
   b10.label;
   b11.label;
@@ -304,6 +290,5 @@ void semanticLabels(
   b28.label;
   b29.label;
   b30.label;
-  b31.label;
   b32.label;
 }

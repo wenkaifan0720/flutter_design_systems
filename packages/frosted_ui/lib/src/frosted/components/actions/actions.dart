@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner;
+import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/face.dart';
-import '../../internal/keys.dart';
+import '../../parts/dim.dart';
+import '../../parts/face.dart';
+import '../../parts/keys.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
-import '../../internal/dim.dart';
 
 /// One act of a [FrostedButtonGroup]: its [label] (spoken, and printed
 /// unless it has only an [icon]), what a press does, and whether it is
@@ -27,7 +27,7 @@ class FrostedButtonGroupItem {
   final String label;
 
   /// Its glyph, before the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// What a press does; null makes this act inert.
   final VoidCallback? onPressed;
@@ -50,7 +50,7 @@ class FrostedButtonGroupItem {
 /// between them.
 ///
 /// ```dart
-/// FrostedButtonGroup(items: [FrostedButtonGroupItem(label: 'Undo', icon: FrostedGlyphs.back, showLabel: false, onPressed: undo), FrostedButtonGroupItem(label: 'Redo', icon: FrostedGlyphs.forward, showLabel: false, onPressed: redo)])
+/// FrostedButtonGroup(items: [FrostedButtonGroupItem(label: 'Undo', icon: Icon(FrostedGlyphs.back), showLabel: false, onPressed: undo), FrostedButtonGroupItem(label: 'Redo', icon: Icon(FrostedGlyphs.forward), showLabel: false, onPressed: redo)])
 /// ```
 class FrostedButtonGroup extends StatelessWidget {
   /// A group of [items].
@@ -95,7 +95,13 @@ class FrostedButtonGroup extends StatelessWidget {
           spacing: FrostedSpacing.s6,
           children: [
             if (item.icon case final icon?)
-              Icon(icon, size: FrostedChromeMetrics.buttonGlyph, color: ink),
+              IconTheme.merge(
+                data: IconThemeData(
+                  size: FrostedChromeMetrics.buttonGlyph,
+                  color: ink,
+                ),
+                child: icon,
+              ),
             if (item.showLabel || item.icon == null)
               Text(
                 item.label,
@@ -215,7 +221,8 @@ class FrostedKbd extends StatelessWidget {
 
     final label = _label;
     final words = [
-      for (final key in label == null ? keys : [label]) frostedKeysSpoken(key),
+      for (final key in label == null ? keys : [label])
+        frostedKeysSpoken(key, RawWidgetsLocalizations.of(context)),
     ].join(' ');
     return Semantics(
       label: semanticsLabel ?? words,

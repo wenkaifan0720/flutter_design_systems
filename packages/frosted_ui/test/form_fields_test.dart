@@ -6,8 +6,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:frosted_ui/src/frosted/internal/face.dart';
-import 'package:frosted_ui/src/frosted/internal/well.dart';
+import 'package:frosted_ui/src/frosted/parts/face.dart';
+import 'package:frosted_ui/src/frosted/parts/well.dart';
 
 Future<void> _pump(
   WidgetTester t,
@@ -209,7 +209,8 @@ void main() {
       expect(well('wrong').ring, well('right').ring);
       final words = find.byType(FrostedErrorWords);
       expect(words, findsOneWidget);
-      final mark = t.widget<Icon>(
+      final mark = _drawnIcon(
+        t,
         find.descendant(of: words, matching: find.byType(Icon)),
       );
       expect(mark.icon, FrostedGlyphs.danger);
@@ -356,4 +357,16 @@ void main() {
       expect(b - a, moreOrLessEquals(c - b, epsilon: 1));
     });
   }
+}
+
+// The glyph as it is drawn: its own ink and size, else its IconTheme's (a
+// part hands its glyph a size and an ink through IconTheme).
+Icon _drawnIcon(WidgetTester t, Finder glyph) {
+  final icon = t.widget<Icon>(glyph);
+  final theme = IconTheme.of(t.element(glyph));
+  return Icon(
+    icon.icon,
+    color: icon.color ?? theme.color,
+    size: icon.size ?? theme.size,
+  );
 }

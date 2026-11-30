@@ -10,16 +10,16 @@ import 'package:ui_core/ui_core.dart' show RawCorner;
 import '../../glyphs.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/face.dart';
-import '../../internal/menu_wake.dart';
-import '../../internal/styled.dart';
-import '../../internal/chosen_plate.dart';
+import '../../parts/cap.dart';
+import '../../parts/chosen_plate.dart';
+import '../../parts/dim.dart';
+import '../../parts/face.dart';
+import '../../parts/menu_wake.dart';
+import '../../parts/row_height.dart';
+import '../../parts/styled.dart';
 import '../../theme.dart';
 import '../host.dart';
 import '../pressable/pressable.dart';
-import '../../internal/dim.dart';
-import '../../internal/cap.dart';
-import '../../internal/row_height.dart';
 
 /// One choice in a sheet its options: an optional [hue] swatch (a category's
 /// light) or [lead] mark, the [label] in the body type, a quiet [trailing] note
@@ -492,43 +492,56 @@ class FrostedMenu<T> extends StatelessWidget {
               ),
             ],
             padding: pad,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: FrostedChromeMetrics.menuItemsGap,
-              children: [
-                if (head != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      FrostedChromeMetrics.menuHeadSide,
-                      FrostedChromeMetrics.menuHeadTop,
-                      FrostedChromeMetrics.menuHeadSide,
-                      FrostedChromeMetrics.menuHeadBottom,
+            // A long menu scrolls within the screen under its own one bar; a
+            // menu standing in a page that gives it all the height it wants
+            // lays every row out.
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final rows = [
+                  for (final (i, item) in items.indexed)
+                    _MenuRow(
+                      key: item.key,
+                      index: i,
+                      place: _place,
+                      focusNode: _rows?[i],
+                      autofocus: i == _focused,
+                      label: item.label,
+                      outline: rowCut(i),
+                      hue: item.hue,
+                      end: item.trailing,
+                      checked: item.checked,
+                      destructive: item.isDestructiveAction,
+                      onTap: item.enabled ? () => onSelected(item.value) : null,
                     ),
-                    // `.cap.menu-h`: 12 on .cap's 15.6 line (12px/1.3).
-                    child: Text(
-                      head,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: t.textTheme.labelMedium.line(15.6),
-                    ),
-                  ),
-                for (final (i, item) in items.indexed)
-                  _MenuRow(
-                    key: item.key,
-                    index: i,
-                    place: _place,
-                    focusNode: _rows?[i],
-                    autofocus: i == _focused,
-                    label: item.label,
-                    outline: rowCut(i),
-                    hue: item.hue,
-                    end: item.trailing,
-                    checked: item.checked,
-                    destructive: item.isDestructiveAction,
-                    onTap: item.enabled ? () => onSelected(item.value) : null,
-                  ),
-              ],
+                ];
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: FrostedChromeMetrics.menuItemsGap,
+                  children: [
+                    if (head != null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          FrostedChromeMetrics.menuHeadSide,
+                          FrostedChromeMetrics.menuHeadTop,
+                          FrostedChromeMetrics.menuHeadSide,
+                          FrostedChromeMetrics.menuHeadBottom,
+                        ),
+                        // `.cap.menu-h`: 12 on .cap's 15.6 line (12px/1.3).
+                        child: Text(
+                          head,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.textTheme.labelMedium.line(15.6),
+                        ),
+                      ),
+                    if (box.hasBoundedHeight)
+                      Flexible(child: _MenuScroll(rows: rows))
+                    else
+                      ...rows,
+                  ],
+                );
+              },
             ),
           ),
         ),
@@ -556,6 +569,24 @@ class FrostedMenu<T> extends StatelessWidget {
 /// wash (the row a press would pick), never the plate, so it never
 /// reads as a second choice; one row at a time. The keyboard's ring stands
 /// inside the row, concentric with the menu, never against its edge.
+// The rows of a menu with less height than they need: they scroll under the
+// one bar the app's scroll behaviour draws (Frosted's thin bar on a desktop).
+class _MenuScroll extends StatelessWidget {
+  const _MenuScroll({required this.rows});
+
+  final List<Widget> rows;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: FrostedChromeMetrics.menuItemsGap,
+      children: rows,
+    ),
+  );
+}
+
 class _MenuRow extends StatelessWidget {
   const _MenuRow({
     required this.label,
@@ -790,6 +821,7 @@ class _MenuKeysState<T> extends State<_MenuKeys<T>> {
   void _focused(int i) {
     if (i < _rows.length && _rows[i].hasPrimaryFocus) {
       _place.current.value = i;
+      _reveal(i);
     }
   }
 
@@ -853,6 +885,18 @@ class _MenuKeysState<T> extends State<_MenuKeys<T>> {
   void _hold(int? i) {
     if (i != null) _rows[i].requestFocus();
   }
+
+  // Brings row [i] into sight in a menu that scrolls, once it is laid out.
+  void _reveal(int i) => WidgetsBinding.instance.addPostFrameCallback((_) {
+    final row = _rows[i].context;
+    if (!mounted || row == null || !row.mounted) return;
+    for (final policy in const [
+      ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+    ]) {
+      Scrollable.ensureVisible(row, alignmentPolicy: policy);
+    }
+  });
 
   KeyEventResult _key(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {

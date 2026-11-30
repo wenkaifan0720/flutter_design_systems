@@ -8,6 +8,9 @@ import 'dart:typed_data';
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:material_ui/material_ui.dart'
     show MaterialApp, Material, MaterialType;
@@ -33,7 +36,7 @@ double _contrast(List<int> a, List<int> b) {
 void _ignore(Object? _) {}
 
 void main() {
-  for (final palette in FrostedThemeData.palettes) {
+  for (final palette in testPalettes) {
     testWidgets('an empty opening reads on ${palette.id}\'s canvas by day', (
       tester,
     ) async {
@@ -46,7 +49,8 @@ void main() {
           builder: (context, app) => RepaintBoundary(
             key: shot,
             child: FrostedHost(
-              palette: palette,
+              theme: testTheme(palette.id),
+              darkTheme: testTheme(palette.id, Brightness.dark),
               brightness: Brightness.light,
               child: app!,
             ),
@@ -152,7 +156,8 @@ void main() {
         builder: (context, app) => RepaintBoundary(
           key: shot,
           child: FrostedHost(
-            palette: palette,
+            theme: testTheme(palette.id),
+            darkTheme: testTheme(palette.id, Brightness.dark),
             brightness: brightness,
             child: Stack(
               fit: StackFit.expand,
@@ -286,7 +291,7 @@ void main() {
     return result;
   }
 
-  for (final palette in FrostedThemeData.palettes) {
+  for (final palette in testPalettes) {
     for (final brightness in Brightness.values) {
       final when = brightness == Brightness.light ? 'day' : 'night';
       testWidgets(
@@ -317,7 +322,7 @@ void main() {
   // By day on the page's canvas: a disabled empty opening's step from the
   // canvas is at most a third of a live one's (Material's disabled control
   // stands at 38%), and it still shows.
-  for (final palette in FrostedThemeData.palettes) {
+  for (final palette in testPalettes) {
     testWidgets('a disabled empty opening stands at a third of a live one on '
         '${palette.id}\'s canvas by day', (tester) async {
       tester.view.physicalSize = const Size(400, 300);
@@ -329,7 +334,8 @@ void main() {
           builder: (context, app) => RepaintBoundary(
             key: shot,
             child: FrostedHost(
-              palette: palette,
+              theme: testTheme(palette.id),
+              darkTheme: testTheme(palette.id, Brightness.dark),
               brightness: Brightness.light,
               child: app!,
             ),

@@ -2,12 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/cut.dart';
-import '../../internal/face.dart';
-import '../../internal/styled.dart';
+import '../../parts/cut.dart';
+import '../../parts/dim.dart';
+import '../../parts/face.dart';
+import '../../parts/styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
-import '../../internal/dim.dart';
 
 /// How large a [FrostedIconButton] stands: [regular] is the 40 point disc
 /// of a top bar (back, the bell, its glyph 18), [small] the 32 point one of
@@ -44,7 +44,7 @@ enum FrostedIconButtonSize {
 /// out at its disc and takes taps over the platform's touch target round it.
 ///
 /// ```dart
-/// FrostedIconButton(FrostedGlyphs.chevronLeft, semanticLabel: 'Back to Home', onPressed: () => Navigator.of(context).maybePop())
+/// FrostedIconButton(Icon(FrostedGlyphs.chevronLeft), semanticLabel: 'Back to Home', onPressed: () => Navigator.of(context).maybePop())
 /// ```
 class FrostedIconButton extends StatelessWidget {
   /// Creates a [FrostedIconButton].
@@ -62,7 +62,7 @@ class FrostedIconButton extends StatelessWidget {
   });
 
   /// The glyph, from the Lucide set the system draws with.
-  final IconData icon;
+  final Widget icon;
 
   /// What a screen reader says.
   final String semanticLabel;
@@ -94,7 +94,7 @@ class FrostedIconButton extends StatelessWidget {
   ///
   /// ```dart
   /// FrostedIconButton(
-  ///   FrostedGlyphs.bell,
+  ///   Icon(FrostedGlyphs.bell),
   ///   semanticLabel: 'Notifications',
   ///   onPressed: open,
   ///   style: const FrostedStyle(
@@ -146,7 +146,7 @@ class FrostedIconButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
@@ -178,7 +178,7 @@ class FrostedIconButton extends StatelessWidget {
 /// [size]'s, the glyph keeping [size]'s. Kept back from the package's barrel.
 Widget frostedIconButtonFace(
   BuildContext context,
-  IconData icon, {
+  Widget icon, {
   required Set<WidgetState> states,
   required bool enabled,
   FrostedIconButtonSize size = FrostedIconButtonSize.regular,
@@ -227,10 +227,12 @@ Widget frostedIconButtonFace(
             Directionality.of(context) == TextDirection.rtl,
             d,
             s.iconSize ?? size.glyph,
-            Icon(
-              icon,
-              size: s.iconSize ?? size.glyph,
-              color: s.foreground ?? t.colorScheme.textPrimary,
+            IconTheme.merge(
+              data: IconThemeData(
+                size: s.iconSize ?? size.glyph,
+                color: s.foreground ?? t.colorScheme.textPrimary,
+              ),
+              child: icon,
             ),
           ),
           // On: a 5 dot in the glyph's ink, centred in the room under it.

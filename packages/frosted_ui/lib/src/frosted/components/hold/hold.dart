@@ -4,14 +4,14 @@ import 'package:ui_core/ui_core.dart' show RawCorner;
 
 import '../../chrome_metrics.dart';
 import '../../glyphs.dart';
-import '../../internal/corner.dart';
-import '../../internal/cut.dart';
-import '../../internal/face.dart';
-import '../../internal/styled.dart';
+import '../../parts/cap.dart';
+import '../../parts/corner.dart';
+import '../../parts/cut.dart';
+import '../../parts/face.dart';
+import '../../parts/ink_on.dart';
+import '../../parts/styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
-import '../../internal/cap.dart';
-import '../../internal/ink_on.dart';
 
 /// A hairline across the width (or, [FrostedDivider.vertical], down the
 /// height) in the theme's hairline ink, standing in [height] of room with

@@ -6,14 +6,14 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
 import '../../glyphs.dart';
-import '../../internal/face.dart';
-import '../../internal/panel.dart';
 import '../../localizations.dart';
+import '../../parts/cap.dart';
+import '../../parts/face.dart';
+import '../../parts/panel.dart';
 import '../../theme.dart';
 import '../marks/marks.dart';
 import '../move/move.dart';
 import '../pressable/pressable.dart';
-import '../../internal/cap.dart';
 
 export 'package:ui_core/ui_core.dart'
     show RawDataColumn, RawDataTableController;
@@ -165,6 +165,8 @@ class FrostedDataTable<R> extends StatelessWidget {
                                   (_CheckColumn.of(context) - target) / 2,
                             ),
                             child: FrostedCheckbox(
+                              // Some of the page chosen shows mixed.
+                              tristate: true,
                               value: switch (controller.pageSelection) {
                                 RawDataTableSelection.none => false,
                                 RawDataTableSelection.some => null,
@@ -399,6 +401,14 @@ class FrostedTreeView<T extends Object> extends StatelessWidget {
             states.contains(WidgetState.hovered) ||
             states.contains(WidgetState.pressed);
         final lead = leadingOf?.call(item.row.node);
+        // The disclosure's touch target is the floor square round its 28
+        // face, grown out of the start inset and the gap after it, so the
+        // words stand within 2 of where they would.
+        final chevronBox = math.max(
+          28.0,
+          FrostedBreakpoints.hitTargetOf(context),
+        );
+        final grow = (chevronBox - 28) / 2;
         // A row is at least the touch target tall (the floor, 40).
         final face = SizedBox(
           height: math.max(
@@ -414,14 +424,15 @@ class FrostedTreeView<T extends Object> extends StatelessWidget {
                 ? t.colorScheme.accentSubtle
                 : (lit ? t.glass.wash : null),
             padding: EdgeInsetsDirectional.only(
-              start: FrostedSpacing.s4 + 20.0 * item.row.depth,
+              start:
+                  math.max(0.0, FrostedSpacing.s4 - grow) +
+                  20.0 * item.row.depth,
               end: FrostedSpacing.s10,
             ).resolve(Directionality.of(context)),
             child: Row(
-              spacing: FrostedSpacing.s6,
               children: [
                 SizedBox.square(
-                  dimension: 28,
+                  dimension: chevronBox,
                   child: item.hasChildren
                       ? GestureDetector(
                           behavior: HitTestBehavior.opaque,
@@ -434,8 +445,15 @@ class FrostedTreeView<T extends Object> extends StatelessWidget {
                                 : RawWidgetsLocalizations.of(context)
                                       .collapsedIconTapHint,
                             excludeSemantics: true,
+                            // The forward glyph mirrors in RTL, so it turns
+                            // the other way there to point down.
                             child: AnimatedRotation(
-                              turns: item.expanded ? .25 : 0,
+                              turns: item.expanded
+                                  ? (Directionality.of(context) ==
+                                            TextDirection.rtl
+                                        ? -.25
+                                        : .25)
+                                  : 0,
                               duration: FrostedMotion.of(context).fast,
                               child: Icon(
                                 FrostedGlyphs.forward,
@@ -447,7 +465,8 @@ class FrostedTreeView<T extends Object> extends StatelessWidget {
                         )
                       : null,
                 ),
-                if (lead != null)
+                SizedBox(width: math.max(0.0, FrostedSpacing.s6 - grow)),
+                if (lead != null) ...[
                   IconTheme.merge(
                     data: IconThemeData(
                       size: FrostedIconSize.i18,
@@ -455,6 +474,8 @@ class FrostedTreeView<T extends Object> extends StatelessWidget {
                     ),
                     child: lead,
                   ),
+                  const SizedBox(width: FrostedSpacing.s6),
+                ],
                 Expanded(
                   child: Text(
                     labelOf(item.row.node),

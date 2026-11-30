@@ -3,6 +3,9 @@
 // day and by night.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
 
 Future<void> _pump(
@@ -43,11 +46,11 @@ void main() {
   });
 
   for (final b in Brightness.values) {
-    for (final p in FrostedThemeData.palettes) {
+    for (final p in testPalettes) {
       testWidgets(
         'an on switch tints its glass with the act (${p.id}, ${b.name})',
         (t) async {
-          final theme = FrostedThemeData(palette: p, brightness: b);
+          final theme = testTheme(p.id, b);
           // The act's tint: a layer on the glass inside the rim, shown while the
           // switch is on.
           Color? wash(bool on) {

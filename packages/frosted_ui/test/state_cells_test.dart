@@ -15,10 +15,12 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:frosted_ui/frosted_host.dart';
-import 'package:frosted_ui/src/frosted/internal/face.dart';
+import 'package:frosted_ui/src/frosted/parts/face.dart';
 
 void _noop() {}
 
@@ -35,8 +37,8 @@ const _sizes = <FrostedSelectOption<String>>[
 ];
 
 const _places = <FrostedNavItem>[
-  FrostedNavItem(FrostedGlyphs.house, 'Home'),
-  FrostedNavItem(FrostedGlyphs.person, 'You'),
+  FrostedNavItem(Icon(FrostedGlyphs.house), 'Home'),
+  FrostedNavItem(Icon(FrostedGlyphs.person), 'You'),
 ];
 
 /// A part of the review's state matrix: how to build it enabled or not and
@@ -88,7 +90,7 @@ final stateParts = <StatePart>[
   _p(
     'Icon button',
     (on, _) => FrostedIconButton(
-      FrostedGlyphs.add,
+      const Icon(FrostedGlyphs.add),
       semanticLabel: 'Add',
       onPressed: on ? _noop : null,
     ),
@@ -449,7 +451,7 @@ final stateParts = <StatePart>[
 const _capture = ValueKey('state-cell');
 
 Widget _stage(Brightness brightness, Widget part) {
-  final theme = FrostedThemeData.preset('opal', brightness);
+  final theme = testTheme('opal', brightness);
   return MaterialApp(
     debugShowCheckedModeBanner: false,
     builder: (BuildContext context, Widget? page) =>

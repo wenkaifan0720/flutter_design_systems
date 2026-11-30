@@ -60,7 +60,11 @@ void main() {
       t,
       _app([
         FrostedButton(long, onPressed: () {}, expand: true),
-        FrostedButton(german, icon: FrostedGlyphs.check, onPressed: () {}),
+        FrostedButton(
+          german,
+          icon: const Icon(FrostedGlyphs.check),
+          onPressed: () {},
+        ),
         FrostedListTile(
           title: long,
           meta: german,

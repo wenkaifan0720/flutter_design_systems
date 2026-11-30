@@ -24,13 +24,13 @@ Widget kitSwipeDemo(Brightness brightness) => kitScreen(
               trailing: [
                 FrostedSwipeAction(
                   label: 'Delete',
-                  icon: LucideIcons.trash2,
+                  icon: Icon(LucideIcons.trash2),
                   tone: FrostedSwipeTone.destructive,
                   onPressed: () {},
                 ),
                 FrostedSwipeAction(
                   label: 'Pin',
-                  icon: LucideIcons.pin,
+                  icon: Icon(LucideIcons.pin),
                   tone: FrostedSwipeTone.accent,
                   onPressed: () {},
                 ),
@@ -41,7 +41,7 @@ Widget kitSwipeDemo(Brightness brightness) => kitScreen(
               leading: [
                 FrostedSwipeAction(
                   label: 'Paid',
-                  icon: LucideIcons.check,
+                  icon: Icon(LucideIcons.check),
                   onPressed: () {},
                 ),
               ],
@@ -83,13 +83,13 @@ Widget kitSpecimenSwipeTrailing() => FrostedListSection(
       trailing: [
         FrostedSwipeAction(
           label: 'Delete',
-          icon: LucideIcons.trash2,
+          icon: Icon(LucideIcons.trash2),
           tone: FrostedSwipeTone.destructive,
           onPressed: () {},
         ),
         FrostedSwipeAction(
           label: 'Pin',
-          icon: LucideIcons.pin,
+          icon: Icon(LucideIcons.pin),
           tone: FrostedSwipeTone.accent,
           onPressed: () {},
         ),
@@ -107,7 +107,7 @@ Widget kitSpecimenSwipeLeading() => FrostedListSection(
       leading: [
         FrostedSwipeAction(
           label: 'Paid',
-          icon: LucideIcons.check,
+          icon: Icon(LucideIcons.check),
           onPressed: () {},
         ),
       ],

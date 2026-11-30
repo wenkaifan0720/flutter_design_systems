@@ -11,20 +11,11 @@
 /// {@canonicalFor account.FrostedAccountMarks}
 /// {@canonicalFor account.FrostedAccountScope}
 /// {@canonicalFor account.FrostedBell}
-/// {@canonicalFor nav_bar}
-/// {@canonicalFor nav_bar.FrostedNavAction}
-/// {@canonicalFor nav_bar.FrostedNavItem}
-/// {@canonicalFor nav_bar.FrostedNavigationBar}
 /// {@canonicalFor preview}
 /// {@canonicalFor preview.FrostedPresentation}
 /// {@canonicalFor preview.FrostedPreview}
-/// {@canonicalFor rail}
-/// {@canonicalFor rail.FrostedNavigationRail}
 /// {@canonicalFor sheet_page}
 /// {@canonicalFor sheet_page.FrostedSheetPage}
-/// {@canonicalFor side_bar}
-/// {@canonicalFor side_bar.FrostedNavigationDrawer}
-/// {@canonicalFor side_bar.FrostedSidebarAction}
 /// {@canonicalFor inventory}
 /// {@canonicalFor inventory.FrostedInventoryGallery}
 /// {@canonicalFor inventory.frostedInventory}
@@ -34,9 +25,6 @@ export 'package:ui_core/host.dart';
 
 export 'src/frosted/chrome_metrics.dart';
 export 'src/frosted/components/account.dart';
-export 'src/frosted/components/nav_bar.dart';
 export 'src/frosted/components/preview.dart';
-export 'src/frosted/components/rail/rail.dart';
 export 'src/frosted/components/sheet_page.dart';
-export 'src/frosted/components/side_bar.dart';
 export 'src/frosted/inventory.dart';

@@ -39,11 +39,8 @@ Future<void> _pump(
       home: shell
           ? FrostedAppShell(
               destinations: const [
-                RawNavigationDestination(
-                  label: 'Books',
-                  icon: FrostedGlyphs.house,
-                ),
-                RawNavigationDestination(label: 'Add', icon: FrostedGlyphs.add),
+                FrostedNavItem(Icon(FrostedGlyphs.house), 'Books'),
+                FrostedNavItem(Icon(FrostedGlyphs.add), 'Add'),
               ],
               branches: [
                 (context) => _page(footer),

@@ -5,7 +5,7 @@ import 'package:ui_core/ui_core.dart' show RawCorner;
 import '../../glyphs.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/face.dart';
+import '../../parts/face.dart';
 import '../../theme.dart';
 
 /// How a [FrostedWordmark] sets the name: beside its [mark] (the ink tile with
@@ -33,7 +33,7 @@ enum FrostedWordmarkForm {
 /// ```
 ///
 /// ```dart
-/// FrostedWordmark('Northlight', glyph: FrostedGlyphs.sparkles)
+/// FrostedWordmark('Northlight', glyph: Icon(FrostedGlyphs.sparkles))
 /// ```
 ///
 /// ```dart
@@ -44,7 +44,7 @@ class FrostedWordmark extends StatelessWidget {
   const FrostedWordmark(
     this.name, {
     this.form = FrostedWordmarkForm.mark,
-    this.glyph = FrostedGlyphs.triangle,
+    this.glyph = const Icon(FrostedGlyphs.triangle),
     this.logo,
     super.key,
   });
@@ -56,7 +56,7 @@ class FrostedWordmark extends StatelessWidget {
   final FrostedWordmarkForm form;
 
   /// The glyph on the mark, from the Lucide set.
-  final IconData glyph;
+  final Widget glyph;
 
   /// The app's own logo, standing in the mark's place in a 28 square (its
   /// words beside it); null draws the ink mark with [glyph]. Decoration:
@@ -142,7 +142,7 @@ class FrostedWordmark extends StatelessWidget {
         ),
       )
       ..add(
-        DiagnosticsProperty<IconData>(
+        DiagnosticsProperty<Widget>(
           'glyph',
           glyph,
           defaultValue: FrostedGlyphs.triangle,
@@ -157,18 +157,18 @@ class FrostedWordmark extends StatelessWidget {
 /// sign-in's or an about page's mark on its own.
 ///
 /// ```dart
-/// FrostedMark(glyph: FrostedGlyphs.triangle)
+/// FrostedMark(glyph: Icon(FrostedGlyphs.triangle))
 /// ```
 class FrostedMark extends StatelessWidget {
   /// Creates a [FrostedMark].
   const FrostedMark({
-    this.glyph = FrostedGlyphs.triangle,
+    this.glyph = const Icon(FrostedGlyphs.triangle),
     this.size = FrostedChromeMetrics.inkMark,
     super.key,
   });
 
   /// The glyph lit on the tile.
-  final IconData glyph;
+  final Widget glyph;
 
   /// The tile's side; its corner and glyph scale with it.
   final double size;
@@ -198,10 +198,12 @@ class FrostedMark extends StatelessWidget {
                 colors: t.glass.spectrumStops,
                 stops: const [0, 0.35, 0.6, 0.82, 1],
               ).createShader(bounds),
-              child: Icon(
-                glyph,
-                size: FrostedChromeMetrics.inkMarkGlyph * k,
-                color: t.colorScheme.onButton,
+              child: IconTheme.merge(
+                data: IconThemeData(
+                  size: FrostedChromeMetrics.inkMarkGlyph * k,
+                  color: t.colorScheme.onButton,
+                ),
+                child: glyph,
               ),
             ),
           ),
@@ -215,7 +217,7 @@ class FrostedMark extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(
-        DiagnosticsProperty<IconData>(
+        DiagnosticsProperty<Widget>(
           'glyph',
           glyph,
           defaultValue: FrostedGlyphs.triangle,

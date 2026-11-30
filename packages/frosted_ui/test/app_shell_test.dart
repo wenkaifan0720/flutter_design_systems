@@ -7,9 +7,9 @@ import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/frosted_host.dart';
 
 const _places = [
-  RawNavigationDestination(label: 'Books', icon: FrostedGlyphs.file),
-  RawNavigationDestination(label: 'Search', icon: FrostedGlyphs.search),
-  RawNavigationDestination(label: 'Settings', icon: FrostedGlyphs.person),
+  FrostedNavItem(Icon(FrostedGlyphs.file), 'Books'),
+  FrostedNavItem(Icon(FrostedGlyphs.search), 'Search'),
+  FrostedNavItem(Icon(FrostedGlyphs.person), 'Settings'),
 ];
 
 Future<List<GlobalKey<NavigatorState>>> _pump(

@@ -5,8 +5,8 @@ import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/widgets.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/face.dart';
-import '../../internal/styled.dart';
+import '../../parts/face.dart';
+import '../../parts/styled.dart';
 import '../../theme.dart';
 
 import 'package:ui_core/ui_core.dart';

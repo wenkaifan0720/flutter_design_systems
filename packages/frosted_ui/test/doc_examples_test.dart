@@ -92,13 +92,13 @@ void main() {
         items: [
           FrostedButtonGroupItem(
             label: 'Undo',
-            icon: FrostedGlyphs.back,
+            icon: Icon(FrostedGlyphs.back),
             showLabel: false,
             onPressed: undo,
           ),
           FrostedButtonGroupItem(
             label: 'Redo',
-            icon: FrostedGlyphs.forward,
+            icon: Icon(FrostedGlyphs.forward),
             showLabel: false,
             onPressed: redo,
           ),
@@ -142,12 +142,12 @@ void main() {
           FrostedButton('Review transfer', expand: true, onPressed: review),
       'FrostedButton.destructive': (context) => FrostedButton.destructive(
         'Delete task',
-        icon: FrostedGlyphs.delete,
+        icon: Icon(FrostedGlyphs.delete),
         onPressed: delete,
       ),
       'FrostedButton.glass': (context) => FrostedButton.glass(
         'Clear filters',
-        icon: FrostedGlyphs.close,
+        icon: Icon(FrostedGlyphs.close),
         onPressed: clear,
       ),
       'FrostedButton.glass 2': (context) => FrostedButton.glass(
@@ -169,7 +169,7 @@ void main() {
           FrostedButton.glass('Cancel', onPressed: cancel),
           FrostedButton(
             'Freeze',
-            icon: FrostedGlyphs.snowflake,
+            icon: Icon(FrostedGlyphs.snowflake),
             onPressed: freeze,
           ),
         ],
@@ -200,46 +200,6 @@ void main() {
         value: trip,
         onChanged: (r) => setState(() => trip = r),
       ),
-      'FrostedCreditCard': (context) => FrostedCreditCard(
-        balance: 1326.44,
-        limit: 4000,
-        mask: '4821',
-        brand: 'Harbor',
-        note: 'Autopay · due Nov 12',
-        onPressed: openCards,
-      ),
-      'FrostedOrbits': (context) => FrostedOrbits(),
-      'FrostedCardGlow': (context) => FrostedCardGlow(),
-      'FrostedFrost': (context) => FrostedFrost(radius: 16),
-      'FrostedDebitCard': (context) => FrostedDebitCard(mask: '3907'),
-      'FrostedCardNumber': (context) => FrostedCardNumber(
-        number: '4242424242427730',
-        expires: '09/29',
-        cvc: '317',
-        name: 'Maren Holt',
-      ),
-      'FrostedGoalCard': (context) => FrostedGoalCard(
-        name: 'Lisbon in May',
-        subtitle: 'by May 2027',
-        icon: FrostedGlyphs.plane,
-        hue: t.hues.sunset,
-        saved: 2840,
-        target: 4000,
-        status: FrostedGoalStatus.behind,
-        onPressed: open,
-      ),
-      'FrostedGoalRow': (context) => FrostedGoalRow(
-        name: 'Lisbon in May',
-        icon: FrostedGlyphs.plane,
-        hue: t.hues.sunset,
-        saved: 2840,
-        target: 4000,
-        by: 'May 2027',
-        status: FrostedGoalStatus.behind,
-        first: true,
-        onPressed: open,
-      ),
-      'FrostedNewGoal': (context) => FrostedNewGoal(onPressed: startGoal),
       'FrostedPane': (context) => FrostedPane(
         name: 'Groceries',
         hue: t.hues.orchid,
@@ -248,64 +208,6 @@ void main() {
         variant: FrostedPaneVariant.featured,
         meta: '8% less than Sep',
         onPressed: open,
-      ),
-      'FrostedMosaic': (context) => FrostedMosaic(
-        title: 'October',
-        panes: [
-          FrostedPane.rent(
-            name: 'Rent & home',
-            hue: t.hues.periwinkle,
-            spent: 1150,
-            budget: 1150,
-            ticket: Text('Linden Court'),
-            paid: 'Paid Oct 1',
-            nextDue: 'Due Nov 1',
-          ),
-          FrostedPane(
-            name: 'Groceries',
-            hue: t.hues.orchid,
-            spent: 412.36,
-            budget: 450,
-          ),
-        ],
-      ),
-      'FrostedAxisMark': (context) =>
-          FrostedAxisMark(27, 'Today', current: true),
-      'FrostedBarSeries': (context) =>
-          FrostedBarSeries(theme.hues.azure, emergencyByMonth),
-      'FrostedDayBars': (context) => FrostedDayBars(
-        values: diningByDay,
-        daysInMonth: 31,
-        hue: theme.hues.coral,
-        marks: octoberAxis,
-        label: 'Dining out, each day in October',
-      ),
-      'FrostedDayBars.months': (context) => FrostedDayBars.months(
-        values: interestByMonth,
-        months: shortMonths,
-        hue: theme.hues.seafoam,
-        label: 'Interest earned each month',
-      ),
-      'FrostedDayBars.stacked': (context) => FrostedDayBars.stacked(
-        series: [
-          FrostedBarSeries(theme.hues.azure, emergencyByMonth),
-          FrostedBarSeries(theme.hues.sunset, lisbonByMonth),
-        ],
-        months: shortMonths,
-        lines: 4,
-        label: 'Put away each month',
-      ),
-      'FrostedFanEnd': (context) => FrostedFanEnd(
-        amount: 400,
-        hue: theme.hues.azure,
-        title: 'Emergency fund',
-        subtitle: 'Auto-save · Sun, Nov 1',
-        onPressed: openGoal,
-      ),
-      'FrostedFan': (context) => FrostedFan(
-        flows: scheduled,
-        source: theme.hues.cyan,
-        label: 'What leaves Everyday on its own in November',
       ),
       'FrostedLineChart': (context) => FrostedLineChart(
         label: 'Visitors',
@@ -347,74 +249,6 @@ void main() {
         6,
         9,
       ], label: 'Sign-ups this week'),
-      'FrostedStep': (context) => FrostedStep(12, 1326.44, 'Credit card'),
-      'FrostedStepsChart': (context) => FrostedStepsChart(
-        steps: const [
-          FrostedStep(1, 1150, 'Rent'),
-          FrostedStep(12, 1326.44, 'Credit card'),
-        ],
-        daysInMonth: 30,
-        marks: novemberAxis,
-        label: 'November bills, added up through the month',
-      ),
-      'FrostedChartNote': (context) => FrostedChartNote(9, 'Paycheck'),
-      'FrostedTrailChart': (context) => FrostedTrailChart(
-        values: netWorthByMonth,
-        months: const [
-          'Nov',
-          'Dec',
-          'Jan',
-          'Feb',
-          'Mar',
-          'Apr',
-          'May',
-          'Jun',
-          'Jul',
-          'Aug',
-          'Sep',
-          'Oct',
-        ],
-        label: 'Net worth over the last 12 months',
-      ),
-      'FrostedTrailChart.days': (context) => FrostedTrailChart.days(
-        values: valueByDay,
-        daysInMonth: 31,
-        marks: octoberAxis,
-        label: 'Investing value through October',
-      ),
-      'FrostedTrailChart.steps': (context) => FrostedTrailChart.steps(
-        values: closingByDay,
-        start: 2479.82,
-        daysInMonth: 31,
-        notes: const [FrostedChartNote(9, 'Paycheck')],
-        marks: octoberAxis,
-        label: 'Everyday balance through October',
-      ),
-      'FrostedSpendChart': (context) => FrostedSpendChart(
-        spent: spentByDay,
-        budget: 2700,
-        daysInMonth: 31,
-        firstNote: 'Rent',
-        marks: octoberAxis,
-        label: 'October spending against the budget pace',
-      ),
-      'FrostedGoalChart': (context) => FrostedGoalChart(
-        saved: savedByMonth,
-        projection: ahead,
-        target: 4000,
-        endDate: DateTime(2027, 5),
-        hue: theme.hues.sunset,
-        marks: goalAxis,
-        label: 'Lisbon in May: saved, and where it is headed',
-      ),
-      'FrostedKey': (context) =>
-          FrostedKey(FrostedKeySwatch.pace, 'Budget pace'),
-      'FrostedChartKey': (context) => FrostedChartKey(
-        keys: const [
-          FrostedKey(FrostedKeySwatch.line, 'Spent', figure: '\$2,486.12'),
-          FrostedKey(FrostedKeySwatch.pace, 'Budget pace'),
-        ],
-      ),
       'FrostedRadioGroup': (context) => FrostedRadioGroup<String>(
         labelText: 'Plan',
         value: plan,
@@ -453,7 +287,7 @@ void main() {
       ),
       'FrostedChip 2': (context) => FrostedChip(
         'ines@park.studio',
-        icon: FrostedGlyphs.email,
+        icon: Icon(FrostedGlyphs.email),
         onDeleted: () => remove(email),
       ),
       'FrostedChip 3': (context) => FrostedChip(
@@ -622,69 +456,28 @@ void main() {
           ),
         ),
       ),
-      'FrostedMonthSwitch': (context) {
-        const months = [
-          FrostedMenuItem(9, 'September'),
-          FrostedMenuItem(10, 'October'),
-        ];
-        return FrostedMonthSwitch(
-          month: 'October 2026',
-          previous: 'September',
-          onEarlier: back,
-          onLater: null,
-          onOpen: (anchor) => FrostedMenu.show<int>(
-            anchor,
-            items: months,
-            title: 'Spent each month',
-            anchor: anchor,
-          ),
-        );
-      },
       'FrostedQuickActions': (context) => FrostedQuickActions([
         FrostedQuickAction(
-          FrostedGlyphs.arrowLeftRight,
+          Icon(FrostedGlyphs.arrowLeftRight),
           'Transfer',
           onPressed: transfer,
         ),
         FrostedQuickAction(
-          FrostedGlyphs.receipt,
+          Icon(FrostedGlyphs.receipt),
           'Pay a bill',
           onPressed: bills,
         ),
         FrostedQuickAction(
-          FrostedGlyphs.piggyBank,
+          Icon(FrostedGlyphs.piggyBank),
           'Add to goal',
           onPressed: goal,
         ),
-        FrostedQuickAction(FrostedGlyphs.split, 'Split', onPressed: split),
+        FrostedQuickAction(
+          Icon(FrostedGlyphs.split),
+          'Split',
+          onPressed: split,
+        ),
       ]),
-      'FrostedActionTiles': (context) => FrostedActionTiles([
-        FrostedActionTile(
-          FrostedGlyphs.arrowLeftRight,
-          'Transfer',
-          note: 'Your accounts',
-          onPressed: transfer,
-        ),
-        FrostedActionTile(
-          FrostedGlyphs.receipt,
-          'Pay a bill',
-          note: '6 in November',
-          tail: r'$2,541.40',
-          onPressed: bills,
-        ),
-      ], semanticLabel: 'Ways to move money'),
-      'FrostedQuickAmounts': (context) {
-        num? amount = 580;
-        return FrostedQuickAmounts(
-          options: const [
-            FrostedQuickAmount(100, 'A month'),
-            FrostedQuickAmount(200, 'Two months'),
-            FrostedQuickAmount(1160, 'The rest'),
-          ],
-          value: amount,
-          onChanged: (v) => setState(() => amount = v),
-        );
-      },
       'FrostedIconPicker': (context) => FrostedIconPicker(
         icons: const [
           FrostedIconChoice(FrostedGlyphs.plane, 'Plane'),
@@ -798,36 +591,41 @@ void main() {
       'FrostedAppShell': (context) => FrostedAppShell(
         header: const FrostedWordmark('Harbor'),
         destinations: const [
-          RawNavigationDestination(label: 'Home', icon: FrostedGlyphs.house),
-          RawNavigationDestination(
-            label: 'Account',
-            icon: FrostedGlyphs.person,
-          ),
+          FrostedNavItem(Icon(FrostedGlyphs.house), 'Home'),
+          FrostedNavItem(Icon(FrostedGlyphs.person), 'Account'),
         ],
         branches: [
           (context) => const Text('Home'),
           (context) => const Text('Account'),
         ],
       ),
-      'FrostedThemeData.palettes': (context) {
-        const saved = 'quartz';
-        return FrostedHost(
-          palette: FrostedThemeData.palettes.firstWhere((p) => p.id == saved),
-          child: child,
-        );
-      },
-      'FrostedThemeData.preset': (context) {
-        final theme = FrostedThemeData.preset(
-          FrostedThemeData.palettes[2].id,
-          Brightness.dark,
-        );
-        return null;
-      },
       'FrostedHost 2': (context) => MaterialApp(
-        builder: (context, child) =>
-            FrostedHost(palette: FrostedThemeData.palettes[2], child: child!),
+        builder: (context, child) => FrostedHost(
+          theme: FrostedThemeData.from(accent: const Color(0xFF0A7CFF)),
+          child: child!,
+        ),
         home: const Text('Home'),
       ),
+      'FrostedApp': (context) {
+        void main() => runApp(
+          const FrostedApp(
+            home: FrostedScaffold(
+              topBar: FrostedAppBar(title: 'Books'),
+              body: FrostedListTile(title: 'Middlemarch'),
+            ),
+          ),
+        );
+
+        return main;
+      },
+      'FrostedPageRoute': (context) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          Navigator.of(context).push(
+            FrostedPageRoute<void>(builder: (context) => const AccountPage()),
+          );
+        });
+        return null;
+      },
       'FrostedTextArea': (context) => FrostedTextArea(
         labelText: 'Notes',
         hintText: 'Anything the team should know',
@@ -852,11 +650,10 @@ void main() {
         label: 'From',
         title: 'Everyday',
         subtitle: 'Checking ·· 4821',
-        leading: FrostedIconMark(FrostedGlyphs.wallet, hue: t.hues.cyan),
+        leading: FrostedIconMark(Icon(FrostedGlyphs.wallet), hue: t.hues.cyan),
         trailing: const FrostedAmount(6248.30, signed: false),
         onPressed: pickFrom,
       ),
-      'FrostedSwapButton': (context) => FrostedSwapButton(),
       'FrostedNumberField': (context) => FrostedNumberField(
         value: guests,
         onChanged: (v) => setState(() => guests = v),
@@ -1001,12 +798,12 @@ void main() {
       'FrostedMediaGround': (context) =>
           FrostedMediaGround(child: FrostedAppBar(title: 'Clips')),
       'FrostedIconButton': (context) => FrostedIconButton(
-        FrostedGlyphs.chevronLeft,
+        Icon(FrostedGlyphs.chevronLeft),
         semanticLabel: 'Back to Home',
         onPressed: () => Navigator.of(context).maybePop(),
       ),
       'FrostedIconButton 2': (context) => FrostedIconButton(
-        FrostedGlyphs.bell,
+        Icon(FrostedGlyphs.bell),
         semanticLabel: 'Notifications',
         onPressed: open,
         style: const FrostedStyle(
@@ -1035,7 +832,7 @@ void main() {
         hue: context.frostedTheme.hues.coral,
       ),
       'FrostedIconMark': (context) => FrostedIconMark(
-        FrostedGlyphs.wallet,
+        Icon(FrostedGlyphs.wallet),
         hue: context.frostedTheme.hues.cyan,
         label: 'Everyday',
       ),
@@ -1045,35 +842,34 @@ void main() {
         soon: true,
         hue: context.frostedTheme.hues.periwinkle,
       ),
-      'FrostedTransactionMark.purchase': (context) =>
-          FrostedTransactionMark.purchase(
-            'Blue Fern Café',
-            hue: context.frostedTheme.hues.coral,
-          ),
-      'FrostedTransactionMark.move': (context) => FrostedTransactionMark.move(),
       'FrostedTag': (context) => FrostedTag(
         'On track',
-        icon: FrostedGlyphs.check,
+        icon: Icon(FrostedGlyphs.check),
         tone: FrostedTone.success,
       ),
       'FrostedTag 2': (context) => FrostedTag(
         '·',
         lead: '\$1,259.82',
         figure: '0.53%',
-        icon: FrostedGlyphs.arrowUpRight,
+        icon: Icon(FrostedGlyphs.arrowUpRight),
         tone: FrostedTone.success,
       ),
       'FrostedTag 3': (context) =>
           FrostedTag('Credit', variant: FrostedTagVariant.glass),
       'FrostedSwatch': (context) =>
           FrostedSwatch(context.frostedTheme.hues.orchid),
-      'FrostedPerson': (context) => FrostedPerson(
-        'Jonah Reyes',
-        selected: picked == 'jonah',
-        onChanged: (_) => pick('jonah'),
-      ),
-      'FrostedPeople': (context) => FrostedPeople(
-        children: [FrostedPerson('Jonah Reyes'), FrostedPerson('Ines Park')],
+      'FrostedPaletteSwatch': (context) => FrostedRadioGroup<String>(
+        labelText: 'Palette',
+        value: paletteId,
+        onChanged: (id) => setState(() => paletteId = id),
+        options: [
+          for (final palette in palettes)
+            FrostedRadio(
+              palette.id,
+              palette.label,
+              suffix: FrostedPaletteSwatch(palette),
+            ),
+        ],
       ),
       'FrostedCheckbox': (context) => FrostedCheckbox(
         value: kept,
@@ -1157,120 +953,10 @@ void main() {
       ),
       'FrostedBar': (context) => FrostedBar(0.71, hue: t.hues.sunset),
       'FrostedMeter': (context) => FrostedMeter(0.92, hue: t.hues.orchid),
-      'FrostedBudgetBar': (context) =>
-          FrostedBudgetBar(spent: 286.40, budget: 250, hue: t.hues.coral),
-      'FrostedCompareRow': (context) => FrostedCompareRow(
-        name: 'September',
-        amount: 263.10,
-        fraction: 0.92,
-        hue: t.hues.coral,
-        tick: 0.87,
-      ),
-      'FrostedCompareBars': (context) => FrostedCompareBars(
-        children: [
-          FrostedCompareRow(
-            name: 'September',
-            amount: 263.10,
-            fraction: 263.10 / 286.40,
-            hue: hue,
-          ),
-          FrostedCompareRow(
-            name: 'October so far',
-            amount: 241.80,
-            fraction: 241.80 / 286.40,
-            hue: hue,
-          ),
-        ],
-      ),
-      'FrostedMerchant': (context) => FrostedMerchant(
-        name: 'Blue Fern Café',
-        subtitle: '13 visits',
-        amount: 84.25,
-        fraction: 1,
-        hue: t.hues.coral,
-        onPressed: open,
-      ),
-      'FrostedMerchantBars': (context) => FrostedMerchantBars(
-        children: [
-          FrostedMerchant(
-            name: 'Blue Fern Café',
-            subtitle: '13 visits',
-            amount: 84.25,
-            fraction: 1,
-            hue: hue,
-          ),
-          FrostedMerchant(
-            name: 'Northside Market',
-            subtitle: '6 visits',
-            amount: 52.40,
-            fraction: .62,
-            hue: hue,
-          ),
-        ],
-      ),
-      'FrostedInOut': (context) => FrostedInOut(
-        moneyIn: 6825,
-        spent: 2486.12,
-        bands: [
-          FrostedBand(1150, hue: t.hues.periwinkle, name: 'Rent'),
-          FrostedBand(412.36, hue: t.hues.orchid, name: 'Groceries'),
-        ],
-      ),
-      'FrostedShare': (context) => FrostedShare('Jonah', 14),
-      'FrostedSplitBar': (context) => FrostedSplitBar(
-        hue: t.hues.lemon,
-        shares: [FrostedShare('You', 14), FrostedShare('Jonah', 14)],
-      ),
-      'FrostedStatementTimeline': (context) => FrostedStatementTimeline(
-        paid: DateTime(2026, 10, 12),
-        closed: DateTime(2026, 10, 28),
-        due: DateTime(2026, 11, 12),
-        paidAmount: 1180.22,
-        closedAmount: 1326.44,
-      ),
-      'FrostedVisitStrip': (context) => FrostedVisitStrip(
-        month: DateTime(2026, 9),
-        visits: [DateTime(2026, 9, 29)],
-        current: DateTime(2026, 9, 29),
-        hue: t.hues.coral,
-      ),
       'FrostedDueLine': (context) => FrostedDueLine(
         hue: t.hues.periwinkle,
         start: 'Paid Oct 1',
         end: 'Next due Nov 1',
-      ),
-      'FrostedBalanceChange': (context) => FrostedBalanceChange(
-        name: 'Everyday',
-        icon: FrostedGlyphs.wallet,
-        hue: t.hues.cyan,
-        before: 6248.30,
-        after: 5748.30,
-      ),
-      'FrostedBalanceChanges': (context) => FrostedBalanceChanges(
-        children: [
-          FrostedBalanceChange(
-            name: 'Everyday',
-            icon: FrostedGlyphs.wallet,
-            hue: t.hues.cyan,
-            before: 6248.30,
-            after: 5748.30,
-          ),
-          FrostedBalanceChange(
-            name: 'Savings',
-            icon: FrostedGlyphs.wallet,
-            hue: t.hues.mint,
-            before: 12400,
-            after: 12900,
-          ),
-        ],
-      ),
-      'FrostedRoute': (context) => FrostedRoute(
-        fromName: 'Everyday',
-        fromIcon: FrostedGlyphs.wallet,
-        fromHue: t.hues.cyan,
-        toName: 'Savings',
-        toIcon: FrostedGlyphs.landmark,
-        toHue: t.hues.seafoam,
       ),
       'FrostedDoneMark': (context) => FrostedDoneMark(),
       'FrostedMoney': (context) => FrostedMoney(48210.66),
@@ -1324,12 +1010,12 @@ void main() {
         );
       },
       'FrostedNavItem': (context) => FrostedNavItem(
-        FrostedGlyphs.chartPie,
+        Icon(FrostedGlyphs.chartPie),
         'Spending',
-        ValueKey('open-spending'),
+        key: ValueKey('open-spending'),
       ),
       'FrostedNavItem.action': (context) => FrostedNavItem.action(
-        FrostedGlyphs.arrowRightLeft,
+        Icon(FrostedGlyphs.arrowRightLeft),
         'Move',
         actionLabel: 'Move money',
       ),
@@ -1345,7 +1031,7 @@ void main() {
         ),
       ),
       'FrostedNavAction': (context) => FrostedNavAction(
-        icon: FrostedGlyphs.arrowRightLeft,
+        icon: Icon(FrostedGlyphs.arrowRightLeft),
         label: 'Move',
         selected: true,
         onPressed: openMove,
@@ -1448,7 +1134,7 @@ void main() {
       },
       'Builder 2': (context) => Builder(
         builder: (anchor) => FrostedIconButton(
-          FrostedGlyphs.more,
+          Icon(FrostedGlyphs.more),
           semanticLabel: 'More',
           onPressed: () async {
             final v = await showFrostedMenu<String>(
@@ -1508,7 +1194,7 @@ void main() {
       'FrostedTooltip': (context) => FrostedTooltip(
         message: 'Copy link',
         child: FrostedIconButton(
-          FrostedGlyphs.share,
+          Icon(FrostedGlyphs.share),
           semanticLabel: 'Copy link',
           onPressed: copy,
         ),
@@ -1563,7 +1249,7 @@ void main() {
       'FrostedSheetHead': (context) => FrostedSheetHead(
         title: 'Category',
         close: FrostedIconButton(
-          FrostedGlyphs.close,
+          Icon(FrostedGlyphs.close),
           semanticLabel: RawWidgetsLocalizations.of(context).closeButtonLabel,
           size: FrostedIconButtonSize.small,
           onPressed: close,
@@ -1648,22 +1334,10 @@ void main() {
         brand: 'Harbor',
       ),
       'FrostedSidebarAction': (context) => FrostedSidebarAction(
-        icon: FrostedGlyphs.arrowRightLeft,
+        icon: Icon(FrostedGlyphs.arrowRightLeft),
         label: 'Move money',
         onPressed: openMove,
       ),
-      'FrostedSignInButton': (context) =>
-          FrostedSignInButton('apple', onPressed: signInWithApple),
-      'FrostedSignInButton 2': (context) => FrostedSignInButton(
-        'email',
-        emphasis: true,
-        onPressed: signInWithEmail,
-      ),
-      'FrostedSignInStack': (context) => FrostedSignInStack(const [
-        'apple',
-        'google',
-        'email',
-      ], onPressed: signIn),
       'FrostedRangeSlider': (context) => FrostedRangeSlider(
         values: const RawRangeValues(20, 80),
         max: 100,
@@ -1716,14 +1390,14 @@ void main() {
         title: 'No results for “sushi”',
         body: 'Only money that came in is searched while Money in is on.',
         actionLabel: 'Clear filters',
-        actionIcon: FrostedGlyphs.close,
+        actionIcon: Icon(FrostedGlyphs.close),
         onAction: clear,
       ),
       'FrostedSpectrumArt': (context) => FrostedSpectrumArt(),
       'FrostedListSection': (context) => FrostedListSection(
-        title: 'Transactions',
-        aside: '32 in October',
-        rows: [FrostedDayHead('Today', first: true), row, row],
+        title: 'Members',
+        aside: '3 people',
+        rows: [row, row],
       ),
       'FrostedCard': (context) => FrostedCard(child: Text('On pace')),
       'FrostedCard.record': (context) =>
@@ -1758,7 +1432,7 @@ void main() {
         selected: true,
         onPressed: open,
         action: FrostedIconButton(
-          FrostedGlyphs.more,
+          Icon(FrostedGlyphs.more),
           semanticLabel: 'Actions',
           onPressed: menu,
         ),
@@ -1766,26 +1440,9 @@ void main() {
       'FrostedRowEnd': (context) => FrostedRowEnd(
         amount: const FrostedAmount(-6.75),
         note: 'Pending',
-        noteIcon: FrostedGlyphs.clock,
+        noteIcon: Icon(FrostedGlyphs.clock),
       ),
-      'FrostedTransactionRow': (context) => FrostedTransactionRow(
-        mark: FrostedTransactionMark.purchase(
-          'Blue Fern Café',
-          hue: t.hues.coral,
-        ),
-        title: 'Blue Fern Café',
-        subtitle: 'Dining out · 8:12 AM',
-        amount: -6.75,
-        pending: true,
-        account: 'Harbor Card',
-        accountIcon: FrostedGlyphs.creditCard,
-        onPressed: open,
-      ),
-      'FrostedDayHead': (context) =>
-          FrostedDayHead('Today', net: -9.65, first: true),
-      'FrostedRowGroup': (context) => FrostedRowGroup(
-        children: [FrostedDayHead('Today', first: true), row, row],
-      ),
+      'FrostedRowGroup': (context) => FrostedRowGroup(children: [row, row]),
       'FrostedMonthDivider': (context) => FrostedMonthDivider('September 2026'),
       'FrostedKeyValue': (context) => FrostedKeyValue(
         label: 'Held in',
@@ -1798,61 +1455,22 @@ void main() {
           FrostedKeyValue(label: 'Card', value: 'Harbor Card ·· 7730'),
         ],
       ),
-      'FrostedRecordHero': (context) => FrostedRecordHero(
-        mark: FrostedIconMark(FrostedGlyphs.wallet, hue: everyday),
-        title: 'Everyday',
-        subtitle: 'Checking ·· 4821',
-        amount: 6248.30,
-        of: 'Available now',
-        hue: everyday,
-      ),
-      'FrostedRecordHero.centred': (context) => FrostedRecordHero.centred(
-        mark: FrostedTransactionMark.purchase(
-          'Mesa Taqueria',
-          hue: dining,
-          size: FrostedMarkSize.large,
-        ),
-        title: 'Mesa Taqueria',
-        subtitle: 'Dining out · Harbor Card',
-        amount: -38.40,
-        chips: [const FrostedTag('Posted', icon: FrostedGlyphs.check)],
-        hue: dining,
-      ),
-      'FrostedRecordChart': (context) => FrostedRecordChart(
-        head: Text('Balance through October', style: t.textTheme.bodySmall),
-        chart: FrostedTrailChart.steps(
-          values: balance,
-          start: opening,
-          daysInMonth: 31,
-          marks: axis,
-          label: 'Everyday balance through October',
-        ),
-      ),
-      'FrostedInsight': (context) => FrostedInsight(
-        icon: FrostedGlyphs.utensils,
-        kind: 'Insight · Dining out',
-        title: r'$36.40 over budget',
-        body: r'13 visits to Blue Fern Café came to **$84.25**.',
-        hue: t.hues.coral,
-        visits: 13,
-        onPressed: open,
-      ),
       'FrostedSuggestion': (context) => FrostedSuggestion(
-        icon: FrostedGlyphs.sparkles,
+        icon: Icon(FrostedGlyphs.sparkles),
         title: r'Suggested $275',
         subtitle: 'Your September and October average',
         hue: t.hues.coral,
       ),
       'FrostedNote': (context) => FrostedNote(
-        lead: FrostedTransactionMark.income('Northwind Studio'),
-        title: 'Paycheck landed',
-        body: r'+$3,412.50 from Northwind Studio.',
+        lead: FrostedMonogram('Northwind Studio'),
+        title: 'Invoice paid',
+        body: 'Northwind Studio paid invoice 1042.',
         when: 'Fri, Oct 23 · 6:31 AM',
         onPressed: open,
       ),
       'FrostedNoteHero': (context) => FrostedNoteHero(
         mark: const FrostedIconMark(
-          FrostedGlyphs.receipt,
+          Icon(FrostedGlyphs.receipt),
           size: FrostedMarkSize.large,
         ),
         when: 'New · Today · 9:00 AM',
@@ -1872,39 +1490,15 @@ void main() {
       'FrostedNudge 2': (context) =>
           FrostedNudge(r'On track for next October at $100 a month.', ok: true),
       'FrostedBanner': (context) => FrostedBanner(
-        icon: FrostedGlyphs.snowflake,
+        icon: Icon(FrostedGlyphs.snowflake),
         title: 'Your card is frozen',
         body: 'New purchases and cash withdrawals are declined.',
-      ),
-      'FrostedBrowseCard': (context) => FrostedBrowseCard(
-        icon: FrostedGlyphs.house,
-        hue: t.hues.periwinkle,
-        title: 'Rent & home',
-        subtitle: r'$1,150.00',
-        onPressed: open,
-      ),
-      'FrostedAccountCard': (context) => FrostedAccountCard(
-        icon: FrostedGlyphs.wallet,
-        hue: t.hues.cyan,
-        name: 'Everyday',
-        kind: 'Checking',
-        mask: '•• 4821',
-        balance: 6248.30,
-        onPressed: open,
-      ),
-      'FrostedTicket': (context) => FrostedTicket(
-        name: 'Linden Court Apartments',
-        title: 'Linden Court Apartments',
-        subtitle: 'One payment from Everyday',
-        hue: t.hues.periwinkle,
-        chip: 'Autopay',
-        chipIcon: FrostedGlyphs.check,
       ),
       'FrostedSwipeActions': (context) => FrostedSwipeActions(
         trailing: [
           FrostedSwipeAction(
             label: 'Delete',
-            icon: FrostedGlyphs.delete,
+            icon: Icon(FrostedGlyphs.delete),
             tone: FrostedSwipeTone.destructive,
             onPressed: delete,
           ),
@@ -1979,8 +1573,8 @@ void main() {
       'FrostedAppBar 2': (context) =>
           FrostedAppBar(title: 'Account', backLabel: 'Home'),
       'FrostedAppBar.greeting': (context) => FrostedAppBar.greeting(
-        title: FrostedFormat.greeting('Maren', now: now),
-        subtitle: FrostedFormat.longDate(now),
+        title: 'Good evening, Maren',
+        subtitle: 'Wednesday, October 28',
       ),
       'FrostedWeekStrip': (context) => FrostedWeekStrip(
         start: DateTime(2026, 10, 26),
@@ -1997,10 +1591,11 @@ void main() {
       ),
       'FrostedWordmark': (context) => FrostedWordmark('Harbor'),
       'FrostedWordmark 2': (context) =>
-          FrostedWordmark('Northlight', glyph: FrostedGlyphs.sparkles),
+          FrostedWordmark('Northlight', glyph: Icon(FrostedGlyphs.sparkles)),
       'FrostedWordmark 3': (context) =>
           FrostedWordmark('Shelf', logo: FlutterLogo()),
-      'FrostedMark': (context) => FrostedMark(glyph: FrostedGlyphs.triangle),
+      'FrostedMark': (context) =>
+          FrostedMark(glyph: Icon(FrostedGlyphs.triangle)),
       'TextField': (context) => TextField(
         selectionControls: FrostedTextSelectionControls.of(
           defaultTargetPlatform,
@@ -2026,10 +1621,8 @@ void main() {
 
         return main;
       },
-      'Text': (context) =>
-          Text(FrostedFormat.money(-1326.44), style: t.textTheme.amount),
       'FrostedIconButton 3': (context) => FrostedIconButton(
-        FrostedGlyphs.back,
+        Icon(FrostedGlyphs.back),
         semanticLabel: 'Back',
         onPressed: pop,
       ),
@@ -2070,8 +1663,13 @@ void main() {
         );
         return null;
       },
-      'Column': (context) =>
-          Column(children: [title, const FrostedGap(FrostedSpacing.s12), body]),
+      'Column': (context) => Column(
+        children: [
+          title,
+          const SizedBox.square(dimension: FrostedSpacing.s12),
+          body,
+        ],
+      ),
       'FrostedTheme': (context) => FrostedTheme(
         data: FrostedThemeData(density: FrostedDensity.compact),
         child: app,

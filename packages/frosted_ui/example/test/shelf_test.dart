@@ -88,25 +88,31 @@ void main() {
     expect(library.palette.id, 'jade');
     expect(
       FrostedTheme.of(t.element(find.text('Jade'))).colorScheme.accent,
-      FrostedThemeData(
-        palette: library.palette,
-        brightness: Brightness.light,
-      ).colorScheme.accent,
+      shelfTheme(library.palette, Brightness.light).colorScheme.accent,
     );
-    // Each palette shows its colours beside its name, as they show now.
-    List<List<Color>> shown() => [
-      for (final s in t.widgetList<Swatches>(find.byType(Swatches))) s.colors,
-    ];
-    expect(shown(), [
-      for (final p in FrostedThemeData.palettes)
-        p.swatchesFor(Brightness.light),
-    ]);
+    // Each palette shows its swatch beside its name, in its colours as they
+    // show now.
+    final swatches = find.byType(FrostedPaletteSwatch);
+    expect([
+      for (final s in t.widgetList<FrostedPaletteSwatch>(swatches)) s.palette,
+    ], shelfPalettes);
+    void paintsAll(Brightness b) {
+      for (final (i, p) in shelfPalettes.indexed) {
+        final colours = p.swatchesFor(b);
+        expect(
+          swatches.at(i),
+          paints
+            ..arc(color: colours.first)
+            ..arc(color: colours.last),
+        );
+      }
+    }
+
+    paintsAll(Brightness.light);
     await t.tap(find.text('Dark'));
     await t.pumpAndSettle();
     expect(library.brightness, Brightness.dark);
-    expect(shown(), [
-      for (final p in FrostedThemeData.palettes) p.swatchesFor(Brightness.dark),
-    ]);
+    paintsAll(Brightness.dark);
     expect(
       FrostedTheme.of(t.element(find.text('Jade'))).brightness,
       Brightness.dark,

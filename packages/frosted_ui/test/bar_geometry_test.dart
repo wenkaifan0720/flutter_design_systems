@@ -20,25 +20,25 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/frosted_host.dart';
-import 'package:frosted_ui/src/frosted/internal/chosen_plate.dart';
-import 'package:frosted_ui/src/frosted/internal/face.dart';
+import 'package:frosted_ui/src/frosted/parts/chosen_plate.dart';
+import 'package:frosted_ui/src/frosted/parts/face.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 const _two = [
-  FrostedNavItem(LucideIcons.receipt, 'Activity'),
-  FrostedNavItem(LucideIcons.settings, 'Settings'),
+  FrostedNavItem(Icon(LucideIcons.receipt), 'Activity'),
+  FrostedNavItem(Icon(LucideIcons.settings), 'Settings'),
 ];
 
 const _five = [
-  FrostedNavItem(LucideIcons.house, 'Home'),
-  FrostedNavItem(LucideIcons.chartPie, 'Spending'),
+  FrostedNavItem(Icon(LucideIcons.house), 'Home'),
+  FrostedNavItem(Icon(LucideIcons.chartPie), 'Spending'),
   FrostedNavItem.action(
-    LucideIcons.arrowLeftRight,
+    Icon(LucideIcons.arrowLeftRight),
     'Move',
     actionLabel: 'Move money',
   ),
-  FrostedNavItem(LucideIcons.target, 'Goals'),
-  FrostedNavItem(LucideIcons.creditCard, 'Cards'),
+  FrostedNavItem(Icon(LucideIcons.target), 'Goals'),
+  FrostedNavItem(Icon(LucideIcons.creditCard), 'Cards'),
 ];
 
 Future<void> _pump(

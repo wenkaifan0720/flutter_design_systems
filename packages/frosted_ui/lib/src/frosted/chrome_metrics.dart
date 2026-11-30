@@ -224,14 +224,6 @@ abstract final class FrostedChromeMetrics {
   /// An accessory stands 8 over the slab.
   static const double accessoryGap = 8;
 
-  /// Drawn by nothing since 0.8.1: a footer stands on the bar's glass with
-  /// the page passing under it, and no fade covers the page.
-  @Deprecated(
-    'No longer drawn: the footer stands on glass, with no fade over the page. '
-    'Removed in 0.9.0.',
-  )
-  static const double footerFade = 32;
-
   /// The blur of the frost behind a tile of glass.
   static const double frostBlur = 24;
 
@@ -620,11 +612,13 @@ abstract final class FrostedChromeMetrics {
   /// How far a toast rises as it comes in.
   static const double toastRise = 16;
 
-  /// How long a toast stays.
-  static const Duration toastDwell = Duration(milliseconds: 3200);
+  /// How long a toast stays: 4 seconds, Material's snack bar's, the floor
+  /// for reading a line.
+  static const Duration toastDwell = Duration(seconds: 4);
 
-  /// How long a toast with an act stays.
-  static const Duration toastDwellAction = Duration(milliseconds: 5600);
+  /// How long a toast with an act stays: 10 seconds, time to reach the act
+  /// (its time also stops while a pointer rests on it or focus is in it).
+  static const Duration toastDwellAction = Duration(seconds: 10);
 
   // --- marks ---------------------------------------------------------------------
 

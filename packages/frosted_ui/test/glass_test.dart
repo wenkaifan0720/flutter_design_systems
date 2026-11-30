@@ -14,6 +14,9 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/frosted_host.dart';
 
@@ -164,9 +167,9 @@ const _litByDay = {
 void main() {
   test('every glass keeps its words over any backdrop, in every preset', () {
     final faults = <String>[];
-    for (final id in [for (final p in FrostedThemeData.palettes) p.id]) {
+    for (final id in [for (final p in testPalettes) p.id]) {
       for (final brightness in Brightness.values) {
-        final t = FrostedThemeData.preset(id, brightness);
+        final t = testTheme(id, brightness);
         final materials = t.materials;
         for (final material in _glass) {
           final recipe = materials.of(material)!;
@@ -195,9 +198,9 @@ void main() {
     double apart(Color a, Color b) => math.sqrt(
       math.pow(a.r - b.r, 2) + math.pow(a.g - b.g, 2) + math.pow(a.b - b.b, 2),
     );
-    for (final id in [for (final p in FrostedThemeData.palettes) p.id]) {
+    for (final id in [for (final p in testPalettes) p.id]) {
       for (final brightness in Brightness.values) {
-        final m = FrostedThemeData.preset(id, brightness).materials;
+        final m = testTheme(id, brightness).materials;
         for (final glass in [m.sheer, m.pane, m.bar]) {
           final red = glass.groundOver(const Color(0xFFFF0000));
           final blue = glass.groundOver(const Color(0xFF0000FF));
@@ -214,9 +217,9 @@ void main() {
   test('a control\'s boundary reads 3:1 off any glass and the page, in '
       'every preset', () {
     final faults = <String>[];
-    for (final id in [for (final p in FrostedThemeData.palettes) p.id]) {
+    for (final id in [for (final p in testPalettes) p.id]) {
       for (final brightness in Brightness.values) {
-        final t = FrostedThemeData.preset(id, brightness);
+        final t = testTheme(id, brightness);
         final page = t.colorScheme.background.withValues(alpha: 1);
         final grounds = [
           page,
@@ -238,14 +241,11 @@ void main() {
   for (final brightness in Brightness.values) {
     testWidgets('each control draws its state in the control edge by '
         '${brightness.name}', (tester) async {
-      final t = FrostedThemeData.preset(
-        FrostedThemeData.palettes.first.id,
-        brightness,
-      );
+      final t = testTheme(testPalettes.first.id, brightness);
       void drop(Object? _) {}
       const tabs = [
-        FrostedNavItem(IconData(0xe88a), 'Activity'),
-        FrostedNavItem(IconData(0xe8b8), 'Settings'),
+        FrostedNavItem(Icon(IconData(0xe88a)), 'Activity'),
+        FrostedNavItem(Icon(IconData(0xe8b8)), 'Settings'),
       ];
       final parts = <String, Widget>{
         'an off switch': FrostedSwitch(
@@ -333,9 +333,9 @@ void main() {
   }
 
   test('thicker glass floats higher: a slab is no thinner than a pane', () {
-    for (final id in [for (final p in FrostedThemeData.palettes) p.id]) {
+    for (final id in [for (final p in testPalettes) p.id]) {
       for (final brightness in Brightness.values) {
-        final m = FrostedThemeData.preset(id, brightness).materials;
+        final m = testTheme(id, brightness).materials;
         expect(m.slab.tint.a, greaterThanOrEqualTo(m.pane.tint.a), reason: id);
         expect(m.pane.tint.a, greaterThanOrEqualTo(m.sheer.tint.a));
         expect(m.slab.blur, greaterThan(m.sheer.blur), reason: id);
@@ -344,10 +344,7 @@ void main() {
   });
 
   for (final brightness in Brightness.values) {
-    final t = FrostedThemeData.preset(
-      FrostedThemeData.palettes.first.id,
-      brightness,
-    );
+    final t = testTheme(testPalettes.first.id, brightness);
     for (final material in _glass) {
       testWidgets('${material.name} glass as drawn by ${brightness.name} keeps '
           'its words over black, white and saturated stripes', (tester) async {
@@ -395,10 +392,7 @@ void main() {
   for (final brightness in Brightness.values) {
     testWidgets('a slab over the ink button by ${brightness.name} moves its '
         'ground by a few percent at most', (tester) async {
-      final t = FrostedThemeData.preset(
-        FrostedThemeData.palettes.first.id,
-        brightness,
-      );
+      final t = testTheme(testPalettes.first.id, brightness);
       tester.view.physicalSize = const Size(640, 400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -468,8 +462,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     for (final brightness in Brightness.values) {
-      final t = FrostedThemeData.preset(
-        FrostedThemeData.palettes.first.id,
+      final t = testTheme(
+        testPalettes.first.id,
         brightness,
       ).copyWith(opaqueMaterials: true);
       for (final material in _glass) {

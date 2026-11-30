@@ -10,9 +10,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/face.dart';
-import '../../internal/soft_routes.dart';
-import '../../internal/styled.dart';
+import '../../parts/face.dart';
+import '../../parts/soft_routes.dart';
+import '../../parts/styled.dart';
 import '../../theme.dart';
 import '../glass.dart';
 import '../host.dart';
@@ -70,7 +70,7 @@ Future<T?> showFrostedDialog<T>(
 /// the system back, Escape). The same as [FrostedMenu.show].
 ///
 /// ```dart
-/// Builder(builder: (anchor) => FrostedIconButton(FrostedGlyphs.more, semanticLabel: 'More', onPressed: () async { final v = await showFrostedMenu<String>(anchor, items: const [FrostedMenuItem('rename', 'Rename'), FrostedMenuItem('delete', 'Delete')]); }))
+/// Builder(builder: (anchor) => FrostedIconButton(Icon(FrostedGlyphs.more), semanticLabel: 'More', onPressed: () async { final v = await showFrostedMenu<String>(anchor, items: const [FrostedMenuItem('rename', 'Rename'), FrostedMenuItem('delete', 'Delete')]); }))
 /// ```
 Future<T?> showFrostedMenu<T>(
   BuildContext context, {
@@ -98,7 +98,7 @@ void showFrostedSnackBar(
   String message, {
   String? title,
   FrostedTone tone = FrostedTone.success,
-  IconData? icon,
+  Widget? icon,
   String? actionLabel,
   VoidCallback? onAction,
 }) => FrostedToast.show(
@@ -380,7 +380,7 @@ Future<T?> showFrostedActionSheet<T>(
 /// once.
 ///
 /// ```dart
-/// FrostedTooltip(message: 'Copy link', child: FrostedIconButton(FrostedGlyphs.share, semanticLabel: 'Copy link', onPressed: copy))
+/// FrostedTooltip(message: 'Copy link', child: FrostedIconButton(Icon(FrostedGlyphs.share), semanticLabel: 'Copy link', onPressed: copy))
 /// ```
 class FrostedTooltip extends StatelessWidget {
   /// [message] over [child].

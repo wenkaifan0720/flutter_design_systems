@@ -1,3 +1,132 @@
+## 1.0.0
+
+- **1.0.** Frosted's API is stable: from 1.0.0 a change that breaks an app comes only in a major release. It needs
+  ui_core 1.0.0 (and ui_core_test 1.0.0 in tests), the first stable ui_core, whose API is 0.9.0's. With it a
+  field's label shows its control's cursor: the text cursor over a text field's label, the click cursor over a select's
+  or a date's.
+- **A palette swatch.** `FrostedPaletteSwatch(palette)` draws an app's `RawNamedPalette` beside its name in a settings choice: one disc split between the palette's act and its canvas,
+  the act on top, as they show by day or by night, ringed in the quieter ink (`textSecondary`, the ink of the words
+  beside it) so it keeps its edge on every ground (3:1 or more on the canvas, a glass tile's face and the wash inside
+  it, in each palette by day and by night). It takes an icon's size where it stands (24 by default), goes in a
+  `FrostedRadio`'s `suffix`, and a screen reader hears the name beside it. The example's settings, which drew a
+  disc of their own, and the gallery's Foundations page use it.
+- **The text input types come with the main library.** It re-exports `SmartDashesType`, `SmartQuotesType`,
+  `TextCapitalization`, `TextInputAction` and `TextInputType` from `package:flutter/services.dart`, as material_ui's
+  and cupertino_ui's text fields do: a field's `textInputAction` no longer needs a services import. A file that
+  imported services for these alone may drop that import (`dart fix --apply` does: `unnecessary_import`).
+- **A one-choice set reads as one.** The segments of a `FrostedSegmentedButton`, the chips of a
+  `FrostedFilterChipGroup` and of `FrostedChoices`, the wells of a `FrostedIconPicker`
+  are read as radios, the chosen one checked, in a mutually exclusive group, as ui_core's `RawSegmentedButton` and a
+  one-at-a-time `FrostedToggleGroup` read a one-choice set. They were buttons, selected or not, which a browser reads
+  as the current item. A lone `FrostedChip`, a `FrostedPerson` and a toggle group of any number read as before.
+- **The parts' own words come from the app's language.** Words Frosted's parts set round their figures and states,
+  which were English in the parts, are `FrostedLocalizations`' now, so an app that installs its words hears them: a
+  meter's "Over budget", a part of a whole read aloud, a week day's state and a back button's "Back to Home". New
+  members: `backTo`, `overBudget`, `partOf`, and a week day's `dayComplete`, `dayMissed`, `dayCurrent` and
+  `dayUpcoming`. Their dates and shares come from ui_core (`formatShortMonthDay`, `formatMonth`, `formatPercent`):
+  English reads as before, save a week day, which now says its whole date ("Monday, October 26, 2026, kept").
+- **A search field may leave its hint out.** `FrostedSearchField.hintText` and `FrostedSearchLink.hintText` are
+  optional: null says the platform's word, ui_core's `searchFieldLabel` (Search).
+- **A shortcut's modifiers are read in the app's language,** through ui_core's key words (`keyboardKeyMetaMacOs`,
+  `keyboardKeyShift`, `keyboardKeyOption`, `keyboardKeyControl`): English hears "Ctrl" for ⌃ where it heard
+  "Control".
+- **Breaking:** `FrostedLocalizations` gains the members above. A subclass of `FrostedLocalizationsEn` inherits the
+  English; a class that implements `FrostedLocalizations` adds them. In the parts library `frostedKeysSpoken(keys)`
+  takes the words it names the modifiers in: `frostedKeysSpoken(keys, RawWidgetsLocalizations.of(context))`.
+- **Breaking:** `FrostedFormat` leaves the main library: its formats (`money`, `date`, `day`, `month`, `weekday`,
+  `time`, `inDays`, `greeting`, `count`, `plural` and the rest) write English words and Western digits only, which a
+  1.0 that reads in 30 languages cannot offer an app. The parts library carries it for a copied part that prints
+  through it, as Frosted's own parts do. The
+  example writes its dates through `formatMediumDate`, and the gallery's Foundations page no longer lists the formats.
+- **Breaking:** `frostedTouchEditing`, which tells whether a platform edits by touch (handles and a menu over the
+  selection), moves to the parts library with the rest of the editing plumbing. Frosted's fields choose for themselves.
+
+- **The app.** `FrostedApp` (and `FrostedApp.router`) is a Frosted app, as `CupertinoApp` is Cupertino's: a
+  `WidgetsApp` with `FrostedHost` over its navigator, its routes pushed on the new public `FrostedPageRoute`
+  (Frosted's pane laid over the page, iOS's swipe back), a hero controller, ui_core's words and Frosted's after the
+  app's, and the words a text field's copy and paste menu reads in any language. It takes `CupertinoApp`'s parameters
+  and the host's: `theme`, `darkTheme`, `brightness` and `density`. The README, the example, the vendored template
+  and the gallery run on it and import no Material; an app on `MaterialApp` keeps working with `FrostedHost` in its
+  `builder:`.
+- **One scroll bar.** A `FrostedScrollArea` shows its own bar alone: the app's scroll behaviour, Frosted's or
+  Material's, draws none over it. A scroll view the app builds itself shows Frosted's thin bar on a desktop, under
+  `FrostedApp` or a `MaterialApp`.
+- **A long menu scrolls.** A `FrostedMenu` (and a `FrostedSelect`'s list) taller than the screen scrolls within it
+  under one bar, and the row the keys reach comes into view; it ran off the screen.
+- **A dialog's words scroll.** A `FrostedDialog` whose message and content outgrow the screen (long words, large text)
+  scrolls them under one bar while its title and acts stay; they ran off the screen, and an app's own scroll view in
+  `content:` had no height to scroll in.
+- **A toast stays long enough to read:** 4 seconds (Material's snack bar's), 10 with an action. They stayed 3.2 and
+  5.6 seconds. Its time still stops while a pointer rests on it or focus is in it.
+- **Navigation from the main library.** `FrostedNavigationBar`, `FrostedNavigationRail`, `FrostedNavigationDrawer`,
+  `FrostedNavItem`, `FrostedNavAction` and `FrostedSidebarAction` come with `frosted_ui.dart`; only
+  `frosted_host.dart` carried them.
+- **Breaking: glyphs are widgets.** Every part that shows an app's glyph takes a `Widget` (an `Icon`, an SVG, a
+  painted mark), sized and inked through `IconTheme`, where it took `IconData`: `FrostedButton.icon`,
+  `FrostedIconButton`'s glyph, `FrostedChip.icon`, `FrostedTag.icon`, `FrostedIconMark`'s glyph,
+  `FrostedFormRow.leading`, `FrostedSwipeAction.icon`, `FrostedButtonGroupItem.icon`, `FrostedEmptyState.actionIcon`,
+  the `icon` of `FrostedToast.show`, `showFrostedSnackBar` and `FrostedSnackBar`, `FrostedWordmark.glyph`,
+  `FrostedMark.glyph`, `FrostedQuickAction.icon`, `FrostedDoneMark.glyph`, `FrostedRowEnd.noteIcon`,
+  `FrostedSuggestion.icon`, `FrostedNudge.icon`, `FrostedBanner.icon`, `FrostedNavItem.icon` and `selectedIcon`,
+  `FrostedNavAction.icon`, `FrostedSidebarAction.icon`, and in the parts library `frostedIconButtonFace`. An icon
+  picker's choices (`FrostedIconChoice`) stay `IconData`: the glyph is the value chosen.
+- **Breaking:** `FrostedAppShell.destinations` is a list of `FrostedNavItem`, Frosted's one destination type, where it
+  took ui_core's `RawNavigationDestination`: `FrostedNavItem(Icon(FrostedGlyphs.house), 'Home', selectedIcon: ...)`.
+  `FrostedNavItem`'s key is named (`key:`) and it takes a `selectedIcon`.
+- **Breaking: one palette.** The package carries Opal and the builder: `FrostedThemeData.palettes`,
+  `FrostedThemeData.preset` and `.quartz()` to `.copper()` leave, and so does `FrostedHost(palette:)`.
+  `FrostedThemeData.from(accent:)` builds any of them again (the docs site lists the five as code to copy), and
+  `FrostedApp(theme:, darkTheme:)` takes them.
+- **Breaking: the finance parts leave the package.** Frosted's parts for a banking app (`FrostedTransactionRow`,
+  `FrostedAccountCard`, `FrostedCreditCard`, `FrostedDebitCard`, `FrostedBudgetBar`, `FrostedGoalCard`,
+  `FrostedStatementTimeline`, `FrostedMonthSwitch`, `FrostedQuickAmounts`, `FrostedActionTiles`, the cash flow,
+  spending, trail and step charts with their `FrostedChartKey` and `FrostedAxisMark`, the sign-in panel, and the
+  rest of that family) were one kind of app's, not a design system's; an app of that kind builds them on the parts
+  library. Their words leave `FrostedLocalizations` with them (`budgetOf`, `amountOver`, `overBy`, `shareOfBudget`,
+  `spendingShare`, `targetOf`, `ofTotal`, `ofLimit`, `byWhen`, `paidOn`, `closedOn`, `dueOn`, `statementSummary`,
+  `cardSummary`, `visitsIn`, `balanceChange`, `trailRun`, `goalOnTrack`, `goalBehind` and the card and transfer
+  words), and the gallery's banking app leaves the example. The generic charts (`FrostedLineChart`,
+  `FrostedAreaChart`, `FrostedBarChart`, `FrostedPieChart`, `FrostedSparkline`), `FrostedAmount`, `FrostedMoney`
+  and `FrostedAmountField` stay.
+- **Breaking:** `FrostedGap` leaves: a spacer is Flutter's `SizedBox.square(dimension:)`, or a `Column`'s or `Row`'s
+  `spacing:`.
+- **Breaking:** `FrostedChromeMetrics.footerFade`, deprecated since 0.8.1 and drawn by nothing, leaves the host library;
+  `FrostedLightPainter`, the canvas's painter, leaves the main library for the parts library, beside the other faces.
+- **Breaking:** the generator's plumbing leaves: `FrostedNavItem.fromTab` and `ground`, the `action` (a
+  `ShellAction`) of `FrostedNavigationBar` and `FrostedNavigationDrawer`, and `FrostedPreview.action` in the host
+  library. A main act is a `FrostedNavItem.action` among the items.
+
+### Moving from 0.9
+
+1. Raise the constraint to `frosted_ui: ^1.0.0` (and `ui_core: ^1.0.0` where the app names ui_core itself) and run
+   `dart fix --apply`, which drops imports the main library already covers (`unnecessary_import`). 1.0 renames
+   nothing, so the moves below are type changes and removals that `dart analyze` names one by one.
+2. Wrap each glyph handed to a part in an `Icon`: `FrostedButton('Save', icon: const Icon(FrostedGlyphs.check))`,
+   `FrostedIconButton(const Icon(FrostedGlyphs.bell), semanticLabel: 'Notifications', onPressed: open)`. `dart analyze`
+   names each place ("The argument type 'IconData' can't be assigned to the parameter type 'Widget'").
+3. A `FrostedAppShell`'s `RawNavigationDestination(label: 'Home', icon: FrostedGlyphs.house)` is
+   `FrostedNavItem(Icon(FrostedGlyphs.house), 'Home')` (`selectedIcon:` takes the chosen glyph). A `FrostedNavItem`
+   given a key names it: `FrostedNavItem(Icon(FrostedGlyphs.house), 'Home', key: ValueKey('home'))`.
+4. An app on one of the five palettes copies its `FrostedThemeData.from` call from the docs site
+   (wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted/) and gives the two themes to
+   `FrostedApp(theme:, darkTheme:)` or `FrostedHost(theme:, darkTheme:)` where it gave `palette:`.
+   `FrostedThemeData.preset('opal', brightness)` is `FrostedThemeData.opal(brightness)`, and a palette picker keeps its
+   own list of `RawNamedPalette`s, as the example's settings do.
+5. An app that used the finance parts keeps 0.9's in its own code, built on `package:frosted_ui/frosted_parts.dart`
+   (Frosted's faces, glass, figures and focus), with words of its own in place of the members that left
+   `FrostedLocalizations`.
+6. `FrostedGap(size)` is `SizedBox.square(dimension: size)`; code that paints with `FrostedLightPainter` imports
+   `frosted_parts.dart`; code that read `FrostedChromeMetrics.footerFade` drops it (nothing drew it).
+7. Code that called `frostedTouchEditing(platform)` imports the parts library. Code that called `FrostedFormat` formats
+   through `RawWidgetsLocalizations.of(context)`: `formatMediumDate(day)` for "Nov 9, 2026", `formatShortMonthDay`,
+   `formatMonthYear`, `formatShortWeekday`, `formatTimeOfDay`, `formatDecimal(amount, fractionDigits: 2)` for an
+   amount's figure and `formatPercent`; a copied part that printed through it imports `frosted_parts.dart`.
+8. A class that implements `FrostedLocalizations` (rather than extending `FrostedLocalizationsEn`) adds the new
+   members and drops the finance ones.
+9. To drop Material, replace `MaterialApp(builder: (context, child) => FrostedHost(child: child!), ...)` with
+   `FrostedApp(...)` and `MaterialPageRoute` with `FrostedPageRoute`. Nothing forces the move: `FrostedHost` under a
+   `MaterialApp` keeps working.
+
 ## 0.9.0
 
 - Needs ui_core 0.9.0 (and ui_core_test 0.7.0 in tests), the release that fixes ui_core's API for 1.0.

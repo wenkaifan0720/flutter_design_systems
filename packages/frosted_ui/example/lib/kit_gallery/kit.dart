@@ -2,7 +2,7 @@
 /// and the sample owner, tabs and accounts they show.
 ///
 /// Every demo renders inside the environment a Frosted page gets live: a
-/// MaterialApp under [FrostedHost], themed by the preset the lab applied
+/// [FrostedApp], themed by the preset the lab applied
 /// (theme.dart's [kitPreset]), with the appearance pinned explicitly because
 /// the preview host ignores the shell's simulated platform brightness, and
 /// the owner's account ([kitMaren]) above the navigator as an app mounts it.
@@ -11,7 +11,6 @@
 /// Frosted depends on.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:frosted_ui/frosted_host.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -39,7 +38,7 @@ Widget kitScreen({
     children: [
       for (final section in sections) ...[
         section,
-        const FrostedGap(FrostedSpacing.s24),
+        const SizedBox.square(dimension: FrostedSpacing.s24),
       ],
     ],
   );
@@ -92,6 +91,13 @@ FrostedThemeData Function(Brightness brightness)? kitShownTheme;
 /// app (its Customize panel, a link's `dir=rtl`) or a test sets it here.
 TextDirection kitShownDirection = TextDirection.ltr;
 
+/// The gallery's language: Arabic while it reads right to left, else
+/// English, so each page's app (and the host it raises) reads in the shown
+/// direction.
+Locale get kitLocale => kitShownDirection == TextDirection.rtl
+    ? const Locale('ar')
+    : const Locale('en');
+
 /// The gallery's today: every calendar and picker rings this day, so the
 /// pages and the pictures agree whatever day they are opened on.
 final DateTime kitToday = DateTime(2026, 11, 10);
@@ -104,53 +110,48 @@ List<NavigatorObserver> Function()? kitNavigatorObservers;
 /// The shown light and dark themes, for every demo and for demos that mount
 /// their own host (a [FrostedPreview]).
 FrostedThemeData kitTheme(Brightness brightness) =>
-    kitShownTheme?.call(brightness) ??
-    FrostedThemeData.preset(kitShownPreset, brightness);
+    kitShownTheme?.call(brightness) ?? FrostedThemeData.opal(brightness);
 
-/// The gallery's app theme: Flutter's own, but for its page routes, which
-/// move as Frosted's do: an app on Flutter's own Material puts
-/// [frostedPageTransitions] in its ThemeData the same way.
-final ThemeData kitAppTheme = ThemeData(
-  pageTransitionsTheme: const PageTransitionsTheme(
-    builders: frostedPageTransitions,
-  ),
+/// Frosted's own palette, Opal, as a palette choice shows it: its act and
+/// its canvas, by day and by night.
+final RawNamedPalette kitOpal = RawNamedPalette(
+  id: 'opal',
+  label: 'Opal',
+  swatches: [
+    FrostedThemeData.opal().colorScheme.accent,
+    FrostedThemeData.opal().colorScheme.background,
+  ],
+  darkSwatches: [
+    FrostedThemeData.opal(Brightness.dark).colorScheme.accent,
+    FrostedThemeData.opal(Brightness.dark).colorScheme.background,
+  ],
 );
 
 Widget _kitApp({required Brightness brightness, required Widget home}) =>
     // Its own semantics container: the route under a nested app or
     // navigator stands a modal barrier, which hides from a screen reader
     // whatever painted before it in its container (the gallery bar above a
-    // page, a heading above a preview). material_ui's MaterialApp holds no
-    // container of its own, as Flutter 3.47's did.
+    // page, a heading above a preview). A WidgetsApp holds no container of
+    // its own.
     Semantics(
       container: true,
-      child: MaterialApp(
+      child: FrostedApp(
         debugShowCheckedModeBanner: false,
         title: 'Frosted',
-        // Its pushes (Top bar's page) move as Frosted's pages do, whichever
-        // Material the app is on.
-        theme: kitAppTheme,
-        // Frosted's own words and the ones every design system shares (ui_core
-        // speaks 30 languages): an app in another language installs them for
-        // it, beside GlobalMaterialLocalizations.
-        localizationsDelegates: const [
-          FrostedLocalizations.delegate,
-          RawWidgetsLocalizations.delegate,
-        ],
+        theme: kitTheme(Brightness.light),
+        darkTheme: kitTheme(Brightness.dark),
+        brightness: brightness,
+        locale: kitLocale,
+        supportedLocales: RawWidgetsLocalizations.supportedLocales,
         navigatorObservers:
             kitNavigatorObservers?.call() ?? const <NavigatorObserver>[],
         builder: (context, child) => kitWords(
           context,
           Directionality(
             textDirection: kitShownDirection,
-            child: FrostedHost(
-              theme: kitTheme(Brightness.light),
-              darkTheme: kitTheme(Brightness.dark),
-              brightness: brightness,
-              child: FrostedAccountScope(
-                account: kitMaren,
-                child: child ?? const SizedBox.shrink(),
-              ),
+            child: FrostedAccountScope(
+              account: kitMaren,
+              child: child ?? const SizedBox.shrink(),
             ),
           ),
         ),
@@ -159,6 +160,31 @@ Widget _kitApp({required Brightness brightness, required Widget home}) =>
     );
 
 /// One labelled variant band inside a demo screen.
+/// An amount as the gallery's banking pages print it, in the reader's digits
+/// and separators: "$6,248.30", "−$1,326.44" (the true minus), "+$3,412.50"
+/// with [sign]; [cents] false rounds to whole dollars. The demo's money is US
+/// dollars.
+String kitMoney(
+  BuildContext context,
+  num amount, {
+  bool cents = true,
+  bool sign = false,
+}) {
+  final hundredths = (amount.abs() * 100).round();
+  final lead = hundredths == 0
+      ? ''
+      : amount < 0
+      ? '−'
+      : sign
+      ? '+'
+      : '';
+  final figure = RawWidgetsLocalizations.of(context).formatDecimal(
+    cents ? hundredths / 100 : (hundredths / 100).round(),
+    fractionDigits: cents ? 2 : 0,
+  );
+  return '$lead\$$figure';
+}
+
 Widget kitSection(String label, {required List<Widget> children}) => Builder(
   builder: (context) {
     final t = context.frostedTheme;
@@ -169,10 +195,10 @@ Widget kitSection(String label, {required List<Widget> children}) => Builder(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(label, style: t.textTheme.labelMedium),
-          const FrostedGap(FrostedSpacing.s12),
+          const SizedBox.square(dimension: FrostedSpacing.s12),
           for (final child in children) ...[
             child,
-            const FrostedGap(FrostedSpacing.s12),
+            const SizedBox.square(dimension: FrostedSpacing.s12),
           ],
         ],
       ),
@@ -196,22 +222,22 @@ Widget kitRouterApp({
 }) => Semantics(
   // A nested app: its own semantics container, as _kitApp's.
   container: true,
-  child: MaterialApp.router(
+  child: FrostedApp.router(
     debugShowCheckedModeBanner: false,
     title: 'Frosted',
     routerConfig: router,
+    theme: kitTheme(Brightness.light),
+    darkTheme: kitTheme(Brightness.dark),
+    brightness: brightness,
+    locale: kitLocale,
+    supportedLocales: RawWidgetsLocalizations.supportedLocales,
     builder: (context, child) => kitWords(
       context,
       Directionality(
         textDirection: kitShownDirection,
-        child: FrostedHost(
-          theme: kitTheme(Brightness.light),
-          darkTheme: kitTheme(Brightness.dark),
-          brightness: brightness,
-          child: FrostedAccountScope(
-            account: kitMaren,
-            child: child ?? const SizedBox.shrink(),
-          ),
+        child: FrostedAccountScope(
+          account: kitMaren,
+          child: child ?? const SizedBox.shrink(),
         ),
       ),
     ),
@@ -227,15 +253,15 @@ Widget kitInRegister(RawRoutePresentation register, Widget child) =>
 /// Move; the sidebar's ink button says its act, Move money, as the
 /// source's does).
 const List<FrostedNavItem> sampleTabs = [
-  FrostedNavItem(LucideIcons.house, 'Home'),
-  FrostedNavItem(LucideIcons.chartPie, 'Spending'),
+  FrostedNavItem(Icon(LucideIcons.house), 'Home'),
+  FrostedNavItem(Icon(LucideIcons.chartPie), 'Spending'),
   FrostedNavItem.action(
-    LucideIcons.arrowLeftRight,
+    Icon(LucideIcons.arrowLeftRight),
     'Move',
     actionLabel: 'Move money',
   ),
-  FrostedNavItem(LucideIcons.target, 'Goals'),
-  FrostedNavItem(LucideIcons.creditCard, 'Cards'),
+  FrostedNavItem(Icon(LucideIcons.target), 'Goals'),
+  FrostedNavItem(Icon(LucideIcons.creditCard), 'Cards'),
 ];
 
 /// The owner, as the example app's chrome draws her. Her profile and notifications
@@ -281,22 +307,19 @@ Widget kitSpecimenStage({
 }) => Semantics(
   // A nested app: its own semantics container, as _kitApp's.
   container: true,
-  child: MaterialApp(
+  child: FrostedApp(
     debugShowCheckedModeBanner: false,
     title: 'Frosted',
-    theme: kitAppTheme,
+    brightness: brightness,
+    locale: kitLocale,
+    supportedLocales: RawWidgetsLocalizations.supportedLocales,
     builder: (context, home) => kitWords(
       context,
       Directionality(
         textDirection: kitShownDirection,
-        child: FrostedHost(
-          theme: FrostedThemeData.preset(style, Brightness.light),
-          darkTheme: FrostedThemeData.preset(style, Brightness.dark),
-          brightness: brightness,
-          child: FrostedAccountScope(
-            account: kitMaren,
-            child: home ?? const SizedBox.shrink(),
-          ),
+        child: FrostedAccountScope(
+          account: kitMaren,
+          child: home ?? const SizedBox.shrink(),
         ),
       ),
     ),

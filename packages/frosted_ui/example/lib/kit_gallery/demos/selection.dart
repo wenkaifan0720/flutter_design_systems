@@ -42,12 +42,6 @@ const _whens = [
   FrostedButtonSegment('date', 'Choose a date'),
 ];
 
-const _amounts = [
-  FrostedQuickAmount(100, 'A month'),
-  FrostedQuickAmount(200, 'Two months'),
-  FrostedQuickAmount(1160, 'The rest'),
-];
-
 const _goalIcons = [
   FrostedIconChoice(LucideIcons.plane, 'Plane'),
   FrostedIconChoice(LucideIcons.shield, 'Shield'),
@@ -81,22 +75,10 @@ Widget kitSelectionDemo(Brightness brightness) => kitScreen(
       children: [kitSpecimenSwitches()],
     ),
     kitSection(
-      "A goal's quick amounts, the first chosen; frozen",
-      children: [kitSpecimenQuickAmounts(), kitSpecimenQuickAmountsFrozen()],
-    ),
-    kitSection(
       "A goal's icons, six to a row, the plane chosen",
       children: [kitSpecimenIconPicker()],
     ),
-    kitSection(
-      'The month switch: the later step off at the latest month',
-      children: [kitSpecimenMonthSwitch(), kitSpecimenMonthSwitchBetween()],
-    ),
     kitSection("Home's quick actions", children: [kitSpecimenQuickActions()]),
-    kitSection(
-      "Move's ways to move money",
-      children: [kitSpecimenActionTiles()],
-    ),
   ],
 );
 
@@ -151,15 +133,6 @@ Widget kitSpecimenSwitches() => kitRow([
   ),
 ]);
 
-Widget kitSpecimenQuickAmounts() => _Live<num?>(
-  100,
-  (value, set) =>
-      FrostedQuickAmounts(options: _amounts, value: value, onChanged: set),
-);
-
-Widget kitSpecimenQuickAmountsFrozen() =>
-    const FrostedQuickAmounts(options: _amounts, value: 200, onChanged: null);
-
 Widget kitSpecimenIconPicker() => _Live<String?>(
   'Plane',
   (value, set) =>
@@ -167,41 +140,19 @@ Widget kitSpecimenIconPicker() => _Live<String?>(
 );
 
 Widget kitSpecimenQuickActions() => FrostedQuickActions([
-  FrostedQuickAction(LucideIcons.arrowLeftRight, 'Transfer', onPressed: () {}),
-  FrostedQuickAction(LucideIcons.receipt, 'Pay a bill', onPressed: () {}),
-  FrostedQuickAction(LucideIcons.piggyBank, 'Add to goal', onPressed: () {}),
-  FrostedQuickAction(LucideIcons.split, 'Split', onPressed: () {}),
-]);
-
-Widget kitSpecimenActionTiles() => FrostedActionTiles([
-  FrostedActionTile(
-    LucideIcons.arrowLeftRight,
+  FrostedQuickAction(
+    Icon(LucideIcons.arrowLeftRight),
     'Transfer',
-    note: 'Your accounts',
     onPressed: () {},
   ),
-  FrostedActionTile(
-    LucideIcons.receipt,
-    'Pay a bill',
-    note: '6 in November',
-    tail: r'$2,541.40',
-    onPressed: () {},
-  ),
-  FrostedActionTile(
-    LucideIcons.piggyBank,
+  FrostedQuickAction(Icon(LucideIcons.receipt), 'Pay a bill', onPressed: () {}),
+  FrostedQuickAction(
+    Icon(LucideIcons.piggyBank),
     'Add to goal',
-    note: 'Lisbon in May',
-    tail: r'$110 behind',
     onPressed: () {},
   ),
-  FrostedActionTile(
-    LucideIcons.split,
-    'Split',
-    note: 'Cinema Lumen',
-    tail: r'$28.00',
-    onPressed: () {},
-  ),
-], semanticLabel: 'Ways to move money');
+  FrostedQuickAction(Icon(LucideIcons.split), 'Split', onPressed: () {}),
+]);
 
 // --- Activity's scope chips and Spending's month switch (controls.dart) ---
 
@@ -223,20 +174,4 @@ Widget kitSpecimenFilterChipsFrozen() => const FrostedFilterChipGroup(
   options: _scopes,
   value: 'card',
   onChanged: null,
-);
-
-Widget kitSpecimenMonthSwitch() => FrostedMonthSwitch(
-  month: 'October 2026',
-  previous: 'September',
-  onEarlier: () {},
-  onLater: null,
-  onOpen: (_) {},
-);
-
-Widget kitSpecimenMonthSwitchBetween() => FrostedMonthSwitch(
-  month: 'August 2026',
-  previous: 'July',
-  onEarlier: () {},
-  onLater: () {},
-  onOpen: (_) {},
 );

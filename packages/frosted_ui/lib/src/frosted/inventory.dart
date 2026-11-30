@@ -70,7 +70,7 @@ final RawInventory frostedInventory = RawInventory(
     RawInventoryEntry.present(
       'IconButton',
       (context) => const FrostedIconButton(
-        FrostedGlyphs.add,
+        Icon(FrostedGlyphs.add),
         semanticLabel: 'Add',
         onPressed: _none,
       ),
@@ -315,8 +315,8 @@ final RawInventory frostedInventory = RawInventory(
       'NavigationBar',
       (context) => const FrostedNavigationBar(
         items: [
-          FrostedNavItem(FrostedGlyphs.house, 'Home'),
-          FrostedNavItem(FrostedGlyphs.person, 'You'),
+          FrostedNavItem(Icon(FrostedGlyphs.house), 'Home'),
+          FrostedNavItem(Icon(FrostedGlyphs.person), 'You'),
         ],
         selectedIndex: 0,
         onDestinationSelected: _drop,
@@ -326,8 +326,8 @@ final RawInventory frostedInventory = RawInventory(
       'NavigationRail',
       (context) => const FrostedNavigationRail(
         items: [
-          FrostedNavItem(FrostedGlyphs.house, 'Home'),
-          FrostedNavItem(FrostedGlyphs.person, 'You'),
+          FrostedNavItem(Icon(FrostedGlyphs.house), 'Home'),
+          FrostedNavItem(Icon(FrostedGlyphs.person), 'You'),
         ],
       ),
     ),
@@ -335,8 +335,8 @@ final RawInventory frostedInventory = RawInventory(
       'NavigationDrawer',
       (context) => const FrostedNavigationDrawer(
         items: [
-          FrostedNavItem(FrostedGlyphs.house, 'Home'),
-          FrostedNavItem(FrostedGlyphs.person, 'You'),
+          FrostedNavItem(Icon(FrostedGlyphs.house), 'Home'),
+          FrostedNavItem(Icon(FrostedGlyphs.person), 'You'),
         ],
       ),
     ),
@@ -511,7 +511,7 @@ final RawInventory frostedInventory = RawInventory(
         trailing: [
           FrostedSwipeAction(
             label: 'Delete',
-            icon: FrostedGlyphs.delete,
+            icon: Icon(FrostedGlyphs.delete),
             tone: FrostedSwipeTone.destructive,
             onPressed: _none,
           ),
@@ -631,7 +631,7 @@ final RawInventory frostedInventory = RawInventory(
     RawInventoryEntry.present(
       'Banner',
       (context) => const FrostedBanner(
-        icon: FrostedGlyphs.info,
+        icon: Icon(FrostedGlyphs.info),
         title: 'Card frozen',
         body: 'Payments stop until you unfreeze it.',
       ),

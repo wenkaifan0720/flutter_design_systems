@@ -7,12 +7,10 @@
 // page under the bar is the gallery's own screen, as the catalog renders it.
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart' show timeDilation;
 import 'package:frosted_ui/frosted_ui.dart';
 
 import 'gallery_pages.dart';
-import 'kit_gallery/harbor.dart';
 import 'kit_gallery/kit.dart';
 import 'kit_gallery/arabic.dart';
 
@@ -76,7 +74,7 @@ class GalleryCustom {
   FrostedThemeData theme(String preset, Brightness brightness) {
     final own = accent;
     final base = own == null
-        ? FrostedThemeData.preset(preset, brightness)
+        ? FrostedThemeData.opal(brightness)
         : FrostedThemeData.from(accent: own.accent, brightness: brightness);
     return base.copyWith(density: density, backdrop: backdropOf);
   }
@@ -115,7 +113,7 @@ class GalleryApp extends StatefulWidget {
 class _GalleryAppState extends State<GalleryApp> {
   /// The page shown, by its index in [galleryPages]; null shows the list.
   int? _page;
-  var _preset = kitShownPreset;
+  final _preset = kitShownPreset;
   var _brightness = Brightness.light;
   var _custom = const GalleryCustom();
   var _customizing = false;
@@ -123,12 +121,6 @@ class _GalleryAppState extends State<GalleryApp> {
   /// The dialog or sheet a page has raised, if any: the bar dims and softens
   /// under it as the page does.
   final _raised = ValueNotifier<ModalRoute<Object?>?>(null);
-
-  /// Whether a link asked for Harbor: it opens over the list once.
-  var _harborLink = false;
-
-  /// Where a link opens Harbor (`screen=transaction|settings`).
-  var _harborOpening = HarborOpening.activity;
 
   @override
   void initState() {
@@ -148,20 +140,10 @@ class _GalleryAppState extends State<GalleryApp> {
     final id = link.pathSegments.where((s) => s.isNotEmpty).firstOrNull;
     final at = galleryPages.indexWhere((p) => p.id == id);
     if (at >= 0) _page = at;
-    _harborLink = id == 'harbor';
     final q = link.queryParameters;
-    _harborOpening = switch (q['screen']) {
-      'transaction' => HarborOpening.transaction,
-      'settings' => HarborOpening.settings,
-      _ => HarborOpening.activity,
-    };
     if (q['theme'] == 'dark') _brightness = Brightness.dark;
     final slow = double.tryParse(q['slow'] ?? '');
     if (slow != null && slow >= 1) timeDilation = slow;
-    final preset = q['preset'];
-    if (FrostedThemeData.palettes.any((p) => p.id == preset)) {
-      _preset = preset!;
-    }
     final text = double.tryParse(q['text'] ?? '');
     _custom = _custom.copyWith(
       direction: q['dir'] == 'rtl' ? TextDirection.rtl : null,
@@ -181,27 +163,6 @@ class _GalleryAppState extends State<GalleryApp> {
     super.dispose();
   }
 
-  /// Opens Harbor over the gallery: its Settings set the backdrop and the
-  /// appearance the gallery carries, its close comes back here.
-  void _openHarbor(BuildContext context) {
-    final navigator = Navigator.of(context);
-    final opening = _harborOpening;
-    _harborOpening = HarborOpening.activity;
-    navigator.push(
-      MaterialPageRoute<void>(
-        builder: (_) => HarborApp(
-          opening: opening,
-          host: HarborHost(
-            onBackdrop: (kind) =>
-                setState(() => _custom = _custom.copyWith(backdrop: kind)),
-            onBrightness: (b) => setState(() => _brightness = b),
-            onExit: navigator.pop,
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     kitShownPreset = _preset;
@@ -212,20 +173,17 @@ class _GalleryAppState extends State<GalleryApp> {
     // Each page is its own app, whose localizations would lay it out left
     // to right: the panel's direction reaches them through this.
     kitShownDirection = custom.direction;
-    return MaterialApp(
+    // Frosted's own app: the theme by day and by night, its pushes (Harbor
+    // over the gallery) on Frosted's page motion, and an ordinary app's
+    // locales: Frosted's own words and the ones every design system shares
+    // (ui_core speaks 30 languages, so a device in one of them hears Cancel,
+    // Close and Today in it). The right-to-left mode puts them in Arabic.
+    return FrostedApp(
       title: 'Frosted gallery',
-      // Its pushes (Harbor over the gallery) move as Frosted's pages do: an
-      // app on Flutter's own Material hands Frosted's page motion to its theme.
-      theme: kitAppTheme,
-      // An ordinary app's locales: Frosted's own words, the ones every design
-      // system shares (ui_core speaks 30 languages, so a device in one of
-      // them hears Cancel, Close and Today in it) and Flutter's own. The
-      // right-to-left mode puts the first two in Arabic.
-      localizationsDelegates: const [
-        FrostedLocalizations.delegate,
-        RawWidgetsLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
+      theme: custom.theme(_preset, Brightness.light),
+      darkTheme: custom.theme(_preset, Brightness.dark),
+      brightness: _brightness,
+      locale: kitLocale,
       supportedLocales: RawWidgetsLocalizations.supportedLocales,
       debugShowCheckedModeBanner: false,
       // A link's page and modes are read above; the navigator starts at home.
@@ -242,24 +200,13 @@ class _GalleryAppState extends State<GalleryApp> {
                 null => MediaQuery.textScalerOf(context),
               },
             ),
-            child: FrostedHost(
-              theme: custom.theme(_preset, Brightness.light),
-              darkTheme: custom.theme(_preset, Brightness.dark),
-              brightness: _brightness,
-              child: child!,
-            ),
+            child: child!,
           ),
         ),
       ),
       home: Builder(
         builder: (context) {
           final t = context.frostedTheme;
-          if (_harborLink) {
-            _harborLink = false;
-            WidgetsBinding.instance.addPostFrameCallback(
-              (_) => _openHarbor(context),
-            );
-          }
           final page = _page == null ? null : galleryPages[_page!];
           // The gallery stands on the theme's backdrop, its bar a glass over
           // it, as every page under it does. The bar is always one row of
@@ -293,7 +240,7 @@ class _GalleryAppState extends State<GalleryApp> {
               ? null
               : FrostedButton.glass(
                   'Pages',
-                  icon: FrostedGlyphs.back,
+                  icon: Icon(FrostedGlyphs.back),
                   size: FrostedButtonSize.small,
                   onPressed: () => setState(() => _page = null),
                 );
@@ -321,7 +268,7 @@ class _GalleryAppState extends State<GalleryApp> {
                               ?back,
                               Expanded(child: title),
                               FrostedIconButton(
-                                FrostedGlyphs.sparkles,
+                                Icon(FrostedGlyphs.sparkles),
                                 semanticLabel: 'Customize',
                                 selected: _customizing,
                                 size: FrostedIconButtonSize.small,
@@ -340,7 +287,7 @@ class _GalleryAppState extends State<GalleryApp> {
                               backdrop,
                               FrostedButton.glass(
                                 _customizing ? 'Done' : 'Customize',
-                                icon: FrostedGlyphs.sparkles,
+                                icon: Icon(FrostedGlyphs.sparkles),
                                 size: FrostedButtonSize.small,
                                 onPressed: customize,
                               ),
@@ -369,8 +316,6 @@ class _GalleryAppState extends State<GalleryApp> {
                         CustomizePanel(
                           custom: _custom,
                           onChanged: (c) => setState(() => _custom = c),
-                          preset: _preset,
-                          onPreset: (v) => setState(() => _preset = v),
                         ),
                       ],
                     ),
@@ -407,7 +352,7 @@ class _GalleryAppState extends State<GalleryApp> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               spacing: 16,
                               children: [
-                                _Overview(onOpen: () => _openHarbor(context)),
+                                const _Overview(),
                                 const _OwnCorners(),
                                 _Sections(
                                   onOpen: (i) => setState(() => _page = i),
@@ -679,9 +624,7 @@ class _RaisedOver extends StatelessWidget {
 /// The pitch at the head of the gallery: what Frosted is, in a sentence,
 /// and the app that shows it.
 class _Overview extends StatelessWidget {
-  const _Overview({required this.onOpen});
-
-  final VoidCallback onOpen;
+  const _Overview();
 
   @override
   Widget build(BuildContext context) {
@@ -708,7 +651,6 @@ class _Overview extends StatelessWidget {
             'thicker the higher it floats.',
             style: t.textTheme.titleMedium.c(t.colorScheme.textSecondary),
           ),
-          FrostedButton('Open Harbor', onPressed: onOpen),
         ],
       ),
     );
@@ -802,16 +744,6 @@ class CustomizePanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,
         children: [
-          if (preset case final preset?)
-            FrostedSelect<String>(
-              labelText: 'Preset',
-              value: preset,
-              options: [
-                for (final p in FrostedThemeData.palettes)
-                  FrostedSelectOption(p.id, p.label),
-              ],
-              onChanged: (v) => onPreset?.call(v),
-            ),
           FrostedSegmentedButton<FrostedDensity>(
             label: 'Density',
             labelled: true,
@@ -852,7 +784,7 @@ class CustomizePanel extends StatelessWidget {
             labelText: 'Your own accent',
             value: c.accent?.name ?? '',
             options: [
-              const FrostedSelectOption('', "The preset's"),
+              const FrostedSelectOption('', "Frosted's"),
               for (final a in galleryAccents)
                 FrostedSelectOption(a.name, a.name),
             ],

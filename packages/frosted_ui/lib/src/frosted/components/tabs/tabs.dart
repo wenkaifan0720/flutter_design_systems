@@ -5,15 +5,15 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/face.dart';
-import '../../internal/styled.dart';
-import '../../theme.dart';
-import '../../internal/panel.dart' show frostedRingFor;
 import '../../localizations.dart';
-import '../../internal/cap.dart';
-import '../../internal/chosen_plate.dart';
-import '../../internal/dim.dart';
-import '../../internal/bleed.dart';
+import '../../parts/bleed.dart';
+import '../../parts/cap.dart';
+import '../../parts/chosen_plate.dart';
+import '../../parts/dim.dart';
+import '../../parts/face.dart';
+import '../../parts/panel.dart' show frostedRingFor;
+import '../../parts/styled.dart';
+import '../../theme.dart';
 
 // How far past a scrolling strip's line its viewport stands.
 const double _stripReach = FrostedChromeMetrics.stripReach;

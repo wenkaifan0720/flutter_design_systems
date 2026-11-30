@@ -17,23 +17,23 @@ import 'package:flutter/widgets.dart';
 import '../../glyphs.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/css_shadow.dart';
-import '../../internal/face.dart';
-import '../../internal/well.dart';
-import '../../internal/field_owner.dart';
-import '../../internal/styled.dart';
-import '../../internal/bare_field.dart';
-import '../../internal/hit_slop.dart';
+import '../../editing.dart';
+import '../../localizations.dart';
+import '../../parts/bare_field.dart';
+import '../../parts/cap.dart';
+import '../../parts/css_shadow.dart';
+import '../../parts/dim.dart';
+import '../../parts/face.dart';
+import '../../parts/field_owner.dart';
+import '../../parts/hit_slop.dart';
+import '../../parts/measure.dart' show FrostedFieldWidth;
+import '../../parts/styled.dart';
+import '../../parts/well.dart';
 import '../../theme.dart';
 import '../icon-button/round_button.dart';
 import '../menu/menu.dart';
 import '../pickers/pickers.dart' show showFrostedDatePicker;
 import '../pressable/pressable.dart';
-import '../../localizations.dart';
-import '../../editing.dart';
-import '../../internal/dim.dart';
-import '../../internal/cap.dart';
-import '../../internal/measure.dart' show FrostedFieldWidth;
 
 import 'package:ui_core/ui_core.dart';
 
@@ -56,15 +56,6 @@ const double _searchTypedOpacity = 0.9;
 // metric: `.swap span { box-shadow: ..., 0 4px 10px -6px rgba(42,36,100,.3) }`,
 // the swap disc's lift in the raised shade (FrostedThemeData.raisedShadow is the
 // softer 0 2px 6px -2px at .18).
-const double _swapShadowY = 4;
-const double _swapShadowBlur = 10;
-const double _swapShadowSpread = -6;
-const double _swapShadowOpacity = 0.3;
-
-/// A hairline ring just outside a white or glass face, taking no room, as
-/// the tiles draw it.
-BoxShadow _edge(FrostedThemeData t) =>
-    frostedShadow(color: t.glass.edge, spread: FrostedChromeMetrics.outline);
 
 // ---------------------------------------------------------------------------
 // Text field
@@ -1246,7 +1237,7 @@ class _SearchPill extends StatelessWidget {
 class FrostedSearchField extends StatefulWidget {
   /// Creates a [FrostedSearchField].
   const FrostedSearchField({
-    required this.hintText,
+    this.hintText,
     this.value,
     this.onChanged,
     this.onSubmitted,
@@ -1260,8 +1251,9 @@ class FrostedSearchField extends StatefulWidget {
     super.key,
   });
 
-  /// What the empty pill says (Search activity).
-  final String hintText;
+  /// What the empty pill says (Search activity); null says the platform's
+  /// word (`RawWidgetsLocalizations.searchFieldLabel`, Search).
+  final String? hintText;
 
   /// The query, when the page owns it.
   final String? value;
@@ -1354,6 +1346,8 @@ class _FrostedSearchFieldState extends State<FrostedSearchField>
   Widget build(BuildContext context) {
     final t = context.frostedTheme;
     final typed = fieldController.text.isNotEmpty;
+    final hint =
+        widget.hintText ?? RawWidgetsLocalizations.of(context).searchFieldLabel;
     final style = t.textTheme.bodyLarge.line(_searchLine);
     // .search-x { width: 28px; height: 28px; border-radius: 999px;
     //   background: var(--wash); color: var(--ink-2) }  .search-x .i { 14px }
@@ -1404,7 +1398,7 @@ class _FrostedSearchFieldState extends State<FrostedSearchField>
           children: [
             Expanded(
               child: FrostedFieldTarget(
-                label: widget.labelText ?? widget.hintText,
+                label: widget.labelText ?? hint,
                 child: Material(
                   type: MaterialType.transparency,
                   child: frostedCapCentredEntry(
@@ -1423,7 +1417,7 @@ class _FrostedSearchFieldState extends State<FrostedSearchField>
                       style: style.c(t.colorScheme.textPrimary),
                       cursorColor: t.colorScheme.textPrimary,
                       decoration: _bareDecoration(
-                        hint: widget.hintText,
+                        hint: hint,
                         hintStyle: style.c(t.colorScheme.textTertiary),
                       ),
                     ),
@@ -1450,7 +1444,7 @@ class _FrostedSearchFieldState extends State<FrostedSearchField>
 class FrostedSearchLink extends StatelessWidget {
   /// Creates a [FrostedSearchLink].
   const FrostedSearchLink({
-    required this.hintText,
+    this.hintText,
     required this.onPressed,
     this.value,
     this.labelText,
@@ -1459,8 +1453,9 @@ class FrostedSearchLink extends StatelessWidget {
     super.key,
   });
 
-  /// What the pill says with no query (Search activity).
-  final String hintText;
+  /// What the pill says with no query (Search activity); null says the
+  /// platform's word (`RawWidgetsLocalizations.searchFieldLabel`, Search).
+  final String? hintText;
 
   /// Opens the search; null leaves the pill inert.
   final VoidCallback? onPressed;
@@ -1481,11 +1476,13 @@ class FrostedSearchLink extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.frostedTheme;
     final typed = value != null && value!.isNotEmpty;
+    final hint =
+        hintText ?? RawWidgetsLocalizations.of(context).searchFieldLabel;
     return FrostedPressable(
       focusNode: focusNode,
       autofocus: autofocus,
       onPressed: onPressed,
-      semanticLabel: labelText ?? hintText,
+      semanticLabel: labelText ?? hint,
       value: typed ? value : null,
       role: FrostedPressRole.link,
       radius: FrostedChromeMetrics.search / 2,
@@ -1495,7 +1492,7 @@ class FrostedSearchLink extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           child: frostedCapCentred(
             Text(
-              typed ? value! : hintText,
+              typed ? value! : hint,
               maxLines: 1,
               softWrap: false,
               overflow: TextOverflow.ellipsis,
@@ -1544,7 +1541,7 @@ class FrostedSearchLink extends StatelessWidget {
 /// [onPressed] leaves it inert.
 ///
 /// ```dart
-/// FrostedPickerRow(label: 'From', title: 'Everyday', subtitle: 'Checking ·· 4821', leading: FrostedIconMark(FrostedGlyphs.wallet, hue: t.hues.cyan), trailing: const FrostedAmount(6248.30, signed: false), onPressed: pickFrom)
+/// FrostedPickerRow(label: 'From', title: 'Everyday', subtitle: 'Checking ·· 4821', leading: FrostedIconMark(Icon(FrostedGlyphs.wallet), hue: t.hues.cyan), trailing: const FrostedAmount(6248.30, signed: false), onPressed: pickFrom)
 /// ```
 class FrostedPickerRow extends StatelessWidget {
   /// Creates a [FrostedPickerRow].
@@ -1670,117 +1667,6 @@ class FrostedPickerRow extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
-  }
-}
-
-/// The arrow between a transfer's From and To: a 32 white round with its
-/// hairline edge and lift, a 16 arrow down in the secondary ink, centred on the
-/// 16 between the two [FrostedPickerRow]s and over both wells. It is that 16: a
-/// [FrostedFormSection] puts no gap of its own round it. Frosted draws it as a
-/// mark a screen reader skips; with [onPressed] it is a button named [semanticLabel]
-/// that swaps the two.
-///
-/// ```dart
-/// FrostedSwapButton()
-/// ```
-class FrostedSwapButton extends StatelessWidget {
-  /// Creates a [FrostedSwapButton].
-  const FrostedSwapButton({
-    this.onPressed,
-    this.semanticLabel,
-    this.focusNode,
-    this.autofocus = false,
-    super.key,
-  });
-
-  /// Swaps From and To; null draws the mark alone.
-  final VoidCallback? onPressed;
-
-  /// {@macro frosted.focusNode}
-  final FocusNode? focusNode;
-
-  /// {@macro frosted.autofocus}
-  final bool autofocus;
-
-  /// The button's spoken name, with [onPressed].
-  final String? semanticLabel;
-
-  /// The height the swap stands in: the form's gap, the mark's own line and its
-  /// two negative margins, which come to the one gap again.
-  static const double height =
-      FrostedChromeMetrics.formGap -
-      FrostedChromeMetrics.swapPull +
-      FrostedChromeMetrics.swapLine -
-      FrostedChromeMetrics.swapPull +
-      FrostedChromeMetrics.formGap;
-
-  @override
-  Widget build(BuildContext context) {
-    final label = semanticLabel ?? FrostedLocalizations.of(context).swap;
-    final t = context.frostedTheme;
-    const d = FrostedChromeMetrics.swap;
-    // .swap span { width: 32px; height: 32px; background: #fff;
-    //   color: var(--ink-2); box-shadow: var(--edge),
-    //   0 4px 10px -6px rgba(42,36,100,.3) }  .swap .i { 16px }
-    final shade = t.shadows.raised.first.color;
-    Widget disc = SizedBox.square(
-      dimension: d,
-      child: FrostedFace(
-        material: FrostedMaterial.paint,
-        radius: BorderRadius.circular(d / 2),
-        color: t.glass.plane,
-        shadows: [
-          _edge(t),
-          frostedShadow(
-            color: shade.withValues(alpha: _swapShadowOpacity),
-            y: _swapShadowY,
-            blur: _swapShadowBlur,
-            spread: _swapShadowSpread,
-          ),
-        ],
-        child: Center(
-          child: Icon(
-            FrostedGlyphs.arrowDown,
-            size: FrostedChromeMetrics.swapGlyph,
-            color: t.colorScheme.textSecondary,
-          ),
-        ),
-      ),
-    );
-    disc = onPressed == null
-        ? ExcludeSemantics(child: disc)
-        : FrostedPressable(
-            focusNode: focusNode,
-            autofocus: autofocus,
-            onPressed: onPressed,
-            semanticLabel: label,
-            radius: d / 2,
-            child: disc,
-          );
-    return SizedBox(
-      height: height,
-      child: OverflowBox(
-        minHeight: d,
-        maxHeight: d,
-        child: Center(child: disc),
-      ),
-    );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
-      ..add(
-        DiagnosticsProperty<FocusNode>(
-          'focusNode',
-          focusNode,
-          defaultValue: null,
-        ),
-      )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }
 
@@ -1942,7 +1828,7 @@ class FrostedNumberField extends StatelessWidget {
       buttonBuilder: (context, button) => LayoutBuilder(
         builder: (context, box) => frostedIconButtonFace(
           context,
-          button.isIncrement ? FrostedGlyphs.add : FrostedGlyphs.remove,
+          Icon(button.isIncrement ? FrostedGlyphs.add : FrostedGlyphs.remove),
           states: button.states,
           enabled: !button.states.contains(WidgetState.disabled),
           size: FrostedIconButtonSize.large,

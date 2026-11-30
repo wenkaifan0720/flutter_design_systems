@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:frosted_ui/frosted_host.dart';
 
 void _drop(Object? _) {}
 
@@ -123,7 +122,7 @@ void main() {
       ),
       const FrostedColorPicker(value: Color(0xFF3366FF), onChanged: _drop),
       const FrostedNavAction(
-        icon: FrostedGlyphs.arrowRightLeft,
+        icon: Icon(FrostedGlyphs.arrowRightLeft),
         label: 'Move',
         onPressed: _none,
       ),
@@ -140,7 +139,7 @@ void main() {
         trailing: [
           FrostedSwipeAction(
             label: 'Delete',
-            icon: FrostedGlyphs.delete,
+            icon: Icon(FrostedGlyphs.delete),
             onPressed: _none,
           ),
         ],
@@ -152,7 +151,7 @@ void main() {
         trailing: [
           FrostedSwipeAction(
             label: 'Archive',
-            icon: FrostedGlyphs.delete,
+            icon: Icon(FrostedGlyphs.delete),
             onPressed: _none,
           ),
         ],
@@ -219,8 +218,8 @@ void main() {
     await _pump(width: 390, t, [
       const FrostedNavigationBar(
         items: [
-          FrostedNavItem(FrostedGlyphs.house, 'Home'),
-          FrostedNavItem(FrostedGlyphs.person, 'You'),
+          FrostedNavItem(Icon(FrostedGlyphs.house), 'Home'),
+          FrostedNavItem(Icon(FrostedGlyphs.person), 'You'),
         ],
         onDestinationSelected: _drop,
       ),

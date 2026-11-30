@@ -40,6 +40,6 @@ Widget kitSpecimenWordmarkBadge() => const Align(
   child: FrostedWordmark(
     'Northlight',
     form: FrostedWordmarkForm.badge,
-    glyph: LucideIcons.sparkles,
+    glyph: Icon(LucideIcons.sparkles),
   ),
 );

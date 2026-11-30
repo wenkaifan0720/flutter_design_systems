@@ -15,6 +15,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
 
 void _noop() {}
@@ -89,7 +92,7 @@ final List<NestedPart> nestedParts = [
   _n(
     'Icon button',
     () => const FrostedIconButton(
-      FrostedGlyphs.add,
+      Icon(FrostedGlyphs.add),
       semanticLabel: 'Add',
       onPressed: _noop,
     ),
@@ -253,7 +256,7 @@ Future<void> pumpNested(
   NestedSetting setting, {
   Brightness brightness = Brightness.light,
 }) async {
-  final theme = FrostedThemeData.preset('opal', brightness);
+  final theme = testTheme('opal', brightness);
   await tester.pumpWidget(SizedBox(key: ValueKey('${part.name} gap')));
   await tester.pumpWidget(
     MaterialApp(

@@ -5,17 +5,17 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/face.dart';
-import '../../internal/styled.dart';
-import '../../internal/soft_routes.dart';
+import '../../parts/act_row.dart';
+import '../../parts/cap.dart';
+import '../../parts/dim.dart';
+import '../../parts/face.dart';
+import '../../parts/soft_routes.dart';
+import '../../parts/styled.dart';
 import '../../theme.dart';
-import '../glass.dart';
 import '../button/button.dart';
+import '../glass.dart';
 import '../host.dart';
 import '../pressable/pressable.dart';
-import '../../internal/dim.dart';
-import '../../internal/cap.dart';
-import '../../internal/act_row.dart';
 
 /// A dialog: a short decision or an acknowledgement on the desktop sheet's
 /// face (its white falling to the canvas, corners of 20, its edge and rim,
@@ -198,48 +198,61 @@ class FrostedDialog extends StatelessWidget {
             padding:
                 s.padding?.resolve(Directionality.of(context)) ??
                 const EdgeInsets.all(FrostedChromeMetrics.dialogEdge),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Semantics(
-                  header: true,
-                  child: frostedCapCentred(
-                    Text(
-                      title,
-                      textAlign: TextAlign.center,
-                      style: t.textTheme.headlineSmall,
-                    ),
-                  ),
-                ),
-                if (message != null)
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      top: FrostedChromeMetrics.dialogWordsGap,
-                    ),
-                    child: Text(
-                      message!,
-                      textAlign: TextAlign.center,
-                      style: t.textTheme.bodyLarge.c(
-                        t.colorScheme.textSecondary,
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final body = [
+                  if (message != null)
+                    Padding(
+                      padding: const EdgeInsets.only(
+                        top: FrostedChromeMetrics.dialogWordsGap,
+                      ),
+                      child: Text(
+                        message!,
+                        textAlign: TextAlign.center,
+                        style: t.textTheme.bodyLarge.c(
+                          t.colorScheme.textSecondary,
+                        ),
                       ),
                     ),
-                  ),
-                if (content != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: FrostedSpacing.s16),
-                    child: content,
-                  ),
-                const SizedBox(height: FrostedChromeMetrics.dialogActsGap),
-                switch ((actions, decline)) {
-                  (final acts?, _) => FrostedActBar(acts),
-                  (null, null) => _confirmAct(confirmLabel, expand: true),
-                  (null, final decline?) => FrostedActBar([
-                    FrostedButton.glass(decline, onPressed: onCancel),
-                    _confirmAct(confirmLabel, expand: false),
-                  ]),
-                },
-              ],
+                  if (content != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: FrostedSpacing.s16),
+                      child: content,
+                    ),
+                ];
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: frostedCapCentred(
+                        Text(
+                          title,
+                          textAlign: TextAlign.center,
+                          style: t.textTheme.headlineSmall,
+                        ),
+                      ),
+                    ),
+                    // The words and the content scroll together under one bar when
+                    // they outgrow the screen (long words, large text); the title
+                    // and the acts stay.
+                    if (body.isNotEmpty && box.hasBoundedHeight)
+                      Flexible(child: _DialogBody(children: body))
+                    else
+                      ...body,
+                    const SizedBox(height: FrostedChromeMetrics.dialogActsGap),
+                    switch ((actions, decline)) {
+                      (final acts?, _) => FrostedActBar(acts),
+                      (null, null) => _confirmAct(confirmLabel, expand: true),
+                      (null, final decline?) => FrostedActBar([
+                        FrostedButton.glass(decline, onPressed: onCancel),
+                        _confirmAct(confirmLabel, expand: false),
+                      ]),
+                    },
+                  ],
+                );
+              },
             ),
           ),
         ),
@@ -346,4 +359,22 @@ class _DangerAct extends StatelessWidget implements FrostedSizedAct {
     // does (its pressable lays it out there).
     return act;
   }
+}
+
+// A dialog's words and content, scrolling under the one bar the app's scroll
+// behaviour draws (Frosted's thin bar on a desktop) when they outgrow the
+// screen.
+class _DialogBody extends StatelessWidget {
+  const _DialogBody({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    ),
+  );
 }

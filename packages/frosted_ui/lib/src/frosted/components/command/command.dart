@@ -6,14 +6,14 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
 import '../../glyphs.dart';
-import '../../internal/soft_routes.dart';
-import '../../internal/bare_field.dart';
-import '../../internal/face.dart';
-import '../../internal/hit_slop.dart';
-import '../../internal/keys.dart';
-import '../../internal/menu_wake.dart';
-import '../../internal/panel.dart';
 import '../../localizations.dart';
+import '../../parts/bare_field.dart';
+import '../../parts/face.dart';
+import '../../parts/hit_slop.dart';
+import '../../parts/keys.dart';
+import '../../parts/menu_wake.dart';
+import '../../parts/panel.dart';
+import '../../parts/soft_routes.dart';
 import '../../theme.dart';
 import '../host.dart';
 

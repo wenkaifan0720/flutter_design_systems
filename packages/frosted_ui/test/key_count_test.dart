@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frosted_ui/src/frosted/internal/menu_wake.dart';
+import 'package:frosted_ui/src/frosted/parts/menu_wake.dart';
 
 void main() {
   testWidgets('the key count counts each key and tells its listeners', (

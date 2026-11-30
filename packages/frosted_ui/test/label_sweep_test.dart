@@ -6,6 +6,9 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
@@ -82,10 +85,8 @@ void main() {
         tester.view.devicePixelRatio = 1;
         final problems = <String>[];
         for (final MapEntry(key: name, value: density) in _densities.entries) {
-          kitShownTheme = (b) => FrostedThemeData.preset(
-            kitShownPreset,
-            b,
-          ).copyWith(density: density);
+          kitShownTheme = (b) =>
+              testTheme(kitShownPreset, b).copyWith(density: density);
           tester.view.physicalSize = const Size(galleryWidth, 844);
           await tester.pumpWidget(
             RepaintBoundary(

@@ -6,7 +6,6 @@
 /// a close.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/frosted_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -26,7 +25,7 @@ Widget kitTopBarDemo(Brightness brightness) => kitScreen(
               'Push a page',
               onPressed: () => Navigator.of(
                 context,
-              ).push(MaterialPageRoute<void>(builder: (_) => const _Detail())),
+              ).push(FrostedPageRoute<void>(builder: (_) => const _Detail())),
             ),
             FrostedButton.glass(
               'As a sheet page',
@@ -62,7 +61,7 @@ Widget kitTopBarDemo(Brightness brightness) => kitScreen(
             FrostedButton.glass(
               'October',
               size: FrostedButtonSize.small,
-              icon: LucideIcons.chevronDown,
+              icon: Icon(LucideIcons.chevronDown),
               onPressed: () {},
             ),
           ],
@@ -144,24 +143,24 @@ class _Detail extends StatelessWidget {
       footer: Builder(
         builder: (context) => FrostedButton(
           'Copy account number',
-          icon: LucideIcons.copy,
+          icon: Icon(LucideIcons.copy),
           expand: true,
           onPressed: () => FrostedToast.show(
             context,
             'Account number copied',
-            icon: LucideIcons.copy,
+            icon: Icon(LucideIcons.copy),
           ),
         ),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const FrostedGap(FrostedSpacing.s24),
+          const SizedBox.square(dimension: FrostedSpacing.s24),
           Text(
-            FrostedFormat.money(6248.30),
+            kitMoney(context, 6248.30),
             style: t.textTheme.displaySmall.tabular,
           ),
-          const FrostedGap(FrostedSpacing.s8),
+          const SizedBox.square(dimension: FrostedSpacing.s8),
           Text(
             '+\$73.42 interest',
             style: t.textTheme.bodyMedium.c(t.colorScheme.moneyIn),
@@ -194,20 +193,20 @@ Widget kitSpecimenScreenHome() => Stack(
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const FrostedGap(FrostedSpacing.s12),
+              const SizedBox.square(dimension: FrostedSpacing.s12),
               Text('Net worth', style: t.textTheme.labelMedium),
-              const FrostedGap(FrostedSpacing.s4),
+              const SizedBox.square(dimension: FrostedSpacing.s4),
               Text(
-                FrostedFormat.money(78182.56),
+                kitMoney(context, 78182.56),
                 style: t.textTheme.displaySmall.tabular,
               ),
-              const FrostedGap(FrostedSpacing.s8),
+              const SizedBox.square(dimension: FrostedSpacing.s8),
               Wrap(
                 spacing: FrostedSpacing.s8,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
-                    '+${FrostedFormat.money(2904.18)}',
+                    kitMoney(context, 2904.18, sign: true),
                     style: t.textTheme.amount.c(t.colorScheme.moneyIn),
                   ),
                   Text(
@@ -216,17 +215,17 @@ Widget kitSpecimenScreenHome() => Stack(
                   ),
                 ],
               ),
-              const FrostedGap(FrostedSpacing.s24),
+              const SizedBox.square(dimension: FrostedSpacing.s24),
               FrostedButtonRow(
                 children: [
                   FrostedButton(
                     'Move money',
-                    icon: LucideIcons.arrowLeftRight,
+                    icon: Icon(LucideIcons.arrowLeftRight),
                     onPressed: () {},
                   ),
                   FrostedButton.glass(
                     'Pay a bill',
-                    icon: LucideIcons.receipt,
+                    icon: Icon(LucideIcons.receipt),
                     onPressed: () {},
                   ),
                 ],
@@ -263,18 +262,18 @@ Widget kitSpecimenScreenFooter() => kitInRegister(
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const FrostedGap(FrostedSpacing.s24),
+            const SizedBox.square(dimension: FrostedSpacing.s24),
             Center(
               child: Text('You are moving', style: t.textTheme.labelMedium),
             ),
-            const FrostedGap(FrostedSpacing.s8),
+            const SizedBox.square(dimension: FrostedSpacing.s8),
             Center(
               child: Text(
-                FrostedFormat.money(500),
+                kitMoney(context, 500),
                 style: t.textTheme.displaySmall.tabular,
               ),
             ),
-            const FrostedGap(FrostedSpacing.s12),
+            const SizedBox.square(dimension: FrostedSpacing.s12),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: FrostedSpacing.s10,
@@ -294,7 +293,7 @@ Widget kitSpecimenScreenFooter() => kitInRegister(
                 ),
               ],
             ),
-            const FrostedGap(FrostedSpacing.s24),
+            const SizedBox.square(dimension: FrostedSpacing.s24),
             for (final (key, value) in const [
               ('From', 'Everyday ··4821'),
               ('To', 'Savings ··9015'),

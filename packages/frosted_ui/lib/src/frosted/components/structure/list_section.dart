@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../internal/flush_end.dart';
-import 'structure.dart';
+import '../../parts/flush_end.dart';
 import '../../theme.dart';
+import 'structure.dart';
 
 /// A section of rows of one kind on the glass: a tile in its list face (room
 /// for rows at its top and foot) holding a [FrostedRowGroup] of the [rows],
@@ -14,7 +14,7 @@ import '../../theme.dart';
 /// form either way). [timeline] and [hairlines] are the group's.
 ///
 /// ```dart
-/// FrostedListSection(title: 'Transactions', aside: '32 in October', rows: [FrostedDayHead('Today', first: true), row, row])
+/// FrostedListSection(title: 'Members', aside: '3 people', rows: [row, row])
 /// ```
 class FrostedListSection extends StatelessWidget {
   /// Creates a [FrostedListSection].

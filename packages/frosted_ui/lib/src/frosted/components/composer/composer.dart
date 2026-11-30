@@ -15,15 +15,15 @@ import 'package:ui_core/ui_core.dart' show RawCorner;
 import '../../glyphs.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/face.dart';
-import '../../internal/field_owner.dart';
-import '../../internal/hit_slop.dart';
+import '../../editing.dart';
+import '../../localizations.dart';
+import '../../parts/dim.dart';
+import '../../parts/face.dart';
+import '../../parts/field_owner.dart';
+import '../../parts/hit_slop.dart';
 import '../../theme.dart';
 import '../icon-button/round_button.dart';
 import '../pressable/pressable.dart';
-import '../../localizations.dart';
-import '../../editing.dart';
-import '../../internal/dim.dart';
 
 /// How a [FrostedComposer] stands: [messages] a single round line with the
 /// seat for send at its end (a thread's reply bar), [assistant] a taller
@@ -252,7 +252,7 @@ class _FrostedComposerState extends State<FrostedComposer>
       );
     } else {
       seat = FrostedIconButton(
-        FrostedGlyphs.microphone,
+        const Icon(FrostedGlyphs.microphone),
         semanticLabel: FrostedLocalizations.of(context).dictate,
         onPressed: live ? widget.onVoice : null,
       );
@@ -260,7 +260,7 @@ class _FrostedComposerState extends State<FrostedComposer>
     final attach = widget.onAttach == null
         ? null
         : FrostedIconButton(
-            FrostedGlyphs.add,
+            const Icon(FrostedGlyphs.add),
             semanticLabel: FrostedLocalizations.of(context).attach,
             onPressed: live ? widget.onAttach : null,
           );

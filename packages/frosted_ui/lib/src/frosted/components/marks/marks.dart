@@ -9,20 +9,17 @@ import '../../glyphs.dart';
 
 import '../../chrome_metrics.dart';
 import '../../format.dart';
-import '../../internal/face.dart';
-import '../../internal/hit_slop.dart';
-import '../../internal/key_focus.dart';
-import '../../internal/own_size.dart';
-import '../../internal/press_face.dart';
-import '../../internal/styled.dart';
+import '../../parts/cap.dart';
+import '../../parts/dim.dart';
+import '../../parts/face.dart';
+import '../../parts/hit_slop.dart';
+import '../../parts/key_focus.dart';
+import '../../parts/own_size.dart';
+import '../../parts/press_face.dart';
+import '../../parts/styled.dart';
+import '../../parts/text_growth.dart';
 import '../../theme.dart';
-import '../avatar/avatar.dart';
-import '../pressable/pressable.dart';
 import '../money/money.dart';
-import '../../localizations.dart';
-import '../../internal/dim.dart';
-import '../../internal/cap.dart';
-import '../../internal/text_growth.dart';
 
 /// How large a mark stands: a row's (36), a ticket's or a browse card's
 /// (32), a record's (56).
@@ -195,7 +192,7 @@ class FrostedMonogram extends StatelessWidget {
 /// words that name it.
 ///
 /// ```dart
-/// FrostedIconMark(FrostedGlyphs.wallet, hue: context.frostedTheme.hues.cyan, label: 'Everyday')
+/// FrostedIconMark(Icon(FrostedGlyphs.wallet), hue: context.frostedTheme.hues.cyan, label: 'Everyday')
 /// ```
 class FrostedIconMark extends StatelessWidget {
   /// Creates a [FrostedIconMark].
@@ -209,7 +206,7 @@ class FrostedIconMark extends StatelessWidget {
   });
 
   /// The glyph, from the Lucide set.
-  final IconData icon;
+  final Widget icon;
 
   /// The hue it is set in; null is the mark on the wash.
   final FrostedHue? hue;
@@ -232,11 +229,14 @@ class FrostedIconMark extends StatelessWidget {
       size: size,
       hue: tinted,
       growth: growth,
-      child: Icon(
-        icon,
-        size:
-            (quiet ? FrostedChromeMetrics.markSmallGlyph : size.glyph) * growth,
-        color: tinted?.ink ?? t.colorScheme.textTertiary,
+      child: IconTheme.merge(
+        data: IconThemeData(
+          size:
+              (quiet ? FrostedChromeMetrics.markSmallGlyph : size.glyph) *
+              growth,
+          color: tinted?.ink ?? t.colorScheme.textTertiary,
+        ),
+        child: icon,
       ),
     );
     if (label == null) return ExcludeSemantics(child: token);
@@ -251,7 +251,7 @@ class FrostedIconMark extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(DiagnosticsProperty<FrostedHue>('hue', hue, defaultValue: null))
       ..add(
         EnumProperty<FrostedMarkSize>(
@@ -359,105 +359,6 @@ class FrostedDateBlock extends StatelessWidget {
   }
 }
 
-/// A transaction's leading mark (icon-tile), by what the money did: a
-/// purchase is the merchant's monogram in its category's hue, money in the
-/// payer's in the green, a move between the owner's own accounts the
-/// arrows' token in the quiet grey of a move, a card payment the card's.
-///
-/// ```dart
-/// FrostedTransactionMark.purchase('Blue Fern Café', hue: context.frostedTheme.hues.coral)
-/// ```
-///
-/// ```dart
-/// FrostedTransactionMark.move()
-/// ```
-class FrostedTransactionMark extends StatelessWidget {
-  /// A purchase from [name], in its category's [hue].
-  const FrostedTransactionMark.purchase(
-    String this.name, {
-    required FrostedHue this.hue,
-    this.size = FrostedMarkSize.regular,
-    super.key,
-  }) : _kind = _MarkKind.purchase;
-
-  /// Money in from [name], in the green of money in.
-  const FrostedTransactionMark.income(
-    String this.name, {
-    this.size = FrostedMarkSize.regular,
-    super.key,
-  }) : _kind = _MarkKind.income,
-       hue = null;
-
-  /// A move between the owner's own accounts: the arrows.
-  const FrostedTransactionMark.move({
-    this.size = FrostedMarkSize.regular,
-    super.key,
-  }) : _kind = _MarkKind.move,
-       name = null,
-       hue = null;
-
-  /// A payment to the owner's card.
-  const FrostedTransactionMark.payment({
-    this.size = FrostedMarkSize.regular,
-    super.key,
-  }) : _kind = _MarkKind.payment,
-       name = null,
-       hue = null;
-
-  final _MarkKind _kind;
-
-  /// The merchant or the payer.
-  final String? name;
-
-  /// The mark's hue; null is the quiet glass.
-  final FrostedHue? hue;
-
-  /// How large it stands.
-  final FrostedMarkSize size;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
-    return switch (_kind) {
-      _MarkKind.purchase => FrostedMonogram(name!, hue: hue, size: size),
-      _MarkKind.income => FrostedMonogram(
-        name!,
-        hue: t.hues.emerald,
-        size: size,
-      ),
-      _MarkKind.move => FrostedIconMark(
-        FrostedGlyphs.arrowLeftRight,
-        hue: t.hues.slate,
-        size: size,
-        label: FrostedLocalizations.of(context).move,
-      ),
-      _MarkKind.payment => FrostedIconMark(
-        FrostedGlyphs.creditCard,
-        hue: t.hues.slate,
-        size: size,
-        label: FrostedLocalizations.of(context).cardPayment,
-      ),
-    };
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(StringProperty('name', name))
-      ..add(DiagnosticsProperty<FrostedHue>('hue', hue))
-      ..add(
-        EnumProperty<FrostedMarkSize>(
-          'size',
-          size,
-          defaultValue: FrostedMarkSize.regular,
-        ),
-      );
-  }
-}
-
-enum _MarkKind { purchase, income, move, payment }
-
 /// What a [FrostedTag] stands on.
 enum FrostedTagVariant {
   /// The wash (or its tone's tint) on the page.
@@ -479,11 +380,11 @@ enum FrostedTagVariant {
 /// It states; it does not act. Read aloud as its words.
 ///
 /// ```dart
-/// FrostedTag('On track', icon: FrostedGlyphs.check, tone: FrostedTone.success)
+/// FrostedTag('On track', icon: Icon(FrostedGlyphs.check), tone: FrostedTone.success)
 /// ```
 ///
 /// ```dart
-/// FrostedTag('·', lead: '\$1,259.82', figure: '0.53%', icon: FrostedGlyphs.arrowUpRight, tone: FrostedTone.success)
+/// FrostedTag('·', lead: '\$1,259.82', figure: '0.53%', icon: Icon(FrostedGlyphs.arrowUpRight), tone: FrostedTone.success)
 /// ```
 ///
 /// ```dart
@@ -505,7 +406,7 @@ class FrostedTag extends StatelessWidget {
   final String label;
 
   /// A glyph before the words; null for none.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Its tone (info, success, warning, danger).
   final FrostedTone tone;
@@ -553,11 +454,13 @@ class FrostedTag extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: FrostedChromeMetrics.chipGap * growth,
               children: [
-                if (icon != null)
-                  Icon(
-                    icon,
-                    size: FrostedChromeMetrics.chipGlyph * growth,
-                    color: ink,
+                if (icon case final icon?)
+                  IconTheme.merge(
+                    data: IconThemeData(
+                      size: FrostedChromeMetrics.chipGlyph * growth,
+                      color: ink,
+                    ),
+                    child: icon,
                   ),
                 if (lead != null)
                   // The figures lead the words, a size up.
@@ -588,7 +491,7 @@ class FrostedTag extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('label', label))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
         EnumProperty<FrostedTone>(
           'tone',
@@ -657,143 +560,6 @@ class FrostedSwatch extends StatelessWidget {
         DoubleProperty('size', size, defaultValue: FrostedChromeMetrics.swatch),
       )
       ..add(FlagProperty('part', value: part, ifTrue: 'part'));
-  }
-}
-
-/// A person to send to or split with (avatar): their initials on the 52
-/// pearl over their first name, and an optional [note] under it (what they
-/// owe). [selected] rings the pearl in white and ink and lights the name;
-/// [dimmed] steps the pearl back (one not chosen in a pick). With
-/// [onChanged] a tap turns the choice; without, they are a picture.
-///
-/// ```dart
-/// FrostedPerson('Jonah Reyes', selected: picked == 'jonah', onChanged: (_) => pick('jonah'))
-/// ```
-class FrostedPerson extends StatelessWidget {
-  /// Creates a [FrostedPerson].
-  const FrostedPerson(
-    this.name, {
-    this.note,
-    this.selected = false,
-    this.dimmed = false,
-    this.onChanged,
-    super.key,
-  });
-
-  /// Their full name; the first word is shown.
-  final String name;
-
-  /// A line under the name.
-  final String? note;
-
-  /// Whether the person is chosen (ringed).
-  final bool selected;
-
-  /// Whether the person is set back.
-  final bool dimmed;
-
-  /// Turns the choice; null makes the person a picture.
-  final ValueChanged<bool>? onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
-    final first = name.trim().split(RegExp(r'\s+')).first;
-    // `.person-n`: 500 12/1.2 in the secondary ink; chosen, the page ink
-    // at 600.
-    var nameStyle = t.textTheme.labelSmall
-        .copyWith(height: 1.2)
-        .c(t.colorScheme.textSecondary);
-    if (selected) nameStyle = nameStyle.semibold.c(t.colorScheme.textPrimary);
-    final Widget person = Column(
-      mainAxisSize: MainAxisSize.min,
-      spacing: FrostedChromeMetrics.personGap,
-      children: [
-        // One not chosen steps back in its pearl, as a dimmed avatar does
-        // (its initials still read 4.5:1 on the faded disc); its words keep
-        // their ink (the source dims the whole person to 0.55, which put a
-        // name that still takes a press under 4.5:1, law 8).
-        FrostedAvatar(
-          FrostedFormat.initials(name),
-          size: FrostedAvatarSize.large,
-          selected: selected,
-          dimmed: dimmed,
-        ),
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              first,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: nameStyle,
-            ),
-            if (note != null)
-              Text(
-                note!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: t.textTheme.bodySmall,
-              ),
-          ],
-        ),
-      ],
-    );
-    final spoken = note == null ? name : '$name, $note';
-    if (onChanged == null) {
-      return Semantics(
-        label: spoken,
-        selected: selected,
-        child: ExcludeSemantics(child: person),
-      );
-    }
-    return FrostedPressable(
-      onPressed: () => onChanged!(!selected),
-      semanticLabel: spoken,
-      selected: selected,
-      radius: FrostedChromeMetrics.avatarLarge / 2,
-      child: person,
-    );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(StringProperty('name', name))
-      ..add(StringProperty('note', note, defaultValue: null))
-      ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
-      ..add(FlagProperty('dimmed', value: dimmed, ifTrue: 'dimmed'))
-      ..add(ObjectFlagProperty<ValueChanged<bool>>.has('onChanged', onChanged));
-  }
-}
-
-/// A row of [FrostedPerson]s across the width, 8 apart, each given an equal
-/// share.
-///
-/// ```dart
-/// FrostedPeople(children: [FrostedPerson('Jonah Reyes'), FrostedPerson('Ines Park')])
-/// ```
-class FrostedPeople extends StatelessWidget {
-  /// Creates a [FrostedPeople].
-  const FrostedPeople({required this.children, super.key});
-
-  /// The people, in order.
-  final List<FrostedPerson> children;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: FrostedChromeMetrics.peopleGap,
-    children: [for (final person in children) Expanded(child: person)],
-  );
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(IterableProperty<FrostedPerson>('children', children));
   }
 }
 

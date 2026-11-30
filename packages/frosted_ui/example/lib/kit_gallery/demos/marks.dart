@@ -18,10 +18,6 @@ Widget kitMarksDemo(Brightness brightness) => kitScreen(
     kitSection('Tokens, and the quiet token', children: [kitSpecimenTokens()]),
     kitSection('Three sizes', children: [kitSpecimenMarkSizes()]),
     kitSection('Date blocks', children: [kitSpecimenDateBlocks()]),
-    kitSection(
-      'A transaction\'s mark by kind',
-      children: [kitSpecimenTransactionMarks()],
-    ),
     kitSection('Chips', children: [kitSpecimenChips()]),
     kitSection(
       'Swatches before a legend\'s names',
@@ -62,8 +58,6 @@ Widget kitMarksDemo(Brightness brightness) => kitScreen(
         ),
       ],
     ),
-    kitSection('People to pick from', children: [kitSpecimenPeople()]),
-    kitSection('One chosen', children: [kitSpecimenPeopleChosen()]),
     kitSection('Checks at rest and kept', children: [kitSpecimenCheck()]),
   ],
 );
@@ -94,21 +88,21 @@ Widget kitSpecimenTokens() => Builder(
       spacing: FrostedSpacing.s12,
       children: [
         FrostedIconMark(
-          LucideIcons.wallet,
+          Icon(LucideIcons.wallet),
           hue: t.hues.cyan,
           label: 'Everyday',
         ),
         FrostedIconMark(
-          LucideIcons.plane,
+          Icon(LucideIcons.plane),
           hue: t.hues.sunset,
           label: 'Lisbon fund',
         ),
         FrostedIconMark(
-          LucideIcons.house,
+          Icon(LucideIcons.house),
           hue: t.hues.periwinkle,
           label: 'Rent',
         ),
-        const FrostedIconMark(LucideIcons.repeat, quiet: true),
+        const FrostedIconMark(Icon(LucideIcons.repeat), quiet: true),
       ],
     );
   },
@@ -126,7 +120,11 @@ Widget kitSpecimenMarkSizes() => Builder(
       children: [
         for (final size in FrostedMarkSize.values) ...[
           FrostedMonogram('Blue Fern Café', hue: t.hues.coral, size: size),
-          FrostedIconMark(LucideIcons.wallet, hue: t.hues.cyan, size: size),
+          FrostedIconMark(
+            Icon(LucideIcons.wallet),
+            hue: t.hues.cyan,
+            size: size,
+          ),
         ],
       ],
     );
@@ -149,23 +147,6 @@ Widget kitSpecimenDateBlocks() => Builder(
   ),
 );
 
-/// A purchase, money in, a move between accounts and a card payment.
-Widget kitSpecimenTransactionMarks() => Builder(
-  builder: (context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    spacing: FrostedSpacing.s12,
-    children: [
-      FrostedTransactionMark.purchase(
-        'Blue Fern Café',
-        hue: context.frostedTheme.hues.coral,
-      ),
-      const FrostedTransactionMark.income('Northwind Studio'),
-      const FrostedTransactionMark.move(),
-      const FrostedTransactionMark.payment(),
-    ],
-  ),
-);
-
 /// Chips in every tone as the source sets them (Posted with its check,
 /// On track green, Behind warm with the clock, Over budget, Frozen cold
 /// with the snowflake), the card's glass pill, and one with a figure.
@@ -173,41 +154,25 @@ Widget kitSpecimenChips() => const Wrap(
   spacing: FrostedSpacing.s8,
   runSpacing: FrostedSpacing.s8,
   children: [
-    FrostedTag('Posted', icon: LucideIcons.check),
-    FrostedTag('On track', icon: LucideIcons.check, tone: FrostedTone.success),
-    FrostedTag('Behind', icon: LucideIcons.clock, tone: FrostedTone.warning),
+    FrostedTag('Posted', icon: Icon(LucideIcons.check)),
+    FrostedTag(
+      'On track',
+      icon: Icon(LucideIcons.check),
+      tone: FrostedTone.success,
+    ),
+    FrostedTag(
+      'Behind',
+      icon: Icon(LucideIcons.clock),
+      tone: FrostedTone.warning,
+    ),
     FrostedTag('Over budget', tone: FrostedTone.danger),
-    FrostedTag('Frozen', icon: LucideIcons.snowflake, tone: FrostedTone.info),
+    FrostedTag(
+      'Frozen',
+      icon: Icon(LucideIcons.snowflake),
+      tone: FrostedTone.info,
+    ),
     FrostedTag('Credit', variant: FrostedTagVariant.glass),
     FrostedTag('results', figure: '13'),
-  ],
-);
-
-/// Four people to send to, none chosen yet.
-Widget kitSpecimenPeople() => FrostedPeople(
-  children: [
-    for (final name in const [
-      'Jonah Reyes',
-      'Priya Anand',
-      'Sam Okoro',
-      'Ines Park',
-    ])
-      FrostedPerson(name, onChanged: (_) {}),
-  ],
-);
-
-/// A split: Priya chosen with what she owes, the others stepped back.
-Widget kitSpecimenPeopleChosen() => FrostedPeople(
-  children: [
-    FrostedPerson('Jonah Reyes', dimmed: true, onChanged: (_) {}),
-    FrostedPerson(
-      'Priya Anand',
-      note: '\$42.10',
-      selected: true,
-      onChanged: (_) {},
-    ),
-    FrostedPerson('Sam Okoro', dimmed: true, onChanged: (_) {}),
-    FrostedPerson('Ines Park', dimmed: true, onChanged: (_) {}),
   ],
 );
 

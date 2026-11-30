@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:frosted_ui/src/frosted/internal/face.dart';
+import 'package:frosted_ui/src/frosted/parts/face.dart';
 
 void _none() {}
 
@@ -30,14 +30,6 @@ final _parts = <String, Widget Function(bool on)>{
     onChanged: _drop,
     options: const [FrostedRadio('free', 'Free'), FrostedRadio('pro', 'Pro')],
   ),
-  'quick amount': (on) => FrostedQuickAmounts(
-    options: const [
-      FrostedQuickAmount(100, 'A month'),
-      FrostedQuickAmount(200, 'Two months'),
-    ],
-    value: on ? 100 : null,
-    onChanged: _drop,
-  ),
   'icon picker': (on) => FrostedIconPicker(
     icons: const [
       FrostedIconChoice(FrostedGlyphs.house, 'Home'),
@@ -47,7 +39,7 @@ final _parts = <String, Widget Function(bool on)>{
     onChanged: _drop,
   ),
   'icon button': (on) => FrostedIconButton(
-    FrostedGlyphs.bell,
+    const Icon(FrostedGlyphs.bell),
     semanticLabel: 'Alerts',
     selected: on,
     onPressed: _none,
@@ -76,7 +68,7 @@ void main() {
     t.view.physicalSize = const Size(400, 240);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
-    for (final build in [_parts['quick amount']!, _parts['icon picker']!]) {
+    for (final build in [_parts['icon picker']!]) {
       await t.pumpWidget(
         MaterialApp(
           debugShowCheckedModeBanner: false,

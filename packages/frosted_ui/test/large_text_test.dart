@@ -6,7 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/frosted_host.dart';
-import 'package:frosted_ui/src/frosted/internal/face.dart';
+import 'package:frosted_ui/src/frosted/parts/face.dart';
 
 Future<void> _pump(
   WidgetTester t,
@@ -220,48 +220,6 @@ void main() {
     );
   });
 
-  testWidgets("from 1.2 the statement's stops stand one under another", (
-    t,
-  ) async {
-    await _pump(
-      t,
-      FrostedStatementTimeline(
-        paid: DateTime(2026, 10, 12),
-        closed: DateTime(2026, 10, 28),
-        due: DateTime(2026, 11, 12),
-        paidAmount: 1180.22,
-        closedAmount: 1326.44,
-      ),
-      scale: 1.6,
-    );
-    final paid = t.getRect(find.textContaining('Paid'));
-    final closed = t.getRect(find.textContaining('Closed'));
-    final due = t.getRect(find.textContaining('Due'));
-    expect(closed.top, greaterThan(paid.bottom));
-    expect(due.top, greaterThan(closed.bottom));
-    expect(closed.left, paid.left);
-  });
-
-  testWidgets('from 1.2 the net stands whole under the in-and-out words', (
-    t,
-  ) async {
-    await _pump(
-      t,
-      const FrostedInOut(
-        moneyIn: 6825,
-        spent: 2486.12,
-        bands: [FrostedBand(1150, name: 'Rent')],
-      ),
-      scale: 2,
-    );
-    final net = find.textContaining('+\$4,338.88');
-    expect(net, findsOneWidget);
-    final words = t.getRect(find.textContaining('of what came in'));
-    final figure = t.getRect(net);
-    expect(figure.top, greaterThan(words.bottom));
-    expect(figure.right, lessThanOrEqualTo(390 - 16 + 0.5));
-  });
-
   testWidgets('right to left a hex value keeps its # in front', (t) async {
     await _pump(
       t,
@@ -335,60 +293,6 @@ void main() {
     expect(drawn.right, closeTo(picker.right, 0.5));
   });
 
-  // A figure is never broken across lines.
-  int linesOf(WidgetTester t, String text) {
-    final p = t.renderObject<RenderParagraph>(find.text(text));
-    final boxes = p.getBoxesForSelection(
-      TextSelection(baseOffset: 0, extentOffset: text.length),
-    );
-    return {for (final b in boxes) b.top.round()}.length;
-  }
-
-  testWidgets('at 200% a quick amount keeps its figure on one line', (t) async {
-    await _pump(
-      t,
-      FrostedQuickAmounts(
-        options: const [
-          FrostedQuickAmount(100, 'A month'),
-          FrostedQuickAmount(200, 'Two months'),
-          FrostedQuickAmount(1160, 'The rest'),
-        ],
-        value: 100,
-        onChanged: (_) {},
-      ),
-      scale: 2,
-    );
-    expect(linesOf(t, r'$1,160'), 1);
-  });
-
-  testWidgets("at 200% a card's expiry stays whole and its groups apart", (
-    t,
-  ) async {
-    await _pump(
-      t,
-      const FrostedCardNumber(
-        number: '4242424242427730',
-        expires: '09/29',
-        cvc: '317',
-        name: 'Maren Holt',
-      ),
-      scale: 2,
-    );
-    expect(linesOf(t, '09/29'), 1);
-    // Expiry and code shrink by one scale: "317" no taller than "09/29".
-    expect(
-      t.getRect(find.text('317')).height,
-      moreOrLessEquals(t.getRect(find.text('09/29')).height, epsilon: .5),
-    );
-    final groups = [
-      for (var i = 0; i < 3; i++) t.getRect(find.text('4242').at(i)),
-      t.getRect(find.text('7730')),
-    ]..sort((a, b) => a.left.compareTo(b.left));
-    for (var i = 1; i < groups.length; i++) {
-      expect(groups[i].left - groups[i - 1].right, greaterThanOrEqualTo(7.5));
-    }
-  });
-
   testWidgets("at 200% a card's three figure cells shrink by one scale", (
     t,
   ) async {
@@ -450,7 +354,7 @@ void main() {
         trailing: [
           FrostedSwipeAction(
             label: 'Delete',
-            icon: FrostedGlyphs.delete,
+            icon: const Icon(FrostedGlyphs.delete),
             tone: FrostedSwipeTone.destructive,
             onPressed: () {},
           ),

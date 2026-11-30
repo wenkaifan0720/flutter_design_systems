@@ -5,11 +5,11 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawCorner;
 
 import '../../chrome_metrics.dart';
-import '../../internal/face.dart';
-import '../../internal/footer_band.dart';
 import '../../localizations.dart';
+import '../../parts/face.dart';
+import '../../parts/footer_band.dart';
+import '../../parts/measure.dart';
 import '../../theme.dart';
-import '../../internal/measure.dart';
 import '../button/button.dart';
 
 /// The page's persistent footer: a [summary] figure with its [detail] under

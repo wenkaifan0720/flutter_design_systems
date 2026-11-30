@@ -4,9 +4,9 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import '../internal/face.dart';
-import '../internal/light_frame.dart';
 import '../materials.dart';
+import '../parts/face.dart';
+import '../parts/light_frame.dart';
 import '../theme.dart';
 
 /// A surface of glass, or of paint: [child] on [material], cut to [shape]

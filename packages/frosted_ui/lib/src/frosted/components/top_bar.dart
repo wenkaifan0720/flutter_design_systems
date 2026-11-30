@@ -7,14 +7,15 @@ import 'package:ui_core/ui_core.dart';
 import '../glyphs.dart';
 
 import '../chrome_metrics.dart';
+import '../localizations.dart';
+import '../parts/cap.dart';
+import '../parts/hit_slop.dart';
 import '../theme.dart';
+import 'account.dart';
 import 'icon-button/round_button.dart';
 import 'pressable/pressable.dart';
-import 'account.dart';
 import 'sheet.dart';
 import 'sheet_page.dart';
-import '../internal/cap.dart';
-import '../internal/hit_slop.dart';
 
 /// The way back off a pushed page, or the close of a cover or a sheet, as
 /// the route's bar draws it. On a phone it is the round glass button with
@@ -60,12 +61,12 @@ class FrostedBack extends StatelessWidget {
         ? RawWidgetsLocalizations.of(context).closeButtonLabel
         : where == null
         ? RawWidgetsLocalizations.of(context).backButtonTooltip
-        : 'Back to $where';
+        : FrostedLocalizations.of(context).backTo(where);
     if (FrostedSheetShell.around(context)) {
       return FrostedIconButton(
         focusNode: focusNode,
         autofocus: autofocus,
-        close ? FrostedGlyphs.close : FrostedGlyphs.chevronLeft,
+        Icon(close ? FrostedGlyphs.close : FrostedGlyphs.chevronLeft),
         semanticLabel: spoken,
         size: FrostedIconButtonSize.small,
         onPressed: onPressed,
@@ -75,7 +76,7 @@ class FrostedBack extends StatelessWidget {
       return FrostedIconButton(
         focusNode: focusNode,
         autofocus: autofocus,
-        close ? FrostedGlyphs.close : FrostedGlyphs.chevronLeft,
+        Icon(close ? FrostedGlyphs.close : FrostedGlyphs.chevronLeft),
         semanticLabel: spoken,
         onPressed: onPressed,
       );
@@ -199,7 +200,7 @@ class FrostedAppBar extends StatelessWidget {
   /// [subtitle] the day over it ("Wednesday, October 28").
   ///
   /// ```dart
-  /// FrostedAppBar.greeting(title: FrostedFormat.greeting('Maren', now: now), subtitle: FrostedFormat.longDate(now))
+  /// FrostedAppBar.greeting(title: 'Good evening, Maren', subtitle: 'Wednesday, October 28')
   /// ```
   const FrostedAppBar.greeting({
     required String this.title,

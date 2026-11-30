@@ -55,7 +55,7 @@ Widget kitControlsDemo(Brightness brightness) => kitScreen(
             FrostedButton.glass('Keep card', onPressed: () {}),
             FrostedButton.destructive(
               'Delete card',
-              icon: LucideIcons.trash2,
+              icon: Icon(LucideIcons.trash2),
               onPressed: () {},
             ),
           ],
@@ -70,7 +70,7 @@ Widget kitControlsDemo(Brightness brightness) => kitScreen(
             FrostedButton.glass('Cancel', onPressed: () {}),
             FrostedButton(
               'Freeze',
-              icon: LucideIcons.snowflake,
+              icon: Icon(LucideIcons.snowflake),
               onPressed: () {},
             ),
           ],
@@ -91,7 +91,7 @@ Widget kitControlsDemo(Brightness brightness) => kitScreen(
       children: [
         kitRow([
           const FrostedIconButton(
-            LucideIcons.share,
+            Icon(LucideIcons.share),
             semanticLabel: 'Share',
             onPressed: null,
           ),
@@ -172,7 +172,7 @@ Widget kitSpecimenButtonGlass() => Center(
   heightFactor: 1,
   child: FrostedButton.glass(
     'Clear filters',
-    icon: LucideIcons.x,
+    icon: Icon(LucideIcons.x),
     onPressed: () {},
   ),
 );
@@ -193,7 +193,7 @@ Widget kitSpecimenButtonSmall() => Align(
       FrostedButton(
         'Add money',
         size: FrostedButtonSize.small,
-        icon: LucideIcons.plus,
+        icon: Icon(LucideIcons.plus),
         onPressed: () {},
       ),
     ],
@@ -204,13 +204,13 @@ Widget kitSpecimenRoundButtons() => Row(
   spacing: FrostedSpacing.s16,
   children: [
     FrostedIconButton(
-      FrostedGlyphs.back,
+      Icon(FrostedGlyphs.back),
       semanticLabel: 'Back to Home',
       onPressed: () {},
     ),
     FrostedBell(unread: 1, onPressed: () {}),
     FrostedIconButton(
-      LucideIcons.x,
+      Icon(LucideIcons.x),
       semanticLabel: 'Close',
       size: FrostedIconButtonSize.small,
       onPressed: () {},

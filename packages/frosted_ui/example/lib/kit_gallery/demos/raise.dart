@@ -78,7 +78,7 @@ Widget kitRaiseDemo(Brightness brightness) => kitScreen(
           FrostedTooltip(
             message: 'Share with your team',
             child: FrostedIconButton(
-              FrostedGlyphs.share,
+              Icon(FrostedGlyphs.share),
               semanticLabel: 'Share',
               onPressed: () {},
             ),

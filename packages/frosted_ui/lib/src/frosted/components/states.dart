@@ -6,14 +6,14 @@ import 'package:flutter/widgets.dart';
 import '../glyphs.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/css_shadow.dart';
-import '../internal/face.dart';
+import '../parts/css_shadow.dart';
+import '../parts/face.dart';
 import '../theme.dart';
 import 'button/button.dart';
 
 import 'package:ui_core/ui_core.dart';
 
-import '../internal/shared_words.dart';
+import '../parts/shared_words.dart';
 
 /// What a page shows while its content loads: a thin ring of the faint line
 /// with an ink arc turning on it, over [message] in the quiet ink, centred
@@ -123,7 +123,7 @@ class FrostedErrorState extends StatelessWidget {
                 SizedBox(height: gap + FrostedChromeMetrics.emptyWordsGap),
                 FrostedButton.glass(
                   FrostedSharedWords.of(context).tryAgain,
-                  icon: FrostedGlyphs.rotateCw,
+                  icon: const Icon(FrostedGlyphs.rotateCw),
                   onPressed: onRetry,
                 ),
               ],
@@ -238,7 +238,7 @@ class FrostedStatusView extends StatelessWidget {
               ? null
               : FrostedButton.glass(
                   FrostedSharedWords.of(context).tryAgain,
-                  icon: FrostedGlyphs.rotateCw,
+                  icon: const Icon(FrostedGlyphs.rotateCw),
                   onPressed: onRetry,
                 ),
         );
@@ -290,7 +290,7 @@ class FrostedStatusView extends StatelessWidget {
 /// button with its [actionIcon]).
 ///
 /// ```dart
-/// FrostedEmptyState(title: 'No results for “sushi”', body: 'Only money that came in is searched while Money in is on.', actionLabel: 'Clear filters', actionIcon: FrostedGlyphs.close, onAction: clear)
+/// FrostedEmptyState(title: 'No results for “sushi”', body: 'Only money that came in is searched while Money in is on.', actionLabel: 'Clear filters', actionIcon: Icon(FrostedGlyphs.close), onAction: clear)
 /// ```
 class FrostedEmptyState extends StatelessWidget {
   /// Creates a [FrostedEmptyState].
@@ -315,7 +315,7 @@ class FrostedEmptyState extends StatelessWidget {
   final String? actionLabel;
 
   /// The act's glyph.
-  final IconData? actionIcon;
+  final Widget? actionIcon;
 
   /// What the act does; null leaves no act.
   final VoidCallback? onAction;
@@ -397,7 +397,7 @@ class FrostedEmptyState extends StatelessWidget {
       ..add(StringProperty('body', body, defaultValue: null))
       ..add(StringProperty('actionLabel', actionLabel, defaultValue: null))
       ..add(
-        DiagnosticsProperty<IconData>(
+        DiagnosticsProperty<Widget>(
           'actionIcon',
           actionIcon,
           defaultValue: null,

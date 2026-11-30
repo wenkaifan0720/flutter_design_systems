@@ -4,8 +4,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../internal/chart_parts.dart';
 import '../../localizations.dart';
+import '../../parts/chart_parts.dart';
 import '../../theme.dart';
 
 /// One named run of values for a [FrostedLineChart], [FrostedAreaChart] or
@@ -106,7 +106,9 @@ class FrostedLineChart extends StatelessWidget {
     super.key,
   });
 
-  /// {@macro frosted.chartLabel}
+  /// {@template frosted.chartLabel}
+  /// What a screen reader calls the chart.
+  /// {@endtemplate}
   final String label;
 
   /// The lines, in legend order.

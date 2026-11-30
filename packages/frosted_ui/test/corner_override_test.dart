@@ -8,9 +8,7 @@ import 'dart:typed_data';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frosted_ui/frosted_host.dart';
-import 'package:frosted_ui/frosted_ui.dart';
-import 'package:frosted_ui/src/frosted/internal/face.dart';
+import 'package:frosted_ui/frosted_parts.dart';
 import 'package:material_ui/material_ui.dart'
     show MaterialApp, Material, MaterialType;
 
@@ -33,8 +31,8 @@ void _none() {}
 void _ignore(Object? _) {}
 
 const _places = [
-  FrostedNavItem(FrostedGlyphs.house, 'Home'),
-  FrostedNavItem(FrostedGlyphs.wallet, 'Accounts'),
+  FrostedNavItem(Icon(FrostedGlyphs.house), 'Home'),
+  FrostedNavItem(Icon(FrostedGlyphs.wallet), 'Accounts'),
 ];
 
 Widget _app(Widget part, TextDirection direction, {FrostedThemeData? theme}) =>
@@ -141,7 +139,7 @@ final Map<String, Widget Function(FrostedStyle s)> _parts = {
   'glass button': (s) =>
       FrostedButton.glass('Share', onPressed: _none, style: s),
   'icon button': (s) => FrostedIconButton(
-    FrostedGlyphs.share,
+    const Icon(FrostedGlyphs.share),
     semanticLabel: 'Share',
     onPressed: _none,
     style: s,

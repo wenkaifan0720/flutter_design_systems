@@ -8,13 +8,14 @@ export 'package:ui_core/ui_core.dart'
     show RawBranchBackBehavior, RawNavigationDestination;
 
 import '../../chrome_metrics.dart';
-import '../../internal/chosen_plate.dart';
-import '../../internal/dim.dart';
-import '../../internal/footer_band.dart';
-import '../../internal/face.dart';
-import '../../internal/sliding_pill.dart';
+import '../../parts/chosen_plate.dart';
+import '../../parts/dim.dart';
+import '../../parts/face.dart';
+import '../../parts/footer_band.dart';
+import '../../parts/sliding_pill.dart';
 import '../../theme.dart';
 import '../glass.dart' show FrostedBackdropView;
+import '../nav_bar.dart' show FrostedNavItem;
 import '../pressable/pressable.dart' show FrostedFocusRing;
 
 /// An app's frame: its places in Frosted's glass tab bar along the foot of a
@@ -38,7 +39,7 @@ import '../pressable/pressable.dart' show FrostedFocusRing;
 /// full-screen editor does.
 ///
 /// ```dart
-/// FrostedAppShell(header: const FrostedWordmark('Harbor'), destinations: const [RawNavigationDestination(label: 'Home', icon: FrostedGlyphs.house), RawNavigationDestination(label: 'Account', icon: FrostedGlyphs.person)], branches: [(context) => const Text('Home'), (context) => const Text('Account')])
+/// FrostedAppShell(header: const FrostedWordmark('Harbor'), destinations: const [FrostedNavItem(Icon(FrostedGlyphs.house), 'Home'), FrostedNavItem(Icon(FrostedGlyphs.person), 'Account')], branches: [(context) => const Text('Home'), (context) => const Text('Account')])
 /// ```
 class FrostedAppShell extends StatefulWidget {
   /// A frame over [destinations], each opening its page from [branches].
@@ -60,7 +61,11 @@ class FrostedAppShell extends StatefulWidget {
        );
 
   /// The app's places, two to five, in order.
-  final List<RawNavigationDestination> destinations;
+  ///
+  /// Each is a [FrostedNavItem]: its glyph (any widget: an [Icon], an SVG, a
+  /// painted mark, sized and inked through [IconTheme]), its word and the
+  /// glyph it wears while chosen.
+  final List<FrostedNavItem> destinations;
 
   /// Each place's root page, in [destinations]' order.
   final List<WidgetBuilder> branches;
@@ -159,7 +164,16 @@ class _FrostedAppShellState extends State<FrostedAppShell> {
   Widget build(BuildContext context) => FrostedShellFoot(
     hideBarOnPush: widget.hideBarOnPush,
     child: RawAdaptiveShell.branches(
-      destinations: widget.destinations,
+      // ui_core's shell draws nothing of a destination's glyph: each item
+      // rides in its destination's data, and the builders draw its widget.
+      destinations: [
+        for (final item in widget.destinations)
+          RawNavigationDestination(
+            label: item.label,
+            icon: _drawnByTheItem,
+            data: item,
+          ),
+      ],
       branches: widget.branches,
       navigatorKeys: widget.navigatorKeys,
       backBehavior: widget.backBehavior,
@@ -172,8 +186,14 @@ class _FrostedAppShellState extends State<FrostedAppShell> {
           : RawNavigationMode.sidebar,
       destinationBuilder: (context, destination, details) =>
           details.mode.isHorizontal
-          ? _Tab(destination: destination, states: details.states)
-          : _Link(destination: destination, states: details.states),
+          ? _Tab(
+              item: destination.data! as FrostedNavItem,
+              states: details.states,
+            )
+          : _Link(
+              item: destination.data! as FrostedNavItem,
+              states: details.states,
+            ),
       navigationBuilder: (context, details) => details.mode.isHorizontal
           ? _Bar(details: details)
           : _Sidebar(
@@ -268,12 +288,16 @@ class _Bar extends StatelessWidget {
   }
 }
 
+/// The glyph a destination hands ui_core's shell, which draws nothing of it:
+/// the item's own widget is drawn.
+const IconData _drawnByTheItem = IconData(0x20);
+
 /// A tab: its glyph 4 over its word in the faint ink; the chosen one in the
 /// ink, its word semibold, its glyph the chosen one.
 class _Tab extends StatelessWidget {
-  const _Tab({required this.destination, required this.states});
+  const _Tab({required this.item, required this.states});
 
-  final RawNavigationDestination destination;
+  final FrostedNavItem item;
   final Set<WidgetState> states;
 
   @override
@@ -284,9 +308,7 @@ class _Tab extends StatelessWidget {
     final ink = selected
         ? t.colorScheme.textPrimary
         : t.colorScheme.textTertiary;
-    final glyph = selected
-        ? (destination.selectedIcon ?? destination.icon)
-        : destination.icon;
+    final glyph = selected ? (item.selectedIcon ?? item.icon) : item.icon;
     return FrostedFocusRing(
       shown: states.contains(WidgetState.focused),
       hovered: states.contains(WidgetState.hovered),
@@ -309,15 +331,19 @@ class _Tab extends StatelessWidget {
                 duration: motion.base,
                 switchInCurve: motion.curve,
                 switchOutCurve: motion.curve,
-                child: Icon(
-                  glyph,
-                  key: ValueKey(glyph),
-                  size: FrostedChromeMetrics.tabGlyph,
-                  color: shown.$1,
+                child: KeyedSubtree(
+                  key: ValueKey(selected && item.selectedIcon != null),
+                  child: IconTheme.merge(
+                    data: IconThemeData(
+                      size: FrostedChromeMetrics.tabGlyph,
+                      color: shown.$1,
+                    ),
+                    child: glyph,
+                  ),
                 ),
               ),
               Text(
-                destination.label,
+                item.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
@@ -396,9 +422,9 @@ class _Sidebar extends StatelessWidget {
 /// A place in the sidebar: its glyph 12 before its word in a pill 40 tall;
 /// the chosen one on the brighter plate, in the ink.
 class _Link extends StatelessWidget {
-  const _Link({required this.destination, required this.states});
+  const _Link({required this.item, required this.states});
 
-  final RawNavigationDestination destination;
+  final FrostedNavItem item;
   final Set<WidgetState> states;
 
   @override
@@ -417,16 +443,16 @@ class _Link extends StatelessWidget {
       builder: (context, shown) => Row(
         spacing: FrostedChromeMetrics.navLinkGap,
         children: [
-          Icon(
-            selected
-                ? (destination.selectedIcon ?? destination.icon)
-                : destination.icon,
-            size: FrostedChromeMetrics.navGlyph,
-            color: shown.$1,
+          IconTheme.merge(
+            data: IconThemeData(
+              size: FrostedChromeMetrics.navGlyph,
+              color: shown.$1,
+            ),
+            child: selected ? (item.selectedIcon ?? item.icon) : item.icon,
           ),
           Expanded(
             child: Text(
-              destination.label,
+              item.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: shown.$2,

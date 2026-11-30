@@ -7,12 +7,12 @@ import 'package:ui_core/host.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/bleed.dart';
-import '../internal/face.dart';
-import '../internal/footer_band.dart';
-import '../internal/grabber.dart';
-import '../internal/report_height.dart';
-import '../internal/side_inset.dart';
+import '../parts/bleed.dart';
+import '../parts/face.dart';
+import '../parts/footer_band.dart';
+import '../parts/grabber.dart';
+import '../parts/report_height.dart';
+import '../parts/side_inset.dart';
 import '../theme.dart';
 import 'glass.dart';
 import 'sheet.dart';

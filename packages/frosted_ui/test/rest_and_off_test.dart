@@ -17,9 +17,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/frosted_host.dart';
-import 'package:frosted_ui/src/frosted/internal/well.dart';
+import 'package:frosted_ui/src/frosted/parts/well.dart';
 
 void _drop(Object? _) {}
 
@@ -185,9 +188,9 @@ void main() {
       'ground than a field\'s, and it shows, every preset, by day and by '
       'night', (tester) async {
     final faults = <String>[];
-    for (final preset in [for (final p in FrostedThemeData.palettes) p.id]) {
+    for (final preset in [for (final p in testPalettes) p.id]) {
       for (final brightness in Brightness.values) {
-        final t = FrostedThemeData.preset(preset, brightness);
+        final t = testTheme(preset, brightness);
         final page = t.colorScheme.background.withValues(alpha: 1);
         final grounds = {
           'page': page,

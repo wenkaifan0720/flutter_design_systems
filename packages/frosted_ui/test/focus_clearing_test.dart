@@ -4,6 +4,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:frosted_ui/frosted_parts.dart';
 
 double _contrast(Color a, Color b) {
@@ -42,10 +45,10 @@ const _behind = <Color>[
 ];
 
 void main() {
-  for (final preset in [for (final p in FrostedThemeData.palettes) p.id]) {
+  for (final preset in [for (final p in testPalettes) p.id]) {
     for (final mode in Brightness.values) {
       test('words on a cleared part read as at rest: $preset ${mode.name}', () {
-        final t = FrostedThemeData.preset(preset, mode);
+        final t = testTheme(preset, mode);
         final m = t.materials;
         final words = [t.colorScheme.textPrimary, t.colorScheme.textSecondary];
         for (final under in [m.sheer, m.pane, m.slab, m.bar]) {
@@ -92,10 +95,7 @@ void main() {
   }
 
   test('a clearing at 0 leaves what is behind as it is', () {
-    final t = FrostedThemeData.preset(
-      FrostedThemeData.palettes.first.id,
-      Brightness.light,
-    );
+    final t = testTheme(testPalettes.first.id, Brightness.light);
     final (matrix, lift) = FrostedClearPatch.of(t, 0);
     expect(lift, 0);
     for (var row = 0; row < 4; row++) {
