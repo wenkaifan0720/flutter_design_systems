@@ -4,7 +4,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:clay_ui/clay_ui.dart';
+import 'package:clay_ui/clay_parts.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -182,9 +182,9 @@ final _parts = <_Part>[
     'Navigation bar',
     (s, d, e) => ClayNavigationBar(
       destinations: const [
-        ClayDestination(icon: LucideIcons.sun, label: 'Today'),
-        ClayDestination(icon: LucideIcons.listChecks, label: 'Habits'),
-        ClayDestination(icon: LucideIcons.settings, label: 'Settings'),
+        ClayDestination(icon: Icon(LucideIcons.sun), label: 'Today'),
+        ClayDestination(icon: Icon(LucideIcons.listChecks), label: 'Habits'),
+        ClayDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
       ],
       selectedIndex: s ? 1 : 0,
       onDestinationSelected: (_) {},

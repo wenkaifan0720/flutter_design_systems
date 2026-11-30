@@ -16,9 +16,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'fonts.dart';
-import 'internal/page_column.dart';
+import 'shared/page_column.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/glyph_slot.dart';
 
 /// A Clay top bar, on the ground: a back ball at its start, the place's
 /// [title], its [actions] at the end. The title keeps to one line and ends
@@ -157,7 +158,8 @@ class ClayTopBar extends StatelessWidget {
                       child: Semantics(
                         header: true,
                         child: RawCapCenter(
-                          capHeightFactor: clayCapHeightFactor,
+                          capHeightFactor: ClayTheme.of(context)
+                              .capHeightFactor,
                           child: Text(
                             title,
                             textScaler: MediaQuery.textScalerOf(context)
@@ -247,6 +249,10 @@ class ClayTopBar extends StatelessWidget {
   }
 }
 
+// What ui_core's destination carries for a glyph Clay's places draw from their
+// own widget.
+const IconData _drawnByThePlace = IconData(0x20);
+
 /// One place of an app, for a [ClayNavigationBar], a [ClayNavigationRail],
 /// a [ClaySidebar] or a [ClayScaffold].
 @immutable
@@ -262,11 +268,12 @@ class ClayDestination {
   /// A key for the place's control (a test finds it by it).
   final Key? key;
 
-  /// Its glyph.
-  final IconData icon;
+  /// Its glyph: an [Icon] or any widget, drawn at the place's icon size in
+  /// its ink.
+  final Widget icon;
 
-  /// Its glyph while it is the current place.
-  final IconData? selectedIcon;
+  /// Its glyph while it is the current place; null, [icon].
+  final Widget? selectedIcon;
 
   /// Its name.
   final String label;
@@ -345,7 +352,7 @@ class _DockFace extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
+              ClayGlyphSlot(
                 chosen
                     ? destination.selectedIcon ?? destination.icon
                     : destination.icon,
@@ -428,7 +435,7 @@ class _RailFace extends StatelessWidget {
             child: AnimatedClaySurface(
               face: face,
               child: Center(
-                child: Icon(
+                child: ClayGlyphSlot(
                   chosen
                       ? destination.selectedIcon ?? destination.icon
                       : destination.icon,
@@ -507,7 +514,7 @@ class _SideFace extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: ClaySpacing.medium),
             child: Row(
               children: [
-                Icon(
+                ClayGlyphSlot(
                   chosen
                       ? destination.selectedIcon ?? destination.icon
                       : destination.icon,
@@ -526,7 +533,7 @@ class _SideFace extends StatelessWidget {
                 const SizedBox(width: ClaySpacing.medium),
                 Expanded(
                   child: RawCapCenter(
-                    capHeightFactor: clayCapHeightFactor,
+                    capHeightFactor: ClayTheme.of(context).capHeightFactor,
                     child: Text(
                       destination.label,
                       maxLines: 1,
@@ -559,7 +566,7 @@ Widget _clamped(Widget child) =>
 /// pill; an [action] (the screen's one key, a coral ball) at its end.
 ///
 /// ```dart
-/// ClayNavigationBar(destinations: const [ClayDestination(icon: LucideIcons.sun, label: 'Today'), ClayDestination(icon: LucideIcons.listChecks, label: 'Habits')], selectedIndex: 0, onDestinationSelected: (index) {})
+/// ClayNavigationBar(destinations: const [ClayDestination(icon: Icon(LucideIcons.sun), label: 'Today'), ClayDestination(icon: Icon(LucideIcons.listChecks), label: 'Habits')], selectedIndex: 0, onDestinationSelected: (index) {})
 /// ```
 class ClayNavigationBar extends StatelessWidget {
   /// A dock of [destinations], [selectedIndex] current.
@@ -681,7 +688,7 @@ class ClayNavigationBar extends StatelessWidget {
 /// glyph over name, the current glyph's pill risen as white clay.
 ///
 /// ```dart
-/// ClayNavigationRail(destinations: const [ClayDestination(icon: LucideIcons.sun, label: 'Today'), ClayDestination(icon: LucideIcons.listChecks, label: 'Habits')], selectedIndex: 0, onDestinationSelected: (index) {})
+/// ClayNavigationRail(destinations: const [ClayDestination(icon: Icon(LucideIcons.sun), label: 'Today'), ClayDestination(icon: Icon(LucideIcons.listChecks), label: 'Habits')], selectedIndex: 0, onDestinationSelected: (index) {})
 /// ```
 class ClayNavigationRail extends StatelessWidget {
   /// A rail of [destinations], [selectedIndex] current.
@@ -779,7 +786,7 @@ class ClayNavigationRail extends StatelessWidget {
 /// above and a [footer] under.
 ///
 /// ```dart
-/// ClaySidebar(destinations: const [ClayDestination(icon: LucideIcons.sun, label: 'Today'), ClayDestination(icon: LucideIcons.listChecks, label: 'Habits')], selectedIndex: 0, onDestinationSelected: (index) {})
+/// ClaySidebar(destinations: const [ClayDestination(icon: Icon(LucideIcons.sun), label: 'Today'), ClayDestination(icon: Icon(LucideIcons.listChecks), label: 'Habits')], selectedIndex: 0, onDestinationSelected: (index) {})
 /// ```
 class ClaySidebar extends StatelessWidget {
   /// A sidebar of [destinations], [selectedIndex] current.
@@ -928,7 +935,7 @@ class ClaySidebar extends StatelessWidget {
 /// the dock with [showNavigation] while a page of its own is pushed.
 ///
 /// ```dart
-/// ClayScaffold.branches(destinations: const [ClayDestination(icon: LucideIcons.sun, label: 'Today'), ClayDestination(icon: LucideIcons.listChecks, label: 'Habits')], selectedIndex: 0, onDestinationSelected: (index) {}, branches: [(context) => const Text('Today'), (context) => const Text('Habits')])
+/// ClayScaffold.branches(destinations: const [ClayDestination(icon: Icon(LucideIcons.sun), label: 'Today'), ClayDestination(icon: Icon(LucideIcons.listChecks), label: 'Habits')], selectedIndex: 0, onDestinationSelected: (index) {}, branches: [(context) => const Text('Today'), (context) => const Text('Habits')])
 /// ```
 class ClayScaffold extends StatelessWidget {
   /// A frame round the app's own [body].
@@ -1046,10 +1053,11 @@ class ClayScaffold extends StatelessWidget {
     }
     final raw = [
       for (final d in destinations)
+        // The place's own face draws its glyph widget ([ClayDestination]'s);
+        // ui_core's destination carries the name and a placeholder glyph.
         RawNavigationDestination(
           label: d.label,
-          icon: d.icon,
-          selectedIcon: d.selectedIcon,
+          icon: _drawnByThePlace,
           data: d,
         ),
     ];
@@ -1468,7 +1476,7 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: RawCapCenter(
-                  capHeightFactor: clayCapHeightFactor,
+                  capHeightFactor: ClayTheme.of(context).capHeightFactor,
                   child: Text(
                     tab.label,
                     maxLines: 1,

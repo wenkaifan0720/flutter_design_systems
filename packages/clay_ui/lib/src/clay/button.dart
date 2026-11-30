@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
-import 'internal/corners.dart';
+import 'shared/corners.dart';
 import 'popovers.dart' show ClayTooltip;
 import 'surface.dart';
 import 'theme.dart';
@@ -321,7 +321,7 @@ class ClayButtonFace extends StatelessWidget {
           ],
           Flexible(
             child: RawCapCenter(
-              capHeightFactor: clayCapHeightFactor,
+              capHeightFactor: theme.capHeightFactor,
               child: Text(
                 label,
                 maxLines: 2,

@@ -4,16 +4,6 @@ import 'package:clay_ui/clay_host.dart';
 import 'package:clay_ui/clay_ui.dart';
 
 void calls(BuildContext context) {
-  final v1 = const ClayInput(
-    label: 'Text',
-    hint: 'Text',
-    error: 'Text',
-    obscure: true,
-  );
-  print(v1.label);
-  print(v1.hint);
-  print(v1.error);
-  print(v1.obscure);
   final v2 = const ClayTextField(
     label: 'Text',
     hint: 'Text',

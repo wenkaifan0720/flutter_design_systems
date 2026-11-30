@@ -302,19 +302,19 @@ class _ReorderState extends State<_Reorder> {
             startActions: [
               ClaySwipeAction(
                 label: 'Done',
-                icon: LucideIcons.check,
+                icon: const Icon(LucideIcons.check),
                 onPressed: () => showClayToast(context, 'Marked done'),
               ),
             ],
             endActions: [
               ClaySwipeAction(
                 label: 'Pause',
-                icon: LucideIcons.pause,
+                icon: const Icon(LucideIcons.pause),
                 onPressed: () => showClayToast(context, 'Paused'),
               ),
               ClaySwipeAction(
                 label: 'Delete',
-                icon: LucideIcons.trash2,
+                icon: const Icon(LucideIcons.trash2),
                 isDestructiveAction: true,
                 onPressed: () => showClayToast(context, 'Deleted'),
               ),

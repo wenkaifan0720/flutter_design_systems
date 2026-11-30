@@ -9,9 +9,9 @@ import 'package:material_ui/material_ui.dart'
     show MaterialApp, MaterialPageRoute, PageTransitionsTheme, ThemeData;
 
 const _places = [
-  ClayDestination(icon: IconData(0xe000), label: 'Books'),
-  ClayDestination(icon: IconData(0xe001), label: 'Add'),
-  ClayDestination(icon: IconData(0xe002), label: 'Settings'),
+  ClayDestination(icon: Icon(IconData(0xe000)), label: 'Books'),
+  ClayDestination(icon: Icon(IconData(0xe001)), label: 'Add'),
+  ClayDestination(icon: Icon(IconData(0xe002)), label: 'Settings'),
 ];
 
 Widget _detail(BuildContext listContext) => Builder(

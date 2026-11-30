@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'ciede2000.dart';
+import 'palettes.dart';
 
 const _family = 30.0;
 
@@ -59,11 +60,11 @@ IconData? _glyph(WidgetTester tester, ClayTagTone tone) {
 }
 
 void main() {
-  for (final palette in ClayThemeData.palettes) {
+  for (final palette in clayPalettes) {
     for (final brightness in Brightness.values) {
       testWidgets('${palette.label} ${brightness.name}: a status in the '
           "key's hue family carries its glyph", (tester) async {
-        await _tags(tester, ClayThemeData.fromPalette(palette, brightness));
+        await _tags(tester, palette.theme(brightness));
         final accent = _fill(tester, ClayTagTone.accent);
         for (final (tone, glyph) in [
           (ClayTagTone.success, LucideIcons.circleCheck),
@@ -86,9 +87,9 @@ void main() {
   testWidgets("Mint's success and Clay's danger carry their glyphs, by day "
       'and by night; no other palette needs one', (tester) async {
     final carried = <String>[];
-    for (final palette in ClayThemeData.palettes) {
+    for (final palette in clayPalettes) {
       for (final brightness in Brightness.values) {
-        await _tags(tester, ClayThemeData.fromPalette(palette, brightness));
+        await _tags(tester, palette.theme(brightness));
         for (final tone in [ClayTagTone.success, ClayTagTone.danger]) {
           if (_glyph(tester, tone) != null) {
             carried.add('${palette.id} ${brightness.name} ${tone.name}');
@@ -127,7 +128,7 @@ void main() {
           child: const ClayTag(
             'Overdue',
             tone: ClayTagTone.danger,
-            icon: LucideIcons.clock,
+            icon: Icon(LucideIcons.clock),
           ),
         ),
       ),

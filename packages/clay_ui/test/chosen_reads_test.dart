@@ -3,7 +3,7 @@
 // chevron (secondary ink on the warm plate, 4.5:1; they read 3.6:1 by
 // night), and the chosen place's glyph in a sidebar (the accent's ink on
 // its risen clay, 3:1; a navy brand's sank to 2.5:1 by night).
-import 'package:clay_ui/clay_ui.dart';
+import 'package:clay_ui/clay_parts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
@@ -80,14 +80,19 @@ void main() {
           theme,
           ClaySidebar(
             destinations: const [
-              ClayDestination(icon: LucideIcons.sun, label: 'Today'),
-              ClayDestination(icon: LucideIcons.listChecks, label: 'Habits'),
+              ClayDestination(icon: Icon(LucideIcons.sun), label: 'Today'),
+              ClayDestination(
+                icon: Icon(LucideIcons.listChecks),
+                label: 'Habits',
+              ),
             ],
             selectedIndex: 0,
             onDestinationSelected: (_) {},
           ),
         );
-        final glyph = tester.widget<Icon>(find.byIcon(LucideIcons.sun));
+        final glyph = IconTheme.of(
+          tester.element(find.byIcon(LucideIcons.sun)),
+        );
         expect(
           clayContrast(glyph.color!, theme.colors.risen),
           greaterThanOrEqualTo(3),

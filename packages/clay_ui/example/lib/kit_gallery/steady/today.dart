@@ -58,7 +58,7 @@ class SteadyToday extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: ClaySpacing.regular),
         child: ClayBanner(
           tone: ClayBannerTone.danger,
-          icon: LucideIcons.cloudOff,
+          icon: const Icon(LucideIcons.cloudOff),
           live: true,
           title: 'Sync failed',
           message:
@@ -92,7 +92,7 @@ class SteadyToday extends StatelessWidget {
           ClayCard(
             child: ClayStateView(
               state: ClayState.empty,
-              icon: LucideIcons.sprout,
+              icon: const Icon(LucideIcons.sprout),
               title: 'No habits yet',
               message: frame.habits.isEmpty
                   ? 'Start with one small thing: a glass of water, a short '
@@ -212,8 +212,7 @@ class _DayCard extends StatelessWidget {
             Text(
               left == 0
                   ? 'Every habit ticked today.'
-                  : clayPlural(
-                      context,
+                  : kitCount(
                       left,
                       one: '1 habit left today',
                       other: '$left habits left today',

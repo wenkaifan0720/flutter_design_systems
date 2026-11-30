@@ -1,6 +1,6 @@
-// Shelf, a reading list built on Clay: one app you can copy. ClayHost over
-// MaterialApp (by day, by night or as the device is, in any of the six
-// palettes, at the reader's text size), ClayScaffold.branches with three
+// Shelf, a reading list built on Clay: one app you can copy. ClayApp (by
+// day, by night or as the device is, in Clay's palette or one of the app's
+// own, at the reader's text size), ClayScaffold.branches with three
 // places (the dock along a phone's foot, the rail from 600 wide and the
 // sidebar from 1024), each keeping its own pages; the list of books with a
 // pushed page for each, a form that checks its answers, a dialog that asks
@@ -9,7 +9,6 @@
 // `flutter run -t lib/gallery.dart`.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,6 +16,25 @@ Future<void> main() async {
   await clayLoadFonts();
   runApp(ShelfApp(shelf: Shelf.sample()));
 }
+
+/// The palettes a reader picks from: Clay's own, then two of Shelf's, each a
+/// key of its own on Clay's ground (ClayThemeData.fromPalette builds Clay
+/// round the first swatch).
+const shelfPalettes = [
+  ClayThemeData.defaultPalette,
+  RawNamedPalette(
+    id: 'teal',
+    label: 'Teal',
+    swatches: [Color(0xFF2F9E8F), Color(0xFFECEAF6)],
+    darkSwatches: [Color(0xFF3FB8A6), Color(0xFF17142A)],
+  ),
+  RawNamedPalette(
+    id: 'gold',
+    label: 'Gold',
+    swatches: [Color(0xFFE8B931), Color(0xFFECEAF6)],
+    darkSwatches: [Color(0xFFF0C24A), Color(0xFF17142A)],
+  ),
+];
 
 /// The app: Clay over the whole of it, in the reader's appearance, palette
 /// and text size.
@@ -30,20 +48,12 @@ class ShelfApp extends StatelessWidget {
     shelf: shelf,
     child: ListenableBuilder(
       listenable: shelf,
-      builder: (context, _) => MaterialApp(
+      builder: (context, _) => ClayApp(
         title: 'Shelf',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: clayPageTransitions,
-          ),
-        ),
-        // Clay's own words in 30 languages, and Material's: material_ui
-        // brings Flutter's translations, so no flutter_localizations.
-        localizationsDelegates: const [
-          RawWidgetsLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
+        brightness: shelf.appearance.brightness,
+        palette: shelf.palette,
+        // Clay's own words in ui_core's 30 languages.
         supportedLocales: RawWidgetsLocalizations.supportedLocales,
         builder: (context, child) {
           final media = MediaQuery.of(context);
@@ -51,11 +61,7 @@ class ShelfApp extends StatelessWidget {
             data: media.copyWith(
               textScaler: shelf.textSize.scale(media.textScaler),
             ),
-            child: ClayHost(
-              brightness: shelf.appearance.brightness,
-              palette: shelf.palette,
-              child: child!,
-            ),
+            child: child!,
           );
         },
         home: const ShelfShell(),
@@ -79,9 +85,9 @@ class _ShelfShellState extends State<ShelfShell> {
   @override
   Widget build(BuildContext context) => ClayScaffold.branches(
     destinations: const [
-      ClayDestination(icon: LucideIcons.bookOpen, label: 'Books'),
-      ClayDestination(icon: LucideIcons.plus, label: 'Add'),
-      ClayDestination(icon: LucideIcons.settings, label: 'Settings'),
+      ClayDestination(icon: Icon(LucideIcons.bookOpen), label: 'Books'),
+      ClayDestination(icon: Icon(LucideIcons.plus), label: 'Add'),
+      ClayDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
     ],
     selectedIndex: _place,
     onDestinationSelected: (place) => setState(() => _place = place),
@@ -187,7 +193,7 @@ class BooksPage extends StatelessWidget {
           if (books.isEmpty)
             const ClayStateView(
               state: ClayState.empty,
-              icon: LucideIcons.bookOpen,
+              icon: Icon(LucideIcons.bookOpen),
               title: 'No books yet',
               message: 'Books you add show here.',
             )
@@ -207,7 +213,7 @@ class BooksPage extends StatelessWidget {
                     onTap: open != null
                         ? () => shelf.select(book.id)
                         : () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
+                            ClayPageRoute<void>(
                               builder: (context) => BookPage(id: book.id),
                             ),
                           ),
@@ -233,7 +239,7 @@ class BookPage extends StatelessWidget {
     if (book == null) return const SizedBox.shrink();
     final words = RawWidgetsLocalizations.of(context);
     void edit() => Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      ClayPageRoute<void>(
         builder: (context) => BookFormPage(
           title: 'Change book',
           saveLabel: 'Save changes',
@@ -571,18 +577,19 @@ class SettingsPage extends StatelessWidget {
               onChanged: (appearance) => shelf.appearance = appearance,
             ),
           ),
-          // The six palettes, each by its colour as it shows now and its
-          // name; an app stores the id. The label names the group.
-          // A radio group: a screen reader hears one choice of six.
+          // Clay's palette and the app's own, each by its colour as it
+          // shows now and its name; an app stores the id. The label names
+          // the group. A radio group: a screen reader hears one choice of
+          // three.
           ClayFormField(
             labelText: 'Colour',
             inset: false,
             mergeSemantics: false,
             child: ClayRadioGroup<RawNamedPalette>(
-              options: ClayThemeData.palettes,
+              options: shelfPalettes,
               groupValue: shelf.palette,
               labelOf: (palette) => palette.label,
-              leadingOf: (palette) => PaletteSwatch(palette: palette),
+              leadingOf: ClayPaletteSwatch.new,
               onChanged: (palette) => shelf.palette = palette,
             ),
           ),
@@ -615,26 +622,6 @@ class SettingsPage extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// A palette's key colour as it shows now (by day or by night), beside its
-/// name: what the name stands for, seen.
-class PaletteSwatch extends StatelessWidget {
-  const PaletteSwatch({super.key, required this.palette});
-
-  final RawNamedPalette palette;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = ClayTheme.of(context).colors;
-    final [accent, ...] = palette.swatchesFor(colors.brightness);
-    return SizedBox.square(
-      dimension: 24,
-      child: ClaySurface(
-        face: ClayFace.raised(colors, color: accent, radius: 12),
       ),
     );
   }
@@ -878,7 +865,7 @@ class Shelf extends ChangeNotifier {
   }
 
   RawNamedPalette get palette => _palette;
-  RawNamedPalette _palette = ClayThemeData.palettes.first;
+  RawNamedPalette _palette = ClayThemeData.defaultPalette;
   set palette(RawNamedPalette value) {
     _palette = value;
     notifyListeners();

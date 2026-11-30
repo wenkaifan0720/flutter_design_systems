@@ -9,84 +9,6 @@ transforms:
     element:
       uris: ['clay_ui.dart', 'clay_parts.dart']
       constructor: ''
-      inClass: 'ClayInput'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'labelText'
-  - title: "Rename to 'labelText'"
-    date: 2026-11-22
-    element:
-      uris: ['clay_ui.dart', 'clay_parts.dart']
-      field: 'label'
-      inClass: 'ClayInput'
-    changes:
-      - kind: 'rename'
-        newName: 'labelText'
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: ['clay_ui.dart', 'clay_parts.dart']
-      constructor: ''
-      inClass: 'ClayInput'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'hint'
-        newName: 'hintText'
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: ['clay_ui.dart', 'clay_parts.dart']
-      field: 'hint'
-      inClass: 'ClayInput'
-    changes:
-      - kind: 'rename'
-        newName: 'hintText'
-  - title: "Rename to 'errorText'"
-    date: 2026-11-22
-    element:
-      uris: ['clay_ui.dart', 'clay_parts.dart']
-      constructor: ''
-      inClass: 'ClayInput'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'error'
-        newName: 'errorText'
-  - title: "Rename to 'errorText'"
-    date: 2026-11-22
-    element:
-      uris: ['clay_ui.dart', 'clay_parts.dart']
-      field: 'error'
-      inClass: 'ClayInput'
-    changes:
-      - kind: 'rename'
-        newName: 'errorText'
-  # 0.3.0: TextField's obscureText.
-  - title: "Rename to 'obscureText'"
-    date: 2026-11-22
-    element:
-      uris: ['clay_ui.dart', 'clay_parts.dart']
-      constructor: ''
-      inClass: 'ClayInput'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'obscure'
-        newName: 'obscureText'
-  - title: "Rename to 'obscureText'"
-    date: 2026-11-22
-    element:
-      uris: ['clay_ui.dart', 'clay_parts.dart']
-      field: 'obscure'
-      inClass: 'ClayInput'
-    changes:
-      - kind: 'rename'
-        newName: 'obscureText'
-  # 0.3.0: a field's words are its labelText, hintText, helperText and errorText, as InputDecoration's are.
-  - title: "Rename to 'labelText'"
-    date: 2026-11-22
-    element:
-      uris: ['clay_ui.dart', 'clay_parts.dart']
-      constructor: ''
       inClass: 'ClayTextField'
     changes:
       - kind: 'renameParameter'
@@ -922,7 +844,7 @@ transforms:
   - title: "Rename to 'selectedIndex'"
     date: 2026-11-22
     element:
-      uris: ['clay_ui.dart', 'clay_parts.dart']
+      uris: ['clay_host.dart', 'clay_parts.dart']
       constructor: ''
       inClass: 'ClayPreview'
     changes:
@@ -932,7 +854,7 @@ transforms:
   - title: "Rename to 'selectedIndex'"
     date: 2026-11-22
     element:
-      uris: ['clay_ui.dart', 'clay_parts.dart']
+      uris: ['clay_host.dart', 'clay_parts.dart']
       field: 'activeIndex'
       inClass: 'ClayPreview'
     changes:
@@ -942,7 +864,7 @@ transforms:
   - title: "Rename to 'theme'"
     date: 2026-11-22
     element:
-      uris: ['clay_ui.dart', 'clay_parts.dart']
+      uris: ['clay_host.dart', 'clay_parts.dart']
       constructor: ''
       inClass: 'ClayPreview'
     changes:
@@ -952,7 +874,7 @@ transforms:
   - title: "Rename to 'theme'"
     date: 2026-11-22
     element:
-      uris: ['clay_ui.dart', 'clay_parts.dart']
+      uris: ['clay_host.dart', 'clay_parts.dart']
       field: 'light'
       inClass: 'ClayPreview'
     changes:
@@ -961,7 +883,7 @@ transforms:
   - title: "Rename to 'darkTheme'"
     date: 2026-11-22
     element:
-      uris: ['clay_ui.dart', 'clay_parts.dart']
+      uris: ['clay_host.dart', 'clay_parts.dart']
       constructor: ''
       inClass: 'ClayPreview'
     changes:
@@ -971,7 +893,7 @@ transforms:
   - title: "Rename to 'darkTheme'"
     date: 2026-11-22
     element:
-      uris: ['clay_ui.dart', 'clay_parts.dart']
+      uris: ['clay_host.dart', 'clay_parts.dart']
       field: 'dark'
       inClass: 'ClayPreview'
     changes:

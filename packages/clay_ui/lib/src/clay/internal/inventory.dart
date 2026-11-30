@@ -28,9 +28,9 @@ import '../wayfinding.dart';
 void _none() {}
 
 const _places = [
-  ClayDestination(icon: LucideIcons.sun, label: 'Today'),
-  ClayDestination(icon: LucideIcons.listChecks, label: 'Habits'),
-  ClayDestination(icon: LucideIcons.chartColumn, label: 'Progress'),
+  ClayDestination(icon: Icon(LucideIcons.sun), label: 'Today'),
+  ClayDestination(icon: Icon(LucideIcons.listChecks), label: 'Habits'),
+  ClayDestination(icon: Icon(LucideIcons.chartColumn), label: 'Progress'),
 ];
 
 final _first = DateTime(2026);
@@ -475,17 +475,17 @@ RawInventory _registry() => RawInventory(
             ClayCommand(
               label: 'New habit',
               onPressed: _none,
-              icon: LucideIcons.plus,
+              icon: Icon(LucideIcons.plus),
             ),
             ClayCommand(
               label: 'Log water',
               onPressed: _none,
-              icon: LucideIcons.glassWater,
+              icon: Icon(LucideIcons.glassWater),
             ),
             ClayCommand(
               label: 'Settings',
               onPressed: _none,
-              icon: LucideIcons.settings,
+              icon: Icon(LucideIcons.settings),
             ),
           ],
         ),

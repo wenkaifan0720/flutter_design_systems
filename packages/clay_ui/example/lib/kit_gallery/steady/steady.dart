@@ -5,7 +5,6 @@ library;
 
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:clay_ui/clay_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -246,37 +245,23 @@ class _SteadyAppState extends State<SteadyApp> {
         parts: widget.parts,
         initialPart: widget.initialPart,
       );
-      return MaterialApp(
+      return ClayApp(
         debugShowCheckedModeBanner: false,
         title: 'Steady',
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: clayPageTransitions,
-          ),
-        ),
-        localizationsDelegates: const [
-          RawWidgetsLocalizations.delegate,
-          DefaultMaterialLocalizations.delegate,
-          DefaultWidgetsLocalizations.delegate,
-        ],
+        theme: ClayThemeData.clay(Brightness.light, density: _prefs.density),
+        darkTheme: ClayThemeData.clay(Brightness.dark, density: _prefs.density),
+        brightness: switch (_prefs.appearance) {
+          SteadyAppearance.light => Brightness.light,
+          SteadyAppearance.dark => Brightness.dark,
+          SteadyAppearance.system => null,
+        },
         supportedLocales: RawWidgetsLocalizations.supportedLocales,
         onGenerateInitialRoutes: (_) => [
-          MaterialPageRoute<void>(builder: (_) => frame),
+          ClayPageRoute<void>(builder: (_) => frame),
         ],
-        onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => frame),
+        onGenerateRoute: (_) => ClayPageRoute<void>(builder: (_) => frame),
         builder: (context, child) {
-          final platform = MediaQuery.platformBrightnessOf(context);
-          final brightness = switch (_prefs.appearance) {
-            SteadyAppearance.light => Brightness.light,
-            SteadyAppearance.dark => Brightness.dark,
-            SteadyAppearance.system => platform,
-          };
-          Widget app = AnimatedClayTheme(
-            data: ClayThemeData.clay(brightness, density: _prefs.density),
-            child: KitGalleryScope(
-              child: ClayToaster(child: child ?? const SizedBox.shrink()),
-            ),
-          );
+          Widget app = KitGalleryScope(child: child ?? const SizedBox.shrink());
           final scale = widget.textScale;
           if (scale != null) {
             app = MediaQuery(
@@ -454,7 +439,7 @@ class SteadyFrameState extends State<SteadyFrame> {
   /// Opens [page] over the current place: in the place's own pane when
   /// wide, over everything on a phone.
   void push(Widget page) {
-    final route = MaterialPageRoute<void>(builder: (_) => page);
+    final route = ClayPageRoute<void>(builder: (_) => page);
     final desk = _desk.currentState;
     if (desk != null) {
       desk.push(route);
@@ -470,10 +455,10 @@ class SteadyFrameState extends State<SteadyFrame> {
   });
 
   static const _places = [
-    ClayDestination(icon: LucideIcons.sparkles, label: 'Clay'),
-    ClayDestination(icon: LucideIcons.sun, label: 'Today'),
-    ClayDestination(icon: LucideIcons.listChecks, label: 'Habits'),
-    ClayDestination(icon: LucideIcons.settings, label: 'Settings'),
+    ClayDestination(icon: Icon(LucideIcons.sparkles), label: 'Clay'),
+    ClayDestination(icon: Icon(LucideIcons.sun), label: 'Today'),
+    ClayDestination(icon: Icon(LucideIcons.listChecks), label: 'Habits'),
+    ClayDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
   ];
 
   @override
@@ -510,8 +495,7 @@ class SteadyFrameState extends State<SteadyFrame> {
           ClayListTile(
             leading: const SteadyAvatar(size: 36),
             title: steadyOwner.name,
-            subtitle: clayPlural(
-              context,
+            subtitle: kitCount(
               habits.where((h) => !h.paused).length,
               one: '1 habit',
               other: '${habits.where((h) => !h.paused).length} habits',
@@ -525,7 +509,7 @@ class SteadyFrameState extends State<SteadyFrame> {
       body: wide
           ? Navigator(
               key: _desk,
-              pages: [MaterialPage<void>(key: ValueKey(_place), child: page)],
+              pages: [ClayPage<void>(key: ValueKey(_place), child: page)],
               onDidRemovePage: (_) {},
             )
           : ClayPlaceSwitch(

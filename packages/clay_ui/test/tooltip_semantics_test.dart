@@ -19,8 +19,8 @@ void main() {
   testWidgets("a tipped button's node carries the tooltip", (tester) async {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
-      ClayPreview(
-        child: Center(
+      ClayApp(
+        home: Center(
           child: ClayTooltip(
             message: 'Save to your recipes',
             child: ClayButton.filled('Save', onPressed: () {}),
@@ -47,8 +47,8 @@ void main() {
   testWidgets("an icon button's node carries its own tooltip", (tester) async {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
-      ClayPreview(
-        child: Center(
+      ClayApp(
+        home: Center(
           child: ClayIconButton(
             onPressed: () {},
             icon: const Icon(IconData(0x41)),

@@ -12,13 +12,14 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'feedback.dart' show ClaySpinner;
 import 'fonts.dart';
-import 'internal/corners.dart';
-import 'internal/menu.dart' show ClayChevronPainter;
-import 'internal/spring.dart';
-import 'internal/words_fit.dart';
+import 'shared/corners.dart';
+import 'shared/menu.dart' show ClayChevronPainter;
+import 'shared/spring.dart';
+import 'shared/words_fit.dart';
 import 'lists.dart' show ClayGroove;
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/glyph_slot.dart';
 
 /// A section that opens and closes: its title and a chevron on a row that
 /// dents under a press; what it holds slides open under it on a spring.
@@ -1212,7 +1213,7 @@ class ClayTag extends StatelessWidget {
 
   /// A glyph before the word, in place of the glyph a status in the key's
   /// hue family carries.
-  final IconData? icon;
+  final Widget? icon;
 
   /// This tag's own style, over [ClayThemeData.tagStyle].
   final ClayStyle? style;
@@ -1235,7 +1236,7 @@ class ClayTag extends StatelessWidget {
         (_statusGlyphs.containsKey(tone) &&
                 _hueGap(fills[tone]!, fills[ClayTagTone.accent]!) <
                     _keyHueFamily
-            ? _statusGlyphs[tone]
+            ? Icon(_statusGlyphs[tone])
             : null);
     // The word is read: its tone's ink, as dark (or as light) as reading on
     // the tag's fill takes, with a hair to spare for the well's inner shade,
@@ -1263,7 +1264,7 @@ class ClayTag extends StatelessWidget {
             children: [
               if (glyph != null) ...[
                 // The glyph grows with its word.
-                Icon(
+                ClayGlyphSlot(
                   glyph,
                   size: MediaQuery.textScalerOf(context).scale(14),
                   color: words,
@@ -1271,7 +1272,7 @@ class ClayTag extends StatelessWidget {
                 const SizedBox(width: ClaySpacing.tight),
               ],
               RawCapCenter(
-                capHeightFactor: clayCapHeightFactor,
+                capHeightFactor: ClayTheme.of(context).capHeightFactor,
                 child: Text(
                   label,
                   maxLines: 1,
@@ -1629,7 +1630,7 @@ class ClayBanner extends StatelessWidget {
   final ClayBannerTone tone;
 
   /// Its glyph; null: its tone's.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Keys to act on it, at its foot.
   final List<Widget> actions;
@@ -1677,7 +1678,11 @@ class ClayBanner extends StatelessWidget {
                     color: hue,
                     radius: 18,
                   ).copyWith(elevation: 0.6),
-                  child: Icon(icon ?? glyph, size: 18, color: c.onColor(hue)),
+                  child: ClayGlyphSlot(
+                    icon ?? Icon(glyph),
+                    size: 18,
+                    color: c.onColor(hue),
+                  ),
                 ),
               ),
               const SizedBox(width: ClaySpacing.medium),
@@ -1771,7 +1776,7 @@ class ClayStateView extends StatelessWidget {
   final String? message;
 
   /// Its glyph; null: its state's.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Keys to move on.
   final List<Widget> actions;
@@ -1788,12 +1793,12 @@ class ClayStateView extends StatelessWidget {
     const ball = 72.0;
     final glyph =
         icon ??
-        switch (state) {
+        Icon(switch (state) {
           ClayState.empty => LucideIcons.inbox,
           ClayState.error => LucideIcons.cloudOff,
           ClayState.loading => LucideIcons.loader,
           ClayState.success => LucideIcons.check,
-        };
+        });
     final face = switch (state) {
       ClayState.empty => ClayFace.well(
         c,
@@ -1840,7 +1845,7 @@ class ClayStateView extends StatelessWidget {
                     child: state == ClayState.loading
                         ? const ClaySpinner(size: 32)
                         : ExcludeSemantics(
-                            child: Icon(glyph, size: 30, color: ink),
+                            child: ClayGlyphSlot(glyph, size: 30, color: ink),
                           ),
                   ),
                 ),

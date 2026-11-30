@@ -9,9 +9,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/slices.dart';
-import 'internal/spring.dart';
-import 'internal/volume.dart';
+import 'shared/slices.dart';
+import 'shared/spring.dart';
+import 'shared/volume.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -58,7 +58,7 @@ class ClayProgressBar extends StatelessWidget {
     final v = value.clamp(0.0, 1.0);
     return Semantics(
       label: semanticLabel,
-      value: '${(v * 100).round()}%',
+      value: RawWidgetsLocalizations.of(context).formatPercent(v),
       // It spans its parent's width, as a bar does: never shrink-wrapped.
       child: SizedBox(
         height: height,
@@ -154,7 +154,7 @@ class ClayProgressRing extends StatelessWidget {
     final v = value.clamp(0.0, 1.0);
     return Semantics(
       label: semanticLabel,
-      value: '${(v * 100).round()}%',
+      value: RawWidgetsLocalizations.of(context).formatPercent(v),
       // A ring stays round where a column would stretch it.
       child: Align(
         alignment: AlignmentDirectional.centerStart,

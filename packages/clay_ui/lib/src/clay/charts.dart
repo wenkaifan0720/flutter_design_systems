@@ -17,9 +17,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
-import 'internal/slices.dart';
-import 'internal/sprites.dart' show clayAddShape, clayDrawShape;
-import 'internal/volume.dart';
+import 'shared/slices.dart';
+import 'shared/sprites.dart' show clayAddShape, clayDrawShape;
+import 'shared/volume.dart';
 import 'surface.dart';
 import 'theme.dart';
 

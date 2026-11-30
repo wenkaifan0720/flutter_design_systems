@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../fonts.dart';
 import '../surface.dart';
 import '../text_field.dart' show ClayFieldLabel;
 import '../theme.dart';
@@ -164,7 +163,7 @@ class ClayEntryText extends StatelessWidget {
         .merge(textStyle)
         .copyWith(color: enabled ? c.ink : c.inkDisabled);
     return RawCapCenter(
-      capHeightFactor: clayCapHeightFactor,
+      capHeightFactor: ClayTheme.of(context).capHeightFactor,
       child: RawTextEntryBox(
         minHeight: minHeight ?? theme.controlHeight,
         controller: controller,

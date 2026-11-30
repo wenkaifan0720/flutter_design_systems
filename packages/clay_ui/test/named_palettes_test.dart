@@ -1,41 +1,31 @@
-// Clay's six palettes as ui_core's RawNamedPalette, for an app's picker:
-// each preset's id with its name and its key and ground by day and by
-// night, a theme from each, and a host that takes one.
+// Clay's own palette as ui_core's RawNamedPalette, for an app's picker
+// beside its own: its id and name, its key and ground by day and by night, a
+// theme from it and from an app's own, and a host that takes one.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-void main() {
-  test('six palettes, one per preset, in its order', () {
-    expect(ClayThemeData.palettes, hasLength(6));
-    expect([
-      for (final p in ClayThemeData.palettes) p.id,
-    ], ClayThemeData.presets);
-    expect(
-      [for (final p in ClayThemeData.palettes) p.label],
-      ['Clay', 'Mint', 'Sky', 'Butter', 'Peach', 'Lavender'],
-    );
-  });
+import 'palettes.dart';
 
-  test("a palette's swatches are its key and its ground", () {
-    for (final palette in ClayThemeData.palettes) {
-      for (final brightness in Brightness.values) {
-        final colors = ClayColors.preset(palette.id, brightness);
-        expect(palette.swatchesFor(brightness), [
-          colors.accent,
-          colors.ground,
-        ], reason: '${palette.id} ${brightness.name}');
-      }
+void main() {
+  test("the default palette is Clay's own", () {
+    const palette = ClayThemeData.defaultPalette;
+    expect(palette.id, 'clay');
+    expect(palette.label, 'Clay');
+    for (final brightness in Brightness.values) {
+      final colors = ClayThemeData.clay(brightness).colors;
+      expect(palette.swatchesFor(brightness), [
+        colors.accent,
+        colors.ground,
+      ], reason: brightness.name);
     }
   });
 
-  test('fromPalette gives the preset, or an own palette by its key', () {
-    for (final palette in ClayThemeData.palettes) {
-      for (final brightness in Brightness.values) {
-        expect(
-          ClayThemeData.fromPalette(palette, brightness),
-          ClayThemeData.preset(palette.id, brightness),
-        );
-      }
+  test("fromPalette gives Clay's own, or an own palette by its key", () {
+    for (final brightness in Brightness.values) {
+      expect(
+        ClayThemeData.fromPalette(ClayThemeData.defaultPalette, brightness),
+        ClayThemeData.clay(brightness),
+      );
     }
     const own = RawNamedPalette(
       id: 'harbour',
@@ -52,16 +42,16 @@ void main() {
     );
   });
 
-  testWidgets('ClayHost takes a palette', (tester) async {
+  Future<ClayColors> hosted(
+    WidgetTester tester,
+    ClayHost Function(Widget child) host,
+  ) async {
     late ClayColors colors;
-    final mint = ClayThemeData.palettes.firstWhere((p) => p.id == 'mint');
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
-        child: ClayHost(
-          palette: mint,
-          brightness: Brightness.dark,
-          child: Builder(
+        child: host(
+          Builder(
             builder: (context) {
               colors = ClayTheme.of(context).colors;
               return const SizedBox.expand();
@@ -70,6 +60,40 @@ void main() {
         ),
       ),
     );
-    expect(colors, ClayColors.preset('mint', Brightness.dark));
+    await tester.pumpAndSettle();
+    return colors;
+  }
+
+  testWidgets('ClayHost takes an own palette by its key', (tester) async {
+    final colors = await hosted(
+      tester,
+      (child) => ClayHost(
+        palette: mint.named,
+        brightness: Brightness.dark,
+        child: child,
+      ),
+    );
+    expect(
+      colors,
+      ClayThemeData.from(
+        accent: mint.night.accent,
+        brightness: Brightness.dark,
+      ).colors,
+    );
+  });
+
+  testWidgets("ClayHost wears an own palette's every colour", (tester) async {
+    for (final brightness in Brightness.values) {
+      final colors = await hosted(
+        tester,
+        (child) => ClayHost(
+          theme: mint.theme(Brightness.light),
+          darkTheme: mint.theme(Brightness.dark),
+          brightness: brightness,
+          child: child,
+        ),
+      );
+      expect(colors, brightness == Brightness.dark ? mint.night : mint.day);
+    }
   });
 }

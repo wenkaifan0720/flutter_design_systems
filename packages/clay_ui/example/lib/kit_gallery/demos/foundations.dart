@@ -4,7 +4,7 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:clay_ui/clay_ui.dart';
+import 'package:clay_ui/clay_parts.dart';
 
 import '../kit.dart';
 
@@ -28,11 +28,12 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
       children: [_Palette()],
     ),
     KitSection(
-      title: 'Palettes',
+      title: 'Your own colour',
       note:
-          'Six palettes, each a clay and a key of its own at the same tones: '
-          'clay, mint, sky, butter, peach and lavender (ClayThemeData.preset).',
-      children: [_Palettes()],
+          "Clay's own palette beside two of an app's: a brand's key alone "
+          '(ClayThemeData.from), and every colour its own (ClayColors.light '
+          'with copyWith).',
+      children: [_OwnColour()],
     ),
     KitSection(title: 'Type', children: [_Type()]),
     KitSection(
@@ -152,94 +153,6 @@ class _Palette extends StatelessWidget {
         chip('Accent', c.accent),
         chip('Danger', c.danger),
         for (final tint in ClayTint.values) chip(tint.name, c.tint(tint)),
-      ],
-    );
-  }
-}
-
-// Each of Clay's palettes at the page's brightness: its ground, a puck of
-// its clay and its key with the key's words, named under it.
-class _Palettes extends StatelessWidget {
-  const _Palettes();
-
-  @override
-  Widget build(BuildContext context) {
-    final page = ClayTheme.of(context);
-    final brightness = page.colors.brightness;
-    Widget puck(
-      ClayColors c,
-      TextStyle style, {
-      Color? fill,
-      required Color ink,
-    }) => ClaySurface(
-      face: ClayFace.raised(
-        c,
-        color: fill,
-        radius: ClayTheme.of(context).shapeScheme.corners.medium,
-      ),
-      child: Center(
-        child: Text('Aa', style: style.copyWith(color: ink)),
-      ),
-    );
-    return KitRow(
-      children: [
-        for (final name in ClayThemeData.presets)
-          SizedBox(
-            width: 104,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ClayTheme(
-                  data: ClayThemeData.preset(name, brightness),
-                  child: Builder(
-                    builder: (context) {
-                      final theme = ClayTheme.of(context);
-                      final c = theme.colors;
-                      final style = theme.textTheme.caption;
-                      return SizedBox(
-                        height: 64,
-                        child: ClaySurface(
-                          face: ClayFace.flat(
-                            c,
-                            color: c.ground,
-                            radius: ClayTheme.of(context)
-                                .shapeScheme
-                                .corners
-                                .large,
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(ClaySpacing.small),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Expanded(child: puck(c, style, ink: c.ink)),
-                                const SizedBox(width: ClaySpacing.small),
-                                Expanded(
-                                  child: puck(
-                                    c,
-                                    style,
-                                    fill: c.accent,
-                                    ink: c.onAccent,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(height: ClaySpacing.small),
-                Text(
-                  name,
-                  style: page.textTheme.caption.copyWith(
-                    color: page.colors.inkSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
       ],
     );
   }
@@ -409,15 +322,10 @@ class _MotionState extends State<_Motion> {
   @override
   Widget build(BuildContext context) {
     final t = ClayTheme.of(context).textTheme;
-    final words = clayPlural(
-      context,
+    final words = kitCount(
       _count,
       one: '1 day in a row',
       other: '$_count days in a row',
-    );
-    final category = clayPluralCategory(
-      Localizations.maybeLocaleOf(context) ?? const Locale('en'),
-      _count,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -445,15 +353,115 @@ class _MotionState extends State<_Motion> {
           ),
         ),
         const SizedBox(height: ClaySpacing.regular),
-        Text(
-          '$words (${category == ClayPluralCategory.one ? 'one' : 'other'})',
-          style: t.secondary,
-        ),
+        Text(words, style: t.secondary),
         const SizedBox(height: ClaySpacing.small),
         Text(
           'Pages push with ${const ClayPageTransitionsBuilder().transitionDuration.inMilliseconds} ms of inflation.',
           style: t.secondary,
         ),
+      ],
+    );
+  }
+}
+
+// Clay's own palette beside two of an app's own, at the page's brightness:
+// each its ground, a puck of its clay and its key with the key's words, and
+// how it is made under it.
+class _OwnColour extends StatelessWidget {
+  const _OwnColour();
+
+  @override
+  Widget build(BuildContext context) {
+    final page = ClayTheme.of(context);
+    final brightness = page.colors.brightness;
+    final themes = [
+      ('Clay', ClayThemeData.clay(brightness)),
+      (
+        'from(accent: teal)',
+        ClayThemeData.from(
+          accent: const Color(0xFF2F9E8F),
+          brightness: brightness,
+        ),
+      ),
+      (
+        'from(accent: gold)',
+        ClayThemeData.from(
+          accent: const Color(0xFFE8B931),
+          brightness: brightness,
+        ),
+      ),
+    ];
+    Widget puck(
+      ClayColors c,
+      TextStyle style, {
+      Color? fill,
+      required Color ink,
+    }) => ClaySurface(
+      face: ClayFace.raised(
+        c,
+        color: fill,
+        radius: page.shapeScheme.corners.medium,
+      ),
+      child: Center(
+        child: Text('Aa', style: style.copyWith(color: ink)),
+      ),
+    );
+    return KitRow(
+      children: [
+        for (final (name, data) in themes)
+          SizedBox(
+            width: 152,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ClayTheme(
+                  data: data,
+                  child: Builder(
+                    builder: (context) {
+                      final theme = ClayTheme.of(context);
+                      final c = theme.colors;
+                      final style = theme.textTheme.caption;
+                      return SizedBox(
+                        height: 64,
+                        child: ClaySurface(
+                          face: ClayFace.flat(
+                            c,
+                            color: c.ground,
+                            radius: theme.shapeScheme.corners.large,
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(ClaySpacing.small),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(child: puck(c, style, ink: c.ink)),
+                                const SizedBox(width: ClaySpacing.small),
+                                Expanded(
+                                  child: puck(
+                                    c,
+                                    style,
+                                    fill: c.accent,
+                                    ink: c.onAccent,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: ClaySpacing.small),
+                Text(
+                  name,
+                  style: page.textTheme.caption.copyWith(
+                    color: page.colors.inkSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
       ],
     );
   }

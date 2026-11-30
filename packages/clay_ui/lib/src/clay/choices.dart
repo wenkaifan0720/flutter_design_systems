@@ -12,9 +12,9 @@ import 'package:ui_core/ui_core.dart';
 
 import 'button.dart' show ClayPressDepth;
 import 'fonts.dart';
-import 'internal/menu.dart';
-import 'internal/radio.dart';
-import 'internal/spring.dart';
+import 'shared/menu.dart';
+import 'shared/radio.dart';
+import 'shared/spring.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -169,7 +169,7 @@ class ClayCheckMark extends StatelessWidget {
         child: ClaySpring(
           target: on ? 1 : 0,
           damping: 1,
-          stiffness: ClayMotion.liftStiffness,
+          stiffness: ClayMotion.colorStiffness,
           builder: (context, t) => _Cup(
             show: disabled ? 0 : 1 - t,
             rim: side * 0.13,
@@ -449,7 +449,7 @@ class ClayRadioMark extends StatelessWidget {
         child: ClaySpring(
           target: chosen ? 1 : 0,
           damping: 1,
-          stiffness: ClayMotion.liftStiffness,
+          stiffness: ClayMotion.colorStiffness,
           builder: (context, t) {
             final ball = side * 0.58 * t.clamp(0.0, 1.0);
             if (ball < 1) {
@@ -530,7 +530,7 @@ class ClayRadioGroup<T> extends StatelessWidget {
   /// null for a choice (or the group) with none.
   ///
   /// ```dart
-  /// ClayRadioGroup<RawNamedPalette>(options: ClayThemeData.palettes, groupValue: ClayThemeData.palettes.first, labelOf: (p) => p.label, leadingOf: (p) => Icon(LucideIcons.circle, color: p.swatchesFor(Brightness.light).first), onChanged: (p) {})
+  /// ClayRadioGroup<RawNamedPalette>(options: const [ClayThemeData.defaultPalette], groupValue: ClayThemeData.defaultPalette, labelOf: (p) => p.label, leadingOf: ClayPaletteSwatch.new, onChanged: (p) {})
   /// ```
   final Widget? Function(T value)? leadingOf;
 
@@ -1120,7 +1120,8 @@ class _Segment<T> extends StatelessWidget {
                       ],
                       Flexible(
                         child: RawCapCenter(
-                          capHeightFactor: clayCapHeightFactor,
+                          capHeightFactor: ClayTheme.of(context)
+                              .capHeightFactor,
                           child: Text(
                             segment.label,
                             maxLines: 1,
@@ -1278,7 +1279,7 @@ class ClayChip extends StatelessWidget {
                     ],
                     Flexible(
                       child: RawCapCenter(
-                        capHeightFactor: clayCapHeightFactor,
+                        capHeightFactor: ClayTheme.of(context).capHeightFactor,
                         child: Text(
                           label,
                           maxLines: 1,

@@ -2,7 +2,7 @@
 /// ratings and the file well.
 library;
 
-import 'package:clay_ui/clay_ui.dart';
+import 'package:clay_ui/clay_parts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../kit.dart';

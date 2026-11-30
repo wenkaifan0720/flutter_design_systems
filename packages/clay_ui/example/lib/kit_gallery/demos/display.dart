@@ -184,7 +184,11 @@ class _Faces extends StatelessWidget {
       KitRow(
         children: [
           ClayTag('Morning'),
-          ClayTag('Kept', tone: ClayTagTone.success, icon: LucideIcons.check),
+          ClayTag(
+            'Kept',
+            tone: ClayTagTone.success,
+            icon: Icon(LucideIcons.check),
+          ),
           ClayTag('New', tone: ClayTagTone.accent),
           ClayTag('Missed', tone: ClayTagTone.danger),
         ],

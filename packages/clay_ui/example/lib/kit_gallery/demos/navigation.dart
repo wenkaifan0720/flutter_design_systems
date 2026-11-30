@@ -8,10 +8,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../kit.dart';
 
 const _places = [
-  ClayDestination(icon: LucideIcons.sun, label: 'Today'),
-  ClayDestination(icon: LucideIcons.listChecks, label: 'Habits'),
-  ClayDestination(icon: LucideIcons.smile, label: 'Mood'),
-  ClayDestination(icon: LucideIcons.settings, label: 'Settings'),
+  ClayDestination(icon: Icon(LucideIcons.sun), label: 'Today'),
+  ClayDestination(icon: Icon(LucideIcons.listChecks), label: 'Habits'),
+  ClayDestination(icon: Icon(LucideIcons.smile), label: 'Mood'),
+  ClayDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
 ];
 
 /// The navigation page.
@@ -278,12 +278,12 @@ class _Commands extends StatelessWidget {
             items: [
               ClayMenuItem(
                 label: 'New habit',
-                icon: LucideIcons.plus,
+                icon: const Icon(LucideIcons.plus),
                 onPressed: () {},
               ),
               ClayMenuItem(
                 label: 'Archive',
-                icon: LucideIcons.archive,
+                icon: const Icon(LucideIcons.archive),
                 onPressed: () {},
               ),
             ],
@@ -306,26 +306,26 @@ class _Commands extends StatelessWidget {
             ClayCommand(
               label: 'New habit',
               group: 'Habits',
-              icon: LucideIcons.plus,
+              icon: const Icon(LucideIcons.plus),
               onPressed: () {},
             ),
             ClayCommand(
               label: 'Log a glass of water',
               group: 'Habits',
-              icon: LucideIcons.glassWater,
+              icon: const Icon(LucideIcons.glassWater),
               keywords: const ['drink'],
               onPressed: () {},
             ),
             ClayCommand(
               label: 'Check in',
               group: 'Today',
-              icon: LucideIcons.smilePlus,
+              icon: const Icon(LucideIcons.smilePlus),
               onPressed: () {},
             ),
             ClayCommand(
               label: 'Settings',
               group: 'App',
-              icon: LucideIcons.settings,
+              icon: const Icon(LucideIcons.settings),
               onPressed: () {},
             ),
           ],

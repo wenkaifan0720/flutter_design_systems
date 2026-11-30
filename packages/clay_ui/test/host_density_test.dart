@@ -4,6 +4,8 @@
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'palettes.dart' as fixtures;
+
 void main() {
   for (final brightness in Brightness.values) {
     testWidgets('density stands over the ${brightness.name} theme', (
@@ -15,7 +17,7 @@ void main() {
           textDirection: TextDirection.ltr,
           child: ClayHost(
             brightness: brightness,
-            palette: ClayThemeData.palettes[1],
+            palette: fixtures.mint.named,
             density: ClayDensity.compact,
             child: Builder(
               builder: (context) {
@@ -32,7 +34,7 @@ void main() {
       expect(
         seen.colors.accent,
         ClayThemeData.fromPalette(
-          ClayThemeData.palettes[1],
+          fixtures.mint.named,
           brightness,
         ).colors.accent,
       );

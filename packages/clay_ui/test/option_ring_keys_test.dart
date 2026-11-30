@@ -2,8 +2,9 @@
 // options do: a list a press opened marks its chosen option alone (its words
 // in the accent's ink and a check), never with a ring that reads as the
 // keys' place on it.
-import 'package:clay_ui/clay_parts.dart' show ClayMenuRow;
+
 import 'package:clay_ui/clay_ui.dart';
+import 'package:clay_ui/src/clay/shared/menu.dart' show ClayMenuRow;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

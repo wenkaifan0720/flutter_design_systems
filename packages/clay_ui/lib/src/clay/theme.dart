@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
-import 'internal/platform_words.dart';
+import 'shared/platform_words.dart';
 import 'page_transitions.dart';
 
 /// How one part of Clay looks, as Material's `ButtonStyle` is: every slot a
@@ -121,8 +121,9 @@ abstract final class ClayMotion {
   /// A press squashing in and coming back.
   static const double pressDamping = 1;
 
-  /// A press squashing in and coming back.
-  static const double pressStiffness = 1100;
+  /// A press squashing in and coming back: settled within 150 ms, so a quick
+  /// run of presses never meets a key still moving.
+  static const double pressStiffness = 2000;
 
   /// A part rising on hover or focus.
   static const double liftDamping = 1;
@@ -133,11 +134,14 @@ abstract final class ClayMotion {
   /// A thumb or a selection sliding to its place.
   static const double slideDamping = 0.92;
 
-  /// A thumb or a selection sliding to its place.
-  static const double slideStiffness = 560;
+  /// A thumb or a selection sliding to its place: settled within 150 ms,
+  /// as a press is.
+  static const double slideStiffness = 1800;
 
-  /// A colour changing (a check filling, a well lighting).
-  static const double colorStiffness = 900;
+  /// A colour changing (a check filling, a well lighting): settled within
+  /// 150 ms (to 1% of its travel), so a frequent control never lags a
+  /// finger.
+  static const double colorStiffness = 2200;
 
   /// A dialog, sheet or menu inflating into place.
   static const double panelDamping = 0.95;
@@ -231,7 +235,7 @@ class ClayColors with Diagnosticable {
       well = const Color(0xFFE1DEF0),
       ink = const Color(0xFF2A2440),
       inkSecondary = const Color(0xFF5E5878),
-      inkDisabled = const Color(0xFF9D99B2),
+      inkDisabled = const Color(0xFF89869C),
       accent = const Color(0xFFFF7A5C),
       onAccent = const Color(0xFF2B1630),
       accentInk = const Color(0xFFB53A1C),
@@ -274,278 +278,6 @@ class ClayColors with Diagnosticable {
       tints = _nightTints,
       paletteTint = ClayTint.lilac;
 
-  /// The colours of the palette named [name] at [brightness], one of
-  /// [ClayThemeData.presets]: `clay` (Clay's own, [ClayColors.light] and
-  /// [ClayColors.dark]), `mint`, `sky`, `butter`, `peach` and `lavender`.
-  /// Each is Clay's clay moulded in another colour at Clay's own tones, so
-  /// every word reads on it as it does on Clay's, with a key of its own that
-  /// keeps dark words; by night its ground is the same low light in its hue.
-  /// A name Clay has none of gives Clay's own.
-  ///
-  /// ```dart
-  /// ClayColors.preset('mint', Brightness.light)
-  /// ```
-  factory ClayColors.preset(String name, Brightness brightness) {
-    final night = brightness == Brightness.dark;
-    return switch (name) {
-      // Mint: a pale mint clay on a mint-grey ground, a fresh mint key;
-      // by night a deep green-grey ground and the same mint key.
-      'mint' =>
-        night
-            ? const ClayColors._night(
-                ground: Color(0xFF0E1914),
-                groundShade: Color(0xFF000603),
-                clay: Color(0xFF1F2A24),
-                clayShade: Color(0xFF030C08),
-                well: Color(0xFF07120D),
-                ink: Color(0xFFE8F5EB),
-                inkSecondary: Color(0xFFADBAB1),
-                inkDisabled: Color(0xFF636F67),
-                accent: Color(0xFF3CC594),
-                onAccent: Color(0xFF18231D),
-                accentInk: Color(0xFF3CC594),
-                focus: Color(0xFF3CC594),
-                inverse: Color(0xFFE2EFE6),
-                onInverse: Color(0xFF18231D),
-                scrim: Color(0x99000603),
-                paletteTint: ClayTint.mint,
-              )
-            : const ClayColors._day(
-                ground: Color(0xFFE4EEE6),
-                groundShade: Color(0xFF097855),
-                clay: Color(0xFFF8FCF7),
-                clayShade: Color(0xFF268763),
-                well: Color(0xFFD3E4D9),
-                ink: Color(0xFF1A2C23),
-                inkSecondary: Color(0xFF406352),
-                inkDisabled: Color(0xFF88A293),
-                accent: Color(0xFF3CC594),
-                onAccent: Color(0xFF1A2C23),
-                accentInk: Color(0xFF007251),
-                focus: Color(0xFF007251),
-                inverse: Color(0xFF093323),
-                onInverse: Color(0xFFEFF8F0),
-                scrim: Color(0x590A2E20),
-                paletteTint: ClayTint.mint,
-              ),
-      // Sky: a pale blue clay on a cool blue-grey ground, a sky-blue key;
-      // by night a deep navy ground and the same blue key.
-      'sky' =>
-        night
-            ? const ClayColors._night(
-                ground: Color(0xFF0B1826),
-                groundShade: Color(0xFF00040D),
-                clay: Color(0xFF1C2937),
-                clayShade: Color(0xFF010B18),
-                well: Color(0xFF05111E),
-                ink: Color(0xFFECF2FE),
-                inkSecondary: Color(0xFFABB8CB),
-                inkDisabled: Color(0xFF616D7E),
-                accent: Color(0xFF5B9DF5),
-                onAccent: Color(0xFF152130),
-                accentInk: Color(0xFF5B9DF5),
-                focus: Color(0xFF5B9DF5),
-                inverse: Color(0xFFE5ECFA),
-                onInverse: Color(0xFF152130),
-                scrim: Color(0x9900050E),
-                paletteTint: ClayTint.sky,
-              )
-            : const ClayColors._day(
-                ground: Color(0xFFE7ECF5),
-                groundShade: Color(0xFF316CA5),
-                clay: Color(0xFFFAFAFF),
-                clayShade: Color(0xFF437BB5),
-                well: Color(0xFFD8E1EF),
-                ink: Color(0xFF1F2935),
-                inkSecondary: Color(0xFF495E77),
-                inkDisabled: Color(0xFF8F9DB1),
-                accent: Color(0xFF5B9DF5),
-                onAccent: Color(0xFF1F2935),
-                accentInk: Color(0xFF0864B9),
-                focus: Color(0xFF0864B9),
-                inverse: Color(0xFF152E47),
-                onInverse: Color(0xFFF2F5FE),
-                scrim: Color(0x5914293F),
-                paletteTint: ClayTint.sky,
-              ),
-      // Butter: a warm cream clay on a butter ground, a butter-yellow key;
-      // by night a warm charcoal ground and the same yellow key.
-      'butter' =>
-        night
-            ? const ClayColors._night(
-                ground: Color(0xFF191710),
-                groundShade: Color(0xFF050401),
-                clay: Color(0xFF2A2820),
-                clayShade: Color(0xFF0C0A05),
-                well: Color(0xFF12100A),
-                ink: Color(0xFFF8F1E5),
-                inkSecondary: Color(0xFFBDB7AC),
-                inkDisabled: Color(0xFF706C63),
-                accent: Color(0xFFFFC23D),
-                onAccent: Color(0xFF232019),
-                accentInk: Color(0xFFFFC23D),
-                focus: Color(0xFFFFC23D),
-                inverse: Color(0xFFF2EBE0),
-                onInverse: Color(0xFF232019),
-                scrim: Color(0x99060402),
-                paletteTint: ClayTint.butter,
-              )
-            : const ClayColors._day(
-                ground: Color(0xFFF4EBD7),
-                groundShade: Color(0xFF7E6700),
-                clay: Color(0xFFFFFAF6),
-                clayShade: Color(0xFF8F760E),
-                well: Color(0xFFEBDFC3),
-                ink: Color(0xFF2E2812),
-                inkSecondary: Color(0xFF685B30),
-                inkDisabled: Color(0xFFA89B77),
-                accent: Color(0xFFFFC23D),
-                onAccent: Color(0xFF2E2812),
-                accentInk: Color(0xFF825D00),
-                focus: Color(0xFF825D00),
-                inverse: Color(0xFF362C02),
-                onInverse: Color(0xFFFEF5E2),
-                scrim: Color(0x59312703),
-                paletteTint: ClayTint.butter,
-              ),
-      // Peach: a soft peach clay on a blush-apricot ground, an apricot key;
-      // by night a warm charcoal ground and the same apricot key.
-      'peach' =>
-        night
-            ? const ClayColors._night(
-                ground: Color(0xFF1C1512),
-                groundShade: Color(0xFF070302),
-                clay: Color(0xFF2E2622),
-                clayShade: Color(0xFF0F0906),
-                well: Color(0xFF150F0B),
-                ink: Color(0xFFFEEFE8),
-                inkSecondary: Color(0xFFC2B5AF),
-                inkDisabled: Color(0xFF756A65),
-                accent: Color(0xFFFF9A62),
-                onAccent: Color(0xFF271F1B),
-                accentInk: Color(0xFFFF9A62),
-                focus: Color(0xFFFF9A62),
-                inverse: Color(0xFFF8E9E3),
-                onInverse: Color(0xFF271F1B),
-                scrim: Color(0x99080402),
-                paletteTint: ClayTint.peach,
-              )
-            : const ClayColors._day(
-                ground: Color(0xFFFEE7DC),
-                groundShade: Color(0xFFA05526),
-                clay: Color(0xFFFFF9F8),
-                clayShade: Color(0xFFB26434),
-                well: Color(0xFFF9DACB),
-                ink: Color(0xFF382318),
-                inkSecondary: Color(0xFF7B533C),
-                inkDisabled: Color(0xFFBA9481),
-                accent: Color(0xFFFF9A62),
-                onAccent: Color(0xFF382318),
-                accentInk: Color(0xFF9E4D1C),
-                focus: Color(0xFF9E4D1C),
-                inverse: Color(0xFF46240F),
-                onInverse: Color(0xFFFFF3EE),
-                scrim: Color(0x593F200E),
-                paletteTint: ClayTint.peach,
-              ),
-      // Lavender: a warm white clay on a pale stone ground, a lavender key;
-      // by night a warm graphite ground and the same lavender key.
-      'lavender' =>
-        night
-            ? const ClayColors._night(
-                ground: Color(0xFF191613),
-                groundShade: Color(0xFF050402),
-                clay: Color(0xFF2B2723),
-                clayShade: Color(0xFF0C0A07),
-                well: Color(0xFF13100C),
-                ink: Color(0xFFF9F0EA),
-                inkSecondary: Color(0xFFBDB6B0),
-                inkDisabled: Color(0xFF716B66),
-                accent: Color(0xFFA391FA),
-                onAccent: Color(0xFF23201C),
-                accentInk: Color(0xFFA391FA),
-                focus: Color(0xFFA391FA),
-                inverse: Color(0xFFF3EBE4),
-                onInverse: Color(0xFF23201C),
-                scrim: Color(0x99060403),
-                paletteTint: ClayTint.lilac,
-              )
-            : const ClayColors._day(
-                ground: Color(0xFFF3EAE3),
-                groundShade: Color(0xFF7C6648),
-                clay: Color(0xFFFFFAF7),
-                clayShade: Color(0xFF8C7456),
-                well: Color(0xFFE9DED5),
-                ink: Color(0xFF30271B),
-                inkSecondary: Color(0xFF665A4C),
-                inkDisabled: Color(0xFFA69A8E),
-                accent: Color(0xFFA391FA),
-                onAccent: Color(0xFF30271B),
-                accentInk: Color(0xFF6654B8),
-                focus: Color(0xFF6654B8),
-                inverse: Color(0xFF352B1D),
-                onInverse: Color(0xFFFCF4ED),
-                scrim: Color(0x5930271B),
-                paletteTint: ClayTint.lilac,
-              ),
-      _ => night ? const ClayColors.dark() : const ClayColors.light(),
-    };
-  }
-
-  // A palette's colours by day: Clay's danger, success, light and pastels
-  // with its own clay, inks and key.
-  const ClayColors._day({
-    required this.ground,
-    required this.groundShade,
-    required this.clay,
-    required this.clayShade,
-    required this.well,
-    required this.ink,
-    required this.inkSecondary,
-    required this.inkDisabled,
-    required this.accent,
-    required this.onAccent,
-    required this.accentInk,
-    required this.focus,
-    required this.inverse,
-    required this.onInverse,
-    required this.scrim,
-    required this.paletteTint,
-  }) : brightness = Brightness.light,
-       danger = const Color(0xFFF0577F),
-       onDanger = const Color(0xFF2B0E16),
-       dangerInk = const Color(0xFFB4213C),
-       success = const Color(0xFF2E7D5B),
-       light = const Color(0xFFFFFFFF),
-       tints = _dayTints;
-
-  // A palette's colours by night: Clay's danger, success, light and pastels
-  // with its own clay, inks and key.
-  const ClayColors._night({
-    required this.ground,
-    required this.groundShade,
-    required this.clay,
-    required this.clayShade,
-    required this.well,
-    required this.ink,
-    required this.inkSecondary,
-    required this.inkDisabled,
-    required this.accent,
-    required this.onAccent,
-    required this.accentInk,
-    required this.focus,
-    required this.inverse,
-    required this.onInverse,
-    required this.scrim,
-    required this.paletteTint,
-  }) : brightness = Brightness.dark,
-       danger = const Color(0xFFE85C76),
-       onDanger = const Color(0xFF22080F),
-       dangerInk = const Color(0xFFFF8FA3),
-       success = const Color(0xFFB5E6A0),
-       light = const Color(0xFFFFFFFF),
-       tints = _nightTints;
-
   /// Day or night.
   final Brightness brightness;
 
@@ -570,7 +302,9 @@ class ClayColors with Diagnosticable {
   /// Secondary words: subtitles, help, captions.
   final Color inkSecondary;
 
-  /// Words and glyphs of a part turned off.
+  /// Words and glyphs of a part turned off: they stand 2.6:1 on the ground,
+  /// the clay and the well, as Material's turned-off words do on its own
+  /// surfaces, clearly quieter than [inkSecondary].
   final Color inkDisabled;
 
   /// The one confident accent: the primary key, what is on or chosen.
@@ -1011,6 +745,7 @@ class ClayThemeData with Diagnosticable {
     ClayTextTheme? textTheme,
     ClayDensity? density,
     RawShapeScheme? shapeScheme,
+    this.capHeightFactor = clayCapHeightFactor,
     this.buttonStyle,
     this.filledButtonStyle,
     this.textButtonStyle,
@@ -1166,7 +901,8 @@ class ClayThemeData with Diagnosticable {
   /// only as far as it must where neither does ([RawAccentRule.named]). Its
   /// text ink is the nearest tone of its hue that reads at 4.5:1 on the
   /// ground, on clay and in a well, and the focus rim the nearest that
-  /// stands 3:1 from clay and a well ([RawPalette.readableTone]).
+  /// stands 3:1 from clay and a well ([RawPalette.readableTone]). Another
+  /// face gives its [capHeightFactor] so labels stay centred on their pills.
   ///
   /// ```dart
   /// ClayThemeData.from(accent: const Color(0xFF4F7BF7), brightness: Brightness.light)
@@ -1178,6 +914,7 @@ class ClayThemeData with Diagnosticable {
     String? fontPackage,
     List<String>? fontFamilyFallback,
     ClayDensity? density,
+    double? capHeightFactor,
   }) {
     final night = brightness == Brightness.dark;
     final base = night ? const ClayColors.dark() : const ClayColors.light();
@@ -1214,6 +951,7 @@ class ClayThemeData with Diagnosticable {
         fontFamilyFallback: fontFamilyFallback,
       ),
       density: density,
+      capHeightFactor: capHeightFactor ?? clayCapHeightFactor,
     );
   }
 
@@ -1229,77 +967,46 @@ class ClayThemeData with Diagnosticable {
     return ClayTint.values.reduce((a, b) => apart(b) < apart(a) ? b : a);
   }
 
-  /// The presets' names, the first the default: Clay's own clay, then its
-  /// clay moulded in five more colours, each with a key of its own
-  /// ([ClayColors.preset]).
-  static const List<String> presets = [
-    'clay',
-    'mint',
-    'sky',
-    'butter',
-    'peach',
-    'lavender',
-  ];
-
-  /// Clay's six palettes, for an app's palette picker: each of the
-  /// [presets] by its id, with its name and its key and ground by day and
-  /// by night. The first, Clay's own, is the default.
+  /// Clay's own palette, the default, for an app's palette menu: its id
+  /// (`clay`), its name, and its key and ground by day and by night (what
+  /// [ClayPaletteSwatch] draws). An app's own palettes go beside it as
+  /// [RawNamedPalette]s; [ClayThemeData.fromPalette] turns any of them into a
+  /// theme, and [ClayHost.palette] and [ClayApp.palette] take the stored
+  /// choice.
   ///
   /// ```dart
-  /// ClayHost(
-  ///   palette: ClayThemeData.palettes.firstWhere((p) => p.id == 'mint'),
-  ///   child: const SizedBox(),
-  /// )
+  /// ClayApp(palette: ClayThemeData.defaultPalette, home: const Text('Shelf'))
   /// ```
-  static final List<RawNamedPalette> palettes = List.unmodifiable([
-    for (final id in presets)
-      RawNamedPalette(
-        id: id,
-        label: id[0].toUpperCase() + id.substring(1),
-        swatches: _swatches(id, Brightness.light),
-        darkSwatches: _swatches(id, Brightness.dark),
-      ),
-  ]);
+  static const RawNamedPalette defaultPalette = RawNamedPalette(
+    id: 'clay',
+    label: 'Clay',
+    swatches: [Color(0xFFFF7A5C), Color(0xFFECEAF6)],
+    darkSwatches: [Color(0xFFF2785A), Color(0xFF17142A)],
+  );
 
-  static List<Color> _swatches(String id, Brightness brightness) {
-    final colors = ClayColors.preset(id, brightness);
-    return [colors.accent, colors.ground];
-  }
-
-  /// The theme of [palette] at [brightness]: one of [palettes] gives its
-  /// preset; an app's own gives [ClayThemeData.from] its first swatch as
-  /// the key.
+  /// The theme of [palette] at [brightness]: [defaultPalette] gives Clay's
+  /// own ([ClayThemeData.clay]); an app's own gives [ClayThemeData.from]
+  /// its first swatch at [brightness] as the key. For a palette whose every
+  /// colour is the app's, build its [ClayColors] (`ClayColors.light()`
+  /// with `copyWith`) and hand `ClayThemeData(colors:)` to the host instead.
   factory ClayThemeData.fromPalette(
     RawNamedPalette palette,
     Brightness brightness, {
     ClayDensity? density,
     List<String>? fontFamilyFallback,
-  }) => palettes.contains(palette)
-      ? ClayThemeData.preset(
-          palette.id,
-          brightness,
-          density: density,
-          fontFamilyFallback: fontFamilyFallback,
-        )
-      : ClayThemeData.from(
-          accent: palette.swatchesFor(brightness).first,
-          brightness: brightness,
-          density: density,
-          fontFamilyFallback: fontFamilyFallback,
-        );
-
-  /// The preset named [name] at [brightness].
-  factory ClayThemeData.preset(
-    String name,
-    Brightness brightness, {
-    ClayDensity? density,
-    List<String>? fontFamilyFallback,
   }) {
-    assert(presets.contains(name), 'Clay has no preset named $name.');
-    return _of(
-      ClayColors.preset(name, brightness),
-      density,
-      fontFamilyFallback,
+    if (palette == defaultPalette) {
+      return ClayThemeData.clay(
+        brightness,
+        density: density,
+        fontFamilyFallback: fontFamilyFallback,
+      );
+    }
+    return ClayThemeData.from(
+      accent: palette.swatchesFor(brightness).first,
+      brightness: brightness,
+      density: density,
+      fontFamilyFallback: fontFamilyFallback,
     );
   }
 
@@ -1327,6 +1034,17 @@ class ClayThemeData with Diagnosticable {
   /// ClayThemeData.clay(Brightness.light).copyWith(shapeScheme: ClayThemeData.defaultShapeScheme.copyWith(depth: 1.25))
   /// ```
   final RawShapeScheme shapeScheme;
+
+  /// The face's capitals as a fraction of its size, which every label and
+  /// title is centred by on its pill (`RawCapCenter`): Rubik's 0.70 unless
+  /// given. An app that sets another face (`from(fontFamily:)`) gives its
+  /// cap height (its OS/2 cap height over its units per em) so the words sit
+  /// in the middle of their keys.
+  ///
+  /// ```dart
+  /// ClayThemeData.from(accent: const Color(0xFF2F9E8F), fontFamily: 'Nunito', capHeightFactor: 0.705)
+  /// ```
+  final double capHeightFactor;
 
   /// Clay's own shapes: continuous corners (a rounded superellipse, so a
   /// corner flows into its side with no join) of 6, 9, 16, 24 and 32, and
@@ -1654,6 +1372,7 @@ class ClayThemeData with Diagnosticable {
     ClayTextTheme? textTheme,
     ClayDensity? density,
     RawShapeScheme? shapeScheme,
+    double? capHeightFactor,
     ClayStyle? buttonStyle,
     ClayStyle? filledButtonStyle,
     ClayStyle? textButtonStyle,
@@ -1747,6 +1466,7 @@ class ClayThemeData with Diagnosticable {
     textTheme: textTheme ?? this.textTheme,
     density: density ?? this.density,
     shapeScheme: shapeScheme ?? this.shapeScheme,
+    capHeightFactor: capHeightFactor ?? this.capHeightFactor,
     buttonStyle: buttonStyle ?? this.buttonStyle,
     filledButtonStyle: filledButtonStyle ?? this.filledButtonStyle,
     textButtonStyle: textButtonStyle ?? this.textButtonStyle,
@@ -2029,6 +1749,8 @@ class ClayThemeData with Diagnosticable {
       textTheme: ClayTextTheme.lerp(a.textTheme, b.textTheme, t),
       density: ClayDensity.lerp(a.density, b.density, t),
       shapeScheme: RawShapeScheme.lerp(a.shapeScheme, b.shapeScheme, t),
+      capHeightFactor:
+          a.capHeightFactor + (b.capHeightFactor - a.capHeightFactor) * t,
     );
   }
 
@@ -2039,6 +1761,7 @@ class ClayThemeData with Diagnosticable {
       other.textTheme == textTheme &&
       other.density == density &&
       other.shapeScheme == shapeScheme &&
+      other.capHeightFactor == capHeightFactor &&
       listEquals(other._styles, _styles);
 
   @override
@@ -2047,6 +1770,7 @@ class ClayThemeData with Diagnosticable {
     textTheme,
     density,
     shapeScheme,
+    capHeightFactor,
     Object.hashAll(_styles),
   );
 
@@ -2057,7 +1781,14 @@ class ClayThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<ClayColors>('colors', colors))
       ..add(DiagnosticsProperty<ClayTextTheme>('textTheme', textTheme))
       ..add(DiagnosticsProperty<ClayDensity>('density', density))
-      ..add(DiagnosticsProperty<RawShapeScheme>('shapeScheme', shapeScheme));
+      ..add(DiagnosticsProperty<RawShapeScheme>('shapeScheme', shapeScheme))
+      ..add(
+        DoubleProperty(
+          'capHeightFactor',
+          capHeightFactor,
+          defaultValue: clayCapHeightFactor,
+        ),
+      );
     for (final (i, s) in _styles.indexed) {
       properties.add(
         DiagnosticsProperty<ClayStyle>(_styleNames[i], s, defaultValue: null),
@@ -2115,19 +1846,24 @@ class ClayTheme extends StatelessWidget {
       theme: this,
       child: Theme(
         data: material,
-        child: RawSpacingScope(
-          // Clay keeps ui_core's 4 px grid.
-          spacing: RawSpacing.fallback,
-          child: RawTapTargetScope(
-            targets: tapTargets,
-            child: DefaultSelectionStyle(
-              cursorColor: colors.accentInk,
-              selectionColor: colors.accent.withValues(alpha: 0.32),
-              child: IconTheme(
-                data: IconThemeData(color: colors.ink, size: 20),
-                child: DefaultTextStyle(
-                  style: data.textTheme.body,
-                  child: child,
+        // Clay's own thin bar on a desktop, never Material's or Flutter's grey
+        // one, whatever app widget hosts it.
+        child: ScrollConfiguration(
+          behavior: ClayScrollBehavior(colors.inkSecondary),
+          child: RawSpacingScope(
+            // Clay keeps ui_core's 4 px grid.
+            spacing: RawSpacing.fallback,
+            child: RawTapTargetScope(
+              targets: tapTargets,
+              child: DefaultSelectionStyle(
+                cursorColor: colors.accentInk,
+                selectionColor: colors.accent.withValues(alpha: 0.32),
+                child: IconTheme(
+                  data: IconThemeData(color: colors.ink, size: 20),
+                  child: DefaultTextStyle(
+                    style: data.textTheme.body,
+                    child: child,
+                  ),
                 ),
               ),
             ),
@@ -2304,3 +2040,57 @@ const Map<TargetPlatform, PageTransitionsBuilder> clayPageTransitions = {
   TargetPlatform.macOS: ClayPageTransitionsBuilder(),
   TargetPlatform.windows: ClayPageTransitionsBuilder(),
 };
+
+/// How a scroll looks under Clay: a thin bar in [thumb] on a desktop (macOS,
+/// Windows, Linux, a browser on one), the stretch on Android, and nothing of
+/// Material's. [ClayTheme] installs it, so an app's own scroll views take it
+/// under [ClayApp] and under any other app widget's host; a part that draws
+/// its own bar (`ClayScrollArea`) turns this one off for its scroll view.
+///
+/// ```dart
+/// ScrollConfiguration(behavior: ClayScrollBehavior(ClayTheme.of(context).colors.inkSecondary), child: ListView(children: const [Text('Stoner')]))
+/// ```
+@immutable
+class ClayScrollBehavior extends ScrollBehavior {
+  /// A behaviour whose bar is drawn in [thumb].
+  const ClayScrollBehavior(this.thumb);
+
+  /// The bar's colour, drawn at a little under half its strength.
+  final Color thumb;
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => switch (getPlatform(context)) {
+    TargetPlatform.macOS ||
+    TargetPlatform.windows ||
+    TargetPlatform.linux => RawScrollbar(
+      controller: details.controller,
+      thumbColor: thumb.withValues(alpha: 0.45),
+      thickness: 6,
+      radius: const Radius.circular(3),
+      child: child,
+    ),
+    _ => child,
+  };
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => switch (getPlatform(context)) {
+    TargetPlatform.android => StretchingOverscrollIndicator(
+      axisDirection: details.direction,
+      clipBehavior: details.decorationClipBehavior ?? Clip.hardEdge,
+      child: child,
+    ),
+    _ => child,
+  };
+
+  @override
+  bool shouldNotify(ClayScrollBehavior oldDelegate) =>
+      thumb != oldDelegate.thumb;
+}

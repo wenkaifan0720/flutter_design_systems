@@ -21,9 +21,9 @@ Future<void> _show(
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   }
   await tester.pumpWidget(
-    ClayPreview(
+    ClayApp(
       brightness: brightness,
-      child: ClayScreen(body: child),
+      home: ClayScreen(body: child),
     ),
   );
   await tester.pumpAndSettle();

@@ -13,7 +13,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/sprites.dart';
+import 'shared/sprites.dart';
 import 'theme.dart';
 
 /// One piece of clay: its [color], its corner [radius], how far it stands

@@ -21,9 +21,9 @@ Widget _shell({required bool tabs}) => MaterialApp(
   home: ClayScaffold(
     destinations: tabs
         ? const [
-            ClayDestination(icon: IconData(0xe000), label: 'Today'),
-            ClayDestination(icon: IconData(0xe001), label: 'Habits'),
-            ClayDestination(icon: IconData(0xe002), label: 'Settings'),
+            ClayDestination(icon: Icon(IconData(0xe000)), label: 'Today'),
+            ClayDestination(icon: Icon(IconData(0xe001)), label: 'Habits'),
+            ClayDestination(icon: Icon(IconData(0xe002)), label: 'Settings'),
           ]
         : const [],
     onDestinationSelected: tabs ? (_) {} : null,

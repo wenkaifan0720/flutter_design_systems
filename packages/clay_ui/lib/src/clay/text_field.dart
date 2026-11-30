@@ -7,9 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'fonts.dart';
-import 'internal/corners.dart';
-import 'internal/entry_parts.dart' show ClayFieldDecorator;
+import 'shared/corners.dart';
+import 'shared/entry_parts.dart' show ClayFieldDecorator;
 import 'surface.dart';
 import 'theme.dart';
 
@@ -489,7 +488,8 @@ class _ClayTextFieldState extends State<ClayTextField> {
                       ),
                   child: oneLine
                       ? RawCapCenter(
-                          capHeightFactor: clayCapHeightFactor,
+                          capHeightFactor: ClayTheme.of(context)
+                              .capHeightFactor,
                           child: entry,
                         )
                       : entry,

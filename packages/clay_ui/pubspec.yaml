@@ -1,7 +1,7 @@
 name: clay_ui
 description: >-
   Claymorphic widgets for Flutter: soft inflated controls, pastel colour, accessible forms, navigation and dialogs in coordinated light and dark themes.
-version: 0.7.0
+version: 1.0.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/clay_ui
 issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
@@ -10,6 +10,7 @@ topics:
   - widgets
   - ui
   - theme
+  - claymorphism
 screenshots:
   - description: "Clay on a 1024 × 768 desktop by day: a sidebar, the book list on a soft clay slab beside the open book's form, puffy fields, a coral Save."
     path: screenshots/desktop_light.webp
@@ -29,7 +30,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^0.9.0
+  ui_core: ^1.0.1
   material_ui: ^1.9.0
   cupertino_ui: ^1.0.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
@@ -39,7 +40,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^0.7.0
+  ui_core_test: ^1.0.1
   # The layout review, in the repository alone (publish_to: none).
   ui_core_review: ^0.3.0
 

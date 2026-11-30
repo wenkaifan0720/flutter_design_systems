@@ -1,7 +1,8 @@
 // Clay's shapes an app can change: its corner steps and the depth of its
 // relief, each held to a band where it still reads as soft clay.
-import 'package:clay_ui/clay_parts.dart' show clayCornerBetween;
+
 import 'package:clay_ui/clay_ui.dart';
+import 'package:clay_ui/src/clay/shared/corners.dart' show clayCornerBetween;
 import 'package:flutter_test/flutter_test.dart';
 
 RawShapeScheme _scheme({

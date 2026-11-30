@@ -13,9 +13,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'feedback.dart' show ClayProgressBar;
-import 'fonts.dart';
-import 'internal/corners.dart';
-import 'internal/entry_parts.dart' show ClayOnFocus;
+import 'shared/corners.dart';
+import 'shared/entry_parts.dart' show ClayOnFocus;
+import 'localizations.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -724,7 +724,7 @@ class ClayFileDrop extends StatelessWidget {
     this.onRemove,
     this.labelText,
     this.hintText,
-    this.chooseLabel = 'Choose files',
+    this.chooseLabel,
     this.style,
   });
 
@@ -744,7 +744,9 @@ class ClayFileDrop extends StatelessWidget {
   final String? hintText;
 
   /// The key's words.
-  final String chooseLabel;
+  ///
+  /// Null says [ClayLocalizations.chooseFilesLabel] ("Choose files").
+  final String? chooseLabel;
 
   /// This tray's own style, over [ClayThemeData.fileDropStyle].
   final ClayStyle? style;
@@ -801,7 +803,7 @@ class ClayFileDrop extends StatelessWidget {
                 ],
                 const SizedBox(height: ClaySpacing.regular),
                 ClayButton(
-                  chooseLabel,
+                  chooseLabel ?? ClayLocalizations.of(context).chooseFilesLabel,
                   onPressed: onChoose,
                   icon: const Icon(LucideIcons.paperclip),
                 ),
@@ -827,7 +829,8 @@ class ClayFileDrop extends StatelessWidget {
                           children: [
                             Expanded(
                               child: RawCapCenter(
-                                capHeightFactor: clayCapHeightFactor,
+                                capHeightFactor: ClayTheme.of(context)
+                                    .capHeightFactor,
                                 child: Text(
                                   file.name,
                                   maxLines: 1,

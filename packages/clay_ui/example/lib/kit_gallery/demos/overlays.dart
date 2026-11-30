@@ -160,17 +160,17 @@ class _Popovers extends StatelessWidget {
               items: [
                 ClayMenuItem(
                   label: 'Edit',
-                  icon: LucideIcons.pencil,
+                  icon: const Icon(LucideIcons.pencil),
                   onPressed: () {},
                 ),
                 ClayMenuItem(
                   label: 'Pause',
-                  icon: LucideIcons.pause,
+                  icon: const Icon(LucideIcons.pause),
                   onPressed: () {},
                 ),
                 ClayMenuItem(
                   label: 'Delete',
-                  icon: LucideIcons.trash2,
+                  icon: const Icon(LucideIcons.trash2),
                   isDestructiveAction: true,
                   onPressed: () {},
                 ),

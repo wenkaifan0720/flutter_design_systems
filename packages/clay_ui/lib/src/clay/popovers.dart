@@ -9,8 +9,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
-import 'internal/corners.dart';
-import 'internal/menu.dart';
+import 'shared/corners.dart';
+import 'shared/menu.dart';
 import 'select.dart' show ClayMenuReveal;
 import 'surface.dart';
 import 'theme.dart';
@@ -33,8 +33,8 @@ class ClayMenuItem {
   /// What it does; null shows it off.
   final VoidCallback? onPressed;
 
-  /// Its glyph, before the words.
-  final IconData? icon;
+  /// Its glyph, before the words: an [Icon] or any widget.
+  final Widget? icon;
 
   /// Its keys, as the reader's keyboard writes them (⌘D).
   final String? shortcut;
@@ -133,7 +133,7 @@ class ClayMenu extends StatelessWidget {
                   ClayMenuEntry(
                     value: i,
                     label: item.label,
-                    leading: item.icon == null ? null : Icon(item.icon),
+                    leading: item.icon,
                     enabled: item.onPressed != null,
                     isDestructiveAction: item.isDestructiveAction,
                   ),
@@ -209,7 +209,7 @@ class ClayContextMenu extends StatelessWidget {
       final item = entry.data as ClayMenuItem?;
       return ClayMenuRow(
         label: entry.label,
-        leading: item?.icon == null ? null : Icon(item!.icon),
+        leading: item?.icon,
         isDestructiveAction: entry.isDestructiveAction,
         states: states,
         trailing: entry.shortcut == null ? null : Text(entry.shortcut!),

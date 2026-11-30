@@ -49,8 +49,8 @@ void main() {
       final semantics = tester.ensureSemantics();
       final flutter = await _iconButtonFlags(tester, selected);
       await tester.pumpWidget(
-        ClayPreview(
-          child: Center(
+        ClayApp(
+          home: Center(
             child: ClayIconButton(
               onPressed: () {},
               icon: const Icon(IconData(0x41)),
@@ -70,8 +70,8 @@ void main() {
       final semantics = tester.ensureSemantics();
       final flutter = await _iconButtonFlags(tester, selected);
       await tester.pumpWidget(
-        ClayPreview(
-          child: Center(
+        ClayApp(
+          home: Center(
             child: ClayChip(
               label: 'Walks',
               selected: selected,

@@ -5,7 +5,6 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:clay_ui/clay_ui.dart';
 
@@ -18,9 +17,16 @@ String kitShownPreset = kitPreset;
 ClayThemeData Function(Brightness brightness)? kitShownTheme;
 
 /// The theme a demo shows in.
-ClayThemeData kitTheme(Brightness brightness) =>
-    kitShownTheme?.call(brightness) ??
-    ClayThemeData.preset(kitShownPreset, brightness);
+ClayThemeData kitTheme(Brightness brightness) {
+  final shown = kitShownTheme?.call(brightness);
+  if (shown != null) return shown;
+  return ClayThemeData.clay(brightness);
+}
+
+/// A count's words in the gallery's English: [one] for exactly 1, else
+/// [other]. An app in many languages gives each language its plural forms.
+String kitCount(int count, {required String one, required String other}) =>
+    count == 1 ? one : other;
 
 /// Marks a demo shown inside the gallery's own app, which brings its theme.
 class KitGalleryScope extends InheritedWidget {
@@ -37,23 +43,12 @@ class KitGalleryScope extends InheritedWidget {
 
 /// An app round [home], in Clay at [brightness].
 Widget kitApp({required Brightness brightness, required Widget home}) =>
-    MaterialApp(
+    ClayApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: clayPageTransitions,
-        ),
-      ),
-      localizationsDelegates: const [
-        RawWidgetsLocalizations.delegate,
-        DefaultMaterialLocalizations.delegate,
-        DefaultWidgetsLocalizations.delegate,
-      ],
+      theme: kitTheme(brightness),
+      darkTheme: kitTheme(brightness),
+      brightness: brightness,
       supportedLocales: RawWidgetsLocalizations.supportedLocales,
-      builder: (context, child) => ClayTheme(
-        data: kitTheme(brightness),
-        child: ClayToaster(child: child ?? const SizedBox.shrink()),
-      ),
       home: home,
     );
 

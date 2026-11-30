@@ -4,7 +4,7 @@
 // calendar stand in a quiet tone of their own, about 3:1 on the calendar's
 // clay and the ground (never faint), well below the month's own days; the
 // month's days, the chosen day, today and a span read above them.
-import 'package:clay_ui/clay_ui.dart';
+import 'package:clay_ui/clay_parts.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;

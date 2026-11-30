@@ -136,7 +136,7 @@ void main() {
           final handle = showClayToast(
             page.currentContext!,
             'Changes saved',
-            duration: null,
+            persist: true,
           );
           await tester.pumpAndSettle();
           final toast = _toast(tester);
@@ -187,7 +187,7 @@ void main() {
     final handle = showClayToast(
       page.currentContext!,
       'Changes saved',
-      duration: null,
+      persist: true,
     );
     await tester.pumpAndSettle();
     expect(_toast(tester).bottom, _height - ClaySpacing.large);

@@ -117,7 +117,7 @@ void main() {
     },
   );
 
-  testWidgets('the error state retries; the plain field hides a password', (
+  testWidgets('the error state retries; a field hides a password', (
     tester,
   ) async {
     var tries = 0;
@@ -128,12 +128,13 @@ void main() {
         child: ClayScreen(
           body: Column(
             children: [
-              ClayErrorState(
+              ClayStateView(
+                state: ClayState.error,
                 title: 'Could not load',
                 message: 'Check your connection.',
-                onRetry: () => tries++,
+                actions: [ClayButton('Try again', onPressed: () => tries++)],
               ),
-              const ClayInput(labelText: 'Password', obscureText: true),
+              const ClayTextField(labelText: 'Password', obscureText: true),
             ],
           ),
         ),

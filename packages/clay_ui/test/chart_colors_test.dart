@@ -6,8 +6,8 @@
 // accent leads and the pastels follow, chalky, as before.
 import 'dart:math' as math;
 
+import 'package:clay_ui/clay_parts.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:clay_ui/clay_ui.dart';
 
 double _linear(double v) =>
     v <= 0.04045 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();

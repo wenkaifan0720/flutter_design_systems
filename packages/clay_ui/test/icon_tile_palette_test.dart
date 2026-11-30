@@ -6,6 +6,8 @@
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'palettes.dart';
+
 const _own = {
   'clay': ClayTint.lilac,
   'mint': ClayTint.mint,
@@ -51,11 +53,11 @@ void main() {
     );
   });
 
-  for (final palette in ClayThemeData.palettes) {
+  for (final palette in clayPalettes) {
     for (final brightness in Brightness.values) {
       testWidgets("${palette.label} ${brightness.name}: a tile takes the "
           "palette's own pastel", (tester) async {
-        final theme = ClayThemeData.fromPalette(palette, brightness);
+        final theme = palette.theme(brightness);
         expect(
           await _fill(tester, theme, const ClayIconTile(child: SizedBox())),
           theme.colors.tint(_own[palette.id]!),

@@ -13,10 +13,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'actions.dart' show ClayLink;
 import 'button.dart';
 import 'fonts.dart';
-import 'internal/corners.dart';
-import 'internal/entry_parts.dart';
-import 'internal/menu.dart';
-import 'internal/words_fit.dart';
+import 'shared/corners.dart';
+import 'shared/entry_parts.dart';
+import 'shared/menu.dart';
+import 'shared/words_fit.dart';
 import 'popovers.dart' show ClayMenuItem;
 import 'select.dart' show ClayMenuReveal;
 import 'surface.dart';
@@ -82,7 +82,7 @@ class ClayBreadcrumb extends StatelessWidget {
                 // The place the reader is: said as the current page.
                 selected: i == crumbs.length - 1,
                 child: RawCapCenter(
-                  capHeightFactor: clayCapHeightFactor,
+                  capHeightFactor: ClayTheme.of(context).capHeightFactor,
                   child: Text(
                     crumb.label,
                     style: theme.textTheme.body
@@ -628,9 +628,7 @@ class ClayPageDots extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     return Semantics(
       container: true,
-      label:
-          'Page ${words.formatDecimal(page + 1)} of '
-          '${words.formatDecimal(pageCount)}',
+      label: words.positionLabel(page + 1, pageCount),
       explicitChildNodes: onPageChanged != null,
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -646,7 +644,7 @@ class ClayPageDots extends StatelessWidget {
                 : RawButton(
                     onPressed: i == page ? null : () => onPageChanged!(i),
                     enabled: true,
-                    semanticLabel: 'Page ${words.formatDecimal(i + 1)}',
+                    semanticLabel: words.positionLabel(i + 1, pageCount),
                     semanticSelected: i == page,
                     // The platform's floor: a finger's 40, a pointer's 24.
                     builder: (context, states, _) => RawTapTargetPadding(
@@ -756,7 +754,7 @@ class ClayMenuBar extends StatelessWidget {
           final item = entry.data as ClayMenuItem?;
           return ClayMenuRow(
             label: entry.label,
-            leading: item?.icon == null ? null : Icon(item!.icon),
+            leading: item?.icon,
             isDestructiveAction: entry.isDestructiveAction,
             states: states,
             trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
@@ -786,7 +784,7 @@ class ClayMenuBar extends StatelessWidget {
             child: Center(
               widthFactor: 1,
               child: RawCapCenter(
-                capHeightFactor: clayCapHeightFactor,
+                capHeightFactor: ClayTheme.of(context).capHeightFactor,
                 child: Text(
                   entry.label,
                   maxLines: 1,
@@ -839,8 +837,8 @@ class ClayCommand {
   /// The heading it is listed under.
   final String? group;
 
-  /// Its glyph.
-  final IconData? icon;
+  /// Its glyph: an [Icon] or any widget.
+  final Widget? icon;
 
   /// Its keys, as the reader's keyboard writes them (⌘N).
   final String? shortcut;
@@ -933,7 +931,7 @@ class ClayCommandPalette extends StatelessWidget {
         final given = command.data! as ClayCommand;
         return ClayMenuRow(
           label: given.label,
-          leading: given.icon == null ? null : Icon(given.icon),
+          leading: given.icon,
           // The lit command sinks into a soft well with no rim: the focus
           // stays in the field, and only one thing on screen is ringed.
           states: {

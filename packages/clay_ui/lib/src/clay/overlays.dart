@@ -8,9 +8,10 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
-import 'internal/corners.dart';
+import 'shared/corners.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/glyph_slot.dart';
 
 /// One key of a [ClayDialog].
 @immutable
@@ -50,6 +51,7 @@ class ClayDialog extends StatelessWidget {
   const ClayDialog({
     super.key,
     required this.title,
+    this.icon,
     this.content,
     this.actions = const [],
     this.style,
@@ -57,6 +59,10 @@ class ClayDialog extends StatelessWidget {
 
   /// What the dialog asks or says.
   final String title;
+
+  /// A glyph over the title (an [Icon] or any widget), in the accent's ink
+  /// at 24, as Material's `AlertDialog.icon` stands; null, none.
+  final Widget? icon;
 
   /// More words under the title.
   final Widget? content;
@@ -103,14 +109,29 @@ class ClayDialog extends StatelessWidget {
       constraints: const BoxConstraints.tightFor(width: maxWidth),
       actionSpacing: ClaySpacing.medium,
       stackedActionSpacing: ClaySpacing.medium,
-      titleBuilder: (context, title) => Text(
-        title,
-        style: theme.textTheme.headline.copyWith(
-          fontSize: 22,
-          height: 28 / 22,
-          color: c.ink,
-        ),
-      ),
+      titleBuilder: (context, title) {
+        final words = Text(
+          title,
+          style: theme.textTheme.headline.copyWith(
+            fontSize: 22,
+            height: 28 / 22,
+            color: c.ink,
+          ),
+        );
+        final glyph = icon;
+        if (glyph == null) return words;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ExcludeSemantics(
+              child: ClayGlyphSlot(glyph, size: 24, color: c.accentInk),
+            ),
+            const SizedBox(height: ClaySpacing.medium),
+            words,
+          ],
+        );
+      },
       actionsBuilder: (context, details, child) => Padding(
         padding: const EdgeInsets.only(top: ClaySpacing.large),
         child: child,
@@ -160,6 +181,7 @@ class ClayDialog extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('title', title))
+      ..add(FlagProperty('icon', value: icon != null, ifTrue: 'icon'))
       ..add(IntProperty('actions', actions.length));
   }
 }
@@ -851,8 +873,8 @@ class ClaySheetAction<T> {
   /// What choosing it gives back.
   final T value;
 
-  /// Its glyph, before the words.
-  final IconData? icon;
+  /// Its glyph, before the words: an [Icon] or any widget.
+  final Widget? icon;
 
   /// Whether it destroys something: its words in the danger ink.
   final bool isDestructiveAction;
@@ -971,7 +993,7 @@ class _ActionSheet<T> extends StatelessWidget {
                         if (i > 0) const SizedBox(height: ClaySpacing.small),
                         ClayButton(
                           a.label,
-                          icon: a.icon == null ? null : Icon(a.icon),
+                          icon: a.icon,
                           isDestructiveAction: a.isDestructiveAction,
                           onPressed: a.enabled
                               ? () => navigator.pop<T>(a.value)
@@ -1131,8 +1153,10 @@ class _Toast extends StatelessWidget {
 }
 
 /// Shows a toast reading [message] under the nearest [ClayToaster], with an
-/// action ([actionLabel], [onAction]) when given; it goes after [duration]
-/// (never while the pointer or the focus rests on it), or stays with null.
+/// action ([actionLabel], [onAction]) when given. It goes after [duration]
+/// (never while the pointer or the focus rests on it): unless given, 4 s, or
+/// 10 s with an action, time to reach its key. [persist] keeps it until it is
+/// dismissed.
 ///
 /// ```dart
 /// showClayToast(context, 'Habit archived', actionLabel: 'Undo', onAction: undo)
@@ -1143,14 +1167,17 @@ RawToastController showClayToast(
   String? title,
   String? actionLabel,
   VoidCallback? onAction,
-  Duration? duration = const Duration(seconds: 4),
+  Duration? duration,
+  bool persist = false,
 }) => RawToaster.of(context).show(
   RawToast(
     message: message,
     title: title,
     actionLabel: actionLabel,
     onAction: onAction,
-    duration: duration,
+    duration: persist
+        ? null
+        : duration ?? Duration(seconds: actionLabel == null ? 4 : 10),
   ),
 );
 

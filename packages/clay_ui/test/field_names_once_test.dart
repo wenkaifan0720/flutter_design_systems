@@ -66,7 +66,6 @@ final _fields = <String, (String, Widget Function())>{
     'Wake at',
     () => ClayTimeField(labelText: 'Wake at', value: null, onChanged: (_) {}),
   ),
-  'an input': ('Name', () => const ClayInput(labelText: 'Name')),
   'a text field': ('Title', () => const ClayTextField(labelText: 'Title')),
 };
 

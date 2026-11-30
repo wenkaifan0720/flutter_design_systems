@@ -25,8 +25,8 @@ Widget _app() => MaterialApp(
       ClayTheme(data: ClayThemeData.clay(Brightness.light), child: app!),
   home: ClayScaffold(
     destinations: const [
-      ClayDestination(icon: LucideIcons.house, label: 'Home'),
-      ClayDestination(icon: LucideIcons.settings, label: 'Settings'),
+      ClayDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+      ClayDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
     ],
     selectedIndex: 0,
     onDestinationSelected: (_) {},

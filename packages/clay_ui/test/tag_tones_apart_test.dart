@@ -10,6 +10,7 @@ import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ciede2000.dart';
+import 'palettes.dart';
 
 const _threshold = 15.0;
 
@@ -62,14 +63,11 @@ List<String> _close(Map<ClayTagTone, Color> fills) {
 }
 
 void main() {
-  for (final palette in ClayThemeData.palettes) {
+  for (final palette in clayPalettes) {
     for (final brightness in Brightness.values) {
       testWidgets("${palette.label} ${brightness.name}: a tag's tones stand "
           'ΔE00 $_threshold apart', (tester) async {
-        final fills = await _fills(
-          tester,
-          ClayThemeData.fromPalette(palette, brightness),
-        );
+        final fills = await _fills(tester, palette.theme(brightness));
         expect(_close(fills), isEmpty);
       });
     }
@@ -78,12 +76,9 @@ void main() {
   testWidgets("a tag's words read 4.5:1 on its fill in every palette", (
     tester,
   ) async {
-    for (final palette in ClayThemeData.palettes) {
+    for (final palette in clayPalettes) {
       for (final brightness in Brightness.values) {
-        final fills = await _fills(
-          tester,
-          ClayThemeData.fromPalette(palette, brightness),
-        );
+        final fills = await _fills(tester, palette.theme(brightness));
         for (final tone in ClayTagTone.values) {
           final words = tester.widget<Text>(find.text(tone.name)).style!.color!;
           expect(

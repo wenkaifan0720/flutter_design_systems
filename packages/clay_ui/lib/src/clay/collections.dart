@@ -4,7 +4,7 @@
 /// tree.
 library;
 
-import 'internal/corners.dart';
+import 'shared/corners.dart';
 
 import 'dart:math' as math;
 
@@ -18,12 +18,13 @@ import 'button.dart';
 import 'choices.dart' show ClayCheckMark;
 import 'feedback.dart' show ClaySpinner;
 import 'fonts.dart';
-import 'internal/menu.dart' show ClayChevronPainter;
-import 'internal/words_fit.dart';
+import 'shared/menu.dart' show ClayChevronPainter;
+import 'shared/words_fit.dart';
 import 'lists.dart' show ClayGroove;
 import 'surface.dart';
 import 'theme.dart';
 import 'wayfinding.dart' show ClayPageDots, ClayPagination;
+import 'shared/glyph_slot.dart';
 
 /// A row's face in a clay list: bare clay; a pale coral dent when chosen;
 /// a faint dent under the pointer, a deeper one under a press; a rim under
@@ -919,8 +920,9 @@ class ClaySwipeAction {
   /// What it does.
   final VoidCallback onPressed;
 
-  /// Its glyph, over the words.
-  final IconData? icon;
+  /// Its glyph, over the words: an [Icon] or any widget, drawn at the
+  /// action's icon size in its ink.
+  final Widget? icon;
 
   /// Whether it destroys something: a danger slab.
   final bool isDestructiveAction;
@@ -1008,7 +1010,8 @@ class ClaySwipeRow extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (a.icon != null) Icon(a.icon, size: 20, color: ink),
+                  if (a.icon case final glyph?)
+                    ClayGlyphSlot(glyph, size: 20, color: ink),
                   Text(
                     a.label,
                     maxLines: 1,
@@ -1151,8 +1154,9 @@ class ClayTree<T extends Object> extends StatelessWidget {
   /// A node's words.
   final String Function(T node) labelOf;
 
-  /// A node's glyph.
-  final IconData? Function(T node)? iconOf;
+  /// A node's glyph: an [Icon] or any widget, drawn at the row's icon size
+  /// in its ink; null, none.
+  final Widget? Function(T node)? iconOf;
 
   /// A node opened (Enter, or a tap on a leaf).
   final ValueChanged<T>? onActivate;
@@ -1184,99 +1188,112 @@ class ClayTree<T extends Object> extends StatelessWidget {
         });
         final ink = layered.foreground ?? c.ink;
         final icon = iconOf?.call(item.row.node);
-        return SizedBox(
-          height: theme.controlHeight - 4,
-          child: Row(
-            children: [
-              for (var d = 0; d < item.row.depth; d++)
-                SizedBox(
-                  width: 22,
-                  child: Center(
-                    child: SizedBox(
-                      width: 2,
-                      height: double.infinity,
-                      child: ColoredBox(
-                        color: Color.lerp(c.well, c.track, 0.5)!,
+        // Every row a top row's height (taller at a large text size), its
+        // highlight the row's whole height at any depth: the indent moves
+        // where it starts, never its size.
+        return ConstrainedBox(
+          constraints: BoxConstraints(minHeight: theme.controlHeight - 4),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var d = 0; d < item.row.depth; d++)
+                  SizedBox(
+                    width: 22,
+                    child: Center(
+                      child: SizedBox(
+                        width: 2,
+                        height: double.infinity,
+                        child: ColoredBox(
+                          color: Color.lerp(c.well, c.track, 0.5)!,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              Expanded(
-                child: AnimatedClaySurface(
-                  face: _rowFace(
-                    c,
-                    states,
-                    chosen: item.selected,
-                    radius: clayCornerBetween(theme, 12),
-                    fill: item.selected ? layered.fill : null,
-                  ),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 32,
-                        child: item.hasChildren
-                            ? MouseRegion(
-                                cursor: SystemMouseCursors.click,
-                                child: GestureDetector(
-                                  onTap: item.toggle,
-                                  behavior: HitTestBehavior.opaque,
-                                  // Closed, it points along the line; open,
-                                  // down at what it holds.
-                                  child: Center(
-                                    child: AnimatedRotation(
-                                      turns: item.expanded
-                                          ? 0
-                                          : (rtl ? 0.25 : -0.25),
-                                      duration: still
-                                          ? Duration.zero
-                                          : const Duration(milliseconds: 180),
-                                      curve: Curves.easeOutCubic,
-                                      child: SizedBox(
-                                        width: 20,
-                                        height: 20,
-                                        child: CustomPaint(
-                                          painter: ClayChevronPainter(
-                                            c.inkSecondary,
-                                            0,
+                Expanded(
+                  child: AnimatedClaySurface(
+                    face: _rowFace(
+                      c,
+                      states,
+                      chosen: item.selected,
+                      radius: clayCornerBetween(theme, 12),
+                      fill: item.selected ? layered.fill : null,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: ClaySpacing.tight,
+                      ),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 32,
+                            child: item.hasChildren
+                                ? MouseRegion(
+                                    cursor: SystemMouseCursors.click,
+                                    child: GestureDetector(
+                                      onTap: item.toggle,
+                                      behavior: HitTestBehavior.opaque,
+                                      // Closed, it points along the line; open,
+                                      // down at what it holds.
+                                      child: Center(
+                                        child: AnimatedRotation(
+                                          turns: item.expanded
+                                              ? 0
+                                              : (rtl ? 0.25 : -0.25),
+                                          duration: still
+                                              ? Duration.zero
+                                              : const Duration(
+                                                  milliseconds: 180,
+                                                ),
+                                          curve: Curves.easeOutCubic,
+                                          child: SizedBox(
+                                            width: 20,
+                                            height: 20,
+                                            child: CustomPaint(
+                                              painter: ClayChevronPainter(
+                                                c.inkSecondary,
+                                                0,
+                                              ),
+                                            ),
                                           ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                ),
-                              )
-                            : null,
+                                  )
+                                : null,
+                          ),
+                          if (icon != null) ...[
+                            ClayGlyphSlot(icon, size: 18, color: ink),
+                            const SizedBox(width: ClaySpacing.small),
+                          ],
+                          Expanded(
+                            child: Text(
+                              labelOf(item.row.node),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.body
+                                  .copyWith(
+                                    color: ink,
+                                    fontWeight: item.selected
+                                        ? FontWeight.w600
+                                        : FontWeight.w400,
+                                    fontVariations: clayWeight(
+                                      item.selected
+                                          ? FontWeight.w600
+                                          : FontWeight.w400,
+                                    ),
+                                  )
+                                  .merge(layered.textStyle),
+                            ),
+                          ),
+                          const SizedBox(width: ClaySpacing.small),
+                        ],
                       ),
-                      if (icon != null) ...[
-                        Icon(icon, size: 18, color: ink),
-                        const SizedBox(width: ClaySpacing.small),
-                      ],
-                      Expanded(
-                        child: Text(
-                          labelOf(item.row.node),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.body
-                              .copyWith(
-                                color: ink,
-                                fontWeight: item.selected
-                                    ? FontWeight.w600
-                                    : FontWeight.w400,
-                                fontVariations: clayWeight(
-                                  item.selected
-                                      ? FontWeight.w600
-                                      : FontWeight.w400,
-                                ),
-                              )
-                              .merge(layered.textStyle),
-                        ),
-                      ),
-                      const SizedBox(width: ClaySpacing.small),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },

@@ -2,7 +2,7 @@
 /// toggles, split keys, links and key caps.
 library;
 
-import 'package:clay_ui/clay_ui.dart';
+import 'package:clay_ui/clay_parts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../kit.dart';
@@ -175,17 +175,17 @@ class _Groups extends StatelessWidget {
         items: [
           ClayButtonGroupItem(
             label: 'Skip',
-            icon: LucideIcons.skipForward,
+            icon: const Icon(LucideIcons.skipForward),
             onPressed: () {},
           ),
           ClayButtonGroupItem(
             label: 'Snooze',
-            icon: LucideIcons.alarmClock,
+            icon: const Icon(LucideIcons.alarmClock),
             onPressed: () {},
           ),
           ClayButtonGroupItem(
             label: 'Note',
-            icon: LucideIcons.notebookPen,
+            icon: const Icon(LucideIcons.notebookPen),
             onPressed: () {},
           ),
         ],

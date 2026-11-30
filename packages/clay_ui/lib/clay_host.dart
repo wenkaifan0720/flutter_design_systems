@@ -6,6 +6,8 @@
 ///
 /// {@canonicalFor app_shell}
 /// {@canonicalFor app_shell.ClayAppShell}
+/// {@canonicalFor app_shell.ClayPresentation}
+/// {@canonicalFor app_shell.ClayPreview}
 /// {@canonicalFor app_shell.ClayShellAction}
 /// {@canonicalFor app_shell.ClayTab}
 library;

@@ -12,8 +12,8 @@ import 'package:material_ui/material_ui.dart'
     show MaterialApp, MaterialPageRoute;
 
 const _places = [
-  ClayDestination(icon: LucideIcons.sun, label: 'Today'),
-  ClayDestination(icon: LucideIcons.listChecks, label: 'Habits'),
+  ClayDestination(icon: Icon(LucideIcons.sun), label: 'Today'),
+  ClayDestination(icon: Icon(LucideIcons.listChecks), label: 'Habits'),
 ];
 
 class _Root extends StatelessWidget {

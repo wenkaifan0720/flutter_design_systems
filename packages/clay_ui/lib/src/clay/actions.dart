@@ -7,13 +7,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/corners.dart';
+import 'shared/corners.dart';
 import 'button.dart';
 import 'fonts.dart';
-import 'internal/menu.dart';
-import 'internal/radio.dart';
+import 'shared/menu.dart';
+import 'shared/radio.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/glyph_slot.dart';
 
 /// The inset between a slab or a groove and the keys in it, all round.
 const double _inset = 4;
@@ -35,8 +36,9 @@ class ClayButtonGroupItem {
   /// What the key does; null disables it.
   final VoidCallback? onPressed;
 
-  /// The key's glyph, before its words.
-  final IconData? icon;
+  /// The key's glyph, before its words: an [Icon] or any widget, drawn at
+  /// the key's icon size in its ink.
+  final Widget? icon;
 }
 
 /// Keys moulded side by side in one slab of clay, a groove between each: a
@@ -181,7 +183,7 @@ class _DentKey extends StatelessWidget {
   });
 
   final String label;
-  final IconData? icon;
+  final Widget? icon;
   final VoidCallback? onPressed;
   final bool iconOnly;
   final double radius;
@@ -243,7 +245,7 @@ class _KeyLabel extends StatelessWidget {
   });
 
   final String label;
-  final IconData? icon;
+  final Widget? icon;
   final bool iconOnly;
   final Color color;
   final RawStyleOf layered;
@@ -265,13 +267,17 @@ class _KeyLabel extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (icon != null)
-                Icon(icon, size: layered.iconSize ?? 20, color: color),
+              if (icon case final glyph?)
+                ClayGlyphSlot(
+                  glyph,
+                  size: layered.iconSize ?? 20,
+                  color: color,
+                ),
               if (icon != null && !iconOnly)
                 const SizedBox(width: ClaySpacing.small),
               if (!iconOnly)
                 RawCapCenter(
-                  capHeightFactor: clayCapHeightFactor,
+                  capHeightFactor: ClayTheme.of(context).capHeightFactor,
                   child: Text(
                     label,
                     maxLines: 1,
@@ -310,8 +316,9 @@ class ClayToggle<T> {
   /// says.
   final String label;
 
-  /// Its glyph.
-  final IconData? icon;
+  /// Its glyph: an [Icon] or any widget, drawn at the toggle's icon size in
+  /// its ink.
+  final Widget? icon;
 
   /// Whether it can be pressed.
   final bool enabled;
@@ -441,6 +448,7 @@ class ClayToggleGroup<T> extends StatelessWidget {
       group = RawSegmentedButton<T>(
         options: values,
         selected: selected,
+        multiSelectionEnabled: true,
         onSelectionChanged: change,
         emptySelectionAllowed: emptySelectionAllowed,
         isEnabled: enabled,

@@ -192,10 +192,16 @@ void main() {
             width: 300,
             child: ClayNavigationBar(
               destinations: const [
-                ClayDestination(icon: LucideIcons.sun, label: 'Today'),
-                ClayDestination(icon: LucideIcons.listChecks, label: 'Habits'),
-                ClayDestination(icon: LucideIcons.smile, label: 'Mood'),
-                ClayDestination(icon: LucideIcons.settings, label: 'Settings'),
+                ClayDestination(icon: Icon(LucideIcons.sun), label: 'Today'),
+                ClayDestination(
+                  icon: Icon(LucideIcons.listChecks),
+                  label: 'Habits',
+                ),
+                ClayDestination(icon: Icon(LucideIcons.smile), label: 'Mood'),
+                ClayDestination(
+                  icon: Icon(LucideIcons.settings),
+                  label: 'Settings',
+                ),
               ],
               selectedIndex: 0,
               onDestinationSelected: (_) {},

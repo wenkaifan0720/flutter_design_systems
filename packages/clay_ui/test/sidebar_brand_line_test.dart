@@ -17,8 +17,8 @@ Widget _app(ClayDensity density) => MaterialApp(
   builder: (context, child) => ClayHost(density: density, child: child!),
   home: ClayScaffold.branches(
     destinations: const [
-      ClayDestination(icon: LucideIcons.bookOpen, label: 'Books'),
-      ClayDestination(icon: LucideIcons.settings, label: 'Settings'),
+      ClayDestination(icon: Icon(LucideIcons.bookOpen), label: 'Books'),
+      ClayDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
     ],
     selectedIndex: 1,
     onDestinationSelected: (_) {},

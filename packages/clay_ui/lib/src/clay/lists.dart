@@ -10,7 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
-import 'internal/corners.dart';
+import 'shared/corners.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -395,11 +395,14 @@ class ClayListTile extends StatelessWidget {
       } else if (chosen) {
         // The chosen row's plate: the clay warmed toward the accent, level
         // with the slab.
-        plate = ClayFace.flat(
-          c,
-          color: clayChosenFill(c),
-          radius: plateRadius,
-        ).copyWith(elevation: 0, shadowOpacity: 0, lightOpacity: 0.5);
+        plate = ClayFace.flat(c, color: clayChosenFill(c), radius: plateRadius)
+            .copyWith(
+              elevation: 0,
+              shadowOpacity: 0,
+              // By night the light stays faint, so the ink keeps 4.5:1 beside
+              // the plate's lit edge.
+              lightOpacity: c.brightness == Brightness.dark ? 0.16 : 0.5,
+            );
       } else {
         // At rest no plate; under the pointer or the keys, a breath of the
         // well with no depth yet.
@@ -456,7 +459,8 @@ class ClayListTile extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             RawCapCenter(
-                              capHeightFactor: clayCapHeightFactor,
+                              capHeightFactor: ClayTheme.of(context)
+                                  .capHeightFactor,
                               child: Text(title, style: titleStyle),
                             ),
                             if (subtitle != null)

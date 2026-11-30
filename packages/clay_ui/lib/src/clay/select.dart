@@ -6,10 +6,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'fonts.dart';
-import 'internal/corners.dart';
-import 'internal/entry_parts.dart' show ClayFieldDecorator;
-import 'internal/menu.dart';
+import 'shared/corners.dart';
+import 'shared/entry_parts.dart' show ClayFieldDecorator;
+import 'shared/menu.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -168,7 +167,7 @@ class ClaySelect<T> extends StatelessWidget {
                   ],
                   Expanded(
                     child: RawCapCenter(
-                      capHeightFactor: clayCapHeightFactor,
+                      capHeightFactor: ClayTheme.of(context).capHeightFactor,
                       child: Text(
                         chosen?.label ?? hintText ?? '',
                         maxLines: 1,

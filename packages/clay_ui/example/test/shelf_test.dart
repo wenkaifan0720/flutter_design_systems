@@ -1,8 +1,8 @@
 // Shelf, the example app, works end to end: a book opens on its own page on
 // a phone and beside the list on a desk, deleting it asks first and Undo brings it back where it
 // stood, saving the form without a title says so at the field, and a palette
-// chosen in Settings colours the app. The palettes are a radio group, one
-// choice of six to a screen reader, where they had been six buttons; at the
+// chosen in Settings colours the app. The palettes (Clay's and two of
+// Shelf's own) are a radio group, one choice of three to a screen reader; at the
 // end of a phone page its last line stands clear of the dock's fade.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:clay_ui_example/main.dart';
@@ -115,24 +115,29 @@ void main() {
     final shelf = await _open(tester, 390);
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Mint'));
+    await tester.tap(find.text('Teal'));
     await tester.pumpAndSettle();
-    expect(shelf.palette.id, 'mint');
+    expect(shelf.palette.id, 'teal');
     final accent = ClayTheme.of(tester.element(find.text('Colour')))
         .colors
         .accent;
     expect(
       accent,
-      ClayThemeData.preset('mint', Brightness.light).colors.accent,
+      ClayThemeData.fromPalette(
+        shelfPalettes[1],
+        Brightness.light,
+      ).colors.accent,
     );
   });
-  testWidgets('the palettes in Settings are one choice of six', (tester) async {
+  testWidgets('the palettes in Settings are one choice of three', (
+    tester,
+  ) async {
     final handle = tester.ensureSemantics();
     final shelf = await _open(tester, 390);
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
-    expect(ClayThemeData.palettes, hasLength(6));
-    for (final palette in ClayThemeData.palettes) {
+    expect(shelfPalettes, hasLength(3));
+    for (final palette in shelfPalettes) {
       expect(
         tester.getSemantics(find.bySemanticsLabel(palette.label)),
         isSemantics(

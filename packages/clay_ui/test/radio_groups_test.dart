@@ -13,6 +13,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:clay_ui/clay_ui.dart';
+// Parts helpers, which the package's main library keeps back.
+import 'package:clay_ui/src/clay/choices.dart' show ClayRadioMark;
 
 const _options = ['A', 'B', 'C', 'D'];
 
@@ -45,8 +47,8 @@ Future<void> _check(
   addTearDown(before.dispose);
   var value = start;
   await tester.pumpWidget(
-    ClayPreview(
-      child: Directionality(
+    ClayApp(
+      home: Directionality(
         textDirection: direction,
         child: ClayScreen(
           body: Column(
@@ -207,8 +209,8 @@ void main() {
   ) async {
     String? chosen;
     await tester.pumpWidget(
-      ClayPreview(
-        child: Center(
+      ClayApp(
+        home: Center(
           child: ClayRadioGroup<String>(
             options: _options,
             groupValue: 'A',
@@ -232,8 +234,8 @@ void main() {
   testWidgets("a press in a ClayRadio's tap margin chooses it", (tester) async {
     String? chosen;
     await tester.pumpWidget(
-      ClayPreview(
-        child: Center(
+      ClayApp(
+        home: Center(
           child: ClayRadio<String>(
             value: 'A',
             groupValue: null,

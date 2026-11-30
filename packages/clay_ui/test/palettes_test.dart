@@ -1,20 +1,19 @@
-// Clay's six palettes (ClayThemeData.presets): Clay's own first, each a
-// clay of its own at Clay's tones with a key of its own. Every word reads
-// 4.5:1 on what it sits on, the key's words too, and the focus rim stands
-// 3:1, by day and by night.
-import 'package:clay_ui/clay_ui.dart';
+// Clay's own palette and five an app builds on the public API
+// (test/palettes.dart, the five that left the package in 1.0.0), each a clay
+// of its own at Clay's tones with a key of its own. Every word reads 4.5:1 on
+// what it sits on, the key's words too, and the focus rim stands 3:1, by day
+// and by night: a custom palette built as the docs show keeps Clay's laws.
+import 'package:clay_ui/clay_parts.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palettes.dart';
 
 void main() {
   test("six palettes, Clay's own first", () {
-    expect(ClayThemeData.presets, [
-      'clay',
-      'mint',
-      'sky',
-      'butter',
-      'peach',
-      'lavender',
-    ]);
+    expect(
+      [for (final p in clayPalettes) p.id],
+      ['clay', 'mint', 'sky', 'butter', 'peach', 'lavender'],
+    );
   });
 
   for (final b in Brightness.values) {
@@ -23,23 +22,27 @@ void main() {
         : const ClayColors.light();
 
     test("${b.name}: clay is Clay's own", () {
-      expect(ClayColors.preset('clay', b), own);
-      expect(ClayThemeData.preset('clay', b).colors, own);
+      expect(clay.theme(b).colors, own);
+      expect(ClayThemeData.clay(b).colors, own);
+      expect(
+        ClayThemeData.fromPalette(ClayThemeData.defaultPalette, b).colors,
+        own,
+      );
     });
 
     test('${b.name}: each palette its own key', () {
       final keys = {
-        for (final name in ClayThemeData.presets)
-          ClayColors.preset(name, b).accent,
+        for (final palette in clayPalettes) palette.theme(b).colors.accent,
       };
-      expect(keys, hasLength(ClayThemeData.presets.length));
+      expect(keys, hasLength(clayPalettes.length));
     });
 
-    for (final name in ClayThemeData.presets) {
-      final c = ClayThemeData.preset(name, b).colors;
+    for (final palette in clayPalettes) {
+      final name = palette.id;
+      final c = palette.theme(b).colors;
 
       test('${b.name}, $name: its theme wears its colours', () {
-        expect(c, ClayColors.preset(name, b));
+        expect(c, b == Brightness.dark ? palette.night : palette.day);
         expect(c.brightness, b);
       });
 

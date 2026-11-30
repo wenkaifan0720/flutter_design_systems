@@ -13,12 +13,11 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'feedback.dart' show ClaySpinner;
-import 'fonts.dart';
-import 'internal/corners.dart';
-import 'internal/entry_parts.dart';
-import 'internal/keys_shown.dart';
-import 'internal/menu.dart';
-import 'internal/words_fit.dart';
+import 'shared/corners.dart';
+import 'shared/entry_parts.dart';
+import 'shared/keys_shown.dart';
+import 'shared/menu.dart';
+import 'shared/words_fit.dart';
 import 'surface.dart';
 import 'text_field.dart';
 import 'theme.dart';
@@ -546,7 +545,7 @@ class _ClayInputGroupState extends State<ClayInputGroup>
                 horizontal: ClaySpacing.medium,
               ),
               child: RawCapCenter(
-                capHeightFactor: clayCapHeightFactor,
+                capHeightFactor: ClayTheme.of(context).capHeightFactor,
                 child: Text(
                   words,
                   maxLines: 1,
@@ -745,7 +744,9 @@ class ClayOtpField extends StatelessWidget {
         obscureText: obscureText,
         autofocus: autofocus,
         textDirection: TextDirection.ltr,
-        semanticLabel: semanticLabel ?? 'One-time code',
+        semanticLabel:
+            semanticLabel ??
+            RawWidgetsLocalizations.of(context).oneTimeCodeLabel,
         layoutBuilder: (context, slots) => Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -1589,7 +1590,7 @@ class _Tag extends StatelessWidget {
                   alignment: AlignmentDirectional.centerStart,
                   widthFactor: 1,
                   child: RawCapCenter(
-                    capHeightFactor: clayCapHeightFactor,
+                    capHeightFactor: ClayTheme.of(context).capHeightFactor,
                     child: Text(label, maxLines: 1, style: style),
                   ),
                 ),

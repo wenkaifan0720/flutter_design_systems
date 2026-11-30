@@ -19,7 +19,9 @@ void main() {
               child: app!,
             ),
           ),
-          home: const Center(child: ClayTag('Reading', icon: IconData(0xe000))),
+          home: const Center(
+            child: ClayTag('Reading', icon: Icon(IconData(0xe000))),
+          ),
         ),
       );
       expect(tester.getSize(find.byType(Icon)).height, 14 * scale);

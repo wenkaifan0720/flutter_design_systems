@@ -10,6 +10,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'data.dart';
 import 'editor.dart';
 import 'steady.dart';
+import '../kit.dart';
 
 /// The habit list's filters.
 enum SteadyFilter {
@@ -219,7 +220,7 @@ class _HabitList extends StatelessWidget {
           ClayCard(
             child: ClayStateView(
               state: ClayState.empty,
-              icon: searching ? LucideIcons.searchX : LucideIcons.sprout,
+              icon: Icon(searching ? LucideIcons.searchX : LucideIcons.sprout),
               title: searching
                   ? 'No habits match \u201c$query\u201d'
                   : filter == SteadyFilter.paused
@@ -243,14 +244,12 @@ class _HabitList extends StatelessWidget {
         else
           ClayGroup(
             header: searching
-                ? clayPlural(
-                    context,
+                ? kitCount(
                     habits.length,
                     one: '1 result',
                     other: '${habits.length} results',
                   )
-                : clayPlural(
-                    context,
+                : kitCount(
                     habits.length,
                     one: '1 habit',
                     other: '${habits.length} habits',

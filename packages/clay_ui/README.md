@@ -2,7 +2,7 @@
 
 Clay is a claymorphic design system for Flutter: soft, inflated controls of matte clay that float a little above a
 pale ground, lit from the top and shaded below, with one accent, across a full kit of navigation, forms, lists,
-overlays and charts, in six palettes by day and by night.
+overlays and charts, by day and by night, in Clay's own colours or your brand's.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/desktop_light.webp" width="72.7%" alt="Clay on a 1024 × 768 desktop by day: a sidebar, the book list on a soft clay slab beside the open book's form, puffy fields, a coral Save.">
@@ -20,19 +20,17 @@ reference](https://pub.dev/documentation/clay_ui/latest/)
 ## Install
 
 ```sh
-flutter pub add clay_ui material_ui
+flutter pub add clay_ui
 ```
 
 ## A first app
 
 ```dart
 import 'package:clay_ui/clay_ui.dart';
-import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(
-  MaterialApp(
-    builder: (context, child) => ClayHost(child: child!),
-    home: const ClayScreen(
+  const ClayApp(
+    home: ClayScreen(
       topBar: ClayTopBar(title: 'Books'),
       body: ClayGroup(children: [ClayListTile(title: 'Stoner')]),
     ),
@@ -40,49 +38,71 @@ void main() => runApp(
 );
 ```
 
+`ClayApp` takes `WidgetsApp`'s parameters (`home`, `routes`, `ClayApp.router` for a router, `locale`, `builder`
+and the rest, as `CupertinoApp` does) and Clay's own: `theme`, `darkTheme`, `palette`, `brightness` (null follows the
+device) and `density`. A new project on Flutter 3.50 starts on `MaterialApp` with material_ui in its pubspec: swap
+`MaterialApp` for `ClayApp`, drop the material_ui import, and remove the dependency if nothing else uses it.
+
 `example/lib/main.dart` grows this into Shelf, the app in the pictures: three destinations, a book list that opens
 each book beside it on a wide window and on its own page on a phone, a form that checks its answers and takes a date,
-a dialog answered, and settings with the six palettes. `example/lib/gallery.dart` (`flutter run -t lib/gallery.dart`)
+a dialog answered, and settings with Clay's palette and two of the app's own. `example/lib/gallery.dart` (`flutter run -t lib/gallery.dart`)
 opens Steady, a habit tracker built from Clay's parts, then every part on a page of its own.
 
 ## What's inside
 
 | Group | Parts |
 |---|---|
-| Shell and navigation | `ClayHost`, `ClayScaffold` (`.branches`), `ClayScreen`, `ClayTopBar`, `ClayDestination`, `ClayNavigationBar`, `ClayNavigationRail`, `ClaySidebar`, `ClayTabBar`, `ClaySplitView`, `ClayMenuBar`, `ClayBreadcrumb`, `ClayPagination`, `ClayPageDots`, `ClayStepProgress`, `showClayCommandPalette` |
+| Shell and navigation | `ClayApp` (`.router`), `ClayHost`, `ClayPageRoute`, `ClayScaffold` (`.branches`), `ClayScreen`, `ClayTopBar`, `ClayDestination`, `ClayNavigationBar`, `ClayNavigationRail`, `ClaySidebar`, `ClayTabBar`, `ClaySplitView`, `ClayMenuBar`, `ClayBreadcrumb`, `ClayPagination`, `ClayPageDots`, `ClayStepProgress`, `showClayCommandPalette` |
 | Forms | `ClayButton` (`.filled`), `ClayIconButton`, `ClayButtonGroup`, `ClayToggle`, `ClayToggleGroup`, `ClaySplitButton`, `ClayLink`, `ClayForm`, `ClayFormField`, `ClayTextField`, `ClayTextArea`, `ClayPasswordField`, `ClaySearchField`, `ClayNumberField`, `ClayOtpField`, `ClayInputGroup`, `ClaySelect`, `ClayCombobox`, `ClayTagInput`, `ClayFileDrop`, `ClayCheckbox`, `ClayRadio`, `ClayRadioGroup`, `ClaySwitch`, `ClaySegmentedButton`, `ClayChip`, `ClaySlider`, `ClayRangeSlider`, `ClayRating`, `ClayColorPicker`, `ClayDatePicker`, `ClayDateRangePicker`, `ClayCalendar`, `ClayTimePicker`, `ClayTimeField`, `ClayWheelPicker` |
 | Lists and data | `ClayGroup`, `ClayListTile`, `ClaySectionHeader`, `ClayGroove`, `ClayCard`, `ClayIconTile`, `ClayDescriptionList`, `ClayDisclosure`, `ClayDisclosureGroup`, `ClaySwipeRow`, `ClayReorderableList`, `ClayPullToRefresh`, `ClayTree`, `ClayTimeline`, `ClayCarousel`, `ClayDataTable`, `ClayTable`, `ClayAvatar`, `ClayAvatarGroup`, `ClayMedia`, `ClayKbd`, `ClayScrollArea`, `ClaySurface`, `ClayWell` |
 | Overlays | `ClayDialog`, `showClayDialog`, `showClayBottomSheet`, `showClaySideSheet`, `showClayActionSheet`, `ClaySheetPage`, `ClayMenu`, `ClayContextMenu`, `ClayPopover`, `ClayHoverCard`, `ClayTooltip` |
 | Feedback | `showClayToast`, `ClayBanner`, `ClayStateView`, `ClayTag`, `ClayBadge`, `ClaySkeleton`, `ClayProgressBar`, `ClayProgressRing`, `ClaySpinner`, `ClayMeter` |
 | Charts | `ClayLineChart`, `ClayAreaChart`, `ClayBarChart`, `ClayPieChart`, `ClaySparkline` |
 
-## Palettes
+## Colour
 
-`ClayThemeData.palettes` holds six palettes, each by day and by night; the first, `clay`, is what a `ClayHost` with no
-`palette` takes:
+Clay ships one palette, its own, by day and by night: white clay on a pale lilac ground with a coral key
+(`ClayColors.light`, `ClayColors.dark`, `ClayThemeData.clay(brightness)`). `ClayApp` and `ClayHost` take it when given
+no theme or palette.
 
-- **Clay** (`clay`, the default): a coral accent on a pale ground.
-- **Mint** (`mint`): a mint pastel.
-- **Sky** (`sky`): a sky-blue pastel.
-- **Butter** (`butter`): a butter-yellow pastel.
-- **Peach** (`peach`): a peach pastel.
-- **Lavender** (`lavender`): a lavender pastel.
+- **Your brand's key.** `ClayThemeData.from(accent:, brightness:)` moulds Clay round one colour: the key keeps the
+  brand's colour wherever Clay's dark or light words read on it at 4.5:1, its text ink and focus rim move to the
+  nearest tones that keep AA, and icon tiles take the pastel nearest its hue (`ClayColors.paletteTint`).
+- **Every colour your own.** Start from `ClayColors.light()` or `ClayColors.dark()` (Clay's danger, success and
+  pastels) and `copyWith` the ground, the clay, the well, the inks and the key; `ClayThemeData(colors:)` wears them.
+- **A palette menu.** `ClayThemeData.defaultPalette` is Clay's own as a `RawNamedPalette` (an `id` to store, a
+  `label` to show, `swatchesFor(brightness)`, its key first). List it with the app's own in a `ClayRadioGroup`, with
+  `ClayPaletteSwatch` (a ball of raised clay in the key, an icon's size) in `leadingOf`, as the example's settings
+  do, and hand the chosen one to `ClayApp(palette:)`: `ClayThemeData.fromPalette` gives Clay's own for the default
+  and moulds Clay round an own palette's first swatch.
 
-Each is a `RawNamedPalette`: an `id` to store, a `label` to show and `swatchesFor(brightness)`, its accent first,
-which a picker draws beside each name (the example's settings put a ball of clay in each palette's accent before its
-name in a `ClayRadioGroup`, `leadingOf`). Hand the chosen one to `ClayHost(palette:)`; `ClayThemeData.preset(id,
-brightness)` builds a stored id's theme again.
+```dart
+final app = ClayApp(
+  theme: ClayThemeData.from(
+    accent: const Color(0xFF2F9E8F),
+    brightness: Brightness.light,
+  ),
+  darkTheme: ClayThemeData.from(
+    accent: const Color(0xFF3FB8A6),
+    brightness: Brightness.dark,
+  ),
+  home: const ClayScreen(body: Text('Shelf')),
+);
+```
+
+**Checking it.** Pump a page in your palette, by day and by night, and run ui_core_test's checks over it:
+`meetsGuideline(contrastFloorGuideline)` for every word and icon against what it sits on, and `DesignToneCheck` for
+status tones that stand apart. clay_ui's own suite runs them over Clay's palette and five more built this way, which
+the [docs site](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay/) gives as code to copy (mint,
+sky, butter, peach and lavender).
 
 ## Make it yours
 
-- **Light and dark.** `ClayHost(brightness:)` left null follows the device; `Brightness.light` or `Brightness.dark`
+- **Light and dark.** `ClayApp(brightness:)` left null follows the device; `Brightness.light` or `Brightness.dark`
   pins it. A change of brightness or palette moves across, as a Material app's theme change does.
-- **A palette with your own settings.** `ClayHost(density:)` stands beside `palette` over the themes by day and by
+- **A palette with your own settings.** `ClayApp(density:)` stands beside `palette` over the themes by day and by
   night; a `theme` or `darkTheme` you give is used as it is, the one you leave out being the palette's. The window's
   width changes neither: the parts follow it themselves.
-- **Your own colours.** `ClayThemeData.from(accent:)` takes a brand colour, picks the accent's readable words and
-  keeps the text and focus colours at AA contrast, and gives icon tiles the pastel nearest the brand's hue
-  (`ClayColors.paletteTint`).
 - **Density.** `ClayDensity.standard` (the look's own, the tallest controls), `.comfortable` (one step in) and
   `.compact` (two steps in); left null, a palette's theme follows the platform, not the window's width: compact on
   macOS, Windows and Linux (a browser on one included), standard on Android and iOS.
@@ -94,29 +114,35 @@ brightness)` builds a stored id's theme again.
   continuous corner style is fixed, and there is no stroke. A style's `corners` takes one step on every corner
   (`RawCorners.all`), never square; Clay rounds evenly, so corners that differ are set aside, and a style's `shape`
   wins as given.
+- **Typeface.** `ClayThemeData.from(fontFamily:)` sets another face; give its cap height over its size in
+  `capHeightFactor:` (Rubik's is 0.70) so labels stay centred on their pills.
 - **One part, or one subtree.** Every part takes a `style:` (`ClayStyle`) over its part theme in `ClayThemeData`;
   `ClayTheme.of(context)` reads the theme in scope. `ClaySurface` with `ClayFace` (and `AnimatedClaySurface`,
   `ClayWell`) draws parts of your own in the same clay.
-- **Pages.** Give `MaterialApp` `theme: ThemeData(pageTransitionsTheme: PageTransitionsTheme(builders:
-  clayPageTransitions))`: each platform's page transition, the iOS swipe back included.
+- **Pages.** Under `ClayApp` every route takes Clay's page change, each platform's (the iOS swipe back included);
+  push a page of your own with `ClayPageRoute(builder:)`. Under a `MaterialApp`, give it `theme:
+  ThemeData(pageTransitionsTheme: PageTransitionsTheme(builders: clayPageTransitions))`.
 
 ## Good to know
 
 - **Imports.** `package:clay_ui/clay_ui.dart` holds every part and re-exports Flutter's widgets and ui_core
   (`RawForm`, `RawFormField`, `RawNamedPalette`, `RawWidgetsLocalizations`, the `Raw*` parts), so a page of Clay's
-  parts needs no other import. `package:material_ui/material_ui.dart` brings `MaterialApp`; import it rather than
-  `package:flutter/material.dart`. A project made on Flutter 3.50 already depends on material_ui. Clay's parts draw
+  parts needs no other import. material_ui and cupertino_ui come with it as dependencies (a field is Flutter's Material
+  text field underneath), not re-exported. Clay's parts draw
   Lucide's glyphs; for the app's own icons (a destination's) add lucide_icons_flutter and pass `LucideIcons`.
-- **The host.** `ClayHost`, in the app's `builder` above the navigator, is the one mount: the theme for the brightness
-  in force, the layer toasts show in (`showClayToast` needs it) and the ground. A `CupertinoApp` or a `WidgetsApp`
-  takes it in the same place, with the same delegates (a field is Flutter's Material text field underneath). Call
+- **The app and the host.** `ClayApp` is the one mount: `ClayHost` (the theme for the brightness in force, the layer
+  toasts show in, which `showClayToast` needs, and the ground), Clay's page change, Clay's thin scroll bar on a
+  desktop (`ClayScrollBehavior`), the default text style, ui_core's words and the Material and Cupertino words a text
+  field's menu needs. An app that keeps `MaterialApp`, `CupertinoApp` or `WidgetsApp` puts `ClayHost` in its
+  `builder`, above the navigator, and gets the same Clay, the page change aside (see Pages). Call
   `await clayLoadFonts()` after `WidgetsFlutterBinding.ensureInitialized()` and before `runApp` so the first frame is
   set in Rubik, the bundled face.
 - **The shell.** `ClayScaffold` puts its destinations (`ClayDestination`s) in a floating dock along a phone's foot, a
   rail from 600 wide (`ClayMetrics.railBreakpoint`) and a sidebar from 1024; pass the current one in `selectedIndex`
   and change it in `onDestinationSelected`. `ClayScaffold.branches` keeps each destination's pages: a pushed page
   stands beside the rail or the sidebar while the dock steps away, back pops it, and choosing the destination again
-  returns to its first page; the arrow keys move between destinations. An `action`, the app's one key, stands at the
+  returns to its first page; the arrow keys move between destinations. Inside a branch, `Navigator.of(context)` is that
+  destination's own navigator, so `popUntil((route) => route.isFirst)` brings a page two deep back to its first page. An `action`, the app's one key, stands at the
   dock's end and under the `brand` on a rail or a sidebar; the `brand` keeps its own size, so a rail (96 wide) shows a
   mark alone and a sidebar (264) its name beside it. `package:clay_ui/clay_host.dart` holds `ClayAppShell`, a frame
   round one page that a router or a preview chooses.
@@ -127,7 +153,10 @@ brightness)` builds a stored id's theme again.
   A tag's four tones (`neutral`, `accent`, `success`, `danger`) stand apart by colour in every palette, by day and by
   night, as well as by their words. An icon tile with no tint of its own (the shell's brand mark, a row's `leading`)
   takes the palette's own pastel, so it follows the palette a reader chooses. A pushed page's top bar takes its way
-  back from `ClayTopBar.autoLeading`: a back ball on a page, a close ball on a sheet.
+  back from `ClayTopBar.autoLeading`: a back ball on a page, a close ball on a sheet. A list with nothing in it shows a
+  `ClayStateView(state: ClayState.empty, ...)` in its place. A page with two keys (Edit and Delete) stacks them the
+  page's width under 600 (`ClayMetrics.railBreakpoint`) and sets them side by side from there, as the example's book
+  page does.
 - **Row actions.** A `ClaySwipeRow` round a tile in the same group holds its actions behind it, the slab clipping the
   open row at its round outline; confirm a delete in a dialog. A pointer drags the row open as a finger swipes it, but
   nothing on screen says it slides, so on a desktop give the row a visible action for the same command too: a trailing
@@ -142,7 +171,8 @@ brightness)` builds a stored id's theme again.
   without a form: each problem to its field's `errorText`, in words, and the focus to the first. Fields stand in a
   `Column` with `ClaySpacing.large` between them and take the column's width; a control that is not a field (a
   segmented button, a slider, a switch) takes its label and help from a `ClayFormField`, its words starting where a
-  field's do; a segmented button takes `expanded: true` to stand as wide as the fields. On a page with no text field,
+  field's do (a yes-or-no answer may instead stand as a `ClayListTile` in a `ClayGroup`, the switch its `trailing` and
+  `toggled:` set, so the whole row turns it, as the example's form does); a segmented button takes `expanded: true` to stand as wide as the fields. On a page with no text field,
   such as Settings, give each `ClayFormField` `inset: false`, so its label starts at its control's edge rather than
   where a field's words would. A slider says its value as a percentage unless given a `semanticFormatterCallback`. The
   page's one coral key stands in `ClayScreen.footer`: across a phone's foot, the page's width, in the thumb's reach;
@@ -153,7 +183,13 @@ brightness)` builds a stored id's theme again.
   `RawWidgetsLocalizations.of(context).formatMediumDate(day)` writes it elsewhere on the page.
 - **Dialogs and toasts.** `showClayDialog` returns what each `ClayDialogAction` pops with; Escape, a tap beside it or
   system back give null. A destructive action takes the danger red (`isDestructiveAction`). `showClayToast` says what
-  happened, with a way back (`actionLabel`, `onAction`) where there is one.
+  happened, with a way back (`actionLabel`, `onAction`) where there is one. It stands 4 seconds, 10 with an action
+  (time to reach its key), and `persist: true` keeps it until it is dismissed; `duration:` sets another time.
+  `ClayDialog(icon:)` sets a glyph over the title.
+- **Icons are widgets.** A destination's `icon` and `selectedIcon`, a toolbar key's, a toggle's, a swipe action's, a
+  tag's, a banner's, a status view's, a sheet action's, a menu item's and a command's icon, and a tree's `iconOf`, take
+  a widget (`Icon(LucideIcons.sun)`, an image, a mark of the app's own), drawn at the part's icon size in its ink.
+  Labels and titles stay `String`s: Clay centres them on their capitals in its own face (`RawCapCenter`).
 - **Keyboard and focus.** Keyboard focus brings a 2 px rim of the focus colour up inside a part's own edge. Tab
   reaches each control; a radio group, a segmented button and a one-choice toggle group are one Tab stop whose arrows
   choose. A screen reader hears a checkbox, a radio and a switch as one, with its state, and a selected toggle as a
@@ -162,20 +198,20 @@ brightness)` builds a stored id's theme again.
   tabs, toasts and the navigation respect reduced motion. The soft shading is drawn from small masks blurred once and
   cached, so scrolling and pressing never blur anew.
 - **Contrast and text size.** Text meets WCAG AA on every surface by day and by night, and scales with the platform.
-- **Languages and right to left.** The light falls from the top start corner in either direction. Give the app
-  `localizationsDelegates: [RawWidgetsLocalizations.delegate, ...GlobalMaterialLocalizations.delegates]` and
-  `supportedLocales: RawWidgetsLocalizations.supportedLocales`: the controls' own words in ui_core's 30 languages
-  (`DefaultRawWidgetsLocalizations.delegate` is English alone) and Material's from material_ui, so no
-  `flutter_localizations` is needed. `clayPlural` builds phrases that depend on a count, and figures write the
-  reader's digits, Arabic-Indic in Arabic.
-- **Testing.** Pump the app with `ClayHost` in its `builder` and `await clayLoadFonts()` in `setUpAll`. Icon-only keys
+- **Languages and right to left.** The light falls from the top start corner in either direction. Give `ClayApp`
+  `supportedLocales: RawWidgetsLocalizations.supportedLocales`: the controls' own words come in ui_core's 30
+  languages, a right-to-left language lays out from the right, and figures write the reader's digits, Arabic-Indic in
+  Arabic. A text field's menu (Copy, Paste) is in English; for it in the reader's language, add material_ui's
+  `GlobalMaterialLocalizations.delegates` to `localizationsDelegates`, so no `flutter_localizations` is needed.
+- **Testing.** Pump the page in a `ClayApp(home: ...)` (or under `ClayHost` in another app's `builder`) and `await
+  clayLoadFonts()` in `setUpAll`. Icon-only keys
   are found by their tooltip (`find.byTooltip('Back')`), a destination as a tab in its set
   (`find.bySemanticsLabel('Books\nTab 1 of 3')`). The default 800 by 600 test surface is rail width and a page's body
   scrolls, so `ensureVisible` a key before tapping it.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. clay_ui depends on ui_core ^0.9.0
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. clay_ui depends on ui_core ^1.0.1
 and re-exports it, so `RawForm`, `RawWidgetsLocalizations`, `RawNamedPalette` and the `Raw*` parts come with the one
 import; it builds on material_ui, cupertino_ui and lucide_icons_flutter.
 

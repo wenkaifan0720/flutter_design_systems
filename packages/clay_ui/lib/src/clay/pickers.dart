@@ -14,10 +14,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'fonts.dart';
-import 'internal/corners.dart';
-import 'internal/entry_parts.dart';
-import 'internal/menu.dart';
-import 'internal/words_fit.dart';
+import 'shared/corners.dart';
+import 'shared/entry_parts.dart';
+import 'shared/menu.dart';
+import 'shared/words_fit.dart';
 import 'select.dart' show ClayMenuReveal;
 import 'surface.dart';
 import 'theme.dart';
@@ -587,7 +587,7 @@ class _PickerField extends StatelessWidget {
                       bottom: 6,
                     ),
                     child: RawCapCenter(
-                      capHeightFactor: clayCapHeightFactor,
+                      capHeightFactor: ClayTheme.of(context).capHeightFactor,
                       // A shown value is said once, as the key's value.
                       child: ExcludeSemantics(
                         excluding: text != null,
@@ -1493,7 +1493,7 @@ class ClayColorPicker extends StatefulWidget {
   const ClayColorPicker({
     super.key,
     required this.value,
-    required this.onChanged,
+    this.onChanged,
     this.showAlpha = false,
     this.style,
   });
@@ -1501,8 +1501,9 @@ class ClayColorPicker extends StatefulWidget {
   /// The colour.
   final Color value;
 
-  /// A colour chosen.
-  final ValueChanged<Color> onChanged;
+  /// A colour chosen; null disables the picker, which shows its colour
+  /// dimmed and takes no pointer, key or screen reader input.
+  final ValueChanged<Color>? onChanged;
 
   /// Whether the opacity can change.
   final bool showAlpha;
@@ -1519,7 +1520,10 @@ class ClayColorPicker extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(ColorProperty('value', value))
-      ..add(FlagProperty('showAlpha', value: showAlpha, ifTrue: 'alpha'));
+      ..add(FlagProperty('showAlpha', value: showAlpha, ifTrue: 'alpha'))
+      ..add(
+        FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
+      );
   }
 }
 
@@ -1528,7 +1532,9 @@ class _ClayColorPickerState extends State<ClayColorPicker> {
     ..addListener(_changed);
 
   void _changed() {
-    if (_controller.color != widget.value) widget.onChanged(_controller.color);
+    if (_controller.color != widget.value) {
+      widget.onChanged?.call(_controller.color);
+    }
   }
 
   @override
@@ -1576,6 +1582,21 @@ class _ClayColorPickerState extends State<ClayColorPicker> {
 
   @override
   Widget build(BuildContext context) {
+    final disabled = widget.onChanged == null;
+    return IgnorePointer(
+      ignoring: disabled,
+      child: ExcludeFocus(
+        excluding: disabled,
+        child: AnimatedOpacity(
+          opacity: disabled ? 0.5 : 1,
+          duration: const Duration(milliseconds: 160),
+          child: _picker(context),
+        ),
+      ),
+    );
+  }
+
+  Widget _picker(BuildContext context) {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([

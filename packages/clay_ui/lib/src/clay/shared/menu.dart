@@ -199,19 +199,23 @@ class _ClayMenuListState<T> extends State<ClayMenuList<T>> {
               focused ||
               (states.contains(WidgetState.hovered) && _pointerRow == i);
           final pressed = states.contains(WidgetState.pressed);
-          final words = !e.enabled
-              ? c.inkDisabled
-              : e.isDestructiveAction
-              ? c.dangerInk
-              : isChosen
-              ? c.accentInk
-              : c.ink;
-          final weight = isChosen ? FontWeight.w600 : FontWeight.w400;
           final well = ClayFace.well(
             c,
             radius: clayMenuRadius(ClayTheme.of(context)) - clayMenuInset,
           );
           final show = lit || pressed;
+          // The chosen row's accent words stay 4.5:1 on the well that comes
+          // up under the pointer or the keys.
+          final words = !e.enabled
+              ? c.inkDisabled
+              : e.isDestructiveAction
+              ? c.dangerInk
+              : isChosen
+              ? (show
+                    ? RawPalette.readableTone(c.accentInk, on: [well.color])
+                    : c.accentInk)
+              : c.ink;
+          final weight = isChosen ? FontWeight.w600 : FontWeight.w400;
           return SizedBox(
             height: widget.rowHeight,
             child: AnimatedClaySurface(
@@ -238,7 +242,7 @@ class _ClayMenuListState<T> extends State<ClayMenuList<T>> {
                     ],
                     Expanded(
                       child: RawCapCenter(
-                        capHeightFactor: clayCapHeightFactor,
+                        capHeightFactor: ClayTheme.of(context).capHeightFactor,
                         child: Text(
                           e.label,
                           maxLines: 1,
@@ -399,18 +403,22 @@ class ClayMenuRow extends StatelessWidget {
         pressed ||
         states.contains(WidgetState.hovered) ||
         states.contains(WidgetState.selected) && !chosen;
+    final well = ClayFace.well(
+      c,
+      radius: clayMenuRadius(ClayTheme.of(context)) - clayMenuInset,
+    );
+    // Chosen words stay 4.5:1 on the well that comes up under the pointer
+    // or the keys.
     final words = disabled
         ? c.inkDisabled
         : isDestructiveAction
         ? c.dangerInk
         : chosen
-        ? c.accentInk
+        ? (show
+              ? RawPalette.readableTone(c.accentInk, on: [well.color])
+              : c.accentInk)
         : c.ink;
     final weight = chosen ? FontWeight.w600 : FontWeight.w400;
-    final well = ClayFace.well(
-      c,
-      radius: clayMenuRadius(ClayTheme.of(context)) - clayMenuInset,
-    );
     return SizedBox(
       height: height ?? theme.density.height(ClayMetrics.controlHeight - 4),
       child: AnimatedClaySurface(
@@ -433,7 +441,7 @@ class ClayMenuRow extends StatelessWidget {
               ],
               Expanded(
                 child: RawCapCenter(
-                  capHeightFactor: clayCapHeightFactor,
+                  capHeightFactor: ClayTheme.of(context).capHeightFactor,
                   child: Text(
                     label,
                     maxLines: 1,

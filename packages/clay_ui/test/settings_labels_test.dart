@@ -10,6 +10,8 @@ import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
+import 'palettes.dart';
+
 enum _Look { light, dark }
 
 void main() {
@@ -65,8 +67,8 @@ void main() {
                       inset: false,
                       mergeSemantics: false,
                       child: ClayRadioGroup<RawNamedPalette>(
-                        options: ClayThemeData.palettes,
-                        groupValue: ClayThemeData.palettes.first,
+                        options: [for (final p in clayPalettes) p.named],
+                        groupValue: ClayThemeData.defaultPalette,
                         labelOf: (p) => p.label,
                         onChanged: (_) {},
                       ),
