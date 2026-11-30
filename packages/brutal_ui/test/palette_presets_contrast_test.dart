@@ -23,6 +23,8 @@ import '../example/lib/kit_gallery/demos/foundations.dart';
 import '../example/lib/kit_gallery/demos/lists.dart';
 import '../example/lib/kit_gallery/kit.dart';
 
+import 'palettes.dart';
+
 Future<void> _loadFonts() async {
   final manifest = json.decode(
     await rootBundle.loadString('FontManifest.json'),
@@ -54,7 +56,7 @@ void main() {
       'lists': kitListsDemo,
       'charts': kitChartsDemo,
     };
-    for (final id in BrutalThemeData.presets) {
+    for (final id in [for (final p in brutalPalettes) p.id]) {
       testWidgets('$id: no faults by day or by night', (tester) async {
         final semantics = tester.ensureSemantics();
         tester.view
@@ -73,7 +75,7 @@ void main() {
                   DefaultWidgetsLocalizations.delegate,
                 ],
                 builder: (context, child) => BrutalTheme(
-                  data: BrutalThemeData.preset(id, brightness),
+                  data: brutalPalette(id).theme(brightness),
                   child: BrutalToaster(child: KitGalleryScope(child: child!)),
                 ),
                 home: page(brightness),

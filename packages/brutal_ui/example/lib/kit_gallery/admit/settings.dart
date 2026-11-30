@@ -2,7 +2,6 @@
 /// which set the whole app as they change.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -27,7 +26,6 @@ class AdmitSettings extends StatelessWidget {
           lead: true,
           color: c.violet,
           padding: const EdgeInsets.all(BrutalSpacing.large),
-          debugLabel: 'Account',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

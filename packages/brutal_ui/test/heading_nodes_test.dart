@@ -49,8 +49,11 @@ void main() {
                 BrutalHost(theme: BrutalThemeData.light(), child: child!),
             home: BrutalScaffold(
               destinations: const [
-                BrutalDestination(icon: LucideIcons.house, label: 'Home'),
-                BrutalDestination(icon: LucideIcons.ticket, label: 'Tickets'),
+                BrutalDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+                BrutalDestination(
+                  icon: Icon(LucideIcons.ticket),
+                  label: 'Tickets',
+                ),
               ],
               onDestinationSelected: (_) {},
               body: Column(

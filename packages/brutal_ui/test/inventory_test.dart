@@ -3,6 +3,8 @@
 // phone, with nothing thrown.
 // ignore_for_file: avoid_relative_lib_imports
 import 'package:brutal_ui/brutal_parts.dart';
+import 'package:brutal_ui/src/brutal/internal/inventory.dart'
+    show BrutalInventory;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../example/lib/kit_gallery/kit.dart';

@@ -8,9 +8,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'collections.dart' show BrutalSwipeRow;
-import 'internal/row_inset.dart';
-import 'internal/ruled_column.dart';
-import 'internal/focus_ink.dart';
+import 'shared/focus_ink.dart';
+import 'shared/row_inset.dart';
+import 'shared/ruled_column.dart';
 import 'surface.dart';
 import 'theme.dart';
 

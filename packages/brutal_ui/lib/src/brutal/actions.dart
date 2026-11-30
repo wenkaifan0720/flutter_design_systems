@@ -8,7 +8,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/focus_ink.dart';
+import 'shared/focus_ink.dart';
+import 'shared/glyph_slot.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -30,7 +31,7 @@ class BrutalButtonGroupItem {
   final String? label;
 
   /// A glyph, before the words when there are any.
-  final IconData? icon;
+  final Widget? icon;
 
   /// What a screen reader calls a cell of a glyph alone.
   final String? tooltip;
@@ -43,7 +44,7 @@ class BrutalButtonGroupItem {
 /// size beyond, so they stay whole in the strip's height.
 ///
 /// ```dart
-/// BrutalButtonGroup(semanticLabel: 'Ticket', items: [BrutalButtonGroupItem(label: 'Print', icon: LucideIcons.printer, onPressed: printTicket), BrutalButtonGroupItem(label: 'Share', icon: LucideIcons.share2, onPressed: share)])
+/// BrutalButtonGroup(semanticLabel: 'Ticket', items: [BrutalButtonGroupItem(label: 'Print', icon: const Icon(LucideIcons.printer), onPressed: printTicket), BrutalButtonGroupItem(label: 'Share', icon: const Icon(LucideIcons.share2), onPressed: share)])
 /// ```
 class BrutalButtonGroup extends StatelessWidget {
   /// A strip of [items].
@@ -172,8 +173,8 @@ class BrutalButtonGroup extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       if (item.icon != null)
-                        Icon(
-                          item.icon,
+                        BrutalGlyphSlot(
+                          item.icon!,
                           size: layered.iconSize ?? 20,
                           color: words,
                         ),
@@ -219,7 +220,7 @@ class BrutalButtonGroup extends StatelessWidget {
 /// [onSelectionChanged] disables it.
 ///
 /// ```dart
-/// BrutalToggleGroup<String>(options: const ['bold', 'italic', 'underline'], selected: styles, onSelectionChanged: (next) => setState(() => styles = next), labelOf: (s) => s, iconOf: (s) => icons[s]!)
+/// BrutalToggleGroup<String>(options: const ['bold', 'italic', 'underline'], selected: styles, onSelectionChanged: (next) => setState(() => styles = next), labelOf: (s) => s, iconOf: (s) => Icon(icons[s]!))
 /// ```
 class BrutalToggleGroup<T> extends StatelessWidget {
   /// A strip of toggles over [options].
@@ -249,7 +250,7 @@ class BrutalToggleGroup<T> extends StatelessWidget {
   final String Function(T value) labelOf;
 
   /// Each toggle's glyph; the cells show glyphs alone when given.
-  final IconData Function(T value)? iconOf;
+  final Widget Function(T value)? iconOf;
 
   /// Whether more than one may be on.
   final bool multiSelectionEnabled;
@@ -349,7 +350,7 @@ class BrutalToggleGroup<T> extends StatelessWidget {
                     child: Center(
                       widthFactor: 1,
                       child: icon != null
-                          ? Icon(
+                          ? BrutalGlyphSlot(
                               icon,
                               size: layered.iconSize ?? 20,
                               color: words,

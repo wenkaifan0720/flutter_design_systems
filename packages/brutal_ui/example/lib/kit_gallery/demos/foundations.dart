@@ -16,14 +16,6 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
       children: [_Palette()],
     ),
     KitSection(
-      title: 'Palettes',
-      note:
-          'Six palettes, raw the default: BrutalThemeData.preset(name, '
-          'brightness). The page, the signal, the lead block and the three '
-          'other blocks.',
-      children: [_Presets()],
-    ),
-    KitSection(
       title: 'Type',
       note:
           'Space Grotesk, plain. Five sizes on a 4 px line grid; nothing '
@@ -46,9 +38,9 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
     KitSection(
       title: 'Formats and measures',
       note:
-          'Times, ranges, sums and counts in one voice: the true dash and '
-          'minus, commas in thousands. The field height, the reading width '
-          'and the breakpoints every part reads.',
+          "Days and figures in the reader's language, as every part writes "
+          'them (RawWidgetsLocalizations). The field height, the reading '
+          'width and the breakpoints every part reads.',
       children: [_Formats()],
     ),
   ],
@@ -107,60 +99,6 @@ class _Palette extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Presets extends StatelessWidget {
-  const _Presets();
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.brutalTheme.colors;
-    final t = context.brutalTheme.textTheme;
-    return BrutalSurface(
-      face: BrutalFace(fill: c.surface, border: c.ink, foreground: c.ink),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, id) in BrutalThemeData.presets.indexed) ...[
-            if (i > 0) const BrutalRule(),
-            SizedBox(
-              height: 40,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(
-                    width: 96,
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.only(start: 12),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text(id, style: t.label),
-                      ),
-                    ),
-                  ),
-                  for (final colour in _strip(
-                    BrutalThemeData.preset(id, c.brightness).colors,
-                  )) ...[
-                    const BrutalRule(vertical: true),
-                    Expanded(child: ColoredBox(color: colour)),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  static List<Color> _strip(BrutalColors p) => [
-    p.paper,
-    p.signal,
-    p.lead,
-    p.blue,
-    p.pink,
-    p.violet,
-  ];
 }
 
 class _TypeScale extends StatelessWidget {
@@ -293,15 +231,17 @@ class _Formats extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.brutalTheme.colors;
     final t = context.brutalTheme.textTheme;
+    // The reader's formats: every part writes its days and figures through
+    // the app's language, as these do.
+    final words = RawWidgetsLocalizations.of(context);
     final doors = DateTime(2026, 11, 21, 19);
-    final close = DateTime(2026, 11, 21, 23, 30);
     final rows = <(String, String)>[
-      ('Range', BrutalFormat.range(doors, close)),
-      ('Day', BrutalFormat.day(doors)),
-      ('Sum', BrutalFormat.sum(-1420.5)),
-      ('Count', BrutalFormat.count(12840)),
-      ('Badge', BrutalFormat.badge(140)),
-      ('Length', BrutalFormat.length(const Duration(minutes: 95))),
+      ('Day', words.formatFullDate(doors)),
+      ('Date', words.formatMediumDate(doors)),
+      ('Month', words.formatMonthYear(doors)),
+      ('Sum', words.formatDecimal(-1420.5, fractionDigits: 2)),
+      ('Count', words.formatDecimal(12840)),
+      ('Share', words.formatPercent(0.42)),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

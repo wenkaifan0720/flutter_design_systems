@@ -64,7 +64,11 @@ void main() {
       onChanged: (_) {},
     ),
     'a link': () => BrutalLink('Read more', onPressed: () {}),
-    'a file drop': () => BrutalFileDrop(labelText: 'Poster', onChoose: () {}),
+    'a file drop': () => BrutalFileDrop(
+      labelText: 'Poster',
+      buttonLabel: 'Choose a file',
+      onChoose: () {},
+    ),
   };
   for (final brightness in Brightness.values) {
     for (final MapEntry(key: name, value: control) in controls.entries) {

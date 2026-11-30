@@ -12,6 +12,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'actions.dart';
 import 'lists.dart';
+import 'localizations.dart';
 import 'menu.dart';
 import 'surface.dart';
 import 'text_field.dart';
@@ -38,10 +39,19 @@ class BrutalCrumb {
 /// ```
 class BrutalBreadcrumb extends StatelessWidget {
   /// A path of [crumbs], the current page last.
-  const BrutalBreadcrumb({super.key, required this.crumbs, this.style});
+  const BrutalBreadcrumb({
+    super.key,
+    required this.crumbs,
+    this.semanticLabel,
+    this.style,
+  });
 
   /// The places, the top first.
   final List<BrutalCrumb> crumbs;
+
+  /// What a screen reader calls the path as a whole; null says
+  /// [BrutalLocalizations.breadcrumbLabel] ("Breadcrumb").
+  final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.breadcrumbStyle]: `foreground` (the
   /// current page and the slashes) and `textStyle`. The links between read
@@ -58,7 +68,7 @@ class BrutalBreadcrumb extends StatelessWidget {
     );
     return Semantics(
       container: true,
-      label: 'Breadcrumb',
+      label: semanticLabel ?? BrutalLocalizations.of(context).breadcrumbLabel,
       // A chip group: each link's target takes the room between the words,
       // so the crumbs and their slashes stand the look's spacing apart.
       child: RawChipGroup(
@@ -112,7 +122,9 @@ class BrutalBreadcrumb extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(IntProperty('crumbs', crumbs.length));
+    properties
+      ..add(IntProperty('crumbs', crumbs.length))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }
 
@@ -263,11 +275,16 @@ class BrutalPagination extends StatelessWidget {
     required this.page,
     required this.pageCount,
     required this.onPageChanged,
+    this.semanticLabel,
     this.style,
   });
 
   /// Its style, over [BrutalThemeData.paginationStyle].
   final BrutalStyle? style;
+
+  /// What a screen reader calls the strip as a whole; null says
+  /// [BrutalLocalizations.paginationLabel] ("Pages").
+  final String? semanticLabel;
 
   /// The current page, from 1.
   final int page;
@@ -330,7 +347,8 @@ class BrutalPagination extends StatelessWidget {
         ].where((s) => !room.isFinite || widthOf(s) <= room).firstOrNull;
         return Semantics(
           container: true,
-          label: 'Pages',
+          label:
+              semanticLabel ?? BrutalLocalizations.of(context).paginationLabel,
           child: _strip(theme, layers, [
             _StripCell(
               onPressed: page > 1 ? go(page - 1) : null,
@@ -404,7 +422,8 @@ class BrutalPagination extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('page', page))
-      ..add(IntProperty('pageCount', pageCount));
+      ..add(IntProperty('pageCount', pageCount))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }
 
@@ -960,7 +979,7 @@ class BrutalCommand {
   final String? group;
 
   /// A glyph before the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Its keys, shown at the row's end.
   final String? shortcut;
@@ -987,8 +1006,8 @@ class BrutalCommandPalette extends StatelessWidget {
     super.key,
     required this.commands,
     this.onSelected,
-    this.hintText = 'Type a command or search',
-    this.emptyText = 'No commands match',
+    this.hintText,
+    this.emptyText,
     this.autofocus = false,
     this.style,
   });
@@ -1002,11 +1021,13 @@ class BrutalCommandPalette extends StatelessWidget {
   /// Takes the command chosen; null runs its own `onPressed`.
   final ValueChanged<BrutalCommand>? onSelected;
 
-  /// What the empty field says.
-  final String hintText;
+  /// What the empty field says; null says the reader's word for search
+  /// ([RawWidgetsLocalizations.searchFieldLabel], "Search").
+  final String? hintText;
 
-  /// What the list says when nothing matches.
-  final String emptyText;
+  /// What the list says when nothing matches; null says the reader's word
+  /// ([RawWidgetsLocalizations.noResultsLabel], "No results").
+  final String? emptyText;
 
   /// {@macro design.autofocus}
   final bool autofocus;
@@ -1029,8 +1050,10 @@ class BrutalCommandPalette extends StatelessWidget {
     fieldBuilder: (context, field) => BrutalTextField(
       controller: field.controller,
       focusNode: field.focusNode,
-      hintText: hintText,
-      semanticLabel: hintText,
+      hintText:
+          hintText ?? RawWidgetsLocalizations.of(context).searchFieldLabel,
+      semanticLabel:
+          hintText ?? RawWidgetsLocalizations.of(context).searchFieldLabel,
       prefixIcon: const Icon(LucideIcons.search),
       // Enter in onEditingComplete alone: the field keeps the keyboard, and
       // with no onSubmitted Flutter does not restart its text input (a
@@ -1068,7 +1091,7 @@ class BrutalCommandPalette extends StatelessWidget {
     emptyBuilder: (context) => Padding(
       padding: const EdgeInsets.all(BrutalSpacing.medium),
       child: Text(
-        emptyText,
+        emptyText ?? RawWidgetsLocalizations.of(context).noResultsLabel,
         style: BrutalTheme.of(context).textTheme.secondary,
       ),
     ),
@@ -1107,8 +1130,8 @@ class BrutalCommandPalette extends StatelessWidget {
           onSelected,
         ),
       )
-      ..add(StringProperty('hintText', hintText))
-      ..add(StringProperty('emptyText', emptyText))
+      ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(StringProperty('emptyText', emptyText, defaultValue: null))
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
   }
 }
@@ -1149,7 +1172,7 @@ Widget _panel(BuildContext context, BrutalStyle? style, Widget child) {
 Future<void> showBrutalCommandPalette(
   BuildContext context, {
   required List<BrutalCommand> commands,
-  String hintText = 'Type a command or search',
+  String? hintText,
   BrutalStyle? style,
 }) {
   final scrim = BrutalTheme.of(context).colors.scrim;

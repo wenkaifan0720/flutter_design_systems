@@ -456,10 +456,13 @@ class _BarPainter extends _AxesPainter {
   }
 }
 
-/// A chart of [series] over [labels]: the shared parts of the line, area
-/// and bar charts.
-abstract class _AxesChart extends StatelessWidget {
-  const _AxesChart({
+/// A chart of [series] over [labels] on two axes: what [BrutalLineChart],
+/// [BrutalAreaChart] and [BrutalBarChart] share (the frame and its legend,
+/// the read-out a screen reader hears, the value format, the style). A chart
+/// of your own on the same axes extends it and paints in [painter].
+abstract class BrutalAxesChart extends StatelessWidget {
+  /// A chart of [series] over [labels], [height] tall.
+  const BrutalAxesChart({
     super.key,
     required this.labels,
     required this.series,
@@ -469,9 +472,16 @@ abstract class _AxesChart extends StatelessWidget {
     this.style,
   });
 
+  /// The names along the category axis, one a value of each series.
   final List<String> labels;
+
+  /// The values drawn, each series in its own block colour.
   final List<BrutalSeries> series;
+
+  /// What a screen reader calls the chart, before it reads the values out.
   final String semanticLabel;
+
+  /// The plot's height.
   final double height;
 
   /// How a value is written on the value axis and in what a screen reader
@@ -483,6 +493,10 @@ abstract class _AxesChart extends StatelessWidget {
   /// Its style, over [BrutalThemeData.chartStyle].
   final BrutalStyle? style;
 
+  /// What draws the plot: its axes, rules and marks, in [theme]'s colours
+  /// and [layered]'s style, laid out for [direction], its figures written
+  /// in [numbers]' digits at [textScaler].
+  @protected
   CustomPainter painter(
     BrutalThemeData theme,
     RawStyleOf layered,
@@ -538,7 +552,7 @@ abstract class _AxesChart extends StatelessWidget {
 /// ```dart
 /// BrutalLineChart(semanticLabel: 'Tickets sold by night', labels: ['Mon', 'Tue', 'Wed'], series: [BrutalSeries('Sold', [120, 180, 150])])
 /// ```
-class BrutalLineChart extends _AxesChart {
+class BrutalLineChart extends BrutalAxesChart {
   /// A line chart.
   const BrutalLineChart({
     super.key,
@@ -578,7 +592,7 @@ class BrutalLineChart extends _AxesChart {
 /// ```dart
 /// BrutalAreaChart(semanticLabel: 'Visits', labels: days, series: [BrutalSeries('Visits', visits)])
 /// ```
-class BrutalAreaChart extends _AxesChart {
+class BrutalAreaChart extends BrutalAxesChart {
   /// An area chart.
   const BrutalAreaChart({
     super.key,
@@ -618,7 +632,7 @@ class BrutalAreaChart extends _AxesChart {
 /// ```dart
 /// BrutalBarChart(semanticLabel: 'Sold by night', labels: days, series: [BrutalSeries('Sold', sold)])
 /// ```
-class BrutalBarChart extends _AxesChart {
+class BrutalBarChart extends BrutalAxesChart {
   /// A bar chart.
   const BrutalBarChart({
     super.key,

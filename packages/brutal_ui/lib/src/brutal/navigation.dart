@@ -14,8 +14,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'lists.dart';
-import 'internal/focus_ink.dart';
-import 'internal/ruled_cells.dart';
+import 'localizations.dart';
+import 'shared/focus_ink.dart';
+import 'shared/glyph_slot.dart';
+import 'shared/ruled_cells.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -423,15 +425,32 @@ class _ExitCell extends StatelessWidget {
   }
 }
 
+// A place's glyph is a widget the cell draws: ui_core's destination carries
+// this stand-in for it.
+const IconData _drawnByThePlace = IconData(0x20);
+
 /// One of an app's places, for [BrutalNavigationBar], [BrutalNavigationRail],
-/// [BrutalSideNavigation] and [BrutalScaffold].
+/// [BrutalSideNavigation], [BrutalScaffold] and [BrutalAppShell].
+///
+/// ```dart
+/// const BrutalDestination(icon: Icon(LucideIcons.ticket), label: 'Tickets')
+/// ```
 @immutable
 class BrutalDestination {
-  /// A place called [label], shown by [icon].
-  const BrutalDestination({required this.icon, required this.label, this.key});
+  /// A place called [label], shown by [icon] ([selectedIcon] while chosen).
+  const BrutalDestination({
+    required this.icon,
+    this.selectedIcon,
+    required this.label,
+    this.key,
+  });
 
-  /// Its glyph.
-  final IconData icon;
+  /// Its glyph (usually an `Icon`), drawn at the cell's icon size in its
+  /// ink, as Flutter's `NavigationDestination.icon` is.
+  final Widget icon;
+
+  /// Its glyph while chosen; null, [icon].
+  final Widget? selectedIcon;
 
   /// Its name.
   final String label;
@@ -449,7 +468,7 @@ class BrutalDestination {
 /// `iconSize`, then [BrutalThemeData.navigationBarStyle]'s.
 ///
 /// ```dart
-/// BrutalNavigationBar(destinations: const [BrutalDestination(icon: LucideIcons.house, label: 'Home'), BrutalDestination(icon: LucideIcons.ticket, label: 'Tickets')], selectedIndex: index, onDestinationSelected: (i) => setState(() => index = i))
+/// BrutalNavigationBar(destinations: const [BrutalDestination(icon: Icon(LucideIcons.house), label: 'Home'), BrutalDestination(icon: Icon(LucideIcons.ticket), label: 'Tickets')], selectedIndex: index, onDestinationSelected: (i) => setState(() => index = i))
 /// ```
 class BrutalNavigationBar extends StatelessWidget {
   /// A bar over [destinations].
@@ -484,8 +503,13 @@ class BrutalNavigationBar extends StatelessWidget {
           chosen: i == selectedIndex,
           semanticLabel: d.label,
           layers: layers,
-          builder: (context, words, _, layered) =>
-              _barContent(context, d, words, layered),
+          builder: (context, words, _, layered) => _barContent(
+            context,
+            d,
+            words,
+            layered,
+            chosen: i == selectedIndex,
+          ),
         ),
     ]);
   }
@@ -495,11 +519,16 @@ class BrutalNavigationBar extends StatelessWidget {
     BuildContext context,
     BrutalDestination d,
     Color words,
-    RawStyleOf layered,
-  ) => Column(
+    RawStyleOf layered, {
+    bool chosen = false,
+  }) => Column(
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
-      Icon(d.icon, size: layered.iconSize ?? 24, color: words),
+      BrutalGlyphSlot(
+        chosen ? d.selectedIcon ?? d.icon : d.icon,
+        size: layered.iconSize ?? 24,
+        color: words,
+      ),
       const SizedBox(height: BrutalSpacing.tight),
       // A long name shrinks to its cell, a tight step clear of its sides.
       Padding(
@@ -641,8 +670,13 @@ class BrutalNavigationRail extends StatelessWidget {
           chosen: i == selectedIndex,
           semanticLabel: d.label,
           layers: layers,
-          builder: (context, words, _, layered) =>
-              _railContent(context, d, words, layered),
+          builder: (context, words, _, layered) => _railContent(
+            context,
+            d,
+            words,
+            layered,
+            chosen: i == selectedIndex,
+          ),
         ),
     ]);
   }
@@ -652,14 +686,19 @@ class BrutalNavigationRail extends StatelessWidget {
     BuildContext context,
     BrutalDestination d,
     Color words,
-    RawStyleOf layered,
-  ) => Column(
+    RawStyleOf layered, {
+    bool chosen = false,
+  }) => Column(
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
-      Icon(d.icon, size: layered.iconSize ?? 24, color: words),
+      BrutalGlyphSlot(
+        chosen ? d.selectedIcon ?? d.icon : d.icon,
+        size: layered.iconSize ?? 24,
+        color: words,
+      ),
       const SizedBox(height: BrutalSpacing.tight),
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.symmetric(horizontal: BrutalSpacing.tight),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
@@ -794,8 +833,13 @@ class BrutalSideNavigation extends StatelessWidget {
           chosen: i == selectedIndex,
           semanticLabel: d.label,
           layers: layers,
-          builder: (context, words, _, layered) =>
-              _sideContent(context, d, words, layered),
+          builder: (context, words, _, layered) => _sideContent(
+            context,
+            d,
+            words,
+            layered,
+            chosen: i == selectedIndex,
+          ),
         ),
     ]);
   }
@@ -805,14 +849,19 @@ class BrutalSideNavigation extends StatelessWidget {
     BuildContext context,
     BrutalDestination d,
     Color words,
-    RawStyleOf layered,
-  ) {
+    RawStyleOf layered, {
+    bool chosen = false,
+  }) {
     final theme = BrutalTheme.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: BrutalSpacing.regular),
       child: Row(
         children: [
-          Icon(d.icon, size: layered.iconSize ?? 20, color: words),
+          BrutalGlyphSlot(
+            chosen ? d.selectedIcon ?? d.icon : d.icon,
+            size: layered.iconSize ?? 20,
+            color: words,
+          ),
           const SizedBox(width: BrutalSpacing.medium),
           Expanded(
             child: RawCapCenter(
@@ -1041,7 +1090,11 @@ class BrutalScaffold extends StatelessWidget {
       stiffness: BrutalMotion.overlayStiffness,
       destinations: [
         for (final d in destinations)
-          RawNavigationDestination(label: d.label, icon: d.icon, data: d),
+          RawNavigationDestination(
+            label: d.label,
+            icon: _drawnByThePlace,
+            data: d,
+          ),
       ],
       selectedIndex: selectedIndex,
       onDestinationSelected: onDestinationSelected!,
@@ -1079,19 +1132,27 @@ class BrutalScaffold extends StatelessWidget {
         chosen: details.states.contains(WidgetState.selected),
         layers: _layers(BrutalTheme.of(context), details.mode),
         builder: (context, words, _, layered) => switch (details.mode) {
-          RawNavigationMode.bar || RawNavigationMode.top =>
-            BrutalNavigationBar._barContent(context, d, words, layered),
+          RawNavigationMode.bar ||
+          RawNavigationMode.top => BrutalNavigationBar._barContent(
+            context,
+            d,
+            words,
+            layered,
+            chosen: details.states.contains(WidgetState.selected),
+          ),
           RawNavigationMode.rail => BrutalNavigationRail._railContent(
             context,
             d,
             words,
             layered,
+            chosen: details.states.contains(WidgetState.selected),
           ),
           RawNavigationMode.sidebar => BrutalSideNavigation._sideContent(
             context,
             d,
             words,
             layered,
+            chosen: details.states.contains(WidgetState.selected),
           ),
         },
       ),
@@ -1526,13 +1587,13 @@ class _BrutalTabBarState extends State<BrutalTabBar>
 /// a router's shell), and [showPlaces] hides the phone's bar.
 ///
 /// ```dart
-/// BrutalAppShell.branches(tabs: const [BrutalTab(LucideIcons.house, 'Home'), BrutalTab(LucideIcons.ticket, 'Tickets')], selectedIndex: place, onDestinationSelected: (i) => setState(() => place = i), branches: [(context) => const Text('Home'), (context) => const Text('Tickets')])
+/// BrutalAppShell.branches(destinations: const [BrutalDestination(icon: Icon(LucideIcons.house), label: 'Home'), BrutalDestination(icon: Icon(LucideIcons.ticket), label: 'Tickets')], selectedIndex: place, onDestinationSelected: (i) => setState(() => place = i), branches: [(context) => const Text('Home'), (context) => const Text('Tickets')])
 /// ```
 class BrutalAppShell extends StatelessWidget {
   /// The app's places round its own [child].
   const BrutalAppShell({
     super.key,
-    required this.tabs,
+    required this.destinations,
     required this.selectedIndex,
     required this.onDestinationSelected,
     required Widget this.child,
@@ -1549,7 +1610,7 @@ class BrutalAppShell extends StatelessWidget {
   /// its [branches] page.
   const BrutalAppShell.branches({
     super.key,
-    required this.tabs,
+    required this.destinations,
     required this.selectedIndex,
     required this.onDestinationSelected,
     required List<WidgetBuilder> this.branches,
@@ -1570,8 +1631,8 @@ class BrutalAppShell extends StatelessWidget {
       ? RawNavigationMode.rail
       : RawNavigationMode.sidebar;
 
-  /// The app's places.
-  final List<BrutalTab> tabs;
+  /// The app's places, as [BrutalScaffold] takes them.
+  final List<BrutalDestination> destinations;
 
   /// The place shown.
   final int selectedIndex;
@@ -1601,8 +1662,9 @@ class BrutalAppShell extends StatelessWidget {
   /// The app's one act, over a root page.
   final BrutalShellAction? action;
 
-  /// The app's name, at the head of the rail or the side list.
-  final String? brand;
+  /// The app's name, at the head of the rail or the side list: usually a
+  /// [BrutalBrand], or the app's mark.
+  final Widget? brand;
 
   /// Whether a phone's bar stands: false while a page of the app's own
   /// covers a root (a rail or a side list stays).
@@ -1613,16 +1675,16 @@ class BrutalAppShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = brand;
     final act = action;
-    final head = name == null || name.isEmpty ? null : _Brand(name);
-    final places = [
-      for (final tab in tabs)
-        BrutalDestination(icon: tab.icon, label: tab.label, key: tab.key),
-    ];
-    final destinations = [
+    final head = brand;
+    final places = destinations;
+    final raw = [
       for (final d in places)
-        RawNavigationDestination(label: d.label, icon: d.icon, data: d),
+        RawNavigationDestination(
+          label: d.label,
+          icon: _drawnByThePlace,
+          data: d,
+        ),
     ];
     const destination = BrutalScaffold._destination;
     final navigation = BrutalScaffold._navigation(head, null);
@@ -1637,7 +1699,7 @@ class BrutalAppShell extends StatelessWidget {
         showNavigation: showPlaces,
         dampingRatio: BrutalMotion.dampingRatio,
         stiffness: BrutalMotion.overlayStiffness,
-        destinations: destinations,
+        destinations: raw,
         selectedIndex: selectedIndex,
         onDestinationSelected: onDestinationSelected,
         destinationBuilder: destination,
@@ -1661,7 +1723,7 @@ class BrutalAppShell extends StatelessWidget {
         navigatorKeys: navigatorKeys,
         dampingRatio: BrutalMotion.dampingRatio,
         stiffness: BrutalMotion.overlayStiffness,
-        destinations: destinations,
+        destinations: raw,
         selectedIndex: selectedIndex,
         onDestinationSelected: onDestinationSelected,
         destinationBuilder: destination,
@@ -1684,7 +1746,7 @@ class BrutalAppShell extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IterableProperty<BrutalTab>('tabs', tabs))
+      ..add(IterableProperty<BrutalDestination>('destinations', destinations))
       ..add(IntProperty('selectedIndex', selectedIndex))
       ..add(
         ObjectFlagProperty<ValueChanged<int>>.has(
@@ -1721,7 +1783,7 @@ class BrutalAppShell extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('brand', brand, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('brand', brand, defaultValue: null))
       ..add(FlagProperty('showPlaces', value: showPlaces, ifTrue: 'showPlaces'))
       ..add(
         ObjectFlagProperty<RawNavigationModeForWidth>(
@@ -1759,12 +1821,26 @@ class _ActOver extends StatelessWidget {
   }
 }
 
-/// The app's name at the head of its places: in the title type where it
-/// fits, its first letter in a square where it does not.
-class _Brand extends StatelessWidget {
-  const _Brand(this.name);
+/// The app's name at the head of its places ([BrutalScaffold.brand],
+/// [BrutalAppShell.brand]): in the title type where it fits, its first
+/// letter, centred, where it does not (a rail). A screen reader hears it as
+/// a heading.
+///
+/// ```dart
+/// const BrutalBrand('Admit')
+/// ```
+class BrutalBrand extends StatelessWidget {
+  /// The app's [name].
+  const BrutalBrand(this.name, {super.key});
 
+  /// The app's name.
   final String name;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(StringProperty('name', name));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1813,8 +1889,9 @@ class _ActButton extends StatelessWidget {
     return KeyedSubtree(
       key: action.key,
       child: BrutalFloatingButton(
-        icon: Icon(action.icon),
-        tooltip: action.tooltip ?? 'New',
+        icon: action.icon,
+        tooltip:
+            action.tooltip ?? BrutalLocalizations.of(context).newActionTooltip,
         onPressed: () => action.onPressed(context),
         style: action.accent
             ? null
@@ -1827,33 +1904,12 @@ class _ActButton extends StatelessWidget {
   }
 }
 
-/// One of an app shell's places as an app declares it: its glyph, its
-/// name and the key on its cell.
-///
-/// ```dart
-/// BrutalTab(LucideIcons.house, 'Home', ValueKey('open-home'))
-/// ```
-@immutable
-class BrutalTab {
-  /// A place called [label], shown by [icon].
-  const BrutalTab(this.icon, this.label, [this.key]);
-
-  /// Its glyph.
-  final IconData icon;
-
-  /// Its name.
-  final String label;
-
-  /// The key on its cell.
-  final Key? key;
-}
-
 /// The app's one act beside its places (add, write, capture): the signal
 /// square over a root page's bottom end when [accent], a white one when
 /// not.
 ///
 /// ```dart
-/// BrutalShellAction(icon: LucideIcons.plus, tooltip: 'New event', onPressed: (context) => openNewEvent(context))
+/// BrutalShellAction(icon: const Icon(LucideIcons.plus), tooltip: 'New event', onPressed: (context) => openNewEvent(context))
 /// ```
 @immutable
 class BrutalShellAction {
@@ -1866,14 +1922,15 @@ class BrutalShellAction {
     this.key,
   });
 
-  /// Its glyph.
-  final IconData icon;
+  /// Its glyph, usually an `Icon`.
+  final Widget icon;
 
   /// Called with a context under the app's navigator when it is pressed.
   final void Function(BuildContext context) onPressed;
 
-  /// What it does, shown in its tooltip and said by a screen reader; null:
-  /// "New".
+  /// What it does ("New book"), shown in its tooltip and said by a screen
+  /// reader, its only name; null says [BrutalLocalizations.newActionTooltip]
+  /// ("New").
   final String? tooltip;
 
   /// Whether it is the app's standing invitation, the signal square; else

@@ -176,10 +176,13 @@ void main() {
         Builder(
           builder: (context) => BrutalButton(
             'Seats',
-            onPressed: () => showBrutalBottomSheet<void>(
+            onPressed: () => showBrutalSheet<void>(
               context: context,
-              title: 'Pick seats',
-              builder: (_) => const Text('Row F'),
+              builder: (context) => BrutalSheet(
+                title: 'Pick seats',
+                onClose: () => Navigator.of(context).maybePop(),
+                child: const Text('Row F'),
+              ),
             ),
           ),
         ),
@@ -280,7 +283,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.text('Choose a date'));
+      await tester.tap(find.text('Select date'));
       await tester.pumpAndSettle();
       expect(find.text('20'), findsOneWidget);
       await _back(tester);

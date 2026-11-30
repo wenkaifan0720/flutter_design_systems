@@ -13,8 +13,8 @@ import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/focus_ink.dart';
-import 'internal/ruled_cells.dart';
+import 'shared/focus_ink.dart';
+import 'shared/ruled_cells.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -183,7 +183,7 @@ class BrutalCheckbox extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     box,
-                    const SizedBox(width: 4),
+                    const SizedBox(width: BrutalSpacing.tight),
                     SizedBox.square(
                       dimension: 4,
                       child: ColoredBox(color: c.danger),
@@ -1227,30 +1227,42 @@ class BrutalStepper extends StatelessWidget {
             fieldBuilder: (context, field) {
               words = field.controller.text;
               final focused = field.states.contains(WidgetState.focused);
-              return SizedBox(
-                width: numberWidth,
-                child: CustomPaint(
-                  foregroundPainter: focused
-                      ? BrutalInsetFocusPainter(c.ink)
-                      : null,
-                  child: Center(
-                    child: RawCapCenter(
-                      capHeightFactor: theme.capHeightFactor,
-                      child: Material(
-                        type: MaterialType.transparency,
-                        child: TextField(
-                          controller: field.controller,
-                          focusNode: field.focusNode,
-                          keyboardType: field.keyboardType,
-                          inputFormatters: field.inputFormatters,
-                          onEditingComplete: field.onEditingComplete,
-                          readOnly: off,
-                          enableInteractiveSelection: !off,
-                          decoration: null,
-                          textAlign: TextAlign.center,
-                          cursorColor: c.ink,
-                          cursorWidth: 2,
-                          style: numberStyle,
+              // The cell's ground: a press anywhere in it (over or under the
+              // number) is the number's, as a text field's is.
+              return MouseRegion(
+                cursor: off
+                    ? SystemMouseCursors.basic
+                    : SystemMouseCursors.text,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  excludeFromSemantics: true,
+                  onTap: off ? null : field.focusNode.requestFocus,
+                  child: SizedBox(
+                    width: numberWidth,
+                    child: CustomPaint(
+                      foregroundPainter: focused
+                          ? BrutalInsetFocusPainter(c.ink)
+                          : null,
+                      child: Center(
+                        child: RawCapCenter(
+                          capHeightFactor: theme.capHeightFactor,
+                          child: Material(
+                            type: MaterialType.transparency,
+                            child: TextField(
+                              controller: field.controller,
+                              focusNode: field.focusNode,
+                              keyboardType: field.keyboardType,
+                              inputFormatters: field.inputFormatters,
+                              onEditingComplete: field.onEditingComplete,
+                              readOnly: off,
+                              enableInteractiveSelection: !off,
+                              decoration: null,
+                              textAlign: TextAlign.center,
+                              cursorColor: c.ink,
+                              cursorWidth: 2,
+                              style: numberStyle,
+                            ),
+                          ),
                         ),
                       ),
                     ),

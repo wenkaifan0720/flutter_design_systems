@@ -6,6 +6,8 @@ import 'dart:math' as math;
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'palettes.dart';
+
 // CIE Lab (D65) and CIEDE2000, so a pair is told apart as a reader tells it: by the difference, and by the hue.
 List<double> _lab(Color c) {
   double lin(double v) =>
@@ -87,10 +89,10 @@ String _say(Color p, Color q) =>
     'ΔE ${_deltaE(p, q).toStringAsFixed(1)}, hues ${_hueGap(p, q).toStringAsFixed(0)}° apart';
 
 void main() {
-  for (final id in BrutalThemeData.presets) {
+  for (final id in [for (final p in brutalPalettes) p.id]) {
     for (final b in Brightness.values) {
       test('$id ${b.name}: the danger stays apart from the signal', () {
-        final c = BrutalThemeData.preset(id, b).colors;
+        final c = brutalPalette(id).theme(b).colors;
         expect(
           _apart(c.signal, c.danger),
           isTrue,

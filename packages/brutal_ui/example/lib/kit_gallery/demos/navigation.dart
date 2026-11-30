@@ -4,10 +4,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../kit.dart';
 
 const _places = [
-  BrutalDestination(icon: LucideIcons.house, label: 'Home'),
-  BrutalDestination(icon: LucideIcons.calendarDays, label: 'Events'),
-  BrutalDestination(icon: LucideIcons.ticket, label: 'Tickets'),
-  BrutalDestination(icon: LucideIcons.settings, label: 'Settings'),
+  BrutalDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+  BrutalDestination(icon: Icon(LucideIcons.calendarDays), label: 'Events'),
+  BrutalDestination(icon: Icon(LucideIcons.ticket), label: 'Tickets'),
+  BrutalDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
 ];
 
 /// The chrome: the top bar with its cells, tabs, the three ways between an
@@ -150,27 +150,27 @@ const _commands = [
   BrutalCommand(
     label: 'Find an event',
     group: 'Go to',
-    icon: LucideIcons.search,
+    icon: Icon(LucideIcons.search),
     shortcut: '/',
     onPressed: _noop,
   ),
   BrutalCommand(
     label: 'Your tickets',
     group: 'Go to',
-    icon: LucideIcons.ticket,
+    icon: Icon(LucideIcons.ticket),
     onPressed: _noop,
   ),
   BrutalCommand(
     label: 'Settings',
     group: 'Go to',
-    icon: LucideIcons.settings,
+    icon: Icon(LucideIcons.settings),
     shortcut: 'Ctrl ,',
     onPressed: _noop,
   ),
   BrutalCommand(
     label: 'Add to calendar',
     group: 'Do',
-    icon: LucideIcons.calendarPlus,
+    icon: Icon(LucideIcons.calendarPlus),
     keywords: ['ics', 'remind'],
     onPressed: _noop,
   ),
@@ -277,7 +277,7 @@ class _WayfindingState extends State<_Wayfinding> {
                 ),
                 BrutalMenuItem(
                   label: 'Export',
-                  icon: LucideIcons.download,
+                  icon: const Icon(LucideIcons.download),
                   onPressed: () {},
                 ),
               ]),
@@ -489,4 +489,46 @@ Widget kitSpecimenMenuBar() => Builder(
 Widget kitSpecimenCommandPalette() => const SizedBox(
   height: 360,
   child: BrutalCommandPalette(commands: _commands),
+);
+
+// The app frame page's places (its specimen stands here, with the shell's
+// file).
+const _shellPlaces = [
+  BrutalDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+  BrutalDestination(icon: Icon(LucideIcons.calendar), label: 'Events'),
+  BrutalDestination(icon: Icon(LucideIcons.ticket), label: 'Tickets'),
+  BrutalDestination(icon: Icon(LucideIcons.user), label: 'You'),
+];
+
+Widget kitSpecimenAppShell() => kitState<int>(
+  0,
+  (context, index, change) => BrutalAppShell(
+    destinations: _shellPlaces,
+    selectedIndex: index,
+    onDestinationSelected: change,
+    brand: const BrutalBrand('Admit'),
+    action: BrutalShellAction(
+      icon: const Icon(LucideIcons.plus),
+      tooltip: 'New event',
+      onPressed: (context) => kitFeedback(context, 'A new event opens here.'),
+    ),
+    child: BrutalScreen(
+      body: Builder(
+        builder: (context) {
+          final t = context.brutalTheme.textTheme;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(_shellPlaces[index].label, style: t.headline),
+              const SizedBox(height: BrutalSpacing.regular),
+              Text(
+                'Three nights this week, two of them sold out.',
+                style: t.body,
+              ),
+            ],
+          );
+        },
+      ),
+    ),
+  ),
 );

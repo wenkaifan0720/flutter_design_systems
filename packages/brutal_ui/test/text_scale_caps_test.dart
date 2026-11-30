@@ -150,13 +150,13 @@ void main() {
             semanticLabel: 'Zoom',
             items: [
               BrutalButtonGroupItem(
-                icon: LucideIcons.minus,
+                icon: const Icon(LucideIcons.minus),
                 tooltip: 'Zoom out',
                 onPressed: () {},
               ),
               BrutalButtonGroupItem(label: '100%', onPressed: () {}),
               BrutalButtonGroupItem(
-                icon: LucideIcons.plus,
+                icon: const Icon(LucideIcons.plus),
                 tooltip: 'Zoom in',
                 onPressed: () {},
               ),

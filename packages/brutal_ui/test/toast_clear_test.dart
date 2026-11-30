@@ -21,8 +21,8 @@ Future<GlobalKey> _pump(WidgetTester tester) async {
       ),
       home: BrutalScaffold(
         destinations: const [
-          BrutalDestination(icon: LucideIcons.house, label: 'Home'),
-          BrutalDestination(icon: LucideIcons.ticket, label: 'Tickets'),
+          BrutalDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+          BrutalDestination(icon: Icon(LucideIcons.ticket), label: 'Tickets'),
         ],
         selectedIndex: 0,
         onDestinationSelected: (_) {},
@@ -61,7 +61,7 @@ Rect _bar() {
 void main() {
   testWidgets('a toast stands above the tab bar on a phone', (tester) async {
     final page = await _pump(tester);
-    showBrutalToast(page.currentContext!, 'Ticket cancelled', duration: null);
+    showBrutalToast(page.currentContext!, 'Ticket cancelled', persist: true);
     await tester.pumpAndSettle();
     final bar = _bar();
     final toast = tester.getRect(find.text('Ticket cancelled'));
@@ -82,7 +82,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    showBrutalToast(cover.currentContext!, 'Ticket cancelled', duration: null);
+    showBrutalToast(cover.currentContext!, 'Ticket cancelled', persist: true);
     await tester.pumpAndSettle();
     final toast = tester.getRect(find.text('Ticket cancelled'));
     // The covered bar keeps nothing clear: the toast is lower than its top.

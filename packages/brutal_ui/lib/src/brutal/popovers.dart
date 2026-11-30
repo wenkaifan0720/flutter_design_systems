@@ -12,6 +12,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'button.dart';
 import 'lists.dart';
 import 'overlays.dart';
+import 'shared/glyph_slot.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -540,7 +541,7 @@ class BrutalSheetAction<T> {
   final T value;
 
   /// An icon before the label.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether it destroys: drawn in the danger colour.
   final bool isDestructiveAction;
@@ -548,14 +549,15 @@ class BrutalSheetAction<T> {
 
 /// Asks for one of [actions] from a sheet at the foot of the screen (a
 /// framed box from 600 wide): [message] over the choices, stacked on rules
-/// in one box, and a cancel button under them. Answers the chosen action's
-/// value, or null when cancelled.
+/// in one box, and a cancel button under them ([cancelLabel]; null says the
+/// reader's word, [RawWidgetsLocalizations.cancelButtonLabel]). Answers the
+/// chosen action's value, or null when cancelled.
 ///
 /// Its rows read [style]'s `fill` (the box), `edge` (its rules),
 /// `foreground` (in each row's states), `padding`, `minimumSize` (a row's
 /// height), `textStyle` and `iconSize`, then
 /// [BrutalThemeData.actionSheetStyle]'s; the sheet round them is a
-/// [showBrutalBottomSheet]'s.
+/// [BrutalSheet] with the [title] and a close cell.
 ///
 /// ```dart
 /// final pick = await showBrutalActionSheet<String>(context: context, title: 'This ticket', actions: [BrutalSheetAction(label: 'Transfer', value: 'transfer')]);
@@ -565,103 +567,118 @@ Future<T?> showBrutalActionSheet<T>({
   required String title,
   required List<BrutalSheetAction<T>> actions,
   String? message,
-  String cancelLabel = 'Cancel',
+  String? cancelLabel,
   BrutalStyle? style,
-}) => showBrutalBottomSheet<T>(
+}) => showBrutalSheet<T>(
   context: context,
-  title: title,
-  builder: (context) {
-    final theme = BrutalTheme.of(context);
-    final c = theme.colors;
-    final layers = [style, theme.actionSheetStyle];
-    final box = RawStyleOf(layers, const {});
-    final edge = box.side?.color ?? box.edge ?? c.ink;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (message != null) ...[
-          Text(message, style: theme.textTheme.secondary),
-          const SizedBox(height: BrutalSpacing.regular),
-        ],
-        BrutalSurface(
-          face: BrutalFace(
-            fill: box.fill ?? c.surface,
-            border: edge,
-            foreground: c.ink,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final (i, a) in actions.indexed) ...[
-                if (i > 0) BrutalRule(color: edge),
-                RawButton(
-                  onPressed: () => Navigator.of(context).pop(a.value),
-                  semanticLabel: a.label,
-                  builder: (context, states, _) {
-                    final layered = RawStyleOf(layers, states);
-                    final lit = states.contains(WidgetState.pressed);
-                    final tone = a.isDestructiveAction ? c.danger : c.ink;
-                    final ink =
-                        layered.foreground ?? (lit ? c.onColor(tone) : tone);
-                    return AnimatedBrutalSurface(
-                      stiffness: BrutalMotion.colorStiffness,
-                      face: BrutalFace(
-                        fill: lit ? tone : tone.withValues(alpha: 0),
-                        border: tone.withValues(alpha: 0),
-                        foreground: ink,
-                        borderWidth: 0,
-                      ),
-                      child: CustomPaint(
-                        foregroundPainter: states.contains(WidgetState.focused)
-                            ? BrutalInsetFocusPainter(ink)
-                            : null,
-                        child: SizedBox(
-                          height:
-                              layered.minimumSize?.height ??
-                              theme.controlHeight + 8,
-                          child: Padding(
-                            padding:
-                                layered.padding(Directionality.of(context)) ??
-                                const EdgeInsets.symmetric(
-                                  horizontal: BrutalSpacing.regular,
-                                ),
-                            child: Row(
-                              children: [
-                                if (a.icon != null) ...[
-                                  Icon(
-                                    a.icon,
-                                    size: layered.iconSize ?? 20,
-                                    color: ink,
-                                  ),
-                                  const SizedBox(width: BrutalSpacing.medium),
-                                ],
-                                Expanded(
-                                  child: Text(
-                                    a.label,
-                                    style: layered.text(
-                                      theme.textTheme.label.copyWith(
+  builder: (context) => BrutalSheet(
+    title: title,
+    onClose: () => Navigator.of(context).maybePop(),
+    child: Builder(
+      builder: (context) {
+        final theme = BrutalTheme.of(context);
+        final c = theme.colors;
+        final layers = [style, theme.actionSheetStyle];
+        final box = RawStyleOf(layers, const {});
+        final edge = box.side?.color ?? box.edge ?? c.ink;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (message != null) ...[
+              Text(message, style: theme.textTheme.secondary),
+              const SizedBox(height: BrutalSpacing.regular),
+            ],
+            BrutalSurface(
+              face: BrutalFace(
+                fill: box.fill ?? c.surface,
+                border: edge,
+                foreground: c.ink,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final (i, a) in actions.indexed) ...[
+                    if (i > 0) BrutalRule(color: edge),
+                    RawButton(
+                      onPressed: () => Navigator.of(context).pop(a.value),
+                      semanticLabel: a.label,
+                      builder: (context, states, _) {
+                        final layered = RawStyleOf(layers, states);
+                        final lit = states.contains(WidgetState.pressed);
+                        final tone = a.isDestructiveAction ? c.danger : c.ink;
+                        final ink =
+                            layered.foreground ??
+                            (lit ? c.onColor(tone) : tone);
+                        return AnimatedBrutalSurface(
+                          stiffness: BrutalMotion.colorStiffness,
+                          face: BrutalFace(
+                            fill: lit ? tone : tone.withValues(alpha: 0),
+                            border: tone.withValues(alpha: 0),
+                            foreground: ink,
+                            borderWidth: 0,
+                          ),
+                          child: CustomPaint(
+                            foregroundPainter:
+                                states.contains(WidgetState.focused)
+                                ? BrutalInsetFocusPainter(ink)
+                                : null,
+                            child: SizedBox(
+                              height:
+                                  layered.minimumSize?.height ??
+                                  theme.controlHeight + 8,
+                              child: Padding(
+                                padding:
+                                    layered.padding(
+                                      Directionality.of(context),
+                                    ) ??
+                                    const EdgeInsets.symmetric(
+                                      horizontal: BrutalSpacing.regular,
+                                    ),
+                                child: Row(
+                                  children: [
+                                    if (a.icon != null) ...[
+                                      BrutalGlyphSlot(
+                                        a.icon!,
+                                        size: layered.iconSize ?? 20,
                                         color: ink,
                                       ),
+                                      const SizedBox(
+                                        width: BrutalSpacing.medium,
+                                      ),
+                                    ],
+                                    Expanded(
+                                      child: Text(
+                                        a.label,
+                                        style: layered.text(
+                                          theme.textTheme.label.copyWith(
+                                            color: ink,
+                                          ),
+                                        ),
+                                      ),
                                     ),
-                                  ),
+                                  ],
                                 ),
-                              ],
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(height: BrutalSpacing.regular),
-        BrutalButton(cancelLabel, onPressed: () => Navigator.of(context).pop()),
-      ],
-    );
-  },
+                        );
+                      },
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: BrutalSpacing.regular),
+            BrutalButton(
+              cancelLabel ??
+                  RawWidgetsLocalizations.of(context).cancelButtonLabel,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ],
+        );
+      },
+    ),
+  ),
 );

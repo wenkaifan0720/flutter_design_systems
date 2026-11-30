@@ -38,7 +38,7 @@ void main() {
         final handle = showBrutalToast(
           page.currentContext!,
           'Changes saved',
-          duration: null,
+          persist: true,
         );
         await tester.pumpAndSettle();
         final toast = tester.getRect(

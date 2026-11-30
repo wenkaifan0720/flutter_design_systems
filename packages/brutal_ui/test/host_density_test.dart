@@ -6,6 +6,8 @@ import 'package:brutal_ui/brutal_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'palettes.dart';
+
 Future<BrutalThemeData> _hosted(
   WidgetTester tester,
   BrutalHost Function(Widget child) host,
@@ -32,7 +34,7 @@ void main() {
       final theme = await _hosted(
         tester,
         (child) => BrutalHost(
-          palette: BrutalThemeData.palettes[2],
+          palette: zine.named,
           brightness: b,
           density: BrutalDensity.compact,
           child: child,
@@ -40,10 +42,7 @@ void main() {
       );
       expect(theme.density, BrutalDensity.compact);
       expect(theme.controlHeight, 40);
-      expect(
-        theme.colors,
-        BrutalThemeData.preset(BrutalThemeData.presets[2], b).colors,
-      );
+      expect(theme.colors, BrutalThemeData.fromPalette(zine.named, b).colors);
     });
 
     testWidgets("an app's own themes at a density (${b.name})", (tester) async {

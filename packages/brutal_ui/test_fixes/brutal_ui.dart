@@ -4,8 +4,6 @@ import 'package:brutal_ui/brutal_host.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 
 void calls(BuildContext context) {
-  final v1 = BrutalInput(hint: 'Text');
-  print(v1.hint);
   final v2 = BrutalSearchField(label: 'Text', hint: 'Text');
   print(v2.label);
   print(v2.hint);
@@ -211,7 +209,6 @@ void calls(BuildContext context) {
   print(v32.max);
   BrutalTextTheme.of(const BrutalColors.light());
   print([
-    v1,
     v2,
     v3,
     v4,

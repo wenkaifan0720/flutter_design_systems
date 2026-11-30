@@ -10,12 +10,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/drop_mark.dart';
-import 'internal/field_frame.dart';
-import 'internal/focus_ink.dart';
-import 'internal/keep_in_view.dart';
-import 'internal/keyed_row.dart';
-import 'internal/type_ahead.dart';
+import 'shared/drop_mark.dart';
+import 'shared/field_frame.dart';
+import 'shared/focus_ink.dart';
+import 'shared/keep_in_view.dart';
+import 'shared/keyed_row.dart';
+import 'shared/type_ahead.dart';
 import 'surface.dart';
 import 'text_field.dart';
 import 'theme.dart';

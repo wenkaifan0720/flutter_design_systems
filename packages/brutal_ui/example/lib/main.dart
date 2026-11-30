@@ -1,16 +1,53 @@
-// Shelf: a reading list in Brutal, one file to copy as the start of an app. BrutalHost stands above the navigator
-// (light, dark or the platform's, in one of the six palettes); BrutalAppShell holds three places; the list pushes a
-// book's page, which asks before it removes it; the form checks its fields and takes a date; settings choose the
-// appearance and the palette. Run the gallery of every part with `flutter run -t lib/gallery.dart`.
+// Shelf: a reading list in Brutal, one file to copy as the start of an app. BrutalApp holds Brutal over the whole app
+// (light, dark or the platform's, in Brutal's palette or one of Shelf's own); BrutalAppShell holds three places; the
+// list pushes a book's page, which asks before it removes it; the form checks its fields and takes a date; settings
+// choose the appearance and the palette. Run the gallery of every part with `flutter run -t lib/gallery.dart`.
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Space Grotesk and Lucide before the first frame, so no word shows in a fallback face and no glyph as an empty box.
   await brutalLoadFonts();
   runApp(const ShelfApp());
+}
+
+/// The palettes a reader picks from: Brutal's own, then two of Shelf's, each a signal of its own on Brutal's page
+/// (BrutalThemeData.fromPalette builds Brutal round the first swatch, the lead block taking its hue).
+const shelfPalettes = [
+  BrutalThemeData.defaultPalette,
+  RawNamedPalette(
+    id: 'cobalt',
+    label: 'Cobalt',
+    swatches: [Color(0xFF4F7BFF), Color(0xFFFFFFFF)],
+    darkSwatches: [Color(0xFF6B8FFF), Color(0xFF121212)],
+  ),
+  RawNamedPalette(
+    id: 'pink',
+    label: 'Pink',
+    swatches: [Color(0xFFFF48B0), Color(0xFFFFFFFF)],
+    darkSwatches: [Color(0xFFFF5CB9), Color(0xFF121212)],
+  ),
+];
+
+/// How the app is lit: as the device is, by day or by night.
+enum Appearance {
+  /// As the device is.
+  system('System', null),
+
+  /// By day.
+  light('Light', Brightness.light),
+
+  /// By night.
+  dark('Dark', Brightness.dark);
+
+  const Appearance(this.label, this.brightness);
+
+  /// Its name in settings.
+  final String label;
+
+  /// The brightness BrutalApp takes; null follows the device.
+  final Brightness? brightness;
 }
 
 /// Where a book stands: waiting, being read, or read to the end.
@@ -72,8 +109,8 @@ class ShelfApp extends StatefulWidget {
 }
 
 class _ShelfAppState extends State<ShelfApp> {
-  ThemeMode mode = ThemeMode.system;
-  RawNamedPalette palette = BrutalThemeData.palettes.first;
+  Appearance appearance = Appearance.system;
+  RawNamedPalette palette = shelfPalettes.first;
   int place = 0;
   final books = <Book>[
     Book(
@@ -133,33 +170,22 @@ class _ShelfAppState extends State<ShelfApp> {
   Book? selected;
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => BrutalApp(
     title: 'Shelf',
     debugShowCheckedModeBanner: false,
+    // Brutal over the whole app: the theme by day and by night in the palette chosen, the page's ground, the toasts,
+    // Brutal's page change and its scroll bar.
+    palette: palette,
+    brightness: appearance.brightness,
     // ui_core's 30 languages: a device in one of them hears the parts' shared words (Cancel, Close, Today) in it, and
-    // in Arabic or Hebrew the app reads right to left. material_ui gives Material's own words, so the app needs no
-    // flutter_localizations.
+    // in Arabic or Hebrew the app reads right to left.
     supportedLocales: RawWidgetsLocalizations.supportedLocales,
-    localizationsDelegates: const [
-      RawWidgetsLocalizations.delegate,
-      ...GlobalMaterialLocalizations.delegates,
-    ],
-    // One mount for the whole app: the theme by day and by night, the palette, the page's ground and the toasts.
-    builder: (context, child) => BrutalHost(
-      palette: palette,
-      brightness: switch (mode) {
-        ThemeMode.light => Brightness.light,
-        ThemeMode.dark => Brightness.dark,
-        ThemeMode.system => null,
-      },
-      child: child!,
-    ),
     home: BrutalAppShell.branches(
-      brand: 'Shelf',
-      tabs: const [
-        BrutalTab(LucideIcons.bookOpen, 'Books'),
-        BrutalTab(LucideIcons.plus, 'Add a book'),
-        BrutalTab(LucideIcons.settings, 'Settings'),
+      brand: const BrutalBrand('Shelf'),
+      destinations: const [
+        BrutalDestination(icon: Icon(LucideIcons.bookOpen), label: 'Books'),
+        BrutalDestination(icon: Icon(LucideIcons.plus), label: 'Add a book'),
+        BrutalDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
       ],
       selectedIndex: place,
       onDestinationSelected: (index) => setState(() => place = index),
@@ -177,9 +203,9 @@ class _ShelfAppState extends State<ShelfApp> {
         (context) =>
             AddBookPage(onAdd: (book) => setState(() => books.add(book))),
         (context) => SettingsPage(
-          mode: mode,
+          appearance: appearance,
           palette: palette,
-          onMode: (next) => setState(() => mode = next),
+          onAppearance: (next) => setState(() => appearance = next),
           onPalette: (next) => setState(() => palette = next),
         ),
       ],
@@ -266,7 +292,7 @@ class BooksPage extends StatelessWidget {
               onTap: open != null
                   ? () => onSelect(book)
                   : () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
+                      BrutalPageRoute<void>(
                         builder: (context) =>
                             BookPage(book: book, onRemove: onRemove),
                       ),
@@ -604,25 +630,25 @@ class _AddBookPageState extends State<AddBookPage> {
   );
 }
 
-/// Settings: the appearance (the platform's, light or dark) and the palette, one of Brutal's six.
+/// Settings: the appearance (the platform's, light or dark) and the palette, Brutal's own or one of Shelf's.
 class SettingsPage extends StatelessWidget {
   /// The settings as they stand, and what changes them.
   const SettingsPage({
     super.key,
-    required this.mode,
+    required this.appearance,
     required this.palette,
-    required this.onMode,
+    required this.onAppearance,
     required this.onPalette,
   });
 
   /// The appearance chosen.
-  final ThemeMode mode;
+  final Appearance appearance;
 
   /// The palette chosen.
   final RawNamedPalette palette;
 
   /// Chooses an appearance.
-  final ValueChanged<ThemeMode> onMode;
+  final ValueChanged<Appearance> onAppearance;
 
   /// Chooses a palette.
   final ValueChanged<RawNamedPalette> onPalette;
@@ -640,16 +666,15 @@ class SettingsPage extends StatelessWidget {
             children: [
               const BrutalFieldLabel('Appearance'),
               // It spans the column, as the select under it does.
-              BrutalSegmentedButton<ThemeMode>(
+              BrutalSegmentedButton<Appearance>(
                 semanticLabel: 'Appearance',
                 expand: true,
-                segments: const [
-                  BrutalSegment(value: ThemeMode.system, label: 'System'),
-                  BrutalSegment(value: ThemeMode.light, label: 'Light'),
-                  BrutalSegment(value: ThemeMode.dark, label: 'Dark'),
+                segments: [
+                  for (final option in Appearance.values)
+                    BrutalSegment(value: option, label: option.label),
                 ],
-                value: mode,
-                onChanged: onMode,
+                value: appearance,
+                onChanged: onAppearance,
               ),
             ],
           ),
@@ -657,16 +682,12 @@ class SettingsPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const BrutalFieldLabel('Palette'),
-              // A row a palette: its colours, by day or by night, beside its name; the chosen one inked.
+              // A row a palette: its swatch, by day or by night, beside its name; the chosen one inked.
               BrutalListGroup(
                 children: [
-                  for (final option in BrutalThemeData.palettes)
+                  for (final option in shelfPalettes)
                     BrutalListTile(
-                      leading: Swatches(
-                        option.swatchesFor(
-                          BrutalTheme.of(context).colors.brightness,
-                        ),
-                      ),
+                      leading: BrutalPaletteSwatch(option),
                       title: option.label,
                       selected: option.id == palette.id,
                       showChevron: false,
@@ -696,37 +717,6 @@ class StatusTag extends StatelessWidget {
       : book.status == Status.reading
       ? const BrutalTag('Reading', tone: BrutalTagTone.signal)
       : const BrutalTag('To read');
-}
-
-/// A palette's colours side by side in one square, ruled in the row's ink (paper on the chosen, inked row).
-class Swatches extends StatelessWidget {
-  /// A square of [colors].
-  const Swatches(this.colors, {super.key});
-
-  /// The palette's swatches, the most telling first.
-  final List<Color> colors;
-
-  @override
-  Widget build(BuildContext context) {
-    final glyph = IconTheme.of(context);
-    // A glyph's square: the row's leading slot centres what it holds.
-    return SizedBox.square(
-      dimension: glyph.size ?? 24,
-      child: DecoratedBox(
-        position: DecorationPosition.foreground,
-        decoration: BoxDecoration(
-          border: Border.all(color: glyph.color!, width: 2),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final color in colors)
-              Expanded(child: ColoredBox(color: color)),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 /// A page's column: on a desk a list, a book's page or a form reads in one column at the page's start, at most 720 wide

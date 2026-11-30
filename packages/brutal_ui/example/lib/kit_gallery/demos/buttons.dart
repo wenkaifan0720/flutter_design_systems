@@ -130,12 +130,12 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
               actions: [
                 BrutalMenuItem(
                   label: 'As a calendar file',
-                  icon: LucideIcons.calendar,
+                  icon: const Icon(LucideIcons.calendar),
                   onPressed: () {},
                 ),
                 BrutalMenuItem(
                   label: 'As a PDF',
-                  icon: LucideIcons.fileText,
+                  icon: const Icon(LucideIcons.fileText),
                   onPressed: () {},
                 ),
                 const BrutalMenuItem(label: 'To wallet', onPressed: null),
@@ -161,17 +161,17 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
           items: [
             BrutalButtonGroupItem(
               label: 'Print',
-              icon: LucideIcons.printer,
+              icon: const Icon(LucideIcons.printer),
               onPressed: () {},
             ),
             BrutalButtonGroupItem(
               label: 'Share',
-              icon: LucideIcons.share2,
+              icon: const Icon(LucideIcons.share2),
               onPressed: () {},
             ),
             const BrutalButtonGroupItem(
               label: 'Transfer',
-              icon: LucideIcons.arrowLeftRight,
+              icon: Icon(LucideIcons.arrowLeftRight),
               onPressed: null,
             ),
           ],
@@ -180,13 +180,13 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
           semanticLabel: 'Zoom',
           items: [
             BrutalButtonGroupItem(
-              icon: LucideIcons.minus,
+              icon: const Icon(LucideIcons.minus),
               tooltip: 'Zoom out',
               onPressed: () {},
             ),
             BrutalButtonGroupItem(label: '100%', onPressed: () {}),
             BrutalButtonGroupItem(
-              icon: LucideIcons.plus,
+              icon: const Icon(LucideIcons.plus),
               tooltip: 'Zoom in',
               onPressed: () {},
             ),
@@ -257,7 +257,7 @@ class _TogglesState extends State<_Toggles> {
         selected: _style,
         onSelectionChanged: (next) => setState(() => _style = next),
         labelOf: (s) => s,
-        iconOf: (s) => _glyphs[s]!,
+        iconOf: (s) => Icon(_glyphs[s]!),
       ),
       const SizedBox(height: BrutalSpacing.regular),
       BrutalToggleGroup<String>(
@@ -334,12 +334,12 @@ Widget kitSpecimenSplitButton() => Builder(
       actions: [
         BrutalMenuItem(
           label: 'Copy link',
-          icon: LucideIcons.link,
+          icon: const Icon(LucideIcons.link),
           onPressed: () => kitFeedback(context, 'Link copied.'),
         ),
         BrutalMenuItem(
           label: 'Send by email',
-          icon: LucideIcons.mail,
+          icon: const Icon(LucideIcons.mail),
           onPressed: () => kitFeedback(context, 'Email written.'),
         ),
       ],

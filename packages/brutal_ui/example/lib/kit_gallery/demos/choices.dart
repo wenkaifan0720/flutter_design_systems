@@ -299,7 +299,7 @@ class _MoreState extends State<_More> {
                 ),
               const BrutalChip(
                 label: 'Free',
-                icon: LucideIcons.tag,
+                icon: Icon(LucideIcons.tag),
                 selected: false,
                 onSelected: null,
               ),
@@ -327,6 +327,7 @@ class _MoreState extends State<_More> {
         children: [
           BrutalFileDrop(
             labelText: 'Proof of student status',
+            buttonLabel: 'Choose a file',
             hintText: 'A photo or a PDF, up to 10 MB',
             files: _files,
             onChoose: () {},
@@ -475,6 +476,7 @@ Widget kitSpecimenRating() => kitState(
 Widget kitSpecimenFileDrop() => Builder(
   builder: (context) => BrutalFileDrop(
     labelText: 'Poster',
+    buttonLabel: 'Choose a file',
     onChoose: () => kitFeedback(context, 'Your files open here.'),
     files: const [BrutalFile(name: 'poster.png', bytes: 482000)],
   ),

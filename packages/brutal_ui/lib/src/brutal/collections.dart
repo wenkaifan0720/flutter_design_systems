@@ -10,9 +10,10 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'feedback.dart';
-import 'internal/row_inset.dart';
 import 'lists.dart';
 import 'localizations.dart';
+import 'shared/glyph_slot.dart';
+import 'shared/row_inset.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'wayfinding.dart';
@@ -77,7 +78,7 @@ class BrutalDataTable<R> extends StatelessWidget {
     required this.cell,
     this.selectable = true,
     this.onActivate,
-    this.emptyText = 'Nothing to show',
+    this.emptyText,
     this.style,
   });
 
@@ -93,8 +94,9 @@ class BrutalDataTable<R> extends StatelessWidget {
   /// A row's Enter, or its press when the table does not select.
   final ValueChanged<R>? onActivate;
 
-  /// What it says when no row matches.
-  final String emptyText;
+  /// What it says when no row matches; null says the reader's word
+  /// ([RawWidgetsLocalizations.noResultsLabel], "No results").
+  final String? emptyText;
 
   /// Its style, over [BrutalThemeData.dataTableStyle].
   final BrutalStyle? style;
@@ -204,7 +206,8 @@ class BrutalDataTable<R> extends StatelessWidget {
                     onPressed: controller.pageRows.isEmpty
                         ? null
                         : controller.togglePage,
-                    semanticLabel: 'Select the page',
+                    semanticLabel: BrutalLocalizations.of(context)
+                        .selectPageLabel,
                     checked: page == RawDataTableSelection.all,
                     builder: (context, states, _) => CustomPaint(
                       foregroundPainter: states.contains(WidgetState.focused)
@@ -230,18 +233,30 @@ class BrutalDataTable<R> extends StatelessWidget {
           ),
         );
       },
+      // A cell's words take its row's ink (DefaultTextStyle), which follows
+      // the row's fill: the lead block's black on a chosen row, the paper on
+      // a pressed one; an ink the style gives wins.
       cellBuilder: (context, row, column) => Padding(
         padding: pad,
-        child: Text(
-          cell(row, column.id),
-          textAlign: column.numeric ? TextAlign.end : TextAlign.start,
-          style: column.numeric
-              ? frame
-                    .text(t.body)
-                    .copyWith(
+        child: Builder(
+          builder: (context) {
+            final words = frame
+                .text(t.body)
+                .copyWith(
+                  color:
+                      frame.textStyle?.color ??
+                      DefaultTextStyle.of(context).style.color,
+                );
+            return Text(
+              cell(row, column.id),
+              textAlign: column.numeric ? TextAlign.end : TextAlign.start,
+              style: column.numeric
+                  ? words.copyWith(
                       fontFeatures: const [FontFeature.tabularFigures()],
                     )
-              : frame.text(t.body),
+                  : words,
+            );
+          },
         ),
       ),
       rowBuilder: (context, row, cells) {
@@ -317,7 +332,11 @@ class BrutalDataTable<R> extends StatelessWidget {
                   BrutalRule(color: rule),
                   Padding(
                     padding: const EdgeInsets.all(BrutalSpacing.regular),
-                    child: Text(emptyText, style: t.secondary),
+                    child: Text(
+                      emptyText ??
+                          RawWidgetsLocalizations.of(context).noResultsLabel,
+                      style: t.secondary,
+                    ),
                   ),
                 ],
               ],
@@ -474,7 +493,7 @@ class BrutalSplitView extends StatelessWidget {
     this.minFirst = 120,
     this.minSecond = 120,
     this.onChanged,
-    this.semanticLabel = 'Resize the panes',
+    this.semanticLabel,
     this.style,
   });
 
@@ -499,8 +518,9 @@ class BrutalSplitView extends StatelessWidget {
   /// Called with the first pane's share as it moves.
   final ValueChanged<double>? onChanged;
 
-  /// What a screen reader calls the divider.
-  final String semanticLabel;
+  /// What a screen reader calls the divider; null says the reader's word
+  /// ([RawWidgetsLocalizations.splitViewHandleLabel], "Resize").
+  final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.splitViewStyle].
   final BrutalStyle? style;
@@ -564,7 +584,7 @@ class BrutalSplitView extends StatelessWidget {
       ..add(
         ObjectFlagProperty<ValueChanged<double>>.has('onChanged', onChanged),
       )
-      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         DiagnosticsProperty<BrutalStyle>('style', style, defaultValue: null),
       );
@@ -673,7 +693,11 @@ class BrutalCarousel extends StatelessWidget {
           const SizedBox(height: BrutalSpacing.medium),
           Row(
             children: [
-              turn(LucideIcons.arrowLeft, 'Previous slide', controls.previous),
+              turn(
+                LucideIcons.arrowLeft,
+                RawWidgetsLocalizations.of(context).previousPageTooltip,
+                controls.previous,
+              ),
               Expanded(
                 child: Center(
                   child: BrutalPageDots(
@@ -683,7 +707,11 @@ class BrutalCarousel extends StatelessWidget {
                   ),
                 ),
               ),
-              turn(LucideIcons.arrowRight, 'Next slide', controls.next),
+              turn(
+                LucideIcons.arrowRight,
+                RawWidgetsLocalizations.of(context).nextPageTooltip,
+                controls.next,
+              ),
             ],
           ),
         ],
@@ -868,7 +896,7 @@ class BrutalSwipeAction {
   final VoidCallback onPressed;
 
   /// An icon over the label.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether it destroys: drawn in the danger colour.
   final bool isDestructiveAction;
@@ -960,8 +988,8 @@ class BrutalSwipeRow extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (a.icon != null)
-                        Icon(
-                          a.icon,
+                        BrutalGlyphSlot(
+                          a.icon!,
                           size: layered.iconSize ?? 20,
                           color: pressed ? c.ink : words,
                         ),
@@ -1158,7 +1186,7 @@ class BrutalTree<T extends Object> extends StatelessWidget {
   final String Function(T node) labelOf;
 
   /// A node's icon; null shows none.
-  final IconData? Function(T node)? iconOf;
+  final Widget? Function(T node)? iconOf;
 
   /// Called when a node is chosen.
   final ValueChanged<T>? onActivate;
@@ -1189,62 +1217,91 @@ class BrutalTree<T extends Object> extends StatelessWidget {
         final fill = lit ? layered.fill ?? c.ink : c.ink.withValues(alpha: 0);
         final ink = lit ? c.onColor(fill) : layered.foreground ?? c.ink;
         final icon = iconOf?.call(item.row.node);
-        return ColoredBox(
-          color: fill,
-          child: CustomPaint(
-            foregroundPainter: states.contains(WidgetState.focused)
-                ? BrutalInsetFocusPainter(ink)
-                : null,
-            child: SizedBox(
-              height: layered.minimumSize?.height ?? theme.controlHeight - 4,
-              child: Row(
-                children: [
-                  for (var d = 0; d < item.row.depth; d++)
-                    SizedBox(
-                      width: 24,
-                      child: Center(
-                        child: SizedBox(
-                          width: theme.borderWidth,
-                          height: double.infinity,
-                          child: ColoredBox(color: lit ? ink : c.inkMuted),
-                        ),
+        final words = layered.text(theme.textTheme.body).copyWith(color: ink);
+        // The row is this tall at the words' own size and grows with them, keeping the room it has above and below
+        // them: at 200% text a row of fixed height cut the words' descenders.
+        final height = layered.minimumSize?.height ?? theme.controlHeight - 4;
+        final room =
+            ((height - (words.fontSize ?? 14) * (words.height ?? 1.2)) / 2)
+                .clamp(0.0, height / 2);
+        // The parents' guides stand beside the row's plate, never on it: a chosen or focused row is marked from its own
+        // indent, so each guide runs whole down the tree and no rule crosses the plate or its focus bar.
+        return ConstrainedBox(
+          constraints: BoxConstraints(minHeight: height),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var d = 0; d < item.row.depth; d++)
+                  SizedBox(
+                    width: 24,
+                    child: Center(
+                      child: SizedBox(
+                        width: theme.borderWidth,
+                        height: double.infinity,
+                        child: ColoredBox(color: c.inkMuted),
                       ),
                     ),
-                  SizedBox(
-                    width: 36,
-                    child: item.hasChildren
-                        ? MouseRegion(
-                            cursor: SystemMouseCursors.click,
-                            child: GestureDetector(
-                              onTap: item.toggle,
-                              behavior: HitTestBehavior.opaque,
-                              child: Center(
-                                child: _OpenCell(
-                                  open: item.expanded,
-                                  ink: ink,
-                                  width: theme.borderWidth,
+                  ),
+                Expanded(
+                  child: ColoredBox(
+                    color: fill,
+                    child: CustomPaint(
+                      foregroundPainter: states.contains(WidgetState.focused)
+                          ? BrutalInsetFocusPainter(ink)
+                          : null,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SizedBox(
+                            width: 36,
+                            child: item.hasChildren
+                                ? MouseRegion(
+                                    cursor: SystemMouseCursors.click,
+                                    child: GestureDetector(
+                                      onTap: item.toggle,
+                                      behavior: HitTestBehavior.opaque,
+                                      child: Center(
+                                        child: _OpenCell(
+                                          open: item.expanded,
+                                          ink: ink,
+                                          width: theme.borderWidth,
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                : null,
+                          ),
+                          if (icon != null) ...[
+                            Center(
+                              child: BrutalGlyphSlot(
+                                icon,
+                                size: layered.iconSize ?? 18,
+                                color: ink,
+                              ),
+                            ),
+                            const SizedBox(width: BrutalSpacing.small),
+                          ],
+                          Expanded(
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(vertical: room),
+                              child: Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: Text(
+                                  labelOf(item.row.node),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: words,
                                 ),
                               ),
                             ),
-                          )
-                        : null,
-                  ),
-                  if (icon != null) ...[
-                    Icon(icon, size: layered.iconSize ?? 18, color: ink),
-                    const SizedBox(width: BrutalSpacing.small),
-                  ],
-                  Expanded(
-                    child: Text(
-                      labelOf(item.row.node),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: layered
-                          .text(theme.textTheme.body)
-                          .copyWith(color: ink),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         );
@@ -1260,9 +1317,7 @@ class BrutalTree<T extends Object> extends StatelessWidget {
         DiagnosticsProperty<BrutalTreeController<T>>('controller', controller),
       )
       ..add(ObjectFlagProperty<String Function(T node)>.has('labelOf', labelOf))
-      ..add(
-        ObjectFlagProperty<IconData? Function(T node)>.has('iconOf', iconOf),
-      )
+      ..add(ObjectFlagProperty<Widget? Function(T node)>.has('iconOf', iconOf))
       ..add(ObjectFlagProperty<ValueChanged<T>>.has('onActivate', onActivate))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(

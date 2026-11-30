@@ -257,7 +257,6 @@ Widget kitSpecimenBlock() => Builder(
         BrutalBlock(
           lead: true,
           color: theme.colors.signal,
-          debugLabel: 'Tonight',
           child: Text(
             'Low Tide',
             style: theme.textTheme.display.copyWith(

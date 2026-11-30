@@ -1,8 +1,9 @@
 // Brutal's six palettes: raw first, each designed by day and by night, each
 // its own, each holding the look's words.
-import 'package:brutal_ui/brutal_ui.dart';
-import 'package:brutal_ui/src/brutal/internal/focus_ink.dart';
+import 'package:brutal_ui/brutal_parts.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palettes.dart';
 
 const _six = ['raw', 'poster', 'zine', 'riso', 'blueprint', 'acid'];
 
@@ -10,16 +11,16 @@ double _ratio(Color a, Color b) => RawPalette.contrastRatio(a, b);
 
 void main() {
   test('six palettes, raw the default', () {
-    expect(BrutalThemeData.presets, _six);
+    expect([for (final p in brutalPalettes) p.id], _six);
   });
 
   test("raw is the look's own colours", () {
     expect(
-      BrutalThemeData.preset('raw', Brightness.light).colors,
+      brutalPalette('raw').theme(Brightness.light).colors,
       const BrutalColors.light(),
     );
     expect(
-      BrutalThemeData.preset('raw', Brightness.dark).colors,
+      brutalPalette('raw').theme(Brightness.dark).colors,
       const BrutalColors.dark(),
     );
   });
@@ -31,7 +32,7 @@ void main() {
       'by $when each palette is its own: no two share a signal or a lead',
       () {
         final colours = [
-          for (final id in _six) BrutalThemeData.preset(id, brightness).colors,
+          for (final id in _six) brutalPalette(id).theme(brightness).colors,
         ];
         for (final c in colours) {
           expect(c.brightness, brightness);
@@ -44,7 +45,7 @@ void main() {
 
     for (final id in _six) {
       test("$id by $when holds the look's words", () {
-        final c = BrutalThemeData.preset(id, brightness).colors;
+        final c = brutalPalette(id).theme(brightness).colors;
         for (final (name, block) in [
           ('lead', c.lead),
           ('blue', c.blue),

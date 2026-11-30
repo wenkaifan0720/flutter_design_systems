@@ -83,12 +83,12 @@ class BrutalPreview extends StatelessWidget {
     Widget rooted(Widget page) => tabs.isEmpty && action == null
         ? page
         : BrutalAppShell(
-            tabs: tabs,
+            destinations: [for (final tab in tabs) tab.destination],
             selectedIndex: selectedIndex,
             onDestinationSelected: (_) {},
             action: switch (action) {
               final a? => BrutalShellAction(
-                icon: a.icon,
+                icon: Icon(a.icon),
                 onPressed: a.onPressed,
                 tooltip: a.label,
                 accent: a.accent,
@@ -96,7 +96,10 @@ class BrutalPreview extends StatelessWidget {
               ),
               null => null,
             },
-            brand: brand,
+            brand: switch (brand) {
+              final name? when name.isNotEmpty => BrutalBrand(name),
+              _ => null,
+            },
             child: page,
           );
     return PreviewFrame(
@@ -175,4 +178,30 @@ class BrutalPreview extends StatelessWidget {
       ..add(FlagProperty('drawer', value: drawer, ifTrue: 'drawer'))
       ..add(DiagnosticsProperty<PreviewPlatform>('platform', platform));
   }
+}
+
+/// One of an app shell's places as a generated app declares it: its glyph,
+/// its name and the key on its cell. [destination] is the place the shell
+/// takes.
+///
+/// ```dart
+/// BrutalTab(LucideIcons.house, 'Home', ValueKey('open-home'))
+/// ```
+@immutable
+class BrutalTab {
+  /// A place called [label], shown by [icon].
+  const BrutalTab(this.icon, this.label, [this.key]);
+
+  /// Its glyph.
+  final IconData icon;
+
+  /// Its name.
+  final String label;
+
+  /// The key on its cell.
+  final Key? key;
+
+  /// The place it is in [BrutalAppShell]'s or [BrutalScaffold]'s navigation.
+  BrutalDestination get destination =>
+      BrutalDestination(icon: Icon(icon), label: label, key: key);
 }

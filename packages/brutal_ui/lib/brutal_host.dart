@@ -7,6 +7,7 @@
 /// {@canonicalFor host}
 /// {@canonicalFor host.BrutalPresentation}
 /// {@canonicalFor host.BrutalPreview}
+/// {@canonicalFor host.BrutalTab}
 library;
 
 export 'package:ui_core/host.dart';

@@ -162,11 +162,14 @@ void main() {
       ),
       (
         'bottom sheet',
-        (context) => showBrutalBottomSheet<void>(
+        (context) => showBrutalSheet<void>(
           context: context,
-          builder: (context) => const Padding(
-            padding: EdgeInsets.all(24),
-            child: Text('Tickets for Friday'),
+          builder: (context) => BrutalSheet(
+            onClose: () => Navigator.of(context).maybePop(),
+            child: const Padding(
+              padding: EdgeInsets.all(24),
+              child: Text('Tickets for Friday'),
+            ),
           ),
         ),
       ),

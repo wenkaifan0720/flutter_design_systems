@@ -3,8 +3,7 @@
 // once Escape closes them, and the combobox's mark turns over as the
 // select's does. A select opened from the keys puts them on its chosen
 // option, and a date picker on its chosen day.
-import 'package:brutal_ui/brutal_ui.dart';
-import 'package:brutal_ui/src/brutal/internal/drop_mark.dart';
+import 'package:brutal_ui/brutal_parts.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

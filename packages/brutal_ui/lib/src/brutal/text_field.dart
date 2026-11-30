@@ -8,8 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/field_frame.dart';
-import 'internal/focus_ink.dart';
+import 'shared/field_frame.dart';
+import 'shared/focus_ink.dart';
 import 'surface.dart';
 import 'theme.dart';
 

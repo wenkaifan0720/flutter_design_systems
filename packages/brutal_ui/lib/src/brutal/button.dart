@@ -9,7 +9,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'feedback.dart' show BrutalSpinner;
 import 'menu.dart';
-import 'internal/focus_ink.dart';
+import 'shared/focus_ink.dart';
 import 'surface.dart';
 import 'theme.dart';
 

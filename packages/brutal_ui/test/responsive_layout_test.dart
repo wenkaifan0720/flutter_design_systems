@@ -225,7 +225,7 @@ void main() {
           _host(Center(child: SizedBox(width: 330, child: picker))),
         );
         await t.pumpAndSettle();
-        await t.tap(find.text(range ? 'Choose dates' : 'Choose a date'));
+        await t.tap(find.text('Select date'));
         await t.pumpAndSettle();
         if (range) {
           await t.ensureVisible(find.text('3').first);

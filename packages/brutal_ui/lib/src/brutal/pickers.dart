@@ -15,8 +15,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import 'internal/field_frame.dart';
-import 'internal/focus_ink.dart';
+import 'shared/field_frame.dart';
+import 'shared/focus_ink.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -801,7 +801,7 @@ class BrutalDatePicker extends StatelessWidget {
     required this.firstDate,
     required this.lastDate,
     this.labelText,
-    this.hintText = 'Choose a date',
+    this.hintText,
     this.helperText,
     this.errorText,
     this.currentDate,
@@ -823,8 +823,9 @@ class BrutalDatePicker extends StatelessWidget {
   /// The words over the field.
   final String? labelText;
 
-  /// What the empty field says.
-  final String hintText;
+  /// What the empty field says; null says the reader's word for picking a
+  /// date (`RawWidgetsLocalizations.datePickerHelpText`, "Select date").
+  final String? hintText;
 
   /// Help under the field.
   final String? helperText;
@@ -862,7 +863,7 @@ class BrutalDatePicker extends StatelessWidget {
         anchorBuilder: (context, anchor) => _PickerField(
           anchor: anchor,
           text: value == null ? null : words.formatMediumDate(value!),
-          hint: hintText,
+          hint: hintText ?? words.datePickerHelpText,
           icon: LucideIcons.calendar,
           enabled: enabled,
           error: errorText != null,
@@ -904,7 +905,7 @@ class BrutalDatePicker extends StatelessWidget {
       ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
       ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
-      ..add(StringProperty('hintText', hintText))
+      ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(
@@ -940,7 +941,7 @@ class BrutalDateRangePicker extends StatelessWidget {
     required this.firstDate,
     required this.lastDate,
     this.labelText,
-    this.hintText = 'Choose dates',
+    this.hintText,
     this.helperText,
     this.errorText,
     this.currentDate,
@@ -962,8 +963,9 @@ class BrutalDateRangePicker extends StatelessWidget {
   /// The words over the field.
   final String? labelText;
 
-  /// What the empty field says.
-  final String hintText;
+  /// What the empty field says; null says the reader's word for picking a
+  /// date (`RawWidgetsLocalizations.datePickerHelpText`, "Select date").
+  final String? hintText;
 
   /// Help under the field.
   final String? helperText;
@@ -1013,7 +1015,7 @@ class BrutalDateRangePicker extends StatelessWidget {
         anchorBuilder: (context, anchor) => _PickerField(
           anchor: anchor,
           text: value == null ? null : _span(words, value!),
-          hint: hintText,
+          hint: hintText ?? words.datePickerHelpText,
           icon: LucideIcons.calendarRange,
           enabled: enabled,
           error: errorText != null,
@@ -1065,7 +1067,7 @@ class BrutalDateRangePicker extends StatelessWidget {
       ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
       ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
-      ..add(StringProperty('hintText', hintText))
+      ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(
@@ -1503,6 +1505,9 @@ class BrutalTimePicker extends StatelessWidget {
 /// tracks) and `textStyle` (the code), then
 /// [BrutalThemeData.colorPickerStyle]'s.
 ///
+/// A null [onChanged] turns it off: its rules and thumbs go to the
+/// turned-off grey, and it takes no pointer and no focus.
+///
 /// ```dart
 /// BrutalColorPicker(value: tint, onChanged: (c) => setState(() => tint = c))
 /// ```
@@ -1519,8 +1524,8 @@ class BrutalColorPicker extends StatefulWidget {
   /// The colour.
   final Color value;
 
-  /// Called as it changes.
-  final ValueChanged<Color> onChanged;
+  /// Called as it changes; null, it is turned off.
+  final ValueChanged<Color>? onChanged;
 
   /// Whether it has an opacity track.
   final bool showAlpha;
@@ -1536,7 +1541,9 @@ class BrutalColorPicker extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(ColorProperty('value', value))
-      ..add(ObjectFlagProperty<ValueChanged<Color>>.has('onChanged', onChanged))
+      ..add(
+        ObjectFlagProperty<ValueChanged<Color>?>.has('onChanged', onChanged),
+      )
       ..add(FlagProperty('showAlpha', value: showAlpha, ifTrue: 'showAlpha'))
       ..add(
         DiagnosticsProperty<BrutalStyle>('style', style, defaultValue: null),
@@ -1550,7 +1557,7 @@ class _BrutalColorPickerState extends State<BrutalColorPicker> {
 
   void _changed() {
     if (_controller.color != widget.value) {
-      widget.onChanged(_controller.color);
+      widget.onChanged?.call(_controller.color);
     }
   }
 
@@ -1575,13 +1582,14 @@ class _BrutalColorPickerState extends State<BrutalColorPicker> {
     double w,
     Set<WidgetState> states,
     Color fill,
+    Color rule,
   ) => Center(
     child: SizedBox.square(
       dimension: 20,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: fill,
-          border: Border.all(color: c.ink, width: w),
+          border: Border.all(color: rule, width: w),
           boxShadow: [
             BoxShadow(color: c.paper, spreadRadius: w),
             if (states.contains(WidgetState.focused))
@@ -1604,7 +1612,10 @@ class _BrutalColorPickerState extends State<BrutalColorPicker> {
       widget.style,
       theme.colorPickerStyle,
     ], const {});
-    final rule = layered.side?.color ?? layered.edge ?? c.ink;
+    final off = widget.onChanged == null;
+    final rule = off
+        ? c.disabled
+        : layered.side?.color ?? layered.edge ?? c.ink;
     Widget ruled(Widget child) => BrutalSurface(
       face: BrutalFace(
         fill: layered.fill ?? c.surface,
@@ -1613,7 +1624,7 @@ class _BrutalColorPickerState extends State<BrutalColorPicker> {
       ),
       child: child,
     );
-    return RawColorPicker(
+    final picker = RawColorPicker(
       controller: _controller,
       showAlpha: widget.showAlpha,
       areaHeight: 180,
@@ -1621,7 +1632,7 @@ class _BrutalColorPickerState extends State<BrutalColorPicker> {
         CustomPaint(painter: _AreaPainter(area.color.hue), size: Size.infinite),
       ),
       areaThumbBuilder: (context, area) =>
-          _thumb(c, w, area.states, area.color.toColor()),
+          _thumb(c, w, area.states, area.color.toColor(), rule),
       trackBuilder: (context, channel, color) => Center(
         child: SizedBox(
           height: 16,
@@ -1634,7 +1645,7 @@ class _BrutalColorPickerState extends State<BrutalColorPicker> {
         ),
       ),
       thumbBuilder: (context, states) =>
-          _thumb(c, w, states, _controller.color.withValues(alpha: 1)),
+          _thumb(c, w, states, _controller.color.withValues(alpha: 1), rule),
       layoutBuilder: (context, parts) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1672,6 +1683,11 @@ class _BrutalColorPickerState extends State<BrutalColorPicker> {
           ),
         ],
       ),
+    );
+    if (!off) return picker;
+    return Semantics(
+      enabled: false,
+      child: ExcludeFocus(child: IgnorePointer(child: picker)),
     );
   }
 }

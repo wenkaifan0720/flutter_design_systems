@@ -192,15 +192,15 @@ Future<void> _pump(
 }
 
 const _places = [
-  BrutalDestination(icon: IconData(0xe900), label: 'Books'),
-  BrutalDestination(icon: IconData(0xe901), label: 'Add'),
-  BrutalDestination(icon: IconData(0xe902), label: 'Settings'),
+  BrutalDestination(icon: Icon(IconData(0xe900)), label: 'Books'),
+  BrutalDestination(icon: Icon(IconData(0xe901)), label: 'Add'),
+  BrutalDestination(icon: Icon(IconData(0xe902)), label: 'Settings'),
 ];
 
 const _tabs = [
-  BrutalTab(IconData(0xe900), 'Books'),
-  BrutalTab(IconData(0xe901), 'Add'),
-  BrutalTab(IconData(0xe902), 'Settings'),
+  BrutalDestination(icon: Icon(IconData(0xe900)), label: 'Books'),
+  BrutalDestination(icon: Icon(IconData(0xe901)), label: 'Add'),
+  BrutalDestination(icon: Icon(IconData(0xe902)), label: 'Settings'),
 ];
 
 Widget _bar(int chosen, {BrutalStyle? style}) => Align(
@@ -302,7 +302,7 @@ void main() {
       const Size(390, 844),
       2,
       BrutalAppShell(
-        tabs: _tabs,
+        destinations: _tabs,
         selectedIndex: 1,
         onDestinationSelected: (_) {},
         child: const SizedBox.expand(),
@@ -321,7 +321,7 @@ void main() {
             const Size(800, 480),
             ratio,
             BrutalAppShell(
-              tabs: _tabs,
+              destinations: _tabs,
               selectedIndex: i,
               onDestinationSelected: (_) {},
               modeForWidth: (_) => RawNavigationMode.top,

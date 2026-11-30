@@ -150,7 +150,7 @@ void main() {
             children: [
               BrutalChip(
                 label: 'Free',
-                icon: const IconData(0xe047),
+                icon: const Icon(IconData(0xe047)),
                 selected: false,
                 onSelected: (_) {},
               ),

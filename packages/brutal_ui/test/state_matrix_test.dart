@@ -156,9 +156,9 @@ final _parts = <_Part>[
     'Navigation bar',
     (s, d, e) => BrutalNavigationBar(
       destinations: const [
-        BrutalDestination(icon: LucideIcons.house, label: 'Home'),
-        BrutalDestination(icon: LucideIcons.ticket, label: 'Tickets'),
-        BrutalDestination(icon: LucideIcons.settings, label: 'Settings'),
+        BrutalDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+        BrutalDestination(icon: Icon(LucideIcons.ticket), label: 'Tickets'),
+        BrutalDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
       ],
       selectedIndex: s ? 1 : 0,
       onDestinationSelected: (_) {},

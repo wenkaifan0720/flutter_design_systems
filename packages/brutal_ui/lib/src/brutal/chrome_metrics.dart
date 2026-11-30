@@ -37,8 +37,4 @@ abstract final class BrutalChromeMetrics {
   /// The width from which a page lays out as a desktop's: a side bar of
   /// places, columns side by side.
   static const double desktop = 1024;
-
-  /// The page margin for a window [width] wide: 16 on a phone, 24 on a
-  /// tablet, 32 on a desktop.
-  static double margin(double width) => BrutalSpacing.pageMargin(width);
 }

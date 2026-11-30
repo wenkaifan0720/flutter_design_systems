@@ -1,7 +1,7 @@
 /// Brutal's overlays: [BrutalDialog] and [showBrutalDialog], a square panel
 /// on the hard shadow whose actions are cells across its foot;
-/// [showBrutalBottomSheet] and [showBrutalSheet], a [BrutalSheet] from the
-/// bottom edge under a heavy rule, and [BrutalSheetPage], a router's page
+/// [showBrutalSheet], a [BrutalSheet] from the bottom edge under a heavy
+/// rule, and [BrutalSheetPage], a router's page
 /// raised as one; and [BrutalToaster] with [showBrutalToast], an ink block
 /// that says what just happened.
 library;
@@ -11,9 +11,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import 'internal/focus_ink.dart';
-import 'internal/ruled_column.dart';
 import 'lists.dart';
+import 'shared/focus_ink.dart';
+import 'shared/ruled_column.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -433,42 +433,10 @@ class _ArriveState extends State<_Arrive> {
   }
 }
 
-/// Shows [builder]'s content in a [BrutalSheet] from the bottom edge: a
-/// heavy rule over it, a header row of the [title] and a square close cell
-/// on a shared rule. On a phone it spans the screen; wider, it stands 560 px
-/// wide, framed. Tapping the scrim (when [barrierDismissible]), the close
-/// cell or Escape closes it, and so does a drag down: the sheet follows the
-/// finger, and let go low enough or flung down it closes (its content,
-/// scrolled to its top, hands the drag on). The route is ui_core's
-/// ([RawBottomSheetRoute]).
-///
-/// Its panel reads [style]'s `fill`, `edge` (its rules), `foreground` (its
-/// words), `padding` (round the content) and `textStyle` (the title), then
-/// [BrutalThemeData.bottomSheetStyle]'s.
-///
-/// ```dart
-/// showBrutalBottomSheet<void>(context: context, title: 'Filter', builder: (context) => const Text('Tonight'))
-/// ```
-Future<T?> showBrutalBottomSheet<T>({
-  required BuildContext context,
-  required WidgetBuilder builder,
-  String? title,
-  bool barrierDismissible = true,
-  BrutalStyle? style,
-}) => showBrutalSheet<T>(
-  context: context,
-  barrierDismissible: barrierDismissible,
-  builder: (context) => BrutalSheet(
-    title: title,
-    onClose: () => Navigator.of(context).maybePop(),
-    style: style,
-    child: Builder(builder: builder),
-  ),
-);
-
-/// Raises [builder]'s sheet (a [BrutalSheet] of your own: with a footer, a
-/// body of slivers, no close) from the bottom edge, as
-/// [showBrutalBottomSheet] raises its own, on ui_core's
+/// Raises [builder]'s sheet (a [BrutalSheet]: a heavy rule over it, a header
+/// row of its title and a square close cell on a shared rule, a footer, a
+/// body of slivers) from the bottom edge. On a phone it spans the screen;
+/// wider, it stands 560 px wide, framed. It runs on ui_core's
 /// [RawBottomSheetRoute]: it rises on a spring, a drag moves it with the
 /// finger, and let go low enough or flung down it closes. Tapping the scrim
 /// closes it when [barrierDismissible]; Escape and Back always do. It rises
@@ -1129,7 +1097,10 @@ class _Toast extends StatelessWidget {
 }
 
 /// Shows a toast saying [message] from the nearest [BrutalToaster]: what
-/// just happened, with an optional [actionLabel] and [onAction] (Undo).
+/// just happened, with an optional [actionLabel] and [onAction] (Undo). It
+/// goes after [duration] (never while the pointer or the focus rests on it):
+/// unless given, 4 s, or 10 s with an action, time to reach its key.
+/// [persist] keeps it until it is dismissed.
 ///
 /// ```dart
 /// showBrutalToast(context, 'Ticket cancelled', actionLabel: 'Undo', onAction: () {})
@@ -1140,13 +1111,16 @@ RawToastController showBrutalToast(
   String? title,
   String? actionLabel,
   VoidCallback? onAction,
-  Duration? duration = const Duration(seconds: 4),
+  Duration? duration,
+  bool persist = false,
 }) => RawToaster.of(context).show(
   RawToast(
     message: message,
     title: title,
     actionLabel: actionLabel,
     onAction: onAction,
-    duration: duration,
+    duration: persist
+        ? null
+        : duration ?? Duration(seconds: actionLabel == null ? 4 : 10),
   ),
 );

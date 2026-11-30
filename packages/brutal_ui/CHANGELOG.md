@@ -1,3 +1,136 @@
+## 1.0.0
+
+- **1.0.** Brutal's API is stable: from 1.0.0 a change that breaks an app comes only in a major release. This release
+  needs ui_core 1.0.1, whose API is stable too.
+- **`BrutalApp`: Brutal's own app widget**, on Flutter's `WidgetsApp` as `CupertinoApp` is, with its parameters
+  (`home`, `routes`, `BrutalApp.router`, `locale`, `builder` and the rest) and Brutal's own: `theme`,
+  `darkTheme`, `palette`, `brightness` (null follows the device) and `density`. It mounts `BrutalHost`, gives
+  every route Brutal's page change (`BrutalPageRoute`, now public, for `Navigator.push`), Brutal's scroll bar, the
+  default text style, ui_core's words, the direction of the app's language, and the Material and Cupertino words a
+  text field's menu reads. An app needs no MaterialApp and no material_ui import: the README installs `brutal_ui`
+  alone. `MaterialApp`, `CupertinoApp` or `WidgetsApp` with `BrutalHost` in its `builder` works as before.
+- **A tree row grows with its words.** At large text a `BrutalTree` row was as tall as at 100%, and the words'
+  descenders were cut; the row's height (`minimumSize`, or the theme's) is now its height at the words' own size,
+  and it grows with them, keeping the room above and below them. At 100% nothing moves.
+- **A tree row is marked from its own indent.** A chosen row's ink plate and a focused row's bar start past its
+  parents' guides, which run whole down the tree in their muted ink; before, the guides crossed the plate in paper and
+  the bar crossed the guides.
+- **One scroll bar, Brutal's.** `BrutalScrollBehavior`, which `BrutalTheme` installs, gives an app's own scroll
+  views Brutal's solid bar in its muted ink on a desktop, never Material's bar or Flutter's grey one, under any app widget.
+- **One palette and your own.** The package carries Brutal's own palette, `BrutalThemeData.defaultPalette`, and the
+  ways to build yours: `BrutalThemeData.from(signal:)` for a brand's signal, `BrutalColors.light()` or `.dark()`
+  with `copyWith` for every colour, and `BrutalThemeData.fromPalette` for an app's own `RawNamedPalette`s in a
+  palette menu. The five other palettes (poster, zine, riso, blueprint, acid) are code to copy on the docs site; the
+  suite keeps checking them as custom palettes. The README's Palettes section is now Colour.
+- **Icons are widgets**, as Flutter's `NavigationDestination` and `MenuItemButton` take them:
+  `BrutalDestination(icon:, selectedIcon:)`, `BrutalShellAction.icon`, `BrutalChip.icon`, `BrutalMenuItem.icon`,
+  `BrutalSwipeAction.icon`, `BrutalTree(iconOf:)`, `BrutalButtonGroupItem.icon`, `BrutalToggleGroup(iconOf:)`,
+  `BrutalCommand.icon`, `BrutalSheetAction.icon` and `BrutalFieldButton.icon` take a `Widget` (an `Icon`, an
+  image, a mark of the app's own), drawn at the part's icon size in its ink. `BrutalDestination.selectedIcon` stands
+  in for the chosen place.
+- **The shell takes destinations.** `BrutalAppShell(destinations:)` takes `BrutalDestination`s, as the bar, the
+  rail and the side list do, and `brand` is a widget: `BrutalBrand('Shelf')` sets an app's name as the shell did.
+  `BrutalTab`, the host library's list of places, keeps its `IconData`.
+- **`BrutalAxesChart`** is public: the line, bar and area charts' frame (axes, ticks, grid and their words), to
+  draw a chart of your own on Brutal's axes.
+- **A frequent control never lags a finger.** A thumb, an indicator or a check now settles within 150 ms
+  (`BrutalMotion.moveStiffness` 900 to 2200), and so does a colour's change (`colorStiffness` 1200 to 2400), as a
+  press already did; the suite holds all three.
+- **A toast stays long enough to act on.** `showBrutalToast` stands 4 seconds, 10 with an action (time to reach its
+  key), unless given a `duration`; `persist: true` keeps it until it is dismissed.
+- **`BrutalColorPicker.onChanged` is nullable**: null disables the picker, as it does the other controls.
+- **Lit and chosen rows keep their words at 4.5:1**, by day and by night, in a list, a tree, a table, a menu and a
+  select's options, and a bare `Text` under `BrutalApp` reads in the theme's ink on the page; the suite holds both.
+- **A palette swatch.** `BrutalPaletteSwatch(palette)` draws `BrutalThemeData.defaultPalette` (or an app's own
+  `RawNamedPalette`) beside its name in a settings choice: its signal, lead block and page as flat stripes in one
+  square, as they show by day or by night, ruled in the ink of the words beside it. That rule is the ambient
+  `IconTheme`'s colour: ink on a page, a menu or a segment, paper on a chosen (inked) row. So the swatch keeps its edge
+  on every ground, however close its page stripe is to that ground. It takes an icon's size where it stands, so it goes
+  in a `BrutalListTile`'s `leading`, a menu row or a segment, and a screen reader hears the name beside it. The
+  example's settings and the gallery's palettes use it.
+- **The text input types come with the main library.** It re-exports `SmartDashesType`, `SmartQuotesType`,
+  `TextCapitalization`, `TextInputAction` and `TextInputType` from `package:flutter/services.dart`, as material_ui's
+  and cupertino_ui's text fields do: a field's `textCapitalization` or `textInputAction` no longer needs a services
+  import. A file that imported services for these alone may drop that import (`unnecessary_import`).
+- **Words in the reader's language.** A part's own words were English defaults typed `String`. Each is now
+  `String?`: null says ui_core's `RawWidgetsLocalizations` word in the app's language, and words given show as given.
+  `BrutalSearchField.hintText` ("Search") and `.clearLabel` ("Clear"; was "Clear search"),
+  `BrutalCombobox.emptyText` ("No results"; was "Nothing matches"), `BrutalCommandPalette.hintText` and
+  `showBrutalCommandPalette(hintText:)` ("Search"; were "Type a command or search"), its `emptyText` ("No results";
+  was "No commands match"), `BrutalDataTable.emptyText` ("No results"; was "Nothing to show"),
+  `BrutalSplitView.semanticLabel` ("Resize"; was "Resize the panes"), `BrutalDatePicker.hintText` and
+  `BrutalDateRangePicker.hintText` ("Select date"; were "Choose a date" and "Choose dates") and
+  `showBrutalActionSheet(cancelLabel:)` ("Cancel"). Words that had no parameter come from the reader's words too: a
+  carousel's previous and next keys ("Previous page", "Next page"; were "Previous slide" and "Next slide"), a tag's and
+  a file's remove key ("Remove", then its name) and a file's size and progress, in the reader's digits ("42% · 1.4 MB";
+  was "42% of 1.4 MB").
+- **Words ui_core has none for come from `BrutalLocalizations`**, English by default, which an app in another language
+  gives through its `localizationsDelegates`: a file drop's call to action (`chooseFileLabel`, "Choose a file"; new
+  `BrutalFileDrop.buttonLabel` over it), the shell action's name when the app gives none (`newActionTooltip`, "New"),
+  a breadcrumb's and a pagination's group names (`breadcrumbLabel`, `paginationLabel`; new `semanticLabel` on
+  `BrutalBreadcrumb` and `BrutalPagination` over them) and a data table's select-the-page box (`selectPageLabel`). They
+  were English in every app.
+- Every choice control announces as ui_core's `RawSegmentedButton` does, and a test holds each to it: a segmented
+  button and a one-choice toggle group read as radios in a group (checked, one of a mutually exclusive group), a
+  many-choice toggle group and a chip as toggle buttons (selected or not).
+- **A tap reaches what a screen reader outlines.** A press anywhere in the stepper's number cell, over or under the
+  figures, puts the caret in it (it reached the figures' line alone, under a finger's 40 by 40), and a press anywhere
+  in the tag input's entry, its inset included, types in it.
+- **Breaking:** `BrutalFormat` is gone. Its days, months and figures were English in every app, and no part of
+  Brutal wrote through it: every part writes its days and figures through the reader's words. An app uses those
+  (`RawWidgetsLocalizations.of(context)`) in its place, as below.
+- **Breaking:** the words above that were `String` are `String?`. Passing words is unchanged; code that reads one of
+  these fields handles null.
+- **Breaking: icons are widgets** (above): write `icon: Icon(LucideIcons.house)` where it said
+  `icon: LucideIcons.house`.
+- **Breaking: `BrutalAppShell(tabs:)` is `destinations:`** (`BrutalDestination`s), and `brand` is a `Widget?`.
+- **Breaking: the main library is the parts an app places.** The five palettes, a page generator's glue
+  (`BrutalInput`, `BrutalLoadingState`, `BrutalErrorState`) and `BrutalInsetFocusPainter` (now in
+  `brutal_parts.dart`) leave it; `BrutalThemeData.raw`, `BrutalColors.lime` (`lead`'s old name),
+  `showBrutalBottomSheet`, `BrutalBlock.debugLabel` and `BrutalChromeMetrics.margin` are gone. "Moving from 0.8"
+  lists each with what to use instead.
+- **Breaking:** `showBrutalToast(duration: null)` is the default time (`persist: true` keeps a toast), and
+  `BrutalColorPicker.onChanged` is nullable.
+
+### Moving from 0.8
+
+1. Raise the constraint to `brutal_ui: ^1.0.0`, and `ui_core: ^1.0.1` where the app names ui_core itself.
+2. An app on `MaterialApp` with `BrutalHost` in its `builder` may move to `BrutalApp` (the same parameters, and
+   `theme`, `darkTheme`, `palette`, `brightness`, `density`) and drop material_ui; it need not.
+3. An app in a language other than English gives Brutal's own words: a `LocalizationsDelegate<BrutalLocalizations>`
+   whose class overrides `chooseFileLabel`, `newActionTooltip`, `breadcrumbLabel`, `paginationLabel`,
+   `selectPageLabel` and `rowCount`.
+4. Replace `BrutalFormat` with the reader's words, `final words = RawWidgetsLocalizations.of(context);`:
+   `BrutalFormat.day` → `words.formatFullDate`, `.date` and `.dayShort` → `words.formatMediumDate`, `.month` →
+   `words.formatMonthYear`, `.time(at)` → `words.formatTimeOfDay(RawTimeOfDay.fromDateTime(at))`, `.count` → `words.formatDecimal`, `.sum` →
+   `words.formatDecimal(amount, fractionDigits: 2)`. `dayWord`, `badge` and `length` have no ui_core word: write them
+   in the app's own language. `dart analyze` names each use.
+5. A test that found a part by an old English default finds the reader's word: "Select date" (was "Choose a date"
+   and "Choose dates"), "No results" (was "Nothing matches", "No commands match" and "Nothing to show"), "Search"
+   (was "Type a command or search"), "Clear" (was "Clear search"), "Previous page" and "Next page" (were "Previous
+   slide" and "Next slide").
+6. A file that imported `package:flutter/services.dart` only for the text input types may drop it.
+7. The palettes: `BrutalThemeData.presets`, `BrutalThemeData.palettes`, `BrutalThemeData.preset(name, brightness)`
+   and `BrutalThemeData.raw(brightness)` are gone. Brutal's own is `BrutalThemeData.defaultPalette`,
+   `BrutalThemeData.light()`/`.dark()` and `BrutalColors.light()`/`.dark()`. For poster, zine, riso, blueprint or
+   acid, copy its `BrutalColors` from the docs site and pass `BrutalThemeData(colors:)` by day and by night to
+   `BrutalApp(theme:, darkTheme:)`; a stored palette id the app no longer offers falls back to
+   `BrutalThemeData.defaultPalette`.
+8. `BrutalColors.lime`, `lead`'s deprecated old name, is gone: read and give `lead`.
+9. An icon given to a destination, the shell's action, a chip, a menu item, a swipe action, a button group item, a
+   command, a sheet action or a field's key is a widget: write `icon: Icon(LucideIcons.sun)` where it said
+   `icon: LucideIcons.sun`, and `iconOf: (node) => Icon(node.glyph)` for a tree or a toggle group.
+10. `BrutalAppShell(tabs: [BrutalTab(icon:, label:)], brand: 'Shelf')` is
+    `BrutalAppShell(destinations: [BrutalDestination(icon: Icon(...), label:)], brand: const BrutalBrand('Shelf'))`.
+11. `showBrutalBottomSheet(child:)` is `showBrutalSheet(builder: (context) => BrutalSheet(title:, child:))`.
+12. `BrutalInput`, `BrutalLoadingState` and `BrutalErrorState` are gone: write `BrutalTextField`,
+    `BrutalStateView(state: BrutalState.loading)` and `BrutalStateView(state: BrutalState.error, ...)`.
+13. `BrutalBlock(debugLabel:)` is gone: `semanticLabel` names a block. `BrutalChromeMetrics.margin` is gone: a
+    page's margin is `BrutalSpacing.pageMargin(width)`.
+14. `BrutalInsetFocusPainter` is in `package:brutal_ui/brutal_parts.dart`; import it where a copied part names it.
+15. `showBrutalToast(duration: null)` kept a toast until dismissed; write `persist: true`.
+16. `BrutalColorPicker(onChanged:)` is nullable; code that reads the field handles null.
+
 ## 0.8.0
 
 - **Requires ui_core 0.9.0**, the release that fixes ui_core's API for 1.0. The ui_core names this library passes on
@@ -44,7 +177,7 @@
 ## 0.7.0
 
 - Requires ui_core 0.8.2.
-- **Breaking:** `BrutalAppShell.action` is a `BrutalShellAction` (icon, tooltip, onPressed, accent), from the main library; it was the host library's `ShellAction`. `BrutalShellAction(icon: LucideIcons.plus, tooltip: 'New event', onPressed: (context) => create())` replaces `ShellAction(icon: ..., label: 'New event', onPressed: ...)`.
+- **Breaking:** `BrutalAppShell.action` is a `BrutalShellAction` (icon, tooltip, onPressed, accent), from the main library; it was the host library's `ShellAction`. `BrutalShellAction(icon: const Icon(LucideIcons.plus), tooltip: 'New event', onPressed: (context) => create())` replaces `ShellAction(icon: ..., label: 'New event', onPressed: ...)`.
 - **Breaking:** `BrutalPreview` and `BrutalPresentation` move to the host library, `package:brutal_ui/brutal_host.dart` (a page previewed alone, with no router); an app that used them imports it.
 - **Breaking:** `brutalContrast` is removed, as 0.6.0 said: `dart fix --apply` moves a caller to `RawPalette.contrastRatio`.
 - **Breaking:** `BrutalBlock.label` is `debugLabel`: it only names the block in the keyline check's findings, never drawn or spoken. `dart fix --apply` renames it.

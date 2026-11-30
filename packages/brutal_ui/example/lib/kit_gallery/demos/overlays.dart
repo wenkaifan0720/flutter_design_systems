@@ -73,31 +73,37 @@ class _Overlays extends StatelessWidget {
               children: [
                 BrutalButton(
                   'Open the sheet',
-                  onPressed: () => showBrutalBottomSheet<void>(
+                  onPressed: () => showBrutalSheet<void>(
                     context: context,
-                    title: 'Filter',
-                    builder: (context) => Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text('When', style: t.label),
-                        const SizedBox(height: BrutalSpacing.small),
-                        kitState(
-                          0,
-                          (context, when, change) => BrutalSegmentedButton<int>(
-                            segments: const [
-                              BrutalSegment(value: 0, label: 'Tonight'),
-                              BrutalSegment(value: 1, label: 'Weekend'),
-                            ],
-                            value: when,
-                            onChanged: change,
-                          ),
+                    builder: (context) => BrutalSheet(
+                      title: 'Filter',
+                      onClose: () => Navigator.of(context).maybePop(),
+                      child: Builder(
+                        builder: (context) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text('When', style: t.label),
+                            const SizedBox(height: BrutalSpacing.small),
+                            kitState(
+                              0,
+                              (context, when, change) =>
+                                  BrutalSegmentedButton<int>(
+                                    segments: const [
+                                      BrutalSegment(value: 0, label: 'Tonight'),
+                                      BrutalSegment(value: 1, label: 'Weekend'),
+                                    ],
+                                    value: when,
+                                    onChanged: change,
+                                  ),
+                            ),
+                            const SizedBox(height: BrutalSpacing.large),
+                            BrutalButton.filled(
+                              'Show 14 events',
+                              onPressed: () => Navigator.of(context).maybePop(),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: BrutalSpacing.large),
-                        BrutalButton.filled(
-                          'Show 14 events',
-                          onPressed: () => Navigator.of(context).maybePop(),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -139,23 +145,23 @@ class _Overlays extends StatelessWidget {
                   items: [
                     BrutalMenuItem(
                       label: 'Add to calendar',
-                      icon: LucideIcons.calendarPlus,
+                      icon: const Icon(LucideIcons.calendarPlus),
                       onPressed: () {},
                     ),
                     BrutalMenuItem(
                       label: 'Share',
-                      icon: LucideIcons.share2,
+                      icon: const Icon(LucideIcons.share2),
                       shortcut: '⌘S',
                       onPressed: () {},
                     ),
                     const BrutalMenuItem(
                       label: 'Transfer',
-                      icon: LucideIcons.arrowLeftRight,
+                      icon: Icon(LucideIcons.arrowLeftRight),
                       onPressed: null,
                     ),
                     BrutalMenuItem(
                       label: 'Cancel ticket',
-                      icon: LucideIcons.trash2,
+                      icon: const Icon(LucideIcons.trash2),
                       isDestructiveAction: true,
                       onPressed: () {},
                     ),
@@ -274,17 +280,17 @@ class _Anchored extends StatelessWidget {
                       BrutalSheetAction(
                         label: 'Add to calendar',
                         value: 'calendar',
-                        icon: LucideIcons.calendarPlus,
+                        icon: Icon(LucideIcons.calendarPlus),
                       ),
                       BrutalSheetAction(
                         label: 'Transfer',
                         value: 'transfer',
-                        icon: LucideIcons.arrowLeftRight,
+                        icon: Icon(LucideIcons.arrowLeftRight),
                       ),
                       BrutalSheetAction(
                         label: 'Cancel ticket',
                         value: 'cancel',
-                        icon: LucideIcons.trash2,
+                        icon: Icon(LucideIcons.trash2),
                         isDestructiveAction: true,
                       ),
                     ],
@@ -360,17 +366,17 @@ Widget kitSpecimenMenu() => const Align(
   alignment: AlignmentDirectional.centerStart,
   child: BrutalMenuPanel(
     children: [
-      BrutalMenuRow(label: 'Share', icon: LucideIcons.share2, states: {}),
+      BrutalMenuRow(label: 'Share', icon: Icon(LucideIcons.share2), states: {}),
       BrutalMenuRow(
         label: 'Add to calendar',
-        icon: LucideIcons.calendarPlus,
+        icon: Icon(LucideIcons.calendarPlus),
         trailing: BrutalKbd(['Ctrl', 'D']),
         states: {},
       ),
       BrutalMenuRow(label: 'Reminders', checked: true, states: {}),
       BrutalMenuRow(
         label: 'Cancel ticket',
-        icon: LucideIcons.trash2,
+        icon: Icon(LucideIcons.trash2),
         isDestructiveAction: true,
         states: {},
       ),

@@ -12,7 +12,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import 'internal/focus_ink.dart';
+import 'localizations.dart';
+import 'shared/focus_ink.dart';
+import 'shared/glyph_slot.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -479,7 +481,7 @@ class BrutalChip extends StatelessWidget {
   final ValueChanged<bool>? onSelected;
 
   /// A glyph before the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Its style, over [BrutalThemeData.chipStyle].
   final BrutalStyle? style;
@@ -551,8 +553,8 @@ class BrutalChip extends StatelessWidget {
                   children: [
                     if (icon != null) ...[
                       // The glyph grows with the words beside it.
-                      Icon(
-                        icon,
+                      BrutalGlyphSlot(
+                        icon!,
                         size: MediaQuery.textScalerOf(context)
                             .scale(layered.iconSize ?? 16),
                         color: words,
@@ -774,6 +776,7 @@ class BrutalFileDrop extends StatelessWidget {
   const BrutalFileDrop({
     super.key,
     required this.onChoose,
+    this.buttonLabel,
     this.files = const [],
     this.onRemove,
     this.labelText,
@@ -783,6 +786,11 @@ class BrutalFileDrop extends StatelessWidget {
 
   /// Opens the picker; null disables the box.
   final VoidCallback? onChoose;
+
+  /// The call to action in the box: its words under the arrow, and the
+  /// first words a screen reader says for the box after [labelText]; null
+  /// says [BrutalLocalizations.chooseFileLabel] ("Choose a file").
+  final String? buttonLabel;
 
   /// The files it holds.
   final List<BrutalFile> files;
@@ -799,10 +807,15 @@ class BrutalFileDrop extends StatelessWidget {
   /// Its style, over [BrutalThemeData.fileDropStyle].
   final BrutalStyle? style;
 
-  static String _size(int bytes) {
-    if (bytes < 1024) return '$bytes B';
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).round()} KB';
-    return '${(bytes / 1024 / 1024).toStringAsFixed(1)} MB';
+  static const String _dot = ' · ';
+
+  // A file's size in the reader's digits: "512 B", "48 KB", "1.4 MB".
+  static String _size(RawWidgetsLocalizations words, int bytes) {
+    if (bytes < 1024) return '${words.formatDecimal(bytes)} B';
+    if (bytes < 1024 * 1024) {
+      return '${words.formatDecimal((bytes / 1024).round())} KB';
+    }
+    return '${words.formatDecimal(bytes / 1024 / 1024, fractionDigits: 1)} MB';
   }
 
   @override
@@ -815,13 +828,11 @@ class BrutalFileDrop extends StatelessWidget {
       if (onChoose == null) WidgetState.disabled,
     });
     final fileRule = rest.side?.color ?? rest.edge ?? c.ink;
+    final words = RawWidgetsLocalizations.of(context);
+    final call = buttonLabel ?? BrutalLocalizations.of(context).chooseFileLabel;
     final box = RawButton(
       onPressed: onChoose,
-      semanticLabel: [
-        labelText,
-        'Choose a file',
-        hintText,
-      ].whereType<String>().join(', '),
+      semanticLabel: [labelText, call, hintText].whereType<String>().join(', '),
       excludeSemantics: true,
       builder: (context, states, _) {
         final disabled = states.contains(WidgetState.disabled);
@@ -862,7 +873,7 @@ class BrutalFileDrop extends StatelessWidget {
                 ),
                 const SizedBox(height: BrutalSpacing.small),
                 Text(
-                  'Choose a file',
+                  call,
                   style: layered.text(t.label).copyWith(color: ink),
                   textAlign: TextAlign.center,
                 ),
@@ -935,9 +946,11 @@ class BrutalFileDrop extends StatelessWidget {
                         ),
                         Text(
                           file.progress == null
-                              ? _size(file.bytes)
-                              : '${(file.progress! * 100).round()}% of '
-                                    '${_size(file.bytes)}',
+                              ? _size(words, file.bytes)
+                              // How far, then how much: "42% · 1.4 MB".
+                              : '${words.formatPercent(file.progress!)}'
+                                    '${BrutalFileDrop._dot}'
+                                    '${_size(words, file.bytes)}',
                           style: t.secondary,
                         ),
                         if (file.progress != null) ...[
@@ -960,7 +973,8 @@ class BrutalFileDrop extends StatelessWidget {
                     RawTapTargetPadding(
                       child: RawButton(
                         onPressed: () => onRemove!(file),
-                        semanticLabel: 'Remove ${file.name}',
+                        semanticLabel:
+                            '${RawWidgetsLocalizations.of(context).tagInputDeleteLabel} ${file.name}',
                         builder: (context, states, _) {
                           final pressed = states.contains(WidgetState.pressed);
                           return SizedBox.square(

@@ -4,8 +4,7 @@
 // under black words, the other blocks stay the look's own unless named, a
 // named block wins; the focus ink is the nearest tone of the signal's hue
 // that holds 3:1, not a mix toward black.
-import 'package:brutal_ui/brutal_ui.dart';
-import 'package:brutal_ui/src/brutal/internal/focus_ink.dart';
+import 'package:brutal_ui/brutal_parts.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // The briefs a look's palette is checked in: navy, green, gold, purple and

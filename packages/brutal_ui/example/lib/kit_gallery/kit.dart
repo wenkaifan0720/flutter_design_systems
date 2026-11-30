@@ -11,7 +11,6 @@
 /// Brutal depends on.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 
 import 'theme.dart';
@@ -26,7 +25,18 @@ BrutalThemeData Function(Brightness brightness)? kitShownTheme;
 /// The shown preset in either appearance.
 BrutalThemeData kitTheme(Brightness brightness) =>
     kitShownTheme?.call(brightness) ??
-    BrutalThemeData.preset(kitShownPreset, brightness);
+    kitPresetTheme(kitShownPreset, brightness);
+
+/// The theme [preset] gives at [brightness], at [density]; the package's
+/// gallery shows Brutal's own palette.
+BrutalThemeData kitPresetTheme(
+  String preset,
+  Brightness brightness, {
+  BrutalDensity? density,
+}) {
+  const palette = BrutalThemeData.defaultPalette;
+  return BrutalThemeData.fromPalette(palette, brightness, density: density);
+}
 
 /// Marks pages that share the example's app and navigator.
 class KitGalleryScope extends InheritedWidget {
@@ -44,18 +54,12 @@ class KitGalleryScope extends InheritedWidget {
 /// [home] as an app of its own, lit by [brightness]: the theme over the
 /// navigator, toasts over the app.
 Widget kitApp({required Brightness brightness, required Widget home}) =>
-    MaterialApp(
+    BrutalApp(
       debugShowCheckedModeBanner: false,
-      localizationsDelegates: const [
-        RawWidgetsLocalizations.delegate,
-        DefaultMaterialLocalizations.delegate,
-        DefaultWidgetsLocalizations.delegate,
-      ],
+      theme: kitTheme(brightness),
+      darkTheme: kitTheme(brightness),
+      brightness: brightness,
       supportedLocales: RawWidgetsLocalizations.supportedLocales,
-      builder: (context, child) => BrutalTheme(
-        data: kitTheme(brightness),
-        child: BrutalToaster(child: child ?? const SizedBox.shrink()),
-      ),
       home: home,
     );
 
@@ -216,18 +220,12 @@ Widget kitSpecimenStage({
   required Brightness brightness,
   required KitFrame frame,
   required Widget child,
-}) => MaterialApp(
+}) => BrutalApp(
   debugShowCheckedModeBanner: false,
-  localizationsDelegates: const [
-    RawWidgetsLocalizations.delegate,
-    DefaultMaterialLocalizations.delegate,
-    DefaultWidgetsLocalizations.delegate,
-  ],
+  theme: kitPresetTheme(style, brightness),
+  darkTheme: kitPresetTheme(style, brightness),
+  brightness: brightness,
   supportedLocales: RawWidgetsLocalizations.supportedLocales,
-  builder: (context, home) => BrutalTheme(
-    data: BrutalThemeData.preset(style, brightness),
-    child: BrutalToaster(child: home ?? const SizedBox.shrink()),
-  ),
   home: _KitStage(frame: frame, child: child),
 );
 

@@ -270,19 +270,19 @@ class _CollectionsState extends State<_Collections> {
                     startActions: [
                       BrutalSwipeAction(
                         label: 'Save',
-                        icon: LucideIcons.heart,
+                        icon: const Icon(LucideIcons.heart),
                         onPressed: () {},
                       ),
                     ],
                     endActions: [
                       BrutalSwipeAction(
                         label: 'Share',
-                        icon: LucideIcons.share2,
+                        icon: const Icon(LucideIcons.share2),
                         onPressed: () {},
                       ),
                       BrutalSwipeAction(
                         label: 'Hide',
-                        icon: LucideIcons.eyeOff,
+                        icon: const Icon(LucideIcons.eyeOff),
                         isDestructiveAction: true,
                         onPressed: () {},
                       ),
@@ -381,8 +381,9 @@ class _CollectionsState extends State<_Collections> {
             BrutalTree<_Place>(
               controller: _tree,
               labelOf: (p) => p.name,
-              iconOf: (p) =>
-                  p.children.isEmpty ? LucideIcons.mapPin : LucideIcons.folder,
+              iconOf: (p) => Icon(
+                p.children.isEmpty ? LucideIcons.mapPin : LucideIcons.folder,
+              ),
               semanticLabel: 'Venues',
             ),
           ],
@@ -510,12 +511,12 @@ Widget kitSpecimenSwipeRow() => Builder(
     endActions: [
       BrutalSwipeAction(
         label: 'Archive',
-        icon: LucideIcons.archive,
+        icon: const Icon(LucideIcons.archive),
         onPressed: () => kitFeedback(context, 'Archived.'),
       ),
       BrutalSwipeAction(
         label: 'Delete',
-        icon: LucideIcons.trash2,
+        icon: const Icon(LucideIcons.trash2),
         isDestructiveAction: true,
         onPressed: () => kitFeedback(context, 'Deleted.'),
       ),

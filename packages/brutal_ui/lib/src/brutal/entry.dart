@@ -17,11 +17,12 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'feedback.dart';
-import 'internal/drop_mark.dart';
-import 'internal/field_frame.dart';
-import 'internal/focus_ink.dart';
 import 'lists.dart';
 import 'menu.dart';
+import 'shared/drop_mark.dart';
+import 'shared/field_frame.dart';
+import 'shared/focus_ink.dart';
+import 'shared/glyph_slot.dart';
 import 'surface.dart';
 import 'text_field.dart';
 import 'theme.dart';
@@ -38,7 +39,7 @@ export 'package:ui_core/ui_core.dart' show RawOtpController;
 /// press stays ink.
 ///
 /// ```dart
-/// BrutalFieldButton(icon: LucideIcons.x, semanticLabel: 'Clear', onPressed: controller.clear)
+/// BrutalFieldButton(icon: const Icon(LucideIcons.x), semanticLabel: 'Clear', onPressed: controller.clear)
 /// ```
 class BrutalFieldButton extends StatelessWidget {
   /// A button of [icon] named [semanticLabel].
@@ -51,7 +52,7 @@ class BrutalFieldButton extends StatelessWidget {
   });
 
   /// The glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// What a screen reader calls it.
   final String semanticLabel;
@@ -87,7 +88,11 @@ class BrutalFieldButton extends StatelessWidget {
               child: ColoredBox(
                 color: pressed ? c.ink : c.ink.withValues(alpha: 0),
                 child: Center(
-                  child: Icon(icon, size: layered.iconSize ?? 20, color: glyph),
+                  child: BrutalGlyphSlot(
+                    icon,
+                    size: layered.iconSize ?? 20,
+                    color: glyph,
+                  ),
                 ),
               ),
             ),
@@ -101,7 +106,7 @@ class BrutalFieldButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
@@ -126,13 +131,13 @@ class BrutalSearchField extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.labelText,
-    this.hintText = 'Search',
+    this.hintText,
     this.onChanged,
     this.onSubmitted,
     this.autofocus = false,
     this.enabled = true,
     this.semanticLabel,
-    this.clearLabel = 'Clear search',
+    this.clearLabel,
     this.onEditingComplete,
     this.decorate,
     this.style,
@@ -147,8 +152,9 @@ class BrutalSearchField extends StatefulWidget {
   /// The words over the box.
   final String? labelText;
 
-  /// The grey words in the empty box.
-  final String hintText;
+  /// The grey words in the empty box; null says the reader's word for search
+  /// ([RawWidgetsLocalizations.searchFieldLabel], "Search").
+  final String? hintText;
 
   /// Called on every edit, and with '' when cleared.
   final ValueChanged<String>? onChanged;
@@ -166,8 +172,9 @@ class BrutalSearchField extends StatefulWidget {
   /// otherwise.
   final String? semanticLabel;
 
-  /// The clear button's name (pass it in the app's language).
-  final String clearLabel;
+  /// The clear button's name; null says the reader's word
+  /// ([RawWidgetsLocalizations.clearButtonTooltip], "Clear").
+  final String? clearLabel;
 
   /// Called when the search key finishes the edit, in place of the
   /// platform's.
@@ -202,7 +209,7 @@ class BrutalSearchField extends StatefulWidget {
         ),
       )
       ..add(StringProperty('labelText', labelText, defaultValue: null))
-      ..add(StringProperty('hintText', hintText))
+      ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(
         ObjectFlagProperty<ValueChanged<String>>.has('onChanged', onChanged),
       )
@@ -215,7 +222,7 @@ class BrutalSearchField extends StatefulWidget {
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
       ..add(FlagProperty('enabled', value: enabled, ifTrue: 'enabled'))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
-      ..add(StringProperty('clearLabel', clearLabel))
+      ..add(StringProperty('clearLabel', clearLabel, defaultValue: null))
       ..add(
         ObjectFlagProperty<VoidCallback>.has(
           'onEditingComplete',
@@ -278,8 +285,13 @@ class _BrutalSearchFieldState extends State<BrutalSearchField> {
     controller: _controller,
     focusNode: widget.focusNode,
     labelText: widget.labelText,
-    hintText: widget.hintText,
-    semanticLabel: widget.semanticLabel ?? widget.labelText ?? widget.hintText,
+    hintText:
+        widget.hintText ?? RawWidgetsLocalizations.of(context).searchFieldLabel,
+    semanticLabel:
+        widget.semanticLabel ??
+        widget.labelText ??
+        widget.hintText ??
+        RawWidgetsLocalizations.of(context).searchFieldLabel,
     prefixIcon: const Icon(LucideIcons.search),
     textInputAction: TextInputAction.search,
     autofocus: widget.autofocus,
@@ -292,8 +304,10 @@ class _BrutalSearchFieldState extends State<BrutalSearchField> {
     suffix: _controller.text.isEmpty
         ? null
         : BrutalFieldButton(
-            icon: LucideIcons.x,
-            semanticLabel: widget.clearLabel,
+            icon: const Icon(LucideIcons.x),
+            semanticLabel:
+                widget.clearLabel ??
+                RawWidgetsLocalizations.of(context).clearButtonTooltip,
             onPressed: widget.enabled ? _clear : null,
             style: widget.style,
           ),
@@ -418,7 +432,7 @@ class BrutalPasswordField extends StatelessWidget {
       autofocus: autofocus,
       style: style,
       suffix: BrutalFieldButton(
-        icon: password.obscured ? LucideIcons.eye : LucideIcons.eyeOff,
+        icon: Icon(password.obscured ? LucideIcons.eye : LucideIcons.eyeOff),
         semanticLabel: password.toggleLabel,
         onPressed: enabled ? password.toggle : null,
         style: style,
@@ -1385,7 +1399,7 @@ Widget _failed(BuildContext context, RawSearchError failed) {
           onTap: failed.retry,
           child: BrutalMenuRow(
             label: words.retryButtonLabel,
-            icon: LucideIcons.rotateCw,
+            icon: const Icon(LucideIcons.rotateCw),
             states: {if (failed.focused) WidgetState.focused},
           ),
         ),
@@ -1427,7 +1441,7 @@ class BrutalCombobox<T extends Object> extends StatelessWidget {
     this.hintText,
     this.helperText,
     this.errorText,
-    this.emptyText = 'Nothing matches',
+    this.emptyText,
     this.requireSelection = true,
     this.enabled = true,
     this.isOptionEnabled,
@@ -1470,8 +1484,9 @@ class BrutalCombobox<T extends Object> extends StatelessWidget {
   /// What is wrong, under the box in red.
   final String? errorText;
 
-  /// What the list says when nothing matches.
-  final String emptyText;
+  /// What the list says when nothing matches; null says the reader's word
+  /// ([RawWidgetsLocalizations.noResultsLabel], "No results").
+  final String? emptyText;
 
   /// Whether only an option may stand in the box.
   final bool requireSelection;
@@ -1547,7 +1562,10 @@ class BrutalCombobox<T extends Object> extends StatelessWidget {
       ),
       surfaceBuilder: (context, list) =>
           _suggestions(context, list, field: key),
-      emptyBuilder: (context) => _nothing(context, emptyText),
+      emptyBuilder: (context) => _nothing(
+        context,
+        emptyText ?? RawWidgetsLocalizations.of(context).noResultsLabel,
+      ),
       loadingBuilder: _searching,
       errorBuilder: _failed,
     ),
@@ -1798,7 +1816,17 @@ class _BrutalTagInputState<T extends Object> extends State<BrutalTagInput<T>> {
                         minWidth: 120,
                         maxWidth: 240,
                       ),
-                      child: IntrinsicWidth(child: field),
+                      // The inset beside the entry is the well's ground,
+                      // outside the entry's node: the node is what a tap
+                      // on the words reaches.
+                      child: IntrinsicWidth(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: BrutalSpacing.tight,
+                          ),
+                          child: field,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -1806,8 +1834,12 @@ class _BrutalTagInputState<T extends Object> extends State<BrutalTagInput<T>> {
             ),
           ),
         ),
-        fieldBuilder: (context, field) => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: BrutalSpacing.tight),
+        // The entry's ground, inside its node: a press anywhere the node
+        // stands (the words cap-centred in it) is the entry's.
+        fieldBuilder: (context, field) => GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTap: widget.enabled ? field.focusNode.requestFocus : null,
           child: _Entry(
             controller: field.controller,
             focusNode: field.focusNode,
@@ -1934,7 +1966,8 @@ class _Tag extends StatelessWidget {
             width: reach,
             child: RawButton(
               onPressed: enabled ? onDeleted : null,
-              semanticLabel: 'Remove $label',
+              semanticLabel:
+                  '${RawWidgetsLocalizations.of(context).tagInputDeleteLabel} $label',
               builder: (context, states, _) => const SizedBox.expand(),
             ),
           ),

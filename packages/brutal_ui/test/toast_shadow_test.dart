@@ -68,8 +68,11 @@ void main() {
           tester,
           BrutalScaffold(
             destinations: const [
-              BrutalDestination(icon: LucideIcons.house, label: 'Home'),
-              BrutalDestination(icon: LucideIcons.ticket, label: 'Tickets'),
+              BrutalDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+              BrutalDestination(
+                icon: Icon(LucideIcons.ticket),
+                label: 'Tickets',
+              ),
             ],
             selectedIndex: 0,
             onDestinationSelected: (_) {},
@@ -83,7 +86,7 @@ void main() {
           'Ticket cancelled',
           actionLabel: 'Undo',
           onAction: () {},
-          duration: null,
+          persist: true,
         );
         await tester.pumpAndSettle();
         final theme = brightness == Brightness.light

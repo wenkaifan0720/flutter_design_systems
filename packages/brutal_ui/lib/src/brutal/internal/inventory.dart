@@ -55,9 +55,9 @@ class _HeldState<T> extends State<_Held<T>> {
 }
 
 const _places = [
-  BrutalDestination(icon: LucideIcons.house, label: 'Home'),
-  BrutalDestination(icon: LucideIcons.calendarDays, label: 'Events'),
-  BrutalDestination(icon: LucideIcons.ticket, label: 'Tickets'),
+  BrutalDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+  BrutalDestination(icon: Icon(LucideIcons.calendarDays), label: 'Events'),
+  BrutalDestination(icon: Icon(LucideIcons.ticket), label: 'Tickets'),
 ];
 
 final _first = DateTime(2026, 11);
@@ -264,6 +264,7 @@ RawInventory _registry() => RawInventory(
       'FileUpload',
       (_) => const BrutalFileDrop(
         onChoose: _none,
+        buttonLabel: 'Choose a file',
         files: [BrutalFile(name: 'poster.png', bytes: 482000)],
       ),
     ),
@@ -571,10 +572,13 @@ RawInventory _registry() => RawInventory(
       'BottomSheet',
       (context) => BrutalButton(
         'Open a sheet',
-        onPressed: () => showBrutalBottomSheet<void>(
+        onPressed: () => showBrutalSheet<void>(
           context: context,
-          title: 'Filter',
-          builder: (context) => const Text('Venues'),
+          builder: (context) => BrutalSheet(
+            title: 'Filter',
+            onClose: () => Navigator.of(context).maybePop(),
+            child: const Text('Venues'),
+          ),
         ),
       ),
     ),

@@ -5,6 +5,8 @@ import 'package:brutal_ui/brutal_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'palettes.dart';
+
 Widget _column(
   List<Widget> children, {
   BrutalThemeData? theme,
@@ -199,9 +201,9 @@ void main() {
   testWidgets(
     'a hint reads lighter than typed words, and still at 4.5:1, in every preset',
     (tester) async {
-      for (final id in BrutalThemeData.presets) {
+      for (final id in [for (final p in brutalPalettes) p.id]) {
         for (final b in Brightness.values) {
-          final theme = BrutalThemeData.preset(id, b);
+          final theme = brutalPalette(id).theme(b);
           await tester.pumpWidget(
             _column([
               const BrutalTextField(
@@ -230,11 +232,6 @@ void main() {
       }
     },
   );
-
-  test('a date with its year', () {
-    expect(BrutalFormat.date(DateTime(2026, 3, 14)), '14 Mar 2026');
-    expect(BrutalFormat.date(DateTime(2027, 11, 2)), '2 Nov 2027');
-  });
 
   testWidgets(
     "on a phone a date field's calendar keeps clear of its page's footer",

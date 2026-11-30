@@ -2,7 +2,7 @@
 
 Brutal is a neo-brutalist design system for Flutter: square controls on a 4-pixel grid, 2-pixel rules, one flat block
 of colour a screen and hard shadows under what you can press, across a full kit of navigation, forms, lists,
-overlays and charts, in six palettes by day and by night.
+overlays and charts, in its own palette or yours, by day and by night.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/desktop_light.webp" width="72.7%" alt="Brutal on a 1024 × 768 desktop by day: the book list in 2 px ruled rows beside the open book's form, an orange Save on a hard shadow.">
@@ -20,19 +20,17 @@ reference](https://pub.dev/documentation/brutal_ui/latest/)
 ## Install
 
 ```sh
-flutter pub add brutal_ui material_ui
+flutter pub add brutal_ui
 ```
 
 ## A first app
 
 ```dart
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(
-  MaterialApp(
-    builder: (context, child) => BrutalHost(child: child!),
-    home: const BrutalScreen(
+  const BrutalApp(
+    home: BrutalScreen(
       topBar: BrutalAppBar(title: 'Books'),
       body: BrutalListGroup(children: [BrutalListTile(title: 'Stoner')]),
     ),
@@ -40,50 +38,76 @@ void main() => runApp(
 );
 ```
 
+`BrutalApp` takes `WidgetsApp`'s parameters (`home`, `routes`, `BrutalApp.router` for a router, `locale`,
+`builder` and the rest, as `CupertinoApp` does) and Brutal's own: `theme`, `darkTheme`, `palette`, `brightness`
+(null follows the device) and `density`. A new project on Flutter 3.50 starts on `MaterialApp` with material_ui in
+its pubspec: swap `MaterialApp` for `BrutalApp`, drop the material_ui import, and remove the dependency if nothing
+else uses it.
+
 `example/lib/main.dart` grows this into Shelf, the app in the pictures: three destinations, a book list that opens
 each book beside it on a wide window and on its own page on a phone, a form that checks itself and takes a date, a
-dialog answered, and settings with the six palettes. `example/lib/gallery.dart` (`flutter run -t lib/gallery.dart`)
-opens Admit, a city's week of tickets, then every part's page, by day and by night; Admit's checkout takes the saved
-demo card and any three-digit security code, and its bookings last for the session.
+dialog answered, and settings with Brutal's palette and two of the app's own. `example/lib/gallery.dart`
+(`flutter run -t lib/gallery.dart`) opens Admit, a city's week of tickets, then every part's page, by day and by
+night; Admit's checkout takes the saved demo card and any three-digit security code, and its bookings last for the
+session.
 
 ## What's inside
 
 | Group | Parts |
 |---|---|
-| Shell and navigation | `BrutalHost`, `BrutalAppShell` (`.branches`), `BrutalShellAction`, `BrutalScreen`, `BrutalScaffold`, `BrutalAppBar`, `BrutalSplitView`, `BrutalNavigationBar`, `BrutalNavigationRail`, `BrutalSideNavigation`, `BrutalTabBar`, `BrutalMenuBar`, `BrutalBreadcrumb`, `BrutalPagination`, `BrutalPageDots`, `BrutalStepProgress`, `showBrutalCommandPalette` |
+| Shell and navigation | `BrutalApp`, `BrutalHost`, `BrutalPageRoute`, `BrutalAppShell` (`.branches`), `BrutalShellAction`, `BrutalScreen`, `BrutalScaffold`, `BrutalAppBar`, `BrutalSplitView`, `BrutalNavigationBar`, `BrutalNavigationRail`, `BrutalSideNavigation`, `BrutalTabBar`, `BrutalMenuBar`, `BrutalBreadcrumb`, `BrutalPagination`, `BrutalPageDots`, `BrutalStepProgress`, `showBrutalCommandPalette` |
 | Forms | `BrutalButton` (`.filled`, `.text`), `BrutalIconButton`, `BrutalFloatingButton`, `BrutalSplitButton`, `BrutalButtonGroup`, `BrutalLink`, `BrutalFormField`, `BrutalFieldLabel`, `BrutalFieldMessage`, `BrutalTextField`, `BrutalPasswordField`, `BrutalSearchField`, `BrutalCodeField`, `BrutalInputGroup`, `BrutalCombobox`, `BrutalTagInput`, `BrutalSelect`, `BrutalCheckbox`, `BrutalRadio`, `BrutalSwitch`, `BrutalSegmentedButton`, `BrutalToggleGroup`, `BrutalChip`, `BrutalSlider`, `BrutalRangeSlider`, `BrutalStepper`, `BrutalRating`, `BrutalWheelPicker`, `BrutalDatePicker`, `BrutalDateRangePicker`, `BrutalTimePicker`, `BrutalCalendar` |
 | Lists and data | `BrutalListGroup`, `BrutalListTile`, `BrutalSectionHeader`, `BrutalSwipeRow`, `BrutalReorderableList`, `BrutalTable`, `BrutalDataTable`, `BrutalDescriptionList`, `BrutalTree`, `BrutalBlock`, `BrutalSurface`, `BrutalDisclosure`, `BrutalRule`, `BrutalMedia`, `BrutalCarousel`, `BrutalAvatar`, `BrutalAvatarGroup`, `BrutalKbd` |
-| Overlays | `BrutalDialog`, `showBrutalDialog`, `showBrutalBottomSheet`, `showBrutalSheet`, `showBrutalSideSheet`, `showBrutalActionSheet`, `BrutalMenu`, `BrutalPopover`, `BrutalTooltip`, `BrutalHoverCard` |
-| Feedback | `showBrutalToast`, `BrutalTag`, `BrutalBadge`, `BrutalNotice`, `BrutalStateView`, `BrutalLoadingState`, `BrutalErrorState`, `BrutalProgressBar`, `BrutalSpinner`, `BrutalSkeleton`, `BrutalMeter`, `BrutalTimeline` |
+| Overlays | `BrutalDialog`, `showBrutalDialog`, `showBrutalSheet`, `showBrutalSideSheet`, `showBrutalActionSheet`, `BrutalMenu`, `BrutalPopover`, `BrutalTooltip`, `BrutalHoverCard` |
+| Feedback | `showBrutalToast`, `BrutalTag`, `BrutalBadge`, `BrutalNotice`, `BrutalStateView`, `BrutalProgressBar`, `BrutalSpinner`, `BrutalSkeleton`, `BrutalMeter`, `BrutalTimeline` |
 | Charts | `BrutalLineChart`, `BrutalBarChart`, `BrutalAreaChart`, `BrutalPieChart`, `BrutalSparkline` |
 
-## Palettes
+## Colour
 
-`BrutalThemeData.palettes` holds six, each designed by day and by night:
+Brutal ships one palette, its own, by day and by night: a signal orange and a lime lead block on a white page, black
+words on every block (`BrutalColors.light`, `BrutalColors.dark`, `BrutalThemeData.light()` and `.dark()`).
+`BrutalApp` and `BrutalHost` take it when given no theme or palette.
 
-- **Raw** (`raw`, the default): a signal orange and a lime lead block on a white page.
-- **Poster** (`poster`): bright primaries on a white page, a yellow signal and a green lead.
-- **Zine** (`zine`): soft colours on newsprint, a coral signal and a peach lead; by night a warm near-black.
-- **Riso** (`riso`): risograph inks on a white page, a fluorescent pink signal and a yellow lead.
-- **Blueprint** (`blueprint`): a cobalt signal and a periwinkle lead on a pale blue page; by night a navy-black.
-- **Acid** (`acid`): an acid green signal and an electric cyan lead; by night on black.
+- **Your brand's signal.** `BrutalThemeData.from(signal:, lead:, brightness:)` builds Brutal round your signal (the
+  main button's colour) and lead block, with `blue:`, `pink:` and `violet:` for the other blocks; words stay black
+  on every block and the page's words keep 4.5:1.
+- **Every colour your own.** Start from `BrutalColors.light()` or `BrutalColors.dark()` and `copyWith` the page,
+  the surface, the inks, the signal, the danger and the blocks; `BrutalThemeData(colors:)` wears them.
+- **A palette menu.** `BrutalThemeData.defaultPalette` is Brutal's own as a `RawNamedPalette` (an `id` to store, a
+  `label` to show, `swatchesFor(brightness)`, its signal first). List it with the app's own, with
+  `BrutalPaletteSwatch(palette)` (its swatches as stripes in a square ruled in ink, an icon's size) in a
+  `BrutalListTile`'s `leading`, as the example's settings do, and hand the chosen one to `BrutalApp(palette:)`:
+  `BrutalThemeData.fromPalette` gives Brutal's own for the default and builds Brutal round an own palette's first
+  swatch.
 
-Each is a `RawNamedPalette`: an `id` to store, a `label` to show and `swatchesFor(brightness)`, its signal (the main
-button's colour), its lead block and its page, which a picker draws beside each name (a `BrutalListTile` a palette, as
-the example's settings do). Hand the chosen palette to `BrutalHost(palette:)`; `BrutalThemeData.preset(id,
-brightness)` builds a stored id's theme again. A palette recolours the signal and the lead block, which
-`BrutalColors.lime` names whatever its hue (lime in Raw, peach in Zine). A notice's tones (ink, lime, orange, red) keep
-their hues in every palette, so a success never reads as a warning, and words stay black on every block.
+A notice's tones (ink, lime, orange, red) keep their hues in every palette, so a success never reads as a warning.
+
+```dart
+final app = BrutalApp(
+  theme: BrutalThemeData.from(
+    signal: const Color(0xFF4F7BFF),
+    brightness: Brightness.light,
+  ),
+  darkTheme: BrutalThemeData.from(
+    signal: const Color(0xFF6B8FFF),
+    brightness: Brightness.dark,
+  ),
+  home: const BrutalScreen(body: Text('Shelf')),
+);
+```
+
+**Checking it.** Pump a page in your palette, by day and by night, and run ui_core_test's checks over it:
+`meetsGuideline(contrastFloorGuideline)` for every word and icon against what it sits on, and `DesignToneCheck` for
+status tones that stand apart. brutal_ui's own suite runs them over Brutal's palette and five more built this way,
+which the [docs site](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal/) gives as code to copy
+(poster, zine, riso, blueprint and acid).
 
 ## Make it yours
 
-- **Light and dark.** `BrutalHost(brightness:)` left null follows the platform; `Brightness.light` or
+- **Light and dark.** `BrutalApp(brightness:)` left null follows the device; `Brightness.light` or
   `Brightness.dark` pins it. A new brightness or palette blends: every colour of the page eases to it.
-- **Your own colours.** `BrutalThemeData.from(signal:, lead:, brightness:)` builds a theme from your signal colour
-  and lead block (`blue:`, `pink:` and `violet:` for the other blocks). `BrutalHost(theme:, darkTheme:)` takes such
-  themes.
 - **Density.** `BrutalDensity.standard` (48 px controls), `.comfortable` (44) and `.compact` (40), set by
-  `BrutalHost(density:)` over both brightnesses, or by `BrutalThemeData.light(density:)` and its kin. Left null it
+  `BrutalApp(density:)` over both brightnesses, or by `BrutalThemeData.light(density:)` and its kin. Left null it
   follows the platform, as `VisualDensity.adaptivePlatformDensity` does. It moves controls; list rows and navigation
   keep their height, and every tap target stays at 40 by 40.
 - **Corners.** None: every box is square, so a style's `shape` and `corners` aren't read.
@@ -91,35 +115,38 @@ their hues in every palette, so a success never reads as a warning, and words st
   under them; give the family's cap height so words sit centred in their cells.
 - **One part, or one subtree.** Every part takes `style:` (a `BrutalStyle`) and reads its slot in the theme
   (`BrutalThemeData.chipStyle`, `.dialogStyle` and so on); each part's documentation says which fields it reads. Each
-  field resolves per state, and a value left null falls through to the next layer. A pointer over a part changes only
+  field resolves per state, and a value left null falls through to the next layer. A style's `side:` and `edge:` set
+  the rule's colour; its width is always the theme's `borderWidth`, the one heavy rule. A pointer over a part changes only
   the cursor: hover is a desktop's wash, not Brutal's, but the hovered state reaches every style, so an app can add one.
-  `BrutalTheme(data: BrutalThemeData.preset('zine', Brightness.dark))` restyles one subtree, and
-  `BrutalTheme.of(context)` reads the theme in scope.
+  `BrutalTheme(data: BrutalThemeData.dark())` restyles one subtree, and `BrutalTheme.of(context)` reads the theme
+  in scope.
 - **Copying a part.** To change a part beyond its style, copy its source into your app, rename it and import
   `package:brutal_ui/brutal_parts.dart`, the shared helpers; use `brutal_ui.dart` everywhere else. The parts library
   serves copied parts and follows semantic versioning with the main library.
-- **Pages.** `BrutalHost` gives material_ui's `Theme` Brutal's page motion (a pushed page slides 24 px in from the
-  trailing edge) unless your theme chose another, and on iOS a page still pops with a swipe from the leading edge. On
-  Flutter's own `MaterialApp` (`package:flutter/material.dart`), give its theme
-  `PageTransitionsTheme(builders: brutalPageTransitions)`.
+- **Pages.** Under `BrutalApp` every route takes Brutal's page motion (a pushed page slides 24 px in from the trailing
+  edge), and on iOS a page still pops with a swipe from the leading edge; push a page of your own with
+  `BrutalPageRoute(builder:)`. Under a `MaterialApp`, give it `theme: ThemeData(pageTransitionsTheme:
+  PageTransitionsTheme(builders: brutalPageTransitions))`.
 
 ## Good to know
 
-- **Imports.** `package:brutal_ui/brutal_ui.dart` holds every part and re-exports Flutter's widgets
-  (`package:flutter/widgets.dart`) and ui_core (`RawForm`, the `Raw*` parts, `RawNamedPalette`,
-  `RawWidgetsLocalizations`), so a page needs no other import for `Widget` or `Text`.
-  `package:material_ui/material_ui.dart` brings `MaterialApp`; import it rather than
-  `package:flutter/material.dart`. A file on brutal_ui alone also needs `package:flutter/services.dart` for
-  `TextCapitalization` and `TextInputFormatter`. An app on
-  `CupertinoApp` adds cupertino_ui; one on `WidgetsApp` needs only brutal_ui. Brutal's parts draw Lucide's glyphs; for
-  others add lucide_icons_flutter and name them from `LucideIcons` (the list is at lucide.dev/icons).
-- **The host.** `BrutalHost`, in the app's `builder`, is the one mount: Brutal's theme by day and by night, the
-  palette, the page's ground and the toasts. Dialogs and sheets need no mount of their own: each rises on the
-  navigator's overlay in the theme it was raised in. A `CupertinoApp` or a `WidgetsApp` takes the same `builder:`.
+- **Imports.** `package:brutal_ui/brutal_ui.dart` holds every part and re-exports Flutter's widgets, ui_core
+  (`RawForm`, `RawFormField`, `RawNamedPalette`, `RawWidgetsLocalizations`, the `Raw*` parts) and a field's text
+  settings (`TextInputType`, `TextInputAction`, `TextCapitalization`), so a page of Brutal's parts needs no other
+  import; a file that gives a field a `TextInputFormatter` adds `package:flutter/services.dart`. material_ui and
+  cupertino_ui come with it as dependencies (a field is Flutter's Material text field underneath), not re-exported.
+  Brutal's parts draw Lucide's glyphs; for the app's own icons (a destination's) add lucide_icons_flutter and pass
+  `Icon(LucideIcons.…)` (the list is at lucide.dev/icons).
+- **The app and the host.** `BrutalApp` is the one mount: `BrutalHost` (Brutal's theme by day and by night, the
+  palette, the page's ground and the toasts), Brutal's page change, Brutal's scroll bar on a desktop
+  (`BrutalScrollBehavior`), the default text style, ui_core's words and the Material and Cupertino words a text
+  field's menu needs. Dialogs and sheets need no mount of their own: each rises on the navigator's overlay in the
+  theme it was raised in. An app that keeps `MaterialApp`, `CupertinoApp` or `WidgetsApp` puts `BrutalHost` in
+  its `builder`, above the navigator, and gets the same Brutal, the page change aside (see Pages).
   Call `await brutalLoadFonts()` after `WidgetsFlutterBinding.ensureInitialized()` and before `runApp` so the web
   never shows a word in a fallback face or a glyph as an empty box.
-- **The shell.** `BrutalAppShell` puts its places (`BrutalTab`s) in a bar at a phone's foot, in a rail down the start
-  from 600 wide and in a side list from 1024, with the app's `brand` at its head; pass the current one in
+- **The shell.** `BrutalAppShell` puts its places (`BrutalDestination`s, each an `icon` widget and a `label`) in a bar at a phone's foot, in a rail down the start
+  from 600 wide and in a side list from 1024, with the app's `brand` (a `BrutalBrand`) at its head; pass the current one in
   `selectedIndex` and change it in `onDestinationSelected`. `BrutalAppShell.branches` keeps a stack for each place: a
   pushed page keeps the rail or the side list while the bar steps away (`hideBarOnPush`), and back pops it;
   `navigatorKeys` and `backBehavior` (ui_core's `RawBranchBackBehavior`) work as in other shells. `action` (a
@@ -153,8 +180,7 @@ their hues in every palette, so a success never reads as a warning, and words st
 - **Dialogs and toasts.** A `BrutalDialog` stands on its hard shadow; its actions (`BrutalDialogAction`) pop the route
   with the answer, which `showBrutalDialog` returns, and Escape, the barrier and the back gesture return null. Focus
   goes back where it was. `showBrutalToast` says what happened.
-- **Labels.** A part's `label` is the words it draws; `semanticLabel` is a name only a screen reader hears, and
-  `debugLabel` one only the layout checks use. A glyph beside words, a tag and a person's monogram grow with the
+- **Labels.** A part's `label` is the words it draws; `semanticLabel` is a name only a screen reader hears. A glyph beside words, a tag and a person's monogram grow with the
   reader's text.
 - **Keyboard and focus.** Every control reports its role, label, value and state. Tab moves in reading order; a tab
   bar or a navigation list is one Tab stop with arrows between its places; F6 moves between the places and the page.
@@ -167,21 +193,21 @@ their hues in every palette, so a success never reads as a warning, and words st
   switches at once.
 - **Text size.** Parts follow the system's text scale: words wrap or end with an ellipsis on purpose, controls grow
   taller, date pickers scroll in the room round their field and charts scale their axes.
-- **Languages and right to left.** Under a right-to-left `Directionality` rows, fields, menus, charts and navigation
-  turn, the hard shadow falls toward the end, and parameters say start and end. Give the app `localizationsDelegates:
-  [RawWidgetsLocalizations.delegate, ...GlobalMaterialLocalizations.delegates]` and `supportedLocales:
-  RawWidgetsLocalizations.supportedLocales`: ui_core's shared words (Close, Cancel, Today) in 30 languages and
-  Material's from material_ui, so no `flutter_localizations` is needed; the list is the same under `CupertinoApp` or
-  `WidgetsApp`. Brutal's own words (a table's row count) come from `BrutalLocalizations`, English until an app gives a
-  `LocalizationsDelegate<BrutalLocalizations>` of its own. Space Grotesk covers Latin; other scripts fall back to the
-  platform's fonts.
+- **Languages and right to left.** Under a right-to-left language rows, fields, menus, charts and navigation turn,
+  the hard shadow falls toward the end, and parameters say start and end. Give `BrutalApp` `supportedLocales:
+  RawWidgetsLocalizations.supportedLocales`: the parts' shared words (Close, Cancel, Today) come in ui_core's 30
+  languages and a right-to-left language lays out from the right. A text field's menu (Copy, Paste) is in English; for
+  it in the reader's language, add material_ui's `GlobalMaterialLocalizations.delegates` to `localizationsDelegates`,
+  so no `flutter_localizations` is needed. Brutal's own words (a table's row count) come from `BrutalLocalizations`,
+  English until an app gives a `LocalizationsDelegate<BrutalLocalizations>` of its own. Space Grotesk covers Latin;
+  other scripts fall back to the platform's fonts.
 - **The host library.** `package:brutal_ui/brutal_host.dart` is for a tool that shows Brutal's screens in a shell of
   its own; an app doesn't need it. It follows semantic versioning with the main library.
 
 ## Platforms and requirements
 
 Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. brutal_ui depends on ui_core
-^0.9.0 and re-exports it, so `RawForm`, `RawWidgetsLocalizations`, `RawNamedPalette` and the `Raw*` parts come with
+^1.0.1 and re-exports it, so `RawForm`, `RawWidgetsLocalizations`, `RawNamedPalette` and the `Raw*` parts come with
 the one import; it builds on material_ui, cupertino_ui and lucide_icons_flutter.
 
 ## Licence and notices

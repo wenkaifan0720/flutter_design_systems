@@ -14,16 +14,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/keep_in_view.dart';
-import 'internal/keyed_row.dart';
-import 'internal/type_ahead.dart';
+import 'shared/glyph_slot.dart';
+import 'shared/keep_in_view.dart';
+import 'shared/keyed_row.dart';
+import 'shared/type_ahead.dart';
 import 'surface.dart';
 import 'theme.dart';
 
 /// One command in a [BrutalMenu].
 ///
 /// ```dart
-/// BrutalMenuItem(label: 'Share', icon: LucideIcons.share2, onPressed: share)
+/// BrutalMenuItem(label: 'Share', icon: const Icon(LucideIcons.share2), onPressed: share)
 /// ```
 @immutable
 class BrutalMenuItem {
@@ -44,7 +45,7 @@ class BrutalMenuItem {
   final VoidCallback? onPressed;
 
   /// A glyph before the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The keys that run it, shown at the row's end as written (`⌘S`); see
   /// [activator].
@@ -201,7 +202,7 @@ class BrutalMenuRow extends StatelessWidget {
   final Set<WidgetState> states;
 
   /// A glyph before the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// What stands at the row's end: a shortcut, a chevron.
   final Widget? trailing;
@@ -280,7 +281,11 @@ class BrutalMenuRow extends StatelessWidget {
                   const SizedBox(width: BrutalSpacing.medium),
                 ],
                 if (icon != null) ...[
-                  Icon(icon, size: layered.iconSize ?? 20, color: words),
+                  BrutalGlyphSlot(
+                    icon!,
+                    size: layered.iconSize ?? 20,
+                    color: words,
+                  ),
                   const SizedBox(width: BrutalSpacing.medium),
                 ],
                 Expanded(
@@ -333,7 +338,7 @@ class BrutalMenuRow extends StatelessWidget {
     properties
       ..add(StringProperty('label', label))
       ..add(IterableProperty<WidgetState>('states', states))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
         FlagProperty(
           'isDestructiveAction',

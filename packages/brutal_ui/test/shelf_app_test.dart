@@ -5,7 +5,6 @@
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart' show ThemeMode;
 
 // ignore_for_file: avoid_relative_lib_imports
 import '../example/lib/main.dart';
@@ -143,19 +142,19 @@ void main() {
     await tester.tap(words('Dark'));
     await settle(tester);
     expect(shown().colors.brightness, Brightness.dark);
-    final second = BrutalThemeData.palettes[1];
+    final second = shelfPalettes[1];
     await tester.tap(words(second.label));
     await settle(tester);
     expect(
       shown().colors.signal,
-      BrutalThemeData.preset(second.id, Brightness.dark).colors.signal,
+      BrutalThemeData.fromPalette(second, Brightness.dark).colors.signal,
     );
     await tester.tap(words('Light'));
     await settle(tester);
     expect(shown().colors.brightness, Brightness.light);
     expect(
       shown().colors.signal,
-      BrutalThemeData.preset(second.id, Brightness.light).colors.signal,
+      BrutalThemeData.fromPalette(second, Brightness.light).colors.signal,
     );
     expect(tester.takeException(), isNull);
   });
@@ -247,7 +246,7 @@ void main() {
     final row = tester.getSize(
       find
           .descendant(
-            of: find.byType(BrutalSegmentedButton<ThemeMode>),
+            of: find.byType(BrutalSegmentedButton<Appearance>),
             matching: find.byType(Row),
           )
           .first,
@@ -293,7 +292,7 @@ void main() {
         addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
         await openApp(tester, 390);
         await go(tester, 'Settings');
-        for (final palette in BrutalThemeData.palettes) {
+        for (final palette in shelfPalettes) {
           final row = find.ancestor(
             of: words(palette.label),
             matching: find.byType(BrutalListTile),
@@ -312,7 +311,10 @@ void main() {
           );
           // A square a glyph's size beside the name, the name right after it, no chevron.
           final swatch = tester.getRect(
-            find.descendant(of: row, matching: find.byType(Swatches)),
+            find.descendant(
+              of: row,
+              matching: find.byType(BrutalPaletteSwatch),
+            ),
           );
           expect(swatch.width, greaterThanOrEqualTo(20));
           expect(swatch.height, swatch.width);
@@ -325,7 +327,7 @@ void main() {
         }
         final chosen = tester.widget<BrutalListTile>(
           find.ancestor(
-            of: words(BrutalThemeData.palettes.first.label),
+            of: words(shelfPalettes.first.label),
             matching: find.byType(BrutalListTile),
           ),
         );

@@ -7,6 +7,8 @@ import 'package:brutal_ui/brutal_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_review/ui_core_review.dart';
 
+import 'palettes.dart';
+
 void main() {
   test('the README works as an adopter follows it', () async {
     const check = DesignReadmeCheck(look: 'Brutal');
@@ -44,10 +46,9 @@ void main() {
 
   test("a notice's tones stay apart in every palette, day and night", () {
     const DesignToneCheck(look: 'Brutal').check([
-      for (final palette in BrutalThemeData.palettes)
+      for (final palette in [for (final p in brutalPalettes) p.named])
         for (final brightness in Brightness.values)
-          if (BrutalThemeData.preset(palette.id, brightness).colors
-              case final c)
+          if (brutalPalette(palette.id).theme(brightness).colors case final c)
             DesignToneSet(
               palette: palette.label,
               brightness: brightness,

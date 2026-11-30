@@ -3,7 +3,7 @@
 /// side, on one rule.
 library;
 
-import 'package:brutal_ui/brutal_ui.dart';
+import 'package:brutal_ui/brutal_parts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'admit.dart';
@@ -217,53 +217,58 @@ class _AdmitEventsState extends State<AdmitEvents> {
         e,
   ];
 
-  void _filter() => showBrutalBottomSheet<void>(
+  void _filter() => showBrutalSheet<void>(
     context: context,
-    title: 'Filter',
-    builder: (context) => StatefulBuilder(
-      builder: (context, setSheet) {
-        final t = context.brutalTheme.textTheme;
-        void set(void Function() f) {
-          setSheet(f);
-          setState(f);
-        }
+    builder: (context) => BrutalSheet(
+      title: 'Filter',
+      onClose: () => Navigator.of(context).maybePop(),
+      child: Builder(
+        builder: (context) => StatefulBuilder(
+          builder: (context, setSheet) {
+            final t = context.brutalTheme.textTheme;
+            void set(void Function() f) {
+              setSheet(f);
+              setState(f);
+            }
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('When', style: t.label.copyWith(fontSize: 14)),
-            const SizedBox(height: BrutalSpacing.small),
-            BrutalSegmentedButton<String>(
-              segments: const [
-                BrutalSegment(value: 'week', label: 'This week'),
-                BrutalSegment(value: 'weekend', label: 'Weekend'),
-              ],
-              value: _when,
-              onChanged: (v) => set(() => _when = v),
-              semanticLabel: 'When',
-            ),
-            const SizedBox(height: BrutalSpacing.large),
-            Row(
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                BrutalCheckbox(
-                  value: _freeOnly,
-                  onChanged: (v) => set(() => _freeOnly = v!),
-                  semanticLabel: 'Free events only',
+                Text('When', style: t.label.copyWith(fontSize: 14)),
+                const SizedBox(height: BrutalSpacing.small),
+                BrutalSegmentedButton<String>(
+                  segments: const [
+                    BrutalSegment(value: 'week', label: 'This week'),
+                    BrutalSegment(value: 'weekend', label: 'Weekend'),
+                  ],
+                  value: _when,
+                  onChanged: (v) => set(() => _when = v),
+                  semanticLabel: 'When',
                 ),
-                const SizedBox(width: BrutalSpacing.medium),
-                Expanded(child: Text('Free events only', style: t.body)),
+                const SizedBox(height: BrutalSpacing.large),
+                Row(
+                  children: [
+                    BrutalCheckbox(
+                      value: _freeOnly,
+                      onChanged: (v) => set(() => _freeOnly = v!),
+                      semanticLabel: 'Free events only',
+                    ),
+                    const SizedBox(width: BrutalSpacing.medium),
+                    Expanded(child: Text('Free events only', style: t.body)),
+                  ],
+                ),
+                const SizedBox(height: BrutalSpacing.large),
+                BrutalButton.filled(
+                  _shown.isEmpty
+                      ? 'No events match'
+                      : 'Show ${_shown.length} events',
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
               ],
-            ),
-            const SizedBox(height: BrutalSpacing.large),
-            BrutalButton.filled(
-              _shown.isEmpty
-                  ? 'No events match'
-                  : 'Show ${_shown.length} events',
-              onPressed: () => Navigator.of(context).maybePop(),
-            ),
-          ],
-        );
-      },
+            );
+          },
+        ),
+      ),
     ),
   );
 
@@ -400,7 +405,6 @@ class AdmitEventPage extends StatelessWidget {
           lead: true,
           color: c.blue,
           padding: const EdgeInsets.all(BrutalSpacing.large),
-          debugLabel: 'Event',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/focus_ink.dart';
+import 'shared/focus_ink.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -44,7 +44,6 @@ class BrutalBlock extends StatelessWidget {
     this.color,
     this.padding,
     this.semanticLabel,
-    this.debugLabel,
     this.style,
   });
 
@@ -66,10 +65,6 @@ class BrutalBlock extends StatelessWidget {
 
   /// What a screen reader calls it when it is a button.
   final String? semanticLabel;
-
-  /// What the keyline check calls it in its findings; never drawn or
-  /// spoken.
-  final String? debugLabel;
 
   /// Its style, over [BrutalThemeData.blockStyle].
   final BrutalStyle? style;
@@ -95,7 +90,7 @@ class BrutalBlock extends StatelessWidget {
     }
 
     Widget inside(RawStyleOf layered) => RawKeylineRegion(
-      label: debugLabel ?? 'Block',
+      label: semanticLabel ?? 'Block',
       child: Padding(
         padding:
             padding ??

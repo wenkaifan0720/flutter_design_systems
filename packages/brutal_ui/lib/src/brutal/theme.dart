@@ -3,13 +3,13 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoLocalizations, DefaultCupertinoLocalizations;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'app.dart' show brutalPageTransitions;
 import 'fonts.dart';
+import 'shared/platform_words.dart';
 
 /// How one part of Brutal looks, as Material's `ButtonStyle` is: every slot a
 /// `WidgetStateProperty`, read from a part's `style:` first, then from its
@@ -113,11 +113,13 @@ abstract final class BrutalMotion {
   /// A press and its release: the face sliding into its shadow and back.
   static const double pressStiffness = 3000;
 
-  /// A fill, a rule or a word changing colour.
-  static const double colorStiffness = 1200;
+  /// A fill, a rule or a word changing colour: settled within 150 ms (to
+  /// 1% of its travel), so a frequent control never lags a finger.
+  static const double colorStiffness = 2400;
 
-  /// A thumb, an indicator or a check moving across its control.
-  static const double moveStiffness = 900;
+  /// A thumb, an indicator or a check moving across its control: settled
+  /// within 150 ms, as a colour is.
+  static const double moveStiffness = 2200;
 
   /// A dialog, a sheet, a menu or a toast arriving or leaving.
   static const double overlayStiffness = 700;
@@ -146,13 +148,12 @@ class BrutalColors with Diagnosticable {
     required this.danger,
     required this.onDanger,
     Color? lead,
-    @Deprecated('Use lead.') Color? lime,
     required this.blue,
     required this.pink,
     required this.violet,
     required this.onBlock,
     required this.scrim,
-  }) : lead = lead ?? lime ?? const Color(0xFFB8F229);
+  }) : lead = lead ?? const Color(0xFFB8F229);
 
   /// The look by day: a white page, black rules and shadows.
   const BrutalColors.light()
@@ -229,10 +230,6 @@ class BrutalColors with Diagnosticable {
   /// default; a palette recolours it (peach in Zine, yellow in Riso).
   final Color lead;
 
-  /// The lead block's colour, by its old name.
-  @Deprecated('Use lead.')
-  Color get lime => lead;
-
   /// A block colour: blue.
   final Color blue;
 
@@ -281,7 +278,6 @@ class BrutalColors with Diagnosticable {
     Color? danger,
     Color? onDanger,
     Color? lead,
-    @Deprecated('Use lead.') Color? lime,
     Color? blue,
     Color? pink,
     Color? violet,
@@ -298,7 +294,7 @@ class BrutalColors with Diagnosticable {
     onSignal: onSignal ?? this.onSignal,
     danger: danger ?? this.danger,
     onDanger: onDanger ?? this.onDanger,
-    lead: lead ?? lime ?? this.lead,
+    lead: lead ?? this.lead,
     blue: blue ?? this.blue,
     pink: pink ?? this.pink,
     violet: violet ?? this.violet,
@@ -805,16 +801,6 @@ class BrutalThemeData with Diagnosticable {
     typeface: typeface,
   );
 
-  /// The look in [brightness]: [BrutalThemeData.light] or
-  /// [BrutalThemeData.dark].
-  factory BrutalThemeData.raw(
-    Brightness brightness, {
-    BrutalDensity? density,
-    BrutalTypeface typeface = BrutalTypeface.spaceGrotesk,
-  }) => brightness == Brightness.dark
-      ? BrutalThemeData.dark(density: density, typeface: typeface)
-      : BrutalThemeData.light(density: density, typeface: typeface);
-
   /// Brutal in an app's own colours and face: its main action's [signal],
   /// any block colours it names, and its [typeface]. The rules, shadows,
   /// page and words stay the look's.
@@ -841,7 +827,6 @@ class BrutalThemeData with Diagnosticable {
   factory BrutalThemeData.from({
     required Color signal,
     Color? lead,
-    @Deprecated('Use lead.') Color? lime,
     Color? blue,
     Color? pink,
     Color? violet,
@@ -858,7 +843,6 @@ class BrutalThemeData with Diagnosticable {
       rule: RawAccentRule.named,
       darkInk: base.onBlock,
     );
-    lead ??= lime;
     for (final (name, block) in [
       ('lead', lead),
       ('blue', blue),
@@ -897,304 +881,52 @@ class BrutalThemeData with Diagnosticable {
     return RawPalette.readableTone(lead, on: [base.onBlock]);
   }
 
-  /// The names of the look's six palettes, the first its default:
-  /// [preset] takes one.
-  ///
-  /// * `raw`: the look's own, a signal orange and a lime lead on a white
-  ///   page.
-  /// * `poster`: bright primaries on a white page, a yellow signal and a
-  ///   green lead, cobalt, hot pink and violet blocks.
-  /// * `zine`: soft colours on newsprint, a coral signal and a peach lead,
-  ///   sky, bubblegum and lilac blocks on a cream page; by night a warm
-  ///   near-black and a crimson danger, apart from the coral.
-  /// * `riso`: risograph inks on a white page, a fluorescent pink signal
-  ///   and a yellow lead.
-  /// * `blueprint`: cool and technical, a cobalt signal, a periwinkle lead
-  ///   and a sky block on a pale blue page; by night a navy-black.
-  /// * `acid`: loud, an acid green signal and an electric cyan lead, hot
-  ///   pink and violet blocks; by night on black.
-  ///
-  /// Each holds the look's words: black on every block and on the signal,
-  /// the page's words at 4.5:1, by day and by night. [BrutalThemeData.from]
-  /// takes any brand colour.
-  static const List<String> presets = [
-    'raw',
-    'poster',
-    'zine',
-    'riso',
-    'blueprint',
-    'acid',
-  ];
-
-  /// The six presets as ui_core's [RawNamedPalette]s, for an app's palette
-  /// picker: each one's id is its preset's (one of [presets]), its
-  /// swatches its signal, its lead block and its page, by day and by night.
-  /// [BrutalThemeData.preset] with the id gives its theme, and [BrutalHost]
-  /// takes one as its `palette`.
+  /// Brutal's own palette, the default, for an app's palette menu: its id
+  /// (`raw`), its name, and its signal, lead block and page by day and by
+  /// night (what [BrutalPaletteSwatch] draws). An app's own palettes go
+  /// beside it as [RawNamedPalette]s; [BrutalThemeData.fromPalette] turns any
+  /// of them into a theme, and [BrutalHost.palette] and [BrutalApp.palette]
+  /// take the stored choice.
   ///
   /// ```dart
-  /// BrutalThemeData.preset(BrutalThemeData.palettes[2].id, Brightness.dark)
+  /// BrutalApp(palette: BrutalThemeData.defaultPalette, home: const Text('Shelf'))
   /// ```
-  static const List<RawNamedPalette> palettes = [
-    RawNamedPalette(
-      id: 'raw',
-      label: 'Raw',
-      swatches: [Color(0xFFFF6A13), Color(0xFFB8F229), Color(0xFFFFFFFF)],
-      darkSwatches: [Color(0xFFFF7A2E), Color(0xFFB8F229), Color(0xFF121212)],
-    ),
-    RawNamedPalette(
-      id: 'poster',
-      label: 'Poster',
-      swatches: [Color(0xFFFFD000), Color(0xFF2ED573), Color(0xFFFFFFFF)],
-      darkSwatches: [Color(0xFFFFD60A), Color(0xFF3DDC7A), Color(0xFF121212)],
-    ),
-    RawNamedPalette(
-      id: 'zine',
-      label: 'Zine',
-      swatches: [Color(0xFFFF7A59), Color(0xFFFFC2A1), Color(0xFFF4EFE3)],
-      darkSwatches: [Color(0xFFFF8C6E), Color(0xFFFFC7A8), Color(0xFF17140F)],
-    ),
-    RawNamedPalette(
-      id: 'riso',
-      label: 'Riso',
-      swatches: [Color(0xFFFF48B0), Color(0xFFFFE600), Color(0xFFFFFFFF)],
-      darkSwatches: [Color(0xFFFF5CB9), Color(0xFFFFE81F), Color(0xFF141312)],
-    ),
-    RawNamedPalette(
-      id: 'blueprint',
-      label: 'Blueprint',
-      swatches: [Color(0xFF4F7BFF), Color(0xFF8AA4FF), Color(0xFFE9F0FF)],
-      darkSwatches: [Color(0xFF6B8FFF), Color(0xFF93ABFF), Color(0xFF0E1424)],
-    ),
-    RawNamedPalette(
-      id: 'acid',
-      label: 'Acid',
-      swatches: [Color(0xFFB4FF2B), Color(0xFF3DE7FF), Color(0xFFFFFFFF)],
-      darkSwatches: [Color(0xFFB4FF2B), Color(0xFF3DE7FF), Color(0xFF0D0D0D)],
-    ),
-  ];
+  static const RawNamedPalette defaultPalette = RawNamedPalette(
+    id: 'raw',
+    label: 'Raw',
+    swatches: [Color(0xFFFF6A13), Color(0xFFB8F229), Color(0xFFFFFFFF)],
+    darkSwatches: [Color(0xFFFF7A2E), Color(0xFFB8F229), Color(0xFF121212)],
+  );
 
-  /// The preset named [id] (one of [presets]) in [brightness].
-  factory BrutalThemeData.preset(
-    String id,
+  /// The theme of [palette] at [brightness]: [defaultPalette] gives Brutal's
+  /// own ([BrutalThemeData.light] or [BrutalThemeData.dark]); an app's own
+  /// gives [BrutalThemeData.from] its first swatch at [brightness] as the
+  /// signal, the lead block taking the signal's hue. For a palette whose
+  /// every colour is the app's, build its [BrutalColors]
+  /// (`BrutalColors.light()` with `copyWith`) and hand
+  /// `BrutalThemeData(colors:)` to the host instead.
+  ///
+  /// ```dart
+  /// BrutalThemeData.fromPalette(BrutalThemeData.defaultPalette, Brightness.dark)
+  /// ```
+  factory BrutalThemeData.fromPalette(
+    RawNamedPalette palette,
     Brightness brightness, {
     BrutalDensity? density,
     BrutalTypeface typeface = BrutalTypeface.spaceGrotesk,
   }) {
-    assert(presets.contains(id), 'Brutal has no preset "$id": $presets');
-    final day = brightness == Brightness.light;
-    final colors = switch (id) {
-      'poster' => day ? _posterDay : _posterNight,
-      'zine' => day ? _zineDay : _zineNight,
-      'riso' => day ? _risoDay : _risoNight,
-      'blueprint' => day ? _blueprintDay : _blueprintNight,
-      'acid' => day ? _acidDay : _acidNight,
-      _ => null,
-    };
-    if (colors == null) {
-      return BrutalThemeData.raw(
-        brightness,
-        density: density,
-        typeface: typeface,
-      );
+    if (palette == defaultPalette) {
+      return brightness == Brightness.dark
+          ? BrutalThemeData.dark(density: density, typeface: typeface)
+          : BrutalThemeData.light(density: density, typeface: typeface);
     }
-    return BrutalThemeData(
-      colors: colors,
+    return BrutalThemeData.from(
+      signal: palette.swatchesFor(brightness).first,
+      brightness: brightness,
       density: density,
       typeface: typeface,
     );
   }
-
-  static const BrutalColors _posterDay = BrutalColors(
-    brightness: Brightness.light,
-    paper: Color(0xFFFFFFFF),
-    surface: Color(0xFFFFFFFF),
-    ink: Color(0xFF000000),
-    inkMuted: Color(0xFF4D4D4D),
-    disabled: Color(0xFF737373),
-    signal: Color(0xFFFFD000),
-    onSignal: Color(0xFF000000),
-    danger: Color(0xFFD7000F),
-    onDanger: Color(0xFFFFFFFF),
-    lead: Color(0xFF2ED573),
-    blue: Color(0xFF4F7BFF),
-    pink: Color(0xFFFF4F9A),
-    violet: Color(0xFF9B7BFF),
-    onBlock: Color(0xFF000000),
-    scrim: Color(0x80000000),
-  );
-
-  static const BrutalColors _posterNight = BrutalColors(
-    brightness: Brightness.dark,
-    paper: Color(0xFF121212),
-    surface: Color(0xFF1E1E1E),
-    ink: Color(0xFFF2F2F2),
-    inkMuted: Color(0xFFB3B3B3),
-    disabled: Color(0xFF888888),
-    signal: Color(0xFFFFD60A),
-    onSignal: Color(0xFF000000),
-    danger: Color(0xFFFF5A5F),
-    onDanger: Color(0xFF000000),
-    lead: Color(0xFF3DDC7A),
-    blue: Color(0xFF6B8FFF),
-    pink: Color(0xFFFF63A8),
-    violet: Color(0xFFAA8FFF),
-    onBlock: Color(0xFF000000),
-    scrim: Color(0xB3000000),
-  );
-
-  static const BrutalColors _zineDay = BrutalColors(
-    brightness: Brightness.light,
-    paper: Color(0xFFF4EFE3),
-    surface: Color(0xFFFFFCF4),
-    ink: Color(0xFF000000),
-    inkMuted: Color(0xFF4F4A42),
-    disabled: Color(0xFF706A62),
-    signal: Color(0xFFFF7A59),
-    onSignal: Color(0xFF000000),
-    danger: Color(0xFFD7000F),
-    onDanger: Color(0xFFFFFFFF),
-    lead: Color(0xFFFFC2A1),
-    blue: Color(0xFF8DB4FF),
-    pink: Color(0xFFFFA0D2),
-    violet: Color(0xFFC1A6FF),
-    onBlock: Color(0xFF000000),
-    scrim: Color(0x80000000),
-  );
-
-  static const BrutalColors _zineNight = BrutalColors(
-    brightness: Brightness.dark,
-    paper: Color(0xFF17140F),
-    surface: Color(0xFF231F18),
-    ink: Color(0xFFF4EFE3),
-    inkMuted: Color(0xFFBDB5A6),
-    disabled: Color(0xFF8E877C),
-    signal: Color(0xFFFF8C6E),
-    onSignal: Color(0xFF000000),
-    // A crimson, apart from the coral signal; black words on it at 6.5:1.
-    danger: Color(0xFFFF4D6D),
-    onDanger: Color(0xFF000000),
-    lead: Color(0xFFFFC7A8),
-    blue: Color(0xFF97BBFF),
-    pink: Color(0xFFFFA8D6),
-    violet: Color(0xFFC8AEFF),
-    onBlock: Color(0xFF000000),
-    scrim: Color(0xB3000000),
-  );
-
-  static const BrutalColors _risoDay = BrutalColors(
-    brightness: Brightness.light,
-    paper: Color(0xFFFFFFFF),
-    surface: Color(0xFFFFFFFF),
-    ink: Color(0xFF000000),
-    inkMuted: Color(0xFF4D4A45),
-    disabled: Color(0xFF74716B),
-    signal: Color(0xFFFF48B0),
-    onSignal: Color(0xFF000000),
-    danger: Color(0xFFD7000F),
-    onDanger: Color(0xFFFFFFFF),
-    lead: Color(0xFFFFE600),
-    blue: Color(0xFF5C8DFF),
-    pink: Color(0xFFFF9BD2),
-    violet: Color(0xFFA68BFF),
-    onBlock: Color(0xFF000000),
-    scrim: Color(0x80000000),
-  );
-
-  static const BrutalColors _risoNight = BrutalColors(
-    brightness: Brightness.dark,
-    paper: Color(0xFF141312),
-    surface: Color(0xFF201E1C),
-    ink: Color(0xFFF5F2EC),
-    inkMuted: Color(0xFFB7B2AA),
-    disabled: Color(0xFF8A867F),
-    signal: Color(0xFFFF5CB9),
-    onSignal: Color(0xFF000000),
-    danger: Color(0xFFFF5A5F),
-    onDanger: Color(0xFF000000),
-    lead: Color(0xFFFFE81F),
-    blue: Color(0xFF6E9BFF),
-    pink: Color(0xFFFFA3D6),
-    violet: Color(0xFFAE96FF),
-    onBlock: Color(0xFF000000),
-    scrim: Color(0xB3000000),
-  );
-
-  static const BrutalColors _blueprintDay = BrutalColors(
-    brightness: Brightness.light,
-    paper: Color(0xFFE9F0FF),
-    surface: Color(0xFFFFFFFF),
-    ink: Color(0xFF000000),
-    inkMuted: Color(0xFF474D5C),
-    disabled: Color(0xFF656B7B),
-    signal: Color(0xFF4F7BFF),
-    onSignal: Color(0xFF000000),
-    danger: Color(0xFFD7000F),
-    onDanger: Color(0xFFFFFFFF),
-    lead: Color(0xFF8AA4FF),
-    blue: Color(0xFF6CC6FF),
-    pink: Color(0xFFFF85C8),
-    violet: Color(0xFFA68BFF),
-    onBlock: Color(0xFF000000),
-    scrim: Color(0x80000000),
-  );
-
-  static const BrutalColors _blueprintNight = BrutalColors(
-    brightness: Brightness.dark,
-    paper: Color(0xFF0E1424),
-    surface: Color(0xFF182036),
-    ink: Color(0xFFEAF0FF),
-    inkMuted: Color(0xFFAEB8D0),
-    disabled: Color(0xFF838DA6),
-    signal: Color(0xFF6B8FFF),
-    onSignal: Color(0xFF000000),
-    danger: Color(0xFFFF5A5F),
-    onDanger: Color(0xFF000000),
-    lead: Color(0xFF93ABFF),
-    blue: Color(0xFF79CDFF),
-    pink: Color(0xFFFF8FCC),
-    violet: Color(0xFFAE96FF),
-    onBlock: Color(0xFF000000),
-    scrim: Color(0xB3000000),
-  );
-
-  static const BrutalColors _acidDay = BrutalColors(
-    brightness: Brightness.light,
-    paper: Color(0xFFFFFFFF),
-    surface: Color(0xFFFFFFFF),
-    ink: Color(0xFF000000),
-    inkMuted: Color(0xFF4D4D4D),
-    disabled: Color(0xFF737373),
-    signal: Color(0xFFB4FF2B),
-    onSignal: Color(0xFF000000),
-    danger: Color(0xFFD7000F),
-    onDanger: Color(0xFFFFFFFF),
-    lead: Color(0xFF3DE7FF),
-    blue: Color(0xFF6E8BFF),
-    pink: Color(0xFFFF5CC8),
-    violet: Color(0xFFA27BFF),
-    onBlock: Color(0xFF000000),
-    scrim: Color(0x80000000),
-  );
-
-  static const BrutalColors _acidNight = BrutalColors(
-    brightness: Brightness.dark,
-    paper: Color(0xFF0D0D0D),
-    surface: Color(0xFF1A1A1A),
-    ink: Color(0xFFF2F2F2),
-    inkMuted: Color(0xFFB3B3B3),
-    disabled: Color(0xFF888888),
-    signal: Color(0xFFB4FF2B),
-    onSignal: Color(0xFF000000),
-    danger: Color(0xFFFF5A5F),
-    onDanger: Color(0xFF000000),
-    lead: Color(0xFF3DE7FF),
-    blue: Color(0xFF7A97FF),
-    pink: Color(0xFFFF6CCE),
-    violet: Color(0xFFAE8CFF),
-    onBlock: Color(0xFF000000),
-    scrim: Color(0xB3000000),
-  );
 
   /// The colours.
   final BrutalColors colors;
@@ -1378,7 +1110,7 @@ class BrutalThemeData with Diagnosticable {
   /// The style app-wide of [BrutalDialog], under each one's own `style:`.
   final BrutalStyle? dialogStyle;
 
-  /// The style app-wide of the panel [showBrutalBottomSheet] opens, under each one's own `style:`.
+  /// The style app-wide of a [BrutalSheet]'s panel, under each one's own `style:`.
   final BrutalStyle? bottomSheetStyle;
 
   /// The style app-wide of the panel [showBrutalSideSheet] opens, under each one's own `style:`.
@@ -1912,13 +1644,16 @@ class BrutalThemeData with Diagnosticable {
   }
 }
 
-/// Installs Brutal below it: the theme every part reads, the default words
-/// and icons, the 4 px grid, and the tap floors (40 for a finger, 24 for a
-/// pointer). Put it once in any app's `builder:`, under `MaterialApp`,
-/// `CupertinoApp` or `WidgetsApp`.
+/// Brutal's theme over [child]'s subtree, as `Theme` is Material's: every
+/// part below reads [data]. [BrutalApp] (or [BrutalHost] in another app
+/// widget's builder) mounts one for the whole app; one inside a page
+/// restyles that part of it, such as a dark block on a page by day. It
+/// also installs what the parts lean on (their default words and icons,
+/// Brutal's scroll bar, the 4 px grid, and the tap floors, 40 for a finger
+/// and 24 for a pointer), so a subtree under any app widget stands alone.
 ///
 /// ```dart
-/// MaterialApp(builder: (context, child) => BrutalTheme(data: BrutalThemeData.raw(MediaQuery.platformBrightnessOf(context)), child: child!), home: const HomePage())
+/// BrutalTheme(data: BrutalThemeData.dark(), child: const BrutalBlock(child: Text('Night shift')))
 /// ```
 class BrutalTheme extends StatelessWidget {
   /// Brutal in [data] for [child].
@@ -1968,19 +1703,24 @@ class BrutalTheme extends StatelessWidget {
       theme: this,
       child: Theme(
         data: material,
-        child: RawSpacingScope(
-          // Brutal keeps ui_core's 4 px grid.
-          spacing: RawSpacing.fallback,
-          child: RawTapTargetScope(
-            targets: tapTargets,
-            child: DefaultSelectionStyle(
-              cursorColor: colors.ink,
-              selectionColor: colors.signal.withValues(alpha: 0.4),
-              child: IconTheme(
-                data: IconThemeData(color: colors.ink, size: 20),
-                child: DefaultTextStyle(
-                  style: data.textTheme.body,
-                  child: child,
+        // Brutal's own bar on a desktop, never Material's or Flutter's grey
+        // one, whatever app widget hosts it.
+        child: ScrollConfiguration(
+          behavior: BrutalScrollBehavior(colors.inkMuted),
+          child: RawSpacingScope(
+            // Brutal keeps ui_core's 4 px grid.
+            spacing: RawSpacing.fallback,
+            child: RawTapTargetScope(
+              targets: tapTargets,
+              child: DefaultSelectionStyle(
+                cursorColor: colors.ink,
+                selectionColor: colors.signal.withValues(alpha: 0.4),
+                child: IconTheme(
+                  data: IconThemeData(color: colors.ink, size: 20),
+                  child: DefaultTextStyle(
+                    style: data.textTheme.body,
+                    child: child,
+                  ),
                 ),
               ),
             ),
@@ -2002,13 +1742,13 @@ class BrutalTheme extends StatelessWidget {
                   MaterialLocalizations,
                 ) ==
                 null)
-              const _MaterialWords(),
+              brutalMaterialWords,
             if (Localizations.of<CupertinoLocalizations>(
                   context,
                   CupertinoLocalizations,
                 ) ==
                 null)
-              const _CupertinoWords(),
+              brutalCupertinoWords,
           ];
     if (missing.isNotEmpty) {
       final direction = Directionality.maybeOf(context);
@@ -2144,38 +1884,6 @@ extension BrutalThemeContext on BuildContext {
   BrutalThemeData get brutalTheme => BrutalTheme.of(this);
 }
 
-// The words of the Material and Cupertino libraries Brutal is built on, which
-// BrutalTheme gives its parts (a text field's menu, its spoken hints) when the
-// app gives none of those libraries' own: English in any locale.
-class _MaterialWords extends LocalizationsDelegate<MaterialLocalizations> {
-  const _MaterialWords();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<MaterialLocalizations> load(Locale locale) =>
-      DefaultMaterialLocalizations.load(const Locale('en'));
-
-  @override
-  bool shouldReload(_MaterialWords old) => false;
-}
-
-// Cupertino's, which a text field's menu on iOS reads.
-class _CupertinoWords extends LocalizationsDelegate<CupertinoLocalizations> {
-  const _CupertinoWords();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<CupertinoLocalizations> load(Locale locale) =>
-      DefaultCupertinoLocalizations.load(const Locale('en'));
-
-  @override
-  bool shouldReload(_CupertinoWords old) => false;
-}
-
 /// [typeface]'s family as it is registered: a package's face under
 /// `packages/<package>/`. Styles take it as the family alone, with no
 /// `package:`, which would read the typeface's fallbacks as faces of the same
@@ -2183,3 +1891,57 @@ class _CupertinoWords extends LocalizationsDelegate<CupertinoLocalizations> {
 String _familyOf(BrutalTypeface typeface) => typeface.package == null
     ? typeface.family
     : 'packages/${typeface.package}/${typeface.family}';
+
+/// How a scroll looks under Brutal: a square bar in [thumb] on a desktop
+/// (macOS, Windows, Linux, a browser on one), the stretch on Android, and
+/// nothing of Material's. [BrutalTheme] installs it, so an app's own scroll
+/// views take it under [BrutalApp] and under any other app widget's host;
+/// [BrutalScrollArea] draws its own ruled bar instead.
+///
+/// ```dart
+/// ScrollConfiguration(behavior: BrutalScrollBehavior(BrutalTheme.of(context).colors.inkMuted), child: ListView(children: const [Text('Stoner')]))
+/// ```
+@immutable
+class BrutalScrollBehavior extends ScrollBehavior {
+  /// A behaviour whose bar is drawn in [thumb].
+  const BrutalScrollBehavior(this.thumb);
+
+  /// The bar's colour, solid: Brutal draws no tints.
+  final Color thumb;
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => switch (getPlatform(context)) {
+    TargetPlatform.macOS ||
+    TargetPlatform.windows ||
+    TargetPlatform.linux => RawScrollbar(
+      controller: details.controller,
+      thumbColor: thumb,
+      thickness: 6,
+      radius: Radius.zero,
+      child: child,
+    ),
+    _ => child,
+  };
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => switch (getPlatform(context)) {
+    TargetPlatform.android => StretchingOverscrollIndicator(
+      axisDirection: details.direction,
+      clipBehavior: details.decorationClipBehavior ?? Clip.hardEdge,
+      child: child,
+    ),
+    _ => child,
+  };
+
+  @override
+  bool shouldNotify(BrutalScrollBehavior oldDelegate) =>
+      thumb != oldDelegate.thumb;
+}

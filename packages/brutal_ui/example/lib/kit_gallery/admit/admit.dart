@@ -7,7 +7,6 @@
 /// so every screen shows them as they are set.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -169,7 +168,8 @@ class AdmitApp extends StatefulWidget {
     this.preset = 'raw',
   });
 
-  /// The palette it wears: one of [BrutalThemeData.presets].
+  /// The palette it wears, by its id; the package's gallery wears Brutal's
+  /// own.
   final String preset;
 
   /// The place it opens on.
@@ -225,43 +225,31 @@ class _AdmitAppState extends State<AdmitApp> {
         parts: widget.parts,
         initialPart: widget.initialPart,
       );
-      return MaterialApp(
+      return BrutalApp(
         debugShowCheckedModeBanner: false,
         title: 'Admit',
-        // Admit is written on Flutter's own material library, whose routes
-        // read their page change from its own theme: Brutal's, given here.
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: brutalPageTransitions,
-          ),
+        theme: kitPresetTheme(
+          widget.preset,
+          Brightness.light,
+          density: _prefs.density,
         ),
-        localizationsDelegates: const [
-          RawWidgetsLocalizations.delegate,
-          DefaultMaterialLocalizations.delegate,
-          DefaultWidgetsLocalizations.delegate,
-        ],
+        darkTheme: kitPresetTheme(
+          widget.preset,
+          Brightness.dark,
+          density: _prefs.density,
+        ),
+        brightness: switch (_prefs.appearance) {
+          AdmitAppearance.light => Brightness.light,
+          AdmitAppearance.dark => Brightness.dark,
+          AdmitAppearance.system => null,
+        },
         supportedLocales: RawWidgetsLocalizations.supportedLocales,
         onGenerateInitialRoutes: (_) => [
-          MaterialPageRoute<void>(builder: (_) => frame),
+          BrutalPageRoute<void>(builder: (_) => frame),
         ],
-        onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => frame),
+        onGenerateRoute: (_) => BrutalPageRoute<void>(builder: (_) => frame),
         builder: (context, child) {
-          final platform = MediaQuery.platformBrightnessOf(context);
-          final brightness = switch (_prefs.appearance) {
-            AdmitAppearance.light => Brightness.light,
-            AdmitAppearance.dark => Brightness.dark,
-            AdmitAppearance.system => platform,
-          };
-          Widget app = BrutalTheme(
-            data: BrutalThemeData.preset(
-              widget.preset,
-              brightness,
-              density: _prefs.density,
-            ),
-            child: KitGalleryScope(
-              child: BrutalToaster(child: child ?? const SizedBox.shrink()),
-            ),
-          );
+          Widget app = KitGalleryScope(child: child ?? const SizedBox.shrink());
           final scale = widget.textScale;
           if (scale != null) {
             app = MediaQuery(
@@ -391,7 +379,7 @@ class AdmitFrameState extends State<AdmitFrame> {
   /// Opens [page] over the current place: in the frame from 600, over the
   /// whole app on a phone.
   void push(Widget page) {
-    final route = MaterialPageRoute<void>(builder: (_) => page);
+    final route = BrutalPageRoute<void>(builder: (_) => page);
     final desk = _desk.currentState;
     if (desk != null) {
       desk.push(route);
@@ -415,11 +403,11 @@ class AdmitFrameState extends State<AdmitFrame> {
   }
 
   static const _places = [
-    BrutalDestination(icon: LucideIcons.square, label: 'Brutal'),
-    BrutalDestination(icon: LucideIcons.house, label: 'Home'),
-    BrutalDestination(icon: LucideIcons.calendarDays, label: 'Events'),
-    BrutalDestination(icon: LucideIcons.ticket, label: 'Tickets'),
-    BrutalDestination(icon: LucideIcons.settings, label: 'Settings'),
+    BrutalDestination(icon: Icon(LucideIcons.square), label: 'Brutal'),
+    BrutalDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+    BrutalDestination(icon: Icon(LucideIcons.calendarDays), label: 'Events'),
+    BrutalDestination(icon: Icon(LucideIcons.ticket), label: 'Tickets'),
+    BrutalDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
   ];
 
   @override
@@ -454,7 +442,7 @@ class AdmitFrameState extends State<AdmitFrame> {
       body: wide
           // A semantics container of its own: its route's barrier would hide
           // from a screen reader what the shell paints before it (the top
-          // bar, the side list), as material_ui's app adds none round it.
+          // bar, the side list), as an app widget adds none round it.
           ? Semantics(
               container: true,
               child: Navigator(

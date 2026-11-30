@@ -199,19 +199,18 @@ void main() {
         await tester.tap(words('Dark'));
         await tester.pump();
       }, within: ground);
+      // A palette of the app's own moves the signal and the lead block, not the page: the whole screen is read.
       await probe(tester, 'another palette', () async {
-        await tester.tap(words(BrutalThemeData.palettes[2].label));
+        await tester.tap(words(shelfPalettes[2].label));
         await tester.pump();
-      }, within: ground);
+      });
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await mouse.addPointer(location: Offset.zero);
       addTearDown(mouse.removePointer);
       await tester.pump();
       // A pointer over a part changes nothing but the cursor, by the look's law: nothing to move.
       final still = await _picture(tester);
-      await mouse.moveTo(
-        tester.getCenter(words(BrutalThemeData.palettes[4].label)),
-      );
+      await mouse.moveTo(tester.getCenter(words(shelfPalettes[1].label)));
       await settle(tester);
       expect(listEquals(await _picture(tester), still), isTrue);
     });
