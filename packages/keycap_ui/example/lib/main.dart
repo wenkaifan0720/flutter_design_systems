@@ -1,10 +1,9 @@
-// Shelf: a reading list in Keycap, one file to copy as the start of an app. KeycapHost stands above the navigator
-// (light, dark or the platform's, in one of the six colourways); KeycapScaffold.branches holds three places; the list
-// pushes a book's page, which asks before it removes it; the form checks its fields and takes a date; settings choose
-// the appearance and the colourway. Run the gallery of every part with `flutter run -t lib/gallery.dart`.
+// Shelf: a reading list in Keycap, one file to copy as the start of an app. KeycapApp mounts Keycap over the navigator
+// (light, dark or the platform's, in Keycap's own colourway or Shelf's); KeycapScaffold.branches holds three places;
+// the list pushes a book's page, which asks before it removes it; the form checks its fields and takes a date; settings
+// choose the appearance and the colourway. Run the gallery of every part with `flutter run -t lib/gallery.dart`.
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -62,6 +61,71 @@ class Book {
   final String notes;
 }
 
+/// Light, dark, or the platform's.
+enum Appearance {
+  /// The platform's.
+  system('System', null),
+
+  /// Always light.
+  light('Light', Brightness.light),
+
+  /// Always dark.
+  dark('Dark', Brightness.dark);
+
+  const Appearance(this.label, this.brightness);
+
+  /// Its name in the settings.
+  final String label;
+
+  /// The brightness it pins; null follows the platform.
+  final Brightness? brightness;
+}
+
+// The colourways
+
+/// Shelf's own colourway by id: none for Keycap's own (classic), a teal
+/// accent key on sea-grey alphas for Shelf's.
+const Map<String, (Color, Color)> _colourways = {
+  'shelf': (Color(0xFF0E7C86), Color(0xFFE6F1F3)),
+};
+
+/// [palette]'s theme by [brightness]: Keycap's own, or Shelf's, built with
+/// [KeycapThemeData.from] from its accent key and its alphas.
+KeycapThemeData shelfTheme(RawNamedPalette palette, Brightness brightness) {
+  final way = _colourways[palette.id];
+  return way == null
+      ? KeycapThemeData.of(brightness)
+      : KeycapThemeData.from(
+          brightness: brightness,
+          accent: way.$1,
+          alpha: way.$2,
+        );
+}
+
+RawNamedPalette _named(String id, String label) {
+  final bare = RawNamedPalette(
+    id: id,
+    label: label,
+    swatches: const [],
+    darkSwatches: const [],
+  );
+  final day = shelfTheme(bare, Brightness.light).colors;
+  final night = shelfTheme(bare, Brightness.dark).colors;
+  return RawNamedPalette(
+    id: id,
+    label: label,
+    // The accent key, a modifier and an alpha: what the swatch draws.
+    swatches: [day.accent.top, day.modifier.top, day.alpha.top],
+    darkSwatches: [night.accent.top, night.modifier.top, night.alpha.top],
+  );
+}
+
+/// The colourways the settings offer, Keycap's own first.
+final List<RawNamedPalette> shelfPalettes = [
+  _named('classic', 'Classic'),
+  _named('shelf', 'Teal'),
+];
+
 /// The app: its appearance, its colourway and the shelf, above the three places.
 class ShelfApp extends StatefulWidget {
   /// Creates the app.
@@ -72,8 +136,8 @@ class ShelfApp extends StatefulWidget {
 }
 
 class _ShelfAppState extends State<ShelfApp> {
-  ThemeMode mode = ThemeMode.system;
-  RawNamedPalette palette = KeycapThemeData.palettes.first;
+  Appearance mode = Appearance.system;
+  RawNamedPalette palette = shelfPalettes.first;
   int place = 0;
   final books = <Book>[
     Book(
@@ -133,32 +197,22 @@ class _ShelfAppState extends State<ShelfApp> {
   Book? selected;
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => KeycapApp(
     title: 'Shelf',
     debugShowCheckedModeBanner: false,
     // ui_core's 30 languages: a device in one of them hears the parts' shared words (Cancel, Close, Today) in it, and
-    // in Arabic or Hebrew the app reads right to left. material_ui gives Material's own words.
+    // in Arabic or Hebrew the app reads right to left.
     supportedLocales: RawWidgetsLocalizations.supportedLocales,
-    localizationsDelegates: const [
-      RawWidgetsLocalizations.delegate,
-      ...GlobalMaterialLocalizations.delegates,
-    ],
-    // One mount for the whole app: the theme by day and by night in the colourway, and the toasts.
-    builder: (context, child) => KeycapHost(
-      palette: palette,
-      brightness: switch (mode) {
-        ThemeMode.light => Brightness.light,
-        ThemeMode.dark => Brightness.dark,
-        ThemeMode.system => null,
-      },
-      child: child!,
-    ),
+    // The theme by day and by night in the colourway, easing between them; null follows the platform.
+    theme: shelfTheme(palette, Brightness.light),
+    darkTheme: shelfTheme(palette, Brightness.dark),
+    brightness: mode.brightness,
     home: KeycapScaffold.branches(
       header: const ShelfName(),
       destinations: const [
-        KeycapDestination(icon: LucideIcons.bookOpen, label: 'Books'),
-        KeycapDestination(icon: LucideIcons.plus, label: 'Add a book'),
-        KeycapDestination(icon: LucideIcons.settings, label: 'Settings'),
+        KeycapDestination(icon: Icon(LucideIcons.bookOpen), label: 'Books'),
+        KeycapDestination(icon: Icon(LucideIcons.plus), label: 'Add a book'),
+        KeycapDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
       ],
       selectedIndex: place,
       onDestinationSelected: (index) => setState(() => place = index),
@@ -287,7 +341,7 @@ class BooksPage extends StatelessWidget {
             onTap: open != null
                 ? () => onSelect(book)
                 : () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
+                    KeycapPageRoute<void>(
                       builder: (context) =>
                           BookPage(book: book, onRemove: onRemove),
                     ),
@@ -632,13 +686,13 @@ class SettingsPage extends StatelessWidget {
   });
 
   /// The appearance chosen.
-  final ThemeMode mode;
+  final Appearance mode;
 
   /// The colourway chosen.
   final RawNamedPalette palette;
 
   /// Chooses an appearance.
-  final ValueChanged<ThemeMode> onMode;
+  final ValueChanged<Appearance> onMode;
 
   /// Chooses a colourway.
   final ValueChanged<RawNamedPalette> onPalette;
@@ -654,12 +708,11 @@ class SettingsPage extends StatelessWidget {
         // A row of keys has no label of its own: KeycapField gives it one, read as the group's name.
         KeycapField(
           labelText: 'Appearance',
-          child: KeycapSegmentedButton<ThemeMode>(
+          child: KeycapSegmentedButton<Appearance>(
             expand: true,
-            segments: const [
-              KeycapSegment(value: ThemeMode.system, label: 'System'),
-              KeycapSegment(value: ThemeMode.light, label: 'Light'),
-              KeycapSegment(value: ThemeMode.dark, label: 'Dark'),
+            segments: [
+              for (final option in Appearance.values)
+                KeycapSegment(value: option, label: option.label),
             ],
             selected: {mode},
             onSelectionChanged: (chosen) => onMode(chosen.first),
@@ -669,11 +722,9 @@ class SettingsPage extends StatelessWidget {
         KeycapListGroup(
           header: 'Colourway',
           children: [
-            for (final option in KeycapThemeData.palettes)
+            for (final option in shelfPalettes)
               KeycapListTile(
-                leading: Swatches(
-                  option.swatchesFor(KeycapTheme.of(context).colors.brightness),
-                ),
+                leading: KeycapPaletteSwatch(option),
                 title: option.label,
                 selected: option.id == palette.id,
                 showChevron: false,
@@ -700,43 +751,4 @@ class StatusTag extends StatelessWidget {
       : book.status == Status.reading
       ? const KeycapTag('Reading', tone: KeycapTone.info)
       : const KeycapTag('To read');
-}
-
-/// A colourway's keys side by side in one square: its accent, a modifier and an alpha, ruled in the row's ink.
-class Swatches extends StatelessWidget {
-  /// A square of [colors].
-  const Swatches(this.colors, {super.key});
-
-  /// The colourway's swatches, the accent first.
-  final List<Color> colors;
-
-  @override
-  Widget build(BuildContext context) {
-    final glyph = IconTheme.of(context);
-    final side = glyph.size ?? 24;
-    final corner = BorderRadius.circular(side / 4);
-    // A glyph's square: the row's leading slot centres what it holds.
-    return SizedBox.square(
-      dimension: side,
-      child: DecoratedBox(
-        position: DecorationPosition.foreground,
-        decoration: BoxDecoration(
-          borderRadius: corner,
-          border: Border.all(
-            color: glyph.color ?? KeycapTheme.of(context).colors.ink,
-          ),
-        ),
-        child: ClipRRect(
-          borderRadius: corner,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final color in colors)
-                Expanded(child: ColoredBox(color: color)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

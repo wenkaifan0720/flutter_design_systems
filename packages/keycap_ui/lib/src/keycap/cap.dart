@@ -196,13 +196,13 @@ class KeycapFace with Diagnosticable {
 
 /// Lays a part's `style:` over a face it computed: [RawStyle.fill]
 /// recolours the cap's plastic (its walls shaded from it),
-/// [RawStyle.foreground] its legend, [RawStyle.edge] its edge and a
-/// `RoundedRectangleBorder` [RawStyle.shape] its corner.
+/// [RawStyle.foreground] its legend and [RawStyle.edge] its edge. A
+/// keycap's profile is the look, so [RawStyle.shape] and
+/// [RawStyle.corners] leave its corners as they are.
 extension KeycapStyleFace on RawStyleOf {
   /// [face] with this style's slots laid over it.
   KeycapFace on(KeycapFace face) {
     final fill = this.fill;
-    final shape = this.shape;
     var out = face;
     if (fill != null) {
       out = out.copyWith(
@@ -215,12 +215,6 @@ extension KeycapStyleFace on RawStyleOf {
     if (fg != null) out = out.copyWith(legend: fg);
     final e = edge;
     if (e != null) out = out.copyWith(edge: e);
-    if (shape is RoundedRectangleBorder) {
-      final r = shape.borderRadius.resolve(TextDirection.ltr).topLeft.x;
-      out = out.copyWith(radius: r);
-    } else if (shape is StadiumBorder) {
-      out = out.copyWith(radius: 999);
-    }
     return out;
   }
 }
@@ -614,9 +608,9 @@ class KeycapWell extends StatelessWidget {
   /// The room between the well's edge and [child].
   final EdgeInsetsGeometry padding;
 
-  /// Overrides for the well: [RawStyle.fill] its floor,
-  /// [RawStyle.edge] its edge, a `RoundedRectangleBorder`
-  /// [RawStyle.shape] its corners.
+  /// Overrides for the well: [RawStyle.fill] its floor, [RawStyle.edge]
+  /// its edge. Its corners are [radius]'s: [RawStyle.shape] and
+  /// [RawStyle.corners] leave them as they are.
   final KeycapStyle? style;
 
   /// Whether [child] is clipped to the well's corners.
@@ -627,11 +621,9 @@ class KeycapWell extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.wellStyle], const {});
-    final shape = layered.shape;
-    final corners =
-        (shape is RoundedRectangleBorder ? shape.borderRadius : null) ??
-        radius ??
-        BorderRadius.circular(KeycapMetrics.wellRadius);
+    // A well's corners are the look's: a style's shape leaves them, as a
+    // keycap's.
+    final corners = radius ?? BorderRadius.circular(KeycapMetrics.wellRadius);
     final resolved = corners.resolve(Directionality.of(context));
     final paint = _WellLook(
       floor: floor ?? layered.fill ?? (page ? c.page : c.well),

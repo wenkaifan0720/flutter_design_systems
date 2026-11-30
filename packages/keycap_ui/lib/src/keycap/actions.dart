@@ -11,7 +11,8 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'cap.dart';
-import 'internal/group_radio.dart';
+import 'fonts.dart' show keycapCapHeightFactor;
+import 'parts/group_radio.dart';
 import 'select.dart';
 import 'theme.dart';
 
@@ -84,7 +85,7 @@ class KeycapToolbar extends StatelessWidget {
 /// One key of a [KeycapToggleGroup]: a glyph, words, or both.
 ///
 /// ```dart
-/// const KeycapToggleOption(value: 'bold', icon: LucideIcons.bold, semanticLabel: 'Bold')
+/// const KeycapToggleOption(value: 'bold', icon: Icon(LucideIcons.bold), semanticLabel: 'Bold')
 /// ```
 @immutable
 class KeycapToggleOption<T> {
@@ -101,7 +102,7 @@ class KeycapToggleOption<T> {
   final T value;
 
   /// Its glyph.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Its words.
   final String? label;
@@ -124,7 +125,7 @@ class KeycapToggleOption<T> {
 /// `RadioGroup` for one at a time, with ui_core's `RawRadioGroupTraversal`.
 ///
 /// ```dart
-/// KeycapToggleGroup<String>(options: const [KeycapToggleOption(value: 'bold', icon: LucideIcons.bold, semanticLabel: 'Bold')], selected: on, onSelectionChanged: setOn)
+/// KeycapToggleGroup<String>(options: const [KeycapToggleOption(value: 'bold', icon: Icon(LucideIcons.bold), semanticLabel: 'Bold')], selected: on, onSelectionChanged: setOn)
 /// ```
 class KeycapToggleGroup<T> extends StatelessWidget {
   /// A group of latching keys.
@@ -192,13 +193,20 @@ class KeycapToggleGroup<T> extends StatelessWidget {
         backlit: backlit,
       );
       face = layered.on(face);
-      final glyph = o.icon == null
+      final icon = o.icon;
+      final glyph = icon == null
           ? null
-          : Icon(o.icon, size: layered.iconSize ?? 20, color: face.legend);
+          : IconTheme.merge(
+              data: IconThemeData(
+                size: layered.iconSize ?? 20,
+                color: face.legend,
+              ),
+              child: icon,
+            );
       final words = o.label == null
           ? null
           : RawCapCenter(
-              capHeightFactor: theme.capHeightFactor,
+              capHeightFactor: keycapCapHeightFactor,
               child: Text(
                 o.label!,
                 maxLines: 1,
@@ -410,7 +418,7 @@ class KeycapSplitButton extends StatelessWidget {
                       child: Center(
                         widthFactor: 1,
                         child: RawCapCenter(
-                          capHeightFactor: theme.capHeightFactor,
+                          capHeightFactor: keycapCapHeightFactor,
                           child: Text(
                             label,
                             maxLines: 1,

@@ -1,37 +1,607 @@
-/// [KeycapHost]: Keycap installed in one widget, by day or by night.
+/// Keycap's app frame: [KeycapApp] (or a [KeycapHost] once over another
+/// app's navigator), and [KeycapPageRoute] (or [KeycapPage], a router's) the
+/// route a push raises a page on.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawNamedPalette;
+import 'package:ui_core/ui_core.dart';
 import 'package:ui_core/host.dart';
 
 import 'overlays.dart';
+import 'page_transitions.dart';
 import 'theme.dart';
 
-/// Keycap for [child] in the room's light: [theme] by day, [darkTheme] by night
-/// (the platform's, a preview frame's, or [brightness] when given), each
-/// left out [palette]'s colourway at [density], moving between them on a
-/// calm spring, with a [KeycapToaster] over it. Put it in an app's
+/// A Keycap app: a [WidgetsApp] with Keycap installed, as `CupertinoApp`
+/// is Cupertino's. One import draws an app, with no Material app around it.
+///
+/// It mounts a [KeycapHost] over its navigator (the theme by day and by
+/// night, the case under every page, the toasts), pushes its [routes] and
+/// named routes on a [KeycapPageRoute] (Keycap's page change), and gives every
+/// part its words: ui_core's [RawWidgetsLocalizations]. An app adds its
+/// languages through [localizationsDelegates] and [supportedLocales]
+/// (`RawWidgetsLocalizations.supportedLocales` holds ui_core's 30).
+///
+/// [theme] and [darkTheme] are the themes by day and by night (Keycap's own,
+/// classic, when null; an app's own from [KeycapThemeData.from]); the
+/// platform's appearance picks one unless [brightness] pins it.
+///
+/// ```dart
+/// void main() => runApp(
+///   const KeycapApp(
+///     home: KeycapScreen(
+///       topBar: KeycapAppBar(title: 'Notes'),
+///       body: KeycapListTile(title: 'Groceries'),
+///     ),
+///   ),
+/// );
+/// ```
+///
+/// A `MaterialApp`, a `CupertinoApp` or a `WidgetsApp` takes Keycap as well:
+/// put a [KeycapHost] in its `builder:`.
+class KeycapApp extends StatefulWidget {
+  /// A Keycap app on a [Navigator]: [home], [routes] and the route
+  /// callbacks are [WidgetsApp]'s.
+  const KeycapApp({
+    super.key,
+    this.navigatorKey,
+    this.home,
+    Map<String, WidgetBuilder> this.routes = const <String, WidgetBuilder>{},
+    this.initialRoute,
+    this.onGenerateRoute,
+    this.onGenerateInitialRoutes,
+    this.onUnknownRoute,
+    this.onNavigationNotification,
+    List<NavigatorObserver> this.navigatorObservers =
+        const <NavigatorObserver>[],
+    this.builder,
+    this.title = '',
+    this.onGenerateTitle,
+    this.color,
+    this.theme,
+    this.darkTheme,
+    this.brightness,
+    this.density,
+    this.locale,
+    this.localizationsDelegates,
+    this.localeListResolutionCallback,
+    this.localeResolutionCallback,
+    this.supportedLocales = const <Locale>[Locale('en', 'US')],
+    this.showPerformanceOverlay = false,
+    this.showSemanticsDebugger = false,
+    this.debugShowCheckedModeBanner = true,
+    this.shortcuts,
+    this.actions,
+    this.restorationScopeId,
+    this.scrollBehavior,
+  }) : routeInformationProvider = null,
+       routeInformationParser = null,
+       routerDelegate = null,
+       backButtonDispatcher = null,
+       routerConfig = null;
+
+  /// A Keycap app on a [Router] ([routerConfig], or [routerDelegate] with
+  /// its parser and provider), as `WidgetsApp.router` is.
+  const KeycapApp.router({
+    super.key,
+    this.routeInformationProvider,
+    this.routeInformationParser,
+    this.routerDelegate,
+    this.backButtonDispatcher,
+    this.routerConfig,
+    this.onNavigationNotification,
+    this.builder,
+    this.title = '',
+    this.onGenerateTitle,
+    this.color,
+    this.theme,
+    this.darkTheme,
+    this.brightness,
+    this.density,
+    this.locale,
+    this.localizationsDelegates,
+    this.localeListResolutionCallback,
+    this.localeResolutionCallback,
+    this.supportedLocales = const <Locale>[Locale('en', 'US')],
+    this.showPerformanceOverlay = false,
+    this.showSemanticsDebugger = false,
+    this.debugShowCheckedModeBanner = true,
+    this.shortcuts,
+    this.actions,
+    this.restorationScopeId,
+    this.scrollBehavior,
+  }) : assert(routerDelegate != null || routerConfig != null),
+       navigatorKey = null,
+       home = null,
+       routes = null,
+       initialRoute = null,
+       onGenerateRoute = null,
+       onGenerateInitialRoutes = null,
+       onUnknownRoute = null,
+       navigatorObservers = null;
+
+  /// The navigator's key, as [WidgetsApp.navigatorKey].
+  final GlobalKey<NavigatorState>? navigatorKey;
+
+  /// The first page, as [WidgetsApp.home].
+  final Widget? home;
+
+  /// The named pages, as [WidgetsApp.routes]: each pushed on a
+  /// [KeycapPageRoute].
+  final Map<String, WidgetBuilder>? routes;
+
+  /// The first route's name, as [WidgetsApp.initialRoute].
+  final String? initialRoute;
+
+  /// Builds a route [routes] does not name, as [WidgetsApp.onGenerateRoute].
+  final RouteFactory? onGenerateRoute;
+
+  /// The first routes, as [WidgetsApp.onGenerateInitialRoutes].
+  final InitialRouteListFactory? onGenerateInitialRoutes;
+
+  /// The route for a name nothing else builds, as
+  /// [WidgetsApp.onUnknownRoute].
+  final RouteFactory? onUnknownRoute;
+
+  /// Hears the navigator's notifications, as
+  /// [WidgetsApp.onNavigationNotification].
+  final NotificationListenerCallback<NavigationNotification>?
+  onNavigationNotification;
+
+  /// The navigator's observers, as [WidgetsApp.navigatorObservers].
+  final List<NavigatorObserver>? navigatorObservers;
+
+  /// Where the router learns the route, as
+  /// [WidgetsApp.routeInformationProvider].
+  final RouteInformationProvider? routeInformationProvider;
+
+  /// Reads the route, as [WidgetsApp.routeInformationParser].
+  final RouteInformationParser<Object>? routeInformationParser;
+
+  /// Builds the pages, as [WidgetsApp.routerDelegate].
+  final RouterDelegate<Object>? routerDelegate;
+
+  /// Hands the system's back to the router, as
+  /// [WidgetsApp.backButtonDispatcher].
+  final BackButtonDispatcher? backButtonDispatcher;
+
+  /// The router's parts in one (a go_router's config), as
+  /// [WidgetsApp.routerConfig].
+  final RouterConfig<Object>? routerConfig;
+
+  /// What stands between Keycap and the app's navigator or router (a
+  /// provider, a banner), as [WidgetsApp.builder]: built under the
+  /// [KeycapHost], so it reads the theme.
+  final TransitionBuilder? builder;
+
+  /// The app's name to the platform, as [WidgetsApp.title].
+  final String title;
+
+  /// Builds [title] in the app's language, as [WidgetsApp.onGenerateTitle].
+  final GenerateAppTitle? onGenerateTitle;
+
+  /// The app's colour to the platform (its task switcher); null is the
+  /// theme's accent key.
+  final Color? color;
+
+  /// The theme by day; null is Keycap's own, classic ([KeycapThemeData.light]).
+  final KeycapThemeData? theme;
+
+  /// The theme by night; null is classic's ([KeycapThemeData.dark]). An app's
+  /// own brand gives both: [KeycapThemeData.from] with each brightness.
+  final KeycapThemeData? darkTheme;
+
+  /// Pins the appearance; null follows the platform's.
+  final Brightness? brightness;
+
+  /// How tight the controls stand, as [KeycapHost.density].
+  final KeycapDensity? density;
+
+  /// The app's language, as [WidgetsApp.locale]; null follows the device.
+  final Locale? locale;
+
+  /// The app's own words, before the ones the app adds itself (ui_core's),
+  /// as [WidgetsApp.localizationsDelegates].
+  final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
+
+  /// Picks the language from the device's list, as
+  /// [WidgetsApp.localeListResolutionCallback].
+  final LocaleListResolutionCallback? localeListResolutionCallback;
+
+  /// Picks the language, as [WidgetsApp.localeResolutionCallback].
+  final LocaleResolutionCallback? localeResolutionCallback;
+
+  /// The languages the app speaks, as [WidgetsApp.supportedLocales].
+  final Iterable<Locale> supportedLocales;
+
+  /// Shows the performance overlay, as [WidgetsApp.showPerformanceOverlay].
+  final bool showPerformanceOverlay;
+
+  /// Shows the semantics tree, as [WidgetsApp.showSemanticsDebugger].
+  final bool showSemanticsDebugger;
+
+  /// Shows the debug banner in a debug build, as
+  /// [WidgetsApp.debugShowCheckedModeBanner].
+  final bool debugShowCheckedModeBanner;
+
+  /// The app's key bindings, as [WidgetsApp.shortcuts].
+  final Map<ShortcutActivator, Intent>? shortcuts;
+
+  /// The app's actions, as [WidgetsApp.actions].
+  final Map<Type, Action<Intent>>? actions;
+
+  /// The restoration scope's id, as [WidgetsApp.restorationScopeId].
+  final String? restorationScopeId;
+
+  /// How the app's scroll views scroll (their physics, the devices that
+  /// drag them, their bar), as [WidgetsApp]'s scroll behaviour.
+  final ScrollBehavior? scrollBehavior;
+
+  @override
+  State<KeycapApp> createState() => _KeycapAppState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<GlobalKey<NavigatorState>>(
+          'navigatorKey',
+          navigatorKey,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Map<String, WidgetBuilder>>(
+          'routes',
+          routes,
+          defaultValue: null,
+        ),
+      )
+      ..add(StringProperty('initialRoute', initialRoute, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<RouteFactory>.has(
+          'onGenerateRoute',
+          onGenerateRoute,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<InitialRouteListFactory>.has(
+          'onGenerateInitialRoutes',
+          onGenerateInitialRoutes,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<RouteFactory>.has('onUnknownRoute', onUnknownRoute),
+      )
+      ..add(
+        ObjectFlagProperty<
+          NotificationListenerCallback<NavigationNotification>
+        >.has('onNavigationNotification', onNavigationNotification),
+      )
+      ..add(
+        IterableProperty<NavigatorObserver>(
+          'navigatorObservers',
+          navigatorObservers,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RouteInformationProvider>(
+          'routeInformationProvider',
+          routeInformationProvider,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RouteInformationParser<Object>>(
+          'routeInformationParser',
+          routeInformationParser,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RouterDelegate<Object>>(
+          'routerDelegate',
+          routerDelegate,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<BackButtonDispatcher>(
+          'backButtonDispatcher',
+          backButtonDispatcher,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RouterConfig<Object>>(
+          'routerConfig',
+          routerConfig,
+          defaultValue: null,
+        ),
+      )
+      ..add(ObjectFlagProperty<TransitionBuilder>.has('builder', builder))
+      ..add(StringProperty('title', title, defaultValue: ''))
+      ..add(
+        ObjectFlagProperty<GenerateAppTitle>.has(
+          'onGenerateTitle',
+          onGenerateTitle,
+        ),
+      )
+      ..add(ColorProperty('color', color, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<KeycapThemeData>(
+          'theme',
+          theme,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<KeycapThemeData>(
+          'darkTheme',
+          darkTheme,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<KeycapDensity>(
+          'density',
+          density,
+          defaultValue: null,
+        ),
+      )
+      ..add(DiagnosticsProperty<Locale>('locale', locale, defaultValue: null))
+      ..add(
+        IterableProperty<LocalizationsDelegate<dynamic>>(
+          'localizationsDelegates',
+          localizationsDelegates,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<LocaleListResolutionCallback>.has(
+          'localeListResolutionCallback',
+          localeListResolutionCallback,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<LocaleResolutionCallback>.has(
+          'localeResolutionCallback',
+          localeResolutionCallback,
+        ),
+      )
+      ..add(IterableProperty<Locale>('supportedLocales', supportedLocales))
+      ..add(
+        FlagProperty(
+          'showPerformanceOverlay',
+          value: showPerformanceOverlay,
+          ifTrue: 'performance overlay',
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'showSemanticsDebugger',
+          value: showSemanticsDebugger,
+          ifTrue: 'semantics debugger',
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'debugShowCheckedModeBanner',
+          value: debugShowCheckedModeBanner,
+          ifFalse: 'no debug banner',
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Map<ShortcutActivator, Intent>>(
+          'shortcuts',
+          shortcuts,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Map<Type, Action<Intent>>>(
+          'actions',
+          actions,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        StringProperty(
+          'restorationScopeId',
+          restorationScopeId,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<ScrollBehavior>(
+          'scrollBehavior',
+          scrollBehavior,
+          defaultValue: null,
+        ),
+      );
+  }
+}
+
+class _KeycapAppState extends State<KeycapApp> {
+  final HeroController _heroes = HeroController();
+
+  bool get _usesRouter =>
+      widget.routerDelegate != null || widget.routerConfig != null;
+
+  @override
+  void dispose() {
+    _heroes.dispose();
+    super.dispose();
+  }
+
+  // The app's words first, so its own override ui_core's; then
+  // each language's reading direction (Flutter's widget words are English
+  // alone, and read left to right in any language). The platform's own
+  // words, for a text field's copy and paste menu, the theme gives where the
+  // app gives none.
+  Iterable<LocalizationsDelegate<dynamic>> get _delegates => [
+    ...?widget.localizationsDelegates,
+    RawWidgetsLocalizations.delegate,
+    _ReadingDirection.delegate,
+  ];
+
+  // Keycap over the app's navigator: the app's own builder under the
+  // theme, so what it builds reads Keycap, and its scroll behaviour inside
+  // the host's.
+  Widget _host(BuildContext context, Widget? navigator) {
+    Widget app = navigator ?? const SizedBox.shrink();
+    if (widget.scrollBehavior case final behavior?) {
+      app = ScrollConfiguration(behavior: behavior, child: app);
+    }
+    if (widget.builder case final builder?) {
+      final under = app;
+      app = Builder(builder: (context) => builder(context, under));
+    }
+    return KeycapHost(
+      theme: widget.theme,
+      darkTheme: widget.darkTheme,
+      brightness: widget.brightness,
+      density: widget.density,
+      child: app,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color =
+        widget.color ??
+        (widget.theme ?? KeycapThemeData.light()).colors.accent.top;
+    final Widget app = _usesRouter
+        ? WidgetsApp.router(
+            key: GlobalObjectKey(this),
+            routeInformationProvider: widget.routeInformationProvider,
+            routeInformationParser: widget.routeInformationParser,
+            routerDelegate: widget.routerDelegate,
+            routerConfig: widget.routerConfig,
+            backButtonDispatcher: widget.backButtonDispatcher,
+            onNavigationNotification: widget.onNavigationNotification,
+            builder: _host,
+            title: widget.title,
+            onGenerateTitle: widget.onGenerateTitle,
+            color: color,
+            locale: widget.locale,
+            localizationsDelegates: _delegates,
+            localeListResolutionCallback: widget.localeListResolutionCallback,
+            localeResolutionCallback: widget.localeResolutionCallback,
+            supportedLocales: widget.supportedLocales,
+            showPerformanceOverlay: widget.showPerformanceOverlay,
+            showSemanticsDebugger: widget.showSemanticsDebugger,
+            debugShowCheckedModeBanner: widget.debugShowCheckedModeBanner,
+            shortcuts: widget.shortcuts,
+            actions: widget.actions,
+            restorationScopeId: widget.restorationScopeId,
+          )
+        : WidgetsApp(
+            key: GlobalObjectKey(this),
+            navigatorKey: widget.navigatorKey,
+            navigatorObservers: widget.navigatorObservers!,
+            pageRouteBuilder: <T>(
+              RouteSettings settings,
+              WidgetBuilder builder,
+            ) => KeycapPageRoute<T>(settings: settings, builder: builder),
+            home: widget.home,
+            routes: widget.routes!,
+            initialRoute: widget.initialRoute,
+            onGenerateRoute: widget.onGenerateRoute,
+            onGenerateInitialRoutes: widget.onGenerateInitialRoutes,
+            onUnknownRoute: widget.onUnknownRoute,
+            onNavigationNotification: widget.onNavigationNotification,
+            builder: _host,
+            title: widget.title,
+            onGenerateTitle: widget.onGenerateTitle,
+            color: color,
+            locale: widget.locale,
+            localizationsDelegates: _delegates,
+            localeListResolutionCallback: widget.localeListResolutionCallback,
+            localeResolutionCallback: widget.localeResolutionCallback,
+            supportedLocales: widget.supportedLocales,
+            showPerformanceOverlay: widget.showPerformanceOverlay,
+            showSemanticsDebugger: widget.showSemanticsDebugger,
+            debugShowCheckedModeBanner: widget.debugShowCheckedModeBanner,
+            shortcuts: widget.shortcuts,
+            actions: widget.actions,
+            restorationScopeId: widget.restorationScopeId,
+          );
+    return HeroControllerScope(controller: _heroes, child: app);
+  }
+}
+
+// Flutter's English widget words, read in the language's own direction.
+class _ReadingDirection extends DefaultWidgetsLocalizations {
+  const _ReadingDirection(this.textDirection);
+
+  @override
+  final TextDirection textDirection;
+
+  static const Set<String> _rightToLeft = {'ar', 'fa', 'he', 'ps', 'sd', 'ur'};
+
+  static const LocalizationsDelegate<WidgetsLocalizations> delegate =
+      _ReadingDirectionDelegate();
+}
+
+class _ReadingDirectionDelegate
+    extends LocalizationsDelegate<WidgetsLocalizations> {
+  const _ReadingDirectionDelegate();
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<WidgetsLocalizations> load(Locale locale) =>
+      SynchronousFuture<WidgetsLocalizations>(
+        _ReadingDirection(
+          _ReadingDirection._rightToLeft.contains(locale.languageCode)
+              ? TextDirection.rtl
+              : TextDirection.ltr,
+        ),
+      );
+
+  @override
+  bool shouldReload(_ReadingDirectionDelegate old) => false;
+}
+
+/// The app's host, mounted once over its navigator (`WidgetsApp.builder`):
+/// Keycap's theme for the brightness asked for, its toasts, its porcelain page
+/// and the ink an app's own text reads in. [KeycapApp] mounts one; under a
+/// `MaterialApp`, a `CupertinoApp` or a `WidgetsApp`, give it the app's
 /// `builder:`.
 ///
-/// Which theme: by day [theme], or, when it is null,
-/// `KeycapThemeData.preset(palette.id, Brightness.light, density: density)`;
-/// by night [darkTheme], or the same by night. A given [theme] or
-/// [darkTheme] is used whole: [palette] and [density] don't change it. The
-/// window's width plays no part: a null [density] follows the platform
-/// (compact on a desktop, standard on a phone), as
+/// ```dart
+/// WidgetsApp(color: const Color(0xFF0E7652), pageRouteBuilder: <T>(settings, builder) => KeycapPageRoute<T>(settings: settings, builder: builder), builder: (context, child) => KeycapHost(child: child!), home: const HomePage())
+/// ```
+
+/// The app's host, mounted once over its navigator (`WidgetsApp.builder`):
+/// Keycap's theme for the brightness asked for, moving between day and night
+/// on a calm spring, its toasts ([KeycapToaster]), the case every page stands
+/// on and the ink an app's own text reads in. [KeycapApp] mounts one; under a
+/// `MaterialApp`, a `CupertinoApp` or a `WidgetsApp`, give it the app's
+/// `builder:`.
+///
+/// Which theme: by day [theme], or, when it is null, Keycap's own
+/// ([KeycapThemeData.light]) at [density]; by night [darkTheme], or Keycap's
+/// own by night. A given [theme] or [darkTheme] is used whole: [density]
+/// doesn't change it. The window's width plays no part: a null [density]
+/// follows the platform (compact on a desktop, standard on a phone), as
 /// [KeycapThemeData.density] does.
 ///
 /// ```dart
-/// MaterialApp(builder: (context, child) => KeycapHost(palette: KeycapThemeData.palettes[2], child: child!))
+/// WidgetsApp(color: const Color(0xFF2B6CB0), pageRouteBuilder: <T>(settings, builder) => KeycapPageRoute<T>(settings: settings, builder: builder), builder: (context, child) => KeycapHost(child: child!), home: const NotesPage())
 /// ```
 class KeycapHost extends StatelessWidget {
   /// Keycap for [child].
   const KeycapHost({
     super.key,
     required this.child,
-    this.palette,
     this.theme,
     this.darkTheme,
     this.brightness,
@@ -41,21 +611,17 @@ class KeycapHost extends StatelessWidget {
   /// The app.
   final Widget child;
 
-  /// The colourway both brightnesses are built from, one of
-  /// [KeycapThemeData.palettes]; null: the first, classic.
-  final RawNamedPalette? palette;
-
-  /// The theme by day; [palette]'s colourway by day when null.
+  /// The theme by day; Keycap's own ([KeycapThemeData.light]) when null.
   final KeycapThemeData? theme;
 
-  /// The theme by night; [palette]'s colourway by night when null.
+  /// The theme by night; Keycap's own ([KeycapThemeData.dark]) when null.
   final KeycapThemeData? darkTheme;
 
   /// Day or night, whatever the platform says; by the platform when null.
   final Brightness? brightness;
 
-  /// How tight the keys stand in the themes the host builds from [palette];
-  /// by the platform when null.
+  /// How tight the keys stand in the themes the host builds; by the platform
+  /// when null.
   final KeycapDensity? density;
 
   @override
@@ -66,14 +632,26 @@ class KeycapHost extends StatelessWidget {
         MediaQuery.platformBrightnessOf(context);
     final data =
         (wanted == Brightness.dark ? darkTheme : theme) ??
-        KeycapThemeData.preset(
-          palette?.id ?? KeycapThemeData.presets.first,
-          wanted,
-          density: density,
-        );
+        KeycapThemeData.of(wanted, density: density);
     return AnimatedKeycapTheme(
       data: data,
-      child: KeycapToaster(child: child),
+      child: KeycapToaster(
+        // The case, and the ink an app's own bare text reads in (as
+        // CupertinoApp gives its theme's text style), each easing with the
+        // theme.
+        child: Builder(
+          builder: (context) {
+            final eased = KeycapTheme.of(context);
+            return ColoredBox(
+              color: eased.colors.ground,
+              child: DefaultTextStyle(
+                style: eased.textTheme.body.copyWith(color: eased.colors.ink),
+                child: child,
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 
@@ -82,9 +660,16 @@ class KeycapHost extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(
-        DiagnosticsProperty<RawNamedPalette>(
-          'palette',
-          palette,
+        DiagnosticsProperty<KeycapThemeData>(
+          'theme',
+          theme,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<KeycapThemeData>(
+          'darkTheme',
+          darkTheme,
           defaultValue: null,
         ),
       )

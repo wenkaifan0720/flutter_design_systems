@@ -21,10 +21,10 @@ Widget kitNavigationDemo(Brightness brightness) => kitScreen(
 );
 
 const _places = [
-  KeycapDestination(icon: LucideIcons.house, label: 'Home'),
-  KeycapDestination(icon: LucideIcons.notebookText, label: 'Notes'),
-  KeycapDestination(icon: LucideIcons.folder, label: 'Folders'),
-  KeycapDestination(icon: LucideIcons.settings, label: 'Settings'),
+  KeycapDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+  KeycapDestination(icon: Icon(LucideIcons.notebookText), label: 'Notes'),
+  KeycapDestination(icon: Icon(LucideIcons.folder), label: 'Folders'),
+  KeycapDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
 ];
 
 class _Bars extends StatefulWidget {

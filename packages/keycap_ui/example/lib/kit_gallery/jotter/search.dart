@@ -88,7 +88,7 @@ class _JotterSearchPageState extends State<JotterSearchPage> {
       results = Padding(
         padding: const EdgeInsets.symmetric(vertical: KeycapSpacing.large),
         child: KeycapEmptyState(
-          icon: LucideIcons.searchX,
+          icon: Icon(LucideIcons.searchX),
           title: 'No notes match “${_query.text.trim()}”',
           message: _where == 'titles'
               ? 'Only titles were searched. Search the words too, or check '

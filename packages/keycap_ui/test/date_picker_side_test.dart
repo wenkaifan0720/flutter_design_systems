@@ -4,6 +4,7 @@
 // date_picker_sheet_test.)
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keycap_ui/keycap_parts.dart' show KeycapMenuPanel;
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

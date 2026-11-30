@@ -1,6 +1,7 @@
 // The names keycap_ui 0.3.0 renames: keycap_ui.dart calls them as before `dart fix --apply`,
 // keycap_ui.dart.expect as after.
 import 'package:flutter/widgets.dart';
+import 'package:keycap_ui/keycap_parts.dart' show KeycapMenuRow;
 import 'package:keycap_ui/keycap_ui.dart';
 
 void calls(BuildContext context) {

@@ -25,8 +25,8 @@ Widget _app() => MaterialApp(
       KeycapHost(brightness: Brightness.light, child: app!),
   home: KeycapScaffold(
     destinations: const [
-      KeycapDestination(icon: LucideIcons.house, label: 'Home'),
-      KeycapDestination(icon: LucideIcons.settings, label: 'Settings'),
+      KeycapDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+      KeycapDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
     ],
     selectedIndex: 0,
     onDestinationSelected: (_) {},

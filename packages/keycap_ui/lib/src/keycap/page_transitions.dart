@@ -10,6 +10,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'theme.dart';
+
 /// Keycap's page change, for a `PageTransitionsTheme`: the new page comes
 /// [travel] pixels in from the reading end, opaque within the first tenth
 /// of its run (about 30 ms), and settles without a bounce; the page beneath moves
@@ -183,19 +185,59 @@ class _PageSettleState extends State<_PageSettle> {
 /// ```
 class KeycapPage<T> extends Page<T> {
   /// A page holding [child].
-  const KeycapPage({required this.child, super.key, super.name});
+  const KeycapPage({
+    required this.child,
+    this.fullscreenDialog = false,
+    super.key,
+    super.name,
+    super.arguments,
+    super.restorationId,
+  });
 
   /// The page's content.
   final Widget child;
 
+  /// Whether it rises as a whole-screen dialog, closed rather than gone back
+  /// from.
+  final bool fullscreenDialog;
+
   @override
-  Route<T> createRoute(BuildContext context) => _KeycapPageRoute<T>(this);
+  Route<T> createRoute(BuildContext context) {
+    Widget current(BuildContext context) {
+      // The page as it stands now: a router that updates it in place hands
+      // the route the new one.
+      final page = ModalRoute.of(context)?.settings;
+      return page is KeycapPage ? page.child : child;
+    }
+
+    return KeycapPageRoute<T>(
+      settings: this,
+      fullscreenDialog: fullscreenDialog,
+      builder: current,
+    );
+  }
 }
 
-class _KeycapPageRoute<T> extends PageRoute<T> {
-  _KeycapPageRoute(KeycapPage<T> page) : super(settings: page);
+/// A page pushed in Keycap's way ([KeycapPageTransitionsBuilder]): an opaque
+/// page on the case, with iOS's swipe back from the leading edge on iOS,
+/// whatever an app's Material theme says. [KeycapApp] pushes every page on
+/// one; [KeycapPage] is the router's.
+///
+/// ```dart
+/// Navigator.of(context).push(KeycapPageRoute<void>(builder: (context) => const NotePage()))
+/// ```
+class KeycapPageRoute<T> extends PageRoute<T> {
+  /// A route for the page [builder] builds.
+  KeycapPageRoute({
+    required this.builder,
+    super.settings,
+    super.fullscreenDialog,
+  });
 
-  PageTransitionsBuilder get _builder =>
+  /// Builds the page.
+  final WidgetBuilder builder;
+
+  PageTransitionsBuilder get _change =>
       keycapPageTransitions[defaultTargetPlatform] ??
       const KeycapPageTransitionsBuilder();
 
@@ -209,17 +251,28 @@ class _KeycapPageRoute<T> extends PageRoute<T> {
   bool get maintainState => true;
 
   @override
-  Duration get transitionDuration => _builder.transitionDuration;
+  Duration get transitionDuration => _change.transitionDuration;
 
   @override
-  Duration get reverseTransitionDuration => _builder.reverseTransitionDuration;
+  Duration get reverseTransitionDuration => _change.reverseTransitionDuration;
+
+  @override
+  bool canTransitionTo(TransitionRoute<dynamic> nextRoute) =>
+      nextRoute is PageRoute && !nextRoute.fullscreenDialog;
 
   @override
   Widget buildPage(
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
-  ) => (settings as KeycapPage<T>).child;
+  ) => Semantics(
+    scopesRoute: true,
+    explicitChildNodes: true,
+    child: ColoredBox(
+      color: KeycapTheme.of(context).colors.ground,
+      child: builder(context),
+    ),
+  );
 
   @override
   Widget buildTransitions(
@@ -227,7 +280,7 @@ class _KeycapPageRoute<T> extends PageRoute<T> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) => _builder.buildTransitions<T>(
+  ) => _change.buildTransitions<T>(
     this,
     context,
     animation,

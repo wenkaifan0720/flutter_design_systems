@@ -4,6 +4,7 @@
 // closes the sheet. From 600 it opens over the keyboard, anchored to the
 // field.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keycap_ui/keycap_parts.dart' show KeycapMenuPanel;
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 

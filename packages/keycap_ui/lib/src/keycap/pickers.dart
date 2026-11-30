@@ -17,7 +17,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'button.dart';
 import 'cap.dart';
 import 'feedback.dart';
-import 'internal/spring_value.dart';
+import 'fonts.dart' show keycapCapHeightFactor;
+import 'parts/spring_value.dart';
 import 'select.dart';
 import 'fields.dart' show KeycapField;
 import 'text_field.dart';
@@ -421,7 +422,7 @@ class _KeycapComboboxState<T extends Object> extends State<KeycapCombobox<T>> {
                   child: Padding(
                     padding: EdgeInsetsDirectional.only(start: pad),
                     child: RawCapCenter(
-                      capHeightFactor: theme.capHeightFactor,
+                      capHeightFactor: keycapCapHeightFactor,
                       // Whether the options show under it.
                       child: Semantics(
                         expanded: field.isOpen,
@@ -741,7 +742,7 @@ class _TagCap extends StatelessWidget {
                   children: [
                     Flexible(
                       child: RawCapCenter(
-                        capHeightFactor: theme.capHeightFactor,
+                        capHeightFactor: keycapCapHeightFactor,
                         child: Text(
                           label,
                           maxLines: 1,
@@ -805,7 +806,7 @@ class KeycapChip extends StatelessWidget {
   final String? deleteLabel;
 
   /// A glyph before the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether it takes presses.
   final bool enabled;
@@ -851,16 +852,17 @@ class KeycapChip extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (latched || icon != null) ...[
-                  Icon(
-                    latched && icon == null ? LucideIcons.check : icon,
-                    size: 16,
-                    color: face.legend,
+                  IconTheme.merge(
+                    data: IconThemeData(size: 16, color: face.legend),
+                    child: latched && icon == null
+                        ? const Icon(LucideIcons.check)
+                        : icon!,
                   ),
                   const SizedBox(width: KeycapSpacing.tight + 2),
                 ],
                 Flexible(
                   child: RawCapCenter(
-                    capHeightFactor: theme.capHeightFactor,
+                    capHeightFactor: keycapCapHeightFactor,
                     child: Text(
                       label,
                       maxLines: 1,
@@ -950,7 +952,7 @@ class KeycapChip extends StatelessWidget {
 /// [onPressed], a drop target round it).
 ///
 /// ```dart
-/// KeycapDropZone(label: 'Drop an image to attach it', onPressed: pickImage)
+/// KeycapDropZone(label: 'Drop an image to attach it', buttonLabel: 'Choose an image', onPressed: pickImage)
 /// ```
 class KeycapDropZone extends StatelessWidget {
   /// A drop zone.
@@ -958,7 +960,7 @@ class KeycapDropZone extends StatelessWidget {
     super.key,
     required this.label,
     required this.onPressed,
-    this.buttonLabel = 'Choose a file',
+    this.buttonLabel,
     this.hint,
     this.icon,
     this.active = false,
@@ -970,14 +972,15 @@ class KeycapDropZone extends StatelessWidget {
   /// Opens a file picker; null turns it off.
   final VoidCallback? onPressed;
 
-  /// The key's words.
-  final String buttonLabel;
+  /// The key's words: what it chooses (Choose a file, Add a photo). Null
+  /// says Choose a file, in English: give the words in the app's language.
+  final String? buttonLabel;
 
   /// Smaller words under [label] (the kinds and size it takes).
   final String? hint;
 
   /// The glyph; an upload arrow when null.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether a file is being dragged over it.
   final bool active;
@@ -998,10 +1001,12 @@ class KeycapDropZone extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           ExcludeSemantics(
-            child: Icon(
-              icon ?? LucideIcons.upload,
-              size: 28,
-              color: enabled ? c.inkMuted : c.inkDisabled,
+            child: IconTheme.merge(
+              data: IconThemeData(
+                size: 28,
+                color: enabled ? c.inkMuted : c.inkDisabled,
+              ),
+              child: icon ?? const Icon(LucideIcons.upload),
             ),
           ),
           const SizedBox(height: KeycapSpacing.medium),
@@ -1023,7 +1028,10 @@ class KeycapDropZone extends StatelessWidget {
               ),
             ),
           const SizedBox(height: KeycapSpacing.regular),
-          KeycapButton(onPressed: onPressed, child: Text(buttonLabel)),
+          KeycapButton(
+            onPressed: onPressed,
+            child: Text(buttonLabel ?? 'Choose a file'),
+          ),
         ],
       ),
     );

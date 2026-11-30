@@ -3,9 +3,9 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
+import 'inventory_data.dart';
 import 'theme.dart';
 
 /// The preset the gallery shows.
@@ -16,8 +16,7 @@ KeycapThemeData Function(Brightness brightness)? kitShownTheme;
 
 /// The theme a gallery page wears.
 KeycapThemeData kitTheme(Brightness brightness) =>
-    kitShownTheme?.call(brightness) ??
-    KeycapThemeData.preset(kitShownPreset, brightness);
+    kitShownTheme?.call(brightness) ?? KeycapThemeData.of(brightness);
 
 /// Marks a page as shown inside the gallery's own app, so it builds no app
 /// of its own.
@@ -37,23 +36,13 @@ class KitGalleryScope extends InheritedWidget {
 Widget kitApp({required Brightness brightness, required Widget home}) =>
     Semantics(
       container: true,
-      child: MaterialApp(
+      // A KeycapApp, as an app on keycap_ui is.
+      child: KeycapApp(
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          pageTransitionsTheme: const PageTransitionsTheme(
-            builders: keycapPageTransitions,
-          ),
-        ),
-        localizationsDelegates: const [
-          RawWidgetsLocalizations.delegate,
-          DefaultMaterialLocalizations.delegate,
-          DefaultWidgetsLocalizations.delegate,
-        ],
+        theme: kitTheme(Brightness.light),
+        darkTheme: kitTheme(Brightness.dark),
+        brightness: brightness,
         supportedLocales: RawWidgetsLocalizations.supportedLocales,
-        builder: (context, child) => KeycapTheme(
-          data: kitTheme(brightness),
-          child: KeycapToaster(child: child ?? const SizedBox.shrink()),
-        ),
         home: home,
       ),
     );

@@ -2,39 +2,17 @@
 /// [RawInventoryRow.all]): for each row the part that answers it, as a
 /// small live specimen, or why a keyboard leaves it out. The gallery lists
 /// it, and a test verifies it (every row answered once, no reason a
-/// to-do).
+/// to-do). The gallery's own, not the package's API.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:ui_core/inventory.dart';
-import 'package:ui_core/ui_core.dart';
+import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import 'actions.dart';
-import 'button.dart';
-import 'charts.dart';
-import 'choices.dart';
-import 'containers.dart';
-import 'dates.dart';
-import 'display.dart';
-import 'feedback.dart';
-import 'fields.dart';
-import 'lists.dart';
-import 'menus.dart';
-import 'navigation.dart';
-import 'overlays.dart';
-import 'pickers.dart';
-import 'select.dart';
-import 'sheets.dart';
-import 'sliders.dart';
-import 'text_field.dart';
-import 'theme.dart';
-import 'wayfinding.dart';
-
-// The inventory's own types, so an app (and the gallery) can list and
-// verify keycapInventory through the look's barrel.
+// The inventory's own types, for the gallery's page and the test that
+// verifies keycapInventory.
 export 'package:ui_core/inventory.dart'
     show RawInventory, RawInventoryEntry, RawInventoryGallery, RawInventoryRow;
 
@@ -142,10 +120,10 @@ class _ScrolledState extends State<_Scrolled> {
 }
 
 const _places = [
-  KeycapDestination(icon: LucideIcons.notebookPen, label: 'Notes'),
-  KeycapDestination(icon: LucideIcons.folder, label: 'Folders'),
-  KeycapDestination(icon: LucideIcons.search, label: 'Search'),
-  KeycapDestination(icon: LucideIcons.settings, label: 'Settings'),
+  KeycapDestination(icon: Icon(LucideIcons.notebookPen), label: 'Notes'),
+  KeycapDestination(icon: Icon(LucideIcons.folder), label: 'Folders'),
+  KeycapDestination(icon: Icon(LucideIcons.search), label: 'Search'),
+  KeycapDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
 ];
 
 typedef _Note = ({String title, int words});
@@ -245,17 +223,17 @@ final RawInventory keycapInventory = RawInventory(
           options: const [
             KeycapToggleOption(
               value: 'bold',
-              icon: LucideIcons.bold,
+              icon: Icon(LucideIcons.bold),
               semanticLabel: 'Bold',
             ),
             KeycapToggleOption(
               value: 'italic',
-              icon: LucideIcons.italic,
+              icon: Icon(LucideIcons.italic),
               semanticLabel: 'Italic',
             ),
             KeycapToggleOption(
               value: 'strike',
-              icon: LucideIcons.strikethrough,
+              icon: Icon(LucideIcons.strikethrough),
               semanticLabel: 'Strikethrough',
             ),
           ],
@@ -426,7 +404,7 @@ final RawInventory keycapInventory = RawInventory(
           max: 1000,
           startLabel: 'Fewest words',
           endLabel: 'Most words',
-          semanticFormatterCallback: (value) => '${value.round()} words',
+          valueText: (value) => '${value.round()} words',
         ),
       ),
     ),
@@ -468,9 +446,10 @@ final RawInventory keycapInventory = RawInventory(
     RawInventoryEntry.present(
       'FileUpload',
       (_) => const KeycapDropZone(
+        buttonLabel: 'Choose a file',
         label: 'Drop a file to attach',
         hint: 'Images or PDFs, up to 10 MB',
-        icon: LucideIcons.paperclip,
+        icon: Icon(LucideIcons.paperclip),
         onPressed: _none,
       ),
     ),
@@ -925,7 +904,7 @@ final RawInventory keycapInventory = RawInventory(
       (_) => const KeycapEmptyState(
         title: 'No notes yet',
         message: 'Notes you write stand here, newest first.',
-        icon: LucideIcons.notebookPen,
+        icon: Icon(LucideIcons.notebookPen),
         action: KeycapButton.accent(onPressed: _none, child: Text('New note')),
       ),
     ),

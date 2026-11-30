@@ -1193,3 +1193,42 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'from'
+  # 1.0.0: a range slider's spoken value is valueText, as KeycapSlider's; a code field's wrong state is invalid.
+  - title: "Rename to 'valueText'"
+    date: 2026-11-30
+    element:
+      uris: ['keycap_ui.dart', 'keycap_parts.dart']
+      constructor: ''
+      inClass: 'KeycapRangeSlider'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'semanticFormatterCallback'
+        newName: 'valueText'
+  - title: "Rename to 'valueText'"
+    date: 2026-11-30
+    element:
+      uris: ['keycap_ui.dart', 'keycap_parts.dart']
+      field: 'semanticFormatterCallback'
+      inClass: 'KeycapRangeSlider'
+    changes:
+      - kind: 'rename'
+        newName: 'valueText'
+  - title: "Rename to 'invalid'"
+    date: 2026-11-30
+    element:
+      uris: ['keycap_ui.dart', 'keycap_parts.dart']
+      constructor: ''
+      inClass: 'KeycapOtpField'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'isError'
+        newName: 'invalid'
+  - title: "Rename to 'invalid'"
+    date: 2026-11-30
+    element:
+      uris: ['keycap_ui.dart', 'keycap_parts.dart']
+      field: 'isError'
+      inClass: 'KeycapOtpField'
+    changes:
+      - kind: 'rename'
+        newName: 'invalid'

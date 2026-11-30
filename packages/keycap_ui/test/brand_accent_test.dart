@@ -27,11 +27,11 @@ void main() {
         '$name: the key reads and keeps its colour where a legend reads',
         () {
           expect(
-            keycapContrast(c.accent.legend, c.accent.top),
+            RawPalette.contrastRatio(c.accent.legend, c.accent.top),
             greaterThanOrEqualTo(4.5),
           );
-          if (keycapContrast(const Color(0xFFFFFFFF), brand) >= 4.5 ||
-              keycapContrast(KeycapColors.light.ink, brand) >= 4.5) {
+          if (RawPalette.contrastRatio(const Color(0xFFFFFFFF), brand) >= 4.5 ||
+              RawPalette.contrastRatio(KeycapColors.light.ink, brand) >= 4.5) {
             expect(c.accent.top, brand);
           }
         },
@@ -46,13 +46,13 @@ void main() {
           c.panel,
         ]) {
           expect(
-            keycapContrast(c.accentInk, ground),
+            RawPalette.contrastRatio(c.accentInk, ground),
             greaterThanOrEqualTo(4.5),
           );
         }
         if (b == Brightness.dark) {
           expect(
-            keycapContrast(c.latchedLegend, c.modifier.top),
+            RawPalette.contrastRatio(c.latchedLegend, c.modifier.top),
             greaterThanOrEqualTo(4.5),
           );
         }
@@ -60,7 +60,10 @@ void main() {
 
       test('$name: its focus stands 3:1 on the case, wells and panels', () {
         for (final ground in [c.ground, c.well, c.panel]) {
-          expect(keycapContrast(c.focus, ground), greaterThanOrEqualTo(3));
+          expect(
+            RawPalette.contrastRatio(c.focus, ground),
+            greaterThanOrEqualTo(3),
+          );
         }
       });
     }
@@ -75,9 +78,9 @@ void main() {
         ('top', c.alpha.top, own.alpha.top),
         ('front', c.alpha.front, own.alpha.front),
       ]) {
-        final want = keycapContrast(own.alpha.legend, theirs);
+        final want = RawPalette.contrastRatio(own.alpha.legend, theirs);
         expect(
-          keycapContrast(c.alpha.legend, mine),
+          RawPalette.contrastRatio(c.alpha.legend, mine),
           closeTo(want, want * 0.02),
           reason: part,
         );
@@ -114,7 +117,7 @@ void main() {
     final words =
         tester.widget<Text>(find.text('Undo')).style?.color ??
         DefaultTextStyle.of(tester.element(find.text('Undo'))).style.color!;
-    expect(keycapContrast(words, c.toast), greaterThanOrEqualTo(4.5));
+    expect(RawPalette.contrastRatio(words, c.toast), greaterThanOrEqualTo(4.5));
     await tester.pumpAndSettle(const Duration(seconds: 10));
   });
 }

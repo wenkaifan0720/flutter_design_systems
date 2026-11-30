@@ -33,7 +33,7 @@ class KeycapSideSheet extends StatelessWidget {
     this.title,
     this.onClose,
     this.footer = const [],
-    this.side = AxisDirection.right,
+    this.edge = RawSheetEdge.end,
     this.style,
   });
 
@@ -49,8 +49,9 @@ class KeycapSideSheet extends StatelessWidget {
   /// Keys at its foot, sharing the row.
   final List<Widget> footer;
 
-  /// The side it stands on.
-  final AxisDirection side;
+  /// The edge it stands on: the reading end by default, the right in
+  /// English and the left in Arabic.
+  final RawSheetEdge edge;
 
   /// Overrides, over [KeycapThemeData.dialogStyle].
   final KeycapStyle? style;
@@ -62,7 +63,11 @@ class KeycapSideSheet extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final media = MediaQuery.of(context);
     const r = Radius.circular(KeycapMetrics.panelRadius);
-    final radius = side == AxisDirection.left
+    final atLeft =
+        (edge == RawSheetEdge.start) ==
+        (Directionality.of(context) == TextDirection.ltr);
+    // Rounded on the side that faces the page.
+    final radius = atLeft
         ? const BorderRadius.horizontal(right: r)
         : const BorderRadius.horizontal(left: r);
     return Semantics(
@@ -192,7 +197,7 @@ Future<T?> showKeycapSideSheet<T>({
         child: KeycapSideSheet(
           title: title,
           footer: footer,
-          side: sheet.side,
+          edge: edge,
           onClose: sheet.close,
           child: Builder(builder: builder),
         ),
@@ -222,7 +227,7 @@ class KeycapSheetAction {
   final bool isDestructiveAction;
 
   /// A glyph before the words.
-  final IconData? icon;
+  final Widget? icon;
 }
 
 /// A short list of actions on a panel at the keyboard's front edge (a
@@ -317,7 +322,7 @@ class KeycapActionSheet extends StatelessWidget {
                       label: a.label,
                       height: theme.controlHeight,
                       isDestructiveAction: a.isDestructiveAction,
-                      leading: a.icon == null ? null : Icon(a.icon),
+                      leading: a.icon,
                       lit:
                           states.contains(WidgetState.focused) ||
                           states.contains(WidgetState.hovered) ||

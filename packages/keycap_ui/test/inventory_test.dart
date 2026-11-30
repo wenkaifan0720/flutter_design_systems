@@ -7,6 +7,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
+// The gallery's inventory: the example's own.
+// ignore: avoid_relative_lib_imports
+import '../example/lib/kit_gallery/inventory_data.dart';
+
 Widget _app(
   Brightness brightness,
   TextDirection direction,

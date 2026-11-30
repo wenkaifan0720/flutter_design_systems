@@ -11,8 +11,9 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'cap.dart';
-import 'internal/small_key.dart';
-import 'internal/spring_value.dart';
+import 'fonts.dart' show keycapCapHeightFactor;
+import 'parts/small_key.dart';
+import 'parts/spring_value.dart';
 import 'theme.dart';
 
 /// One place on the way to a [KeycapBreadcrumb]'s current one.
@@ -229,13 +230,13 @@ class KeycapPagination extends StatelessWidget {
     final narrow = MediaQuery.sizeOf(context).width < 600;
     final go = onPageChanged;
     final prev = KeycapSmallKey(
-      icon: rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
+      icon: Icon(rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft),
       semanticLabel: words.previousPageTooltip,
       onPressed: go == null || page <= 1 ? null : () => go(page - 1),
       side: keySide,
     );
     final next = KeycapSmallKey(
-      icon: rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
+      icon: Icon(rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight),
       semanticLabel: words.nextPageTooltip,
       onPressed: go == null || page >= pageCount ? null : () => go(page + 1),
       side: keySide,
@@ -320,7 +321,7 @@ class _PageKey extends StatelessWidget {
     const side = KeycapPagination.keySide;
     return RawButton(
       onPressed: onPressed,
-      semanticLabel: '$page',
+      semanticLabel: RawWidgetsLocalizations.of(context).formatDecimal(page),
       selected: current,
       semanticSelected: current,
       excludeSemantics: true,
@@ -347,7 +348,7 @@ class _PageKey extends StatelessWidget {
                   child: Center(
                     widthFactor: 1,
                     child: RawCapCenter(
-                      capHeightFactor: theme.capHeightFactor,
+                      capHeightFactor: keycapCapHeightFactor,
                       child: Text(
                         RawWidgetsLocalizations.of(context).formatDecimal(page),
                         style: theme.textTheme.figure.copyWith(
@@ -424,7 +425,7 @@ class KeycapStepProgress extends StatelessWidget {
             )
           : Center(
               child: Text(
-                '${i + 1}',
+                RawWidgetsLocalizations.of(context).formatDecimal(i + 1),
                 style: theme.textTheme.figure.copyWith(
                   color: here ? c.accentInk : c.inkMuted,
                   fontWeight: here ? FontWeight.w600 : FontWeight.w400,

@@ -12,8 +12,9 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'cap.dart';
-import 'internal/row_toggle.dart';
-import 'internal/spring_value.dart';
+import 'fonts.dart' show keycapCapHeightFactor;
+import 'parts/row_toggle.dart';
+import 'parts/spring_value.dart';
 import 'theme.dart';
 
 /// The capitals printed on the case over a group, as a keyboard prints a
@@ -350,7 +351,7 @@ class KeycapListTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           RawCapCenter(
-            capHeightFactor: theme.capHeightFactor,
+            capHeightFactor: keycapCapHeightFactor,
             child: Text(
               title,
               maxLines:
@@ -685,7 +686,7 @@ class KeycapValueCap extends StatelessWidget {
               children: [
                 Flexible(
                   child: RawCapCenter(
-                    capHeightFactor: theme.capHeightFactor,
+                    capHeightFactor: keycapCapHeightFactor,
                     child: Text(
                       label,
                       maxLines: 1,

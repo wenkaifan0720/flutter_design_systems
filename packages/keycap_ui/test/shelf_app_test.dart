@@ -4,7 +4,6 @@
 // colourway. At a phone's width the places are the bar, at a tablet's the rail, at a desk's the side column.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:material_ui/material_ui.dart' show ThemeMode;
 
 // ignore_for_file: avoid_relative_lib_imports
 import '../example/lib/main.dart';
@@ -138,19 +137,13 @@ void main() {
     await tester.tap(words('Dark'));
     await settle(tester);
     expect(shown().colors.brightness, Brightness.dark);
-    final second = KeycapThemeData.palettes[1];
+    final second = shelfPalettes[1];
     await tester.tap(words(second.label));
     await settle(tester);
-    expect(
-      shown().colors,
-      KeycapThemeData.preset(second.id, Brightness.dark).colors,
-    );
+    expect(shown().colors, shelfTheme(second, Brightness.dark).colors);
     await tester.tap(words('Light'));
     await settle(tester);
-    expect(
-      shown().colors,
-      KeycapThemeData.preset(second.id, Brightness.light).colors,
-    );
+    expect(shown().colors, shelfTheme(second, Brightness.light).colors);
     expect(tester.takeException(), isNull);
   });
 
@@ -227,7 +220,7 @@ void main() {
     await openApp(tester, 1440);
     await go(tester, 'Settings');
     expect(
-      tester.getSize(find.byType(KeycapSegmentedButton<ThemeMode>)).width,
+      tester.getSize(find.byType(KeycapSegmentedButton<Appearance>)).width,
       tester.getSize(find.byType(KeycapListGroup)).width,
     );
   });
@@ -241,7 +234,7 @@ void main() {
         for (final width in const [390.0, 1440.0]) {
           await openApp(tester, width);
           await go(tester, 'Settings');
-          for (final palette in KeycapThemeData.palettes) {
+          for (final palette in shelfPalettes) {
             final row = find.ancestor(
               of: words(palette.label),
               matching: find.byType(KeycapListTile),
@@ -260,7 +253,10 @@ void main() {
             );
             // A square a glyph's size beside the name, the name right after it, no chevron.
             final swatch = tester.getRect(
-              find.descendant(of: row, matching: find.byType(Swatches)),
+              find.descendant(
+                of: row,
+                matching: find.byType(KeycapPaletteSwatch),
+              ),
             );
             expect(swatch.width, greaterThanOrEqualTo(20));
             expect(swatch.height, swatch.width);
@@ -277,7 +273,7 @@ void main() {
           }
           final chosen = tester.widget<KeycapListTile>(
             find.ancestor(
-              of: words(KeycapThemeData.palettes.first.label),
+              of: words(shelfPalettes.first.label),
               matching: find.byType(KeycapListTile),
             ),
           );

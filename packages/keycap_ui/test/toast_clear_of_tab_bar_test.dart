@@ -31,9 +31,12 @@ Widget _shell({required bool tabs}) {
     home: tabs
         ? KeycapScaffold(
             destinations: const [
-              KeycapDestination(icon: IconData(0xe000), label: 'Notes'),
-              KeycapDestination(icon: IconData(0xe001), label: 'Folders'),
-              KeycapDestination(icon: IconData(0xe002), label: 'Settings'),
+              KeycapDestination(icon: Icon(IconData(0xe000)), label: 'Notes'),
+              KeycapDestination(icon: Icon(IconData(0xe001)), label: 'Folders'),
+              KeycapDestination(
+                icon: Icon(IconData(0xe002)),
+                label: 'Settings',
+              ),
             ],
             selectedIndex: 0,
             onDestinationSelected: (_) {},

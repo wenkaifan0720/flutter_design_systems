@@ -7,6 +7,8 @@ import 'package:keycap_ui/keycap_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core_test/ui_core_test.dart';
 
+import 'palette_fixtures.dart';
+
 final _stage = GlobalKey();
 
 Future<void> _show(
@@ -46,9 +48,9 @@ Color _ink(WidgetTester tester, String figure) => tester
 void main() {
   setUpAll(keycapLoadFonts);
 
-  for (final name in KeycapThemeData.presets) {
+  for (final name in testPresets) {
     for (final brightness in Brightness.values) {
-      final theme = KeycapThemeData.preset(name, brightness);
+      final theme = testTheme(name, brightness);
       final c = theme.colors;
 
       // February 2027 opens on a Monday: the 31st of January stands before
@@ -73,13 +75,14 @@ void main() {
         ]) {
           // Clear of the 2.6 a faint figure falls under, with margin.
           expect(
-            keycapContrast(outside, face),
+            RawPalette.contrastRatio(outside, face),
             greaterThanOrEqualTo(2.95),
             reason: ground,
           );
           // Clearly quieter than the month's own days.
           expect(
-            keycapContrast(month, face) / keycapContrast(outside, face),
+            RawPalette.contrastRatio(month, face) /
+                RawPalette.contrastRatio(outside, face),
             greaterThanOrEqualTo(2.5),
             reason: ground,
           );

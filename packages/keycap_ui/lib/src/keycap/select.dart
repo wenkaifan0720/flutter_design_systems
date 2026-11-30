@@ -13,9 +13,10 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'cap.dart';
-import 'internal/keep_in_view.dart';
-import 'internal/spring_value.dart';
-import 'internal/type_ahead.dart';
+import 'fonts.dart' show keycapCapHeightFactor;
+import 'parts/keep_in_view.dart';
+import 'parts/spring_value.dart';
+import 'parts/type_ahead.dart';
 import 'fields.dart' show KeycapField;
 import 'theme.dart';
 
@@ -242,7 +243,7 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
                       children: [
                         Expanded(
                           child: RawCapCenter(
-                            capHeightFactor: theme.capHeightFactor,
+                            capHeightFactor: keycapCapHeightFactor,
                             child: Text(
                               chosen?.label ?? hintText ?? '',
                               maxLines: 1,
@@ -517,7 +518,7 @@ class KeycapMenuRow extends StatelessWidget {
   ) {
     final c = theme.colors;
     final text = RawCapCenter(
-      capHeightFactor: theme.capHeightFactor,
+      capHeightFactor: keycapCapHeightFactor,
       child: Text(
         label,
         maxLines: 1,

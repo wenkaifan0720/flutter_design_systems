@@ -10,8 +10,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/host.dart';
 import 'package:ui_core/ui_core.dart';
+import 'package:ui_core/host.dart';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -162,7 +162,11 @@ class KeycapAvatarGroup extends StatelessWidget {
       child: child,
     );
     return Semantics(
-      label: rest > 0 ? '${shown.join(', ')} and $rest more' : shown.join(', '),
+      label: rest <= 0
+          ? shown.join(', ')
+          : _english(context)
+          ? '${shown.join(', ')} and $rest more'
+          : '${shown.join(', ')}, +${RawWidgetsLocalizations.of(context).formatDecimal(rest)}',
       excludeSemantics: true,
       child: SizedBox(
         width: step * math.max(0, count - 1) + side + 2 * ring,
@@ -187,7 +191,7 @@ class KeycapAvatarGroup extends StatelessWidget {
                       ),
                       child: Center(
                         child: Text(
-                          '+$rest',
+                          '+${RawWidgetsLocalizations.of(context).formatDecimal(rest)}',
                           // Printed on a face's size, as initials are.
                           textScaler: TextScaler.noScaling,
                           style: theme.textTheme.figure.copyWith(
@@ -275,7 +279,9 @@ class KeycapBadge extends StatelessWidget {
               widthFactor: 1,
               heightFactor: 1,
               child: Text(
-                n > 99 ? '99+' : '$n',
+                n > 99
+                    ? '${RawWidgetsLocalizations.of(context).formatDecimal(99)}+'
+                    : RawWidgetsLocalizations.of(context).formatDecimal(n),
                 maxLines: 1,
                 style: theme.textTheme.figure.copyWith(
                   fontSize: 12,
@@ -287,7 +293,11 @@ class KeycapBadge extends StatelessWidget {
             ),
           );
     return Semantics(
-      label: semanticLabel ?? (n == null ? null : '$n'),
+      label:
+          semanticLabel ??
+          (n == null
+              ? null
+              : RawWidgetsLocalizations.of(context).formatDecimal(n)),
       excludeSemantics: true,
       child: child,
     );
@@ -319,7 +329,7 @@ class KeycapTag extends StatelessWidget {
   final KeycapTone? tone;
 
   /// A glyph before the word; a warning's own when null.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Overrides, over [KeycapThemeData.tagStyle]: [RawStyle.foreground]
   /// its ink, [RawStyle.fill] its floor.
@@ -334,7 +344,10 @@ class KeycapTag extends StatelessWidget {
     // A warning prints in the words' ink, as a tag with no tone does: its
     // glyph tells the two apart.
     final glyph =
-        icon ?? (tone == KeycapTone.warning ? LucideIcons.triangleAlert : null);
+        icon ??
+        (tone == KeycapTone.warning
+            ? const Icon(LucideIcons.triangleAlert)
+            : null);
     return SizedBox(
       height: KeycapMetrics.grown(
         context,
@@ -350,10 +363,12 @@ class KeycapTag extends StatelessWidget {
           children: [
             if (glyph != null) ...[
               // The glyph grows with the word beside it.
-              Icon(
-                glyph,
-                size: MediaQuery.textScalerOf(context).scale(14),
-                color: ink,
+              IconTheme.merge(
+                data: IconThemeData(
+                  size: MediaQuery.textScalerOf(context).scale(14),
+                  color: ink,
+                ),
+                child: glyph,
               ),
               const SizedBox(width: KeycapSpacing.tight),
             ],
@@ -524,3 +539,8 @@ class KeycapDescriptionList extends StatelessWidget {
     properties.add(IntProperty('items', items.length));
   }
 }
+
+// Whether the reader's language is English, where Keycap keeps its own
+// words; another language takes ui_core's or Material's.
+bool _english(BuildContext context) =>
+    (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en';

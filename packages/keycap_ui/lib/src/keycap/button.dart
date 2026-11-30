@@ -14,7 +14,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'cap.dart';
-import 'internal/spring_value.dart';
+import 'fonts.dart' show keycapCapHeightFactor;
+import 'parts/spring_value.dart';
 import 'theme.dart';
 
 enum _ButtonKind { alpha, modifier, accent, text }
@@ -254,13 +255,12 @@ class _Legend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = KeycapTheme.of(context);
     final words = DefaultTextStyle(
       style: textStyle,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       textAlign: TextAlign.center,
-      child: RawCapCenter(capHeightFactor: theme.capHeightFactor, child: child),
+      child: RawCapCenter(capHeightFactor: keycapCapHeightFactor, child: child),
     );
     // The glyph grows with the legend's words beside it.
     return IconTheme.merge(
@@ -858,7 +858,7 @@ class KeycapLink extends StatelessWidget {
 /// ```
 class KeycapKbd extends StatelessWidget {
   /// One key, named [label].
-  const KeycapKbd(this.label, {super.key, this.semanticLabel})
+  const KeycapKbd(String this.label, {super.key, this.semanticLabel})
     : shortcut = null;
 
   /// Every key of [shortcut], in the order they are pressed.

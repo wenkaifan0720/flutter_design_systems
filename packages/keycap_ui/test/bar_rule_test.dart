@@ -63,10 +63,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final hairline = KeycapThemeData.preset(
-        KeycapThemeData.presets.first,
-        Brightness.light,
-      ).colors.hairline;
+      final hairline = KeycapThemeData.light().colors.hairline;
       expect(rule(tester).a, 0);
       await tester.drag(find.text('Book 3'), const Offset(0, -300));
       await tester.pumpAndSettle();

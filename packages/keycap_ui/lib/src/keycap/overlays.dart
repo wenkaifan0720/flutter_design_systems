@@ -11,7 +11,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'cap.dart';
-import 'internal/spring_value.dart';
+import 'parts/spring_value.dart';
 import 'theme.dart';
 
 /// A dialog: a panel of keycap plastic laid over the keyboard, with a
@@ -56,6 +56,16 @@ class KeycapDialog extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.dialogStyle], const {});
     final narrow = MediaQuery.sizeOf(context).width < 600;
+    // In its route (showKeycapDialog) the dialog stands within the screen, so
+    // words taller than the room scroll between the title and the keys; shown
+    // at rest in a page it takes its words' height.
+    final routed = ModalRoute.of(context) is RawModalDialogRoute;
+    final body = content == null
+        ? null
+        : DefaultTextStyle.merge(
+            style: theme.textTheme.body.copyWith(color: c.inkMuted),
+            child: content!,
+          );
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: maxWidth),
       child: Semantics(
@@ -91,13 +101,13 @@ class KeycapDialog extends StatelessWidget {
                           .merge(layered.textStyle),
                     ),
                   ),
-                if (content != null) ...[
+                if (body != null) ...[
                   if (title != null)
                     const SizedBox(height: KeycapSpacing.small),
-                  DefaultTextStyle.merge(
-                    style: theme.textTheme.body.copyWith(color: c.inkMuted),
-                    child: content!,
-                  ),
+                  if (routed)
+                    Flexible(child: SingleChildScrollView(child: body))
+                  else
+                    body,
                 ],
                 if (actions.isNotEmpty) ...[
                   const SizedBox(height: KeycapSpacing.large),
@@ -127,8 +137,9 @@ class KeycapDialog extends StatelessWidget {
 
 /// Lays [builder]'s dialog over the keyboard on the app's root navigator:
 /// the keyboard dims, the panel settles down onto it, and Escape or a tap
-/// on the dim (unless [barrierDismissible] is false) closes it. [isAlert]
-/// marks it an alert for a screen reader.
+/// on the dim closes it. [barrierDismissible] says whether a tap on the dim
+/// closes it; null closes on a tap unless [isAlert], which also marks it an
+/// alert for a screen reader.
 ///
 /// ```dart
 /// showKeycapDialog<bool>(context: context, builder: (context) => const KeycapDialog(title: 'Delete note?'))
@@ -689,7 +700,8 @@ class _Toast extends StatelessWidget {
 
 /// Shows a toast at the foot of the screen: [message] (and a [title]),
 /// with an [actionLabel] key calling [onAction]. It leaves after
-/// [duration]; null keeps it until it is closed.
+/// [duration], held to 4 seconds at least and 10 with an action key, long
+/// enough to read it and reach the key; null keeps it until it is closed.
 ///
 /// ```dart
 /// showKeycapToast(context, 'Note moved to Work', actionLabel: 'Undo', onAction: undo)
@@ -701,12 +713,17 @@ RawToastController showKeycapToast(
   String? actionLabel,
   VoidCallback? onAction,
   Duration? duration = const Duration(seconds: 4),
-}) => RawToaster.of(context).show(
-  RawToast(
-    message: message,
-    title: title,
-    actionLabel: actionLabel,
-    onAction: onAction,
-    duration: duration,
-  ),
-);
+}) {
+  final least = actionLabel == null
+      ? const Duration(seconds: 4)
+      : const Duration(seconds: 10);
+  return RawToaster.of(context).show(
+    RawToast(
+      message: message,
+      title: title,
+      actionLabel: actionLabel,
+      onAction: onAction,
+      duration: duration == null || duration >= least ? duration : least,
+    ),
+  );
+}

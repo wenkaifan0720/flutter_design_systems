@@ -11,9 +11,9 @@ import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 const _places = [
-  KeycapDestination(icon: LucideIcons.notebook, label: 'Notes'),
-  KeycapDestination(icon: LucideIcons.tag, label: 'Tags'),
-  KeycapDestination(icon: LucideIcons.settings, label: 'Settings'),
+  KeycapDestination(icon: Icon(LucideIcons.notebook), label: 'Notes'),
+  KeycapDestination(icon: Icon(LucideIcons.tag), label: 'Tags'),
+  KeycapDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
 ];
 
 class _Branches extends StatefulWidget {

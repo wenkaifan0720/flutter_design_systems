@@ -32,14 +32,6 @@ typedef KeycapStyle = RawStyle;
 /// a phone.
 typedef KeycapDensity = RawDensity;
 
-/// The relative luminance contrast of [a] on [b], 1 to 21, as WCAG measures
-/// it ([RawPalette.contrastRatio]; a translucent [a] is read laid over [b]).
-///
-/// ```dart
-/// keycapContrast(colors.ink, colors.ground) >= 4.5
-/// ```
-double keycapContrast(Color a, Color b) => RawPalette.contrastRatio(a, b);
-
 /// One kind of keycap in a colourway: the plastic of its dished [top] face,
 /// its side walls ([wall]), its deepest wall, the front one ([front]), and
 /// the [legend] printed on it.
@@ -329,26 +321,6 @@ class KeycapColors with Diagnosticable {
     }
     return accent == null ? colors : _keyed(colors, accent);
   }
-
-  /// Keycap's colourway [name] (one of [KeycapThemeData.presets]) for
-  /// [brightness]: `classic` ([light] and [dark]), `retro` (beige alphas,
-  /// warm grey modifiers, an amber key), `sage` (a sage keyboard, a green
-  /// key), `rose` (blush alphas, mauve modifiers, a rose key), `lilac`
-  /// (lilac alphas, a violet key) or `ocean` (sea-grey alphas, a teal key).
-  /// Each is the classic keyboard's plastics at their own tones in another
-  /// hue, so every legend and word reads as it does in classic. An unknown
-  /// name gives classic.
-  ///
-  /// ```dart
-  /// final sage = KeycapColors.preset('sage', Brightness.dark);
-  /// ```
-  factory KeycapColors.preset(String name, Brightness brightness) {
-    final way = _colourways[name];
-    if (way == null) return brightness == Brightness.dark ? dark : light;
-    return _presets[(name, brightness)] ??= way.colors(brightness);
-  }
-
-  static final Map<(String, Brightness), KeycapColors> _presets = {};
 
   /// Day or night.
   final Brightness brightness;
@@ -712,103 +684,6 @@ Color _noteInk(Color accentInk, KeycapColors base, List<Color> grounds) {
   return best!;
 }
 
-// A colourway of the classic keyboard: its plastics at their own tones in
-// the hues of three neutrals (the case's, which its words and lines take
-// too; the alphas'; the modifiers', which a chosen row's plate takes), and
-// its accent key. A tone of 40 or less holds little chroma, so its night is
-// a tinted graphite.
-class _Colourway {
-  const _Colourway({
-    required this.ground,
-    required this.alpha,
-    required this.modifier,
-    required this.key,
-  });
-
-  final Color ground;
-  final Color alpha;
-  final Color modifier;
-  final Color key;
-
-  KeycapColors colors(Brightness brightness) {
-    final base = brightness == Brightness.dark
-        ? KeycapColors.dark
-        : KeycapColors.light;
-    final ground = RawNeutralTones.of(this.ground);
-    final modifier = RawNeutralTones.of(this.modifier);
-    Color g(Color c) =>
-        ground.tone(RawHct.fromColor(c).tone).withValues(alpha: c.a);
-    return _keyed(
-      base.copyWith(
-        ground: g(base.ground),
-        well: g(base.well),
-        wellPressed: g(base.wellPressed),
-        wellShade: g(base.wellShade),
-        wellLip: g(base.wellLip),
-        page: g(base.page),
-        pagePressed: g(base.pagePressed),
-        pageSelected: modifier
-            .tone(RawHct.fromColor(base.pageSelected).tone)
-            .withValues(alpha: base.pageSelected.a),
-        panel: g(base.panel),
-        alpha: _tinted(
-          base.alpha,
-          RawNeutralTones.of(alpha),
-        ).copyWith(legend: g(base.alpha.legend)),
-        modifier: _tinted(
-          base.modifier,
-          modifier,
-        ).copyWith(legend: g(base.modifier.legend)),
-        latchedLegend: g(base.latchedLegend),
-        ink: g(base.ink),
-        inkMuted: g(base.inkMuted),
-        inkDisabled: g(base.inkDisabled),
-        hairline: g(base.hairline),
-        edge: g(base.edge),
-        shadow: g(base.shadow),
-        scrim: g(base.scrim),
-        toast: g(base.toast),
-        onToast: g(base.onToast),
-      ),
-      key,
-    );
-  }
-}
-
-// Keycap's colourways beside classic (KeycapColors.light and dark).
-const Map<String, _Colourway> _colourways = {
-  'retro': _Colourway(
-    ground: Color(0xFFD8D2C4),
-    alpha: Color(0xFFF2EBDA),
-    modifier: Color(0xFFA8A296),
-    key: Color(0xFFE8892B),
-  ),
-  'sage': _Colourway(
-    ground: Color(0xFFC9D3CB),
-    alpha: Color(0xFFE8F0E8),
-    modifier: Color(0xFF9AAE9F),
-    key: Color(0xFF2F7D57),
-  ),
-  'rose': _Colourway(
-    ground: Color(0xFFD6CBCF),
-    alpha: Color(0xFFF5E6EA),
-    modifier: Color(0xFFB39AA4),
-    key: Color(0xFFC2477A),
-  ),
-  'lilac': _Colourway(
-    ground: Color(0xFFCFCDD9),
-    alpha: Color(0xFFECE8F6),
-    modifier: Color(0xFFA49DBB),
-    key: Color(0xFF6A4FC8),
-  ),
-  'ocean': _Colourway(
-    ground: Color(0xFFC7D3D6),
-    alpha: Color(0xFFE6F1F3),
-    modifier: Color(0xFF93AAB0),
-    key: Color(0xFF0E7C86),
-  ),
-};
-
 /// Keycap's text styles: four a screen reads in (a [title], the [body], a
 /// [secondary] line and a key's [label]), the [legend] printed in capitals
 /// over a group, a [display] for the one name or figure a screen leads with,
@@ -1095,28 +970,30 @@ abstract final class KeycapSpacing {
 /// through `RawMotionPolicy`, which critically damps every spring under
 /// Reduce Motion.
 abstract final class KeycapMotion {
-  /// A key going down onto its switch.
+  /// A key going down onto its switch: within 1% of where it goes by 121 ms.
   static const ({double dampingRatio, double stiffness}) press = (
     dampingRatio: 1,
     stiffness: 3000,
   );
 
-  /// A key coming back up.
+  /// A key coming back up: within 1% of where it goes by 142 ms.
   static const ({double dampingRatio, double stiffness}) release = (
     dampingRatio: 1,
-    stiffness: 1700,
+    stiffness: 2200,
   );
 
-  /// A key latching down, or letting go of a latch; a switch's cap sliding.
+  /// A key latching down, or letting go of a latch; a switch's cap sliding:
+  /// within 1% of where it goes by 142 ms.
   static const ({double dampingRatio, double stiffness}) latch = (
     dampingRatio: 1,
-    stiffness: 1300,
+    stiffness: 2200,
   );
 
-  /// A colour changing: a legend, a well's floor, the backlight.
+  /// A colour changing: a legend, a well's floor, the backlight: within 1%
+  /// of where it goes by 142 ms.
   static const ({double dampingRatio, double stiffness}) colour = (
     dampingRatio: 1,
-    stiffness: 1400,
+    stiffness: 2200,
   );
 
   /// A panel laid over the keyboard (a dialog, a menu, a select's list).
@@ -1193,67 +1070,11 @@ class KeycapThemeData with Diagnosticable {
       ? KeycapThemeData.light(density: density)
       : KeycapThemeData.dark(density: density);
 
-  /// The look's colourways by name, each by day and by night: `classic`
-  /// (the default), `retro`, `sage`, `rose`, `lilac` and `ocean`
-  /// ([KeycapColors.preset]).
-  static const List<String> presets = [
-    'classic',
-    'retro',
-    'sage',
-    'rose',
-    'lilac',
-    'ocean',
-  ];
-
-  /// The six colourways as ui_core's [RawNamedPalette]s, for an app's
-  /// palette picker: each one's id is its preset's (one of [presets]), its
-  /// swatches its accent key, a modifier and an alpha, by day and by night.
-  /// [KeycapThemeData.preset] with the id gives its theme, and `KeycapHost`
-  /// takes one as its `palette`.
-  ///
-  /// ```dart
-  /// KeycapThemeData.preset(KeycapThemeData.palettes[2].id, Brightness.dark)
-  /// ```
-  static final List<RawNamedPalette> palettes = [
-    for (final id in presets)
-      RawNamedPalette(
-        id: id,
-        label: '${id[0].toUpperCase()}${id.substring(1)}',
-        swatches: _swatches(KeycapColors.preset(id, Brightness.light)),
-        darkSwatches: _swatches(KeycapColors.preset(id, Brightness.dark)),
-      ),
-  ];
-
-  static List<Color> _swatches(KeycapColors c) => [
-    c.accent.top,
-    c.modifier.top,
-    c.alpha.top,
-  ];
-
-  /// The colourway [name], one of [presets], for [brightness]
-  /// ([KeycapColors.preset]).
-  ///
-  /// ```dart
-  /// KeycapThemeData.preset('sage', Brightness.dark)
-  /// ```
-  factory KeycapThemeData.preset(
-    String name,
-    Brightness brightness, {
-    RawDensity? density,
-  }) {
-    assert(
-      presets.contains(name),
-      'Keycap has no preset $name; it offers ${presets.join(', ')}.',
-    );
-    return KeycapThemeData(
-      colors: KeycapColors.preset(name, brightness),
-      density: density,
-    );
-  }
-
   /// A brand's Keycap: its accent key in [accent] and its alphas tinted
-  /// toward [alpha] ([KeycapColors.from]), set in [fontFamily] when given.
-  /// The caps' shape, their walls and the colourway's roles stay the look's.
+  /// toward [alpha] ([KeycapColors.from]), set in [fontFamily] when given,
+  /// with [fontFamilyFallback] for the scripts it lacks (an app's Arabic or
+  /// CJK face). The caps' shape, their walls and the colourway's roles stay
+  /// the look's.
   ///
   /// ```dart
   /// KeycapThemeData.from(brightness: Brightness.light, accent: const Color(0xFF16807A))
@@ -1264,6 +1085,7 @@ class KeycapThemeData with Diagnosticable {
     Color? alpha,
     String? fontFamily,
     String? fontPackage,
+    List<String>? fontFamilyFallback,
     RawDensity? density,
   }) {
     final colors = KeycapColors.from(
@@ -1273,12 +1095,13 @@ class KeycapThemeData with Diagnosticable {
     );
     return KeycapThemeData(
       colors: colors,
-      textTheme: fontFamily == null
+      textTheme: fontFamily == null && fontFamilyFallback == null
           ? null
           : KeycapTextTheme.from(
               colors,
-              family: fontFamily,
-              package: fontPackage,
+              family: fontFamily ?? keycapFontFamily,
+              package: fontFamily == null ? keycapFontPackage : fontPackage,
+              fallback: fontFamilyFallback ?? const [],
             ),
       density: density,
     );
@@ -1384,17 +1207,6 @@ class KeycapThemeData with Diagnosticable {
 
   /// A key's height at this density.
   double get controlHeight => KeycapMetrics.controlHeight + density.heightDelta;
-
-  /// The typeface's cap height as a fraction of its size.
-  double get capHeightFactor => keycapCapHeightFactor;
-
-  /// A page's first heading, as generated pages name it: the
-  /// [KeycapTextTheme.title] style.
-  TextStyle get h1 => textTheme.title;
-
-  /// Running copy, as generated pages name it: the [KeycapTextTheme.body]
-  /// style.
-  TextStyle get body => textTheme.body;
 
   /// A copy with the given settings replaced.
   KeycapThemeData copyWith({

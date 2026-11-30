@@ -7,6 +7,8 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
+import 'palette_fixtures.dart';
+
 // CIE Lab (D65) and CIEDE2000, so a pair is told apart as a reader tells it: by the difference, and by the hue.
 List<double> _lab(Color c) {
   double lin(double v) =>
@@ -88,7 +90,7 @@ String _say(Color p, Color q) =>
     'ΔE ${_deltaE(p, q).toStringAsFixed(1)}, hues ${_hueGap(p, q).toStringAsFixed(0)}° apart';
 
 void main() {
-  for (final palette in KeycapThemeData.palettes) {
+  for (final palette in testPalettes) {
     for (final b in Brightness.values) {
       testWidgets(
         'every tone stands apart from no tone: ${palette.id} ${b.name}',
@@ -97,8 +99,11 @@ void main() {
           addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
           await t.pumpWidget(
             MaterialApp(
-              builder: (context, app) =>
-                  KeycapHost(palette: palette, child: app!),
+              builder: (context, app) => KeycapHost(
+                theme: testTheme(palette.id),
+                darkTheme: testTheme(palette.id, Brightness.dark),
+                child: app!,
+              ),
               home: Column(
                 children: [
                   const KeycapTag('Draft', key: ValueKey<Object>('none')),

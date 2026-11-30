@@ -12,7 +12,7 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'cap.dart';
-import 'internal/spring_value.dart';
+import 'parts/spring_value.dart';
 import 'theme.dart';
 
 // The ui_core types these parts' APIs take, through the look's barrel.
@@ -393,7 +393,7 @@ class KeycapRangeSlider extends StatelessWidget {
     this.minGap = 0,
     this.startLabel,
     this.endLabel,
-    this.semanticFormatterCallback,
+    this.valueText,
     this.onChangeStart,
     this.onChangeEnd,
     this.style,
@@ -424,7 +424,7 @@ class KeycapRangeSlider extends StatelessWidget {
   final String? endLabel;
 
   /// A value in words, for a screen reader.
-  final String Function(double value)? semanticFormatterCallback;
+  final String Function(double value)? valueText;
 
   /// Called as a drag starts.
   final ValueChanged<RawRangeValues>? onChangeStart;
@@ -452,7 +452,7 @@ class KeycapRangeSlider extends StatelessWidget {
         minGap: minGap,
         startLabel: startLabel,
         endLabel: endLabel,
-        semanticFormatterCallback: semanticFormatterCallback ?? _plain,
+        semanticFormatterCallback: valueText ?? _plain,
         onChangeStart: onChangeStart,
         onChangeEnd: onChangeEnd,
         thumbSize: Size(_reach(context), theme.controlHeight),

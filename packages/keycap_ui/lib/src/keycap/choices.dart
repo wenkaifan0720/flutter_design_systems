@@ -11,9 +11,10 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'cap.dart';
-import 'internal/group_radio.dart';
-import 'internal/row_toggle.dart';
-import 'internal/spring_value.dart';
+import 'fonts.dart' show keycapCapHeightFactor;
+import 'parts/group_radio.dart';
+import 'parts/row_toggle.dart';
+import 'parts/spring_value.dart';
 import 'lists.dart';
 import 'theme.dart';
 
@@ -405,7 +406,7 @@ class KeycapRadioGroup<T> extends StatelessWidget {
                   const SizedBox(width: KeycapSpacing.medium),
                   Flexible(
                     child: RawCapCenter(
-                      capHeightFactor: theme.capHeightFactor,
+                      capHeightFactor: keycapCapHeightFactor,
                       child: Text(
                         labelOf(option),
                         style: theme.textTheme.body.copyWith(
@@ -888,7 +889,7 @@ class KeycapRowKey extends StatelessWidget {
                 ],
                 Flexible(
                   child: RawCapCenter(
-                    capHeightFactor: theme.capHeightFactor,
+                    capHeightFactor: keycapCapHeightFactor,
                     child: Text(
                       segment.label,
                       maxLines: 1,

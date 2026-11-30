@@ -84,7 +84,7 @@ class JotterNotes extends StatelessWidget {
             child: open == null
                 ? const Center(
                     child: KeycapEmptyState(
-                      icon: LucideIcons.notebookText,
+                      icon: Icon(LucideIcons.notebookText),
                       title: 'No note open',
                       message: 'Pick a note in the list to read it here.',
                     ),
@@ -153,7 +153,7 @@ class _List extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: KeycapSpacing.large),
         child: KeycapEmptyState(
-          icon: filtered ? LucideIcons.listFilter : LucideIcons.notebook,
+          icon: Icon(filtered ? LucideIcons.listFilter : LucideIcons.notebook),
           title: switch (frame.filter) {
             'drafts' => 'No drafts in $where',
             'pinned' => 'No pinned notes in $where',

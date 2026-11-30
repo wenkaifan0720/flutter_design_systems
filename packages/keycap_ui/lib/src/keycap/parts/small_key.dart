@@ -23,7 +23,7 @@ class KeycapSmallKey extends StatelessWidget {
   });
 
   /// The glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// What the key does.
   final String semanticLabel;
@@ -67,7 +67,12 @@ class KeycapSmallKey extends StatelessWidget {
             child: AnimatedKeycapCap(
               face: face,
               walls: KeycapMetrics.walls(side),
-              child: Center(child: Icon(icon, size: 16, color: face.legend)),
+              child: Center(
+                child: IconTheme.merge(
+                  data: IconThemeData(size: 16, color: face.legend),
+                  child: icon,
+                ),
+              ),
             ),
           ),
         );

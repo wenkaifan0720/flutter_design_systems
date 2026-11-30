@@ -12,7 +12,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'cap.dart';
 import 'fields.dart' show KeycapField;
-import 'internal/small_key.dart';
+import 'fonts.dart' show keycapCapHeightFactor;
+import 'parts/small_key.dart';
 import 'theme.dart';
 
 /// The words over a field, printed on the case.
@@ -451,7 +452,7 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
                   padding: EdgeInsets.symmetric(horizontal: pad),
                   child: oneLine
                       ? RawCapCenter(
-                          capHeightFactor: theme.capHeightFactor,
+                          capHeightFactor: keycapCapHeightFactor,
                           child: named,
                         )
                       : named,

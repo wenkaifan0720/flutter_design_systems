@@ -9,6 +9,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -17,8 +18,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'cap.dart';
 import 'choices.dart';
 import 'feedback.dart';
-import 'internal/small_key.dart';
-import 'internal/spring_value.dart';
+import 'fonts.dart' show keycapCapHeightFactor;
+import 'parts/small_key.dart';
+import 'parts/spring_value.dart';
 import 'theme.dart';
 import 'wayfinding.dart';
 
@@ -490,7 +492,10 @@ class KeycapDataTable<R> extends StatelessWidget {
                       RawDataTableSelection.all => true,
                     },
                     tristate: true,
-                    semanticLabel: 'Select every row on the page',
+                    semanticLabel: _english(context)
+                        ? 'Select every row on the page'
+                        : MaterialLocalizations.of(context)
+                              .selectAllButtonLabel,
                     onChanged: (_) => controller.togglePage(),
                   ),
                 ),
@@ -558,8 +563,10 @@ class KeycapDataTable<R> extends StatelessWidget {
                 child: KeycapCheckbox(
                   value: row.selected,
                   semanticLabel: rowLabel == null
-                      ? 'Select row'
-                      : 'Select ${rowLabel!(row.row)}',
+                      ? (_english(context) ? 'Select row' : null)
+                      : _english(context)
+                      ? 'Select ${rowLabel!(row.row)}'
+                      : rowLabel!(row.row),
                   onChanged: (_) => row.toggle(),
                 ),
               ),
@@ -652,7 +659,12 @@ class KeycapScrollArea extends StatelessWidget {
         ),
         child: area,
       ),
-      child: child,
+      // Its slot and cap are the view's one bar: the app's scroll behaviour
+      // draws none of its own over it on a desktop.
+      child: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+        child: child,
+      ),
     );
   }
 
@@ -841,8 +853,12 @@ class KeycapCarousel extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               KeycapSmallKey(
-                icon: rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
-                semanticLabel: 'Previous slide',
+                icon: Icon(
+                  rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
+                ),
+                semanticLabel: _english(context)
+                    ? 'Previous slide'
+                    : RawWidgetsLocalizations.of(context).previousPageTooltip,
                 onPressed: controls.previous,
                 side: 40,
               ),
@@ -854,8 +870,12 @@ class KeycapCarousel extends StatelessWidget {
               ),
               const SizedBox(width: KeycapSpacing.small),
               KeycapSmallKey(
-                icon: rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
-                semanticLabel: 'Next slide',
+                icon: Icon(
+                  rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
+                ),
+                semanticLabel: _english(context)
+                    ? 'Next slide'
+                    : RawWidgetsLocalizations.of(context).nextPageTooltip,
                 onPressed: controls.next,
                 side: 40,
               ),
@@ -1147,7 +1167,7 @@ class KeycapTree<T extends Object> extends StatelessWidget {
   final String? semanticLabel;
 
   /// A row's glyph.
-  final IconData Function(T node, bool expanded)? iconOf;
+  final Widget Function(T node, bool expanded)? iconOf;
 
   @override
   Widget build(BuildContext context) {
@@ -1169,17 +1189,22 @@ class KeycapTree<T extends Object> extends StatelessWidget {
             decoration: _rowBand(c, item.states, floor),
             child: child,
           ),
+          // A row is a finger's target at least (40), and its disclosure a
+          // 40 square, at every density; it grows with its words.
           child: SizedBox(
             height: KeycapMetrics.grown(
               context,
-              theme.controlHeight - KeycapSpacing.tight,
+              math.max(
+                theme.controlHeight - KeycapSpacing.tight,
+                KeycapTheme.tapTargets.touch.height,
+              ),
               theme.textTheme.body,
             ),
             child: Row(
               children: [
                 SizedBox(width: item.row.depth * 20.0),
                 SizedBox(
-                  width: 36,
+                  width: KeycapTheme.tapTargets.touch.width,
                   child: item.hasChildren
                       ? GestureDetector(
                           onTap: item.toggle,
@@ -1196,16 +1221,15 @@ class KeycapTree<T extends Object> extends StatelessWidget {
                       : null,
                 ),
                 if (iconOf != null) ...[
-                  Icon(
-                    iconOf!(item.row.node, item.expanded),
-                    size: 18,
-                    color: c.inkMuted,
+                  IconTheme.merge(
+                    data: IconThemeData(size: 18, color: c.inkMuted),
+                    child: iconOf!(item.row.node, item.expanded),
                   ),
                   const SizedBox(width: KeycapSpacing.small),
                 ],
                 Expanded(
                   child: RawCapCenter(
-                    capHeightFactor: theme.capHeightFactor,
+                    capHeightFactor: keycapCapHeightFactor,
                     child: Text(
                       labelOf(item.row.node),
                       maxLines: 1,
@@ -1422,3 +1446,8 @@ class KeycapTimeline extends StatelessWidget {
     properties.add(IntProperty('entries', entries.length));
   }
 }
+
+// Whether the reader's language is English, where Keycap keeps its own
+// words; another language takes ui_core's or Material's.
+bool _english(BuildContext context) =>
+    (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en';

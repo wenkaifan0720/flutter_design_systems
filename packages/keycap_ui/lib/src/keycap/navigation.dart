@@ -12,6 +12,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'cap.dart';
+import 'fonts.dart' show keycapCapHeightFactor;
 import 'theme.dart';
 
 /// A page's top bar: a strip of the case holding a back key (or [leading]),
@@ -129,7 +130,7 @@ class KeycapAppBar extends StatelessWidget {
                           : Semantics(
                               header: true,
                               child: RawCapCenter(
-                                capHeightFactor: theme.capHeightFactor,
+                                capHeightFactor: keycapCapHeightFactor,
                                 child: Text(
                                   title!,
                                   maxLines: 1,
@@ -177,18 +178,23 @@ class KeycapAppBar extends StatelessWidget {
   }
 }
 
+// What ui_core's shell is handed for a place's glyph, which it never draws:
+// Keycap's keys draw the destination's own widget.
+const IconData _drawnByTheDestination = IconData(0x20);
+
 /// One place in an app's navigation.
 ///
 /// ```dart
-/// const KeycapDestination(icon: LucideIcons.notebook, label: 'Notes')
+/// const KeycapDestination(icon: Icon(LucideIcons.notebook), label: 'Notes')
 /// ```
 @immutable
 class KeycapDestination {
   /// A place.
   const KeycapDestination({required this.icon, required this.label, this.key});
 
-  /// Its glyph.
-  final IconData icon;
+  /// Its glyph: an [Icon] (sized and inked by the bar, the rail or the side
+  /// column), an SVG, a painted mark.
+  final Widget icon;
 
   /// Its name.
   final String label;
@@ -239,7 +245,10 @@ Widget _stackedLegend(
   return Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Icon(d.icon, size: 20, color: face.legend),
+      IconTheme.merge(
+        data: IconThemeData(size: 20, color: face.legend),
+        child: d.icon,
+      ),
       const SizedBox(height: KeycapSpacing.tight),
       // A name is never cut short: past its key's width it prints smaller.
       Flexible(
@@ -273,11 +282,14 @@ Widget _rowLegend(
     padding: const EdgeInsets.symmetric(horizontal: KeycapSpacing.medium),
     child: Row(
       children: [
-        Icon(d.icon, size: 20, color: face.legend),
+        IconTheme.merge(
+          data: IconThemeData(size: 20, color: face.legend),
+          child: d.icon,
+        ),
         const SizedBox(width: KeycapSpacing.medium),
         Expanded(
           child: RawCapCenter(
-            capHeightFactor: theme.capHeightFactor,
+            capHeightFactor: keycapCapHeightFactor,
             child: Text(
               d.label,
               maxLines: 1,
@@ -696,7 +708,7 @@ class KeycapSideNavigation extends StatelessWidget {
 /// a router's shell), and [showNavigation] hides the phone's bar.
 ///
 /// ```dart
-/// KeycapScaffold.branches(destinations: const [KeycapDestination(icon: LucideIcons.notebook, label: 'Notes'), KeycapDestination(icon: LucideIcons.tag, label: 'Tags')], selectedIndex: place, onDestinationSelected: (i) => setState(() => place = i), branches: [(context) => const NotesPage(), (context) => const TagsPage()])
+/// KeycapScaffold.branches(destinations: const [KeycapDestination(icon: Icon(LucideIcons.notebook), label: 'Notes'), KeycapDestination(icon: Icon(LucideIcons.tag), label: 'Tags')], selectedIndex: place, onDestinationSelected: (i) => setState(() => place = i), branches: [(context) => const NotesPage(), (context) => const TagsPage()])
 /// ```
 class KeycapScaffold extends StatelessWidget {
   /// The app's places round its own [body].
@@ -842,7 +854,11 @@ class KeycapScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final destinations = [
       for (final d in this.destinations)
-        RawNavigationDestination(label: d.label, icon: d.icon),
+        RawNavigationDestination(
+          label: d.label,
+          icon: _drawnByTheDestination,
+          data: d,
+        ),
     ];
     final branches = this.branches;
     if (branches != null) {

@@ -1,5 +1,6 @@
 import 'package:keycap_ui/keycap_ui.dart';
 
+import '../inventory_data.dart';
 import '../kit.dart';
 
 /// Keycap against the shared component list: each row's live specimen,

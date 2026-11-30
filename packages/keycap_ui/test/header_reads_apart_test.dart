@@ -19,8 +19,8 @@ Widget _words() => const Column(
 
 Widget _frame() => KeycapScaffold(
   destinations: const [
-    KeycapDestination(icon: LucideIcons.house, label: 'Home'),
-    KeycapDestination(icon: LucideIcons.settings, label: 'Settings'),
+    KeycapDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+    KeycapDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
   ],
   selectedIndex: 0,
   onDestinationSelected: (_) {},

@@ -39,23 +39,19 @@ void main() {
     },
   );
 
-  test(
-    "the README's delegates are the example's, with no flutter_localizations",
-    () {
-      // The README names them in its prose; the example lists them as lines.
-      final readme = File('README.md')
-          .readAsStringSync()
-          .replaceAll(RegExp(r'\s+'), ' ');
-      final example = File('example/lib/main.dart').readAsStringSync();
-      for (final line in [
-        'supportedLocales: RawWidgetsLocalizations.supportedLocales,',
-        'RawWidgetsLocalizations.delegate,',
-        '...GlobalMaterialLocalizations.delegates,',
-      ]) {
-        expect(readme, contains(line.substring(0, line.length - 1)));
-        expect(example, contains(line));
-      }
-      expect(readme, contains('no `flutter_localizations`'));
-    },
-  );
+  test("the README's languages are the example's: ui_core's 30, through KeycapApp, with no Material's", () {
+    // The README names them in its prose; the example lists them as lines.
+    final readme = File('README.md')
+        .readAsStringSync()
+        .replaceAll(RegExp(r'\s+'), ' ');
+    final example = File('example/lib/main.dart').readAsStringSync();
+    const line = 'supportedLocales: RawWidgetsLocalizations.supportedLocales,';
+    expect(readme, contains(line.substring(0, line.length - 1)));
+    expect(example, contains(line));
+    expect(example, contains('KeycapApp('));
+    for (final text in [readme, example]) {
+      expect(text, isNot(contains('GlobalMaterialLocalizations')));
+      expect(text, isNot(contains('flutter_localizations')));
+    }
+  });
 }

@@ -1,6 +1,5 @@
-/// Where Keycap's face comes from. The `keycap_ui` package bundles Rubik and
-/// sets [keycapFontPackage] to its own name; a host app that bundles the face
-/// itself leaves it null.
+/// Keycap's face, Rubik, and [keycapLoadFonts], which loads it with
+/// Lucide's glyphs before the first frame. The package bundles both.
 library;
 
 import 'package:flutter/services.dart';

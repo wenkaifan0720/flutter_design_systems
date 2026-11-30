@@ -96,8 +96,8 @@ void main() {
       KeycapScaffold.branches(
         header: const Text('Shelf'),
         destinations: const [
-          KeycapDestination(icon: LucideIcons.bookOpen, label: 'Books'),
-          KeycapDestination(icon: LucideIcons.plus, label: 'Add a book'),
+          KeycapDestination(icon: Icon(LucideIcons.bookOpen), label: 'Books'),
+          KeycapDestination(icon: Icon(LucideIcons.plus), label: 'Add a book'),
         ],
         selectedIndex: 1,
         onDestinationSelected: (_) {},

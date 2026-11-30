@@ -5,7 +5,6 @@
 /// Search, and the notebook when sync fails or a filter finds nothing.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -211,39 +210,31 @@ class _JotterAppState extends State<JotterApp> {
       );
       return Semantics(
         container: true,
-        child: MaterialApp(
+        // A KeycapApp, as an app on keycap_ui is; the settings' brightness
+        // and density are its themes'.
+        child: KeycapApp(
           debugShowCheckedModeBanner: false,
           title: 'Jotter',
-          // Jotter's routes are Material's, which read their page change
-          // from Material's theme: Keycap's, given here.
-          theme: ThemeData(
-            pageTransitionsTheme: const PageTransitionsTheme(
-              builders: keycapPageTransitions,
-            ),
+          theme: KeycapThemeData.of(Brightness.light, density: _prefs.density),
+          darkTheme: KeycapThemeData.of(
+            Brightness.dark,
+            density: _prefs.density,
           ),
-          localizationsDelegates: const [
-            RawWidgetsLocalizations.delegate,
-            DefaultMaterialLocalizations.delegate,
-            DefaultWidgetsLocalizations.delegate,
-          ],
+          brightness: switch (_prefs.appearance) {
+            JotterAppearance.light => Brightness.light,
+            JotterAppearance.dark => Brightness.dark,
+            JotterAppearance.system => null,
+          },
           supportedLocales: RawWidgetsLocalizations.supportedLocales,
           onGenerateInitialRoutes: (_) => [
-            MaterialPageRoute<void>(builder: (_) => frame),
+            KeycapPageRoute<void>(builder: (_) => frame),
           ],
-          onGenerateRoute: (_) =>
-              MaterialPageRoute<void>(builder: (_) => frame),
+          onGenerateRoute: (_) => KeycapPageRoute<void>(builder: (_) => frame),
           builder: (context, child) {
-            final platform = MediaQuery.platformBrightnessOf(context);
-            final brightness = switch (_prefs.appearance) {
-              JotterAppearance.light => Brightness.light,
-              JotterAppearance.dark => Brightness.dark,
-              JotterAppearance.system => platform,
-            };
-            Widget app = AnimatedKeycapTheme(
-              data: KeycapThemeData.of(brightness, density: _prefs.density),
-              child: KitGalleryScope(
-                child: KeycapToaster(child: child ?? const SizedBox.shrink()),
-              ),
+            // A toaster of Jotter's own, under its direction and text size
+            // (the app's stands over them), so its toasts read as its pages.
+            Widget app = KitGalleryScope(
+              child: KeycapToaster(child: child ?? const SizedBox.shrink()),
             );
             final scale = widget.textScale;
             if (scale != null) {
@@ -424,7 +415,7 @@ class JotterFrameState extends State<JotterFrame> {
   /// Pushes [page] over the place (inside the desk beside the places from
   /// 600).
   void push(Widget page) {
-    final route = MaterialPageRoute<void>(builder: (_) => page);
+    final route = KeycapPageRoute<void>(builder: (_) => page);
     final desk = _desk.currentState;
     if (desk != null) {
       desk.push(route);
@@ -578,11 +569,17 @@ class JotterFrameState extends State<JotterFrame> {
   @override
   Widget build(BuildContext context) {
     final places = [
-      const KeycapDestination(icon: LucideIcons.house, label: 'Home'),
-      const KeycapDestination(icon: LucideIcons.notebookText, label: 'Notes'),
-      const KeycapDestination(icon: LucideIcons.folder, label: 'Folders'),
-      const KeycapDestination(icon: LucideIcons.settings, label: 'Settings'),
-      const KeycapDestination(icon: LucideIcons.info, label: 'About'),
+      const KeycapDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+      const KeycapDestination(
+        icon: Icon(LucideIcons.notebookText),
+        label: 'Notes',
+      ),
+      const KeycapDestination(icon: Icon(LucideIcons.folder), label: 'Folders'),
+      const KeycapDestination(
+        icon: Icon(LucideIcons.settings),
+        label: 'Settings',
+      ),
+      const KeycapDestination(icon: Icon(LucideIcons.info), label: 'About'),
     ];
     final page = switch (_place) {
       JotterPlace.overview => JotterOverview(parts: widget.parts),

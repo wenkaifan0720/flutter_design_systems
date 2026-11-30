@@ -199,10 +199,15 @@ void main() {
         await tester.tap(words('Dark'));
         await tester.pump();
       }, within: ground);
+      // A colourway moulds the keys (Shelf's own keeps Keycap's case): the
+      // appearance's keys, not the case, show the move.
+      final keys = tester.getRect(
+        find.byType(KeycapSegmentedButton<Appearance>),
+      );
       await probe(tester, 'another palette', () async {
-        await tester.tap(words(KeycapThemeData.palettes[2].label));
+        await tester.tap(words(shelfPalettes[1].label));
         await tester.pump();
-      }, within: ground);
+      }, within: keys);
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await mouse.addPointer(location: Offset.zero);
       addTearDown(mouse.removePointer);
@@ -210,9 +215,7 @@ void main() {
       // A pointer over a list row changes nothing but the cursor: a keyboard's keys and wells don't light under a
       // hand (an open menu's rows do), so nothing moves.
       final still = await _picture(tester);
-      await mouse.moveTo(
-        tester.getCenter(words(KeycapThemeData.palettes[4].label)),
-      );
+      await mouse.moveTo(tester.getCenter(words(shelfPalettes.first.label)));
       await settle(tester);
       expect(listEquals(await _picture(tester), still), isTrue);
     });

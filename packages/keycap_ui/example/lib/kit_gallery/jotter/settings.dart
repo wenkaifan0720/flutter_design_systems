@@ -3,7 +3,7 @@
 /// aside: keys, latches and wells do it.
 library;
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -20,7 +20,7 @@ class JotterSettings extends StatelessWidget {
     final prefs = JotterPrefs.of(context);
     final frame = JotterFrame.of(context);
     final theme = context.keycapTheme;
-    final apple = switch (Theme.of(context).platform) {
+    final apple = switch (defaultTargetPlatform) {
       TargetPlatform.macOS || TargetPlatform.iOS => true,
       _ => false,
     };

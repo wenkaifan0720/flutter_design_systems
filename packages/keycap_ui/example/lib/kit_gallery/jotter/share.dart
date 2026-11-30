@@ -3,8 +3,8 @@
 /// sheet beside it from 600.
 library;
 
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/services.dart'
+    show Clipboard, ClipboardData, TextInputAction, TextInputType;
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -103,14 +103,14 @@ class _JotterShareState extends State<JotterShare> {
       actions: [
         KeycapSheetAction(
           'Can edit',
-          icon: LucideIcons.pencil,
+          icon: Icon(LucideIcons.pencil),
           onPressed: () => setState(
             () => _people[i] = (name: p.name, email: p.email, edits: true),
           ),
         ),
         KeycapSheetAction(
           'Can view',
-          icon: LucideIcons.eye,
+          icon: Icon(LucideIcons.eye),
           onPressed: () => setState(
             () => _people[i] = (name: p.name, email: p.email, edits: false),
           ),

@@ -8,6 +8,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -16,7 +17,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'button.dart';
 import 'cap.dart';
 import 'choices.dart';
-import 'internal/small_key.dart';
+import 'fonts.dart' show keycapCapHeightFactor;
+import 'parts/small_key.dart';
 import 'overlays.dart' show KeycapSheet, showKeycapSheet;
 import 'select.dart';
 import 'sliders.dart';
@@ -45,6 +47,11 @@ String _dateLabel(RawWidgetsLocalizations words, DateTime date) {
   }
   return full;
 }
+
+// Whether the reader's language is English, where Keycap keeps its own
+// words; another language takes ui_core's or Material's.
+bool _english(BuildContext context) =>
+    (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en';
 
 /// Keycap's formats: a day as its date key shows it.
 abstract final class KeycapFormat {
@@ -98,7 +105,7 @@ Widget _header(BuildContext context, RawCalendarHeaderDetails header) {
     child: Row(
       children: [
         KeycapSmallKey(
-          icon: rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
+          icon: Icon(rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft),
           semanticLabel: RawWidgetsLocalizations.of(context)
               .previousMonthTooltip,
           onPressed: header.previous,
@@ -112,7 +119,7 @@ Widget _header(BuildContext context, RawCalendarHeaderDetails header) {
           ),
         ),
         KeycapSmallKey(
-          icon: rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
+          icon: Icon(rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight),
           semanticLabel: RawWidgetsLocalizations.of(context).nextMonthTooltip,
           onPressed: header.next,
           side: 36,
@@ -180,7 +187,7 @@ Widget _day(
     child: FittedBox(
       fit: BoxFit.scaleDown,
       child: RawCapCenter(
-        capHeightFactor: theme.capHeightFactor,
+        capHeightFactor: keycapCapHeightFactor,
         child: Text(
           // The reader's digits: Arabic-Indic in Arabic, as the month is named.
           day.label,
@@ -478,7 +485,7 @@ class _PickerKeyState extends State<_PickerKey> {
                     children: [
                       Expanded(
                         child: RawCapCenter(
-                          capHeightFactor: theme.capHeightFactor,
+                          capHeightFactor: keycapCapHeightFactor,
                           child: Text(
                             text,
                             style: theme.textTheme.body
@@ -590,7 +597,7 @@ class KeycapDatePicker extends StatelessWidget {
     required this.firstDate,
     required this.lastDate,
     this.labelText,
-    this.hintText = 'Choose a day',
+    this.hintText,
     this.helperText,
     this.errorText,
     this.semanticLabel,
@@ -614,8 +621,9 @@ class KeycapDatePicker extends StatelessWidget {
   /// The words over the key.
   final String? labelText;
 
-  /// What the key says before a day is chosen.
-  final String hintText;
+  /// What the key says before a day is chosen; null says "Choose a day" in
+  /// English and ui_core's `datePickerHelpText` in another language.
+  final String? hintText;
 
   /// Help under it.
   final String? helperText;
@@ -646,7 +654,12 @@ class KeycapDatePicker extends StatelessWidget {
       errorText: errorText,
       enabled: enabled,
       child: _PickerKey(
-        text: chosen == null ? hintText : _dateLabel(words, chosen),
+        text: chosen == null
+            ? hintText ??
+                  (_english(context)
+                      ? 'Choose a day'
+                      : words.datePickerHelpText)
+            : _dateLabel(words, chosen),
         empty: chosen == null,
         enabled: enabled,
         error: errorText != null,
@@ -699,7 +712,7 @@ class KeycapDateRangePicker extends StatelessWidget {
     required this.firstDate,
     required this.lastDate,
     this.labelText,
-    this.hintText = 'Choose the days',
+    this.hintText,
     this.helperText,
     this.errorText,
     this.semanticLabel,
@@ -722,8 +735,9 @@ class KeycapDateRangePicker extends StatelessWidget {
   /// The words over the key.
   final String? labelText;
 
-  /// What the key says before days are chosen.
-  final String hintText;
+  /// What the key says before days are chosen; null says "Choose the days"
+  /// in English and Material's `dateRangePickerHelpText` in another language.
+  final String? hintText;
 
   /// Help under it.
   final String? helperText;
@@ -760,7 +774,13 @@ class KeycapDateRangePicker extends StatelessWidget {
       errorText: errorText,
       enabled: enabled,
       child: _PickerKey(
-        text: range == null ? hintText : rangeText(range),
+        text: range == null
+            ? hintText ??
+                  (_english(context)
+                      ? 'Choose the days'
+                      : MaterialLocalizations.of(context)
+                            .dateRangePickerHelpText)
+            : rangeText(range),
         empty: range == null,
         enabled: enabled,
         error: errorText != null,
@@ -816,7 +836,7 @@ class KeycapTimePicker extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.labelText,
-    this.hintText = 'Choose a time',
+    this.hintText,
     this.helperText,
     this.errorText,
     this.semanticLabel,
@@ -833,8 +853,9 @@ class KeycapTimePicker extends StatelessWidget {
   /// The words over the key.
   final String? labelText;
 
-  /// What the key says before a time is chosen.
-  final String hintText;
+  /// What the key says before a time is chosen; null says "Choose a time" in
+  /// English and ui_core's `timePickerDialHelpText` in another language.
+  final String? hintText;
 
   /// Help under it.
   final String? helperText;
@@ -864,7 +885,12 @@ class KeycapTimePicker extends StatelessWidget {
       errorText: errorText,
       enabled: enabled,
       child: _PickerKey(
-        text: t == null ? hintText : words(t),
+        text: t == null
+            ? hintText ??
+                  (_english(context)
+                      ? 'Choose a time'
+                      : local.timePickerDialHelpText)
+            : words(t),
         empty: t == null,
         enabled: enabled,
         error: errorText != null,

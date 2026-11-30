@@ -16,7 +16,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'cap.dart';
 import 'dates.dart' show KeycapDatePicker;
-import 'internal/small_key.dart';
+import 'fonts.dart' show keycapCapHeightFactor;
+import 'parts/small_key.dart';
 import 'select.dart' show KeycapSelect;
 import 'text_field.dart';
 import 'theme.dart';
@@ -132,7 +133,7 @@ class _KeycapSearchFieldState extends State<KeycapSearchField> {
         trailing: empty || !widget.enabled
             ? null
             : KeycapSmallKey(
-                icon: LucideIcons.x,
+                icon: const Icon(LucideIcons.x),
                 semanticLabel: words.clearButtonTooltip,
                 onPressed: () {
                   _controller.clear();
@@ -229,7 +230,7 @@ class KeycapPasswordField extends StatelessWidget {
       enabled: enabled,
       style: style,
       trailing: KeycapSmallKey(
-        icon: password.obscured ? LucideIcons.eye : LucideIcons.eyeOff,
+        icon: Icon(password.obscured ? LucideIcons.eye : LucideIcons.eyeOff),
         semanticLabel: password.toggleLabel,
         toggled: !password.obscured,
         onPressed: enabled ? password.toggle : null,
@@ -406,7 +407,7 @@ class _KeycapInputGroupState extends State<KeycapInputGroup> {
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: pad),
               child: RawCapCenter(
-                capHeightFactor: theme.capHeightFactor,
+                capHeightFactor: keycapCapHeightFactor,
                 child: Text(
                   words,
                   maxLines: 1,
@@ -475,7 +476,7 @@ class _KeycapInputGroupState extends State<KeycapInputGroup> {
                     child: Padding(
                       padding: EdgeInsets.symmetric(horizontal: pad),
                       child: RawCapCenter(
-                        capHeightFactor: theme.capHeightFactor,
+                        capHeightFactor: keycapCapHeightFactor,
                         child: Semantics(
                           container: true,
                           label: widget.semanticLabel ?? widget.labelText,
@@ -563,7 +564,7 @@ class KeycapOtpField extends StatelessWidget {
     this.onChanged,
     this.onCompleted,
     this.semanticLabel,
-    this.isError = false,
+    this.invalid = false,
     this.enabled = true,
     this.autofocus = false,
     this.obscureText = false,
@@ -585,11 +586,12 @@ class KeycapOtpField extends StatelessWidget {
   /// Called with the whole code once every well is full.
   final ValueChanged<String>? onCompleted;
 
-  /// The field's name for a screen reader.
+  /// The field's name for a screen reader; null says ui_core's word
+  /// (`RawWidgetsLocalizations.oneTimeCodeLabel`, One-time code).
   final String? semanticLabel;
 
   /// Whether the code was wrong: the wells' edges in the danger ink.
-  final bool isError;
+  final bool invalid;
 
   /// Whether the field is on.
   final bool enabled;
@@ -622,8 +624,8 @@ class KeycapOtpField extends StatelessWidget {
       focusNode: focusNode,
       onChanged: onChanged,
       onCompleted: onCompleted,
-      semanticLabel: semanticLabel ?? 'One-time code',
-      isError: isError,
+      semanticLabel: semanticLabel,
+      isError: invalid,
       enabled: enabled,
       autofocus: autofocus,
       obscureText: obscureText,
@@ -695,7 +697,7 @@ class KeycapOtpField extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('length', length))
-      ..add(FlagProperty('isError', value: isError, ifTrue: 'error'))
+      ..add(FlagProperty('invalid', value: invalid, ifTrue: 'invalid'))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'));
   }
 }
@@ -807,7 +809,7 @@ class KeycapStepper extends StatelessWidget {
                   children: [
                     Expanded(
                       child: RawCapCenter(
-                        capHeightFactor: theme.capHeightFactor,
+                        capHeightFactor: keycapCapHeightFactor,
                         // Material's field keeps a node of its own; the
                         // stepper's node takes the value from here
                         // (RawNumberField's contract).

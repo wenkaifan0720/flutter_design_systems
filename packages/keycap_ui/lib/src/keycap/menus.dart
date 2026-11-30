@@ -16,6 +16,7 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'cap.dart';
+import 'fonts.dart' show keycapCapHeightFactor;
 import 'select.dart';
 import 'theme.dart';
 
@@ -285,7 +286,7 @@ class KeycapMenuBar extends StatelessWidget {
                 child: Center(
                   widthFactor: 1,
                   child: RawCapCenter(
-                    capHeightFactor: theme.capHeightFactor,
+                    capHeightFactor: keycapCapHeightFactor,
                     child: Text(
                       entry.label,
                       maxLines: 1,
@@ -336,7 +337,7 @@ class _PaletteWell extends StatelessWidget {
             const SizedBox(width: KeycapSpacing.small),
             Expanded(
               child: RawCapCenter(
-                capHeightFactor: theme.capHeightFactor,
+                capHeightFactor: keycapCapHeightFactor,
                 child: Semantics(
                   container: true,
                   label: hint,

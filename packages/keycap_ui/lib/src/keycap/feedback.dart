@@ -170,7 +170,7 @@ class KeycapProgressBar extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     return Semantics(
       label: semanticLabel,
-      value: v == null ? words.loadingLabel : '${(v * 100).round()}%',
+      value: v == null ? words.loadingLabel : words.formatPercent(v),
       child: v == null
           ? _Turning(
               period: const Duration(milliseconds: 1600),
@@ -245,7 +245,9 @@ class KeycapSpinner extends StatelessWidget {
     final v = value;
     return Semantics(
       label: semanticLabel ?? RawWidgetsLocalizations.of(context).loadingLabel,
-      value: v == null ? null : '${(v * 100).round()}%',
+      value: v == null
+          ? null
+          : RawWidgetsLocalizations.of(context).formatPercent(v),
       child: SizedBox.square(
         dimension: size,
         child: v != null
@@ -710,7 +712,7 @@ class KeycapStatusView extends StatelessWidget {
   final String? message;
 
   /// The glyph; the status's own when null.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The one thing to do about it: a key.
   final Widget? action;
@@ -735,7 +737,10 @@ class KeycapStatusView extends StatelessWidget {
         child: Center(
           child: status == KeycapStatus.loading && icon == null
               ? const KeycapSpinner(size: 28)
-              : Icon(icon ?? glyph, size: 28, color: ink),
+              : IconTheme.merge(
+                  data: IconThemeData(size: 28, color: ink),
+                  child: icon ?? Icon(glyph),
+                ),
         ),
       ),
     );
@@ -798,7 +803,7 @@ class KeycapStatusView extends StatelessWidget {
 /// [action] that starts it. [KeycapStatusView] at [KeycapStatus.empty].
 ///
 /// ```dart
-/// KeycapEmptyState(icon: LucideIcons.notebookPen, title: 'No notes yet', message: 'Notes you write show here.', action: KeycapButton.accent(onPressed: write, child: const Text('New note')))
+/// KeycapEmptyState(icon: const Icon(LucideIcons.notebookPen), title: 'No notes yet', message: 'Notes you write show here.', action: KeycapButton.accent(onPressed: write, child: const Text('New note')))
 /// ```
 class KeycapEmptyState extends StatelessWidget {
   /// An empty state.
@@ -817,7 +822,7 @@ class KeycapEmptyState extends StatelessWidget {
   final String? message;
 
   /// The glyph; an empty tray when null.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The one thing to do: a key.
   final Widget? action;
