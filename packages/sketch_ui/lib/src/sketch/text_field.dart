@@ -12,7 +12,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import 'internal/field_box.dart' show SketchOwnFocus;
+import 'icons.dart';
+import 'parts/field_box.dart' show SketchOwnFocus;
 import 'pencil.dart';
 import 'theme.dart';
 
@@ -29,6 +30,8 @@ import 'theme.dart';
 /// ```dart
 /// SketchField(labelText: 'Shelf', child: SketchSelect(items: shelves, value: shelf, onChanged: setShelf))
 /// ```
+///
+/// {@category Forms}
 class SketchField extends StatelessWidget {
   /// [child] with its label, help and error.
   const SketchField({
@@ -124,7 +127,7 @@ class SketchField extends StatelessWidget {
                   SizedBox(
                     height: line,
                     child: Center(
-                      child: Icon(
+                      child: SketchIcon(
                         LucideIcons.circleAlert,
                         size: 16,
                         color: c.danger,
@@ -260,6 +263,8 @@ class _LabelScribbleState extends State<_LabelScribble> {
 /// ```dart
 /// SketchTextField(labelText: 'Title', controller: title, onChanged: rename)
 /// ```
+///
+/// {@category Forms}
 class SketchTextField extends StatefulWidget {
   /// A text field.
   const SketchTextField({

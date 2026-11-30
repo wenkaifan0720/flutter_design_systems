@@ -3,6 +3,13 @@
 /// (Caveat), words and numbers in a calm print (Shantell Sans).
 library;
 
+export 'package:flutter/services.dart'
+    show
+        SmartDashesType,
+        SmartQuotesType,
+        TextCapitalization,
+        TextInputAction,
+        TextInputType;
 export 'package:flutter/widgets.dart';
 export 'package:ui_core/ui_core.dart';
 

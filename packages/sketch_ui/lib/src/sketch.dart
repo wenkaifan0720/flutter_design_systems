@@ -14,6 +14,7 @@ export 'sketch/effects.dart';
 export 'sketch/entry.dart';
 export 'sketch/feedback.dart';
 export 'sketch/fonts.dart';
+export 'sketch/icons.dart';
 export 'sketch/lists.dart';
 export 'sketch/navigation.dart';
 export 'sketch/overlays.dart';

@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sketch_ui/sketch_parts.dart' show sketchRegisteredFamily;
 import 'package:sketch_ui/sketch_ui.dart';
 
 import '../example/lib/everyday_screens.dart';

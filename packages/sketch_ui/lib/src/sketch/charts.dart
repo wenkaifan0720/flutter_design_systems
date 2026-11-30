@@ -12,35 +12,35 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/menu.dart' show SketchPanel;
+import 'parts/menu.dart' show SketchPanel;
+import 'parts/chart_inks.dart';
 import 'pencil.dart';
 import 'theme.dart';
 
 /// A chart's series: its name and points.
+///
+/// {@category Charts}
 typedef SketchChartSeries = RawChartSeries;
 
 /// A point of a [SketchChartSeries]; a null y is a gap.
+///
+/// {@category Charts}
 typedef SketchChartPoint = RawChartPoint;
 
 /// How a chart's x axis reads its points.
+///
+/// {@category Charts}
 typedef SketchChartXAxis = RawChartXAxis;
 
 /// A picked point: its series and index.
+///
+/// {@category Charts}
 typedef SketchChartPointRef = RawChartPointRef;
 
 /// A slice of a [SketchPieChart].
+///
+/// {@category Charts}
 typedef SketchPieSlice = RawPieSlice;
-
-/// The ink of series [index]: the accent, then the theme's tones, each
-/// kept readable (3:1) on the paper.
-Color sketchSeriesColor(SketchColors c, int index) {
-  final tones = [c.accent, c.info, c.success, c.danger, c.warning, c.inkMuted];
-  return RawPalette.readableTone(
-    tones[index % tones.length],
-    on: [c.paper, c.surface],
-    ratio: 3,
-  );
-}
 
 // Each series' hatch angle, so series part without colour.
 const _angles = [
@@ -157,7 +157,7 @@ abstract class _AxesPainter extends CustomPainter {
         SketchRandom(i + 0x6772),
         Offset(plot.left, t.position),
         Offset(plot.right, t.position),
-        0.6 * roughness,
+        1.4 * roughness,
         0,
       );
       canvas.drawPath(p, grid);
@@ -177,7 +177,7 @@ abstract class _AxesPainter extends CustomPainter {
       SketchRandom(0x6261),
       Offset(plot.left - 2, base),
       Offset(plot.right + 2, base),
-      0.8 * roughness,
+      1.6 * roughness,
       0,
     );
     canvas.drawPath(
@@ -268,7 +268,18 @@ class _LinePainter extends _AxesPainter {
         }
         final path = Path();
         for (var k = 1; k < run.length; k++) {
-          SketchPencil.stroke(path, r, run[k - 1], run[k], 0.8 * roughness, 0);
+          // One bow a segment: a data line reads its points, so it never
+          // bends between them.
+          SketchPencil.stroke(
+            path,
+            r,
+            run[k - 1],
+            run[k],
+            math.min(2.6, 0.6 + 0.015 * (run[k] - run[k - 1]).distance) *
+                roughness,
+            0,
+            hand: false,
+          );
         }
         canvas.drawPath(
           path,
@@ -280,7 +291,14 @@ class _LinePainter extends _AxesPainter {
             ..color = color,
         );
         if (run.length == 1) {
-          canvas.drawCircle(run.first, 3.5, Paint()..color = color);
+          canvas.drawPath(
+            SketchPencil.disc(
+              0x646f + i,
+              Rect.fromCircle(center: run.first, radius: 3.5),
+              wobble: 0.4 * roughness,
+            ),
+            Paint()..color = color,
+          );
         }
       }
     }
@@ -293,7 +311,7 @@ class _LinePainter extends _AxesPainter {
         SketchRandom(0x6163),
         Offset(x, plot.top),
         Offset(x, base),
-        0.6,
+        1.2 * roughness,
         0,
       );
       canvas.drawPath(
@@ -309,8 +327,22 @@ class _LinePainter extends _AxesPainter {
         if (pt.y == null) continue;
         final at = Offset(d.x.map(pt.x), d.y.map(pt.y!));
         canvas
-          ..drawCircle(at, 6.5, Paint()..color = colors.paper)
-          ..drawCircle(at, 4.5, Paint()..color = palette[i % palette.length]);
+          ..drawPath(
+            SketchPencil.disc(
+              0x6861 + i,
+              Rect.fromCircle(center: at, radius: 6.5),
+              wobble: 0.6 * roughness,
+            ),
+            Paint()..color = colors.paper,
+          )
+          ..drawPath(
+            SketchPencil.disc(
+              0x646f + i,
+              Rect.fromCircle(center: at, radius: 4.5),
+              wobble: 0.5 * roughness,
+            ),
+            Paint()..color = palette[i % palette.length],
+          );
       }
     }
   }
@@ -378,43 +410,93 @@ class _BarPainter extends _AxesPainter {
     final a = d.active;
     if (a != null) {
       final x = band.map(a.index.toDouble());
-      canvas.drawRect(
+      final wash = Path();
+      SketchPencil.box(
+        0x6261 + a.index,
         Rect.fromLTRB(
           x - band.step.abs() / 2 + 2,
           plot.top,
           x + band.step.abs() / 2 - 2,
           plot.bottom,
         ),
-        Paint()..color = colors.hoverWash,
+        wobble: 1.2 * roughness,
+        overshoot: 0,
+        fill: wash,
       );
+      canvas.drawPath(wash, Paint()..color = colors.hoverWash);
     }
     paintAxes(canvas);
+    // The bars stand on the axis as drawn: each runs on under it and is
+    // cut along its line, which is drawn again over their feet.
+    final axis = Path();
+    SketchPencil.stroke(
+      axis,
+      SketchRandom(0x6261),
+      Offset(plot.left - 2, base),
+      Offset(plot.right + 2, base),
+      1.6 * roughness,
+      0,
+    );
+    final above = Path()
+      ..moveTo(plot.left - 2, plot.top - 40)
+      ..extendWithPath(axis, Offset.zero)
+      ..lineTo(plot.right + 2, plot.top - 40)
+      ..close();
+    canvas
+      ..save()
+      ..clipPath(above);
     for (final bar in _bars(d, direction, base)) {
       if (bar.rect.height < 0.5) continue;
       final color = palette[bar.series % palette.length];
       final picked = a?.index == bar.index;
+      final rect = Rect.fromLTRB(
+        bar.rect.left,
+        bar.rect.top,
+        bar.rect.right,
+        bar.rect.bottom + 4,
+      );
+      // The hatch stays inside the bar's drawn box; its corners cross a
+      // little, as a pencil's do.
+      final inside = Path();
+      final outline = SketchPencil.box(
+        bar.series * 1000 + bar.index,
+        rect,
+        wobble: math.min(1.8, 0.05 * bar.rect.shortestSide) * roughness,
+        overshoot: 0.8 * roughness,
+        fill: inside,
+      );
+      canvas
+        ..save()
+        ..clipPath(inside);
       _hatch(
         canvas,
-        bar.rect,
+        rect,
         _angles[bar.series % _angles.length],
         Paint()
           ..color = color.withValues(alpha: picked ? 0.9 : 0.6)
           ..strokeWidth = picked ? 1.6 : 1.2,
         gap: 4.5,
       );
-      canvas.drawPath(
-        SketchPencil.box(
-          bar.series * 1000 + bar.index,
-          bar.rect,
-          wobble: 0.8 * roughness,
-          overshoot: 0,
-        ),
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = picked ? 2.2 : 1.6,
-      );
+      canvas
+        ..restore()
+        ..drawPath(
+          outline,
+          Paint()
+            ..color = color
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = picked ? 2.2 : 1.6,
+        );
     }
+    canvas
+      ..restore()
+      ..drawPath(
+        axis,
+        Paint()
+          ..color = colors.pencil
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = 1.4,
+      );
   }
 
   @override
@@ -474,7 +556,10 @@ class _Readout extends StatelessWidget {
                   children: [
                     SizedBox.square(
                       dimension: 10,
-                      child: ColoredBox(color: color),
+                      child: SketchFrame(
+                        seed: color.toARGB32(),
+                        ink: SketchInk(fill: color),
+                      ),
                     ),
                     const SizedBox(width: 6),
                     Flexible(
@@ -503,10 +588,11 @@ class _Readout extends StatelessWidget {
 }
 
 class _Swatch extends CustomPainter {
-  const _Swatch(this.color, this.angle);
+  const _Swatch(this.color, this.angle, this.roughness);
 
   final Color color;
   final double angle;
+  final double roughness;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -520,17 +606,24 @@ class _Swatch extends CustomPainter {
         ..strokeWidth = 1.2,
       gap: 3,
     );
-    canvas.drawRect(
-      rect.deflate(0.5),
+    canvas.drawPath(
+      SketchPencil.box(
+        0x7377 ^ color.toARGB32(),
+        rect.deflate(0.5),
+        wobble: 0.5 * roughness,
+        overshoot: 0,
+      ),
       Paint()
         ..color = color
         ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
         ..strokeWidth = 1.2,
     );
   }
 
   @override
-  bool shouldRepaint(_Swatch old) => old.color != color || old.angle != angle;
+  bool shouldRepaint(_Swatch old) =>
+      old.color != color || old.angle != angle || old.roughness != roughness;
 }
 
 class _Legend extends StatelessWidget {
@@ -552,7 +645,11 @@ class _Legend extends StatelessWidget {
               children: [
                 CustomPaint(
                   size: const Size.square(12),
-                  painter: _Swatch(color, _angles[i % _angles.length]),
+                  painter: _Swatch(
+                    color,
+                    _angles[i % _angles.length],
+                    theme.effects.line,
+                  ),
                 ),
                 const SizedBox(width: 6),
                 Text(
@@ -702,6 +799,8 @@ class _Cartesian extends StatelessWidget {
 /// ```dart
 /// SketchLineChart(semanticLabel: 'Pages a day', series: const [SketchChartSeries(label: 'Pages', points: [SketchChartPoint(0, 12), SketchChartPoint(1, 30)])])
 /// ```
+///
+/// {@category Charts}
 class SketchLineChart extends StatelessWidget {
   /// A line chart of [series].
   const SketchLineChart({
@@ -788,6 +887,8 @@ class SketchLineChart extends StatelessWidget {
 /// ```dart
 /// SketchAreaChart(semanticLabel: 'Minutes read', series: const [SketchChartSeries(label: 'Minutes', points: [SketchChartPoint(0, 20), SketchChartPoint(1, 35)])])
 /// ```
+///
+/// {@category Charts}
 class SketchAreaChart extends SketchLineChart {
   /// An area chart of [series].
   const SketchAreaChart({
@@ -814,6 +915,8 @@ class SketchAreaChart extends SketchLineChart {
 /// ```dart
 /// SketchBarChart(semanticLabel: 'Books a month', categories: const ['Sep', 'Oct'], series: const [SketchChartSeries(label: 'Books', points: [SketchChartPoint(0, 3), SketchChartPoint(1, 5)])])
 /// ```
+///
+/// {@category Charts}
 class SketchBarChart extends StatelessWidget {
   /// A bar chart of [series] over [categories].
   const SketchBarChart({
@@ -884,6 +987,8 @@ class SketchBarChart extends StatelessWidget {
 /// ```dart
 /// SketchPieChart(semanticLabel: 'Books by genre', slices: const [SketchPieSlice(label: 'Novels', value: 12), SketchPieSlice(label: 'Poetry', value: 4)])
 /// ```
+///
+/// {@category Charts}
 class SketchPieChart extends StatelessWidget {
   /// A pie of [slices].
   const SketchPieChart({
@@ -957,6 +1062,7 @@ class SketchPieChart extends StatelessWidget {
                   palette: palette,
                   paper: c.paper,
                   pencil: c.pencil,
+                  roughness: theme.effects.line,
                 ),
               ),
               if (holeRadius > 0)
@@ -1031,12 +1137,94 @@ class _PiePainter extends CustomPainter {
     required this.palette,
     required this.paper,
     required this.pencil,
+    required this.roughness,
   });
 
   final RawPieChartDetails details;
   final List<Color> palette;
   final Color paper;
   final Color pencil;
+  final double roughness;
+
+  // A slice drawn by hand: its rim wavers a little (one wave round the
+  // whole pie, so neighbours meet) and its sides are pencil strokes.
+  Path _slice(
+    int seed,
+    Offset centre,
+    double start,
+    double sweep,
+    double wobble,
+  ) {
+    final d = details;
+    final outer = Rect.fromCircle(center: centre, radius: d.radius);
+    if (wobble <= 0) {
+      final path = Path()..arcTo(outer, start, sweep, true);
+      if (d.holeRadius > 0) {
+        path.arcTo(
+          Rect.fromCircle(center: centre, radius: d.holeRadius),
+          start + sweep,
+          -sweep,
+          false,
+        );
+      } else {
+        path.lineTo(centre.dx, centre.dy);
+      }
+      return path..close();
+    }
+    final r = SketchRandom(0x7069);
+    final p1 = r.next() * 2 * math.pi;
+    final p2 = r.next() * 2 * math.pi;
+    Offset on(double at, double base) {
+      // The hole wavers in proportion, so it never reads as an egg.
+      final rim =
+          base +
+          wobble *
+              (base / d.radius) *
+              (0.5 * math.sin(2 * at + p1) +
+                  0.3 * math.sin(3 * at + p2) +
+                  0.15 * math.sin(7 * at + p1 + p2));
+      return centre + Offset(math.cos(at), math.sin(at)) * rim;
+    }
+
+    final scrap = Path();
+    final path = Path();
+    final hole = d.holeRadius;
+    final from = hole > 0 ? on(start, hole) : centre;
+    path.moveTo(from.dx, from.dy);
+    SketchPencil.stroke(
+      scrap,
+      SketchRandom(seed),
+      from,
+      on(start, d.radius),
+      wobble * 0.6,
+      0,
+      through: path,
+    );
+    final steps = math.max(3, (d.radius * sweep / 6).ceil());
+    for (var k = 1; k <= steps; k++) {
+      final at = on(start + sweep * k / steps, d.radius);
+      path.lineTo(at.dx, at.dy);
+    }
+    final end = start + sweep;
+    final back = hole > 0 ? on(end, hole) : centre;
+    SketchPencil.stroke(
+      scrap,
+      SketchRandom(seed + 1),
+      on(end, d.radius),
+      back,
+      wobble * 0.6,
+      0,
+      through: path,
+    );
+    if (hole > 0) {
+      final inner = math.max(2, (hole * sweep / 6).ceil());
+      for (var k = 1; k <= inner; k++) {
+        final at = on(end - sweep * k / inner, hole);
+        path.lineTo(at.dx, at.dy);
+      }
+    }
+    return path..close();
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1047,18 +1235,13 @@ class _PiePainter extends CustomPainter {
       final shift = Offset(math.cos(s.midAngle), math.sin(s.midAngle)) * out;
       final centre = d.centre + shift;
       final outer = Rect.fromCircle(center: centre, radius: d.radius);
-      final path = Path()..arcTo(outer, s.startAngle, s.sweepAngle, true);
-      if (d.holeRadius > 0) {
-        path.arcTo(
-          Rect.fromCircle(center: centre, radius: d.holeRadius),
-          s.startAngle + s.sweepAngle,
-          -s.sweepAngle,
-          false,
-        );
-      } else {
-        path.lineTo(centre.dx, centre.dy);
-      }
-      path.close();
+      final path = _slice(
+        0x736c + 2 * i,
+        centre,
+        s.startAngle,
+        s.sweepAngle,
+        math.min(2.0, 0.025 * d.radius) * roughness,
+      );
       final color = palette[i % palette.length];
       canvas
         ..save()
@@ -1091,7 +1274,8 @@ class _PiePainter extends CustomPainter {
       old.details != details ||
       old.palette != palette ||
       old.paper != paper ||
-      old.pencil != pencil;
+      old.pencil != pencil ||
+      old.roughness != roughness;
 }
 
 /// A sparkline: a small pencil line of [values] with a dot at the last,
@@ -1101,6 +1285,8 @@ class _PiePainter extends CustomPainter {
 /// ```dart
 /// SketchSparkline(values: const [12, 30, 18, 26, 40], semanticLabel: 'Pages this week')
 /// ```
+///
+/// {@category Charts}
 class SketchSparkline extends StatelessWidget {
   /// A sparkline of [values].
   const SketchSparkline({
@@ -1184,7 +1370,7 @@ class _SparkPainter extends CustomPainter {
     final path = Path();
     final r = SketchRandom(0x7370);
     for (var i = 1; i < values.length; i++) {
-      SketchPencil.stroke(path, r, at(i - 1), at(i), 0.5 * roughness, 0);
+      SketchPencil.stroke(path, r, at(i - 1), at(i), 1.0 * roughness, 0);
     }
     canvas
       ..drawPath(
@@ -1195,7 +1381,14 @@ class _SparkPainter extends CustomPainter {
           ..strokeWidth = 1.8
           ..strokeCap = StrokeCap.round,
       )
-      ..drawCircle(at(values.length - 1), 3, Paint()..color = color);
+      ..drawPath(
+        SketchPencil.disc(
+          0x6564,
+          Rect.fromCircle(center: at(values.length - 1), radius: 3),
+          wobble: 0.4 * roughness,
+        ),
+        Paint()..color = color,
+      );
   }
 
   @override

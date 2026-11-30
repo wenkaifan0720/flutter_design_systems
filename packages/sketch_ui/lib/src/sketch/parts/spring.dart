@@ -10,7 +10,7 @@ class SketchSpringValue extends StatefulWidget {
     super.key,
     required this.value,
     required this.builder,
-    this.spring = (dampingRatio: 1, stiffness: 700),
+    this.spring = (dampingRatio: 1, stiffness: 1600),
     this.child,
   });
 

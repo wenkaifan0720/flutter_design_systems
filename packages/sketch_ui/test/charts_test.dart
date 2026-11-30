@@ -4,9 +4,11 @@
 // read 3:1 in every sketch.
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sketch_ui/sketch_parts.dart' show sketchSeriesColor;
 import 'package:sketch_ui/sketch_ui.dart';
 
 import 'support/host.dart';
+import 'palettes.dart';
 
 double _contrast(Color a, Color b) {
   final x = a.computeLuminance(), y = b.computeLuminance();
@@ -175,9 +177,9 @@ void main() {
   });
 
   test("the series' tones read 3:1 on the ground in every sketch", () {
-    for (final name in SketchThemeData.presets) {
+    for (final name in inkIds) {
       for (final b in Brightness.values) {
-        final c = SketchColors.preset(name, b);
+        final c = inkColors(name, b);
         for (var i = 0; i < 6; i++) {
           for (final on in [c.paper, c.surface]) {
             expect(

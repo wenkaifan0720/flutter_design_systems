@@ -98,11 +98,13 @@ void main() {
   testWidgets('a wrong code draws every well in the danger ink', (
     tester,
   ) async {
-    await pumpSketch(tester, const SketchOtpField(isError: true));
+    await pumpSketch(tester, const SketchOtpField(errorText: 'Wrong code'));
     expect(
       find.byWidgetPredicate((w) => w is SketchFieldBox && w.isError),
       findsNWidgets(6),
     );
+    // What is wrong stands under the boxes, as under every field.
+    expect(find.text('Wrong code'), findsOneWidget);
   });
 
   testWidgets('a number steps with its keys and stops at its bounds', (
@@ -197,6 +199,7 @@ void main() {
       SketchFileUpload(
         labelText: 'Cover',
         message: 'A JPEG, up to 5 MB',
+        buttonLabel: 'Choose a file',
         files: const ['cover.jpg'],
         onPressed: () => chose++,
         onRemoved: (i) => removed = i,

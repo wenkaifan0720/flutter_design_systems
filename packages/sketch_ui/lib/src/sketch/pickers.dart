@@ -11,9 +11,10 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
-import 'internal/field_box.dart';
-import 'internal/menu.dart';
-import 'internal/state_wash.dart';
+import 'icons.dart';
+import 'parts/field_box.dart';
+import 'parts/menu.dart';
+import 'parts/state_wash.dart';
 import 'pencil.dart';
 import 'text_field.dart';
 import 'theme.dart';
@@ -23,6 +24,8 @@ import 'theme.dart';
 /// ```dart
 /// SketchDateRange(start: DateTime(2026, 12, 20), end: DateTime(2027, 1, 3))
 /// ```
+///
+/// {@category Forms}
 @immutable
 class SketchDateRange {
   /// The days from [start] to [end], each at midnight.
@@ -55,6 +58,8 @@ DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
 /// A time of day (hour 0 to 23, minute); the reader's clock writes it with
 /// `RawWidgetsLocalizations.of(context).formatTimeOfDay(time)`.
+///
+/// {@category Forms}
 typedef SketchTime = RawTimeOfDay;
 
 /// A month calendar on paper: the month in the hand and two keys that turn
@@ -66,6 +71,8 @@ typedef SketchTime = RawTimeOfDay;
 /// ```dart
 /// SketchCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), selectedDate: day, onDateChanged: setDay)
 /// ```
+///
+/// {@category Forms}
 class SketchCalendar extends StatefulWidget {
   /// A calendar choosing one day.
   const SketchCalendar({
@@ -205,7 +212,10 @@ class _SketchCalendarState extends State<SketchCalendar> {
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final dayScaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 2);
+    // A day's figures grow with the text up to 1.3 times, as material_ui's
+    // calendar caps them: two figures always fit their circle.
+    final dayScaler = MediaQuery.textScalerOf(context)
+        .clamp(maxScaleFactor: 1.3);
     final dayHeight = math.max(
       RawTapTargets.of(context).touch.height,
       dayScaler.scale(15) * 1.4 + 12,
@@ -240,14 +250,14 @@ class _SketchCalendarState extends State<SketchCalendar> {
               SketchIconButton(
                 onPressed: header.previous,
                 semanticLabel: words.previousMonthTooltip,
-                icon: Icon(
+                icon: SketchIcon(
                   rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
                 ),
               ),
               SketchIconButton(
                 onPressed: header.next,
                 semanticLabel: words.nextMonthTooltip,
-                icon: Icon(
+                icon: SketchIcon(
                   rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
                 ),
               ),
@@ -337,6 +347,8 @@ class _SketchCalendarState extends State<SketchCalendar> {
                             color: chosen ? c.onAccent : null,
                             child: Text(
                               day.label,
+                              maxLines: 1,
+                              softWrap: false,
                               textScaler: dayScaler,
                               style: theme.textTheme.figure.copyWith(
                                 fontSize: 15,
@@ -399,17 +411,19 @@ Widget _calendarPanel(RawPopoverInfo info, Widget calendar) =>
 /// A date field: a pencil box showing the chosen day as the app's locale
 /// writes it ("Nov 23, 2026" in English), a calendar glyph at its end.
 /// Pressed, it opens a [SketchCalendar] on a sheet of paper under it;
-/// choosing a day closes it and calls [onChanged]. With [onCleared] a day
+/// choosing a day closes it and calls [onChanged]. With [clearable] a day
 /// can be taken back: while one is chosen a Clear key stands under the
 /// calendar, at its end, and pressing it closes the calendar and calls
-/// [onCleared], where the app sets its day to null.
+/// [onChanged] with null.
 ///
 /// Write a day elsewhere in the app as the field does, with
 /// `RawWidgetsLocalizations.of(context).formatMediumDate(day)`.
 ///
 /// ```dart
-/// SketchDatePicker(labelText: 'Started on', value: day, firstDate: DateTime(2020), lastDate: DateTime(2030), onChanged: setDay, onCleared: () => setDay(null))
+/// SketchDatePicker(labelText: 'Started on', value: day, firstDate: DateTime(2020), lastDate: DateTime(2030), clearable: true, onChanged: setDay)
 /// ```
+///
+/// {@category Forms}
 class SketchDatePicker extends StatelessWidget {
   /// A date field at [value].
   const SketchDatePicker({
@@ -424,19 +438,19 @@ class SketchDatePicker extends StatelessWidget {
     this.errorText,
     this.currentDate,
     this.selectableDayPredicate,
-    this.onCleared,
+    this.clearable = false,
   });
 
   /// The chosen day; null shows [hintText].
   final DateTime? value;
 
-  /// Called with the day chosen; null turns the field off.
-  final ValueChanged<DateTime>? onChanged;
+  /// Called with the day chosen, or null when it is cleared ([clearable]);
+  /// null turns the field off.
+  final ValueChanged<DateTime?>? onChanged;
 
-  /// Called by the Clear key under the calendar, which stands there while a
-  /// day is chosen: the app empties its day here. Null shows no Clear key,
-  /// for a day the field must hold.
-  final VoidCallback? onCleared;
+  /// Whether a Clear key stands under the calendar while a day is chosen,
+  /// calling [onChanged] with null. False for a day the field must hold.
+  final bool clearable;
 
   /// The first day it offers.
   final DateTime firstDate;
@@ -504,11 +518,11 @@ class SketchDatePicker extends StatelessWidget {
                   onChanged?.call(day);
                 },
               ),
-              value == null || onCleared == null
+              value == null || !clearable
                   ? null
                   : () {
                       info.close();
-                      onCleared!();
+                      onChanged?.call(null);
                     },
             ),
           ),
@@ -529,13 +543,15 @@ class SketchDatePicker extends StatelessWidget {
 /// A date-range field: its two ends as the app's locale writes them; it
 /// opens a range calendar (two months side by side where there is room),
 /// and a first day and a last close it and give the span to [onChanged].
-/// With [onCleared] a span can be taken back: while one is chosen a Clear
+/// With [clearable] a span can be taken back: while one is chosen a Clear
 /// key stands under the calendar, at its end, and pressing it closes the
-/// calendar and calls [onCleared].
+/// calendar and calls [onChanged] with null.
 ///
 /// ```dart
 /// SketchDateRangePicker(labelText: 'Away', value: away, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: setAway)
 /// ```
+///
+/// {@category Forms}
 class SketchDateRangePicker extends StatelessWidget {
   /// A date-range field at [value].
   const SketchDateRangePicker({
@@ -549,18 +565,19 @@ class SketchDateRangePicker extends StatelessWidget {
     this.helperText,
     this.errorText,
     this.currentDate,
-    this.onCleared,
+    this.clearable = false,
   });
 
   /// The chosen span; null shows [hintText].
   final SketchDateRange? value;
 
-  /// Called with the span chosen; null turns the field off.
-  final ValueChanged<SketchDateRange>? onChanged;
+  /// Called with the span chosen, or null when it is cleared ([clearable]);
+  /// null turns the field off.
+  final ValueChanged<SketchDateRange?>? onChanged;
 
-  /// Called by the Clear key under the calendar, which stands there while a
-  /// span is chosen: the app empties its span here. Null shows no Clear key.
-  final VoidCallback? onCleared;
+  /// Whether a Clear key stands under the calendar while a span is chosen,
+  /// calling [onChanged] with null.
+  final bool clearable;
 
   /// The first day it offers.
   final DateTime firstDate;
@@ -633,11 +650,11 @@ class SketchDateRangePicker extends StatelessWidget {
                   onChanged?.call(range);
                 },
               ),
-              value == null || onCleared == null
+              value == null || !clearable
                   ? null
                   : () {
                       info.close();
-                      onCleared!();
+                      onChanged?.call(null);
                     },
             ),
           ),
@@ -661,6 +678,8 @@ class SketchDateRangePicker extends StatelessWidget {
 /// ```dart
 /// SketchTimeField(labelText: 'Remind me at', value: const SketchTime(hour: 20, minute: 30), onChanged: setTime)
 /// ```
+///
+/// {@category Forms}
 class SketchTimeField extends StatelessWidget {
   /// A time field at [value].
   const SketchTimeField({
@@ -728,7 +747,7 @@ class SketchTimeField extends StatelessWidget {
                     child: segments,
                   ),
                 ),
-                Icon(
+                SketchIcon(
                   LucideIcons.clock,
                   size: 20,
                   color: enabled ? c.inkMuted : c.inkDisabled,
@@ -789,6 +808,8 @@ class SketchTimeField extends StatelessWidget {
 }
 
 /// A column of a [SketchWheelPicker].
+///
+/// {@category Forms}
 typedef SketchWheelColumn = RawPickerColumn;
 
 /// A wheel: columns of words that turn under a fixed band, the chosen row
@@ -798,6 +819,8 @@ typedef SketchWheelColumn = RawPickerColumn;
 /// ```dart
 /// SketchWheelPicker(columns: [SketchWheelColumn(itemCount: 24, itemLabel: (i) => '$i', semanticLabel: 'Hour')], selection: const [9], onChanged: setSelection)
 /// ```
+///
+/// {@category Forms}
 class SketchWheelPicker extends StatelessWidget {
   /// A wheel at [selection].
   const SketchWheelPicker({
@@ -867,6 +890,7 @@ class SketchWheelPicker extends StatelessWidget {
                         color: details.states.contains(WidgetState.focused)
                             ? c.accent
                             : c.pencil,
+                        roughness: theme.effects.line,
                       ),
                       child: const SizedBox.expand(),
                     ),
@@ -885,20 +909,22 @@ class SketchWheelPicker extends StatelessWidget {
 
 // The chosen row's band: a pencil line over it and one under it.
 class _BandPainter extends CustomPainter {
-  const _BandPainter({required this.color});
+  const _BandPainter({required this.color, required this.roughness});
 
   final Color color;
+  final double roughness;
 
   @override
   void paint(Canvas canvas, Size size) {
     final r = SketchRandom(0x626e);
+    final wobble = 1.4 * roughness;
     final p = Path();
     SketchPencil.stroke(
       p,
       r,
       const Offset(4, 0.5),
       Offset(size.width - 4, 0.5),
-      0.8,
+      wobble,
       0,
     );
     SketchPencil.stroke(
@@ -906,7 +932,7 @@ class _BandPainter extends CustomPainter {
       r,
       Offset(4, size.height - 0.5),
       Offset(size.width - 4, size.height - 0.5),
-      0.8,
+      wobble,
       0,
     );
     canvas.drawPath(
@@ -920,7 +946,8 @@ class _BandPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_BandPainter old) => old.color != color;
+  bool shouldRepaint(_BandPainter old) =>
+      old.color != color || old.roughness != roughness;
 }
 
 /// A colour picker: a field of the hue's shades (across its saturation, up
@@ -931,6 +958,8 @@ class _BandPainter extends CustomPainter {
 /// ```dart
 /// SketchColorPicker(value: ink, onChanged: setInk)
 /// ```
+///
+/// {@category Forms}
 class SketchColorPicker extends StatefulWidget {
   /// A picker at [value].
   const SketchColorPicker({
@@ -1122,6 +1151,8 @@ class _SketchColorPickerState extends State<SketchColorPicker> {
 /// ```dart
 /// SketchRating(value: stars, onChanged: setStars, semanticLabel: 'Your rating')
 /// ```
+///
+/// {@category Forms}
 class SketchRating extends StatelessWidget {
   /// A rating at [value].
   const SketchRating({

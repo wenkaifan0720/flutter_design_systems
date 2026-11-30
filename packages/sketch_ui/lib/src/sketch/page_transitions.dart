@@ -24,6 +24,8 @@ import 'theme.dart';
 /// ```dart
 /// ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: sketchPageTransitions))
 /// ```
+///
+/// {@category Shell and navigation}
 class SketchPageTransitionsBuilder extends PageTransitionsBuilder {
   /// Sketch's page change.
   const SketchPageTransitionsBuilder();
@@ -61,6 +63,8 @@ class SketchPageTransitionsBuilder extends PageTransitionsBuilder {
 /// ```dart
 /// MaterialApp(theme: ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: sketchPageTransitions)))
 /// ```
+///
+/// {@category Shell and navigation}
 const Map<TargetPlatform, PageTransitionsBuilder> sketchPageTransitions = {
   TargetPlatform.android: SketchPageTransitionsBuilder(),
   TargetPlatform.fuchsia: SketchPageTransitionsBuilder(),
@@ -173,6 +177,8 @@ class _PageSettleState extends State<_PageSettle> {
 /// ```dart
 /// Navigator(pages: [SketchPage(child: home)], onDidRemovePage: (page) {})
 /// ```
+///
+/// {@category Shell and navigation}
 class SketchPage<T> extends Page<T> {
   /// A page holding [child].
   const SketchPage({required this.child, super.key, super.name});
@@ -182,6 +188,29 @@ class SketchPage<T> extends Page<T> {
 
   @override
   Route<T> createRoute(BuildContext context) => _SketchPageRoute<T>(this);
+}
+
+/// A route that changes pages in Sketch's way on every platform (iOS's
+/// edge swipe included, a fade under Reduce Motion): what [SketchApp]
+/// builds for its home, its routes and named routes, and what an app
+/// pushes, as a Material app pushes a `MaterialPageRoute`.
+///
+/// ```dart
+/// Navigator.of(context).push(SketchPageRoute<void>(builder: (context) => const SketchScreen(topBar: SketchAppBar(title: 'Stoner'), body: SizedBox())))
+/// ```
+///
+/// {@category Shell and navigation}
+class SketchPageRoute<T> extends RawPageRoute<T> {
+  /// A route whose screen [builder] builds.
+  SketchPageRoute({
+    required super.builder,
+    super.maintainState,
+    super.settings,
+    super.fullscreenDialog,
+    super.allowSnapshotting,
+    super.requestFocus,
+    super.barrierDismissible,
+  }) : super(transitionsBuilder: const SketchPageTransitionsBuilder());
 }
 
 class _SketchPageRoute<T> extends PageRoute<T> {

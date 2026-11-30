@@ -1,6 +1,6 @@
-/// Sketch's lists and cards: a box drawn round a group of rows, straight
-/// hairlines between them (the hand draws frames, not the rules between
-/// data), section heads in the hand underlined once, and cards.
+/// Sketch's lists and cards: a box drawn round a group of rows, hand
+/// hairlines between them, section heads in the hand underlined once, and
+/// cards.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -8,8 +8,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import 'choices.dart';
-import 'internal/ink_layers.dart';
+import 'icons.dart';
+import 'parts/choice_faces.dart';
+import 'parts/ink_layers.dart';
 import 'pencil.dart';
 import 'effects.dart';
 import 'theme.dart';
@@ -20,6 +21,8 @@ import 'theme.dart';
 /// ```dart
 /// const SketchSectionHeader('Reading now')
 /// ```
+///
+/// {@category Lists and data}
 class SketchSectionHeader extends StatelessWidget {
   /// A section head.
   const SketchSectionHeader(this.text, {super.key, this.trailing});
@@ -114,14 +117,21 @@ class _UnderlinePainter extends CustomPainter {
       old.effects != effects;
 }
 
-/// A straight hairline between rows of data, [indent] from its start.
+/// A hairline between rows, drawn by hand, [indent] from its start.
 ///
 /// ```dart
 /// const SketchDivider(indent: 16)
 /// ```
+///
+/// {@category Lists and data}
 class SketchDivider extends StatelessWidget {
   /// A hairline.
-  const SketchDivider({super.key, this.indent = 0, this.endIndent = 0});
+  const SketchDivider({
+    super.key,
+    this.indent = 0,
+    this.endIndent = 0,
+    this.seed,
+  });
 
   /// Its start's inset.
   final double indent;
@@ -129,18 +139,34 @@ class SketchDivider extends StatelessWidget {
   /// Its end's inset.
   final double endIndent;
 
+  /// The seed its line is drawn from: dividers in one list pass their
+  /// index, so no two lines match.
+  final int? seed;
+
   @override
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsetsDirectional.only(start: indent, end: endIndent),
+    // One pixel in the layout; the line wanders up into the row before
+    // (painted under it), never down under the row after, which would
+    // cover its wander and leave it ruled.
     child: SizedBox(
       height: 1,
-      width: double.infinity,
-      child: ColoredBox(color: SketchTheme.of(context).colors.hairline),
+      child: OverflowBox(
+        alignment: Alignment.bottomCenter,
+        minHeight: 8,
+        maxHeight: 8,
+        child: SketchRule(
+          color: SketchTheme.of(context).colors.hairline,
+          width: 1,
+          seed: seed ?? 0x6476,
+          child: const SizedBox(height: 8, width: double.infinity),
+        ),
+      ),
     ),
   );
 }
 
-/// A group of rows in one box drawn round them, straight hairlines between
+/// A group of rows in one box drawn round them, hand hairlines between
 /// them, an optional [header] over it and a [footer] note under it. The
 /// rows stand inside the line, which is drawn over them: a
 /// [SketchSwipeRow] slides inside the wall, its actions cut at the line,
@@ -149,6 +175,8 @@ class SketchDivider extends StatelessWidget {
 /// ```dart
 /// SketchListGroup(header: 'Reading', children: [SketchSwitchListTile(title: const Text('Reminders'), value: on, onChanged: setOn)])
 /// ```
+///
+/// {@category Lists and data}
 class SketchListGroup extends StatelessWidget {
   /// A group of rows.
   const SketchListGroup({
@@ -194,10 +222,12 @@ class SketchListGroup extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final (i, row) in children.indexed) ...[
-                  if (i > 0) const SketchDivider(indent: SketchSpacing.regular),
-                  row,
-                ],
+                for (final (i, row) in children.indexed)
+                  _Divided(
+                    key: row.key == null ? null : ValueKey<Key>(row.key!),
+                    seed: i,
+                    child: row,
+                  ),
               ],
             ),
           ),
@@ -215,6 +245,37 @@ class SketchListGroup extends StatelessWidget {
   }
 }
 
+// A group's row under the hairline that parts it from the one before
+// (none over the first): the line is drawn over both rows, so a row's own
+// paper (a swipe row's) never covers its wander.
+class _Divided extends StatelessWidget {
+  const _Divided({super.key, required this.seed, required this.child});
+
+  final int seed;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    fit: StackFit.passthrough,
+    children: [
+      Padding(
+        padding: EdgeInsets.only(top: seed > 0 ? 1 : 0),
+        child: child,
+      ),
+      if (seed > 0)
+        PositionedDirectional(
+          top: 0,
+          start: 0,
+          end: 0,
+          child: IgnorePointer(
+            child: SketchDivider(indent: SketchSpacing.regular, seed: seed),
+          ),
+        ),
+    ],
+  );
+}
+
 /// A row: an optional [leading] glyph, its [title] and [subtitle], and a
 /// [trailing] widget or [value] words at its end. With [onTap] the whole
 /// row is a key, a chevron at its end (unless [trailing] stands there);
@@ -222,8 +283,10 @@ class SketchListGroup extends StatelessWidget {
 /// it in the ink.
 ///
 /// ```dart
-/// SketchListTile(leading: const Icon(LucideIcons.bookOpen), title: const Text('The Overstory'), subtitle: const Text('Richard Powers'), onTap: open)
+/// SketchListTile(leading: const SketchIcon(SketchIcons.bookOpen), title: const Text('The Overstory'), subtitle: const Text('Richard Powers'), onTap: open)
 /// ```
+///
+/// {@category Lists and data}
 class SketchListTile extends StatelessWidget {
   /// A row.
   const SketchListTile({
@@ -383,7 +446,7 @@ class SketchListTile extends StatelessWidget {
                     const SizedBox(width: SketchSpacing.small),
                     Transform.flip(
                       flipX: rtl,
-                      child: Icon(
+                      child: SketchIcon(
                         LucideIcons.chevronRight,
                         size: 18,
                         color: off ? c.inkDisabled : c.inkMuted,
@@ -434,6 +497,8 @@ class SketchListTile extends StatelessWidget {
 /// ```dart
 /// SketchSwitchListTile(title: const Text('Reminders'), value: on, onChanged: (v) => setState(() => on = v))
 /// ```
+///
+/// {@category Forms}
 class SketchSwitchListTile extends StatelessWidget {
   /// A switch row.
   const SketchSwitchListTile({
@@ -570,6 +635,8 @@ class SketchSwitchListTile extends StatelessWidget {
 /// ```dart
 /// SketchCard(child: Text('Started Nov 12, 2026', style: SketchTheme.of(context).textTheme.bodySmall))
 /// ```
+///
+/// {@category Lists and data}
 class SketchCard extends StatelessWidget {
   /// A card.
   const SketchCard({
@@ -662,6 +729,8 @@ class SketchCard extends StatelessWidget {
 /// ```dart
 /// const SketchStat(value: '14', label: 'Books this year')
 /// ```
+///
+/// {@category Lists and data}
 class SketchStat extends StatelessWidget {
   /// A figure.
   const SketchStat({

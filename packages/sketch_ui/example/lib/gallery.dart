@@ -11,8 +11,8 @@
 // `progress`); `theme=dark` at
 // night, `dir=rtl` or `lang=ar` Arabic right to left (`lang=en&dir=rtl`
 // English right to left), `text=200` the words at twice the size,
-// `density=comfortable|compact` that density, `palette=sepia` that ink,
-// `effects=quiet|plain` those effects.
+// `density=comfortable|compact` that density, `effects=quiet|plain` those
+// effects.
 // `?slow=8` runs every animation eight times slower; `?a11y=1` turns the
 // semantics on from the start. The index ends in the Inventory: every
 // component the looks share, live in Sketch or absent with its reason
@@ -56,7 +56,6 @@ Future<void> main() async {
   final text = double.tryParse(query['text'] ?? '');
   timeDilation = double.tryParse(query['slow'] ?? '') ?? 1;
   if (query['a11y'] == '1') WidgetsBinding.instance.ensureSemantics();
-  final palette = query['palette'];
   final lang = query['lang'] ?? query['locale'];
   final rtl = query['dir'] == 'rtl' || lang == 'ar';
   runApp(
@@ -75,9 +74,6 @@ Future<void> main() async {
         'standard' => SketchDensity.standard,
         _ => null,
       },
-      initialPalette: SketchThemeData.presets.contains(palette)
-          ? palette
-          : null,
       initialEffects:
           SketchEffects.presets[query['effects']] ?? SketchEffects.full,
       // `text=200` is a percentage, `text=2` a factor.

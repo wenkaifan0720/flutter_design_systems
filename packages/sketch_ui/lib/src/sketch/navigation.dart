@@ -12,9 +12,14 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
-import 'internal/page_column.dart';
+import 'icons.dart';
+import 'parts/page_column.dart';
 import 'pencil.dart';
 import 'theme.dart';
+
+// A desk's app bar's height (from 600 wide): the side column's header
+// stands in a band as tall, so its words sit on the bar title's line.
+const double _deskBarHeight = 68;
 
 /// A page's top bar: a back key (or [leading]), the page's [title] in the
 /// hand and its [actions], over a pencil line. On a [SketchScreen] its
@@ -25,6 +30,8 @@ import 'theme.dart';
 /// ```dart
 /// SketchAppBar(title: 'Settings', onBack: () => Navigator.pop(context))
 /// ```
+///
+/// {@category Shell and navigation}
 class SketchAppBar extends StatelessWidget {
   /// A top bar.
   const SketchAppBar({
@@ -65,7 +72,7 @@ class SketchAppBar extends StatelessWidget {
       SketchIconButton(
         icon: Transform.flip(
           flipX: Directionality.of(context) == TextDirection.rtl,
-          child: const Icon(LucideIcons.arrowLeft),
+          child: const SketchIcon(LucideIcons.arrowLeft),
         ),
         semanticLabel: RawWidgetsLocalizations.of(context).backButtonTooltip,
         onPressed: onBack,
@@ -74,7 +81,7 @@ class SketchAppBar extends StatelessWidget {
   /// A close key, for a page raised as a sheet.
   static Widget closeKey(BuildContext context, VoidCallback onClose) =>
       SketchIconButton(
-        icon: const Icon(LucideIcons.x),
+        icon: const SketchIcon(LucideIcons.x),
         semanticLabel: RawWidgetsLocalizations.of(context).closeButtonLabel,
         onPressed: onClose,
       );
@@ -124,7 +131,9 @@ class SketchAppBar extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: wide ? 68 : height),
+                    constraints: BoxConstraints(
+                      minHeight: wide ? _deskBarHeight : height,
+                    ),
                     child: Row(
                       children: [
                         if (start != null) ...[
@@ -208,8 +217,10 @@ class _OnColumn extends StatelessWidget {
 /// One place in an app's navigation.
 ///
 /// ```dart
-/// const SketchDestination(icon: LucideIcons.bookOpen, label: 'Books')
+/// const SketchDestination(icon: SketchIcons.bookOpen, label: 'Books')
 /// ```
+///
+/// {@category Shell and navigation}
 @immutable
 class SketchDestination {
   /// A place.
@@ -265,7 +276,7 @@ Widget _stackedPlace(
               stroke: 1.6,
               wash: _placeWash(c, states),
             ),
-            child: Center(child: Icon(d.icon, size: 22, color: tone)),
+            child: Center(child: SketchIcon(d.icon, size: 22, color: tone)),
           ),
         ),
         const SizedBox(height: 2),
@@ -321,7 +332,11 @@ Widget _rowPlace(
         padding: const EdgeInsets.symmetric(horizontal: SketchSpacing.medium),
         child: Row(
           children: [
-            Icon(d.icon, size: 20, color: current ? c.accent : c.inkMuted),
+            SketchIcon(
+              d.icon,
+              size: 20,
+              color: current ? c.accent : c.inkMuted,
+            ),
             const SizedBox(width: SketchSpacing.medium),
             Flexible(
               child: SketchScribble(
@@ -376,6 +391,8 @@ void _ignore(int _) {}
 /// ```dart
 /// SketchNavigationBar(destinations: places, selectedIndex: at, onDestinationSelected: go)
 /// ```
+///
+/// {@category Shell and navigation}
 class SketchNavigationBar extends StatelessWidget {
   /// A row of places.
   const SketchNavigationBar({
@@ -461,6 +478,8 @@ class SketchNavigationBar extends StatelessWidget {
 /// ```dart
 /// SketchNavigationRail(destinations: places, selectedIndex: at, onDestinationSelected: go)
 /// ```
+///
+/// {@category Shell and navigation}
 class SketchNavigationRail extends StatelessWidget {
   /// A rail of places.
   const SketchNavigationRail({
@@ -548,6 +567,8 @@ class SketchNavigationRail extends StatelessWidget {
 /// ```dart
 /// SketchSideNavigation(destinations: places, selectedIndex: at, onDestinationSelected: go, header: const Text('Shelf'))
 /// ```
+///
+/// {@category Shell and navigation}
 class SketchSideNavigation extends StatelessWidget {
   /// A column of places.
   const SketchSideNavigation({
@@ -578,7 +599,11 @@ class SketchSideNavigation extends StatelessWidget {
   /// Called with the place chosen.
   final ValueChanged<int> onDestinationSelected;
 
-  /// What stands over the places (the app's name).
+  /// What stands over the places: the app's name, one line. Its words stand
+  /// in [SketchTextTheme.headline] unless they say otherwise, in a band as
+  /// tall as a desk's [SketchAppBar] with their capitals on its middle, so
+  /// the name's baseline is the page title's beside it and `Text('Shelf')`
+  /// is enough.
   final Widget? header;
 
   /// A key under the header (a screen's main action).
@@ -625,7 +650,8 @@ class SketchSideNavigation extends StatelessWidget {
               final places = Padding(
                 padding: EdgeInsets.fromLTRB(
                   SketchSpacing.medium,
-                  media.padding.top + SketchSpacing.large,
+                  media.padding.top +
+                      (header == null ? SketchSpacing.large : 0),
                   SketchSpacing.medium,
                   0,
                 ),
@@ -636,11 +662,27 @@ class SketchSideNavigation extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsetsDirectional.only(
                           start: SketchSpacing.medium,
-                          bottom: SketchSpacing.large,
+                          bottom: SketchSpacing.regular,
                         ),
-                        child: DefaultTextStyle(
-                          style: theme.textTheme.headline,
-                          child: header!,
+                        // The app's name in the bar title's face, in a band
+                        // as tall as a desk's app bar with its capitals on
+                        // the band's middle, as the title's are: its
+                        // baseline is the page title's beside it.
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minHeight: _deskBarHeight,
+                          ),
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: DefaultTextStyle(
+                              style: theme.textTheme.headline,
+                              child: RawCapCenter(
+                                capHeightFactor:
+                                    theme.textTheme.handCapHeightFactor,
+                                child: header!,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     if (action != null) ...[
@@ -715,8 +757,10 @@ class SketchSideNavigation extends StatelessWidget {
 /// the app's own [body] (an `IndexedStack`, a router's shell).
 ///
 /// ```dart
-/// SketchScaffold.branches(destinations: const [SketchDestination(icon: LucideIcons.house, label: 'Today'), SketchDestination(icon: LucideIcons.bookOpen, label: 'Books')], selectedIndex: place, onDestinationSelected: (i) => setState(() => place = i), branches: [(context) => const TodayPage(), (context) => const BooksPage()])
+/// SketchScaffold.branches(destinations: const [SketchDestination(icon: SketchIcons.house, label: 'Today'), SketchDestination(icon: SketchIcons.bookOpen, label: 'Books')], selectedIndex: place, onDestinationSelected: (i) => setState(() => place = i), header: const Text('Shelf'), branches: [(context) => const TodayPage(), (context) => const BooksPage()])
 /// ```
+///
+/// {@category Shell and navigation}
 class SketchScaffold extends StatelessWidget {
   /// The app's places round its own [body].
   const SketchScaffold({
@@ -790,7 +834,10 @@ class SketchScaffold extends StatelessWidget {
   /// place's first page; the rail and the side column stay.
   final bool hideBarOnPush;
 
-  /// The side column's header (from 1024): the app's name.
+  /// The side column's header (from 1024): the app's name, one line, such as
+  /// `const Text('Shelf')`. Its words stand in [SketchTextTheme.headline]
+  /// unless they say otherwise, their baseline on the page's [SketchAppBar]
+  /// title beside it ([SketchSideNavigation.header]).
   final Widget? header;
 
   /// A key over the rail's places (600 to 1024): the main action.
@@ -940,6 +987,8 @@ class SketchScaffold extends StatelessWidget {
 /// ```dart
 /// SketchScreen(topBar: const SketchAppBar(title: 'Settings'), body: settings)
 /// ```
+///
+/// {@category Shell and navigation}
 class SketchScreen extends StatelessWidget {
   /// A page.
   const SketchScreen({
@@ -962,6 +1011,25 @@ class SketchScreen extends StatelessWidget {
   /// Keys at its foot (a form's Save): fixed at the window's foot on a
   /// phone; from 600 wide at the column's end, right under the body (at the
   /// window's foot once the body is taller than the window).
+  ///
+  /// Two keys or more go in a [Wrap] that ends them, [SketchSpacing.medium]
+  /// apart, and wraps them onto a second line on a narrow window, the main
+  /// action last:
+  ///
+  /// ```dart
+  /// SketchScreen(
+  ///   body: settings,
+  ///   footer: Wrap(
+  ///     alignment: WrapAlignment.end,
+  ///     spacing: SketchSpacing.medium,
+  ///     runSpacing: SketchSpacing.small,
+  ///     children: [
+  ///       SketchButton(isDestructiveAction: true, onPressed: remove, child: const Text('Delete')),
+  ///       SketchButton.primary(onPressed: edit, child: const Text('Edit')),
+  ///     ],
+  ///   ),
+  /// )
+  /// ```
   final Widget? footer;
 
   /// Whether the body scrolls.

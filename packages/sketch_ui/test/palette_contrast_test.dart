@@ -1,10 +1,13 @@
-// Every palette keeps its words at 4.5:1 and its marks at 3:1, by day and by
-// night: the words and the words that step back on each paper, the accent
+// Sketch's own inks, and the five of an app's own built on them (the
+// fixtures in palettes.dart, Sketch's presets until 0.3.0), keep their words
+// at 4.5:1 and their marks at 3:1, by day and by night: the words and the words that step back on each paper, the accent
 // and danger as words, the words on the accent and on danger, the words of
 // a part that is off on its fill, and the pencil outline, the accent and the
 // tones as marks on the page.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sketch_ui/sketch_ui.dart';
+
+import 'palettes.dart';
 
 double _contrast(Color a, Color b) {
   final x = a.computeLuminance(), y = b.computeLuminance();
@@ -12,21 +15,18 @@ double _contrast(Color a, Color b) {
 }
 
 void main() {
-  test('six palettes, each by day and by night', () {
-    expect(SketchThemeData.presets, [
-      'blue',
-      'graphite',
-      'indigo',
-      'sepia',
-      'forest',
-      'plum',
-    ]);
-    expect(SketchThemeData.palettes.map((p) => p.id), SketchThemeData.presets);
+  test("Sketch's own inks are blue, by day and by night", () {
+    expect(SketchColors.light.brightness, Brightness.light);
+    expect(SketchColors.dark.brightness, Brightness.dark);
+    expect(SketchThemeData.light().colors, SketchColors.light);
+    expect(SketchThemeData.dark().colors, SketchColors.dark);
+    expect(SketchColors.light.accent, const Color(0xFF2453C0));
+    expect(SketchColors.from(brightness: Brightness.dark), SketchColors.dark);
   });
 
-  for (final name in SketchThemeData.presets) {
+  for (final name in inkIds) {
     for (final b in Brightness.values) {
-      final c = SketchColors.preset(name, b);
+      final c = inkColors(name, b);
       final papers = {
         'paper': c.paper,
         'surface': c.surface,

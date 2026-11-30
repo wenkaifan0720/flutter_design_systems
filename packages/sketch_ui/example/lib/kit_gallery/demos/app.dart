@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 
 import '../kit.dart';
@@ -18,7 +17,7 @@ class _Frame extends StatelessWidget {
     final t = context.sketchTheme.textTheme;
     return KitSection(
       title: 'Host and page change',
-      note: 'SketchHost once over the navigator; SketchScreen per page.',
+      note: 'SketchApp round the app; SketchScreen per page.',
       children: [
         Text(
           'A pushed page is laid on the notebook a short way from the reading '
@@ -29,7 +28,7 @@ class _Frame extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           child: SketchButton(
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
+              SketchPageRoute<void>(
                 builder: (context) => SketchScreen(
                   topBar: SketchAppBar(
                     title: 'Pushed',

@@ -1,13 +1,19 @@
-/// Sketch's pencil: the drawn line every part stands on. A line goes round a
-/// regular shape (a box, a rounded box, a circle or a pill): it wobbles by
-/// at most 4% of the shape's short side (2.4 px at most) and runs a few
-/// pixels past square corners. A second pass of the line marks emphasis;
-/// hatching fills small patches. Every line is drawn from a seed, so the
-/// same part draws the same line every frame, and its wobble is set by
-/// where it is along the shape, not by the shape's size: a part that grows
-/// or shrinks keeps its line, which moves with it.
+/// Sketch's pencil: the drawn line every part stands on. Every line is a
+/// hand stroke: a long one wanders along its length (a slow drift and a
+/// faster waver, its ends tilted a little), a short one bows once. A line
+/// goes round a regular shape (a box, a rounded box, a pill) and runs a few
+/// pixels past square corners; a circle is one stroke carried on a little
+/// past where it began, its fill laid a little off it. The wobble stays
+/// within 4% of the shape's short side (2.4 px at most), and a long thin
+/// shape's long sides wander up to an eighth of that side. A second pass of
+/// the line marks emphasis; hatching fills small patches. Every line is
+/// drawn from a seed and its size, so the same part draws the same line
+/// every frame (on a rebuild, a hover, a press, an animation); paths are
+/// kept per seed and size. At wobble 0 (SketchEffects.plain) the pencil is a
+/// ruler: straight lines and true circles.
 library;
 
+import 'dart:collection';
 import 'dart:math' as math;
 import 'dart:ui' as ui show ImageFilter;
 
@@ -24,6 +30,8 @@ import 'theme.dart';
 /// ```dart
 /// final seed = sketchSeed('Save');
 /// ```
+///
+/// {@category Theme}
 int sketchSeed(Object? key) {
   var h = 0x811C9DC5;
   for (final unit in '$key'.codeUnits) {
@@ -35,6 +43,8 @@ int sketchSeed(Object? key) {
 }
 
 /// A seeded stream of numbers in [0, 1) (xorshift): the pencil's hand.
+///
+/// {@category Theme}
 class SketchRandom {
   /// A stream from [seed].
   SketchRandom(int seed)
@@ -53,11 +63,35 @@ class SketchRandom {
   }
 }
 
+// Paths the pencil has drawn, by what they were drawn from: a part that
+// paints again (under a pointer, a press, a spring) draws the same lines
+// without working them out again. The oldest go first past 1024.
+final LinkedHashMap<Object, Object> _drawnPaths = LinkedHashMap();
+
+T _cached<T extends Object>(Object key, T Function() draw) {
+  final hit = _drawnPaths.remove(key);
+  if (hit != null) return _drawnPaths[key] = hit as T;
+  final made = draw();
+  _drawnPaths[key] = made;
+  if (_drawnPaths.length > 1024) _drawnPaths.remove(_drawnPaths.keys.first);
+  return made;
+}
+
 /// The pencil's strokes as paths, each from a seed.
+///
+/// {@category Theme}
 abstract final class SketchPencil {
-  /// One stroke from [a] to [b] onto [path]: a cubic bowed across its
-  /// length by up to [wobble] (less on a short stroke), run past each end
-  /// by up to [overshoot].
+  /// The length from which a stroke is drawn as a hand draws a long line:
+  /// drifting a little either side of its course, not one smooth bow.
+  static const double handLength = 56;
+
+  /// One stroke from [a] to [b] onto [path]: run past each end by up to
+  /// [overshoot], and bowed across its length by up to [wobble] (less on a
+  /// short stroke). A stroke [handLength] or longer drifts as a hand's line
+  /// does: a slow sway and a finer waver along it, set by the distance from
+  /// its start, so a longer line keeps the start it had; with [hand] false
+  /// (a hatching's quick strokes) it keeps the one bow. A [wobble] of 0
+  /// draws it straight.
   static void stroke(
     Path path,
     SketchRandom r,
@@ -67,29 +101,242 @@ abstract final class SketchPencil {
     double overshoot, {
     Path? through,
     bool opens = false,
+    bool hand = true,
+    bool inside = false,
+    bool anchored = false,
   }) {
     final d = b - a;
     final length = d.distance == 0 ? 1.0 : d.distance;
     final u = d / length;
     final n = Offset(-u.dy, u.dx);
-    final amp = math.min(wobble, 0.25 + length * 0.012);
     final o1 = (r.next() * 1.2 - 0.2) * overshoot;
     final o2 = (r.next() * 1.2 - 0.2) * overshoot;
     final s = a - u * o1;
     final e = b + u * o2;
-    final a1 = (r.next() - 0.5) * 2 * amp;
-    final a2 = (r.next() - 0.5) * 2 * amp;
-    final c1 = a + d * 0.33 + n * a1;
-    final c2 = a + d * 0.67 + n * a2;
-    path
-      ..moveTo(s.dx, s.dy)
-      ..cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, e.dx, e.dy);
-    // The same bow from a to b without the run past them: the edge a fill
-    // follows.
-    if (through != null) {
-      opens ? through.moveTo(a.dx, a.dy) : through.lineTo(a.dx, a.dy);
-      through.cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, b.dx, b.dy);
+    if (!hand || length < handLength || wobble <= 0) {
+      // A short line bows and leans a little, enough to read as drawn at
+      // its size; inside a box, toward the box's middle.
+      final amp = math.min(wobble, 0.4 + length * 0.025);
+      var a1 = (r.next() - 0.5) * 2 * amp;
+      var a2 = (r.next() - 0.5) * 2 * amp;
+      if (inside) {
+        // Mostly inward; outward only a little, never past a clip's reach.
+        a1 = a1 >= 0 ? a1 : a1 * 0.3;
+        a2 = a2 >= 0 ? a2 : a2 * 0.3;
+      }
+      final c1 = a + d * 0.33 + n * a1;
+      final c2 = a + d * 0.67 + n * a2;
+      path
+        ..moveTo(s.dx, s.dy)
+        ..cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, e.dx, e.dy);
+      // The same bow from a to b without the run past them: the edge a fill
+      // follows.
+      if (through != null) {
+        opens ? through.moveTo(a.dx, a.dy) : through.lineTo(a.dx, a.dy);
+        through.cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, b.dx, b.dy);
+      }
+      return;
     }
+    // A hand line is worked out once per stream, ends and wobble: a rule
+    // painted again (a hover, a scroll, a spring) reuses it, and the stream
+    // moves on as if it had been drawn.
+    final (line, points, after) = _cached(
+      ('stroke', r._s, a, b, wobble, o1, o2, inside, anchored),
+      () =>
+          _hand(r, a, b, wobble, s, e, o1, o2, length, u, n, inside, anchored),
+    );
+    r._s = after;
+    path.addPath(line, Offset.zero);
+    if (through != null) {
+      opens
+          ? through.moveTo(points.first.dx, points.first.dy)
+          : through.lineTo(points.first.dx, points.first.dy);
+      _smoothOnto(through, points);
+    }
+  }
+
+  static (Path, List<Offset>, int) _hand(
+    SketchRandom r,
+    Offset a,
+    Offset b,
+    double wobble,
+    Offset s,
+    Offset e,
+    double o1,
+    double o2,
+    double length,
+    Offset u,
+    Offset n,
+    bool inside,
+    bool anchored,
+  ) {
+    // The sway: one or two slow half-waves over the line; the waver: a finer
+    // one; both measured from the start.
+    final sway = 150 + r.next() * 170;
+    final waver = 38 + r.next() * 30;
+    final p1 = r.next() * 2 * math.pi;
+    final p2 = r.next() * 2 * math.pi;
+    final tilt0 = (r.next() - 0.5) * wobble * 0.5;
+    final tilt1 = (r.next() - 0.5) * wobble * 0.5;
+    double wander(double at) =>
+        wobble *
+        (0.38 * (math.sin(2 * math.pi * at / sway + p1) - math.sin(p1)) +
+            0.12 * (math.sin(2 * math.pi * at / waver + p2) - math.sin(p2)));
+    // Anchored (a rule that meets another at its end): both ends on the
+    // ruler's line, the wander between them.
+    final endWander = anchored ? wander(length) : 0.0;
+    double raw(double at) => anchored
+        ? wander(at) - endWander * (at / length)
+        : tilt0 + (tilt1 - tilt0) * (at / length) + wander(at);
+    final count = (length / 14).ceil();
+    // Inside a box: the line wanders toward the box's middle, never out
+    // past its edge, where a clip at the box would cut it flat.
+    var lift = 0.0;
+    if (inside && !anchored) {
+      for (var k = 0; k <= count; k++) {
+        lift = math.max(lift, -raw(length * k / count));
+      }
+    }
+    double off(double at) {
+      if (!(inside && anchored)) return raw(at) + lift;
+      // Both: folded back inward (a soft fold, no corner), its ends still
+      // on the ruler's line.
+      final v = raw(at);
+      return math.sqrt(v * v + 0.09) - 0.3;
+    }
+
+    final points = <Offset>[
+      for (var k = 0; k <= count; k++)
+        () {
+          final at = length * k / count;
+          return a + u * at + n * off(at);
+        }(),
+    ];
+    final line = <Offset>[
+      if (o1 != 0) s + n * off(0),
+      ...points,
+      if (o2 != 0) e + n * off(length),
+    ];
+    return (_smooth(line), points, r._s);
+  }
+
+  /// A circle drawn by hand round [oval]: one stroke from a point picked by
+  /// [seed] all the way round and [overlap] (a share of a turn) on past its
+  /// start, its end a little in or out of where it began, so it never quite
+  /// closes. Its radius wavers by up to [wobble]. A [wobble] of 0 draws the
+  /// true oval. A [start] angle (radians, clockwise from the right) begins
+  /// it there, as a ring whose share is drawn from the top needs.
+  static Path circle(
+    int seed,
+    Rect oval, {
+    required double wobble,
+    double overlap = 0.08,
+    double? start,
+  }) => _cached((
+    'circle',
+    seed,
+    oval,
+    wobble,
+    overlap,
+    start,
+  ), () => _circle(seed, oval, wobble, overlap, start));
+
+  static Path _circle(
+    int seed,
+    Rect oval,
+    double wobble,
+    double overlap,
+    double? from,
+  ) {
+    if (wobble <= 0) {
+      if (from == null) return Path()..addOval(oval);
+      return Path()
+        ..addArc(oval, from, math.pi)
+        ..arcTo(oval, from + math.pi, math.pi, false);
+    }
+    final r = SketchRandom(seed);
+    final c = oval.center;
+    final rx = oval.width / 2;
+    final ry = oval.height / 2;
+    final pick = r.next() * 2 * math.pi;
+    final start = from ?? pick;
+    final turns = 1 + overlap * (0.6 + 0.8 * r.next());
+    final sweep = 2 * math.pi * turns;
+    // How far the end lands from the start, in or out: the stroke runs on
+    // over its start and only then drifts off, so the two never part into a
+    // doubled arc and its end never hooks.
+    final miss = (r.next() < 0.5 ? -1 : 1) * wobble * (0.25 + 0.25 * r.next());
+    // The hand's shape (an egg's lean and a three-lobed lump), the one the
+    // circle's fill takes too.
+    final (squash, phase, lobe, phase3) = _roundShape(seed, wobble);
+    final count = math.max(14, (math.pi * (rx + ry) / 4).ceil());
+    final steps = (count * sweep / (2 * math.pi)).ceil();
+    final points = <Offset>[
+      for (var k = 0; k <= steps; k++)
+        () {
+          final t = k / steps;
+          final angle = start + sweep * t;
+          final past = turns > 1
+              ? math.max(0.0, t * turns - 1) / (turns - 1)
+              : 0.0;
+          final grow =
+              miss * past * past +
+              squash * math.sin(2 * angle + phase) +
+              lobe * math.sin(3 * angle + phase3);
+          return c +
+              Offset(
+                math.cos(angle) * (rx + grow),
+                math.sin(angle) * (ry + grow),
+              );
+        }(),
+    ];
+    return _smooth(points);
+  }
+
+  // A hand circle's shape from [seed]: how far it leans to an egg and
+  // where, and how far it lumps in three and where.
+  static (double, double, double, double) _roundShape(int seed, double wobble) {
+    final r = SketchRandom(seed ^ 0x726e6473);
+    return (
+      (r.next() - 0.5) * wobble * 0.9,
+      r.next() * 2 * math.pi,
+      (r.next() - 0.5) * wobble * 0.5,
+      r.next() * 2 * math.pi,
+    );
+  }
+
+  /// The paper or ink inside a hand-drawn circle round [oval] of the same
+  /// [seed]: the circle's own shape, laid a little off its line, as a quick
+  /// fill misses it.
+  static Path disc(int seed, Rect oval, {required double wobble}) {
+    if (wobble <= 0) return Path()..addOval(oval);
+    return _cached(('disc', seed, oval, wobble), () {
+      final r = SketchRandom(seed ^ 0x2c1b3c6d);
+      final shift = Offset(
+        (r.next() - 0.5) * wobble * 0.3,
+        (r.next() - 0.5) * wobble * 0.3,
+      );
+      final shrink = wobble * 0.15 * r.next();
+      final (squash, phase, lobe, phase3) = _roundShape(seed, wobble);
+      final c = oval.center + shift;
+      final rx = oval.width / 2 - shrink;
+      final ry = oval.height / 2 - shrink;
+      final count = math.max(16, (math.pi * (rx + ry) / 4).ceil());
+      return _smoothClosed([
+        for (var k = 0; k < count; k++)
+          () {
+            final angle = 2 * math.pi * k / count;
+            final grow =
+                squash * math.sin(2 * angle + phase) +
+                lobe * math.sin(3 * angle + phase3);
+            return c +
+                Offset(
+                  math.cos(angle) * (rx + grow),
+                  math.sin(angle) * (ry + grow),
+                );
+          }(),
+      ]);
+    });
   }
 
   /// A box drawn as four strokes, each running past its corners: the
@@ -101,9 +348,49 @@ abstract final class SketchPencil {
     required double wobble,
     required double overshoot,
     Path? fill,
+    int? corners,
   }) {
+    final (line, edge) = _cached((
+      'box',
+      seed,
+      rect,
+      wobble,
+      overshoot,
+      corners,
+    ), () => _box(seed, rect, wobble, overshoot, corners ?? seed));
+    fill?.addPath(edge, Offset.zero);
+    return line;
+  }
+
+  static (Path, Path) _box(
+    int seed,
+    Rect rect,
+    double wobble,
+    double overshoot,
+    int corners,
+  ) {
+    final fill = Path();
     final r = SketchRandom(seed);
-    double j() => (r.next() - 0.5) * wobble * 0.6;
+    // The corners' jitter from a stream of their own: a second pass of the
+    // same seed follows the first line's drift with corners of its own.
+    final rc = SketchRandom(corners ^ 0x63726e72);
+    double j() => (rc.next() - 0.5) * wobble * 0.6;
+    // A long edge wanders more than its part's short side alone allows (a
+    // thin bar's long sides would otherwise come out ruled), up to an eighth
+    // of that side so the part keeps its shape.
+    final short = rect.shortestSide;
+    final full = SketchMetrics.wobbleShare * short;
+    final rough = full > 0 ? math.min(1.0, wobble / full) : 0.0;
+    double drift(double length) => math.max(
+      wobble,
+      math.min(
+            math.min(SketchMetrics.maxWobble, 0.008 * length),
+            0.12 * short,
+          ) *
+          rough,
+    );
+    final across = drift(rect.width);
+    final down = drift(rect.height);
     final p = Path();
     final l = rect.left;
     final t = rect.top;
@@ -114,9 +401,10 @@ abstract final class SketchPencil {
       r,
       Offset(l + j(), t + j()),
       Offset(rt + j(), t + j()),
-      wobble,
+      across,
       overshoot,
       through: fill,
+      inside: true,
       opens: true,
     );
     stroke(
@@ -124,30 +412,33 @@ abstract final class SketchPencil {
       r,
       Offset(rt + j(), t + j()),
       Offset(rt + j(), b + j()),
-      wobble,
+      down,
       overshoot,
       through: fill,
+      inside: true,
     );
     stroke(
       p,
       r,
       Offset(rt + j(), b + j()),
       Offset(l + j(), b + j()),
-      wobble,
+      across,
       overshoot,
       through: fill,
+      inside: true,
     );
     stroke(
       p,
       r,
       Offset(l + j(), b + j()),
       Offset(l + j(), t + j()),
-      wobble,
+      down,
       overshoot,
       through: fill,
+      inside: true,
     );
-    fill?.close();
-    return p;
+    fill.close();
+    return (p, fill);
   }
 
   /// A loop round [shape] (a rounded box): one smooth line of 28 points,
@@ -162,8 +453,35 @@ abstract final class SketchPencil {
     double over = 0.12,
     Path? fill,
   }) {
+    final (line, edge) = _cached((
+      'loop',
+      seed,
+      shape,
+      wobble,
+      over,
+    ), () => _loop(seed, shape, wobble, over));
+    fill?.addPath(edge, Offset.zero);
+    return line;
+  }
+
+  static (Path, Path) _loop(int seed, RRect shape, double wobble, double over) {
     final r = SketchRandom(seed);
-    const n = 28;
+    final short = math.min(shape.width, shape.height);
+    final long = math.max(shape.width, shape.height);
+    // Long shapes get more points and a longer wave than their short side
+    // alone allows (a pill's sides would otherwise come out ruled), up to a
+    // tenth of that side so the shape holds.
+    final n = math.max(28, (2 * (shape.width + shape.height) / 12).ceil());
+    final full = SketchMetrics.wobbleShare * short;
+    final rough = full > 0 ? math.min(1.0, wobble / full) : 0.0;
+    final swing = math.max(
+      wobble * 0.35,
+      math.min(
+            math.min(SketchMetrics.maxWobble * 0.6, 0.006 * long),
+            0.1 * short,
+          ) *
+          rough,
+    );
     final points = _perimeter(shape, n);
     final c = shape.center;
     final phase = r.next() * 2 * math.pi;
@@ -172,11 +490,11 @@ abstract final class SketchPencil {
       final d = points[i] - c;
       final length = d.distance == 0 ? 1.0 : d.distance;
       final o =
-          math.sin(i / n * 2 * math.pi * waves + phase) * wobble * 0.35 +
+          math.sin(i / n * 2 * math.pi * waves + phase) * swing +
           (r.next() - 0.5) * wobble * 0.3;
       points[i] = points[i] + d / length * o;
     }
-    if (fill != null) fill.addPath(_smoothClosed(points), Offset.zero);
+    final fill = _smoothClosed(points);
     final k = (r.next() * n).floor();
     final turned = [...points.sublist(k), ...points.sublist(0, k)];
     final extra = over <= 0
@@ -191,7 +509,9 @@ abstract final class SketchPencil {
             ),
       );
     }
-    return _smooth(turned);
+    // With no run past its start the line still closes.
+    if (extra == 0) turned.add(turned.first);
+    return (_smooth(turned), fill);
   }
 
   /// A round line on [shape] (a circle or a pill) whose middle runs on the
@@ -199,6 +519,10 @@ abstract final class SketchPencil {
   /// concentric: the pencil shows in its weight, [width] swelling and
   /// thinning by up to [swell] of itself round the turn, never in a kink.
   /// A path to fill.
+  @Deprecated(
+    'A round part is drawn by hand now: stroke SketchPencil.circle (fill '
+    'SketchPencil.disc). Goes in 0.4.0.',
+  )
   static Path ring(
     int seed,
     RRect shape, {
@@ -241,7 +565,7 @@ abstract final class SketchPencil {
     Rect rect, {
     double gap = 3.6,
     double wobble = 0.5,
-  }) {
+  }) => _cached(('hatch', seed, rect, gap, wobble), () {
     final r = SketchRandom(seed);
     final p = Path();
     final h = rect.height;
@@ -253,10 +577,11 @@ abstract final class SketchPencil {
         Offset(rect.left + t + h + (r.next() - 0.5), rect.top),
         wobble,
         0.4,
+        hand: false,
       );
     }
     return p;
-  }
+  });
 
   /// A scribbled zigzag filling [band] from its start in [direction]: the
   /// focus mark under a part's words.
@@ -364,6 +689,19 @@ abstract final class SketchPencil {
     return path..close();
   }
 
+  // A smooth line through [p] onto [path], from wherever it stands at p[0].
+  static void _smoothOnto(Path path, List<Offset> p) {
+    for (var i = 0; i < p.length - 1; i++) {
+      final p0 = p[math.max(0, i - 1)];
+      final p1 = p[i];
+      final p2 = p[i + 1];
+      final p3 = p[math.min(p.length - 1, i + 2)];
+      final c1 = p1 + (p2 - p0) / 6;
+      final c2 = p2 - (p3 - p1) / 6;
+      path.cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, p2.dx, p2.dy);
+    }
+  }
+
   // A smooth open line through [p] (Catmull-Rom as cubics).
   static Path _smooth(List<Offset> p) {
     final path = Path()..moveTo(p[0].dx, p[0].dy);
@@ -391,6 +729,8 @@ abstract final class SketchPencil {
 /// ```dart
 /// const SketchInk(fill: Color(0xFFFCFBF7), edge: Color(0xFF625E56))
 /// ```
+///
+/// {@category Theme}
 @immutable
 class SketchInk {
   /// A part's ink.
@@ -504,6 +844,8 @@ class SketchInk {
 }
 
 /// Paints a [SketchInk] round its box, from [seed], with [effects].
+///
+/// {@category Theme}
 class SketchInkPainter extends CustomPainter {
   /// A painter for [ink].
   const SketchInkPainter({
@@ -535,7 +877,7 @@ class SketchInkPainter extends CustomPainter {
     final wobble =
         math.min(
           SketchMetrics.maxWobble * ink.wobbleScale,
-          SketchMetrics.wobbleShare * short,
+          SketchMetrics.wobble(size),
         ) *
         roughness;
     final over = SketchMetrics.overshootFor(size, past);
@@ -548,10 +890,7 @@ class SketchInkPainter extends CustomPainter {
     // straight edge lands on whole pixels as a fine pen's does (a line
     // centred on the box's edge straddles two rows of half-tone); the drawn
     // hand's line straddles the edge.
-    final steady = ((1 - roughness) / (1 - SketchEffects.leastWobble)).clamp(
-      0.0,
-      1.0,
-    );
+    final steady = (1 - roughness).clamp(0.0, 1.0);
     final inset = ink.stroke / 2 * steady;
     final lineRect = rect.deflate(inset);
     final lineRRect = rrect.deflate(inset);
@@ -577,9 +916,44 @@ class SketchInkPainter extends CustomPainter {
             overshoot: over,
             fill: outline,
           );
-    void paper(Color color) => outline == null
-        ? canvas.drawRRect(rrect, Paint()..color = color)
-        : canvas.drawPath(outline, Paint()..color = color);
+    final circle = ink.round && (size.width - size.height).abs() < 0.5;
+    final roundWobble = math.min(1.4, 0.045 * short) * roughness;
+    // Paper with no line of its own (a fill-only frame, a pill) is laid by
+    // hand too, so its edge is never ruled.
+    Path? laid;
+    Path handPaper() => laid ??= () {
+      final f = Path();
+      if (looped) {
+        SketchPencil.loop(seed, rrect, wobble: wobble, over: 0, fill: f);
+      } else {
+        SketchPencil.box(seed, rect, wobble: wobble, overshoot: 0, fill: f);
+      }
+      return f;
+    }();
+    final emphasis = ink.emphasis.clamp(0.0, 1.0);
+    final pass = effects.secondPass;
+    // With no second pass the one line is drawn heavier for emphasis.
+    final weight =
+        ink.stroke *
+        (pass == SketchSecondPass.off ? 1 + heavierShare * emphasis : 1);
+    // A dot whose fill is its line's ink (a chosen day, a step done) is
+    // filled to the line itself: an offset fill would show the paper in a
+    // sliver between them.
+    void paper(Color color) => outline != null
+        ? canvas.drawPath(outline, Paint()..color = color)
+        : circle
+        ? canvas.drawPath(
+            lined && color == edge
+                ? SketchPencil.circle(
+                    seed,
+                    rect.deflate(weight / 2),
+                    wobble: roundWobble,
+                    overlap: 0.1,
+                  )
+                : SketchPencil.disc(seed, rect, wobble: roundWobble),
+            Paint()..color = color,
+          )
+        : canvas.drawPath(handPaper(), Paint()..color = color);
     final fill = ink.fill;
     if (fill != null && fill.a > 0) paper(fill);
     final wash = ink.wash;
@@ -677,28 +1051,33 @@ class SketchInkPainter extends CustomPainter {
       }
     }
     if (!lined) return;
-    final emphasis = ink.emphasis.clamp(0.0, 1.0);
-    final pass = effects.secondPass;
-    // With no second pass the one line is drawn heavier for emphasis.
-    final weight =
-        ink.stroke *
-        (pass == SketchSecondPass.off ? 1 + heavierShare * emphasis : 1);
     final apart = pass == SketchSecondPass.close ? 0.5 : 1.1;
     if (ink.round) {
-      final swell = 0.3 * roughness;
-      canvas.drawPath(
-        SketchPencil.ring(seed, rrect, width: weight, swell: swell),
-        Paint()..color = edge,
-      );
+      final pen = Paint()
+        ..color = edge
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = weight
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round;
+      Path round(int seed, double grow, double w) => circle
+          ? SketchPencil.circle(
+              seed,
+              rect.deflate(weight / 2).inflate(grow),
+              wobble: roundWobble,
+              overlap: 0.1,
+            )
+          : SketchPencil.loop(
+              seed,
+              rrect.deflate(weight / 2).inflate(grow),
+              wobble: wobble,
+              over: 0.08,
+            );
+      canvas.drawPath(round(seed, 0, weight), pen);
       if (emphasis > 0 && pass != SketchSecondPass.off) {
         canvas.drawPath(
-          SketchPencil.ring(
-            (seed * 31 + 0x9E3779B9) & 0xFFFFFFFF,
-            rrect.inflate(apart),
-            width: ink.stroke * 0.8,
-            swell: swell,
-          ),
-          Paint()
+          round((seed * 31 + 0x9E3779B9) & 0xFFFFFFFF, apart, ink.stroke * 0.8),
+          pen
+            ..strokeWidth = ink.stroke * 0.8
             ..color = edge.withValues(
               alpha: edge.a * 0.8 * ink.emphasis.clamp(0.0, 1.0),
             ),
@@ -715,19 +1094,23 @@ class SketchInkPainter extends CustomPainter {
     canvas.drawPath(line!, pen);
     if (emphasis > 0 && pass != SketchSecondPass.off) {
       final second = (seed * 31 + 0x9E3779B9) & 0xFFFFFFFF;
+      // The second pass follows the first line's drift (its seed) a little
+      // outside it, with corners of its own: two passes of one hand, never
+      // two lines wandering apart.
       canvas.drawPath(
         looped
             ? SketchPencil.loop(
-                second,
+                seed,
                 lineRRect.inflate(apart),
                 wobble: wobble,
                 over: 0.05 * past,
               )
             : SketchPencil.box(
-                second,
+                seed,
                 lineRect.inflate(pass == SketchSecondPass.close ? 0.6 : 1.2),
-                wobble: wobble * 1.2,
+                wobble: wobble,
                 overshoot: over,
+                corners: second,
               ),
         pen
           ..strokeWidth = ink.stroke * 0.8
@@ -767,6 +1150,8 @@ int _nextSeed = 0x2453;
 /// ```dart
 /// SketchFrame(ink: SketchInk(fill: colors.surface, edge: colors.pencil), child: Padding(padding: const EdgeInsets.all(16), child: content))
 /// ```
+///
+/// {@category Lists and data}
 class SketchFrame extends StatefulWidget {
   /// A frame drawn round [child].
   const SketchFrame({
@@ -868,6 +1253,8 @@ class _SketchFrameState extends State<SketchFrame>
 /// ```dart
 /// SketchRule(color: colors.pencil, side: AxisDirection.down)
 /// ```
+///
+/// {@category Lists and data}
 class SketchRule extends StatelessWidget {
   /// A drawn line along [side] of [child]'s box.
   const SketchRule({
@@ -940,16 +1327,44 @@ class _RulePainter extends CustomPainter {
       AxisDirection.left => (Offset(start, 0), Offset(start, size.height)),
     };
     final p = Path();
+    // Drawn so its wander leans into the box (the stroke's left hand), its
+    // ends on the ruler's line, where a rule beside it (the next pane's
+    // header) meets it.
+    final middle = size.center(Offset.zero);
+    final d = b - a;
+    final lean = Offset(-d.dy, d.dx);
+    final (from, to) = lean.dx * (middle - a).dx + lean.dy * (middle - a).dy < 0
+        ? (b, a)
+        : (a, b);
+    // Two rules of one seed and different lengths are different lines.
     SketchPencil.stroke(
       p,
-      SketchRandom(seed),
-      a,
-      b,
-      SketchMetrics.maxWobble * roughness,
+      SketchRandom(seed * 31 + (b - a).distance.round()),
+      from,
+      to,
+      // A long rule (a side column's end) sways a little more, so it never
+      // reads ruled over a window's height.
+      math.max(
+            SketchMetrics.maxWobble,
+            math.min(2.4, (b - a).distance * 0.004),
+          ) *
+          roughness,
       0,
+      inside: true,
+      anchored: true,
     );
+    // The line wanders inside its box, never past where a ruler's would
+    // stand: a clip at the box (a list's next row, a scroll's edge) never
+    // cuts it flat.
+    final across = side == AxisDirection.up || side == AxisDirection.down;
+    final at = across ? a.dy : a.dx;
+    final outer = at > (across ? size.height : size.width) / 2;
+    final bounds = p.getBounds();
+    final low = across ? bounds.top : bounds.left;
+    final high = across ? bounds.bottom : bounds.right;
+    final shift = outer ? math.min(0.0, at - high) : math.max(0.0, at - low);
     canvas.drawPath(
-      p,
+      shift == 0 ? p : p.shift(across ? Offset(0, shift) : Offset(shift, 0)),
       Paint()
         ..color = color
         ..style = PaintingStyle.stroke
@@ -977,6 +1392,8 @@ class _RulePainter extends CustomPainter {
 /// ```dart
 /// SketchScribble(shown: focused, color: colors.accent, child: Text('Save'))
 /// ```
+///
+/// {@category Theme}
 class SketchScribble extends StatefulWidget {
   /// A scribble under [child] while [shown].
   const SketchScribble({
@@ -1224,15 +1641,21 @@ class _ScribblePainter extends CustomPainter {
 /// ```dart
 /// CustomPaint(size: const Size.square(18), painter: SketchTickPainter(SketchTheme.of(context).colors.accent))
 /// ```
+///
+/// {@category Theme}
 class SketchTickPainter extends CustomPainter {
   /// A tick in [color].
-  const SketchTickPainter(this.color, {this.seed = 0x7469});
+  const SketchTickPainter(this.color, {this.seed = 0x7469, this.roughness = 1});
 
   /// The pencil's colour.
   final Color color;
 
   /// The seed its strokes are drawn from.
   final int seed;
+
+  /// How much the strokes wobble, 0 to 1: the theme's
+  /// [SketchEffects.line].
+  final double roughness;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1245,16 +1668,16 @@ class SketchTickPainter extends CustomPainter {
       r,
       Offset(w * 0.12, h * 0.52),
       Offset(w * 0.4, h * 0.8),
-      0.6,
-      0.6,
+      1.2 * roughness,
+      0.6 * roughness,
     );
     SketchPencil.stroke(
       p,
       r,
       Offset(w * 0.38, h * 0.8),
       Offset(w * 0.9, h * 0.18),
-      0.8,
-      0.8,
+      1.5 * roughness,
+      1.2 * roughness,
     );
     canvas.drawPath(
       p,
@@ -1268,5 +1691,5 @@ class SketchTickPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(SketchTickPainter old) =>
-      old.color != color || old.seed != seed;
+      old.color != color || old.seed != seed || old.roughness != roughness;
 }

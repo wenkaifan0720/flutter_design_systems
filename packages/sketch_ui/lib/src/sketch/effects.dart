@@ -1,8 +1,9 @@
 /// Sketch's effects: the decorative layers an app may turn down, never the
 /// look itself. [SketchEffects.full] (the default) is the look as drawn;
 /// [SketchEffects.quiet] keeps the hand with the loud layers off;
-/// [SketchEffects.plain] is the identity core alone. Whatever the effects,
-/// a part keeps a fine steady line on a regular shape, paper and ink
+/// [SketchEffects.plain] keeps the type and the palette with the wobble
+/// gone: straight lines, true circles and Lucide's exact icons. Whatever the
+/// effects, a part keeps its line on a regular shape, paper and ink
 /// surfaces, its handwritten labels apart from the reading text, and every
 /// law: words at 4.5:1, marks at 3:1, the 40 dp touch floor, symmetric
 /// shapes, nothing behind words, focus inside the look's material, and
@@ -13,6 +14,8 @@ import 'package:flutter/foundation.dart';
 
 /// How a second pass of the line marks emphasis (a chosen part, an error,
 /// a field's focus after a key).
+///
+/// {@category Theme}
 enum SketchSecondPass {
   /// A second line a hair outside the first, as a hand goes round twice:
   /// the look's.
@@ -28,6 +31,8 @@ enum SketchSecondPass {
 
 /// How hatching fills a patch (a status tag's band, an on switch's track,
 /// the keyboard's focus inside a small control).
+///
+/// {@category Theme}
 enum SketchHatch {
   /// Pencil strokes 3.6 apart: the look's.
   dense,
@@ -48,6 +53,8 @@ enum SketchHatch {
 /// ```dart
 /// SketchThemeData.light().copyWith(effects: SketchEffects.quiet)
 /// ```
+///
+/// {@category Theme}
 @immutable
 class SketchEffects with Diagnosticable {
   /// Each layer given; the look's (= [full]) by default.
@@ -77,11 +84,11 @@ class SketchEffects with Diagnosticable {
     tilt: false,
   );
 
-  /// The identity core alone: a steady line at [leastWobble], square
-  /// corners met exactly, one line (heavier for emphasis), flat tints, and
-  /// still motion.
+  /// The type and the palette without the wobble: straight lines, true
+  /// circles and Lucide's exact icons, square corners met exactly, one line
+  /// (heavier for emphasis), flat tints, and still motion.
   static const SketchEffects plain = SketchEffects(
-    wobble: leastWobble,
+    wobble: 0,
     overshoot: 0,
     secondPass: SketchSecondPass.off,
     hatch: SketchHatch.flat,
@@ -97,15 +104,17 @@ class SketchEffects with Diagnosticable {
     'plain': plain,
   };
 
-  /// The least a line wobbles, as a share of the look's: under it a line
-  /// would be a ruler's, and the look gone. A [wobble] below it draws at it.
-  static const double leastWobble = 0.3;
+  /// The least [wobble]: 0, a ruler's line. In 0.2 the knob stopped at 0.3.
+  @Deprecated('The wobble knob runs 0 to 1; use 0. Goes in 0.4.0.')
+  static const double leastWobble = 0;
 
-  /// How much the line wobbles, [leastWobble] to 1 (the look's).
+  /// How much the line wobbles, 0 (a ruler's line, a true circle) to 1 (the
+  /// look's): every line, circle and icon the pencil draws.
   final double wobble;
 
-  /// How far the line runs past a square corner (and a loop past its
-  /// start), 0 (meeting exactly) to 1 (the look's).
+  /// How far the line runs past a square corner (and a framed loop past its
+  /// start), 0 (meeting exactly) to 1 (the look's). A round part's circle
+  /// keeps its own short run past its start.
   final double overshoot;
 
   /// How a second pass marks emphasis.
@@ -126,8 +135,8 @@ class SketchEffects with Diagnosticable {
   /// settles.
   final bool tilt;
 
-  /// [wobble] held to [leastWobble] and 1: what the pencil draws with.
-  double get line => wobble.clamp(leastWobble, 1.0);
+  /// [wobble] held to 0 and 1: what the pencil draws with.
+  double get line => wobble.clamp(0.0, 1.0);
 
   /// [overshoot] held to 0 and 1.
   double get past => overshoot.clamp(0.0, 1.0);

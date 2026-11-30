@@ -3,7 +3,6 @@
 library;
 
 import 'package:sketch_ui/sketch_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'book.dart';
 import 'data.dart';
@@ -68,10 +67,10 @@ class ShelfBooks extends StatelessWidget {
                 children: [
                   for (final b in shown)
                     SketchListTile(
-                      leading: Icon(switch (b.format) {
-                        'Ebook' => LucideIcons.tablet,
-                        'Audio' => LucideIcons.headphones,
-                        _ => LucideIcons.bookOpen,
+                      leading: SketchIcon(switch (b.format) {
+                        'Ebook' => SketchIcons.tablet,
+                        'Audio' => SketchIcons.headphones,
+                        _ => SketchIcons.bookOpen,
                       }),
                       title: Text(b.title),
                       subtitle: under
@@ -119,13 +118,13 @@ class ShelfBooks extends StatelessWidget {
       maxWidth: split ? 1200 : SketchScreen.pageWidth,
       actions: [
         SketchIconButton(
-          icon: const Icon(LucideIcons.arrowUpDown),
+          icon: const SketchIcon(SketchIcons.arrowUpDown),
           semanticLabel: l10n.sortBooks,
           onPressed: () => frame.askSort(context),
         ),
         if (!frame.wide)
           SketchIconButton(
-            icon: const Icon(LucideIcons.plus),
+            icon: const SketchIcon(SketchIcons.plus),
             semanticLabel: l10n.addBook,
             onPressed: frame.add,
           ),

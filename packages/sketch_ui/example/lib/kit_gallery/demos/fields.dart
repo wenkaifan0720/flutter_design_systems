@@ -1,5 +1,4 @@
 import 'package:sketch_ui/sketch_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../kit.dart';
 
@@ -40,7 +39,7 @@ class _Fields extends StatelessWidget {
       SketchTextField(
         semanticLabel: 'Search books',
         hintText: 'Search books',
-        leading: const Icon(LucideIcons.search),
+        leading: const SketchIcon(SketchIcons.search),
         onChanged: (_) {},
       ),
       SketchTextField(

@@ -2,8 +2,8 @@
 /// and where it stands.
 library;
 
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/services.dart'
+    show FilteringTextInputFormatter, TextCapitalization, TextInputType;
 import 'package:sketch_ui/sketch_ui.dart';
 
 import 'data.dart';

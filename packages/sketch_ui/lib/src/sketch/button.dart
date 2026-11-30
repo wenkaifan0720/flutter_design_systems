@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'icons.dart';
 import 'pencil.dart';
 import 'theme.dart';
 
@@ -25,6 +26,8 @@ enum _Kind { plain, primary, text }
 /// ```dart
 /// SketchButton.primary(onPressed: save, child: const Text('Save'))
 /// ```
+///
+/// {@category Forms}
 class SketchButton extends StatelessWidget {
   /// A key drawn on the paper: any action that is not the main one.
   const SketchButton({
@@ -202,7 +205,8 @@ class SketchButton extends StatelessWidget {
     final seed = sketchSeed(
       child is Text ? (child as Text).data : semanticLabel,
     );
-    final glyph = icon ?? (danger ? const Icon(LucideIcons.trash2) : null);
+    final glyph =
+        icon ?? (danger ? const SketchIcon(LucideIcons.trash2) : null);
     // The scribble runs under the glyph and the words, clear of the box's
     // foot: on the ink's fill in the words' colour, on a key that removes
     // in the danger ink.
@@ -303,8 +307,10 @@ class SketchButton extends StatelessWidget {
 /// is drawn round in the ink, held down.
 ///
 /// ```dart
-/// SketchIconButton(icon: const Icon(LucideIcons.share2), semanticLabel: 'Share', onPressed: share)
+/// SketchIconButton(icon: const SketchIcon(SketchIcons.share2), semanticLabel: 'Share', onPressed: share)
 /// ```
+///
+/// {@category Forms}
 class SketchIconButton extends StatelessWidget {
   /// A glyph key.
   const SketchIconButton({

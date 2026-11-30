@@ -11,17 +11,20 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'actions.dart' show SketchLink;
 import 'button.dart';
-import 'internal/field_box.dart';
-import 'internal/menu.dart';
-import 'internal/spring.dart';
-import 'internal/state_wash.dart';
+import 'icons.dart';
+import 'parts/field_box.dart';
+import 'parts/menu.dart';
+import 'parts/spring.dart';
+import 'parts/state_wash.dart';
 import 'pencil.dart';
-import 'popovers.dart' show SketchMenuItem, sketchMenuEntryRow;
+import 'popovers.dart' show SketchMenuItem;
 import 'theme.dart';
 
 const double _key = 40;
 
 /// One place in a [SketchBreadcrumb].
+///
+/// {@category Shell and navigation}
 @immutable
 class SketchCrumb {
   /// A place named [label]; [onPressed] goes back to it.
@@ -44,6 +47,8 @@ class SketchCrumb {
 /// ```dart
 /// SketchBreadcrumb(crumbs: [SketchCrumb(label: 'Library', onPressed: goLibrary), SketchCrumb(label: 'Middlemarch')])
 /// ```
+///
+/// {@category Shell and navigation}
 class SketchBreadcrumb extends StatelessWidget {
   /// A trail of [crumbs], the current place last.
   const SketchBreadcrumb({super.key, required this.crumbs});
@@ -67,7 +72,11 @@ class SketchBreadcrumb extends StatelessWidget {
               ExcludeSemantics(
                 child: CustomPaint(
                   size: const Size(8, 16),
-                  painter: _SlashPainter(color: c.inkFaint, seed: i),
+                  painter: _SlashPainter(
+                    color: c.inkFaint,
+                    seed: i,
+                    roughness: theme.effects.line,
+                  ),
                 ),
               ),
             if (i < crumbs.length - 1 && crumb.onPressed != null)
@@ -94,10 +103,15 @@ class SketchBreadcrumb extends StatelessWidget {
 }
 
 class _SlashPainter extends CustomPainter {
-  const _SlashPainter({required this.color, required this.seed});
+  const _SlashPainter({
+    required this.color,
+    required this.seed,
+    required this.roughness,
+  });
 
   final Color color;
   final int seed;
+  final double roughness;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -107,7 +121,7 @@ class _SlashPainter extends CustomPainter {
       SketchRandom(seed + 0x2f),
       Offset(size.width - 1, 1),
       Offset(1, size.height - 1),
-      0.6,
+      0.8 * roughness,
       0,
     );
     canvas.drawPath(
@@ -122,7 +136,7 @@ class _SlashPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SlashPainter old) =>
-      old.color != color || old.seed != seed;
+      old.color != color || old.seed != seed || old.roughness != roughness;
 }
 
 /// The pages a key row shows round [page]: the first, the last, the
@@ -156,6 +170,8 @@ List<int?> _pagesShown(int page, int count, {required int siblings}) {
 /// ```dart
 /// SketchPagination(page: page, pageCount: 12, onPageChanged: setPage)
 /// ```
+///
+/// {@category Shell and navigation}
 class SketchPagination extends StatelessWidget {
   /// Pages 1 to [pageCount], [page] current.
   const SketchPagination({
@@ -187,7 +203,7 @@ class SketchPagination extends StatelessWidget {
       return SketchIconButton(
         onPressed: can ? () => onPageChanged!(to) : null,
         semanticLabel: next ? words.nextPageTooltip : words.previousPageTooltip,
-        icon: Icon(
+        icon: SketchIcon(
           next == rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
         ),
       );
@@ -339,6 +355,8 @@ class _PageKey extends StatelessWidget {
 /// ```dart
 /// SketchStepProgress(steps: const ['Book', 'Pace', 'Reminders'], currentStep: 1)
 /// ```
+///
+/// {@category Shell and navigation}
 class SketchStepProgress extends StatelessWidget {
   /// [steps] by name, [currentStep] (from 0) the one the reader is on.
   const SketchStepProgress({
@@ -359,87 +377,145 @@ class SketchStepProgress extends StatelessWidget {
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
     const dot = 28.0;
+    // A step's figure grows with the text up to 1.3 times (as a calendar's
+    // day does), so it stays inside its circle.
+    final figures = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final (i, name) in steps.indexed)
-            Expanded(
-              child: Semantics(
-                label: '$name, ${words.positionLabel(i + 1, steps.length)}',
-                selected: i == currentStep,
-                excludeSemantics: true,
-                child: Column(
-                  children: [
-                    SizedBox(
-                      height: dot,
-                      child: CustomPaint(
-                        painter: _StepLinePainter(
-                          before: i > 0,
-                          after: i < steps.length - 1,
-                          doneBefore: i <= currentStep,
-                          doneAfter: i < currentStep,
-                          ink: c.accent,
-                          pencil: c.hairline,
-                          gap: dot / 2 + 4,
-                          seed: i,
-                          rtl: Directionality.of(context) == TextDirection.rtl,
-                        ),
-                        child: Center(
-                          child: SizedBox.square(
-                            dimension: dot,
-                            child: SketchFrame(
-                              seed: sketchSeed('step$i'),
-                              ink: SketchInk(
-                                round: true,
-                                fill: i == currentStep ? c.accent : c.surface,
-                                edge: i <= currentStep ? c.accent : c.pencil,
-                                stroke: theme.stroke,
-                              ),
-                              child: Center(
-                                child: i < currentStep
-                                    ? CustomPaint(
-                                        size: const Size(13, 11),
-                                        painter: SketchTickPainter(c.accent),
-                                      )
-                                    : Text(
-                                        words.formatDecimal(i + 1),
-                                        style: theme.textTheme.labelSmall
-                                            .copyWith(
-                                              color: i == currentStep
-                                                  ? c.onAccent
-                                                  : c.inkMuted,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final names = _namesScaler(context, box.maxWidth, theme);
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final (i, name) in steps.indexed)
+                Expanded(
+                  child: Semantics(
+                    label: '$name, ${words.positionLabel(i + 1, steps.length)}',
+                    selected: i == currentStep,
+                    excludeSemantics: true,
+                    child: Column(
+                      children: [
+                        SizedBox(
+                          height: dot,
+                          child: CustomPaint(
+                            painter: _StepLinePainter(
+                              before: i > 0,
+                              after: i < steps.length - 1,
+                              doneBefore: i <= currentStep,
+                              doneAfter: i < currentStep,
+                              ink: c.accent,
+                              pencil: c.hairline,
+                              gap: dot / 2 + 4,
+                              seed: i,
+                              rtl:
+                                  Directionality.of(context) ==
+                                  TextDirection.rtl,
+                              roughness: theme.effects.line,
+                            ),
+                            child: Center(
+                              child: SizedBox.square(
+                                dimension: dot,
+                                child: SketchFrame(
+                                  seed: sketchSeed('step$i'),
+                                  ink: SketchInk(
+                                    round: true,
+                                    fill: i == currentStep
+                                        ? c.accent
+                                        : c.surface,
+                                    edge: i <= currentStep
+                                        ? c.accent
+                                        : c.pencil,
+                                    stroke: theme.stroke,
+                                  ),
+                                  child: Center(
+                                    child: i < currentStep
+                                        ? CustomPaint(
+                                            size: const Size(13, 11),
+                                            painter: SketchTickPainter(
+                                              c.accent,
+                                              roughness: theme.effects.line,
                                             ),
-                                      ),
+                                          )
+                                        : Text(
+                                            words.formatDecimal(i + 1),
+                                            maxLines: 1,
+                                            softWrap: false,
+                                            textScaler: figures,
+                                            style: theme.textTheme.labelSmall
+                                                .copyWith(
+                                                  color: i == currentStep
+                                                      ? c.onAccent
+                                                      : c.inkMuted,
+                                                ),
+                                          ),
+                                  ),
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: SketchSpacing.small),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: SketchSpacing.tight,
-                      ),
-                      child: Text(
-                        name,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodySmall.copyWith(
-                          color: i == currentStep ? c.ink : c.inkMuted,
-                          fontWeight: i == currentStep ? FontWeight.w600 : null,
+                        const SizedBox(height: SketchSpacing.small),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: SketchSpacing.tight,
+                          ),
+                          child: Text(
+                            name,
+                            textAlign: TextAlign.center,
+                            textScaler: names,
+                            style: theme.textTheme.bodySmall.copyWith(
+                              color: i == currentStep ? c.ink : c.inkMuted,
+                              fontWeight: i == currentStep
+                                  ? FontWeight.w600
+                                  : null,
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-        ],
+            ],
+          );
+        },
       ),
     );
+  }
+
+  // The names' scaler: the text's, unless one of their words can't fit its
+  // step at it; then all names are set smaller, the same size, until the
+  // widest word fits (never below 100%), so a name breaks between words.
+  TextScaler _namesScaler(
+    BuildContext context,
+    double width,
+    SketchThemeData theme,
+  ) {
+    final scaler = MediaQuery.textScalerOf(context);
+    if (!width.isFinite || steps.isEmpty) return scaler;
+    final room = width / steps.length - 2 * SketchSpacing.tight;
+    final direction = Directionality.of(context);
+    var widest = 0.0;
+    for (final (i, name) in steps.indexed) {
+      final style = theme.textTheme.bodySmall.copyWith(
+        fontWeight: i == currentStep ? FontWeight.w600 : null,
+      );
+      for (final word in name.split(RegExp(r'\s+'))) {
+        final painter = TextPainter(
+          text: TextSpan(text: word, style: style),
+          textDirection: direction,
+          textScaler: scaler,
+          maxLines: 1,
+        )..layout();
+        widest = math.max(widest, painter.width);
+        painter.dispose();
+      }
+    }
+    if (widest <= room) return scaler;
+    final size = theme.textTheme.bodySmall.fontSize ?? 14;
+    final now = scaler.scale(size) / size;
+    return TextScaler.linear(math.max(math.min(1.0, now), now * room / widest));
   }
 
   @override
@@ -464,6 +540,7 @@ class _StepLinePainter extends CustomPainter {
     required this.gap,
     required this.seed,
     required this.rtl,
+    required this.roughness,
   });
 
   final bool before;
@@ -475,6 +552,7 @@ class _StepLinePainter extends CustomPainter {
   final double gap;
   final int seed;
   final bool rtl;
+  final double roughness;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -491,7 +569,7 @@ class _StepLinePainter extends CustomPainter {
         SketchRandom(s),
         Offset(a, y),
         Offset(b, y),
-        0.7,
+        1.4 * roughness,
         0,
       );
       canvas.drawPath(
@@ -518,7 +596,8 @@ class _StepLinePainter extends CustomPainter {
       old.doneAfter != doneAfter ||
       old.ink != ink ||
       old.pencil != pencil ||
-      old.rtl != rtl;
+      old.rtl != rtl ||
+      old.roughness != roughness;
 }
 
 /// Page dots: one pencil dot a page, the current one inked and larger.
@@ -528,6 +607,8 @@ class _StepLinePainter extends CustomPainter {
 /// ```dart
 /// SketchPageDots(pageCount: 4, page: page, onPageChanged: setPage)
 /// ```
+///
+/// {@category Shell and navigation}
 class SketchPageDots extends StatelessWidget {
   /// [pageCount] dots, [page] current.
   const SketchPageDots({
@@ -610,6 +691,8 @@ class SketchPageDots extends StatelessWidget {
 }
 
 /// One menu of a [SketchMenuBar].
+///
+/// {@category Shell and navigation}
 @immutable
 class SketchMenuBarMenu {
   /// A menu named [label] holding [items].
@@ -632,6 +715,8 @@ class SketchMenuBarMenu {
 /// ```dart
 /// SketchMenuBar(menus: [SketchMenuBarMenu(label: 'Book', items: [SketchMenuItem(label: 'New book', onPressed: addBook)])])
 /// ```
+///
+/// {@category Shell and navigation}
 class SketchMenuBar extends StatelessWidget {
   /// A bar of [menus].
   const SketchMenuBar({super.key, required this.menus, this.semanticLabel});
@@ -758,6 +843,8 @@ class SketchMenuBar extends StatelessWidget {
 }
 
 /// One command of a [SketchCommandPalette].
+///
+/// {@category Shell and navigation}
 @immutable
 class SketchCommand {
   /// A command named [label] that does [onPressed].
@@ -800,6 +887,8 @@ class SketchCommand {
 /// ```dart
 /// SketchCommandPalette(commands: [SketchCommand(label: 'New book', onPressed: addBook)])
 /// ```
+///
+/// {@category Shell and navigation}
 class SketchCommandPalette extends StatelessWidget {
   /// A palette of [commands].
   const SketchCommandPalette({
@@ -859,7 +948,7 @@ class SketchCommandPalette extends StatelessWidget {
             padding: const EdgeInsetsDirectional.only(start: 12, end: 14),
             child: Row(
               children: [
-                Icon(LucideIcons.search, size: 18, color: c.inkMuted),
+                SketchIcon(LucideIcons.search, size: 18, color: c.inkMuted),
                 const SizedBox(width: SketchSpacing.small),
                 Expanded(
                   child: SketchEditable(
@@ -885,7 +974,7 @@ class SketchCommandPalette extends StatelessWidget {
           builder: (context, shown) => SketchMenuRow(
             label: given.label,
             enabled: command.enabled,
-            leading: given.icon == null ? null : Icon(given.icon),
+            leading: given.icon == null ? null : SketchIcon(given.icon),
             trailing: given.shortcut == null ? null : Text(given.shortcut!),
             focused: shown,
             lit: highlighted || states.contains(WidgetState.pressed),
@@ -1009,6 +1098,8 @@ Widget _palettePanel(Widget child) => ConstrainedBox(
 /// ```dart
 /// showSketchCommandPalette(context, commands: [SketchCommand(label: 'New book', onPressed: addBook)])
 /// ```
+///
+/// {@category Shell and navigation}
 Future<void> showSketchCommandPalette(
   BuildContext context, {
   required List<SketchCommand> commands,

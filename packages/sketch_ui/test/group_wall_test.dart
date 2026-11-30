@@ -130,10 +130,7 @@ void main() {
               tester,
               _group(GlobalKey(), swipe: swipe),
               direction: direction,
-              theme: SketchThemeData.preset(
-                'blue',
-                Brightness.light,
-              ).copyWith(effects: effects),
+              theme: SketchThemeData.light().copyWith(effects: effects),
             );
             // The wall clips what the rows draw, not where a finger reaches
             // them: a tap half a pixel inside a row's side, anywhere down it,

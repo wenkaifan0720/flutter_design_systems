@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/spring.dart';
+import 'parts/spring.dart';
 import 'pencil.dart';
 import 'effects.dart';
 import 'theme.dart';
@@ -15,6 +15,8 @@ import 'theme.dart';
 /// What a [SketchTag] says about its thing. Each tone has its own pip, so
 /// it never rests on colour alone: success a filled dot, info a ring,
 /// warning a filled square, danger a hollow square, neutral a dash.
+///
+/// {@category Feedback}
 enum SketchTone {
   /// A plain fact.
   neutral,
@@ -38,6 +40,8 @@ enum SketchTone {
 /// ```dart
 /// const SketchTag(label: 'Reading', tone: SketchTone.info)
 /// ```
+///
+/// {@category Feedback}
 class SketchTag extends StatelessWidget {
   /// A tag.
   const SketchTag({
@@ -75,7 +79,8 @@ class SketchTag extends StatelessWidget {
         (neutral ? c.surface : SketchColors.mix(hue, 0.13, c.surface));
     // Its words in its tone where they read (4.5:1), else in the ink.
     final words =
-        layered.foreground ?? (sketchContrast(hue, fill) >= 4.5 ? hue : c.ink);
+        layered.foreground ??
+        (RawPalette.contrastRatio(hue, fill) >= 4.5 ? hue : c.ink);
     const band = 8.0;
     return Semantics(
       container: true,
@@ -105,6 +110,8 @@ class SketchTag extends StatelessWidget {
                     painter: _PipPainter(
                       tone: tone,
                       color: neutral ? c.inkMuted : hue,
+                      seed: sketchSeed('pip$label'),
+                      roughness: theme.effects.line,
                     ),
                   ),
                   const SizedBox(width: 5),
@@ -135,10 +142,17 @@ class SketchTag extends StatelessWidget {
 }
 
 class _PipPainter extends CustomPainter {
-  const _PipPainter({required this.tone, required this.color});
+  const _PipPainter({
+    required this.tone,
+    required this.color,
+    required this.seed,
+    required this.roughness,
+  });
 
   final SketchTone tone;
   final Color color;
+  final int seed;
+  final double roughness;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -148,26 +162,54 @@ class _PipPainter extends CustomPainter {
       ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.4;
+    // Small marks: a wobble a tenth of their side.
+    final wobble = 0.1 * r.shortestSide * roughness;
     switch (tone) {
       case SketchTone.success:
-        canvas.drawOval(r.deflate(0.5), solid);
+        canvas.drawPath(
+          SketchPencil.disc(seed, r.deflate(0.5), wobble: wobble),
+          solid,
+        );
       case SketchTone.info:
-        canvas.drawOval(r.deflate(1.2), line);
-      case SketchTone.warning:
-        canvas.drawRect(r.deflate(0.8), solid);
-      case SketchTone.danger:
-        canvas.drawRect(r.deflate(1.2), line);
-      case SketchTone.neutral:
-        canvas.drawLine(
-          Offset(0.5, r.center.dy),
-          Offset(r.width - 0.5, r.center.dy),
+        canvas.drawPath(
+          SketchPencil.circle(seed, r.deflate(1.2), wobble: wobble),
           line..strokeCap = StrokeCap.round,
         );
+      case SketchTone.warning:
+        final box = Path();
+        SketchPencil.box(
+          seed,
+          r.deflate(0.8),
+          wobble: wobble,
+          overshoot: 0,
+          fill: box,
+        );
+        canvas.drawPath(box, solid);
+      case SketchTone.danger:
+        canvas.drawPath(
+          SketchPencil.box(seed, r.deflate(1.2), wobble: wobble, overshoot: 0),
+          line..strokeCap = StrokeCap.round,
+        );
+      case SketchTone.neutral:
+        final dash = Path();
+        SketchPencil.stroke(
+          dash,
+          SketchRandom(seed),
+          Offset(0.5, r.center.dy),
+          Offset(r.width - 0.5, r.center.dy),
+          wobble,
+          0,
+        );
+        canvas.drawPath(dash, line..strokeCap = StrokeCap.round);
     }
   }
 
   @override
-  bool shouldRepaint(_PipPainter old) => old.tone != tone || old.color != color;
+  bool shouldRepaint(_PipPainter old) =>
+      old.tone != tone ||
+      old.color != color ||
+      old.seed != seed ||
+      old.roughness != roughness;
 }
 
 /// A progress bar: a thin box drawn on paper pressed in, hatched in the ink
@@ -177,6 +219,8 @@ class _PipPainter extends CustomPainter {
 /// ```dart
 /// SketchProgressBar(value: 0.62, semanticLabel: 'Pages read')
 /// ```
+///
+/// {@category Feedback}
 class SketchProgressBar extends StatelessWidget {
   /// A progress bar at [value].
   const SketchProgressBar({
@@ -254,15 +298,39 @@ class _BarPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    canvas.drawRect(rect, Paint()..color = paper);
+    final wobble = SketchMetrics.wobbleShare * size.shortestSide * effects.line;
+    // The paper and the mark stay inside the frame's line, which leans into
+    // the box: none of either shows past it.
+    final inside = Path();
+    final frame = SketchPencil.box(
+      seed,
+      rect,
+      wobble: wobble,
+      overshoot: SketchMetrics.overshootFor(size, effects.past),
+      fill: inside,
+    );
+    canvas
+      ..save()
+      ..clipPath(inside)
+      ..drawRect(rect, Paint()..color = paper);
     if (t > 0) {
       final w = size.width * t;
-      canvas.save();
-      canvas.clipRect(
+      // The value's end is a hand line too: the mark is clipped to a box
+      // drawn by the pencil (whose other sides stand under the frame).
+      final edge = Path();
+      SketchPencil.box(
+        seed ^ 0x7661,
         rtl
-            ? Rect.fromLTWH(size.width - w, 0, w, size.height)
-            : Rect.fromLTWH(0, 0, w, size.height),
+            ? Rect.fromLTWH(size.width - w, -2, w + 2, size.height + 4)
+            : Rect.fromLTWH(-2, -2, w + 2, size.height + 4),
+        wobble: SketchMetrics.wobbleShare * size.shortestSide * effects.line,
+        overshoot: 0,
+        fill: edge,
       );
+      canvas
+        ..save()
+        ..clipRect(rect)
+        ..clipPath(edge);
       // Flat (SketchEffects.hatch): the ink itself, as the value's mark.
       if (effects.hatch == SketchHatch.flat) {
         canvas.drawRect(rect, Paint()..color = ink);
@@ -283,19 +351,16 @@ class _BarPainter extends CustomPainter {
       }
       canvas.restore();
     }
-    canvas.drawPath(
-      SketchPencil.box(
-        seed,
-        rect,
-        wobble: SketchMetrics.wobbleShare * size.shortestSide * effects.line,
-        overshoot: SketchMetrics.overshootFor(size, effects.past),
-      ),
-      Paint()
-        ..color = line
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.1
-        ..strokeCap = StrokeCap.round,
-    );
+    canvas
+      ..restore()
+      ..drawPath(
+        frame,
+        Paint()
+          ..color = line
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.1
+          ..strokeCap = StrokeCap.round,
+      );
   }
 
   @override

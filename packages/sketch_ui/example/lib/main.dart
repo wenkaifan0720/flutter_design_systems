@@ -1,15 +1,12 @@
 // Shelf: a reading list in Sketch, one file to copy as the start of an app.
-// SketchHost stands above the navigator (by day, by night or as the device
-// is, in one of the six inks), and SketchScaffold.branches holds three
-// places. Books is a group of rows, each swiping to remove; a row pushes the
-// book's page with MaterialPageRoute (the theme's sketchPageTransitions
-// draws Sketch's page change). Removing a book asks first in a dialog and
-// offers an undo. Add is a form in a RawForm that says what is missing.
-// Settings choose day or night and the ink, each ink a radio with its
-// swatches. Run the gallery of every part with
-// `flutter run -t lib/gallery.dart`.
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
+// SketchApp is the app (by day, by night or as the device is, in Sketch's
+// own blue ink or a teal of the app's own), and SketchScaffold.branches
+// holds three places. Books is a group of rows, each swiping to remove; a
+// row pushes the book's page with SketchPageRoute (Sketch's page change).
+// Removing a book asks first in a dialog and offers an undo. Add is a form
+// in a RawForm that says what is missing. Settings choose day or night and
+// the ink, each ink a radio with its swatches. Run the gallery of every part
+// with `flutter run -t lib/gallery.dart`.
 import 'package:sketch_ui/sketch_ui.dart';
 
 Future<void> main() async {
@@ -68,6 +65,46 @@ class Book {
   final bool favourite;
 }
 
+/// An ink a reader can choose: its name and swatches for the choice, and
+/// its theme by day and by night.
+@immutable
+class ShelfInk {
+  /// The ink [label] (stored as [id]) on [day]'s and [night]'s colours.
+  ShelfInk(String id, String label, SketchColors day, SketchColors night)
+    : palette = RawNamedPalette(
+        id: id,
+        label: label,
+        swatches: [day.accent, day.pencil, day.paper],
+        darkSwatches: [night.accent, night.pencil, night.paper],
+      ),
+      day = SketchThemeData(colors: day),
+      night = SketchThemeData(colors: night);
+
+  /// Its name and swatches, for the choice.
+  final RawNamedPalette palette;
+
+  /// Its theme by day.
+  final SketchThemeData day;
+
+  /// Its theme by night.
+  final SketchThemeData night;
+}
+
+/// Shelf's inks: Sketch's own blue, and a teal of the app's own, built on
+/// Sketch's paper and pencil with `copyWith`.
+final shelfInks = [
+  ShelfInk('blue', 'Blue', SketchColors.light, SketchColors.dark),
+  ShelfInk(
+    'teal',
+    'Teal',
+    SketchColors.light.copyWith(accent: const Color(0xFF0F766E)),
+    SketchColors.dark.copyWith(
+      accent: const Color(0xFF6FD1C4),
+      onAccent: const Color(0xFF07211E),
+    ),
+  ),
+];
+
 /// The app: day or night, the ink and the shelf, above three places.
 class ShelfApp extends StatefulWidget {
   /// Creates the app.
@@ -80,7 +117,7 @@ class ShelfApp extends StatefulWidget {
 class _ShelfAppState extends State<ShelfApp> {
   // Null: as the device is.
   Brightness? brightness;
-  RawNamedPalette palette = SketchThemeData.palettes.first;
+  ShelfInk ink = shelfInks.first;
   int place = 0;
   final books = <Book>[
     Book(
@@ -133,26 +170,18 @@ class _ShelfAppState extends State<ShelfApp> {
   }
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => SketchApp(
     title: 'Shelf',
     debugShowCheckedModeBanner: false,
-    theme: ThemeData(
-      pageTransitionsTheme: const PageTransitionsTheme(
-        builders: sketchPageTransitions,
-      ),
-    ),
-    localizationsDelegates: const [
-      ...GlobalMaterialLocalizations.delegates,
-      RawWidgetsLocalizations.delegate,
-    ],
+    theme: ink.day,
+    darkTheme: ink.night,
+    brightness: brightness,
     supportedLocales: const [Locale('en'), Locale('ar')],
-    builder: (context, child) =>
-        SketchHost(palette: palette, brightness: brightness, child: child!),
     home: SketchScaffold.branches(
       destinations: const [
-        SketchDestination(icon: LucideIcons.bookOpen, label: 'Books'),
-        SketchDestination(icon: LucideIcons.plus, label: 'Add'),
-        SketchDestination(icon: LucideIcons.settings, label: 'Settings'),
+        SketchDestination(icon: SketchIcons.bookOpen, label: 'Books'),
+        SketchDestination(icon: SketchIcons.plus, label: 'Add'),
+        SketchDestination(icon: SketchIcons.settings, label: 'Settings'),
       ],
       selectedIndex: place,
       onDestinationSelected: (i) => setState(() => place = i),
@@ -166,9 +195,9 @@ class _ShelfAppState extends State<ShelfApp> {
         ),
         (context) => _Settings(
           brightness: brightness,
-          palette: palette,
+          ink: ink,
           onBrightness: (b) => setState(() => brightness = b),
-          onPalette: (p) => setState(() => palette = p),
+          onInk: (i) => setState(() => ink = i),
         ),
       ],
     ),
@@ -198,7 +227,7 @@ class _Books extends StatelessWidget {
                   endActions: [
                     SketchSwipeAction(
                       label: 'Remove',
-                      icon: LucideIcons.trash2,
+                      icon: SketchIcons.trash2,
                       isDestructiveAction: true,
                       onPressed: () => onRemove(context, book),
                     ),
@@ -211,7 +240,7 @@ class _Books extends StatelessWidget {
                       tone: book.status.tone,
                     ),
                     onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
+                      SketchPageRoute<void>(
                         builder: (context) =>
                             _BookPage(book: book, onRemove: onRemove),
                       ),
@@ -351,9 +380,9 @@ class _AddBookState extends State<_AddBook> {
               value: started,
               firstDate: DateTime(2000),
               lastDate: DateTime(2100),
-              onChanged: (day) => setState(() => started = day),
               // A Clear key under the calendar takes the day back.
-              onCleared: () => setState(() => started = null),
+              clearable: true,
+              onChanged: (day) => setState(() => started = day),
             ),
             gap,
             SketchCheckbox(
@@ -371,15 +400,15 @@ class _AddBookState extends State<_AddBook> {
 class _Settings extends StatelessWidget {
   const _Settings({
     required this.brightness,
-    required this.palette,
+    required this.ink,
     required this.onBrightness,
-    required this.onPalette,
+    required this.onInk,
   });
 
   final Brightness? brightness;
-  final RawNamedPalette palette;
+  final ShelfInk ink;
   final ValueChanged<Brightness?> onBrightness;
-  final ValueChanged<RawNamedPalette> onPalette;
+  final ValueChanged<ShelfInk> onInk;
 
   @override
   Widget build(BuildContext context) => SketchScreen(
@@ -397,12 +426,12 @@ class _Settings extends StatelessWidget {
               SketchSegment(
                 value: Brightness.light,
                 label: 'Day',
-                icon: LucideIcons.sun,
+                icon: SketchIcons.sun,
               ),
               SketchSegment(
                 value: Brightness.dark,
                 label: 'Night',
-                icon: LucideIcons.moon,
+                icon: SketchIcons.moon,
               ),
             ],
             selected: {brightness},
@@ -410,56 +439,20 @@ class _Settings extends StatelessWidget {
           ),
         ),
         const SizedBox(height: SketchSpacing.large),
-        // The six inks, one choice of six to a screen reader, each by its
-        // name and its swatches.
+        // The inks, one choice to a screen reader, each by its name and
+        // its SketchPaletteSwatch.
         SketchField(
           labelText: 'Ink',
-          child: SketchRadioGroup<RawNamedPalette>(
+          child: SketchRadioGroup<ShelfInk>(
             semanticLabel: 'Ink',
-            options: SketchThemeData.palettes,
-            groupValue: palette,
-            labelOf: (p) => p.label,
-            secondaryOf: (p) => _Swatches(palette: p),
-            onChanged: onPalette,
+            options: shelfInks,
+            groupValue: ink,
+            labelOf: (i) => i.palette.label,
+            secondaryOf: (i) => SketchPaletteSwatch(palette: i.palette),
+            onChanged: onInk,
           ),
         ),
       ],
     ),
   );
-}
-
-// A palette's first three swatches, by day or by night, each a circle drawn
-// in pencil.
-class _Swatches extends StatelessWidget {
-  const _Swatches({required this.palette});
-
-  final RawNamedPalette palette;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.sketchTheme.colors;
-    final swatches = c.brightness == Brightness.dark
-        ? palette.darkSwatches
-        : palette.swatches;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (final colour in swatches.take(3))
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: SketchSpacing.tight),
-            child: SizedBox.square(
-              dimension: 16,
-              child: SketchFrame(
-                ink: SketchInk(
-                  round: true,
-                  fill: colour,
-                  edge: c.pencil,
-                  stroke: 1.2,
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
 }

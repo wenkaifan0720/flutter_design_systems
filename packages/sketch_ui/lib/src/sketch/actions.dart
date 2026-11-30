@@ -2,16 +2,22 @@
 /// group), the split key, the link and a key's cap.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import 'internal/menu.dart';
+import 'icons.dart';
+import 'parts/hand_clip.dart';
+import 'parts/menu.dart';
 import 'pencil.dart';
 import 'theme.dart';
 
 /// One key of a [SketchButtonGroup].
+///
+/// {@category Forms}
 @immutable
 class SketchButtonGroupItem {
   /// A key reading [label] that does [onPressed]; null turns it off.
@@ -40,6 +46,8 @@ class SketchButtonGroupItem {
 /// ```dart
 /// SketchButtonGroup(items: [SketchButtonGroupItem(label: 'Copy', onPressed: copy), SketchButtonGroupItem(label: 'Share', onPressed: share)])
 /// ```
+///
+/// {@category Forms}
 class SketchButtonGroup extends StatelessWidget {
   /// A box of [items].
   const SketchButtonGroup({
@@ -84,8 +92,9 @@ class SketchButtonGroup extends StatelessWidget {
         ),
         child: Padding(
           padding: EdgeInsets.all(theme.stroke / 2 + 1),
-          child: ClipRRect(
-            borderRadius: outer,
+          child: SketchHandClip(
+            seed: sketchSeed(items.map((i) => i.label).join()) ^ 0x636c,
+            radii: outer,
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: IntrinsicHeight(
@@ -97,9 +106,12 @@ class SketchButtonGroup extends StatelessWidget {
                       if (i > 0)
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: SizedBox(
+                          child: SketchRule(
+                            color: c.pencil,
                             width: 1,
-                            child: ColoredBox(color: c.pencil),
+                            side: AxisDirection.left,
+                            seed: i,
+                            child: const SizedBox(width: 1),
                           ),
                         ),
                       _GroupKey(
@@ -182,12 +194,12 @@ class _GroupKey extends StatelessWidget {
                     gap: 0.5,
                     band: 3,
                     child: iconOnly
-                        ? Icon(item.icon, size: 20, color: ink)
+                        ? SketchIcon(item.icon, size: 20, color: ink)
                         : Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               if (item.icon != null) ...[
-                                Icon(item.icon, size: 18, color: ink),
+                                SketchIcon(item.icon, size: 18, color: ink),
                                 const SizedBox(width: SketchSpacing.small),
                               ],
                               RawCapCenter(
@@ -215,6 +227,8 @@ class _GroupKey extends StatelessWidget {
 }
 
 /// One action in a [SketchSplitButton]'s menu.
+///
+/// {@category Forms}
 typedef SketchSplitAction = RawSplitAction;
 
 /// A key with its menu beside it, in one pencil box: the main action, a
@@ -226,6 +240,8 @@ typedef SketchSplitAction = RawSplitAction;
 /// ```dart
 /// SketchSplitButton(label: 'Save', onPressed: save, actions: [SketchSplitAction(label: 'Save a copy', onPressed: saveCopy)])
 /// ```
+///
+/// {@category Forms}
 class SketchSplitButton extends StatelessWidget {
   /// A split key drawn on the paper.
   const SketchSplitButton({
@@ -303,9 +319,11 @@ class SketchSplitButton extends StatelessWidget {
               main,
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 9),
-                child: SizedBox(
-                  width: 1.2,
-                  child: ColoredBox(color: _primary ? c.onAccent : c.pencil),
+                child: SketchRule(
+                  color: _primary ? c.onAccent : c.pencil,
+                  side: AxisDirection.left,
+                  seed: 0x7370,
+                  child: const SizedBox(width: 1.2),
                 ),
               ),
               toggle,
@@ -354,7 +372,7 @@ class SketchSplitButton extends StatelessWidget {
                           : AnimatedRotation(
                               turns: open ? 0.5 : 0,
                               duration: const Duration(milliseconds: 180),
-                              child: Icon(
+                              child: SketchIcon(
                                 LucideIcons.chevronDown,
                                 size: 18,
                                 color: ink,
@@ -413,6 +431,8 @@ class SketchSplitButton extends StatelessWidget {
 /// ```dart
 /// SketchLink('Forgot your password?', onPressed: recover)
 /// ```
+///
+/// {@category Forms}
 class SketchLink extends StatelessWidget {
   /// A link reading [label] that does [onPressed]; null turns it off.
   const SketchLink(
@@ -470,18 +490,21 @@ class SketchLink extends StatelessWidget {
               child: SketchScribble(
                 shown: focused,
                 seed: sketchSeed('link$label'),
-                child: Text(
-                  label,
-                  style: theme.textTheme.body
-                      .copyWith(
-                        color: ink,
-                        decoration: off || focused
-                            ? null
-                            : TextDecoration.underline,
-                        decorationColor: ink,
-                        decorationThickness: 1.2,
-                      )
-                      .merge(layered.textStyle),
+                // Underlined by hand: one pencil stroke under the words.
+                child: CustomPaint(
+                  foregroundPainter: off || focused
+                      ? null
+                      : _UnderlinePainter(
+                          color: ink,
+                          seed: sketchSeed('link$label'),
+                          roughness: theme.effects.line,
+                        ),
+                  child: Text(
+                    label,
+                    style: theme.textTheme.body
+                        .copyWith(color: ink)
+                        .merge(layered.textStyle),
+                  ),
                 ),
               ),
             ),
@@ -502,6 +525,46 @@ class SketchLink extends StatelessWidget {
   }
 }
 
+// A link's underline: one stroke a little under the words' baseline,
+// running a hair past each end.
+class _UnderlinePainter extends CustomPainter {
+  const _UnderlinePainter({
+    required this.color,
+    required this.seed,
+    required this.roughness,
+  });
+
+  final Color color;
+  final int seed;
+  final double roughness;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final y = size.height - math.max(2.0, size.height * 0.14);
+    final p = Path();
+    SketchPencil.stroke(
+      p,
+      SketchRandom(seed ^ 0x756c),
+      Offset(0.5, y),
+      Offset(size.width - 0.5, y + 0.4 * roughness),
+      1.2 * roughness,
+      1.2 * roughness,
+    );
+    canvas.drawPath(
+      p,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_UnderlinePainter old) =>
+      old.color != color || old.seed != seed || old.roughness != roughness;
+}
+
 /// A key's cap that names a key on the keyboard (⌘, K, Esc), as a shortcut
 /// is written beside a menu row or in help: a small pencil box, its figure
 /// in print, a heavier line along its foot.
@@ -509,6 +572,8 @@ class SketchLink extends StatelessWidget {
 /// ```dart
 /// Row(children: const [SketchKbd('⌘'), SizedBox(width: 4), SketchKbd('K')])
 /// ```
+///
+/// {@category Forms}
 class SketchKbd extends StatelessWidget {
   /// A cap reading [label].
   const SketchKbd(this.label, {super.key, this.semanticLabel});

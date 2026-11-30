@@ -31,7 +31,7 @@ Path _outline(
   final wobble =
       math.min(
         SketchMetrics.maxWobble * ink.wobbleScale,
-        SketchMetrics.wobbleShare * short,
+        SketchMetrics.wobble(size),
       ) *
       roughness;
   final over = SketchMetrics.overshootFor(size, past);
@@ -44,10 +44,7 @@ Path _outline(
   // straight edge lands on whole pixels as a fine pen's does (a line
   // centred on the box's edge straddles two rows of half-tone); the drawn
   // hand's line straddles the edge.
-  final steady = ((1 - roughness) / (1 - SketchEffects.leastWobble)).clamp(
-    0.0,
-    1.0,
-  );
+  final steady = (1 - roughness).clamp(0.0, 1.0);
   final inset = ink.stroke / 2 * steady;
   final lineRect = rect.deflate(inset);
   final lineRRect = rrect.deflate(inset);
@@ -56,7 +53,24 @@ Path _outline(
   // The line, and the closed edge it bows along: the paper and the wash
   // follow it, so nothing shows between them (a dialog over the dim).
   final outline = lined && !ink.round ? Path() : null;
-  if (outline == null) return Path()..addRRect(rrect);
+  if (outline == null) {
+    // Paper with no line of its own is laid by hand, as SketchInkPainter
+    // lays it.
+    if (ink.round && (size.width - size.height).abs() < 0.5) {
+      return SketchPencil.disc(
+        seed,
+        rect,
+        wobble: math.min(1.4, 0.045 * short) * roughness,
+      );
+    }
+    final laid = Path();
+    if (looped) {
+      SketchPencil.loop(seed, rrect, wobble: wobble, over: 0, fill: laid);
+    } else {
+      SketchPencil.box(seed, rect, wobble: wobble, overshoot: 0, fill: laid);
+    }
+    return laid;
+  }
   if (looped) {
     SketchPencil.loop(
       seed,
@@ -235,4 +249,69 @@ class _Wall extends CustomClipper<Path> {
       old.seed != seed ||
       old.textDirection != textDirection ||
       old.effects != effects;
+}
+
+/// A wash laid by hand behind [child]: [color] (none when null) on paper
+/// whose edge is the pencil's, never ruled: a row's hover or choice, a
+/// chosen cell's tint.
+class SketchHandWash extends StatelessWidget {
+  /// A wash of [color] behind [child].
+  const SketchHandWash({
+    super.key,
+    required this.color,
+    required this.child,
+    this.seed = 0x7768,
+    this.radius = 0,
+    this.bleed = EdgeInsets.zero,
+  });
+
+  /// The wash; null or clear: none.
+  final Color? color;
+
+  /// What stands on it.
+  final Widget child;
+
+  /// The seed its edge is drawn from.
+  final int seed;
+
+  /// Its corners' radius.
+  final double radius;
+
+  /// How far it reaches past [child]'s box on each side: under a clip or a
+  /// line it meets (a segmented row's), so its hand edge never leaves a
+  /// strip of paper inside that line.
+  final EdgeInsets bleed;
+
+  @override
+  Widget build(BuildContext context) {
+    final wash = color;
+    final painter = wash == null || wash.a == 0
+        ? null
+        : SketchInkPainter(
+            ink: SketchInk(
+              fill: wash,
+              radii: BorderRadiusDirectional.all(Radius.circular(radius)),
+            ),
+            seed: seed,
+            textDirection: Directionality.of(context),
+            effects: SketchTheme.of(context).effects,
+          );
+    if (bleed == EdgeInsets.zero || painter == null) {
+      return CustomPaint(painter: painter, child: child);
+    }
+    return Stack(
+      clipBehavior: Clip.none,
+      fit: StackFit.passthrough,
+      children: [
+        Positioned(
+          left: -bleed.left,
+          top: -bleed.top,
+          right: -bleed.right,
+          bottom: -bleed.bottom,
+          child: CustomPaint(painter: painter),
+        ),
+        child,
+      ],
+    );
+  }
 }

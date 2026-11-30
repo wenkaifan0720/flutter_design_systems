@@ -1,6 +1,7 @@
 // Shelf's everyday screens, each the whole app opened on it, by day or by
 // night, left to right or right to left (in Arabic, unless a [Locale] says
-// otherwise): what ui_core's sweep reads as everyday/<id>, at every width.
+// otherwise): a way to open the example on one screen and look at it, or
+// check it, at any width.
 import 'package:sketch_ui/sketch_ui.dart';
 
 import 'kit_gallery/shelf/shelf.dart';

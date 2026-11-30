@@ -8,8 +8,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/spring.dart';
-import 'internal/state_wash.dart';
+import 'parts/spring.dart';
+import 'parts/state_wash.dart';
 import 'pencil.dart';
 import 'theme.dart';
 
@@ -24,6 +24,8 @@ String _plain(double v) =>
 /// ```dart
 /// SketchSlider(value: goal, min: 5, max: 60, divisions: 11, onChanged: (v) => setState(() => goal = v), semanticLabel: 'Daily goal')
 /// ```
+///
+/// {@category Forms}
 class SketchSlider extends StatefulWidget {
   /// A slider at [value].
   const SketchSlider({
@@ -304,9 +306,17 @@ class _LinePainter extends CustomPainter {
       final w = end.dx - start.dx;
       for (var i = 0; i <= ticks; i++) {
         final x = start.dx + w * i / ticks;
-        canvas.drawLine(
+        final tick = Path();
+        SketchPencil.stroke(
+          tick,
+          SketchRandom(seed + 0x7469 + i),
           Offset(x, y + 5),
           Offset(x, y + 9),
+          0.5 * roughness,
+          0,
+        );
+        canvas.drawPath(
+          tick,
           pen
             ..color = line
             ..strokeWidth = 1,
@@ -347,6 +357,8 @@ class _LinePainter extends CustomPainter {
 }
 
 /// A range slider's two values, the lower first.
+///
+/// {@category Forms}
 typedef SketchRangeValues = RawRangeValues;
 
 /// A range slider: the pencil line, the stretch between its two values in
@@ -358,6 +370,8 @@ typedef SketchRangeValues = RawRangeValues;
 /// ```dart
 /// SketchRangeSlider(values: const RawRangeValues(20, 45), min: 5, max: 60, onChanged: setSpan)
 /// ```
+///
+/// {@category Forms}
 class SketchRangeSlider extends StatelessWidget {
   /// A range slider at [values].
   const SketchRangeSlider({

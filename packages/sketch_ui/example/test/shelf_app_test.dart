@@ -1,8 +1,8 @@
 // The example, Shelf, is the small app an adopter copies, and it works end
-// to end: a row opens its book's page (pushed with MaterialPageRoute), and
+// to end: a row opens its book's page (pushed with SketchPageRoute), and
 // removing a book asks first and Undo brings it back where it stood; the
 // form says what is missing and saves; the date field takes its day back;
-// the inks in Settings are one choice of six, each with its swatches, and
+// the inks in Settings are one choice of two, each with its swatches, and
 // the chosen ink colours the app. The gallery has its own entry point,
 // lib/gallery.dart; the Example tab on pub.dev had shown the gallery's
 // router.
@@ -89,21 +89,22 @@ void main() {
     expect(find.text('Emma'), findsOneWidget);
   });
 
-  testWidgets('the inks are one choice of six, each with its swatches; the '
+  testWidgets('the inks are one choice of two, each with its swatches; the '
       'chosen one colours the app', (tester) async {
     final handle = tester.ensureSemantics();
     await _open(tester, 390);
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
-    expect(SketchThemeData.palettes, hasLength(6));
-    for (final palette in SketchThemeData.palettes) {
+    final palettes = [for (final ink in shelfInks) ink.palette];
+    expect(palettes.map((p) => p.label), ['Blue', 'Teal']);
+    for (final palette in palettes) {
       expect(
         tester.getSemantics(find.bySemanticsLabel(palette.label)),
         isSemantics(
           label: palette.label,
           isInMutuallyExclusiveGroup: true,
           hasCheckedState: true,
-          isChecked: palette == SketchThemeData.palettes.first,
+          isChecked: palette == palettes.first,
         ),
       );
       final row = find
@@ -115,8 +116,7 @@ void main() {
         findsAtLeastNWidgets(4),
       );
     }
-    final sepia = SketchThemeData.palettes.firstWhere((p) => p.id == 'sepia');
-    await tester.tap(find.text(sepia.label));
+    await tester.tap(find.text('Teal'));
     await tester.pumpAndSettle();
     final accent = SketchTheme.of(tester.element(find.text('Ink')))
         .colors
@@ -124,7 +124,11 @@ void main() {
     final brightness = SketchTheme.of(tester.element(find.text('Ink')))
         .colors
         .brightness;
-    expect(accent, SketchThemeData.preset('sepia', brightness).colors.accent);
+    final teal = shelfInks.last;
+    expect(
+      accent,
+      (brightness == Brightness.light ? teal.day : teal.night).colors.accent,
+    );
     handle.dispose();
   });
 }

@@ -11,11 +11,14 @@ import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 
-Widget _app(Brightness brightness, RawNamedPalette palette) => MaterialApp(
+import 'palettes.dart';
+
+Widget _app(Brightness brightness, String ink) => MaterialApp(
   debugShowCheckedModeBanner: false,
   home: SketchHost(
     brightness: brightness,
-    palette: palette,
+    theme: inkTheme(ink, Brightness.light),
+    darkTheme: inkTheme(ink, Brightness.dark),
     child: Builder(
       builder: (context) => ColoredBox(
         color: SketchTheme.of(context).colors.paper,
@@ -49,8 +52,8 @@ double _contrast(Color a, Color b) {
 }
 
 void main() {
-  final blue = SketchThemeData.palettes.first;
-  final sepia = SketchThemeData.palettes.firstWhere((p) => p.id == 'sepia');
+  const blue = 'blue';
+  const sepia = 'sepia';
 
   for (final (from, to) in [
     (Brightness.dark, Brightness.light),
@@ -90,8 +93,8 @@ void main() {
     await tester.pumpWidget(_app(Brightness.light, blue));
     await tester.pumpAndSettle();
     await tester.pumpWidget(_app(Brightness.light, sepia));
-    final start = SketchThemeData.preset(blue.id, Brightness.light).colors;
-    final end = SketchThemeData.preset(sepia.id, Brightness.light).colors;
+    final start = inkColors(blue, Brightness.light);
+    final end = inkColors(sepia, Brightness.light);
     var between = 0;
     for (var frame = 0; frame < 120; frame++) {
       await tester.pump(const Duration(milliseconds: 16));

@@ -8,22 +8,23 @@ import 'package:ui_core/inventory.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../actions.dart';
-import '../button.dart';
-import '../charts.dart';
-import '../choices.dart';
-import '../collections.dart';
-import '../display.dart';
-import '../entry.dart';
-import '../feedback.dart';
-import '../lists.dart';
-import '../navigation.dart';
-import '../overlays.dart';
-import '../pickers.dart';
-import '../popovers.dart';
-import '../sliders.dart';
-import '../text_field.dart';
-import '../wayfinding.dart';
+import 'actions.dart';
+import 'button.dart';
+import 'charts.dart';
+import 'choices.dart';
+import 'collections.dart';
+import 'display.dart';
+import 'entry.dart';
+import 'feedback.dart';
+import 'icons.dart';
+import 'lists.dart';
+import 'navigation.dart';
+import 'overlays.dart';
+import 'pickers.dart';
+import 'popovers.dart';
+import 'sliders.dart';
+import 'text_field.dart';
+import 'wayfinding.dart';
 
 void _none() {}
 
@@ -59,7 +60,11 @@ class _LiveState<T> extends State<_Live<T>> {
       widget.builder(context, _value, (next) => setState(() => _value = next));
 }
 
-/// The component specimens in the Sketch inventory.
+/// Sketch's answer to ui_core's shared inventory: every component the looks
+/// share, with a live specimen in Sketch or its reason for being absent.
+/// `RawInventoryGallery(inventory: SketchInventory.registry)` shows them.
+///
+/// {@category Theme}
 abstract final class SketchInventory {
   /// Every inventory row: a live Sketch specimen, or the reason Sketch
   /// leaves the row out. [RawInventory.verify] checks it answers them all.
@@ -103,7 +108,7 @@ RawInventory _registry() => RawInventory(
     _row(
       'IconButton',
       (_) => const SketchIconButton(
-        icon: Icon(LucideIcons.pencil),
+        icon: SketchIcon(LucideIcons.pencil),
         semanticLabel: 'Edit',
         onPressed: _none,
       ),
@@ -351,6 +356,8 @@ RawInventory _registry() => RawInventory(
       (_) => const SketchFileUpload(
         onPressed: _none,
         labelText: 'Cover',
+        message: 'Attach a file to this entry',
+        buttonLabel: 'Choose a file',
         files: ['middlemarch.jpg'],
       ),
     ),
@@ -456,7 +463,7 @@ RawInventory _registry() => RawInventory(
         onBack: _none,
         actions: [
           SketchIconButton(
-            icon: Icon(LucideIcons.share2),
+            icon: SketchIcon(LucideIcons.share2),
             semanticLabel: 'Share',
             onPressed: _none,
           ),
@@ -798,7 +805,7 @@ RawInventory _registry() => RawInventory(
       (_) => const SketchBadge(
         count: 3,
         semanticLabel: '3 new notes',
-        child: Icon(LucideIcons.bell),
+        child: SketchIcon(LucideIcons.bell),
       ),
     ),
     _row(
@@ -921,7 +928,7 @@ RawInventory _registry() => RawInventory(
       (_) => const SketchTooltip(
         message: 'Edit',
         child: SketchIconButton(
-          icon: Icon(LucideIcons.pencil),
+          icon: SketchIcon(LucideIcons.pencil),
           semanticLabel: 'Edit',
           onPressed: _none,
         ),
@@ -945,7 +952,7 @@ RawInventory _registry() => RawInventory(
           ),
         ],
         builder: (context, toggle, open) => SketchIconButton(
-          icon: const Icon(LucideIcons.ellipsis),
+          icon: const SketchIcon(LucideIcons.ellipsis),
           semanticLabel: 'More',
           onPressed: toggle,
         ),

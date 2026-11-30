@@ -1,5 +1,4 @@
 import 'package:sketch_ui/sketch_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../kit.dart';
 import '../shelf/data.dart';
@@ -24,17 +23,17 @@ class _RowsState extends State<_Rows> {
   @override
   Widget build(BuildContext context) => SketchListGroup(
     header: 'Rows',
-    footer: 'Straight hairlines between rows: the hand draws frames, not the rules between data.',
+    footer: 'Light hand hairlines between rows: every line the pencil draws.',
     children: [
       SketchListTile(
-        leading: const Icon(LucideIcons.bookOpen),
+        leading: const SketchIcon(SketchIcons.bookOpen),
         title: const Text('The Salt Orchard'),
         subtitle: const Text('Mira Okafor'),
         trailing: const SketchTag(label: 'Reading', tone: SketchTone.info),
         onTap: () {},
       ),
       SketchListTile(
-        leading: const Icon(LucideIcons.arrowUpDown),
+        leading: const SketchIcon(SketchIcons.arrowUpDown),
         title: const Text('Sort books by'),
         value: 'Title',
         onTap: () {},

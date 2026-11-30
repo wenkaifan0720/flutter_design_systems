@@ -1,0 +1,256 @@
+// SketchApp is the whole app with no Material in the app's code: its
+// routes change pages in Sketch's way, night follows brightness (or the
+// device), an Arabic locale lays out right to left, a text field's
+// selection menu has its words, a dialog and a toast show, a router's pages
+// take Sketch's page, and on a desktop a scroll view shows one bar, Sketch's
+// (never Material's). The MaterialApp + SketchHost path is the rest of the
+// suite's host (support/host.dart).
+import 'dart:async';
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sketch_ui/sketch_ui.dart';
+
+Widget _page(String title, {Widget? body, bool scroll = true}) => SketchScreen(
+  topBar: SketchAppBar(title: title),
+  scroll: scroll,
+  body: body ?? const SizedBox(),
+);
+
+class _Delegate extends RouterDelegate<Object>
+    with ChangeNotifier, PopNavigatorRouterDelegateMixin<Object> {
+  final pages = <Page<void>>[SketchPage<void>(child: _page('Home'))];
+
+  @override
+  final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
+  void open(String title) {
+    pages.add(SketchPage<void>(key: ValueKey(title), child: _page(title)));
+    notifyListeners();
+  }
+
+  @override
+  Widget build(BuildContext context) => Navigator(
+    key: navigatorKey,
+    pages: List.of(pages),
+    onDidRemovePage: (page) => pages.remove(page),
+  );
+
+  @override
+  Future<void> setNewRoutePath(Object configuration) async {}
+}
+
+void main() {
+  testWidgets('home and named routes change pages in Sketch\'s way', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      SketchApp(
+        home: _page('Books'),
+        routes: {'/book': (_) => _page('Stoner')},
+      ),
+    );
+    final home = ModalRoute.of(tester.element(find.text('Books')))!;
+    expect(home, isA<SketchPageRoute<dynamic>>());
+    Navigator.of(tester.element(find.text('Books'))).pushNamed('/book');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    final book = ModalRoute.of(tester.element(find.text('Stoner')))!;
+    expect(book, isA<SketchPageRoute<dynamic>>());
+    expect(book.settings.name, '/book');
+    expect(book.transitionDuration, const Duration(milliseconds: 300));
+    // Through plain paper: early on the new page's words have not come up.
+    final words = tester
+        .widgetList<Opacity>(
+          find.ancestor(
+            of: find.text('Stoner'),
+            matching: find.byType(Opacity),
+          ),
+        )
+        .map((o) => o.opacity);
+    expect(words, contains(lessThan(1)));
+    await tester.pumpAndSettle();
+    expect(find.text('Stoner'), findsOneWidget);
+  });
+
+  testWidgets('night follows brightness, and the device when it is null', (
+    tester,
+  ) async {
+    SketchColors colors() =>
+        SketchTheme.of(tester.element(find.text('Books'))).colors;
+    await tester.pumpWidget(
+      SketchApp(brightness: Brightness.dark, home: _page('Books')),
+    );
+    expect(colors().paper, SketchColors.dark.paper);
+    await tester.pumpWidget(SketchApp(home: _page('Books')));
+    await tester.pumpAndSettle();
+    expect(colors().paper, SketchColors.light.paper);
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await tester.pumpAndSettle();
+    expect(colors().paper, SketchColors.dark.paper);
+    final own = SketchThemeData(
+      colors: SketchColors.dark.copyWith(accent: const Color(0xFF6FD1C4)),
+    );
+    await tester.pumpWidget(SketchApp(darkTheme: own, home: _page('Books')));
+    await tester.pumpAndSettle();
+    expect(colors().accent, const Color(0xFF6FD1C4));
+  });
+
+  testWidgets('an Arabic locale lays out right to left, in ui_core\'s words', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(400, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      SketchApp(
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        home: _page('كتب', body: const SketchListTile(title: Text('ستونر'))),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final context = tester.element(find.text('ستونر'));
+    expect(Directionality.of(context), TextDirection.rtl);
+    expect(
+      RawWidgetsLocalizations.of(context).splitViewHandleLabel,
+      isNot(const DefaultRawWidgetsLocalizations().splitViewHandleLabel),
+    );
+    // The row's words stand at its right.
+    expect(tester.getTopRight(find.text('ستونر')).dx, greaterThan(300));
+  });
+
+  testWidgets("a text field's selection menu has its words", (tester) async {
+    final title = TextEditingController(text: 'Stoner');
+    addTearDown(title.dispose);
+    await tester.pumpWidget(
+      SketchApp(
+        home: _page(
+          'Add',
+          body: SketchTextField(labelText: 'Title', controller: title),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final field = find.byType(EditableText);
+    await tester.longPressAt(tester.getCenter(field));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Select all').evaluate().isNotEmpty ||
+          find.text('Copy').evaluate().isNotEmpty ||
+          find.text('Paste').evaluate().isNotEmpty,
+      isTrue,
+      reason: 'the menu shows its words',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a dialog and a toast show', (tester) async {
+    await tester.pumpWidget(SketchApp(home: _page('Books')));
+    final context = tester.element(find.text('Books'));
+    unawaited(
+      showSketchDialog<void>(
+        context: context,
+        builder: (context) => SketchDialog(
+          title: 'Remove Stoner?',
+          actions: [
+            SketchButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Keep it'),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Remove Stoner?'), findsOneWidget);
+    await tester.tap(find.text('Keep it'));
+    await tester.pumpAndSettle();
+    expect(find.text('Remove Stoner?'), findsNothing);
+    showSketchToast(context, 'Saved');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Saved'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 10));
+  });
+
+  testWidgets("SketchApp.router's pages change in Sketch's way", (
+    tester,
+  ) async {
+    final delegate = _Delegate();
+    addTearDown(delegate.dispose);
+    await tester.pumpWidget(
+      SketchApp.router(routerConfig: RouterConfig(routerDelegate: delegate)),
+    );
+    expect(find.text('Home'), findsOneWidget);
+    delegate.open('Stoner');
+    await tester.pumpAndSettle();
+    expect(find.text('Stoner'), findsOneWidget);
+    expect(
+      SketchTheme.of(tester.element(find.text('Stoner'))).colors.paper,
+      SketchColors.light.paper,
+    );
+  });
+
+  testWidgets(
+    "on a desktop a scroll view shows one bar, Sketch's pencil thumb, and a "
+    'SketchScrollArea its own alone',
+    (tester) async {
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      await tester.pumpWidget(
+        SketchApp(
+          home: _page(
+            'Notes',
+            scroll: false,
+            body: SizedBox(
+              height: 300,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: ListView(
+                      children: [for (var i = 0; i < 40; i++) Text('Note $i')],
+                    ),
+                  ),
+                  Expanded(
+                    child: SketchScrollArea(
+                      controller: scroll,
+                      child: ListView(
+                        controller: scroll,
+                        children: [
+                          for (var i = 0; i < 40; i++) Text('Line $i'),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final bars = tester.widgetList<RawScrollbar>(find.byType(RawScrollbar));
+      // The list's bar is the behaviour's; the area's thumb is its own, and
+      // no second bar stands on its list.
+      expect(
+        bars.where((b) => b.shape != null && b.thumbColor != null),
+        hasLength(1),
+      );
+      final inArea = find.descendant(
+        of: find.byType(SketchScrollArea),
+        matching: find.byWidgetPredicate(
+          (w) => w is RawScrollbar && w.thumbColor != null,
+        ),
+      );
+      expect(inArea, findsNothing);
+      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(gesture.removePointer);
+      await gesture.addPointer(location: tester.getCenter(find.text('Note 3')));
+      await tester.pump();
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+  );
+}

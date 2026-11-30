@@ -3,6 +3,7 @@ library;
 
 import 'package:flutter/widgets.dart';
 
+import '../pencil.dart';
 import '../theme.dart';
 
 /// A [wash] in a circle [diameter] wide round [child]'s middle, where
@@ -27,27 +28,37 @@ class SketchStateWash extends StatelessWidget {
   final double diameter;
 
   @override
-  Widget build(BuildContext context) =>
-      CustomPaint(painter: _WashPainter(wash, diameter), child: child);
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _WashPainter(wash, diameter, SketchTheme.of(context).effects.line),
+    child: child,
+  );
 }
 
 class _WashPainter extends CustomPainter {
-  const _WashPainter(this.wash, this.diameter);
+  const _WashPainter(this.wash, this.diameter, this.roughness);
 
   final Color? wash;
   final double diameter;
+  final double roughness;
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = wash;
     if (w == null || w.a == 0) return;
-    canvas.drawOval(
-      Rect.fromCircle(center: size.center(Offset.zero), radius: diameter / 2),
+    // Laid by hand, a little off round.
+    canvas.drawPath(
+      SketchPencil.disc(
+        0x7761,
+        Rect.fromCircle(center: size.center(Offset.zero), radius: diameter / 2),
+        wobble: 1.2 * roughness,
+      ),
       Paint()..color = w,
     );
   }
 
   @override
   bool shouldRepaint(_WashPainter old) =>
-      old.wash != wash || old.diameter != diameter;
+      old.wash != wash ||
+      old.diameter != diameter ||
+      old.roughness != roughness;
 }

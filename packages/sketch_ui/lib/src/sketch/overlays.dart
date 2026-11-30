@@ -8,6 +8,7 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
+import 'icons.dart';
 import 'pencil.dart';
 import 'theme.dart';
 
@@ -19,6 +20,8 @@ import 'theme.dart';
 /// ```dart
 /// SketchDialog(title: 'Remove this book?', content: const Text('Its notes go with it.'), actions: [SketchButton(onPressed: cancel, child: const Text('Keep')), SketchButton.primary(isDestructiveAction: true, onPressed: remove, child: const Text('Remove'))])
 /// ```
+///
+/// {@category Overlays}
 class SketchDialog extends StatelessWidget {
   /// A dialog.
   const SketchDialog({
@@ -32,7 +35,8 @@ class SketchDialog extends StatelessWidget {
   /// The dialog's question or name.
   final String? title;
 
-  /// What it says.
+  /// What it says; longer than the screen, it scrolls between the title
+  /// and the actions.
   final Widget? content;
 
   /// Its keys, the main one last.
@@ -99,9 +103,15 @@ class SketchDialog extends StatelessWidget {
                 if (content != null) ...[
                   if (title != null)
                     const SizedBox(height: SketchSpacing.small),
-                  DefaultTextStyle.merge(
-                    style: theme.textTheme.body.copyWith(color: c.inkMuted),
-                    child: content!,
+                  // Words longer than the screen scroll between the title
+                  // and the actions, with the app's one bar.
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: DefaultTextStyle.merge(
+                        style: theme.textTheme.body.copyWith(color: c.inkMuted),
+                        child: content!,
+                      ),
+                    ),
                   ),
                 ],
                 if (actions.isNotEmpty) ...[
@@ -130,6 +140,8 @@ class SketchDialog extends StatelessWidget {
 /// ```dart
 /// showSketchDialog<bool>(context: context, builder: (context) => const SketchDialog(title: 'Remove this book?'))
 /// ```
+///
+/// {@category Overlays}
 Future<T?> showSketchDialog<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -253,9 +265,14 @@ class _AtTheFoot extends StatelessWidget {
 /// key, its [child] scrolling, and [footer] keys sharing its foot. Its top
 /// corners are round, its foot square on the screen's edge.
 ///
+/// [showSketchBottomSheet] shows one round its content; a page that keeps a
+/// sheet standing builds one itself.
+///
 /// ```dart
-/// showSketchSheet(context: context, builder: (context) => SketchSheet(title: 'Sort by', child: choices))
+/// SketchSheet(title: 'Sort by', onClose: close, child: choices)
 /// ```
+///
+/// {@category Overlays}
 class SketchSheet extends StatelessWidget {
   /// A sheet.
   const SketchSheet({
@@ -361,7 +378,7 @@ class SketchSheet extends StatelessWidget {
                               ),
                               if (onClose != null)
                                 SketchIconButton(
-                                  icon: const Icon(LucideIcons.x),
+                                  icon: const SketchIcon(LucideIcons.x),
                                   semanticLabel: words.closeButtonLabel,
                                   onPressed: onClose,
                                 ),
@@ -492,14 +509,10 @@ class _GripPainter extends CustomPainter {
   bool shouldRepaint(_GripPainter old) => old.color != color;
 }
 
-/// Slides [builder]'s sheet up from the screen's foot on the app's root
-/// navigator: the page dims; a tap on the dim (unless [barrierDismissible]
-/// is false), Escape or a drag down closes it.
-///
-/// ```dart
-/// showSketchSheet(context: context, builder: (context) => SketchSheet(title: 'Sort by', child: list))
-/// ```
-Future<T?> showSketchSheet<T>({
+// Slides [builder]'s sheet up from the screen's foot on the app's root
+// navigator: the page dims; a tap on the dim (unless [barrierDismissible]
+// is false), Escape or a drag down closes it.
+Future<T?> _showSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   bool barrierDismissible = true,
@@ -529,25 +542,32 @@ Future<T?> showSketchSheet<T>({
 
 /// The width from which a window is a desk: there a bottom sheet shows as
 /// a dialog, and a scaffold's places stand in a side column.
+///
+/// {@category Overlays}
 const double sketchDeskWidth = 1024;
 
 /// A [SketchSheet] round [builder]'s content, named [title], with a close
-/// key and [footer] keys, from the screen's foot ([showSketchSheet]). On a
+/// key and [footer] keys, sliding up from the screen's foot on the app's
+/// root navigator: the page dims; a tap on the dim (unless
+/// [barrierDismissible] is false), Escape or a drag down closes it. On a
 /// desk (from [sketchDeskWidth]) the same content shows as a
 /// [SketchDialog] in the window's middle instead, [footer] its keys (or
-/// a close key).
+/// a close key); with [dialogOnDesk] false it stays a sheet there too.
 ///
 /// ```dart
 /// showSketchBottomSheet(context: context, title: 'Sort by', builder: (context) => choices)
 /// ```
+///
+/// {@category Overlays}
 Future<T?> showSketchBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   String? title,
   List<Widget> footer = const [],
   bool barrierDismissible = true,
+  bool dialogOnDesk = true,
 }) {
-  if (MediaQuery.sizeOf(context).width >= sketchDeskWidth) {
+  if (dialogOnDesk && MediaQuery.sizeOf(context).width >= sketchDeskWidth) {
     return showSketchDialog<T>(
       context: context,
       barrierDismissible: barrierDismissible,
@@ -567,7 +587,7 @@ Future<T?> showSketchBottomSheet<T>({
       ),
     );
   }
-  return showSketchSheet<T>(
+  return _showSheet<T>(
     context: context,
     barrierDismissible: barrierDismissible,
     semanticLabel: title,
@@ -581,6 +601,8 @@ Future<T?> showSketchBottomSheet<T>({
 }
 
 /// Which edge of the window a side sheet slides in from.
+///
+/// {@category Overlays}
 typedef SketchSheetEdge = RawSheetEdge;
 
 /// Slides a tall sheet of paper in from the window's [edge] (its end by
@@ -592,6 +614,8 @@ typedef SketchSheetEdge = RawSheetEdge;
 /// ```dart
 /// showSketchSideSheet<void>(context: context, title: 'Filters', builder: (context) => filters)
 /// ```
+///
+/// {@category Overlays}
 Future<T?> showSketchSideSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -679,7 +703,7 @@ class _SidePanel extends StatelessWidget {
                       SketchIconButton(
                         onPressed: details.close,
                         semanticLabel: words.closeButtonLabel,
-                        icon: const Icon(LucideIcons.x),
+                        icon: const SketchIcon(LucideIcons.x),
                       ),
                     ],
                   ),
@@ -724,6 +748,8 @@ class _SidePanel extends StatelessWidget {
 }
 
 /// One choice of [showSketchActionSheet].
+///
+/// {@category Overlays}
 @immutable
 class SketchSheetAction<T> {
   /// A choice named [label] that gives [value].
@@ -758,6 +784,8 @@ class SketchSheetAction<T> {
 /// ```dart
 /// showSketchActionSheet<String>(context: context, title: 'Middlemarch', actions: const [SketchSheetAction(label: 'Move to shelf', value: 'move')])
 /// ```
+///
+/// {@category Overlays}
 Future<T?> showSketchActionSheet<T>({
   required BuildContext context,
   required List<SketchSheetAction<T>> actions,
@@ -766,7 +794,7 @@ Future<T?> showSketchActionSheet<T>({
   String? cancelLabel,
 }) {
   final words = RawWidgetsLocalizations.of(context);
-  return showSketchSheet<T>(
+  return _showSheet<T>(
     context: context,
     semanticLabel: title,
     builder: (context) => _ActionSheet<T>(
@@ -824,7 +852,7 @@ class _ActionSheet<T> extends StatelessWidget {
             if (i > 0) const SizedBox(height: SketchSpacing.small),
             SketchButton(
               expand: true,
-              icon: a.icon == null ? null : Icon(a.icon),
+              icon: a.icon == null ? null : SketchIcon(a.icon),
               isDestructiveAction: a.isDestructiveAction,
               onPressed: a.enabled ? () => navigator.pop<T>(a.value) : null,
               child: Text(a.label),
@@ -854,6 +882,8 @@ class _ActionSheet<T> extends StatelessWidget {
 /// ```dart
 /// SketchToaster(child: app)
 /// ```
+///
+/// {@category Overlays}
 class SketchToaster extends StatelessWidget {
   /// A toaster over [child].
   const SketchToaster({super.key, required this.child, this.style});
@@ -965,7 +995,7 @@ class _Toast extends StatelessWidget {
                         child: Text(t.actionLabel!),
                       ),
                     SketchIconButton(
-                      icon: Icon(LucideIcons.x, size: 18, color: ink),
+                      icon: SketchIcon(LucideIcons.x, size: 18, color: ink),
                       semanticLabel: words.closeButtonLabel,
                       onPressed: details.dismiss,
                     ),
@@ -982,11 +1012,14 @@ class _Toast extends StatelessWidget {
 
 /// Shows a toast at the foot of the screen: [message] (and a [title]),
 /// with an [actionLabel] key calling [onAction]. It leaves after
-/// [duration]; null keeps it until it is closed.
+/// [duration]; null keeps it until it is closed. A toast with an action
+/// stays at least 10 s, long enough to reach its key.
 ///
 /// ```dart
 /// showSketchToast(context, 'Added to your shelf', actionLabel: 'Undo', onAction: undo)
 /// ```
+///
+/// {@category Feedback}
 RawToastController showSketchToast(
   BuildContext context,
   String message, {
@@ -1000,6 +1033,11 @@ RawToastController showSketchToast(
     title: title,
     actionLabel: actionLabel,
     onAction: onAction,
-    duration: duration,
+    duration: actionLabel != null && duration != null && duration < _withAction
+        ? _withAction
+        : duration,
   ),
 );
+
+/// The least a toast with an action stays.
+const Duration _withAction = Duration(seconds: 10);

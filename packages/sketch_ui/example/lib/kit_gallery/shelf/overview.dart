@@ -5,7 +5,6 @@
 library;
 
 import 'package:sketch_ui/sketch_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'data.dart';
 import 'messages.dart';
@@ -149,7 +148,7 @@ class ShelfOverview extends StatelessWidget {
         SketchCard(
           child: Row(
             children: [
-              Icon(LucideIcons.timer, color: theme.colors.accent),
+              SketchIcon(SketchIcons.timer, color: theme.colors.accent),
               const SizedBox(width: SketchSpacing.medium),
               Expanded(
                 child: Column(

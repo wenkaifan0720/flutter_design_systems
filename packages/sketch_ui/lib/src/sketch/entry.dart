@@ -4,6 +4,8 @@
 /// pencil line round it, in the ink with focus and twice after a key.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -11,8 +13,9 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
-import 'internal/field_box.dart';
-import 'internal/menu.dart';
+import 'icons.dart';
+import 'parts/field_box.dart';
+import 'parts/menu.dart';
 import 'pencil.dart';
 import 'text_field.dart';
 import 'theme.dart';
@@ -23,6 +26,8 @@ import 'theme.dart';
 /// ```dart
 /// SketchSearchField(hintText: 'Search your shelf', onChanged: search)
 /// ```
+///
+/// {@category Forms}
 class SketchSearchField extends StatefulWidget {
   /// A search field.
   const SketchSearchField({
@@ -113,11 +118,11 @@ class _SketchSearchFieldState extends State<SketchSearchField> {
       enabled: widget.enabled,
       autofocus: widget.autofocus,
       textInputAction: TextInputAction.search,
-      leading: const Icon(LucideIcons.search),
+      leading: const SketchIcon(LucideIcons.search),
       trailing: _controller.text.isEmpty || !widget.enabled
           ? null
           : SketchIconButton(
-              icon: const Icon(LucideIcons.x),
+              icon: const SketchIcon(LucideIcons.x),
               semanticLabel: words.clearButtonTooltip,
               onPressed: () {
                 _controller.clear();
@@ -137,6 +142,8 @@ class _SketchSearchFieldState extends State<SketchSearchField> {
 /// ```dart
 /// SketchPasswordField(labelText: 'Password', controller: password)
 /// ```
+///
+/// {@category Forms}
 class SketchPasswordField extends StatelessWidget {
   /// A password field.
   const SketchPasswordField({
@@ -205,7 +212,9 @@ class SketchPasswordField extends StatelessWidget {
       autofillHints: autofillHints,
       keyboardType: TextInputType.visiblePassword,
       trailing: SketchIconButton(
-        icon: Icon(password.obscured ? LucideIcons.eye : LucideIcons.eyeOff),
+        icon: SketchIcon(
+          password.obscured ? LucideIcons.eye : LucideIcons.eyeOff,
+        ),
         semanticLabel: password.toggleLabel,
         selected: !password.obscured,
         onPressed: enabled ? password.toggle : null,
@@ -221,6 +230,8 @@ class SketchPasswordField extends StatelessWidget {
 /// ```dart
 /// SketchInputGroup(labelText: 'Weight', suffixText: 'kg', keyboardType: TextInputType.number, onChanged: setWeight)
 /// ```
+///
+/// {@category Forms}
 class SketchInputGroup extends StatefulWidget {
   /// Words with add-ons.
   const SketchInputGroup({
@@ -324,7 +335,13 @@ class _SketchInputGroupState extends State<SketchInputGroup> {
     );
     Widget rule() => Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
-      child: SizedBox(width: 1, child: ColoredBox(color: c.pencil)),
+      child: SketchRule(
+        color: c.pencil,
+        width: 1,
+        side: AxisDirection.left,
+        seed: 0x6164,
+        child: const SizedBox(width: 1),
+      ),
     );
     return SketchField(
       labelText: widget.labelText,
@@ -370,9 +387,11 @@ class _SketchInputGroupState extends State<SketchInputGroup> {
                     );
                     final across = Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: SizedBox(
-                        height: 1,
-                        child: ColoredBox(color: c.pencil),
+                      child: SketchRule(
+                        color: c.pencil,
+                        width: 1,
+                        seed: 0x6163,
+                        child: const SizedBox(height: 1),
                       ),
                     );
                     return Column(
@@ -435,11 +454,15 @@ class _SketchInputGroupState extends State<SketchInputGroup> {
 
 /// A one-time code: one pencil box per figure, side by side, the box the
 /// next figure goes in drawn in the ink (twice after a key). Typing fills
-/// them in turn; a paste fills them all.
+/// them in turn; a paste fills them all. With [errorText] every box is
+/// drawn in the danger ink and the words stand under them, as under every
+/// Sketch field.
 ///
 /// ```dart
 /// SketchOtpField(length: 6, onCompleted: verify)
 /// ```
+///
+/// {@category Forms}
 class SketchOtpField extends StatelessWidget {
   /// A code of [length] figures.
   const SketchOtpField({
@@ -449,7 +472,7 @@ class SketchOtpField extends StatelessWidget {
     this.focusNode,
     this.onChanged,
     this.onCompleted,
-    this.isError = false,
+    this.errorText,
     this.obscureText = false,
     this.enabled = true,
     this.autofocus = false,
@@ -471,8 +494,9 @@ class SketchOtpField extends StatelessWidget {
   /// Called once every box holds a figure.
   final ValueChanged<String>? onCompleted;
 
-  /// Whether the code is wrong: every box in the danger ink.
-  final bool isError;
+  /// What is wrong with the code, under the boxes, each drawn in the
+  /// danger ink; null: nothing.
+  final String? errorText;
 
   /// Whether the figures show as dots.
   final bool obscureText;
@@ -492,13 +516,13 @@ class SketchOtpField extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
-    return RawOtpField(
+    final field = RawOtpField(
       length: length,
       controller: controller,
       focusNode: focusNode,
       onChanged: onChanged,
       onCompleted: onCompleted,
-      isError: isError,
+      isError: errorText != null,
       obscureText: obscureText,
       enabled: enabled,
       autofocus: autofocus,
@@ -537,6 +561,7 @@ class SketchOtpField extends StatelessWidget {
         ),
       ),
     );
+    return SketchField(errorText: errorText, enabled: enabled, child: field);
   }
 }
 
@@ -547,6 +572,8 @@ class SketchOtpField extends StatelessWidget {
 /// ```dart
 /// SketchNumberField(labelText: 'Copies', value: copies, min: 1, max: 9, onChanged: setCopies)
 /// ```
+///
+/// {@category Forms}
 class SketchNumberField extends StatefulWidget {
   /// A number field at [value].
   const SketchNumberField({
@@ -671,7 +698,7 @@ class _SketchNumberFieldState extends State<SketchNumberField> {
                     child: SketchScribble(
                       shown: button.states.contains(WidgetState.focused),
                       seed: button.isIncrement ? 0x2b : 0x2d,
-                      child: Icon(
+                      child: SketchIcon(
                         button.isIncrement
                             ? LucideIcons.plus
                             : LucideIcons.minus,
@@ -707,6 +734,8 @@ class _SketchNumberFieldState extends State<SketchNumberField> {
 }
 
 /// One choice of a [SketchSelect].
+///
+/// {@category Forms}
 @immutable
 class SketchSelectItem<T> {
   /// A choice standing for [value], reading [label].
@@ -733,6 +762,8 @@ class SketchSelectItem<T> {
 /// ```dart
 /// SketchSelect<String>(labelText: 'Shelf', items: const [SketchSelectItem(value: 'home', label: 'Home'), SketchSelectItem(value: 'work', label: 'Work')], value: shelf, onChanged: setShelf)
 /// ```
+///
+/// {@category Forms}
 class SketchSelect<T> extends StatelessWidget {
   /// A select at [value].
   const SketchSelect({
@@ -882,6 +913,8 @@ class SketchSelect<T> extends StatelessWidget {
 /// ```dart
 /// SketchCombobox<String>(labelText: 'Author', options: authors, onSelected: setAuthor)
 /// ```
+///
+/// {@category Forms}
 class SketchCombobox<T extends Object> extends StatefulWidget {
   /// A combobox over [options].
   const SketchCombobox({
@@ -988,7 +1021,7 @@ class _SketchComboboxState<T extends Object> extends State<SketchCombobox<T>> {
                       onEditingComplete: field.submit,
                     ),
                   ),
-                  Icon(
+                  SketchIcon(
                     LucideIcons.chevronsUpDown,
                     size: 18,
                     color: widget.enabled ? c.inkMuted : c.inkDisabled,
@@ -1028,6 +1061,8 @@ class _SketchComboboxState<T extends Object> extends State<SketchCombobox<T>> {
 /// ```dart
 /// SketchTagInput<String>(labelText: 'Shelves', values: shelves, options: const ['Fiction', 'Poetry'], onCreate: (text) => text, onChanged: setShelves)
 /// ```
+///
+/// {@category Forms}
 class SketchTagInput<T extends Object> extends StatefulWidget {
   /// Tags at [values].
   const SketchTagInput({
@@ -1165,7 +1200,7 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
                         builder: (context, states, _) => RawTapTargetPadding(
                           child: SizedBox.square(
                             dimension: 30,
-                            child: Icon(
+                            child: SketchIcon(
                               LucideIcons.x,
                               size: 14,
                               color: c.inkMuted,
@@ -1213,18 +1248,20 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
 /// [files] stand under it by name, each with a key that takes it away.
 ///
 /// ```dart
-/// SketchFileUpload(files: names, onPressed: chooseFiles, onRemoved: removeFile)
+/// SketchFileUpload(buttonLabel: 'Choose a file', files: names, onPressed: chooseFiles, onRemoved: removeFile)
 /// ```
+///
+/// {@category Forms}
 class SketchFileUpload extends StatelessWidget {
   /// A file box holding [files].
   const SketchFileUpload({
     super.key,
     required this.onPressed,
+    required this.buttonLabel,
     this.files = const [],
     this.onRemoved,
     this.labelText,
     this.message,
-    this.buttonLabel,
     this.helperText,
     this.errorText,
   });
@@ -1241,11 +1278,12 @@ class SketchFileUpload extends StatelessWidget {
   /// The words over it.
   final String? labelText;
 
-  /// The words in the box; "Attach a file to this entry" when null.
+  /// The words in the box over its key (what to attach); null for none.
   final String? message;
 
-  /// The key's words; "Choose a file" when null.
-  final String? buttonLabel;
+  /// The key's words (`Choose a file`): what the app's chooser does, the
+  /// app's own, as a button's are.
+  final String buttonLabel;
 
   /// Help under it.
   final String? helperText;
@@ -1278,31 +1316,34 @@ class SketchFileUpload extends StatelessWidget {
                     ? c.pencil
                     : c.inkFaint,
                 stroke: theme.stroke,
+                roughness: theme.effects.line,
               ),
               child: Padding(
                 padding: const EdgeInsets.all(SketchSpacing.large),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
+                    SketchIcon(
                       LucideIcons.upload,
                       size: 24,
                       color: enabled ? c.inkMuted : c.inkDisabled,
                     ),
-                    const SizedBox(height: SketchSpacing.small),
-                    Text(
-                      message ?? 'Attach a file to this entry',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodySmall.copyWith(
-                        color: enabled ? c.inkMuted : c.inkDisabled,
+                    if (message case final message?) ...[
+                      const SizedBox(height: SketchSpacing.small),
+                      Text(
+                        message,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodySmall.copyWith(
+                          color: enabled ? c.inkMuted : c.inkDisabled,
+                        ),
                       ),
-                    ),
+                    ],
                     const SizedBox(height: SketchSpacing.medium),
                     SketchButton(
                       small: true,
                       onPressed: onPressed,
-                      icon: const Icon(LucideIcons.paperclip),
-                      child: Text(buttonLabel ?? 'Choose a file'),
+                      icon: const SketchIcon(LucideIcons.paperclip),
+                      child: Text(buttonLabel),
                     ),
                   ],
                 ),
@@ -1313,7 +1354,7 @@ class SketchFileUpload extends StatelessWidget {
                 padding: const EdgeInsets.only(top: SketchSpacing.small),
                 child: Row(
                   children: [
-                    Icon(LucideIcons.file, size: 18, color: c.inkMuted),
+                    SketchIcon(LucideIcons.file, size: 18, color: c.inkMuted),
                     const SizedBox(width: SketchSpacing.small),
                     Expanded(
                       child: Text(
@@ -1325,7 +1366,7 @@ class SketchFileUpload extends StatelessWidget {
                     ),
                     if (onRemoved != null)
                       SketchIconButton(
-                        icon: const Icon(LucideIcons.x),
+                        icon: const SketchIcon(LucideIcons.x),
                         semanticLabel: '${words.deleteButtonTooltip} $name',
                         onPressed: () => onRemoved!(i),
                       ),
@@ -1339,39 +1380,49 @@ class SketchFileUpload extends StatelessWidget {
   }
 }
 
-// A pencil line drawn in dashes round a box.
+// A pencil line drawn in dashes round a box, the box drawn by hand: the
+// dashes follow its wander.
 class _DashedBox extends CustomPainter {
-  const _DashedBox({required this.color, required this.stroke});
+  const _DashedBox({
+    required this.color,
+    required this.stroke,
+    required this.roughness,
+  });
 
   final Color color;
   final double stroke;
+  final double roughness;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = (Offset.zero & size).deflate(stroke);
-    final outline = Path()..addRect(rect);
+    if (rect.isEmpty) return;
+    final wobble =
+        math.min(
+          SketchMetrics.maxWobble,
+          SketchMetrics.wobbleShare * rect.shortestSide,
+        ) *
+        roughness;
+    final outline = Path();
+    SketchPencil.box(0x6473, rect, wobble: wobble, overshoot: 0, fill: outline);
     final pen = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
       ..strokeCap = StrokeCap.round;
-    final r = SketchRandom(0x6473);
+    final dashes = Path();
     for (final metric in outline.computeMetrics()) {
-      var d = 0.0;
-      while (d < metric.length) {
-        final a = metric.getTangentForOffset(d)!.position;
-        final b = metric
-            .getTangentForOffset((d + 7).clamp(0, metric.length))!
-            .position;
-        final p = Path();
-        SketchPencil.stroke(p, r, a, b, 0.4, 0);
-        canvas.drawPath(p, pen);
-        d += 12;
+      for (var d = 0.0; d < metric.length; d += 12) {
+        dashes.addPath(
+          metric.extractPath(d, math.min(d + 7, metric.length)),
+          Offset.zero,
+        );
       }
     }
+    canvas.drawPath(dashes, pen);
   }
 
   @override
   bool shouldRepaint(_DashedBox old) =>
-      old.color != color || old.stroke != stroke;
+      old.color != color || old.stroke != stroke || old.roughness != roughness;
 }

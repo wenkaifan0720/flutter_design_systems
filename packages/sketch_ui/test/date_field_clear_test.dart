@@ -1,7 +1,7 @@
-// A date the app lets go back to none: with onCleared, while the field
+// A date the app lets go back to none: with clearable, while the field
 // holds a day its calendar has a Clear key under it, at its end; pressing
 // it closes the calendar and the field shows its hint again. A field with
-// no onCleared, or no day, shows no Clear key. The range field the same.
+// no clearable, or no day, shows no Clear key. The range field the same.
 // SketchDatePicker had no way back to no day: its onChanged never gave
 // null, so an optional "date started" needed a key of the app's own.
 import 'package:flutter_test/flutter_test.dart';
@@ -43,8 +43,8 @@ void main() {
             firstDate: _first,
             lastDate: _last,
             currentDate: _today,
+            clearable: true,
             onChanged: (d) => set(() => day = d),
-            onCleared: () => set(() => day = null),
           ),
         ),
         direction: direction,
@@ -73,25 +73,26 @@ void main() {
     });
   }
 
-  testWidgets('a date field with no onCleared keeps its day: no Clear key', (
-    tester,
-  ) async {
-    await pumpSketch(
-      tester,
-      SketchDatePicker(
-        labelText: 'Due',
-        value: DateTime(2026, 11, 23),
-        firstDate: _first,
-        lastDate: _last,
-        currentDate: _today,
-        onChanged: (_) {},
-      ),
-    );
-    await tester.tap(find.byIcon(LucideIcons.calendar));
-    await tester.pumpAndSettle();
-    expect(find.byType(SketchCalendar), findsOneWidget);
-    expect(_clear, findsNothing);
-  });
+  testWidgets(
+    'a date field that is not clearable keeps its day: no Clear key',
+    (tester) async {
+      await pumpSketch(
+        tester,
+        SketchDatePicker(
+          labelText: 'Due',
+          value: DateTime(2026, 11, 23),
+          firstDate: _first,
+          lastDate: _last,
+          currentDate: _today,
+          onChanged: (_) {},
+        ),
+      );
+      await tester.tap(find.byIcon(LucideIcons.calendar));
+      await tester.pumpAndSettle();
+      expect(find.byType(SketchCalendar), findsOneWidget);
+      expect(_clear, findsNothing);
+    },
+  );
 
   testWidgets('Clear under the range calendar empties a range field', (
     tester,
@@ -110,8 +111,8 @@ void main() {
           firstDate: _first,
           lastDate: _last,
           currentDate: _today,
+          clearable: true,
           onChanged: (r) => set(() => away = r),
-          onCleared: () => set(() => away = null),
         ),
       ),
     );

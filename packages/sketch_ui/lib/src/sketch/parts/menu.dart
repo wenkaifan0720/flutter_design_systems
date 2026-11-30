@@ -5,7 +5,9 @@ library;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../icons.dart';
 import '../pencil.dart';
+import '../popovers.dart' show SketchMenuItem;
 import '../theme.dart';
 
 /// The narrowest and widest a menu stands.
@@ -217,7 +219,12 @@ class SketchMenuRow extends StatelessWidget {
                 const SizedBox(width: SketchSpacing.large),
                 SizedBox.square(
                   dimension: 18,
-                  child: CustomPaint(painter: SketchTickPainter(c.accent)),
+                  child: CustomPaint(
+                    painter: SketchTickPainter(
+                      c.accent,
+                      roughness: theme.effects.line,
+                    ),
+                  ),
                 ),
               ],
             ],
@@ -226,4 +233,25 @@ class SketchMenuRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A menu entry's row, for ui_core's menus: [entry]'s words, its glyph
+/// (a [SketchMenuItem]'s), its shortcut and its tick, lit for [states].
+Widget sketchMenuEntryRow(RawMenuEntry entry, Set<WidgetState> states) {
+  final item = entry.data is SketchMenuItem
+      ? entry.data! as SketchMenuItem
+      : null;
+  return SketchMenuRow(
+    label: entry.label,
+    enabled: entry.enabled,
+    leading: item?.icon == null ? null : SketchIcon(item!.icon),
+    trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
+    selected: entry.checked ?? false,
+    isDestructiveAction: entry.isDestructiveAction,
+    focused: states.contains(WidgetState.focused),
+    lit:
+        states.contains(WidgetState.focused) ||
+        states.contains(WidgetState.hovered) ||
+        states.contains(WidgetState.pressed),
+  );
 }

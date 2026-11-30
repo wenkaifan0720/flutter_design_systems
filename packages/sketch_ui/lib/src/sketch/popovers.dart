@@ -10,12 +10,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/menu.dart';
+import 'icons.dart';
+import 'parts/menu.dart';
 import 'pencil.dart';
 import 'theme.dart';
 
 /// One item of a [SketchMenu], a [SketchContextMenu] or a
 /// [SketchMenuBar]'s menu.
+///
+/// {@category Overlays}
 @immutable
 class SketchMenuItem {
   /// An item named [label] that does [onPressed]; null shows it off.
@@ -51,8 +54,10 @@ class SketchMenuItem {
 /// opens it; the arrows walk it; Escape closes it.
 ///
 /// ```dart
-/// SketchMenu(items: [SketchMenuItem(label: 'Rename', onPressed: rename)], builder: (context, toggle, open) => SketchIconButton(icon: const Icon(LucideIcons.ellipsis), semanticLabel: 'More', onPressed: toggle))
+/// SketchMenu(items: [SketchMenuItem(label: 'Rename', onPressed: rename)], builder: (context, toggle, open) => SketchIconButton(icon: const SketchIcon(SketchIcons.ellipsis), semanticLabel: 'More', onPressed: toggle))
 /// ```
+///
+/// {@category Overlays}
 class SketchMenu extends StatelessWidget {
   /// A menu of [items] under [builder]'s key.
   const SketchMenu({
@@ -137,7 +142,7 @@ class SketchMenu extends StatelessWidget {
                       label: item.label,
                       enabled: item.onPressed != null,
                       isDestructiveAction: item.isDestructiveAction,
-                      leading: item.icon == null ? null : Icon(item.icon),
+                      leading: item.icon == null ? null : SketchIcon(item.icon),
                       trailing: item.shortcut == null
                           ? null
                           : Text(item.shortcut!),
@@ -171,6 +176,8 @@ class SketchMenu extends StatelessWidget {
 /// ```dart
 /// SketchContextMenu(items: [SketchMenuItem(label: 'Mark as read', onPressed: markRead)], child: const Text('The Salt Orchard'))
 /// ```
+///
+/// {@category Overlays}
 class SketchContextMenu extends StatelessWidget {
   /// [items] for a menu at the pointer over [child].
   const SketchContextMenu({
@@ -236,26 +243,6 @@ class SketchContextMenu extends StatelessWidget {
   }
 }
 
-/// A menu entry's row, for ui_core's menus.
-Widget sketchMenuEntryRow(RawMenuEntry entry, Set<WidgetState> states) {
-  final item = entry.data is SketchMenuItem
-      ? entry.data! as SketchMenuItem
-      : null;
-  return SketchMenuRow(
-    label: entry.label,
-    enabled: entry.enabled,
-    leading: item?.icon == null ? null : Icon(item!.icon),
-    trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
-    selected: entry.checked ?? false,
-    isDestructiveAction: entry.isDestructiveAction,
-    focused: states.contains(WidgetState.focused),
-    lit:
-        states.contains(WidgetState.focused) ||
-        states.contains(WidgetState.hovered) ||
-        states.contains(WidgetState.pressed),
-  );
-}
-
 // A sheet of paper holding [child], [width] wide, its words in print.
 class _Card extends StatelessWidget {
   const _Card({required this.width, required this.child});
@@ -285,6 +272,8 @@ class _Card extends StatelessWidget {
 /// ```dart
 /// SketchPopover(builder: (context, toggle, open) => SketchButton(onPressed: toggle, child: const Text('Streak')), content: (context, close) => const Text('Nine days running'))
 /// ```
+///
+/// {@category Overlays}
 class SketchPopover extends StatelessWidget {
   /// A popover of [content] beside [builder]'s key.
   const SketchPopover({
@@ -352,6 +341,8 @@ class SketchPopover extends StatelessWidget {
 /// ```dart
 /// SketchHoverCard(content: (context) => const Text('Mira Okafor, b. 1979'), child: SketchLink('Mira Okafor', onPressed: openAuthor))
 /// ```
+///
+/// {@category Overlays}
 class SketchHoverCard extends StatelessWidget {
   /// A card of [content] over [child].
   const SketchHoverCard({
@@ -418,6 +409,8 @@ class SketchHoverCard extends StatelessWidget {
 /// ```dart
 /// SketchTooltip(message: 'Pages read today', child: const Text('42'))
 /// ```
+///
+/// {@category Overlays}
 class SketchTooltip extends StatelessWidget {
   /// A tooltip saying [message] over [child].
   const SketchTooltip({super.key, required this.message, required this.child});

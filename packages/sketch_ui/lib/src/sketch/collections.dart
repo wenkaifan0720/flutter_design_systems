@@ -14,7 +14,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'button.dart';
 import 'choices.dart' show SketchCheckbox;
 import 'display.dart' show SketchSpinner;
-import 'internal/spring.dart';
+import 'icons.dart';
+import 'parts/ink_layers.dart';
+import 'parts/spring.dart';
 import 'pencil.dart';
 import 'theme.dart';
 import 'wayfinding.dart' show SketchPageDots, SketchPagination;
@@ -49,6 +51,8 @@ Widget _rule(SketchColors c, int seed, {double indent = 0}) => Padding(
 /// ```dart
 /// SketchDisclosure(title: 'About this edition', child: Text('First published in 1871.'))
 /// ```
+///
+/// {@category Lists and data}
 class SketchDisclosure extends StatefulWidget {
   /// A disclosure headed [title] holding [child].
   const SketchDisclosure({
@@ -105,8 +109,9 @@ class _SketchDisclosureState extends State<SketchDisclosure> {
             expanded: _open,
             semanticLabel: widget.title,
             excludeSemantics: true,
-            builder: (context, states, _) => DecoratedBox(
-              decoration: BoxDecoration(color: _rowWash(c, states)),
+            builder: (context, states, _) => SketchHandWash(
+              color: _rowWash(c, states),
+              seed: sketchSeed(widget.title),
               child: ConstrainedBox(
                 constraints: BoxConstraints(
                   minHeight: math.max(
@@ -137,7 +142,7 @@ class _SketchDisclosureState extends State<SketchDisclosure> {
                       ),
                       Transform.rotate(
                         angle: math.pi / 2 * t,
-                        child: Icon(
+                        child: SketchIcon(
                           Directionality.of(context) == TextDirection.rtl
                               ? LucideIcons.chevronLeft
                               : LucideIcons.chevronRight,
@@ -180,6 +185,8 @@ class _SketchDisclosureState extends State<SketchDisclosure> {
 }
 
 /// A column of a [SketchTable].
+///
+/// {@category Lists and data}
 @immutable
 class SketchTableColumn {
   /// A column headed [label]; [flex] its share of the width; [numeric]
@@ -203,6 +210,8 @@ class SketchTableColumn {
 /// ```dart
 /// SketchTable(columns: const [SketchTableColumn('Book', flex: 2), SketchTableColumn('Pages', numeric: true)], rows: const [['Orlando', '333']])
 /// ```
+///
+/// {@category Lists and data}
 class SketchTable extends StatelessWidget {
   /// A table of [rows] under [columns].
   const SketchTable({
@@ -293,6 +302,8 @@ class SketchTable extends StatelessWidget {
 }
 
 /// A column of a [SketchDataTable]: [flex] its share of the width.
+///
+/// {@category Lists and data}
 class SketchDataColumn<R> extends RawDataColumn<R> {
   /// A column [id] headed [label]; with [sortKey] its heading sorts.
   const SketchDataColumn({
@@ -309,6 +320,8 @@ class SketchDataColumn<R> extends RawDataColumn<R> {
 
 /// What a [SketchDataTable] shows: its rows, sorted, filtered, paged and
 /// chosen. The caller makes it, keeps it and disposes it.
+///
+/// {@category Lists and data}
 class SketchTableController<R> extends RawDataTableController<R> {
   /// A controller of [rows] under [columns].
   SketchTableController({
@@ -328,6 +341,8 @@ class SketchTableController<R> extends RawDataTableController<R> {
 /// ```dart
 /// SketchDataTable<Map<String, String>>(controller: books, cell: (book, column) => book[column] ?? '')
 /// ```
+///
+/// {@category Lists and data}
 class SketchDataTable<R> extends StatelessWidget {
   /// A table over [controller]; [cell] gives a cell's words.
   const SketchDataTable({
@@ -379,8 +394,9 @@ class SketchDataTable<R> extends StatelessWidget {
       controller: controller,
       selectable: selectable,
       onActivate: onActivate,
-      headerBuilder: (context, column, sort, states) => DecoratedBox(
-        decoration: BoxDecoration(color: _rowWash(c, states)),
+      headerBuilder: (context, column, sort, states) => SketchHandWash(
+        color: _rowWash(c, states),
+        seed: 0x6864 + column.hashCode % 97,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minHeight: RawTapTargets.of(context).touch.height,
@@ -411,7 +427,7 @@ class SketchDataTable<R> extends StatelessWidget {
                 ),
                 if (column.sortable && sort != null) ...[
                   const SizedBox(width: SketchSpacing.tight),
-                  Icon(
+                  SketchIcon(
                     switch (sort) {
                       RawSortDirection.ascending => LucideIcons.arrowUp,
                       RawSortDirection.descending => LucideIcons.arrowDown,
@@ -492,10 +508,9 @@ class SketchDataTable<R> extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (row.index > 0) _rule(c, row.index),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: _rowWash(c, row.states, selected: row.selected),
-            ),
+          SketchHandWash(
+            color: _rowWash(c, row.states, selected: row.selected),
+            seed: row.index + 0x7277,
             child: SketchScribble(
               shown: row.states.contains(WidgetState.focused),
               seed: row.index + 0x7277,
@@ -600,8 +615,10 @@ class SketchDataTable<R> extends StatelessWidget {
 /// key its line is drawn twice in the ink.
 ///
 /// ```dart
-/// SketchScrollArea(controller: scroll, child: ListBody(children: notes))
+/// SketchScrollArea(controller: scroll, child: SingleChildScrollView(controller: scroll, child: ListBody(children: notes)))
 /// ```
+///
+/// {@category Lists and data}
 class SketchScrollArea extends StatelessWidget {
   /// A scroll area over [controller].
   const SketchScrollArea({
@@ -638,15 +655,18 @@ class SketchScrollArea extends StatelessWidget {
         duration: const Duration(milliseconds: 150),
         child: Padding(
           padding: const EdgeInsets.all(2),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color:
+          // The thumb is a pill laid by hand, as any paper with no line is.
+          child: SketchFrame(
+            seed: sketchSeed('thumb$semanticLabel'),
+            ink: SketchInk(
+              fill:
                   thumb.states.contains(WidgetState.dragged) ||
                       thumb.states.contains(WidgetState.hovered)
                   ? c.inkMuted
                   : c.inkFaint,
-              borderRadius: const BorderRadius.all(Radius.circular(3)),
+              round: true,
             ),
+            child: const SizedBox.expand(),
           ),
         ),
       ),
@@ -659,7 +679,12 @@ class SketchScrollArea extends StatelessWidget {
         ),
         child: Padding(padding: const EdgeInsets.all(2), child: area),
       ),
-      child: child,
+      // The area draws its own thumb: the app's scroll behaviour draws none
+      // over it (one bar to a scroll view).
+      child: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+        child: child,
+      ),
     );
   }
 }
@@ -670,6 +695,8 @@ class SketchScrollArea extends StatelessWidget {
 /// ```dart
 /// SketchSplitView(first: shelves, second: book, minFirst: 200)
 /// ```
+///
+/// {@category Lists and data}
 class SketchSplitView extends StatelessWidget {
   /// [first] and [second] split along [axis].
   const SketchSplitView({
@@ -737,6 +764,7 @@ class SketchSplitView extends StatelessWidget {
             grip: lit ? c.accent : c.pencil,
             vertical: across,
             emphasis: states.contains(WidgetState.focused),
+            roughness: theme.effects.line,
           ),
         );
       },
@@ -750,12 +778,14 @@ class _SplitPainter extends CustomPainter {
     required this.grip,
     required this.vertical,
     required this.emphasis,
+    required this.roughness,
   });
 
   final Color color;
   final Color grip;
   final bool vertical;
   final bool emphasis;
+  final double roughness;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -768,7 +798,7 @@ class _SplitPainter extends CustomPainter {
         r,
         Offset(mid.dx, 0),
         Offset(mid.dx, size.height),
-        0.8,
+        1.4 * roughness,
         0,
       );
     } else {
@@ -777,7 +807,7 @@ class _SplitPainter extends CustomPainter {
         r,
         Offset(0, mid.dy),
         Offset(size.width, mid.dy),
-        0.8,
+        1.4 * roughness,
         0,
       );
     }
@@ -796,7 +826,7 @@ class _SplitPainter extends CustomPainter {
           r,
           Offset(mid.dx - 4, y),
           Offset(mid.dx + 4, y),
-          0.4,
+          0.4 * roughness,
           0,
         );
       } else {
@@ -806,7 +836,7 @@ class _SplitPainter extends CustomPainter {
           r,
           Offset(x, mid.dy - 4),
           Offset(x, mid.dy + 4),
-          0.4,
+          0.4 * roughness,
           0,
         );
       }
@@ -824,7 +854,8 @@ class _SplitPainter extends CustomPainter {
       old.color != color ||
       old.grip != grip ||
       old.vertical != vertical ||
-      old.emphasis != emphasis;
+      old.emphasis != emphasis ||
+      old.roughness != roughness;
 }
 
 /// A carousel: slides one at a time in a pencil frame, keys back and on
@@ -834,6 +865,8 @@ class _SplitPainter extends CustomPainter {
 /// ```dart
 /// SketchCarousel(itemCount: covers.length, itemBuilder: (context, i) => covers[i], semanticLabel: 'New this week')
 /// ```
+///
+/// {@category Lists and data}
 class SketchCarousel extends StatelessWidget {
   /// A carousel of [itemCount] slides.
   const SketchCarousel({
@@ -897,7 +930,7 @@ class SketchCarousel extends StatelessWidget {
               SketchIconButton(
                 onPressed: controls.previous,
                 semanticLabel: words.previousPageTooltip,
-                icon: Icon(
+                icon: SketchIcon(
                   rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
                 ),
               ),
@@ -911,7 +944,7 @@ class SketchCarousel extends StatelessWidget {
               SketchIconButton(
                 onPressed: controls.next,
                 semanticLabel: words.nextPageTooltip,
-                icon: Icon(
+                icon: SketchIcon(
                   rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
                 ),
               ),
@@ -930,6 +963,8 @@ class SketchCarousel extends StatelessWidget {
 /// ```dart
 /// SketchReorderableList<String>(items: queue, onReorder: move, labelOf: (t) => t, itemBuilder: (context, t) => Text(t))
 /// ```
+///
+/// {@category Lists and data}
 class SketchReorderableList<T extends Object> extends StatelessWidget {
   /// [items] in order.
   const SketchReorderableList({
@@ -997,7 +1032,7 @@ class SketchReorderableList<T extends Object> extends StatelessWidget {
                       child: SizedBox(
                         width: 48,
                         height: rowHeight,
-                        child: Icon(
+                        child: SketchIcon(
                           LucideIcons.gripVertical,
                           size: 20,
                           color: c.inkMuted,
@@ -1017,6 +1052,8 @@ class SketchReorderableList<T extends Object> extends StatelessWidget {
 }
 
 /// An action behind a [SketchSwipeRow].
+///
+/// {@category Lists and data}
 @immutable
 class SketchSwipeAction {
   /// An action named [label] that does [onPressed].
@@ -1048,6 +1085,8 @@ class SketchSwipeAction {
 /// ```dart
 /// SketchSwipeRow(endActions: [SketchSwipeAction(label: 'Remove', onPressed: remove, isDestructiveAction: true)], child: row)
 /// ```
+///
+/// {@category Lists and data}
 class SketchSwipeRow extends StatelessWidget {
   /// [child] with actions behind it.
   const SketchSwipeRow({
@@ -1098,7 +1137,8 @@ class SketchSwipeRow extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (given.icon != null) Icon(given.icon, size: 20, color: on),
+                  if (given.icon != null)
+                    SketchIcon(given.icon, size: 20, color: on),
                   Text(
                     given.label,
                     maxLines: 1,
@@ -1123,6 +1163,8 @@ class SketchSwipeRow extends StatelessWidget {
 /// ```dart
 /// SketchPullToRefresh(onRefresh: reload, child: ListView(children: rows))
 /// ```
+///
+/// {@category Lists and data}
 class SketchPullToRefresh extends StatelessWidget {
   /// [child], refreshed by [onRefresh].
   const SketchPullToRefresh({
@@ -1148,7 +1190,7 @@ class SketchPullToRefresh extends StatelessWidget {
         child: Center(
           child: switch (details.mode) {
             RawRefreshIndicatorMode.refresh => const SketchSpinner(size: 24),
-            RawRefreshIndicatorMode.done => Icon(
+            RawRefreshIndicatorMode.done => SketchIcon(
               LucideIcons.check,
               size: 22,
               color: c.success,
@@ -1168,6 +1210,8 @@ class SketchPullToRefresh extends StatelessWidget {
 
 /// What a [SketchTree] shows: its roots, what each holds, which are open
 /// and which chosen. The caller makes it and disposes it.
+///
+/// {@category Lists and data}
 class SketchTreeController<T extends Object> extends RawTreeController<T> {
   /// A tree of [roots]; [childrenOf] gives what a node holds.
   SketchTreeController({
@@ -1177,6 +1221,11 @@ class SketchTreeController<T extends Object> extends RawTreeController<T> {
   });
 }
 
+// A tree level's indent, and the chevron's column at each row's start:
+// the guide under a parent's chevron stands clear of its children's wash.
+const double _treeIndent = 22;
+const double _treeChevron = 32;
+
 /// A tree: each level indented with a faint pencil guide, a chevron by
 /// each node that holds others, the chosen node washed in the ink. The
 /// arrows walk it (Right opens, Left closes); Enter opens a node's page.
@@ -1184,6 +1233,8 @@ class SketchTreeController<T extends Object> extends RawTreeController<T> {
 /// ```dart
 /// SketchTree<String>(controller: shelves, labelOf: (shelf) => shelf)
 /// ```
+///
+/// {@category Lists and data}
 class SketchTree<T extends Object> extends StatelessWidget {
   /// A tree over [controller].
   const SketchTree({
@@ -1223,88 +1274,106 @@ class SketchTree<T extends Object> extends StatelessWidget {
       semanticLabel: semanticLabel,
       rowBuilder: (context, item) {
         final icon = iconOf?.call(item.row.node);
-        return SizedBox(
-          height: rowHeight,
-          child: Row(
-            children: [
-              for (var d = 0; d < item.row.depth; d++)
-                SizedBox(
-                  width: 22,
-                  child: SketchRule(
-                    color: c.hairline,
-                    side: AxisDirection.left,
-                    seed: d * 13 + item.row.position,
-                    child: const SizedBox.expand(),
+        // Every depth: one row height (growing with the text) and one wash
+        // inset; the indent moves only where the row starts. Each
+        // ancestor's guide stands under its chevron's middle, clear of the
+        // row's wash, so a child's words start right of its parent's.
+        return ConstrainedBox(
+          constraints: BoxConstraints(minHeight: rowHeight),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var d = 0; d < item.row.depth; d++)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: _treeChevron / 2 - 0.5,
+                    ),
+                    child: SizedBox(
+                      width: _treeIndent - _treeChevron / 2 + 0.5,
+                      child: SketchRule(
+                        color: c.hairline,
+                        side: AxisDirection.left,
+                        seed: d * 13 + item.row.position,
+                        child: const SizedBox.expand(),
+                      ),
+                    ),
                   ),
-                ),
-              Expanded(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
+                Expanded(
+                  child: SketchHandWash(
                     color: _rowWash(c, item.states, selected: item.selected),
-                    borderRadius: const BorderRadius.all(Radius.circular(4)),
-                  ),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 32,
-                        child: item.hasChildren
-                            ? MouseRegion(
-                                cursor: SystemMouseCursors.click,
-                                child: GestureDetector(
-                                  onTap: item.toggle,
-                                  behavior: HitTestBehavior.opaque,
-                                  excludeFromSemantics: true,
-                                  child: Center(
-                                    child: Transform.rotate(
-                                      angle: item.expanded
-                                          ? (rtl ? -1 : 1) * math.pi / 2
-                                          : 0,
-                                      child: Icon(
-                                        rtl
-                                            ? LucideIcons.chevronLeft
-                                            : LucideIcons.chevronRight,
-                                        size: 18,
-                                        color: c.inkMuted,
+                    seed: item.row.position + 0x7472,
+                    radius: 4,
+                    // Room above and below the words, so the focus zigzag
+                    // under them stays inside the wash at any text size.
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 7),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: _treeChevron,
+                            child: item.hasChildren
+                                ? MouseRegion(
+                                    cursor: SystemMouseCursors.click,
+                                    child: GestureDetector(
+                                      onTap: item.toggle,
+                                      behavior: HitTestBehavior.opaque,
+                                      excludeFromSemantics: true,
+                                      child: Center(
+                                        child: Transform.rotate(
+                                          angle: item.expanded
+                                              ? (rtl ? -1 : 1) * math.pi / 2
+                                              : 0,
+                                          child: SketchIcon(
+                                            rtl
+                                                ? LucideIcons.chevronLeft
+                                                : LucideIcons.chevronRight,
+                                            size: 18,
+                                            color: c.inkMuted,
+                                          ),
+                                        ),
                                       ),
                                     ),
+                                  )
+                                : null,
+                          ),
+                          if (icon != null) ...[
+                            SketchIcon(
+                              icon,
+                              size: 18,
+                              color: item.selected ? c.accent : c.inkMuted,
+                            ),
+                            const SizedBox(width: SketchSpacing.small),
+                          ],
+                          Expanded(
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: SketchScribble(
+                                shown: item.states.contains(
+                                  WidgetState.focused,
+                                ),
+                                seed: sketchSeed(labelOf(item.row.node)),
+                                child: Text(
+                                  labelOf(item.row.node),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.body.copyWith(
+                                    color: item.selected ? c.accent : c.ink,
+                                    fontWeight: item.selected
+                                        ? FontWeight.w600
+                                        : null,
                                   ),
                                 ),
-                              )
-                            : null,
-                      ),
-                      if (icon != null) ...[
-                        Icon(
-                          icon,
-                          size: 18,
-                          color: item.selected ? c.accent : c.inkMuted,
-                        ),
-                        const SizedBox(width: SketchSpacing.small),
-                      ],
-                      Expanded(
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: SketchScribble(
-                            shown: item.states.contains(WidgetState.focused),
-                            seed: sketchSeed(labelOf(item.row.node)),
-                            child: Text(
-                              labelOf(item.row.node),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.body.copyWith(
-                                color: item.selected ? c.accent : c.ink,
-                                fontWeight: item.selected
-                                    ? FontWeight.w600
-                                    : null,
                               ),
                             ),
                           ),
-                        ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },

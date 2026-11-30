@@ -11,6 +11,7 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'feedback.dart' show SketchTone;
+import 'icons.dart';
 import 'pencil.dart';
 import 'theme.dart';
 
@@ -22,6 +23,8 @@ import 'theme.dart';
 /// ```dart
 /// const SketchSpinner()
 /// ```
+///
+/// {@category Feedback}
 class SketchSpinner extends StatefulWidget {
   /// A spinner; [value] 0 to 1 draws a share, null turns.
   const SketchSpinner({
@@ -110,6 +113,7 @@ class _SketchSpinnerState extends State<SketchSpinner>
               share: v?.clamp(0.0, 1.0) ?? 0.7,
               turn: v == null ? _turn.value : 0,
               stroke: math.max(2, widget.size / 10),
+              roughness: theme.effects.line,
             ),
           ),
         ),
@@ -125,6 +129,7 @@ class _SpinPainter extends CustomPainter {
     required this.share,
     required this.turn,
     required this.stroke,
+    required this.roughness,
   });
 
   final Color color;
@@ -132,28 +137,35 @@ class _SpinPainter extends CustomPainter {
   final double share;
   final double turn;
   final double stroke;
+  final double roughness;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = (Offset.zero & size).deflate(stroke);
-    final loop = SketchPencil.loop(
+    // A ring drawn by hand from the top, its share inked over it.
+    final loop = SketchPencil.circle(
       0x7370,
-      RRect.fromRectAndRadius(rect, Radius.circular(rect.width / 2)),
-      wobble: 0.6,
-      over: 0,
+      rect,
+      wobble: math.min(1.4, 0.06 * rect.width) * roughness,
+      overlap: 0,
+      start: -math.pi / 2,
     );
     final pen = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeWidth = stroke;
     canvas.drawPath(loop, pen..color = track);
-    canvas
-      ..save()
-      ..translate(size.width / 2, size.height / 2)
-      ..rotate(turn * 2 * math.pi)
-      ..translate(-size.width / 2, -size.height / 2)
-      ..drawPath(SketchPencil.drawn(loop, share), pen..color = color)
-      ..restore();
+    // The ink runs along the drawn ring itself (never a turned copy beside
+    // it): its share, from where the turn has come to.
+    final ring = loop.computeMetrics().first;
+    final length = ring.length;
+    final from = turn * length;
+    final to = from + share * length;
+    final inked = ring.extractPath(from, math.min(to, length));
+    if (to > length) {
+      inked.addPath(ring.extractPath(0, to - length), Offset.zero);
+    }
+    canvas.drawPath(inked, pen..color = color);
   }
 
   @override
@@ -162,10 +174,13 @@ class _SpinPainter extends CustomPainter {
       old.track != track ||
       old.share != share ||
       old.turn != turn ||
-      old.stroke != stroke;
+      old.stroke != stroke ||
+      old.roughness != roughness;
 }
 
 /// One entry of a [SketchTimeline].
+///
+/// {@category Lists and data}
 @immutable
 class SketchTimelineEntry {
   /// An entry titled [title].
@@ -196,6 +211,8 @@ class SketchTimelineEntry {
 /// ```dart
 /// SketchTimeline(entries: const [SketchTimelineEntry(title: 'Started Middlemarch', time: 'Nov 2, 2026')])
 /// ```
+///
+/// {@category Lists and data}
 class SketchTimeline extends StatelessWidget {
   /// A timeline of [entries], oldest first.
   const SketchTimeline({super.key, required this.entries});
@@ -227,6 +244,7 @@ class SketchTimeline extends StatelessWidget {
                       pencil: c.pencil,
                       line: c.hairline,
                       seed: i,
+                      roughness: theme.effects.line,
                     ),
                   ),
                 ),
@@ -287,6 +305,7 @@ class _TimelinePainter extends CustomPainter {
     required this.pencil,
     required this.line,
     required this.seed,
+    required this.roughness,
   });
 
   final bool done;
@@ -296,6 +315,7 @@ class _TimelinePainter extends CustomPainter {
   final Color pencil;
   final Color line;
   final int seed;
+  final double roughness;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -315,7 +335,7 @@ class _TimelinePainter extends CustomPainter {
         rand,
         Offset(x, 0),
         Offset(x, top - r - 2),
-        0.5,
+        0.5 * roughness,
         0,
       );
     }
@@ -325,18 +345,20 @@ class _TimelinePainter extends CustomPainter {
         rand,
         Offset(x, top + r + 2),
         Offset(x, size.height),
-        0.7,
+        1.4 * roughness,
         0,
       );
     }
     canvas.drawPath(p, pen);
-    final dot = RRect.fromRectAndRadius(
-      Rect.fromCircle(center: Offset(x, top), radius: r),
-      const Radius.circular(r),
-    );
-    final fill = Path();
-    final ring = SketchPencil.loop(seed + 0x646f, dot, wobble: 0.5, fill: fill);
-    if (done) canvas.drawPath(fill, Paint()..color = ink);
+    final dot = Rect.fromCircle(center: Offset(x, top), radius: r);
+    final wobble = 0.9 * roughness;
+    final ring = SketchPencil.circle(seed + 0x646f, dot, wobble: wobble);
+    if (done) {
+      canvas.drawPath(
+        SketchPencil.disc(seed + 0x646f, dot, wobble: wobble),
+        Paint()..color = ink,
+      );
+    }
     canvas.drawPath(
       ring,
       pen
@@ -352,7 +374,27 @@ class _TimelinePainter extends CustomPainter {
       old.last != last ||
       old.ink != ink ||
       old.pencil != pencil ||
-      old.line != line;
+      old.line != line ||
+      old.roughness != roughness;
+}
+
+// An avatar's picture cut to a hand-drawn circle.
+class _DiscClipper extends CustomClipper<Path> {
+  const _DiscClipper(this.seed, this.roughness);
+
+  final int seed;
+  final double roughness;
+
+  @override
+  Path getClip(Size size) => SketchPencil.disc(
+    seed,
+    Offset.zero & size,
+    wobble: math.min(1.2, 0.045 * size.shortestSide) * roughness,
+  );
+
+  @override
+  bool shouldReclip(_DiscClipper old) =>
+      old.seed != seed || old.roughness != roughness;
 }
 
 String _initials(String name) {
@@ -370,6 +412,8 @@ String _initials(String name) {
 /// ```dart
 /// const SketchAvatar(name: 'Mary Ann Evans')
 /// ```
+///
+/// {@category Lists and data}
 class SketchAvatar extends StatelessWidget {
   /// [name]'s avatar.
   const SketchAvatar({
@@ -410,7 +454,8 @@ class SketchAvatar extends StatelessWidget {
           child: picture != null
               ? Padding(
                   padding: const EdgeInsets.all(2),
-                  child: ClipOval(
+                  child: ClipPath(
+                    clipper: _DiscClipper(sketchSeed(name), theme.effects.line),
                     child: Image(image: picture, fit: BoxFit.cover),
                   ),
                 )
@@ -439,6 +484,8 @@ class SketchAvatar extends StatelessWidget {
 /// ```dart
 /// const SketchAvatarGroup(avatars: [SketchAvatar(name: 'Ada'), SketchAvatar(name: 'Grace')])
 /// ```
+///
+/// {@category Lists and data}
 class SketchAvatarGroup extends StatelessWidget {
   /// A group of [avatars].
   const SketchAvatarGroup({
@@ -466,8 +513,17 @@ class SketchAvatarGroup extends StatelessWidget {
     final rest = avatars.length - shown.length;
     final step = size * 0.7;
     final count = shown.length + (rest > 0 ? 1 : 0);
-    Widget ringed(Widget child) => DecoratedBox(
-      decoration: BoxDecoration(color: c.paper, shape: BoxShape.circle),
+    // Each face's ring in the paper follows its own drawn circle, two
+    // pixels out, so it parts it from the face under it along the hand's
+    // line (never a ruled curve, never a sliver beside it).
+    Widget ringed(Widget child, int seed) => CustomPaint(
+      painter: _PileRingPainter(
+        seed: seed,
+        side: size,
+        stroke: theme.stroke,
+        color: c.paper,
+        roughness: theme.effects.line,
+      ),
       child: Padding(padding: const EdgeInsets.all(2), child: child),
     );
     return Semantics(
@@ -483,6 +539,7 @@ class SketchAvatarGroup extends StatelessWidget {
                 start: step * i,
                 child: ringed(
                   SketchAvatar(name: a.name, image: a.image, size: size),
+                  sketchSeed(a.name),
                 ),
               ),
             if (rest > 0)
@@ -511,6 +568,7 @@ class SketchAvatarGroup extends StatelessWidget {
                       ),
                     ),
                   ),
+                  0x7273,
                 ),
               ),
           ],
@@ -520,12 +578,60 @@ class SketchAvatarGroup extends StatelessWidget {
   }
 }
 
+// A face's ring in a pile: its drawn circle (the same seed, size and
+// wobble SketchInkPainter draws it with) stroked wide in the paper.
+class _PileRingPainter extends CustomPainter {
+  const _PileRingPainter({
+    required this.seed,
+    required this.side,
+    required this.stroke,
+    required this.color,
+    required this.roughness,
+  });
+
+  final int seed;
+  final double side;
+  final double stroke;
+  final Color color;
+  final double roughness;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final face = Rect.fromLTWH(2, 2, side, side);
+    final ring = SketchPencil.circle(
+      seed,
+      face.deflate(stroke / 2),
+      wobble: math.min(1.4, 0.045 * side) * roughness,
+      overlap: 0.1,
+    );
+    canvas.drawPath(
+      ring,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke + 4
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PileRingPainter old) =>
+      old.seed != seed ||
+      old.side != side ||
+      old.stroke != stroke ||
+      old.color != color ||
+      old.roughness != roughness;
+}
+
 /// A badge: a count in an inked circle at the top end of [child] (a
 /// glyph, an avatar); past [maxCount] it reads "99+"; at 0 it hides.
 ///
 /// ```dart
-/// SketchBadge(count: 3, semanticLabel: '3 new notes', child: Icon(LucideIcons.bell))
+/// SketchBadge(count: 3, semanticLabel: '3 new notes', child: SketchIcon(SketchIcons.bell))
 /// ```
+///
+/// {@category Feedback}
 class SketchBadge extends StatelessWidget {
   /// A badge of [count].
   const SketchBadge({
@@ -606,6 +712,8 @@ class SketchBadge extends StatelessWidget {
 /// ```dart
 /// SketchMedia(image: const AssetImage('cover.png'), semanticLabel: 'The cover of Middlemarch')
 /// ```
+///
+/// {@category Lists and data}
 class SketchMedia extends StatelessWidget {
   /// [image], framed; a drawn picture glyph while [image] is null.
   const SketchMedia({
@@ -647,14 +755,14 @@ class SketchMedia extends StatelessWidget {
                 fit: fit,
                 semanticLabel: semanticLabel,
                 errorBuilder: (context, error, stack) => Center(
-                  child: Icon(LucideIcons.imageOff, color: c.inkMuted),
+                  child: SketchIcon(LucideIcons.imageOff, color: c.inkMuted),
                 ),
               ),
               null => Semantics(
                 image: true,
                 label: semanticLabel,
                 child: Center(
-                  child: Icon(LucideIcons.image, color: c.inkMuted),
+                  child: SketchIcon(LucideIcons.image, color: c.inkMuted),
                 ),
               ),
             },
@@ -666,6 +774,8 @@ class SketchMedia extends StatelessWidget {
 }
 
 /// What a [SketchStatusView] says.
+///
+/// {@category Lists and data}
 enum SketchStatus {
   /// Nothing here yet.
   empty,
@@ -691,6 +801,8 @@ enum SketchStatus {
 /// ```dart
 /// SketchStatusView(status: SketchStatus.empty, title: 'No books yet', message: 'Add the first to start a shelf.', actions: [addBook])
 /// ```
+///
+/// {@category Feedback}
 class SketchStatusView extends StatelessWidget {
   /// A status view titled [title].
   const SketchStatusView({
@@ -760,7 +872,9 @@ class SketchStatusView extends StatelessWidget {
                         edge: ink,
                         stroke: theme.stroke,
                       ),
-                      child: Center(child: Icon(glyph, size: 28, color: ink)),
+                      child: Center(
+                        child: SketchIcon(glyph, size: 28, color: ink),
+                      ),
                     ),
             ),
             const SizedBox(height: SketchSpacing.regular),
@@ -808,6 +922,8 @@ class SketchStatusView extends StatelessWidget {
 }
 
 /// One term of a [SketchDescriptionList].
+///
+/// {@category Lists and data}
 @immutable
 class SketchDescription {
   /// [term] and what it is.
@@ -827,6 +943,8 @@ class SketchDescription {
 /// ```dart
 /// SketchDescriptionList(entries: const [SketchDescription('Author', 'George Eliot')])
 /// ```
+///
+/// {@category Lists and data}
 class SketchDescriptionList extends StatelessWidget {
   /// A list of [entries].
   const SketchDescriptionList({super.key, required this.entries});
@@ -902,6 +1020,8 @@ class SketchDescriptionList extends StatelessWidget {
 /// ```dart
 /// const SketchSkeleton(width: 160)
 /// ```
+///
+/// {@category Feedback}
 class SketchSkeleton extends StatefulWidget {
   /// A block [width] by [height]; null width fills the row.
   const SketchSkeleton({
@@ -969,6 +1089,7 @@ class _SketchSkeletonState extends State<SketchSkeleton>
             ),
             hatch: SketchColors.mix(c.inkFaint, 0.35, c.surface),
             round: widget.round,
+            roughness: theme.effects.line,
           ),
         ),
       ),
@@ -985,22 +1106,47 @@ class _SkeletonPainter extends CustomPainter {
     required this.fill,
     required this.hatch,
     required this.round,
+    required this.roughness,
   });
 
   final Color fill;
   final Color hatch;
   final bool round;
+  final double roughness;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    final shape = RRect.fromRectAndRadius(
-      rect,
-      Radius.circular(round ? size.shortestSide / 2 : 3),
-    );
+    // A block laid by hand: a disc or a box drawn by the pencil.
+    final Path shape;
+    if (round) {
+      shape = SketchPencil.disc(
+        0x736b,
+        rect,
+        wobble: math.min(2.0, 0.07 * size.shortestSide) * roughness,
+      );
+    } else {
+      shape = Path();
+      SketchPencil.box(
+        0x736b,
+        rect.deflate(0.5),
+        wobble: SketchMetrics.wobbleShare * size.shortestSide * roughness,
+        overshoot: 0,
+        fill: shape,
+      );
+    }
+    canvas.save();
+    // A line's block keeps its round ends, its long sides by hand.
+    if (!round) {
+      canvas.clipRRect(
+        RRect.fromRectAndRadius(
+          rect,
+          Radius.circular(math.min(6, size.height / 2)),
+        ),
+      );
+    }
     canvas
-      ..save()
-      ..clipRRect(shape)
+      ..clipPath(shape)
       ..drawRect(rect, Paint()..color = fill)
       ..drawPath(
         SketchPencil.hatch(0x736b, rect, gap: 6),
@@ -1014,7 +1160,10 @@ class _SkeletonPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SkeletonPainter old) =>
-      old.fill != fill || old.hatch != hatch || old.round != round;
+      old.fill != fill ||
+      old.hatch != hatch ||
+      old.round != round ||
+      old.roughness != roughness;
 }
 
 /// A meter: a measure (not a task's progress) as a pencil box inked up to
@@ -1024,6 +1173,8 @@ class _SkeletonPainter extends CustomPainter {
 /// ```dart
 /// const SketchMeter(value: 0.62, label: 'Shelf space')
 /// ```
+///
+/// {@category Feedback}
 class SketchMeter extends StatelessWidget {
   /// A meter at [value] of [max].
   const SketchMeter({
@@ -1076,7 +1227,7 @@ class SketchMeter extends StatelessWidget {
                 ),
               ),
               if (over) ...[
-                Icon(LucideIcons.triangleAlert, size: 16, color: c.ink),
+                SketchIcon(LucideIcons.triangleAlert, size: 16, color: c.ink),
                 const SizedBox(width: SketchSpacing.tight),
               ],
               Text(
@@ -1102,7 +1253,17 @@ class SketchMeter extends StatelessWidget {
                   child: FractionallySizedBox(
                     widthFactor: share,
                     heightFactor: 1,
-                    child: ColoredBox(color: ink),
+                    // The ink fills the track's inside, its value end a
+                    // pencil stroke, as a progress bar's does: its band
+                    // keeps one thickness along the track.
+                    child: CustomPaint(
+                      painter: _MeterInkPainter(
+                        color: ink,
+                        seed: sketchSeed('meter ink$label'),
+                        rtl: Directionality.of(context) == TextDirection.rtl,
+                        roughness: theme.effects.line,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -1122,6 +1283,50 @@ class SketchMeter extends StatelessWidget {
   }
 }
 
+// A meter's ink: its box's inside, cut at the value's end by a stroke
+// drawn by hand.
+class _MeterInkPainter extends CustomPainter {
+  const _MeterInkPainter({
+    required this.color,
+    required this.seed,
+    required this.rtl,
+    required this.roughness,
+  });
+
+  final Color color;
+  final int seed;
+  final bool rtl;
+  final double roughness;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final rect = Offset.zero & size;
+    final edge = Path();
+    SketchPencil.box(
+      seed,
+      rtl
+          ? Rect.fromLTWH(0, -2, size.width + 2, size.height + 4)
+          : Rect.fromLTWH(-2, -2, size.width + 2, size.height + 4),
+      wobble: 0.8 * roughness,
+      overshoot: 0,
+      fill: edge,
+    );
+    canvas
+      ..save()
+      ..clipRect(rect)
+      ..drawPath(edge, Paint()..color = color)
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(_MeterInkPainter old) =>
+      old.color != color ||
+      old.seed != seed ||
+      old.rtl != rtl ||
+      old.roughness != roughness;
+}
+
 /// A banner across the page: a pencil box with a hatched band down its
 /// start in its tone's ink, the tone's glyph, a title and words, and text
 /// buttons at its foot. With [live] a screen reader says it as it arrives.
@@ -1129,6 +1334,8 @@ class SketchMeter extends StatelessWidget {
 /// ```dart
 /// const SketchBanner(title: 'Sync is paused', message: 'Changes stay on this device.', tone: SketchTone.warning)
 /// ```
+///
+/// {@category Feedback}
 class SketchBanner extends StatelessWidget {
   /// A banner titled [title].
   const SketchBanner({
@@ -1201,7 +1408,7 @@ class SketchBanner extends StatelessWidget {
                     children: [
                       Padding(
                         padding: const EdgeInsets.only(top: 1),
-                        child: Icon(glyph, size: 20, color: ink),
+                        child: SketchIcon(glyph, size: 20, color: ink),
                       ),
                       const SizedBox(width: SketchSpacing.medium),
                       Expanded(
