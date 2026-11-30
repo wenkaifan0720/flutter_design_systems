@@ -17,15 +17,14 @@ import 'package:intl/intl.dart' show DateFormat;
 
 import '../component_themes.dart';
 import '../controls.dart';
-import '../internal/cap_label.dart';
-import '../internal/day_ink.dart';
-import '../internal/field_icon.dart';
-import '../internal/lamp_line.dart';
-import '../internal/list_open.dart';
-import '../internal/lettering.dart'
-    show comicCalendarScaleMost, comicDisplayFor;
-import '../internal/pop.dart';
-import '../internal/track.dart';
+import '../parts/cap_label.dart';
+import '../parts/day_ink.dart';
+import '../parts/field_icon.dart';
+import '../parts/lamp_line.dart';
+import '../parts/list_open.dart';
+import '../parts/lettering.dart' show comicCalendarScaleMost, comicDisplayFor;
+import '../parts/pop.dart';
+import '../parts/track.dart';
 import '../editing.dart';
 import '../glyphs.dart';
 import '../localizations.dart';
@@ -35,9 +34,9 @@ import '../raised.dart';
 import '../slider.dart' show ComicSlider;
 import '../styled.dart';
 import '../theme.dart';
-import '../internal/style_guard.dart';
+import '../parts/style_guard.dart';
 import '../knobs.dart' show ComicSpace;
-import '../internal/corners.dart';
+import '../parts/corners.dart';
 
 // ---------------------------------------------------------------------------------------------------------------------
 // The text field's parts, shared by the rows that hold an editor inside a frame of their own.
@@ -230,7 +229,7 @@ class ComicBareEditor extends StatelessWidget {
       // A tag input's editor reads whether its list shows.
       expanded: ComicListOpen.maybeOf(context),
       // Its capitals on its line's middle, as the text field's.
-      child: CapLabel(
+      child: ComicCapLabel(
         display: false,
         child: Material(
           type: MaterialType.transparency,
@@ -538,7 +537,7 @@ class _ComicPasswordFieldState extends State<ComicPasswordField>
             button: true,
             selected: !password.obscured,
             child: ComicIconButton(
-              password.obscured ? ComicGlyphs.show : ComicGlyphs.hide,
+              Icon(password.obscured ? ComicGlyphs.show : ComicGlyphs.hide),
               style: comicInFieldIcon,
               targetAlignment: AlignmentDirectional.centerEnd,
               semanticLabel: password.toggleLabel,
@@ -1472,9 +1471,11 @@ class ComicCalendar extends StatelessWidget {
       headerBuilder: (context, header) => Row(
         children: [
           ComicIconButton(
-            Directionality.of(context) == TextDirection.rtl
-                ? ComicGlyphs.chevronRight
-                : ComicGlyphs.chevronLeft,
+            Icon(
+              Directionality.of(context) == TextDirection.rtl
+                  ? ComicGlyphs.chevronRight
+                  : ComicGlyphs.chevronLeft,
+            ),
             semanticLabel: RawWidgetsLocalizations.of(context)
                 .previousMonthTooltip,
             // The arrows stand on the header's keylines, their targets growing inward.
@@ -1497,9 +1498,11 @@ class ComicCalendar extends StatelessWidget {
             ),
           ),
           ComicIconButton(
-            Directionality.of(context) == TextDirection.rtl
-                ? ComicGlyphs.chevronLeft
-                : ComicGlyphs.chevronRight,
+            Icon(
+              Directionality.of(context) == TextDirection.rtl
+                  ? ComicGlyphs.chevronLeft
+                  : ComicGlyphs.chevronRight,
+            ),
             semanticLabel: RawWidgetsLocalizations.of(context).nextMonthTooltip,
             targetAlignment: AlignmentDirectional.centerEnd,
             onPressed: header.next,
@@ -1686,7 +1689,7 @@ class _CalendarDay extends StatelessWidget {
                       // A number never breaks: large text that outgrows the cell shrinks it whole.
                       FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: CapLabel(
+                        child: ComicCapLabel(
                           display: false,
                           child: Text(
                             day.label,

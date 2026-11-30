@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
+import 'palettes.dart';
+
 Future<ComicThemeData> _theme(
   WidgetTester tester,
   ComicHost Function(Widget) host,
@@ -32,7 +34,7 @@ void main() {
       final theme = await _theme(
         tester,
         (child) => ComicHost(
-          palette: ComicThemeData.palettes[2],
+          palette: printRunPalettes[2],
           brightness: brightness,
           density: ComicDensity.compact,
           child: child,
@@ -40,7 +42,7 @@ void main() {
       );
       expect(theme.density, ComicDensity.compact);
       expect(theme.brightness, brightness);
-      expect(theme.id, ComicThemeData.palettes[2].id);
+      expect(theme.id, printRunPalettes[2].id);
     });
   }
 

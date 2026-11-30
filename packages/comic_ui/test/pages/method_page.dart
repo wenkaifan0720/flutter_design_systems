@@ -26,7 +26,7 @@ class _MethodPageState extends State<MethodPage> {
         leading: ComicAppBar.autoLeading(context),
         actions: [
           ComicIconButton(
-            LucideIcons.bookmark,
+            const Icon(LucideIcons.bookmark),
             semanticLabel: 'Save',
             onPressed: () {},
           ),
@@ -43,7 +43,7 @@ class _MethodPageState extends State<MethodPage> {
                 layout: ComicSplashLayout.titleHigh,
                 title: 'One big\npot',
                 caption: "Tonight's plan",
-                captionIcon: LucideIcons.flame,
+                captionIcon: Icon(LucideIcons.flame),
                 figure: Center(child: ComicMark(ComicMarks.pan, size: 150)),
                 sfx: 'Sizzle!',
                 burst: ComicCoverBurst('1 h', over: 'Ready in', under: 'or so'),
@@ -59,7 +59,7 @@ class _MethodPageState extends State<MethodPage> {
                 children: [
                   const ComicPanel(
                     caption: 'Time',
-                    captionIcon: LucideIcons.timer,
+                    captionIcon: Icon(LucideIcons.timer),
                     child: ComicFigures([
                       ('20 min', 'Prep'),
                       ('40 min', 'Cook'),

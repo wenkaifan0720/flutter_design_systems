@@ -18,6 +18,7 @@ class ComicNavItem {
     required this.label,
     required this.short,
     required this.icon,
+    this.selectedIcon,
     this.onPressed,
     this.key,
     this.badge,
@@ -25,13 +26,20 @@ class ComicNavItem {
   });
 
   /// The destination's name in the masthead, the rail and the drawer.
+  ///
+  /// {@template comic.label}
+  /// The words drawn for it, which a screen reader reads as they are.
+  /// {@endtemplate}
   final String label;
 
   /// The destination's shorter name under its icon in the tab bar.
   final String short;
 
-  /// The optional glyph beside the words.
-  final IconData icon;
+  /// Its icon (an [Icon] or any widget), drawn at the place's glyph size in its ink.
+  final Widget icon;
+
+  /// Its icon while it is the place shown; null keeps [icon].
+  final Widget? selectedIcon;
 
   /// {@macro comic.onPressed}
   final VoidCallback? onPressed;

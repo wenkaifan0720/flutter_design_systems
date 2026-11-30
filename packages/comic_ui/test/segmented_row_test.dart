@@ -6,7 +6,7 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 // ignore: implementation_imports
-import 'package:comic_ui/src/comic/internal/track.dart' show ComicTrackFace;
+import 'package:comic_ui/src/comic/parts/track.dart' show ComicTrackFace;
 
 Future<void> _settings(
   WidgetTester tester,

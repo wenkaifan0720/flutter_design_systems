@@ -4,7 +4,6 @@
 // phone's width the places are the tab bar, at a tablet's a rail, at a desk's the masthead.
 import 'dart:async' show unawaited;
 
-import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
@@ -59,7 +58,7 @@ void main() {
                 (w) => w is ComicIconButton && w.semanticLabel == 'Remove',
               )
             : words('Remove from the shelf');
-        expect(beside ? open : words('Started 14 Jul 2026'), findsOneWidget);
+        expect(beside ? open : words('Started Jul 14, 2026'), findsOneWidget);
         await tester.tap(remove);
         await settle(tester);
         expect(find.byType(ComicDialog), findsOneWidget);
@@ -67,7 +66,7 @@ void main() {
         await settle(tester);
         expect(find.byType(ComicDialog), findsNothing);
         expect(
-          beside ? open : words('Started 14 Jul 2026'),
+          beside ? open : words('Started Jul 14, 2026'),
           findsOneWidget,
           reason: 'Keep keeps the book open',
         );
@@ -135,13 +134,13 @@ void main() {
     await openApp(tester, 390);
     ComicThemeData shown() =>
         ComicTheme.of(tester.element(find.byType(ComicAppShell)));
-    expect(shown().id, ComicThemeData.palettes.first.id);
+    expect(shown().id, shelfPalettes.first.id);
     await tester.tap(find.bySemanticsLabel(RegExp('^Settings')).first);
     await settle(tester);
     await tester.tap(words('Dark'));
     await settle(tester);
     expect(shown().brightness, Brightness.dark);
-    final second = ComicThemeData.palettes[1];
+    final second = shelfPalettes[1];
     await tester.ensureVisible(words(second.label));
     await tester.tap(words(second.label));
     await settle(tester);
@@ -229,7 +228,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel(RegExp('^Settings')).first);
     await settle(tester);
     final stripes = find.descendant(
-      of: find.byType(Swatches).first,
+      of: find.byType(ComicPaletteSwatch).first,
       matching: find.byType(ColoredBox),
     );
     expect(
@@ -266,11 +265,10 @@ void main() {
           await openApp(tester, width);
           await tester.tap(find.bySemanticsLabel(RegExp('^Settings')).first);
           await settle(tester);
-          for (final palette in ComicThemeData.palettes) {
+          for (final palette in shelfPalettes) {
             final name = words(palette.label);
             final swatch = find.byWidgetPredicate(
-              (w) =>
-                  w is Swatches && listEquals(w.colors, palette.swatchesFor(b)),
+              (w) => w is ComicPaletteSwatch && w.palette.id == palette.id,
             );
             expect(
               swatch,
@@ -290,7 +288,7 @@ void main() {
             expect((text.center.dy - square.center.dy).abs(), lessThan(4));
           }
           // A screen reader hears each palette's name once, as a radio.
-          final first = ComicThemeData.palettes.first.label;
+          final first = shelfPalettes.first.label;
           expect(find.bySemanticsLabel(first), findsOneWidget);
         }
       },

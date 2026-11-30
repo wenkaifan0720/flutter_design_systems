@@ -1,6 +1,7 @@
 /// Input controls built from Comic's captions, fields and pressable panels.
 library;
 
+import 'package:flutter/semantics.dart' show SemanticsRole;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:ui_core/ui_core.dart';
@@ -8,10 +9,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'glyphs.dart';
-import 'internal/field_icon.dart';
-import 'internal/key_focus.dart';
-import 'internal/reach.dart';
-import 'internal/track.dart';
+import 'parts/field_icon.dart';
+import 'parts/key_focus.dart';
+import 'parts/reach.dart';
+import 'parts/track.dart';
 
 import 'controls.dart';
 import 'component_themes.dart';
@@ -21,11 +22,12 @@ import 'localizations.dart';
 import 'press.dart';
 import 'raised.dart';
 import 'theme.dart';
-import 'internal/cap_label.dart';
-import 'internal/style_guard.dart';
+import 'parts/cap_label.dart';
+import 'parts/style_guard.dart';
 import 'knobs.dart' show ComicSpace;
-import 'internal/field_label.dart';
-import 'internal/corners.dart';
+import 'parts/field_label.dart';
+import 'parts/corners.dart';
+import 'parts/glyph_slot.dart';
 
 /// A multiline field, using Flutter's editor and Comic's selection menu.
 ///
@@ -337,7 +339,7 @@ class _ComicSearchFieldState extends State<ComicSearchField> {
     trailing: _controller.text.isEmpty
         ? null
         : ComicIconButton(
-            ComicGlyphs.x,
+            const Icon(ComicGlyphs.x),
             style: comicInFieldIcon,
             semanticLabel:
                 widget.clearLabel ??
@@ -562,7 +564,7 @@ class ComicCheckRow extends StatelessWidget {
           ExcludeFocus(
             child: IgnorePointer(
               child: ExcludeSemantics(
-                child: RowMark(
+                child: ComicRowMark(
                   child: ComicCheckbox(
                     semanticLabel: label,
                     isError: isError,
@@ -995,7 +997,7 @@ class ComicButtonSegment<T> {
   final String label;
 
   /// Optional glyph.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Accessible name when it differs from the visible label.
   final String? name;
@@ -1196,6 +1198,7 @@ class _ComicSegmentedState<T> extends State<ComicSegmentedButton<T>> {
       label: ComicFieldLabel.unsaid(context, widget.semanticLabel, group: true),
       container: true,
       explicitChildNodes: true,
+      role: SemanticsRole.radioGroup,
       child: trough,
     );
   }
@@ -1212,7 +1215,11 @@ class _ComicSegmentedState<T> extends State<ComicSegmentedButton<T>> {
     final chosen = segment.value == widget.value;
     return ComicPressable(
       semanticLabel: segment.name ?? segment.label,
-      selected: chosen,
+      // One choice of several: a radio in its group, checked or not, as
+      // ui_core's RawSegmentedButton reads with one choice.
+      button: false,
+      checked: chosen,
+      inGroup: true,
       focusNode: _nodes[i],
       keys: (_, event) => _keys(i, event),
       wash: false,
@@ -1245,8 +1252,8 @@ class _ComicSegmentedState<T> extends State<ComicSegmentedButton<T>> {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (segment.icon != null) ...[
-                Icon(
-                  segment.icon,
+                ComicGlyphSlot(
+                  segment.icon!,
                   size: look.iconSize ?? 18,
                   color: ink,
                   applyTextScaling: true,
@@ -1254,7 +1261,7 @@ class _ComicSegmentedState<T> extends State<ComicSegmentedButton<T>> {
                 const SizedBox(width: ComicSpace.close),
               ],
               Flexible(
-                child: CapLabel(
+                child: ComicCapLabel(
                   child: Text(
                     segment.label,
                     textAlign: TextAlign.center,
@@ -1506,7 +1513,7 @@ class _ComicFileDropState extends State<ComicFileUpload> {
                     if (widget.onRemove != null) ...[
                       const SizedBox(width: ComicSpace.close),
                       ComicIconButton(
-                        ComicGlyphs.x,
+                        const Icon(ComicGlyphs.x),
                         style: comicInFieldIcon,
                         semanticLabel: words.removeFile(file.name),
                         onPressed: () => widget.onRemove!(i),

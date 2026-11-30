@@ -23,11 +23,15 @@ Widget _app(TextDirection direction, Widget Function(BuildContext) page) =>
       home: ComicAppShell.branches(
         brand: 'Shelf',
         destinations: const [
-          ComicNavItem(label: 'Books', short: 'Books', icon: ComicGlyphs.book),
+          ComicNavItem(
+            label: 'Books',
+            short: 'Books',
+            icon: Icon(ComicGlyphs.book),
+          ),
           ComicNavItem(
             label: 'Settings',
             short: 'Settings',
-            icon: ComicGlyphs.settings,
+            icon: Icon(ComicGlyphs.settings),
           ),
         ],
         selectedIndex: 0,

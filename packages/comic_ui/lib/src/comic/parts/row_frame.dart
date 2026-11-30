@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 
 /// Which rows of a group are lit, so the rules beside them stand aside. A rule reads the lit rows' places as it
 /// paints, after every row has its place, and repaints when a row lights or goes out.
-class RowLights extends ChangeNotifier {
+class ComicRowLights extends ChangeNotifier {
   RenderBox? _anchor;
   final Set<RenderBox> _lit = {};
   bool _disposed = false;
@@ -51,10 +51,10 @@ class RowLights extends ChangeNotifier {
 }
 
 /// Hands the rows of one group the outline their fill takes, how far they reach past the group's padding on each
-/// side, and the group's [RowLights].
-class RowFrame extends InheritedWidget {
+/// side, and the group's [ComicRowLights].
+class ComicRowFrame extends InheritedWidget {
   /// Scopes [shape] over [child].
-  const RowFrame({
+  const ComicRowFrame({
     super.key,
     required this.shape,
     this.reach = EdgeInsets.zero,
@@ -63,7 +63,7 @@ class RowFrame extends InheritedWidget {
   });
 
   /// Leaves [child] out of the group's frame: a row inside another row's layout keeps its own.
-  const RowFrame.off({super.key, required super.child})
+  const ComicRowFrame.off({super.key, required super.child})
     : shape = null,
       reach = EdgeInsets.zero,
       lights = null;
@@ -75,10 +75,10 @@ class RowFrame extends InheritedWidget {
   final EdgeInsets reach;
 
   /// The group's lit rows.
-  final RowLights? lights;
+  final ComicRowLights? lights;
 
-  static RowFrame? _of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<RowFrame>();
+  static ComicRowFrame? _of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ComicRowFrame>();
 
   /// The nearest group's row outline, or null outside a group.
   static OutlinedBorder? maybeOf(BuildContext context) => _of(context)?.shape;
@@ -88,9 +88,9 @@ class RowFrame extends InheritedWidget {
       _of(context)?.reach ?? EdgeInsets.zero;
 
   /// The nearest group's lit rows.
-  static RowLights? lightsOf(BuildContext context) => _of(context)?.lights;
+  static ComicRowLights? lightsOf(BuildContext context) => _of(context)?.lights;
 
-  /// Whether the row stands in another row's layout, beside that row's action ([RowFrame.off]).
+  /// Whether the row stands in another row's layout, beside that row's action ([ComicRowFrame.off]).
   static bool besideAction(BuildContext context) {
     final frame = _of(context);
     return frame != null && frame.shape == null;
@@ -103,14 +103,14 @@ class RowFrame extends InheritedWidget {
       EdgeInsets.zero;
 
   @override
-  bool updateShouldNotify(RowFrame old) =>
+  bool updateShouldNotify(ComicRowFrame old) =>
       shape != old.shape || reach != old.reach || lights != old.lights;
 }
 
 /// A group's rows, one under another at the full width, drawing into the [reach] past their own edges.
-class RowGroup extends StatefulWidget {
+class ComicRowGroup extends StatefulWidget {
   /// Creates a group of [children] whose fills take [shape].
-  const RowGroup({
+  const ComicRowGroup({
     super.key,
     required this.shape,
     required this.reach,
@@ -131,11 +131,11 @@ class RowGroup extends StatefulWidget {
   final List<Widget> children;
 
   @override
-  State<RowGroup> createState() => _RowGroupState();
+  State<ComicRowGroup> createState() => _RowGroupState();
 }
 
-class _RowGroupState extends State<RowGroup> {
-  final _lights = RowLights();
+class _RowGroupState extends State<ComicRowGroup> {
+  final _lights = ComicRowLights();
 
   @override
   void dispose() {
@@ -144,7 +144,7 @@ class _RowGroupState extends State<RowGroup> {
   }
 
   @override
-  Widget build(BuildContext context) => RowFrame(
+  Widget build(BuildContext context) => ComicRowFrame(
     shape: widget.shape,
     reach: widget.reach,
     lights: _lights,
@@ -161,7 +161,7 @@ class _RowGroupState extends State<RowGroup> {
             // The first and last keep the group's padding; a row among them reaches into it.
             child: Builder(
               builder: (context) =>
-                  Padding(padding: RowFrame.endsOf(context), child: child),
+                  Padding(padding: ComicRowFrame.endsOf(context), child: child),
             ),
           ),
       ],
@@ -178,7 +178,7 @@ class _RowEnds extends InheritedWidget {
 
 class _RowColumn extends MultiChildRenderObjectWidget {
   const _RowColumn({required this.lights, required this.reach, super.children});
-  final RowLights lights;
+  final ComicRowLights lights;
   final EdgeInsets reach;
 
   @override
@@ -200,8 +200,8 @@ class _RenderRowColumn extends RenderBox
         ContainerRenderObjectMixin<RenderBox, _RowColumnData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _RowColumnData> {
   _RenderRowColumn(this._lights, this._reach);
-  RowLights _lights;
-  set lights(RowLights value) {
+  ComicRowLights _lights;
+  set lights(ComicRowLights value) {
     if (value == _lights) return;
     _lights._anchor = null;
     _lights = value;
@@ -316,27 +316,30 @@ class _RenderRowColumn extends RenderBox
 
 /// A row that reaches [reach] past its own edges, left and right, in what it draws (its fill, its press's shade); it
 /// lays out as wide as its slot, and a tap and a screen reader reach that slot, the one box.
-class RowReach extends SingleChildRenderObjectWidget {
+class ComicRowReach extends SingleChildRenderObjectWidget {
   /// Lets [child] reach [reach] past the row's edges.
-  const RowReach({super.key, required this.reach, required super.child});
+  const ComicRowReach({super.key, required this.reach, required super.child});
 
   /// How far past each edge.
   final EdgeInsets reach;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      RenderRowReach(reach);
+      RenderComicRowReach(reach);
 
   @override
-  void updateRenderObject(BuildContext context, RenderRowReach renderObject) {
+  void updateRenderObject(
+    BuildContext context,
+    RenderComicRowReach renderObject,
+  ) {
     renderObject.reach = reach;
   }
 }
 
-/// The render object of [RowReach].
-class RenderRowReach extends RenderShiftedBox {
+/// The render object of [ComicRowReach].
+class RenderComicRowReach extends RenderShiftedBox {
   /// Lets its child reach [reach] past its edges.
-  RenderRowReach(this._reach) : super(null);
+  RenderComicRowReach(this._reach) : super(null);
   EdgeInsets _reach;
 
   /// How far past each edge.
@@ -412,9 +415,9 @@ class RenderRowReach extends RenderShiftedBox {
 }
 
 /// Marks a group's row lit while [lit], so the rules beside it stand aside.
-class RowLit extends SingleChildRenderObjectWidget {
+class ComicRowLit extends SingleChildRenderObjectWidget {
   /// Marks [child] lit in [lights] while [lit].
-  const RowLit({
+  const ComicRowLit({
     super.key,
     required this.lights,
     required this.lit,
@@ -422,33 +425,36 @@ class RowLit extends SingleChildRenderObjectWidget {
   });
 
   /// The group's lit rows.
-  final RowLights lights;
+  final ComicRowLights lights;
 
   /// Whether the row is lit.
   final bool lit;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      RenderRowLit(lights, lit);
+      RenderComicRowLit(lights, lit);
 
   @override
-  void updateRenderObject(BuildContext context, RenderRowLit renderObject) {
+  void updateRenderObject(
+    BuildContext context,
+    RenderComicRowLit renderObject,
+  ) {
     renderObject
       ..lights = lights
       ..lit = lit;
   }
 }
 
-/// The render object of [RowLit].
-class RenderRowLit extends RenderProxyBox {
+/// The render object of [ComicRowLit].
+class RenderComicRowLit extends RenderProxyBox {
   /// Marks its row lit in [lights] while [lit].
-  RenderRowLit(this._lights, this._lit);
-  RowLights _lights;
+  RenderComicRowLit(this._lights, this._lit);
+  ComicRowLights _lights;
 
-  // The whole row, as the group lays it out: the nearest [RowReach] around this, whose edges meet the rules.
+  // The whole row, as the group lays it out: the nearest [ComicRowReach] around this, whose edges meet the rules.
   RenderBox get _row {
     for (var node = parent; node != null; node = node.parent) {
-      if (node is RenderRowReach) return node;
+      if (node is RenderComicRowReach) return node;
     }
     return this;
   }
@@ -463,7 +469,7 @@ class RenderRowLit extends RenderProxyBox {
   }
 
   /// The group's lit rows.
-  set lights(RowLights value) {
+  set lights(ComicRowLights value) {
     if (value == _lights) return;
     if (_marked != null) _lights.mark(_marked!, false);
     _marked = null;

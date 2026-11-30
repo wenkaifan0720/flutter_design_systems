@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 import 'support.dart';
+import 'palettes.dart';
 
 const _shot = ValueKey('feedback-shot');
 
@@ -151,15 +152,15 @@ void main() {
     });
   }
 
-  for (final preset in ComicThemeData.presets) {
+  for (final preset in printRunIds) {
     testWidgets('$preset dark routine controls keep a dark reading surface', (
       tester,
     ) async {
-      final theme = ComicThemeData.preset(preset, Brightness.dark);
+      final theme = printRunTheme(preset, Brightness.dark);
       final examples = <(Widget, Finder, Offset)>[
         (
           ComicIconButton(
-            ComicGlyphs.more,
+            const Icon(ComicGlyphs.more),
             semanticLabel: 'More',
             onPressed: () {},
           ),
@@ -196,7 +197,7 @@ void main() {
     testWidgets('$preset dark switch gives emphasis to the on state', (
       tester,
     ) async {
-      final theme = ComicThemeData.preset(preset, Brightness.dark);
+      final theme = printRunTheme(preset, Brightness.dark);
       final colors = <Color>[];
       for (final value in [false, true]) {
         await tester.pumpWidget(

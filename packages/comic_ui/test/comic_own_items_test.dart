@@ -3,7 +3,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
-import 'package:comic_ui/src/comic/internal/day_ink.dart';
+import 'package:comic_ui/src/comic/parts/day_ink.dart';
 
 import 'support.dart';
 

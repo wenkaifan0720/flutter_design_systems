@@ -76,7 +76,7 @@ List<MatrixRow> matrixRows() {
       (off) => ComicButton(
         'Delete',
         isDestructiveAction: true,
-        icon: ComicGlyphs.trash2,
+        icon: const Icon(ComicGlyphs.trash2),
         onPressed: off ? null : _tap,
       ),
     ),
@@ -91,7 +91,7 @@ List<MatrixRow> matrixRows() {
       (f) => f.error
           ? null
           : ComicIconButton(
-              ComicGlyphs.bell,
+              const Icon(ComicGlyphs.bell),
               semanticLabel: 'Alerts',
               isSelected: f.selected,
               onPressed: f.disabled ? null : _tap,
@@ -229,12 +229,12 @@ List<MatrixRow> matrixRows() {
                 ComicNavItem(
                   label: 'Home',
                   short: 'Home',
-                  icon: ComicGlyphs.house,
+                  icon: Icon(ComicGlyphs.house),
                 ),
                 ComicNavItem(
                   label: 'Search',
                   short: 'Search',
-                  icon: ComicGlyphs.search,
+                  icon: Icon(ComicGlyphs.search),
                 ),
               ],
               selectedIndex: f.selected ? 1 : 0,

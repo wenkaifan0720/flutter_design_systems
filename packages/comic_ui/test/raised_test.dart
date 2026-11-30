@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 import 'support.dart';
+import 'palettes.dart';
 
 // Comic's own words in French, and the words every look shares, translated as the README says: by extending
 // DefaultRawWidgetsLocalizations.
@@ -82,7 +83,7 @@ void main() {
         await tester.pumpWidget(
           _host(
             ComicTheme(
-              data: ComicThemeData.pulp(),
+              data: printRunTheme('pulp', Brightness.light),
               child: Builder(
                 builder: (context) => ComicPressable(
                   semanticLabel: 'Open',

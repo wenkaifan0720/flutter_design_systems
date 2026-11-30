@@ -47,7 +47,11 @@ void main() {
           tester,
           const ComicColumn(
             children: [
-              ComicTag('Done', key: ValueKey('tag'), icon: ComicGlyphs.check),
+              ComicTag(
+                'Done',
+                key: ValueKey('tag'),
+                icon: Icon(ComicGlyphs.check),
+              ),
               ComicPerson(key: ValueKey('person'), initials: 'SC', size: 28),
             ],
           ),

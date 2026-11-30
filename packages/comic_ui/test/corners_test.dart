@@ -68,7 +68,7 @@ final _parts = <String, _Part>{
   'icon button': _Part(
     RawCorner.small,
     (s) => ComicIconButton(
-      ComicGlyphs.search,
+      const Icon(ComicGlyphs.search),
       semanticLabel: 'Search',
       onPressed: () {},
       style: s,

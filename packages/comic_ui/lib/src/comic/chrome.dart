@@ -13,9 +13,9 @@ import 'balloons.dart';
 import 'controls.dart';
 import 'component_themes.dart';
 import 'frames.dart';
-import 'internal/footer_clear.dart';
-import 'internal/nav_faces.dart';
-import 'internal/geometry.dart';
+import 'parts/footer_clear.dart';
+import 'parts/nav_faces.dart';
+import 'parts/geometry.dart';
 import 'layout.dart';
 import 'people.dart';
 import 'print.dart';
@@ -23,8 +23,9 @@ import 'signatures/empty.dart';
 import 'theme.dart';
 import 'localizations.dart';
 import 'press.dart';
-import 'internal/cap_label.dart';
-import 'internal/lettering.dart' show comicDisplayFor;
+import 'parts/cap_label.dart';
+import 'parts/glyph_slot.dart';
+import 'parts/lettering.dart' show comicDisplayFor;
 import 'knobs.dart' show ComicSpace;
 
 class _NavTap extends StatelessWidget {
@@ -147,7 +148,7 @@ class ComicGroupChip extends StatelessWidget {
             const SizedBox(width: ComicSpace.close),
           ],
           Flexible(
-            child: CapLabel(
+            child: ComicCapLabel(
               child: Text(
                 name.toUpperCase(),
                 maxLines: 1,
@@ -213,7 +214,7 @@ class _NavLink extends StatelessWidget {
 /// their tabs, their keys and their selected state; the bar alone is a row of buttons for a frame of the app's own.
 ///
 /// ```dart
-/// ComicNavigationBar(destinations: const [ComicNavItem(label: 'Home', short: 'Home', icon: ComicGlyphs.house)], selectedIndex: 0, onDestinationSelected: select)
+/// ComicNavigationBar(destinations: const [ComicNavItem(label: 'Home', short: 'Home', icon: Icon(ComicGlyphs.house))], selectedIndex: 0, onDestinationSelected: select)
 /// ```
 class ComicNavigationBar extends StatelessWidget {
   /// Creates a [ComicNavigationBar].
@@ -348,7 +349,7 @@ class _TabAct extends StatelessWidget {
                     side: BorderSide(color: c.nightLine, width: t.rim(3)),
                   ),
                 ),
-                child: Icon(
+                child: ComicGlyphSlot(
                   action.icon,
                   size: 23,
                   color: action.accent
@@ -370,11 +371,15 @@ class _TabAct extends StatelessWidget {
   }
 }
 
+// ui_core's shell names a place by its label and asks Comic's faces to draw it: the place's own icon widget, so the
+// shell's glyph slot carries a blank.
+const IconData _drawnByThePlace = IconData(0x20);
+
 /// The app's one act beside its places (add, write, capture): a key in the act's colour in the middle of the phone's tab
 /// bar, at the rail's head, and a button at the masthead's end on a desktop. [accent] fills it with the act's colour; off, it is a plain square.
 ///
 /// ```dart
-/// ComicAppAction(icon: ComicGlyphs.plus, label: 'Add', onPressed: add)
+/// ComicAppAction(icon: Icon(ComicGlyphs.plus), label: 'Add', onPressed: add)
 /// ```
 @immutable
 class ComicAppAction with Diagnosticable {
@@ -388,7 +393,7 @@ class ComicAppAction with Diagnosticable {
   });
 
   /// Its glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// Its words: under it in the tab bar, beside its glyph on a desktop, and its name to a screen reader.
   final String label;
@@ -406,7 +411,7 @@ class ComicAppAction with Diagnosticable {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(StringProperty('label', label))
       ..add(
         FlagProperty(
@@ -433,7 +438,7 @@ class ComicAppAction with Diagnosticable {
 /// hides its tab bar.
 ///
 /// ```dart
-/// ComicAppShell.branches(destinations: const [ComicNavItem(label: 'Home', short: 'Home', icon: ComicGlyphs.house), ComicNavItem(label: 'Alerts', short: 'Alerts', icon: ComicGlyphs.bell)], selectedIndex: place, onDestinationSelected: (index) => setState(() => place = index), branches: [(context) => const Text('Home'), (context) => const Text('Alerts')])
+/// ComicAppShell.branches(destinations: const [ComicNavItem(label: 'Home', short: 'Home', icon: Icon(ComicGlyphs.house)), ComicNavItem(label: 'Alerts', short: 'Alerts', icon: Icon(ComicGlyphs.bell))], selectedIndex: place, onDestinationSelected: (index) => setState(() => place = index), branches: [(context) => const Text('Home'), (context) => const Text('Alerts')])
 /// ```
 class ComicAppShell extends StatefulWidget {
   /// The app's places round its own [body].
@@ -526,7 +531,8 @@ class ComicAppShell extends StatefulWidget {
       for (final d in destinations)
         RawNavigationDestination(
           label: d.badgeLabel == null ? d.label : '${d.label}, ${d.badgeLabel}',
-          icon: d.icon,
+          icon: _drawnByThePlace,
+          data: d,
         ),
     ];
     Widget destination(
@@ -833,7 +839,7 @@ class _ShellMasthead extends StatelessWidget {
                       ),
                     ),
                     if (act != null) ...[
-                      const SizedBox(width: 18),
+                      const SizedBox(width: ComicSpace.gap),
                       _ShellAct(action: act),
                     ],
                   ],
@@ -922,30 +928,6 @@ class _ShellSide extends StatelessWidget {
       ),
     );
   }
-}
-
-// --- What the generator's routes, previews and page stubs stand on. ---
-
-/// A tab with an icon, a label and an optional key for its tap target.
-///
-/// ```dart
-/// ComicTab(ComicGlyphs.house, 'Home', ValueKey('open-home'))
-/// ```
-@immutable
-class ComicTab {
-  /// Creates a [ComicTab].
-  const ComicTab(this.icon, this.label, [this.key]);
-
-  /// The optional glyph beside the words.
-  final IconData icon;
-
-  /// {@template comic.label}
-  /// The words drawn for it, which a screen reader reads as they are.
-  /// {@endtemplate}
-  final String label;
-
-  /// The key attached to the item's interactive target.
-  final Key? key;
 }
 
 /// A page: the top bar, then the page's column on newsprint with its gutter. It holds the screen's one burst (see
@@ -1047,9 +1029,15 @@ class ComicScaffold extends StatelessWidget {
         ? heading
         : Row(
             children: [
-              if (exit != null) ...[exit, const SizedBox(width: 18)],
+              if (exit != null) ...[
+                exit,
+                const SizedBox(width: ComicSpace.gap),
+              ],
               Expanded(child: heading ?? const SizedBox.shrink()),
-              for (final a in head.actions) ...[const SizedBox(width: 18), a],
+              for (final a in head.actions) ...[
+                const SizedBox(width: ComicSpace.gap),
+                a,
+              ],
             ],
           );
     final inner = headRow == null
@@ -1242,9 +1230,11 @@ class ComicBackButton extends StatelessWidget {
     return ComicIconButton(
       focusNode: focusNode,
       autofocus: autofocus,
-      close
-          ? ComicGlyphs.x
-          : (rtl ? ComicGlyphs.arrowRight : ComicGlyphs.arrowLeft),
+      Icon(
+        close
+            ? ComicGlyphs.x
+            : (rtl ? ComicGlyphs.arrowRight : ComicGlyphs.arrowLeft),
+      ),
       semanticLabel:
           semanticLabel ??
           (close
@@ -1296,7 +1286,7 @@ class ComicBackButton extends StatelessWidget {
 /// `ComicGroupChip`.
 ///
 /// ```dart
-/// ComicAppBar(title: 'The plan', leading: ComicAppBar.autoLeading(context, key: const ValueKey('back')), actions: [ComicIconButton(ComicGlyphs.share2, semanticLabel: 'Share')])
+/// ComicAppBar(title: 'The plan', leading: ComicAppBar.autoLeading(context, key: const ValueKey('back')), actions: [ComicIconButton(Icon(ComicGlyphs.share2), semanticLabel: 'Share')])
 /// ```
 class ComicAppBar extends StatelessWidget {
   /// Creates a [ComicAppBar].
@@ -1352,7 +1342,7 @@ class ComicAppBar extends StatelessWidget {
     final Widget? who = logo != null
         ? logo!
         : showTitle
-        ? CapLabel(
+        ? ComicCapLabel(
             child: Text(
               title!.toUpperCase(),
               maxLines: 1,
@@ -1374,7 +1364,7 @@ class ComicAppBar extends StatelessWidget {
     final action = shellAction == null
         ? null
         : ComicAppAction(
-            icon: shellAction.icon,
+            icon: Icon(shellAction.icon),
             label: shellAction.label ?? '',
             accent: shellAction.accent,
             key: shellAction.key,
@@ -1496,102 +1486,6 @@ class _ShellAct extends StatelessWidget {
   }
 }
 
-/// A plain one-line text field; [ComicTextField] is the same field with a label, help and an error.
-///
-/// ```dart
-/// ComicInput(key: const ValueKey('name'), hintText: 'Your name', onChanged: (text) {})
-/// ```
-class ComicInput extends StatelessWidget {
-  /// Creates a [ComicInput].
-  const ComicInput({
-    super.key,
-    this.style,
-    this.hintText,
-    this.controller,
-    this.initialValue,
-    this.onChanged,
-    this.onSubmitted,
-    this.focusNode,
-    this.autofocus = false,
-  });
-
-  /// Placeholder text shown when the field is empty.
-  final String? hintText;
-
-  /// Initial text when no editing controller is supplied.
-  final String? initialValue;
-
-  /// The caller-owned editing controller.
-  final TextEditingController? controller;
-
-  /// Reports a new value; null disables changes.
-  final ValueChanged<String>? onChanged;
-
-  /// Reports text submitted from the keyboard.
-  final ValueChanged<String>? onSubmitted;
-
-  /// Per-state appearance forwarded to the public control.
-  final ComicStyle? style;
-
-  /// {@macro comic.focusNode}
-  final FocusNode? focusNode;
-
-  /// {@macro comic.autofocus}
-  final bool autofocus;
-
-  @override
-  Widget build(BuildContext context) => ComicTextField(
-    focusNode: focusNode,
-    autofocus: autofocus,
-    style: style,
-    hintText: hintText,
-    controller: controller,
-    initialValue: initialValue,
-    onChanged: onChanged,
-    onSubmitted: onSubmitted,
-  );
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(StringProperty('hintText', hintText, defaultValue: null))
-      ..add(StringProperty('initialValue', initialValue, defaultValue: null))
-      ..add(
-        DiagnosticsProperty<TextEditingController>(
-          'controller',
-          controller,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        ObjectFlagProperty<ValueChanged<String>>.has('onChanged', onChanged),
-      )
-      ..add(
-        ObjectFlagProperty<ValueChanged<String>>.has(
-          'onSubmitted',
-          onSubmitted,
-        ),
-      )
-      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
-      ..add(
-        DiagnosticsProperty<FocusNode>(
-          'focusNode',
-          focusNode,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        FlagProperty(
-          'autofocus',
-          value: autofocus,
-          ifTrue: 'autofocus',
-          defaultValue: false,
-        ),
-      );
-  }
-}
-
 class _NoPicturePainter extends CustomPainter {
   _NoPicturePainter(this.fill, this.line, this.small);
   final Color fill, line;
@@ -1600,11 +1494,13 @@ class _NoPicturePainter extends CustomPainter {
   void paint(Canvas canvas, Size s) {
     final w = small ? 26.0 : 72.0, h = small ? 22.0 : 60.0;
     canvas.translate((s.width - w) / 2, (s.height - h) / 2);
-    final star = polyPath(burstPoints(w, h, spikes: small ? 8 : 12, pad: 1));
-    canvas.drawPath(star, fillPaint(fill));
+    final star = comicPolyPath(
+      comicBurstPoints(w, h, spikes: small ? 8 : 12, pad: 1),
+    );
+    canvas.drawPath(star, comicFillPaint(fill));
     canvas.drawPath(
       star,
-      strokePaint(line, small ? 1.5 : 2.5)..strokeJoin = StrokeJoin.miter,
+      comicStrokePaint(line, small ? 1.5 : 2.5)..strokeJoin = StrokeJoin.miter,
     );
   }
 

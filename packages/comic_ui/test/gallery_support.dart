@@ -133,9 +133,9 @@ OutlinedBorder drawnShape(OutlinedBorder shape, Size? size) {
   return capsule ? StadiumBorder(side: shape.side) : shape;
 }
 
-/// Every preset by day and by night.
+/// The gallery's print run (the package's one, offset) by day and by night.
 Iterable<(String, Brightness)> get presetsAndModes sync* {
-  for (final preset in ComicThemeData.presets) {
+  for (final preset in const [kitPreset]) {
     for (final b in Brightness.values) {
       yield (preset, b);
     }

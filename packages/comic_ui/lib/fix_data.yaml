@@ -138,27 +138,6 @@ transforms:
       - kind: 'rename'
         newName: 'prefixText'
 
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: ['comic_ui.dart']
-      constructor: ''
-      inClass: 'ComicInput'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'hint'
-        newName: 'hintText'
-
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: ['comic_ui.dart']
-      field: 'hint'
-      inClass: 'ComicInput'
-    changes:
-      - kind: 'rename'
-        newName: 'hintText'
-
   - title: "Rename to 'labelText'"
     date: 2026-11-22
     element:

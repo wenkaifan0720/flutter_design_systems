@@ -15,7 +15,6 @@ import 'glyphs.dart';
 
 import 'controls.dart';
 import 'entries.dart';
-import 'format.dart';
 import 'rows.dart' show ComicFormField;
 import 'localizations.dart';
 import 'press.dart';
@@ -23,14 +22,13 @@ import 'raised.dart';
 import 'theme.dart';
 import 'component_themes.dart';
 import 'styled.dart';
-import 'internal/cap_label.dart';
-import 'internal/day_ink.dart';
-import 'internal/lamp_line.dart';
-import 'internal/lettering.dart'
-    show comicCalendarScaleMost, comicTimeScaleMost;
+import 'parts/cap_label.dart';
+import 'parts/day_ink.dart';
+import 'parts/lamp_line.dart';
+import 'parts/lettering.dart' show comicCalendarScaleMost, comicTimeScaleMost;
 import 'knobs.dart' show ComicSpace;
-import 'internal/style_guard.dart';
-import 'internal/corners.dart';
+import 'parts/style_guard.dart';
+import 'parts/corners.dart';
 
 DateTime _day(DateTime day) => DateTime(day.year, day.month, day.day);
 String _locale(BuildContext context) {
@@ -403,7 +401,7 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
                     clipBehavior: Clip.none,
                     alignment: Alignment.center,
                     children: [
-                      CapLabel(
+                      ComicCapLabel(
                         display: false,
                         child: Text(
                           RawWidgetsLocalizations.of(context)
@@ -453,7 +451,7 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
 
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final previous = ComicIconButton(
-      rtl ? ComicGlyphs.chevronRight : ComicGlyphs.chevronLeft,
+      Icon(rtl ? ComicGlyphs.chevronRight : ComicGlyphs.chevronLeft),
       semanticLabel:
           widget.previousLabel ??
           RawWidgetsLocalizations.of(context).previousMonthTooltip,
@@ -464,7 +462,7 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
           : null,
     );
     final next = ComicIconButton(
-      rtl ? ComicGlyphs.chevronLeft : ComicGlyphs.chevronRight,
+      Icon(rtl ? ComicGlyphs.chevronLeft : ComicGlyphs.chevronRight),
       semanticLabel:
           widget.nextLabel ??
           RawWidgetsLocalizations.of(context).nextMonthTooltip,
@@ -880,7 +878,8 @@ const double _narrowestDay = 40;
 /// The least room between a day's number and its outline, as every Comic face keeps round its content.
 const double _dayClearance = 4;
 
-/// A date in a field's box, under its label: the day as [ComicFormat.date] shows it ("14 Mar 2026"), or [hintText]
+/// A date in a field's box, under its label: the day as the reader's `formatMediumDate` writes it ("Mar 14, 2026" in
+/// American English, "14 Mar 2026" in British English), or [hintText]
 /// while [value] is null. A press (or Enter, Space, Down) raises [showComicDatePicker], and the day chosen goes to
 /// [onChanged]; a dismissed calendar changes nothing. It takes its column's width, as a text field does.
 ///
@@ -1074,7 +1073,7 @@ class _ComicDateFieldState extends State<ComicDateField> {
           style: widget.style,
           value: value == null
               ? widget.hintText ?? ComicLocalizations.of(context).chooseDate
-              : ComicFormat.date(value),
+              : RawWidgetsLocalizations.of(context).formatMediumDate(value),
           semanticLabel: widget.labelText == null ? widget.semanticLabel : null,
           focusNode: _node,
           autofocus: widget.autofocus,

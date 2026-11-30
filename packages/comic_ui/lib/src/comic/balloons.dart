@@ -7,13 +7,13 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/geometry.dart';
-import 'internal/lettering.dart' show comicRightToLeftScript;
+import 'parts/geometry.dart';
+import 'parts/lettering.dart' show comicRightToLeftScript;
 import 'layout.dart';
 import 'theme.dart';
 import 'component_themes.dart';
 import 'styled.dart';
-import 'internal/style_guard.dart';
+import 'parts/style_guard.dart';
 import 'knobs.dart' show ComicSpace;
 
 /// A balloon's rim, which its words stand clear of before their grid inset.
@@ -134,8 +134,8 @@ class _BalloonPainter extends CustomPainter {
         Offset.zero & s,
         textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
       );
-      canvas.drawPath(p, fillPaint(fill));
-      canvas.drawPath(p, strokePaint(line, width));
+      canvas.drawPath(p, comicFillPaint(fill));
+      canvas.drawPath(p, comicStrokePaint(line, width));
       return;
     }
     final side = room && tail == ComicTail.side ? _tailSide : 0.0;
@@ -157,8 +157,11 @@ class _BalloonPainter extends CustomPainter {
     );
     canvas.save();
     canvas.translate(rtl ? 0 : side, above);
-    canvas.drawPath(p, fillPaint(fill));
-    canvas.drawPath(p, strokePaint(line, width)..strokeJoin = StrokeJoin.round);
+    canvas.drawPath(p, comicFillPaint(fill));
+    canvas.drawPath(
+      p,
+      comicStrokePaint(line, width)..strokeJoin = StrokeJoin.round,
+    );
     canvas.restore();
   }
 
@@ -385,7 +388,7 @@ class _CloudPainter extends CustomPainter {
         ),
       );
     }
-    final stroke = strokePaint(line, 5);
+    final stroke = comicStrokePaint(line, 5);
     canvas.drawPath(bumps, stroke);
     if (trail != 0) {
       final dir = (trail > 0) != rtl ? 1.0 : -1.0;
@@ -397,11 +400,11 @@ class _CloudPainter extends CustomPainter {
       ]) {
         final o = Offset(x0 + dir * dx, y0 + dy);
         canvas.drawCircle(o, r, stroke..strokeWidth = 2.5);
-        canvas.drawCircle(o, r, fillPaint(fill));
+        canvas.drawCircle(o, r, comicFillPaint(fill));
       }
       stroke.strokeWidth = 5;
     }
-    canvas.drawPath(bumps, fillPaint(fill));
+    canvas.drawPath(bumps, comicFillPaint(fill));
   }
 
   @override
@@ -646,26 +649,26 @@ class _BurstPainter extends CustomPainter {
   final TextDirection dir;
   @override
   void paint(Canvas canvas, Size s) {
-    final pts = burstPoints(
+    final pts = comicBurstPoints(
       s.width - plate,
       s.height - plate,
       spikes: spikes,
       seed: seed,
       inner: inner,
     );
-    final star = polyPath(pts);
+    final star = comicPolyPath(pts);
     final c = Offset((s.width - plate) / 2, (s.height - plate) / 2);
     canvas.save();
     canvas.translate(s.width / 2, s.height / 2);
     canvas.rotate(tilt * math.pi / 180);
     canvas.translate(-s.width / 2, -s.height / 2);
-    final edge = strokePaint(line, stroke)..strokeJoin = StrokeJoin.miter;
+    final edge = comicStrokePaint(line, stroke)..strokeJoin = StrokeJoin.miter;
     if (back != null) {
       final behind = star.shift(Offset(plate, plate));
-      canvas.drawPath(behind, fillPaint(back!));
+      canvas.drawPath(behind, comicFillPaint(back!));
       canvas.drawPath(behind, edge);
     }
-    canvas.drawPath(star, fillPaint(front));
+    canvas.drawPath(star, comicFillPaint(front));
     canvas.drawPath(star, edge);
     final fit = ComicBurstFit(star, c, rows, dir, clear: stroke / 2 + 1.5);
     fit.paint(canvas, c);

@@ -13,6 +13,7 @@ import '../example/lib/kit_gallery/kit.dart';
 import '../example/lib/gallery.dart';
 import 'gallery_support.dart';
 import 'support.dart';
+import 'palettes.dart';
 
 /// Every setting: each knob away from the look's own, each pair of your own colours, and every knob at once.
 final Map<String, GalleryCustom> settings = {
@@ -53,7 +54,7 @@ void main() {
     for (final b in Brightness.values) {
       expect(
         const GalleryCustom().theme('offset', b),
-        ComicThemeData.preset('offset', b),
+        printRunTheme('offset', b),
       );
     }
   });
@@ -152,7 +153,7 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         ComicTheme(
-          data: ComicThemeData.preset('offset', Brightness.light),
+          data: printRunTheme('offset', Brightness.light),
           child: Directionality(
             textDirection: TextDirection.ltr,
             child: Builder(

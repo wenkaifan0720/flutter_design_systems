@@ -13,8 +13,12 @@ void _take<T>(T _) {}
 Future<void> _settle() async {}
 
 const List<ComicNavItem> _places = [
-  ComicNavItem(label: 'Home', short: 'Home', icon: ComicGlyphs.house),
-  ComicNavItem(label: 'Search', short: 'Search', icon: ComicGlyphs.search),
+  ComicNavItem(label: 'Home', short: 'Home', icon: Icon(ComicGlyphs.house)),
+  ComicNavItem(
+    label: 'Search',
+    short: 'Search',
+    icon: Icon(ComicGlyphs.search),
+  ),
 ];
 
 const List<String> _week = ['Mon', 'Tue', 'Wed', 'Thu'];
@@ -94,7 +98,7 @@ final RawInventory comicInventory = RawInventory(
     RawInventoryEntry.present(
       'IconButton',
       (context) => const ComicIconButton(
-        ComicGlyphs.share,
+        Icon(ComicGlyphs.share),
         semanticLabel: 'Share',
         onPressed: _tap,
       ),

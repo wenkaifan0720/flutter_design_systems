@@ -176,12 +176,12 @@ class _RenderComicFill extends RenderAligningShiftedBox {
 /// ```dart
 /// ComicColumn(children: const [Text('Heading'), ComicGrow(child: Text('Body'))])
 /// ```
-class ComicGrow extends ParentDataWidget<_ComicColumnData> {
+class ComicGrow extends ParentDataWidget<ComicColumnParentData> {
   /// Creates a [ComicGrow].
   const ComicGrow({super.key, required super.child});
   @override
   void applyParentData(RenderObject renderObject) {
-    final d = renderObject.parentData as _ComicColumnData;
+    final d = renderObject.parentData as ComicColumnParentData;
     if (!d.grow) {
       d.grow = true;
       renderObject.parent?.markNeedsLayout();
@@ -192,7 +192,9 @@ class ComicGrow extends ParentDataWidget<_ComicColumnData> {
   Type get debugTypicalAncestorWidgetClass => ComicColumn;
 }
 
-class _ComicColumnData extends ContainerBoxParentData<RenderBox> {
+/// What a [ComicColumn] keeps on each child: its offset and whether it grows ([ComicGrow]).
+class ComicColumnParentData extends ContainerBoxParentData<RenderBox> {
+  /// Whether the child shares the column's spare height.
   bool grow = false;
 }
 
@@ -229,7 +231,7 @@ class ComicColumn extends MultiChildRenderObjectWidget {
   final Color? spineColor;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => RenderComicColumn(
+  RenderObject createRenderObject(BuildContext context) => _RenderComicColumn(
     gap,
     spineX,
     spineColor,
@@ -237,11 +239,8 @@ class ComicColumn extends MultiChildRenderObjectWidget {
     skipEmpty,
   );
   @override
-  void updateRenderObject(
-    BuildContext context,
-    RenderComicColumn renderObject,
-  ) {
-    renderObject
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    (renderObject as _RenderComicColumn)
       ..skipEmpty = skipEmpty
       ..gap = gap
       ..spineX = spineX
@@ -268,12 +267,12 @@ class ComicColumn extends MultiChildRenderObjectWidget {
 }
 
 /// Lays out and paints the [ComicColumn] widget.
-class RenderComicColumn extends RenderBox
+class _RenderComicColumn extends RenderBox
     with
-        ContainerRenderObjectMixin<RenderBox, _ComicColumnData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _ComicColumnData> {
-  /// Creates a [RenderComicColumn].
-  RenderComicColumn(
+        ContainerRenderObjectMixin<RenderBox, ComicColumnParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, ComicColumnParentData> {
+  /// Creates a `_RenderComicColumn`.
+  _RenderComicColumn(
     this._gap,
     this._spineX,
     this._spineColor,
@@ -322,8 +321,8 @@ class RenderComicColumn extends RenderBox
 
   @override
   void setupParentData(RenderBox child) {
-    if (child.parentData is! _ComicColumnData) {
-      child.parentData = _ComicColumnData();
+    if (child.parentData is! ComicColumnParentData) {
+      child.parentData = ComicColumnParentData();
     }
   }
 
@@ -355,7 +354,7 @@ class RenderComicColumn extends RenderBox
       h += height;
       if (!_skipEmpty ||
           height > 0 ||
-          (c.parentData as _ComicColumnData).grow) {
+          (c.parentData as ComicColumnParentData).grow) {
         count++;
       }
     }
@@ -374,7 +373,7 @@ class RenderComicColumn extends RenderBox
     final natural = BoxConstraints(minWidth: w, maxWidth: w);
     final growers = [
       for (var c = firstChild; c != null; c = childAfter(c))
-        if ((c.parentData as _ComicColumnData).grow) c,
+        if ((c.parentData as ComicColumnParentData).grow) c,
     ];
     final boundedGrow = constraints.hasBoundedHeight && growers.length == 1
         ? growers.single
@@ -389,7 +388,7 @@ class RenderComicColumn extends RenderBox
       total += c.size.height;
       if (!_skipEmpty ||
           c.size.height > 0 ||
-          (c.parentData as _ComicColumnData).grow) {
+          (c.parentData as ComicColumnParentData).grow) {
         count++;
       }
     }
@@ -421,7 +420,7 @@ class RenderComicColumn extends RenderBox
       // CSS flex: 1 with min-height auto: an even share, floored at each child's own height.
       var room = target - gaps;
       for (var c = firstChild; c != null; c = childAfter(c)) {
-        if (!(c.parentData as _ComicColumnData).grow) room -= hs[c]!;
+        if (!(c.parentData as ComicColumnParentData).grow) room -= hs[c]!;
       }
       final open = [...growers];
       var settled = false;
@@ -451,9 +450,12 @@ class RenderComicColumn extends RenderBox
       final visible =
           !_skipEmpty ||
           c.size.height > 0 ||
-          (c.parentData as _ComicColumnData).grow;
+          (c.parentData as ComicColumnParentData).grow;
       if (visible && previous) y += _gap;
-      (c.parentData as _ComicColumnData).offset = Offset(0, y.roundToDouble());
+      (c.parentData as ComicColumnParentData).offset = Offset(
+        0,
+        y.roundToDouble(),
+      );
       y += c.size.height;
       if (visible) previous = true;
     }
@@ -473,10 +475,10 @@ class RenderComicColumn extends RenderBox
     if (_spineX != null && _spineColor != null && firstChild != null) {
       final first = firstChild!, last = lastChild!;
       final y0 =
-          (first.parentData as _ComicColumnData).offset.dy +
+          (first.parentData as ComicColumnParentData).offset.dy +
           first.size.height / 2;
       final y1 =
-          (last.parentData as _ComicColumnData).offset.dy +
+          (last.parentData as ComicColumnParentData).offset.dy +
           last.size.height / 2;
       final x = _dir == TextDirection.ltr
           ? _spineX!
@@ -524,14 +526,16 @@ class ComicEqualRow extends MultiChildRenderObjectWidget {
   /// How far each child but the first reaches back under its neighbour: a slanted gutter's overlap.
   final double pull;
   @override
-  RenderObject createRenderObject(BuildContext context) =>
-      RenderComicEqualRow(flex, gap, Directionality.of(context), columns, pull);
+  RenderObject createRenderObject(BuildContext context) => _RenderComicEqualRow(
+    flex,
+    gap,
+    Directionality.of(context),
+    columns,
+    pull,
+  );
   @override
-  void updateRenderObject(
-    BuildContext context,
-    RenderComicEqualRow renderObject,
-  ) {
-    renderObject
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    (renderObject as _RenderComicEqualRow)
       ..flex = flex
       ..gap = gap
       ..columns = columns
@@ -553,12 +557,12 @@ class ComicEqualRow extends MultiChildRenderObjectWidget {
 class _EqualRowData extends ContainerBoxParentData<RenderBox> {}
 
 /// Lays out and paints the [ComicEqualRow] widget.
-class RenderComicEqualRow extends RenderBox
+class _RenderComicEqualRow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _EqualRowData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _EqualRowData> {
-  /// Creates a [RenderComicEqualRow].
-  RenderComicEqualRow(
+  /// Creates a `_RenderComicEqualRow`.
+  _RenderComicEqualRow(
     this._flex,
     this._gap,
     this._dir,
@@ -790,13 +794,10 @@ class ComicFitRow extends MultiChildRenderObjectWidget {
   final bool shrink;
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      RenderComicFitRow(this, Directionality.of(context));
+      _RenderComicFitRow(this, Directionality.of(context));
   @override
-  void updateRenderObject(
-    BuildContext context,
-    RenderComicFitRow renderObject,
-  ) {
-    renderObject
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    (renderObject as _RenderComicFitRow)
       .._w = this
       .._dir = Directionality.of(context)
       ..markNeedsLayout();
@@ -831,12 +832,12 @@ class ComicFitRow extends MultiChildRenderObjectWidget {
 class _FitRowData extends ContainerBoxParentData<RenderBox> {}
 
 /// Lays out and paints the [ComicFitRow] widget.
-class RenderComicFitRow extends RenderBox
+class _RenderComicFitRow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _FitRowData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _FitRowData> {
-  /// Creates a [RenderComicFitRow].
-  RenderComicFitRow(this._w, this._dir);
+  /// Creates a `_RenderComicFitRow`.
+  _RenderComicFitRow(this._w, this._dir);
   ComicFitRow _w;
   TextDirection _dir;
   @override
@@ -975,13 +976,10 @@ class ComicAutoRow extends MultiChildRenderObjectWidget {
   final double gap;
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      RenderComicAutoRow(gap, Directionality.of(context));
+      _RenderComicAutoRow(gap, Directionality.of(context));
   @override
-  void updateRenderObject(
-    BuildContext context,
-    RenderComicAutoRow renderObject,
-  ) {
-    renderObject
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    (renderObject as _RenderComicAutoRow)
       .._gap = gap
       .._dir = Directionality.of(context)
       ..markNeedsLayout();
@@ -997,12 +995,12 @@ class ComicAutoRow extends MultiChildRenderObjectWidget {
 class _AutoRowData extends ContainerBoxParentData<RenderBox> {}
 
 /// Lays out and paints the [ComicAutoRow] widget.
-class RenderComicAutoRow extends RenderBox
+class _RenderComicAutoRow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _AutoRowData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _AutoRowData> {
-  /// Creates a [RenderComicAutoRow].
-  RenderComicAutoRow(this._gap, this._dir);
+  /// Creates a `_RenderComicAutoRow`.
+  _RenderComicAutoRow(this._gap, this._dir);
   double _gap;
   TextDirection _dir;
   @override
@@ -1174,10 +1172,10 @@ class ComicSplit extends MultiChildRenderObjectWidget {
   final bool bottoms;
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      RenderComicSplit(gap, runGap, Directionality.of(context), bottoms);
+      _RenderComicSplit(gap, runGap, Directionality.of(context), bottoms);
   @override
-  void updateRenderObject(BuildContext context, RenderComicSplit renderObject) {
-    renderObject
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    (renderObject as _RenderComicSplit)
       .._gap = gap
       .._runGap = runGap
       .._bottoms = bottoms
@@ -1205,12 +1203,12 @@ class ComicSplit extends MultiChildRenderObjectWidget {
 class _SplitData extends ContainerBoxParentData<RenderBox> {}
 
 /// Lays out and paints the [ComicSplit] widget.
-class RenderComicSplit extends RenderBox
+class _RenderComicSplit extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _SplitData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _SplitData> {
-  /// Creates a [RenderComicSplit].
-  RenderComicSplit(this._gap, this._runGap, this._dir, this._bottoms);
+  /// Creates a `_RenderComicSplit`.
+  _RenderComicSplit(this._gap, this._runGap, this._dir, this._bottoms);
   double _gap, _runGap;
   TextDirection _dir;
   bool _bottoms;
@@ -1417,7 +1415,7 @@ class ComicBeside extends MultiChildRenderObjectWidget {
   /// The object after the words, not before them.
   final bool objectAtEnd;
   @override
-  RenderObject createRenderObject(BuildContext context) => RenderComicBeside(
+  RenderObject createRenderObject(BuildContext context) => _RenderComicBeside(
     gap,
     minWords,
     maxObject,
@@ -1425,11 +1423,8 @@ class ComicBeside extends MultiChildRenderObjectWidget {
     Directionality.of(context),
   );
   @override
-  void updateRenderObject(
-    BuildContext context,
-    RenderComicBeside renderObject,
-  ) {
-    renderObject
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    (renderObject as _RenderComicBeside)
       .._gap = gap
       .._minWords = minWords
       .._maxObject = maxObject
@@ -1459,12 +1454,12 @@ class ComicBeside extends MultiChildRenderObjectWidget {
 class _BesideData extends ContainerBoxParentData<RenderBox> {}
 
 /// Lays out and paints the [ComicBeside] widget.
-class RenderComicBeside extends RenderBox
+class _RenderComicBeside extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _BesideData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _BesideData> {
-  /// Creates a [RenderComicBeside].
-  RenderComicBeside(
+  /// Creates a `_RenderComicBeside`.
+  _RenderComicBeside(
     this._gap,
     this._minWords,
     this._maxObject,

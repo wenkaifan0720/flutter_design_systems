@@ -5,6 +5,7 @@ export 'comic/balloons.dart'
     hide comicBalloonPath, ComicBurstFit, ComicBurstLedger;
 export 'comic/chrome.dart';
 export 'comic/nav.dart';
+export 'comic/app.dart';
 export 'comic/app_host.dart';
 export 'comic/controls.dart';
 export 'comic/frames.dart'
@@ -15,8 +16,7 @@ export 'comic/frames.dart'
         comicToneInks,
         comicPanelInset;
 export 'comic/heads.dart';
-export 'comic/layout.dart'
-    hide comicWidestWord, RenderComicBeside, comicOwnSize, ComicFill;
+export 'comic/layout.dart' hide comicWidestWord, comicOwnSize, ComicFill;
 export 'comic/people.dart';
 export 'comic/press.dart'
     hide
@@ -57,6 +57,8 @@ export 'comic/raised.dart'
         comicRaisedPlate,
         comicSearchFailed,
         comicSearchNote,
+        comicScrimPitch,
+        comicScrimRadius,
         ComicAppToaster;
 
 export 'comic/editing.dart';
@@ -70,14 +72,13 @@ export 'comic/tones.dart';
 export 'comic/tell.dart';
 export 'comic/shows.dart';
 
+export 'comic/palette_swatch.dart';
 export 'comic/pickers.dart';
 
 export 'comic/slider.dart';
 export 'comic/actions.dart';
 
 export 'comic/glyphs.dart';
-
-export 'comic/format.dart';
 
 export 'comic/chart.dart';
 

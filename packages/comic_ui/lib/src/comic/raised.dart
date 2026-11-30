@@ -17,8 +17,8 @@ import 'glyphs.dart';
 
 import 'balloons.dart';
 import 'controls.dart';
-import 'internal/menu_open.dart';
-import 'internal/pop.dart';
+import 'parts/menu_open.dart';
+import 'parts/pop.dart';
 import 'frames.dart';
 import 'localizations.dart';
 import 'press.dart';
@@ -29,16 +29,17 @@ import 'rows.dart';
 import 'layout.dart';
 import 'tell.dart';
 import 'tones.dart';
-import 'internal/footer_clear.dart';
-import 'internal/list_open.dart';
-import 'internal/message_line.dart';
-import 'internal/cap_label.dart';
+import 'parts/footer_clear.dart';
+import 'parts/list_open.dart';
+import 'parts/message_line.dart';
+import 'parts/cap_label.dart';
 import 'print.dart' show ComicScreenGrid;
-import 'internal/lettering.dart' show comicDisplayFor;
-import 'internal/track.dart';
-import 'internal/style_guard.dart';
+import 'parts/lettering.dart' show comicDisplayFor;
+import 'parts/track.dart';
+import 'parts/style_guard.dart';
 import 'knobs.dart' show ComicSpace;
-import 'internal/corners.dart';
+import 'parts/corners.dart';
+import 'parts/glyph_slot.dart';
 
 class _Carried {
   _Carried(BuildContext context, NavigatorState navigator)
@@ -410,7 +411,7 @@ class _ModalPanel extends StatelessWidget {
                         Semantics(
                           namesRoute: true,
                           header: true,
-                          child: CapLabel(
+                          child: ComicCapLabel(
                             child: Text(
                               title!,
                               style: comicDisplayFor(title!, t.type.panel),
@@ -689,7 +690,7 @@ class ComicBottomSheet extends StatelessWidget {
                                 : Semantics(
                                     header: true,
                                     namesRoute: true,
-                                    child: CapLabel(
+                                    child: ComicCapLabel(
                                       child: Text(
                                         title!,
                                         style: comicDisplayFor(
@@ -702,7 +703,7 @@ class ComicBottomSheet extends StatelessWidget {
                           ),
                           if (onClose != null || showClose)
                             ComicIconButton(
-                              ComicGlyphs.close,
+                              const Icon(ComicGlyphs.close),
                               semanticLabel:
                                   closeLabel ??
                                   RawWidgetsLocalizations.of(context)
@@ -805,7 +806,7 @@ class ComicMenuItem<T> {
   final String label;
 
   /// An optional leading glyph.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether it can be selected.
   final bool enabled;
@@ -1172,11 +1173,14 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
                             child: Row(
                               children: [
                                 if (widget.items[i].icon != null) ...[
-                                  Icon(widget.items[i].icon, size: 20),
+                                  ComicGlyphSlot(
+                                    widget.items[i].icon!,
+                                    size: 20,
+                                  ),
                                   const SizedBox(width: ComicSpace.close),
                                 ],
                                 Expanded(
-                                  child: CapLabel(
+                                  child: ComicCapLabel(
                                     child: Text(
                                       widget.items[i].label,
                                       style: t.type.body.copyWith(color: ink),
@@ -1203,7 +1207,7 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
                     children: [
                       face,
                       Positioned.fill(
-                        child: PopInside(
+                        child: ComicPopInside(
                           child: ComicHighlight(
                             states: keys ? _keysRow : const <WidgetState>{},
                             shape: row,
@@ -1712,7 +1716,7 @@ class _RenderSaidOnce extends RenderMergeSemantics {
 /// label again (a Back key's "Back"), it is heard once, not "Back, Back".
 ///
 /// ```dart
-/// ComicTooltip(message: 'Save this issue', child: ComicIconButton(icon, semanticLabel: 'Save', onPressed: save))
+/// ComicTooltip(message: 'Save this issue', child: ComicIconButton(const Icon(ComicGlyphs.bookmark), semanticLabel: 'Save', onPressed: save))
 /// ```
 class ComicTooltip extends StatelessWidget {
   /// Creates a tooltip. Its child keeps its own semantics and activation.
@@ -1988,7 +1992,7 @@ class ComicSnackBar extends StatelessWidget {
       if (onDismiss != null)
         // As tall as the action beside it: one row, one height.
         ComicIconButton(
-          ComicGlyphs.x,
+          const Icon(ComicGlyphs.x),
           style: actionStyle,
           // Its size takes the density again: the field's height before it.
           size: ComicTrack.fieldHeight(context) - t.density.heightDelta,
@@ -2024,7 +2028,7 @@ class ComicSnackBar extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (title != null) ...[
-                    CapLabel(
+                    ComicCapLabel(
                       child: Text(
                         title!,
                         style: comicDisplayFor(title!, t.type.panel),
@@ -2074,7 +2078,7 @@ class ComicSnackBar extends StatelessWidget {
   }
 }
 
-/// Shows [message] as a [ComicSnackBar] for [duration], in the app's one toaster that [ComicHost] holds above the
+/// Shows [message] as a [ComicSnackBar] for [duration] (null: 4 s, or 10 s with an action, time to reach its key), in the app's one toaster that [ComicHost] holds above the
 /// navigator: it stays in sight when the app's place changes, and stands above the shell's tab bar, a page's footer and
 /// the keyboard, wherever it was raised from. Up to three stand stacked, the newest last; more wait their turn. Without
 /// a [ComicHost] it rises in the navigator's own overlay. An action stays until it is answered while a screen reader
@@ -2091,9 +2095,14 @@ ComicRaised showComicSnackBar(
   ComicTone? tone,
   String? actionLabel,
   VoidCallback? onAction,
-  Duration duration = const Duration(seconds: 4),
+  Duration? duration,
   String? dismissLabel,
 }) {
+  final shown =
+      duration ??
+      (actionLabel != null && onAction != null
+          ? const Duration(seconds: 10)
+          : const Duration(seconds: 4));
   final handle = _Toasted();
   final app = _AppToasts.of(context);
   if (app != null) {
@@ -2104,7 +2113,7 @@ ComicRaised showComicSnackBar(
           title: title,
           actionLabel: actionLabel,
           onAction: onAction,
-          duration: duration,
+          duration: shown,
           data: _ToastShown(
             carried: _Carried.into(context, app.context),
             shell: 0,
@@ -2128,7 +2137,7 @@ ComicRaised showComicSnackBar(
       title: title,
       actionLabel: actionLabel,
       onAction: onAction,
-      duration: duration,
+      duration: shown,
       data: _ToastShown(
         carried: _Carried(context, navigator),
         shell: math.max(
@@ -2417,7 +2426,7 @@ class ComicToast extends StatelessWidget {
   final ComicTone? tone;
 
   /// An optional glyph before the words, when no [tone] is given.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Appearance above the snack bar's component theme.
   final ComicStyle? style;
@@ -2445,7 +2454,7 @@ class ComicToast extends StatelessWidget {
               ComicToneMark(tone!),
               const SizedBox(width: ComicSpace.close),
             ] else if (icon != null) ...[
-              Icon(icon, size: 20, color: t.colors.text),
+              ComicGlyphSlot(icon!, size: 20, color: t.colors.text),
               const SizedBox(width: ComicSpace.close),
             ],
             Flexible(
@@ -2468,7 +2477,7 @@ class ComicToast extends StatelessWidget {
     properties
       ..add(StringProperty('message', message))
       ..add(EnumProperty<ComicTone>('tone', tone, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
         DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null),
       );
@@ -2485,11 +2494,11 @@ class _ToastLine {
   const _ToastLine({required this.carried, this.tone, this.icon, this.style});
   final _Carried carried;
   final ComicTone? tone;
-  final IconData? icon;
+  final Widget? icon;
   final ComicStyle? style;
 }
 
-/// Shows [message] as a [ComicToast] for [duration], in the app's one toaster that [ComicHost] holds above the
+/// Shows [message] as a [ComicToast] for [duration] (4 s unless given: time to read it), in the app's one toaster that [ComicHost] holds above the
 /// navigator, replacing the toast standing there: it stays in sight when the app's place changes, and stands above the
 /// shell's tab bar, a page's footer and the keyboard, wherever it was raised from. Without a [ComicHost] it rises in the
 /// navigator's own overlay. It asks for nothing: a toast that needs an answer is a [showComicSnackBar].
@@ -2501,9 +2510,9 @@ ComicRaised showComicToast(
   BuildContext context,
   String message, {
   ComicTone? tone,
-  IconData? icon,
+  Widget? icon,
   ComicStyle? style,
-  Duration duration = const Duration(milliseconds: 2500),
+  Duration duration = const Duration(seconds: 4),
 }) {
   final app = _AppToasts.of(context);
   if (app != null) {
@@ -2818,7 +2827,7 @@ class ComicMenuRowFace extends StatelessWidget {
   final String label;
 
   /// An optional leading glyph.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Something at the row's end: a shortcut, a submenu's arrow.
   final Widget? trailing;
@@ -2883,11 +2892,11 @@ class ComicMenuRowFace extends StatelessWidget {
                 child: Row(
                   children: [
                     if (icon != null) ...[
-                      Icon(icon, size: 20),
+                      ComicGlyphSlot(icon!, size: 20),
                       const SizedBox(width: ComicSpace.close),
                     ],
                     Expanded(
-                      child: CapLabel(
+                      child: ComicCapLabel(
                         child: Text(
                           label,
                           style: t.type.body.copyWith(color: ink),
@@ -2899,7 +2908,7 @@ class ComicMenuRowFace extends StatelessWidget {
                       // Words (a shortcut's) put their capitals on the row's middle, as the label's are: centred by
                       // their box, small words sit high. An icon is centred as it is.
                       if (trailing is Text)
-                        CapLabel(
+                        ComicCapLabel(
                           child: DefaultTextStyle.merge(
                             style: t.type.small.copyWith(color: ink),
                             child: trailing!,
@@ -2945,7 +2954,7 @@ class ComicMenuRowFace extends StatelessWidget {
       )
       ..add(IterableProperty<WidgetState>('states', states))
       ..add(StringProperty('label', label))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
         FlagProperty(
           'checked',

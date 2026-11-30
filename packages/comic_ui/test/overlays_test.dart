@@ -59,7 +59,11 @@ void main() {
     (
       'ComicIconButton',
       'Save',
-      ComicIconButton(Icons.bookmark, semanticLabel: 'Save', onPressed: () {}),
+      ComicIconButton(
+        const Icon(Icons.bookmark),
+        semanticLabel: 'Save',
+        onPressed: () {},
+      ),
     ),
     ('ComicButton', 'Save', ComicButton('Save', onPressed: () {})),
   ]) {

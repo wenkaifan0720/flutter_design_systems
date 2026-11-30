@@ -9,18 +9,19 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../glyphs.dart';
-import '../internal/track.dart';
+import '../parts/track.dart';
 
 import '../press.dart';
 import '../raised.dart';
 import '../styled.dart';
 import '../theme.dart';
-import '../internal/cap_label.dart';
-import '../internal/lettering.dart' show comicDisplayFor;
-import '../internal/menu_rows.dart';
-import '../internal/style_guard.dart';
+import '../parts/cap_label.dart';
+import '../parts/lettering.dart' show comicDisplayFor;
+import '../parts/menu_rows.dart';
+import '../parts/style_guard.dart';
 import '../knobs.dart' show ComicSpace;
-import '../internal/corners.dart';
+import '../parts/corners.dart';
+import '../parts/glyph_slot.dart';
 
 /// One action in a [ComicButtonGroup].
 @immutable
@@ -37,7 +38,7 @@ class ComicButtonGroupItem {
   final String label;
 
   /// An optional glyph before the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Called when pressed; null disables this one.
   final VoidCallback? onPressed;
@@ -120,7 +121,7 @@ class ComicButtonGroup extends StatelessWidget {
 Widget _words(
   ComicThemeData t,
   String label,
-  IconData? icon,
+  Widget? icon,
   bool iconOnly,
   Color ink,
 ) {
@@ -128,10 +129,12 @@ Widget _words(
   return Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      if (icon != null) Icon(icon, size: 18, color: ink),
+      if (icon != null) ComicGlyphSlot(icon, size: 18, color: ink),
       if (icon != null && !iconOnly) const SizedBox(width: ComicSpace.close),
       if (!iconOnly || icon == null)
-        CapLabel(child: Text(label, maxLines: 1, softWrap: false, style: text)),
+        ComicCapLabel(
+          child: Text(label, maxLines: 1, softWrap: false, style: text),
+        ),
     ],
   );
 }
@@ -172,7 +175,7 @@ class ComicToggleGroup<T> extends StatelessWidget {
   final String Function(T value) labelOf;
 
   /// A value's glyph, if it has one.
-  final IconData? Function(T value)? iconOf;
+  final Widget? Function(T value)? iconOf;
 
   /// Shows each glyph alone (give every value an icon).
   final bool iconOnly;
@@ -255,9 +258,7 @@ class ComicToggleGroup<T> extends StatelessWidget {
       ..add(
         ObjectFlagProperty<String Function(T value)>.has('labelOf', labelOf),
       )
-      ..add(
-        ObjectFlagProperty<IconData? Function(T value)>.has('iconOf', iconOf),
-      )
+      ..add(ObjectFlagProperty<Widget? Function(T value)>.has('iconOf', iconOf))
       ..add(
         FlagProperty(
           'iconOnly',
@@ -394,7 +395,7 @@ class ComicSplitButton extends StatelessWidget {
                 child: Center(
                   widthFactor: 1,
                   child: part == RawSplitPart.main
-                      ? CapLabel(
+                      ? ComicCapLabel(
                           child: Text(
                             label,
                             maxLines: 1,
@@ -556,7 +557,7 @@ class ComicKbd extends StatelessWidget {
               child: Center(
                 widthFactor: 1,
                 heightFactor: 1,
-                child: CapLabel(
+                child: ComicCapLabel(
                   child: Text(key, maxLines: 1, softWrap: false, style: words),
                 ),
               ),

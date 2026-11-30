@@ -6,6 +6,8 @@ import 'package:comic_ui/comic_parts.dart' show comicToneInks;
 import 'package:comic_ui/comic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'palettes.dart';
+
 // CIE Lab (D65) and CIEDE2000, so a pair is told apart as a reader tells it: by the difference, and by the hue.
 List<double> _lab(Color c) {
   double lin(double v) =>
@@ -88,9 +90,9 @@ String _say(Color p, Color q) =>
 
 void main() {
   test("the danger stands apart from the act's fill and its words", () {
-    for (final p in ComicThemeData.palettes) {
+    for (final p in printRunPalettes) {
       for (final b in Brightness.values) {
-        final c = ComicThemeData.preset(p.id, b).colors;
+        final c = printRunTheme(p.id, b).colors;
         for (final (name, act) in [
           ('fill', c.primary),
           ('words', c.primaryText),
@@ -107,9 +109,9 @@ void main() {
   });
 
   test('each speaker stands apart from every other', () {
-    for (final p in ComicThemeData.palettes) {
+    for (final p in printRunPalettes) {
       for (final b in Brightness.values) {
-        final c = ComicThemeData.preset(p.id, b).colors;
+        final c = printRunTheme(p.id, b).colors;
         const speakers = ComicSpeaker.values;
         for (var i = 0; i < speakers.length; i++) {
           for (var j = i + 1; j < speakers.length; j++) {

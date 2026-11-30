@@ -27,7 +27,7 @@ class _WallPageState extends State<WallPage> {
         children: [
           ComicPanel(
             caption: 'Find something',
-            captionIcon: LucideIcons.search,
+            captionIcon: const Icon(LucideIcons.search),
             child: ComicColumn(
               gap: 10,
               children: [

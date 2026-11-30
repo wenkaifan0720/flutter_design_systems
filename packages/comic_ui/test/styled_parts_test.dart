@@ -44,7 +44,7 @@ final _cases = <String, _Case>{
   ),
   'icon': _Case(
     (s) => ComicIconButton(
-      ComicGlyphs.search,
+      const Icon(ComicGlyphs.search),
       semanticLabel: 'Search',
       onPressed: () {},
       style: s,

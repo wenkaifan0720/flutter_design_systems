@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:ui_core_review/ui_core_review.dart';
 
+import 'palettes.dart';
+
 void main() {
   test('the README works as an adopter follows it', () async {
     const check = DesignReadmeCheck(look: 'Comic');
@@ -44,7 +46,7 @@ void main() {
 
   test('the status tones stay apart in each palette', () {
     const DesignToneCheck(look: 'Comic').check([
-      for (final palette in ComicThemeData.palettes)
+      for (final palette in printRunPalettes)
         for (final brightness in Brightness.values)
           if (ComicThemeData(
                 palette: palette,

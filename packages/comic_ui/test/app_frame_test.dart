@@ -6,8 +6,12 @@ import 'package:comic_ui/comic_ui.dart';
 import 'support.dart';
 
 const _places = [
-  ComicNavItem(label: 'Books', short: 'Books', icon: ComicGlyphs.house),
-  ComicNavItem(label: 'Settings', short: 'Settings', icon: ComicGlyphs.person),
+  ComicNavItem(label: 'Books', short: 'Books', icon: Icon(ComicGlyphs.house)),
+  ComicNavItem(
+    label: 'Settings',
+    short: 'Settings',
+    icon: Icon(ComicGlyphs.person),
+  ),
 ];
 
 Future<void> _pump(

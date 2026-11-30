@@ -6,8 +6,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-import 'internal/geometry.dart';
-import 'internal/lettering.dart'
+import 'parts/geometry.dart';
+import 'parts/lettering.dart'
     show ComicPrintGround, comicMarkedPitch, comicRightToLeftScript;
 import 'theme.dart';
 import 'knobs.dart';
@@ -262,7 +262,7 @@ class _CoverPainter extends CustomPainter {
     final r = Offset.zero & s;
     canvas.save();
     canvas.clipRect(r);
-    if (ground != null) canvas.drawRect(r, fillPaint(ground!));
+    if (ground != null) canvas.drawRect(r, comicFillPaint(ground!));
     // As an SVG's `slice`: the design's box covers this one, centred.
     final k = math.max(s.width / design.width, s.height / design.height);
     final x0 = (s.width - design.width * k) / 2;
@@ -279,7 +279,7 @@ class _CoverPainter extends CustomPainter {
         ..lineTo(c.dx + far * math.cos(a1), c.dy + far * math.sin(a1))
         ..close();
     }
-    canvas.drawPath(wedge, fillPaint(ray));
+    canvas.drawPath(wedge, comicFillPaint(ray));
     if (fades.isNotEmpty) {
       // A 60-degree screen on whole device pixels. Radii in five steps, so each step is one draw.
       final pitch = 13 * k;

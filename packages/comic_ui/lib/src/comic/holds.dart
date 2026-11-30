@@ -11,17 +11,17 @@ import 'package:flutter/widgets.dart';
 import 'glyphs.dart';
 
 import 'frames.dart';
-import 'internal/row_frame.dart';
-import 'internal/lettering.dart' show comicDisplayFor;
+import 'parts/row_frame.dart';
+import 'parts/lettering.dart' show comicDisplayFor;
 import 'layout.dart';
 import 'styled.dart';
 import 'component_themes.dart';
 import 'press.dart';
 import 'rows.dart';
 import 'theme.dart';
-import 'internal/style_guard.dart';
+import 'parts/style_guard.dart';
 import 'knobs.dart' show ComicSpace;
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 
 /// An inked card with a title and a stack of content. Given a height (cards sharing a row), a child wrapped in
 /// [ComicGrow] takes the slack, so what follows it (an action) stands on the card's foot, on one line across the row.
@@ -115,7 +115,7 @@ class ComicListSection extends StatelessWidget {
         bleed: true,
         child: Padding(
           padding: EdgeInsets.fromLTRB(inset.left, gap, inset.right, gap),
-          child: RowGroup(
+          child: ComicRowGroup(
             shape: rows,
             reach: EdgeInsets.only(
               left: inset.left - gap,

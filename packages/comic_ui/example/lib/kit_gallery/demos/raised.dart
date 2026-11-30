@@ -1,7 +1,6 @@
 /// Panels and speech above a page, plus live controls that raise each surface.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 import '../kit.dart';
@@ -117,7 +116,7 @@ Widget kitTryRaised() => Builder(
         ComicButton(
           kitSay(context, 'Page'),
           onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
+            ComicPageRoute<void>(
               builder: (context) => ComicScaffold(
                 topBar: ComicAppBar(title: kitSay(context, 'The second issue')),
                 body: ComicSections(

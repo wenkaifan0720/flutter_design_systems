@@ -12,12 +12,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/geometry.dart';
-import 'internal/lettered.dart';
-import 'internal/pop.dart';
-import 'internal/reach.dart';
+import 'parts/geometry.dart';
+import 'parts/lettered.dart';
+import 'parts/pop.dart';
+import 'parts/reach.dart';
 import 'theme.dart';
-import 'internal/field_label.dart';
+import 'parts/field_label.dart';
 
 /// A press's states read by name, for a face that draws its own: `states.hovered`, `states.pressed` and so on.
 extension ComicPressStates on Set<WidgetState> {
@@ -55,7 +55,7 @@ abstract final class ComicTapTarget {
 
   /// The least target at [context]: the floor in force for what reaches the controls there (40 under Comic's own
   /// floors). None inside a row that takes the press itself (a check row's box).
-  static double targetOf(BuildContext context) => RowMark.inRow(context)
+  static double targetOf(BuildContext context) => ComicRowMark.inRow(context)
       ? 0
       : RawTapTargets.of(context).floorOn().shortestSide;
 }
@@ -858,7 +858,7 @@ class ComicHighlight extends StatelessWidget {
 
   /// The plain fill a part with no fill of its own stands on while it pops: the face its words were written on (a
   /// split button's half on the act face, a trough's cell on the trough). Null: the card. Where the part pops inside
-  /// its row ([PopInside]), the band laid inside its print.
+  /// its row ([ComicPopInside]), the band laid inside its print.
   final Color? ringGap;
 
   /// The part's outline, from the look's shape theme.
@@ -917,9 +917,9 @@ class ComicHighlight extends StatelessWidget {
           // (a lamp, a chosen row): that fill stays behind its words, and its print takes their ink, which reads on it.
           final ground = !popped
               ? null
-              : ringGap ?? (Lettered.of(context) ? null : t.colors.card);
+              : ringGap ?? (ComicLettered.of(context) ? null : t.colors.card);
           final ink = ground == null ? t.colors.text : _printInk(t, ground);
-          final inside = popped && PopInside.of(context);
+          final inside = popped && ComicPopInside.of(context);
           final lift = popped && !inside
               ? Offset(
                   -end * comicFocusLift * t.depth * r,
@@ -1020,7 +1020,7 @@ class _WashPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) => canvas.drawPath(
     drawn.getOuterPath(Offset.zero & size, textDirection: direction),
-    fillPaint(wash),
+    comicFillPaint(wash),
   );
 
   @override
@@ -1028,7 +1028,7 @@ class _WashPainter extends CustomPainter {
       o.wash != wash || o.drawn != drawn || o.direction != direction;
 }
 
-/// The print a focused part pops off where it cannot lift (a row edge to edge in its list, [PopInside]): a band
+/// The print a focused part pops off where it cannot lift (a row edge to edge in its list, [ComicPopInside]): a band
 /// [step] deep inside its outline along the bottom and the end, as its shadow would show, with a band of [gap] inside
 /// it to keep it apart from a fill near its ink.
 class _InsetPrint extends CustomPainter {
@@ -1067,9 +1067,9 @@ class _InsetPrint extends CustomPainter {
       ..save()
       ..clipPath(face);
     final gap = this.gap;
-    if (gap != null) canvas.drawPath(band(step + 2), fillPaint(gap));
+    if (gap != null) canvas.drawPath(band(step + 2), comicFillPaint(gap));
     canvas
-      ..drawPath(band(step), fillPaint(ink))
+      ..drawPath(band(step), comicFillPaint(ink))
       ..restore();
   }
 
@@ -1190,13 +1190,13 @@ class _PopPainter extends CustomPainter {
     canvas
       ..save()
       ..clipPath(outside)
-      ..drawPath(print, fillPaint(ink))
+      ..drawPath(print, comicFillPaint(ink))
       ..restore();
     final ground = this.ground;
     if (ground != null) {
       canvas.drawPath(
         outline.getOuterPath(box.shift(lift), textDirection: direction),
-        fillPaint(ground),
+        comicFillPaint(ground),
       );
     }
   }
@@ -1227,7 +1227,7 @@ class _PrintPainter extends CustomPainter {
       (Offset.zero & size).shift(step),
       textDirection: direction,
     ),
-    fillPaint(ink),
+    comicFillPaint(ink),
   );
 
   @override
@@ -1240,9 +1240,6 @@ class _PrintPainter extends CustomPainter {
       old.step != step ||
       old.direction != direction;
 }
-
-/// Legacy dot dimensions for artwork matching the 0.2.0 print screen.
-const double comicDisabledDotPitch = 7, comicDisabledDotRadius = 1.25;
 
 /// Minimum word contrast on a disabled control's fill.
 const double comicDisabledWordsContrast = 4.5;
@@ -1609,7 +1606,10 @@ class _RenderScreen extends RenderProxyBox {
       final drawn = outline.shift(offset);
       final box = drawn.getBounds();
       bounds = bounds.isEmpty ? box : bounds.expandToInclude(box);
-      canvas.drawPath(drawn, fillPaint(Color.lerp(color, _muted(color), s)!));
+      canvas.drawPath(
+        drawn,
+        comicFillPaint(Color.lerp(color, _muted(color), s)!),
+      );
     }
     under.append(PictureLayer(bounds)..picture = recorder.endRecording());
   }

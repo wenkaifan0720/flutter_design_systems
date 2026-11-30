@@ -615,14 +615,4 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
-  test('print format never reads the clock and keeps negative sums', () {
-    expect(ComicFormat.badge(100), '99+');
-    expect(ComicFormat.count(1234), '1,234');
-    expect(ComicFormat.sum(-12.3), '−12.30');
-    expect(ComicFormat.time(DateTime(2026, 11, 6, 19, 5)), '19:05');
-    expect(
-      ComicFormat.dayWord(DateTime(2026, 11, 7), now: DateTime(2026, 11, 6)),
-      'Tomorrow',
-    );
-  });
 }

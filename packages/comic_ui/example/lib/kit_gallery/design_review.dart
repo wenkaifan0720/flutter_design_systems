@@ -371,7 +371,7 @@ Widget reviewListBody() => Builder(
           isFirst: initials == 'AM',
           leading: ComicAvatar(initials, name: name),
           action: ComicIconButton(
-            ComicGlyphs.more,
+            Icon(ComicGlyphs.more),
             semanticLabel: 'Options for $name',
             onPressed: () => kitFeedback(context, '$name selected.'),
           ),

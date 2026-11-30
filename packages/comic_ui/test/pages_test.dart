@@ -16,10 +16,15 @@ import 'pages/thread_page.dart';
 import 'pages/wall_page.dart';
 import 'support.dart';
 import 'tiers.dart';
+import 'palettes.dart';
 
 const _nav = [
-  ComicNavItem(label: 'Today', short: 'Today', icon: LucideIcons.house),
-  ComicNavItem(label: 'Places', short: 'Places', icon: LucideIcons.compass),
+  ComicNavItem(label: 'Today', short: 'Today', icon: Icon(LucideIcons.house)),
+  ComicNavItem(
+    label: 'Places',
+    short: 'Places',
+    icon: Icon(LucideIcons.compass),
+  ),
 ];
 const _brand = ComicBrand(name: 'Your name');
 
@@ -87,11 +92,11 @@ void main() {
     );
     // Every run holds each page once more, under one edition in turn, by day or by night and at a phone's or a
     // desk's width in turn: over the eight pages, every edition, both modes and both widths. The sweep holds the rest.
-    for (final (e, preset) in ComicThemeData.presets.indexed) {
+    for (final (e, preset) in printRunIds.indexed) {
       for (final dark in const [false, true]) {
         for (final (w, width) in const [390.0, 1440.0].indexed) {
           final everyday =
-              e == i % ComicThemeData.presets.length &&
+              e == i % printRunIds.length &&
               dark == i.isOdd &&
               w == (i ~/ 2) % 2;
           testWidgets(

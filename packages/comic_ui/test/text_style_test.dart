@@ -12,6 +12,7 @@ import '../example/lib/kit_gallery/kit.dart';
 import 'gallery_support.dart';
 import 'support.dart';
 import 'tiers.dart';
+import 'palettes.dart';
 
 /// Material's fallback for text with no style above it.
 const _fallback = TextStyle(
@@ -112,7 +113,7 @@ void main() {
     (id: 'review-corners', title: 'Corners', build: reviewCorners),
   ];
   for (final mode in Brightness.values) {
-    final theme = ComicThemeData.preset('offset', mode);
+    final theme = printRunTheme('offset', mode);
     // Every run presses through each page once, by day and by night in turn; the sweep in the other mode.
     for (final (p, page) in pages.indexed) {
       testWidgets('${mode.name}: ${page.id} and all it opens are styled', (

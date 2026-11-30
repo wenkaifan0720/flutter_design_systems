@@ -22,12 +22,12 @@ Future<void> _shell(WidgetTester tester, double width, {String? title}) async {
             ComicNavItem(
               label: 'Books',
               short: 'Books',
-              icon: ComicGlyphs.book,
+              icon: Icon(ComicGlyphs.book),
             ),
             ComicNavItem(
               label: 'Settings',
               short: 'Settings',
-              icon: ComicGlyphs.settings,
+              icon: Icon(ComicGlyphs.settings),
             ),
           ],
           selectedIndex: 0,

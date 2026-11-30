@@ -36,9 +36,13 @@ Future<void> _pump(
                 ComicNavItem(
                   label: 'Books',
                   short: 'Books',
-                  icon: ComicGlyphs.book,
+                  icon: Icon(ComicGlyphs.book),
                 ),
-                ComicNavItem(label: 'Add', short: 'Add', icon: ComicGlyphs.add),
+                ComicNavItem(
+                  label: 'Add',
+                  short: 'Add',
+                  icon: Icon(ComicGlyphs.add),
+                ),
               ],
               selectedIndex: 0,
               onDestinationSelected: (_) {},

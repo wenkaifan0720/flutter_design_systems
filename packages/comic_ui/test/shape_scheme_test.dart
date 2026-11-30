@@ -2,7 +2,7 @@
 // Comic's bands, drawn by its parts, and animated between two themes without a jump.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
-import 'package:comic_ui/src/comic/internal/pop.dart';
+import 'package:comic_ui/src/comic/parts/pop.dart';
 import 'package:comic_ui/src/comic/press.dart';
 import 'package:comic_ui/src/comic/raised.dart';
 

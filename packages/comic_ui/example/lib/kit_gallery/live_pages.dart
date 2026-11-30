@@ -50,9 +50,12 @@ class LiveNavigation extends InheritedWidget {
   bool updateShouldNotify(LiveNavigation oldWidget) => go != oldWidget.go;
 }
 
-/// A live page's body: its sections in one column on a phone, in two at a desktop's width.
+/// A live page's body: its sections in one column on a phone, in two at a desktop's width. A page here is a board of
+/// specimens, so it takes the whole frame (`maxWidth: double.infinity`, as [ComicScaffold.maxWidth] says of panels side
+/// by side) rather than the reading column, which would leave the two columns and the Overview's three cards no room.
 Widget livePageBody(LivePage page) => ComicScaffold(
   key: ValueKey('live/${page.id}'),
+  maxWidth: double.infinity,
   body: _LiveSheet(sections: page.sections()),
 );
 
@@ -135,7 +138,6 @@ final List<LivePage> livePages = [
       kitSection('Search', children: [kitSpecimenSearch()]),
       kitSection('A code', children: [kitSpecimenCode()]),
       kitSection('A longer answer', children: [kitSpecimenTextArea()]),
-      kitSection('The plain input', children: [kitSpecimenInput()]),
     ],
   ),
   (
@@ -350,6 +352,7 @@ final List<LivePage> livePages = [
     sections: () => [
       kitSection('Type', children: [const KitTypeScale()]),
       kitSection('The colours', children: [const KitSwatches()]),
+      kitSection('The palettes', children: [_palettes()]),
       kitSection('Lettering', children: [kitSpecimenLetters()]),
       kitSection('A label', children: [kitSpecimenLabel()]),
       kitSection('A section head', children: [kitSpecimenSectionHead()]),
@@ -704,7 +707,7 @@ Widget _drawer() => Builder(
       alignment: AlignmentDirectional.centerStart,
       child: ComicButton(
         kitSay(context, 'Open the drawer'),
-        icon: LucideIcons.menu,
+        icon: Icon(LucideIcons.menu),
         onPressed: () async {
           final chosen = await showComicNavigationDrawer<int>(
             context,
@@ -918,4 +921,18 @@ Widget _lines() => Builder(
       ],
     );
   },
+);
+
+// Each print run's swatch beside its name, as a settings choice shows it: the run's colours by the page's day or night.
+Widget _palettes() => Wrap(
+  spacing: 24,
+  runSpacing: 12,
+  children: [
+    for (final palette in const [ComicThemeData.defaultPalette])
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 8,
+        children: [ComicPaletteSwatch(palette), Text(palette.label)],
+      ),
+  ],
 );

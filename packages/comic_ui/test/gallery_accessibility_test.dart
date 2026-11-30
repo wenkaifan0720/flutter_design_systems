@@ -262,10 +262,22 @@ void main() {
         tester,
         const ComicNavigationBar(
           destinations: [
-            ComicNavItem(label: 'Today', short: 'Today', icon: Icons.home),
-            ComicNavItem(label: 'Places', short: 'Places', icon: Icons.map),
-            ComicNavItem(label: 'Figures', short: 'Figures', icon: Icons.star),
-            ComicNavItem(label: 'You', short: 'You', icon: Icons.person),
+            ComicNavItem(
+              label: 'Today',
+              short: 'Today',
+              icon: Icon(Icons.home),
+            ),
+            ComicNavItem(
+              label: 'Places',
+              short: 'Places',
+              icon: Icon(Icons.map),
+            ),
+            ComicNavItem(
+              label: 'Figures',
+              short: 'Figures',
+              icon: Icon(Icons.star),
+            ),
+            ComicNavItem(label: 'You', short: 'You', icon: Icon(Icons.person)),
           ],
         ),
         scale: 2,

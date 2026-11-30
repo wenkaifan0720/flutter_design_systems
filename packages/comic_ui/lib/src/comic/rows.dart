@@ -11,17 +11,18 @@ import 'controls.dart';
 import 'entries.dart' show ComicRadioGroup, ComicSegmentedButton;
 import 'actions.dart' show ComicLink;
 import 'heads.dart' show ComicTag;
+import 'parts/swipe_rule.dart';
 import 'raised.dart' show ComicMenuAnchor;
 import 'layout.dart';
 import 'theme.dart';
 import 'press.dart';
 import 'component_themes.dart';
-import 'internal/pop.dart' show PopInside;
-import 'internal/row_frame.dart';
-import 'internal/cap_label.dart';
-import 'internal/style_guard.dart';
+import 'parts/pop.dart' show ComicPopInside;
+import 'parts/row_frame.dart';
+import 'parts/cap_label.dart';
+import 'parts/style_guard.dart';
 import 'knobs.dart' show ComicSpace;
-import 'internal/field_label.dart';
+import 'parts/field_label.dart';
 
 /// A row with a rule on its top edge. [strong] is the 3 px contour a total stands under.
 ///
@@ -52,7 +53,8 @@ class ComicRuled extends StatelessWidget {
     return _Ruled(
       color: strong ? c.nightLine : c.divider,
       thickness: strong ? t.rim(3) : t.rule(2),
-      lights: RowFrame.lightsOf(context),
+      lights: ComicRowFrame.lightsOf(context),
+      swiped: ComicSwipeRuleAnchor.on(context),
       child: child,
     );
   }
@@ -85,22 +87,25 @@ class _Ruled extends SingleChildRenderObjectWidget {
     required this.color,
     required this.thickness,
     required this.lights,
+    required this.swiped,
     required super.child,
   });
   final Color color;
   final double thickness;
-  final RowLights? lights;
+  final ComicRowLights? lights;
+  final bool swiped;
 
   @override
   _RenderRuled createRenderObject(BuildContext context) =>
-      _RenderRuled(color, thickness, lights);
+      _RenderRuled(color, thickness, lights)..swiped = swiped;
 
   @override
   void updateRenderObject(BuildContext context, _RenderRuled renderObject) {
     renderObject
       ..color = color
       ..thickness = thickness
-      ..lights = lights;
+      ..lights = lights
+      ..swiped = swiped;
   }
 }
 
@@ -108,8 +113,8 @@ class _RenderRuled extends RenderShiftedBox {
   _RenderRuled(this._color, this._thickness, this._lights) : super(null);
 
   // In a group, the rule stands aside where a lit row meets it.
-  RowLights? _lights;
-  set lights(RowLights? value) {
+  ComicRowLights? _lights;
+  set lights(ComicRowLights? value) {
     if (value == _lights) return;
     if (attached) _lights?.removeListener(markNeedsPaint);
     _lights = value;
@@ -141,6 +146,15 @@ class _RenderRuled extends RenderShiftedBox {
     if (_thickness == value) return;
     _thickness = value;
     markNeedsLayout();
+  }
+
+  // In a swipe, the rule stands where the row rests while the row slides
+  // under it, so a list's rules stay whole beside a slid row.
+  bool _swiped = false;
+  set swiped(bool value) {
+    if (_swiped == value) return;
+    _swiped = value;
+    markNeedsPaint();
   }
 
   EdgeInsets get _inset => EdgeInsets.only(top: _thickness);
@@ -189,8 +203,9 @@ class _RenderRuled extends RenderShiftedBox {
     final aside =
         span != null && _lights!.touches(span.$1, span.$1 + _thickness);
     if ((child?.size.height ?? 0) > 0 && !aside) {
+      final slide = _swiped ? comicSwipeSlideOf(this) : 0.0;
       context.canvas.drawRect(
-        Rect.fromLTWH(offset.dx, offset.dy, size.width, _thickness),
+        Rect.fromLTWH(offset.dx - slide, offset.dy, size.width, _thickness),
         Paint()..color = _color,
       );
     }
@@ -634,7 +649,7 @@ class ComicListTile extends StatelessWidget {
               (leading == null ? 144 : 212) *
               MediaQuery.textScalerOf(context).scale(16) /
               16,
-          content: RowFrame.off(child: _RuleHeld(child: main)),
+          content: ComicRowFrame.off(child: _RuleHeld(child: main)),
           action: action!,
         ),
       );
@@ -647,7 +662,7 @@ class ComicListTile extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CapLabel(
+            ComicCapLabel(
               child: Text(
                 title,
                 style: t.type.title.copyWith(
@@ -684,11 +699,13 @@ class ComicListTile extends StatelessWidget {
     final lead = merged && leading != null
         ? ExcludeSemantics(child: leading!)
         : leading;
-    final grouped = RowFrame.maybeOf(context);
+    final grouped = ComicRowFrame.maybeOf(context);
     // A group's first and last rows take up the padding the group leaves to them, so their fill reaches its corners.
     // In a group the first row pads as the last does, so the room above the first row's words equals the room under
     // the last's; a list's first row on the page stands closer to the head above it.
-    final ends = grouped == null ? EdgeInsets.zero : RowFrame.endsOf(context);
+    final ends = grouped == null
+        ? EdgeInsets.zero
+        : ComicRowFrame.endsOf(context);
     Widget row = Padding(
       padding: EdgeInsets.only(
         top: (isFirst && grouped == null ? 2 : 11) + ends.top,
@@ -801,8 +818,8 @@ class ComicListTile extends StatelessWidget {
     final fill = grouped ?? t.shapes.small;
     final reach = grouped == null
         ? EdgeInsets.zero
-        : RowFrame.reachOf(context) + ends;
-    final lights = grouped == null ? null : RowFrame.lightsOf(context);
+        : ComicRowFrame.reachOf(context) + ends;
+    final lights = grouped == null ? null : ComicRowFrame.lightsOf(context);
     if (grouped != null) {
       row = Padding(
         padding: EdgeInsets.only(left: reach.left, right: reach.right),
@@ -837,13 +854,13 @@ class ComicListTile extends StatelessWidget {
             if (lights == null)
               face
             else
-              RowLit(
+              ComicRowLit(
                 lights: lights,
                 lit: selected || states.pressed,
                 child: face,
               ),
             Positioned.fill(
-              child: PopInside(
+              child: ComicPopInside(
                 child: ComicHighlight(
                   states: {if (states.focused) WidgetState.focused},
                   shape: grouped ?? t.shapes.small,
@@ -857,7 +874,7 @@ class ComicListTile extends StatelessWidget {
         ),
       );
     } else if (selected && lights != null) {
-      row = RowLit(lights: lights, lit: true, child: row);
+      row = ComicRowLit(lights: lights, lit: true, child: row);
     }
     if (selected) {
       final plate = ShapeDecoration(color: t.colors.caption, shape: fill);
@@ -869,7 +886,9 @@ class ComicListTile extends StatelessWidget {
               children: [
                 PositionedDirectional(
                   start: -ComicSpace.close,
-                  end: RowFrame.besideAction(context) ? 0 : -ComicSpace.close,
+                  end: ComicRowFrame.besideAction(context)
+                      ? 0
+                      : -ComicSpace.close,
                   top: 0,
                   bottom: 0,
                   child: ComicStateDecoration(decoration: plate),
@@ -878,7 +897,7 @@ class ComicListTile extends StatelessWidget {
               ],
             );
     }
-    if (grouped != null) row = RowReach(reach: reach, child: row);
+    if (grouped != null) row = ComicRowReach(reach: reach, child: row);
     return ComicRuled(rule: !isFirst && !_RuleHeld.on(context), child: row);
   }
 
@@ -1591,23 +1610,29 @@ class ComicFormField extends StatelessWidget {
       builder: (context, parts) => ComicColumn(
         children: [
           ExcludeSemantics(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: enabled ? focusNode?.requestFocus : null,
-              child: Text.rich(
-                TextSpan(
-                  // The text field's and the select's own label: one label style in a form.
-                  text: label,
-                  children: [
-                    if (required)
-                      TextSpan(
-                        text: ' *',
-                        style: TextStyle(color: c.tones.danger),
-                      ),
-                  ],
-                ),
-                style: t.type.title.copyWith(
-                  color: enabled ? c.text : c.textSecondary,
+            // A press on the label asks for the control's focus, with the click cursor over it as over the control.
+            child: MouseRegion(
+              cursor: enabled && focusNode != null
+                  ? SystemMouseCursors.click
+                  : MouseCursor.defer,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: enabled ? focusNode?.requestFocus : null,
+                child: Text.rich(
+                  TextSpan(
+                    // The text field's and the select's own label: one label style in a form.
+                    text: label,
+                    children: [
+                      if (required)
+                        TextSpan(
+                          text: ' *',
+                          style: TextStyle(color: c.tones.danger),
+                        ),
+                    ],
+                  ),
+                  style: t.type.title.copyWith(
+                    color: enabled ? c.text : c.textSecondary,
+                  ),
                 ),
               ),
             ),

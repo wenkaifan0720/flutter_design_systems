@@ -7,16 +7,16 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 /// Marks [child] as drawn inside a row that takes the press; `ComicTapTarget.targetOf` reads it as no reach.
-class RowMark extends InheritedWidget {
-  /// Creates a [RowMark].
-  const RowMark({super.key, required super.child});
+class ComicRowMark extends InheritedWidget {
+  /// Creates a [ComicRowMark].
+  const ComicRowMark({super.key, required super.child});
 
-  /// Whether [context] is inside a [RowMark].
+  /// Whether [context] is inside a [ComicRowMark].
   static bool inRow(BuildContext context) =>
-      context.getInheritedWidgetOfExactType<RowMark>() != null;
+      context.getInheritedWidgetOfExactType<ComicRowMark>() != null;
 
   @override
-  bool updateShouldNotify(RowMark oldWidget) => false;
+  bool updateShouldNotify(ComicRowMark oldWidget) => false;
 }
 
 /// Stands [child] [margin] outward on each side and takes no room for it: the room a press keeps round a face with no
@@ -165,14 +165,14 @@ class RenderComicOutward extends RenderShiftedBox {
 
 /// Marks content cut at its clipping ancestor's edge (a panel's). Comic's focus pop reaches 3 px past a part, inside
 /// the room a part keeps from a panel's edge, so it draws whole there; this no longer changes what is drawn.
-class RingInClip extends InheritedWidget {
-  /// Creates a [RingInClip].
-  const RingInClip({super.key, required super.child});
+class ComicRingInClip extends InheritedWidget {
+  /// Creates a [ComicRingInClip].
+  const ComicRingInClip({super.key, required super.child});
 
-  /// Whether [context] stands inside a [RingInClip].
+  /// Whether [context] stands inside a [ComicRingInClip].
   static bool of(BuildContext context) =>
-      context.getInheritedWidgetOfExactType<RingInClip>() != null;
+      context.getInheritedWidgetOfExactType<ComicRingInClip>() != null;
 
   @override
-  bool updateShouldNotify(RingInClip oldWidget) => false;
+  bool updateShouldNotify(ComicRingInClip oldWidget) => false;
 }

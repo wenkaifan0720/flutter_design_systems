@@ -131,7 +131,6 @@ void main() {
         'search field': const ComicSearchField(hintText: 'Search'),
         'text area': const ComicTextArea(labelText: 'Notes'),
         'code field': const ComicInputOtp(labelText: 'Code'),
-        'plain input': const ComicInput(hintText: 'Your name'),
         'reply': const ComicTextField(hintText: 'A reply', onPaper: true),
         'autocomplete': const ComicCombobox<String>(
           labelText: 'City',

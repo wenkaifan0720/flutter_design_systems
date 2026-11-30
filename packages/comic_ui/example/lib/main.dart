@@ -1,8 +1,7 @@
-// Shelf: a reading list in Comic, one file to copy as the start of an app. ComicHost stands above the navigator
-// (light, dark or the platform's, in one of the six palettes); ComicAppShell holds three places; the list pushes a
+// Shelf: a reading list in Comic, one file to copy as the start of an app. ComicApp holds it (light, dark or the
+// platform's, in Comic's own palette or one of the app's); ComicAppShell holds three places; the list pushes a
 // book's page, which asks before it removes it; the form checks its fields and takes a date; settings choose the
 // appearance and the palette. Run the gallery of every part with `flutter run -t lib/gallery.dart`.
-import 'package:material_ui/material_ui.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 Future<void> main() async {
@@ -61,6 +60,109 @@ class Book {
   final String notes;
 }
 
+/// How the app is lit: as the platform is, by day or by night.
+enum Appearance {
+  /// The platform's.
+  system(null),
+
+  /// By day.
+  light(Brightness.light),
+
+  /// By night.
+  dark(Brightness.dark);
+
+  const Appearance(this.brightness);
+
+  /// The brightness it pins; null follows the platform.
+  final Brightness? brightness;
+}
+
+/// The palettes Settings offers: Comic's own and five of the app's own, each a [RawNamedPalette] whose swatches are its
+/// act, its captions, its group ink and its page, by day and by night. [ComicThemeData.fromPalette] makes each theme.
+const List<RawNamedPalette> shelfPalettes = [
+  ComicThemeData.defaultPalette,
+  RawNamedPalette(
+    id: 'orange',
+    label: 'Orange',
+    swatches: [
+      Color(0xFFFF7A1F),
+      Color(0xFFFFC48A),
+      Color(0xFF007C8A),
+      Color(0xFFC8E9E3),
+    ],
+    darkSwatches: [
+      Color(0xFFFF8A33),
+      Color(0xFFF5E34C),
+      Color(0xFF38C2CE),
+      Color(0xFF03141A),
+    ],
+  ),
+  RawNamedPalette(
+    id: 'red',
+    label: 'Red',
+    swatches: [
+      Color(0xFFFF3B3F),
+      Color(0xFF7FD8F2),
+      Color(0xFF0B7F43),
+      Color(0xFFD8E2E4),
+    ],
+    darkSwatches: [
+      Color(0xFFFF4D52),
+      Color(0xFFFFC400),
+      Color(0xFF38CC7E),
+      Color(0xFF09090C),
+    ],
+  ),
+  RawNamedPalette(
+    id: 'brick',
+    label: 'Brick',
+    swatches: [
+      Color(0xFFBE2F1A),
+      Color(0xFFF0AE2E),
+      Color(0xFF2B5A4C),
+      Color(0xFFE6D3A8),
+    ],
+    darkSwatches: [
+      Color(0xFFE8573B),
+      Color(0xFFF0AE2E),
+      Color(0xFF6DB298),
+      Color(0xFF120B06),
+    ],
+  ),
+  RawNamedPalette(
+    id: 'mint',
+    label: 'Mint',
+    swatches: [
+      Color(0xFF5CCB8A),
+      Color(0xFFFFE26A),
+      Color(0xFF5F47C4),
+      Color(0xFFCCE2F7),
+    ],
+    darkSwatches: [
+      Color(0xFF74DCA0),
+      Color(0xFFFFE26A),
+      Color(0xFFA892F4),
+      Color(0xFF110F1F),
+    ],
+  ),
+  RawNamedPalette(
+    id: 'violet',
+    label: 'Violet',
+    swatches: [
+      Color(0xFF7B3FF2),
+      Color(0xFFD9F25A),
+      Color(0xFF00A3C4),
+      Color(0xFFF0EBF7),
+    ],
+    darkSwatches: [
+      Color(0xFF9C6BFF),
+      Color(0xFFD9F25A),
+      Color(0xFF33C7E6),
+      Color(0xFF0B0717),
+    ],
+  ),
+];
+
 /// The app: its appearance, its palette and the shelf, above the three places.
 class ShelfApp extends StatefulWidget {
   /// Creates the app.
@@ -71,8 +173,8 @@ class ShelfApp extends StatefulWidget {
 }
 
 class _ShelfAppState extends State<ShelfApp> {
-  ThemeMode mode = ThemeMode.system;
-  RawNamedPalette palette = ComicThemeData.palettes.first;
+  Appearance mode = Appearance.system;
+  RawNamedPalette palette = ComicThemeData.defaultPalette;
   int place = 0;
   final books = <Book>[
     Book(
@@ -132,37 +234,32 @@ class _ShelfAppState extends State<ShelfApp> {
   Book? selected;
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => ComicApp(
     title: 'Shelf',
     debugShowCheckedModeBanner: false,
-    // The README's one list: ui_core's shared words (Cancel, Close, Today) in its 30 languages, right to left in Arabic
-    // or Hebrew; Comic's own words; and material_ui's delegates, Material's, Cupertino's and the widgets'. On
-    // material_ui no flutter_localizations is needed.
+    // ui_core's shared words (Cancel, Close, Today) in its 30 languages, right to left in Arabic or Hebrew; ComicApp
+    // gives them, and Comic's own words, with no delegate listed.
     supportedLocales: RawWidgetsLocalizations.supportedLocales,
-    localizationsDelegates: const [
-      RawWidgetsLocalizations.delegate,
-      ComicLocalizations.delegate,
-      ...GlobalMaterialLocalizations.delegates,
-    ],
-    // One mount for the whole app: the theme by day and by night, the palette, the page's ground and the toasts.
-    builder: (context, child) => ComicHost(
-      palette: palette,
-      brightness: switch (mode) {
-        ThemeMode.light => Brightness.light,
-        ThemeMode.dark => Brightness.dark,
-        ThemeMode.system => null,
-      },
-      child: child!,
-    ),
+    // The theme by day and by night from the palette, the page's ground and the toasts.
+    palette: palette,
+    brightness: mode.brightness,
     home: ComicAppShell.branches(
       brand: 'Shelf',
       destinations: const [
-        ComicNavItem(label: 'Books', short: 'Books', icon: ComicGlyphs.book),
-        ComicNavItem(label: 'Add a book', short: 'Add', icon: ComicGlyphs.add),
+        ComicNavItem(
+          label: 'Books',
+          short: 'Books',
+          icon: Icon(ComicGlyphs.book),
+        ),
+        ComicNavItem(
+          label: 'Add a book',
+          short: 'Add',
+          icon: Icon(ComicGlyphs.add),
+        ),
         ComicNavItem(
           label: 'Settings',
           short: 'Settings',
-          icon: ComicGlyphs.settings,
+          icon: Icon(ComicGlyphs.settings),
         ),
       ],
       selectedIndex: place,
@@ -277,7 +374,7 @@ class BooksPage extends StatelessWidget {
             onPressed: open != null
                 ? () => onSelect(book)
                 : () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
+                    ComicPageRoute<void>(
                       builder: (context) =>
                           BookPage(book: book, onRemove: onRemove),
                     ),
@@ -363,7 +460,7 @@ class _BookFormState extends State<BookForm> {
       // page has it.
       actions: [
         ComicIconButton(
-          ComicGlyphs.trash2,
+          Icon(ComicGlyphs.trash2),
           semanticLabel: 'Remove',
           onPressed: () => removeBook(context, widget.book, widget.onRemove),
         ),
@@ -485,7 +582,7 @@ class BookPage extends StatelessWidget {
                   child: Text(
                     started == null
                         ? 'Not started yet'
-                        : 'Started ${ComicFormat.date(started)}',
+                        : 'Started ${RawWidgetsLocalizations.of(context).formatMediumDate(started)}',
                   ),
                 ),
                 const SizedBox(width: ComicSpace.close),
@@ -497,7 +594,7 @@ class BookPage extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: ComicButton(
               'Remove from the shelf',
-              icon: ComicGlyphs.delete,
+              icon: Icon(ComicGlyphs.delete),
               isDestructiveAction: true,
               onPressed: () => removeBook(context, book, onRemove, leave: true),
             ),
@@ -595,7 +692,7 @@ class _AddBookPageState extends State<AddBookPage> {
   );
 }
 
-/// Settings: the appearance (the platform's, light or dark) and the palette, one of Comic's six print runs.
+/// Settings: the appearance (the platform's, light or dark) and the palette, Comic's own or one of the app's.
 class SettingsPage extends StatelessWidget {
   /// The settings as they stand, and what changes them.
   const SettingsPage({
@@ -607,13 +704,13 @@ class SettingsPage extends StatelessWidget {
   });
 
   /// The appearance chosen.
-  final ThemeMode mode;
+  final Appearance mode;
 
   /// The palette chosen.
   final RawNamedPalette palette;
 
   /// Chooses an appearance.
-  final ValueChanged<ThemeMode> onMode;
+  final ValueChanged<Appearance> onMode;
 
   /// Chooses a palette.
   final ValueChanged<RawNamedPalette> onPalette;
@@ -626,12 +723,12 @@ class SettingsPage extends StatelessWidget {
       children: [
         ComicFormField(
           'Appearance',
-          child: ComicSegmentedButton<ThemeMode>(
+          child: ComicSegmentedButton<Appearance>(
             expandedInsets: EdgeInsets.zero,
             segments: const [
-              ComicButtonSegment(ThemeMode.system, 'System'),
-              ComicButtonSegment(ThemeMode.light, 'Light'),
-              ComicButtonSegment(ThemeMode.dark, 'Dark'),
+              ComicButtonSegment(Appearance.system, 'System'),
+              ComicButtonSegment(Appearance.light, 'Light'),
+              ComicButtonSegment(Appearance.dark, 'Dark'),
             ],
             value: mode,
             onChanged: onMode,
@@ -641,48 +738,17 @@ class SettingsPage extends StatelessWidget {
           labelText: 'Palette',
           options: [
             // Each palette's colours, by day or by night, beside its name.
-            for (final option in ComicThemeData.palettes)
+            for (final option in shelfPalettes)
               ComicRadio(
                 option,
                 option.label,
-                leading: Swatches(
-                  option.swatchesFor(ComicTheme.of(context).brightness),
-                ),
+                leading: ComicPaletteSwatch(option),
               ),
           ],
           groupValue: palette,
           onChanged: onPalette,
         ),
       ],
-    ),
-  );
-}
-
-/// A palette's colours side by side in one square, ruled in the words' ink.
-class Swatches extends StatelessWidget {
-  /// A square of [colors].
-  const Swatches(this.colors, {super.key});
-
-  /// The palette's swatches, the most telling first.
-  final List<Color> colors;
-
-  @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: 24,
-    child: DecoratedBox(
-      position: DecorationPosition.foreground,
-      // Square, inked like the panels around it.
-      decoration: BoxDecoration(
-        border: Border.all(color: ComicTheme.of(context).colors.text, width: 2),
-      ),
-      // Colours have no reading direction: a palette's stripes stand in one order in every language.
-      child: Row(
-        textDirection: TextDirection.ltr,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final color in colors) Expanded(child: ColoredBox(color: color)),
-        ],
-      ),
     ),
   );
 }

@@ -6,7 +6,6 @@
 // input's list holds only the options not yet taken (the taken ones are its tags), so it has no chosen row; its active
 // row is the same dots.
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';

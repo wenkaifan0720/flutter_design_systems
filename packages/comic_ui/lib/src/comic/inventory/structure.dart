@@ -6,14 +6,15 @@ import 'package:ui_core/ui_core.dart';
 import 'package:flutter/widgets.dart';
 
 import '../controls.dart';
-import '../internal/lettering.dart' show comicDisplayFor;
+import '../parts/lettering.dart' show comicDisplayFor;
 import '../glyphs.dart';
+import '../parts/swipe_rule.dart';
 import '../layout.dart';
 import '../localizations.dart';
 import '../moves.dart';
-import '../internal/pop.dart';
-import '../internal/reach.dart' show RingInClip;
-import '../internal/row_frame.dart' show RowFrame, RowReach;
+import '../parts/pop.dart';
+import '../parts/reach.dart' show ComicRingInClip;
+import '../parts/row_frame.dart' show ComicRowFrame, ComicRowReach;
 import '../frames.dart' show comicPanelInset;
 import '../press.dart';
 import '../raised.dart';
@@ -22,12 +23,13 @@ import '../styled.dart';
 import '../tell.dart';
 import '../theme.dart';
 import '../knobs.dart' show ComicSpace;
-import '../internal/cap_label.dart';
-import '../internal/style_guard.dart';
-import '../internal/menu_rows.dart';
+import '../parts/cap_label.dart';
+import '../parts/style_guard.dart';
+import '../parts/menu_rows.dart';
 import 'action_rows.dart' show comicRaisedSurface;
 import 'inputs.dart' show ComicBareEditor;
-import '../internal/corners.dart';
+import '../parts/corners.dart';
+import '../parts/glyph_slot.dart' show ComicGlyphSlot;
 
 bool _lit(Set<WidgetState> states) =>
     !states.contains(WidgetState.disabled) &&
@@ -39,7 +41,7 @@ const Set<WidgetState> _none = {};
 const Set<WidgetState> _focused = {WidgetState.focused};
 
 /// A row of menus across the head of a desktop window, each dropping a list of commands with their keys; arrow keys
-/// walk the bar and the lists. An entry's `data`, when it is an `IconData`, is drawn beside its words.
+/// walk the bar and the lists. An entry's `data`, a widget (an `Icon`, an image) or an `IconData`, is drawn beside its words.
 ///
 /// ```dart
 /// ComicMenuBar(menus: [RawMenuEntry(label: 'File', children: [RawMenuEntry(label: 'New', shortcut: ComicKbd.labelOf(context, const SingleActivator(LogicalKeyboardKey.keyN, control: true)))])])
@@ -97,7 +99,7 @@ class ComicMenuBar extends StatelessWidget {
             (states) => ComicMenuRowFace(
               states: states,
               label: entry.label,
-              icon: entry.data is IconData ? entry.data! as IconData : null,
+              icon: _glyphOf(entry.data),
               checked: entry.checked == true,
               danger: entry.isDestructiveAction,
               trailing: entry.isSubmenu
@@ -226,7 +228,7 @@ RawCommandPalette _palette(
   itemBuilder: (context, command, states) => ComicMenuRowFace(
     states: states.difference(const {WidgetState.hovered}),
     label: command.label,
-    icon: command.data is IconData ? command.data! as IconData : null,
+    icon: _glyphOf(command.data),
     trailing: command.shortcut == null ? null : Text(command.shortcut!),
   ),
   groupBuilder: (context, group) {
@@ -295,8 +297,8 @@ class _FocusWithinState extends State<_FocusWithin> {
 }
 
 /// A field over a list of commands that narrows as you type; arrows walk it and Enter runs one. Stands inline on a
-/// page. [showComicCommand] raises the same palette over the page, for Ctrl+K. A command's `data`, when it is an
-/// `IconData`, is drawn beside its words.
+/// page. [showComicCommand] raises the same palette over the page, for Ctrl+K. A command's `data`, a widget (an
+/// `Icon`, an image) or an `IconData`, is drawn beside its words.
 ///
 /// ```dart
 /// ComicCommand(commands: [RawCommand(label: 'New issue', group: 'Issues', onPressed: create)])
@@ -523,7 +525,9 @@ class ComicDataTable<R> extends StatelessWidget {
               // Centred on its capitals, as every control's label is: laid out by its line box it drew 0.6 to 0.8 device
               // px low under FreeType's hinting (Linux), where the row check reads the row's centres.
               Flexible(
-                child: CapLabel(child: Text(column.label, style: t.type.title)),
+                child: ComicCapLabel(
+                  child: Text(column.label, style: t.type.title),
+                ),
               ),
               if (sort != null) ...[
                 const SizedBox(width: ComicSpace.tight),
@@ -1090,7 +1094,7 @@ class ComicReorderableListView<T extends Object> extends StatelessWidget {
 }
 
 /// A row with commands hidden behind its edge: slide it to show them, press one, or slide all the way to run the first.
-/// A destructive one is inked in the danger tone. An action's `data`, when it is an `IconData`, is drawn over its words.
+/// A destructive one is inked in the danger tone. An action's `data`, a widget (an `Icon`, an image) or an `IconData`, is drawn over its words.
 /// In a `ComicListSection` the row slides up to the section's rim and its commands run to the rim. Keep every action
 /// reachable another way.
 ///
@@ -1221,73 +1225,75 @@ class _ComicSwipeActionsState extends State<ComicSwipeActions> {
       child: widget.child,
     );
     if (rim != null) row = Padding(padding: rim.edges, child: row);
-    final strip = RingInClip(
-      child: RawSwipeActions(
-        startActions: widget.startActions,
-        endActions: widget.endActions,
-        actionExtent: _extent(context, t),
-        fullSwipe: widget.fullSwipe,
-        onOpenChanged: widget.onOpenChanged,
-        initiallyOpen: widget.initiallyOpen,
-        actionBuilder: (context, action, state) {
-          final fill = action.destructive ? c.tones.danger : c.caption;
-          final ink = action.destructive ? c.card : c.onCaption;
-          // A plate runs the row's full height and takes the control step, as
-          // every framed part does; its wash and its pop take that same plate.
-          final plate = t.shapes.small;
-          final face = ComicHighlight(
-            states: state.states,
-            shape: plate,
-            washColor: ink,
-            ring: false,
-            child: DecoratedBox(
-              decoration: ShapeDecoration(color: fill, shape: plate),
-              child: ClipRect(
-                child: OverflowBox(
-                  maxWidth: double.infinity,
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (action.data is IconData)
-                          Icon(action.data! as IconData, size: 20, color: ink),
-                        Text(
-                          action.label,
-                          softWrap: false,
-                          style: t.type.small.copyWith(
-                            color: ink,
-                            fontWeight: state.armed ? FontWeight.w700 : null,
+    final strip = ComicRingInClip(
+      child: ComicSwipeRuleAnchor(
+        child: RawSwipeActions(
+          startActions: widget.startActions,
+          endActions: widget.endActions,
+          actionExtent: _extent(context, t),
+          fullSwipe: widget.fullSwipe,
+          onOpenChanged: widget.onOpenChanged,
+          initiallyOpen: widget.initiallyOpen,
+          actionBuilder: (context, action, state) {
+            final fill = action.destructive ? c.tones.danger : c.caption;
+            final ink = action.destructive ? c.card : c.onCaption;
+            // A plate runs the row's full height and takes the control step, as
+            // every framed part does; its wash and its pop take that same plate.
+            final plate = t.shapes.small;
+            final face = ComicHighlight(
+              states: state.states,
+              shape: plate,
+              washColor: ink,
+              ring: false,
+              child: DecoratedBox(
+                decoration: ShapeDecoration(color: fill, shape: plate),
+                child: ClipRect(
+                  child: OverflowBox(
+                    maxWidth: double.infinity,
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (_glyphOf(action.data) case final glyph?)
+                            ComicGlyphSlot(glyph, size: 20, color: ink),
+                          Text(
+                            action.label,
+                            softWrap: false,
+                            style: t.type.small.copyWith(
+                              color: ink,
+                              fontWeight: state.armed ? FontWeight.w700 : null,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          );
-          if (!state.states.contains(WidgetState.focused)) return face;
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              face,
-              // The plates stand edge to edge in a clipped strip, so the keyboard's plate pops inside itself: its
-              // print along its bottom and end, a band of the card inside it.
-              Positioned.fill(
-                child: PopInside(
-                  child: ComicHighlight(
-                    states: state.states,
-                    shape: plate,
-                    wash: false,
-                    ringGap: c.card,
-                    child: const SizedBox.expand(),
+            );
+            if (!state.states.contains(WidgetState.focused)) return face;
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                face,
+                // The plates stand edge to edge in a clipped strip, so the keyboard's plate pops inside itself: its
+                // print along its bottom and end, a band of the card inside it.
+                Positioned.fill(
+                  child: ComicPopInside(
+                    child: ComicHighlight(
+                      states: state.states,
+                      shape: plate,
+                      wash: false,
+                      ringGap: c.card,
+                      child: const SizedBox.expand(),
+                    ),
                   ),
                 ),
-              ),
-            ],
-          );
-        },
-        child: row,
+              ],
+            );
+          },
+          child: row,
+        ),
       ),
     );
     if (rim == null) {
@@ -1295,7 +1301,7 @@ class _ComicSwipeActionsState extends State<ComicSwipeActions> {
       return ClipRect(clipper: _SwipeClip(EdgeInsets.all(ring)), child: strip);
     }
     // Cut at the rim at either side, above the first row and below the last; between rows at the row's own edge.
-    return RowReach(
+    return ComicRowReach(
       reach: rim.edges,
       child: ClipRect(
         clipper: _SwipeClip(
@@ -1318,14 +1324,14 @@ class _ComicSwipeActionsState extends State<ComicSwipeActions> {
   BuildContext context,
   ComicThemeData t,
 ) {
-  if (RowFrame.maybeOf(context) == null) return null;
+  if (ComicRowFrame.maybeOf(context) == null) return null;
   final direction = Directionality.of(context);
   final inset =
       (comicStyleOf([t.cardTheme], const {}).padding(direction) ??
               comicPanelInset(t))
           .resolve(direction);
-  final gap = inset.left - RowFrame.reachOf(context).left;
-  final ends = RowFrame.endsOf(context);
+  final gap = inset.left - ComicRowFrame.reachOf(context).left;
+  final ends = ComicRowFrame.endsOf(context);
   final first = ends.top > 0, last = ends.bottom > 0;
   return (
     edges: EdgeInsets.fromLTRB(
@@ -1467,14 +1473,16 @@ class ComicTreeView<T extends Object> extends StatelessWidget {
             lead: 20.0 * item.row.depth + (item.hasChildren ? 0 : 30),
             icon: !item.hasChildren
                 ? null
-                : item.expanded
-                ? ComicGlyphs.chevronDown
-                : ComicGlyphs.forward,
+                : Icon(
+                    item.expanded
+                        ? ComicGlyphs.chevronDown
+                        : ComicGlyphs.forward,
+                  ),
           ),
           if (item.states.contains(WidgetState.focused))
             // Rows stand edge to edge, so the keyboard's row pops inside itself: its print along its bottom and end.
             Positioned.fill(
-              child: PopInside(
+              child: ComicPopInside(
                 child: ComicHighlight(
                   states: _focused,
                   shape: comicMenuRowShape(t),
@@ -1500,3 +1508,11 @@ class ComicTreeView<T extends Object> extends StatelessWidget {
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }
+
+/// The mark an entry's `data` carries: a widget as it is (an [Icon], an image, a mark of the app's own), an
+/// [IconData] as an [Icon], anything else none.
+Widget? _glyphOf(Object? data) => switch (data) {
+  final Widget widget => widget,
+  final IconData glyph => Icon(glyph),
+  _ => null,
+};

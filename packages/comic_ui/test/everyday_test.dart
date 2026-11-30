@@ -286,7 +286,7 @@ void main() {
   testWidgets('a selected box re-scopes its words onto the lamp', (
     tester,
   ) async {
-    final t = ComicTheme.preset('offset', Brightness.light);
+    final t = ComicThemeData.offset();
     await pump(
       tester,
       390,

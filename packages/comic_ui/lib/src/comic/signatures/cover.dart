@@ -15,7 +15,7 @@ import '../print.dart';
 import '../rows.dart';
 import '../theme.dart';
 import '../press.dart';
-import '../internal/lettering.dart' show ComicPrintGround, comicLetteringScaler;
+import '../parts/lettering.dart' show ComicPrintGround, comicLetteringScaler;
 import '../knobs.dart' show ComicSpace;
 
 /// The masthead keeps clear of the cover's figure, which stands at the end of the band: the figure's width and its gap.
@@ -610,7 +610,7 @@ class ComicSplash extends StatelessWidget {
   final String? sfx;
 
   /// An optional glyph beside the narration caption.
-  final IconData? captionIcon;
+  final Widget? captionIcon;
 
   /// The optional burst displayed beside the main content.
   final ComicCoverBurst? burst;
@@ -899,7 +899,7 @@ class ComicSplash extends StatelessWidget {
       ..add(StringProperty('note', note, defaultValue: null))
       ..add(StringProperty('sfx', sfx, defaultValue: null))
       ..add(
-        DiagnosticsProperty<IconData>(
+        DiagnosticsProperty<Widget>(
           'captionIcon',
           captionIcon,
           defaultValue: null,

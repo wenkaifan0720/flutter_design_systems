@@ -76,7 +76,7 @@ void main() {
                         _ => ComicButton(
                           'Cancel',
                           isDestructiveAction: true,
-                          icon: ComicGlyphs.trash2,
+                          icon: const Icon(ComicGlyphs.trash2),
                           key: first,
                           onPressed: () {},
                         ),
@@ -128,7 +128,7 @@ void main() {
                       subtitle: 'Project owner',
                       leading: const ComicAvatar('AM'),
                       action: ComicIconButton(
-                        ComicGlyphs.more,
+                        const Icon(ComicGlyphs.more),
                         semanticLabel: 'Options',
                         onPressed: () {},
                       ),

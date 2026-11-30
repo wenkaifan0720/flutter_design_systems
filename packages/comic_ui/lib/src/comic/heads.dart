@@ -4,18 +4,20 @@ import 'package:flutter/foundation.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'glyphs.dart';
 
 import 'frames.dart';
-import 'internal/geometry.dart';
+import 'parts/geometry.dart';
 import 'layout.dart';
 import 'theme.dart';
 import 'localizations.dart';
 import 'press.dart';
-import 'internal/cap_label.dart';
-import 'internal/field_label.dart';
-import 'internal/lettering.dart' show comicDisplayFor, comicMarkedLeading;
+import 'parts/cap_label.dart';
+import 'parts/field_label.dart';
+import 'parts/glyph_slot.dart';
+import 'parts/lettering.dart' show comicDisplayFor, comicMarkedLeading;
 import 'knobs.dart' show ComicSpace;
 
 /// Words in the lettering, in caps, plain: a panel's title. Pass any `t.type` style from the lettering set; `panel` if left out.
@@ -322,17 +324,17 @@ class _StarPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
     final r = s.height / 2 - .6;
-    final star = polyPath([
+    final star = comicPolyPath([
       for (var i = 0; i < 10; i++)
-        polar(
+        comicPolar(
           s.width / 2,
           s.height / 2 + .4,
           i.isEven ? r : r * .48,
           90.0 + i * 36,
         ),
     ]);
-    canvas.drawPath(star, fillPaint(fill));
-    canvas.drawPath(star, strokePaint(line, 1.1));
+    canvas.drawPath(star, comicFillPaint(fill));
+    canvas.drawPath(star, comicStrokePaint(line, 1.1));
   }
 
   @override
@@ -481,7 +483,7 @@ class ComicLabel extends StatelessWidget {
 /// | Shared, the group's | [ComicSpeaker.group] |
 ///
 /// ```dart
-/// ComicTag('Booked', tone: ComicSpeaker.narrator, icon: ComicGlyphs.check)
+/// ComicTag('Booked', tone: ComicSpeaker.narrator, icon: Icon(ComicGlyphs.check))
 /// ```
 class ComicTag extends StatelessWidget {
   /// Creates a [ComicTag].
@@ -500,7 +502,7 @@ class ComicTag extends StatelessWidget {
   final ComicSpeaker? tone;
 
   /// The optional glyph beside the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The icon after the word, for an arrow that says where a press goes.
   final bool iconEnd;
@@ -537,11 +539,16 @@ class ComicTag extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null && !iconEnd) ...[
-                Icon(icon, size: 14, color: letters, applyTextScaling: true),
+                ComicGlyphSlot(
+                  icon!,
+                  size: 14,
+                  color: letters,
+                  applyTextScaling: true,
+                ),
                 const SizedBox(width: ComicSpace.tight),
               ],
               Flexible(
-                child: CapLabel(
+                child: ComicCapLabel(
                   child: Text(
                     word.toUpperCase(),
                     style: t.type.text(
@@ -556,7 +563,12 @@ class ComicTag extends StatelessWidget {
               ),
               if (icon != null && iconEnd) ...[
                 const SizedBox(width: ComicSpace.tight),
-                Icon(icon, size: 14, color: letters, applyTextScaling: true),
+                ComicGlyphSlot(
+                  icon!,
+                  size: 14,
+                  color: letters,
+                  applyTextScaling: true,
+                ),
               ],
             ],
           ),
@@ -571,7 +583,7 @@ class ComicTag extends StatelessWidget {
     properties
       ..add(StringProperty('word', word))
       ..add(EnumProperty<ComicSpeaker>('tone', tone, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
         FlagProperty(
           'iconEnd',
@@ -653,7 +665,7 @@ class ComicRating extends StatelessWidget {
   /// Creates a rating input.
   const ComicRating({
     super.key,
-    this.semanticLabel = '',
+    this.semanticLabel,
     required this.value,
     this.of = 5,
     this.onChanged,
@@ -661,10 +673,11 @@ class ComicRating extends StatelessWidget {
     this.clearable = true,
   }) : assert(value >= 0 && value <= of);
 
-  /// The question, as a screen reader names the group; empty, it gives none
-  /// of its own. Inside a labelled `ComicFormField` leave it out: the field's
-  /// label is its name, and the same words given here are heard once.
-  final String semanticLabel;
+  /// The question, as a screen reader names the group. Null names it with
+  /// ui_core's `ratingLabel`, the reader's word for "Rating", or, inside a
+  /// labelled `ComicFormField`, with the field's label alone: leave it out
+  /// there, and the same words given here are heard once.
+  final String? semanticLabel;
 
   /// Stars chosen, from 0 (none) to [of].
   final int value;
@@ -686,14 +699,17 @@ class ComicRating extends StatelessWidget {
     final t = ComicTheme.of(context);
     final c = t.colors;
     final words = ComicLocalizations.of(context);
+    // A rating always has a name: its own, the labelled field's around it, or the reader's word for one.
+    final inField =
+        context.dependOnInheritedWidgetOfExactType<ComicFieldLabel>() != null;
+    final name =
+        semanticLabel ??
+        (inField ? null : RawWidgetsLocalizations.of(context).ratingLabel);
     // Each star's press stands at its floor (the design kit's tap target), the star itself on its slot's start, so the
     // first inks on the column's keyline as the read-only stars do; the stars sit a floor apart. The marks of a press
     // (the dots under the pointer, the chosen disc) fill the star's own round face, which pops under the keyboard.
     return Semantics(
-      label: ComicFieldLabel.unsaid(
-        context,
-        semanticLabel.isEmpty ? null : semanticLabel,
-      ),
+      label: ComicFieldLabel.unsaid(context, name),
       value: words.rating(value, of),
       container: true,
       explicitChildNodes: true,
@@ -725,7 +741,7 @@ class ComicRating extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: ''))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(IntProperty('value', value))
       ..add(IntProperty('of', of, defaultValue: 5))
       ..add(ObjectFlagProperty<ValueChanged<int>>.has('onChanged', onChanged))

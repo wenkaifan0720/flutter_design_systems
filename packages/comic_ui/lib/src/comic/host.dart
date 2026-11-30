@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/host.dart';
 
+import 'app.dart' show ComicPageRoute;
 import 'app_host.dart';
 import 'chrome.dart';
 import 'nav.dart';
@@ -19,7 +20,7 @@ ComicAppAction? _appAction(ShellAction? action, BuildContext context) =>
     action == null
     ? null
     : ComicAppAction(
-        icon: action.icon,
+        icon: Icon(action.icon),
         label: action.label ?? '',
         accent: action.accent,
         key: action.key,
@@ -113,15 +114,12 @@ class ComicPage<T> extends Page<T> {
   final Widget child;
   @override
   Route<T> createRoute(BuildContext context) {
-    return MaterialPageRoute<T>(
+    return ComicPageRoute<T>(
       settings: this,
       builder: (context) {
         final current = ModalRoute.of(context)?.settings;
         final page = current is ComicPage<T> ? current : this;
-        return ColoredBox(
-          color: ComicTheme.of(context).colors.background,
-          child: page.child,
-        );
+        return page.child;
       },
     );
   }
@@ -282,7 +280,7 @@ class ComicPreview extends StatelessWidget {
   final ComicPresentation presentation;
 
   /// Destinations represented by the shell.
-  final List<ComicTab> tabs;
+  final List<ComicNavItem> tabs;
 
   /// The active destination index.
   final int activeIndex;
@@ -307,9 +305,12 @@ class ComicPreview extends StatelessWidget {
       for (final tab in tabs)
         ComicNavItem(
           label: tab.label,
-          short: tab.label,
+          short: tab.short,
           icon: tab.icon,
+          selectedIcon: tab.selectedIcon,
           key: tab.key,
+          badge: tab.badge,
+          badgeLabel: tab.badgeLabel,
           onPressed: () {},
         ),
     ];
@@ -393,7 +394,9 @@ class ComicPreview extends StatelessWidget {
           defaultValue: ComicPresentation.root,
         ),
       )
-      ..add(IterableProperty<ComicTab>('tabs', tabs, defaultValue: const []))
+      ..add(
+        IterableProperty<ComicNavItem>('tabs', tabs, defaultValue: const []),
+      )
       ..add(IntProperty('activeIndex', activeIndex, defaultValue: 0))
       ..add(
         DiagnosticsProperty<ShellAction>('action', action, defaultValue: null),

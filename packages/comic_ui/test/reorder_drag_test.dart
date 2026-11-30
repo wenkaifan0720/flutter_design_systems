@@ -27,7 +27,7 @@ Widget _list(List<String> moves) => SizedBox(
 /// A page's own theme, below the navigator, in each kind of app.
 Widget _host(String host, Widget page) {
   final themed = ComicTheme(
-    data: ComicTheme.preset('offset', Brightness.light),
+    data: ComicThemeData.offset(),
     child: Align(alignment: Alignment.topLeft, child: page),
   );
   return switch (host) {

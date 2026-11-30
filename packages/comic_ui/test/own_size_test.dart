@@ -15,6 +15,7 @@ import 'package:comic_ui/comic_ui.dart';
 import 'package:comic_ui/src/comic/press.dart' show ComicStateDecoration;
 
 import 'support.dart';
+import 'palettes.dart';
 // The demo art is the example's; a test or page that draws it reads it from there.
 // ignore: avoid_relative_lib_imports
 import '../example/lib/demo_art.dart';
@@ -86,7 +87,7 @@ final _fixed = <String, _Fixed>{
   ),
   'ComicIconButton': _Fixed(
     RawTapTargets.fallback.touch,
-    () => const ComicIconButton(Icons.add, semanticLabel: 'Add'),
+    () => const ComicIconButton(Icon(Icons.add), semanticLabel: 'Add'),
     faceWide: true,
   ),
   'ComicPerson': _Fixed(
@@ -228,7 +229,7 @@ Set<String> _drawnParts() {
 /// In `_fixed` though their source shows no size: it's held by the private class or the part they're built from.
 // ComicChart's plot is painted by its State, which the source scan doesn't attribute to the widget; support.dart's
 // `check` and painting_test hold it. The tab bar's and the rail's places are drawn by the faces ComicAppShell shares
-// (internal/nav_faces.dart).
+// (parts/nav_faces.dart).
 const _heldElsewhere = {
   'ComicBackButton',
   'ComicBurst',
@@ -250,8 +251,8 @@ Widget _stage(
   double height, {
   bool dark = false,
 }) {
-  final theme = ComicTheme.preset(
-    ComicThemeData.presets.first,
+  final theme = printRunTheme(
+    printRunIds.first,
     dark ? Brightness.dark : Brightness.light,
   );
   const stretch = CrossAxisAlignment.stretch;

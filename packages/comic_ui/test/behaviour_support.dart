@@ -30,6 +30,8 @@ import 'pages/profile_page.dart';
 
 import 'package:comic_ui/src/comic/theme.dart' show comicThemeWith;
 
+import 'palettes.dart';
+
 /// One interactive part: [build] wires its main callback to `hit`, or none when `hit` is null.
 class _Part {
   const _Part(
@@ -70,8 +72,12 @@ class _Part {
 ValueChanged<T>? _on<T>(VoidCallback? hit) => hit == null ? null : (_) => hit();
 
 const _tabs = [
-  ComicNavItem(label: 'Today', short: 'Today', icon: LucideIcons.house),
-  ComicNavItem(label: 'Places', short: 'Places', icon: LucideIcons.compass),
+  ComicNavItem(label: 'Today', short: 'Today', icon: Icon(LucideIcons.house)),
+  ComicNavItem(
+    label: 'Places',
+    short: 'Places',
+    icon: Icon(LucideIcons.compass),
+  ),
 ];
 
 /// What a part's builder made, disposed once its test is over.
@@ -101,14 +107,14 @@ final _parts = <String, _Part>{
     (hit) => ComicButton(
       'Remove',
       isDestructiveAction: true,
-      icon: ComicGlyphs.trash2,
+      icon: const Icon(ComicGlyphs.trash2),
       onPressed: hit,
     ),
   ),
   'ComicLink': _Part((hit) => ComicLink('Read', onPressed: hit)),
   'ComicIconButton': _Part(
     (hit) => ComicIconButton(
-      LucideIcons.heart,
+      const Icon(LucideIcons.heart),
       semanticLabel: 'Save',
       onPressed: hit,
     ),
@@ -193,7 +199,7 @@ final _parts = <String, _Part>{
         ComicNavItem(
           label: 'Today',
           short: 'Today',
-          icon: LucideIcons.house,
+          icon: const Icon(LucideIcons.house),
           onPressed: hit,
         ),
       ],
@@ -361,12 +367,6 @@ final _parts = <String, _Part>{
   ),
   'ComicTextField': _Part(
     (hit) => ComicTextField(labelText: 'Name', onChanged: _on(hit)),
-    keys: false,
-    pressable: false,
-    disables: false,
-  ),
-  'ComicInput': _Part(
-    (hit) => ComicInput(hintText: 'Your name', onChanged: _on(hit)),
     keys: false,
     pressable: false,
     disables: false,
@@ -613,6 +613,9 @@ Set<String> _interactive() {
       if (m[1] == 'ComicBareEditor') continue;
       // A split button's menu action is data its button carries, pressed through the button's row in the table.
       if (m[1] == 'ComicSplitAction') continue;
+      // A one-line field an app builds on the text field (where it carries one) is pressed through the text field's
+      // row.
+      if (m[1] == 'ComicInput') continue;
       if (cb.hasMatch(m[2]!)) found.add(m[1]!);
     }
   }
@@ -621,7 +624,7 @@ Set<String> _interactive() {
 
 bool _styled = false;
 ComicThemeData _appearance(Brightness mode) {
-  final plain = ComicThemeData.preset('offset', mode);
+  final plain = printRunTheme('offset', mode);
   if (!_styled) return plain;
   return comicThemeWith(
     plain.copyWith(
@@ -1133,8 +1136,16 @@ void partBehaviours({required bool styled}) {
 void examplePageLayouts() {
   group('example pages', () {
     const nav = [
-      ComicNavItem(label: 'Today', short: 'Today', icon: LucideIcons.house),
-      ComicNavItem(label: 'Places', short: 'Places', icon: LucideIcons.compass),
+      ComicNavItem(
+        label: 'Today',
+        short: 'Today',
+        icon: Icon(LucideIcons.house),
+      ),
+      ComicNavItem(
+        label: 'Places',
+        short: 'Places',
+        icon: Icon(LucideIcons.compass),
+      ),
     ];
     const brand = ComicBrand(name: 'Your name');
     final pages = <String, Widget Function()>{

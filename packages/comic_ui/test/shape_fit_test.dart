@@ -17,18 +17,18 @@ final _parts = <String, Widget Function()>{
   'wide act': () => ComicButton.filled(
     'Save issue',
     wide: true,
-    icon: ComicGlyphs.plus,
+    icon: const Icon(ComicGlyphs.plus),
     onPressed: () {},
   ),
   'line': () => ComicButton('Share', onPressed: () {}),
   'danger': () => ComicButton(
     'Delete',
     isDestructiveAction: true,
-    icon: ComicGlyphs.trash2,
+    icon: const Icon(ComicGlyphs.trash2),
     onPressed: () {},
   ),
   'icon': () => ComicIconButton(
-    ComicGlyphs.search,
+    const Icon(ComicGlyphs.search),
     semanticLabel: 'Search',
     onPressed: () {},
   ),
@@ -55,7 +55,11 @@ final _parts = <String, Widget Function()>{
     onChanged: (_) {},
   ),
   'value': () => ComicSelectField(value: 'Thursday', onPressed: () {}),
-  'chip': () => ComicChip('Print', icon: ComicGlyphs.search, onPressed: () {}),
+  'chip': () => ComicChip(
+    'Print',
+    icon: const Icon(ComicGlyphs.search),
+    onPressed: () {},
+  ),
   'remove chip': () => ComicChip('Print', onDeleted: () {}),
   'option': () =>
       ComicChoiceBox(onPressed: () {}, child: const Text('Your content')),

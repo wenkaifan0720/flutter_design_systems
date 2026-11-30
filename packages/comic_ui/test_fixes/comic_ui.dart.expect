@@ -15,8 +15,6 @@ void calls(BuildContext context) {
   print(v1.helperText);
   print(v1.errorText);
   print(v1.prefixText);
-  final v2 = ComicInput(hintText: 'Text');
-  print(v2.hintText);
   final v3 = ComicTextArea(
     labelText: 'Text',
     hintText: 'Text',
@@ -164,7 +162,6 @@ void calls(BuildContext context) {
   ComicTextSelectionControls.forPlatform(TargetPlatform.android);
   print([
     v1,
-    v2,
     v3,
     v4,
     v5,

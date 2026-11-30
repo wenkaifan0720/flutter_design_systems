@@ -86,16 +86,20 @@ void main() {
   });
 
   const items = [
-    ComicNavItem(label: 'Home', short: 'Home', icon: ComicGlyphs.plus),
-    ComicNavItem(label: 'Search', short: 'Find', icon: ComicGlyphs.search),
+    ComicNavItem(label: 'Home', short: 'Home', icon: Icon(ComicGlyphs.plus)),
+    ComicNavItem(
+      label: 'Search',
+      short: 'Find',
+      icon: Icon(ComicGlyphs.search),
+    ),
     ComicNavItem(
       label: 'Alerts',
       short: 'Alerts',
-      icon: ComicGlyphs.bell,
+      icon: Icon(ComicGlyphs.bell),
       badge: '3',
       badgeLabel: '3 new',
     ),
-    ComicNavItem(label: 'More', short: 'More', icon: ComicGlyphs.more),
+    ComicNavItem(label: 'More', short: 'More', icon: Icon(ComicGlyphs.more)),
   ];
 
   for (final corners in GalleryCorners.values) {
@@ -137,12 +141,12 @@ void main() {
               leading: ComicBackButton(onPressed: () {}),
               actions: [
                 ComicIconButton(
-                  ComicGlyphs.search,
+                  const Icon(ComicGlyphs.search),
                   semanticLabel: 'Search',
                   onPressed: () {},
                 ),
                 ComicIconButton(
-                  ComicGlyphs.more,
+                  const Icon(ComicGlyphs.more),
                   semanticLabel: 'More',
                   onPressed: () {},
                 ),
@@ -254,7 +258,7 @@ void main() {
             children: [
               ComicButton.filled(
                 'Save',
-                icon: ComicGlyphs.plus,
+                icon: const Icon(ComicGlyphs.plus),
                 onPressed: () {},
               ),
               ComicButton('Cancel', onPressed: () {}),

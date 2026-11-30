@@ -52,7 +52,7 @@ Widget _controls() => ComicColumn(
       (
         'icon button',
         ComicIconButton(
-          ComicGlyphs.bell,
+          const Icon(ComicGlyphs.bell),
           semanticLabel: 'Alerts',
           onPressed: () {},
         ),

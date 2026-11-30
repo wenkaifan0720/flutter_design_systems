@@ -16,12 +16,20 @@ Widget _shell(int selected) => MaterialApp(
     child: ComicAppShell(
       brand: 'Shelf',
       destinations: const [
-        ComicNavItem(label: 'Books', short: 'Books', icon: ComicGlyphs.book),
-        ComicNavItem(label: 'Add a book', short: 'Add', icon: ComicGlyphs.add),
+        ComicNavItem(
+          label: 'Books',
+          short: 'Books',
+          icon: Icon(ComicGlyphs.book),
+        ),
+        ComicNavItem(
+          label: 'Add a book',
+          short: 'Add',
+          icon: Icon(ComicGlyphs.add),
+        ),
         ComicNavItem(
           label: 'Settings',
           short: 'Settings',
-          icon: ComicGlyphs.settings,
+          icon: Icon(ComicGlyphs.settings),
         ),
       ],
       selectedIndex: selected,

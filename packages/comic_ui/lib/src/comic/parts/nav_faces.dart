@@ -7,6 +7,7 @@ import '../nav.dart';
 import '../press.dart';
 import '../theme.dart';
 import 'cap_label.dart';
+import 'glyph_slot.dart';
 import '../knobs.dart' show ComicSpace;
 
 /// A place's words in the tab bar: its short name in the lettering, centred under its indicator.
@@ -57,8 +58,11 @@ Widget comicTabFace(
                   child: ComicStateLerp<Color?>(
                     value: on ? c.onCaption : c.textSecondary,
                     lerp: Color.lerp,
-                    builder: (context, ink, _) =>
-                        Icon(item.icon, size: 23, color: ink),
+                    builder: (context, ink, _) => ComicGlyphSlot(
+                      on ? item.selectedIcon ?? item.icon : item.icon,
+                      size: 23,
+                      color: ink,
+                    ),
                   ),
                 ),
                 if (item.badge case final badge?)
@@ -145,9 +149,13 @@ Widget comicLinkFace(
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(item.icon, size: 19, color: ink),
+        ComicGlyphSlot(
+          on ? item.selectedIcon ?? item.icon : item.icon,
+          size: 19,
+          color: ink,
+        ),
         const SizedBox(width: ComicSpace.close),
-        CapLabel(
+        ComicCapLabel(
           child: Text(
             item.label.toUpperCase(),
             maxLines: 1,
@@ -193,8 +201,11 @@ Widget comicRailFace(
               child: ComicStateLerp<Color?>(
                 value: on ? c.onCaption : c.textSecondary,
                 lerp: Color.lerp,
-                builder: (context, ink, _) =>
-                    Icon(item.icon, size: 20, color: ink),
+                builder: (context, ink, _) => ComicGlyphSlot(
+                  on ? item.selectedIcon ?? item.icon : item.icon,
+                  size: 20,
+                  color: ink,
+                ),
               ),
             ),
           ),
@@ -236,10 +247,13 @@ Widget comicDrawerFace(
       padding: const EdgeInsets.all(ComicSpace.near),
       child: Row(
         children: [
-          Icon(item.icon, color: on ? t.colors.onCaption : t.colors.text),
+          ComicGlyphSlot(
+            on ? item.selectedIcon ?? item.icon : item.icon,
+            color: on ? t.colors.onCaption : t.colors.text,
+          ),
           const SizedBox(width: ComicSpace.near),
           Expanded(
-            child: CapLabel(
+            child: ComicCapLabel(
               child: Text(
                 item.label,
                 style: t.type.body.copyWith(

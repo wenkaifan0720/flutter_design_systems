@@ -13,8 +13,8 @@ const _delete = ValueKey('delete');
 const _save = ValueKey('save');
 
 const _places = [
-  ComicNavItem(label: 'Books', short: 'Books', icon: ComicGlyphs.house),
-  ComicNavItem(label: 'Settings', short: 'Me', icon: ComicGlyphs.person),
+  ComicNavItem(label: 'Books', short: 'Books', icon: Icon(ComicGlyphs.house)),
+  ComicNavItem(label: 'Settings', short: 'Me', icon: Icon(ComicGlyphs.person)),
 ];
 
 Widget _page({
@@ -27,13 +27,13 @@ Widget _page({
     title: 'Stoner',
     actions: [
       ComicIconButton(
-        ComicGlyphs.edit,
+        const Icon(ComicGlyphs.edit),
         key: _edit,
         semanticLabel: 'Edit',
         onPressed: () {},
       ),
       ComicIconButton(
-        ComicGlyphs.trash2,
+        const Icon(ComicGlyphs.trash2),
         key: _delete,
         semanticLabel: 'Delete',
         onPressed: () {},

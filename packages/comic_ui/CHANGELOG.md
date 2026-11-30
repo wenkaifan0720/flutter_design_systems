@@ -1,3 +1,133 @@
+## 1.0.0
+
+- **1.0.** Comic's API is stable: from 1.0.0 a change that breaks an app comes only in a major release. This release
+  needs ui_core 1.0.1, whose API is stable too.
+- **`ComicApp`: Comic's own app widget**, on Flutter's `WidgetsApp` as `CupertinoApp` is, with its parameters
+  (`home`, `routes`, `ComicApp.router`, `locale`, `builder` and the rest) and Comic's own: `theme`, `darkTheme`,
+  `palette`, `brightness` (null follows the device) and `density`. It mounts `ComicHost`, gives every route Comic's
+  page change (`ComicPageRoute`, now public, for `Navigator.push`), the default text style, ui_core's words, Comic's
+  own, the direction of the app's language, and the Material and Cupertino words a text field's menu reads. An app
+  needs no MaterialApp and no material_ui import: the README installs `comic_ui` alone, and the example and its
+  gallery run on `ComicApp`. `MaterialApp`, `CupertinoApp` or `WidgetsApp` with `ComicHost` in its `builder`
+  works as before.
+- **One print run and your own.** The package carries Comic's own palette, Offset (`ComicThemeData.defaultPalette`,
+  `ComicThemeData.offset(brightness)`), and the ways to build yours: `ComicThemeData.from(primary:)` for a brand's
+  colour, `ComicThemeData.offset(brightness).colors.copyWith` for every colour, and `ComicThemeData.fromPalette` for
+  an app's own `RawNamedPalette`s in a palette menu. The five other print runs (reprint, newsstand, pulp, sunday,
+  cosmic) are code to copy on the docs site; the suite keeps checking them as custom palettes. The README's Palettes
+  section is now Colour.
+- **Icons are widgets**, as Flutter's `NavigationDestination` and `MenuItemButton` take them: `ComicNavItem.icon`,
+  `ComicAppAction.icon`, `ComicButton(icon:)`, `ComicIconButton`'s icon, `ComicChip.icon`,
+  `ComicButtonSegment.icon`, `ComicButtonGroupItem.icon`, `ComicCaption.icon`, `ComicPanel.captionIcon`,
+  `ComicTag.icon`, `ComicSheetAction.icon`, `ComicMenuItem.icon`, `showComicToast(icon:)`, `ComicTally.yoursIcon`,
+  `ComicSplash.captionIcon`, `ComicEventPanel.whenIcon` and `ComicReply.icon` take a `Widget` (an `Icon`, an
+  image, a mark of the app's own), drawn at the part's icon size in its ink. A swipe action's, a menu bar entry's and
+  a command's `data` may be a widget too, beside an `IconData`.
+- **A toast stays long enough to act on.** `showComicToast` stands 4 seconds, 10 with an action (time to reach its
+  key), unless given a `duration`.
+- **A tab bar's sliding mark settles within 150 ms** (stiffness 2000, was 1600), as every press of Comic's does, so a
+  quick run of taps never meets the mark still moving.
+- **The first frame has Comic's words.** `ComicLocalizations.delegate` loads at once; an app that listed it drew
+  nothing on its first frame while it loaded.
+- **`comic_parts.dart` carries what a part is built from**, each named for Comic: `ComicRowFrame`, `ComicRowReach`,
+  `ComicRowLights`, `ComicRowLit`, `ComicRowGroup`, `ComicRowMark`, `ComicRingInClip`, `ComicPopInside`,
+  `ComicCapLabel`, `ComicLettered`, `ComicSwipeRuleAnchor`, `ComicGlyphSlot` and the geometry (`comicPolar`,
+  `comicPolyPath`, `comicBurstPoints`, `comicStrokePaint`, `comicFillPaint`), so a copied part compiles in an app
+  as it stands.
+- **A palette swatch.** `ComicPaletteSwatch(palette)` draws `ComicThemeData.defaultPalette` (or an app's own
+  `RawNamedPalette`) beside its name in a settings choice: the palette's colours as they print by day or by night,
+  side by side in an inked square. Its edge is `ComicColors.nightLine`, the contour by day and the lit line by night,
+  so the night ground's swatch keeps its edge on the night page (an edge in `outline` is black there and vanished).
+  It takes an icon's size where it stands (the ambient `IconTheme`), so it goes in a `ComicRadio`'s `leading`, a
+  menu row's or a list tile's `leading` or a segment's `icon`, and a screen reader hears the name beside it. The
+  example's settings use it (they drew their own `Swatches`) and the README's palettes section names it.
+- **The text input types come with the main library.** It re-exports `SmartDashesType`, `SmartQuotesType`,
+  `TextCapitalization`, `TextInputAction` and `TextInputType` from `package:flutter/services.dart`, as material_ui's
+  and cupertino_ui's text fields do. A file that imported services for these alone may drop that import
+  (`unnecessary_import`).
+- **Figures in the reader's language.** A slider's value and a progress bar's and a ring's are the reader's percentage
+  (`formatPercent`: "42 %" in French; they were "42%"); a `ComicBadge`'s count is drawn and heard in the reader's
+  digits (`formatDecimal`); `ComicPageDots`, a choosing row of dots and `ComicStepProgress` are heard as ui_core's
+  `positionLabel`, "3 of 5" (they were "3 / 5"), a step's phase joined to it by the reader's list separator; and
+  `ComicDateField` shows its day as the reader's `formatMediumDate` (it was "14 Mar 2026" in every language).
+- **A swiped row keeps the list's rules whole.** In a `ComicListSection` a row slid open by `ComicSwipeActions`
+  carried the rule above it along, so the rule broke off at the slid edge and the keys started under it, and the list
+  looked torn while they showed. The rule now stays where the row rests, mid-swipe as open, and the keys stand under
+  it.
+- **A chosen segment is heard as chosen.** `ComicSegmentedButton`'s segments read as radios in a radio group, the
+  chosen one checked, as ui_core's `RawSegmentedButton` reads with one choice; they were plain buttons, the chosen one
+  marked only "current" on the web. Every choice control now announces as `RawSegmentedButton` does, and a test holds
+  each to it: a segmented button and a one-choice toggle group as radios in a group, a many-choice toggle group and a
+  filter chip as toggle buttons (selected or not).
+- **A field takes a tap wherever it is outlined.** A press on a `ComicTextField`'s label, or on the help or error
+  under it, focuses the field, under the text cursor, so a form field round it (a validator's, or an app's own
+  `FormField`) is reached wherever a screen reader outlines it. A `ComicFormField`'s label, which focuses its
+  control, shows the click cursor.
+- `ComicColors` says which colour is for what in a small part of an app's own: the page, a panel's fill, words,
+  rules, the contour and the line that reads on any ground.
+- The README answers the questions the last adopter test asked: `flutter pub add comic_ui` is enough on a Flutter 3.50
+  project, the comic's words in Flutter's terms (a place, the act, a print run, the night issue, the masthead), a whole
+  form with its key, a validator and its submit, a dialog whose buttons pop the route with their answer (they don't
+  close it on their own), and how a mark only some rows have keeps its room (`Visibility.maintain`).
+- **A rating always has a name.** `ComicRating.semanticLabel` is `String?`: null names the stars with ui_core's
+  `ratingLabel`, the reader's word for "Rating", or, in a labelled `ComicFormField`, with the field's label alone.
+  It was a `String` whose empty default gave a rating standing alone no name at all.
+- **A drawing's inks are one value.** The sixteen inks `ComicColors` carried for drawings (`sun`, `hill`, `lake`, `pine`,
+  `snow`, `smoke`, `wood`, `chili` and the rest), which no part draws with, are `ComicColors.scene`, a
+  `ComicSceneInks`. A `ComicColors` written out in full may leave them out and takes them from its roles, so an app
+  that brings every colour of its own writes only those its parts read.
+- **Breaking:** the icons above are `Widget`s.
+- **Breaking:** the drawing inks are under `ComicColors.scene`.
+- **Breaking: the main library is the parts an app places.** The five print runs, a page generator's glue
+  (`ComicTab`), `ComicInput`, the render objects behind the layouts and two unused constants leave it, and the copy-out
+  helpers take Comic's name; "Moving from 0.9" lists each with what to use instead.
+- **Breaking:** `ComicFormat` is gone. Its dates, times and figures were English in every language, and no part used
+  it; the reader's own words are `RawWidgetsLocalizations`'s formats.
+
+### Moving from 0.9
+
+1. Raise the constraint to `comic_ui: ^1.0.0`, and `ui_core: ^1.0.1` where the app names ui_core itself.
+2. Replace `ComicFormat` with the reader's words, `final words = RawWidgetsLocalizations.of(context);`:
+   `ComicFormat.time(at)` → `words.formatTimeOfDay(RawTimeOfDay.fromDateTime(at))` (`range`: the two joined by an en
+   dash), `.day` → `words.formatFullDate`, `.date` and `.dayShort` → `words.formatMediumDate`, `.month` →
+   `words.formatMonthYear`, `.count` → `words.formatDecimal`, `.sum` → `words.formatDecimal(value, fractionDigits:
+   2)`. `dayWord`, `badge`, `length`, `dash`, `minus` and `dot` have no ui_core word: write them in the app's own
+   language. `dart analyze` names each use.
+3. A test that read a figure in English reads the reader's: "3 of 5" for page dots and steps (was "3 / 5"), the
+   percentage from `formatPercent`, and a date field's day from `formatMediumDate`.
+4. A file that imported `package:flutter/services.dart` only for the text input types may drop it.
+5. Code that read `ComicRating.semanticLabel` as a `String` reads a `String?`; one that passed `semanticLabel: ''`
+   to give a lone rating no name leaves it out, and the rating is heard as "Rating" in the reader's language.
+6. An app on `MaterialApp` with `ComicHost` in its `builder` may move to `ComicApp` (the same parameters, and
+   `theme`, `darkTheme`, `palette`, `brightness`, `density`) and drop material_ui; it need not.
+7. The print runs: `ComicThemeData.presets`, `ComicThemeData.palettes`, `ComicThemeData.preset(id, brightness)`,
+   `ComicTheme.preset` and `ComicThemeData.reprint()` to `.cosmic()` are gone. Comic's own is
+   `ComicThemeData.defaultPalette` and `ComicThemeData.offset(brightness)`. For reprint, newsstand, pulp, sunday or
+   cosmic, copy its `ComicColors` from the docs site and pass `ComicThemeData.offset(brightness).copyWith(colors:)`
+   by day and by night to `ComicApp(theme:, darkTheme:)`; a stored palette id the app no longer offers falls back to
+   `ComicThemeData.defaultPalette`.
+8. An icon given to a destination, an act, a button, a chip, a segment, a group's item, a caption, a panel's caption,
+   a tag, a sheet action, a menu item, a toast, a tally, a splash, an event panel or a reply is a widget: write
+   `icon: Icon(ComicGlyphs.plus)` where it said `icon: ComicGlyphs.plus`, and `ComicIconButton(Icon(ComicGlyphs.bell),
+   ...)`.
+9. A copied part that named a helper from `comic_parts.dart` takes its new name: `CapLabel` → `ComicCapLabel`,
+   `Lettered` → `ComicLettered`, `PopInside` → `ComicPopInside`, `RowMark` → `ComicRowMark`, `RingInClip` →
+   `ComicRingInClip`, `RowLights`, `RowFrame`, `RowGroup`, `RowReach`, `RowLit` → `ComicRowLights`,
+   `ComicRowFrame`, `ComicRowGroup`, `ComicRowReach`, `ComicRowLit` (`RenderRowReach`, `RenderRowLit` →
+   `RenderComicRowReach`, `RenderComicRowLit`), `polar`, `polyPath`, `burstPoints`, `strokePaint`, `fillPaint` →
+   `comicPolar`, `comicPolyPath`, `comicBurstPoints`, `comicStrokePaint`, `comicFillPaint`; the files moved from
+   `lib/src/comic/internal/` to `lib/src/comic/parts/`.
+10. `ComicInput` is gone: write `ComicTextField`. `ComicTab` was a page generator's; write `ComicNavItem`.
+11. `RenderComicColumn`, `RenderComicEqualRow`, `RenderComicFitRow`, `RenderComicAutoRow`, `RenderComicSplit` and
+    `RenderComicBeside` are private: place `ComicColumn`, `ComicEqualRow`, `ComicFitRow`, `ComicAutoRow`,
+    `ComicSplit` and `ComicBeside`. `comicDisabledDotPitch` and `comicDisabledDotRadius`, which no part read, are
+    gone; `comicScrimPitch` and `comicScrimRadius` are in `comic_parts.dart` only.
+12. `ComicColors.currentUserDot`, which no part read, is gone: a panel that's yours is filled with `currentUserTint`.
+13. The drawing inks moved under `ComicColors.scene`: `colors.sun` → `colors.scene.sun`, and so `skyDot`, `sunDot`,
+    `hill`, `lake`, `lakeDot`, `pine`, `snow`, `flake`, `smoke`, `wood`, `chili`, `shadow`, `potDot`, `amber` and
+    `highlight`. `ComicColors(...)` and `copyWith` take them as `scene: ComicSceneInks(...)`, or leave them out.
+
+
 ## 0.9.0
 
 - **Requires ui_core 0.9.0**, the release that fixes ui_core's API for 1.0. The ui_core names this library passes on
@@ -42,7 +172,7 @@
 2. A file that imports `package:flutter/widgets.dart` beside `comic_ui.dart` may drop it: the analyzer calls it
    unnecessary (`unnecessary_import`).
 3. A copied part that read `comicPlainReach`, `comicMarkedLetterReach` or `comicReachingSignReach` keeps a copy of
-   the table (`lib/src/comic/internal/lettering_reach.dart` in this release) in the app.
+   the table (`lib/src/comic/parts/lettering_reach.dart` in this release) in the app.
 
 ## 0.8.3
 
@@ -492,7 +622,7 @@ Comic draws its states in its own ink now: nothing on the page is see-through.
 - Every example in the API docs is compiled and run by the package's tests.
 - `comicInventory`'s calendar, data table, tree view and scroll area specimens dispose the controllers they make; they
   made a new one on every build and never disposed it.
-- The internal render boxes `ComicPressFace`, `RenderComicPressFace`, `RenderComicOutward` and `RenderRowReach` left
+- The internal render boxes `ComicPressFace`, `RenderComicPressFace`, `RenderComicOutward` and `RenderComicRowReach` left
   `comic_parts.dart`, the copy-out parts library, which may change in any version.
 - Customising keeps Comic a comic. Deprecated, each still working until a later version removes it:
   - `ComicShapes.rounded` and `ComicThemeData.copyWith(shapes:)`: Comic is square, with only speech and heads round.

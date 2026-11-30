@@ -1,5 +1,6 @@
-// Inside a labelled form field a rating needs no name of its own: the field's
-// label is its name.
+// A rating always has a name. Inside a labelled form field it needs none of its
+// own: the field's label is its name. Alone, with no semanticLabel, it is named
+// with ui_core's ratingLabel, the reader's word for "Rating".
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,6 +69,45 @@ void main() {
     );
     final heard = _heard(t);
     expect(_times(heard, 'Score'), 1, reason: '$heard');
+    handle.dispose();
+  });
+
+  testWidgets("alone and unnamed, a rating is named in the reader's word", (
+    t,
+  ) async {
+    final handle = t.ensureSemantics();
+    await _pump(t, ComicRating(value: 3, onChanged: (_) {}));
+    expect(_times(_heard(t), 'Rating'), 1, reason: '${_heard(t)}');
+    await _pump(
+      t,
+      Builder(
+        builder: (context) => Localizations.override(
+          context: context,
+          locale: const Locale('de'),
+          delegates: const [RawWidgetsLocalizations.delegate],
+          child: ComicRating(value: 3, onChanged: (_) {}),
+        ),
+      ),
+    );
+    final heard = _heard(t);
+    expect(_times(heard, 'Bewertung'), 1, reason: '$heard');
+    expect(_times(heard, 'Rating'), 0, reason: '$heard');
+    handle.dispose();
+  });
+
+  testWidgets('a rating given a name is heard by it alone', (t) async {
+    final handle = t.ensureSemantics();
+    await _pump(
+      t,
+      ComicRating(
+        semanticLabel: 'Rate this issue',
+        value: 3,
+        onChanged: (_) {},
+      ),
+    );
+    final heard = _heard(t);
+    expect(_times(heard, 'Rate this issue'), 1, reason: '$heard');
+    expect(_times(heard, 'Rating'), 0, reason: '$heard');
     handle.dispose();
   });
 }

@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:comic_ui/src/comic/balloons.dart'
     show ComicBurstFit, ComicBurstLedger, comicBalloonPath;
-import 'package:comic_ui/src/comic/internal/geometry.dart';
+import 'package:comic_ui/src/comic/parts/geometry.dart';
 import 'package:comic_ui/src/comic/print.dart'
     show ComicScreenGrid, RenderComicLettering;
 
@@ -234,8 +234,8 @@ void main() {
   });
 
   group('a burst', () {
-    Path star(double w, double h, int seed) => polyPath(
-      burstPoints(
+    Path star(double w, double h, int seed) => comicPolyPath(
+      comicBurstPoints(
         w,
         h,
         spikes: 14,
@@ -443,7 +443,7 @@ void main() {
         Directionality(
           textDirection: dir,
           child: ComicTheme(
-            data: ComicTheme.preset('offset', Brightness.light),
+            data: ComicThemeData.offset(),
             child: Center(
               child: RepaintBoundary(
                 key: key,

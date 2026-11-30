@@ -46,7 +46,7 @@ class LedgerPage extends StatelessWidget {
             children: [
               ComicPanel(
                 caption: 'Where you stand',
-                captionIcon: LucideIcons.wallet,
+                captionIcon: const Icon(LucideIcons.wallet),
                 captionTone: ComicSpeaker.currentUser,
                 ground: ComicPanelFill.currentUserDots,
                 child: ComicColumn(
@@ -69,7 +69,7 @@ class LedgerPage extends StatelessWidget {
                     const ComicGrow(child: SizedBox.shrink()),
                     ComicButton.filled(
                       'Settle it',
-                      icon: LucideIcons.handCoins,
+                      icon: const Icon(LucideIcons.handCoins),
                       onPressed: () {},
                     ),
                   ],
@@ -77,7 +77,7 @@ class LedgerPage extends StatelessWidget {
               ),
               ComicPanel(
                 caption: 'Three payments settle it',
-                captionIcon: LucideIcons.handCoins,
+                captionIcon: const Icon(LucideIcons.handCoins),
                 child: ComicColumn(
                   children: [
                     const ComicPanelHead('Everybody pays Sam'),

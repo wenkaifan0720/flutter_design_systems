@@ -24,15 +24,23 @@ void main() {
 
   final parts = <String, (Widget, List<Finder>)>{
     'button with an icon': (
-      ComicButton('Share', icon: ComicGlyphs.share2, onPressed: () {}),
+      ComicButton(
+        'Share',
+        icon: const Icon(ComicGlyphs.share2),
+        onPressed: () {},
+      ),
       [find.text('SHARE'), find.byIcon(ComicGlyphs.share2)],
     ),
     'filled button': (
-      ComicButton.filled('New plan', icon: ComicGlyphs.plus, onPressed: () {}),
+      ComicButton.filled(
+        'New plan',
+        icon: const Icon(ComicGlyphs.plus),
+        onPressed: () {},
+      ),
       [find.text('NEW PLAN'), find.byIcon(ComicGlyphs.plus)],
     ),
     'chip with an icon': (
-      ComicChip('Saved', icon: ComicGlyphs.check, onPressed: () {}),
+      ComicChip('Saved', icon: const Icon(ComicGlyphs.check), onPressed: () {}),
       [find.text('Saved'), find.byIcon(ComicGlyphs.check)],
     ),
     'text field': (
@@ -100,13 +108,21 @@ void main() {
     'navigation bar': (
       ComicNavigationBar(
         destinations: const [
-          ComicNavItem(label: 'Home', short: 'Home', icon: ComicGlyphs.house),
+          ComicNavItem(
+            label: 'Home',
+            short: 'Home',
+            icon: Icon(ComicGlyphs.house),
+          ),
           ComicNavItem(
             label: 'Alerts',
             short: 'Alerts',
-            icon: ComicGlyphs.bell,
+            icon: Icon(ComicGlyphs.bell),
           ),
-          ComicNavItem(label: 'You', short: 'You', icon: ComicGlyphs.person),
+          ComicNavItem(
+            label: 'You',
+            short: 'You',
+            icon: Icon(ComicGlyphs.person),
+          ),
         ],
         selectedIndex: 0,
         onDestinationSelected: (_) {},

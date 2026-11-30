@@ -16,8 +16,8 @@ import '../layout.dart';
 import '../people.dart';
 import '../print.dart';
 import '../component_themes.dart';
-import '../internal/lettering.dart' show ComicPrintGround, comicDisplayFor;
-import '../internal/track.dart';
+import '../parts/lettering.dart' show ComicPrintGround, comicDisplayFor;
+import '../parts/track.dart';
 import '../theme.dart';
 import '../localizations.dart';
 import '../knobs.dart' show ComicSpace;
@@ -182,7 +182,7 @@ class ComicEventPanel extends StatelessWidget {
   final String title;
 
   /// An optional glyph beside the event's date or time.
-  final IconData? whenIcon;
+  final Widget? whenIcon;
 
   /// The place or location label.
   final String? where;
@@ -396,7 +396,7 @@ class ComicEventPanel extends StatelessWidget {
       ..add(StringProperty('when', when))
       ..add(StringProperty('title', title))
       ..add(
-        DiagnosticsProperty<IconData>('whenIcon', whenIcon, defaultValue: null),
+        DiagnosticsProperty<Widget>('whenIcon', whenIcon, defaultValue: null),
       )
       ..add(StringProperty('where', where, defaultValue: null))
       ..add(StringProperty('tally', tally, defaultValue: null))
@@ -1151,7 +1151,7 @@ class ComicReply extends StatelessWidget {
   final String? label;
 
   /// The optional glyph beside the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The caller-owned editing controller.
   final TextEditingController? controller;
@@ -1168,7 +1168,7 @@ class ComicReply extends StatelessWidget {
   Widget build(BuildContext context) {
     final desk = ComicTheme.of(context).desk;
     final label = this.label ?? ComicLocalizations.of(context).send;
-    final glyph = icon ?? ComicGlyphs.send;
+    final glyph = icon ?? const Icon(ComicGlyphs.send);
     // On a phone the send is a square as tall as the field beside it, at every density.
     final square = WidgetStatePropertyAll<Size?>(
       Size.square(ComicTrack.fieldHeight(context)),
@@ -1232,7 +1232,7 @@ class ComicReply extends StatelessWidget {
       ..add(DiagnosticsProperty<ComicPerson>('person', person))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(StringProperty('label', label, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
         DiagnosticsProperty<TextEditingController>(
           'controller',
@@ -1329,7 +1329,7 @@ class ComicClaim extends StatelessWidget {
   }
 }
 
-/// A row of two to four figures in wells, the last on the lamp if [highlightLast]: a recipe's times, a booking's nights. Lettered numbers,
+/// A row of two to four figures in wells, the last on the lamp if [highlightLast]: a recipe's times, a booking's nights. ComicLettered numbers,
 /// quiet words under them.
 ///
 /// ```dart

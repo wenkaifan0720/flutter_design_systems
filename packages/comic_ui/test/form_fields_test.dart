@@ -43,11 +43,6 @@ void main() {
     await loadComicFonts();
   });
 
-  test('a date with its year', () {
-    expect(ComicFormat.date(DateTime(2026, 3, 14)), '14 Mar 2026');
-    expect(ComicFormat.date(DateTime(1999, 12, 1)), '1 Dec 1999');
-  });
-
   testWidgets(
     'a text field with a validator: a failed submit shows its error and focuses it; then edits re-check it',
     (tester) async {
@@ -165,7 +160,7 @@ void main() {
               .first,
         );
         await tester.pump();
-        expect(find.text('14 Mar 2026'), findsOneWidget);
+        expect(find.text('Mar 14, 2026'), findsOneWidget);
         // Its label is said once, its day after it.
         expect(find.bySemanticsLabel(RegExp('Started')), findsOneWidget);
         expect(
@@ -173,7 +168,7 @@ void main() {
           findsNothing,
         );
         // A press raises the calendar; dismissed, the day stays.
-        await tester.tap(find.text('14 Mar 2026'));
+        await tester.tap(find.text('Mar 14, 2026'));
         await tester.pumpAndSettle();
         expect(find.byType(ComicDialog), findsOneWidget);
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);

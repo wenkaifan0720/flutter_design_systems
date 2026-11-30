@@ -12,12 +12,12 @@ import 'package:flutter/services.dart';
 import 'chrome.dart';
 import 'nav.dart';
 import 'glyphs.dart';
-import 'internal/track.dart';
+import 'parts/track.dart';
 import 'localizations.dart';
 import 'press.dart';
 import 'theme.dart';
-import 'internal/cap_label.dart';
-import 'internal/nav_faces.dart';
+import 'parts/cap_label.dart';
+import 'parts/nav_faces.dart';
 import 'knobs.dart' show ComicSpace;
 
 /// A permanent side navigation panel for a wide layout, [width] wide, beside the page in a `Row`.
@@ -223,15 +223,15 @@ class _ComicTabBarState extends State<ComicTabBar>
       ? 0
       : widget.selectedIndex.clamp(0, widget.tabs.length - 1);
 
-  // The thumb slides as Comic's states change: a critically damped spring of about ComicMotion.state's 120 ms, no
-  // overshoot. With still motion (Reduce Motion, a still theme) it lands within a frame: a cut, never a slide.
+  // The thumb slides as Comic's states change: a critically damped spring that settles within 150 ms (to 1% of its
+  // travel), no overshoot. With still motion (Reduce Motion, a still theme) it lands within a frame: a cut, never a slide.
   void _make() {
     final old = _controller;
     _controller = RawTabController(
       length: widget.tabs.length,
       initialIndex: _chosen,
       vsync: this,
-      stiffness: _still ? 1e6 : 1600,
+      stiffness: _still ? 1e6 : 2000,
     )..addListener(_moved);
     if (old != null) {
       old.removeListener(_moved);
@@ -350,7 +350,7 @@ class _ComicTabBarState extends State<ComicTabBar>
                       padding: const EdgeInsets.symmetric(
                         horizontal: ComicSpace.gap,
                       ),
-                      child: CapLabel(
+                      child: ComicCapLabel(
                         child: Text(
                           tab.label,
                           maxLines: 1,
@@ -473,7 +473,8 @@ class ComicPageDots extends StatelessWidget {
     }
     return Semantics(
       label: semanticLabel,
-      value: '${pageCount == 0 ? 0 : selectedIndex + 1} / $pageCount',
+      value: RawWidgetsLocalizations.of(context)
+          .positionLabel(pageCount == 0 ? 0 : selectedIndex + 1, pageCount),
       child: ExcludeSemantics(
         child: Wrap(children: [for (var i = 0; i < pageCount; i++) dot(i)]),
       ),
@@ -587,7 +588,8 @@ class _ChoosingDotsState extends State<_ChoosingDots> {
     final t = ComicTheme.of(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final at = widget.selectedIndex, count = widget.count;
-    String value(int i) => '${i + 1} / $count';
+    final words = RawWidgetsLocalizations.of(context);
+    String value(int i) => words.positionLabel(i + 1, count);
     return Semantics(
       container: true,
       slider: true,
@@ -699,7 +701,11 @@ class ComicStepProgress extends StatelessWidget {
     final t = ComicTheme.of(context);
     return Semantics(
       label: name,
-      value: '${phase == null ? '' : '$phase, '}${currentStep + 1} / $count',
+      value: [
+        ?phase,
+        RawWidgetsLocalizations.of(context)
+            .positionLabel(currentStep + 1, count),
+      ].join(RawWidgetsLocalizations.of(context).listSeparator),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -727,7 +733,7 @@ class ComicStepProgress extends StatelessWidget {
                         ),
                       ),
                     ),
-                    child: CapLabel(
+                    child: ComicCapLabel(
                       child: Text(
                         '${i + 1}',
                         style: t.type.body.copyWith(
@@ -1081,7 +1087,7 @@ class ComicPagination extends StatelessWidget {
             ? null
             : () => on ? null : onPageChanged!(i),
         // Its capitals on the cell's middle, as the arrows' glyphs are (the design kit's checks read them 0.2 px apart).
-        child: CapLabel(
+        child: ComicCapLabel(
           child: Text(
             '${i + 1}',
             style: t.type.text(
@@ -1176,7 +1182,7 @@ class ComicPagination extends StatelessWidget {
               Semantics(
                 liveRegion: true,
                 child: Center(
-                  child: CapLabel(
+                  child: ComicCapLabel(
                     child: Text(
                       words.page(page + 1, pageCount),
                       textAlign: TextAlign.center,

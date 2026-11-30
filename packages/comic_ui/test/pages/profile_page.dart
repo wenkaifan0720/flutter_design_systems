@@ -63,7 +63,7 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
               ComicPanel(
                 caption: 'Settings',
-                captionIcon: LucideIcons.settings,
+                captionIcon: const Icon(LucideIcons.settings),
                 child: ComicColumn(
                   children: [
                     ComicSwitchRow(
@@ -103,7 +103,7 @@ class _ProfilePageState extends State<ProfilePage> {
           const ComicPanel(
             bleed: true,
             caption: 'Everyone',
-            captionIcon: LucideIcons.users,
+            captionIcon: Icon(LucideIcons.users),
             child: ComicCoverPrint(
               child: ComicLineup([
                 ComicCast(
@@ -124,7 +124,7 @@ class _ProfilePageState extends State<ProfilePage> {
             body: 'That\'s your whole account.',
             action: ComicButton(
               'Sign out',
-              icon: LucideIcons.logOut,
+              icon: const Icon(LucideIcons.logOut),
               onPressed: () {},
             ),
           ),

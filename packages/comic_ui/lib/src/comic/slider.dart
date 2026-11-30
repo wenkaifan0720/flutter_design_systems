@@ -1,7 +1,7 @@
 /// A value along an inked track, with a circular drag handle.
 library;
 
-import 'package:ui_core/ui_core.dart' show RawCorner;
+import 'package:ui_core/ui_core.dart';
 import 'package:flutter/foundation.dart';
 
 import 'dart:math' as math;
@@ -12,13 +12,11 @@ import 'package:flutter/services.dart';
 import 'theme.dart';
 import 'component_themes.dart';
 import 'styled.dart';
-import 'internal/style_guard.dart';
+import 'parts/style_guard.dart';
 import 'knobs.dart' show ComicSpace;
-import 'internal/field_label.dart';
+import 'parts/field_label.dart';
 
-import 'package:ui_core/ui_core.dart' show RawFocusShown;
-
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 
 /// An adjustable value with keyboard, pointer and accessibility actions.
 ///
@@ -168,7 +166,8 @@ class _ComicSliderState extends State<ComicSlider> {
 
   String _words(double value) =>
       widget.valueLabel?.call(value) ??
-      '${((value - widget.min) / _span * 100).round()}%';
+      RawWidgetsLocalizations.of(context)
+          .formatPercent((value - widget.min) / _span);
   void _set(double value) {
     final next = _snap(value);
     if (next != (_moved ?? widget.value)) widget.onChanged?.call(next);

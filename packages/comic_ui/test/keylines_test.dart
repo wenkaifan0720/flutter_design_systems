@@ -425,7 +425,7 @@ void main() {
     'danger': (k, l) => ComicButton(
       l,
       isDestructiveAction: true,
-      icon: ComicGlyphs.trash2,
+      icon: const Icon(ComicGlyphs.trash2),
       key: k,
       onPressed: () {},
     ),

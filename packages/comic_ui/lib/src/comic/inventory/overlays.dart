@@ -15,10 +15,10 @@ import '../raised.dart';
 import '../rows.dart';
 import '../styled.dart';
 import '../theme.dart';
-import '../internal/style_guard.dart';
-import '../internal/lettering.dart' show comicDisplayFor;
+import '../parts/style_guard.dart';
+import '../parts/lettering.dart' show comicDisplayFor;
 import '../knobs.dart' show ComicSpace;
-import '../internal/corners.dart';
+import '../parts/corners.dart';
 
 /// Raises [builder]'s [ComicSheet] from the screen's side: the end edge unless [edge] says otherwise. A tap on the
 /// scrim or a drag toward the edge closes it. Completes with what the sheet popped.
@@ -152,7 +152,7 @@ class ComicSheet extends StatelessWidget {
                           ),
                           if (onClose != null || showClose)
                             ComicIconButton(
-                              ComicGlyphs.close,
+                              const Icon(ComicGlyphs.close),
                               semanticLabel:
                                   closeLabel ??
                                   RawWidgetsLocalizations.of(context)

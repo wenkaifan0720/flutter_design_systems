@@ -7,6 +7,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
+import 'package:comic_ui/src/comic/raised.dart' show comicScrimPitch;
 
 import 'support.dart';
 

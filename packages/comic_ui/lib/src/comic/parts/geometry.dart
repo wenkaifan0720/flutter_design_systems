@@ -4,13 +4,13 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 /// A point at radius [r] and angle [a] in degrees around ([cx], [cy]).
-Offset polar(double cx, double cy, double r, double a) {
+Offset comicPolar(double cx, double cy, double r, double a) {
   final t = a * math.pi / 180;
   return Offset(cx + r * math.cos(t), cy - r * math.sin(t));
 }
 
 /// Connects [pts] in order and closes the contour when [close] is true.
-Path polyPath(Iterable<Offset> pts, {bool close = true}) {
+Path comicPolyPath(Iterable<Offset> pts, {bool close = true}) {
   final p = Path();
   var first = true;
   for (final o in pts) {
@@ -22,13 +22,13 @@ Path polyPath(Iterable<Offset> pts, {bool close = true}) {
 }
 
 /// A stroke paint using [color] and the logical-pixel [width].
-Paint strokePaint(Color color, double width) => Paint()
+Paint comicStrokePaint(Color color, double width) => Paint()
   ..style = PaintingStyle.stroke
   ..strokeWidth = width
   ..color = color;
 
 /// A solid fill paint using [color].
-Paint fillPaint(Color color) => Paint()
+Paint comicFillPaint(Color color) => Paint()
   ..style = PaintingStyle.fill
   ..color = color;
 
@@ -49,7 +49,7 @@ class ComicRand {
 }
 
 /// The points of a jagged star in a box [w] by [h]: every other point out on the rim, every other in at [inner].
-List<Offset> burstPoints(
+List<Offset> comicBurstPoints(
   double w,
   double h, {
   int spikes = 14,

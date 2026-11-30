@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
 import 'support.dart';
+import 'palettes.dart';
 
 // An app's own status tag, as an adopter writes one.
 class _Status extends StatelessWidget {
@@ -26,7 +27,7 @@ class _More extends StatelessWidget {
   final VoidCallback onPressed;
   @override
   Widget build(BuildContext context) => ComicIconButton(
-    ComicGlyphs.more,
+    const Icon(ComicGlyphs.more),
     semanticLabel: 'Actions for Dune',
     onPressed: onPressed,
   );
@@ -146,11 +147,11 @@ void main() {
     semantics.dispose();
   });
 
-  for (final preset in ComicThemeData.presets) {
+  for (final preset in printRunIds) {
     testWidgets('the day\'s screen behind a dialog is a quiet tone / $preset', (
       tester,
     ) async {
-      final colors = ComicTheme.preset(preset, Brightness.light).colors;
+      final colors = printRunTheme(preset, Brightness.light).colors;
       const boundary = ValueKey('screen');
       await tester.pumpWidget(
         Directionality(

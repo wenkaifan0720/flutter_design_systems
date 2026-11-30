@@ -8,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
+import 'palettes.dart';
+
 const _words = 4.5, _edge = 3.0;
 
 // A hue that is on purpose the same in every preset. Comic has none.
@@ -92,7 +94,7 @@ final _custom = <String, ComicThemeData Function(Brightness)>{
 
 void main() {
   test('six presets, the default first', () {
-    expect(ComicThemeData.presets, [
+    expect(printRunIds, [
       'offset',
       'reprint',
       'newsstand',
@@ -103,10 +105,7 @@ void main() {
   });
 
   test('an unknown preset is an error, not a silent default', () {
-    expect(
-      () => ComicTheme.preset('nope', Brightness.light),
-      throwsArgumentError,
-    );
+    expect(() => printRunTheme('nope', Brightness.light), throwsArgumentError);
   });
 
   test('the luminance here is the true one', () {
@@ -118,10 +117,10 @@ void main() {
     );
   });
 
-  for (final id in [...ComicThemeData.presets, ..._custom.keys]) {
+  for (final id in [...printRunIds, ..._custom.keys]) {
     for (final b in Brightness.values) {
       final name = '$id ${b.name}';
-      final t = _custom[id]?.call(b) ?? ComicTheme.preset(id, b);
+      final t = _custom[id]?.call(b) ?? printRunTheme(id, b);
       final c = t.colors;
       // Every ground a word stands on: the newsprint, a panel, a well. Dots are measured below, as dots.
       final page = {'ground': c.background, 'card': c.card, 'well': c.inset};
@@ -132,7 +131,7 @@ void main() {
         if (_custom.containsKey(id)) {
           expect(t, _custom[id]!(b));
         } else {
-          expect(identical(t, ComicTheme.preset(id, b)), isTrue);
+          expect(identical(t, printRunTheme(id, b)), isTrue);
         }
       });
 
@@ -175,10 +174,7 @@ void main() {
         // A dotted panel is the panel's fill under a screen of dots. A word lands on both, so it reads on both: the fill and
         // the dot's own ink, measured apart, not an average of them. Its words all go to full ink under ComicDotsScope.
         final dotted = t.dotted.colors;
-        for (final (what, dot) in [
-          ('the group\'s dots', c.dotTint),
-          ('your dots', c.currentUserDot),
-        ]) {
+        for (final (what, dot) in [('the group\'s dots', c.dotTint)]) {
           for (final (who, ink) in [
             ('ink', dotted.text),
             ('textSecondary', dotted.textSecondary),
@@ -195,15 +191,7 @@ void main() {
         expect(_contrast(dotted.text, c.card), greaterThanOrEqualTo(_words));
         // Big lettering keeps its colour on dots, so its bar is the large one, on both the fill and the dot.
         expect(
-          _contrast(c.primaryLargeText, c.currentUserDot),
-          greaterThanOrEqualTo(3),
-        );
-        expect(
           _contrast(c.primaryLargeText, c.currentUserTint),
-          greaterThanOrEqualTo(3),
-        );
-        expect(
-          _contrast(dotted.primaryLargeText, c.currentUserDot),
           greaterThanOrEqualTo(3),
         );
       });
@@ -301,8 +289,8 @@ void main() {
     'the presets are designed apart: no two share a light ground and a card',
     () {
       final seen = <String>{};
-      for (final id in ComicThemeData.presets) {
-        final c = ComicTheme.preset(id, Brightness.light).colors;
+      for (final id in printRunIds) {
+        final c = printRunTheme(id, Brightness.light).colors;
         expect(
           seen.add('${c.background.toARGB32()}-${c.primary.toARGB32()}'),
           isTrue,

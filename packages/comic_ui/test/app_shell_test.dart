@@ -14,13 +14,13 @@ const _places = [
     key: ValueKey('place Books'),
     label: 'Books',
     short: 'Books',
-    icon: ComicGlyphs.house,
+    icon: Icon(ComicGlyphs.house),
   ),
   ComicNavItem(
     key: ValueKey('place Alerts'),
     label: 'Alerts',
     short: 'Alerts',
-    icon: ComicGlyphs.bell,
+    icon: Icon(ComicGlyphs.bell),
     badge: '3',
     badgeLabel: '3 new',
   ),
@@ -28,7 +28,7 @@ const _places = [
     key: ValueKey('place Settings'),
     label: 'Settings',
     short: 'Me',
-    icon: ComicGlyphs.person,
+    icon: Icon(ComicGlyphs.person),
   ),
 ];
 
@@ -165,7 +165,7 @@ void main() {
         comicApp(
           _App(
             action: ComicAppAction(
-              icon: ComicGlyphs.plus,
+              icon: const Icon(ComicGlyphs.plus),
               label: 'New',
               onPressed: () => calls++,
             ),
@@ -239,7 +239,7 @@ void main() {
         comicApp(
           _App(
             action: ComicAppAction(
-              icon: ComicGlyphs.plus,
+              icon: const Icon(ComicGlyphs.plus),
               label: 'New',
               onPressed: () {},
             ),
@@ -270,7 +270,7 @@ void main() {
           comicApp(
             _App(
               action: ComicAppAction(
-                icon: ComicGlyphs.plus,
+                icon: const Icon(ComicGlyphs.plus),
                 label: 'New',
                 onPressed: () {},
               ),

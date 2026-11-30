@@ -7,14 +7,15 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart' show Bidi;
 
 import '../balloons.dart';
-import '../internal/geometry.dart';
-import '../internal/lettering.dart' show comicDisplayFor, comicScaleWordsMost;
+import '../parts/geometry.dart';
+import '../parts/lettering.dart' show comicDisplayFor, comicScaleWordsMost;
 import '../heads.dart';
 import '../layout.dart';
 import '../people.dart';
 import '../print.dart';
 import '../theme.dart';
 import '../styled.dart';
+import '../parts/glyph_slot.dart';
 import '../knobs.dart' show ComicSpace;
 
 /// Which ink fills a bar. `dots` the group's halftone, `lead` the lamp with drama dots, `you` the flat act.
@@ -58,7 +59,7 @@ class _BarPainter extends CustomPainter {
   void paint(Canvas canvas, Size s) {
     final inner = (Offset.zero & s).deflate(edge);
     final inside = comicInsetShape(shape, edge).getOuterPath(inner);
-    canvas.drawPath(inside, fillPaint(track));
+    canvas.drawPath(inside, comicFillPaint(track));
     canvas.save();
     canvas.clipPath(inside);
     final w = inner.width * share.clamp(0, 1);
@@ -66,7 +67,7 @@ class _BarPainter extends CustomPainter {
       final part = rtl
           ? Rect.fromLTWH(inner.right - w, inner.top, w, inner.height)
           : Rect.fromLTWH(inner.left, inner.top, w, inner.height);
-      canvas.drawRect(part, fillPaint(fill));
+      canvas.drawRect(part, comicFillPaint(fill));
       if (dot != null) {
         ComicScreenGrid(pitch, radius, dpr).paint(canvas, part, dot!);
       }
@@ -75,7 +76,7 @@ class _BarPainter extends CustomPainter {
         canvas.drawLine(
           Offset(x, inner.top),
           Offset(x, inner.bottom),
-          strokePaint(line, edge),
+          comicStrokePaint(line, edge),
         );
       }
     }
@@ -501,7 +502,7 @@ class ComicTally extends StatelessWidget {
   final List<ComicPerson> waitingPeople;
 
   /// The glyph identifying the viewer's response.
-  final IconData? yoursIcon;
+  final Widget? yoursIcon;
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
@@ -558,8 +559,8 @@ class ComicTally extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (yoursIcon != null) ...[
-                        Icon(
-                          yoursIcon,
+                        ComicGlyphSlot(
+                          yoursIcon!,
                           size: 14,
                           color: c.primaryText,
                           applyTextScaling: true,
@@ -605,11 +606,7 @@ class ComicTally extends StatelessWidget {
         ),
       )
       ..add(
-        DiagnosticsProperty<IconData>(
-          'yoursIcon',
-          yoursIcon,
-          defaultValue: null,
-        ),
+        DiagnosticsProperty<Widget>('yoursIcon', yoursIcon, defaultValue: null),
       );
   }
 }
@@ -775,7 +772,7 @@ class _FlowArt extends CustomPainter {
   void paint(Canvas canvas, Size s) {
     final w = s.width;
     double x(double v) => rtl ? w - v : v;
-    final edge = strokePaint(line, 1.8);
+    final edge = comicStrokePaint(line, 1.8);
     final tall = rows.fold<double>(0, (a, r) => a + r.$1);
     var y = (s.height - tall) / 2;
     var at = (s.height - stack) / 2;
@@ -789,7 +786,7 @@ class _FlowArt extends CustomPainter {
         ..lineTo(x(w), s1)
         ..cubicTo(x(w * .45), s1, x(w * .55), y1, x(0), y1)
         ..close();
-      canvas.drawPath(p, fillPaint(mine[i] ? you : fill));
+      canvas.drawPath(p, comicFillPaint(mine[i] ? you : fill));
       canvas.drawPath(p, edge);
       at = s1;
       y += rh;
@@ -1100,7 +1097,7 @@ class _SharesPainter extends CustomPainter {
   void paint(Canvas canvas, Size s) {
     final total = parts.fold<num>(0, (a, b) => a + b.amount);
     final inner = (Offset.zero & s).deflate(3);
-    canvas.drawRect(inner, fillPaint(c.card));
+    canvas.drawRect(inner, comicFillPaint(c.card));
     if (total > 0) {
       var at = 0.0;
       for (var i = 0; i < parts.length; i++) {
@@ -1113,7 +1110,7 @@ class _SharesPainter extends CustomPainter {
           canvas.drawLine(
             Offset(x, inner.top),
             Offset(x, inner.bottom),
-            strokePaint(c.nightLine, 2.5),
+            comicStrokePaint(c.nightLine, 2.5),
           );
         }
         at += w;
@@ -1121,7 +1118,7 @@ class _SharesPainter extends CustomPainter {
     }
     canvas.drawRect(
       (Offset.zero & s).deflate(1.5),
-      strokePaint(c.nightLine, 3),
+      comicStrokePaint(c.nightLine, 3),
     );
   }
 
@@ -1139,15 +1136,15 @@ void _paintShareInk(
 ) {
   switch (ink) {
     case ComicShareFill.lamp:
-      canvas.drawRect(r, fillPaint(c.caption));
+      canvas.drawRect(r, comicFillPaint(c.caption));
     case ComicShareFill.dots:
-      canvas.drawRect(r, fillPaint(c.card));
+      canvas.drawRect(r, comicFillPaint(c.card));
       ComicScreenGrid(7, 1.6, dpr).paint(canvas, r, c.shade);
     case ComicShareFill.denseDots:
-      canvas.drawRect(r, fillPaint(c.card));
+      canvas.drawRect(r, comicFillPaint(c.card));
       ComicScreenGrid(7, 2.4, dpr).paint(canvas, r, c.shade);
     case ComicShareFill.dramaDots:
-      canvas.drawRect(r, fillPaint(c.card));
+      canvas.drawRect(r, comicFillPaint(c.card));
       ComicScreenGrid(7, 1.6, dpr).paint(canvas, r, c.drama);
   }
 }
@@ -1164,7 +1161,7 @@ class _SwatchPainter extends CustomPainter {
     canvas.clipRect(r);
     _paintShareInk(canvas, r, ink, c, dpr);
     canvas.restore();
-    canvas.drawRect(r.deflate(1), strokePaint(c.nightLine, 2));
+    canvas.drawRect(r.deflate(1), comicStrokePaint(c.nightLine, 2));
   }
 
   @override
@@ -1392,7 +1389,7 @@ class _UnitPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
     final r = Offset.zero & s;
-    canvas.drawRect(r, fillPaint(fill));
+    canvas.drawRect(r, comicFillPaint(fill));
     ComicScreenGrid(
       6,
       1.3,
@@ -1400,7 +1397,7 @@ class _UnitPainter extends CustomPainter {
       staggered: false,
       rowFactor: 1,
     ).paint(canvas, r.deflate(2).shift(const Offset(1, 1)), dot);
-    canvas.drawRect(r.deflate(1), strokePaint(line, 2));
+    canvas.drawRect(r.deflate(1), comicStrokePaint(line, 2));
   }
 
   @override
@@ -1549,8 +1546,12 @@ class _PiePainter extends CustomPainter {
     canvas.scale(k);
     final total = slices.fold<num>(0, (a, b) => a + b.amount);
     if (total <= 0) {
-      canvas.drawCircle(const Offset(cx, cy), r, fillPaint(c.track));
-      canvas.drawCircle(const Offset(cx, cy), r, strokePaint(c.nightLine, 3.4));
+      canvas.drawCircle(const Offset(cx, cy), r, comicFillPaint(c.track));
+      canvas.drawCircle(
+        const Offset(cx, cy),
+        r,
+        comicStrokePaint(c.nightLine, 3.4),
+      );
       canvas.restore();
       return;
     }
@@ -1571,10 +1572,10 @@ class _PiePainter extends CustomPainter {
           ..arcTo(box, a, sweep, false)
           ..close();
       }
-      canvas.drawPath(p, fillPaint(inks[i % inks.length]));
+      canvas.drawPath(p, comicFillPaint(inks[i % inks.length]));
       canvas.drawPath(
         p,
-        strokePaint(c.nightLine, 3.4)..strokeJoin = StrokeJoin.round,
+        comicStrokePaint(c.nightLine, 3.4)..strokeJoin = StrokeJoin.round,
       );
       a += sweep;
     }
@@ -2041,7 +2042,7 @@ class _CellPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
     final r = Offset.zero & s;
-    canvas.drawRect(r, fillPaint(fill));
+    canvas.drawRect(r, comicFillPaint(fill));
     if (dot != null) {
       ComicScreenGrid(
         6,

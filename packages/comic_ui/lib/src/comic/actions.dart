@@ -9,9 +9,9 @@ import 'press.dart';
 import 'theme.dart';
 import 'component_themes.dart';
 import 'styled.dart';
-import 'internal/style_guard.dart';
+import 'parts/style_guard.dart';
 import 'knobs.dart' show ComicSpace;
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 
 /// A textual navigation action, underlined and announced as a link.
 ///

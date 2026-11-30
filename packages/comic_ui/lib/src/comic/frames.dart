@@ -9,13 +9,14 @@ import 'package:ui_core/ui_core.dart';
 
 import 'layout.dart';
 import 'theme.dart';
-import 'internal/reach.dart' show RingInClip;
+import 'parts/reach.dart' show ComicRingInClip;
 import 'press.dart';
 import 'component_themes.dart';
 import 'styled.dart';
-import 'internal/style_guard.dart';
+import 'parts/style_guard.dart';
 import 'knobs.dart' show ComicSpace;
-import 'internal/corners.dart';
+import 'parts/corners.dart';
+import 'parts/glyph_slot.dart';
 
 /// Who a filled label belongs to: [narrator] is the narrator and today, [fact] a fact in full contour, [currentUser] is
 /// yours, [group] the group, [plain] a plain box. Each brings its own letters, and each follows the print run: the
@@ -52,7 +53,7 @@ enum ComicSpeaker {
 /// open sides. [free] stands it alone with all four edges, to lay over art. [tight] is the size for a small panel.
 ///
 /// ```dart
-/// ComicCaption('Meanwhile, by the lake', icon: ComicGlyphs.mapPin)
+/// ComicCaption('Meanwhile, by the lake', icon: Icon(ComicGlyphs.mapPin))
 /// ```
 class ComicCaption extends StatelessWidget {
   /// Creates a [ComicCaption].
@@ -78,7 +79,7 @@ class ComicCaption extends StatelessWidget {
   final String words;
 
   /// The optional glyph beside the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The semantic or surface tone of this component.
   final ComicSpeaker tone;
@@ -151,8 +152,8 @@ class ComicCaption extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (icon != null) ...[
-                  Icon(
-                    icon,
+                  ComicGlyphSlot(
+                    icon!,
                     size: look.iconSize ?? 15,
                     color: look.foreground ?? letters,
                   ),
@@ -187,7 +188,7 @@ class ComicCaption extends StatelessWidget {
       ..add(DoubleProperty('wordsAt', wordsAt, defaultValue: null))
       ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('words', words))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
         EnumProperty<ComicSpeaker>(
           'tone',
@@ -308,7 +309,7 @@ EdgeInsets comicPanelInset(ComicThemeData t) => t.desk
 /// art that runs to the contour. [compact] asks a star inside for its short form on a phone.
 ///
 /// ```dart
-/// ComicPanel(caption: 'Coming up', captionIcon: ComicGlyphs.calendar, child: ComicListTile(isFirst: true, title: 'Fri 4 Dec'))
+/// ComicPanel(caption: 'Coming up', captionIcon: Icon(ComicGlyphs.calendar), child: ComicListTile(isFirst: true, title: 'Fri 4 Dec'))
 /// ```
 class ComicPanel extends StatelessWidget {
   /// Creates a [ComicPanel].
@@ -341,7 +342,7 @@ class ComicPanel extends StatelessWidget {
   final String? caption;
 
   /// An optional glyph beside the narration caption.
-  final IconData? captionIcon;
+  final Widget? captionIcon;
 
   /// The caption's semantic surface treatment.
   final ComicSpeaker captionTone;
@@ -497,7 +498,7 @@ class ComicPanel extends StatelessWidget {
                   shape: comicInsetShape(shape, rim.width),
                   textDirection: Directionality.of(context),
                 ),
-                child: RingInClip(
+                child: ComicRingInClip(
                   child: Padding(
                     padding: shape.copyWith(side: BorderSide.none).dimensions,
                     child: content,
@@ -522,7 +523,7 @@ class ComicPanel extends StatelessWidget {
                   clipper: clip,
                   child: ColoredBox(
                     color: fill,
-                    child: RingInClip(child: inner),
+                    child: ComicRingInClip(child: inner),
                   ),
                 ),
               ),
@@ -536,7 +537,7 @@ class ComicPanel extends StatelessWidget {
             ),
             child: Padding(
               padding: EdgeInsets.all(rim.width),
-              child: ClipRect(child: RingInClip(child: inner)),
+              child: ClipRect(child: ComicRingInClip(child: inner)),
             ),
           );
         }
@@ -552,7 +553,7 @@ class ComicPanel extends StatelessWidget {
       ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('caption', caption, defaultValue: null))
       ..add(
-        DiagnosticsProperty<IconData>(
+        DiagnosticsProperty<Widget>(
           'captionIcon',
           captionIcon,
           defaultValue: null,

@@ -29,7 +29,7 @@ void main() {
                       selected: true,
                       onPressed: () {},
                       action: ComicIconButton(
-                        ComicGlyphs.more,
+                        const Icon(ComicGlyphs.more),
                         semanticLabel: 'More',
                         onPressed: () {},
                       ),
@@ -39,7 +39,7 @@ void main() {
                       subtitle: 'Field guide',
                       onPressed: () {},
                       action: ComicIconButton(
-                        ComicGlyphs.more,
+                        const Icon(ComicGlyphs.more),
                         semanticLabel: 'More',
                         onPressed: () {},
                       ),

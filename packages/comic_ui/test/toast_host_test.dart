@@ -14,13 +14,13 @@ const _places = [
     key: ValueKey('place Books'),
     label: 'Books',
     short: 'Books',
-    icon: ComicGlyphs.house,
+    icon: Icon(ComicGlyphs.house),
   ),
   ComicNavItem(
     key: ValueKey('place Me'),
     label: 'Me',
     short: 'Me',
-    icon: ComicGlyphs.person,
+    icon: Icon(ComicGlyphs.person),
   ),
 ];
 
@@ -151,7 +151,9 @@ void main() {
         tester.getRect(find.byType(ComicToast)).bottom,
         lessThanOrEqualTo(_barTop(tester)),
       );
-      await tester.pumpAndSettle(const Duration(seconds: 3));
+      // A toast stays its four seconds, then leaves.
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
       expect(find.byType(ComicToast), findsNothing);
     },
   );

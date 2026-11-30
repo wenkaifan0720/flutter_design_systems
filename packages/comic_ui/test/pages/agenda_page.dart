@@ -27,7 +27,7 @@ class AgendaPage extends StatelessWidget {
                     layout: ComicSplashLayout.titleHigh,
                     title: 'Five things\ntoday',
                     caption: 'Wednesday the 11th',
-                    captionIcon: LucideIcons.sun,
+                    captionIcon: Icon(LucideIcons.sun),
                     burst: ComicCoverBurst('2', over: 'Only', under: 'to do!'),
                     figure: Center(child: ComicMark(ComicMarks.mug, size: 150)),
                     heroSize: 72,
@@ -36,7 +36,7 @@ class AgendaPage extends StatelessWidget {
               ),
               ComicPanel(
                 caption: 'Waiting on you',
-                captionIcon: LucideIcons.bell,
+                captionIcon: const Icon(LucideIcons.bell),
                 captionTone: ComicSpeaker.currentUser,
                 child: ComicList(
                   children: [

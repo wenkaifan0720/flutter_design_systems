@@ -66,7 +66,7 @@ void main() {
             title: 'Piranesi',
             subtitle: 'Susanna Clarke',
             trailing: ComicIconButton(
-              ComicGlyphs.more,
+              const Icon(ComicGlyphs.more),
               semanticLabel: 'Actions for Piranesi',
               onPressed: () => menus++,
             ),

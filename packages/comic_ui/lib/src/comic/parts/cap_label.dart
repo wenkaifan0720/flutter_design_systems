@@ -8,9 +8,9 @@ import '../theme.dart';
 /// Draws [child], a control's one-line label or a one-line text entry, with its capitals on its box's middle. The cap height is the display
 /// face's when [display] says so, else read from the child's style when it is a [Text] set in the display face, else
 /// the text face's.
-class CapLabel extends StatelessWidget {
-  /// Creates a [CapLabel].
-  const CapLabel({super.key, this.display, required this.child});
+class ComicCapLabel extends StatelessWidget {
+  /// Creates a [ComicCapLabel].
+  const ComicCapLabel({super.key, this.display, required this.child});
 
   /// Whether the label is set in the display face; null reads it from a [Text] child's style.
   final bool? display;

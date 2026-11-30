@@ -333,7 +333,7 @@ List<_Part> _parts() {
     (
       name: 'icon button',
       build: () => ComicIconButton(
-        ComicGlyphs.bell,
+        const Icon(ComicGlyphs.bell),
         semanticLabel: 'Alerts',
         isSelected: true,
         onPressed: () {},

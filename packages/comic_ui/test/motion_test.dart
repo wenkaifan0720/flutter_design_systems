@@ -200,7 +200,7 @@ void main() {
         await tester.pump();
       }, within: ground);
       await probe(tester, 'another palette', () async {
-        await tester.tap(words(ComicThemeData.palettes[2].label));
+        await tester.tap(words(shelfPalettes[2].label));
         await tester.pump();
       }, within: ground);
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
@@ -208,9 +208,7 @@ void main() {
       addTearDown(mouse.removePointer);
       await tester.pump();
       await probe(tester, 'a pointer over a palette row', () async {
-        await mouse.moveTo(
-          tester.getCenter(words(ComicThemeData.palettes[4].label)),
-        );
+        await mouse.moveTo(tester.getCenter(words(shelfPalettes[4].label)));
         await tester.pump();
       });
     });

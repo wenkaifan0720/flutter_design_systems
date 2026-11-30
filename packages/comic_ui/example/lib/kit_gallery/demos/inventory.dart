@@ -4,7 +4,6 @@ library;
 
 import 'dart:ui' show PointerDeviceKind;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:comic_ui/comic_ui.dart';
 
@@ -650,9 +649,8 @@ Widget kitRefresh() => Builder(
     height: 200,
     // A mouse may pull it too, here where there is no finger.
     child: ScrollConfiguration(
-      behavior: const MaterialScrollBehavior().copyWith(
-        dragDevices: PointerDeviceKind.values.toSet(),
-      ),
+      behavior: ScrollConfiguration.of(context)
+          .copyWith(dragDevices: PointerDeviceKind.values.toSet()),
       child: ComicRefreshIndicator(
         onRefresh: () => Future<void>.delayed(const Duration(seconds: 1)),
         child: ListView(

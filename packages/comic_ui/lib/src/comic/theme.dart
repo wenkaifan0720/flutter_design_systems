@@ -15,8 +15,8 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
 import 'package:ui_core/ui_core.dart';
 
 import 'press.dart' show ComicTapTarget;
-import 'internal/lettered.dart';
-import 'internal/platform_words.dart';
+import 'parts/lettered.dart';
+import 'parts/platform_words.dart';
 
 /// The width where the phone layout becomes the 12-column desktop layout.
 const double comicDeskWidth = 1024;
@@ -244,6 +244,11 @@ class ComicFocusRing {
 }
 
 /// Colours. Grounds first, then what stands on them.
+///
+/// For a small part of an app's own: [background] is the page and [card] a panel's fill; [text] and [textSecondary]
+/// are words on a panel; [divider] rules rows apart; [outline] is the contour, which by night is the black edge of a
+/// lit fill; [nightLine] is a line that reads on any ground, the contour by day and the lit colour by night (the edge
+/// of [ComicPaletteSwatch]); [primary] fills the thing to press.
 @immutable
 class ComicColors with Diagnosticable {
   /// Creates a [ComicColors].
@@ -251,7 +256,6 @@ class ComicColors with Diagnosticable {
     this.status,
     required this.brightness,
     required this.background,
-    required this.grain,
     required this.card,
     required this.inset,
     required this.outline,
@@ -279,7 +283,6 @@ class ComicColors with Diagnosticable {
     required this.unlit,
     required this.series,
     required this.dotTint,
-    required this.currentUserDot,
     required this.lampDot,
     required this.cover,
     required this.coverRay,
@@ -299,25 +302,10 @@ class ComicColors with Diagnosticable {
     required this.art4Dot,
     required this.nightLine,
     required this.sky,
-    required this.skyDot,
-    required this.sun,
-    required this.sunDot,
-    required this.hill,
-    required this.lake,
-    required this.lakeDot,
-    required this.pine,
-    required this.snow,
-    required this.flake,
     required this.window,
-    required this.smoke,
-    required this.wood,
-    required this.chili,
     required this.check,
-    required this.shadow,
-    required this.potDot,
-    required this.amber,
     required this.ray,
-    required this.highlight,
+    this._scene,
   });
 
   /// The ink of the Ben-Day screen over the page behind an open surface, its alpha the share of the page the dots
@@ -346,9 +334,6 @@ class ComicColors with Diagnosticable {
 
   /// The page's ground: newsprint by day, the black gutter by night.
   final Color background;
-
-  /// The grain printed on [background].
-  final Color grain;
 
   /// A panel's fill.
   final Color card;
@@ -434,9 +419,6 @@ class ComicColors with Diagnosticable {
   /// The dots of a shaded panel.
   final Color dotTint;
 
-  /// The dots of a panel that's yours.
-  final Color currentUserDot;
-
   /// The drama's dots where they stand on the lamp: a lead bar's fill, the month that's now.
   final Color lampDot;
 
@@ -484,69 +466,27 @@ class ComicColors with Diagnosticable {
   /// The scene's sky ink.
   final Color sky;
 
-  /// The dots laid over [sky].
-  final Color skyDot;
-
-  /// The scene's sun ink.
-  final Color sun;
-
-  /// The dots laid over [sun].
-  final Color sunDot;
-
-  /// The scene's hill ink.
-  final Color hill;
-
-  /// The scene's lake ink.
-  final Color lake;
-
-  /// The dots laid over [lake].
-  final Color lakeDot;
-
-  /// The scene's pine ink.
-  final Color pine;
-
-  /// The scene's snow ink.
-  final Color snow;
-
-  /// The scene's snowflake ink.
-  final Color flake;
-
   /// The scene's window ink.
   final Color window;
-
-  /// The smoke ink used by the drawing.
-  final Color smoke;
-
-  /// The wood ink used by the drawing.
-  final Color wood;
-
-  /// The chili ink used by the drawing.
-  final Color chili;
 
   /// The check-mark ink used by the drawing.
   final Color check;
 
-  /// The ink of the lettering's hard offset impression.
-  final Color shadow;
-
-  /// The pot dot ink used by the drawing.
-  final Color potDot;
-
-  /// The amber ink used by the drawing.
-  final Color amber;
-
   /// The ray ink used by the drawing.
   final Color ray;
 
-  /// Whether this entry is emphasized.
-  final Color highlight;
+  /// The inks a drawing prints in beside the roles (a scene's sun, hills and lake, a kitchen's smoke, wood and chili):
+  /// an app's own art reads them, as the example's illustrations do, so its drawings print in the same run as its
+  /// parts. Left out of the constructor, they come from this run's roles ([ComicSceneInks] says how).
+  ComicSceneInks get scene => _scene ?? _sceneInks(this);
+
+  final ComicSceneInks? _scene;
 
   /// Copies the palette, replacing only supplied roles.
   ComicColors copyWith({
     ComicTones? status,
     Brightness? brightness,
     Color? background,
-    Color? grain,
     Color? card,
     Color? inset,
     Color? outline,
@@ -574,7 +514,6 @@ class ComicColors with Diagnosticable {
     Color? unlit,
     List<Color>? series,
     Color? dotTint,
-    Color? currentUserDot,
     Color? lampDot,
     Color? cover,
     Color? coverRay,
@@ -594,30 +533,14 @@ class ComicColors with Diagnosticable {
     Color? art4Dot,
     Color? nightLine,
     Color? sky,
-    Color? skyDot,
-    Color? sun,
-    Color? sunDot,
-    Color? hill,
-    Color? lake,
-    Color? lakeDot,
-    Color? pine,
-    Color? snow,
-    Color? flake,
     Color? window,
-    Color? smoke,
-    Color? wood,
-    Color? chili,
     Color? check,
-    Color? shadow,
-    Color? potDot,
-    Color? amber,
     Color? ray,
-    Color? highlight,
+    ComicSceneInks? scene,
   }) => ComicColors(
     status: status ?? this.status,
     brightness: brightness ?? this.brightness,
     background: background ?? this.background,
-    grain: grain ?? this.grain,
     card: card ?? this.card,
     inset: inset ?? this.inset,
     outline: outline ?? this.outline,
@@ -645,7 +568,6 @@ class ComicColors with Diagnosticable {
     unlit: unlit ?? this.unlit,
     series: series ?? this.series,
     dotTint: dotTint ?? this.dotTint,
-    currentUserDot: currentUserDot ?? this.currentUserDot,
     lampDot: lampDot ?? this.lampDot,
     cover: cover ?? this.cover,
     coverRay: coverRay ?? this.coverRay,
@@ -665,25 +587,10 @@ class ComicColors with Diagnosticable {
     art4Dot: art4Dot ?? this.art4Dot,
     nightLine: nightLine ?? this.nightLine,
     sky: sky ?? this.sky,
-    skyDot: skyDot ?? this.skyDot,
-    sun: sun ?? this.sun,
-    sunDot: sunDot ?? this.sunDot,
-    hill: hill ?? this.hill,
-    lake: lake ?? this.lake,
-    lakeDot: lakeDot ?? this.lakeDot,
-    pine: pine ?? this.pine,
-    snow: snow ?? this.snow,
-    flake: flake ?? this.flake,
     window: window ?? this.window,
-    smoke: smoke ?? this.smoke,
-    wood: wood ?? this.wood,
-    chili: chili ?? this.chili,
     check: check ?? this.check,
-    shadow: shadow ?? this.shadow,
-    potDot: potDot ?? this.potDot,
-    amber: amber ?? this.amber,
     ray: ray ?? this.ray,
-    highlight: highlight ?? this.highlight,
+    scene: scene ?? _scene,
   );
 
   /// Between [a] and [b]: every colour blends; the appearance flips at the middle.
@@ -694,7 +601,6 @@ class ComicColors with Diagnosticable {
       status: ComicTones.lerp(a.tones, b.tones, t),
       brightness: t < .5 ? a.brightness : b.brightness,
       background: Color.lerp(a.background, b.background, t)!,
-      grain: Color.lerp(a.grain, b.grain, t)!,
       card: Color.lerp(a.card, b.card, t)!,
       inset: Color.lerp(a.inset, b.inset, t)!,
       outline: Color.lerp(a.outline, b.outline, t)!,
@@ -729,7 +635,6 @@ class ComicColors with Diagnosticable {
           )!,
       ],
       dotTint: Color.lerp(a.dotTint, b.dotTint, t)!,
-      currentUserDot: Color.lerp(a.currentUserDot, b.currentUserDot, t)!,
       lampDot: Color.lerp(a.lampDot, b.lampDot, t)!,
       cover: Color.lerp(a.cover, b.cover, t)!,
       coverRay: Color.lerp(a.coverRay, b.coverRay, t)!,
@@ -761,25 +666,10 @@ class ComicColors with Diagnosticable {
       art4Dot: Color.lerp(a.art4Dot, b.art4Dot, t)!,
       nightLine: Color.lerp(a.nightLine, b.nightLine, t)!,
       sky: Color.lerp(a.sky, b.sky, t)!,
-      skyDot: Color.lerp(a.skyDot, b.skyDot, t)!,
-      sun: Color.lerp(a.sun, b.sun, t)!,
-      sunDot: Color.lerp(a.sunDot, b.sunDot, t)!,
-      hill: Color.lerp(a.hill, b.hill, t)!,
-      lake: Color.lerp(a.lake, b.lake, t)!,
-      lakeDot: Color.lerp(a.lakeDot, b.lakeDot, t)!,
-      pine: Color.lerp(a.pine, b.pine, t)!,
-      snow: Color.lerp(a.snow, b.snow, t)!,
-      flake: Color.lerp(a.flake, b.flake, t)!,
       window: Color.lerp(a.window, b.window, t)!,
-      smoke: Color.lerp(a.smoke, b.smoke, t)!,
-      wood: Color.lerp(a.wood, b.wood, t)!,
-      chili: Color.lerp(a.chili, b.chili, t)!,
       check: Color.lerp(a.check, b.check, t)!,
-      shadow: Color.lerp(a.shadow, b.shadow, t)!,
-      potDot: Color.lerp(a.potDot, b.potDot, t)!,
-      amber: Color.lerp(a.amber, b.amber, t)!,
       ray: Color.lerp(a.ray, b.ray, t)!,
-      highlight: Color.lerp(a.highlight, b.highlight, t)!,
+      scene: ComicSceneInks.lerp(a.scene, b.scene, t),
     );
   }
 
@@ -790,7 +680,6 @@ class ComicColors with Diagnosticable {
           other.tones == tones &&
           other.brightness == brightness &&
           other.background == background &&
-          other.grain == grain &&
           other.card == card &&
           other.inset == inset &&
           other.outline == outline &&
@@ -818,7 +707,6 @@ class ComicColors with Diagnosticable {
           other.unlit == unlit &&
           listEquals(other.series, series) &&
           other.dotTint == dotTint &&
-          other.currentUserDot == currentUserDot &&
           other.lampDot == lampDot &&
           other.cover == cover &&
           other.coverRay == coverRay &&
@@ -838,32 +726,16 @@ class ComicColors with Diagnosticable {
           other.art4Dot == art4Dot &&
           other.nightLine == nightLine &&
           other.sky == sky &&
-          other.skyDot == skyDot &&
-          other.sun == sun &&
-          other.sunDot == sunDot &&
-          other.hill == hill &&
-          other.lake == lake &&
-          other.lakeDot == lakeDot &&
-          other.pine == pine &&
-          other.snow == snow &&
-          other.flake == flake &&
           other.window == window &&
-          other.smoke == smoke &&
-          other.wood == wood &&
-          other.chili == chili &&
           other.check == check &&
-          other.shadow == shadow &&
-          other.potDot == potDot &&
-          other.amber == amber &&
           other.ray == ray &&
-          other.highlight == highlight;
+          other.scene == scene;
 
   @override
   int get hashCode => Object.hashAll(<Object?>[
     tones,
     brightness,
     background,
-    grain,
     card,
     inset,
     outline,
@@ -891,7 +763,6 @@ class ComicColors with Diagnosticable {
     unlit,
     ...series,
     dotTint,
-    currentUserDot,
     lampDot,
     cover,
     coverRay,
@@ -911,25 +782,10 @@ class ComicColors with Diagnosticable {
     art4Dot,
     nightLine,
     sky,
-    skyDot,
-    sun,
-    sunDot,
-    hill,
-    lake,
-    lakeDot,
-    pine,
-    snow,
-    flake,
     window,
-    smoke,
-    wood,
-    chili,
     check,
-    shadow,
-    potDot,
-    amber,
     ray,
-    highlight,
+    scene,
   ]);
 
   @override
@@ -962,6 +818,205 @@ class ComicColors with Diagnosticable {
     3 => art3,
     _ => art4,
   };
+}
+
+/// The inks a drawing prints in beside the run's roles: a scene's sun, hills, lake, pines and snow, a kitchen's smoke,
+/// wood and chili, and the shadow and light on a drawn thing. No part draws with them; an app's own art does (the
+/// example's illustrations do), so its drawings print in the same run as its parts.
+///
+/// [ComicColors.scene] holds them. A [ComicColors] that leaves them out takes them from its roles: by day the sun is
+/// [ComicColors.caption], the hills and the lake [ComicColors.shade], the snow [ComicColors.paper]; at night each is
+/// let down toward the panels' ink, as [ComicThemeData.from] gives them. Comic's own run picks its own.
+@immutable
+class ComicSceneInks with Diagnosticable {
+  /// Creates a [ComicSceneInks].
+  const ComicSceneInks({
+    required this.skyDot,
+    required this.sun,
+    required this.sunDot,
+    required this.hill,
+    required this.lake,
+    required this.lakeDot,
+    required this.pine,
+    required this.snow,
+    required this.flake,
+    required this.smoke,
+    required this.wood,
+    required this.chili,
+    required this.shadow,
+    required this.potDot,
+    required this.amber,
+    required this.highlight,
+  });
+
+  /// The dots laid over [ComicColors.sky].
+  final Color skyDot;
+
+  /// The sun.
+  final Color sun;
+
+  /// The dots laid over [sun].
+  final Color sunDot;
+
+  /// The hills.
+  final Color hill;
+
+  /// The lake.
+  final Color lake;
+
+  /// The dots laid over [lake].
+  final Color lakeDot;
+
+  /// The pines.
+  final Color pine;
+
+  /// The snow on the ground and the roofs.
+  final Color snow;
+
+  /// The falling snowflakes: clear by day, white at night.
+  final Color flake;
+
+  /// The smoke over a chimney or a pot.
+  final Color smoke;
+
+  /// The wood: a table, a door, a spoon.
+  final Color wood;
+
+  /// The chili in the pot.
+  final Color chili;
+
+  /// The shadow a drawn thing casts.
+  final Color shadow;
+
+  /// The dots laid over the pot.
+  final Color potDot;
+
+  /// The amber of a lamp or a jar.
+  final Color amber;
+
+  /// The light on a drawn thing's rounded side.
+  final Color highlight;
+
+  /// Copies the inks, replacing only those given.
+  ComicSceneInks copyWith({
+    Color? skyDot,
+    Color? sun,
+    Color? sunDot,
+    Color? hill,
+    Color? lake,
+    Color? lakeDot,
+    Color? pine,
+    Color? snow,
+    Color? flake,
+    Color? smoke,
+    Color? wood,
+    Color? chili,
+    Color? shadow,
+    Color? potDot,
+    Color? amber,
+    Color? highlight,
+  }) => ComicSceneInks(
+    skyDot: skyDot ?? this.skyDot,
+    sun: sun ?? this.sun,
+    sunDot: sunDot ?? this.sunDot,
+    hill: hill ?? this.hill,
+    lake: lake ?? this.lake,
+    lakeDot: lakeDot ?? this.lakeDot,
+    pine: pine ?? this.pine,
+    snow: snow ?? this.snow,
+    flake: flake ?? this.flake,
+    smoke: smoke ?? this.smoke,
+    wood: wood ?? this.wood,
+    chili: chili ?? this.chili,
+    shadow: shadow ?? this.shadow,
+    potDot: potDot ?? this.potDot,
+    amber: amber ?? this.amber,
+    highlight: highlight ?? this.highlight,
+  );
+
+  /// Between [a] and [b], as a theme change eases.
+  static ComicSceneInks lerp(ComicSceneInks a, ComicSceneInks b, double t) {
+    if (identical(a, b)) return a;
+    return ComicSceneInks(
+      skyDot: Color.lerp(a.skyDot, b.skyDot, t)!,
+      sun: Color.lerp(a.sun, b.sun, t)!,
+      sunDot: Color.lerp(a.sunDot, b.sunDot, t)!,
+      hill: Color.lerp(a.hill, b.hill, t)!,
+      lake: Color.lerp(a.lake, b.lake, t)!,
+      lakeDot: Color.lerp(a.lakeDot, b.lakeDot, t)!,
+      pine: Color.lerp(a.pine, b.pine, t)!,
+      snow: Color.lerp(a.snow, b.snow, t)!,
+      flake: Color.lerp(a.flake, b.flake, t)!,
+      smoke: Color.lerp(a.smoke, b.smoke, t)!,
+      wood: Color.lerp(a.wood, b.wood, t)!,
+      chili: Color.lerp(a.chili, b.chili, t)!,
+      shadow: Color.lerp(a.shadow, b.shadow, t)!,
+      potDot: Color.lerp(a.potDot, b.potDot, t)!,
+      amber: Color.lerp(a.amber, b.amber, t)!,
+      highlight: Color.lerp(a.highlight, b.highlight, t)!,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is ComicSceneInks &&
+      other.skyDot == skyDot &&
+      other.sun == sun &&
+      other.sunDot == sunDot &&
+      other.hill == hill &&
+      other.lake == lake &&
+      other.lakeDot == lakeDot &&
+      other.pine == pine &&
+      other.snow == snow &&
+      other.flake == flake &&
+      other.smoke == smoke &&
+      other.wood == wood &&
+      other.chili == chili &&
+      other.shadow == shadow &&
+      other.potDot == potDot &&
+      other.amber == amber &&
+      other.highlight == highlight;
+
+  @override
+  int get hashCode => Object.hash(
+    skyDot,
+    sun,
+    sunDot,
+    hill,
+    lake,
+    lakeDot,
+    pine,
+    snow,
+    flake,
+    smoke,
+    wood,
+    chili,
+    shadow,
+    potDot,
+    amber,
+    highlight,
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(ColorProperty('skyDot', skyDot));
+    properties.add(ColorProperty('sun', sun));
+    properties.add(ColorProperty('sunDot', sunDot));
+    properties.add(ColorProperty('hill', hill));
+    properties.add(ColorProperty('lake', lake));
+    properties.add(ColorProperty('lakeDot', lakeDot));
+    properties.add(ColorProperty('pine', pine));
+    properties.add(ColorProperty('snow', snow));
+    properties.add(ColorProperty('flake', flake));
+    properties.add(ColorProperty('smoke', smoke));
+    properties.add(ColorProperty('wood', wood));
+    properties.add(ColorProperty('chili', chili));
+    properties.add(ColorProperty('shadow', shadow));
+    properties.add(ColorProperty('potDot', potDot));
+    properties.add(ColorProperty('amber', amber));
+    properties.add(ColorProperty('highlight', highlight));
+  }
 }
 
 /// Skin tones and their halftone shade, for the drawn cast. They belong to the people drawn, so no preset moves them.
@@ -1011,20 +1066,12 @@ class _Seed {
     required this.shadeTint,
     required this.drama,
     this.outline = const Color(0xFF15121C),
-    this.onCaption = const Color(0xFF15121C),
-    this.paper = const Color(0xFFFFFCF4),
-    this.onPaper = const Color(0xFF15121C),
-    this.onPaperSecondary = const Color(0xFF5A5262),
-    this.hint = const Color(0xFF6B6273),
     this.coverRay,
-    this.lampDot,
     this.art1,
     this.art3,
     this.art4,
-    this.currentUserDot,
     this.track,
     this.scene,
-    this.danger,
   });
   final Color background,
       card,
@@ -1042,14 +1089,14 @@ class _Seed {
       shadeTint,
       drama,
       outline;
-  final Color onCaption, paper, onPaper, onPaperSecondary, hint;
-  final Color? coverRay, lampDot, art1, art3, art4, currentUserDot;
+  final Color onCaption = const Color(0xFF15121C);
+  final Color paper = const Color(0xFFFFFCF4);
+  final Color onPaper = const Color(0xFF15121C);
+  final Color onPaperSecondary = const Color(0xFF5A5262);
+  final Color hint = const Color(0xFF6B6273);
+  final Color? coverRay, art1, art3, art4;
   final Color? track;
   final _Scene? scene;
-
-  /// The danger ink where the look's own red stands too near the act's (a red act): a crimson, so a Save never reads
-  /// as a failure. Null keeps the appearance's default.
-  final Color? danger;
 }
 
 /// A scene's inks, when a print run wants them exact.
@@ -1086,12 +1133,9 @@ ComicColors _dress(_Seed s, {required bool dark}) {
       ? _mix(s.primary, _white, .5)
       : s.currentUserTint;
   final unlit = dark ? _mix(s.background, s.paper, .55) : s.inset;
-  return ComicColors(
+  final colors = ComicColors(
     brightness: dark ? Brightness.dark : Brightness.light,
     background: s.background,
-    grain: dark
-        ? s.shade.withValues(alpha: .10)
-        : s.outline.withValues(alpha: .07),
     card: s.card,
     inset: s.inset,
     outline: s.outline,
@@ -1131,10 +1175,7 @@ ComicColors _dress(_Seed s, {required bool dark}) {
             s.textSecondary,
           ],
     dotTint: s.shadeTint,
-    currentUserDot:
-        s.currentUserDot ??
-        (dark ? _mix(s.card, s.primary, .22) : s.currentUserTint),
-    lampDot: s.lampDot ?? s.drama,
+    lampDot: s.drama,
     cover: dark ? s.card : s.shade,
     coverRay:
         s.coverRay ??
@@ -1159,34 +1200,56 @@ ComicColors _dress(_Seed s, {required bool dark}) {
     art4Dot: _mix(s.shade, _white, .25).withValues(alpha: .35),
     nightLine: dark ? lit : s.outline,
     sky: sc?.sky ?? (dark ? _mix(s.background, s.card, .4) : s.shadeTint),
-    skyDot: sc?.skyDot ?? (dark ? _mix(s.card, s.shade, .3) : s.shadeTint),
-    sun: sc?.sun ?? (dark ? _mix(s.caption, _white, .55) : s.caption),
-    sunDot: sc?.sunDot ?? _mix(s.caption, s.drama, .35),
-    hill: sc?.hill ?? (dark ? _mix(s.card, s.shade, .18) : s.shade),
-    lake: sc?.lake ?? (dark ? _mix(s.background, s.card, .7) : s.shade),
-    lakeDot: sc?.lakeDot ?? (dark ? _mix(s.card, s.shade, .3) : s.shade),
-    pine: sc?.pine ?? s.outline,
-    snow: sc?.snow ?? (dark ? _mix(s.shade, _white, .75) : s.paper),
-    flake: sc?.flake ?? (dark ? _white : const Color(0x00FFFFFF)),
     window: s.caption,
-    smoke: sc?.smoke ?? (dark ? _mix(s.shade, _white, .6) : s.paper),
-    wood: sc?.wood ?? (dark ? _mix(s.caption, _black, .35) : s.caption),
-    chili: sc?.chili ?? _mix(s.drama, _black, .45),
     check: sc?.check ?? (dark ? _mix(s.card, s.shade, .3) : s.shadeTint),
-    shadow: dark
-        ? _black.withValues(alpha: .45)
-        : s.outline.withValues(alpha: .18),
-    potDot: sc?.potDot ?? _mix(s.drama, _black, .5),
-    amber: _mix(s.caption, s.drama, .3),
     ray:
         sc?.ray ??
         (dark ? _mix(s.card, s.shade, .1) : _mix(s.caption, _white, .6)),
-    highlight: _mix(s.shade, _white, dark ? .1 : .2),
-    status: s.danger == null
-        ? null
-        : (dark ? ComicTones.dark : ComicTones.light).copyWith(
-            danger: s.danger,
+  );
+  // The scene's inks from the run's roles, those the run picks over them.
+  return sc == null
+      ? colors.copyWith(scene: _sceneInks(colors))
+      : colors.copyWith(
+          scene: _sceneInks(colors).copyWith(
+            skyDot: sc.skyDot,
+            sun: sc.sun,
+            sunDot: sc.sunDot,
+            hill: sc.hill,
+            lake: sc.lake,
+            lakeDot: sc.lakeDot,
+            pine: sc.pine,
+            snow: sc.snow,
+            flake: sc.flake,
+            smoke: sc.smoke,
+            wood: sc.wood,
+            chili: sc.chili,
+            potDot: sc.potDot,
           ),
+        );
+}
+
+// A run's scene inks from its roles: what [ComicColors.scene] is when a run leaves it out.
+ComicSceneInks _sceneInks(ComicColors c) {
+  final dark = c.brightness == Brightness.dark;
+  return ComicSceneInks(
+    skyDot: dark ? _mix(c.card, c.shade, .3) : c.shadeTint,
+    sun: dark ? _mix(c.caption, _white, .55) : c.caption,
+    sunDot: _mix(c.caption, c.drama, .35),
+    hill: dark ? _mix(c.card, c.shade, .18) : c.shade,
+    lake: dark ? _mix(c.background, c.card, .7) : c.shade,
+    lakeDot: dark ? _mix(c.card, c.shade, .3) : c.shade,
+    pine: c.outline,
+    snow: dark ? _mix(c.shade, _white, .75) : c.paper,
+    flake: dark ? _white : const Color(0x00FFFFFF),
+    smoke: dark ? _mix(c.shade, _white, .6) : c.paper,
+    wood: dark ? _mix(c.caption, _black, .35) : c.caption,
+    chili: _mix(c.drama, _black, .45),
+    shadow: dark
+        ? _black.withValues(alpha: .45)
+        : c.outline.withValues(alpha: .18),
+    potDot: _mix(c.drama, _black, .5),
+    amber: _mix(c.caption, c.drama, .3),
+    highlight: _mix(c.shade, _white, dark ? .1 : .2),
   );
 }
 
@@ -1261,7 +1324,6 @@ final _Palette _offset = _Palette(
     art1: Color(0xFF3B3410),
     art3: Color(0xFF4A1838),
     art4: Color(0xFF1B2A6B),
-    currentUserDot: Color(0xFF3A2260),
     track: Color(0xFF0C1336),
     scene: _Scene(
       Color(0xFF0B1238),
@@ -1281,265 +1343,6 @@ final _Palette _offset = _Palette(
       Color(0xFF6E140C),
       Color(0xFF1C2A66),
     ),
-  ),
-);
-
-/// Reprint: a run off older plates. Seafoam stock, apricot captions, teal for the group, an orange act, magenta drama. At
-/// night a deep-sea green-black under the same lit paper, its captions lemon.
-final _Palette _reprint = _Palette(
-  const _Seed(
-    background: Color(0xFFC8E9E3),
-    card: Color(0xFFEAFAF6),
-    inset: Color(0xFFDBF3ED),
-    outline: Color(0xFF0E1E26),
-    text: Color(0xFF0E1E26),
-    textSecondary: Color(0xFF475A63),
-    caption: Color(0xFFFFC48A),
-    onCaption: Color(0xFF0E1E26),
-    primary: Color(0xFFFF7A1F),
-    onPrimary: Color(0xFF0E1E26),
-    primaryText: Color(0xFFA84200),
-    currentUserTint: Color(0xFFFFD6B8),
-    shade: Color(0xFF007C8A),
-    onShade: Color(0xFFFFFFFF),
-    shadeText: Color(0xFF006974),
-    shadeTint: Color(0xFFBDE5E4),
-    drama: Color(0xFFD3147C),
-    paper: Color(0xFFFBFDFA),
-    onPaper: Color(0xFF0E1E26),
-    onPaperSecondary: Color(0xFF475A63),
-    hint: Color(0xFF55676F),
-  ),
-  const _Seed(
-    background: Color(0xFF03141A),
-    card: Color(0xFF0B2B35),
-    inset: Color(0xFF123C48),
-    outline: Color(0xFF000000),
-    text: Color(0xFFE9F5EF),
-    textSecondary: Color(0xFFA2C8CA),
-    caption: Color(0xFFF5E34C),
-    onCaption: Color(0xFF0E1E26),
-    primary: Color(0xFFFF8A33),
-    onPrimary: Color(0xFF0E1E26),
-    primaryText: Color(0xFFFFA866),
-    currentUserTint: Color(0xFF6E3A12),
-    shade: Color(0xFF38C2CE),
-    onShade: Color(0xFF03141A),
-    shadeText: Color(0xFF6FDCE4),
-    shadeTint: Color(0xFF17525E),
-    drama: Color(0xFFFF4FA8),
-    paper: Color(0xFFFBFDFA),
-    onPaper: Color(0xFF0E1E26),
-    onPaperSecondary: Color(0xFF475A63),
-    hint: Color(0xFF55676F),
-  ),
-);
-
-/// Newsstand: the glossy cover. White panels on a cool grey rack, a hot red act, cyan captions, a green group. At night
-/// charcoal and a hot red, the captions marigold. Its danger is a crimson, apart from the act's red.
-final _Palette _newsstand = _Palette(
-  const _Seed(
-    background: Color(0xFFD8E2E4),
-    card: Color(0xFFFFFFFF),
-    inset: Color(0xFFF4F4EE),
-    outline: Color(0xFF111114),
-    text: Color(0xFF111114),
-    textSecondary: Color(0xFF55555C),
-    caption: Color(0xFF7FD8F2),
-    onCaption: Color(0xFF111114),
-    primary: Color(0xFFFF3B3F),
-    onPrimary: Color(0xFF111114),
-    primaryText: Color(0xFFC2121C),
-    currentUserTint: Color(0xFFFFD0D1),
-    shade: Color(0xFF0B7F43),
-    onShade: Color(0xFFFFFFFF),
-    shadeText: Color(0xFF08703A),
-    shadeTint: Color(0xFFCBEAD7),
-    drama: Color(0xFF6B2BC4),
-    paper: Color(0xFFFFFFFF),
-    onPaper: Color(0xFF111114),
-    onPaperSecondary: Color(0xFF55555C),
-    hint: Color(0xFF66666E),
-    danger: Color(0xFFA01848),
-  ),
-  const _Seed(
-    background: Color(0xFF09090C),
-    card: Color(0xFF1B1B23),
-    inset: Color(0xFF26262F),
-    outline: Color(0xFF000000),
-    text: Color(0xFFF6F6F0),
-    textSecondary: Color(0xFFB6B6C2),
-    caption: Color(0xFFFFC400),
-    onCaption: Color(0xFF111114),
-    primary: Color(0xFFFF4D52),
-    onPrimary: Color(0xFF111114),
-    primaryText: Color(0xFFFF8A8C),
-    currentUserTint: Color(0xFF6E1A20),
-    shade: Color(0xFF38CC7E),
-    onShade: Color(0xFF09090C),
-    shadeText: Color(0xFF68E0A2),
-    shadeTint: Color(0xFF1E4A33),
-    drama: Color(0xFFB07CFF),
-    paper: Color(0xFFFFFFFF),
-    onPaper: Color(0xFF111114),
-    onPaperSecondary: Color(0xFF55555C),
-    hint: Color(0xFF66666E),
-    danger: Color(0xFFFF9CC0),
-  ),
-);
-
-/// Pulp: cheap paper. Manila stock, a blood-red act with paper letters, mustard captions, a bottle-green group. At night
-/// a tobacco brown under a lamp. Its danger is a crimson, apart from the act's red.
-final _Palette _pulp = _Palette(
-  const _Seed(
-    background: Color(0xFFE6D3A8),
-    card: Color(0xFFF7EBCD),
-    inset: Color(0xFFEFDFB9),
-    outline: Color(0xFF24140A),
-    text: Color(0xFF24140A),
-    textSecondary: Color(0xFF5B4131),
-    caption: Color(0xFFF0AE2E),
-    onCaption: Color(0xFF24140A),
-    primary: Color(0xFFBE2F1A),
-    onPrimary: Color(0xFFFFF6E0),
-    primaryText: Color(0xFF9E2412),
-    currentUserTint: Color(0xFFF2C4A8),
-    shade: Color(0xFF2B5A4C),
-    onShade: Color(0xFFFFF6E0),
-    shadeText: Color(0xFF265244),
-    shadeTint: Color(0xFFC0D5C3),
-    drama: Color(0xFF7D1F11),
-    paper: Color(0xFFFFF6E0),
-    onPaper: Color(0xFF24140A),
-    onPaperSecondary: Color(0xFF5B4131),
-    hint: Color(0xFF6A5040),
-    danger: Color(0xFFA01848),
-  ),
-  const _Seed(
-    background: Color(0xFF120B06),
-    card: Color(0xFF26180E),
-    inset: Color(0xFF342113),
-    outline: Color(0xFF000000),
-    text: Color(0xFFF4E6C8),
-    textSecondary: Color(0xFFCBB28E),
-    caption: Color(0xFFF0AE2E),
-    onCaption: Color(0xFF24140A),
-    primary: Color(0xFFE8573B),
-    onPrimary: Color(0xFF1A0E06),
-    primaryText: Color(0xFFFF9378),
-    currentUserTint: Color(0xFF6A2A18),
-    shade: Color(0xFF6DB298),
-    onShade: Color(0xFF120B06),
-    shadeText: Color(0xFF95CFB8),
-    shadeTint: Color(0xFF2D4A3D),
-    drama: Color(0xFFFF7A52),
-    lampDot: Color(0xFFA9311A),
-    paper: Color(0xFFFFF6E0),
-    onPaper: Color(0xFF24140A),
-    onPaperSecondary: Color(0xFF5B4131),
-    hint: Color(0xFF6A5040),
-    danger: Color(0xFFFF9CC0),
-  ),
-);
-
-/// Sunday: the funnies, soft. Pale sky stock, a mint act, butter captions, a lilac group. At night aubergine.
-final _Palette _sunday = _Palette(
-  const _Seed(
-    background: Color(0xFFCCE2F7),
-    card: Color(0xFFEEF8FF),
-    inset: Color(0xFFE0F0FE),
-    outline: Color(0xFF1A1C2C),
-    text: Color(0xFF1A1C2C),
-    textSecondary: Color(0xFF50556F),
-    caption: Color(0xFFFFE26A),
-    onCaption: Color(0xFF1A1C2C),
-    primary: Color(0xFF5CCB8A),
-    onPrimary: Color(0xFF1A1C2C),
-    primaryText: Color(0xFF036A31),
-    currentUserTint: Color(0xFFC9EFD3),
-    shade: Color(0xFF5F47C4),
-    onShade: Color(0xFFFFFFFF),
-    shadeText: Color(0xFF5F47C4),
-    shadeTint: Color(0xFFDDD6F8),
-    drama: Color(0xFFDB3F32),
-    paper: Color(0xFFFFFEFA),
-    onPaper: Color(0xFF1A1C2C),
-    onPaperSecondary: Color(0xFF50556F),
-    hint: Color(0xFF5E6380),
-  ),
-  const _Seed(
-    background: Color(0xFF110F1F),
-    card: Color(0xFF241F3F),
-    inset: Color(0xFF302A52),
-    outline: Color(0xFF000000),
-    text: Color(0xFFF6F1E6),
-    textSecondary: Color(0xFFBBB4DC),
-    caption: Color(0xFFFFE26A),
-    onCaption: Color(0xFF1A1C2C),
-    primary: Color(0xFF74DCA0),
-    onPrimary: Color(0xFF1A1C2C),
-    primaryText: Color(0xFF8FE6B4),
-    currentUserTint: Color(0xFF1F5A3C),
-    shade: Color(0xFFA892F4),
-    onShade: Color(0xFF110F1F),
-    shadeText: Color(0xFFC0AFFA),
-    shadeTint: Color(0xFF3F3580),
-    drama: Color(0xFFFF7264),
-    paper: Color(0xFFFFFEFA),
-    onPaper: Color(0xFF1A1C2C),
-    onPaperSecondary: Color(0xFF50556F),
-    hint: Color(0xFF5E6380),
-  ),
-);
-
-/// Cosmic: the space opera. Lilac stock, an electric-violet act with paper letters, acid-lime captions, a cyan group,
-/// a hot-pink drama. At night deep space under the same lit paper.
-final _Palette _cosmic = _Palette(
-  const _Seed(
-    background: Color(0xFFF0EBF7),
-    card: Color(0xFFFFFEFB),
-    inset: Color(0xFFF6F2FA),
-    outline: Color(0xFF180F2A),
-    text: Color(0xFF180F2A),
-    textSecondary: Color(0xFF54496A),
-    caption: Color(0xFFD9F25A),
-    onCaption: Color(0xFF180F2A),
-    primary: Color(0xFF7B3FF2),
-    onPrimary: Color(0xFFFFFFFF),
-    primaryText: Color(0xFF6A2EE0),
-    currentUserTint: Color(0xFFE2D4FF),
-    shade: Color(0xFF00A3C4),
-    onShade: Color(0xFF180F2A),
-    shadeText: Color(0xFF006A80),
-    shadeTint: Color(0xFFC8EEF5),
-    drama: Color(0xFFCF2A63),
-    paper: Color(0xFFFFFEFB),
-    onPaper: Color(0xFF180F2A),
-    onPaperSecondary: Color(0xFF54496A),
-    hint: Color(0xFF625878),
-  ),
-  const _Seed(
-    background: Color(0xFF0B0717),
-    card: Color(0xFF1D1438),
-    inset: Color(0xFF291C4C),
-    outline: Color(0xFF000000),
-    text: Color(0xFFF3EEFF),
-    textSecondary: Color(0xFFB8AEDA),
-    caption: Color(0xFFD9F25A),
-    onCaption: Color(0xFF180F2A),
-    primary: Color(0xFF9C6BFF),
-    onPrimary: Color(0xFF0B0717),
-    primaryText: Color(0xFFB898FF),
-    currentUserTint: Color(0xFF4A2A80),
-    shade: Color(0xFF33C7E6),
-    onShade: Color(0xFF0B0717),
-    shadeText: Color(0xFF7ADDF0),
-    shadeTint: Color(0xFF1B4A5C),
-    drama: Color(0xFFFF5C8F),
-    paper: Color(0xFFFFFEFB),
-    onPaper: Color(0xFF180F2A),
-    onPaperSecondary: Color(0xFF54496A),
-    hint: Color(0xFF625878),
   ),
 );
 
@@ -1725,7 +1528,7 @@ extension ComicTextStyle on TextStyle {
 ///
 /// ```dart
 /// final night = ComicThemeData.offset(Brightness.dark);
-/// final other = night.copyWith(colors: ComicThemeData.sunday(Brightness.dark).colors);
+/// final other = night.copyWith(colors: night.colors.copyWith(primary: const Color(0xFF7B3FF2)));
 /// ```
 @immutable
 class ComicThemeData with Diagnosticable {
@@ -1744,11 +1547,11 @@ class ComicThemeData with Diagnosticable {
   }) : shapes = shapes ?? ComicShapes.of(shapeScheme),
        type = ComicTextTheme._(colors, width >= comicDeskWidth, typeface);
 
-  /// The theme of [palette] (one of [palettes]; null: offset, the first) in [brightness], with any knob set, as
-  /// Material's `ThemeData()` gives its default.
+  /// The theme of [palette] ([defaultPalette] or an app's own, as [ComicThemeData.fromPalette] makes it; null: Comic's
+  /// own) in [brightness], with any knob set, as Material's `ThemeData()` gives its default.
   ///
   /// ```dart
-  /// ComicThemeData(palette: ComicThemeData.palettes[3], brightness: Brightness.dark)
+  /// ComicThemeData(palette: ComicThemeData.defaultPalette, brightness: Brightness.dark)
   /// ```
   factory ComicThemeData({
     Brightness brightness = Brightness.light,
@@ -1758,7 +1561,10 @@ class ComicThemeData with Diagnosticable {
     ComicTypeface? typeface,
     ComicComponentThemes? components,
   }) {
-    final theme = preset((palette ?? palettes.first).id, brightness);
+    final theme = ComicThemeData.fromPalette(
+      palette ?? defaultPalette,
+      brightness,
+    );
     return shapeScheme == null &&
             density == null &&
             typeface == null &&
@@ -1774,28 +1580,7 @@ class ComicThemeData with Diagnosticable {
 
   /// The offset preset: process yellow, pink and blue on warm newsprint, a Sunday comic.
   factory ComicThemeData.offset([Brightness brightness = Brightness.light]) =>
-      preset('offset', brightness);
-
-  /// The reprint preset: teal and orange on seafoam stock, apricot captions.
-  factory ComicThemeData.reprint([Brightness brightness = Brightness.light]) =>
-      preset('reprint', brightness);
-
-  /// The newsstand preset: hot red, cyan and green, white panels on a cool grey rack.
-  factory ComicThemeData.newsstand([
-    Brightness brightness = Brightness.light,
-  ]) => preset('newsstand', brightness);
-
-  /// The pulp preset: an aged and earthy page.
-  factory ComicThemeData.pulp([Brightness brightness = Brightness.light]) =>
-      preset('pulp', brightness);
-
-  /// The sunday preset: lilac, mint and butter on a soft blue page.
-  factory ComicThemeData.sunday([Brightness brightness = Brightness.light]) =>
-      preset('sunday', brightness);
-
-  /// The cosmic preset: an electric-violet act, a cyan group and acid-lime captions on lilac stock, deep space by night.
-  factory ComicThemeData.cosmic([Brightness brightness = Brightness.light]) =>
-      preset('cosmic', brightness);
+      _run('offset', brightness);
 
   /// Builds a complete print palette from app colours, adjusting derived ink until it reads on every ground it is
   /// painted on. [primary] is the act (buttons, what is chosen). [caption] (the caption boxes) defaults to the look's
@@ -1992,143 +1777,41 @@ class ComicThemeData with Diagnosticable {
   /// What's in scope at [context]; the same as [ComicTheme.of].
   static ComicThemeData of(BuildContext context) => ComicTheme.of(context);
 
-  /// The six print runs, the default first. Each is designed in light and dark.
-  static const List<String> presets = <String>[
-    'offset',
-    'reprint',
-    'newsstand',
-    'pulp',
-    'sunday',
-    'cosmic',
-  ];
-
-  /// The six print runs as palettes a picker offers, in [presets]' order, offset first: each one's `id` is its
-  /// preset's, stable from version to version, for an app to store; its swatches are its act, its captions, its group
-  /// ink and its page, by day and by night.
+  /// Comic's own print run, the default, for an app's palette menu: its id (`offset`), its name, and its act, its
+  /// captions, its group ink and its page by day and by night (what [ComicPaletteSwatch] draws). An app's own palettes go
+  /// beside it as [RawNamedPalette]s, their swatches in the same order; [ComicThemeData.fromPalette] turns any of them
+  /// into a theme, and [ComicHost.palette] and [ComicApp.palette] take the stored choice.
   ///
   /// ```dart
-  /// ComicHost(
-  ///   palette: ComicThemeData.palettes.firstWhere((p) => p.id == saved),
-  ///   child: app,
-  /// )
+  /// ComicApp(palette: ComicThemeData.defaultPalette, home: const Text('Shelf'))
   /// ```
-  static const List<RawNamedPalette> palettes = [
-    RawNamedPalette(
-      id: 'offset',
-      label: 'Offset',
-      swatches: [
-        Color(0xFFFF3E92),
-        Color(0xFFFFD83A),
-        Color(0xFF1D63D1),
-        Color(0xFFF3E8CF),
-      ],
-      darkSwatches: [
-        Color(0xFFFF4FA0),
-        Color(0xFFFFD83A),
-        Color(0xFF5B8CFF),
-        Color(0xFF06081A),
-      ],
-    ),
-    RawNamedPalette(
-      id: 'reprint',
-      label: 'Reprint',
-      swatches: [
-        Color(0xFFFF7A1F),
-        Color(0xFFFFC48A),
-        Color(0xFF007C8A),
-        Color(0xFFC8E9E3),
-      ],
-      darkSwatches: [
-        Color(0xFFFF8A33),
-        Color(0xFFF5E34C),
-        Color(0xFF38C2CE),
-        Color(0xFF03141A),
-      ],
-    ),
-    RawNamedPalette(
-      id: 'newsstand',
-      label: 'Newsstand',
-      swatches: [
-        Color(0xFFFF3B3F),
-        Color(0xFF7FD8F2),
-        Color(0xFF0B7F43),
-        Color(0xFFD8E2E4),
-      ],
-      darkSwatches: [
-        Color(0xFFFF4D52),
-        Color(0xFFFFC400),
-        Color(0xFF38CC7E),
-        Color(0xFF09090C),
-      ],
-    ),
-    RawNamedPalette(
-      id: 'pulp',
-      label: 'Pulp',
-      swatches: [
-        Color(0xFFBE2F1A),
-        Color(0xFFF0AE2E),
-        Color(0xFF2B5A4C),
-        Color(0xFFE6D3A8),
-      ],
-      darkSwatches: [
-        Color(0xFFE8573B),
-        Color(0xFFF0AE2E),
-        Color(0xFF6DB298),
-        Color(0xFF120B06),
-      ],
-    ),
-    RawNamedPalette(
-      id: 'sunday',
-      label: 'Sunday',
-      swatches: [
-        Color(0xFF5CCB8A),
-        Color(0xFFFFE26A),
-        Color(0xFF5F47C4),
-        Color(0xFFCCE2F7),
-      ],
-      darkSwatches: [
-        Color(0xFF74DCA0),
-        Color(0xFFFFE26A),
-        Color(0xFFA892F4),
-        Color(0xFF110F1F),
-      ],
-    ),
-    RawNamedPalette(
-      id: 'cosmic',
-      label: 'Cosmic',
-      swatches: [
-        Color(0xFF7B3FF2),
-        Color(0xFFD9F25A),
-        Color(0xFF00A3C4),
-        Color(0xFFF0EBF7),
-      ],
-      darkSwatches: [
-        Color(0xFF9C6BFF),
-        Color(0xFFD9F25A),
-        Color(0xFF33C7E6),
-        Color(0xFF0B0717),
-      ],
-    ),
-  ];
+  static const RawNamedPalette defaultPalette = RawNamedPalette(
+    id: 'offset',
+    label: 'Offset',
+    swatches: [
+      Color(0xFFFF3E92),
+      Color(0xFFFFD83A),
+      Color(0xFF1D63D1),
+      Color(0xFFF3E8CF),
+    ],
+    darkSwatches: [
+      Color(0xFFFF4FA0),
+      Color(0xFFFFD83A),
+      Color(0xFF5B8CFF),
+      Color(0xFF06081A),
+    ],
+  );
 
-  static final Map<String, _Palette> _palettes = {
-    'offset': _offset,
-    'reprint': _reprint,
-    'newsstand': _newsstand,
-    'pulp': _pulp,
-    'sunday': _sunday,
-    'cosmic': _cosmic,
-  };
+  static final Map<String, _Palette> _palettes = {'offset': _offset};
   static final Map<(String, Brightness), ComicThemeData> _cache = {};
 
-  /// The theme for preset [id] (one of [presets]) in [brightness]; an unknown id throws.
-  static ComicThemeData preset(String id, Brightness brightness) {
+  static ComicThemeData _run(String id, Brightness brightness) {
     final palette = _palettes[id];
     if (palette == null) {
       throw ArgumentError.value(
         id,
         'id',
-        'not a Comic preset (${presets.join(', ')})',
+        'not a Comic print run (${_palettes.keys.join(', ')})',
       );
     }
     return _cache[(id, brightness)] ??= ComicThemeData._(
@@ -2138,6 +1821,30 @@ class ComicThemeData with Diagnosticable {
       0,
       false,
     );
+  }
+
+  /// The theme of [palette] at [brightness]: [defaultPalette] gives Comic's own ([ComicThemeData.offset]); an app's
+  /// own gives [ComicThemeData.from] its swatches by day (its act, then its captions, its group ink and its page, as many
+  /// as it names), which make both appearances, the theme's [id] its id. For a palette whose every colour is the app's,
+  /// build its [ComicColors] and hand `copyWith(colors:)` to the host's `light` and `dark` instead.
+  ///
+  /// ```dart
+  /// ComicThemeData.fromPalette(ComicThemeData.defaultPalette, Brightness.dark)
+  /// ```
+  factory ComicThemeData.fromPalette(
+    RawNamedPalette palette,
+    Brightness brightness,
+  ) {
+    if (palette == defaultPalette) return _run(defaultPalette.id, brightness);
+    final day = palette.swatches;
+    final made = ComicThemeData.from(
+      primary: day.first,
+      caption: day.length > 1 ? day[1] : null,
+      shade: day.length > 2 ? day[2] : null,
+      background: day.length > 3 ? day[3] : _offset.day.background,
+      brightness: brightness,
+    );
+    return ComicThemeData._(palette.id, made._palette, made.colors, 0, false);
   }
 
   /// The same preset and appearance, its type set for [width].
@@ -2323,7 +2030,9 @@ class ComicThemeData with Diagnosticable {
 }
 
 /// [theme] in [shapes] or [motion]: Comic's own tests try its parts in outlines and timings an app does not set (any
-/// border, where an app's `shapeScheme` gives round corners within Comic's bands; its motion its own). Not exported.
+/// border, where an app's `shapeScheme` gives round corners within Comic's bands; its motion its own). The main library
+/// leaves it out; `comic_parts.dart` carries this file whole for a copied part, and the analyzer flags a call outside
+/// a test.
 @visibleForTesting
 ComicThemeData comicThemeWith(
   ComicThemeData theme, {
@@ -2348,7 +2057,6 @@ ComicColors _withInks(ComicColors c, Color ink, Color textSecondary) =>
       status: c.status,
       brightness: c.brightness,
       background: c.background,
-      grain: c.grain,
       card: c.card,
       inset: c.inset,
       outline: c.outline,
@@ -2376,7 +2084,6 @@ ComicColors _withInks(ComicColors c, Color ink, Color textSecondary) =>
       unlit: c.unlit,
       series: c.series,
       dotTint: c.dotTint,
-      currentUserDot: c.currentUserDot,
       lampDot: c.lampDot,
       cover: c.cover,
       coverRay: c.coverRay,
@@ -2396,37 +2103,22 @@ ComicColors _withInks(ComicColors c, Color ink, Color textSecondary) =>
       art4Dot: c.art4Dot,
       nightLine: c.nightLine,
       sky: c.sky,
-      skyDot: c.skyDot,
-      sun: c.sun,
-      sunDot: c.sunDot,
-      hill: c.hill,
-      lake: c.lake,
-      lakeDot: c.lakeDot,
-      pine: c.pine,
-      snow: c.snow,
-      flake: c.flake,
       window: c.window,
-      smoke: c.smoke,
-      wood: c.wood,
-      chili: c.chili,
       check: c.check,
-      shadow: c.shadow,
-      potDot: c.potDot,
-      amber: c.amber,
       ray: c.ray,
-      highlight: c.highlight,
+      scene: c.scene,
     );
 
 /// Puts Comic in scope for everything under it, its type set for the window's width, as Material's `Theme` does. It is the
 /// whole install: put one in any app's `builder:`, under a `MaterialApp`, a `CupertinoApp` or a `WidgetsApp`, and every
-/// look installs the same way (`<Look>Theme(data: <Look>ThemeData.preset(...))`). Under it, Flutter's own text field and
+/// look installs the same way (`<Look>Theme(data: <Look>ThemeData.fromPalette(...))`). Under it, Flutter's own text field and
 /// scroll bar wear Comic's caret, selection and bar, with no ink. `ComicHost` puts one at the root; another restyles a
 /// part of the tree. An `InheritedTheme`, so what a route or an overlay captures keeps the Comic it was raised in.
 ///
 /// ```dart
 /// MaterialApp(
 ///   builder: (context, child) => ComicTheme(
-///     data: ComicThemeData.preset('offset', MediaQuery.platformBrightnessOf(context)),
+///     data: ComicThemeData.offset(MediaQuery.platformBrightnessOf(context)),
 ///     child: child!,
 ///   ),
 ///   home: const IssuePage(),
@@ -2437,7 +2129,7 @@ ComicColors _withInks(ComicColors c, Color ink, Color textSecondary) =>
 ///
 /// ```dart
 /// ComicTheme(
-///   data: ComicThemeData.preset('pulp', Brightness.dark),
+///   data: ComicThemeData.offset(Brightness.dark),
 ///   child: const ComicPanel(child: Text('Meanwhile...')),
 /// )
 /// ```
@@ -2466,10 +2158,6 @@ class ComicTheme extends InheritedTheme {
       .dependOnInheritedWidgetOfExactType<ComicTheme>()
       ?.data
       .atWidth(MediaQuery.sizeOf(context).width);
-
-  /// [ComicThemeData.preset], the theme for preset [id] in [brightness].
-  static ComicThemeData preset(String id, Brightness brightness) =>
-      ComicThemeData.preset(id, brightness);
 
   /// What an overlay entry or a route carries over: the whole install but Material's words. Those come in a
   /// `Localizations`, whose box would stand between the overlay and an entry placed by a `Positioned` (a reorderable
@@ -2888,7 +2576,7 @@ class _WipeRule extends CustomPainter {
 ///
 /// ```dart
 /// AnimatedComicTheme(
-///   data: ComicThemeData.preset('offset', dark ? Brightness.dark : Brightness.light),
+///   data: ComicThemeData.offset(dark ? Brightness.dark : Brightness.light),
 ///   child: page,
 /// )
 /// ```
@@ -3011,7 +2699,7 @@ class ComicDotsScope extends StatelessWidget {
 /// Re-scopes everything under it for words on a filled ground: every ink answers with [letters].
 ///
 /// ```dart
-/// ComicLetteringScope(Colors.white, child: Text('On the lamp'))
+/// ComicLetteringScope(Color(0xFFFFFFFF), child: Text('On the lamp'))
 /// ```
 class ComicLetteringScope extends StatelessWidget {
   /// Creates a [ComicLetteringScope].
@@ -3031,7 +2719,7 @@ class ComicLetteringScope extends StatelessWidget {
         style: TextStyle(color: letters),
         child: IconTheme.merge(
           data: IconThemeData(color: letters),
-          child: Lettered(child: child),
+          child: ComicLettered(child: child),
         ),
       ),
     );
@@ -3087,6 +2775,16 @@ Color _comicFocusColor(ComicColors colors) {
 Color _comicRead(Color wanted, List<Color> grounds, [double ratio = 4.5]) =>
     RawPalette.readableTone(wanted, on: grounds, ratio: ratio);
 
+// The other print runs' group inks by day (reprint's teal, newsstand's green, pulp's bottle green, sunday's lilac,
+// cosmic's cyan): the choice for an act too near the process blue.
+const List<Color> _otherGroupInks = [
+  Color(0xFF007C8A),
+  Color(0xFF0B7F43),
+  Color(0xFF2B5A4C),
+  Color(0xFF5F47C4),
+  Color(0xFF00A3C4),
+];
+
 /// The group's ink for an act of [act]'s colour when an app names none: the process blue, as the look's own run
 /// prints it, unless the act is a colour within 40 degrees of that blue's hue (a navy); then whichever of the other
 /// runs' group inks stands farthest from the act in hue.
@@ -3098,10 +2796,7 @@ Color _groupInkFor(Color act) {
   }
 
   if (own.chroma < 16 || apart(blue) >= 40) return blue;
-  return [
-    for (final run in [_reprint, _newsstand, _pulp, _sunday, _cosmic])
-      run.day.shade,
-  ].reduce((a, b) => apart(a) >= apart(b) ? a : b);
+  return _otherGroupInks.reduce((a, b) => apart(a) >= apart(b) ? a : b);
 }
 
 double _comicDistance(Color a, Color b) {
@@ -3249,7 +2944,6 @@ ComicColors _comicFrom(
   return base.copyWith(
     status: settledTones,
     background: paperGround,
-    grain: blend(ink, paperGround, .94),
     card: card,
     inset: well,
     text: ink,
@@ -3276,7 +2970,6 @@ ComicColors _comicFrom(
     track: well,
     unlit: unlit,
     dotTint: dotTint,
-    currentUserDot: currentUserDot,
     lampDot: _comicRead(drama, [captionFill], 1.8),
     cover: shadeFill,
     coverRay: blend(shadeFill, onShade, .2),

@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 // ignore: implementation_imports
-import 'package:comic_ui/src/comic/internal/track.dart'
+import 'package:comic_ui/src/comic/parts/track.dart'
     show ComicTrack, ComicTrackFace;
 
 const _mode = ['System', 'Light', 'Dark'];

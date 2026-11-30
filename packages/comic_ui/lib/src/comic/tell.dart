@@ -19,10 +19,10 @@ import 'styled.dart';
 import 'layout.dart';
 import 'print.dart' show ComicScreenGrid;
 import 'tones.dart';
-import 'internal/cap_label.dart';
-import 'internal/style_guard.dart';
+import 'parts/cap_label.dart';
+import 'parts/style_guard.dart';
 import 'knobs.dart' show ComicSpace;
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 
 /// A different mark for every meaning, so colour is never the only cue.
 ///
@@ -132,7 +132,7 @@ class ComicBanner extends StatelessWidget {
             ),
             if (onDismiss != null)
               ComicIconButton(
-                ComicGlyphs.x,
+                const Icon(ComicGlyphs.x),
                 semanticLabel:
                     dismissLabel ?? ComicLocalizations.of(context).dismiss,
                 onPressed: onDismiss,
@@ -235,7 +235,9 @@ class _ComicCircularProgressState extends State<ComicCircularProgressIndicator>
       label:
           widget.semanticLabel ??
           RawWidgetsLocalizations.of(context).loadingLabel,
-      value: widget.value == null ? null : '${(widget.value! * 100).round()}%',
+      value: widget.value == null
+          ? null
+          : RawWidgetsLocalizations.of(context).formatPercent(widget.value!),
       child: RepaintBoundary(
         child: AnimatedBuilder(
           animation: _motion,
@@ -413,7 +415,9 @@ class _ComicLinearProgressIndicatorState
       label:
           widget.semanticLabel ??
           RawWidgetsLocalizations.of(context).loadingLabel,
-      value: widget.value == null ? null : '${(widget.value! * 100).round()}%',
+      value: widget.value == null
+          ? null
+          : RawWidgetsLocalizations.of(context).formatPercent(widget.value!),
       child: RepaintBoundary(
         child: AnimatedBuilder(
           animation: _motion,
@@ -580,7 +584,7 @@ class ComicBadge extends StatelessWidget {
         );
     return Semantics(
       label: semanticLabel,
-      value: '$count',
+      value: RawWidgetsLocalizations.of(context).formatDecimal(count),
       child: ExcludeSemantics(
         child: AnimatedComicShape(
           shape: comicPartShape(t, look, RawCorner.extraSmall),
@@ -609,9 +613,9 @@ class ComicBadge extends StatelessWidget {
             child: Center(
               widthFactor: 1,
               heightFactor: 1,
-              child: CapLabel(
+              child: ComicCapLabel(
                 child: Text(
-                  '$count',
+                  RawWidgetsLocalizations.of(context).formatDecimal(count),
                   style: t.type.small
                       .merge(look.textStyle)
                       .copyWith(color: look.foreground ?? t.colors.onCaption),

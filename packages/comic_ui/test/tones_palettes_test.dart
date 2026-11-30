@@ -5,6 +5,8 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 
+import 'palettes.dart';
+
 double _hueGap(Color a, Color b) {
   final d = (HSVColor.fromColor(a).hue - HSVColor.fromColor(b).hue).abs();
   return d > 180 ? 360 - d : d;
@@ -16,7 +18,7 @@ double _contrast(Color a, Color b) {
 }
 
 void main() {
-  for (final palette in ComicThemeData.palettes) {
+  for (final palette in printRunPalettes) {
     for (final brightness in Brightness.values) {
       test(
         '${palette.id} by ${brightness == Brightness.dark ? 'night' : 'day'}: four status tones apart',

@@ -5,6 +5,7 @@ import 'package:comic_ui/comic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../kit.dart';
+import 'complete.dart' show kitSpecimenDateField;
 
 Widget kitControlsDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
@@ -42,7 +43,7 @@ Widget kitSpecimenActButton() => Builder(
   builder: (context) => Builder(
     builder: (context) => ComicButton.filled(
       kitSay(context, 'Do the thing'),
-      icon: LucideIcons.play,
+      icon: Icon(LucideIcons.play),
       onPressed: () =>
           kitFeedback(context, kitSay(context, 'The task is done.')),
     ),
@@ -53,7 +54,7 @@ Widget kitSpecimenLineButton() => Builder(
   builder: (context) => Builder(
     builder: (context) => ComicButton(
       kitSay(context, 'Later'),
-      icon: LucideIcons.clock,
+      icon: Icon(LucideIcons.clock),
       onPressed: () =>
           kitFeedback(context, kitSay(context, 'Saved for later.')),
     ),
@@ -64,7 +65,7 @@ Widget kitSpecimenIconButton() => Builder(
   builder: (context) => kitState(
     false,
     (context, value, change) => ComicIconButton(
-      LucideIcons.bell,
+      Icon(LucideIcons.bell),
       semanticLabel: kitSay(context, 'Alerts'),
       // Alone on its column, the face stands on the keyline and its target grows toward the end.
       targetAlignment: AlignmentDirectional.centerStart,
@@ -108,16 +109,6 @@ Widget kitSpecimenSelectField() => kitState(
       helperText: kitSay(context, 'Delivery day'),
       onPressed: open,
     ),
-  ),
-);
-
-Widget kitSpecimenDateField() => kitState<DateTime?>(
-  null,
-  (context, value, change) => ComicDateField(
-    labelText: kitSay(context, 'Started'),
-    value: value,
-    lastDate: kitToday,
-    onChanged: change,
   ),
 );
 
@@ -336,4 +327,54 @@ Widget kitSpecimenFileDrop() => kitState(
     ]),
     onRemove: (i) => change([...value]..removeAt(i)),
   ),
+);
+
+Widget kitSpecimenButton() => Builder(
+  builder: (context) => ComicButton(
+    'A plain button',
+    onPressed: () => kitFeedback(context, 'Button pressed.'),
+  ),
+);
+
+Widget kitSpecimenQuiet() => Builder(
+  builder: (context) => Builder(
+    builder: (context) => Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: ComicButton.text(
+        kitSay(context, 'Later'),
+        onPressed: () =>
+            kitFeedback(context, kitSay(context, 'Saved for later.')),
+      ),
+    ),
+  ),
+);
+
+Widget kitSpecimenDanger() => Builder(
+  builder: (context) => Builder(
+    builder: (context) => ComicButton(
+      kitSay(context, 'Remove issue'),
+      isDestructiveAction: true,
+      icon: Icon(ComicGlyphs.trash2),
+      onPressed: () => kitFeedback(context, kitSay(context, 'Issue removed.')),
+    ),
+  ),
+);
+
+Widget kitSpecimenFilter() => kitState(
+  true,
+  (context, value, change) => ComicChip.filter(
+    kitSay(context, 'In print'),
+    selected: value,
+    onSelected: change,
+  ),
+);
+
+Widget kitSpecimenRemove() => kitState(
+  true,
+  (context, value, change) => value
+      ? ComicChip(kitSay(context, 'History'), onDeleted: () => change(false))
+      : ComicButton.text(
+          kitSay(context, 'Restore History'),
+          onPressed: () => change(true),
+        ),
 );

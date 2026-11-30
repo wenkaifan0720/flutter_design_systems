@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 
 import '../chrome.dart';
 import '../controls.dart';
-import '../internal/reach.dart' show ComicOutward;
+import '../parts/reach.dart' show ComicOutward;
 import '../localizations.dart';
 import '../press.dart';
 import '../raised.dart';
@@ -513,7 +513,7 @@ class ComicSheetAction<T> {
   final T value;
 
   /// An optional glyph before the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Destroys something: the danger tone.
   final bool isDestructiveAction;

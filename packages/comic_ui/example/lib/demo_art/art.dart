@@ -169,27 +169,27 @@ Color? _ink(String name, ComicColors c, bool onNight) => switch (name) {
   'coverDot' => c.coverDot,
   'coverDotSecondary' => c.coverDotSecondary,
   'sky' => c.sky,
-  'skyDot' => c.skyDot,
-  'sun' => c.sun,
-  'sunDot' => c.sunDot,
-  'hill' => c.hill,
-  'lake' => c.lake,
-  'lakeDot' => c.lakeDot,
-  'pine' => c.pine,
-  'snow' => c.snow,
-  'flake' => c.flake,
+  'skyDot' => c.scene.skyDot,
+  'sun' => c.scene.sun,
+  'sunDot' => c.scene.sunDot,
+  'hill' => c.scene.hill,
+  'lake' => c.scene.lake,
+  'lakeDot' => c.scene.lakeDot,
+  'pine' => c.scene.pine,
+  'snow' => c.scene.snow,
+  'flake' => c.scene.flake,
   'window' => c.window,
-  'smoke' => c.smoke,
-  'wood' => c.wood,
-  'chili' => c.chili,
+  'smoke' => c.scene.smoke,
+  'wood' => c.scene.wood,
+  'chili' => c.scene.chili,
   'check' => c.check,
-  'shadow' => c.shadow,
-  'potDot' => c.potDot,
-  'amber' => c.amber,
+  'shadow' => c.scene.shadow,
+  'potDot' => c.scene.potDot,
+  'amber' => c.scene.amber,
   'nightLine' => onNight ? c.paper : c.nightLine,
   'onPaper' => c.onPaper,
   'onPaperSecondary' => c.onPaperSecondary,
-  'highlight' => c.highlight,
+  'highlight' => c.scene.highlight,
   'white' => const Color(0xFFFFFFFF),
   'freckle' => ComicSkin.freckle,
   'skin0' => ComicSkin.tones[0],
@@ -250,7 +250,9 @@ class _ArtPainter extends CustomPainter {
         if (fill != null && fill.a > 0) {
           canvas.drawPath(
             op.path,
-            fillPaint(op.alpha < 1 ? fill.withValues(alpha: op.alpha) : fill),
+            comicFillPaint(
+              op.alpha < 1 ? fill.withValues(alpha: op.alpha) : fill,
+            ),
           );
         }
       }
@@ -259,7 +261,7 @@ class _ArtPainter extends CustomPainter {
         if (stroke != null && stroke.a > 0) {
           canvas.drawPath(
             op.path,
-            strokePaint(stroke, op.width)
+            comicStrokePaint(stroke, op.width)
               ..strokeJoin = op.join
               ..strokeCap = op.cap,
           );

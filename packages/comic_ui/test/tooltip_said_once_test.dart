@@ -27,7 +27,7 @@ void main() {
       const ComicTooltip(
         message: 'Back',
         child: ComicIconButton(
-          ComicGlyphs.back,
+          Icon(ComicGlyphs.back),
           semanticLabel: 'Back',
           onPressed: _none,
         ),
@@ -47,7 +47,7 @@ void main() {
       const ComicTooltip(
         message: 'Copy the link',
         child: ComicIconButton(
-          ComicGlyphs.share,
+          Icon(ComicGlyphs.share),
           semanticLabel: 'Share',
           onPressed: _none,
         ),
@@ -75,7 +75,7 @@ void main() {
             leading: ComicTooltip(
               message: 'Back',
               child: ComicIconButton(
-                ComicGlyphs.back,
+                Icon(ComicGlyphs.back),
                 semanticLabel: 'Back',
                 onPressed: _none,
               ),

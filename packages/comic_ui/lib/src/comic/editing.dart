@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 
-import 'internal/geometry.dart';
+import 'parts/geometry.dart';
 import 'localizations.dart';
 import 'press.dart';
 import 'theme.dart';
@@ -78,8 +78,8 @@ class _HandlePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
     final m = s.width / 2;
-    canvas.drawLine(Offset(m, 0), Offset(m, 8), strokePaint(color, 2));
-    canvas.drawRect(Rect.fromLTWH(m - 6, 8, 12, 12), fillPaint(color));
+    canvas.drawLine(Offset(m, 0), Offset(m, 8), comicStrokePaint(color, 2));
+    canvas.drawRect(Rect.fromLTWH(m - 6, 8, 12, 12), comicFillPaint(color));
   }
 
   @override

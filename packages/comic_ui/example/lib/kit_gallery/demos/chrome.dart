@@ -4,6 +4,7 @@ library;
 import 'package:comic_ui/comic_ui.dart';
 
 import '../kit.dart';
+import 'controls.dart' show kitSpecimenButton;
 // The demo art is the example's; a test or page that draws it reads it from there.
 // ignore: avoid_relative_lib_imports
 import '../../demo_art.dart';
@@ -22,7 +23,6 @@ Widget kitChromeDemo(Brightness brightness) => kitScreen(
     kitSection('Loading', children: [kitSpecimenLoadingState()]),
     kitSection('An error', children: [kitSpecimenErrorState()]),
     kitSection('The plain button', children: [kitSpecimenButton()]),
-    kitSection('The plain input', children: [kitSpecimenInput()]),
   ],
 );
 
@@ -53,7 +53,7 @@ Widget kitSpecimenAppShell() => kitState(
         selectedIndex: value,
         onDestinationSelected: change,
         action: ComicAppAction(
-          icon: ComicGlyphs.plus,
+          icon: Icon(ComicGlyphs.plus),
           label: kitSay(context, 'New'),
           onPressed: () => kitFeedback(context, kitSay(context, 'New')),
         ),
@@ -127,17 +127,6 @@ Widget kitSpecimenErrorState() => Builder(
       onRetry: () => kitFeedback(context, kitSay(context, 'Trying again.')),
     ),
   ),
-);
-
-Widget kitSpecimenButton() => Builder(
-  builder: (context) => ComicButton(
-    'A plain button',
-    onPressed: () => kitFeedback(context, 'Button pressed.'),
-  ),
-);
-
-Widget kitSpecimenInput() => Builder(
-  builder: (context) => ComicInput(hintText: kitSay(context, 'A plain input')),
 );
 
 Widget kitSpecimenScreen() => Builder(

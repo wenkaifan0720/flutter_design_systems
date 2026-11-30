@@ -15,6 +15,7 @@ import '../example/lib/kit_gallery/demos/inventory.dart';
 import '../example/lib/kit_gallery/demos/raised.dart';
 import '../example/lib/kit_gallery/kit.dart';
 import 'gallery_support.dart';
+import 'palettes.dart';
 import 'support.dart';
 
 void main() {
@@ -469,7 +470,7 @@ void main() {
     testWidgets(
       'A hovered or pressed link stays readable in $preset ${b.name}',
       (t) async {
-        final c = ComicTheme.preset(preset, b).colors;
+        final c = printRunTheme(preset, b).colors;
         for (final (name, ground) in [
           ('page', c.background),
           ('card', c.card),

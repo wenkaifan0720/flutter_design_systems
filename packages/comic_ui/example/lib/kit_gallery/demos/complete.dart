@@ -6,6 +6,12 @@ import 'dart:math' as math;
 import 'package:comic_ui/comic_ui.dart';
 
 import '../kit.dart';
+import 'controls.dart'
+    show
+        kitSpecimenDanger,
+        kitSpecimenFilter,
+        kitSpecimenQuiet,
+        kitSpecimenRemove;
 
 Widget kitCompleteDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
@@ -71,28 +77,7 @@ Widget kitCompleteDemo(Brightness brightness) => kitScreen(
 );
 // A quiet button has no frame to fill, so the phone's stretching column would leave its word floating mid-row: it
 // stands at the start, as the link does.
-Widget kitSpecimenQuiet() => Builder(
-  builder: (context) => Builder(
-    builder: (context) => Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: ComicButton.text(
-        kitSay(context, 'Later'),
-        onPressed: () =>
-            kitFeedback(context, kitSay(context, 'Saved for later.')),
-      ),
-    ),
-  ),
-);
-Widget kitSpecimenDanger() => Builder(
-  builder: (context) => Builder(
-    builder: (context) => ComicButton(
-      kitSay(context, 'Remove issue'),
-      isDestructiveAction: true,
-      icon: ComicGlyphs.trash2,
-      onPressed: () => kitFeedback(context, kitSay(context, 'Issue removed.')),
-    ),
-  ),
-);
+
 Widget kitSpecimenLink() => Builder(
   builder: (context) => Builder(
     builder: (context) => ComicLink(
@@ -101,23 +86,7 @@ Widget kitSpecimenLink() => Builder(
     ),
   ),
 );
-Widget kitSpecimenFilter() => kitState(
-  true,
-  (context, value, change) => ComicChip.filter(
-    kitSay(context, 'In print'),
-    selected: value,
-    onSelected: change,
-  ),
-);
-Widget kitSpecimenRemove() => kitState(
-  true,
-  (context, value, change) => value
-      ? ComicChip(kitSay(context, 'History'), onDeleted: () => change(false))
-      : ComicButton.text(
-          kitSay(context, 'Restore History'),
-          onPressed: () => change(true),
-        ),
-);
+
 Widget kitSpecimenSlider() => kitState(
   40.0,
   (context, value, change) => ComicSlider(
@@ -549,5 +518,15 @@ Widget kitSpecimenBarChart() => Builder(
       ComicChartSeries(kitSay(context, 'Online'), [42, 51, 38, 60, 55, 64]),
       ComicChartSeries(kitSay(context, 'In store'), [30, 28, 35, 32, 40, 37]),
     ],
+  ),
+);
+
+Widget kitSpecimenDateField() => kitState<DateTime?>(
+  null,
+  (context, value, change) => ComicDateField(
+    labelText: kitSay(context, 'Started'),
+    value: value,
+    lastDate: kitToday,
+    onChanged: change,
   ),
 );

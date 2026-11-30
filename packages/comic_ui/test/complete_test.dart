@@ -477,7 +477,7 @@ void main() {
                       ComicButton(
                         longLine,
                         isDestructiveAction: true,
-                        icon: ComicGlyphs.trash2,
+                        icon: const Icon(ComicGlyphs.trash2),
                         onPressed: () {},
                       ),
                       ComicChip(longLine, onDeleted: () {}),

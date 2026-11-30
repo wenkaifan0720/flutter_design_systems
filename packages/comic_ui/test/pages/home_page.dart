@@ -63,7 +63,7 @@ class HomePage extends StatelessWidget {
       topBar: ComicAppBar(
         actions: [
           ComicIconButton(
-            LucideIcons.bell,
+            const Icon(LucideIcons.bell),
             semanticLabel: 'Alerts',
             onPressed: () {},
           ),
@@ -102,7 +102,7 @@ class HomePage extends StatelessWidget {
                 children: [
                   ComicPanel(
                     caption: 'Where you stand',
-                    captionIcon: LucideIcons.wallet,
+                    captionIcon: const Icon(LucideIcons.wallet),
                     captionTone: ComicSpeaker.currentUser,
                     ground: ComicPanelFill.currentUserDots,
                     child: ComicColumn(
@@ -123,7 +123,7 @@ class HomePage extends StatelessWidget {
                         ),
                         ComicButton.filled(
                           'Settle it',
-                          icon: LucideIcons.handCoins,
+                          icon: const Icon(LucideIcons.handCoins),
                           onPressed: () {},
                         ),
                       ],
@@ -131,7 +131,7 @@ class HomePage extends StatelessWidget {
                   ),
                   ComicPanel(
                     caption: 'Still to answer',
-                    captionIcon: LucideIcons.vote,
+                    captionIcon: const Icon(LucideIcons.vote),
                     child: ComicColumn(
                       gap: 10,
                       children: [
@@ -150,7 +150,7 @@ class HomePage extends StatelessWidget {
                           heightFactor: 1,
                           child: ComicButton(
                             'Remind Kit',
-                            icon: LucideIcons.send,
+                            icon: const Icon(LucideIcons.send),
                             size: ComicButtonSize.small,
                             onPressed: () {},
                           ),
@@ -168,7 +168,7 @@ class HomePage extends StatelessWidget {
             children: [
               const ComicEventPanel(
                 when: 'Tomorrow · 19:30',
-                whenIcon: LucideIcons.clock,
+                whenIcon: Icon(LucideIcons.clock),
                 title: 'A night out',
                 where: 'The usual place, around the corner',
                 leading: ComicMark(ComicMarks.pint),
@@ -214,7 +214,7 @@ class HomePage extends StatelessWidget {
                 trailing: const ComicTag(
                   'Open it',
                   tone: ComicSpeaker.narrator,
-                  icon: LucideIcons.chevronRight,
+                  icon: Icon(LucideIcons.chevronRight),
                   iconEnd: true,
                 ),
                 onPressed: () {},
@@ -253,7 +253,7 @@ class HomePage extends StatelessWidget {
                   ],
                   waiting: 'Waiting on Kit',
                   yours: 'You picked 2',
-                  yoursIcon: LucideIcons.check,
+                  yoursIcon: const Icon(LucideIcons.check),
                 ),
               ),
               ComicPanel(
@@ -285,7 +285,7 @@ class HomePage extends StatelessWidget {
                         size: 40,
                       ),
                       hintText: 'Say something…',
-                      icon: LucideIcons.send,
+                      icon: const Icon(LucideIcons.send),
                       onSend: () {},
                     ),
                   ],

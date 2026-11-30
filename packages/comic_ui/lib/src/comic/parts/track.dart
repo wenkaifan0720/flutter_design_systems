@@ -304,7 +304,7 @@ class ComicTrackFace extends StatelessWidget {
             ? const BoxDecoration()
             : ShapeDecoration(color: fill, shape: shape),
         // Cells stand side by side inside the rim, so the keyboard's cell pops inside itself, as a row does.
-        child: PopInside(
+        child: ComicPopInside(
           child: ComicHighlight(
             states: states,
             shape: shape,

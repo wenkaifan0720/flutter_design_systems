@@ -15,7 +15,7 @@ void main() {
     'button': () => ComicButton('Cancel', onPressed: () {}),
     'text button': () => ComicButton.text('More', onPressed: () {}),
     'icon button': () => ComicIconButton(
-      ComicGlyphs.bell,
+      const Icon(ComicGlyphs.bell),
       semanticLabel: 'Alerts',
       onPressed: () {},
     ),

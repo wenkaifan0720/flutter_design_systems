@@ -18,8 +18,8 @@ import 'component_themes.dart';
 import 'styled.dart';
 import 'layout.dart';
 import 'tell.dart';
-import 'internal/lettering.dart';
-import 'internal/style_guard.dart';
+import 'parts/lettering.dart';
+import 'parts/style_guard.dart';
 import 'knobs.dart' show ComicSpace;
 
 Size _avatarSize(double size, ComicStyleOf look) {
@@ -670,7 +670,11 @@ class _ComicCarouselState extends State<ComicCarouselView> {
                 children: [
                   if (t.desk)
                     ComicIconButton(
-                      rtl ? ComicGlyphs.chevronRight : ComicGlyphs.chevronLeft,
+                      Icon(
+                        rtl
+                            ? ComicGlyphs.chevronRight
+                            : ComicGlyphs.chevronLeft,
+                      ),
                       semanticLabel: words.previous,
                       // On the item's start keyline, its target growing toward the dots.
                       targetAlignment: AlignmentDirectional.centerStart,
@@ -686,7 +690,11 @@ class _ComicCarouselState extends State<ComicCarouselView> {
                   ),
                   if (t.desk)
                     ComicIconButton(
-                      rtl ? ComicGlyphs.chevronLeft : ComicGlyphs.chevronRight,
+                      Icon(
+                        rtl
+                            ? ComicGlyphs.chevronLeft
+                            : ComicGlyphs.chevronRight,
+                      ),
                       semanticLabel: words.next,
                       onPressed: controls.next,
                     ),

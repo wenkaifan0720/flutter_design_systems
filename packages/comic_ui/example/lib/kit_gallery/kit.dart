@@ -1,7 +1,7 @@
 /// Shared host for the Comic gallery's demo screens and component specimens.
 ///
 /// Every demo renders inside the environment a Comic page gets live: a
-/// shared MaterialApp with each page under [ComicHost], themed by the preset the lab applied
+/// shared ComicApp with each page under its [ComicHost], themed by the preset the lab applied
 /// (theme.dart's [kitPreset]), with the appearance pinned explicitly because
 /// the preview host ignores the shell's simulated platform brightness.
 ///
@@ -9,7 +9,6 @@
 /// depends on.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:comic_ui/comic_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -24,22 +23,22 @@ List<ComicNavItem> kitTabs(BuildContext context) => [
   ComicNavItem(
     label: kitSay(context, 'Today'),
     short: kitSay(context, 'Today'),
-    icon: LucideIcons.house,
+    icon: Icon(LucideIcons.house),
   ),
   ComicNavItem(
     label: kitSay(context, 'Places'),
     short: kitSay(context, 'Places'),
-    icon: LucideIcons.compass,
+    icon: Icon(LucideIcons.compass),
   ),
   ComicNavItem(
     label: kitSay(context, 'Figures'),
     short: kitSay(context, 'Figures'),
-    icon: LucideIcons.chartColumn,
+    icon: Icon(LucideIcons.chartColumn),
   ),
   ComicNavItem(
     label: kitSay(context, 'You'),
     short: kitSay(context, 'You'),
-    icon: LucideIcons.user,
+    icon: Icon(LucideIcons.user),
   ),
 ];
 
@@ -72,7 +71,13 @@ ComicThemeData Function(Brightness brightness)? kitShownTheme;
 /// The shown preset and customization in either appearance.
 ComicThemeData kitTheme(Brightness brightness) =>
     kitShownTheme?.call(brightness) ??
-    ComicThemeData.preset(kitShownPreset, brightness);
+    kitPresetTheme(kitShownPreset, brightness);
+
+/// The theme print run [preset] gives at [brightness]; the package's gallery
+/// shows Comic's own, offset.
+ComicThemeData kitPresetTheme(String preset, Brightness brightness) {
+  return ComicThemeData.offset(brightness);
+}
 
 /// Marks pages that share the example viewport's application and navigator.
 /// The example's page picker replaces a specimen app's fixed destinations.
@@ -110,10 +115,20 @@ Widget _kitApp({
     );
 
     if (embedded) return themed(home);
-    return MaterialApp(
+    return ComicApp(
       debugShowCheckedModeBanner: false,
       title: 'Comic',
-      builder: (context, child) => themed(child ?? const SizedBox.shrink()),
+      theme: kitTheme(Brightness.light),
+      darkTheme: kitTheme(Brightness.dark),
+      brightness: brightness,
+      builder: showSampleNavigation
+          ? (context, child) => ComicChromeScope(
+              brand: _kitBrand,
+              nav: kitTabs(context),
+              active: 0,
+              child: child ?? const SizedBox.shrink(),
+            )
+          : null,
       home: home,
     );
   },
@@ -160,19 +175,17 @@ Widget kitSpecimenStage({
   required Brightness brightness,
   required KitFrame frame,
   required Widget child,
-}) => MaterialApp(
+}) => ComicApp(
   debugShowCheckedModeBanner: false,
   title: 'Comic',
-  builder: (context, home) => ComicHost(
-    light: ComicTheme.preset(style, Brightness.light),
-    dark: ComicTheme.preset(style, Brightness.dark),
-    brightness: brightness,
-    child: ComicChromeScope(
-      brand: _kitBrand,
-      nav: kitTabs(context),
-      active: 0,
-      child: home ?? const SizedBox.shrink(),
-    ),
+  theme: kitPresetTheme(style, Brightness.light),
+  darkTheme: kitPresetTheme(style, Brightness.dark),
+  brightness: brightness,
+  builder: (context, home) => ComicChromeScope(
+    brand: _kitBrand,
+    nav: kitTabs(context),
+    active: 0,
+    child: home ?? const SizedBox.shrink(),
   ),
   home: _KitStage(frame: frame, child: child),
 );

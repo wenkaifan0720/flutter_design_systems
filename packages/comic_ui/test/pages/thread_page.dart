@@ -75,7 +75,7 @@ class ThreadPage extends StatelessWidget {
                     ComicReply(
                       person: _you,
                       hintText: 'Say something…',
-                      icon: LucideIcons.send,
+                      icon: const Icon(LucideIcons.send),
                       onSend: () {},
                     ),
                   ],
@@ -85,7 +85,7 @@ class ThreadPage extends StatelessWidget {
                 children: [
                   ComicPanel(
                     caption: 'Thinking it over',
-                    captionIcon: LucideIcons.messageCircle,
+                    captionIcon: const Icon(LucideIcons.messageCircle),
                     child: ComicColumn(
                       gap: 10,
                       children: [
@@ -102,7 +102,7 @@ class ThreadPage extends StatelessWidget {
                   ),
                   ComicPanel(
                     caption: 'In this thread',
-                    captionIcon: LucideIcons.users,
+                    captionIcon: const Icon(LucideIcons.users),
                     child: ComicList(
                       children: [
                         for (final (i, (bust, initials, name, said)) in const [

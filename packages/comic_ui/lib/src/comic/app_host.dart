@@ -22,7 +22,7 @@ import 'theme.dart';
 /// ([ComicThemeData.width]), as every `ComicTheme.of` sets them.
 ///
 /// ```dart
-/// MaterialApp(builder: (context, child) => ComicHost(palette: ComicThemeData.palettes[1], child: child!), home: const Text('Home'))
+/// WidgetsApp(color: ComicThemeData.defaultPalette.swatches.first, pageRouteBuilder: <T>(settings, builder) => ComicPageRoute<T>(settings: settings, builder: builder), builder: (context, child) => ComicHost(palette: ComicThemeData.defaultPalette, child: child!), home: const Text('Home'))
 /// ```
 class ComicHost extends StatelessWidget {
   /// Creates a [ComicHost].
@@ -36,7 +36,8 @@ class ComicHost extends StatelessWidget {
     required this.child,
   });
 
-  /// The print run both appearances are built from, one of [ComicThemeData.palettes]; null takes the first, offset.
+  /// The palette both appearances are built from ([ComicThemeData.fromPalette]): [ComicThemeData.defaultPalette] or an
+  /// app's own; null, Comic's own (offset).
   final RawNamedPalette? palette;
 
   /// The theme by day; null builds [palette]'s at [density].
