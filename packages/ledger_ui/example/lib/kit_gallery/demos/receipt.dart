@@ -8,6 +8,7 @@ library;
 
 import 'package:ledger_ui/ledger_ui.dart';
 
+import '../kit_format.dart';
 import '../kit.dart';
 
 Widget kitReceiptDemo(Brightness brightness) => kitScreen(
@@ -23,18 +24,6 @@ Widget kitReceiptDemo(Brightness brightness) => kitScreen(
       children: [kitSpan(KitSpan.main, kitSpecimenReceiptIncome())],
     ),
     kitSection(
-      'The cheque, drawn',
-      children: [kitSpan(KitSpan.main, kitSpecimenCheque())],
-    ),
-    kitSection(
-      'The cheque, under review',
-      children: [kitSpan(KitSpan.main, kitSpecimenChequeReview())],
-    ),
-    kitSection(
-      'The cheque, sent',
-      children: [kitSpan(KitSpan.main, kitSpecimenChequeSent())],
-    ),
-    kitSection(
       'A slip and its tear line',
       children: [kitSpan(KitSpan.margin, kitSpecimenSlip())],
     ),
@@ -46,45 +35,7 @@ Widget kitReceiptDemo(Brightness brightness) => kitScreen(
 );
 
 /// A record's day as its seal stamps it: "Oct 28".
-String _stamp(DateTime d) => LedgerFormat.date(d);
-
-LedgerPickLine _from({bool balance = true, VoidCallback? onTap}) =>
-    LedgerPickLine(
-      label: 'From',
-      icon: kitFrom.$1,
-      name: kitFrom.$2,
-      mask: kitFrom.$3,
-      balance: balance ? kitFrom.$4 : null,
-      note: balance ? 'Available' : null,
-      onTap: onTap,
-    );
-
-LedgerPickLine _to({bool balance = true, VoidCallback? onTap}) =>
-    LedgerPickLine(
-      label: 'To',
-      icon: kitTo.$1,
-      name: kitTo.$2,
-      mask: kitTo.$3,
-      balance: balance ? kitTo.$4 : null,
-      note: balance ? 'Balance' : null,
-      onTap: onTap,
-    );
-
-/// The cheque's amount and note read back: no control left on it.
-List<Widget> _readBack() => [
-  const LedgerChequeAmount(
-    labelText: 'Amount',
-    words: kitTransferWords,
-    unit: 'dollars',
-    amount: kitTransferAmount,
-  ),
-  const LedgerRows(
-    children: [
-      LedgerKeyValue('Note', kitTransferNote),
-      LedgerKeyValue('When', kitTransferWhen),
-    ],
-  ),
-];
+String _stamp(DateTime d) => KitFormat.date(d);
 
 // --- Specimens --------------------------------------------------------------
 // One builder per specimen in metadata.yaml. The stage (kitSpecimenStage)
@@ -135,7 +86,7 @@ Widget kitSpecimenReceiptIncome() => LedgerReceipt(
   subtitle: '${kitPaycheck.subtitle} · $kitPaycheckAccount',
   figure: LedgerFigure(
     kitPaycheck.amount,
-    tone: LedgerFigureTone.moneyIn,
+    tone: LedgerTone.moneyIn,
     showSign: true,
   ),
   seal: LedgerSeal(
@@ -150,64 +101,6 @@ Widget kitSpecimenReceiptIncome() => LedgerReceipt(
     LedgerKeyValue('From', kitPaycheck.title),
     const LedgerKeyValue('To', kitPaycheckAccount),
   ],
-);
-
-/// The transfer as it is drawn: both accounts live with their balances,
-/// the amount typed, its note, and when.
-Widget kitSpecimenCheque() => KitTyped(
-  kitTransferAmount.toStringAsFixed(2),
-  (amount) => KitTyped(
-    kitTransferNote,
-    (note) => LedgerCheque(
-      kind: 'Wren · Transfer',
-      date: kitTransferDate,
-      micr: kitMicr,
-      lines: [
-        _from(onTap: () {}),
-        _to(onTap: () {}),
-        LedgerChequeAmount(
-          labelText: 'Amount',
-          words: kitTransferWords,
-          unit: 'dollars',
-          controller: amount,
-        ),
-        LedgerField(labelText: 'Note', controller: note),
-        LedgerField(
-          labelText: 'When',
-          child: KitChosen<String>(
-            'Today',
-            (when, choose) => LedgerSegmentedControl(
-              options: const ['Today', 'Later'],
-              value: when,
-              onChanged: choose,
-            ),
-          ),
-        ),
-      ],
-    ),
-  ),
-);
-
-/// The same cheque under review: read back in the ink, the balances kept.
-Widget kitSpecimenChequeReview() => LedgerCheque(
-  kind: 'Wren · Transfer',
-  date: kitTransferDate,
-  micr: kitMicr,
-  lines: [_from(), _to(), ..._readBack()],
-);
-
-/// The cheque sent: the balances gone (the money has moved) and the stamp
-/// pressed across it.
-Widget kitSpecimenChequeSent() => LedgerCheque(
-  kind: 'Wren · Transfer',
-  date: kitTransferDate,
-  micr: kitMicr,
-  lines: [_from(balance: false), _to(balance: false), ..._readBack()],
-  stamp: LedgerSeal(
-    kicker: 'Wren · Transfer',
-    value: 'Sent',
-    foot: _stamp(kitNow),
-  ),
 );
 
 /// A slip of the light paper holding a record's lines, torn off under them.

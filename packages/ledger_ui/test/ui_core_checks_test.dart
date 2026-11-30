@@ -18,7 +18,11 @@ Widget _app(Widget home, {double textScale = 1}) => MaterialApp(
   builder: (context, child) => MediaQuery(
     data: MediaQuery.of(context)
         .copyWith(textScaler: TextScaler.linear(textScale)),
-    child: LedgerHost(brightness: Brightness.light, child: child!),
+    child: LedgerHost(
+      currency: 'USD',
+      brightness: Brightness.light,
+      child: child!,
+    ),
   ),
   home: Material(type: MaterialType.transparency, child: home),
 );
@@ -256,11 +260,12 @@ void main() {
         semanticLabel: 'Months',
         anchor: (context, a) =>
             LedgerButton('More', key: k, onPressed: a.toggle),
-        child: LedgerMenu(
+        child: LedgerMenu<String>(
           head: 'Spent by month',
+          onChanged: (_) {},
           items: [
             for (final m in ['November', 'October', 'September', 'August'])
-              LedgerMenuItem('$m 2026', onTap: () {}),
+              LedgerMenuItem(value: m, label: '$m 2026'),
           ],
         ),
       ),
@@ -313,7 +318,7 @@ void main() {
         builder: (context) => LedgerButton(
           'Photo',
           key: k,
-          onPressed: () => showLedgerActionSheet<String>(
+          onPressed: () => LedgerActionSheet.show<String>(
             context,
             title: 'This photo',
             acts: const [

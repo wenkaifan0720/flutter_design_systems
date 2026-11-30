@@ -20,7 +20,8 @@ const _shot = ValueKey('control');
 
 Widget _host(Widget child, Brightness brightness) => MaterialApp(
   debugShowCheckedModeBanner: false,
-  builder: (context, page) => LedgerHost(brightness: brightness, child: page!),
+  builder: (context, page) =>
+      LedgerHost(currency: 'USD', brightness: brightness, child: page!),
   // On the page's paper, in a scroll view.
   home: Builder(
     builder: (context) => SingleChildScrollView(
@@ -147,7 +148,7 @@ void main() {
     ),
     'icon button': (
       LedgerIconButton(
-        LucideIcons.search,
+        const Icon(LucideIcons.search),
         semanticLabel: 'Search',
         onPressed: () {},
       ),
@@ -155,7 +156,7 @@ void main() {
     ),
     'ringed icon button': (
       LedgerIconButton.outlined(
-        LucideIcons.chevronLeft,
+        const Icon(LucideIcons.chevronLeft),
         semanticLabel: 'Back',
         onPressed: () {},
       ),
@@ -212,10 +213,17 @@ void main() {
       find.byType(LedgerPressable),
     ),
     'menu item': (
-      LedgerMenu(
+      LedgerMenu<String>(
         head: 'Spent by month',
         semanticLabel: 'Months',
-        items: [LedgerMenuItem('October 2026', amount: 2486.12, onTap: () {})],
+        onChanged: (_) {},
+        items: const [
+          LedgerMenuItem(
+            value: 'October 2026',
+            label: 'October 2026',
+            amount: 2486.12,
+          ),
+        ],
       ),
       find.text('October 2026'),
     ),
@@ -224,7 +232,12 @@ void main() {
       find.byType(LedgerAvatar),
     ),
     'file pick': (
-      LedgerFileUpload(labelText: 'Receipts', files: const [], onPick: () {}),
+      LedgerFileUpload(
+        labelText: 'Receipts',
+        note: 'Up to 10 MB each',
+        files: const [],
+        onPick: () {},
+      ),
       find.byType(LedgerFileUpload),
     ),
     'search entry': (
@@ -233,7 +246,7 @@ void main() {
     ),
     'note row': (
       LedgerNoteRow(
-        icon: LucideIcons.receipt,
+        icon: const Icon(LucideIcons.receipt),
         title: 'Rent is due in 4 days',
         body: 'To Linden Court.',
         when: '9:00 AM',
@@ -249,27 +262,6 @@ void main() {
         onChanged: (_) {},
       ),
       find.text('Money in'),
-    ),
-    'goal line': (
-      LedgerGoalLine(
-        icon: LucideIcons.plane,
-        name: 'Lisbon in May',
-        saved: 2840,
-        target: 4000,
-        by: 'by May 2027',
-        onTap: () {},
-      ),
-      find.text('Lisbon in May'),
-    ),
-    'category line': (
-      LedgerCategoryLine(
-        name: 'Dining out',
-        spent: 286.40,
-        budget: 250,
-        pace: 28 / 31,
-        onTap: () {},
-      ),
-      find.text('Dining out'),
     ),
     'head': (
       LedgerHead('Upcoming', note: 'All bills', onTap: () {}),
@@ -300,8 +292,8 @@ void main() {
         height: 400,
         child: LedgerSideBar(
           items: const [
-            LedgerNavItem(LucideIcons.house, 'Home'),
-            LedgerNavItem(LucideIcons.list, 'Register'),
+            LedgerNavItem(Icon(LucideIcons.house), 'Home'),
+            LedgerNavItem(Icon(LucideIcons.list), 'Register'),
           ],
           selectedIndex: 0,
           onDestinationSelected: (_) {},
@@ -320,7 +312,7 @@ void main() {
     ),
     'switch': (
       LedgerToggleRow(
-        icon: LucideIcons.receipt,
+        icon: const Icon(LucideIcons.receipt),
         title: 'Bills',
         value: false,
         onChanged: (_) {},
@@ -346,27 +338,14 @@ void main() {
       ),
       find.text('Week'),
     ),
-    'card': (
-      LedgerGoalCard(
-        icon: LucideIcons.plane,
-        name: 'Lisbon in May',
-        saved: 2840,
-        target: 4000,
-        by: 'by May 2027',
-        status: 'On track',
-        note: 'Saving steadily.',
-        onTap: () {},
-      ),
-      find.text('Lisbon in May'),
-    ),
     'tab bar tab': (
       LedgerNavBar(
         items: const [
-          LedgerNavItem(LucideIcons.house, 'Home'),
-          LedgerNavItem(LucideIcons.list, 'Register'),
-          LedgerNavItem(LucideIcons.plus, 'New entry'),
-          LedgerNavItem(LucideIcons.chartPie, 'Budgets'),
-          LedgerNavItem(LucideIcons.settings, 'Settings'),
+          LedgerNavItem(Icon(LucideIcons.house), 'Home'),
+          LedgerNavItem(Icon(LucideIcons.list), 'Register'),
+          LedgerNavItem(Icon(LucideIcons.plus), 'New entry'),
+          LedgerNavItem(Icon(LucideIcons.chartPie), 'Budgets'),
+          LedgerNavItem(Icon(LucideIcons.settings), 'Settings'),
         ],
         selectedIndex: 0,
         onDestinationSelected: (_) {},
@@ -376,11 +355,11 @@ void main() {
     'tab bar disc': (
       LedgerNavBar(
         items: const [
-          LedgerNavItem(LucideIcons.house, 'Home'),
-          LedgerNavItem(LucideIcons.list, 'Register'),
-          LedgerNavItem(LucideIcons.plus, 'New entry'),
-          LedgerNavItem(LucideIcons.chartPie, 'Budgets'),
-          LedgerNavItem(LucideIcons.settings, 'Settings'),
+          LedgerNavItem(Icon(LucideIcons.house), 'Home'),
+          LedgerNavItem(Icon(LucideIcons.list), 'Register'),
+          LedgerNavItem(Icon(LucideIcons.plus), 'New entry'),
+          LedgerNavItem(Icon(LucideIcons.chartPie), 'Budgets'),
+          LedgerNavItem(Icon(LucideIcons.settings), 'Settings'),
         ],
         selectedIndex: 0,
         onDestinationSelected: (_) {},

@@ -11,7 +11,7 @@ import 'package:ledger_ui/ledger_ui.dart';
 Widget _host(Widget child) => MaterialApp(
   debugShowCheckedModeBanner: false,
   builder: (context, page) =>
-      LedgerHost(brightness: Brightness.light, child: page!),
+      LedgerHost(currency: 'USD', brightness: Brightness.light, child: page!),
   home: Scaffold(
     body: Padding(
       padding: const EdgeInsets.all(24),
@@ -143,9 +143,9 @@ void main() {
         width: 390,
         child: LedgerNavBar(
           items: const [
-            LedgerNavItem(Icons.home_outlined, 'Home'),
-            LedgerNavItem(Icons.receipt_long_outlined, 'Register'),
-            LedgerNavItem(Icons.settings_outlined, 'Settings'),
+            LedgerNavItem(Icon(Icons.home_outlined), 'Home'),
+            LedgerNavItem(Icon(Icons.receipt_long_outlined), 'Register'),
+            LedgerNavItem(Icon(Icons.settings_outlined), 'Settings'),
           ],
           selectedIndex: 0,
           onDestinationSelected: (_) {},

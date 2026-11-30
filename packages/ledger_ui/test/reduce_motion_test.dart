@@ -14,7 +14,7 @@ void _iosReduceMotion(WidgetTester t, bool on) {
 Widget _app(Widget child) => MaterialApp(
   debugShowCheckedModeBanner: false,
   builder: (context, page) =>
-      LedgerHost(brightness: Brightness.light, child: page!),
+      LedgerHost(currency: 'USD', brightness: Brightness.light, child: page!),
   home: Center(child: child),
 );
 

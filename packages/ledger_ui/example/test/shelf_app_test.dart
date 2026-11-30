@@ -146,18 +146,17 @@ void main() {
     await _open(tester);
     await tester.tap(find.byIcon(LucideIcons.settings));
     await tester.pumpAndSettle();
-    LedgerThemeData theme() =>
-        tester.element(find.text('Terracotta')).ledgerTheme;
+    LedgerThemeData theme() => tester.element(find.text('Harbour')).ledgerTheme;
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
     expect(theme().isDark, isTrue);
-    await _press(tester, find.text('Terracotta'));
+    await _press(tester, find.text('Harbour'));
     expect(
       theme().accent,
-      LedgerThemeData.palettes
-          .firstWhere((p) => p.id == 'terracotta')
-          .swatchesFor(Brightness.dark)
-          .first,
+      LedgerThemeData.fromPalette(
+        shelfPalettes.firstWhere((p) => p.id == 'harbour'),
+        Brightness.dark,
+      ).accent,
     );
     await _press(tester, find.text('Light'));
     expect(theme().isDark, isFalse);
@@ -169,19 +168,25 @@ void main() {
       await _open(tester, width: width);
       await tester.tap(find.byIcon(LucideIcons.settings).first);
       await tester.pumpAndSettle();
-      // A round of [colour] between the radio's ring and [name], on its line.
+      // The palette's slip (its seal on its paper) between the radio's ring and
+      // [name], on its line, showing [colour] for its seal.
       void swatchBefore(String name, Color colour) {
         final swatch = find.descendant(
           of: find.byType(LedgerRadio<String>),
           matching: find.byWidgetPredicate(
             (widget) =>
-                widget is DecoratedBox &&
-                widget.decoration is BoxDecoration &&
-                (widget.decoration as BoxDecoration).shape == BoxShape.circle &&
-                (widget.decoration as BoxDecoration).color == colour,
+                widget is LedgerPaletteSwatch && widget.palette.label == name,
           ),
         );
-        expect(swatch, findsOneWidget, reason: '$name shows $colour');
+        expect(swatch, findsOneWidget, reason: '$name has its slip');
+        final slip = tester.widget<LedgerPaletteSwatch>(swatch);
+        expect(
+          slip.palette
+              .swatchesFor(tester.element(swatch).ledgerTheme.brightness)
+              .first,
+          colour,
+          reason: '$name shows $colour',
+        );
         final words = tester.getRect(find.text(name));
         final round = tester.getRect(swatch);
         expect(round.center.dy, moreOrLessEquals(words.center.dy, epsilon: 1));
@@ -189,16 +194,16 @@ void main() {
         expect(gap, inInclusiveRange(8, 24), reason: '$name beside its colour');
       }
 
-      for (final palette in LedgerThemeData.palettes) {
+      for (final palette in shelfPalettes) {
         swatchBefore(palette.label, palette.swatches.first);
       }
       await tester.tap(find.text('Dark'));
       await tester.pumpAndSettle();
-      for (final palette in LedgerThemeData.palettes) {
+      for (final palette in shelfPalettes) {
         swatchBefore(palette.label, palette.darkSwatches.first);
       }
       final handle = tester.ensureSemantics();
-      expect(find.bySemanticsLabel('Terracotta'), findsOneWidget);
+      expect(find.bySemanticsLabel('Harbour'), findsOneWidget);
       handle.dispose();
     });
   }

@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/corners.dart';
+import '../../parts/corners.dart';
 import '../../theme.dart';
 
 /// A scrolling region (the terms of a transfer, a long note) whose scrollbar
@@ -96,7 +96,12 @@ class LedgerScrollArea extends StatelessWidget {
           child: area,
         );
       },
-      child: child,
+      // The rule above is the view's one bar: the app's scroll behaviour
+      // draws none of its own over it.
+      child: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+        child: child,
+      ),
     );
   }
 

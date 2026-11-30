@@ -7,9 +7,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/option_paper.dart';
+import '../../parts/option_paper.dart';
 import '../../theme.dart';
-import '../../internal/entry_open.dart';
+import '../../parts/entry_open.dart';
 import '../text-field/text_field.dart';
 
 /// A payee, a category or a shop typed in and taken from what it suggests:

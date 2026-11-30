@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
-import 'package:ledger_ui/src/ledger/internal/option_paper.dart';
+import 'package:ledger_ui/src/ledger/parts/option_paper.dart';
 
 const _payees = [
   'Corner Market',
@@ -64,8 +64,11 @@ Future<void> _pump(WidgetTester t, Widget field) async {
   await t.pumpWidget(
     MaterialApp(
       debugShowCheckedModeBanner: false,
-      builder: (context, page) =>
-          LedgerHost(brightness: Brightness.light, child: page!),
+      builder: (context, page) => LedgerHost(
+        currency: 'USD',
+        brightness: Brightness.light,
+        child: page!,
+      ),
       home: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: field,

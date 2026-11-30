@@ -8,9 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ledger_ui/ledger_ui.dart';
-import 'package:ledger_ui/src/ledger/internal/button_ends.dart';
-import 'package:ledger_ui/src/ledger/internal/on_cheque.dart';
+import 'package:ledger_ui/ledger_parts.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 // --- The frame (as inputs_test.dart's) ---------------------------------------
@@ -21,7 +20,8 @@ const Key _frame = ValueKey<String>('frame');
 
 Widget _host(Widget child, Brightness brightness) => MaterialApp(
   debugShowCheckedModeBanner: false,
-  builder: (context, page) => LedgerHost(brightness: brightness, child: page!),
+  builder: (context, page) =>
+      LedgerHost(currency: 'USD', brightness: brightness, child: page!),
   home: Builder(
     builder: (context) => SingleChildScrollView(
       padding: EdgeInsets.symmetric(
@@ -111,18 +111,6 @@ Future<void> _loadFonts() async {
 Widget _atStart(Widget child) =>
     Align(alignment: AlignmentDirectional.centerStart, child: child);
 
-/// The Container ruled all round that holds [of] (the cheque's sum box).
-Finder _ringed(Finder of) => find.ancestor(
-  of: of,
-  matching: find.byWidgetPredicate(
-    (w) =>
-        w is Container &&
-        w.decoration is BoxDecoration &&
-        (w.decoration! as BoxDecoration).border is Border &&
-        ((w.decoration! as BoxDecoration).border! as Border).top.width > 0,
-  ),
-);
-
 /// The bottom rule's colour of the Container that holds [of].
 Color? _ruleUnder(WidgetTester t, Finder of) {
   final box = t.widget<Container>(
@@ -147,12 +135,16 @@ Color? _ruleUnder(WidgetTester t, Finder of) {
 
 // --- The sample bank's words (the gallery's wren.dart) -----------------------------
 
-const String _transferWords = 'Five hundred and 00/100';
-const double _transferAmount = 500;
 const String _transferNote = 'November top-up';
 
 /// A budget's whole dollars, as an app passes them.
-String _dollars(num v) => LedgerFormat.money(v, showCents: false);
+/// A sum in the test's whole US dollars, as the app's own format callback
+/// writes it: "$2,700".
+String _dollars(num v) => NumberFormat.simpleCurrency(
+  locale: 'en_US',
+  name: 'USD',
+  decimalDigits: 0,
+).format(LedgerFormat.wholeDollars(v));
 
 void main() {
   setUpAll(_loadFonts);
@@ -168,151 +160,13 @@ void main() {
       expect(LedgerFormat.percent(double.nan, 100), 0);
       expect(LedgerFormat.percent(2840, 4000), 71);
     });
-
-    testWidgets('a goal with none set reads 0% on an empty gauge', (t) async {
-      await _everywhere(
-        t,
-        LedgerRows(
-          children: [
-            LedgerGoalLine(
-              icon: LucideIcons.plane,
-              name: 'Your goal',
-              saved: 0,
-              target: 0,
-              by: 'by a date',
-              onTap: () {},
-            ),
-            LedgerGoalCard(
-              icon: LucideIcons.plane,
-              name: 'New goal',
-              saved: 0,
-              target: 0,
-              status: 'On track',
-              note: 'Set a target to begin.',
-              onTap: () {},
-            ),
-          ],
-        ),
-        (wide, theme) {
-          expect(find.text('0%'), findsNWidgets(2));
-          expect(_node(t, 'Your goal, 0%, by a date'), isNotNull);
-          expect(_node(t, 'New goal, 0%, On track'), isNotNull);
-        },
-      );
-    });
   });
 
   // --- 4. the share ends the goal's line -------------------------------------
 
-  group("the goal's share", () {
-    testWidgets("ends at the line's end, the leader 20 clear of each", (
-      t,
-    ) async {
-      await _everywhere(
-        t,
-        Column(
-          children: [
-            LedgerGoalLine(
-              key: const ValueKey('line'),
-              icon: LucideIcons.plane,
-              name: 'Lisbon in May',
-              saved: 2840,
-              target: 4000,
-              by: 'by May 2027',
-              onTap: () {},
-            ),
-            LedgerGoalCard(
-              key: const ValueKey('card'),
-              icon: LucideIcons.bike,
-              name: 'New bike',
-              saved: 430,
-              target: 1200,
-              by: 'by Oct 2027',
-              status: 'On track',
-              note: 'At \$80 a month you get there in time.',
-              onTap: () {},
-            ),
-          ],
-        ),
-        (wide, theme) {
-          for (final (key, share) in [('line', '71%'), ('card', '36%')]) {
-            final goal = find.byKey(ValueKey(key));
-            final gauge = t.getRect(
-              find.descendant(of: goal, matching: find.byType(LedgerGauge)),
-            );
-            final pct = t.getRect(
-              find.descendant(of: goal, matching: find.text(share)),
-            );
-            // `.goal .line` is as wide as its gauge; the share ends it.
-            expect(pct.right, moreOrLessEquals(gauge.right, epsilon: .01));
-            // Centred on the 32 glyph's line, as `.goal .line` centres.
-            final glyph = t.getRect(
-              find.descendant(of: goal, matching: find.byType(LedgerGlyph)),
-            );
-            expect(
-              pct.center.dy,
-              moreOrLessEquals(glyph.center.dy, epsilon: .01),
-            );
-          }
-        },
-      );
-    });
-  });
+  group("the goal's share", () {});
 
   // --- 6. the cheque's amount stands as the source's -------------------------
-
-  group('LedgerChequeAmount', () {
-    testWidgets("its box holds the input's normal line: 95 tall, 116 wide", (
-      t,
-    ) async {
-      final sum = TextEditingController(text: '500.00');
-      addTearDown(sum.dispose);
-      await _everywhere(
-        t,
-        LedgerChequeAmount(
-          key: const ValueKey('amount'),
-          labelText: 'Amount',
-          words: _transferWords,
-          unit: 'dollars',
-          controller: sum,
-        ),
-        (wide, theme) {
-          // The transfer's capture: `.amount-box` 95 (116 on the desktop),
-          // `.amount-row` 197.8 (218.8) with its rule; here 198 (219), the
-          // label's line the whole 22 a Text of the body takes.
-          // The box's Container holds its 8 margin above.
-          final box = t.getSize(_ringed(find.byType(EditableText)).first);
-          expect(box.height, (wide ? 116 : 95) + 8);
-          final row = t.getSize(find.byKey(const ValueKey('amount')));
-          // A point over the source's: the hint's line 4 under (was 3).
-          expect(row.height, moreOrLessEquals(wide ? 220 : 199));
-        },
-      );
-    });
-
-    testWidgets('typed: the sum read back as the input holds it', (t) async {
-      await _everywhere(
-        t,
-        const LedgerChequeAmount(
-          labelText: 'Amount',
-          words: _transferWords,
-          unit: 'dollars',
-          amount: _transferAmount,
-          typed: true,
-        ),
-        (wide, theme) {
-          expect(find.text('500.00'), findsOneWidget);
-          expect(find.byType(EditableText), findsNothing);
-          expect(
-            _node(t, 'Amount'),
-            isSemantics(label: 'Amount', value: '\$500.00', isTextField: false),
-          );
-          final box = t.getSize(_ringed(find.text('500.00')).first);
-          expect(box.height, (wide ? 116 : 95) + 8);
-        },
-      );
-    });
-  });
 
   // --- 10. a setting with no destination -------------------------------------
 
@@ -325,7 +179,7 @@ void main() {
         const LedgerRows(
           children: [
             LedgerSettingRow(
-              icon: LucideIcons.circleDollarSign,
+              icon: Icon(LucideIcons.circleDollarSign),
               title: 'Currency',
               value: 'USD',
               subtitle: 'US dollar',
@@ -360,7 +214,7 @@ void main() {
       await _everywhere(
         t,
         LedgerSettingRow(
-          icon: LucideIcons.gauge,
+          icon: const Icon(LucideIcons.gauge),
           title: 'Monthly spending limit',
           value: r'$2,000',
           subtitle: 'Resets on the 1st',
@@ -397,7 +251,7 @@ void main() {
           children: [
             LedgerToggleRow(
               key: const ValueKey('bills'),
-              icon: LucideIcons.receipt,
+              icon: const Icon(LucideIcons.receipt),
               title: 'Bills',
               subtitle: 'A reminder before each bill is due',
               value: true,
@@ -405,7 +259,7 @@ void main() {
             ),
             LedgerToggleRow(
               key: const ValueKey('weekly'),
-              icon: LucideIcons.calendarDays,
+              icon: const Icon(LucideIcons.calendarDays),
               title: 'Weekly summary',
               subtitle: 'Mondays, the week in one note',
               value: false,
@@ -433,7 +287,7 @@ void main() {
           children: [
             LedgerSettingRow(
               key: const ValueKey('month'),
-              icon: LucideIcons.calendar1,
+              icon: const Icon(LucideIcons.calendar1),
               title: 'Month starts on',
               value: 'the 1st',
               subtitle: 'Budgets and Spending follow it',
@@ -441,7 +295,7 @@ void main() {
             ),
             const LedgerSettingRow(
               key: ValueKey('currency'),
-              icon: LucideIcons.circleDollarSign,
+              icon: Icon(LucideIcons.circleDollarSign),
               title: 'Currency',
               value: 'USD',
               subtitle: 'US dollar',
@@ -465,7 +319,7 @@ void main() {
         t,
         const LedgerSettingRow(
           key: ValueKey('bare'),
-          icon: LucideIcons.keyRound,
+          icon: Icon(LucideIcons.keyRound),
           title: 'Change passcode',
         ),
       );
@@ -552,7 +406,7 @@ void main() {
             'Add money',
             key: const ValueKey('compact'),
             size: LedgerButtonSize.medium,
-            icon: LucideIcons.plus,
+            icon: const Icon(LucideIcons.plus),
             onPressed: () {},
           ),
         ),
@@ -625,28 +479,6 @@ void main() {
   // --- 19. read-only parts of the transfer's form ----------------------------
 
   group('read only', () {
-    testWidgets('a pick shown keeps its chevron and is no control', (t) async {
-      await _everywhere(
-        t,
-        const LedgerPickLine(
-          label: 'From',
-          icon: LucideIcons.wallet,
-          name: 'Everyday',
-          mask: '··4821',
-          balance: 6248.3,
-          note: 'Available',
-          showChevron: true,
-        ),
-        (wide, theme) {
-          expect(find.byIcon(LucideIcons.chevronDown), findsOneWidget);
-          expect(
-            t.getSemantics(find.text('Everyday')),
-            isSemantics(isButton: false, hasTapAction: false),
-          );
-        },
-      );
-    });
-
     testWidgets("a field's value is read only, on a cheque's faint rule", (
       t,
     ) async {
@@ -760,7 +592,7 @@ void main() {
             child: LedgerButton(
               'Back to Home',
               key: const ValueKey('row'),
-              icon: LucideIcons.house,
+              icon: const Icon(LucideIcons.house),
               onPressed: () {},
             ),
           ),

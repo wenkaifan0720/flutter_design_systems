@@ -22,6 +22,7 @@ Future<void> _pump(
         data: MediaQuery.of(context)
             .copyWith(textScaler: TextScaler.linear(text)),
         child: LedgerHost(
+          currency: 'USD',
           brightness: Brightness.light,
           child: Align(alignment: Alignment.topLeft, child: child),
         ),

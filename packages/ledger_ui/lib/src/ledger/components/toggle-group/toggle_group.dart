@@ -9,11 +9,11 @@ import 'package:ui_core/ui_core.dart';
 
 import 'dart:math' as math;
 
-import '../../internal/cap_center.dart';
-import '../../internal/corners.dart';
-import '../../internal/face.dart';
-import '../../internal/state_face.dart';
-import '../../internal/styled.dart';
+import '../../parts/cap_center.dart';
+import '../../parts/corners.dart';
+import '../../parts/face.dart';
+import '../../parts/state_face.dart';
+import '../../parts/styled.dart';
 import '../../style.dart';
 import '../../theme.dart';
 

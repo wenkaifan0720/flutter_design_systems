@@ -6,8 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ledger_ui/ledger_ui.dart';
-import 'package:ledger_ui/ledger_host.dart';
+import 'package:ledger_ui/ledger_parts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 // --- The frame (as display_test.dart's) ---------------------------------------
@@ -18,7 +17,8 @@ const Key _frame = ValueKey<String>('frame');
 
 Widget _host(Widget child, Brightness brightness) => MaterialApp(
   debugShowCheckedModeBanner: false,
-  builder: (context, page) => LedgerHost(brightness: brightness, child: page!),
+  builder: (context, page) =>
+      LedgerHost(currency: 'USD', brightness: brightness, child: page!),
   home: Builder(
     builder: (context) => SingleChildScrollView(
       padding: EdgeInsets.symmetric(
@@ -35,7 +35,7 @@ Widget _page(Widget child, {String title = 'Wren'}) => MaterialApp(
   title: title,
   debugShowCheckedModeBanner: false,
   builder: (context, page) =>
-      LedgerHost(brightness: Brightness.light, child: page!),
+      LedgerHost(currency: 'USD', brightness: Brightness.light, child: page!),
   home: KeyedSubtree(key: _frame, child: child),
 );
 
@@ -126,11 +126,15 @@ Future<void> _loadFonts() async {
 }
 
 const _five = [
-  LedgerNavItem(LucideIcons.house, 'Home'),
-  LedgerNavItem(LucideIcons.chartPie, 'Spending'),
-  LedgerNavItem.act(LucideIcons.arrowRightLeft, 'Move', actLabel: 'Move money'),
-  LedgerNavItem(LucideIcons.target, 'Goals'),
-  LedgerNavItem(LucideIcons.creditCard, 'Cards'),
+  LedgerNavItem(Icon(LucideIcons.house), 'Home'),
+  LedgerNavItem(Icon(LucideIcons.chartPie), 'Spending'),
+  LedgerNavItem.act(
+    Icon(LucideIcons.arrowRightLeft),
+    'Move',
+    actLabel: 'Move money',
+  ),
+  LedgerNavItem(Icon(LucideIcons.target), 'Goals'),
+  LedgerNavItem(Icon(LucideIcons.creditCard), 'Cards'),
 ];
 
 void main() {
@@ -235,6 +239,7 @@ void main() {
         _size(t, _phone);
         await t.pumpWidget(
           LedgerPreview(
+            currency: 'USD',
             presentation: LedgerPresentation.pushed,
             child: form
                 ? const LedgerScreen.form(
@@ -271,7 +276,7 @@ void main() {
             child: LedgerRows(
               children: [
                 LedgerRow(
-                  leading: LedgerGlyph(LucideIcons.wallet),
+                  leading: LedgerGlyph(Icon(LucideIcons.wallet)),
                   title: 'Everyday',
                   value: LedgerAmount(6248.3),
                 ),
@@ -422,7 +427,7 @@ void main() {
                 (LucideIcons.receipt, 'Pay a bill'),
               ])
                 LedgerQuickAction(
-                  icon,
+                  Icon(icon),
                   label,
                   key: ValueKey<String>(label),
                   onTap: () => opened.add(label),

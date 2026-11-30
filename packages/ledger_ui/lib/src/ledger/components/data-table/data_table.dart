@@ -9,8 +9,9 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../theme.dart';
-import '../../internal/cap_center.dart';
+import '../../parts/cap_center.dart';
 import '../checkbox/checkbox.dart';
+import '../../localizations.dart';
 
 export 'package:ui_core/ui_core.dart'
     show RawSortDirection, RawDataColumn, RawDataTableController;
@@ -168,8 +169,6 @@ class LedgerDataTable<R> extends StatelessWidget {
             controller: controller,
             selectable: selectable,
             onActivate: onActivate,
-            sortedHint: (d) =>
-                d == RawSortDirection.ascending ? 'ascending' : 'descending',
             headerBuilder: (context, column, sort, states) {
               final hot =
                   states.contains(WidgetState.hovered) ||
@@ -228,7 +227,8 @@ class LedgerDataTable<R> extends StatelessWidget {
                           _ => null,
                         },
                         tristate: true,
-                        semanticLabel: 'Choose the page',
+                        semanticLabel: LedgerLocalizations.of(context)
+                            .choosePage,
                         onChanged: (_) => controller.togglePage(),
                       ),
                     ),

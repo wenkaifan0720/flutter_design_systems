@@ -7,15 +7,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 const Size _phone = Size(390, 844);
 const Size _desktop = Size(1440, 900);
 
 const List<LedgerNavItem> _tabs = [
-  LedgerNavItem(LucideIcons.house, 'Home'),
-  LedgerNavItem(LucideIcons.scrollText, 'Register'),
-  LedgerNavItem(LucideIcons.settings, 'Settings'),
+  LedgerNavItem(Icon(LucideIcons.house), 'Home'),
+  LedgerNavItem(Icon(LucideIcons.scrollText), 'Register'),
+  LedgerNavItem(Icon(LucideIcons.settings), 'Settings'),
 ];
 
 /// Pumps [child] reading [direction]: in a page's padded column, or whole
@@ -35,7 +36,7 @@ Future<void> _pump(
       debugShowCheckedModeBanner: false,
       builder: (context, home) => Directionality(
         textDirection: direction,
-        child: LedgerHost(child: home!),
+        child: LedgerHost(currency: 'USD', child: home!),
       ),
       home: page
           ? child
@@ -71,7 +72,13 @@ Future<void> _flips(
 }
 
 /// A budget's whole dollars, as an app passes them.
-String _dollars(num v) => LedgerFormat.money(v, showCents: false);
+/// A sum in the test's whole US dollars, as the app's own format callback
+/// writes it: "$2,700".
+String _dollars(num v) => NumberFormat.simpleCurrency(
+  locale: 'en_US',
+  name: 'USD',
+  decimalDigits: 0,
+).format(LedgerFormat.wholeDollars(v));
 
 void main() {
   setUpAll(_stillMotion);
@@ -80,7 +87,11 @@ void main() {
   testWidgets('a button: its glyph and its words', (t) async {
     await _flips(
       t,
-      LedgerButton('Add money', icon: LucideIcons.plus, onPressed: () {}),
+      LedgerButton(
+        'Add money',
+        icon: const Icon(LucideIcons.plus),
+        onPressed: () {},
+      ),
       find.byIcon(LucideIcons.plus),
       find.text('Add money'),
     );
@@ -165,7 +176,7 @@ void main() {
     t,
   ) async {
     final row = LedgerSettingRow(
-      icon: LucideIcons.gauge,
+      icon: const Icon(LucideIcons.gauge),
       title: 'Monthly limit',
       value: r'$2,000',
       onTap: () {},

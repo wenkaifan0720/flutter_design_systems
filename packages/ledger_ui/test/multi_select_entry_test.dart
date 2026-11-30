@@ -16,7 +16,7 @@ final _floor = RawTapTargets.fallback.touch.height;
 Widget _app(Widget field) => MaterialApp(
   debugShowCheckedModeBanner: false,
   builder: (context, child) =>
-      LedgerHost(brightness: Brightness.light, child: child!),
+      LedgerHost(currency: 'USD', brightness: Brightness.light, child: child!),
   home: Material(
     type: MaterialType.transparency,
     child: Align(

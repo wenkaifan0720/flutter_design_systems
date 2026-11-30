@@ -6,6 +6,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
+import 'palette_fixtures.dart';
+
 Future<void> _pump(WidgetTester t, LedgerThemeData theme, Widget child) async {
   t.view.physicalSize = const Size(390, 400);
   t.view.devicePixelRatio = 1;
@@ -15,6 +17,7 @@ Future<void> _pump(WidgetTester t, LedgerThemeData theme, Widget child) async {
       color: const Color(0xFF000000),
       localizationsDelegates: const [RawWidgetsLocalizations.delegate],
       builder: (context, _) => LedgerHost(
+        currency: 'USD',
         brightness: theme.brightness,
         theme: theme,
         darkTheme: theme,
@@ -48,8 +51,8 @@ Color _ink(WidgetTester t, Finder words) =>
 
 void main() {
   for (final b in Brightness.values) {
-    for (final p in LedgerThemeData.palettes) {
-      final t0 = LedgerThemeData.preset(p.id, b);
+    for (final p in testPalettes) {
+      final t0 = testTheme(p.id, b);
       testWidgets('${p.id} by ${b.name}: an empty ring reads 3:1', (t) async {
         await _pump(
           t,

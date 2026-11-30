@@ -26,7 +26,7 @@ class _RaisedState extends State<_Raised> {
   String _said = 'Nothing chosen yet.';
 
   Future<void> _filters() async {
-    final applied = await showLedgerSideSheet<bool>(
+    final applied = await LedgerSideSheet.show<bool>(
       context,
       title: 'Filters',
       builder: (context) => const Column(
@@ -52,7 +52,7 @@ class _RaisedState extends State<_Raised> {
   }
 
   Future<void> _receipt() async {
-    final act = await showLedgerActionSheet<String>(
+    final act = await LedgerActionSheet.show<String>(
       context,
       title: 'Receipt',
       message: 'Corner Market, Oct 27, \$64.18',
@@ -60,17 +60,17 @@ class _RaisedState extends State<_Raised> {
         LedgerSheetAct(
           'Replace the photo',
           value: 'Replaced',
-          icon: LucideIcons.camera,
+          icon: Icon(LucideIcons.camera),
         ),
         LedgerSheetAct(
           'Download',
           value: 'Downloaded',
-          icon: LucideIcons.download,
+          icon: Icon(LucideIcons.download),
         ),
         LedgerSheetAct(
           'Delete',
           value: 'Deleted',
-          icon: LucideIcons.trash2,
+          icon: Icon(LucideIcons.trash2),
           isDestructiveAction: true,
         ),
       ],
@@ -87,13 +87,13 @@ class _RaisedState extends State<_Raised> {
         kitRow([
           LedgerButton(
             'Filters',
-            icon: LucideIcons.slidersHorizontal,
+            icon: const Icon(LucideIcons.slidersHorizontal),
             size: LedgerButtonSize.medium,
             onPressed: _filters,
           ),
           LedgerButton(
             'Receipt',
-            icon: LucideIcons.receipt,
+            icon: const Icon(LucideIcons.receipt),
             size: LedgerButtonSize.medium,
             onPressed: _receipt,
           ),
@@ -113,7 +113,7 @@ class _RaisedState extends State<_Raised> {
           LedgerTooltip(
             message: 'Export as CSV',
             child: LedgerIconButton.outlined(
-              LucideIcons.download,
+              const Icon(LucideIcons.download),
               semanticLabel: 'Export',
               onPressed: () => setState(() => _said = 'Exported.'),
             ),

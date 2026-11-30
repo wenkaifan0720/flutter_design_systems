@@ -10,7 +10,7 @@ import 'dart:convert';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ledger_ui/ledger_ui.dart';
+import 'package:ledger_ui/ledger_parts.dart';
 
 import '../example/lib/kit_gallery/quill/entry.dart';
 import '../example/lib/kit_gallery/quill/quill.dart';

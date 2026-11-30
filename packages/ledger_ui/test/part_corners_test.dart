@@ -5,8 +5,7 @@
 // keeps to the slip's top corners.
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ledger_ui/ledger_parts.dart' show LedgerImpression;
-import 'package:ledger_ui/ledger_ui.dart';
+import 'package:ledger_ui/ledger_parts.dart';
 
 const _part = Key('part');
 
@@ -119,6 +118,7 @@ Future<void> _pump(
       builder: (context, _) => Directionality(
         textDirection: direction,
         child: LedgerHost(
+          currency: 'USD',
           brightness: Brightness.light,
           theme: theme,
           child: Navigator(

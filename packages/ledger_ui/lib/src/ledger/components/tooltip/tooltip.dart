@@ -6,9 +6,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/corners.dart';
-import '../../internal/presence.dart';
-import '../../internal/styled.dart';
+import '../../parts/corners.dart';
+import '../../parts/presence.dart';
+import '../../parts/styled.dart';
 import '../../style.dart';
 import '../../theme.dart';
 
@@ -24,7 +24,7 @@ import '../../theme.dart';
 /// shows on the keyboard's focus) and RawTooltipPlacement (its place).
 ///
 /// ```dart
-/// LedgerTooltip(message: 'Export as CSV', child: LedgerIconButton(LucideIcons.download, semanticLabel: 'Export', onPressed: () {}))
+/// LedgerTooltip(message: 'Export as CSV', child: LedgerIconButton(Icon(LucideIcons.download), semanticLabel: 'Export', onPressed: () {}))
 /// ```
 class LedgerTooltip extends StatelessWidget {
   /// [child] explained by [message].

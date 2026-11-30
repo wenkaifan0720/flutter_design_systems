@@ -11,7 +11,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../chrome_metrics.dart';
 import '../../format.dart';
-import '../../internal/face.dart';
+import '../../parts/face.dart';
 import '../../theme.dart';
 import '../icon-button/icon_button.dart';
 
@@ -179,14 +179,14 @@ class _LedgerDateRangePickerState extends State<LedgerDateRangePicker> {
                   ),
                 ),
                 LedgerIconButton.outlined(
-                  LucideIcons.chevronLeft,
+                  const Icon(LucideIcons.chevronLeft),
                   semanticLabel: words.previousMonthTooltip,
                   size: LedgerIconButtonSize.small,
                   tapAlignment: AlignmentDirectional.centerEnd,
                   onPressed: header.previous,
                 ),
                 LedgerIconButton.outlined(
-                  LucideIcons.chevronRight,
+                  const Icon(LucideIcons.chevronRight),
                   semanticLabel: words.nextMonthTooltip,
                   size: LedgerIconButtonSize.small,
                   tapAlignment: AlignmentDirectional.centerEnd,
@@ -237,7 +237,9 @@ class _Span extends StatelessWidget {
               ink: d == null ? t.textTertiary : t.textPrimary,
             ),
             builder: (context, s, _) => Text(
-              d == null ? '—' : LedgerFormat.date(d, showWeekday: true),
+              d == null
+                  ? '—'
+                  : LedgerFormat.date(context, d, showWeekday: true),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: t.figureSmall.colored(s.ink),

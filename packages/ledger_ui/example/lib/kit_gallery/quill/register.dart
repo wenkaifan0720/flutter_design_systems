@@ -4,7 +4,6 @@
 /// error state and its Try again.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 import '../kit.dart';
@@ -19,7 +18,7 @@ Widget quillReceipt(BuildContext context, KitTx english) {
     kind: context.say(tx.income ? 'Quill · Money in' : 'Quill · Entry'),
     number: '${context.say('No.')} ${tx.id.toUpperCase()}',
     leading: tx.icon != null
-        ? LedgerGlyph(tx.icon!, size: LedgerGlyphSize.record)
+        ? LedgerGlyph(Icon(tx.icon!), size: LedgerGlyphSize.record)
         : LedgerMonogram(tx.title, size: LedgerMonogramSize.record),
     name: tx.title,
     subtitle: '${tx.subtitle} · ${tx.account}',
@@ -95,7 +94,7 @@ class _QuillRegisterState extends State<QuillRegister> {
   }
 
   void _open(KitTx tx) => Navigator.of(context)
-      .push(MaterialPageRoute<void>(builder: (_) => QuillReceiptPage(tx: tx)));
+      .push(LedgerPageRoute<void>(builder: (_) => QuillReceiptPage(tx: tx)));
 
   @override
   Widget build(BuildContext context) {
@@ -135,7 +134,10 @@ class _QuillRegisterState extends State<QuillRegister> {
                 account: tx.account,
                 amount: tx.amount,
                 initials: tx.lead,
-                glyph: tx.icon,
+                glyph: switch (tx.icon) {
+                  final glyph? => Icon(glyph),
+                  null => null,
+                },
                 pending: tx.pending,
                 pendingLabel: context.say('Pending'),
                 onTap: () =>
@@ -206,7 +208,7 @@ class _QuillRegisterState extends State<QuillRegister> {
               onChanged: (_) => setState(() {}),
               onCleared: () => setState(_search.clear),
             ),
-            const LedgerGap(LedgerSpacing.s16),
+            const SizedBox.square(dimension: LedgerSpacing.s16),
             LedgerFilters(
               semanticLabel: context.say('Show'),
               options: [for (final f in _filters) context.say(f)],
@@ -218,7 +220,7 @@ class _QuillRegisterState extends State<QuillRegister> {
                 ),
               ),
             ),
-            const LedgerGap(LedgerSpacing.s24),
+            const SizedBox.square(dimension: LedgerSpacing.s24),
           ],
           list,
         ],

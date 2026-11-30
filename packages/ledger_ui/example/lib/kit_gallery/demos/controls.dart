@@ -11,6 +11,7 @@ import 'package:ledger_ui/ledger_ui.dart';
 import 'package:ledger_ui/ledger_host.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../kit_format.dart';
 import '../kit.dart';
 
 Widget kitControlsDemo(Brightness brightness) => kitScreen(
@@ -61,7 +62,7 @@ Widget kitControlsDemo(Brightness brightness) => kitScreen(
               LedgerButton('Cancel', onPressed: () {}),
               LedgerButton.ink(
                 'Freeze card',
-                icon: LucideIcons.snowflake,
+                icon: const Icon(LucideIcons.snowflake),
                 onPressed: () {},
               ),
             ]),
@@ -76,14 +77,14 @@ Widget kitControlsDemo(Brightness brightness) => kitScreen(
         kitRow(const [
           // Each row's first face on the column's start keyline.
           LedgerIconButton.outlined(
-            LucideIcons.chevronLeft,
+            Icon(LucideIcons.chevronLeft),
             semanticLabel: 'Back to Home',
             size: LedgerIconButtonSize.small,
             tapAlignment: AlignmentDirectional.centerStart,
             onPressed: null,
           ),
           LedgerIconButton(
-            LucideIcons.bell,
+            Icon(LucideIcons.bell),
             semanticLabel: 'Notifications',
             onPressed: null,
           ),
@@ -104,7 +105,7 @@ Widget kitControlsDemo(Brightness brightness) => kitScreen(
 /// The transfer's Continue, across its column, its arrow after the words.
 Widget kitSpecimenButtonPrimary() => LedgerButton.filled(
   'Continue',
-  icon: LucideIcons.arrowRight,
+  icon: const Icon(LucideIcons.arrowRight),
   iconAfter: true,
   expand: true,
   onPressed: () {},
@@ -115,7 +116,7 @@ Widget kitSpecimenButtonInk() => Align(
   alignment: AlignmentDirectional.centerStart,
   child: LedgerButton.ink(
     'Freeze card',
-    icon: LucideIcons.snowflake,
+    icon: const Icon(LucideIcons.snowflake),
     onPressed: () {},
   ),
 );
@@ -123,7 +124,11 @@ Widget kitSpecimenButtonInk() => Align(
 /// Clear filters, as the empty search holds it.
 Widget kitSpecimenButtonSecondary() => Align(
   alignment: AlignmentDirectional.centerStart,
-  child: LedgerButton('Clear filters', icon: LucideIcons.x, onPressed: () {}),
+  child: LedgerButton(
+    'Clear filters',
+    icon: const Icon(LucideIcons.x),
+    onPressed: () {},
+  ),
 );
 
 /// A category's Edit budget, as it stands at the end of its section's head.
@@ -132,7 +137,7 @@ Widget kitSpecimenButtonQuiet() => Align(
   child: LedgerButton(
     'Edit budget',
     size: LedgerButtonSize.small,
-    icon: LucideIcons.pencil,
+    icon: const Icon(LucideIcons.pencil),
     onPressed: () {},
   ),
 );
@@ -144,14 +149,14 @@ Widget kitSpecimenButtonCompact() => Wrap(
   runSpacing: LedgerSpacing.s10,
   children: [
     LedgerButton.filled(
-      'Add ${LedgerFormat.money(kitAddAmount, showCents: false)}',
+      'Add ${KitFormat.money(kitAddAmount, showCents: false)}',
       size: LedgerButtonSize.medium,
       onPressed: () {},
     ),
     LedgerButton(
       'Add money',
       size: LedgerButtonSize.medium,
-      icon: LucideIcons.plus,
+      icon: const Icon(LucideIcons.plus),
       onPressed: () {},
     ),
   ],
@@ -168,14 +173,14 @@ Widget kitSpecimenIconButtons() => Column(
       children: [
         // Each row's first face on the column's start keyline.
         LedgerIconButton.outlined(
-          LucideIcons.chevronLeft,
+          const Icon(LucideIcons.chevronLeft),
           semanticLabel: 'Back to Home',
           size: LedgerIconButtonSize.small,
           tapAlignment: AlignmentDirectional.centerStart,
           onPressed: () {},
         ),
         LedgerIconButton.outlined(
-          LucideIcons.x,
+          const Icon(LucideIcons.x),
           semanticLabel: 'Close',
           size: LedgerIconButtonSize.small,
           onPressed: () {},
@@ -225,7 +230,7 @@ Widget kitSpecimenSeals() => Wrap(
   runSpacing: LedgerSpacing.s16,
   children: [
     LedgerSeal(
-      kicker: LedgerFormat.month(kitNow),
+      kicker: KitFormat.month(kitNow),
       value: 'Within\nbudget',
       foot: '${LedgerFormat.percent(kitSpent, kitBudget)}% spent',
     ),
@@ -234,7 +239,7 @@ Widget kitSpecimenSeals() => Wrap(
     LedgerSeal(
       kicker: kitInsightCategory.split(' ').first,
       value: 'Over',
-      foot: '+${LedgerFormat.money(kitOverBy)}',
+      foot: '+${KitFormat.money(kitOverBy)}',
       tone: LedgerSealTone.over,
     ),
     const LedgerSeal(
@@ -257,7 +262,7 @@ Widget kitSpecimenSealSizes() => Wrap(
     LedgerSeal(
       kicker: kitInsightCategory.split(' ').first,
       value: 'Over',
-      foot: '+${LedgerFormat.money(kitInsightOver)}',
+      foot: '+${KitFormat.money(kitInsightOver)}',
       tone: LedgerSealTone.over,
       size: LedgerSealSize.memo,
     ),
@@ -270,14 +275,14 @@ Widget kitSpecimenSealSizes() => Wrap(
     LedgerSeal(
       kicker: kitBlueFern.account,
       value: 'Pending',
-      foot: LedgerFormat.date(kitBlueFern.at),
+      foot: KitFormat.date(kitBlueFern.at),
       tone: LedgerSealTone.plain,
       size: LedgerSealSize.receipt,
     ),
     LedgerSeal(
       kicker: 'Wren · Transfer',
       value: 'Sent',
-      foot: LedgerFormat.date(kitNow),
+      foot: KitFormat.date(kitNow),
       size: LedgerSealSize.stamp,
     ),
   ],

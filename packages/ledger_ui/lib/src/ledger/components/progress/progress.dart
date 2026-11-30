@@ -8,8 +8,8 @@ import 'package:ui_core/ui_core.dart';
 
 import 'dart:math' as math;
 
-import '../../internal/corners.dart';
-import '../../internal/face.dart';
+import '../../parts/corners.dart';
+import '../../parts/face.dart';
 import '../../theme.dart';
 
 /// How far a piece of work has gone along a rule: the light rule its whole
@@ -443,7 +443,7 @@ class _LedgerSkeletonState extends State<LedgerSkeleton>
       ],
     );
     return Semantics(
-      label: 'Loading',
+      label: RawWidgetsLocalizations.of(context).loadingLabel,
       excludeSemantics: true,
       child: AnimatedBuilder(
         animation: _sheen,

@@ -5,8 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/cap_center.dart';
-import '../../internal/face.dart';
+import '../../parts/cap_center.dart';
+import '../../parts/face.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
 

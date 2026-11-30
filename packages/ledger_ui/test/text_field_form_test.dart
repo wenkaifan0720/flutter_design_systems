@@ -1,10 +1,13 @@
 // What a form does to a LedgerTextField with a controller, as its doc and the
-// README's Forms section say. It is not a form field itself: a Material
-// Form's reset() and validate() pass it by. In a RawFormField under a
-// RawForm, reset() takes the error away and leaves the controller's text;
-// reset() and then clearing the controller empties the field, as the
-// README's QuickAdd does. The README's AddBookPage empties its title after a
-// save by clearing the controller.
+// README's Forms section say. With no validator and no onSaved it takes no
+// part in a form: a Material Form's reset() and validate() pass it by. With a
+// validator it is a form field as TextFormField is: validate() shows the
+// validator's words, save() hands onSaved the words, and a RawForm's failed
+// submit moves the focus to it. In a RawFormField under a RawForm, reset()
+// takes the error away and leaves the controller's text; reset() and then
+// clearing the controller empties the field, as the README's QuickAdd does.
+// The README's AddBookPage empties its title after a save by clearing the
+// controller.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -58,7 +61,7 @@ class _QuickAddState extends State<_QuickAdd> {
 
 Future<void> _pump(WidgetTester tester, Widget page) => tester.pumpWidget(
   MaterialApp(
-    builder: (context, child) => LedgerHost(child: child!),
+    builder: (context, child) => LedgerHost(currency: 'USD', child: child!),
     home: page,
   ),
 );
@@ -84,6 +87,114 @@ void main() {
     await tester.pump();
     expect(title.text, 'Emma');
     expect(form.currentState!.validate(), isTrue);
+  });
+
+  testWidgets(
+    "with a validator, a Material Form's validate() and save() reach it",
+    (tester) async {
+      final form = GlobalKey<FormState>();
+      final title = TextEditingController();
+      addTearDown(title.dispose);
+      final saved = <String>[];
+      await _pump(
+        tester,
+        LedgerScreen(
+          body: Form(
+            key: form,
+            child: LedgerTextField(
+              labelText: 'Title',
+              controller: title,
+              validator: (v) =>
+                  (v ?? '').trim().isEmpty ? 'Enter the title' : null,
+              onSaved: (v) => saved.add(v!),
+            ),
+          ),
+        ),
+      );
+      expect(form.currentState!.validate(), isFalse);
+      await tester.pump();
+      expect(find.text('Enter the title'), findsOneWidget);
+      await tester.enterText(find.byType(EditableText), 'Middlemarch');
+      expect(form.currentState!.validate(), isTrue);
+      await tester.pump();
+      expect(find.text('Enter the title'), findsNothing);
+      form.currentState!.save();
+      expect(saved, ['Middlemarch']);
+    },
+  );
+
+  testWidgets(
+    'a password field and a text area take a validator and onSaved too',
+    (tester) async {
+      final form = GlobalKey<FormState>();
+      final saved = <String>[];
+      await _pump(
+        tester,
+        LedgerScreen.form(
+          body: Form(
+            key: form,
+            child: Column(
+              children: [
+                LedgerPasswordField(
+                  labelText: 'Password',
+                  validator: (v) =>
+                      (v ?? '').length < 8 ? 'Use 8 or more' : null,
+                  onSaved: (v) => saved.add('password $v'),
+                ),
+                LedgerTextArea(
+                  labelText: 'Memo',
+                  validator: (v) => (v ?? '').isEmpty ? 'Write a memo' : null,
+                  onSaved: (v) => saved.add('memo $v'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(form.currentState!.validate(), isFalse);
+      await tester.pump();
+      expect(find.text('Use 8 or more'), findsOneWidget);
+      expect(find.text('Write a memo'), findsOneWidget);
+      await tester.enterText(find.byType(EditableText).first, 'correct horse');
+      await tester.enterText(find.byType(EditableText).last, 'Rent');
+      expect(form.currentState!.validate(), isTrue);
+      form.currentState!.save();
+      expect(saved, ['password correct horse', 'memo Rent']);
+    },
+  );
+
+  testWidgets('with a validator, a failed RawForm submit focuses the field', (
+    tester,
+  ) async {
+    final key = GlobalKey<RawFormState>();
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    var submitted = 0;
+    await _pump(
+      tester,
+      LedgerScreen(
+        body: RawForm(
+          key: key,
+          onSubmitted: () => submitted++,
+          child: LedgerTextField(
+            labelText: 'Title',
+            focusNode: focus,
+            validator: (v) => (v ?? '').isEmpty ? 'Enter the title' : null,
+          ),
+        ),
+      ),
+    );
+    key.currentState!.submit();
+    await tester.pumpAndSettle();
+    expect(submitted, 0);
+    expect(focus.hasFocus, isTrue);
+    expect(find.text('Enter the title'), findsOneWidget);
+    await tester.enterText(find.byType(EditableText), 'Emma');
+    await tester.pumpAndSettle();
+    expect(find.text('Enter the title'), findsNothing);
+    key.currentState!.submit();
+    await tester.pumpAndSettle();
+    expect(submitted, 1);
   });
 
   testWidgets(

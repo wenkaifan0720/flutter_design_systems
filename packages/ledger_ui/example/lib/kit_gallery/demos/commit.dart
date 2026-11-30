@@ -216,7 +216,7 @@ Widget kitSpecimenActionBarDocked() => LedgerActionBar(
 /// The act alone, across the width.
 Widget kitSpecimenActionBarAlone() => LedgerActionBar(
   label: 'Send the invoice',
-  icon: LucideIcons.send,
+  icon: const Icon(LucideIcons.send),
   onTap: () {},
 );
 
@@ -230,7 +230,7 @@ Widget kitSpecimenActionBarFloating() => LedgerActionBar(
     },
   ),
   label: 'File them',
-  icon: LucideIcons.archive,
+  icon: const Icon(LucideIcons.archive),
   onTap: () {},
 );
 
@@ -260,7 +260,11 @@ Widget kitSpecimenComposerAssistant() => LedgerComposer(
   onAttachPressed: () {},
   onSubmitted: () {},
   toolbar: [
-    LedgerChip('This month', icon: LucideIcons.calendar, onTap: () {}),
+    LedgerChip(
+      'This month',
+      icon: const Icon(LucideIcons.calendar),
+      onTap: () {},
+    ),
     LedgerChip('Invoices', onTap: () {}),
   ],
 );

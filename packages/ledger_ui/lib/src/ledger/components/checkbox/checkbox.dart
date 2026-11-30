@@ -3,9 +3,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/corners.dart';
-import '../../internal/face.dart';
-import '../../internal/styled.dart';
+import '../../parts/corners.dart';
+import '../../parts/face.dart';
+import '../../parts/styled.dart';
 import '../../style.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';

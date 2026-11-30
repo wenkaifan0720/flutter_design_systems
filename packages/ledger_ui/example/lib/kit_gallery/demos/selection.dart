@@ -166,7 +166,7 @@ Widget kitSpecimenChipRest() => Align(
     semanticLabel: 'Show',
     children: [
       LedgerChip('All', onTap: () {}),
-      LedgerChip('Open', icon: LucideIcons.clock, onTap: () {}),
+      LedgerChip('Open', icon: const Icon(LucideIcons.clock), onTap: () {}),
       LedgerChip('Paid', onTap: () {}),
       LedgerChip('Late', onTap: () {}),
     ],

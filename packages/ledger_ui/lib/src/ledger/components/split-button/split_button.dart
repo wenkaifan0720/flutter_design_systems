@@ -9,13 +9,13 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/cap_center.dart';
-import '../../internal/corners.dart';
-import '../../internal/face.dart';
-import '../../internal/option_paper.dart';
-import '../../internal/presence.dart';
-import '../../internal/side_inset.dart';
-import '../../internal/state_face.dart';
+import '../../parts/cap_center.dart';
+import '../../parts/corners.dart';
+import '../../parts/face.dart';
+import '../../parts/option_paper.dart';
+import '../../parts/presence.dart';
+import '../../parts/side_inset.dart';
+import '../../parts/state_face.dart';
 import '../../theme.dart';
 
 /// One of a [LedgerSplitButton]'s other acts: its [RawSplitAction.label]

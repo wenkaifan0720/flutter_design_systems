@@ -97,7 +97,7 @@ Widget kitSpecimenFigureNetWorth() =>
 Widget kitSpecimenFigureReceipt() => _atStart(
   const LedgerFigure(
     3412.50,
-    tone: LedgerFigureTone.moneyIn,
+    tone: LedgerTone.moneyIn,
     showSign: true,
     size: LedgerFigureSize.receipt,
   ),
@@ -107,7 +107,7 @@ Widget kitSpecimenFigureReceipt() => _atStart(
 Widget kitSpecimenFigureOver() => _atStart(
   const LedgerFigure(
     286.40,
-    tone: LedgerFigureTone.over,
+    tone: LedgerTone.over,
     size: LedgerFigureSize.hero,
   ),
 );

@@ -125,7 +125,7 @@ class _QuillSettingsState extends State<QuillSettings> {
         children: [
           for (final a in kitAlerts)
             LedgerToggleRow(
-              icon: a.icon,
+              icon: Icon(a.icon),
               title: context.say(a.label),
               subtitle: context.say(a.sub),
               value: prefs.alerts[a.label] ?? false,
@@ -176,7 +176,7 @@ class _QuillSettingsState extends State<QuillSettings> {
       ],
       onChanged: (v) => prefs.update((p) => p.density = v),
     );
-    const fieldGap = LedgerGap(LedgerSpacing.s24);
+    const fieldGap = SizedBox.square(dimension: LedgerSpacing.s24);
     final preferences = LedgerSection(
       head: LedgerHead(
         context.say('Preferences'),
@@ -244,7 +244,7 @@ class _QuillSettingsState extends State<QuillSettings> {
         note: context.say('Which way the pages run'),
       ),
       child: LedgerToggleRow(
-        icon: LucideIcons.arrowRightLeft,
+        icon: const Icon(LucideIcons.arrowRightLeft),
         title: context.say('Right to left'),
         subtitle: context.say('The pages mirrored, as Arabic and Hebrew read'),
         value: prefs.direction == TextDirection.rtl,
@@ -267,7 +267,7 @@ class _QuillSettingsState extends State<QuillSettings> {
       ),
     );
 
-    const gap = LedgerGap(LedgerSpacing.s40);
+    const gap = SizedBox.square(dimension: LedgerSpacing.s40);
     return LedgerScreen(
       topBar: LedgerTopBar(
         title: context.say('Settings'),

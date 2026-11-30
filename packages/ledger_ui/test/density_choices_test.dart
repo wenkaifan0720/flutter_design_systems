@@ -9,6 +9,7 @@ Future<double> _face(WidgetTester t, Widget part, LedgerDensity d) async {
       color: const Color(0xFF000000),
       localizationsDelegates: const [RawWidgetsLocalizations.delegate],
       builder: (context, _) => LedgerHost(
+        currency: 'USD',
         brightness: Brightness.light,
         theme: LedgerThemeData.light(density: d),
         child: Align(alignment: Alignment.topCenter, child: part),

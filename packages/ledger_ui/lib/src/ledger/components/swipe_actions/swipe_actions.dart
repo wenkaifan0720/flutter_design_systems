@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../theme.dart';
+import '../../parts/end_glyph.dart';
 
 /// What a [LedgerSwipeAction] stands for, and so what ground it is struck on.
 enum LedgerSwipeTone {
@@ -24,7 +25,7 @@ enum LedgerSwipeTone {
 /// reader offers as the row's custom action.
 ///
 /// ```dart
-/// LedgerSwipeAction('Delete', icon: LucideIcons.trash2, tone: LedgerSwipeTone.destructive, onPressed: delete)
+/// LedgerSwipeAction('Delete', icon: Icon(LucideIcons.trash2), tone: LedgerSwipeTone.destructive, onPressed: delete)
 /// ```
 class LedgerSwipeAction {
   /// An act worded [label] that calls [onPressed].
@@ -42,7 +43,7 @@ class LedgerSwipeAction {
   final VoidCallback onPressed;
 
   /// The act's glyph, over its label.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The act's colour.
   final LedgerSwipeTone tone;
@@ -61,7 +62,7 @@ class LedgerSwipeAction {
 /// [RawSwipeActions]; the squares are Ledger's.
 ///
 /// ```dart
-/// LedgerSwipeActions(trailing: [LedgerSwipeAction('Delete', icon: LucideIcons.trash2, tone: LedgerSwipeTone.destructive, onPressed: delete)], child: row)
+/// LedgerSwipeActions(trailing: [LedgerSwipeAction('Delete', icon: Icon(LucideIcons.trash2), tone: LedgerSwipeTone.destructive, onPressed: delete)], child: row)
 /// ```
 class LedgerSwipeActions extends StatelessWidget {
   /// A row of [child] that opens on its [leading] and [trailing] acts.
@@ -187,7 +188,12 @@ class _Cell extends StatelessWidget {
           spacing: _gap,
           children: [
             if (action.icon != null)
-              Icon(action.icon, size: LedgerIconSize.i18, color: ink),
+              ledgerIcon(
+                context,
+                action.icon!,
+                size: LedgerIconSize.i18,
+                color: ink,
+              ),
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(

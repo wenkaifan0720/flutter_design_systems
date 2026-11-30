@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
+import 'palette_fixtures.dart';
+
 class _Page extends StatefulWidget {
   const _Page();
 
@@ -52,7 +54,7 @@ class _PageState extends State<_Page> {
 }
 
 Widget _ledger(Brightness b, Widget child) =>
-    LedgerTheme(data: LedgerThemeData.preset('quire', b), child: child);
+    LedgerTheme(data: testTheme('quire', b), child: child);
 
 final _hosts = <String, Widget Function(Brightness)>{
   'MaterialApp': (b) => MaterialApp(

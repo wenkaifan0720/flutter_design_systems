@@ -15,6 +15,7 @@ void main() {
         color: const Color(0xFF000000),
         localizationsDelegates: const [RawWidgetsLocalizations.delegate],
         builder: (context, _) => const LedgerHost(
+          currency: 'USD',
           brightness: Brightness.light,
           child: Padding(
             padding: EdgeInsets.all(24),
@@ -51,6 +52,7 @@ void main() {
       color: const Color(0xFF000000),
       localizationsDelegates: const [RawWidgetsLocalizations.delegate],
       builder: (context, _) => LedgerHost(
+        currency: 'USD',
         brightness: Brightness.light,
         child: Padding(
           padding: const EdgeInsets.all(24),

@@ -10,6 +10,7 @@ import '../../theme.dart';
 import '../button/button.dart';
 import '../pressable/pressable.dart';
 import '../sheet.dart';
+import '../../parts/end_glyph.dart';
 
 /// One act of a [LedgerActionSheet]: its [label], the [value] it answers
 /// with, a glyph, and whether it cannot be taken back.
@@ -30,7 +31,7 @@ class LedgerSheetAct<T> {
   final T value;
 
   /// A glyph before its words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether it cannot be taken back: set in the vermilion.
   final bool isDestructiveAction;
@@ -41,7 +42,7 @@ class LedgerSheetAct<T> {
 /// over them, then each act a line 52 tall under a hairline, its glyph and
 /// its words in the medium, the vermilion for one that cannot be taken
 /// back, the darker paper under a pointer or a press. [onSelected] gets the
-/// act's value. [showLedgerActionSheet] raises them on a sheet with Cancel at
+/// act's value. [LedgerActionSheet.show] raises them on a sheet with Cancel at
 /// its foot.
 ///
 /// ```dart
@@ -109,7 +110,12 @@ class LedgerActionSheet<T> extends StatelessWidget {
                     spacing: LedgerSpacing.s12,
                     children: [
                       if (a.icon case final icon?)
-                        Icon(icon, size: LedgerIconSize.i18, color: ink),
+                        ledgerIcon(
+                          context,
+                          icon,
+                          size: LedgerIconSize.i18,
+                          color: ink,
+                        ),
                       Expanded(
                         child: Text(a.label, style: t.rowTitle.colored(ink)),
                       ),
@@ -124,36 +130,37 @@ class LedgerActionSheet<T> extends StatelessWidget {
   }
 
   static const double _line = 52;
-}
 
-/// Raises [acts] on a sheet titled [title] (on a phone off the bottom edge,
-/// at desktop width as a dialog) with Cancel at its foot. Completes with the
-/// value of the act chosen; null when it is cancelled or dismissed.
-///
-/// ```dart
-/// final act = await showLedgerActionSheet<String>(context, title: 'Receipt', acts: const [LedgerSheetAct('Delete', value: 'delete', isDestructiveAction: true)]);
-/// ```
-Future<T?> showLedgerActionSheet<T>(
-  BuildContext context, {
-  required String title,
-  required List<LedgerSheetAct<T>> acts,
-  String? message,
-  String? cancelLabel,
-}) => LedgerSheet.show<T>(
-  context,
-  title: title,
-  close: false,
-  builder: (sheetContext) => [
-    LedgerActionSheet<T>(
-      acts: acts,
-      message: message,
-      onSelected: (v) => Navigator.of(sheetContext).pop(v),
-    ),
-  ],
-  foot: (footContext) => [
-    LedgerButton(
-      cancelLabel ?? RawWidgetsLocalizations.of(footContext).cancelButtonLabel,
-      onPressed: () => Navigator.of(footContext).pop(),
-    ),
-  ],
-);
+  /// Raises [acts] on a sheet titled [title] (on a phone off the bottom edge,
+  /// at desktop width as a dialog) with Cancel at its foot. Completes with the
+  /// value of the act chosen; null when it is cancelled or dismissed.
+  ///
+  /// ```dart
+  /// final act = await LedgerActionSheet.show<String>(context, title: 'Receipt', acts: const [LedgerSheetAct('Delete', value: 'delete', isDestructiveAction: true)]);
+  /// ```
+  static Future<T?> show<T>(
+    BuildContext context, {
+    required String title,
+    required List<LedgerSheetAct<T>> acts,
+    String? message,
+    String? cancelLabel,
+  }) => LedgerSheet.show<T>(
+    context,
+    title: title,
+    close: false,
+    builder: (sheetContext) => [
+      LedgerActionSheet<T>(
+        acts: acts,
+        message: message,
+        onSelected: (v) => Navigator.of(sheetContext).pop(v),
+      ),
+    ],
+    foot: (footContext) => [
+      LedgerButton(
+        cancelLabel ??
+            RawWidgetsLocalizations.of(footContext).cancelButtonLabel,
+        onPressed: () => Navigator.of(footContext).pop(),
+      ),
+    ],
+  );
+}

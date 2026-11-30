@@ -7,13 +7,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:ledger_ui/ledger_host.dart';
-import 'package:ledger_ui/src/ledger/internal/shell_faces.dart';
+import 'package:ledger_ui/src/ledger/parts/shell_faces.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 Widget _app(Widget home) => MaterialApp(
   debugShowCheckedModeBanner: false,
   builder: (context, page) =>
-      LedgerHost(brightness: Brightness.light, child: page!),
+      LedgerHost(currency: 'USD', brightness: Brightness.light, child: page!),
   home: home,
 );
 
@@ -113,9 +113,9 @@ void main() {
 
   group('the navigation frame', () {
     const items = [
-      LedgerNavItem(LucideIcons.house, 'Home'),
-      LedgerNavItem(LucideIcons.chartPie, 'Spending'),
-      LedgerNavItem(LucideIcons.settings, 'Settings'),
+      LedgerNavItem(Icon(LucideIcons.house), 'Home'),
+      LedgerNavItem(Icon(LucideIcons.chartPie), 'Spending'),
+      LedgerNavItem(Icon(LucideIcons.settings), 'Settings'),
     ];
     for (final (name, size) in const [
       ('tab bar', Size(390, 844)),
@@ -139,7 +139,7 @@ void main() {
                   onDestinationSelected: (i) => set(() => chosen = i),
                   brand: 'Quill',
                   action: LedgerShellAction(
-                    icon: LucideIcons.plus,
+                    icon: const Icon(LucideIcons.plus),
                     label: 'New entry',
                     onPressed: (_) => acted++,
                   ),
@@ -291,6 +291,7 @@ void main() {
                 width: 390,
                 height: 560,
                 child: LedgerPreview(
+                  currency: 'USD',
                   presentation: LedgerPresentation.sheet,
                   child: SizedBox.expand(key: body),
                 ),
@@ -353,7 +354,7 @@ void main() {
           child: LedgerTooltip(
             message: 'Export as CSV',
             child: LedgerIconButton(
-              LucideIcons.download,
+              const Icon(LucideIcons.download),
               semanticLabel: 'Export',
               onPressed: () {},
             ),

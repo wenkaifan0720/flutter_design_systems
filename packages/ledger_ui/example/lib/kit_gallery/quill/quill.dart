@@ -8,13 +8,11 @@
 /// they are set.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../gallery_words.dart';
 import '../kit.dart';
-import '../theme.dart';
 import 'entry.dart';
 import 'home.dart';
 import 'overview.dart';
@@ -26,7 +24,7 @@ import 'words.dart';
 enum QuillPage { overview, home, register, settings }
 
 /// A state of a destination Quill can open straight onto, as a link or a
-/// sweep of its everyday screens does: the Register searching or finding
+/// screenshot test of its everyday screens does: the Register searching or finding
 /// nothing, an entry's receipt, a new entry, the Sign out question over
 /// Settings, or an account's sheet over Home.
 enum QuillScene { searching, nothingFound, receipt, newEntry, signOut, account }
@@ -230,11 +228,19 @@ class _QuillAppState extends State<QuillApp> {
       // keeps what it painted before it (a route's barrier hides that).
       return Semantics(
         container: true,
-        child: MaterialApp(
+        child: LedgerApp(
+          currency: 'USD',
           debugShowCheckedModeBanner: false,
-          // A pushed page laid down in Ledger's motion (Flutter's routes read
-          // the app's theme, not the host's).
-          theme: kitAppTheme,
+          // The gallery's book (kit.dart's kitTheme), at the density and in
+          // the appearance Settings sets.
+          theme: kitTheme(Brightness.light),
+          darkTheme: kitTheme(Brightness.dark),
+          density: density,
+          brightness: switch (_prefs.appearance) {
+            QuillAppearance.light => Brightness.light,
+            QuillAppearance.dark => Brightness.dark,
+            QuillAppearance.system => null,
+          },
           // Hebrew while it reads right to left, else English: ui_core's words
           // (Cancel, Close, Search, Today...) in either, from its 30.
           locale: _prefs.direction == TextDirection.rtl
@@ -250,10 +256,9 @@ class _QuillAppState extends State<QuillApp> {
           // the app opens on its frame, never on a route named by the link.
           // (onGenerateRoute is what gives the app its Navigator at all.)
           onGenerateInitialRoutes: (_) => [
-            MaterialPageRoute<void>(builder: (_) => frame),
+            LedgerPageRoute<void>(builder: (_) => frame),
           ],
-          onGenerateRoute: (_) =>
-              MaterialPageRoute<void>(builder: (_) => frame),
+          onGenerateRoute: (_) => LedgerPageRoute<void>(builder: (_) => frame),
           builder: (context, child) => _QuillScope(
             prefs: _prefs,
             // The whole app reads as Settings sets it, its routes included.
@@ -261,34 +266,17 @@ class _QuillAppState extends State<QuillApp> {
               textDirection: _prefs.direction,
               child: _scaled(
                 context,
-                // The gallery's preset (theme.dart's kitPreset), at the
-                // density Settings sets.
-                LedgerHost(
-                  theme: _atDensity(
-                    LedgerThemeData.preset(kitPreset, Brightness.light),
-                    density,
-                  ),
-                  darkTheme: _atDensity(
-                    LedgerThemeData.preset(kitPreset, Brightness.dark),
-                    density,
-                  ),
-                  brightness: switch (_prefs.appearance) {
-                    QuillAppearance.light => Brightness.light,
-                    QuillAppearance.dark => Brightness.dark,
-                    QuillAppearance.system => null,
+                // The owner in the app's language (Hebrew right to left),
+                // under the name set in Settings; none while signed out.
+                Builder(
+                  builder: (context) {
+                    final page = child ?? const SizedBox.shrink();
+                    if (!_prefs.signedIn) return page;
+                    return LedgerAccountScope(
+                      account: _owner(context),
+                      child: page,
+                    );
                   },
-                  // The owner in the app's language (Hebrew right to left),
-                  // under the name set in Settings; none while signed out.
-                  child: Builder(
-                    builder: (context) {
-                      final page = child ?? const SizedBox.shrink();
-                      if (!_prefs.signedIn) return page;
-                      return LedgerAccountScope(
-                        account: _owner(context),
-                        child: page,
-                      );
-                    },
-                  ),
                 ),
               ),
             ),
@@ -405,7 +393,7 @@ class QuillFrameState extends State<QuillFrame> {
   /// Opens [page] over the current destination: in the frame from 600,
   /// over the whole app on a phone.
   void push(Widget page) {
-    final route = MaterialPageRoute<void>(builder: (_) => page);
+    final route = LedgerPageRoute<void>(builder: (_) => page);
     final desk = _desk.currentState;
     if (desk != null) {
       desk.push(route);
@@ -416,24 +404,24 @@ class QuillFrameState extends State<QuillFrame> {
 
   static List<LedgerNavItem> _destinations(BuildContext context) => [
     LedgerNavItem(
-      LucideIcons.bookOpen,
+      const Icon(LucideIcons.bookOpen),
       context.say('Ledger'),
-      const ValueKey('tab-overview'),
+      key: const ValueKey('tab-overview'),
     ),
     LedgerNavItem(
-      LucideIcons.house,
+      const Icon(LucideIcons.house),
       context.say('Home'),
-      const ValueKey('tab-home'),
+      key: const ValueKey('tab-home'),
     ),
     LedgerNavItem(
-      LucideIcons.scrollText,
+      const Icon(LucideIcons.scrollText),
       context.say('Register'),
-      const ValueKey('tab-register'),
+      key: const ValueKey('tab-register'),
     ),
     LedgerNavItem(
-      LucideIcons.settings,
+      const Icon(LucideIcons.settings),
       context.say('Settings'),
-      const ValueKey('tab-settings'),
+      key: const ValueKey('tab-settings'),
     ),
   ];
 
@@ -485,7 +473,7 @@ class QuillFrameState extends State<QuillFrame> {
       onDestinationSelected: (i) => _go(QuillPage.values[i]),
       brand: context.say('Quill'),
       action: LedgerShellAction(
-        icon: LucideIcons.plus,
+        icon: const Icon(LucideIcons.plus),
         label: context.say('New entry'),
         onPressed: (_) => _newEntry(),
       ),
@@ -540,7 +528,3 @@ class _InPlaceRoute extends PageRoute<void> {
     Animation<double> secondaryAnimation,
   ) => (settings as _InPlace).child;
 }
-
-/// [t] at [density].
-LedgerThemeData _atDensity(LedgerThemeData t, LedgerDensity density) =>
-    t.density == density ? t : t.copyWith(density: density);

@@ -4,6 +4,7 @@ library;
 
 export 'ledger/components/action-bar/action_bar.dart';
 export 'ledger/components/action-sheet/action_sheet.dart';
+export 'ledger/components/app.dart';
 export 'ledger/components/avatar-stack/avatar_stack.dart';
 export 'ledger/components/avatar/avatar.dart';
 export 'ledger/components/badge/badge.dart';
@@ -11,14 +12,12 @@ export 'ledger/components/banner/banner.dart';
 export 'ledger/components/brand/brand.dart';
 export 'ledger/components/breadcrumb/breadcrumb.dart';
 export 'ledger/components/button/button.dart';
-export 'ledger/components/card/card_face.dart';
 export 'ledger/components/carousel/carousel.dart';
 export 'ledger/components/charts/charts.dart';
 export 'ledger/components/check/check.dart';
 export 'ledger/components/checkbox/checkbox.dart';
 export 'ledger/components/chip/chip.dart';
 export 'ledger/components/choices/choices.dart';
-export 'ledger/components/choices/member_card.dart';
 export 'ledger/components/code-field/code_field.dart';
 export 'ledger/components/combobox/combobox.dart';
 export 'ledger/components/command/command.dart';
@@ -33,7 +32,6 @@ export 'ledger/components/divider/divider.dart';
 export 'ledger/components/engravings/engravings.dart';
 export 'ledger/components/file-upload/file_upload.dart';
 export 'ledger/components/gauge/gauge.dart';
-export 'ledger/components/goals/goals.dart';
 export 'ledger/components/host.dart';
 export 'ledger/components/icon-button/icon_button.dart';
 export 'ledger/components/input-group/input_group.dart';
@@ -48,6 +46,7 @@ export 'ledger/components/navigation_frame.dart';
 export 'ledger/components/notice/notice.dart';
 export 'ledger/components/page-dots/page_dots.dart';
 export 'ledger/components/pagination/pagination.dart';
+export 'ledger/components/palette-swatch/palette_swatch.dart';
 export 'ledger/components/password-field/password_field.dart';
 export 'ledger/components/pie/pie.dart';
 export 'ledger/components/popover/popover.dart';
@@ -85,9 +84,16 @@ export 'ledger/components/tooltip/tooltip.dart';
 export 'ledger/components/top_bar.dart';
 export 'ledger/components/week-strip/week_strip.dart';
 export 'ledger/density.dart';
-export 'ledger/fonts.dart';
+export 'ledger/fonts.dart' show ledgerLoadFonts;
 export 'ledger/format.dart';
-export 'ledger/inventory.dart';
+// The inventory is the gallery's and the checks': ledger_parts.dart exports it.
+export 'ledger/inventory.dart'
+    hide
+        LedgerInventoryGallery,
+        ledgerInventory,
+        ledgerInventoryFills,
+        ledgerInventoryParts;
+export 'ledger/localizations.dart';
 export 'ledger/page_motion.dart';
 export 'ledger/style.dart';
 export 'ledger/theme.dart';

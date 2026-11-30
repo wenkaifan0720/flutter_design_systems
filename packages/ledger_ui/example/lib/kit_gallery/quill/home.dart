@@ -3,7 +3,6 @@
 /// entries and the act that moves money.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 import '../kit.dart';
@@ -34,7 +33,7 @@ class QuillHome extends StatelessWidget {
           const LedgerFigure(kitNetWorth),
           // The rise in the green, as money in is written everywhere.
           LedgerDelta(
-            rise: LedgerFormat.money(kitNetWorthChange),
+            rise: LedgerFormat.money(context, kitNetWorthChange),
             words: [context.say('since September')],
           ),
         ],
@@ -46,7 +45,7 @@ class QuillHome extends StatelessWidget {
         children: [
           for (final a in kitAccounts)
             LedgerRow(
-              leading: LedgerGlyph(a.icon),
+              leading: LedgerGlyph(Icon(a.icon)),
               title: context.say(a.name),
               value: LedgerAmount(a.amount),
               subtitle: context.say(a.subStart),
@@ -100,11 +99,14 @@ class QuillHome extends StatelessWidget {
                       account: tx.account,
                       amount: tx.amount,
                       initials: tx.lead,
-                      glyph: tx.icon,
+                      glyph: switch (tx.icon) {
+                        final glyph? => Icon(glyph),
+                        null => null,
+                      },
                       pending: tx.pending,
                       pendingLabel: context.say('Pending'),
                       onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
+                        LedgerPageRoute<void>(
                           builder: (_) => QuillReceiptPage(tx: english.rows[i]),
                         ),
                       ),
@@ -114,7 +116,7 @@ class QuillHome extends StatelessWidget {
         ],
       ),
     );
-    const gap = LedgerGap(LedgerSpacing.s40);
+    const gap = SizedBox.square(dimension: LedgerSpacing.s40);
     // The owner's first name, once changed in Settings.
     final name = QuillPrefs.maybeOf(context)?.name;
     return LedgerScreen(
@@ -184,7 +186,7 @@ Future<void> showQuillAccount(BuildContext context, KitRow account) {
           ],
         ),
         if (entries.isNotEmpty) ...[
-          const LedgerGap(LedgerSpacing.s32),
+          const SizedBox.square(dimension: LedgerSpacing.s32),
           LedgerSection(
             head: LedgerHead(context.say('Last entries')),
             child: LedgerRows(
@@ -193,7 +195,7 @@ Future<void> showQuillAccount(BuildContext context, KitRow account) {
                   if (context.sayTx(english) case final tx)
                     LedgerRow(
                       leading: tx.icon != null
-                          ? LedgerGlyph(tx.icon!)
+                          ? LedgerGlyph(Icon(tx.icon!))
                           : LedgerMonogram(tx.title),
                       title: tx.title,
                       // Pending as the Register marks it.
@@ -202,7 +204,7 @@ Future<void> showQuillAccount(BuildContext context, KitRow account) {
                           '${tx.pending ? context.say('Pending') : tx.subtitle}',
                       value: LedgerAmount(tx.amount),
                       onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
+                        LedgerPageRoute<void>(
                           builder: (_) => QuillReceiptPage(tx: english),
                         ),
                       ),

@@ -6,11 +6,11 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/bar_slot.dart';
-import '../internal/cap_center.dart';
-import '../internal/corners.dart';
-import '../internal/end_glyph.dart';
-import '../internal/side_inset.dart';
+import '../parts/bar_slot.dart';
+import '../parts/cap_center.dart';
+import '../parts/corners.dart';
+import '../parts/end_glyph.dart';
+import '../parts/side_inset.dart';
 import '../theme.dart';
 import 'avatar/avatar.dart';
 import 'brand/brand.dart';
@@ -18,6 +18,7 @@ import 'icon-button/icon_button.dart';
 import 'pressable/pressable.dart';
 import 'sheet.dart';
 import 'sheet_page.dart';
+import '../localizations.dart';
 
 /// Who the app belongs to, as its chrome shows them: the [initials] in the
 /// avatar, the [name] and the quiet [meta] line ("Member since 2023") at the
@@ -247,7 +248,7 @@ Widget _avatarOf(BuildContext context, LedgerAccount account, {Key? key}) {
   return LedgerAvatar(
     key: key,
     initials: account.initials,
-    semanticLabel: 'Profile and settings',
+    semanticLabel: LedgerLocalizations.of(context).profileAndSettings,
     onTap: open == null ? null : () => open(context),
     tapAlignment: AlignmentDirectional.centerEnd,
   );
@@ -338,7 +339,7 @@ class LedgerBack extends StatelessWidget {
         LedgerSheetShell.around(context) ||
         (!LedgerLayout.isWide(context) && !LedgerSideInset.besideOf(context))) {
       return LedgerIconButton.outlined(
-        glyph,
+        Icon(glyph),
         semanticLabel: spoken,
         size: LedgerIconButtonSize.small,
         // In a sheet's head it stands at the end.

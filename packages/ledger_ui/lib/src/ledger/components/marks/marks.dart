@@ -3,10 +3,12 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../format.dart';
-import '../../internal/cap_center.dart';
-import '../../internal/corners.dart';
-import '../../internal/dashed.dart';
+import '../../parts/cap_center.dart';
+import '../../parts/corners.dart';
+import '../../parts/dashed.dart';
+import '../seal/seal.dart';
 import '../../theme.dart';
+import '../../parts/end_glyph.dart';
 
 /// How a [LedgerGlyph] is inked: [plain] on the light paper in a fine
 /// ring, [move] (a move between the owner's own accounts) dashed and
@@ -66,11 +68,11 @@ enum LedgerGlyphSize {
 /// reader; the row it leads says what it is.
 ///
 /// ```dart
-/// LedgerGlyph(LucideIcons.wallet)
+/// LedgerGlyph(Icon(LucideIcons.wallet))
 /// ```
 ///
 /// ```dart
-/// LedgerGlyph(LucideIcons.arrowRightLeft, tone: LedgerGlyphTone.move, size: LedgerGlyphSize.dense)
+/// LedgerGlyph(Icon(LucideIcons.arrowRightLeft), tone: LedgerGlyphTone.move, size: LedgerGlyphSize.dense)
 /// ```
 class LedgerGlyph extends StatelessWidget {
   /// A round mark wearing [icon].
@@ -82,7 +84,7 @@ class LedgerGlyph extends StatelessWidget {
   });
 
   /// The Lucide glyph it wears.
-  final IconData icon;
+  final Widget icon;
 
   /// How it is inked.
   final LedgerGlyphTone tone;
@@ -94,7 +96,7 @@ class LedgerGlyph extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(EnumProperty<LedgerGlyphTone>('tone', tone))
       ..add(EnumProperty<LedgerGlyphSize>('size', size));
   }
@@ -110,7 +112,7 @@ class LedgerGlyph extends StatelessWidget {
       LedgerGlyphTone.inked => (t.textPrimary, t.surface, t.textPrimary),
       LedgerGlyphTone.selected => (t.accent, t.accentSubtle, t.accent),
     };
-    final glyph = Icon(icon, size: size.glyph, color: ink);
+    final glyph = ledgerIcon(context, icon, size: size.glyph, color: ink);
     return ExcludeSemantics(
       child: SizedBox.square(
         dimension: round,
@@ -414,7 +416,7 @@ class LedgerDateTab extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              LedgerFormat.month(date, short: true).toUpperCase(),
+              LedgerFormat.month(context, date, short: true).toUpperCase(),
               style: t.meta
                   .sized(_month)
                   .line(_monthLine)
@@ -444,20 +446,6 @@ class LedgerDateTab extends StatelessWidget {
   static const double _day = 20;
 }
 
-/// Which wash a [LedgerPill] stands on: the [success] (good news, a state
-/// on track), the vermilion [over] (past a budget), the [plain] (a plain
-/// state: behind, on autopay).
-enum LedgerPillTone {
-  /// The green wash: good news, a state on track.
-  success,
-
-  /// The vermilion wash: past a budget.
-  over,
-
-  /// The plain wash: a plain state (behind, on autopay).
-  plain,
-}
-
 /// How large a [LedgerPill] stands: [regular] 24 tall (a figure's
 /// change), [small] 20 (a goal's status beside its note).
 enum LedgerPillSize {
@@ -476,13 +464,13 @@ enum LedgerPillSize {
 /// ```
 ///
 /// ```dart
-/// LedgerPill('Behind', tone: LedgerPillTone.plain, size: LedgerPillSize.small)
+/// LedgerPill('Behind', tone: LedgerSealTone.plain, size: LedgerPillSize.small)
 /// ```
 class LedgerPill extends StatelessWidget {
   /// A pill worded [text].
   const LedgerPill(
     this.text, {
-    this.tone = LedgerPillTone.success,
+    this.tone = LedgerSealTone.success,
     this.size = LedgerPillSize.regular,
     super.key,
   });
@@ -491,7 +479,7 @@ class LedgerPill extends StatelessWidget {
   final String text;
 
   /// Which wash it stands on.
-  final LedgerPillTone tone;
+  final LedgerSealTone tone;
 
   /// How large it stands.
   final LedgerPillSize size;
@@ -501,7 +489,7 @@ class LedgerPill extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('text', text))
-      ..add(EnumProperty<LedgerPillTone>('tone', tone))
+      ..add(EnumProperty<LedgerSealTone>('tone', tone))
       ..add(EnumProperty<LedgerPillSize>('size', size));
   }
 
@@ -510,9 +498,9 @@ class LedgerPill extends StatelessWidget {
     final t = context.ledgerTheme;
     final small = size == LedgerPillSize.small;
     final (ink, wash) = switch (tone) {
-      LedgerPillTone.success => (t.accent, t.accentSubtle),
-      LedgerPillTone.over => (t.over, t.dangerSubtle),
-      LedgerPillTone.plain => (_plainInk(t), t.surfaceAlt),
+      LedgerSealTone.success => (t.accent, t.accentSubtle),
+      LedgerSealTone.over => (t.over, t.dangerSubtle),
+      LedgerSealTone.plain => (_plainInk(t), t.surfaceAlt),
     };
     final words = small ? t.pill.sized(_smallText).line(_smallText) : t.pill;
     // At a large text size the wash grows with its words rather than cut

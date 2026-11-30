@@ -10,7 +10,7 @@ import 'package:ledger_ui/ledger_ui.dart';
 Widget _app(Widget home) => MaterialApp(
   debugShowCheckedModeBanner: false,
   builder: (context, child) =>
-      LedgerHost(brightness: Brightness.light, child: child!),
+      LedgerHost(currency: 'USD', brightness: Brightness.light, child: child!),
   home: Material(type: MaterialType.transparency, child: home),
 );
 

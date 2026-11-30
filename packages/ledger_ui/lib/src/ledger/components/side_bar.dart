@@ -6,18 +6,19 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/cap_center.dart';
-import '../internal/corners.dart';
-import '../internal/end_glyph.dart';
-import '../internal/face.dart';
-import '../internal/shell_faces.dart';
-import '../internal/state_face.dart';
+import '../parts/cap_center.dart';
+import '../parts/corners.dart';
+import '../parts/end_glyph.dart';
+import '../parts/face.dart';
+import '../parts/shell_faces.dart';
+import '../parts/state_face.dart';
 import '../theme.dart';
 import 'avatar/avatar.dart';
 import 'brand/brand.dart';
 import 'nav_bar.dart';
 import 'pressable/pressable.dart';
 import 'top_bar.dart';
+import '../localizations.dart';
 
 /// The desktop's sidebar, as Ledger's `.sidebar` draws it in its 248
 /// column of sunken paper, a rule down its end: the wordmark at 30, the
@@ -27,8 +28,7 @@ import 'top_bar.dart';
 /// the owner (the avatar, the name, the meta line and a chevron), which
 /// opens the profile. On the profile ([profileSelected]) the foot is the
 /// current place; with [selectedIndex] null (the notifications) no
-/// destination is current. [solid] draws it on the
-/// media ground's dark paper.
+/// destination is current.
 ///
 /// With [extended] false it is the tablet's rail, [railWidth] wide: the
 /// brand mark, the green act as a disc, each destination its glyph alone
@@ -50,7 +50,6 @@ class LedgerSideBar extends StatelessWidget {
     this.action,
     this.brand,
     this.profileSelected = false,
-    this.solid = false,
     this.extended = true,
     super.key,
   });
@@ -82,9 +81,6 @@ class LedgerSideBar extends StatelessWidget {
   /// Whether the profile is shown (the foot is current).
   final bool profileSelected;
 
-  /// Whether it stands on the media ground (opaque).
-  final bool solid;
-
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -112,8 +108,7 @@ class LedgerSideBar extends StatelessWidget {
           value: profileSelected,
           ifTrue: 'profileSelected',
         ),
-      )
-      ..add(FlagProperty('solid', value: solid, ifTrue: 'solid'));
+      );
   }
 
   @override
@@ -342,7 +337,7 @@ class LedgerSideBar extends StatelessWidget {
           if (account != null)
             LedgerAvatar(
               initials: account.initials,
-              semanticLabel: 'Profile and settings',
+              semanticLabel: LedgerLocalizations.of(context).profileAndSettings,
               onTap: account.onProfilePressed == null
                   ? null
                   : () => account.onProfilePressed!(context),
@@ -366,7 +361,7 @@ class _RailMark extends StatelessWidget {
     super.key,
   });
 
-  final IconData icon;
+  final Widget icon;
   final String label;
   final bool on;
   final bool green;
@@ -419,7 +414,12 @@ class _RailMark extends StatelessWidget {
         width: _size,
         height: _size,
         decoration: s.ground,
-        child: Icon(icon, size: LedgerChromeMetrics.navGlyph, color: s.ink),
+        child: ledgerIcon(
+          context,
+          icon,
+          size: LedgerChromeMetrics.navGlyph,
+          color: s.ink,
+        ),
       ),
     );
     final shell = states;
@@ -453,7 +453,7 @@ class _SideAct extends StatelessWidget {
     super.key,
   });
 
-  final IconData icon;
+  final Widget icon;
   final String label;
   final bool current;
 
@@ -508,7 +508,8 @@ class _SideAct extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           spacing: LedgerChromeMetrics.buttonGap,
           children: [
-            Icon(
+            ledgerIcon(
+              context,
               icon,
               size: LedgerChromeMetrics.buttonGlyph,
               color: t.onAccent,
@@ -602,7 +603,8 @@ class _Link extends StatelessWidget {
           child: Row(
             spacing: LedgerChromeMetrics.navGlyphGap,
             children: [
-              Icon(
+              ledgerIcon(
+                context,
                 current ? (item.selectedIcon ?? item.icon) : item.icon,
                 size: LedgerChromeMetrics.navGlyph,
                 color: s.quiet,
@@ -655,7 +657,7 @@ class _Foot extends StatelessWidget {
       ),
       child: LedgerPressable(
         onTap: open == null ? null : () => open(context),
-        semanticLabel: 'Profile and settings',
+        semanticLabel: LedgerLocalizations.of(context).profileAndSettings,
         selected: current,
         child: ConstrainedBox(
           constraints: BoxConstraints(

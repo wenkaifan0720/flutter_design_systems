@@ -23,7 +23,11 @@ Widget _host(Widget child, TextDirection direction) => MaterialApp(
   debugShowCheckedModeBanner: false,
   builder: (context, page) => Directionality(
     textDirection: direction,
-    child: LedgerHost(brightness: Brightness.light, child: page!),
+    child: LedgerHost(
+      currency: 'USD',
+      brightness: Brightness.light,
+      child: page!,
+    ),
   ),
   home: Builder(
     builder: (context) => SingleChildScrollView(
@@ -87,12 +91,12 @@ final List<_Case> _cases = [
         LedgerSelectItem(
           value: 'Groceries',
           label: rtl ? 'מצרכים' : 'Groceries',
-          icon: LucideIcons.shoppingBasket,
+          icon: const Icon(LucideIcons.shoppingBasket),
         ),
         LedgerSelectItem(
           value: 'Rent',
           label: rtl ? 'שכירות' : 'Rent',
-          icon: LucideIcons.house,
+          icon: const Icon(LucideIcons.house),
         ),
       ],
       onChanged: (_) {},

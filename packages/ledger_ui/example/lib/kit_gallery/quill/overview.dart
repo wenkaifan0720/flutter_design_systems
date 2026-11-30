@@ -3,7 +3,6 @@
 /// its parts.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
 import '../kit.dart';
@@ -184,7 +183,7 @@ class QuillOverview extends StatelessWidget {
               ],
             ),
           );
-    const gap = LedgerGap(LedgerSpacing.s40);
+    const gap = SizedBox.square(dimension: LedgerSpacing.s40);
     final Widget body;
     if (wide) {
       body = Column(
@@ -225,7 +224,7 @@ class QuillOverview extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           pitch,
-          const LedgerGap(LedgerSpacing.s28),
+          const SizedBox.square(dimension: LedgerSpacing.s28),
           record,
           gap,
           screens,
@@ -291,6 +290,6 @@ class QuillOverview extends StatelessWidget {
     // The part's page draws its own bar, with the way back, on this app's
     // host: what it raises covers the whole window.
     Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => part.build(brightness)));
+        .push(LedgerPageRoute<void>(builder: (_) => part.build(brightness)));
   }
 }

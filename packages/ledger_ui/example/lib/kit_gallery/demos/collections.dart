@@ -58,7 +58,7 @@ class _TableState extends State<_Table> {
         cellText: (tx, column) => switch (column.id) {
           'title' => tx.title,
           'account' => tx.account,
-          _ => LedgerFormat.money(tx.amount),
+          _ => LedgerFormat.money(context, tx.amount),
         },
       ),
     ],

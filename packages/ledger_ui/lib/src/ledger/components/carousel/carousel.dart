@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/corners.dart';
+import '../../parts/corners.dart';
 import '../../theme.dart';
 import '../icon-button/icon_button.dart';
 import '../page-dots/page_dots.dart';
@@ -81,7 +81,6 @@ class LedgerCarousel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     return RawCarousel(
       itemCount: itemCount,
       semanticLabel: semanticLabel,
@@ -118,8 +117,11 @@ class LedgerCarousel extends StatelessWidget {
           Row(
             children: [
               LedgerIconButton.outlined(
-                rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
-                semanticLabel: 'Previous',
+                // The button turns a left or right chevron in a right-to-left
+                // page: back points to the reading start, on to the end.
+                const Icon(LucideIcons.chevronLeft),
+                semanticLabel: RawWidgetsLocalizations.of(context)
+                    .previousPageTooltip,
                 size: LedgerIconButtonSize.small,
                 tapAlignment: AlignmentDirectional.centerStart,
                 onPressed: controls.previous,
@@ -134,8 +136,9 @@ class LedgerCarousel extends StatelessWidget {
                 ),
               ),
               LedgerIconButton.outlined(
-                rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
-                semanticLabel: 'Next',
+                const Icon(LucideIcons.chevronRight),
+                semanticLabel: RawWidgetsLocalizations.of(context)
+                    .nextPageTooltip,
                 size: LedgerIconButtonSize.small,
                 tapAlignment: AlignmentDirectional.centerEnd,
                 onPressed: controls.next,

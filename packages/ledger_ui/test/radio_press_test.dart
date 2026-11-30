@@ -54,7 +54,7 @@ void main() {
       addTearDown(pill.dispose);
       await t.pumpWidget(
         MaterialApp(
-          builder: (context, app) => LedgerHost(child: app!),
+          builder: (context, app) => LedgerHost(currency: 'USD', child: app!),
           home: Scaffold(
             body: Directionality(
               textDirection: direction,

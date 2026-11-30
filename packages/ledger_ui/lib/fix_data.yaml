@@ -634,25 +634,6 @@ transforms:
     element:
       uris: *uris
       constructor: ''
-      inClass: 'LedgerChequeAmount'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'labelText'
-  - title: "Rename to 'labelText'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'label'
-      inClass: 'LedgerChequeAmount'
-    changes:
-      - kind: 'rename'
-        newName: 'labelText'
-  - title: "Rename to 'labelText'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      constructor: ''
       inClass: 'LedgerStepper'
     changes:
       - kind: 'renameParameter'
@@ -1449,3 +1430,48 @@ transforms:
           method: 'contrastRatio'
           inClass: 'RawPalette'
           static: true
+  # 1.0.0: one enum per meaning; a file's message named as every field's (LedgerGaugeTone.green and
+  # LedgerStackTone.green are .accent by hand: dart fix renames no enum value).
+  - title: "Rename to 'LedgerSealTone'"
+    date: 2026-11-29
+    element:
+      uris: *uris
+      enum: 'LedgerPillTone'
+    changes:
+      - kind: 'rename'
+        newName: 'LedgerSealTone'
+  - title: "Rename to 'LedgerGaugeTone'"
+    date: 2026-11-29
+    element:
+      uris: *uris
+      enum: 'LedgerBarTone'
+    changes:
+      - kind: 'rename'
+        newName: 'LedgerGaugeTone'
+  - title: "Rename to 'LedgerTone'"
+    date: 2026-11-29
+    element:
+      uris: *uris
+      enum: 'LedgerFigureTone'
+    changes:
+      - kind: 'rename'
+        newName: 'LedgerTone'
+  - title: "Rename to 'errorText'"
+    date: 2026-11-29
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'LedgerFile'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'error'
+        newName: 'errorText'
+  - title: "Rename to 'errorText'"
+    date: 2026-11-29
+    element:
+      uris: *uris
+      field: 'error'
+      inClass: 'LedgerFile'
+    changes:
+      - kind: 'rename'
+        newName: 'errorText'

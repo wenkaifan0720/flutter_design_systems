@@ -135,7 +135,7 @@ Widget kitWayfindingDemo(Brightness brightness) => kitScreen(
               'Open the palette',
               size: LedgerButtonSize.medium,
               onPressed: () =>
-                  showLedgerCommandPalette(context, commands: _commands),
+                  LedgerCommandPalette.show(context, commands: _commands),
             ),
           ),
         ),

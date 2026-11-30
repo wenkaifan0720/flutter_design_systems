@@ -24,7 +24,7 @@ Future<(Rect key, Rect field)> _rects(
     MaterialApp(
       builder: (context, child) => Directionality(
         textDirection: direction,
-        child: LedgerHost(child: child!),
+        child: LedgerHost(currency: 'USD', child: child!),
       ),
       home: form
           ? LedgerScreen.form(

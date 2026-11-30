@@ -4,12 +4,13 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/corners.dart';
-import '../../internal/even_acts.dart';
-import '../../internal/narrow.dart';
-import '../../internal/pixel_center.dart';
-import '../../internal/presence.dart';
-import '../../internal/styled.dart';
+import '../../parts/corners.dart';
+import '../../parts/even_acts.dart';
+import '../../parts/narrow.dart';
+import '../../parts/pixel_center.dart';
+import '../../parts/presence.dart';
+import '../../parts/styled.dart';
+import '../../localizations.dart';
 import '../../style.dart';
 import '../../theme.dart';
 import '../button/button.dart';
@@ -288,11 +289,11 @@ class LedgerDialog extends StatelessWidget {
     final destructive = type == LedgerDialogType.destructive;
     final acknowledge = type == LedgerDialogType.acknowledge;
     final shared = RawWidgetsLocalizations.of(context);
-    // "Got it" and "Confirm" stay English: the shared words have neither.
+    // The shared words have no acknowledgement: Ledger's own says it.
     final yes =
         confirmLabel ??
         (acknowledge
-            ? 'Got it'
+            ? LedgerLocalizations.of(context).gotIt
             : (destructive
                   ? shared.deleteButtonTooltip
                   : shared.confirmButtonLabel));

@@ -1174,7 +1174,9 @@ const int kitBillDays = 30;
 const double kitBillsHi = 3000;
 const List<(double, String)> kitBillsGrid = [(2000, '\$2k'), (1000, '\$1k')];
 const double kitBillsTotal = 2541.4;
-const String kitBillsMonth = 'Nov';
+
+/// The bills' month, the month after [kitNow]'s.
+final DateTime kitBillsMonth = DateTime(2026, 11);
 
 /// The named steps: index, name, the rest, the phone's lift and the desktop's.
 const List<(int, String, String, double, double)> kitBillNotes = [

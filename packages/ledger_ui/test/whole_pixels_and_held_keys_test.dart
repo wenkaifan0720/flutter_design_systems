@@ -23,7 +23,7 @@ Widget _host(Widget child, {Brightness brightness = Brightness.light}) =>
     MaterialApp(
       debugShowCheckedModeBanner: false,
       builder: (context, page) =>
-          LedgerHost(brightness: brightness, child: page!),
+          LedgerHost(currency: 'USD', brightness: brightness, child: page!),
       home: RepaintBoundary(
         key: _frame,
         child: Align(alignment: Alignment.topLeft, child: child),

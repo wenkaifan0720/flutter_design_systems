@@ -9,6 +9,7 @@ library;
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../kit_format.dart';
 import '../kit.dart';
 
 Widget kitSheetDemo(Brightness brightness) =>
@@ -32,7 +33,7 @@ class _RaiseState extends State<_Raise> {
           kitRow([
             LedgerButton(
               'Freeze card',
-              icon: LucideIcons.snowflake,
+              icon: const Icon(LucideIcons.snowflake),
               onPressed: () => LedgerSheet.show<void>(
                 context,
                 title: 'Freeze your Wren Card?',
@@ -43,19 +44,19 @@ class _RaiseState extends State<_Raise> {
             ),
             LedgerButton(
               'Add money',
-              icon: LucideIcons.plus,
+              icon: const Icon(LucideIcons.plus),
               onPressed: () => LedgerSheet.show<void>(
                 context,
                 title: 'Add money',
                 builder: (sheet) => const [_AddBody()],
                 foot: (sheet) => [
                   LedgerButton.filled(
-                    'Add ${LedgerFormat.money(110, showCents: false)} to Lisbon',
+                    'Add ${KitFormat.money(110, showCents: false)} to Lisbon',
                     onPressed: () {
                       Navigator.of(sheet).pop();
                       LedgerToast.show(
                         context,
-                        'Added ${LedgerFormat.money(110, showCents: false)} to '
+                        'Added ${LedgerFormat.money(context, 110, showCents: false)} to '
                         'Lisbon in May',
                       );
                     },
@@ -97,7 +98,7 @@ List<Widget> _freezeActs(VoidCallback close) => [
   LedgerButton('Cancel', onPressed: close),
   LedgerButton.ink(
     'Freeze card',
-    icon: LucideIcons.snowflake,
+    icon: const Icon(LucideIcons.snowflake),
     onPressed: close,
   ),
 ];
@@ -120,17 +121,17 @@ class _FreezeBody extends StatelessWidget {
       LedgerEffects(
         children: [
           const LedgerEffect(
-            icon: LucideIcons.ban,
+            icon: Icon(LucideIcons.ban),
             title: 'Declined',
             text: 'New purchases and cash withdrawals.',
             blocking: true,
           ),
           LedgerEffect(
-            icon: LucideIcons.check,
+            icon: const Icon(LucideIcons.check),
             title: 'Still goes through',
             // The card's autopay date (the sample data: due 2026-11-12).
             text:
-                'Autopay on ${LedgerFormat.date(DateTime(2026, 11, 12))}, '
+                'Autopay on ${LedgerFormat.date(context, DateTime(2026, 11, 12))}, '
                 'refunds and payments.',
           ),
         ],
@@ -163,16 +164,6 @@ class _AddBody extends StatelessWidget {
         ),
         // `.add-after`: margin-top 18px.
         const SizedBox(height: 18),
-        LedgerSavedAfter(
-          value:
-              '${LedgerFormat.money(2950, showCents: false)} · '
-              '${LedgerFormat.percent(2950, 4000)}%',
-          ratio: 2950 / 4000,
-          subtitle:
-              '${LedgerFormat.money(2840, showCents: false)} saved + '
-              '${LedgerFormat.money(110, showCents: false)}',
-          trailingSubtitle: 'of ${LedgerFormat.money(4000, showCents: false)}',
-        ),
       ],
     );
   }
@@ -186,7 +177,7 @@ Widget kitSpecimenSheetAdd() => LedgerSheetShell(
   title: 'Add money',
   foot: [
     LedgerButton.filled(
-      'Add ${LedgerFormat.money(110, showCents: false)} to Lisbon',
+      'Add ${KitFormat.money(110, showCents: false)} to Lisbon',
       onPressed: () {},
     ),
   ],

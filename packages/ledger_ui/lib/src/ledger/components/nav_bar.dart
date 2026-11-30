@@ -5,11 +5,12 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/corners.dart';
-import '../internal/face.dart';
-import '../internal/shell_faces.dart';
-import '../internal/state_face.dart';
+import '../parts/corners.dart';
+import '../parts/face.dart';
+import '../parts/shell_faces.dart';
+import '../parts/state_face.dart';
 import '../theme.dart';
+import '../parts/end_glyph.dart';
 
 /// One of the app's places: its glyph, the [label] the tab bar and the
 /// sidebar print (and speak) and the [key] set on its hit target, for a
@@ -18,20 +19,20 @@ import '../theme.dart';
 /// sidebar's green act says its [actLabel] ([LedgerNavItem.act]).
 ///
 /// ```dart
-/// LedgerNavItem(LucideIcons.chartPie, 'Spending', ValueKey('open-spending'))
+/// LedgerNavItem(Icon(LucideIcons.chartPie), 'Spending', key: ValueKey('open-spending'))
 /// ```
 @immutable
 class LedgerNavItem {
-  /// A destination with [icon] and [label].
-  const LedgerNavItem(this.icon, this.label, [this.key])
-    : selectedIcon = null,
-      actLabel = null;
+  /// A destination with [icon] and [label]; [selectedIcon] stands in for
+  /// [icon] while it is current.
+  const LedgerNavItem(this.icon, this.label, {this.selectedIcon, this.key})
+    : actLabel = null;
 
   /// The app's main act as a tab (the green disc on a phone), whose act in
   /// the sidebar says [actLabel]: "Move money" where the disc is "Move".
   ///
   /// ```dart
-  /// LedgerNavItem.act(LucideIcons.arrowRightLeft, 'Move', actLabel: 'Move money')
+  /// LedgerNavItem.act(Icon(LucideIcons.arrowRightLeft), 'Move', actLabel: 'Move money')
   /// ```
   const LedgerNavItem.act(
     this.icon,
@@ -40,14 +41,16 @@ class LedgerNavItem {
     this.key,
   }) : selectedIcon = null;
 
-  /// The destination's glyph.
-  final IconData icon;
+  /// The destination's glyph, usually an `Icon`: drawn at the bar's glyph
+  /// size in its ink (`IconTheme`), a left or right chevron or arrow turned
+  /// in a right-to-left page.
+  final Widget icon;
 
   /// The destination's name, printed and spoken.
   final String label;
 
   /// The glyph while current; null keeps [icon].
-  final IconData? selectedIcon;
+  final Widget? selectedIcon;
 
   /// The key set on its hit target.
   final Key? key;
@@ -63,7 +66,7 @@ class LedgerNavItem {
 ///
 /// ```dart
 /// LedgerShellAction(
-///   icon: LucideIcons.plus,
+///   icon: Icon(LucideIcons.plus),
 ///   label: 'Add an entry',
 ///   onPressed: (context) => Navigator.of(context).push(entryRoute()),
 /// )
@@ -80,7 +83,7 @@ class LedgerShellAction {
   });
 
   /// Its glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// What it does, run with a context under the app's navigator.
   final void Function(BuildContext context) onPressed;
@@ -433,7 +436,7 @@ class _Tab extends StatelessWidget {
     super.key,
   });
 
-  final IconData icon;
+  final Widget icon;
   final String label;
   final bool selected;
   final bool disc;
@@ -477,7 +480,8 @@ class _Tab extends StatelessWidget {
               ),
             ],
           ),
-          child: Icon(
+          child: ledgerIcon(
+            context,
             icon,
             size: LedgerChromeMetrics.tabGlyph,
             color: t.onAccent,
@@ -507,7 +511,8 @@ class _Tab extends StatelessWidget {
                 padding: const EdgeInsets.only(
                   bottom: LedgerChromeMetrics.tabGap,
                 ),
-                child: Icon(
+                child: ledgerIcon(
+                  context,
                   icon,
                   size: LedgerChromeMetrics.tabGlyph,
                   color: s.ink,

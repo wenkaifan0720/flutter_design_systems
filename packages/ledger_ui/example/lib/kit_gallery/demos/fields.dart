@@ -130,13 +130,14 @@ class _ReceiptsState extends State<_Receipts> {
     LedgerFile(
       'Scan 0042.heic',
       bytes: 14200000,
-      error: 'Larger than 10 MB; take a smaller photo',
+      errorText: 'Larger than 10 MB; take a smaller photo',
     ),
   ];
 
   @override
   Widget build(BuildContext context) => LedgerFileUpload(
     labelText: 'Receipts',
+    note: 'Up to 10 MB each',
     files: _files,
     onPick: () {},
     onRemove: (f) => setState(
@@ -204,7 +205,7 @@ Widget kitFieldsDemo(Brightness brightness) => kitScreen(
           before: 'IBAN',
           hintText: 'GB00 0000 0000',
           action: LedgerIconButton(
-            LucideIcons.copy,
+            const Icon(LucideIcons.copy),
             semanticLabel: 'Copy the account number',
             size: LedgerIconButtonSize.small,
             tapAlignment: AlignmentDirectional.centerEnd,

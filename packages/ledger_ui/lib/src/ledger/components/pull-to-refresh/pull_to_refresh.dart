@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../localizations.dart';
 import '../../theme.dart';
 import '../progress/progress.dart';
 
@@ -37,12 +38,13 @@ class LedgerPullToRefresh extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
+    final words = LedgerLocalizations.of(context);
     return RawRefreshIndicator(
       onRefresh: onRefresh,
       restExtent: _rest,
-      refreshLabel: 'Fetch again',
-      refreshingMessage: 'Fetching',
-      doneMessage: 'Fetched',
+      refreshLabel: words.fetchAgain,
+      refreshingMessage: words.fetching,
+      doneMessage: words.fetched,
       indicatorBuilder: (context, details) {
         final at = details.progress.clamp(0.0, 1.0);
         final fetching = details.mode == RawRefreshIndicatorMode.refresh;
@@ -59,7 +61,7 @@ class LedgerPullToRefresh extends StatelessWidget {
                 spacing: LedgerSpacing.s6,
                 children: [
                   if (fetching)
-                    const LedgerProgressRing(label: 'Fetching', size: 20)
+                    LedgerProgressRing(label: words.fetching, size: 20)
                   else
                     SizedBox(
                       width: _rule * at,
@@ -67,11 +69,12 @@ class LedgerPullToRefresh extends StatelessWidget {
                       child: ColoredBox(color: t.textPrimary),
                     ),
                   Text(
-                    fetching
-                        ? 'FETCHING'
-                        : armed
-                        ? 'LET GO TO FETCH'
-                        : 'PULL TO FETCH',
+                    (fetching
+                            ? words.fetching
+                            : armed
+                            ? words.letGoToFetch
+                            : words.pullToFetch)
+                        .toUpperCase(),
                     maxLines: 1,
                     style: t.meta.colored(t.textSecondary),
                   ),

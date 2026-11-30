@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:ui_core/ui_core.dart';
 import 'package:ui_core/host.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../density.dart';
 import '../page_motion.dart';
@@ -10,7 +10,7 @@ import '../theme.dart';
 import 'toast.dart';
 
 /// Ledger over a whole app, its one mount: the theme for the brightness in
-/// force ([theme] by day, [darkTheme] by night, or a [palette]'s), published
+/// force ([theme] by day, [darkTheme] by night), published
 /// as a [LedgerTheme]; the ground painted behind the app, the body type as
 /// the default text style, the status bar's polarity, Ledger's page motion
 /// for pushed routes, and the toasts ([LedgerToaster]) for
@@ -20,8 +20,9 @@ import 'toast.dart';
 /// the ink fade across in [LedgerMotion.slow] ([AnimatedLedgerTheme]); with
 /// reduced motion on they change at once.
 ///
-/// Mount it once in the app's `builder`, above its Navigator, so every
-/// page, dialog and menu stands inside it. A bare [LedgerTheme] gives a
+/// [LedgerApp] mounts one. An app on `MaterialApp`, `CupertinoApp` or
+/// `WidgetsApp` mounts it once in the app's `builder`, above its
+/// Navigator, so every page, dialog and menu stands inside it. A bare [LedgerTheme] gives a
 /// subtree the theme alone: no toasts, no ground, no fade.
 ///
 /// The host follows the ambient platform for behaviour (scroll physics, text
@@ -30,37 +31,38 @@ import 'toast.dart';
 ///
 /// How its settings combine: [brightness] (or the platform) picks day or
 /// night. By day the theme is [theme]; by night it is [darkTheme]. Either
-/// left out is [palette] in that brightness. [density], when given, stands
+/// left out is Ledger's own book in that brightness
+/// ([LedgerThemeData.light], [LedgerThemeData.dark]). [density], when given, stands
 /// over both, whichever theme they come from. The window's width changes
 /// none of them: the parts follow the width themselves.
+/// Money prints in the app's [currency], an ISO 4217 code: every part that
+/// shows an amount reads it from the host ([currencyOf]).
+///
 /// ```dart
 /// MaterialApp(
-///   builder: (context, child) => LedgerHost(brightness: appearance, child: child!),
+///   builder: (context, child) => LedgerHost(currency: 'EUR', brightness: appearance, child: child!),
 ///   home: const HomePage(),
 /// )
 /// ```
 class LedgerHost extends StatelessWidget {
   /// Mounts Ledger over [child].
   const LedgerHost({
+    required this.currency,
     required this.child,
     this.theme,
     this.darkTheme,
-    this.palette,
     this.brightness,
     this.density,
     super.key,
   });
 
-  /// The light theme; null is the default preset's.
+  /// The light theme; null is Ledger's own book by day,
+  /// [LedgerThemeData.light] (an app's own colours: [LedgerThemeData.from]).
   final LedgerThemeData? theme;
 
-  /// The dark theme; null is the default preset's.
+  /// The dark theme; null is Ledger's own book by lamplight,
+  /// [LedgerThemeData.dark].
   final LedgerThemeData? darkTheme;
-
-  /// The palette by day and by night where [theme] or [darkTheme] is null:
-  /// one of [LedgerThemeData.palettes] (the app's stored choice) or the
-  /// app's own ([LedgerThemeData.fromPalette]); null is Quire.
-  final RawNamedPalette? palette;
 
   /// Pins the appearance; null follows the platform (or the preview frame).
   final Brightness? brightness;
@@ -70,12 +72,44 @@ class LedgerHost extends StatelessWidget {
   /// desktop).
   ///
   /// ```dart
-  /// LedgerHost(density: LedgerDensity.compact, child: app)
+  /// LedgerHost(currency: 'EUR', density: LedgerDensity.compact, child: app)
   /// ```
   final LedgerDensity? density;
 
+  /// The app's currency, as an ISO 4217 code ('EUR', 'USD', 'JPY'). Every
+  /// amount Ledger prints is in it: its symbol and where it stands, its
+  /// digits and separators follow the reader's locale ("$1,326.44" in
+  /// American English, "1.326,44 €" in German), and a currency with no minor
+  /// unit (the yen) prints no cents. Read it below the host with
+  /// [currencyOf].
+  final String currency;
+
   /// The app.
   final Widget child;
+
+  /// The currency of the [LedgerHost] above [context]. A part that prints an
+  /// amount needs one: with no host above, it throws, naming the fix.
+  ///
+  /// ```dart
+  /// Text(LedgerHost.currencyOf(context))
+  /// ```
+  static String currencyOf(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<_CurrencyScope>();
+    if (scope == null) {
+      throw FlutterError.fromParts([
+        ErrorSummary('No LedgerHost above this widget to name the currency.'),
+        ErrorDescription(
+          "Ledger prints money in the app's currency, which only the host "
+          'knows; it assumes none.',
+        ),
+        ErrorHint(
+          "Mount LedgerHost(currency: 'EUR', child: ...) in the app's "
+          'builder, above the part that prints the amount.',
+        ),
+      ]);
+    }
+    return scope.currency;
+  }
 
   /// The largest text scale a Ledger page lays out at: 200%, as WCAG's
   /// resize text asks.
@@ -114,10 +148,19 @@ class LedgerHost extends StatelessWidget {
   // LedgerSpacing's steps are every 2 from 2 to 40: the grid it declares.
   static const _grid = RawSpacing(grid: 2);
 
+  /// The theme in [brightness] when the app gives none: Ledger's own book.
+  LedgerThemeData _base(Brightness brightness) {
+    return LedgerThemeData.fromPalette(
+      LedgerThemeData.defaultPalette,
+      brightness,
+    );
+  }
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(StringProperty('currency', currency))
       ..add(
         DiagnosticsProperty<LedgerThemeData>(
           'theme',
@@ -129,13 +172,6 @@ class LedgerHost extends StatelessWidget {
         DiagnosticsProperty<LedgerThemeData>(
           'darkTheme',
           darkTheme,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<RawNamedPalette>(
-          'palette',
-          palette,
           defaultValue: null,
         ),
       )
@@ -161,18 +197,15 @@ class LedgerHost extends StatelessWidget {
         brightness ??
         PreviewFrame.maybeOf(context)?.brightness ??
         MediaQuery.platformBrightnessOf(context);
-    final chosen = palette ?? LedgerThemeData.palettes.first;
     final tight = density;
     LedgerThemeData dense(LedgerThemeData t) =>
         tight == null ? t : t.copyWith(density: tight);
-    final night = dense(
-      darkTheme ?? LedgerThemeData.fromPalette(chosen, Brightness.dark),
-    );
+    final night = dense(darkTheme ?? _base(Brightness.dark));
     final t = wanted == Brightness.dark
         ? night
-        : dense(theme ?? LedgerThemeData.fromPalette(chosen, Brightness.light));
+        : dense(theme ?? _base(Brightness.light));
     final platform = PreviewFrame.targetPlatformOf(context);
-    return MediaQuery.withClampedTextScaling(
+    final scaled = MediaQuery.withClampedTextScaling(
       maxScaleFactor: maxTextScale,
       child: AnimatedLedgerTheme(
         data: t,
@@ -209,7 +242,18 @@ class LedgerHost extends StatelessWidget {
         ),
       ),
     );
+    return _CurrencyScope(currency: currency, child: scaled);
   }
+}
+
+/// The host's currency, for [LedgerHost.currencyOf].
+class _CurrencyScope extends InheritedWidget {
+  const _CurrencyScope({required this.currency, required super.child});
+
+  final String currency;
+
+  @override
+  bool updateShouldNotify(_CurrencyScope old) => old.currency != currency;
 }
 
 /// Where the app below a [LedgerHost] begins: [LedgerHost.navigatorOf]

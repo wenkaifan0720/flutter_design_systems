@@ -4,8 +4,8 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../internal/face.dart';
-import '../../internal/styled.dart';
+import '../../parts/face.dart';
+import '../../parts/styled.dart';
 import '../../style.dart';
 import '../../theme.dart';
 
@@ -17,7 +17,7 @@ import '../../theme.dart';
 /// count after the control's own name.
 ///
 /// ```dart
-/// LedgerBadge(count: 3, child: LedgerIconButton(LucideIcons.inbox, semanticLabel: 'Inbox', onPressed: () {}))
+/// LedgerBadge(count: 3, child: LedgerIconButton(Icon(LucideIcons.inbox), semanticLabel: 'Inbox', onPressed: () {}))
 /// ```
 class LedgerBadge extends StatelessWidget {
   /// [child] marked with [count].

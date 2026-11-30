@@ -7,6 +7,8 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
+import 'palette_fixtures.dart';
+
 // CIE Lab (D65) and CIEDE2000, so a pair is told apart as a reader tells it: by the difference, and by the hue.
 List<double> _lab(Color c) {
   double lin(double v) =>
@@ -89,9 +91,9 @@ String _say(Color p, Color q) =>
 
 void main() {
   test('the danger stands apart from the accent and its words', () {
-    for (final p in LedgerThemeData.palettes) {
+    for (final p in testPalettes) {
       for (final b in Brightness.values) {
-        final t = LedgerThemeData.preset(p.id, b);
+        final t = testTheme(p.id, b);
         for (final (name, act) in [
           ('accent', t.accent),
           ('accent words', t.accentText),
@@ -107,7 +109,7 @@ void main() {
     }
   });
 
-  for (final palette in LedgerThemeData.palettes) {
+  for (final palette in testPalettes) {
     for (final b in Brightness.values) {
       testWidgets(
         'each mark stands apart from the others: ${palette.id} ${b.name}',
@@ -116,8 +118,12 @@ void main() {
           addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
           await t.pumpWidget(
             MaterialApp(
-              builder: (context, app) =>
-                  LedgerHost(palette: palette, child: app!),
+              builder: (context, app) => LedgerHost(
+                currency: 'USD',
+                theme: testTheme(palette.id, Brightness.light),
+                darkTheme: testTheme(palette.id, Brightness.dark),
+                child: app!,
+              ),
               home: const Column(
                 children: [
                   LedgerTag('New', key: ValueKey<Object>('tag.plain')),
@@ -129,17 +135,17 @@ void main() {
                   LedgerPill(
                     'Paid',
                     key: ValueKey<Object>('pill.success'),
-                    tone: LedgerPillTone.success,
+                    tone: LedgerSealTone.success,
                   ),
                   LedgerPill(
                     'Paid',
                     key: ValueKey<Object>('pill.over'),
-                    tone: LedgerPillTone.over,
+                    tone: LedgerSealTone.over,
                   ),
                   LedgerPill(
                     'Paid',
                     key: ValueKey<Object>('pill.plain'),
-                    tone: LedgerPillTone.plain,
+                    tone: LedgerSealTone.plain,
                   ),
                 ],
               ),

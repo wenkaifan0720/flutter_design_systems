@@ -7,7 +7,8 @@ import 'dart:convert';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ledger_ui/ledger_ui.dart';
+import 'package:ledger_ui/ledger_parts.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 
 /// Loads every family the test asset bundle declares, so figures lay out in
 /// their real faces and a cut one is a cut one.
@@ -53,6 +54,7 @@ Future<void> _pump(
               ? TextDirection.rtl
               : TextDirection.ltr,
           child: LedgerHost(
+            currency: 'USD',
             brightness: Brightness.light,
             child: Align(
               alignment: Alignment.topCenter,
@@ -70,7 +72,16 @@ Future<void> _pump(
 }
 
 /// A budget's whole dollars, as an app passes them.
-String _dollars(num v) => LedgerFormat.money(v, showCents: false);
+/// A sum in the test's whole US dollars, as the app's own format callback
+/// writes it: "$2,700".
+String _dollarsAndCents(num v) =>
+    NumberFormat.simpleCurrency(locale: 'en_US', name: 'USD').format(v);
+
+String _dollars(num v) => NumberFormat.simpleCurrency(
+  locale: 'en_US',
+  name: 'USD',
+  decimalDigits: 0,
+).format(LedgerFormat.wholeDollars(v));
 
 void main() {
   setUpAll(_loadFonts);
@@ -209,7 +220,7 @@ void main() {
           ),
           const LedgerPieChart(
             label: 'October by category',
-            format: LedgerFormat.money,
+            format: _dollarsAndCents,
             shares: [LedgerShare('Rent', 1150), LedgerShare('Groceries', 486)],
           ),
         ],

@@ -4,6 +4,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
+import 'palette_fixtures.dart';
+
 const _paper = Color(0xFFF4EFE6);
 const _ink = Color(0xFF1F2A2E);
 const _accent = Color(0xFF2F6B4F);
@@ -56,16 +58,15 @@ void _expectReads(LedgerThemeData t) {
 }
 
 void main() {
-  test('six palettes, the source first, each a preset whose swatches are its seal and paper', () {
-    const palettes = LedgerThemeData.palettes;
+  test('six palettes, the source first, each a book whose swatches are its seal and paper', () {
+    final palettes = testPalettes;
     expect(palettes, hasLength(6));
     expect(palettes.first.id, 'quire');
     expect({for (final p in palettes) p.id}, hasLength(6));
     expect({for (final p in palettes) p.label}, hasLength(6));
     for (final p in palettes) {
       for (final b in Brightness.values) {
-        final t = LedgerThemeData.preset(p.id, b);
-        expect(LedgerThemeData.fromPalette(p, b), same(t));
+        final t = testTheme(p.id, b);
         expect(p.swatchesFor(b), [
           t.accent,
           t.background,
@@ -211,13 +212,14 @@ void main() {
     expect(lum(night.textSecondary), greaterThan(lum(night.textTertiary)));
   });
 
-  testWidgets('the host takes a palette and blends to another', (tester) async {
+  testWidgets('the host takes a theme and blends to another', (tester) async {
     late LedgerThemeData seen;
     Widget host(RawNamedPalette palette) => Directionality(
       textDirection: TextDirection.ltr,
       child: LedgerHost(
+        currency: 'USD',
         brightness: Brightness.light,
-        palette: palette,
+        theme: testTheme(palette.id, Brightness.light),
         child: Builder(
           builder: (context) {
             seen = LedgerTheme.of(context);
@@ -226,17 +228,14 @@ void main() {
         ),
       ),
     );
-    final from = LedgerThemeData.palettes[0];
-    final to = LedgerThemeData.palettes[2];
+    final from = testPalettes[0];
+    final to = testPalettes[2];
     await tester.pumpWidget(host(from));
-    expect(
-      seen.accent,
-      LedgerThemeData.preset(from.id, Brightness.light).accent,
-    );
+    expect(seen.accent, testTheme(from.id, Brightness.light).accent);
     await tester.pumpWidget(host(to));
     await tester.pump(LedgerMotion.slow ~/ 2);
-    final a = LedgerThemeData.preset(from.id, Brightness.light).accent;
-    final b = LedgerThemeData.preset(to.id, Brightness.light).accent;
+    final a = testTheme(from.id, Brightness.light).accent;
+    final b = testTheme(to.id, Brightness.light).accent;
     expect(seen.accent, isNot(a));
     expect(seen.accent, isNot(b));
     await tester.pumpAndSettle();

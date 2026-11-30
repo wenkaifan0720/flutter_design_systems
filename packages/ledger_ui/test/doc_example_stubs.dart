@@ -132,8 +132,12 @@ int tab = 0;
 
 /// The app's destinations.
 const List<LedgerNavItem> tabs = [
-  LedgerNavItem(LucideIcons.house, 'Home', ValueKey('home')),
-  LedgerNavItem(LucideIcons.chartPie, 'Spending', ValueKey('spending')),
+  LedgerNavItem(Icon(LucideIcons.house), 'Home', key: ValueKey('home')),
+  LedgerNavItem(
+    Icon(LucideIcons.chartPie),
+    'Spending',
+    key: ValueKey('spending'),
+  ),
 ];
 
 /// The signed-in account.
@@ -321,6 +325,9 @@ const Brightness? appearance = null;
 /// The palette id the app stored.
 const String paletteId = 'quire';
 
+/// Stores the reader's palette.
+void savePalette(String id) {}
+
 /// The route of a new entry.
 Route<void> entryRoute() => route;
 
@@ -340,4 +347,44 @@ class ActivityPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Text('Activity');
+}
+
+/// An app's German for Ledger's words.
+class LedgerWordsDe extends LedgerLocalizations {
+  const LedgerWordsDe();
+}
+
+/// An app's own German words, as the localizations example passes them.
+const LedgerWordsDe germanWords = LedgerWordsDe();
+
+/// The palettes an app offers: Ledger's own and one of its own.
+const List<RawNamedPalette> palettes = [
+  LedgerThemeData.defaultPalette,
+  RawNamedPalette(
+    id: 'harbour',
+    label: 'Harbour',
+    swatches: [Color(0xFF1F4E86), Color(0xFFECE2C8)],
+    darkSwatches: [Color(0xFF6891CE), Color(0xFF0F1E33)],
+  ),
+];
+
+/// An app's router: one page, Ledger's.
+final RouterConfig<Object> router = RouterConfig<Object>(
+  routerDelegate: _OnePage(),
+);
+
+class _OnePage extends RouterDelegate<Object> with ChangeNotifier {
+  @override
+  Widget build(BuildContext context) => Navigator(
+    onGenerateRoute: (settings) => LedgerPageRoute<void>(
+      settings: settings,
+      builder: (context) => const HomePage(),
+    ),
+  );
+
+  @override
+  Future<bool> popRoute() async => false;
+
+  @override
+  Future<void> setNewRoutePath(Object configuration) async {}
 }

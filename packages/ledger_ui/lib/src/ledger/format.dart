@@ -1,83 +1,124 @@
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawTimeOfDay;
+import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
+import 'package:intl/intl.dart' show Intl, NumberFormat;
+
+import 'components/host.dart' show LedgerHost;
+
 /// Ledger's display formatting: the money, days, clock times and counts a
-/// finance screen prints, in the shapes a bank statement writes them
-/// ("−$1,326.44", "Mon, Oct 26", "8:12 AM", "In 4 days").
+/// finance screen prints, in the shapes a bank statement writes them, in the
+/// reader's language. Each member that writes words or figures takes the
+/// [BuildContext] it prints in: days, months, clock times and counts come
+/// from ui_core's `RawWidgetsLocalizations` (30 languages), and money is in
+/// the app's currency ([LedgerHost.currency]) with the reader's symbol
+/// placement, digits and separators ("−$1,326.44" in American English,
+/// "−1.326,44 €" in German), through intl.
 ///
-/// PURE AND DETERMINISTIC, no intl. A generated app renders inside
-/// walkthroughs and golden frames, and a locale-aware formatter makes the
-/// same record read differently on two machines, which turns a diff into a
-/// false failure. The vocabulary here is US English and the shapes are
-/// fixed, so a screen's text is a function of its data and nothing else.
-///
-/// Nothing here touches [DateTime.now]: the day words take the moment to
-/// measure against as an argument, because a formatter that reads the clock
-/// cannot be tested. Money is in dollars, to the cent: an amount is rounded
-/// to whole cents once, then printed from those.
-///
-/// A clock time in the reader's own language and hours (24 a day where the
-/// locale counts them so) comes from ui_core's
-/// `RawWidgetsLocalizations.of(context).formatTimeOfDay`, as Ledger's date
-/// picker writes its times.
+/// Nothing here touches [DateTime.now]: the caller passes the moment, because
+/// a formatter that reads the clock cannot be tested.
 ///
 /// ```dart
-/// Text(LedgerFormat.money(-1326.44), style: t.amount)
+/// Text(LedgerFormat.money(context, -1326.44), style: t.amount)
 /// ```
 abstract final class LedgerFormat {
   /// The true minus (U+2212) every negative amount carries.
   static const String minus = '−';
 
-  static const List<String> _monthNames = <String>[
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
-
-  static const List<String> _weekdays = <String>[
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-    'Sunday',
-  ];
-
-  /// An amount in the three parts a hung figure prints: its sign (the
-  /// true minus for a negative; "+" for a positive only with [showSign];
-  /// else none), its whole dollars with thousands commas and its two cents:
-  /// `moneyParts(-1326.44)` is `(sign: '−', whole: '1,326', cents: '44')`.
-  static ({String sign, String whole, String cents}) moneyParts(
+  /// An amount in the parts a hung figure prints: its sign (the true minus
+  /// for a negative; "+" for a positive only with [showSign]; else none),
+  /// the currency's symbol, its whole units with the reader's grouping, the
+  /// reader's decimal mark and its minor units (both "" for a currency with
+  /// none, the yen): `moneyParts(context, -1326.44)` is
+  /// `(sign: '−', symbol: '$', whole: '1,326', decimalSeparator: '.', cents: '44')`
+  /// in dollars in American English. Ledger's figures (a register's amounts,
+  /// [LedgerAmount]) hang the symbol before the whole in every language, so a
+  /// column of amounts aligns on its figures; [money] places it as the
+  /// reader's locale does. [currency] overrides the host's ISO 4217 code.
+  static ({
+    String sign,
+    String symbol,
+    String whole,
+    String decimalSeparator,
+    String cents,
+  })
+  moneyParts(
+    BuildContext context,
     num amount, {
     bool showSign = false,
+    String? currency,
   }) {
-    final cents = (amount.abs() * 100).round();
+    final format = _currencyFormat(context, currency);
+    final digits = format.decimalDigits ?? 2;
+    var unit = 1;
+    for (var i = 0; i < digits; i++) {
+      unit *= 10;
+    }
+    final minor = (amount.abs() * unit).round();
+    final locale = format.locale;
     return (
-      sign: _signOf(amount, showSign),
-      whole: _grouped(cents ~/ 100),
-      cents: (cents % 100).toString().padLeft(2, '0'),
+      sign: _signOf(amount, showSign, unit),
+      symbol: format.currencySymbol,
+      whole: NumberFormat.decimalPattern(locale).format(minor ~/ unit),
+      decimalSeparator: digits == 0 ? '' : format.symbols.DECIMAL_SEP,
+      cents: digits == 0
+          ? ''
+          : NumberFormat('0' * digits, locale).format(minor % unit),
     );
   }
 
-  /// An amount as a line of words prints it: "$6,248.30", "−$1,326.44",
-  /// "+$3,412.50" with `showSign: true`; `showCents: false` rounds to whole
-  /// dollars (half to even): "$2,700".
+  /// An amount as a line of words prints it, in the app's currency and the
+  /// reader's shape: "$6,248.30", "−$1,326.44", "+$3,412.50" with
+  /// `showSign: true` in dollars in American English; "1.326,44 €" in euros
+  /// in German; "¥1,326" in yen. `showCents: false` rounds to whole units
+  /// (half to even): "$2,700". [currency] overrides the host's ISO 4217
+  /// code.
   static String money(
+    BuildContext context,
     num amount, {
     bool showCents = true,
     bool showSign = false,
+    String? currency,
   }) {
-    final lead = _signOf(amount, showSign);
-    if (!showCents) return '$lead\$${_grouped(wholeDollars(amount))}';
-    final parts = moneyParts(amount);
-    return '$lead\$${parts.whole}.${parts.cents}';
+    final format = _currencyFormat(
+      context,
+      currency,
+      decimalDigits: showCents ? null : 0,
+    );
+    final digits = format.decimalDigits ?? 2;
+    var unit = 1;
+    for (var i = 0; i < digits; i++) {
+      unit *= 10;
+    }
+    final size = digits == 0
+        ? wholeDollars(amount)
+        : (amount.abs() * unit).round() / unit;
+    final lead = _signOf(amount, showSign, unit);
+    return '$lead${format.format(size)}';
+  }
+
+  /// The currency format at [context]: the reader's locale, the host's
+  /// currency (or [currency]).
+  static NumberFormat _currencyFormat(
+    BuildContext context,
+    String? currency, {
+    int? decimalDigits,
+  }) {
+    final code = currency ?? LedgerHost.currencyOf(context);
+    final tag = Localizations.maybeLocaleOf(context)?.toString() ?? 'en';
+    final locale = Intl.verifiedLocale(
+      tag,
+      NumberFormat.localeExists,
+      onFailure: (_) => 'en',
+    );
+    final natural = NumberFormat.simpleCurrency(locale: locale, name: code);
+    if (decimalDigits == null || (natural.decimalDigits ?? 2) == 0) {
+      return natural;
+    }
+    return NumberFormat.simpleCurrency(
+      locale: locale,
+      name: code,
+      decimalDigits: decimalDigits,
+    );
   }
 
   /// [words] kept on one line wherever they fall in a paragraph, as the
@@ -86,7 +127,7 @@ abstract final class LedgerFormat {
   /// "−$1,326.44" never breaks after its sign. Readers pass the joiners over.
   ///
   /// ```dart
-  /// Text('The Wren Card balance of ${LedgerFormat.unbroken(LedgerFormat.money(-1326.44))} is netted out.')
+  /// Text('The Wren Card balance of ${LedgerFormat.unbroken(LedgerFormat.money(context, -1326.44))} is netted out.')
   /// ```
   static String unbroken(String words) => words
       .replaceAll(' ', '\u00A0')
@@ -113,88 +154,88 @@ abstract final class LedgerFormat {
     return rest > 50 || (rest == 50 && dollars.isOdd) ? dollars + 1 : dollars;
   }
 
-  static String _signOf(num amount, bool sign) {
-    if ((amount.abs() * 100).round() == 0) return '';
+  static String _signOf(num amount, bool sign, int unit) {
+    if ((amount.abs() * unit).round() == 0) return '';
     if (amount < 0) return minus;
     return sign ? '+' : '';
   }
 
-  /// A record's day against [now]: "Today", "Yesterday", else "Mon, Oct 26"
-  /// (with its year when it is not [now]'s).
-  static String day(DateTime d, {required DateTime now}) {
-    final days = _days(d, now);
-    if (days == 0) return 'Today';
-    if (days == -1) return 'Yesterday';
-    final s = '${weekday(d)}, ${month(d, short: true)} ${d.day}';
-    return d.year == now.year ? s : '$s, ${d.year}';
-  }
-
-  /// A day as a date: "Nov 1"; with [showWeekday], "Sun, Nov 1"; with
-  /// [showYear], "Nov 1, 2026".
+  /// A day as a date, in the reader's language: "Nov 1"; with [showWeekday],
+  /// "Sun, Nov 1"; with [showYear], "Nov 1, 2026" (American English).
   static String date(
+    BuildContext context,
     DateTime d, {
     bool showWeekday = false,
     bool showYear = false,
   }) {
-    var s = '${month(d, short: true)} ${d.day}';
-    if (showWeekday) s = '${weekday(d)}, $s';
-    return showYear ? '$s, ${d.year}' : s;
+    final words = RawWidgetsLocalizations.of(context);
+    final day = showYear
+        ? words.formatMediumDate(d)
+        : words.formatShortMonthDay(d);
+    if (!showWeekday) return day;
+    // ui_core names a weekday only as a calendar's head ("Su"); in English
+    // Ledger writes the statement's three letters.
+    final weekday = _inEnglish(context)
+        ? _englishWeekdays[d.weekday - 1]
+        : words.formatShortWeekday(d.weekday);
+    return '$weekday${words.listSeparator}$day';
   }
 
-  /// A day in full: "Wednesday, October 28, 2026".
-  static String longDate(DateTime d) =>
-      '${weekday(d, short: false)}, ${month(d)} ${d.day}, ${d.year}';
+  /// A day in full: "Wednesday, October 28, 2026" in American English.
+  static String longDate(BuildContext context, DateTime d) =>
+      RawWidgetsLocalizations.of(context).formatFullDate(d);
 
   /// The month: "October", or "Oct" with `short: true`; with [showYear],
-  /// "October 2026".
-  static String month(DateTime d, {bool short = false, bool showYear = false}) {
-    final name = _monthNames[d.month - 1];
-    final word = short ? name.substring(0, 3) : name;
-    return showYear ? '$word ${d.year}' : word;
+  /// "October 2026" (American English).
+  static String month(
+    BuildContext context,
+    DateTime d, {
+    bool short = false,
+    bool showYear = false,
+  }) {
+    final words = RawWidgetsLocalizations.of(context);
+    if (showYear && !short) return words.formatMonthYear(d);
+    final name = short ? words.formatShortMonth(d) : words.formatMonth(d);
+    return showYear ? '$name ${words.formatYear(d)}' : name;
   }
 
-  /// "Wed", or "Wednesday" with `short: false`.
-  static String weekday(DateTime d, {bool short = true}) {
-    final name = _weekdays[d.weekday - 1];
-    return short ? name.substring(0, 3) : name;
+  /// The clock time on the reader's clock: "8:12 AM" in English, "08:12" in
+  /// German; on a twenty-four-hour clock where [alwaysUse24HourFormat] asks,
+  /// or, left null, where the device does
+  /// ([MediaQuery.alwaysUse24HourFormatOf]).
+  static String time(
+    BuildContext context,
+    DateTime d, {
+    bool? alwaysUse24HourFormat,
+  }) {
+    final h24 =
+        alwaysUse24HourFormat ??
+        MediaQuery.maybeAlwaysUse24HourFormatOf(context) ??
+        false;
+    if (!h24 && _inEnglish(context)) {
+      // The statement's clock: a plain space before the AM or PM.
+      final hour = d.hour % 12 == 0 ? 12 : d.hour % 12;
+      final minute = d.minute.toString().padLeft(2, '0');
+      return '$hour:$minute ${d.hour < 12 ? 'AM' : 'PM'}';
+    }
+    return RawWidgetsLocalizations.of(context).formatTimeOfDay(
+      RawTimeOfDay(hour: d.hour, minute: d.minute),
+      alwaysUse24HourFormat: h24,
+    );
   }
 
-  /// The clock on its twelve-hour face: "8:12 AM", no leading zero.
-  static String time(DateTime d) {
-    final hour = d.hour % 12 == 0 ? 12 : d.hour % 12;
-    final minute = d.minute.toString().padLeft(2, '0');
-    return '$hour:$minute ${d.hour < 12 ? 'AM' : 'PM'}';
-  }
+  static bool _inEnglish(BuildContext context) =>
+      (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en';
 
-  /// Whole calendar days from [now] to [d]: 4 for a bill due on the 1st when
-  /// it is the 28th.
-  static int daysUntil(DateTime d, {required DateTime now}) => _days(d, now);
-
-  /// When [d] comes against [now]: "Today", "Tomorrow", "In 4 days".
-  static String inDays(DateTime d, {required DateTime now}) {
-    final n = _days(d, now);
-    if (n == 0) return 'Today';
-    if (n == 1) return 'Tomorrow';
-    return 'In $n days';
-  }
-
-  /// Home's greeting for [first] at [now]: "Good morning, Maren" before
-  /// noon, "Good afternoon" before five, "Good evening" after.
-  static String greeting(String first, {required DateTime now}) {
-    final part = now.hour < 12
-        ? 'morning'
-        : now.hour < 17
-        ? 'afternoon'
-        : 'evening';
-    return 'Good $part, $first';
-  }
-
-  /// The masthead's date over a tab's title: "Wednesday, October 28".
-  static String today(DateTime now) =>
-      '${weekday(now, short: false)}, ${month(now)} ${now.day}';
-
-  /// The moment over Home's greeting: "Wednesday, October 28 · 7:40 PM".
-  static String nowLabel(DateTime now) => '${today(now)} · ${time(now)}';
+  static const List<String> _englishWeekdays = <String>[
+    'Mon',
+    'Tue',
+    'Wed',
+    'Thu',
+    'Fri',
+    'Sat',
+    'Sun',
+  ];
 
   /// A monogram's letters: the first letters of a name's first and last
   /// words, or the first two of a one-word name: "Blue Fern Café" is "BC",
@@ -226,33 +267,8 @@ abstract final class LedgerFormat {
     return floor;
   }
 
-  /// A count with thousands separators: `14880` is "14,880".
-  static String count(int value) =>
-      '${value < 0 ? '-' : ''}${_grouped(value.abs())}';
-
-  /// A count with its noun: `1 bill`, `3 bills`, with [many] for an
-  /// irregular plural.
-  static String plural(int n, String one, [String? many]) =>
-      '${count(n)} ${n == 1 ? one : (many ?? '${one}s')}';
-
-  /// Calendar days between [now] and [d], counted on UTC dates: two local
-  /// midnights across a daylight-saving change are 23 or 25 hours apart.
-  static int _days(DateTime d, DateTime now) => DateTime.utc(
-    d.year,
-    d.month,
-    d.day,
-  ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
-
-  /// Thousands separators, built by hand because intl is not on the kit's
-  /// dependency list.
-  static String _grouped(int value) {
-    final digits = value.toString();
-    final buffer = StringBuffer();
-    for (var index = 0; index < digits.length; index += 1) {
-      final fromEnd = digits.length - index;
-      if (index > 0 && fromEnd % 3 == 0) buffer.write(',');
-      buffer.write(digits[index]);
-    }
-    return buffer.toString();
-  }
+  /// A count with the reader's grouping: `14880` is "14,880" in English,
+  /// "14.880" in German.
+  static String count(BuildContext context, int value) =>
+      RawWidgetsLocalizations.of(context).formatDecimal(value);
 }

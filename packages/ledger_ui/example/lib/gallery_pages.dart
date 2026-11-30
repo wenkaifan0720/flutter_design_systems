@@ -20,12 +20,10 @@ import 'kit_gallery/demos/inputs.dart';
 import 'kit_gallery/demos/fields.dart';
 import 'kit_gallery/demos/working.dart';
 import 'kit_gallery/demos/margins.dart';
-import 'kit_gallery/demos/goals.dart';
 import 'kit_gallery/demos/gauge.dart';
 import 'kit_gallery/demos/charts.dart';
 import 'kit_gallery/demos/engravings.dart';
 import 'kit_gallery/demos/receipt.dart';
-import 'kit_gallery/demos/card.dart';
 import 'kit_gallery/demos/notice.dart';
 import 'kit_gallery/demos/slips.dart';
 import 'kit_gallery/demos/choices.dart';
@@ -99,7 +97,6 @@ const List<GalleryPage> galleryPages = [
     title: 'Rules, counts, folds & timelines',
     build: kitMarginsDemo,
   ),
-  (id: 'goals', title: 'Goals & categories', build: kitGoalsDemo),
   (
     id: 'gauge',
     title: 'Gauges, the stack bar & chart keys',
@@ -108,7 +105,6 @@ const List<GalleryPage> galleryPages = [
   (id: 'charts', title: 'Charts', build: kitChartsDemo),
   (id: 'engravings', title: 'Engravings', build: kitEngravingsDemo),
   (id: 'receipt', title: 'Receipts & the cheque', build: kitReceiptDemo),
-  (id: 'card', title: 'Card faces', build: kitCardDemo),
   (id: 'notice', title: 'Notifications & effects', build: kitNoticeDemo),
   (id: 'slips', title: 'Slips & memos', build: kitSlipsDemo),
   (

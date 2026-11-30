@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/hatch.dart';
+import '../../parts/hatch.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
 

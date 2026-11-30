@@ -18,6 +18,7 @@ Widget _app(Locale locale, TextDirection direction, {bool design = true}) =>
       builder: (context, _) => Directionality(
         textDirection: direction,
         child: LedgerHost(
+          currency: 'USD',
           brightness: Brightness.light,
           child: Navigator(
             onGenerateRoute: (_) => PageRouteBuilder<void>(

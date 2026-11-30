@@ -28,7 +28,7 @@ Widget kitMarginsDemo(Brightness brightness) => kitScreen(
           LedgerBadge(
             count: 3,
             child: LedgerIconButton.outlined(
-              LucideIcons.inbox,
+              const Icon(LucideIcons.inbox),
               semanticLabel: 'Inbox',
               tapAlignment: AlignmentDirectional.centerStart,
               onPressed: () {},
@@ -39,14 +39,14 @@ Widget kitMarginsDemo(Brightness brightness) => kitScreen(
             urgent: true,
             semanticLabel: 'to file',
             child: LedgerIconButton.outlined(
-              LucideIcons.fileText,
+              const Icon(LucideIcons.fileText),
               semanticLabel: 'Receipts',
               onPressed: () {},
             ),
           ),
           LedgerBadge(
             child: LedgerIconButton.outlined(
-              LucideIcons.bell,
+              const Icon(LucideIcons.bell),
               semanticLabel: 'Notifications',
               onPressed: () {},
             ),

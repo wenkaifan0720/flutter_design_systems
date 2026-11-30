@@ -5,10 +5,11 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/corners.dart';
-import '../../internal/footer_band.dart';
+import '../../parts/corners.dart';
+import '../../parts/footer_band.dart';
 import '../../theme.dart';
 import '../button/button.dart';
+import '../../localizations.dart';
 
 /// A page's commit strip: what is about to happen on the leading side (a
 /// total in the engraved serif, over its line in the mono) and the page's one
@@ -27,7 +28,7 @@ import '../button/button.dart';
 class LedgerActionBar extends StatelessWidget {
   /// A commit strip: what will happen, and the act that does it.
   const LedgerActionBar({
-    this.label = '',
+    this.label,
     this.summary,
     this.detail,
     this.summaryContent,
@@ -35,15 +36,18 @@ class LedgerActionBar extends StatelessWidget {
     this.onTap,
     this.icon,
     this.busy = false,
-    this.busyLabel = 'Working…',
+    this.busyLabel,
     this.floating = false,
     this.focusNode,
     this.autofocus = false,
     super.key,
-  });
+  }) : assert(
+         label != null || action != null,
+         'An action bar needs the words of its act (label) or a composed act (action).',
+       );
 
-  /// The act's words.
-  final String label;
+  /// The built-in act's words; null only where [action] composes the act.
+  final String? label;
 
   /// The figure on the leading side (a total, a count), in the serif.
   final String? summary;
@@ -68,13 +72,14 @@ class LedgerActionBar extends StatelessWidget {
   final bool autofocus;
 
   /// A glyph before the act's words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether the act is working: it shows [busyLabel] and takes no press.
   final bool busy;
 
   /// The act's words while it is busy.
-  final String busyLabel;
+  /// Null says `LedgerLocalizations.working` ("Working…" in English).
+  final String? busyLabel;
 
   /// Whether it stands as a card of its own rather than a band.
   final bool floating;
@@ -86,7 +91,7 @@ class LedgerActionBar extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(StringProperty('label', label, defaultValue: null))
       ..add(StringProperty('summary', summary, defaultValue: null))
       ..add(StringProperty('detail', detail, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onTap', onTap))
@@ -98,9 +103,9 @@ class LedgerActionBar extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(FlagProperty('busy', value: busy, ifTrue: 'busy'))
-      ..add(StringProperty('busyLabel', busyLabel))
+      ..add(StringProperty('busyLabel', busyLabel, defaultValue: null))
       ..add(FlagProperty('floating', value: floating, ifTrue: 'floating'));
   }
 
@@ -114,7 +119,9 @@ class LedgerActionBar extends StatelessWidget {
     final button =
         action ??
         LedgerButton.filled(
-          busy ? busyLabel : label,
+          busy
+              ? busyLabel ?? LedgerLocalizations.of(context).working
+              : label ?? '',
           onPressed: busy ? null : onTap,
           icon: icon,
           focusNode: focusNode,

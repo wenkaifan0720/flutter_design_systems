@@ -10,8 +10,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/field_frame.dart';
-import '../../internal/option_paper.dart';
+import '../../parts/field_frame.dart';
+import '../../parts/option_paper.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
 import '../text-field/text_field.dart';

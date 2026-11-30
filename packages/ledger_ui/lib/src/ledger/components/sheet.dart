@@ -7,13 +7,13 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/cap_center.dart';
-import '../internal/corners.dart';
-import '../internal/even_acts.dart';
-import '../internal/grabber.dart';
-import '../internal/narrow.dart';
-import '../internal/pixel_center.dart';
-import '../internal/presence.dart';
+import '../parts/cap_center.dart';
+import '../parts/corners.dart';
+import '../parts/even_acts.dart';
+import '../parts/grabber.dart';
+import '../parts/narrow.dart';
+import '../parts/pixel_center.dart';
+import '../parts/presence.dart';
 import '../theme.dart';
 import 'host.dart';
 import 'icon-button/icon_button.dart';
@@ -24,7 +24,7 @@ import 'icon-button/icon_button.dart';
 /// [leading] and [actions] stand before the title and before the close.
 ///
 /// ```dart
-/// LedgerSheetHead(title: 'Category', close: LedgerIconButton.outlined(LucideIcons.x, semanticLabel: 'Close', size: LedgerIconButtonSize.small, onPressed: () {}))
+/// LedgerSheetHead(title: 'Category', close: LedgerIconButton.outlined(Icon(LucideIcons.x), semanticLabel: 'Close', size: LedgerIconButtonSize.small, onPressed: () {}))
 /// ```
 class LedgerSheetHead extends StatelessWidget {
   /// A sheet's head titled [title].
@@ -228,7 +228,7 @@ class LedgerSheetShell extends StatelessWidget {
               title: title,
               close: showClose
                   ? LedgerIconButton.outlined(
-                      LucideIcons.x,
+                      const Icon(LucideIcons.x),
                       key: closeKey,
                       semanticLabel: RawWidgetsLocalizations.of(context)
                           .closeButtonLabel,

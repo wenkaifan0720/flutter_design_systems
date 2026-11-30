@@ -16,7 +16,11 @@ Widget _app({Widget? entry, TextDirection direction = TextDirection.ltr}) =>
       debugShowCheckedModeBanner: false,
       builder: (context, page) => Directionality(
         textDirection: direction,
-        child: LedgerHost(brightness: Brightness.light, child: page!),
+        child: LedgerHost(
+          currency: 'USD',
+          brightness: Brightness.light,
+          child: page!,
+        ),
       ),
       home: Builder(
         builder: (context) => ColoredBox(

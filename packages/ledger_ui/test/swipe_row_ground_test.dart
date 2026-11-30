@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
+import 'palette_fixtures.dart';
+
 Future<void> _loadFonts() async {
   final manifest = json.decode(
     await rootBundle.loadString('FontManifest.json'),
@@ -69,7 +71,7 @@ void main() {
       t.view.devicePixelRatio = 2;
       t.view.physicalSize = const Size(780, 400);
       addTearDown(t.view.reset);
-      final theme = LedgerThemeData.preset('quire', b);
+      final theme = testTheme('quire', b);
       for (final ground in [theme.surface, theme.surfaceAlt]) {
         await _pump(t, theme, ground);
         await t.pumpAndSettle();

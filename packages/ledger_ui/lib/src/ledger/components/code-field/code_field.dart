@@ -7,8 +7,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/face.dart';
-import '../../internal/field_frame.dart';
+import '../../parts/face.dart';
+import '../../parts/field_frame.dart';
 import '../../theme.dart';
 
 /// A one-time code (a bank's six figures, a card's PIN): each figure in the
@@ -153,7 +153,9 @@ class _LedgerCodeFieldState extends State<LedgerCodeField> {
       obscureText: widget.obscureText,
       autofocus: widget.autofocus,
       semanticLabel:
-          widget.semanticLabel ?? widget.labelText ?? 'One-time code',
+          widget.semanticLabel ??
+          widget.labelText ??
+          RawWidgetsLocalizations.of(context).oneTimeCodeLabel,
       onChanged: widget.onChanged,
       onCompleted: widget.onCompleted,
       layoutBuilder: (context, slots) => Row(

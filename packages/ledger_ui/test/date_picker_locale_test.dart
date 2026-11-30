@@ -7,7 +7,8 @@ import 'dart:convert';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ledger_ui/ledger_ui.dart';
+
+import 'package:ledger_ui/ledger_parts.dart';
 
 final DateTime _due = DateTime(2026, 11, 20, 21, 5);
 
@@ -53,6 +54,7 @@ Future<void> _pump(
               ? TextDirection.rtl
               : TextDirection.ltr,
           child: LedgerHost(
+            currency: 'USD',
             brightness: Brightness.light,
             child: Navigator(
               onGenerateRoute: (_) => PageRouteBuilder<void>(

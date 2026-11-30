@@ -8,6 +8,7 @@ library;
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../kit_format.dart';
 import '../kit.dart';
 
 Widget kitNoticeDemo(Brightness brightness) => kitScreen(
@@ -34,7 +35,7 @@ Widget kitNoticeDemo(Brightness brightness) => kitScreen(
 );
 
 LedgerNoteRow _note(KitNote n) => LedgerNoteRow(
-  icon: n.icon,
+  icon: Icon(n.icon),
   title: n.title,
   body: n.body,
   when: n.when,
@@ -75,16 +76,16 @@ Widget kitSpecimenEffects() {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       const LedgerEffect(
-        icon: LucideIcons.ban,
+        icon: Icon(LucideIcons.ban),
         title: 'Declined',
         text: 'New purchases and cash withdrawals.',
         blocking: true,
       ),
       LedgerEffect(
-        icon: LucideIcons.check,
+        icon: const Icon(LucideIcons.check),
         title: 'Still goes through',
         text:
-            'Autopay on ${LedgerFormat.date(autopay.due)}, refunds and '
+            'Autopay on ${KitFormat.date(autopay.due)}, refunds and '
             'payments.',
       ),
     ],
@@ -98,16 +99,16 @@ Widget kitSpecimenEffectsRuled() {
   return LedgerEffects(
     children: [
       const LedgerEffect(
-        icon: LucideIcons.ban,
+        icon: Icon(LucideIcons.ban),
         title: 'Declined',
         text: 'New purchases and cash withdrawals.',
         blocking: true,
       ),
       LedgerEffect(
-        icon: LucideIcons.check,
+        icon: const Icon(LucideIcons.check),
         title: 'Still goes through',
         text:
-            'Autopay on ${LedgerFormat.date(autopay.due)}, refunds and '
+            'Autopay on ${KitFormat.date(autopay.due)}, refunds and '
             'payments.',
       ),
     ],

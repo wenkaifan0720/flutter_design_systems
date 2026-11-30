@@ -1,6 +1,6 @@
-// Shelf, a reading list built on Ledger: one app you can copy. LedgerHost
-// over MaterialApp (by day, by night or as the device is, in any of Ledger's
-// six palettes), LedgerAppShell with three places (a tab bar along a
+// Shelf, a reading list built on Ledger: one app you can copy. LedgerApp
+// (by day, by night or as the device is, in Ledger's own book or the app's
+// own colours), LedgerAppShell with three places (a tab bar along a
 // phone's foot, a rail from 600 wide, the side bar from 1024), each keeping
 // its own pages; the list of books with a pushed page for each, a form that
 // checks its answers, a dialog popped with its answer, and the settings.
@@ -8,13 +8,15 @@
 // `flutter run -t lib/gallery.dart`.
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await ledgerLoadFonts();
   runApp(ShelfApp(shelf: Shelf.sample()));
 }
+
+/// The shelf's count in the app's English: "1 book", "12 books".
+String _bookCount(int n) => n == 1 ? '1 book' : '$n books';
 
 /// The app: Ledger over the whole of it, in the reader's appearance and
 /// palette.
@@ -28,21 +30,16 @@ class ShelfApp extends StatelessWidget {
     shelf: shelf,
     child: ListenableBuilder(
       listenable: shelf,
-      builder: (context, _) => MaterialApp(
+      builder: (context, _) => LedgerApp(
+        currency: 'USD',
         title: 'Shelf',
         debugShowCheckedModeBanner: false,
-        // Ledger's own words in 30 languages, and material_ui's, Cupertino's and
-        // the widgets'; no flutter_localizations on material_ui.
-        localizationsDelegates: const [
-          RawWidgetsLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
+        theme: LedgerThemeData.fromPalette(shelf.palette, Brightness.light),
+        darkTheme: LedgerThemeData.fromPalette(shelf.palette, Brightness.dark),
+        brightness: shelf.appearance.brightness,
+        // Ledger's own words in its 30 languages (the app installs the
+        // widgets' and the text selection menu's itself).
         supportedLocales: RawWidgetsLocalizations.supportedLocales,
-        builder: (context, child) => LedgerHost(
-          brightness: shelf.appearance.brightness,
-          palette: shelf.palette,
-          child: child!,
-        ),
         home: const ShelfShell(),
       ),
     ),
@@ -65,9 +62,9 @@ class _ShelfShellState extends State<ShelfShell> {
   Widget build(BuildContext context) => LedgerAppShell.branches(
     brand: 'Shelf',
     destinations: const [
-      LedgerNavItem(LucideIcons.libraryBig, 'Books'),
-      LedgerNavItem(LucideIcons.plus, 'Add'),
-      LedgerNavItem(LucideIcons.settings, 'Settings'),
+      LedgerNavItem(Icon(LucideIcons.libraryBig), 'Books'),
+      LedgerNavItem(Icon(LucideIcons.plus), 'Add'),
+      LedgerNavItem(Icon(LucideIcons.settings), 'Settings'),
     ],
     selectedIndex: _place,
     onDestinationSelected: (place) => setState(() => _place = place),
@@ -111,7 +108,7 @@ class BooksPage extends StatelessWidget {
                   title: open.title,
                   actions: [
                     LedgerIconButton(
-                      LucideIcons.trash2,
+                      const Icon(LucideIcons.trash2),
                       semanticLabel: 'Delete book',
                       onPressed: () => deleteBook(context, open),
                     ),
@@ -161,8 +158,8 @@ class BooksPage extends StatelessWidget {
             child: LedgerGauge(
               ratio: (shelf.finished / shelf.goal).clamp(0.0, 1.0),
               tick: false,
-              startLabel: LedgerFormat.plural(0, 'book'),
-              endLabel: LedgerFormat.plural(shelf.goal, 'book'),
+              startLabel: _bookCount(0),
+              endLabel: _bookCount(shelf.goal),
               semanticLabel: 'Reading goal',
             ),
           ),
@@ -173,7 +170,7 @@ class BooksPage extends StatelessWidget {
             )
           else
             LedgerSection(
-              head: LedgerHead(LedgerFormat.plural(books.length, 'book')),
+              head: LedgerHead(_bookCount(books.length)),
               child: LedgerRows(
                 children: [
                   for (final book in books)
@@ -182,7 +179,7 @@ class BooksPage extends StatelessWidget {
                       trailing: [
                         LedgerSwipeAction(
                           'Delete',
-                          icon: LucideIcons.trash2,
+                          icon: const Icon(LucideIcons.trash2),
                           tone: LedgerSwipeTone.destructive,
                           onPressed: () => deleteBook(context, book),
                         ),
@@ -196,7 +193,7 @@ class BooksPage extends StatelessWidget {
                         onTap: open != null
                             ? () => shelf.select(book.id)
                             : () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
+                                LedgerPageRoute<void>(
                                   builder: (context) => BookPage(id: book.id),
                                 ),
                               ),
@@ -223,7 +220,7 @@ class BookPage extends StatelessWidget {
     final book = ShelfScope.of(context).byId(id);
     if (book == null) return const SizedBox.shrink();
     void edit() => Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      LedgerPageRoute<void>(
         builder: (context) => LedgerScreen.form(
           topBar: const LedgerTopBar(title: 'Change book', backLabel: 'Book'),
           body: BookForm(
@@ -259,7 +256,11 @@ class BookPage extends StatelessWidget {
                   'Date started',
                   book.started == null
                       ? 'Not given'
-                      : LedgerFormat.date(book.started!, showYear: true),
+                      : LedgerFormat.date(
+                          context,
+                          book.started!,
+                          showYear: true,
+                        ),
                 ),
               ],
             ),
@@ -268,13 +269,13 @@ class BookPage extends StatelessWidget {
             children: [
               LedgerButton.filled(
                 'Change book',
-                icon: LucideIcons.pencil,
+                icon: const Icon(LucideIcons.pencil),
                 expand: true,
                 onPressed: edit,
               ),
               LedgerButton(
                 'Delete book',
-                icon: LucideIcons.trash2,
+                icon: const Icon(LucideIcons.trash2),
                 expand: true,
                 isDestructiveAction: true,
                 onPressed: () async {
@@ -494,6 +495,19 @@ class _BookFormState extends State<BookForm> {
   );
 }
 
+/// The palettes Settings offers: Ledger's own book, and the app's own
+/// Harbour (a Prussian seal on buff paper, by day and by lamplight), which
+/// [LedgerThemeData.fromPalette] builds from its swatches.
+const List<RawNamedPalette> shelfPalettes = [
+  LedgerThemeData.defaultPalette,
+  RawNamedPalette(
+    id: 'harbour',
+    label: 'Harbour',
+    swatches: [Color(0xFF1F4E86), Color(0xFFECE2C8)],
+    darkSwatches: [Color(0xFF6891CE), Color(0xFF0F1E33)],
+  ),
+];
+
 /// The appearance, the palette and the year's goal.
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -518,21 +532,23 @@ class SettingsPage extends StatelessWidget {
               onSelectionChanged: (chosen) => shelf.appearance = chosen.first,
             ),
           ),
-          // Ledger's six palettes, each by its colours as they show now and
+          // Ledger's own book and the app's own colours, each by its slip
+          // (LedgerPaletteSwatch: its seal on its paper, as they show now) and
           // its name; an app stores the id.
           LedgerSection(
             head: const LedgerHead('Colour', note: 'Seal and paper'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final palette in LedgerThemeData.palettes)
+                for (final palette in shelfPalettes)
                   LedgerRadio<String>(
                     value: palette.id,
                     groupValue: shelf.palette.id,
                     label: palette.label,
-                    leading: PaletteSwatch(palette: palette),
-                    onChanged: (id) => shelf.palette = LedgerThemeData.palettes
-                        .firstWhere((palette) => palette.id == id),
+                    leading: LedgerPaletteSwatch(palette),
+                    onChanged: (id) => shelf.palette = shelfPalettes.firstWhere(
+                      (palette) => palette.id == id,
+                    ),
                   ),
               ],
             ),
@@ -545,40 +561,11 @@ class SettingsPage extends StatelessWidget {
             divisions: 48,
             // The figure in the amount face, its word after it (the goal is
             // never one book).
-            format: (goal) => LedgerFormat.count(goal.round()),
+            format: (goal) => LedgerFormat.count(context, goal.round()),
             unit: 'books',
             onChanged: (goal) => shelf.goal = goal.round(),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// A palette's seal on its paper, as they show now (by day or by night),
-/// beside its name: what the name stands for, seen.
-class PaletteSwatch extends StatelessWidget {
-  const PaletteSwatch({super.key, required this.palette});
-
-  final RawNamedPalette palette;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.ledgerTheme;
-    final [seal, paper, ...] = palette.swatchesFor(t.brightness);
-    return Container(
-      width: 28,
-      height: 20,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: paper,
-        borderRadius: BorderRadius.circular(t.shapeScheme.corners.small),
-        border: Border.all(color: t.border),
-      ),
-      child: Container(
-        width: 12,
-        height: 12,
-        decoration: BoxDecoration(color: seal, shape: BoxShape.circle),
       ),
     );
   }
@@ -797,7 +784,7 @@ class Shelf extends ChangeNotifier {
   }
 
   RawNamedPalette get palette => _palette;
-  RawNamedPalette _palette = LedgerThemeData.palettes.first;
+  RawNamedPalette _palette = LedgerThemeData.defaultPalette;
   set palette(RawNamedPalette value) {
     _palette = value;
     notifyListeners();

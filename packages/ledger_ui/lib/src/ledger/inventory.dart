@@ -119,10 +119,10 @@ const List<String> _payees = [
 ];
 
 const List<LedgerNavItem> _tabs = [
-  LedgerNavItem(LucideIcons.house, 'Home'),
-  LedgerNavItem(LucideIcons.bookOpen, 'Register'),
-  LedgerNavItem(LucideIcons.chartColumn, 'Budgets'),
-  LedgerNavItem(LucideIcons.settings, 'Settings'),
+  LedgerNavItem(Icon(LucideIcons.house), 'Home'),
+  LedgerNavItem(Icon(LucideIcons.bookOpen), 'Register'),
+  LedgerNavItem(Icon(LucideIcons.chartColumn), 'Budgets'),
+  LedgerNavItem(Icon(LucideIcons.settings), 'Settings'),
 ];
 
 /// Each row Ledger answers live and the Ledger part that is it, where the
@@ -239,7 +239,7 @@ final RawInventory ledgerInventory = RawInventory(
     RawInventoryEntry.present(
       'IconButton',
       (_) => const LedgerIconButton(
-        LucideIcons.search,
+        Icon(LucideIcons.search),
         semanticLabel: 'Search',
         onPressed: _none,
       ),
@@ -362,6 +362,7 @@ final RawInventory ledgerInventory = RawInventory(
       'FileUpload',
       (_) => LedgerFileUpload(
         labelText: 'Receipts',
+        note: 'Up to 10 MB each',
         files: const [
           LedgerFile('Blue Fern Café.jpg', bytes: 182000),
           LedgerFile('October statement.pdf', bytes: 1240000, progress: .6),
@@ -432,7 +433,7 @@ final RawInventory ledgerInventory = RawInventory(
       (_) => LedgerBadge(
         count: 3,
         child: LedgerIconButton.outlined(
-          LucideIcons.inbox,
+          const Icon(LucideIcons.inbox),
           semanticLabel: 'Inbox',
           onPressed: () {},
         ),
@@ -494,10 +495,10 @@ final RawInventory ledgerInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'PieChart',
-      (_) => const LedgerPieChart(
+      (context) => LedgerPieChart(
         label: 'October by category',
-        format: LedgerFormat.money,
-        shares: [
+        format: (v) => LedgerFormat.money(context, v),
+        shares: const [
           LedgerShare('Rent', 1150),
           LedgerShare('Groceries', 486.20),
           LedgerShare('Other', 210.75),
@@ -553,7 +554,7 @@ final RawInventory ledgerInventory = RawInventory(
       (_) => LedgerTooltip(
         message: 'Export as CSV',
         child: LedgerIconButton.outlined(
-          LucideIcons.download,
+          const Icon(LucideIcons.download),
           semanticLabel: 'Export',
           onPressed: () {},
         ),
@@ -716,7 +717,7 @@ final RawInventory ledgerInventory = RawInventory(
           values: v,
           max: 500,
           divisions: 10,
-          format: (x) => '\$${x.round()}',
+          format: (x) => LedgerFormat.money(context, x, showCents: false),
           onChanged: set,
         ),
       ),
@@ -893,7 +894,7 @@ final RawInventory ledgerInventory = RawInventory(
           child: LedgerRows(
             children: [
               const LedgerKeyValue('Status', 'Posted'),
-              LedgerKeyValue('Day', LedgerFormat.date(_day)),
+              LedgerKeyValue('Day', LedgerFormat.date(context, _day)),
             ],
           ),
         ),
@@ -902,7 +903,7 @@ final RawInventory ledgerInventory = RawInventory(
     RawInventoryEntry.present(
       'ListTile',
       (_) => const LedgerRow(
-        leading: LedgerGlyph(LucideIcons.landmark),
+        leading: LedgerGlyph(Icon(LucideIcons.landmark)),
         title: 'Everyday',
         subtitle: '··4821',
         subtitleMonospace: true,
@@ -917,13 +918,13 @@ final RawInventory ledgerInventory = RawInventory(
         child: LedgerRows(
           children: [
             LedgerRow(
-              leading: LedgerGlyph(LucideIcons.landmark),
+              leading: LedgerGlyph(Icon(LucideIcons.landmark)),
               title: 'Everyday',
               value: LedgerAmount(4210.55),
               onTap: _none,
             ),
             LedgerRow(
-              leading: LedgerGlyph(LucideIcons.piggyBank),
+              leading: LedgerGlyph(Icon(LucideIcons.piggyBank)),
               title: 'Savings',
               value: LedgerAmount(18400),
               onTap: _none,
@@ -938,12 +939,12 @@ final RawInventory ledgerInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'Table',
-      (_) => LedgerRegister(
+      (context) => LedgerRegister(
         heads: const ['Time', 'Payee', 'Category', 'Account', 'Amount'],
         children: [
           LedgerDayGroup(
             'Today',
-            note: LedgerFormat.date(_day),
+            note: LedgerFormat.date(context, _day),
             net: -16.4,
             rows: const [
               LedgerTransactionRow(
@@ -1045,21 +1046,19 @@ final RawInventory ledgerInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'Menu',
-      (_) => LedgerMenu(
+      (_) => LedgerMenu<String>(
         head: 'Spent by month',
         semanticLabel: 'Months',
-        items: [
-          for (final (i, (month, amount)) in const [
-            ('October', 1840.2),
-            ('September', 2104.65),
-            ('August', 1977.1),
-          ].indexed)
-            LedgerMenuItem(
-              month,
-              amount: amount,
-              selected: i == 0,
-              onTap: _none,
-            ),
+        value: 'October',
+        onChanged: (_) {},
+        items: const [
+          LedgerMenuItem(value: 'October', label: 'October', amount: 1840.2),
+          LedgerMenuItem(
+            value: 'September',
+            label: 'September',
+            amount: 2104.65,
+          ),
+          LedgerMenuItem(value: 'August', label: 'August', amount: 1977.1),
         ],
       ),
     ),
@@ -1082,25 +1081,28 @@ final RawInventory ledgerInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'Meter',
-      (_) => LedgerGauge(
+      (context) => LedgerGauge(
         ratio: 0.62,
         pace: 0.9,
         paceLabel: 'Day 28',
-        startLabel: LedgerFormat.money(0, showCents: false),
-        endLabel: LedgerFormat.money(3000, showCents: false),
+        startLabel: LedgerFormat.money(context, 0, showCents: false),
+        endLabel: LedgerFormat.money(context, 3000, showCents: false),
       ),
     ),
     // Charts
     RawInventoryEntry.present(
       'LineChart',
-      (_) => const LedgerMonthLine(
-        values: [4200, 4120, 3980, 4460, 4390, 4310, 4210],
+      (_) => LedgerMonthLine(
+        values: const [4200, 4120, 3980, 4460, 4390, 4310, 4210],
         start: 4200,
         days: 31,
         low: 3800,
         high: 4600,
-        grid: [LedgerGridLine(4000, r'$4k'), LedgerGridLine(4500, r'$4.5k')],
-        month: 'October',
+        grid: const [
+          LedgerGridLine(4000, r'$4k'),
+          LedgerGridLine(4500, r'$4.5k'),
+        ],
+        month: DateTime(2026, 10),
       ),
     ),
     RawInventoryEntry.present(
@@ -1112,14 +1114,17 @@ final RawInventory ledgerInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'AreaChart',
-      (_) => const LedgerCumulativeChart(
-        cumulative: [0, 1450, 1520, 1610, 1690, 1760, 1840],
+      (_) => LedgerCumulativeChart(
+        cumulative: const [0, 1450, 1520, 1610, 1690, 1760, 1840],
         budget: 2400,
         days: 31,
         high: 2600,
-        grid: [LedgerGridLine(1000, r'$1k'), LedgerGridLine(2000, r'$2k')],
+        grid: const [
+          LedgerGridLine(1000, r'$1k'),
+          LedgerGridLine(2000, r'$2k'),
+        ],
         budgetLabel: r'Budget $2,400',
-        month: 'October',
+        month: DateTime(2026, 10),
       ),
     ),
   ],

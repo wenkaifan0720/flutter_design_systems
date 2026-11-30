@@ -7,7 +7,9 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ledger_ui/ledger_ui.dart';
+import 'package:ledger_ui/ledger_parts.dart';
+
+import 'palette_fixtures.dart';
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -63,19 +65,24 @@ void _presets() {
       ),
   ];
 
-  for (final id in [for (final p in LedgerThemeData.palettes) p.id]) {
+  for (final id in [for (final p in testPalettes) p.id]) {
     for (final brightness in Brightness.values) {
       testWidgets('$id ${brightness.name}', (t) async {
         t.view.physicalSize = const Size(390 * 2, 1600 * 2);
         t.view.devicePixelRatio = 2;
         addTearDown(t.view.reset);
-        final theme = LedgerThemeData.preset(id, brightness);
+        final theme = testTheme(id, brightness);
         const panel = Key('panel');
         await t.pumpWidget(
           MaterialApp(
             debugShowCheckedModeBanner: false,
-            builder: (context, child) =>
-                LedgerTheme(data: theme, child: child!),
+            builder: (context, child) => LedgerHost(
+              currency: 'USD',
+              theme: theme,
+              darkTheme: theme,
+              brightness: theme.brightness,
+              child: child!,
+            ),
             home: Align(
               alignment: Alignment.topCenter,
               child: RepaintBoundary(

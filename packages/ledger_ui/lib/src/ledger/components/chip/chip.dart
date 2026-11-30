@@ -4,13 +4,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/cap_center.dart';
-import '../../internal/corners.dart';
-import '../../internal/face.dart';
-import '../../internal/styled.dart';
+import '../../parts/cap_center.dart';
+import '../../parts/corners.dart';
+import '../../parts/face.dart';
+import '../../parts/styled.dart';
 import '../../style.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
+import '../../parts/end_glyph.dart';
 
 /// A choice token: a pill ringed in the rule on the raised paper, 32 tall
 /// (4 off each density step, as the controls beside it step),
@@ -45,7 +46,7 @@ class LedgerChip extends StatelessWidget {
   final VoidCallback? onTap;
 
   /// A glyph before the words, drawn at 14.
-  final IconData? icon;
+  final Widget? icon;
 
   /// How many things it matches, after the words.
   final int? count;
@@ -62,7 +63,7 @@ class LedgerChip extends StatelessWidget {
       ..add(StringProperty('label', label))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
       ..add(ObjectFlagProperty<VoidCallback>.has('onTap', onTap))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(IntProperty('count', count, defaultValue: null))
       ..add(
         DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
@@ -128,8 +129,9 @@ class LedgerChip extends StatelessWidget {
                   spacing: _gap,
                   children: [
                     if (icon != null)
-                      Icon(
-                        icon,
+                      ledgerIcon(
+                        context,
+                        icon!,
                         size: so.iconSize ?? LedgerIconSize.i14,
                         color: s.ink,
                       ),

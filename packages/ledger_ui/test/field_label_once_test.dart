@@ -10,7 +10,7 @@ const _at = ValueKey('at');
 Future<void> _pump(WidgetTester t, Widget child) async {
   await t.pumpWidget(
     MaterialApp(
-      builder: (context, app) => LedgerHost(child: app!),
+      builder: (context, app) => LedgerHost(currency: 'USD', child: app!),
       home: Align(
         alignment: Alignment.topCenter,
         child: Padding(

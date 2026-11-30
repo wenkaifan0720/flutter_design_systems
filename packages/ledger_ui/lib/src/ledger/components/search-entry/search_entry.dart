@@ -4,11 +4,12 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/cap_center.dart';
-import '../../internal/corners.dart';
+import '../../parts/cap_center.dart';
+import '../../parts/corners.dart';
 import '../../theme.dart';
 import '../inputs/inputs.dart';
 import '../pressable/pressable.dart';
+import '../../localizations.dart';
 
 /// The way into a search: the search field drawn as a link, its glyph and
 /// [hintText] in a round of the raised paper that opens the search page when
@@ -28,7 +29,7 @@ class LedgerSearchEntry extends StatelessWidget {
     this.hintText,
     this.semanticLabel,
     this.onFilterPressed,
-    this.filterLabel = 'Filters',
+    this.filterLabel,
     this.filterCount = 0,
     this.focusNode,
     this.autofocus = false,
@@ -49,7 +50,8 @@ class LedgerSearchEntry extends StatelessWidget {
   final VoidCallback? onFilterPressed;
 
   /// What a screen reader says the filter is.
-  final String filterLabel;
+  /// Null says `LedgerLocalizations.filters` ("Filters" in English).
+  final String? filterLabel;
 
   /// How many filters are in force; a green mark shows when above zero.
   final int filterCount;
@@ -74,7 +76,7 @@ class LedgerSearchEntry extends StatelessWidget {
           onFilterPressed,
         ),
       )
-      ..add(StringProperty('filterLabel', filterLabel))
+      ..add(StringProperty('filterLabel', filterLabel, defaultValue: null))
       ..add(IntProperty('filterCount', filterCount))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -104,7 +106,8 @@ class LedgerSearchEntry extends StatelessWidget {
         if (onFilterPressed != null)
           LedgerPressable(
             onTap: onFilterPressed,
-            semanticLabel: filterLabel,
+            semanticLabel:
+                (filterLabel ?? LedgerLocalizations.of(context).filters),
             value: filterCount > 0 ? '$filterCount in force' : null,
             borderRadius: ledgerStep(t, RawCorner.full),
             child: SizedBox.square(

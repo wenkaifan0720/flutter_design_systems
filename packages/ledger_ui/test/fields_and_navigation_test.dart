@@ -4,8 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ledger_ui/ledger_parts.dart' show LedgerDayRulerLabels;
-import 'package:ledger_ui/ledger_ui.dart';
+import 'package:ledger_ui/ledger_parts.dart';
 
 Future<void> _show(
   WidgetTester t,
@@ -21,6 +20,7 @@ Future<void> _show(
   await t.pumpWidget(
     MaterialApp(
       builder: (context, page) => LedgerHost(
+        currency: 'USD',
         brightness: Brightness.light,
         child: MediaQuery.withClampedTextScaling(
           minScaleFactor: scale,
@@ -175,8 +175,8 @@ void main() {
       StatefulBuilder(
         builder: (context, set) => LedgerNavBar(
           items: const [
-            LedgerNavItem(Icons.home, 'Home'),
-            LedgerNavItem(Icons.book, 'Books'),
+            LedgerNavItem(Icon(Icons.home), 'Home'),
+            LedgerNavItem(Icon(Icons.book), 'Books'),
           ],
           selectedIndex: tab,
           onDestinationSelected: (v) => set(() => tab = v),

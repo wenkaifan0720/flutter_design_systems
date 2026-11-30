@@ -2,20 +2,21 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart'
     show DefaultMaterialLocalizations, MaterialLocalizations;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ledger_ui/ledger_ui.dart';
-import 'package:ledger_ui/src/ledger/internal/themes/paper.g.dart';
+import 'package:ledger_ui/ledger_parts.dart';
+
+import 'palette_fixtures.dart';
 
 void main() {
   group('LedgerThemeData.preset', () {
-    for (final id in [for (final p in LedgerThemeData.palettes) p.id]) {
+    for (final id in [for (final p in testPalettes) p.id]) {
       for (final brightness in Brightness.values) {
         test('$id ${brightness.name} builds its own appearance', () {
-          final t = LedgerThemeData.preset(id, brightness);
+          final t = testTheme(id, brightness);
           expect(t.id, id);
           expect(t.isDark, brightness == Brightness.dark);
           // The same preset is the same value, so the scope does not notify
           // on every host rebuild.
-          expect(identical(t, LedgerThemeData.preset(id, brightness)), isTrue);
+          expect(identical(t, testTheme(id, brightness)), isTrue);
           expect(t.body.fontFamily, ledgerFontFamily('InterTight'));
           expect(t.figure.fontFamily, ledgerFontFamily('InstrumentSerif'));
           // The serif lacks ± and the arrows: Inter Tight sets them.
@@ -29,7 +30,7 @@ void main() {
         });
 
         test('$id ${brightness.name}: words read on the papers', () {
-          final t = LedgerThemeData.preset(id, brightness);
+          final t = testTheme(id, brightness);
           final words = <String, Color>{
             'textPrimary': t.textPrimary,
             'textSecondary': t.textSecondary,
@@ -70,7 +71,7 @@ void main() {
         });
 
         test('$id ${brightness.name}: glyphs read on the papers', () {
-          final t = LedgerThemeData.preset(id, brightness);
+          final t = testTheme(id, brightness);
           final glyphs = <String, Color>{
             'textTertiary': t.textTertiary,
             'accent': t.accent,
@@ -92,15 +93,8 @@ void main() {
       }
     }
 
-    test('an unknown preset throws', () {
-      expect(
-        () => LedgerThemeData.preset('neon', Brightness.light),
-        throwsArgumentError,
-      );
-    });
-
     test('quire light is the source palette, role for role', () {
-      final t = LedgerThemeData.preset('quire', Brightness.light);
+      final t = testTheme('quire', Brightness.light);
       expect(t.background, const Color(0xFFF2EDE3)); // --paper
       expect(t.surface, const Color(0xFFF9F6F0)); // --paper-hi
       expect(t.surfaceAlt, const Color(0xFFEAE4D8)); // --paper-lo
@@ -140,8 +134,8 @@ void main() {
     });
 
     test('quire dark is designed: the book by lamplight', () {
-      final light = LedgerThemeData.preset('quire', Brightness.light);
-      final t = LedgerThemeData.preset('quire', Brightness.dark);
+      final light = testTheme('quire', Brightness.light);
+      final t = testTheme('quire', Brightness.dark);
       // The papers stay warm paper, not the day's cool ink.
       expect(t.background, const Color(0xFF1A1815));
       expect(t.surface, const Color(0xFF22201C));
@@ -171,7 +165,7 @@ void main() {
     });
 
     test('quire carries the source size and line of every step', () {
-      final t = LedgerThemeData.preset('quire', Brightness.light);
+      final t = testTheme('quire', Brightness.light);
       double line(TextStyle s) => s.fontSize! * s.height!;
       final steps = <String, (TextStyle, double, double)>{
         'figure': (t.figure, 88, 88 * .84), // .fig 88px/.84
@@ -210,28 +204,8 @@ void main() {
       expect(t.figure.leadingDistribution, TextLeadingDistribution.even);
     });
 
-    test("terracotta is the baked paper's colours on Ledger's type", () {
-      final preset = LedgerThemeData.preset('terracotta', Brightness.light);
-      final quire = LedgerThemeData.preset('quire', Brightness.light);
-      expect(preset.background, paperTokens.light.background);
-      expect(preset.background, isNot(quire.background));
-      // A palette changes colour only: the figure, its face and the corners
-      // stay Ledger's.
-      expect(preset.figure.fontSize, quire.figure.fontSize);
-      expect(preset.figure.fontFamily, ledgerFontFamily('InstrumentSerif'));
-      expect(preset.shapeScheme, quire.shapeScheme);
-    });
-
-    test('terracotta keeps its steps in order, largest first', () {
-      final t = LedgerThemeData.preset('terracotta', Brightness.light);
-      final sizes = [
-        t.figure, t.figureMedium, t.title, t.rowTitle, t.amount, t.label, //
-      ].map((s) => s.fontSize!).toList();
-      expect(sizes, [...sizes]..sort((a, b) => b.compareTo(a)));
-    });
-
     test('a tone inks an amount and its cents', () {
-      final t = LedgerThemeData.preset('quire', Brightness.light);
+      final t = testTheme('quire', Brightness.light);
       expect(t.inks(LedgerTone.plain), (
         ink: t.textPrimary,
         cents: t.textTertiary,
@@ -247,10 +221,10 @@ void main() {
 
   group('shapes', () {
     test("every preset stands on Ledger's own shapes", () {
-      for (final id in [for (final p in LedgerThemeData.palettes) p.id]) {
+      for (final id in [for (final p in testPalettes) p.id]) {
         for (final brightness in Brightness.values) {
           expect(
-            LedgerThemeData.preset(id, brightness).shapeScheme,
+            testTheme(id, brightness).shapeScheme,
             LedgerThemeData.defaultShapeScheme,
             reason: '$id $brightness',
           );
@@ -326,19 +300,102 @@ void main() {
   group('LedgerFormat', () {
     final now = DateTime(2026, 10, 28, 19, 40);
 
-    test('money reads as the sample bank writes it', () {
-      final parts = LedgerFormat.moneyParts(-1326.44);
+    testWidgets('money in dollars reads as the sample bank writes it', (
+      tester,
+    ) async {
+      final context = await _contextIn(tester);
+      final parts = LedgerFormat.moneyParts(context, -1326.44);
       expect(parts.sign, '−');
+      expect(parts.symbol, r'$');
       expect(parts.whole, '1,326');
+      expect(parts.decimalSeparator, '.');
       expect(parts.cents, '44');
-      expect(LedgerFormat.moneyParts(3412.5, showSign: true).sign, '+');
-      expect(LedgerFormat.money(6248.30), '\$6,248.30');
-      expect(LedgerFormat.money(-1326.44), '−\$1,326.44');
-      expect(LedgerFormat.money(3412.5, showSign: true), '+\$3,412.50');
-      expect(LedgerFormat.money(2700.4, showCents: false), '\$2,700');
+      expect(
+        LedgerFormat.moneyParts(context, 3412.5, showSign: true).sign,
+        '+',
+      );
+      expect(LedgerFormat.money(context, 6248.30), r'$6,248.30');
+      expect(LedgerFormat.money(context, -1326.44), r'−$1,326.44');
+      expect(
+        LedgerFormat.money(context, 3412.5, showSign: true),
+        r'+$3,412.50',
+      );
+      expect(LedgerFormat.money(context, 2700.4, showCents: false), r'$2,700');
       // A zero carries no sign.
-      expect(LedgerFormat.money(0, showSign: true), '\$0.00');
-      expect(LedgerFormat.money(-0.001), '\$0.00');
+      expect(LedgerFormat.money(context, 0, showSign: true), r'$0.00');
+      expect(LedgerFormat.money(context, -0.001), r'$0.00');
+    });
+
+    testWidgets("euros in German: the locale's symbol, place and separators", (
+      tester,
+    ) async {
+      final context = await _contextIn(
+        tester,
+        locale: const Locale('de'),
+        currency: 'EUR',
+      );
+      // German sets the symbol after the figure, past a no-break space.
+      expect(
+        LedgerFormat.money(context, -1326.44),
+        matches(RegExp(r'^−1\.326,44\s€$', unicode: true)),
+      );
+      expect(
+        LedgerFormat.money(context, 2700.4, showCents: false),
+        matches(RegExp(r'^2\.700\s€$', unicode: true)),
+      );
+      final parts = LedgerFormat.moneyParts(context, -1326.44);
+      expect(
+        (
+          parts.sign,
+          parts.symbol,
+          parts.whole,
+          parts.decimalSeparator,
+          parts.cents,
+        ),
+        ('−', '€', '1.326', ',', '44'),
+      );
+    });
+
+    testWidgets('yen has no minor unit: no cents, no decimal mark', (
+      tester,
+    ) async {
+      final context = await _contextIn(tester, currency: 'JPY');
+      expect(LedgerFormat.money(context, 1326.44), '¥1,326');
+      expect(LedgerFormat.money(context, -1326.5), '−¥1,326');
+      final parts = LedgerFormat.moneyParts(context, 1326.44);
+      expect(
+        (parts.whole, parts.decimalSeparator, parts.cents),
+        ('1,326', '', ''),
+      );
+    });
+
+    testWidgets('a currency given to the call stands over the host\'s', (
+      tester,
+    ) async {
+      final context = await _contextIn(tester);
+      expect(LedgerFormat.money(context, 12, currency: 'EUR'), '€12.00');
+    });
+
+    testWidgets('money with no host above names the fix', (tester) async {
+      late BuildContext bare;
+      await tester.pumpWidget(
+        Builder(
+          builder: (context) {
+            bare = context;
+            return const SizedBox();
+          },
+        ),
+      );
+      expect(
+        () => LedgerFormat.money(bare, 1),
+        throwsA(
+          isA<FlutterError>().having(
+            (e) => e.toString(),
+            'message',
+            contains("LedgerHost(currency: 'EUR'"),
+          ),
+        ),
+      );
     });
 
     test('whole dollars round half to even', () {
@@ -348,71 +405,61 @@ void main() {
       expect(LedgerFormat.wholeDollars(-84.25), 84);
     });
 
-    test('days and times read as the sample bank writes them', () {
-      expect(LedgerFormat.day(DateTime(2026, 10, 28, 8), now: now), 'Today');
-      expect(LedgerFormat.day(DateTime(2026, 10, 27), now: now), 'Yesterday');
-      expect(LedgerFormat.day(DateTime(2026, 10, 26), now: now), 'Mon, Oct 26');
+    testWidgets('days and times in English', (tester) async {
+      final context = await _contextIn(tester);
+      expect(LedgerFormat.date(context, DateTime(2026, 11, 1)), 'Nov 1');
       expect(
-        LedgerFormat.day(DateTime(2025, 12, 31), now: now),
-        'Wed, Dec 31, 2025',
-      );
-      expect(LedgerFormat.date(DateTime(2026, 11, 1)), 'Nov 1');
-      expect(
-        LedgerFormat.date(DateTime(2026, 11, 1), showWeekday: true),
+        LedgerFormat.date(context, DateTime(2026, 11, 1), showWeekday: true),
         'Sun, Nov 1',
       );
       expect(
-        LedgerFormat.date(DateTime(2026, 11, 1), showYear: true),
+        LedgerFormat.date(context, DateTime(2026, 11, 1), showYear: true),
         'Nov 1, 2026',
       );
       expect(
-        LedgerFormat.longDate(DateTime(2026, 10, 28)),
+        LedgerFormat.longDate(context, DateTime(2026, 10, 28)),
         'Wednesday, October 28, 2026',
       );
-      expect(LedgerFormat.month(now), 'October');
-      expect(LedgerFormat.month(now, short: true), 'Oct');
-      expect(LedgerFormat.month(now, showYear: true), 'October 2026');
-      expect(LedgerFormat.time(DateTime(2026, 10, 28, 8, 12)), '8:12 AM');
-      expect(LedgerFormat.time(now), '7:40 PM');
-      expect(LedgerFormat.time(DateTime(2026, 10, 28, 0, 5)), '12:05 AM');
-      expect(LedgerFormat.time(DateTime(2026, 10, 28, 12)), '12:00 PM');
-    });
-
-    test("the masthead's date lines", () {
-      // today_meta and now_meta.
-      expect(LedgerFormat.today(now), 'Wednesday, October 28');
-      expect(LedgerFormat.nowLabel(now), 'Wednesday, October 28 · 7:40 PM');
-    });
-
-    test('the days ahead count calendar days', () {
-      expect(LedgerFormat.daysUntil(DateTime(2026, 11, 1), now: now), 4);
+      expect(LedgerFormat.month(context, now), 'October');
+      expect(LedgerFormat.month(context, now, short: true), 'Oct');
+      expect(LedgerFormat.month(context, now, showYear: true), 'October 2026');
       expect(
-        LedgerFormat.inDays(DateTime(2026, 10, 28, 23), now: now),
-        'Today',
+        LedgerFormat.time(context, DateTime(2026, 10, 28, 8, 12)),
+        '8:12 AM',
       );
-      expect(LedgerFormat.inDays(DateTime(2026, 10, 29), now: now), 'Tomorrow');
-      expect(LedgerFormat.inDays(DateTime(2026, 11, 1), now: now), 'In 4 days');
+      expect(LedgerFormat.time(context, now), '7:40 PM');
+      expect(
+        LedgerFormat.time(context, DateTime(2026, 10, 28, 0, 5)),
+        '12:05 AM',
+      );
+      expect(
+        LedgerFormat.time(context, now, alwaysUse24HourFormat: true),
+        '19:40',
+      );
+      expect(LedgerFormat.count(context, 14880), '14,880');
     });
 
-    test('the greeting follows the hour', () {
-      String at(int hour) =>
-          LedgerFormat.greeting('Maren', now: DateTime(2026, 10, 28, hour));
-      expect(at(9), 'Good morning, Maren');
-      expect(at(13), 'Good afternoon, Maren');
-      expect(at(19), 'Good evening, Maren');
+    testWidgets('days, clocks and counts in German', (tester) async {
+      final context = await _contextIn(
+        tester,
+        locale: const Locale('de'),
+        currency: 'EUR',
+      );
+      expect(LedgerFormat.month(context, now), 'Oktober');
+      expect(
+        LedgerFormat.time(context, DateTime(2026, 10, 28, 8, 12)),
+        '08:12',
+      );
+      expect(LedgerFormat.count(context, 14880), '14.880');
     });
 
-    test('monograms, shares and counts', () {
+    test('monograms and shares', () {
       expect(LedgerFormat.initials('Blue Fern Café'), 'BC');
       expect(LedgerFormat.initials('Ursula K. Le Guin'), 'UG');
       expect(LedgerFormat.initials('Cloudbox'), 'CL');
       expect(LedgerFormat.initials('H&M'), 'HM');
       expect(LedgerFormat.initials(''), '');
       expect(LedgerFormat.percent(2840, 4000), 71);
-      expect(LedgerFormat.count(14880), '14,880');
-      expect(LedgerFormat.plural(1, 'bill'), '1 bill');
-      expect(LedgerFormat.plural(3, 'bill'), '3 bills');
-      expect(LedgerFormat.plural(2, 'category', 'categories'), '2 categories');
     });
   });
 
@@ -509,4 +556,35 @@ class _OwnWordsDelegate extends LocalizationsDelegate<MaterialLocalizations> {
 
   @override
   bool shouldReload(_OwnWordsDelegate old) => false;
+}
+
+/// A context in [locale] below a host that keeps its books in [currency].
+Future<BuildContext> _contextIn(
+  WidgetTester tester, {
+  Locale locale = const Locale('en', 'US'),
+  String currency = 'USD',
+}) async {
+  late BuildContext seen;
+  await tester.pumpWidget(
+    Localizations(
+      locale: locale,
+      delegates: const [
+        RawWidgetsLocalizations.delegate,
+        DefaultWidgetsLocalizations.delegate,
+      ],
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: LedgerHost(
+          currency: currency,
+          child: Builder(
+            builder: (context) {
+              seen = context;
+              return const SizedBox();
+            },
+          ),
+        ),
+      ),
+    ),
+  );
+  return seen;
 }

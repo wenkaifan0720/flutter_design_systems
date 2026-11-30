@@ -26,6 +26,7 @@ Future<void> _pump(
       builder: (context, _) => Directionality(
         textDirection: direction,
         child: LedgerHost(
+          currency: 'USD',
           brightness: Brightness.light,
           theme: LedgerThemeData.light(density: LedgerDensity.standard),
           child: Align(

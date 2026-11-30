@@ -6,6 +6,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
+import 'palette_fixtures.dart';
+
 Future<void> _pump(WidgetTester t, Widget picker, {Locale? locale}) async {
   t.view.physicalSize = const Size(390, 844);
   t.view.devicePixelRatio = 1;
@@ -17,6 +19,7 @@ Future<void> _pump(WidgetTester t, Widget picker, {Locale? locale}) async {
       supportedLocales: RawWidgetsLocalizations.supportedLocales,
       localizationsDelegates: const [RawWidgetsLocalizations.delegate],
       builder: (context, _) => LedgerHost(
+        currency: 'USD',
         brightness: Brightness.light,
         child: Navigator(
           onGenerateRoute: (_) => PageRouteBuilder<void>(
@@ -50,7 +53,7 @@ void main() {
     );
     expect(find.text('Select date'), findsOneWidget);
     final ask = tester.widget<Text>(find.text('Select date'));
-    final t = LedgerThemeData.preset('quire', Brightness.light);
+    final t = testTheme('quire', Brightness.light);
     expect(ask.style?.color, t.textSecondary);
     await tester.tap(find.text('Select date'));
     await tester.pumpAndSettle();

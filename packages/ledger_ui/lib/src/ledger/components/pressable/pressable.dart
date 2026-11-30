@@ -5,8 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/face.dart';
-import '../../internal/field_frame.dart';
+import '../../parts/face.dart';
+import '../../parts/field_frame.dart';
 import '../../theme.dart';
 
 /// What a [LedgerPressable] is to assistive technology.
@@ -280,8 +280,8 @@ Widget _dress(
 /// RadioGroup above it or of [registry], which takes the tap, the focus and
 /// the keys and says it is checked and one of a group; Ledger draws the
 /// press, the focus and the states over [child] as a pressable does. [semanticLabel]
-/// names it in place of what [child] says. Plumbing of the radios; not
-/// exported.
+/// names it in place of what [child] says. Plumbing of Ledger's radios, in
+/// the parts library for a control built from Ledger's parts.
 class LedgerRadioPress<T> extends StatefulWidget {
   /// A radio for [value] over [child].
   const LedgerRadioPress({

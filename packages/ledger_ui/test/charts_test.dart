@@ -8,8 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ledger_ui/ledger_ui.dart';
-import 'package:ledger_ui/src/ledger/internal/plot.dart';
+import 'package:ledger_ui/ledger_parts.dart';
 
 // --- The frame ---------------------------------------------------------------
 
@@ -22,7 +21,8 @@ double _column(bool wide) =>
 
 Widget _host(Widget child, Brightness brightness) => MaterialApp(
   debugShowCheckedModeBanner: false,
-  builder: (context, page) => LedgerHost(brightness: brightness, child: page!),
+  builder: (context, page) =>
+      LedgerHost(currency: 'USD', brightness: brightness, child: page!),
   home: Builder(
     builder: (context) => SingleChildScrollView(
       padding: EdgeInsets.symmetric(
@@ -287,22 +287,6 @@ const List<double> _diningDays = [
 ];
 const List<(double, String)> _diningGrid = [(40, '\$40'), (20, '\$20')];
 
-const List<(int, double)> _visits = [
-  (28, 6.75),
-  (23, 6.5),
-  (22, 5.75),
-  (21, 7.5),
-  (20, 7.5),
-  (16, 5.5),
-  (14, 7.25),
-  (9, 7),
-  (8, 6.25),
-  (7, 4.75),
-  (5, 5.25),
-  (2, 8.25),
-  (1, 6),
-];
-
 const List<double> _everyday = [
   673.12,
   667.32,
@@ -547,6 +531,7 @@ void main() {
       await _everywhere(
         t,
         LedgerCumulativeChart(
+          month: DateTime(2026, 10),
           cumulative: _cumulative,
           budget: 2700,
           days: 31,
@@ -589,6 +574,7 @@ void main() {
       await _everywhere(
         t,
         LedgerDayBars(
+          month: DateTime(2026, 10),
           values: _daily,
           days: 31,
           cap: 190,
@@ -618,6 +604,7 @@ void main() {
       await _everywhere(
         t,
         LedgerDayBars(
+          month: DateTime(2026, 10),
           values: _diningDays,
           days: 31,
           grid: _grid(_diningGrid),
@@ -633,29 +620,6 @@ void main() {
     });
   });
 
-  testWidgets('LedgerVisitRuler reads its count, its two ends labelled', (
-    t,
-  ) async {
-    await _everywhere(
-      t,
-      const LedgerVisitRuler(
-        visits: _visits,
-        days: 31,
-        today: 28,
-        current: 28,
-        startLabel: 'Oct 1',
-        endLabel: 'Oct 31',
-      ),
-      (wide) {
-        expect(_spoken(t), ['13 payments this month']);
-        expect(_plotSize(t), _about(Size(_column(wide), 34)));
-        final ruler = t.getRect(find.byType(LedgerVisitRuler));
-        expect(t.getRect(find.text('Oct 1')).left, ruler.left);
-        expect(t.getRect(find.text('Oct 31')).right, closeTo(ruler.right, .5));
-      },
-    );
-  });
-
   group('LedgerMonthLine', () {
     testWidgets("Everyday's balance: paydays above, the card's payment below", (
       t,
@@ -663,6 +627,7 @@ void main() {
       await _everywhere(
         t,
         LedgerMonthLine(
+          month: DateTime(2026, 10),
           values: _everyday,
           start: 2479.82,
           days: 31,
@@ -694,6 +659,7 @@ void main() {
       await _everywhere(
         t,
         LedgerMonthLine(
+          month: DateTime(2026, 10),
           values: _investing,
           start: 50428.82,
           days: 31,
@@ -748,6 +714,7 @@ void main() {
     await _everywhere(
       t,
       LedgerStepTotal(
+        month: DateTime(2026, 11),
         steps: _billSteps,
         days: 30,
         high: 3000,

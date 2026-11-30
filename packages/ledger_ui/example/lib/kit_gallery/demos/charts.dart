@@ -12,6 +12,7 @@ library;
 
 import 'package:ledger_ui/ledger_ui.dart';
 
+import '../kit_format.dart';
 import '../kit.dart';
 
 Widget kitChartsDemo(Brightness brightness) => kitScreen(
@@ -33,10 +34,6 @@ Widget kitChartsDemo(Brightness brightness) => kitScreen(
     kitSection(
       'A category by day',
       children: [kitSpan(KitSpan.main, kitSpecimenDayBarsCategory())],
-    ),
-    kitSection(
-      "A merchant's visits",
-      children: [kitSpan(KitSpan.margin, kitSpecimenVisitRuler())],
     ),
     kitSection(
       'A balance through the month',
@@ -68,9 +65,6 @@ Widget kitChartsDemo(Brightness brightness) => kitScreen(
 List<LedgerGridLine> _grid(List<(double, String)> lines) => [
   for (final (value, label) in lines) LedgerGridLine(value, label),
 ];
-
-/// The month's short name, as the rulers set their first day (Oct 1).
-String get _month => LedgerFormat.month(kitNow, short: true);
 
 /// A chart under its key, 12 apart (`.legend { margin-bottom: 12px }`).
 Widget _keyed(List<LedgerKeyEntry> key, Widget chart) => Column(
@@ -117,7 +111,7 @@ Widget kitSpecimenCumulativeChart() => _keyed(
       lift: kitRentLiftPhone,
       deskLift: kitRentLift,
     ),
-    month: _month,
+    month: kitNow,
   ),
 );
 
@@ -139,7 +133,7 @@ Widget kitSpecimenDayBars() => _keyed(
     },
     marks: [for (final (day, text) in kitPaydays) LedgerChartMark(day, text)],
     grid: _grid(kitDailyGrid),
-    month: _month,
+    month: kitNow,
   ),
 );
 
@@ -150,19 +144,9 @@ Widget kitSpecimenDayBarsCategory() => LedgerDayBars(
   days: kitDaysInMonth,
   grid: _grid(kitDiningGrid),
   high: kitDiningHi,
-  month: _month,
+  month: kitNow,
   height: 120,
   deskHeight: 268,
-);
-
-/// Blue Fern Café's October: thirteen visits, today's solid.
-Widget kitSpecimenVisitRuler() => LedgerVisitRuler(
-  visits: kitVisits,
-  days: kitMonthDays,
-  today: kitToday,
-  current: kitVisitDay,
-  startLabel: '$_month 1',
-  endLabel: '$_month $kitMonthDays',
 );
 
 /// Everyday's balance at each day's end: the paydays above, the card's
@@ -183,7 +167,7 @@ Widget kitSpecimenMonthLine() => _keyed(
       for (final (day, text, above) in kitEverydayMarks)
         LedgerChartMark(day, text, below: !above),
     ],
-    month: _month,
+    month: kitNow,
   ),
 );
 
@@ -198,7 +182,7 @@ Widget kitSpecimenMonthLineValue() => LedgerMonthLine(
   grid: _grid(kitInvestingGrid),
   endLabel: kitInvestingEnd,
   endAbove: true,
-  month: _month,
+  month: kitNow,
   height: 176,
 );
 
@@ -223,7 +207,7 @@ Widget kitSpecimenStepTotal() => _keyed(
   [
     LedgerKeyEntry(
       LedgerKeySwatch.line,
-      'Due through ${LedgerFormat.month(kitBills.first.due)}',
+      'Due through ${KitFormat.month(kitBills.first.due)}',
     ),
   ],
   LedgerStepTotal(
@@ -274,7 +258,7 @@ Widget kitSpecimenGoalProjection() => _keyed(
     const LedgerKeyEntry(LedgerKeySwatch.line, 'Saved'),
     LedgerKeyEntry(
       LedgerKeySwatch.pace,
-      'At ${LedgerFormat.money(kitLisbonProj[1].$2 - kitLisbonProj[0].$2, showCents: false)} a month',
+      'At ${KitFormat.money(kitLisbonProj[1].$2 - kitLisbonProj[0].$2, showCents: false)} a month',
     ),
   ],
   LedgerGoalChart(

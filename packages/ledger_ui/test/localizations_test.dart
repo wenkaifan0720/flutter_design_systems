@@ -18,6 +18,7 @@ Widget _app(Locale locale, TextDirection direction, Widget page) => WidgetsApp(
   builder: (context, _) => Directionality(
     textDirection: direction,
     child: LedgerHost(
+      currency: 'USD',
       brightness: Brightness.light,
       child: Navigator(
         onGenerateRoute: (_) => PageRouteBuilder<void>(
@@ -206,6 +207,7 @@ void main() {
       await t.pumpWidget(
         const MaterialApp(
           home: LedgerHost(
+            currency: 'USD',
             brightness: Brightness.light,
             child: Center(
               child: SizedBox(

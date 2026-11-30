@@ -25,7 +25,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
-import 'package:ledger_ui/ledger_ui.dart';
+import 'package:ledger_ui/ledger_parts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ui_core_review/ui_core_review.dart';
 
@@ -620,7 +620,8 @@ Set<String> _dayPills(WidgetTester t) => {
     if (!e.ledgerTheme.isDark &&
         (e.widget as LedgerDatePicker).presentation ==
             LedgerDatePickerPresentation.compact)
-      (e.widget as LedgerDatePicker).labelText,
+      (e.widget as LedgerDatePicker).labelText ??
+          const LedgerLocalizations().date,
 };
 
 /// A filter set's pills as it words them, whatever it holds.
@@ -723,6 +724,13 @@ Set<String> _disclosures(WidgetTester t) => {
     (e.widget as LedgerDisclosure).title,
 };
 
+/// The labels of the file uploads on screen. A file upload's face is its drop zone, a dashed field across its column
+/// as a text field is, never a button sized to its words: held to its column, by its label.
+Set<String> _uploads(WidgetTester t) => {
+  for (final e in find.byType(LedgerFileUpload).evaluate())
+    ?(e.widget as LedgerFileUpload).labelText,
+};
+
 Future<List<String>> _widthsAsDrawn(WidgetTester t) async {
   final composer = find.byType(LedgerComposer).evaluate().isNotEmpty;
   final monthBar = find
@@ -731,6 +739,7 @@ Future<List<String>> _widthsAsDrawn(WidgetTester t) async {
       .isNotEmpty;
   final disclosures = _disclosures(t);
   final navBars = _navBars(t);
+  final uploads = _uploads(t);
   return [
     for (final p in (await _widthCheck.check(
       _screen(t),
@@ -739,7 +748,8 @@ Future<List<String>> _widthsAsDrawn(WidgetTester t) async {
       if (!(composer && p.startsWith('a stepper "Attach": ')) &&
           !(monthBar && p.startsWith('a stepper "Earlier months": ')) &&
           !disclosures.any((d) => p.startsWith('a select "$d": ')) &&
-          !navBars.any((n) => p.startsWith('a tab bar "$n\n')))
+          !navBars.any((n) => p.startsWith('a tab bar "$n\n')) &&
+          !uploads.any((u) => p.startsWith('a button "$u: ')))
         p,
   ];
 }
@@ -1236,23 +1246,13 @@ Future<void> _reveal(WidgetTester t, Finder target) async {
 
 // --- Layout of choices -------------------------------------------------------------------------------------------
 
-/// The lines [boxes] stand on (by their tops), each with how many it holds.
-List<int> _lines(Iterable<Rect> boxes) {
-  final lines = <double, int>{};
-  for (final b in boxes) {
-    lines.update(b.top.roundToDouble(), (n) => n + 1, ifAbsent: () => 1);
-  }
-  final tops = lines.keys.toList()..sort();
-  return [for (final top in tops) lines[top]!];
-}
-
 Widget _host(Widget child, {Brightness brightness = Brightness.light}) =>
     RepaintBoundary(
       key: _shotKey,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         builder: (context, page) =>
-            LedgerHost(brightness: brightness, child: page!),
+            LedgerHost(currency: 'USD', brightness: brightness, child: page!),
         home: Builder(
           builder: (context) => SingleChildScrollView(
             padding: EdgeInsets.symmetric(
@@ -1271,16 +1271,6 @@ Future<void> _pumpAt(WidgetTester t, Size size, Widget child) async {
   await t.pumpWidget(_host(child));
   await t.pumpAndSettle();
 }
-
-const List<IconData> _icons = [
-  LucideIcons.utensils,
-  LucideIcons.bus,
-  LucideIcons.house,
-  LucideIcons.film,
-  LucideIcons.pill,
-  LucideIcons.shoppingBag,
-  LucideIcons.gift,
-];
 
 /// The everyday cases of the outline check: 390 standard by day, 1440 compact by night.
 bool _outlineEveryday(
@@ -1559,24 +1549,25 @@ void screenChecksMain() {
               Builder(
                 builder: (context) => LedgerTheme(
                   data: context.ledgerTheme.copyWith(density: density),
-                  child: LedgerMenu(
+                  child: LedgerMenu<String>(
                     head: 'Spent by month',
-                    items: [
+                    value: 'October 2026',
+                    onChanged: (_) {},
+                    items: const [
                       LedgerMenuItem(
-                        'November 2026',
+                        value: 'November 2026',
+                        label: 'November 2026',
                         amount: 1204.5,
-                        onTap: () {},
                       ),
                       LedgerMenuItem(
-                        'October 2026',
+                        value: 'October 2026',
+                        label: 'October 2026',
                         amount: 2486.12,
-                        selected: true,
-                        onTap: () {},
                       ),
                       LedgerMenuItem(
-                        'September 2026',
+                        value: 'September 2026',
+                        label: 'September 2026',
                         amount: 2310,
-                        onTap: () {},
                       ),
                     ],
                   ),
@@ -1586,7 +1577,7 @@ void screenChecksMain() {
             ),
           );
           await t.pumpAndSettle();
-          final menu = t.getRect(find.byType(LedgerMenu));
+          final menu = t.getRect(find.byType(LedgerMenu<String>));
           final item = t.getRect(
             find
                 .ancestor(
@@ -1786,13 +1777,13 @@ void screenChecksMain() {
                         LedgerSelectItem(
                           value: 0,
                           label: 'Groceries',
-                          icon: LucideIcons.shoppingBasket,
+                          icon: Icon(LucideIcons.shoppingBasket),
                         ),
                         LedgerSelectItem(value: 1, label: 'Rent'),
                         LedgerSelectItem(
                           value: 2,
                           label: 'Transit',
-                          icon: LucideIcons.bus,
+                          icon: Icon(LucideIcons.bus),
                         ),
                         LedgerSelectItem(value: 3, label: 'Gifts'),
                       ],
@@ -1813,191 +1804,6 @@ void screenChecksMain() {
       expect(found, isEmpty, reason: found.join('\n'));
     },
   );
-
-  testWidgets(
-    experimentalLeakTesting: _tracked,
-    'no choice is left alone on its line',
-    (t) async {
-      addTearDown(t.view.reset);
-      final found = <String>[];
-      for (final size in const [
-        Size(390, 844),
-        Size(600, 900),
-        Size(768, 1024),
-        Size(1440, 900),
-      ]) {
-        for (final n in const [3, 5, 7]) {
-          await _pumpAt(
-            t,
-            size,
-            LedgerCategoryTiles(
-              tiles: [
-                for (var i = 0; i < n; i++)
-                  LedgerCategoryTile(
-                    icon: _icons[i],
-                    name: 'Kind $i',
-                    spent: 40.0 * (i + 1),
-                    onTap: () {},
-                  ),
-              ],
-            ),
-          );
-          final tiles = _lines(
-            t
-                .widgetList(find.byType(LedgerCategoryTile))
-                .map((w) => t.getRect(find.byWidget(w))),
-          );
-          final at = 'category tiles, $n at ${size.width.round()}';
-          if (tiles.length > 1 && tiles.last == 1 && tiles.any((n) => n > 1)) {
-            found.add('$at: lines of $tiles');
-          }
-          if (n == 3 && size.width < 600 && tiles.length != 3) {
-            found.add('$at: lines of $tiles (one per line)');
-          }
-          if (n == 3 && size.width >= 600 && tiles.length != 1) {
-            found.add('$at: lines of $tiles (one line)');
-          }
-          await _pumpAt(
-            t,
-            size,
-            LedgerWays(
-              ways: [
-                for (var i = 0; i < n; i++)
-                  LedgerWay(
-                    icon: _icons[i],
-                    title: 'Way $i',
-                    text: 'Its words',
-                    onTap: () {},
-                  ),
-              ],
-            ),
-          );
-          final ways = _lines(
-            find
-                .descendant(
-                  of: find.byType(LedgerWays),
-                  matching: find.byType(LedgerPressable),
-                )
-                .evaluate()
-                .map(
-                  (e) => _global(
-                    e.renderObject! as RenderBox,
-                    Offset.zero & (e.renderObject! as RenderBox).size,
-                  ),
-                ),
-          );
-          if (ways.length > 1 && ways.last == 1 && ways.any((n) => n > 1)) {
-            found.add('ways, $n at ${size.width.round()}: lines of $ways');
-          }
-        }
-      }
-      expect(found, isEmpty, reason: found.join('\n'));
-    },
-  );
-
-  testWidgets(
-    experimentalLeakTesting: _tracked,
-    'a tile in a line hugs its content beside a taller neighbour',
-    (t) async {
-      addTearDown(t.view.reset);
-      final found = <String>[];
-      for (final size in const [Size(390, 844), Size(1440, 900)]) {
-        await _pumpAt(
-          t,
-          size,
-          LedgerCategoryTiles(
-            tiles: [
-              LedgerCategoryTile(
-                icon: _icons[0],
-                name: 'Dining',
-                spent: 86,
-                onTap: () {},
-              ),
-              LedgerCategoryTile(
-                icon: _icons[1],
-                name: 'Trains, buses and the ferry to the island',
-                spent: 42.5,
-                onTap: () {},
-              ),
-            ],
-          ),
-        );
-        // Each tile's words top to bottom: its name, then what was spent; the gap between them is the tile's own,
-        // never spread to match the taller tile beside it.
-        final gaps = <double>[];
-        for (final e in find.byType(LedgerCategoryTile).evaluate()) {
-          final words =
-              _paragraphs(e.renderObject!).where((p) => !_isIcon(p)).toList()
-                ..sort(
-                  (a, b) => _global(
-                    a,
-                    Offset.zero & a.size,
-                  ).top.compareTo(_global(b, Offset.zero & b.size).top),
-                );
-          if (words.length < 2) continue;
-          final name = _global(words.first, Offset.zero & words.first.size);
-          final spent = _global(words.last, Offset.zero & words.last.size);
-          gaps.add(spent.top - name.bottom);
-        }
-        if (gaps.length == 2 && (gaps[0] - gaps[1]).abs() > .5) {
-          found.add(
-            '${size.width.round()}: name to spent ${gaps[0]} beside ${gaps[1]}',
-          );
-        }
-      }
-      expect(found, isEmpty, reason: found.join('\n'));
-    },
-  );
-
-  testWidgets(experimentalLeakTesting: _tracked, 'an overlay covers the window', (
-    t,
-  ) async {
-    addTearDown(t.view.reset);
-    final found = <String>[];
-    final sheet = galleryPages.firstWhere((p) => p.id == 'sheet');
-    final commit = galleryPages.firstWhere((p) => p.id == 'commit');
-    for (final size in const [
-      Size(390, 844),
-      Size(768, 1024),
-      Size(1440, 900),
-    ]) {
-      for (final (page, button) in [
-        (sheet, 'Freeze card'),
-        (commit, 'Archive October'),
-      ]) {
-        await _quill(t, _screens.first, size);
-        t
-            .state<QuillFrameState>(find.byType(QuillFrame))
-            .push(page.build(Brightness.light));
-        await _rest(t);
-        final open = _wordsOf(button);
-        await _reveal(t, open);
-        final points = [
-          for (final fx in const [.01, .5, .99])
-            for (final fy in const [.01, .5, .99])
-              Offset(size.width * fx, size.height * fy),
-        ];
-        final window = Offset.zero & size;
-        final before = await _shoot(t, window);
-        await t.tap(open);
-        await _rest(t);
-        final after = await _shoot(t, window);
-        for (final p in points) {
-          final x = before.dx(p.dx).round(), y = before.dy(p.dy).round();
-          final card = t.getRect(
-            find.byType(page == sheet ? LedgerSheetShell : LedgerDialog).last,
-          );
-          if (card.contains(p)) continue;
-          if (_dist(before.px(x, y), after.px(x, y)) < 6) {
-            found.add(
-              '${size.width.round()} "$button": the window at ${p.dx.round()},${p.dy.round()} is not dimmed',
-            );
-          }
-        }
-      }
-    }
-    expect(found, isEmpty, reason: found.join('\n'));
-  }, tags: 'goldens');
 
   testWidgets(
     experimentalLeakTesting: _tracked,

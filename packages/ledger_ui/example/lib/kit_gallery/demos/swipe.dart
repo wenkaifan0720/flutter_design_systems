@@ -24,16 +24,20 @@ final Widget _live = LedgerSwipeActions(
   leading: [
     LedgerSwipeAction(
       'Done',
-      icon: LucideIcons.check,
+      icon: const Icon(LucideIcons.check),
       tone: LedgerSwipeTone.accent,
       onPressed: () {},
     ),
   ],
   trailing: [
-    LedgerSwipeAction('Snooze', icon: LucideIcons.clock, onPressed: () {}),
+    LedgerSwipeAction(
+      'Snooze',
+      icon: const Icon(LucideIcons.clock),
+      onPressed: () {},
+    ),
     LedgerSwipeAction(
       'Delete',
-      icon: LucideIcons.trash2,
+      icon: const Icon(LucideIcons.trash2),
       tone: LedgerSwipeTone.destructive,
       onPressed: () {},
     ),
@@ -56,10 +60,14 @@ const Widget _row = LedgerRow(
 Widget kitSpecimenSwipeTrailing() => LedgerSwipeActions(
   initiallyOpen: true,
   trailing: [
-    LedgerSwipeAction('Snooze', icon: LucideIcons.clock, onPressed: () {}),
+    LedgerSwipeAction(
+      'Snooze',
+      icon: const Icon(LucideIcons.clock),
+      onPressed: () {},
+    ),
     LedgerSwipeAction(
       'Delete',
-      icon: LucideIcons.trash2,
+      icon: const Icon(LucideIcons.trash2),
       tone: LedgerSwipeTone.destructive,
       onPressed: () {},
     ),
@@ -73,7 +81,7 @@ Widget kitSpecimenSwipeLeading() => LedgerSwipeActions(
   leading: [
     LedgerSwipeAction(
       'Done',
-      icon: LucideIcons.check,
+      icon: const Icon(LucideIcons.check),
       tone: LedgerSwipeTone.accent,
       onPressed: () {},
     ),

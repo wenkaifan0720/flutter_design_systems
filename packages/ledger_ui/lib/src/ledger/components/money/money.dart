@@ -5,25 +5,11 @@ import 'package:flutter/widgets.dart';
 
 import '../../chrome_metrics.dart';
 import '../../format.dart';
-import '../../internal/face.dart';
-import '../../internal/leader.dart';
-import '../../internal/whole_pixel.dart';
+import '../../parts/face.dart';
+import '../../parts/leader.dart';
+import '../../parts/whole_pixel.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
-
-/// How an engraved figure is inked: [plain] in the page ink (its `$` in the
-/// second ink), [moneyIn] green throughout (money received), [over]
-/// vermilion (spent past a budget, its `$` still in the second ink).
-enum LedgerFigureTone {
-  /// In the page ink, its `$` in the second ink.
-  plain,
-
-  /// Green throughout: money received.
-  moneyIn,
-
-  /// Vermilion: spent past a budget, its `$` still in the second ink.
-  over,
-}
 
 /// How large an engraved figure stands, on a phone and on the desktop. The
 /// sizes are the
@@ -82,14 +68,14 @@ enum LedgerFigureSize {
 /// ```
 ///
 /// ```dart
-/// LedgerFigure(3412.50, tone: LedgerFigureTone.moneyIn, showSign: true, size: LedgerFigureSize.receipt)
+/// LedgerFigure(3412.50, tone: LedgerTone.moneyIn, showSign: true, size: LedgerFigureSize.receipt)
 /// ```
 class LedgerFigure extends StatelessWidget {
   /// The engraved figure of [amount].
   const LedgerFigure(
     this.amount, {
     this.size = LedgerFigureSize.page,
-    this.tone = LedgerFigureTone.plain,
+    this.tone = LedgerTone.plain,
     this.showSign = false,
     this.showCents = true,
     super.key,
@@ -102,7 +88,7 @@ class LedgerFigure extends StatelessWidget {
   final LedgerFigureSize size;
 
   /// How it is inked.
-  final LedgerFigureTone tone;
+  final LedgerTone tone;
 
   /// Whether a positive amount carries its plus.
   final bool showSign;
@@ -116,7 +102,7 @@ class LedgerFigure extends StatelessWidget {
     properties
       ..add(DiagnosticsProperty<num>('amount', amount))
       ..add(EnumProperty<LedgerFigureSize>('size', size))
-      ..add(EnumProperty<LedgerFigureTone>('tone', tone))
+      ..add(EnumProperty<LedgerTone>('tone', tone))
       ..add(FlagProperty('showSign', value: showSign, ifTrue: 'showSign'))
       ..add(FlagProperty('showCents', value: showCents, ifTrue: 'showCents'));
   }
@@ -125,17 +111,19 @@ class LedgerFigure extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final ink = switch (tone) {
-      LedgerFigureTone.plain => t.textPrimary,
-      LedgerFigureTone.moneyIn => t.moneyIn,
-      LedgerFigureTone.over => t.over,
+      LedgerTone.plain => t.textPrimary,
+      LedgerTone.moneyIn => t.moneyIn,
+      LedgerTone.over => t.over,
+      // A move between the owner's own accounts: the quiet ink.
+      LedgerTone.move => t.textSecondary,
     };
-    final hung = tone == LedgerFigureTone.moneyIn ? t.moneyIn : t.textSecondary;
+    final hung = tone == LedgerTone.moneyIn ? t.moneyIn : t.textSecondary;
     final style = size
         .styleIn(t, wide: LedgerLayout.isWide(context))
         .colored(ink);
     final small = style.fontSize! * LedgerChromeMetrics.currencyShare;
     final part = style.copyWith(fontSize: small, height: 1, letterSpacing: 0);
-    final parts = LedgerFormat.moneyParts(amount, showSign: showSign);
+    final parts = LedgerFormat.moneyParts(context, amount, showSign: showSign);
     // A figure reads left to right in any page: in a right-to-left one a
     // lone sign would otherwise stand after its number.
     Text text(String s, TextStyle style) => Text(
@@ -148,8 +136,8 @@ class LedgerFigure extends StatelessWidget {
     );
     return Semantics(
       label: showCents
-          ? LedgerFormat.money(amount, showSign: showSign)
-          : '${parts.sign}\$${parts.whole}',
+          ? LedgerFormat.money(context, amount, showSign: showSign)
+          : '${parts.sign}${parts.symbol}${parts.whole}',
       excludeSemantics: true,
       // Whole at its size wherever it fits; in a room narrower than the
       // figure (the desktop's margin from 1024 to 1180, where Ledger's
@@ -175,7 +163,10 @@ class LedgerFigure extends StatelessWidget {
                     top: small * LedgerChromeMetrics.currencyDrop,
                     right: small * LedgerChromeMetrics.currencyGap,
                   ),
-                  child: text('${parts.sign}\$', part.colored(hung)),
+                  child: text(
+                    '${parts.sign}${parts.symbol}',
+                    part.colored(hung),
+                  ),
                 ),
                 text(parts.whole, style),
                 if (showCents)
@@ -322,7 +313,7 @@ class LedgerAmount extends StatelessWidget {
           fontWeight: tone == LedgerTone.move ? FontWeight.w400 : size.weight,
           color: inks.ink,
         );
-    final parts = LedgerFormat.moneyParts(amount, showSign: showSign);
+    final parts = LedgerFormat.moneyParts(context, amount, showSign: showSign);
     // A figure reads left to right in any page (in a right-to-left one its
     // sign would otherwise stand after it); start and end stay the page's.
     final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -332,15 +323,15 @@ class LedgerAmount extends StatelessWidget {
       final other => other,
     };
     return Semantics(
-      label: LedgerFormat.money(amount, showSign: showSign),
+      label: LedgerFormat.money(context, amount, showSign: showSign),
       excludeSemantics: true,
       child: Text.rich(
         TextSpan(
           style: style,
           children: [
-            TextSpan(text: '${parts.sign}\$${parts.whole}'),
+            TextSpan(text: '${parts.sign}${parts.symbol}${parts.whole}'),
             TextSpan(
-              text: '.${parts.cents}',
+              text: '${parts.decimalSeparator}${parts.cents}',
               style: TextStyle(color: inks.cents, fontWeight: FontWeight.w400),
             ),
           ],

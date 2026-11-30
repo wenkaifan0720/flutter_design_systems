@@ -31,11 +31,11 @@ Widget kitStatesDemo(Brightness brightness) => kitScreen(
             ),
             LedgerButton(
               'Copy card number',
-              icon: LucideIcons.copy,
+              icon: const Icon(LucideIcons.copy),
               onPressed: () => LedgerToast.show(
                 context,
                 'Card number copied',
-                icon: LucideIcons.copy,
+                icon: const Icon(LucideIcons.copy),
               ),
             ),
           ]),
@@ -80,10 +80,12 @@ Widget kitSpecimenToastMoved() => LedgerToastCard(
 );
 
 Widget kitSpecimenToastCopied() =>
-    const LedgerToastCard('Card number copied', icon: LucideIcons.copy);
+    const LedgerToastCard('Card number copied', icon: Icon(LucideIcons.copy));
 
-Widget kitSpecimenToastSent() =>
-    const LedgerToastCard('Request sent to Jonah', icon: LucideIcons.send);
+Widget kitSpecimenToastSent() => const LedgerToastCard(
+  'Request sent to Jonah',
+  icon: Icon(LucideIcons.send),
+);
 
 Widget kitSpecimenLoadingState() =>
     const LedgerLoadingState(message: 'Loading activity');
@@ -109,6 +111,6 @@ Widget kitSpecimenEmptyState() => LedgerEmptyState(
     tone: LedgerSealTone.plain,
   ),
   actionLabel: 'Clear filters',
-  actionIcon: LucideIcons.x,
+  actionIcon: const Icon(LucideIcons.x),
   onActionPressed: () {},
 );

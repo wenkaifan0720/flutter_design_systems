@@ -18,7 +18,7 @@ void _size(WidgetTester t, Size size) {
 Widget _host(Widget child) => MaterialApp(
   debugShowCheckedModeBanner: false,
   builder: (context, page) =>
-      LedgerHost(brightness: Brightness.light, child: page!),
+      LedgerHost(currency: 'USD', brightness: Brightness.light, child: page!),
   home: Center(child: child),
 );
 

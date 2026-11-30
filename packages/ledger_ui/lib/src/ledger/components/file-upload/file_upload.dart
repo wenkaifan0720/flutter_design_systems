@@ -8,18 +8,25 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../format.dart';
-import '../../internal/corners.dart';
-import '../../internal/face.dart';
+import '../../parts/cap_center.dart';
+import '../../parts/corners.dart';
+import '../../parts/face.dart';
+import '../../localizations.dart';
 import '../../theme.dart';
 import '../icon-button/icon_button.dart';
 import '../pressable/pressable.dart';
 
 /// One attached file: its [name], its [bytes], how far it has gone up
-/// ([progress], 0 to 1; null once it is in) and what went wrong ([error]).
+/// ([progress], 0 to 1; null once it is in) and what went wrong ([errorText]).
 @immutable
 class LedgerFile {
   /// A file named [name] of [bytes].
-  const LedgerFile(this.name, {required this.bytes, this.progress, this.error});
+  const LedgerFile(
+    this.name, {
+    required this.bytes,
+    this.progress,
+    this.errorText,
+  });
 
   /// Its name, as shown.
   final String name;
@@ -31,7 +38,7 @@ class LedgerFile {
   final double? progress;
 
   /// Why it did not go up; null when nothing went wrong.
-  final String? error;
+  final String? errorText;
 }
 
 /// Files attached to an entry: a slip ruled round in the dashed rule, a
@@ -44,7 +51,7 @@ class LedgerFile {
 /// capitals over the slip. [onPick] null holds the slip in the third ink.
 ///
 /// ```dart
-/// LedgerFileUpload(labelText: 'Receipts', files: const [LedgerFile('Blue Fern.jpg', bytes: 182000)], onPick: () {}, onRemove: (f) {})
+/// LedgerFileUpload(labelText: 'Receipts', note: 'Up to 10 MB each', files: const [LedgerFile('Blue Fern.jpg', bytes: 182000)], onPick: () {}, onRemove: (f) {})
 /// ```
 class LedgerFileUpload extends StatelessWidget {
   /// A slip to attach files, and [files] under it.
@@ -53,8 +60,8 @@ class LedgerFileUpload extends StatelessWidget {
     this.files = const [],
     this.onRemove,
     this.labelText,
-    this.hintText = 'Attach a photo or a PDF',
-    this.note = 'Up to 10 MB each',
+    this.hintText,
+    this.note,
     super.key,
   });
 
@@ -71,9 +78,11 @@ class LedgerFileUpload extends StatelessWidget {
   final String? labelText;
 
   /// The slip's words.
-  final String hintText;
+  /// Null says `LedgerLocalizations.attachHint` ("Attach a photo or a PDF" in English).
+  final String? hintText;
 
-  /// The note under the slip's words, in the mono.
+  /// The note under the slip's words, in the mono: the app's own limits
+  /// ("Up to 10 MB each"); null shows none.
   final String? note;
 
   @override
@@ -86,7 +95,7 @@ class LedgerFileUpload extends StatelessWidget {
         ObjectFlagProperty<ValueChanged<LedgerFile>>.has('onRemove', onRemove),
       )
       ..add(StringProperty('labelText', labelText, defaultValue: null))
-      ..add(StringProperty('hintText', hintText))
+      ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(StringProperty('note', note, defaultValue: null));
   }
 
@@ -107,7 +116,9 @@ class LedgerFileUpload extends StatelessWidget {
           ),
         LedgerPressable(
           onTap: onPick,
-          semanticLabel: labelText == null ? hintText : '$labelText: $hintText',
+          semanticLabel: labelText == null
+              ? hintText
+              : '$labelText: ${hintText ?? LedgerLocalizations.of(context).attachHint}',
           borderRadius: ledgerStep(t, RawCorner.full),
           child: Builder(
             builder: (context) {
@@ -144,7 +155,25 @@ class LedgerFileUpload extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             spacing: LedgerSpacing.s2,
                             children: [
-                              Text(hintText, style: t.rowTitle.colored(s.ink)),
+                              // Alone on its line, its capitals stand on the
+                              // clip's middle, level with the clip.
+                              if (note == null)
+                                ledgerCapCenter(
+                                  t.rowTitle,
+                                  Text(
+                                    hintText ??
+                                        LedgerLocalizations.of(context)
+                                            .attachHint,
+                                    style: t.rowTitle.colored(s.ink),
+                                  ),
+                                )
+                              else
+                                Text(
+                                  hintText ??
+                                      LedgerLocalizations.of(context)
+                                          .attachHint,
+                                  style: t.rowTitle.colored(s.ink),
+                                ),
                               if (note case final n?)
                                 Text(
                                   n.toUpperCase(),
@@ -185,9 +214,9 @@ class _FileLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final p = file.progress;
-    final wrong = file.error != null;
+    final wrong = file.errorText != null;
     final state = wrong
-        ? file.error!
+        ? file.errorText!
         : p == null
         ? _size(file.bytes)
         : '${(p * 100).round()}% · ${_size(file.bytes)}';
@@ -236,7 +265,7 @@ class _FileLine extends StatelessWidget {
                   ),
                   if (onRemove case final remove?)
                     LedgerIconButton(
-                      LucideIcons.x,
+                      const Icon(LucideIcons.x),
                       semanticLabel: 'Remove ${file.name}',
                       size: LedgerIconButtonSize.small,
                       tapAlignment: AlignmentDirectional.centerEnd,

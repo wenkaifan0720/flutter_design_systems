@@ -5,10 +5,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/face.dart';
-import '../../internal/position_words.dart';
+import '../../parts/face.dart';
+import '../../parts/position_words.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
+import '../../localizations.dart';
 
 /// Which of a few pages shows (a welcome's cards, a carousel's slips): a
 /// short rule for each page in the light rule, the page shown a longer one
@@ -80,7 +81,7 @@ class LedgerPageDots extends StatelessWidget {
     }
     return Semantics(
       container: true,
-      label: 'Pages',
+      label: LedgerLocalizations.of(context).pages,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

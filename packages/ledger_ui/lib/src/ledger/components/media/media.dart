@@ -7,8 +7,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/corners.dart';
-import '../../internal/hatch.dart';
+import '../../parts/corners.dart';
+import '../../parts/hatch.dart';
 import '../../theme.dart';
 
 /// A picture in Ledger's frame (a receipt's photo, a payee's storefront): the

@@ -7,8 +7,8 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/corners.dart';
-import '../internal/leader.dart';
+import '../parts/corners.dart';
+import '../parts/leader.dart';
 import '../theme.dart';
 import 'button/button.dart';
 import 'seal/seal.dart';
@@ -118,7 +118,7 @@ class LedgerErrorState extends StatelessWidget {
         ? null
         : LedgerButton(
             RawWidgetsLocalizations.of(context).retryButtonLabel,
-            icon: LucideIcons.rotateCw,
+            icon: const Icon(LucideIcons.rotateCw),
             onPressed: onRetryPressed,
           ),
   );
@@ -134,7 +134,7 @@ class LedgerErrorState extends StatelessWidget {
 /// margin rules at 28 and 32, the title at 44 on 46.
 ///
 /// ```dart
-/// LedgerEmptyState(title: 'Nothing for', titleItalic: '“sushi”', body: 'Clear the filters to search all of it.', seal: const LedgerSeal(kicker: 'Search', value: 'No\nentries', foot: 'October', tone: LedgerSealTone.plain), actionLabel: 'Clear filters', actionIcon: LucideIcons.x, onActionPressed: clear)
+/// LedgerEmptyState(title: 'Nothing for', titleItalic: '“sushi”', body: 'Clear the filters to search all of it.', seal: const LedgerSeal(kicker: 'Search', value: 'No\nentries', foot: 'October', tone: LedgerSealTone.plain), actionLabel: 'Clear filters', actionIcon: Icon(LucideIcons.x), onActionPressed: clear)
 /// ```
 class LedgerEmptyState extends StatelessWidget {
   /// An empty page titled [title].
@@ -166,7 +166,7 @@ class LedgerEmptyState extends StatelessWidget {
   final String? actionLabel;
 
   /// The act's glyph.
-  final IconData? actionIcon;
+  final Widget? actionIcon;
 
   /// Called when the act is pressed.
   final VoidCallback? onActionPressed;
@@ -184,7 +184,7 @@ class LedgerEmptyState extends StatelessWidget {
       ..add(DiagnosticsProperty<LedgerSeal>('seal', seal, defaultValue: null))
       ..add(StringProperty('actionLabel', actionLabel, defaultValue: null))
       ..add(
-        DiagnosticsProperty<IconData>(
+        DiagnosticsProperty<Widget>(
           'actionIcon',
           actionIcon,
           defaultValue: null,

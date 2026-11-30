@@ -5,11 +5,12 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/cap_center.dart';
-import '../../internal/corners.dart';
-import '../../internal/end_glyph.dart';
-import '../../internal/field_frame.dart';
-import '../../internal/option_paper.dart';
+import '../../parts/cap_center.dart';
+import '../../parts/corners.dart';
+import '../../parts/end_glyph.dart';
+import '../../parts/field_frame.dart';
+import '../../parts/option_paper.dart';
+import '../../localizations.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
 import '../text-field/text_field.dart';
@@ -32,7 +33,7 @@ class LedgerSelectItem<T> {
   final String label;
 
   /// A Lucide glyph before its words in the list.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether it can be chosen.
   final bool enabled;
@@ -154,7 +155,7 @@ class _LedgerSelectState<T> extends State<LedgerSelect<T>> {
     final words = LedgerTextField.wordsOf(t);
     final enabled = widget.onChanged != null;
     final chosen = _chosen;
-    final hint = widget.hintText ?? 'Choose one';
+    final hint = widget.hintText ?? LedgerLocalizations.of(context).chooseOne;
     return RawInputDecorator(
       labelText: widget.labelText,
       helperText: widget.helperText,
@@ -404,7 +405,12 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                             spacing: _gap,
                             children: [
                               if (item.icon case final g?)
-                                Icon(g, size: _glyph, color: t.textSecondary)
+                                ledgerIcon(
+                                  context,
+                                  g,
+                                  size: _glyph,
+                                  color: t.textSecondary,
+                                )
                               else if (glyphs)
                                 // The glyphs' column, kept on every row so
                                 // every option's words start on one x.

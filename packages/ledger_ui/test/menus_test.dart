@@ -31,7 +31,7 @@ Widget _split() => LedgerSplitButton(
 Widget _host(Widget child) => MaterialApp(
   debugShowCheckedModeBanner: false,
   builder: (context, page) =>
-      LedgerHost(brightness: Brightness.light, child: page!),
+      LedgerHost(currency: 'USD', brightness: Brightness.light, child: page!),
   home: Align(
     alignment: Alignment.topLeft,
     child: Padding(padding: const EdgeInsets.all(40), child: child),
@@ -207,12 +207,16 @@ void main() {
               debugShowCheckedModeBanner: false,
               builder: (context, page) => Directionality(
                 textDirection: direction,
-                child: LedgerHost(brightness: Brightness.light, child: page!),
+                child: LedgerHost(
+                  currency: 'USD',
+                  brightness: Brightness.light,
+                  child: page!,
+                ),
               ),
               home: LedgerAppShell(
                 destinations: const [
-                  LedgerNavItem(LucideIcons.house, 'Home'),
-                  LedgerNavItem(LucideIcons.chartPie, 'Spending'),
+                  LedgerNavItem(Icon(LucideIcons.house), 'Home'),
+                  LedgerNavItem(Icon(LucideIcons.chartPie), 'Spending'),
                 ],
                 selectedIndex: 0,
                 onDestinationSelected: (_) {},
@@ -277,17 +281,14 @@ void main() {
   });
 
   group('the menu slip', () {
-    Widget slip() => LedgerMenu(
+    Widget slip() => LedgerMenu<String>(
       head: 'Spent by month',
       semanticLabel: 'Months',
+      value: _months.first,
+      onChanged: _pressed.add,
       items: [
         for (final (i, m) in _months.indexed)
-          LedgerMenuItem(
-            m,
-            amount: 2400.0 + i,
-            selected: i == 0,
-            onTap: () => _pressed.add(m),
-          ),
+          LedgerMenuItem(value: m, label: m, amount: 2400.0 + i),
       ],
     );
 

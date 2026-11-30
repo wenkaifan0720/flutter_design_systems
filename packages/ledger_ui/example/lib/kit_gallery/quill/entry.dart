@@ -5,10 +5,10 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../kit_format.dart';
 import '../kit.dart';
 import 'quill.dart';
 import 'words.dart';
@@ -182,11 +182,11 @@ class _QuillEntryPageState extends State<QuillEntryPage> {
       title: payee,
       lead: quillInitials(payee),
       subtitle: _category!,
-      time: LedgerFormat.time(at),
+      time: LedgerFormat.time(context, at),
       day: switch (_day) {
         'today' => 'Today',
         'yesterday' => 'Yesterday',
-        _ => LedgerFormat.day(at, now: kitNow),
+        _ => KitFormat.day(at, now: kitNow),
       },
       account: _account,
       amount: -_value!,
@@ -208,7 +208,7 @@ class _QuillEntryPageState extends State<QuillEntryPage> {
           children: [a, _fieldGap, b],
         );
 
-  static const _fieldGap = LedgerGap(LedgerSpacing.s24);
+  static const _fieldGap = SizedBox.square(dimension: LedgerSpacing.s24);
 
   /// The form's measure from 600: two blanks of about 300 and their gap.
   static const double _measure = 640;
@@ -303,7 +303,7 @@ class _QuillEntryPageState extends State<QuillEntryPage> {
           maxLines: 4,
           minLines: 2,
         ),
-        const LedgerGap(LedgerSpacing.s16),
+        const SizedBox.square(dimension: LedgerSpacing.s16),
         LedgerCheckbox(
           value: _keepReceipt,
           label: context.say('Keep the receipt with the entry'),
@@ -315,7 +315,7 @@ class _QuillEntryPageState extends State<QuillEntryPage> {
           onChanged: (v) => setState(() => _budgeted = v ?? false),
         ),
         if (paired) ...[
-          const LedgerGap(LedgerSpacing.s32),
+          const SizedBox.square(dimension: LedgerSpacing.s32),
           Align(alignment: AlignmentDirectional.centerStart, child: save),
         ],
       ],
@@ -386,7 +386,7 @@ class _QuillEntryPageState extends State<QuillEntryPage> {
       kind: context.say('Quill · New entry'),
       number: '${context.say('No.')} —',
       leading: payee.isEmpty
-          ? const LedgerGlyph(LucideIcons.penLine)
+          ? const LedgerGlyph(Icon(LucideIcons.penLine))
           : LedgerMonogram(name),
       name: name,
       subtitle: '${context.say(_category ?? 'No category')} · $account',

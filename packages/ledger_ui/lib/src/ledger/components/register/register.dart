@@ -2,12 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../format.dart';
-import '../../internal/narrow.dart';
+import '../../parts/narrow.dart';
 import '../../theme.dart';
 import '../marks/marks.dart';
 import '../money/money.dart';
 import '../pressable/pressable.dart';
 import '../structure/structure.dart';
+import '../../localizations.dart';
 
 /// Which of the desktop's columns a [LedgerRegister] keeps: all of them,
 /// no account's (one account holds every row), no category's (a
@@ -345,16 +346,16 @@ class LedgerDayGroup extends StatelessWidget {
     // than the amount's, sets the head's height (21.75 of words, 41.75 in all
     // on a phone).
     final strut = StrutStyle.fromTextStyle(t.body);
-    final parts = LedgerFormat.moneyParts(net, showSign: true);
+    final parts = LedgerFormat.moneyParts(context, net, showSign: true);
     final moneyIn = net > 0;
     final netInk = moneyIn ? t.moneyIn : t.textSecondary;
     final netText = net == 0
         ? Text.rich(
             TextSpan(
-              text: '\$0',
+              text: '${parts.symbol}${parts.whole}',
               children: [
                 TextSpan(
-                  text: '.00',
+                  text: '${parts.decimalSeparator}${parts.cents}',
                   style: TextStyle(color: t.moveCents),
                 ),
               ],
@@ -365,10 +366,10 @@ class LedgerDayGroup extends StatelessWidget {
           )
         : Text.rich(
             TextSpan(
-              text: '${parts.sign}\$${parts.whole}',
+              text: '${parts.sign}${parts.symbol}${parts.whole}',
               children: [
                 TextSpan(
-                  text: '.${parts.cents}',
+                  text: '${parts.decimalSeparator}${parts.cents}',
                   style: TextStyle(
                     fontWeight: FontWeight.w400,
                     color: moneyIn ? t.moneyInCents : t.textTertiary,
@@ -427,7 +428,7 @@ class LedgerDayGroup extends StatelessWidget {
               const Spacer(),
           ],
           Semantics(
-            label: 'Net ${LedgerFormat.money(net, showSign: true)}',
+            label: 'Net ${LedgerFormat.money(context, net, showSign: true)}',
             excludeSemantics: true,
             // The amounts hang at their column's right in either direction;
             // in a right-to-left register's columns the day's net stands
@@ -492,7 +493,7 @@ class LedgerTransactionRow extends StatelessWidget {
     this.initials,
     this.glyph,
     this.pending = false,
-    this.pendingLabel = 'Pending',
+    this.pendingLabel,
     this.onTap,
     this.focusNode,
     this.autofocus = false,
@@ -519,13 +520,14 @@ class LedgerTransactionRow extends StatelessWidget {
 
   /// A move's glyph (a transfer's arrows, a card's payment): drawn dashed,
   /// its amount quiet.
-  final IconData? glyph;
+  final Widget? glyph;
 
   /// Whether it has not settled yet, tagged.
   final bool pending;
 
   /// The pending tag's words.
-  final String pendingLabel;
+  /// Null says `LedgerLocalizations.pending` ("Pending" in English).
+  final String? pendingLabel;
 
   /// Opens the transaction's record.
   final VoidCallback? onTap;
@@ -546,9 +548,9 @@ class LedgerTransactionRow extends StatelessWidget {
       ..add(StringProperty('account', account))
       ..add(DiagnosticsProperty<num>('amount', amount))
       ..add(StringProperty('initials', initials, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData>('glyph', glyph, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('glyph', glyph, defaultValue: null))
       ..add(FlagProperty('pending', value: pending, ifTrue: 'pending'))
-      ..add(StringProperty('pendingLabel', pendingLabel))
+      ..add(StringProperty('pendingLabel', pendingLabel, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onTap', onTap))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -587,7 +589,9 @@ class LedgerTransactionRow extends StatelessWidget {
     final name = ledgerTitle(
       context,
       title,
-      tag: pending ? LedgerTag(pendingLabel) : null,
+      tag: pending
+          ? LedgerTag((pendingLabel ?? LedgerLocalizations.of(context).pending))
+          : null,
       maxLines: larger ? null : 1,
     );
     final figure = LedgerAmount.entry(
@@ -699,11 +703,11 @@ class LedgerTransactionRow extends StatelessWidget {
     }
     final words = [
       title,
-      if (pending) pendingLabel,
+      if (pending) (pendingLabel ?? LedgerLocalizations.of(context).pending),
       category,
       when,
       if (wide) account,
-      LedgerFormat.money(amount, showSign: true),
+      LedgerFormat.money(context, amount, showSign: true),
     ].join(', ');
     return LedgerPressable(
       focusNode: focusNode,
@@ -722,279 +726,4 @@ class LedgerTransactionRow extends StatelessWidget {
     dense: false,
     child: SizedBox.shrink(),
   );
-}
-
-/// The bills' list: its rows with the hairline between,
-/// on the desktop under the column [heads] (due, payee, account, status,
-/// amount).
-///
-/// ```dart
-/// LedgerBillList(heads: const ['Due', 'Payee', 'Account', 'Status', 'Amount'], children: [LedgerBillRow(due: DateTime(2026, 11, 1), name: 'Rent', account: 'Checking', status: 'In 4 days', amount: 1850)])
-/// ```
-class LedgerBillList extends StatelessWidget {
-  /// The bills' [children], under [heads] on the desktop.
-  const LedgerBillList({required this.children, this.heads, super.key});
-
-  /// The bills, usually [LedgerBillRow]s.
-  final List<Widget> children;
-
-  /// The desktop's column heads, in order.
-  final List<String>? heads;
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(
-      IterableProperty<String>('heads', heads, defaultValue: null),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.ledgerTheme;
-    final wide = LedgerLayout.isWide(context);
-    Text head(String w, {bool end = false}) => Text(
-      w.toUpperCase(),
-      maxLines: 1,
-      softWrap: false,
-      textAlign: end ? TextAlign.right : null,
-      style: t.meta,
-    );
-    final words = heads;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (wide && words != null && words.length == 5)
-          Container(
-            margin: const EdgeInsets.only(top: LedgerSpacing.s8),
-            padding: const EdgeInsets.only(bottom: LedgerSpacing.s8),
-            decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: t.border)),
-            ),
-            child: Row(
-              spacing: LedgerBillRow._gapWide,
-              children: [
-                SizedBox(width: LedgerBillRow._whenWide, child: head(words[0])),
-                Expanded(child: head(words[1])),
-                SizedBox(
-                  width: LedgerBillRow._accountWide,
-                  child: head(words[2]),
-                ),
-                SizedBox(width: LedgerBillRow._dueWide, child: head(words[3])),
-                SizedBox(
-                  width: LedgerBillRow._amountWide,
-                  child: head(words[4], end: true),
-                ),
-              ],
-            ),
-          ),
-        LedgerRows(children: children),
-      ],
-    );
-  }
-}
-
-/// A bill: its due date as a date tab, the payee on the dot
-/// leader to the amount, the account under the payee and its [status]
-/// under the amount (green on autopay); on the desktop a statement line
-/// with the account and the status in their columns. One link, read as
-/// the payee, the amount and the date.
-///
-/// ```dart
-/// LedgerBillRow(due: DateTime(2026, 11, 1), name: 'Rent', account: 'Everyday ··4821', status: 'In 4 days', amount: 1150, onTap: () {})
-/// ```
-class LedgerBillRow extends StatelessWidget {
-  /// A bill to [name], [amount] due on [due].
-  const LedgerBillRow({
-    required this.due,
-    required this.name,
-    required this.account,
-    required this.status,
-    required this.amount,
-    this.autopay = false,
-    this.onTap,
-    this.focusNode,
-    this.autofocus = false,
-    super.key,
-  });
-
-  /// The day it is due, shown as a date tab.
-  final DateTime due;
-
-  /// The payee.
-  final String name;
-
-  /// The account it is paid from.
-  final String account;
-
-  /// Its standing (In 4 days, Paid).
-  final String status;
-
-  /// The amount due.
-  final num amount;
-
-  /// Whether it is paid automatically; the status is green.
-  final bool autopay;
-
-  /// Opens the bill.
-  final VoidCallback? onTap;
-
-  /// {@macro ledger.focusNode}
-  final FocusNode? focusNode;
-
-  /// {@macro ledger.autofocus}
-  final bool autofocus;
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(DiagnosticsProperty<DateTime>('due', due))
-      ..add(StringProperty('name', name))
-      ..add(StringProperty('account', account))
-      ..add(StringProperty('status', status))
-      ..add(DiagnosticsProperty<num>('amount', amount))
-      ..add(FlagProperty('autopay', value: autopay, ifTrue: 'autopay'))
-      ..add(ObjectFlagProperty<VoidCallback>.has('onTap', onTap))
-      ..add(
-        DiagnosticsProperty<FocusNode>(
-          'focusNode',
-          focusNode,
-          defaultValue: null,
-        ),
-      )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.ledgerTheme;
-    final wide = LedgerLayout.isWide(context);
-    // One line, as Ledger sets it; at a large text size the payee and
-    // the account wrap, whole.
-    final larger = MediaQuery.textScalerOf(context).scale(1) > 1;
-    final title = Text(
-      name,
-      maxLines: larger ? null : 1,
-      softWrap: larger,
-      overflow: larger ? null : TextOverflow.ellipsis,
-      style: t.rowTitle,
-    );
-    final figure = LedgerAmount(amount, textAlign: TextAlign.right);
-    final side = t.bodySmall;
-    final Widget row;
-    if (wide) {
-      final cells = side.sized(14).colored(t.textSecondary);
-      row = Padding(
-        padding: const EdgeInsets.symmetric(vertical: LedgerSpacing.s14),
-        child: Row(
-          spacing: _gapWide,
-          children: [
-            SizedBox(
-              width: _whenWide,
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: LedgerDateTab(due),
-              ),
-            ),
-            Expanded(child: title),
-            SizedBox(
-              width: _accountWide,
-              child: Text(account, maxLines: 1, softWrap: false, style: cells),
-            ),
-            SizedBox(
-              width: _dueWide,
-              child: Text(
-                status,
-                maxLines: 1,
-                softWrap: false,
-                style: cells.colored(autopay ? t.moneyIn : t.textSecondary),
-              ),
-            ),
-            SizedBox(width: _amountWide, child: figure),
-          ],
-        ),
-      );
-    } else {
-      row = Padding(
-        padding: const EdgeInsets.symmetric(vertical: LedgerSpacing.s14),
-        child: Row(
-          spacing: LedgerSpacing.s14,
-          children: [
-            LedgerDateTab(due),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  LedgerLeaderLine(
-                    start: title,
-                    end: figure,
-                    minLength: _leaderMin,
-                  ),
-                  const SizedBox(height: LedgerSpacing.s2),
-                  if (larger)
-                    Wrap(
-                      spacing: LedgerSpacing.s14,
-                      children: [
-                        Text(account, style: side),
-                        Text(
-                          status,
-                          style: side.colored(
-                            autopay ? t.moneyIn : t.textTertiary,
-                          ),
-                        ),
-                      ],
-                    )
-                  else
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            account,
-                            maxLines: 1,
-                            softWrap: false,
-                            overflow: TextOverflow.ellipsis,
-                            style: side,
-                          ),
-                        ),
-                        const SizedBox(width: LedgerSpacing.s14),
-                        Text(
-                          status,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: side.colored(
-                            autopay ? t.moneyIn : t.textTertiary,
-                          ),
-                        ),
-                      ],
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-    return LedgerPressable(
-      focusNode: focusNode,
-      autofocus: autofocus,
-      onTap: onTap,
-      role: LedgerPressRole.link,
-      semanticLabel:
-          '$name, ${LedgerFormat.money(amount)}, ${LedgerFormat.date(due)}',
-      child: row,
-    );
-  }
-
-  // `.billrow`'s leader is at least 12 between its gaps, pulled 6 into
-  // each (24 of dots at the least); the desktop's columns 44, the payee,
-  // 220, 180 and 140, 16 apart.
-  static const double _leaderMin = 24;
-  static const double _gapWide = 16;
-  static const double _whenWide = 44;
-  static const double _accountWide = 220;
-  static const double _dueWide = 180;
-  static const double _amountWide = 140;
 }

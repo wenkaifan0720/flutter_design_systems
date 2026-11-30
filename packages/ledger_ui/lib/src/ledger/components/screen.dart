@@ -7,10 +7,10 @@ import 'package:ui_core/host.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/bar_slot.dart';
-import '../internal/footer_band.dart';
-import '../internal/grabber.dart';
-import '../internal/side_inset.dart';
+import '../parts/bar_slot.dart';
+import '../parts/footer_band.dart';
+import '../parts/grabber.dart';
+import '../parts/side_inset.dart';
 import '../theme.dart';
 import 'sheet.dart';
 import 'top_bar.dart';

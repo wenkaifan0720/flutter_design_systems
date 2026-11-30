@@ -6,8 +6,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/corners.dart';
-import '../../internal/styled.dart';
+import '../../parts/corners.dart';
+import '../../parts/styled.dart';
 import '../../style.dart';
 import '../../theme.dart';
 import '../button/button.dart';
@@ -182,7 +182,7 @@ class LedgerBanner extends StatelessWidget {
                         ),
                         if (close != null)
                           LedgerIconButton(
-                            LucideIcons.x,
+                            const Icon(LucideIcons.x),
                             semanticLabel: RawWidgetsLocalizations.of(context)
                                 .closeButtonLabel,
                             size: LedgerIconButtonSize.small,

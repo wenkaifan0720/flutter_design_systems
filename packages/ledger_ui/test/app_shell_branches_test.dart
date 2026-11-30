@@ -15,9 +15,13 @@ import 'package:material_ui/material_ui.dart';
 const _keys = ['books', 'add', 'settings'];
 
 const _places = [
-  LedgerNavItem(LucideIcons.libraryBig, 'Books', ValueKey('books')),
-  LedgerNavItem(LucideIcons.plus, 'Add', ValueKey('add')),
-  LedgerNavItem(LucideIcons.settings, 'Settings', ValueKey('settings')),
+  LedgerNavItem(Icon(LucideIcons.libraryBig), 'Books', key: ValueKey('books')),
+  LedgerNavItem(Icon(LucideIcons.plus), 'Add', key: ValueKey('add')),
+  LedgerNavItem(
+    Icon(LucideIcons.settings),
+    'Settings',
+    key: ValueKey('settings'),
+  ),
 ];
 
 class _Shell extends StatefulWidget {
@@ -87,7 +91,10 @@ Future<void> _show(
       debugShowCheckedModeBanner: false,
       builder: (context, child) => Directionality(
         textDirection: direction,
-        child: LedgerHost(child: child ?? const SizedBox.shrink()),
+        child: LedgerHost(
+          currency: 'USD',
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
       home: const _Shell(),
     ),
@@ -223,8 +230,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
-        builder: (context, child) =>
-            LedgerHost(child: child ?? const SizedBox.shrink()),
+        builder: (context, child) => LedgerHost(
+          currency: 'USD',
+          child: child ?? const SizedBox.shrink(),
+        ),
         home: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

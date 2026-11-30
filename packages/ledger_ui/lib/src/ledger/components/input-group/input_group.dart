@@ -6,9 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/cap_center.dart';
-import '../../internal/face.dart';
-import '../../internal/field_frame.dart';
+import '../../parts/cap_center.dart';
+import '../../parts/face.dart';
+import '../../parts/field_frame.dart';
 import '../../theme.dart';
 import '../text-field/text_field.dart';
 

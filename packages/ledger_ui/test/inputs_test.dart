@@ -9,8 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ledger_ui/ledger_ui.dart';
-import 'package:ledger_ui/ledger_host.dart';
+import 'package:ledger_ui/ledger_parts.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 // --- The frame ---------------------------------------------------------------
@@ -26,7 +26,8 @@ final double _floor = RawTapTargets.fallback.touch.height;
 /// as wide as the column, free to grow down.
 Widget _host(Widget child, Brightness brightness) => MaterialApp(
   debugShowCheckedModeBanner: false,
-  builder: (context, page) => LedgerHost(brightness: brightness, child: page!),
+  builder: (context, page) =>
+      LedgerHost(currency: 'USD', brightness: brightness, child: page!),
   home: Builder(
     builder: (context) => SingleChildScrollView(
       padding: EdgeInsets.symmetric(
@@ -231,24 +232,16 @@ const List<(IconData, String, String, bool)> _alerts = [
 const String _monthlyLimit = '\$2,000';
 const String _merchant = 'Blue Fern Café';
 const String _transferNote = 'November top-up';
-const (IconData, String, String, double) _from = (
-  LucideIcons.wallet,
-  'Everyday',
-  '··4821',
-  6248.3,
-);
-const (IconData, String, String, double) _to = (
-  LucideIcons.landmark,
-  'Savings',
-  '··9015',
-  21500,
-);
-const double _transferAmount = 500;
-const String _transferWords = 'Five hundred and 00/100';
 const double _diningBudget = 250;
 
 /// A budget's whole dollars, as an app passes them.
-String _dollars(num v) => LedgerFormat.money(v, showCents: false);
+/// A sum in the test's whole US dollars, as the app's own format callback
+/// writes it: "$2,700".
+String _dollars(num v) => NumberFormat.simpleCurrency(
+  locale: 'en_US',
+  name: 'USD',
+  decimalDigits: 0,
+).format(LedgerFormat.wholeDollars(v));
 
 void main() {
   setUpAll(_loadFonts);
@@ -478,10 +471,7 @@ void main() {
           for (final o in ['All', 'Money in', 'Money out', 'Wren Card']) {
             expect(
               _node(t, o),
-              allOf(
-                _live(label: o),
-                isSemantics(hasSelectedState: true, isSelected: o == 'All'),
-              ),
+              _radio(label: o, checked: o == 'All'),
               reason: o,
             );
           }
@@ -504,7 +494,11 @@ void main() {
         ),
         (wide, theme) {
           for (final o in ['All', 'Money in', 'Money out']) {
-            expect(_node(t, o), _inert(label: o), reason: o);
+            expect(
+              _node(t, o),
+              _radio(label: o, checked: o == 'All', enabled: false),
+              reason: o,
+            );
           }
         },
       );
@@ -607,7 +601,7 @@ void main() {
           children: [
             for (final (icon, label, sub, on) in _alerts)
               LedgerToggleRow(
-                icon: icon,
+                icon: Icon(icon),
                 title: label,
                 subtitle: sub,
                 value: on,
@@ -647,7 +641,12 @@ void main() {
       final (icon, label, sub, on) = _alerts.first;
       await _everywhere(
         t,
-        LedgerToggleRow(icon: icon, title: label, subtitle: sub, value: on),
+        LedgerToggleRow(
+          icon: Icon(icon),
+          title: label,
+          subtitle: sub,
+          value: on,
+        ),
         (wide, theme) {
           expect(
             _node(t, label),
@@ -684,7 +683,7 @@ void main() {
         LedgerRows(
           children: [
             LedgerSettingRow(
-              icon: LucideIcons.gauge,
+              icon: const Icon(LucideIcons.gauge),
               title: 'Monthly spending limit',
               value: _monthlyLimit,
               subtitle: 'Resets on the 1st',
@@ -716,7 +715,7 @@ void main() {
       await _everywhere(
         t,
         const LedgerSettingRow(
-          icon: LucideIcons.gauge,
+          icon: Icon(LucideIcons.gauge),
           title: 'Monthly spending limit',
           value: _monthlyLimit,
           subtitle: 'Resets on the 1st',
@@ -885,119 +884,6 @@ void main() {
       await t.pump();
       expect(picks, ['Later']);
       expect(_node(t, 'Later'), _radio(label: 'Later', checked: true));
-    });
-  });
-
-  group('LedgerPickLine', () {
-    testWidgets('live it says its account and balance; a tap picks another', (
-      t,
-    ) async {
-      final taps = <String>[];
-      await _everywhere(
-        t,
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (label, account, note) in [
-              ('From', _from, 'Available'),
-              ('To', _to, 'Balance'),
-            ])
-              LedgerPickLine(
-                label: label,
-                icon: account.$1,
-                name: account.$2,
-                mask: account.$3,
-                balance: account.$4,
-                note: note,
-                onTap: () => taps.add(label),
-              ),
-          ],
-        ),
-        (wide, theme) {
-          expect(
-            _node(t, 'From: Everyday'),
-            _live(label: 'From: Everyday', value: '\$6,248.30'),
-          );
-          expect(
-            _node(t, 'To: Savings'),
-            _live(label: 'To: Savings', value: '\$21,500.00'),
-          );
-          expect(_spoken(t), [
-            'From: Everyday',
-            '\$6,248.30',
-            'To: Savings',
-            '\$21,500.00',
-          ]);
-        },
-      );
-      await t.tap(find.text('Savings'));
-      await t.tap(find.text('Everyday'));
-      expect(taps, ['To', 'From']);
-    });
-
-    testWidgets('read back it is one line of words, no control', (t) async {
-      await _everywhere(
-        t,
-        LedgerPickLine(
-          label: 'From',
-          icon: _from.$1,
-          name: _from.$2,
-          mask: _from.$3,
-          balance: _from.$4,
-          note: 'Available',
-        ),
-        (wide, theme) {
-          final line = _node(t, RegExp('^From:'));
-          expect(line, isSemantics(isButton: false, hasTapAction: false));
-          final label = line.getSemanticsData().label;
-          expect(label, startsWith('From:\nEveryday\n··4821\n'));
-          expect(label, contains('\$6,248.30'));
-          expect(find.byIcon(LucideIcons.chevronDown), findsNothing);
-        },
-      );
-    });
-  });
-
-  group('LedgerChequeAmount', () {
-    testWidgets('read back: the engraved sum and the sum in words', (t) async {
-      await _everywhere(
-        t,
-        const LedgerChequeAmount(
-          labelText: 'Amount',
-          words: _transferWords,
-          unit: 'dollars',
-          amount: _transferAmount,
-        ),
-        (wide, theme) {
-          // Read back, the sum says what it is.
-          expect(_spoken(t), ['Amount\n\$500.00', _transferWords, 'DOLLARS']);
-          expect(find.text('AMOUNT'), findsOneWidget);
-        },
-      );
-    });
-
-    testWidgets('live: a text field named by its label', (t) async {
-      final controller = TextEditingController(
-        text: _transferAmount.toStringAsFixed(0),
-      );
-      addTearDown(controller.dispose);
-      final typed = <String>[];
-      await _everywhere(
-        t,
-        LedgerChequeAmount(
-          labelText: 'Amount',
-          words: _transferWords,
-          unit: 'dollars',
-          controller: controller,
-          onChanged: typed.add,
-        ),
-        (wide, theme) {
-          expect(_node(t, 'Amount'), isSemantics(isTextField: true));
-          expect(_spoken(t), contains('500'));
-        },
-      );
-      await t.enterText(find.byType(EditableText), '500.00');
-      expect(typed, ['500.00']);
     });
   });
 
@@ -1369,7 +1255,7 @@ void main() {
             LedgerTextField(
               labelText: 'Account number',
               trailing: LedgerIconButton(
-                LucideIcons.copy,
+                const Icon(LucideIcons.copy),
                 semanticLabel: 'Copy the account number',
                 onPressed: () {},
               ),

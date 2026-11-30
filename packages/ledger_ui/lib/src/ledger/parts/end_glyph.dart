@@ -90,6 +90,47 @@ Widget ledgerGlyph(
       : drawn;
 }
 
+/// An app's [icon] drawn as a part's glyph: at [size] in [color] through
+/// [IconTheme.merge], so an [Icon] with no size or colour of its own takes
+/// the part's. An [Icon] of a left or right chevron or arrow turns in a
+/// right-to-left page, and send's paper plane flies to the reading end, as
+/// Ledger's own glyphs do ([ledgerGlyph]); any other widget is drawn as it
+/// is.
+Widget ledgerIcon(
+  BuildContext context,
+  Widget icon, {
+  double? size,
+  Color? color,
+}) {
+  var drawn = icon;
+  if (icon is Icon && icon.icon != null) {
+    final glyph = icon.icon!;
+    drawn = Icon(
+      ledgerDirectional(context, glyph),
+      key: icon.key,
+      size: icon.size,
+      fill: icon.fill,
+      weight: icon.weight,
+      grade: icon.grade,
+      opticalSize: icon.opticalSize,
+      color: icon.color,
+      shadows: icon.shadows,
+      semanticLabel: icon.semanticLabel,
+      textDirection: icon.textDirection,
+      applyTextScaling: icon.applyTextScaling,
+      blendMode: icon.blendMode,
+    );
+    if (Directionality.of(context) == TextDirection.rtl &&
+        _headed.contains(glyph)) {
+      drawn = Transform.flip(flipX: true, child: drawn);
+    }
+  }
+  return IconTheme.merge(
+    data: IconThemeData(size: size, color: color),
+    child: drawn,
+  );
+}
+
 final Set<IconData> _headed = {LucideIcons.send};
 
 final Map<IconData, IconData> _mirrored = {

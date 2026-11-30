@@ -5,12 +5,12 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/button_ends.dart';
-import '../../internal/cap_center.dart';
-import '../../internal/corners.dart';
-import '../../internal/end_glyph.dart';
-import '../../internal/face.dart';
-import '../../internal/styled.dart';
+import '../../parts/button_ends.dart';
+import '../../parts/cap_center.dart';
+import '../../parts/corners.dart';
+import '../../parts/end_glyph.dart';
+import '../../parts/face.dart';
+import '../../parts/styled.dart';
 import '../../style.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
@@ -57,11 +57,11 @@ enum _Face { ringed, filled, ink, text }
 /// than the act ("Change category" for a Change).
 ///
 /// ```dart
-/// LedgerButton.filled('Move money', icon: LucideIcons.arrowRightLeft, onPressed: () {})
+/// LedgerButton.filled('Move money', icon: Icon(LucideIcons.arrowRightLeft), onPressed: () {})
 /// ```
 ///
 /// ```dart
-/// LedgerButton('Add money', size: LedgerButtonSize.medium, icon: LucideIcons.plus, onPressed: () {})
+/// LedgerButton('Add money', size: LedgerButtonSize.medium, icon: Icon(LucideIcons.plus), onPressed: () {})
 /// ```
 ///
 /// ```dart
@@ -143,7 +143,7 @@ class LedgerButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   /// A Lucide glyph beside the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether the glyph follows the words.
   final bool iconAfter;
@@ -181,7 +181,7 @@ class LedgerButton extends StatelessWidget {
     properties
       ..add(StringProperty('label', label))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(FlagProperty('iconAfter', value: iconAfter, ifTrue: 'iconAfter'))
       ..add(FlagProperty('expand', value: expand, ifTrue: 'expand'))
       ..add(
@@ -382,7 +382,7 @@ class LedgerButton extends StatelessWidget {
             // right-to-left page: Continue's arrow points on.
             final glyph = icon == null
                 ? null
-                : ledgerGlyph(
+                : ledgerIcon(
                     context,
                     icon!,
                     size: so.iconSize ?? glyphSize,

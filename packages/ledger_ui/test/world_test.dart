@@ -11,7 +11,8 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ledger_ui/ledger_ui.dart';
+import 'package:intl/intl.dart' show NumberFormat;
+import 'package:ledger_ui/ledger_parts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ui_core_test/ui_core_test.dart' show DesignRadioGroupCheck;
 
@@ -54,9 +55,9 @@ const Set<String> _main = {
 const double _tallest = 6000;
 
 const List<LedgerNavItem> _tabs = [
-  LedgerNavItem(LucideIcons.house, 'Home'),
-  LedgerNavItem(LucideIcons.scrollText, 'Register'),
-  LedgerNavItem(LucideIcons.settings, 'Settings'),
+  LedgerNavItem(Icon(LucideIcons.house), 'Home'),
+  LedgerNavItem(Icon(LucideIcons.scrollText), 'Register'),
+  LedgerNavItem(Icon(LucideIcons.settings), 'Settings'),
 ];
 
 void _size(WidgetTester t, Size size) {
@@ -71,7 +72,7 @@ Widget _app(TextDirection direction, Widget part, {bool page = false}) =>
       debugShowCheckedModeBanner: false,
       builder: (context, home) => Directionality(
         textDirection: direction,
-        child: LedgerHost(child: home!),
+        child: LedgerHost(currency: 'USD', child: home!),
       ),
       home: page
           ? part
@@ -102,7 +103,13 @@ Future<void> _fit(WidgetTester t, double width) async {
 }
 
 /// A budget's whole dollars, as an app passes them.
-String _dollars(num v) => LedgerFormat.money(v, showCents: false);
+/// A sum in the test's whole US dollars, as the app's own format callback
+/// writes it: "$2,700".
+String _dollars(num v) => NumberFormat.simpleCurrency(
+  locale: 'en_US',
+  name: 'USD',
+  decimalDigits: 0,
+).format(LedgerFormat.wholeDollars(v));
 
 /// Flutter's tap-target guideline at ui_core's floor, the one Ledger stands on everywhere.
 final _floorGuideline = MinimumTapTargetGuideline(
@@ -122,7 +129,11 @@ void main() {
         t,
         (d) => _app(
           d,
-          LedgerButton('Add money', icon: LucideIcons.plus, onPressed: () {}),
+          LedgerButton(
+            'Add money',
+            icon: const Icon(LucideIcons.plus),
+            onPressed: () {},
+          ),
         ),
         parts: [
           find.byType(LedgerButton),
@@ -229,7 +240,7 @@ void main() {
         (d) => _app(
           d,
           LedgerSettingRow(
-            icon: LucideIcons.gauge,
+            icon: const Icon(LucideIcons.gauge),
             title: 'Monthly limit',
             value: r'$2,000',
             onTap: () {},

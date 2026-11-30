@@ -7,12 +7,13 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/corners.dart';
-import '../../internal/face.dart';
-import '../../internal/position_words.dart';
+import '../../parts/corners.dart';
+import '../../parts/face.dart';
+import '../../parts/position_words.dart';
 import '../../theme.dart';
 import '../icon-button/icon_button.dart';
 import '../pressable/pressable.dart';
+import '../../localizations.dart';
 
 /// The pages of a long register: the way back and the way on as ringed
 /// keys at the ends, between them the page figures in the mono, the page
@@ -79,14 +80,14 @@ class LedgerPagination extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final change = onChanged;
     final back = LedgerIconButton.outlined(
-      LucideIcons.chevronLeft,
+      const Icon(LucideIcons.chevronLeft),
       semanticLabel: words.previousPageTooltip,
       size: LedgerIconButtonSize.small,
       tapAlignment: AlignmentDirectional.centerStart,
       onPressed: change != null && page > 1 ? () => change(page - 1) : null,
     );
     final on = LedgerIconButton.outlined(
-      LucideIcons.chevronRight,
+      const Icon(LucideIcons.chevronRight),
       semanticLabel: words.nextPageTooltip,
       size: LedgerIconButtonSize.small,
       tapAlignment: AlignmentDirectional.centerEnd,
@@ -108,7 +109,7 @@ class LedgerPagination extends StatelessWidget {
         final figures = need <= box.maxWidth;
         return Semantics(
           container: true,
-          label: 'Pages',
+          label: LedgerLocalizations.of(context).pages,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             spacing: LedgerSpacing.s8,

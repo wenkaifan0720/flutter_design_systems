@@ -7,12 +7,14 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/corners.dart';
-import '../../internal/text_input.dart';
+import '../../parts/corners.dart';
+import '../../parts/text_input.dart';
 import '../../theme.dart';
 import '../chip/chip.dart';
 import '../icon-button/icon_button.dart';
 import '../pressable/pressable.dart';
+import '../../localizations.dart';
+import '../../parts/end_glyph.dart';
 
 /// How a [LedgerComposer] sits.
 enum LedgerComposerStyle {
@@ -43,7 +45,7 @@ class LedgerComposer extends StatefulWidget {
   /// A message input that sends its words with [onSubmitted].
   const LedgerComposer({
     this.controller,
-    this.hintText = 'Write a message',
+    this.hintText,
     this.style = LedgerComposerStyle.messages,
     this.onSubmitted,
     this.onStopPressed,
@@ -51,7 +53,7 @@ class LedgerComposer extends StatefulWidget {
     this.onVoicePressed,
     this.sending = false,
     this.toolbar = const [],
-    this.sendLabel = 'Send',
+    this.sendLabel,
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
@@ -62,7 +64,8 @@ class LedgerComposer extends StatefulWidget {
   final TextEditingController? controller;
 
   /// What stands in the field while it is empty.
-  final String hintText;
+  /// Null says `LedgerLocalizations.composerHint` ("Write a message" in English).
+  final String? hintText;
 
   /// How the composer sits.
   final LedgerComposerStyle style;
@@ -86,7 +89,8 @@ class LedgerComposer extends StatefulWidget {
   final List<Widget> toolbar;
 
   /// What a screen reader says the send is.
-  final String sendLabel;
+  /// Null says `LedgerLocalizations.send` ("Send" in English).
+  final String? sendLabel;
 
   /// Its name for a screen reader; null speaks the hint.
   final String? semanticLabel;
@@ -108,7 +112,7 @@ class LedgerComposer extends StatefulWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('hintText', hintText))
+      ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(EnumProperty<LedgerComposerStyle>('style', style))
       ..add(ObjectFlagProperty<VoidCallback>.has('onSubmitted', onSubmitted))
       ..add(
@@ -124,7 +128,7 @@ class LedgerComposer extends StatefulWidget {
         ObjectFlagProperty<VoidCallback>.has('onVoicePressed', onVoicePressed),
       )
       ..add(FlagProperty('sending', value: sending, ifTrue: 'sending'))
-      ..add(StringProperty('sendLabel', sendLabel))
+      ..add(StringProperty('sendLabel', sendLabel, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -171,7 +175,9 @@ class _LedgerComposerState extends State<LedgerComposer> {
     final assistant = widget.style == LedgerComposerStyle.assistant;
     return Semantics(
       container: true,
-      label: widget.semanticLabel ?? widget.hintText,
+      label:
+          widget.semanticLabel ??
+          (widget.hintText ?? LedgerLocalizations.of(context).composerHint),
       child: ValueListenableBuilder<TextEditingValue>(
         valueListenable: _controller,
         builder: (context, value, _) {
@@ -189,7 +195,9 @@ class _LedgerComposerState extends State<LedgerComposer> {
           final words = value.text.trim().isNotEmpty;
           final field = LedgerTextInput(
             controller: _controller,
-            hintText: widget.hintText,
+            hintText:
+                (widget.hintText ??
+                LedgerLocalizations.of(context).composerHint),
             style: t.body.colored(t.textPrimary),
             hintStyle: t.body.colored(t.textTertiary),
             focusNode: widget.focusNode,
@@ -212,7 +220,8 @@ class _LedgerComposerState extends State<LedgerComposer> {
           final end = _End(
             sending: widget.sending,
             words: words,
-            sendLabel: widget.sendLabel,
+            sendLabel:
+                (widget.sendLabel ?? LedgerLocalizations.of(context).send),
             onSend: widget.onSubmitted,
             onStop: widget.onStopPressed,
             onVoice: widget.onVoicePressed,
@@ -256,7 +265,9 @@ class _LedgerComposerState extends State<LedgerComposer> {
                         _End(
                           sending: widget.sending,
                           words: words,
-                          sendLabel: widget.sendLabel,
+                          sendLabel:
+                              (widget.sendLabel ??
+                              LedgerLocalizations.of(context).send),
                           onSend: widget.onSubmitted,
                           onStop: widget.onStopPressed,
                           onVoice: widget.onVoicePressed,
@@ -321,14 +332,14 @@ class _LedgerComposerState extends State<LedgerComposer> {
   /// toolbar, beside its chips) the composer's own ring.
   Widget _attach({double? side}) => side == null
       ? LedgerIconButton.outlined(
-          LucideIcons.paperclip,
-          semanticLabel: 'Attach',
+          const Icon(LucideIcons.paperclip),
+          semanticLabel: LedgerLocalizations.of(context).attach,
           size: LedgerIconButtonSize.small,
           onPressed: widget.onAttachPressed,
         )
       : _Disc(
-          icon: LucideIcons.paperclip,
-          label: 'Attach',
+          icon: const Icon(LucideIcons.paperclip),
+          label: LedgerLocalizations.of(context).attach,
           ringed: true,
           side: side,
           onTap: widget.onAttachPressed,
@@ -380,8 +391,8 @@ class _End extends StatelessWidget {
     final t = context.ledgerTheme;
     if (sending && onStop != null) {
       return _Disc(
-        icon: LucideIcons.square,
-        label: 'Stop',
+        icon: const Icon(LucideIcons.square),
+        label: LedgerLocalizations.of(context).stop,
         fill: t.textPrimary,
         ink: t.surface,
         side: side,
@@ -391,14 +402,14 @@ class _End extends StatelessWidget {
     if (!words && onVoice != null) {
       return side == null
           ? LedgerIconButton.outlined(
-              LucideIcons.mic,
-              semanticLabel: 'Voice message',
+              const Icon(LucideIcons.mic),
+              semanticLabel: LedgerLocalizations.of(context).voiceMessage,
               size: LedgerIconButtonSize.small,
               onPressed: onVoice,
             )
           : _Disc(
-              icon: LucideIcons.mic,
-              label: 'Voice message',
+              icon: const Icon(LucideIcons.mic),
+              label: LedgerLocalizations.of(context).voiceMessage,
               ringed: true,
               side: side,
               onTap: onVoice,
@@ -408,7 +419,7 @@ class _End extends StatelessWidget {
     // reach: no fill, the light rule round it, its arrow in the third ink.
     final live = words && onSend != null;
     return _Disc(
-      icon: LucideIcons.arrowUp,
+      icon: const Icon(LucideIcons.arrowUp),
       label: sendLabel,
       fill: live ? t.accent : null,
       ink: live ? t.onAccent : t.textTertiary,
@@ -433,7 +444,7 @@ class _Disc extends StatelessWidget {
     this.side,
   });
 
-  final IconData icon;
+  final Widget icon;
   final String label;
   final Color? fill;
   final Color? ink;
@@ -464,7 +475,8 @@ class _Disc extends StatelessWidget {
             shape: BoxShape.circle,
             border: ringed ? Border.all(color: t.border) : null,
           ),
-          child: Icon(
+          child: ledgerIcon(
+            context,
             icon,
             size: LedgerChromeMetrics.ringGlyph,
             // A ringed way that cannot act is in pencil.

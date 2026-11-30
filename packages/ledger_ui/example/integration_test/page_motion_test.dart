@@ -42,7 +42,11 @@ List<Object?> _mark(WidgetTester t, String key) {
       find.descendant(of: item, matching: find.byType(W));
   return [
     for (final c in t.widgetList<Container>(under<Container>())) c.decoration,
-    for (final i in t.widgetList<Icon>(under<Icon>())) (i.icon, i.color),
+    for (final e in under<Icon>().evaluate())
+      (
+        (e.widget as Icon).icon,
+        (e.widget as Icon).color ?? IconTheme.of(e).color,
+      ),
     for (final w in t.widgetList<Text>(under<Text>())) w.style?.color,
   ];
 }

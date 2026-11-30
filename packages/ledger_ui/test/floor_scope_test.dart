@@ -9,7 +9,7 @@ const _declared = 52.0;
 Widget _app(Widget child) => MaterialApp(
   debugShowCheckedModeBanner: false,
   builder: (context, page) =>
-      LedgerHost(brightness: Brightness.light, child: page!),
+      LedgerHost(currency: 'USD', brightness: Brightness.light, child: page!),
   home: Material(
     type: MaterialType.transparency,
     child: RawTapTargetScope(

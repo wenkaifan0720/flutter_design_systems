@@ -2,11 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/corners.dart';
+import '../../parts/corners.dart';
 import '../../theme.dart';
 import '../marks/marks.dart';
 import '../money/money.dart';
 import '../pressable/pressable.dart';
+import '../../localizations.dart';
 
 /// A notification's row: its glyph, its [title] on the dot
 /// leader to [when] (the time today, else the date) and its [body] under
@@ -16,7 +17,7 @@ import '../pressable/pressable.dart';
 /// unread).
 ///
 /// ```dart
-/// LedgerNoteRow(icon: LucideIcons.receipt, title: 'Rent is due in 4 days', body: '\$1,150.00 to Linden Court Apartments on Nov 1.', when: '9:00 AM', unread: true, onTap: () {})
+/// LedgerNoteRow(icon: Icon(LucideIcons.receipt), title: 'Rent is due in 4 days', body: '\$1,150.00 to Linden Court Apartments on Nov 1.', when: '9:00 AM', unread: true, onTap: () {})
 /// ```
 class LedgerNoteRow extends StatelessWidget {
   /// A notification titled [title], from [when], saying [body].
@@ -26,7 +27,7 @@ class LedgerNoteRow extends StatelessWidget {
     required this.body,
     required this.when,
     this.unread = false,
-    this.unreadTag = 'New',
+    this.unreadTag,
     this.unreadLabel = 'unread',
     this.onTap,
     this.focusNode,
@@ -35,7 +36,7 @@ class LedgerNoteRow extends StatelessWidget {
   });
 
   /// The notification's glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// What happened.
   final String title;
@@ -50,7 +51,8 @@ class LedgerNoteRow extends StatelessWidget {
   final bool unread;
 
   /// The tag after an unread title's words (New).
-  final String unreadTag;
+  /// Null says `LedgerLocalizations.unread` ("New" in English).
+  final String? unreadTag;
 
   /// What a screen reader says after an unread title.
   final String unreadLabel;
@@ -68,12 +70,12 @@ class LedgerNoteRow extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(StringProperty('title', title))
       ..add(StringProperty('body', body))
       ..add(StringProperty('when', when))
       ..add(FlagProperty('unread', value: unread, ifTrue: 'unread'))
-      ..add(StringProperty('unreadTag', unreadTag))
+      ..add(StringProperty('unreadTag', unreadTag, defaultValue: null))
       ..add(StringProperty('unreadLabel', unreadLabel))
       ..add(ObjectFlagProperty<VoidCallback>.has('onTap', onTap))
       ..add(
@@ -100,7 +102,10 @@ class LedgerNoteRow extends StatelessWidget {
                 padding: const EdgeInsetsDirectional.only(
                   start: LedgerSpacing.s8,
                 ),
-                child: LedgerTag(unreadTag, tone: LedgerTagTone.unread),
+                child: LedgerTag(
+                  (unreadTag ?? LedgerLocalizations.of(context).unread),
+                  tone: LedgerTagTone.unread,
+                ),
               ),
             ),
         ],
@@ -173,7 +178,7 @@ class LedgerNoteRow extends StatelessWidget {
 /// second ink at 14; 12 above and below.
 ///
 /// ```dart
-/// LedgerEffect(icon: LucideIcons.ban, title: 'Declined', text: 'New purchases and cash withdrawals.', blocking: true)
+/// LedgerEffect(icon: Icon(LucideIcons.ban), title: 'Declined', text: 'New purchases and cash withdrawals.', blocking: true)
 /// ```
 class LedgerEffect extends StatelessWidget {
   /// One thing an act does: [title] and its [text].
@@ -186,7 +191,7 @@ class LedgerEffect extends StatelessWidget {
   });
 
   /// The effect's glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// What it does, in the semibold.
   final String title;
@@ -201,7 +206,7 @@ class LedgerEffect extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(StringProperty('title', title))
       ..add(StringProperty('text', text))
       ..add(FlagProperty('blocking', value: blocking, ifTrue: 'blocking'));
@@ -246,7 +251,7 @@ class LedgerEffect extends StatelessWidget {
 /// effects, under the 6).
 ///
 /// ```dart
-/// LedgerEffects(children: [LedgerEffect(icon: LucideIcons.ban, title: 'Declined', text: 'New purchases and cash withdrawals.', blocking: true), LedgerEffect(icon: LucideIcons.check, title: 'Still goes through', text: 'Autopay on Nov 12, refunds and payments.')])
+/// LedgerEffects(children: [LedgerEffect(icon: Icon(LucideIcons.ban), title: 'Declined', text: 'New purchases and cash withdrawals.', blocking: true), LedgerEffect(icon: Icon(LucideIcons.check), title: 'Still goes through', text: 'Autopay on Nov 12, refunds and payments.')])
 /// ```
 class LedgerEffects extends StatelessWidget {
   /// The effects of an act, [children], one under another.

@@ -19,6 +19,7 @@ Future<void> _pump(WidgetTester t, Locale locale, Widget part) async {
             ? TextDirection.rtl
             : TextDirection.ltr,
         child: LedgerHost(
+          currency: 'USD',
           brightness: Brightness.light,
           child: Align(
             alignment: Alignment.topCenter,

@@ -5,8 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/cap_center.dart';
-import '../../internal/corners.dart';
+import '../../parts/cap_center.dart';
+import '../../parts/corners.dart';
 import '../../theme.dart';
 
 /// The keys of a shortcut, each printed as a ledger prints a mark: its

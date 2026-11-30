@@ -18,7 +18,8 @@ const Size _desktop = Size(1440, 900);
 /// column, free to grow down.
 Widget _host(Widget child, Brightness brightness) => MaterialApp(
   debugShowCheckedModeBanner: false,
-  builder: (context, page) => LedgerHost(brightness: brightness, child: page!),
+  builder: (context, page) =>
+      LedgerHost(currency: 'USD', brightness: brightness, child: page!),
   home: Scaffold(
     body: Builder(
       builder: (context) => SingleChildScrollView(

@@ -7,14 +7,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:ui_core_review/ui_core_review.dart';
 
+import 'palette_fixtures.dart';
+
 void main() {
   test(
     'the status tones stand apart in every palette, by day and by night',
     () {
       const DesignToneCheck(look: 'Ledger').check([
-        for (final palette in LedgerThemeData.palettes)
+        for (final palette in testPalettes)
           for (final brightness in Brightness.values)
-            if (LedgerThemeData.fromPalette(palette, brightness) case final t)
+            if (testTheme(palette.id, brightness) case final t)
               DesignToneSet(
                 palette: palette.label,
                 brightness: brightness,

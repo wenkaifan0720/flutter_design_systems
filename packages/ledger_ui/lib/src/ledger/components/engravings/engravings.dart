@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../internal/engraving.dart';
+import '../../parts/engraving.dart';
 import '../../theme.dart';
 
 /// The guilloche rosette (`art.guilloche`), a banknote's turned ornament

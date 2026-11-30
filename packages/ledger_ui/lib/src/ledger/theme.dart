@@ -7,17 +7,10 @@ import 'package:ui_core/ui_core.dart';
 
 import 'density.dart';
 import 'fonts.dart';
-import 'internal/narrow.dart';
-import 'internal/platform_words.dart';
-import 'internal/themes/frost.g.dart';
-import 'internal/themes/gallery.g.dart';
-import 'internal/themes/paper.g.dart';
-import 'internal/themes/signal.g.dart';
+import 'parts/narrow.dart';
+import 'parts/platform_words.dart';
 import 'page_motion.dart';
 import 'style.dart';
-import 'tokens.dart';
-
-export 'tokens.dart';
 
 /// Design tokens and theme assembly: the only styling vocabulary a Ledger
 /// page may use.
@@ -29,16 +22,13 @@ export 'tokens.dart';
 /// widget reads via `context.ledgerTheme`. Pages never write raw numbers, hex
 /// colours or TextStyles; everything routes through this file's names.
 ///
-/// The theme instances come from [LedgerThemeData.preset]: `quire`, Ledger's
-/// own paper and ink (its colours written in `_Source` at the end of this
-/// file under the stylesheet names they came from, with the role mapping and
-/// the choices behind it in its header; its dark appearance, the same book
-/// by lamplight, in `_Night`), and four token themes (ThemeTokens v2 records
-/// whose light and dark are both designed, held in `internal/themes/`)
-/// whose colours dress the same roles on Ledger's own type and corners
-/// through `_fromTokens`: `terracotta` (paper), `indigo` (signal),
-/// `verdigris` (frost) and `carbon` (gallery). An app's own colours come
-/// through [LedgerThemeData.from].
+/// Ledger's own book is [LedgerThemeData.light] by day and
+/// [LedgerThemeData.dark] by lamplight: its paper and ink (its colours
+/// written in `_Source` at the end of this file under the stylesheet names
+/// they came from, with the role mapping and the choices behind it in its
+/// header; its dark appearance, the same book by lamplight, in `_Night`).
+/// An app's own colours come through [LedgerThemeData.from], which draws
+/// every role from a paper, an ink and an accent.
 ///
 /// The comments here and in the parts call Ledger's source stylesheet "the
 /// source". A value it holds no instance of is marked and a role it
@@ -184,24 +174,6 @@ abstract final class LedgerInsets {
   );
 }
 
-/// A fixed spacer of one [LedgerSpacing] step.
-class LedgerGap extends StatelessWidget {
-  /// A gap of [size], in both axes.
-  const LedgerGap(this.size, {super.key});
-
-  /// The gap's extent, a [LedgerSpacing] step.
-  final double size;
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(DoubleProperty('size', size));
-  }
-
-  @override
-  Widget build(BuildContext context) => SizedBox(width: size, height: size);
-}
-
 /// Responsive layout invariants shared by Ledger apps.
 abstract final class LedgerLayout {
   /// The width from which the app is the desktop one, as Ledger switches
@@ -324,12 +296,75 @@ enum LedgerTone {
   move,
 }
 
+/// How far off the page Ledger lets paper stand: the most a theme's shadows
+/// may cast. Ledger's paper lies flat, so its own shadows are an edge and a
+/// soft drop under a slip or an overlay; [LedgerThemeData] holds every
+/// shadow it is given to its band (an offset, a blur and an ink's strength
+/// no deeper than Ledger's own deepest there, and three layers at most), so
+/// a theme can soften them or take them away but never stand paper higher.
+@immutable
+final class LedgerDepth {
+  const LedgerDepth._({
+    required this.offset,
+    required this.blur,
+    required this.spread,
+    required this.alpha,
+  });
+
+  /// A slip, an act or the tab bar's disc on the page: a memo slip's drop
+  /// (`0 18px 36px -18px` at 22%) at the most.
+  static const LedgerDepth onPage = LedgerDepth._(
+    offset: 18,
+    blur: 30.32,
+    spread: 1,
+    alpha: .22,
+  );
+
+  /// A sheet, a dialog, a menu or a toast over the page: a dialog's fall
+  /// (`0 40px 80px -24px` at 55%) at the most.
+  static const LedgerDepth overPage = LedgerDepth._(
+    offset: 40,
+    blur: 68.42,
+    spread: 1,
+    alpha: .55,
+  );
+
+  /// The furthest a shadow's offset reaches, either way on either axis.
+  final double offset;
+
+  /// The largest blur radius.
+  final double blur;
+
+  /// The largest spread; a negative spread (a drop tucked under) stays.
+  final double spread;
+
+  /// The strongest a shadow's colour may be.
+  final double alpha;
+
+  /// [shadows] held to the band: three layers at most, each offset, blur,
+  /// spread and colour strength no more than the band's.
+  List<BoxShadow> hold(List<BoxShadow> shadows) => List.unmodifiable([
+    for (final s in shadows.take(3))
+      BoxShadow(
+        color: s.color.withValues(alpha: math.min(s.color.a, alpha)),
+        offset: Offset(
+          s.offset.dx.clamp(-offset, offset),
+          s.offset.dy.clamp(-offset, offset),
+        ),
+        blurRadius: s.blurRadius.clamp(0, blur),
+        spreadRadius: math.min(s.spreadRadius, spread),
+        blurStyle: s.blurStyle,
+      ),
+  ]);
+}
+
 /// The design tokens: every colour role, shadow, type slot and shape role a
 /// Ledger widget draws with, for one preset in one appearance.
 @immutable
 final class LedgerThemeData with Diagnosticable {
   /// Every role given; [LedgerThemeData.light], [LedgerThemeData.dark],
-  /// [LedgerThemeData.preset] and [LedgerThemeData.from] build one for you.
+  /// [LedgerThemeData.from] and [LedgerThemeData.fromPalette] build one for
+  /// you.
   LedgerThemeData({
     required this.id,
     required this.brightness,
@@ -387,13 +422,13 @@ final class LedgerThemeData with Diagnosticable {
     required this.onToastAction,
     required this.toastRing,
     required this.menuSelected,
-    required this.paperShadow,
-    required this.sheetShadow,
-    required this.dialogShadow,
-    required this.menuShadow,
-    required this.toastShadow,
-    required this.primaryShadow,
-    required this.discShadow,
+    required List<BoxShadow> paperShadow,
+    required List<BoxShadow> sheetShadow,
+    required List<BoxShadow> dialogShadow,
+    required List<BoxShadow> menuShadow,
+    required List<BoxShadow> toastShadow,
+    required List<BoxShadow> primaryShadow,
+    required List<BoxShadow> discShadow,
     required this.figure,
     required this.figureMedium,
     required this.figureSmall,
@@ -426,9 +461,17 @@ final class LedgerThemeData with Diagnosticable {
   }) : shapeScheme = shapeLimits.clamp(
          shapeScheme ?? defaultShapeScheme,
          look: 'Ledger',
-       );
+       ),
+       paperShadow = LedgerDepth.onPage.hold(paperShadow),
+       sheetShadow = LedgerDepth.overPage.hold(sheetShadow),
+       dialogShadow = LedgerDepth.overPage.hold(dialogShadow),
+       menuShadow = LedgerDepth.overPage.hold(menuShadow),
+       toastShadow = LedgerDepth.overPage.hold(toastShadow),
+       primaryShadow = LedgerDepth.onPage.hold(primaryShadow),
+       discShadow = LedgerDepth.onPage.hold(discShadow);
 
-  /// The preset this theme is (`quire`, `terracotta`).
+  /// Its palette's name: `quire` for Ledger's own book, `custom` for one
+  /// [LedgerThemeData.from] built.
   final String id;
 
   /// Whether this is the day book or the night book.
@@ -619,30 +662,35 @@ final class LedgerThemeData with Diagnosticable {
   final Color menuSelected;
 
   /// A memo slip's shadow: a 1 px edge, a contact shade and a soft drop.
+  /// Held to [LedgerDepth.onPage], as every shadow on the page is.
   final List<BoxShadow> paperShadow;
 
   /// A phone sheet's shadow, cast up the page.
+  /// Held to [LedgerDepth.overPage].
   final List<BoxShadow> sheetShadow;
 
   /// A desktop dialog's shadow.
+  /// Held to [LedgerDepth.overPage].
   final List<BoxShadow> dialogShadow;
 
   /// A menu's shadow.
+  /// Held to [LedgerDepth.overPage].
   final List<BoxShadow> menuShadow;
 
   /// A toast's shadow.
+  /// Held to [LedgerDepth.overPage].
   final List<BoxShadow> toastShadow;
 
   /// A drop under the primary act (`LedgerButton.filled` and a filled
   /// `LedgerSplitButton`). Empty in every Ledger theme: a filled act is ink
   /// printed on the page, and ink casts no shadow. Give one only for an app
-  /// whose acts stand above the page.
+  /// whose acts stand above the page; it is held to [LedgerDepth.onPage].
   final List<BoxShadow> primaryShadow;
 
   /// A drop under the tab bar's Move disc. Empty in every Ledger theme: the
   /// disc is the green printed on the page, as a filled act is, and ink
   /// casts no shadow. Give one only for an app whose disc stands above the
-  /// page.
+  /// page; it is held to [LedgerDepth.onPage].
   final List<BoxShadow> discShadow;
 
   // ---- type ---------------------------------------------------------------
@@ -739,8 +787,8 @@ final class LedgerThemeData with Diagnosticable {
   /// dialog large; extra large is an app's, for the roundest paper it
   /// wants. What the hand holds (a button, a chip, a field, a search) is
   /// full: round at any height, or at most the scale's fullMaxRadius when an
-  /// app gives one. Ledger's rules are ink to be read and its paper lies
-  /// flat, so it opens no stroke and no depth.
+  /// app gives one. Ledger's rules are ink to be read, so it opens no
+  /// stroke; its paper lies nearly flat, its shadows held to [LedgerDepth].
   ///
   /// | Shape | Ledger's | Band | Why |
   /// |---|---|---|---|
@@ -752,7 +800,9 @@ final class LedgerThemeData with Diagnosticable {
   /// | full | round | any cap | what the hand holds |
   ///
   /// An app's own corners for one part (a slip's ticket cut, say) go on the
-  /// part's style as `corners`, each corner a step of this scale.
+  /// part's style as `corners`, each corner a step of this scale. A style's
+  /// own `shape` is drawn as given: it wins over `corners` and skips these
+  /// bands, as one part's choice.
   ///
   /// ```dart
   /// LedgerThemeData.light(shapeScheme: LedgerThemeData.defaultShapeScheme.copyWith(corners: LedgerThemeData.defaultShapeScheme.corners.copyWith(medium: 10)))
@@ -811,71 +861,49 @@ final class LedgerThemeData with Diagnosticable {
   /// The mono's family: amounts, dates and numbers.
   static const String monoFace = 'PlexMono';
 
-  /// Ledger's six palettes, for an app's palette picker; the first, Quire,
-  /// is the default. Each is one of [preset]'s books, its swatches the
-  /// seal's colour and the paper, by day and by lamplight: Quire's green on
-  /// warm paper, Terracotta's brick, Indigo's blue, Verdigris's teal,
-  /// Carbon's black on white and Prussian's blue on an account book's buff.
+  /// Ledger's own palette, Quire, as a palette picker shows it: the seal's
+  /// green and the warm paper, by day and by lamplight. The theme it names
+  /// is [LedgerThemeData.light] and [LedgerThemeData.dark]; an app that
+  /// offers more palettes lists this one beside its own and builds each with
+  /// [LedgerThemeData.fromPalette].
   ///
   /// ```dart
-  /// LedgerHost(
-  ///   palette: LedgerThemeData.palettes.firstWhere((p) => p.id == paletteId),
-  ///   child: app,
+  /// LedgerPaletteSwatch(LedgerThemeData.defaultPalette)
+  /// ```
+  static const RawNamedPalette defaultPalette = RawNamedPalette(
+    id: 'quire',
+    label: 'Quire',
+    swatches: [Color(0xFF1E5A44), Color(0xFFF2EDE3)],
+    darkSwatches: [Color(0xFF6FAA8C), Color(0xFF1A1815)],
+  );
+
+  /// The theme of [palette] in [brightness]: [defaultPalette] is Ledger's
+  /// own book ([LedgerThemeData.light], [LedgerThemeData.dark]); an app's own
+  /// is [LedgerThemeData.from] its swatches, the first the accent and the
+  /// second, when it has one, the paper (by day from
+  /// [RawNamedPalette.swatches], by night from
+  /// [RawNamedPalette.darkSwatches]), in Ledger's ink.
+  ///
+  /// ```dart
+  /// LedgerThemeData.fromPalette(
+  ///   const RawNamedPalette(
+  ///     id: 'harbour',
+  ///     label: 'Harbour',
+  ///     swatches: [Color(0xFF1F4E86), Color(0xFFECE2C8)],
+  ///     darkSwatches: [Color(0xFF6891CE), Color(0xFF0F1E33)],
+  ///   ),
+  ///   Brightness.light,
   /// )
   /// ```
-  static const List<RawNamedPalette> palettes = [
-    RawNamedPalette(
-      id: 'quire',
-      label: 'Quire',
-      swatches: [Color(0xFF1E5A44), Color(0xFFF2EDE3)],
-      darkSwatches: [Color(0xFF6FAA8C), Color(0xFF1A1815)],
-    ),
-    RawNamedPalette(
-      id: 'terracotta',
-      label: 'Terracotta',
-      swatches: [Color(0xFFA63F1F), Color(0xFFFBF7F0)],
-      darkSwatches: [Color(0xFFE08A57), Color(0xFF17120F)],
-    ),
-    RawNamedPalette(
-      id: 'indigo',
-      label: 'Indigo',
-      swatches: [Color(0xFF3A3FD8), Color(0xFFF4F6FA)],
-      darkSwatches: [Color(0xFF5984FF), Color(0xFF10141C)],
-    ),
-    RawNamedPalette(
-      id: 'verdigris',
-      label: 'Verdigris',
-      swatches: [Color(0xFF0B7D8C), Color(0xFFF3F7F9)],
-      darkSwatches: [Color(0xFF3FB6C6), Color(0xFF0F1A1F)],
-    ),
-    RawNamedPalette(
-      id: 'carbon',
-      label: 'Carbon',
-      swatches: [Color(0xFF111111), Color(0xFFFFFFFF)],
-      darkSwatches: [Color(0xFFF2F2F2), Color(0xFF141414)],
-    ),
-    RawNamedPalette(
-      id: 'prussian',
-      label: 'Prussian',
-      swatches: [Color(0xFF1F4E86), Color(0xFFECE2C8)],
-      darkSwatches: [Color(0xFF6791CD), Color(0xFF0F1E33)],
-    ),
-  ];
-
-  /// The theme of [palette] in [brightness]: one of [palettes] is that
-  /// preset; an app's own is [LedgerThemeData.from] its swatches, the first
-  /// the accent and the second, when it has one, the paper (by day from
-  /// [RawNamedPalette.swatches], by night from
-  /// [RawNamedPalette.darkSwatches]).
   factory LedgerThemeData.fromPalette(
     RawNamedPalette palette,
     Brightness brightness,
   ) {
-    if (palettes.any((p) => p.id == palette.id && p == palette)) {
-      return preset(palette.id, brightness);
+    if (palette == defaultPalette) {
+      return brightness == Brightness.dark ? _ledgerDark : _ledgerLight;
     }
     final day = palette.swatches, night = palette.darkSwatches;
-    final quire = preset(palettes.first.id, Brightness.light);
+    final quire = _ledgerLight;
     return LedgerThemeData.from(
       paper: day.length > 1 ? day[1] : quire.background,
       ink: quire.textPrimary,
@@ -886,165 +914,8 @@ final class LedgerThemeData with Diagnosticable {
     );
   }
 
-  /// The preset [id] (a [palettes] id) in [brightness]: `quire` (Ledger's
-  /// own paper and ink, by day and by lamplight), `terracotta`, `indigo`,
-  /// `verdigris`, `carbon` or `prussian` (Prussian blue on an account
-  /// book's buff paper, in a navy ink). A preset changes the colours only:
-  /// each keeps Ledger's type, spacing and corners, so a page stands still
-  /// as the reader changes palette. By day terracotta, indigo and verdigris
-  /// write in their accent's hue, as prussian does. Throws an
-  /// [ArgumentError] for any other id. The same preset is the same value.
-  static LedgerThemeData preset(String id, Brightness brightness) {
-    final dark = brightness == Brightness.dark;
-    return switch (id) {
-      'quire' => dark ? _ledgerDark : _ledgerLight,
-      'terracotta' => dark ? _terracottaDark : _terracottaLight,
-      'indigo' => dark ? _indigoDark : _indigoLight,
-      'verdigris' => dark ? _verdigrisDark : _verdigrisLight,
-      'carbon' => dark ? _carbonDark : _carbonLight,
-      'prussian' => dark ? _prussianDark : _prussianLight,
-      _ => throw ArgumentError.value(id, 'id', 'not a Ledger preset'),
-    };
-  }
-
   static final LedgerThemeData _ledgerLight = _quire(Brightness.light);
   static final LedgerThemeData _ledgerDark = _quire(Brightness.dark);
-  static final LedgerThemeData _terracottaLight = LedgerThemeData._fromTokens(
-    'terracotta',
-    _inkedByDay(
-      paperTokens,
-      // The record's vermilion stood by the terracotta accent (ΔE 7.8): by day
-      // its danger is a crimson, its wash a rose.
-      danger: const Color(0xFFA01848),
-      dangerSubtle: const Color(0xFFEED4D8),
-    ),
-    Brightness.light,
-  );
-  static final LedgerThemeData _terracottaDark = LedgerThemeData._fromTokens(
-    'terracotta',
-    _inkedByDay(paperTokens),
-    Brightness.dark,
-  );
-  static final LedgerThemeData _indigoLight = LedgerThemeData._fromTokens(
-    'indigo',
-    _inkedByDay(signalTokens),
-    Brightness.light,
-  );
-  static final LedgerThemeData _indigoDark = LedgerThemeData._fromTokens(
-    'indigo',
-    _inkedByDay(signalTokens),
-    Brightness.dark,
-  );
-  static final LedgerThemeData _verdigrisLight = LedgerThemeData._fromTokens(
-    'verdigris',
-    _inkedByDay(frostTokens),
-    Brightness.light,
-  );
-  static final LedgerThemeData _verdigrisDark = LedgerThemeData._fromTokens(
-    'verdigris',
-    _inkedByDay(frostTokens),
-    Brightness.dark,
-  );
-  static final LedgerThemeData _carbonLight = LedgerThemeData._fromTokens(
-    'carbon',
-    galleryTokens,
-    Brightness.light,
-  );
-  static final LedgerThemeData _carbonDark = LedgerThemeData._fromTokens(
-    'carbon',
-    galleryTokens,
-    Brightness.dark,
-  );
-
-  // How far apart two inks read: their tones and their chromas along their
-  // hues, in HCT, as one straight line.
-  static double _inksApart(Color a, Color b) {
-    final x = RawHct.fromColor(a), y = RawHct.fromColor(b);
-    double along(RawHct h, double Function(num) f) =>
-        h.chroma * f(h.hue * math.pi / 180);
-    final dt = x.tone - y.tone;
-    final da = along(x, math.cos) - along(y, math.cos);
-    final db = along(x, math.sin) - along(y, math.sin);
-    return math.sqrt(dt * dt + da * da + db * db);
-  }
-
-  /// A token theme by day in its own inks, as prussian's navy is its seal's:
-  /// the record's three inks keep their tones and take its accent's hue and a
-  /// share of its colour, at least enough to read as the hue (the third ink
-  /// half that), so a preset reads by its words as well as by its paper. By
-  /// lamplight the record's own inks. A [danger] and its [dangerSubtle]
-  /// replace the record's by day.
-  static LedgerTokens _inkedByDay(
-    LedgerTokens t, {
-    Color? danger,
-    Color? dangerSubtle,
-  }) {
-    final c = t.light, hue = RawHct.fromColor(c.accent);
-    final share = math.max(hue.chroma * .45, 24.0);
-    Color ink(Color word, double chroma) =>
-        hue.withChroma(chroma).withTone(RawHct.fromColor(word).tone).toColor();
-    return LedgerTokens(
-      light: LedgerTokenColors(
-        background: c.background,
-        surface: c.surface,
-        surfaceAlt: c.surfaceAlt,
-        surfaceInverse: c.surfaceInverse,
-        border: c.border,
-        borderStrong: c.borderStrong,
-        textPrimary: ink(c.textPrimary, share),
-        textSecondary: ink(c.textSecondary, share),
-        textTertiary: ink(c.textTertiary, share / 2),
-        textInverse: c.textInverse,
-        accent: c.accent,
-        onAccent: c.onAccent,
-        accentSubtle: c.accentSubtle,
-        success: c.success,
-        onSuccess: c.onSuccess,
-        successSubtle: c.successSubtle,
-        warning: c.warning,
-        warningSubtle: c.warningSubtle,
-        danger: danger ?? c.danger,
-        onDanger: c.onDanger,
-        dangerSubtle: dangerSubtle ?? c.dangerSubtle,
-        overlay: c.overlay,
-        accentText: c.accentText,
-        emphasis: c.emphasis,
-        onEmphasis: c.onEmphasis,
-        shadowSm: c.shadowSm,
-        shadowMd: c.shadowMd,
-        shadowLg: c.shadowLg,
-      ),
-      dark: t.dark,
-      giant: t.giant,
-      hero: t.hero,
-      display: t.display,
-      h1: t.h1,
-      h2: t.h2,
-      h3: t.h3,
-      bodyLarge: t.bodyLarge,
-      body: t.body,
-      bodySmall: t.bodySmall,
-      caption: t.caption,
-      label: t.label,
-      mono: t.mono,
-      shape: t.shape,
-    );
-  }
-
-  static final LedgerThemeData _prussianLight = _prussian(Brightness.light);
-  static final LedgerThemeData _prussianDark = _prussian(Brightness.dark);
-
-  /// Prussian blue on an account book's buff paper, in a navy ink, by day;
-  /// by lamplight a deep Prussian paper under the buff.
-  static LedgerThemeData _prussian(Brightness brightness) => _fromColors(
-    'prussian',
-    paper: const Color(0xFFECE2C8),
-    ink: const Color(0xFF182640),
-    accent: const Color(0xFF1F4E86),
-    nightPaper: const Color(0xFF0F1E33),
-    nightInk: const Color(0xFFECE2C8),
-    brightness: brightness,
-  );
 
   // GENERATED-BEGIN from the fields above.
 
@@ -1688,23 +1559,38 @@ final class LedgerThemeData with Diagnosticable {
   /// a token set's slot is measured against when it sizes a Ledger slot.
 
   /// [slot] as a TextStyle in [color] (the line a multiple of its size,
-  /// the tracking in em).
-  static TextStyle _type(_Slot slot, Color color) {
+  /// the tracking in em), in [faces] where the app gave its own.
+  static TextStyle _type(
+    _Slot slot,
+    Color color, [
+    _Faces faces = _ledgerFaces,
+  ]) {
     final size = slot.size;
+    // An app's own face (from [LedgerThemeData.from]) is the app's asset, so
+    // it takes no package.
+    final own = switch (slot.face) {
+      _Face.sans => faces.sans,
+      _Face.serif || _Face.italic => faces.serif,
+      _Face.mono => faces.mono,
+    };
     return TextStyle(
-      fontFamily: switch (slot.face) {
-        _Face.sans => face,
-        _Face.serif || _Face.italic => serifFace,
-        _Face.mono => monoFace,
-      },
-      package: ledgerFontPackage,
+      fontFamily:
+          own ??
+          switch (slot.face) {
+            _Face.sans => face,
+            _Face.serif || _Face.italic => serifFace,
+            _Face.mono => monoFace,
+          },
+      package: own == null ? ledgerFontPackage : null,
       // Instrument Serif has no ±, arrows, fractions, ≈ ≤ ≥ or ₹ ₩ ₽: Inter
       // Tight, which has them all, sets them in a figure or a title, not
       // whatever face the platform falls back to (none at all under a test).
-      fontFamilyFallback: switch (slot.face) {
-        _Face.serif || _Face.italic => const [face],
-        _Face.sans || _Face.mono => null,
-      },
+      fontFamilyFallback: own != null
+          ? faces.fallback
+          : switch (slot.face) {
+              _Face.serif || _Face.italic => const [face],
+              _Face.sans || _Face.mono => null,
+            },
       fontStyle: slot.face == _Face.italic ? FontStyle.italic : null,
       fontSize: size,
       fontWeight: FontWeight(slot.weight),
@@ -1763,6 +1649,14 @@ final class LedgerThemeData with Diagnosticable {
   /// night book's day takes a light tone of its paper's hue and a deep tone
   /// of its ink's.
   ///
+  /// The app's own faces go here too, by the family names its pubspec
+  /// declares, as `ThemeData(fontFamily:)` takes one: [fontFamily] for the
+  /// words, [serifFamily] for heads and figures, [monoFamily] for amounts and
+  /// capitals, each followed by [fontFamilyFallback]. Null keeps Ledger's
+  /// (Inter Tight, Instrument Serif, IBM Plex Mono). Name them here rather
+  /// than with a style's `copyWith(fontFamily:)`, which keeps Ledger's
+  /// package on the name and finds no such face.
+  ///
   /// ```dart
   /// LedgerThemeData.from(
   ///   paper: const Color(0xFFF4F1EA),
@@ -1782,6 +1676,10 @@ final class LedgerThemeData with Diagnosticable {
     Color? nightAccent,
     LedgerDensity? density,
     RawShapeScheme? shapeScheme,
+    String? fontFamily,
+    String? serifFamily,
+    String? monoFamily,
+    List<String>? fontFamilyFallback,
   }) =>
       _fromColors(
         'custom',
@@ -1793,6 +1691,12 @@ final class LedgerThemeData with Diagnosticable {
         nightPaper: nightPaper,
         nightInk: nightInk,
         nightAccent: nightAccent,
+        faces: (
+          sans: fontFamily,
+          serif: serifFamily,
+          mono: monoFamily,
+          fallback: fontFamilyFallback,
+        ),
       ).copyWith(
         density: density ?? LedgerDensity.adaptivePlatformDensity,
         shapeScheme: shapeScheme,
@@ -1809,6 +1713,7 @@ final class LedgerThemeData with Diagnosticable {
     Color? nightPaper,
     Color? nightInk,
     Color? nightAccent,
+    _Faces faces = _ledgerFaces,
   }) {
     final night = paper.computeLuminance() < ink.computeLuminance();
     final b = brightness ?? (night ? Brightness.dark : Brightness.light);
@@ -1875,7 +1780,7 @@ final class LedgerThemeData with Diagnosticable {
           ? ink.withValues(alpha: base.toastRing.a)
           : hi.withValues(alpha: base.toastRing.a),
     );
-    return _build(id, b, inks);
+    return _build(id, b, inks, faces: faces);
   }
 
   // The tones a book turned to its other side takes, as Ledger's day
@@ -1951,7 +1856,12 @@ final class LedgerThemeData with Diagnosticable {
 
   /// The whole theme from one set of inks: Ledger's roles, rules and
   /// type, in [i].
-  static LedgerThemeData _build(String id, Brightness brightness, _Inks i) {
+  static LedgerThemeData _build(
+    String id,
+    Brightness brightness,
+    _Inks i, {
+    _Faces faces = _ledgerFaces,
+  }) {
     final dark = brightness == Brightness.dark;
     const black = Color(0xFF000000);
     final background = i.paper;
@@ -2059,196 +1969,32 @@ final class LedgerThemeData with Diagnosticable {
       toastShadow: shadows(_Source.toastShadow),
       primaryShadow: const [],
       discShadow: const [],
-      figure: _type(_scale.figure, ink),
-      figureMedium: _type(_scale.figureMedium, ink),
-      figureSmall: _type(_scale.figureSmall, ink),
-      title: _type(_scale.title, ink),
-      barTitle: _type(_scale.barTitle, ink),
-      sheetTitle: _type(_scale.sheetTitle, ink),
-      wordmark: _type(_scale.wordmark, ink),
-      body: _type(_scale.body, ink),
-      rowTitle: _type(_scale.rowTitle, ink),
-      bodySmall: _type(_scale.bodySmall, ink3),
-      label: _type(_scale.label, ink),
-      meta: _type(_scale.meta, ink3),
-      amount: _type(_scale.amount, ink),
-      tab: _type(_scale.tab, ink3),
-      button: _type(_scale.button, ink),
-      buttonSmall: _type(_scale.buttonSmall, ink),
-      navLink: _type(_scale.navLink, ink2),
-      link: _type(_scale.link, greenWords),
-      pill: _type(_scale.pill, ink2),
-      tag: _type(_scale.tag, ink2),
-      toastText: _type(_scale.toastText, toastInk),
-      toastAction: _type(_scale.toastAction, toastActionInk),
-      monogram: _type(_scale.monogram, ink),
-      initials: _type(_scale.initials, background),
-      footnote: _type(_scale.footnote, greenWords),
-      search: _type(_scale.search, ink3),
-    );
-  }
-
-  /// A token theme dressed in Ledger's roles: the token set's colours and
-  /// shadows on Ledger's type, corners and density, so a palette changes
-  /// colour only and switching one moves nothing on the page. Ledger's
-  /// own roles follow from the token roles by the rules below; a quiet ink
-  /// that sets words, and the accent's words, are eased toward the next ink
-  /// until they read (4.5:1) on every paper. Both appearances are the
-  /// record's own; at night the toast follows the designed night (`_Night`):
-  /// a raised slip of the paper with the page's ink, not a bright inverse
-  /// slab, so the act stays the one bright face. The accent is one ink, a
-  /// word on the paper and a ground under `onAccent`: where `onAccent`
-  /// cannot read 4.5:1 on the eased accent words, the act wears those words'
-  /// colour, with the page or its ink (whichever reads better) as its words.
-  /// A record's translucent surface is laid on its page: Ledger's papers are
-  /// opaque.
-  factory LedgerThemeData._fromTokens(
-    String id,
-    LedgerTokens tokens,
-    Brightness brightness,
-  ) {
-    final dark = brightness == Brightness.dark;
-    final c = dark ? tokens.dark : tokens.light;
-    // Ledger's papers are opaque: a record's frosted surface is laid on its
-    // page, so a sheet or a dialog over the scrim stays the paper it is on
-    // the page (frost's white at 78% would read grey there).
-    final paper = Color.alphaBlend(c.surface, c.background);
-    final grounds = [c.background, paper, c.surfaceAlt];
-    TextStyle type(_Slot slot, Color color) => _type(slot, color);
-    final ink3 = RawPalette.readableTone(c.textTertiary, on: grounds);
-    final moneyIn = RawPalette.readableTone(c.success, on: grounds);
-    final over = RawPalette.readableTone(
-      c.danger,
-      on: [...grounds, c.dangerSubtle],
-    );
-    final hairline = c.textPrimary.withValues(alpha: _Source.rule2.a);
-    final accentText = RawPalette.readableTone(c.accentText, on: grounds);
-    // A goal behind wears the record's caution; where the record inks its
-    // caution as it inks money in (Carbon's black for both), the caution
-    // takes the second ink, so the two read apart.
-    final caution = _inksApart(c.warning, c.success) < 24
-        ? c.textSecondary
-        : c.warning;
-    // The accent is one ink: words on the paper and, under `onAccent`, a
-    // ground (a brand panel, the act stamped on it). Where the record's
-    // `onAccent` cannot read 4.5:1 on the eased words (a deep blue lifted to
-    // read on a navy night), the act takes the words' colour and whichever
-    // of the page and its ink reads better on it as its own words.
-    final heldAct = RawPalette.contrastRatio(c.onAccent, accentText) >= 4.5;
-    final accent = heldAct ? c.accent : accentText;
-    final onAccent = heldAct
-        ? c.onAccent
-        : RawPalette.contrastRatio(c.background, accentText) >=
-              RawPalette.contrastRatio(c.textPrimary, accentText)
-        ? c.background
-        : c.textPrimary;
-    const white = Color(0xFFFFFFFF);
-    final toastFill = dark
-        ? Color.lerp(c.surfaceAlt, white, 0.04)!
-        : c.surfaceInverse;
-    final toastInk = dark ? c.textPrimary : c.textInverse;
-    final toastAction = RawPalette.readableTone(accent, on: [toastFill]);
-    List<BoxShadow> shadows(List<LedgerTokenShadow> layers) => [
-      for (final s in layers) s.shadow,
-    ];
-    return LedgerThemeData(
-      id: id,
-      brightness: brightness,
-      background: c.background,
-      surface: paper,
-      surfaceAlt: c.surfaceAlt,
-      surfaceInverse: c.surfaceInverse,
-      border: c.border,
-      // A radio's and a checkbox's empty ring: a control's edge, at 3:1 on
-      // every paper (a record's quiet rule is a hairline).
-      borderStrong: RawPalette.readableTone(
-        Color.alphaBlend(c.borderStrong, paper),
-        on: grounds,
-        ratio: 3,
-      ),
-      textPrimary: c.textPrimary,
-      textSecondary: c.textSecondary,
-      textTertiary: ink3,
-      textInverse: c.textInverse,
-      accent: accent,
-      onAccent: onAccent,
-      accentSubtle: c.accentSubtle,
-      success: c.success,
-      onSuccess: c.onSuccess,
-      successSubtle: c.successSubtle,
-      warning: caution,
-      warningSubtle: c.warningSubtle,
-      danger: c.danger,
-      onDanger: c.onDanger,
-      dangerSubtle: c.dangerSubtle,
-      overlay: c.overlay,
-      accentText: accentText,
-      hairline: hairline,
-      textFaint: c.textTertiary,
-      headRule: c.textPrimary,
-      accentRule: accent.withValues(alpha: _Source.greenRule.a),
-      moneyIn: moneyIn,
-      moneyInCents: moneyIn.withValues(alpha: _Source.centsVeil),
-      over: over,
-      overCents: over.withValues(alpha: _Source.centsVeil),
-      move: ink3,
-      moveCents: c.textTertiary,
-      pace: accent,
-      seal: accent,
-      sealOver: over,
-      sealInk: c.textSecondary,
-      hatchInk: c.textPrimary.withValues(alpha: _Source.hatchStrong),
-      hatchGreen: accent.withValues(alpha: _Source.hatchStrong),
-      hatchPale: c.textPrimary.withValues(alpha: _Source.hatchPale),
-      topBarFill: c.background.withValues(alpha: _Source.topBarFill.a),
-      tabBarFill: paper.withValues(alpha: _Source.tabBarFill.a),
-      sideBarFill: c.surfaceAlt,
-      selectedFill: paper,
-      selectedRing: hairline,
-      discRing: paper,
-      dotRing: c.background,
-      avatar: c.textPrimary,
-      onAvatar: c.background,
-      toast: toastFill,
-      onToast: toastInk,
-      onToastAction: toastAction,
-      toastRing: dark
-          ? c.textPrimary.withValues(alpha: _Night.slipRing.a)
-          : c.textInverse.withValues(alpha: _Source.toastRing.a),
-      menuSelected: c.background,
-      paperShadow: shadows(c.shadowSm),
-      sheetShadow: shadows(c.shadowLg),
-      dialogShadow: shadows(c.shadowLg),
-      menuShadow: shadows(c.shadowMd),
-      toastShadow: shadows(c.shadowMd),
-      primaryShadow: const [],
-      discShadow: const [],
-      figure: type(_scale.figure, c.textPrimary),
-      figureMedium: type(_scale.figureMedium, c.textPrimary),
-      figureSmall: type(_scale.figureSmall, c.textPrimary),
-      title: type(_scale.title, c.textPrimary),
-      barTitle: type(_scale.barTitle, c.textPrimary),
-      sheetTitle: type(_scale.sheetTitle, c.textPrimary),
-      wordmark: type(_scale.wordmark, c.textPrimary),
-      body: type(_scale.body, c.textPrimary),
-      rowTitle: type(_scale.rowTitle, c.textPrimary),
-      bodySmall: type(_scale.bodySmall, ink3),
-      label: type(_scale.label, c.textPrimary),
-      meta: type(_scale.meta, ink3),
-      amount: type(_scale.amount, c.textPrimary),
-      tab: type(_scale.tab, ink3),
-      button: type(_scale.button, c.textPrimary),
-      buttonSmall: type(_scale.buttonSmall, c.textPrimary),
-      navLink: type(_scale.navLink, c.textSecondary),
-      link: type(_scale.link, accentText),
-      pill: type(_scale.pill, c.textSecondary),
-      tag: type(_scale.tag, c.textSecondary),
-      toastText: type(_scale.toastText, toastInk),
-      toastAction: type(_scale.toastAction, toastAction),
-      monogram: type(_scale.monogram, c.textPrimary),
-      initials: type(_scale.initials, c.background),
-      footnote: type(_scale.footnote, accentText),
-      search: type(_scale.search, ink3),
+      figure: _type(_scale.figure, ink, faces),
+      figureMedium: _type(_scale.figureMedium, ink, faces),
+      figureSmall: _type(_scale.figureSmall, ink, faces),
+      title: _type(_scale.title, ink, faces),
+      barTitle: _type(_scale.barTitle, ink, faces),
+      sheetTitle: _type(_scale.sheetTitle, ink, faces),
+      wordmark: _type(_scale.wordmark, ink, faces),
+      body: _type(_scale.body, ink, faces),
+      rowTitle: _type(_scale.rowTitle, ink, faces),
+      bodySmall: _type(_scale.bodySmall, ink3, faces),
+      label: _type(_scale.label, ink, faces),
+      meta: _type(_scale.meta, ink3, faces),
+      amount: _type(_scale.amount, ink, faces),
+      tab: _type(_scale.tab, ink3, faces),
+      button: _type(_scale.button, ink, faces),
+      buttonSmall: _type(_scale.buttonSmall, ink, faces),
+      navLink: _type(_scale.navLink, ink2, faces),
+      link: _type(_scale.link, greenWords, faces),
+      pill: _type(_scale.pill, ink2, faces),
+      tag: _type(_scale.tag, ink2, faces),
+      toastText: _type(_scale.toastText, toastInk, faces),
+      toastAction: _type(_scale.toastAction, toastActionInk, faces),
+      monogram: _type(_scale.monogram, ink, faces),
+      initials: _type(_scale.initials, background, faces),
+      footnote: _type(_scale.footnote, greenWords, faces),
+      search: _type(_scale.search, ink3, faces),
     );
   }
 }
@@ -2416,11 +2162,17 @@ class LedgerTheme extends StatelessWidget {
     if (RawTapTargets.maybeOf(context) == null) {
       under = RawTapTargetScope(targets: RawTapTargets.fallback, child: under);
     }
+    // Ledger's own bar on a desktop, the margin rule, for every scroll view
+    // under it: never Material's, never Flutter's grey default.
+    under = ScrollConfiguration(
+      behavior: LedgerScrollBehavior(data.textFaint),
+      child: under,
+    );
     return _LedgerScope(
       data: data,
       dark: darkData,
       child: Theme(
-        data: _bridges[data] ??= _materialUnder(data),
+        data: _bridges[defaultTargetPlatform]![data] ??= _materialUnder(data),
         child: IconTheme.merge(
           data: IconThemeData(color: data.textPrimary, size: 20),
           // Ledger's own text default: it replaces WidgetsApp's error style
@@ -2431,7 +2183,9 @@ class LedgerTheme extends StatelessWidget {
     );
   }
 
-  static final Expando<ThemeData> _bridges = Expando<ThemeData>('ledger');
+  static final Map<TargetPlatform, Expando<ThemeData>> _bridges = {
+    for (final p in TargetPlatform.values) p: Expando<ThemeData>('ledger'),
+  };
 
   /// What Flutter's own widgets under Ledger read (a text field's caret,
   /// selection and handles, a route's ground and its page motion), in
@@ -2442,6 +2196,7 @@ class LedgerTheme extends StatelessWidget {
   /// a token from it.
   static ThemeData _materialUnder(LedgerThemeData t) => ThemeData(
     useMaterial3: true,
+    platform: defaultTargetPlatform,
     brightness: t.brightness,
     fontFamily: t.body.fontFamily,
     scaffoldBackgroundColor: t.background,
@@ -2491,6 +2246,71 @@ class LedgerTheme extends StatelessWidget {
         ),
       );
   }
+}
+
+/// How a scroll looks under Ledger, as `MaterialScrollBehavior` is
+/// Material's: on a desktop a fine rule in the margin for a bar, [thumb]
+/// (the faint ink) 3 wide; the stretch on Android; and nothing of
+/// Material's. [LedgerTheme] installs it for every scroll view under it, so
+/// an app's own `ListView` wears Ledger's bar; [LedgerScrollArea] draws its
+/// own rule and turns this one off for its view.
+///
+/// ```dart
+/// ScrollConfiguration(behavior: LedgerScrollBehavior(context.ledgerTheme.textFaint), child: page)
+/// ```
+class LedgerScrollBehavior extends ScrollBehavior {
+  /// A behaviour whose bar is a rule drawn in [thumb], for [platform] (the
+  /// nearest `Theme`'s platform when null, as Material's behaviour reads it).
+  const LedgerScrollBehavior(this.thumb, {this.platform});
+
+  /// The rule's colour.
+  final Color thumb;
+
+  /// The platform the views behave as; null for the nearest `Theme`'s.
+  final TargetPlatform? platform;
+
+  @override
+  TargetPlatform getPlatform(BuildContext context) =>
+      platform ?? Theme.of(context).platform;
+
+  /// How wide the rule is.
+  static const double thickness = 3;
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => switch (getPlatform(context)) {
+    TargetPlatform.macOS ||
+    TargetPlatform.windows ||
+    TargetPlatform.linux => RawScrollbar(
+      controller: details.controller,
+      thumbColor: thumb,
+      thickness: thickness,
+      radius: const Radius.circular(thickness / 2),
+      child: child,
+    ),
+    _ => child,
+  };
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => switch (getPlatform(context)) {
+    TargetPlatform.android => StretchingOverscrollIndicator(
+      axisDirection: details.direction,
+      clipBehavior: details.decorationClipBehavior ?? Clip.hardEdge,
+      child: child,
+    ),
+    _ => child,
+  };
+
+  @override
+  bool shouldNotify(LedgerScrollBehavior oldDelegate) =>
+      oldDelegate.thumb != thumb || oldDelegate.platform != platform;
 }
 
 /// Animates to a new [data] over [duration] (200 ms, Material's
@@ -2749,3 +2569,19 @@ abstract final class _Night {
   static const Color slip = Color(0xFF2E2B26);
   static const Color slipRing = Color.fromRGBO(238, 232, 220, .16);
 }
+
+/// An app's own faces for Ledger's three slots (null keeps Ledger's), and
+/// what follows each.
+typedef _Faces = ({
+  String? sans,
+  String? serif,
+  String? mono,
+  List<String>? fallback,
+});
+
+const _Faces _ledgerFaces = (
+  sans: null,
+  serif: null,
+  mono: null,
+  fallback: null,
+);

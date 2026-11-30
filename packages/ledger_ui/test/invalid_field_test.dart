@@ -13,8 +13,11 @@ void main() {
     ) async {
       await tester.pumpWidget(
         MaterialApp(
-          builder: (context, page) =>
-              LedgerHost(brightness: Brightness.light, child: page!),
+          builder: (context, page) => LedgerHost(
+            currency: 'USD',
+            brightness: Brightness.light,
+            child: page!,
+          ),
           home: Material(
             type: MaterialType.transparency,
             child: Center(

@@ -52,10 +52,6 @@ Widget kitRegisterDemo(Brightness brightness) => kitScreen(
         ),
       ],
     ),
-    kitSection(
-      'The bill list',
-      children: [kitSpan(KitSpan.full, kitSpecimenBills())],
-    ),
   ],
 );
 
@@ -67,7 +63,10 @@ LedgerTransactionRow _row(KitTx t, {bool withDay = false}) =>
       account: t.account,
       amount: t.amount,
       initials: t.lead,
-      glyph: t.icon,
+      glyph: switch (t.icon) {
+        final glyph? => Icon(glyph),
+        null => null,
+      },
       pending: t.pending,
       onTap: () {},
     );
@@ -108,36 +107,3 @@ Widget kitSpecimenRecent() => LedgerRegister(
     for (final t in kitRecent) _row(t, withDay: true),
   ],
 );
-
-/// November's bills under their column heads, then the month's total.
-Widget kitSpecimenBills() {
-  final month = LedgerFormat.month(kitBills.first.due);
-  return LedgerSection(
-    head: LedgerHead(
-      'Bills',
-      note: '$month · ${LedgerFormat.plural(kitBills.length, 'payee')}',
-    ),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        LedgerBillList(
-          heads: const ['Due', 'Payee', 'Account', 'Status', 'Amount'],
-          children: [
-            for (final b in kitBills)
-              LedgerBillRow(
-                due: b.due,
-                name: b.name,
-                account: b.account,
-                status: b.status,
-                amount: b.amount,
-                autopay: b.autopay,
-                onTap: () {},
-              ),
-          ],
-        ),
-        LedgerStatementTotal(title: '$month total', amount: kitBillsTotal),
-      ],
-    ),
-  );
-}

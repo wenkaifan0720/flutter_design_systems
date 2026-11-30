@@ -8,10 +8,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../chrome_metrics.dart';
 import '../../format.dart';
-import '../../internal/cap_center.dart';
-import '../../internal/end_glyph.dart';
-import '../../internal/leader.dart';
-import '../../internal/whole_pixel.dart';
+import '../../parts/cap_center.dart';
+import '../../parts/end_glyph.dart';
+import '../../parts/leader.dart';
+import '../../parts/whole_pixel.dart';
 import '../../theme.dart';
 import '../money/money.dart';
 import '../pressable/pressable.dart';
@@ -459,7 +459,7 @@ class LedgerRows extends StatelessWidget {
 /// [LedgerRows] for the hairlines between them.
 ///
 /// ```dart
-/// LedgerRow(leading: const LedgerGlyph(LucideIcons.wallet), title: 'Everyday', value: const LedgerAmount(6248.30), subtitle: 'Checking ··4821', subtitleMonospace: true)
+/// LedgerRow(leading: const LedgerGlyph(Icon(LucideIcons.wallet)), title: 'Everyday', value: const LedgerAmount(6248.30), subtitle: 'Checking ··4821', subtitleMonospace: true)
 /// ```
 class LedgerRow extends StatelessWidget {
   /// A row titled [title].
@@ -1185,10 +1185,15 @@ class _Fact extends StatelessWidget {
     final figure = t.figureSmall.sized(size).line(line).tracked(0).colored(ink);
     final InlineSpan value;
     if (fact.amount case final amount?) {
-      final parts = LedgerFormat.moneyParts(amount, showSign: fact.showSign);
+      final parts = LedgerFormat.moneyParts(
+        context,
+        amount,
+        showSign: fact.showSign,
+      );
       final whole = fact.showCents
-          ? '${parts.sign}\$${parts.whole}'
+          ? '${parts.sign}${parts.symbol}${parts.whole}'
           : LedgerFormat.money(
+              context,
               amount,
               showCents: false,
               showSign: fact.showSign,
@@ -1198,7 +1203,7 @@ class _Fact extends StatelessWidget {
         children: [
           if (fact.showCents)
             TextSpan(
-              text: '.${parts.cents}',
+              text: '${parts.decimalSeparator}${parts.cents}',
               style: TextStyle(
                 fontSize: cents,
                 // `.fact .v .c` keeps the figure's line in px (`.v`'s
@@ -1332,7 +1337,7 @@ class LedgerNotes extends StatelessWidget {
 /// part (the mask). The name is read as a heading.
 ///
 /// ```dart
-/// LedgerRecordHead(leading: const LedgerGlyph(LucideIcons.wallet, size: LedgerGlyphSize.record), name: 'Everyday', subtitle: 'Checking ··4821')
+/// LedgerRecordHead(leading: const LedgerGlyph(Icon(LucideIcons.wallet), size: LedgerGlyphSize.record), name: 'Everyday', subtitle: 'Checking ··4821')
 /// ```
 class LedgerRecordHead extends StatelessWidget {
   /// A record's head: its [leading] beside its [name].
@@ -1573,14 +1578,14 @@ class LedgerFlag extends StatelessWidget {
 /// `.action` links).
 ///
 /// ```dart
-/// LedgerQuickAction(LucideIcons.arrowRightLeft, 'Transfer', onTap: () {}, key: const ValueKey('home-transfer'))
+/// LedgerQuickAction(Icon(LucideIcons.arrowRightLeft), 'Transfer', onTap: () {}, key: const ValueKey('home-transfer'))
 /// ```
 class LedgerQuickAction {
   /// A way worded [label], with its [icon].
   const LedgerQuickAction(this.icon, this.label, {this.onTap, this.key});
 
   /// The way's glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// The way's words.
   final String label;
@@ -1599,7 +1604,7 @@ class LedgerQuickAction {
 /// chevron, the hairline under each. Every way is a link.
 ///
 /// ```dart
-/// LedgerQuickActions(actions: [LedgerQuickAction(LucideIcons.arrowRightLeft, 'Transfer', onTap: () {})])
+/// LedgerQuickActions(actions: [LedgerQuickAction(Icon(LucideIcons.arrowRightLeft), 'Transfer', onTap: () {})])
 /// ```
 class LedgerQuickActions extends StatelessWidget {
   /// The [actions], laid out for the window.
@@ -1618,7 +1623,7 @@ class LedgerQuickActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final wide = LedgerLayout.isWide(context);
-    Widget ring(IconData icon, double round, double glyph) => Container(
+    Widget ring(Widget icon, double round, double glyph) => Container(
       width: round,
       height: round,
       alignment: Alignment.center,
@@ -1626,7 +1631,7 @@ class LedgerQuickActions extends StatelessWidget {
         shape: BoxShape.circle,
         border: Border.all(color: t.textPrimary),
       ),
-      child: Icon(icon, size: glyph, color: t.textPrimary),
+      child: ledgerIcon(context, icon, size: glyph, color: t.textPrimary),
     );
     Widget press(LedgerQuickAction a, Widget child) => LedgerPressable(
       key: a.key,

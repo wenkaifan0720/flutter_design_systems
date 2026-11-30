@@ -8,10 +8,10 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/corners.dart';
-import '../internal/end_glyph.dart';
-import '../internal/footer_band.dart';
-import '../internal/styled.dart';
+import '../parts/corners.dart';
+import '../parts/end_glyph.dart';
+import '../parts/footer_band.dart';
+import '../parts/styled.dart';
 import '../style.dart';
 import '../theme.dart';
 import 'host.dart';
@@ -21,8 +21,8 @@ import 'pressable/pressable.dart';
 /// Groceries, Card number copied): the toast rising 12 clear of the tab bar
 /// on a tab's page (96 over its foot), 24 over the bottom edge elsewhere,
 /// 16 in from either side; at desktop width 380 wide at the window's bottom
-/// right, 32 in. It stays a few seconds, longer with its one inline act
-/// (Undo), and a new toast replaces the one still showing. Its time stops
+/// right, 32 in. It stays 4 seconds, 10 with its one inline act (Undo),
+/// and a new toast replaces the one still showing. Its time stops
 /// while a pointer rests on it or the keyboard is in it; F6 takes the
 /// keyboard to it, Escape dismisses it, and a screen reader hears it. The
 /// behaviour is ui_core's ([RawToaster]), installed by [LedgerHost]
@@ -32,14 +32,14 @@ import 'pressable/pressable.dart';
 /// LedgerToast.show(context, 'Moved to Groceries', actionLabel: 'Undo', onActionPressed: undo);
 /// ```
 abstract final class LedgerToast {
-  /// Shows [message] for a few seconds, replacing any toast still showing, its
+  /// Shows [message] for 4 seconds, replacing any toast still showing, its
   /// mark wearing [icon] (the check by default). [actionLabel] plus
-  /// [onActionPressed] add ONE inline action; the card then lingers longer and
-  /// a tap on the action dismisses it.
+  /// [onActionPressed] add ONE inline action; the card then stays 10 seconds
+  /// and a tap on the action dismisses it.
   static void show(
     BuildContext context,
     String message, {
-    IconData icon = LucideIcons.check,
+    Widget icon = const Icon(LucideIcons.check),
     String? actionLabel,
     VoidCallback? onActionPressed,
   }) {
@@ -174,7 +174,7 @@ class _LedgerToasterState extends State<LedgerToaster> {
           : null,
       child: LedgerToastCard(
         d.toast.message,
-        icon: icon is IconData ? icon : LucideIcons.check,
+        icon: icon is Widget ? icon : const Icon(LucideIcons.check),
         actionLabel: d.toast.actionLabel,
         onActionPressed: d.runAction,
       ),
@@ -242,7 +242,7 @@ class LedgerToastCard extends StatelessWidget {
   const LedgerToastCard(
     this.message, {
     super.key,
-    this.icon = LucideIcons.check,
+    this.icon = const Icon(LucideIcons.check),
     this.actionLabel,
     this.onActionPressed,
     this.style,
@@ -252,7 +252,7 @@ class LedgerToastCard extends StatelessWidget {
   final String message;
 
   /// The mark's glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// The one inline action's word ("Undo"); none when null.
   final String? actionLabel;
@@ -270,7 +270,7 @@ class LedgerToastCard extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('message', message))
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(StringProperty('actionLabel', actionLabel, defaultValue: null))
       ..add(
         ObjectFlagProperty<VoidCallback>.has(
@@ -324,7 +324,7 @@ class LedgerToastCard extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: t.toastRing),
               ),
-              child: ledgerGlyph(
+              child: ledgerIcon(
                 context,
                 icon,
                 size: so.iconSize ?? LedgerChromeMetrics.toastGlyph,

@@ -6,8 +6,8 @@ import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../format.dart';
-import '../../internal/face.dart';
-import '../../internal/position_words.dart';
+import '../../parts/face.dart';
+import '../../parts/position_words.dart';
 import '../../theme.dart';
 
 /// How far through a run of steps a person is (Payee, Amount, Review): each

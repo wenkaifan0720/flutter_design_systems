@@ -26,7 +26,7 @@ void _size(WidgetTester t, Size size) {
 Widget _host(Widget child, {double width = 360}) => MaterialApp(
   debugShowCheckedModeBanner: false,
   builder: (context, page) =>
-      LedgerHost(brightness: Brightness.light, child: page!),
+      LedgerHost(currency: 'USD', brightness: Brightness.light, child: page!),
   home: Align(
     alignment: Alignment.topLeft,
     child: Padding(
@@ -149,7 +149,7 @@ void main() {
         MaterialApp(
           debugShowCheckedModeBanner: false,
           builder: (context, page) =>
-              LedgerHost(brightness: brightness, child: page!),
+              LedgerHost(currency: 'USD', brightness: brightness, child: page!),
           home: Align(
             alignment: Alignment.topLeft,
             child: Padding(

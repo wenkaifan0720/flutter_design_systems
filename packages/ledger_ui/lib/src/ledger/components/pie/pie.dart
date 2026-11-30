@@ -34,7 +34,7 @@ class LedgerShare {
 /// in the reader's digits; the word under the whole is [totalLabel].
 ///
 /// ```dart
-/// LedgerPieChart(label: 'October by category', format: LedgerFormat.money, shares: const [LedgerShare('Rent', 1150), LedgerShare('Groceries', 486)])
+/// LedgerPieChart(label: 'October by category', format: (v) => LedgerFormat.money(context, v), shares: const [LedgerShare('Rent', 1150), LedgerShare('Groceries', 486)])
 /// ```
 class LedgerPieChart extends StatelessWidget {
   /// A ring of [shares].
@@ -53,7 +53,7 @@ class LedgerPieChart extends StatelessWidget {
   final List<LedgerShare> shares;
 
   /// How an amount prints; null: the plain number in the reader's digits
-  /// ("1,150"). Money is the caller's: `format: LedgerFormat.money`.
+  /// ("1,150"). Money is the caller's: `format: (v) => LedgerFormat.money(context, v)`.
   final String Function(double value)? format;
 
   /// The word under the whole, in the small capitals; null: Total in

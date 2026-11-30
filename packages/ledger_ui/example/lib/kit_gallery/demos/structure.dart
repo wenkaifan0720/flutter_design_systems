@@ -16,6 +16,7 @@ library;
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../kit_format.dart';
 import '../kit.dart';
 
 Widget kitStructureDemo(Brightness brightness) => kitScreen(
@@ -123,7 +124,7 @@ Widget kitSpecimenHeroHead() => KitChosen<String>(
 
 /// The net worth's change this month, under its figure.
 Widget kitSpecimenDelta() => LedgerDelta(
-  rise: LedgerFormat.money(kitNetWorthChange),
+  rise: KitFormat.money(kitNetWorthChange),
   words: const ['this month'],
   pill: const LedgerPill(kitNetWorthChangePct),
 );
@@ -140,7 +141,7 @@ Widget kitSpecimenAccounts() => LedgerSection(
         children: [
           for (final a in kitAccounts)
             LedgerRow(
-              leading: LedgerGlyph(a.icon),
+              leading: LedgerGlyph(Icon(a.icon)),
               title: a.name,
               value: LedgerAmount(a.amount),
               subtitle: a.subStart,
@@ -187,7 +188,7 @@ Widget kitSpecimenUpcoming() => LedgerSection(
 Widget kitSpecimenQuickActions() => LedgerQuickActions(
   actions: [
     for (final (icon, label) in kitActs)
-      LedgerQuickAction(icon, label, onTap: () {}),
+      LedgerQuickAction(Icon(icon), label, onTap: () {}),
   ],
 );
 
@@ -197,14 +198,14 @@ Widget kitSpecimenNotes() =>
 
 /// October's flag: the one category over its budget.
 Widget kitSpecimenFlag() => LedgerFlag(
-  '$kitOverName is **over by ${LedgerFormat.money(kitOverBy)}**',
+  '$kitOverName is **over by ${KitFormat.money(kitOverBy)}**',
   onTap: () {},
 );
 
 /// Everyday's head: its glyph in the record's ring, the serif name, the
 /// account's kind and mask.
 Widget kitSpecimenRecordHead() => const LedgerRecordHead(
-  leading: LedgerGlyph(LucideIcons.wallet, size: LedgerGlyphSize.record),
+  leading: LedgerGlyph(Icon(LucideIcons.wallet), size: LedgerGlyphSize.record),
   name: 'Everyday',
   subtitle: kitEverydaySub,
 );

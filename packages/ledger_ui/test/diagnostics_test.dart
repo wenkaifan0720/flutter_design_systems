@@ -18,7 +18,11 @@ void main() {
     final missing = <String>[];
     var widgets = 0;
     for (final file in lib.listSync(recursive: true).whereType<File>()) {
-      if (!file.path.endsWith('.dart') || file.path.contains('/internal/')) {
+      // parts/ holds what a copied part is built from (ledger_parts.dart),
+      // not widgets an app places.
+      if (!file.path.endsWith('.dart') ||
+          file.path.contains('/internal/') ||
+          file.path.contains('/parts/')) {
         continue;
       }
       final source = file.readAsStringSync();

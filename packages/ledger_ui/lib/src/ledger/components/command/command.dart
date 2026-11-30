@@ -9,10 +9,11 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/option_paper.dart';
+import '../../parts/option_paper.dart';
 import '../../theme.dart';
 import '../kbd/kbd.dart';
 import '../text-field/text_field.dart';
+import '../../localizations.dart';
 
 /// One act a palette offers: ui_core's [RawCommand] (its label, what it
 /// runs, its group, its shortcut's keys).
@@ -24,7 +25,7 @@ typedef LedgerCommand = RawCommand;
 /// their groups' small capitals, each 48 a line with its shortcut's keys at
 /// its end. Up and down walk the list, Enter runs the line, Escape closes
 /// it; with nothing matching the paper says so, and a screen reader hears
-/// how many match. Open it over a page with [showLedgerCommandPalette], or
+/// how many match. Open it over a page with [LedgerCommandPalette.show], or
 /// stand it on a page (a desk's side search).
 ///
 /// ```dart
@@ -35,7 +36,7 @@ class LedgerCommandPalette extends StatelessWidget {
   const LedgerCommandPalette({
     required this.commands,
     this.onSelected,
-    this.hintText = 'Type an act or a place',
+    this.hintText,
     this.autofocus = false,
     super.key,
   });
@@ -47,7 +48,8 @@ class LedgerCommandPalette extends StatelessWidget {
   final ValueChanged<LedgerCommand>? onSelected;
 
   /// The field's words while it is empty.
-  final String hintText;
+  /// Null says `LedgerLocalizations.commandHint` ("Type an act or a place" in English).
+  final String? hintText;
 
   /// {@macro ledger.autofocus}
   final bool autofocus;
@@ -63,7 +65,7 @@ class LedgerCommandPalette extends StatelessWidget {
           onSelected,
         ),
       )
-      ..add(StringProperty('hintText', hintText))
+      ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
   }
 
@@ -71,7 +73,7 @@ class LedgerCommandPalette extends StatelessWidget {
   Widget build(BuildContext context) => toDesign();
 
   /// The palette as ui_core's [RawCommandPalette], drawn in Ledger's hand
-  /// (what [showLedgerCommandPalette] opens).
+  /// (what [LedgerCommandPalette.show] opens).
   RawCommandPalette toDesign() => RawCommandPalette(
     commands: commands,
     onSelected: onSelected,
@@ -113,7 +115,8 @@ class LedgerCommandPalette extends StatelessWidget {
                         if (value.text.isEmpty)
                           ExcludeSemantics(
                             child: Text(
-                              hintText,
+                              (hintText ??
+                                  LedgerLocalizations.of(context).commandHint),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: words
@@ -125,7 +128,9 @@ class LedgerCommandPalette extends StatelessWidget {
                       ],
                     ),
                     child: Semantics(
-                      hint: hintText,
+                      hint:
+                          (hintText ??
+                          LedgerLocalizations.of(context).commandHint),
                       child: TextField(
                         controller: field.controller,
                         focusNode: field.focusNode,
@@ -185,30 +190,30 @@ class LedgerCommandPalette extends StatelessWidget {
 
   static const double _paper = 6 * 48 + 8;
   static const double _glyph = 18;
-}
 
-/// Opens a [LedgerCommandPalette] of [commands] over the page on its raised
-/// paper, 560 wide at most; an act runs once the palette has closed.
-Future<void> showLedgerCommandPalette(
-  BuildContext context, {
-  required List<LedgerCommand> commands,
-  String hint = 'Type an act or a place',
-}) => showRawCommandPalette(
-  context: context,
-  palette: (run) => LedgerCommandPalette(
-    commands: commands,
-    hintText: hint,
-    autofocus: true,
-    onSelected: run,
-  ).toDesign(),
-  surfaceBuilder: (context, palette) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: LedgerSpacing.s16),
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: _paletteMeasure),
-      child: ledgerOptionPaper(context, palette),
+  /// Opens a [LedgerCommandPalette] of [commands] over the page on its raised
+  /// paper, 560 wide at most; an act runs once the palette has closed.
+  static Future<void> show(
+    BuildContext context, {
+    required List<LedgerCommand> commands,
+    String? hint,
+  }) => showRawCommandPalette(
+    context: context,
+    palette: (run) => LedgerCommandPalette(
+      commands: commands,
+      hintText: hint,
+      autofocus: true,
+      onSelected: run,
+    ).toDesign(),
+    surfaceBuilder: (context, palette) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: LedgerSpacing.s16),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: _paletteMeasure),
+        child: ledgerOptionPaper(context, palette),
+      ),
     ),
-  ),
-);
+  );
+}
 
 /// The opened palette's widest.
 const double _paletteMeasure = 560;

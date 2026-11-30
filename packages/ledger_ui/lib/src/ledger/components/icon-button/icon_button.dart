@@ -4,9 +4,9 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/end_glyph.dart';
-import '../../internal/face.dart';
-import '../../internal/styled.dart';
+import '../../parts/end_glyph.dart';
+import '../../parts/face.dart';
+import '../../parts/styled.dart';
 import '../../style.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
@@ -42,11 +42,11 @@ enum LedgerIconButtonSize {
 /// right-to-left page, so a way back points to the reading start.
 ///
 /// ```dart
-/// LedgerIconButton(LucideIcons.search, semanticLabel: 'Search', onPressed: () {})
+/// LedgerIconButton(Icon(LucideIcons.search), semanticLabel: 'Search', onPressed: () {})
 /// ```
 ///
 /// ```dart
-/// LedgerIconButton.outlined(LucideIcons.chevronLeft, semanticLabel: 'Back to Home', size: LedgerIconButtonSize.small, onPressed: () {})
+/// LedgerIconButton.outlined(Icon(LucideIcons.chevronLeft), semanticLabel: 'Back to Home', size: LedgerIconButtonSize.small, onPressed: () {})
 /// ```
 class LedgerIconButton extends StatelessWidget {
   /// A bare glyph.
@@ -78,7 +78,7 @@ class LedgerIconButton extends StatelessWidget {
   }) : outlined = true;
 
   /// Its glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// Where the face stands in its tap target where the target is larger:
   /// centred, or on the edge a keyline runs ([AlignmentDirectional.centerStart]
@@ -124,7 +124,7 @@ class LedgerIconButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(
         DiagnosticsProperty<AlignmentDirectional>('tapAlignment', tapAlignment),
       )
@@ -180,7 +180,7 @@ class LedgerIconButton extends StatelessWidget {
                   builder: (context, s, _) => DecoratedBox(
                     decoration: s.ground,
                     child: Center(
-                      child: ledgerGlyph(
+                      child: ledgerIcon(
                         context,
                         icon,
                         size: so.iconSize ?? size.glyph,
@@ -302,7 +302,7 @@ class LedgerBell extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _outlined
       ? LedgerIconButton.outlined(
-          LucideIcons.bell,
+          const Icon(LucideIcons.bell),
           semanticLabel: 'Notifications, $unread unread',
           onPressed: onPressed,
           showBadge: unread > 0,
@@ -311,7 +311,7 @@ class LedgerBell extends StatelessWidget {
           tapAlignment: tapAlignment,
         )
       : LedgerIconButton(
-          LucideIcons.bell,
+          const Icon(LucideIcons.bell),
           semanticLabel: 'Notifications, $unread unread',
           onPressed: onPressed,
           showBadge: unread > 0,

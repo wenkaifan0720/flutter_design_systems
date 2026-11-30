@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:ledger_ui/ledger_ui.dart';
 
+import '../kit_format.dart';
 import '../kit.dart';
 
 /// A measured piece of work, set by its slider.
@@ -188,7 +189,7 @@ Widget kitWorkingDemo(Brightness brightness) => kitScreen(
       children: const [
         LedgerPieChart(
           label: 'October by category',
-          format: LedgerFormat.money,
+          format: KitFormat.money,
           shares: [
             LedgerShare('Rent', 1150),
             LedgerShare('Groceries', 486.20),

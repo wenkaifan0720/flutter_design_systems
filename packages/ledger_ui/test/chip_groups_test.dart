@@ -5,14 +5,14 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ledger_ui/ledger_ui.dart';
+import 'package:ledger_ui/ledger_parts.dart';
 
 const _gap = 6.0;
 
 Widget _app(Widget group) => MaterialApp(
   debugShowCheckedModeBanner: false,
   builder: (context, child) =>
-      LedgerHost(brightness: Brightness.light, child: child!),
+      LedgerHost(currency: 'USD', brightness: Brightness.light, child: child!),
   home: Material(
     type: MaterialType.transparency,
     child: Align(
@@ -31,11 +31,17 @@ void _phone(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
-/// The faces in [group], each a pressable's box, in reading order.
+/// The faces in [group], each a pressable's or a filter's radio's box, in
+/// reading order.
 List<Rect> _faces(WidgetTester t, Finder group) => [
   for (final e
       in find
-          .descendant(of: group, matching: find.byType(LedgerPressable))
+          .descendant(
+            of: group,
+            matching: find.byWidgetPredicate(
+              (w) => w is LedgerPressable || w is LedgerRadioPress,
+            ),
+          )
           .evaluate())
     t.getRect(find.byElementPredicate((x) => identical(x, e))),
 ];

@@ -13,6 +13,7 @@ Future<void> _pump(WidgetTester t, Widget picker) async {
       color: const Color(0xFF000000),
       localizationsDelegates: const [RawWidgetsLocalizations.delegate],
       builder: (context, _) => LedgerHost(
+        currency: 'USD',
         brightness: Brightness.light,
         child: Navigator(
           onGenerateRoute: (_) => PageRouteBuilder<void>(

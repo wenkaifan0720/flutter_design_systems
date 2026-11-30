@@ -1,4 +1,4 @@
-/// Foundations: the six presets, the theme's roles (the shared ones and Ledger's own: the
+/// Foundations: the palettes, the theme's roles (the shared ones and Ledger's own: the
 /// rules, the money inks, the seal, the hatches and the chrome's papers),
 /// its type slots, shapes and spacing in the preset on show, the format
 /// helpers, and the chrome's metrics. Everything below reads
@@ -9,13 +9,14 @@ library;
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:ledger_ui/ledger_host.dart';
 
+import '../kit_format.dart';
 import '../kit.dart';
 
 Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'Foundations',
   sections: [
-    kitSection('Presets', children: [const _Presets()]),
+    kitSection('Palettes', children: [const _Presets()]),
     kitSection('Colour roles', children: [const _Roles()]),
     kitSection('Ledger roles', children: [const _OwnRoles()]),
     kitSection('Papers', children: [const _Papers()]),
@@ -62,7 +63,7 @@ class _Swatches extends StatelessWidget {
                   ),
                   child: const SizedBox(width: 32, height: 22),
                 ),
-                const LedgerGap(LedgerSpacing.s12),
+                const SizedBox.square(dimension: LedgerSpacing.s12),
                 // A role's name tied to its value by the dot leader, as a
                 // ledger's line is.
                 Expanded(
@@ -79,9 +80,10 @@ class _Swatches extends StatelessWidget {
   }
 }
 
-/// The six presets ([LedgerThemeData.palettes]) in the page's appearance,
-/// each a slip of its own paper under its own theme: its name, its inks and
-/// a line of money in beside one spent past a limit.
+/// The palettes in the page's appearance (Ledger's six palettes; the package's
+/// own book beside one an app builds with [LedgerThemeData.from]), each a
+/// slip of its own paper under its own theme: its name, its inks and a line
+/// of money in beside one spent past a limit.
 class _Presets extends StatelessWidget {
   const _Presets();
 
@@ -98,12 +100,20 @@ class _Presets extends StatelessWidget {
             ? 2
             : 1;
         const gap = LedgerSpacing.s12;
-        final ids = [for (final p in LedgerThemeData.palettes) p.id];
+        const ids = ['quire', 'verdigris'];
+        LedgerThemeData theme(String id) => id == 'quire'
+            ? LedgerThemeData.fromPalette(
+                LedgerThemeData.defaultPalette,
+                t.brightness,
+              )
+            : LedgerThemeData.from(
+                paper: const Color(0xFFF3F7F9),
+                ink: const Color(0xFF172426),
+                accent: const Color(0xFF0B7D8C),
+                brightness: t.brightness,
+              );
         Widget slip(String id) => LedgerTheme(
-          data: LedgerThemeData.preset(
-            id,
-            t.brightness,
-          ).copyWith(density: t.density),
+          data: theme(id).copyWith(density: t.density),
           child: _PresetSlip(id),
         );
         // A row's slips stand as tall as its tallest, their feet in line.
@@ -173,14 +183,19 @@ class _PresetSlip extends StatelessWidget {
             LedgerLeaderLine(
               start: Text('Paycheck', style: t.bodySmall),
               end: Text(
-                LedgerFormat.money(2400, showCents: false, showSign: true),
+                LedgerFormat.money(
+                  context,
+                  2400,
+                  showCents: false,
+                  showSign: true,
+                ),
                 style: t.amount.colored(t.moneyIn),
               ),
             ),
             LedgerLeaderLine(
               start: Text('Dining', style: t.bodySmall),
               end: Text(
-                LedgerFormat.money(-86, showCents: false),
+                LedgerFormat.money(context, -86, showCents: false),
                 style: t.amount.colored(t.over),
               ),
             ),
@@ -401,8 +416,8 @@ class _Slots extends StatelessWidget {
                 child: Text(
                   // October's spending and its groceries (the sample data).
                   style.fontSize! > 40
-                      ? LedgerFormat.money(2486.12, showCents: false)
-                      : 'Groceries, ${LedgerFormat.money(412.36)}',
+                      ? LedgerFormat.money(context, 2486.12, showCents: false)
+                      : 'Groceries, ${LedgerFormat.money(context, 412.36)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   // The initials in the avatar's own ink, by day and night.
@@ -564,21 +579,21 @@ class _Formats extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final lines = <(String, String)>[
-      ('money', LedgerFormat.money(78182.56)),
-      ('money out', LedgerFormat.money(-1326.44)),
-      ('money in', LedgerFormat.money(3412.5, showSign: true)),
-      ('whole', LedgerFormat.money(2700, showCents: false)),
-      ('day', LedgerFormat.day(DateTime(2026, 10, 26), now: kitNow)),
+      ('money', LedgerFormat.money(context, 78182.56)),
+      ('money out', LedgerFormat.money(context, -1326.44)),
+      ('money in', LedgerFormat.money(context, 3412.5, showSign: true)),
+      ('whole', LedgerFormat.money(context, 2700, showCents: false)),
+      ('day', KitFormat.day(DateTime(2026, 10, 26), now: kitNow)),
       // The sample's today, as every other line reads it.
-      ('date', LedgerFormat.date(kitNow, showWeekday: true)),
-      ('long date', LedgerFormat.longDate(kitNow)),
-      ('in days', LedgerFormat.inDays(DateTime(2026, 11, 1), now: kitNow)),
-      ('greeting', LedgerFormat.greeting('Maren', now: kitNow)),
-      ('today', LedgerFormat.today(kitNow)),
-      ('now', LedgerFormat.nowLabel(kitNow)),
+      ('date', LedgerFormat.date(context, kitNow, showWeekday: true)),
+      ('long date', LedgerFormat.longDate(context, kitNow)),
+      ('in days', KitFormat.inDays(DateTime(2026, 11, 1), now: kitNow)),
+      ('greeting', KitFormat.greeting('Maren', now: kitNow)),
+      ('today', KitFormat.today(kitNow)),
+      ('now', KitFormat.nowLabel(kitNow)),
       ('initials', LedgerFormat.initials('Blue Fern Café')),
       ('percent', '${LedgerFormat.percent(2840, 4000)}%'),
-      ('plural', LedgerFormat.plural(3, 'bill')),
+      ('plural', KitFormat.plural(3, 'bill')),
     ];
     return Column(
       spacing: LedgerSpacing.s6,

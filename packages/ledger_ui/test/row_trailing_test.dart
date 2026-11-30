@@ -17,6 +17,7 @@ Future<void> _pump(WidgetTester t, Widget row, {LedgerDensity? density}) async {
       color: const Color(0xFF000000),
       localizationsDelegates: const [RawWidgetsLocalizations.delegate],
       builder: (context, _) => LedgerHost(
+        currency: 'USD',
         brightness: Brightness.light,
         theme: day,
         child: Align(
@@ -44,7 +45,7 @@ void main() {
         subtitle: 'Monthly',
         onTap: () => opened++,
         trailing: LedgerIconButton(
-          LucideIcons.ellipsis,
+          const Icon(LucideIcons.ellipsis),
           semanticLabel: 'More for Rent',
           onPressed: () => menus++,
         ),

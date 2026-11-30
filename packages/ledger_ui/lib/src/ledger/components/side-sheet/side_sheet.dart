@@ -19,7 +19,7 @@ export 'package:ui_core/ui_core.dart' show RawSheetEdge;
 /// a register): the raised paper the screen's height, a hairline on its
 /// inner edge, its [title] in the serif with the ringed close at the head's
 /// end, the [child] scrolling under a hairline and [foot]'s acts at its
-/// foot. [showLedgerSideSheet] stands it in from a side; drawn in place it
+/// foot. [LedgerSideSheet.show] stands it in from a side; drawn in place it
 /// is the same panel.
 ///
 /// ```dart
@@ -90,7 +90,7 @@ class LedgerSideSheet extends StatelessWidget {
               child: LedgerSheetHead(
                 title: title,
                 close: LedgerIconButton.outlined(
-                  LucideIcons.x,
+                  const Icon(LucideIcons.x),
                   semanticLabel: RawWidgetsLocalizations.of(context)
                       .closeButtonLabel,
                   size: LedgerIconButtonSize.small,
@@ -121,43 +121,43 @@ class LedgerSideSheet extends StatelessWidget {
       ),
     );
   }
-}
 
-/// Stands a [LedgerSideSheet] titled [title] in from [edge] (the reading
-/// end by default) over the whole app, [width] wide, leaving at least 56 of
-/// the screen beside it on a phone; a tap on the scrim, the system back, the
-/// Escape key, the close or a drag toward its edge dismisses it, focus
-/// coming back to where it was. Completes with the value it pops with.
-///
-/// ```dart
-/// final applied = await showLedgerSideSheet<bool>(context, title: 'Filters', builder: (context) => filters);
-/// ```
-Future<T?> showLedgerSideSheet<T>(
-  BuildContext context, {
-  required String title,
-  required WidgetBuilder builder,
-  List<Widget> Function(BuildContext context)? foot,
-  RawSheetEdge edge = RawSheetEdge.end,
-  double width = 400,
-}) {
-  final navigator = LedgerHost.navigatorOf(context);
-  final themes = InheritedTheme.capture(from: context, to: navigator.context);
-  return navigator.push<T>(
-    RawSideSheetRoute<T>(
-      edge: edge,
-      width: width,
-      semanticLabel: title,
-      builder: (sheetContext, sheet) => themes.wrap(
-        Builder(
-          builder: (context) => LedgerSideSheet(
-            title: title,
-            side: sheet.side,
-            onClose: sheet.close,
-            foot: foot?.call(context) ?? const [],
-            child: builder(context),
+  /// Stands a [LedgerSideSheet] titled [title] in from [edge] (the reading
+  /// end by default) over the whole app, [width] wide, leaving at least 56 of
+  /// the screen beside it on a phone; a tap on the scrim, the system back, the
+  /// Escape key, the close or a drag toward its edge dismisses it, focus
+  /// coming back to where it was. Completes with the value it pops with.
+  ///
+  /// ```dart
+  /// final applied = await LedgerSideSheet.show<bool>(context, title: 'Filters', builder: (context) => filters);
+  /// ```
+  static Future<T?> show<T>(
+    BuildContext context, {
+    required String title,
+    required WidgetBuilder builder,
+    List<Widget> Function(BuildContext context)? foot,
+    RawSheetEdge edge = RawSheetEdge.end,
+    double width = 400,
+  }) {
+    final navigator = LedgerHost.navigatorOf(context);
+    final themes = InheritedTheme.capture(from: context, to: navigator.context);
+    return navigator.push<T>(
+      RawSideSheetRoute<T>(
+        edge: edge,
+        width: width,
+        semanticLabel: title,
+        builder: (sheetContext, sheet) => themes.wrap(
+          Builder(
+            builder: (context) => LedgerSideSheet(
+              title: title,
+              side: sheet.side,
+              onClose: sheet.close,
+              foot: foot?.call(context) ?? const [],
+              child: builder(context),
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
