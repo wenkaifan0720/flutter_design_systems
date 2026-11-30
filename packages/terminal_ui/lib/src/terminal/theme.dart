@@ -105,14 +105,26 @@ enum TermStroke {
   final double width;
 }
 
+/// The corners of the box frames: box drawing's square corners
+/// (`┌ ┐ └ ┘`) or its arcs (`╭ ╮ ╰ ╯`). Both turn on a cell's middle, so a
+/// frame keeps its whole cells either way.
+enum TermCorners {
+  /// Square corners: Terminal's own.
+  square,
+
+  /// Arcs half a cell across, as a terminal draws `╭`.
+  rounded,
+}
+
 /// How Terminal looks: a [palette] and the roles drawn from it, the [face]
 /// and the cell [grid], the [stroke] every box line is drawn at, and a
 /// style for each part.
 ///
 /// [TermThemeData.dark] (the night palette, Terminal's default) and
-/// [TermThemeData.light] (paper) are its own; [TermThemeData.preset] names
-/// six palettes, each by day and by night; [TermThemeData.from] takes
-/// any [TermPalette], which ANSI slot is the accent or a brand colour for
+/// [TermThemeData.light] (paper) are its own, [TermThemeData.defaultPalette]
+/// by night and by day; [TermThemeData.fromPalette] takes an app's own
+/// palette by day and by night, its first swatch the accent;
+/// [TermThemeData.from] takes any [TermPalette], which ANSI slot is the accent or a brand colour for
 /// it, a face and a stroke, and holds the palette's contrast. Read the
 /// theme in force with [TermTheme.of].
 ///
@@ -152,6 +164,7 @@ class TermThemeData with Diagnosticable {
     TermGrid grid = const TermGrid(),
     this.face = TermFace.jetBrainsMono,
     this.stroke = TermStroke.light,
+    this.corners = TermCorners.square,
     this.buttonStyle,
     this.filledButtonStyle,
     this.destructiveButtonStyle,
@@ -229,6 +242,7 @@ class TermThemeData with Diagnosticable {
     TermGrid grid = const TermGrid(),
     TermFace face = TermFace.jetBrainsMono,
     TermStroke stroke = TermStroke.light,
+    TermCorners corners = TermCorners.square,
   }) {
     final dark = brightness == Brightness.dark;
     final bg = palette.background;
@@ -279,6 +293,7 @@ class TermThemeData with Diagnosticable {
       grid: grid,
       face: face,
       stroke: stroke,
+      corners: corners,
     );
   }
 
@@ -289,6 +304,7 @@ class TermThemeData with Diagnosticable {
     TermGrid grid = const TermGrid(),
     TermFace face = TermFace.jetBrainsMono,
     TermStroke stroke = TermStroke.light,
+    TermCorners corners = TermCorners.square,
   }) => TermThemeData.from(
     TermPalette.night,
     accentSlot: accentSlot,
@@ -296,6 +312,7 @@ class TermThemeData with Diagnosticable {
     grid: grid,
     face: face,
     stroke: stroke,
+    corners: corners,
   );
 
   /// The paper palette: ink on a warm light ground.
@@ -305,6 +322,7 @@ class TermThemeData with Diagnosticable {
     TermGrid grid = const TermGrid(),
     TermFace face = TermFace.jetBrainsMono,
     TermStroke stroke = TermStroke.light,
+    TermCorners corners = TermCorners.square,
   }) => TermThemeData.from(
     TermPalette.paper,
     brightness: Brightness.light,
@@ -313,90 +331,42 @@ class TermThemeData with Diagnosticable {
     grid: grid,
     face: face,
     stroke: stroke,
+    corners: corners,
   );
 
-  /// One ink on one ground, as a monochrome terminal draws: the accent and
-  /// every tone are the words' own ink, so a state reads from its shape
-  /// alone (a doubled line, filled brackets, inverse video, a glyph), never
-  /// from a hue.
-  factory TermThemeData.monochrome({
-    Brightness brightness = Brightness.dark,
-    TermGrid grid = const TermGrid(),
-    TermFace face = TermFace.jetBrainsMono,
-  }) => TermThemeData.from(
-    brightness == Brightness.dark ? TermPalette.night : TermPalette.paper,
-    brightness: brightness,
-    grid: grid,
-    face: face,
-  )._inOneInk();
+  /// Terminal's own palette, `standard`, by day and by night: the paper and
+  /// night screens with a cyan accent, as [TermThemeData.light] and
+  /// [TermThemeData.dark] draw them, the default of `TermHost` and
+  /// `TermApp`. A palette picker offers it beside the app's own, each drawn
+  /// by `TermPaletteSwatch`; its swatches are its accent and its screen.
+  static const RawNamedPalette defaultPalette = RawNamedPalette(
+    id: 'standard',
+    label: 'standard',
+    swatches: [Color(0xFF0B6870), Color(0xFFF6F3EB)],
+    darkSwatches: [Color(0xFF6CCFD8), Color(0xFF0E1013)],
+  );
 
-  /// Terminal's six palettes, each by day and by night, for an app's
-  /// palette picker; the first, `standard`, is the default. Their labels
-  /// are lower case, as every word Terminal shows. `standard` is
-  /// Terminal's own ([TermThemeData.dark] by night, [TermThemeData.light] by
-  /// day, a cyan accent); `harbor` a navy screen with a blue accent; `dusk`
-  /// a plum screen with a magenta accent; and three draw in one ink, as a
-  /// monochrome terminal does: `mono` ([TermThemeData.monochrome]),
-  /// `phosphor` (green) and `amber`. Each one's swatches are its accent
-  /// and its screen.
+  /// The theme of [palette] in [brightness]: [defaultPalette] is
+  /// [TermThemeData.light] by day and [TermThemeData.dark] by night; an
+  /// app's own is [TermThemeData.from] Terminal's own palette for the
+  /// brightness with its first swatch the accent (by day from
+  /// [RawNamedPalette.swatches], by night from
+  /// [RawNamedPalette.darkSwatches]), stepped until it reads at 4.5:1.
   ///
   /// ```dart
-  /// TermHost(
-  ///   palette: TermThemeData.palettes.firstWhere((p) => p.id == paletteId),
-  ///   child: app,
-  /// )
+  /// const forest = RawNamedPalette(
+  ///   id: 'forest',
+  ///   label: 'forest',
+  ///   swatches: [Color(0xFF1F6B3A), Color(0xFFF6F3EB)],
+  ///   darkSwatches: [Color(0xFF8BD6A4), Color(0xFF0E1013)],
+  /// );
+  /// final theme = TermThemeData.fromPalette(forest, Brightness.dark);
   /// ```
-  static const List<RawNamedPalette> palettes = [
-    RawNamedPalette(
-      id: 'standard',
-      label: 'standard',
-      swatches: [Color(0xFF0B6870), Color(0xFFF6F3EB)],
-      darkSwatches: [Color(0xFF6CCFD8), Color(0xFF0E1013)],
-    ),
-    RawNamedPalette(
-      id: 'harbor',
-      label: 'harbor',
-      swatches: [Color(0xFF1F55B8), Color(0xFFF3F2F9)],
-      darkSwatches: [Color(0xFF7FA9F5), Color(0xFF151B29)],
-    ),
-    RawNamedPalette(
-      id: 'dusk',
-      label: 'dusk',
-      swatches: [Color(0xFF8A3399), Color(0xFFFAF1F6)],
-      darkSwatches: [Color(0xFFD195E6), Color(0xFF221824)],
-    ),
-    RawNamedPalette(
-      id: 'mono',
-      label: 'mono',
-      swatches: [Color(0xFF1D1E21), Color(0xFFF6F3EB)],
-      darkSwatches: [Color(0xFFD9DCE1), Color(0xFF0E1013)],
-    ),
-    RawNamedPalette(
-      id: 'phosphor',
-      label: 'phosphor',
-      swatches: [Color(0xFF0D4D20), Color(0xFFEFF5EA)],
-      darkSwatches: [Color(0xFFABEBAF), Color(0xFF0B110B)],
-    ),
-    RawNamedPalette(
-      id: 'amber',
-      label: 'amber',
-      swatches: [Color(0xFF653E00), Color(0xFFFFF1E6)],
-      darkSwatches: [Color(0xFFFFB149), Color(0xFF160E06)],
-    ),
-  ];
-
-  /// The theme of [palette] in [brightness]: one of [palettes] is that
-  /// palette's preset; an app's own is [TermThemeData.from] Terminal's own
-  /// palette for the brightness with its first swatch the accent (by day
-  /// from [RawNamedPalette.swatches], by night from
-  /// [RawNamedPalette.darkSwatches]).
   factory TermThemeData.fromPalette(
     RawNamedPalette palette,
     Brightness brightness,
   ) {
-    if (palettes.any((p) => p.id == palette.id && p == palette)) {
-      return TermThemeData.preset(palette.id, brightness);
-    }
+    if (palette == defaultPalette) return TermThemeData.of(brightness);
     final swatches = palette.swatchesFor(brightness);
     return TermThemeData.from(
       brightness == Brightness.dark ? TermPalette.night : TermPalette.paper,
@@ -405,157 +375,12 @@ class TermThemeData with Diagnosticable {
     );
   }
 
-  /// The palette [id], one of [palettes]' ids, for [brightness].
-  ///
-  /// ```dart
-  /// TermTheme(
-  ///   data: TermThemeData.preset('amber', MediaQuery.platformBrightnessOf(context)),
-  ///   child: child,
-  /// )
-  /// ```
-  factory TermThemeData.preset(
-    String id,
-    Brightness brightness, {
-    TermGrid grid = const TermGrid(),
-    TermFace face = TermFace.jetBrainsMono,
-    TermStroke stroke = TermStroke.light,
-  }) {
-    final dark = brightness == Brightness.dark;
-    final own = dark ? TermPalette.night : TermPalette.paper;
-    TermThemeData of(TermPalette palette, TermAnsi accent) =>
-        TermThemeData.from(
-          palette,
-          brightness: brightness,
-          accentSlot: accent,
-          grid: grid,
-          face: face,
-          stroke: stroke,
-        );
-    return switch (id) {
-      'standard' => of(own, TermAnsi.cyan),
-      'harbor' => of(
-        _screen(
-          own,
-          dark: dark,
-          hue: const Color(0xFF2F6FD6),
-          ground: dark ? 14 : 6,
-          groundTone: dark ? 10 : null,
-          words: 6,
-        ),
-        TermAnsi.blue,
-      ),
-      'dusk' => of(
-        _screen(
-          own,
-          dark: dark,
-          hue: const Color(0xFF9B4DB8),
-          ground: dark ? 12 : 5,
-          groundTone: dark ? 10 : null,
-          words: 6,
-        ),
-        TermAnsi.magenta,
-      ),
-      'mono' => of(own, TermAnsi.cyan)._inOneInk(),
-      'phosphor' => of(
-        _screen(
-          own,
-          dark: dark,
-          hue: const Color(0xFF3FBF5F),
-          ground: 8,
-          words: 40,
-          wordsTone: dark ? null : 28,
-        ),
-        TermAnsi.green,
-      )._inOneInk(),
-      'amber' => of(
-        _screen(
-          own,
-          dark: dark,
-          hue: const Color(0xFFF0A030),
-          ground: 8,
-          words: 50,
-          wordsTone: dark ? 78 : 30,
-        ),
-        TermAnsi.yellow,
-      )._inOneInk(),
-      _ => throw ArgumentError.value(
-        id,
-        'id',
-        'not one of ${palettes.map((p) => p.id).join(', ')}',
-      ),
-    };
-  }
-
-  // This theme drawn in its words' one ink: the accent and every tone.
-  TermThemeData _inOneInk() => copyWith(
-    accent: foreground,
-    onAccent: background,
-    success: foreground,
-    danger: foreground,
-    warning: foreground,
-    info: foreground,
-  );
-
   // The surface of a palette Terminal didn't design: a step off the ground
   // toward the words.
   static Color _surfaceOf(TermPalette palette, {required bool dark}) =>
       Color.lerp(palette.background, palette.foreground, dark ? 0.05 : 0.06)!;
 
-  // [own]'s screen in [hue]: its ground and its words at their own tones (or
-  // [groundTone] and [wordsTone]) with [ground] and [words] chroma, the dim words between,
-  // and every colour stepped until it reads at 4.5:1 on the new ground and
-  // its surface.
-  static TermPalette _screen(
-    TermPalette own, {
-    required bool dark,
-    required Color hue,
-    required double ground,
-    required double words,
-    double? groundTone,
-    double? wordsTone,
-  }) {
-    final h = RawHct.fromColor(hue);
-    Color at(Color c, double chroma, [double? tone]) => h
-        .withChroma(chroma)
-        .withTone(tone ?? RawHct.fromColor(c).tone)
-        .toColor();
-    final bg = at(own.background, ground, groundTone);
-    final fg = RawPalette.readableTone(
-      at(own.foreground, words, wordsTone),
-      on: [bg],
-      ratio: 7,
-    );
-    final grounds = [
-      bg,
-      _surfaceOf(
-        TermPalette.night.copyWith(background: bg, foreground: fg),
-        dark: dark,
-      ),
-    ];
-    Color fit(Color c) => RawPalette.readableTone(c, on: grounds);
-    return own.copyWith(
-      background: bg,
-      foreground: fg,
-      black: at(own.black, ground),
-      red: fit(own.red),
-      green: fit(own.green),
-      yellow: fit(own.yellow),
-      blue: fit(own.blue),
-      magenta: fit(own.magenta),
-      cyan: fit(own.cyan),
-      white: fit(at(own.white, words / 2)),
-      brightBlack: fit(at(own.brightBlack, words / 3)),
-      brightRed: fit(own.brightRed),
-      brightGreen: fit(own.brightGreen),
-      brightYellow: fit(own.brightYellow),
-      brightBlue: fit(own.brightBlue),
-      brightMagenta: fit(own.brightMagenta),
-      brightCyan: fit(own.brightCyan),
-      brightWhite: fit(at(own.brightWhite, words / 2)),
-    );
-  }
-
-  /// The preset for [brightness]: [TermThemeData.light] or
+  /// Terminal's own theme for [brightness]: [TermThemeData.light] or
   /// [TermThemeData.dark].
   factory TermThemeData.of(Brightness brightness) =>
       brightness == Brightness.dark
@@ -615,6 +440,9 @@ class TermThemeData with Diagnosticable {
 
   /// The weight of the box lines: light or heavy.
   final TermStroke stroke;
+
+  /// The box frames' corners: square or rounded.
+  final TermCorners corners;
 
   /// The width of a single box line, in logical pixels at the normal text
   /// size ([stroke]'s); a double line is two of them.
@@ -839,6 +667,7 @@ class TermThemeData with Diagnosticable {
     TermGrid? grid,
     TermFace? face,
     TermStroke? stroke,
+    TermCorners? corners,
     TermStyle? buttonStyle,
     TermStyle? filledButtonStyle,
     TermStyle? destructiveButtonStyle,
@@ -912,6 +741,7 @@ class TermThemeData with Diagnosticable {
     grid: grid ?? _grid,
     face: face ?? this.face,
     stroke: stroke ?? this.stroke,
+    corners: corners ?? this.corners,
     buttonStyle: buttonStyle ?? this.buttonStyle,
     filledButtonStyle: filledButtonStyle ?? this.filledButtonStyle,
     destructiveButtonStyle:
@@ -995,6 +825,7 @@ class TermThemeData with Diagnosticable {
       grid: TermGrid.lerp(a._grid, b._grid, t),
       face: t < 0.5 ? a.face : b.face,
       stroke: t < 0.5 ? a.stroke : b.stroke,
+      corners: t < 0.5 ? a.corners : b.corners,
       buttonStyle: s(a.buttonStyle, b.buttonStyle),
       filledButtonStyle: s(a.filledButtonStyle, b.filledButtonStyle),
       destructiveButtonStyle: s(
@@ -1076,6 +907,7 @@ class TermThemeData with Diagnosticable {
       other._grid == _grid &&
       other.face == face &&
       other.stroke == stroke &&
+      other.corners == corners &&
       other.buttonStyle == buttonStyle &&
       other.filledButtonStyle == filledButtonStyle &&
       other.destructiveButtonStyle == destructiveButtonStyle &&
@@ -1151,6 +983,7 @@ class TermThemeData with Diagnosticable {
     _grid,
     face,
     stroke,
+    corners,
     buttonStyle,
     filledButtonStyle,
     destructiveButtonStyle,
@@ -1239,6 +1072,13 @@ class TermThemeData with Diagnosticable {
           'stroke',
           stroke,
           defaultValue: TermStroke.light,
+        ),
+      )
+      ..add(
+        EnumProperty<TermCorners>(
+          'corners',
+          corners,
+          defaultValue: TermCorners.square,
         ),
       )
       ..add(
@@ -1642,24 +1482,27 @@ class TermThemeData with Diagnosticable {
 /// screen changes in a cut or a very short fade, and a menu opens where it
 /// stays, under its field.
 abstract final class TermMotion {
-  /// A press filling in and letting go: quick, no bounce.
+  /// A press filling in and letting go: quick, no bounce; it settles in
+  /// about 140 ms (to within 1%), under the 150 ms a control used many
+  /// times a day may take.
   static const ({double dampingRatio, double stiffness}) press = (
     dampingRatio: 1,
-    stiffness: 1600,
+    stiffness: 2200,
   );
 
   /// A frame's line doubling as it takes focus, a thumb or an indicator
-  /// moving between cells: a short glide that settles without a bounce.
+  /// moving between cells: a short glide that settles without a bounce,
+  /// in about 130 ms (to within 1%).
   static const ({double dampingRatio, double stiffness}) move = (
     dampingRatio: 0.9,
-    stiffness: 700,
+    stiffness: 1600,
   );
 
   /// A menu opening under its field: a short reveal from its top line, the
   /// menu already where it stays; no bounce.
   static const ({double dampingRatio, double stiffness}) reveal = (
     dampingRatio: 1,
-    stiffness: 1600,
+    stiffness: 2200,
   );
 
   /// A screen, a dialog or a toast coming up: a very short fade in place.
@@ -1747,6 +1590,11 @@ class _TermFontsState extends State<_TermFonts> {
 ///
 /// Put it in an app's `builder:`, so routes and overlays stand inside it.
 ///
+/// One inside another of the other brightness (a night pane on a paper
+/// page) paints its own background under [child], so its words never stand
+/// on the other's ground. That ground is a box: put such a [TermTheme]
+/// inside an `Expanded` or a `Positioned`, not around one.
+///
 /// ```dart
 /// MaterialApp(
 ///   builder: (context, child) =>
@@ -1778,6 +1626,7 @@ class TermTheme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.maybeOf(context);
+    final around = maybeOf(context);
     final base = data.grid.fontSize;
     // The reader's text scale at the one size Terminal sets, applied to
     // everything below as one factor, so a word, its cell and its line
@@ -1878,7 +1727,11 @@ class TermTheme extends StatelessWidget {
               child: DefaultSelectionStyle(
                 cursorColor: data.accent,
                 selectionColor: data.accent.withValues(alpha: 0.35),
-                child: under,
+                // Words of one brightness on the other's ground would not
+                // read: a theme that crosses over brings its own ground.
+                child: around != null && around.brightness != data.brightness
+                    ? ColoredBox(color: data.background, child: under)
+                    : under,
               ),
             ),
           ),
@@ -1974,42 +1827,4 @@ extension TermGridContext on BuildContext {
   /// The motion policy in force (Reduce Motion critically damps every
   /// spring and stops what blinks).
   RawMotionPolicy get termMotion => RawMotionPolicy.of(this);
-}
-
-/// Lays [child] out [cols] cells wide and [lines] lines tall on the grid in
-/// force; either left null takes the child's own size.
-///
-/// ```dart
-/// const TermCells(cols: 20, lines: 1, child: Text('ready'));
-/// ```
-class TermCells extends StatelessWidget {
-  /// A box of whole cells round [child].
-  const TermCells({super.key, this.cols, this.lines, this.child});
-
-  /// The width in cells, or null for the child's.
-  final num? cols;
-
-  /// The height in lines, or null for the child's.
-  final num? lines;
-
-  /// What stands in the cells.
-  final Widget? child;
-
-  @override
-  Widget build(BuildContext context) {
-    final grid = context.termGrid;
-    return SizedBox(
-      width: cols == null ? null : grid.cols(cols!),
-      height: lines == null ? null : grid.lines(lines!),
-      child: child,
-    );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(DiagnosticsProperty<num>('cols', cols, defaultValue: null))
-      ..add(DiagnosticsProperty<num>('lines', lines, defaultValue: null));
-  }
 }

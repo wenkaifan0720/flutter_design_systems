@@ -80,7 +80,7 @@ class _Raise extends StatelessWidget {
     ),
     TermButton(
       label: 'toast',
-      onPressed: () => TermToaster.show(
+      onPressed: () => showTermToast(
         context,
         message: 'deploy #1490 queued',
         tone: TermTone.success,

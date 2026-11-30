@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
+import 'palettes.dart';
+
 void main() {
   test('the tones stay apart in the colour palettes', () {
     const DesignToneCheck(look: 'Terminal').check([
@@ -15,10 +17,10 @@ void main() {
             palette: id,
             brightness: b,
             tones: {
-              'info': TermThemeData.preset(id, b).info,
-              'success': TermThemeData.preset(id, b).success,
-              'warning': TermThemeData.preset(id, b).warning,
-              'danger': TermThemeData.preset(id, b).danger,
+              'info': termPreset(id, b).info,
+              'success': termPreset(id, b).success,
+              'warning': termPreset(id, b).warning,
+              'danger': termPreset(id, b).danger,
             },
           ),
     ]).verify();
@@ -27,7 +29,7 @@ void main() {
   test('the one-ink palettes draw every tone in the words\' ink', () {
     for (final id in ['mono', 'phosphor', 'amber']) {
       for (final b in Brightness.values) {
-        final t = TermThemeData.preset(id, b);
+        final t = termPreset(id, b);
         for (final tone in [t.info, t.success, t.warning, t.danger]) {
           expect(tone, t.foreground, reason: '\$id ${b.name}');
         }

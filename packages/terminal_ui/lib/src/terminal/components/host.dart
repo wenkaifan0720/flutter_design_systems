@@ -1,16 +1,37 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoLocalizations, DefaultCupertinoLocalizations;
 import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart'
+    show DefaultMaterialLocalizations, MaterialLocalizations;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../localizations.dart';
+import '../style.dart';
 import '../theme.dart';
 import 'feedback.dart';
+import 'route.dart';
+
+/// The theme [TermHost] and [TermApp] put in force: by night [darkTheme] or
+/// [palette]'s, by day [theme] or [palette]'s.
+TermThemeData _themeOf(
+  Brightness wanted, {
+  TermThemeData? theme,
+  TermThemeData? darkTheme,
+  RawNamedPalette? palette,
+}) {
+  final chosen = palette ?? TermThemeData.defaultPalette;
+  return wanted == Brightness.dark
+      ? darkTheme ?? TermThemeData.fromPalette(chosen, Brightness.dark)
+      : theme ?? TermThemeData.fromPalette(chosen, Brightness.light);
+}
 
 /// Terminal over a whole app, its one mount: the theme for the brightness
 /// in force ([theme] by day, [darkTheme] by night, or a [palette]'s),
 /// published as a [TermTheme] (the grid, the words, the page motion, the
 /// tap floor); the screen painted behind the app, the status bar's polarity,
-/// and the toasts ([TermToaster]) for [TermToaster.show]. Day to night, or
+/// and the toasts ([TermToaster]) for [showTermToast]. Day to night, or
 /// one palette to another, the screen blends across in 200 ms
 /// ([AnimatedTermTheme]); under Reduce Motion it cuts.
 ///
@@ -25,8 +46,9 @@ import 'feedback.dart';
 /// as at a desk. Terminal has no density knob: a denser or roomier screen is
 /// another [TermThemeData.grid].
 ///
-/// Mount it once in the app's `builder`, above its Navigator, so every
-/// page, dialog and menu stands inside it. Load the bundled faces with
+/// [TermApp] mounts it over its pages. Under `MaterialApp`, `CupertinoApp`
+/// or [WidgetsApp], mount it once in the app's `builder`, above its
+/// Navigator, so every page, dialog and menu stands inside it. Load the bundled faces with
 /// [termLoadFonts] before the first frame. A bare [TermTheme] gives a
 /// subtree the theme alone: no toasts, no screen, no fade.
 ///
@@ -54,8 +76,8 @@ class TermHost extends StatelessWidget {
   final TermThemeData? darkTheme;
 
   /// The palette by day and by night where [theme] or [darkTheme] is null:
-  /// one of [TermThemeData.palettes] (the app's stored choice) or the app's
-  /// own ([TermThemeData.fromPalette]); null is Standard.
+  /// the app's own ([TermThemeData.fromPalette]); null is
+  /// [TermThemeData.defaultPalette].
   final RawNamedPalette? palette;
 
   /// Pins the appearance; null follows the platform.
@@ -92,11 +114,12 @@ class TermHost extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wanted = brightness ?? MediaQuery.platformBrightnessOf(context);
-    final chosen = palette ?? TermThemeData.palettes.first;
-    final data = wanted == Brightness.dark
-        ? darkTheme ?? TermThemeData.fromPalette(chosen, Brightness.dark)
-        : theme ?? TermThemeData.fromPalette(chosen, Brightness.light);
+    final data = _themeOf(
+      brightness ?? MediaQuery.platformBrightnessOf(context),
+      theme: theme,
+      darkTheme: darkTheme,
+      palette: palette,
+    );
     return AnimatedTermTheme(
       data: data,
       child: Builder(
@@ -116,4 +139,472 @@ class TermHost extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A Terminal app: Flutter's [WidgetsApp] with Terminal over the whole of
+/// it, as `CupertinoApp` is Cupertino's. It is all an app needs from
+/// Terminal, with no Material in the app's code:
+///
+/// * [TermHost] over every page, dialog and menu, with the theme by day
+///   ([theme]) and by night ([darkTheme]), or a [palette]'s, in the
+///   [brightness] asked for or the platform's;
+/// * Terminal's screen change ([TermPageRoute]) for [home] and every page
+///   pushed by name;
+/// * the grid's words as the default text style;
+/// * a scroll that stretches at its end on Android, as Material's does, with
+///   no glow, and Terminal's bar on a desktop (one cell wide, as
+///   `TermScrollArea`'s);
+/// * the words Terminal and ui_core say ([TermLocalizations],
+///   [RawWidgetsLocalizations]), each language's reading direction (Arabic,
+///   Persian, Hebrew, Pashto, Sindhi and Urdu right to left), and English words for
+///   a text field's copy and paste menu in every language.
+///
+/// An app's own [localizationsDelegates] come first and win: material_ui's
+/// `GlobalMaterialLocalizations.delegates` word the copy and paste menu in
+/// the app's language. List the languages the app speaks in
+/// [supportedLocales]; Flutter resolves the device's language to one of
+/// them.
+///
+/// Load the bundled faces with [termLoadFonts] after
+/// `WidgetsFlutterBinding.ensureInitialized()` and before `runApp`, so
+/// nothing is measured in a fallback face.
+///
+/// ```dart
+/// TermApp(
+///   title: 'slipway',
+///   home: const HomePage(),
+/// )
+/// ```
+///
+/// [TermApp.router] takes a [Router]'s config instead of [home] and [routes].
+class TermApp extends StatefulWidget {
+  /// An app whose [Navigator] shows [home], [routes] by name and what
+  /// [onGenerateRoute] makes.
+  const TermApp({
+    super.key,
+    this.navigatorKey,
+    this.home,
+    Map<String, WidgetBuilder> this.routes = const <String, WidgetBuilder>{},
+    this.initialRoute,
+    this.onGenerateRoute,
+    this.onGenerateInitialRoutes,
+    this.onUnknownRoute,
+    this.onNavigationNotification,
+    List<NavigatorObserver> this.navigatorObservers =
+        const <NavigatorObserver>[],
+    this.builder,
+    this.title,
+    this.onGenerateTitle,
+    this.color,
+    this.theme,
+    this.darkTheme,
+    this.palette,
+    this.brightness,
+    this.locale,
+    this.localizationsDelegates,
+    this.localeListResolutionCallback,
+    this.localeResolutionCallback,
+    this.supportedLocales = const <Locale>[Locale('en', 'US')],
+    this.showPerformanceOverlay = false,
+    this.showSemanticsDebugger = false,
+    this.debugShowCheckedModeBanner = true,
+    this.shortcuts,
+    this.actions,
+    this.restorationScopeId,
+    this.scrollBehavior,
+  }) : routeInformationProvider = null,
+       routeInformationParser = null,
+       routerDelegate = null,
+       backButtonDispatcher = null,
+       routerConfig = null;
+
+  /// An app whose [Router] shows its pages, from [routerConfig] or from
+  /// [routerDelegate] and its parser and provider.
+  const TermApp.router({
+    super.key,
+    this.routeInformationProvider,
+    this.routeInformationParser,
+    this.routerDelegate,
+    this.backButtonDispatcher,
+    this.routerConfig,
+    this.onNavigationNotification,
+    this.builder,
+    this.title,
+    this.onGenerateTitle,
+    this.color,
+    this.theme,
+    this.darkTheme,
+    this.palette,
+    this.brightness,
+    this.locale,
+    this.localizationsDelegates,
+    this.localeListResolutionCallback,
+    this.localeResolutionCallback,
+    this.supportedLocales = const <Locale>[Locale('en', 'US')],
+    this.showPerformanceOverlay = false,
+    this.showSemanticsDebugger = false,
+    this.debugShowCheckedModeBanner = true,
+    this.shortcuts,
+    this.actions,
+    this.restorationScopeId,
+    this.scrollBehavior,
+  }) : assert(routerDelegate != null || routerConfig != null),
+       navigatorObservers = null,
+       navigatorKey = null,
+       onGenerateRoute = null,
+       home = null,
+       onGenerateInitialRoutes = null,
+       onUnknownRoute = null,
+       routes = null,
+       initialRoute = null;
+
+  /// The key of the app's [Navigator], to push from outside the tree.
+  final GlobalKey<NavigatorState>? navigatorKey;
+
+  /// The first page, at `/`.
+  final Widget? home;
+
+  /// The pages by name; each is pushed with Terminal's screen change.
+  final Map<String, WidgetBuilder>? routes;
+
+  /// The name of the first page shown.
+  final String? initialRoute;
+
+  /// Makes the route for a name [routes] does not hold.
+  final RouteFactory? onGenerateRoute;
+
+  /// Makes the first routes from [initialRoute].
+  final InitialRouteListFactory? onGenerateInitialRoutes;
+
+  /// Makes the route for a name nothing else knows.
+  final RouteFactory? onUnknownRoute;
+
+  /// Called when the app's navigator reports a change, before the platform
+  /// is told whether it can pop.
+  final NotificationListenerCallback<NavigationNotification>?
+  onNavigationNotification;
+
+  /// Watch the app's navigator.
+  final List<NavigatorObserver>? navigatorObservers;
+
+  /// Builds over the app's pages, under Terminal: read [TermTheme] here.
+  final TransitionBuilder? builder;
+
+  /// The app's name for the platform's task switcher.
+  final String? title;
+
+  /// The app's name in the reader's language, read under the app's
+  /// localizations.
+  final GenerateAppTitle? onGenerateTitle;
+
+  /// The app's colour in the platform's task switcher; null is the theme's
+  /// accent.
+  final Color? color;
+
+  /// The theme by day; null is [palette]'s by day.
+  final TermThemeData? theme;
+
+  /// The theme by night; null is [palette]'s by night.
+  final TermThemeData? darkTheme;
+
+  /// The palette by day and by night where [theme] or [darkTheme] is null
+  /// ([TermThemeData.fromPalette]); null is Terminal's own.
+  final RawNamedPalette? palette;
+
+  /// Day or night; null follows the platform.
+  final Brightness? brightness;
+
+  /// The app's language; null is the device's, resolved against
+  /// [supportedLocales].
+  final Locale? locale;
+
+  /// The app's own localizations, before Terminal's: the first delegate of
+  /// a type wins.
+  final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
+
+  /// Chooses the app's language from the device's list.
+  final LocaleListResolutionCallback? localeListResolutionCallback;
+
+  /// Chooses the app's language from the device's first.
+  final LocaleResolutionCallback? localeResolutionCallback;
+
+  /// The languages the app speaks.
+  final Iterable<Locale> supportedLocales;
+
+  /// Shows the performance overlay.
+  final bool showPerformanceOverlay;
+
+  /// Shows the semantics tree in place of the app.
+  final bool showSemanticsDebugger;
+
+  /// Shows the debug banner in a debug build.
+  final bool debugShowCheckedModeBanner;
+
+  /// The app's keyboard shortcuts, in place of [WidgetsApp.defaultShortcuts].
+  final Map<ShortcutActivator, Intent>? shortcuts;
+
+  /// The app's actions, in place of [WidgetsApp.defaultActions].
+  final Map<Type, Action<Intent>>? actions;
+
+  /// The id that restores the app's state.
+  final String? restorationScopeId;
+
+  /// How the app's lists scroll; null stretches at the end on Android, with
+  /// no glow, and gives each scroll view Terminal's bar on a desktop.
+  final ScrollBehavior? scrollBehavior;
+
+  /// The [Router]'s source of route information.
+  final RouteInformationProvider? routeInformationProvider;
+
+  /// Parses route information into the [Router]'s configuration.
+  final RouteInformationParser<Object>? routeInformationParser;
+
+  /// Builds the [Router]'s pages.
+  final RouterDelegate<Object>? routerDelegate;
+
+  /// Hands the platform's back button to the [Router].
+  final BackButtonDispatcher? backButtonDispatcher;
+
+  /// The [Router]'s whole configuration.
+  final RouterConfig<Object>? routerConfig;
+
+  @override
+  State<TermApp> createState() => _TermAppState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<TermThemeData>('theme', theme, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<TermThemeData>(
+          'darkTheme',
+          darkTheme,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawNamedPalette>(
+          'palette',
+          palette,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
+      )
+      ..add(DiagnosticsProperty<Locale>('locale', locale, defaultValue: null));
+  }
+}
+
+class _TermAppState extends State<TermApp> {
+  final HeroController _heroController = HeroController();
+
+  bool get _usesRouter =>
+      widget.routerDelegate != null || widget.routerConfig != null;
+
+  @override
+  void dispose() {
+    _heroController.dispose();
+    super.dispose();
+  }
+
+  // The app's own first, then Terminal's, ui_core's, the copy and paste
+  // menu's English words in any language, and each language's direction.
+  Iterable<LocalizationsDelegate<dynamic>> get _delegates => [
+    ...?widget.localizationsDelegates,
+    TermLocalizations.delegate,
+    RawWidgetsLocalizations.delegate,
+    const _EveryLocale<MaterialLocalizations>(
+      DefaultMaterialLocalizations.load,
+    ),
+    const _EveryLocale<CupertinoLocalizations>(
+      DefaultCupertinoLocalizations.load,
+    ),
+    _ReadingDirection.delegate,
+  ];
+
+  Widget _host(BuildContext context, Widget? child) {
+    final builder = widget.builder;
+    return TermHost(
+      theme: widget.theme,
+      darkTheme: widget.darkTheme,
+      palette: widget.palette,
+      brightness: widget.brightness,
+      child: builder == null
+          ? child ?? const SizedBox.shrink()
+          : Builder(builder: (context) => builder(context, child)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final data = _themeOf(
+      widget.brightness ?? MediaQuery.platformBrightnessOf(context),
+      theme: widget.theme,
+      darkTheme: widget.darkTheme,
+      palette: widget.palette,
+    );
+    final color = widget.color ?? data.accent;
+    final Widget app = _usesRouter
+        ? WidgetsApp.router(
+            key: GlobalObjectKey(this),
+            routeInformationProvider: widget.routeInformationProvider,
+            routeInformationParser: widget.routeInformationParser,
+            routerDelegate: widget.routerDelegate,
+            routerConfig: widget.routerConfig,
+            backButtonDispatcher: widget.backButtonDispatcher,
+            onNavigationNotification: widget.onNavigationNotification,
+            builder: _host,
+            title: widget.title,
+            onGenerateTitle: widget.onGenerateTitle,
+            textStyle: data.textStyle,
+            color: color,
+            locale: widget.locale,
+            localizationsDelegates: _delegates,
+            localeResolutionCallback: widget.localeResolutionCallback,
+            localeListResolutionCallback: widget.localeListResolutionCallback,
+            supportedLocales: widget.supportedLocales,
+            showPerformanceOverlay: widget.showPerformanceOverlay,
+            showSemanticsDebugger: widget.showSemanticsDebugger,
+            debugShowCheckedModeBanner: widget.debugShowCheckedModeBanner,
+            shortcuts: widget.shortcuts,
+            actions: widget.actions,
+            restorationScopeId: widget.restorationScopeId,
+          )
+        : WidgetsApp(
+            key: GlobalObjectKey(this),
+            navigatorKey: widget.navigatorKey,
+            navigatorObservers: widget.navigatorObservers!,
+            pageRouteBuilder: <T>(
+              RouteSettings settings,
+              WidgetBuilder builder,
+            ) => TermPageRoute<T>(settings: settings, builder: builder),
+            home: widget.home,
+            routes: widget.routes!,
+            initialRoute: widget.initialRoute,
+            onGenerateRoute: widget.onGenerateRoute,
+            onGenerateInitialRoutes: widget.onGenerateInitialRoutes,
+            onUnknownRoute: widget.onUnknownRoute,
+            onNavigationNotification: widget.onNavigationNotification,
+            builder: _host,
+            title: widget.title,
+            onGenerateTitle: widget.onGenerateTitle,
+            textStyle: data.textStyle,
+            color: color,
+            locale: widget.locale,
+            localizationsDelegates: _delegates,
+            localeResolutionCallback: widget.localeResolutionCallback,
+            localeListResolutionCallback: widget.localeListResolutionCallback,
+            supportedLocales: widget.supportedLocales,
+            showPerformanceOverlay: widget.showPerformanceOverlay,
+            showSemanticsDebugger: widget.showSemanticsDebugger,
+            debugShowCheckedModeBanner: widget.debugShowCheckedModeBanner,
+            shortcuts: widget.shortcuts,
+            actions: widget.actions,
+            restorationScopeId: widget.restorationScopeId,
+          );
+    return ScrollConfiguration(
+      behavior: widget.scrollBehavior ?? const _TermScrollBehavior(),
+      child: HeroControllerScope(controller: _heroController, child: app),
+    );
+  }
+}
+
+// A list's end stretches on Android, as Material's does; nothing glows. On a
+// desktop a scroll view takes Terminal's bar, as TermScrollArea draws it: a
+// block one cell wide in the theme's scrollbar ink, that steps off rather
+// than fade.
+class _TermScrollBehavior extends ScrollBehavior {
+  const _TermScrollBehavior();
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) {
+    final controller = details.controller;
+    if (controller == null) return child;
+    switch (getPlatform(context)) {
+      case TargetPlatform.linux ||
+          TargetPlatform.macOS ||
+          TargetPlatform.windows:
+        final theme = TermTheme.of(context);
+        final grid = context.termGrid;
+        final vertical =
+            axisDirectionToAxis(details.direction) == Axis.vertical;
+        return RawScrollbar(
+          controller: controller,
+          thumbColor:
+              TermStyleOf([theme.scrollbarStyle], const {}).fill ?? theme.dim,
+          thickness: vertical ? grid.cellWidth : grid.lineHeight / 2,
+          radius: Radius.zero,
+          minThumbLength: grid.lineHeight,
+          timeToFade: const Duration(milliseconds: 900),
+          fadeDuration: Duration.zero,
+          child: child,
+        );
+      case TargetPlatform.android ||
+          TargetPlatform.fuchsia ||
+          TargetPlatform.iOS:
+        return child;
+    }
+  }
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => switch (getPlatform(context)) {
+    TargetPlatform.android => StretchingOverscrollIndicator(
+      axisDirection: details.direction,
+      clipBehavior: details.decorationClipBehavior ?? Clip.hardEdge,
+      child: child,
+    ),
+    _ => child,
+  };
+}
+
+// Loads [T] for every language: English words where Flutter's own delegate
+// speaks English alone, so a text field's menu is never without words.
+class _EveryLocale<T> extends LocalizationsDelegate<T> {
+  const _EveryLocale(this._load);
+
+  final Future<T> Function(Locale locale) _load;
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<T> load(Locale locale) => _load(locale);
+
+  @override
+  bool shouldReload(_EveryLocale<T> old) => false;
+}
+
+// Flutter's English widget words, read in the language's own direction.
+class _ReadingDirection extends DefaultWidgetsLocalizations {
+  const _ReadingDirection(this.textDirection);
+
+  @override
+  final TextDirection textDirection;
+
+  static const Set<String> _rightToLeft = {'ar', 'fa', 'he', 'ps', 'sd', 'ur'};
+
+  static Future<WidgetsLocalizations> _load(Locale locale) =>
+      SynchronousFuture<WidgetsLocalizations>(
+        _ReadingDirection(
+          _rightToLeft.contains(locale.languageCode)
+              ? TextDirection.rtl
+              : TextDirection.ltr,
+        ),
+      );
+
+  static const LocalizationsDelegate<WidgetsLocalizations> delegate =
+      _EveryLocale<WidgetsLocalizations>(_load);
 }

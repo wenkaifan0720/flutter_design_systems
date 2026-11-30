@@ -6,7 +6,6 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import '../internal/words.dart';
 import '../style.dart';
 import '../theme.dart';
 import '../localizations.dart';
@@ -28,7 +27,7 @@ class TermSkeleton extends StatelessWidget {
     super.key,
     this.lines = 3,
     this.cols,
-    this.semanticLabel = 'loading',
+    this.semanticLabel,
     this.style,
   });
 
@@ -40,9 +39,9 @@ class TermSkeleton extends StatelessWidget {
 
   /// What a screen reader hears.
   ///
-  /// Left as `'loading'`, it is the reader's words for it
-  /// (`TermLocalizations.loadingLabel`): Arabic or German in an app in either.
-  final String semanticLabel;
+  /// Null: the reader's words for it ([TermLocalizations.loadingLabel]),
+  /// Arabic or German in an app in either; a string is shown as given.
+  final String? semanticLabel;
 
   /// Overrides, over the theme's [TermThemeData.skeletonStyle]: `fill`
   /// (the shade).
@@ -56,12 +55,7 @@ class TermSkeleton extends StatelessWidget {
         TermStyleOf([style, theme.skeletonStyle], const {}).fill ??
         Color.alphaBlend(theme.rule.withValues(alpha: 0.35), theme.background);
     return Semantics(
-      label: termWords(
-        context,
-        semanticLabel,
-        'loading',
-        (w) => w.loadingLabel,
-      ),
+      label: semanticLabel ?? TermLocalizations.of(context).loadingLabel,
       excludeSemantics: true,
       child: LayoutBuilder(
         builder: (context, c) {
@@ -226,7 +220,7 @@ class TermFileField extends StatelessWidget {
     required this.onBrowse,
     this.onRemoved,
     this.labelText,
-    this.hintText = 'no file chosen',
+    this.hintText,
     this.helperText,
     this.style,
   });
@@ -245,9 +239,9 @@ class TermFileField extends StatelessWidget {
 
   /// What it says with no file.
   ///
-  /// Left as `'no file chosen'`, it is the reader's words for it
-  /// (`TermLocalizations.noFileLabel`): Arabic or German in an app in either.
-  final String hintText;
+  /// Null: the reader's words for it ([TermLocalizations.noFileLabel]),
+  /// Arabic or German in an app in either; a string is shown as given.
+  final String? hintText;
 
   /// Help, dim, under the box.
   final String? helperText;
@@ -277,12 +271,7 @@ class TermFileField extends StatelessWidget {
               children: [
                 if (files.isEmpty)
                   Text(
-                    termWords(
-                      context,
-                      hintText,
-                      'no file chosen',
-                      (w) => w.noFileLabel,
-                    ),
+                    hintText ?? TermLocalizations.of(context).noFileLabel,
                     style: theme.dimStyle,
                   )
                 else

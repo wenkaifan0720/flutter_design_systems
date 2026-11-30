@@ -974,7 +974,7 @@ Widget _menu(BuildContext context) => Wrap(
 
 Widget _snackBar(BuildContext context) => TermButton(
   label: 'show a toast',
-  onPressed: () => TermToaster.show(
+  onPressed: () => showTermToast(
     context,
     message: 'deployed atlas-api to staging',
     tone: TermTone.success,

@@ -1,11 +1,15 @@
-// Terminal's six palettes and its colour API on ui_core's palette maths: the
-// words, the accent and the words on it read on every ground they are drawn
-// on, by day and by night, and a brand colour that reads short is stepped in
-// its own hue rather than refused; a page drawn in each palette builds.
+// Terminal's colour API on ui_core's palette maths: the words, the accent
+// and the words on it read on every ground they are drawn on, by day and by
+// night, in Terminal's own palette and in the five the docs site shows beside it,
+// kept here as fixtures of an app's own (test/palettes.dart); a brand colour
+// that reads short is stepped in its own hue rather than refused; a page
+// drawn in each palette builds.
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
+
+import 'palettes.dart';
 
 double _worst(Color c, Iterable<Color> on) =>
     on.map((g) => RawPalette.contrastRatio(c, g)).reduce(math.min);
@@ -46,28 +50,22 @@ double _hueGap(Color a, Color b) {
 
 void main() {
   test('six palettes, the first Terminal\'s own', () {
-    expect(TermThemeData.palettes, hasLength(6));
-    expect({for (final p in TermThemeData.palettes) p.id}, hasLength(6));
-    expect(TermThemeData.palettes.first.id, 'standard');
+    expect(termPalettes, hasLength(6));
+    expect({for (final p in termPalettes) p.id}, hasLength(6));
+    expect(termPalettes.first, TermThemeData.defaultPalette);
     for (final b in Brightness.values) {
-      final own = b == Brightness.dark
-          ? TermThemeData.dark()
-          : TermThemeData.light();
-      final standard = TermThemeData.preset('standard', b);
+      final own = TermThemeData.of(b);
+      final standard = termPreset('standard', b);
       expect(standard.background, own.background);
       expect(standard.foreground, own.foreground);
       expect(standard.accent, own.accent);
-      final mono = TermThemeData.preset('mono', b);
-      final monochrome = TermThemeData.monochrome(brightness: b);
-      expect(mono.accent, monochrome.accent);
-      expect(mono.danger, monochrome.danger);
     }
   });
 
-  for (final id in TermThemeData.palettes.map((p) => p.id)) {
+  for (final id in termPalettes.map((p) => p.id)) {
     for (final b in Brightness.values) {
       test('$id by ${b == Brightness.dark ? 'night' : 'day'} reads', () {
-        final t = TermThemeData.preset(id, b);
+        final t = termPreset(id, b);
         expect(t.brightness, b);
         _reads(t, '$id ${b.name}');
         if (const {'mono', 'phosphor', 'amber'}.contains(id)) {
@@ -83,27 +81,11 @@ void main() {
   test('the six look apart, by day and by night', () {
     for (final b in Brightness.values) {
       final seen = {
-        for (final id in TermThemeData.palettes.map((p) => p.id))
-          (
-            TermThemeData.preset(id, b).background,
-            TermThemeData.preset(id, b).accent,
-          ),
+        for (final id in termPalettes.map((p) => p.id))
+          (termPreset(id, b).background, termPreset(id, b).accent),
       };
       expect(seen, hasLength(6));
     }
-  });
-
-  test('a name that is not a palette says which are', () {
-    expect(
-      () => TermThemeData.preset('solarized', Brightness.dark),
-      throwsA(
-        isA<ArgumentError>().having(
-          (e) => e.message,
-          'message',
-          contains('standard'),
-        ),
-      ),
-    );
   });
 
   test('a brand colour that reads short is stepped in its own hue', () {
@@ -150,13 +132,13 @@ void main() {
   testWidgets('a page builds in each palette, by day and by night', (
     tester,
   ) async {
-    for (final id in TermThemeData.palettes.map((p) => p.id)) {
+    for (final id in termPalettes.map((p) => p.id)) {
       for (final b in Brightness.values) {
         await tester.pumpWidget(
           Directionality(
             textDirection: TextDirection.ltr,
             child: TermTheme(
-              data: TermThemeData.preset(id, b),
+              data: termPreset(id, b),
               child: TermButton(label: 'deploy', onPressed: () {}),
             ),
           ),

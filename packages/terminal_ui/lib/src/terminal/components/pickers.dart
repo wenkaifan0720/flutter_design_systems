@@ -11,10 +11,10 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../grid.dart';
-import '../internal/digits.dart';
-import '../internal/field_cursor.dart';
-import '../internal/list_open.dart';
-import '../internal/menu_marks.dart';
+import '../primitives/digits.dart';
+import '../primitives/field_cursor.dart';
+import '../primitives/list_open.dart';
+import '../primitives/menu_marks.dart';
 import '../primitives/box.dart';
 import '../primitives/control.dart';
 import '../primitives/field_frame.dart';
@@ -42,9 +42,6 @@ String termDate(DateTime date, {RawWidgetsLocalizations? localizations}) {
 String _dateForm(RawWidgetsLocalizations l) =>
     '${l.dateFieldYearPlaceholder}-${l.dateFieldMonthPlaceholder}-'
     '${l.dateFieldDayPlaceholder}';
-
-const String _dateHint = 'yyyy-mm-dd';
-const String _rangeHint = 'from → to';
 
 /// A month as `cal` prints it: the month's name between `‹` and `›`, the
 /// weekdays in two letters, each day in its own cells, the chosen one in
@@ -259,7 +256,7 @@ class TermDatePicker extends StatefulWidget {
     required this.firstDate,
     required this.lastDate,
     this.labelText,
-    this.hintText = _dateHint,
+    this.hintText,
     this.helperText,
     this.errorText,
     this.currentDate,
@@ -282,7 +279,10 @@ class TermDatePicker extends StatefulWidget {
   final String? labelText;
 
   /// The dim words while none is chosen.
-  final String hintText;
+  ///
+  /// Null: the date's form in the reader's placeholders (`yyyy-mm-dd` in
+  /// English, from [RawWidgetsLocalizations]); a string is shown as given.
+  final String? hintText;
 
   /// Help under the frame.
   final String? helperText;
@@ -332,7 +332,7 @@ class _TermDatePickerState extends State<TermDatePicker> {
       helperText: widget.helperText,
       errorText: widget.errorText,
       words: value == null ? null : termDate(value, localizations: l),
-      hintText: widget.hintText == _dateHint ? _dateForm(l) : widget.hintText,
+      hintText: widget.hintText ?? _dateForm(l),
       enabled: widget.onChanged != null,
       style: widget.style,
       // Each opening starts the keys on the chosen day, wherever they were
@@ -376,7 +376,7 @@ class TermDateRangePicker extends StatefulWidget {
     required this.firstDate,
     required this.lastDate,
     this.labelText,
-    this.hintText = _rangeHint,
+    this.hintText,
     this.helperText,
     this.errorText,
     this.currentDate,
@@ -399,7 +399,10 @@ class TermDateRangePicker extends StatefulWidget {
   final String? labelText;
 
   /// The dim words while none is chosen.
-  final String hintText;
+  ///
+  /// Null: the date's form in the reader's placeholders, twice
+  /// (`yyyy-mm-dd → yyyy-mm-dd` in English); a string is shown as given.
+  final String? hintText;
 
   /// Help under the frame.
   final String? helperText;
@@ -458,9 +461,7 @@ class _TermDateRangePickerState extends State<TermDateRangePicker> {
               termDate(value.start, localizations: l),
               termDate(end, localizations: l),
             ),
-      hintText: widget.hintText == _rangeHint
-          ? '${_dateForm(l)} → ${_dateForm(l)}'
-          : widget.hintText,
+      hintText: widget.hintText ?? '${_dateForm(l)} → ${_dateForm(l)}',
       enabled: widget.onChanged != null,
       style: widget.style,
       // Each opening starts the keys on the range's first day.

@@ -13,7 +13,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../internal/words.dart';
 import '../primitives/box.dart';
 import '../primitives/control.dart';
 import '../style.dart';
@@ -73,9 +72,9 @@ class TermCommandPalette extends StatefulWidget {
     super.key,
     required this.commands,
     this.onSelected,
-    this.hintText = 'type a command',
-    this.emptyText = 'no command matches',
-    this.title = 'commands',
+    this.hintText,
+    this.emptyText,
+    this.title,
     this.maxLines = 10,
     this.controller,
     this.focusNode,
@@ -97,21 +96,21 @@ class TermCommandPalette extends StatefulWidget {
 
   /// The dim words while nothing is typed.
   ///
-  /// Left as `'type a command'`, it is the reader's words for it
-  /// (`TermLocalizations.commandHint`): Arabic or German in an app in either.
-  final String hintText;
+  /// Null: the reader's words for it ([TermLocalizations.commandHint]),
+  /// Arabic or German in an app in either; a string is shown as given.
+  final String? hintText;
 
   /// What it says when nothing matches.
   ///
-  /// Left as `'no command matches'`, it is the reader's words for it
-  /// (`TermLocalizations.noCommandLabel`): Arabic or German in an app in either.
-  final String emptyText;
+  /// Null: the reader's words for it ([TermLocalizations.noCommandLabel]),
+  /// Arabic or German in an app in either; a string is shown as given.
+  final String? emptyText;
 
   /// Cut into the frame's top line.
   ///
-  /// Left as `'commands'`, it is the reader's words for it
-  /// (`TermLocalizations.commandsLabel`): Arabic or German in an app in either.
-  final String title;
+  /// Null: the reader's words for it ([TermLocalizations.commandsLabel]),
+  /// Arabic or German in an app in either; a string is shown as given.
+  final String? title;
 
   /// The most lines of results before they scroll.
   final int maxLines;
@@ -196,12 +195,7 @@ class _TermCommandPaletteState extends State<TermCommandPalette> {
     final row = grid.ceil(Size(0, floor.height)).height;
 
     return TermPane(
-      title: termWords(
-        context,
-        widget.title,
-        'commands',
-        (w) => w.commandsLabel,
-      ),
+      title: widget.title ?? TermLocalizations.of(context).commandsLabel,
       trailing: '$_matching/${widget.commands.length}',
       footer: termKeysShown(context)
           ? TermLocalizations.of(context).paletteKeysHint
@@ -218,12 +212,8 @@ class _TermCommandPaletteState extends State<TermCommandPalette> {
         maxHeight: lh * widget.maxLines,
         fieldBuilder: (context, field) => _Field(
           field: field,
-          hintText: termWords(
-            context,
-            widget.hintText,
-            'type a command',
-            (w) => w.commandHint,
-          ),
+          hintText:
+              widget.hintText ?? TermLocalizations.of(context).commandHint,
         ),
         groupBuilder: (context, group) => SizedBox(
           height: lh,
@@ -247,7 +237,7 @@ class _TermCommandPaletteState extends State<TermCommandPalette> {
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: Text(
-                '${termWords(context, widget.emptyText, 'no command matches', (w) => w.noCommandLabel)}: "${_text.text.trim()}"',
+                '${widget.emptyText ?? TermLocalizations.of(context).noCommandLabel}: "${_text.text.trim()}"',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.dimStyle,
@@ -482,9 +472,9 @@ class _Item extends StatelessWidget {
 Future<void> showTermCommandPalette({
   required BuildContext context,
   required List<RawCommand> commands,
-  String title = 'commands',
-  String hintText = 'type a command',
-  String emptyText = 'no command matches',
+  String? title,
+  String? hintText,
+  String? emptyText,
   String? initialQuery,
   int cols = 64,
 }) async {
@@ -516,12 +506,7 @@ Future<void> showTermCommandPalette({
                   scopesRoute: true,
                   namesRoute: true,
                   explicitChildNodes: true,
-                  label: termWords(
-                    context,
-                    title,
-                    'commands',
-                    (w) => w.commandsLabel,
-                  ),
+                  label: title ?? TermLocalizations.of(context).commandsLabel,
                   child: _RoutePalette(
                     commands: commands,
                     onSelected: (command) =>
@@ -555,9 +540,9 @@ class _RoutePalette extends StatefulWidget {
 
   final List<RawCommand> commands;
   final ValueChanged<RawCommand> onSelected;
-  final String title;
-  final String hintText;
-  final String emptyText;
+  final String? title;
+  final String? hintText;
+  final String? emptyText;
   final String? initialQuery;
 
   @override

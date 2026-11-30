@@ -9,9 +9,10 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart' show ColoredBox, DecoratedBox, Widget;
 
 import '../grid.dart';
-import '../internal/frame_edge.dart';
+import 'frame_edge.dart';
 
 /// A gap cut into a frame's top or bottom line, where its title or its
 /// note stands: from `start` to `end`, in pixels from the frame's left.
@@ -21,6 +22,30 @@ typedef TermGap = ({double start, double end});
 /// third of a cell, as a font's `═` draws them.
 double termDoubleGap(TermGrid grid, double stroke) =>
     math.max(stroke * 2 + 1, grid.cellWidth / 3);
+
+/// The radius of a rounded frame's corner on [grid], through the middle of
+/// its line: half a cell across, as a terminal draws `╭`.
+double termFrameRadius(TermGrid grid) =>
+    math.min(grid.cellWidth, grid.lineHeight) / 2;
+
+/// A ground in [color] out to a frame's outer edge, [inset] in from the
+/// frame's box at its sides: square, or for a [rounded] frame on [grid]
+/// with its corners following the arcs.
+Widget termFrameGround(
+  Color color, {
+  required bool rounded,
+  required TermGrid grid,
+  required double inset,
+}) => rounded
+    ? DecoratedBox(
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(
+            termFrameRadius(grid) + math.max(0, grid.cellWidth / 2 - inset),
+          ),
+        ),
+      )
+    : ColoredBox(color: color);
 
 /// Paints a frame through the middle of the outer cells of [size]: a
 /// single line, splitting into a double one as [doubled] goes from 0 to 1,
@@ -42,7 +67,12 @@ class TermFramePainter extends CustomPainter {
     this.wordGround,
     this.shadow,
     this.textDirection = TextDirection.ltr,
+    this.rounded = false,
   });
+
+  /// Whether its corners are arcs (`╭`, [termFrameRadius]) rather than
+  /// square.
+  final bool rounded;
 
   /// Which edge the gaps are measured from: the start edge.
   final TextDirection textDirection;
@@ -189,8 +219,19 @@ class TermFramePainter extends CustomPainter {
           s,
         );
     }
+    final radius = rounded ? termFrameRadius(grid) : 0.0;
     if (fill != null) {
-      canvas.drawRect(outer, Paint()..color = fill!);
+      if (rounded) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            outer,
+            Radius.circular(radius + math.min(dx, dy) + stroke / 2),
+          ),
+          Paint()..color = fill!,
+        );
+      } else {
+        canvas.drawRect(outer, Paint()..color = fill!);
+      }
     }
     final paint = Paint()
       ..color = color
@@ -214,7 +255,7 @@ class TermFramePainter extends CustomPainter {
       }
     }
     if (half < 0.01) {
-      _rect(canvas, mid, paint, top, bottom);
+      _rect(canvas, mid, paint, top, bottom, radius);
     } else {
       _rect(
         canvas,
@@ -227,6 +268,7 @@ class TermFramePainter extends CustomPainter {
         paint,
         top,
         bottom,
+        rounded ? radius + math.min(dx, dy) : 0,
       );
       _rect(
         canvas,
@@ -239,6 +281,7 @@ class TermFramePainter extends CustomPainter {
         paint,
         top,
         bottom,
+        rounded ? math.max(0, radius - math.min(dx, dy)) : 0,
       );
     }
   }
@@ -248,18 +291,35 @@ class TermFramePainter extends CustomPainter {
     Rect r,
     Paint paint,
     List<TermGap> topGaps,
-    List<TermGap> bottomGaps,
-  ) {
+    List<TermGap> bottomGaps, [
+    double radius = 0,
+  ]) {
     final path = Path();
+    final k = math.min(radius, math.min(r.width, r.height) / 2);
     // Left, bottom and right as one run where nothing breaks them.
-    _horizontal(path, r.left, r.right, r.top, topGaps);
+    _horizontal(path, r.left + k, r.right - k, r.top, topGaps);
     path
-      ..moveTo(r.left, r.top)
-      ..lineTo(r.left, r.bottom);
+      ..moveTo(r.left, r.top + k)
+      ..lineTo(r.left, r.bottom - k);
     path
-      ..moveTo(r.right, r.top)
-      ..lineTo(r.right, r.bottom);
-    _horizontal(path, r.left, r.right, r.bottom, bottomGaps);
+      ..moveTo(r.right, r.top + k)
+      ..lineTo(r.right, r.bottom - k);
+    _horizontal(path, r.left + k, r.right - k, r.bottom, bottomGaps);
+    if (k > 0) {
+      // The arcs, each a quarter turn on its corner cell's middle.
+      for (final (x, y, from) in [
+        (r.left + k, r.top + k, math.pi),
+        (r.right - k, r.top + k, -math.pi / 2),
+        (r.right - k, r.bottom - k, 0.0),
+        (r.left + k, r.bottom - k, math.pi / 2),
+      ]) {
+        path.addArc(
+          Rect.fromCircle(center: Offset(x, y), radius: k),
+          from,
+          math.pi / 2,
+        );
+      }
+    }
     canvas.drawPath(path, paint);
   }
 
@@ -296,6 +356,7 @@ class TermFramePainter extends CustomPainter {
       old.fill != fill ||
       old.wordGround != wordGround ||
       old.shadow != shadow ||
+      old.rounded != rounded ||
       old.textDirection != textDirection ||
       !_sameGaps(old.topGaps, topGaps) ||
       !_sameGaps(old.topEndGaps, topEndGaps) ||

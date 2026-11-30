@@ -9,9 +9,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../internal/digits.dart';
-import '../internal/menu_marks.dart';
-import '../internal/shell_face.dart';
+import '../primitives/digits.dart';
+import '../primitives/menu_marks.dart';
+import '../primitives/shell_face.dart';
 import '../primitives/control.dart';
 import '../primitives/menu.dart';
 import '../style.dart';

@@ -1,7 +1,7 @@
-/// Terminal's foundations: its six palettes ([TermThemeData.preset]), the
+/// Terminal's foundations: its palettes ([TermThemeData.fromPalette]), the
 /// sixteen colours of the night and paper palettes ([TermPalette]) and the roles [TermThemeData] draws from them,
 /// the cell grid ([TermGrid]) every size is counted in, the faces
-/// ([termFontFamily], [termFallbackFontFamily]), and a part's own overrides
+/// ([TermFace.jetBrainsMono]), and a part's own overrides
 /// ([TermStyle]).
 library;
 
@@ -13,7 +13,7 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'foundations',
   sections: [
-    kitSection('six palettes', children: [const _Presets()]),
+    kitSection('palettes', children: [const _Presets()]),
     kitSection('palette', children: [const _Palette()]),
     kitSection('roles', children: [const _Roles()]),
     kitSection('the grid', children: [const _Grid()]),
@@ -22,9 +22,20 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
   ],
 );
 
-/// Terminal's six palettes ([TermThemeData.preset]), each by night and by
-/// day: a prompt in its words, the cursor in its accent and its four tones
-/// (one, in a palette of one ink).
+/// A palette of an app's own beside Terminal's: a forest green accent on
+/// Terminal's screens, as [TermThemeData.fromPalette] draws it.
+const kitOwnPalette = RawNamedPalette(
+  id: 'forest',
+  label: 'forest',
+  swatches: [Color(0xFF1F6B3A), Color(0xFFF6F3EB)],
+  darkSwatches: [Color(0xFF8BD6A4), Color(0xFF0E1013)],
+);
+
+const _palettes = [TermThemeData.defaultPalette, kitOwnPalette];
+
+/// The palettes ([TermThemeData.fromPalette]), each by night and by day: a
+/// prompt in its words, the cursor in its accent and its four tones (one,
+/// in a palette of one ink).
 class _Presets extends StatelessWidget {
   const _Presets();
 
@@ -35,6 +46,7 @@ class _Presets extends StatelessWidget {
     'mono': 'one ink: states by shape alone',
     'phosphor': 'one green ink, as a P1 tube',
     'amber': 'one amber ink, as a P3 tube',
+    'forest': "an app's own: its accent on Terminal's screens",
   };
 
   @override
@@ -44,13 +56,20 @@ class _Presets extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final id in TermThemeData.palettes.map((p) => p.id)) ...[
-          Text(id, style: theme.boldStyle),
-          Text(_about[id] ?? '', style: theme.dimStyle),
+        for (final palette in _palettes) ...[
+          Text(palette.label, style: theme.boldStyle),
+          Text(_about[palette.id] ?? '', style: theme.dimStyle),
           // A palette's night and day together, a line before the next.
           Wrap(
             spacing: grid.cellWidth,
-            children: [for (final b in Brightness.values) _PresetTile(id, b)],
+            children: [
+              for (final b in Brightness.values)
+                _PresetTile(
+                  palette.label,
+                  TermThemeData.fromPalette(palette, b),
+                  b,
+                ),
+            ],
           ),
           SizedBox(height: grid.lineHeight),
         ],
@@ -61,15 +80,16 @@ class _Presets extends StatelessWidget {
 
 /// One palette in one appearance.
 class _PresetTile extends StatelessWidget {
-  const _PresetTile(this.id, this.brightness);
+  const _PresetTile(this.label, this.data, this.brightness);
 
-  final String id;
+  final String label;
+  final TermThemeData data;
   final Brightness brightness;
 
   @override
   Widget build(BuildContext context) {
     final grid = context.termGrid;
-    final t = TermThemeData.preset(id, brightness);
+    final t = data;
     final night = brightness == Brightness.dark;
     Widget swatch(Color c) => Container(
       width: grid.cols(2),
@@ -78,7 +98,7 @@ class _PresetTile extends StatelessWidget {
       color: c,
     );
     return Semantics(
-      label: '$id, ${night ? 'night' : 'day'}',
+      label: '$label, ${night ? 'night' : 'day'}',
       container: true,
       excludeSemantics: true,
       child: Container(
@@ -255,10 +275,16 @@ class _Type extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('slipway', style: theme.displayStyle),
-        Text('$termFontFamily, the words', style: theme.textStyle),
+        Text(
+          '${TermFace.jetBrainsMono.family}, the words',
+          style: theme.textStyle,
+        ),
         Text('bold, a title', style: theme.boldStyle),
         Text('dim, what is said about it', style: theme.dimStyle),
-        Text('עברית: $termFallbackFontFamily', style: theme.textStyle),
+        Text(
+          'עברית: ${TermFace.jetBrainsMono.fallback.first}',
+          style: theme.textStyle,
+        ),
       ],
     );
   }

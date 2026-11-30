@@ -7,10 +7,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../internal/words.dart';
-import '../internal/menu_marks.dart';
-import '../internal/reveal.dart';
-import '../internal/type_ahead.dart';
+import '../primitives/words.dart';
+import '../primitives/menu_marks.dart';
+import '../primitives/reveal.dart';
+import '../primitives/type_ahead.dart';
 import '../primitives/menu.dart';
 import '../style.dart';
 import '../theme.dart';
@@ -185,7 +185,7 @@ Future<T?> showTermActionSheet<T>({
   required List<TermSheetAction<T>> actions,
   String? title,
   String? message,
-  String cancelLabel = 'cancel',
+  String? cancelLabel,
   TermStyle? style,
 }) => showTermSheet<T>(
   context: context,
@@ -206,7 +206,7 @@ class TermActionSheet<T> extends StatelessWidget {
     required this.actions,
     this.title,
     this.message,
-    this.cancelLabel = 'cancel',
+    this.cancelLabel,
     this.onSelected,
     this.style,
   });
@@ -226,9 +226,9 @@ class TermActionSheet<T> extends StatelessWidget {
 
   /// The last row's words.
   ///
-  /// Left as `'cancel'`, it is the reader's words for it
-  /// (`TermLocalizations.cancelLabel`): Arabic or German in an app in either.
-  final String cancelLabel;
+  /// Null: the reader's words for it ([TermLocalizations.cancelLabel]),
+  /// Arabic or German in an app in either; a string is shown as given.
+  final String? cancelLabel;
 
   /// Overrides for the sheet, over the theme's
   /// [TermThemeData.sheetStyle]; its rows read [TermThemeData.menuStyle].
@@ -272,7 +272,7 @@ class TermActionSheet<T> extends StatelessWidget {
             row(a.label, () => choose(a.value), danger: a.isDestructiveAction),
           SizedBox(height: lh / 2),
           row(
-            termWords(context, cancelLabel, 'cancel', (w) => w.cancelLabel),
+            cancelLabel ?? TermLocalizations.of(context).cancelLabel,
             () => choose(null),
           ),
         ],

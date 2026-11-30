@@ -13,8 +13,9 @@ Future<void> loadFaces() async {
     'JetBrainsMono': ['JetBrainsMonoNL-Regular', 'JetBrainsMonoNL-Bold'],
     'LiberationMono': ['LiberationMono-Regular', 'LiberationMono-Bold'],
   };
+  const face = TermFace.jetBrainsMono;
   for (final MapEntry(key: family, value: files) in faces.entries) {
-    final loader = FontLoader(termRegisteredFamily(family));
+    final loader = FontLoader('packages/${face.package}/$family');
     for (final file in files) {
       final bytes = File('assets/fonts/$file.ttf').readAsBytesSync();
       loader.addFont(Future.value(ByteData.view(bytes.buffer)));

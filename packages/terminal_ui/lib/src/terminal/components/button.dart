@@ -7,8 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../internal/danger_mark.dart';
-import '../internal/pointer.dart';
+import '../primitives/danger_mark.dart';
+import '../primitives/pointer.dart';
 import '../primitives/box.dart';
 import '../primitives/control.dart';
 import '../style.dart';

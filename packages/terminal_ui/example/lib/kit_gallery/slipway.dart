@@ -6,6 +6,7 @@ library;
 
 import 'package:flutter/services.dart';
 import 'package:terminal_ui/terminal_ui.dart';
+import 'package:terminal_ui/terminal_parts.dart' show termKeyLabel;
 
 import 'kit.dart';
 import 'slipway_more.dart';
@@ -215,7 +216,7 @@ class _SlipwayShellState extends State<SlipwayShell> {
       _staged = null;
       _beforeDeploy = null;
     });
-    TermToaster.show(
+    showTermToast(
       context,
       message: '${project.name} deleted',
       tone: TermTone.warning,
@@ -240,7 +241,7 @@ class _SlipwayShellState extends State<SlipwayShell> {
         progress: run.progress,
       ),
     );
-    TermToaster.show(context, message: 'run #${run.number} canceled');
+    showTermToast(context, message: 'run #${run.number} canceled');
   }
 
   void _queue(
@@ -273,7 +274,7 @@ class _SlipwayShellState extends State<SlipwayShell> {
         progress: null,
       )),
     );
-    TermToaster.show(
+    showTermToast(
       context,
       message: environment == null
           ? 'rerun #$number queued from #${rerun!.number}'

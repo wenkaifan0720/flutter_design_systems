@@ -4,13 +4,16 @@
 // A screen reader hears the words alone.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminal_ui/terminal_parts.dart'
+    show TermBracketFace, TermMenuRow;
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'palettes.dart';
 
 Widget _in(String palette, Widget child) => MaterialApp(
   home: TermTheme(
-    data: TermThemeData.preset(palette, Brightness.dark),
+    data: termPreset(palette, Brightness.dark),
     child: Align(alignment: Alignment.topLeft, child: child),
   ),
 );
@@ -20,7 +23,7 @@ Finder _mark(Finder of) => find.descendant(of: of, matching: find.text('✗'));
 void main() {
   setUpAll(loadFaces);
 
-  for (final palette in TermThemeData.palettes) {
+  for (final palette in termPalettes) {
     testWidgets(
       '${palette.id}: a destructive button wears ✗, a safe one none',
       (tester) async {

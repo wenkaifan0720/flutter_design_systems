@@ -123,37 +123,44 @@ void main() {
     final semantics = await _open(tester);
     await tester.tap(_place('settings').first);
     await tester.pumpAndSettle();
-    TermThemeData theme() => TermTheme.of(tester.element(find.text('amber')));
+    TermThemeData theme() => TermTheme.of(tester.element(find.text('forest')));
     await tester.tap(find.text('dark'));
     await tester.pumpAndSettle();
     expect(theme().brightness, Brightness.dark);
-    await _press(tester, find.text('amber'));
+    await _press(tester, find.text('forest'));
     expect(
-      theme().background,
-      TermThemeData.preset('amber', Brightness.dark).background,
+      theme().accent,
+      TermThemeData.fromPalette(forest, Brightness.dark).accent,
     );
     await tester.tap(find.text('light'));
     await tester.pumpAndSettle();
     expect(
-      theme().background,
-      TermThemeData.preset('amber', Brightness.light).background,
+      theme().accent,
+      TermThemeData.fromPalette(forest, Brightness.light).accent,
     );
     semantics.dispose();
   });
 
   for (final width in [390.0, 1440.0]) {
-    testWidgets('each palette shows its colour one cell after its name, by '
+    testWidgets('each palette shows its swatch one cell after its name, by '
         'day and by night (${width.toInt()})', (tester) async {
       final semantics = await _open(tester, width: width);
       await tester.tap(_place('settings').first);
       await tester.pumpAndSettle();
-      // Two cells of [colour] on the line of [name], a cell after it.
+      // The palette's TermPaletteSwatch, its accent [colour], on the line of
+      // [name], a cell after it.
       void swatchAfter(String name, Color colour) {
         final swatch = find.byWidgetPredicate(
           (widget) =>
-              widget is Text &&
-              widget.data == '██' &&
-              widget.style?.color == colour,
+              widget is TermPaletteSwatch &&
+              widget.palette.label == name &&
+              widget.palette
+                      .swatchesFor(
+                        TermTheme.of(tester.element(find.text(name)))
+                            .brightness,
+                      )
+                      .first ==
+                  colour,
         );
         expect(swatch, findsOneWidget, reason: '$name shows $colour');
         final words = tester.getRect(find.text(name));
@@ -167,17 +174,17 @@ void main() {
         );
       }
 
-      for (final palette in TermThemeData.palettes) {
+      for (final palette in shelfPalettes) {
         swatchAfter(palette.label, palette.swatches.first);
       }
       await tester.tap(find.text('dark'));
       await tester.pumpAndSettle();
-      for (final palette in TermThemeData.palettes) {
+      for (final palette in shelfPalettes) {
         swatchAfter(palette.label, palette.darkSwatches.first);
       }
       // The name says the palette; its cells add nothing to it.
       expect(_place('settings'), findsWidgets);
-      expect(find.bySemanticsLabel('amber'), findsOneWidget);
+      expect(find.bySemanticsLabel('forest'), findsOneWidget);
       semantics.dispose();
     });
   }

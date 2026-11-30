@@ -25,9 +25,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminal_ui/terminal_parts.dart' show TermMenuRow;
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'palettes.dart';
 import 'flutter_test_config.dart' show longWalkLeakTesting;
 
 final _proof = Platform.environment['TERM_FOCUS_PROOF'] == '1';
@@ -35,8 +37,8 @@ final _proof = Platform.environment['TERM_FOCUS_PROOF'] == '1';
 final _themes = <String, TermThemeData Function()>{
   'night': TermThemeData.dark,
   'paper': TermThemeData.light,
-  'mono-night': TermThemeData.monochrome,
-  'mono-paper': () => TermThemeData.monochrome(brightness: Brightness.light),
+  'mono-night': () => termPreset('mono', Brightness.dark),
+  'mono-paper': () => termPreset('mono', Brightness.light),
 };
 
 /// A part, how many Tabs reach the stop measured, and whether a click

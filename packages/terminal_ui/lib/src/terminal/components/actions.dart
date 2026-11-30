@@ -10,9 +10,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../internal/key_focus.dart';
-import '../internal/menu_marks.dart';
-import '../internal/type_ahead.dart';
+import '../primitives/key_focus.dart';
+import '../primitives/menu_marks.dart';
+import '../primitives/type_ahead.dart';
 import '../primitives/control.dart';
 import '../primitives/menu.dart';
 import '../style.dart';

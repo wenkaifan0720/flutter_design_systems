@@ -1,13 +1,31 @@
-// Terminal's six palettes as ui_core's named palettes, for a picker: each
-// one's theme is its preset by day and by night; an app's own palette takes
-// its first swatch as the accent, stepped until it reads.
+// Terminal's palette as ui_core's named palette, for a picker: the default
+// is Terminal's own theme by day and by night, and a palette of an app's own
+// (the five the docs site shows beside it, kept here as fixtures, or any other)
+// takes its first swatch as the accent, stepped until it reads.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
+import 'palettes.dart';
+
 void main() {
-  test('each named palette is its preset, by day and by night', () {
-    // Lower case, as every word Terminal shows; the ids stay.
-    expect(TermThemeData.palettes.map((p) => p.label), [
+  test("the default palette is Terminal's own, by day and by night", () {
+    const p = TermThemeData.defaultPalette;
+    // Lower case, as every word Terminal shows.
+    expect(p.id, 'standard');
+    expect(p.label, 'standard');
+    for (final b in Brightness.values) {
+      final named = TermThemeData.fromPalette(p, b);
+      final own = TermThemeData.of(b);
+      expect(named.background, own.background);
+      expect(named.accent, own.accent);
+      // The swatches show the palette as the picker draws it.
+      expect(p.swatchesFor(b).first, own.accent);
+      expect(p.swatchesFor(b).last, own.background);
+    }
+  });
+
+  test("the five fixtures' swatches show their themes", () {
+    expect(termPalettes.map((p) => p.id), [
       'standard',
       'harbor',
       'dusk',
@@ -15,23 +33,11 @@ void main() {
       'phosphor',
       'amber',
     ]);
-    expect(TermThemeData.palettes.map((p) => p.id), [
-      'standard',
-      'harbor',
-      'dusk',
-      'mono',
-      'phosphor',
-      'amber',
-    ]);
-    for (final p in TermThemeData.palettes) {
+    for (final p in termPalettes) {
       for (final b in Brightness.values) {
-        final named = TermThemeData.fromPalette(p, b);
-        final preset = TermThemeData.preset(p.id, b);
-        expect(named.background, preset.background, reason: p.id);
-        expect(named.accent, preset.accent, reason: p.id);
-        // The swatches show the palette as the picker draws it.
-        expect(p.swatchesFor(b).first, preset.accent, reason: p.id);
-        expect(p.swatchesFor(b).last, preset.background, reason: p.id);
+        final theme = termPaletteTheme(p, b);
+        expect(p.swatchesFor(b).first, theme.accent, reason: p.id);
+        expect(p.swatchesFor(b).last, theme.background, reason: p.id);
       }
     }
   });
@@ -46,8 +52,7 @@ void main() {
     for (final b in Brightness.values) {
       final t = TermThemeData.fromPalette(own, b);
       expect(t.brightness, b);
-      // The accent is the palette's own swatch, stepped to read (not the
-      // first palette's).
+      // The accent is the palette's own swatch, stepped to read.
       expect(
         t.accent,
         TermThemeData.from(

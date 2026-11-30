@@ -5,6 +5,8 @@
 /// `TermCellFace`, `TermMenuRow`).
 library;
 
+import 'package:terminal_ui/terminal_parts.dart'
+    show TermBracketFace, TermCellFace, TermFramePainter, termStrokeWidth;
 import 'package:terminal_ui/terminal_ui.dart';
 
 import '../kit.dart';

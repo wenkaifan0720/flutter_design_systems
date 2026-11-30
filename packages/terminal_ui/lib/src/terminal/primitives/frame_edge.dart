@@ -7,7 +7,7 @@ library;
 import 'dart:math' as math;
 
 import '../grid.dart';
-import '../primitives/box.dart';
+import 'box.dart';
 
 /// The step out from a cell's middle at [centre] to the outer line of a
 /// double frame whose lines stand [half] each side of the middle, in

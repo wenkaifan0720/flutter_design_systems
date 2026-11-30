@@ -11,7 +11,7 @@ import 'package:flutter/rendering.dart' show RenderEditable;
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../internal/list_open.dart';
+import '../primitives/list_open.dart';
 import '../primitives/control.dart';
 import '../primitives/field_frame.dart';
 import '../style.dart';

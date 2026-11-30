@@ -1,7 +1,7 @@
 // The README's examples, as they are written there: if one stops compiling
 // or stops doing what the README says, this fails. Its first Dart block is the
 // minimal app: example/lib/minimal.dart word for word, which the example's
-// analysis compiles; 12 lines or fewer, on the look's host.
+// analysis compiles; 12 lines or fewer, a TermApp importing Terminal alone.
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -69,10 +69,33 @@ void main() {
     expect(block.trimRight().split('\n').length, lessThanOrEqualTo(12));
     expect(block, contains("import 'package:terminal_ui/terminal_ui.dart';"));
     expect(block, contains('runApp('));
-    expect(block, contains('TermHost('));
+    expect(block, contains('TermApp('));
+    expect(RegExp("^import ", multiLine: true).allMatches(block).length, 1);
+  });
+
+  test('the install line adds terminal_ui alone', () {
+    final readme = File('README.md').readAsStringSync();
+    final install = readme.substring(
+      readme.indexOf('## Install'),
+      readme.indexOf('## A first app'),
+    );
+    expect(install, contains('```sh\nflutter pub add terminal_ui\n```'));
+    expect(install, isNot(contains('material_ui')));
   });
 
   testWidgets('the first app builds', (tester) async {
+    await tester.pumpWidget(
+      TermApp(
+        home: Center(
+          child: TermButton.filled(label: 'deploy', onPressed: () {}),
+        ),
+      ),
+    );
+    expect(find.textContaining('deploy'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('under a MaterialApp the host still mounts', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         builder: (context, child) => TermHost(child: child!),

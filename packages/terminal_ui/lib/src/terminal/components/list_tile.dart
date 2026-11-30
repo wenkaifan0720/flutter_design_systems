@@ -10,9 +10,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../grid.dart';
-import '../internal/face_align.dart';
-import '../internal/menu_marks.dart';
-import '../internal/shell_face.dart';
+import '../primitives/face_align.dart';
+import '../primitives/menu_marks.dart';
+import '../primitives/shell_face.dart';
 import '../primitives/box.dart';
 import '../primitives/control.dart';
 import '../primitives/spring.dart';

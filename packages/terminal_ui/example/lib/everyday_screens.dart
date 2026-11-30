@@ -1,5 +1,6 @@
-// slipway's everyday screens, each as an app in a brightness and a
-// direction: what ui_core's sweep and the screens tests render.
+// slipway's everyday screens (the gallery's sample app), each a whole app by
+// day or by night, left to right or right to left: Terminal on the screens
+// most apps have.
 import 'package:flutter/widgets.dart';
 
 import 'kit_gallery/slipway.dart';

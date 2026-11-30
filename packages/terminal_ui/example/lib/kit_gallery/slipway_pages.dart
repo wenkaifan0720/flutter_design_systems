@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:terminal_ui/terminal_ui.dart';
+import 'package:terminal_ui/terminal_parts.dart' show termKeysShown;
 
 import 'kit.dart';
 import 'slipway.dart';
@@ -664,7 +665,7 @@ mixin _Reconnects<T extends StatefulWidget> on State<T> {
       _retrying = false;
       _offline = false;
     });
-    TermToaster.show(
+    showTermToast(
       context,
       message: 'connected · the runs are up to date',
       tone: TermTone.success,

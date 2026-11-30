@@ -1,7 +1,7 @@
 /// Where Terminal's face comes from. The `terminal_ui` package bundles
-/// JetBrains Mono NL (and Liberation Mono, its fallback for Hebrew) and sets
-/// [termFontPackage] to its own name; a host app that bundles the faces
-/// itself leaves it null.
+/// JetBrains Mono NL (and Liberation Mono, its fallback for Hebrew):
+/// [TermFace.jetBrainsMono], loaded by [termLoadFonts]. [TermFace] names an
+/// app's own monospace.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -10,16 +10,16 @@ import 'package:flutter/services.dart';
 /// The package that bundles Terminal's faces, or null when the app does.
 /// Every Terminal text style passes it as `TextStyle.package`.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
-const String? termFontPackage = 'terminal_ui';
+const String? _termFontPackage = 'terminal_ui';
 
 /// The family every word is set in: JetBrains Mono NL, a monospace whose
 /// advance (600/1000 em) is the width of one cell of the grid.
-const String termFontFamily = 'JetBrainsMono';
+const String _termFontFamily = 'JetBrainsMono';
 
 /// The family a script JetBrains Mono lacks falls back to: Liberation Mono,
 /// whose Hebrew keeps the same 600/1000 em advance, so a right-to-left word
 /// takes the same cells.
-const String termFallbackFontFamily = 'LiberationMono';
+const String _termFallbackFontFamily = 'LiberationMono';
 
 /// A monospace face and its advance, which travel together: the advance
 /// (one character's width, as a fraction of the font size) is the width of
@@ -51,10 +51,10 @@ class TermFace with Diagnosticable {
   /// JetBrains Mono NL, Terminal's own (600/1000 em), with Liberation Mono
   /// for the Hebrew it lacks; the `terminal_ui` package bundles both.
   static const jetBrainsMono = TermFace(
-    family: termFontFamily,
+    family: _termFontFamily,
     advance: 0.6,
-    package: termFontPackage,
-    fallback: [termFallbackFontFamily],
+    package: _termFontPackage,
+    fallback: [_termFallbackFontFamily],
   );
 
   /// The family, as the app registers it.
@@ -94,22 +94,15 @@ class TermFace with Diagnosticable {
 }
 
 /// [family] under the name Flutter registers it by: `JetBrainsMono` when the
-/// app bundles it, `packages/terminal_ui/JetBrainsMono` from the package. A
-/// test that loads the faces itself loads them under this name.
-///
-/// ```dart
-/// final loader = FontLoader(termRegisteredFamily(termFontFamily))
-///   ..addFont(bytes);
-/// await loader.load();
-/// ```
-String termRegisteredFamily(String family) =>
-    termFontPackage == null ? family : 'packages/$termFontPackage/$family';
+/// app bundles it, `packages/terminal_ui/JetBrainsMono` from the package.
+String _termRegisteredFamily(String family) =>
+    _termFontPackage == null ? family : 'packages/$_termFontPackage/$family';
 
 /// The faces Terminal bundles, by family, each file's name under
 /// `assets/fonts/`.
 const Map<String, List<String>> _faces = {
-  termFontFamily: ['JetBrainsMonoNL-Regular', 'JetBrainsMonoNL-Bold'],
-  termFallbackFontFamily: ['LiberationMono-Regular', 'LiberationMono-Bold'],
+  _termFontFamily: ['JetBrainsMonoNL-Regular', 'JetBrainsMonoNL-Bold'],
+  _termFallbackFontFamily: ['LiberationMono-Regular', 'LiberationMono-Bold'],
 };
 
 /// Loads the faces Terminal bundles, so the first frame is set in them.
@@ -129,13 +122,13 @@ Future<void> termLoadFonts() => Future.wait([
 ]);
 
 FontLoader _loader(String family, List<String> files) {
-  final loader = FontLoader(termRegisteredFamily(family));
+  final loader = FontLoader(_termRegisteredFamily(family));
   for (final file in files) {
     loader.addFont(
       rootBundle.load(
-        termFontPackage == null
+        _termFontPackage == null
             ? 'assets/fonts/$file.ttf'
-            : 'packages/$termFontPackage/assets/fonts/$file.ttf',
+            : 'packages/$_termFontPackage/assets/fonts/$file.ttf',
       ),
     );
   }

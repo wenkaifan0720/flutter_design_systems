@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../internal/pointer.dart';
+import '../primitives/pointer.dart';
 import '../primitives/box.dart';
 import '../primitives/control.dart';
 import '../style.dart';
@@ -205,7 +205,9 @@ class TermChip extends StatelessWidget {
       child: RawButton(
         onPressed: enabled ? () => onSelected!(!selected) : null,
         selected: selected,
-        checked: selected,
+        // One of many: a toggle button, selected or not, as
+        // RawSegmentedButton's many and FilterChip read.
+        semanticSelected: selected,
         semanticLabel: label,
         excludeSemantics: true,
         mouseCursor: enabled

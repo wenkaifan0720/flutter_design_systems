@@ -10,9 +10,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../grid.dart';
-import '../internal/digits.dart';
-import '../internal/pointer.dart';
-import '../internal/shell_face.dart';
+import '../primitives/digits.dart';
+import '../primitives/pointer.dart';
+import '../primitives/shell_face.dart';
 import '../primitives/control.dart';
 import '../primitives/spring.dart';
 import '../style.dart';

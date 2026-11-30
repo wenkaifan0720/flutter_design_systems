@@ -1143,16 +1143,19 @@ class TermTree<T extends Object> extends StatelessWidget {
       listenable: controller,
       builder: (context, _) {
         final byNode = {for (final r in controller.rows) r.node: r};
+        final rtl = Directionality.of(context) == TextDirection.rtl;
         bool last(RawTreeRow<T> r) => r.position == r.siblingCount - 1;
-        String guides(RawTreeRow<T> row) {
-          if (row.depth == 0) return '';
-          final out = <String>[last(row) ? '└─' : '├─'];
+        // Each indent's mark, start to end: the row's own branch at the end,
+        // a line on for each ancestor with a sibling still to come.
+        List<_Guide> guides(RawTreeRow<T> row) {
+          if (row.depth == 0) return const [];
+          final out = <_Guide>[last(row) ? _Guide.lastBranch : _Guide.branch];
           var up = row.parent == null ? null : byNode[row.parent];
           while (up != null && up.depth > 0) {
-            out.add(last(up) ? '  ' : '│ ');
+            out.add(last(up) ? _Guide.none : _Guide.line);
             up = up.parent == null ? null : byNode[up.parent];
           }
-          return out.reversed.join();
+          return out.reversed.toList();
         }
 
         return RawTree<T>(
@@ -1166,60 +1169,80 @@ class TermTree<T extends Object> extends StatelessWidget {
             final focused = !lit && item.states.contains(WidgetState.focused);
             final ink = own.foreground ?? theme.foreground;
             final name = item.selected ? theme.accent : ink;
-            // The keyboard's focus: the cursor over the whole row, as a
-            // list's row has it, the guides and the name cut out of it. A
-            // press: the name alone in inverse video.
-            return ColoredBox(
-              color: focused ? theme.accent : _clear,
-              child: SizedBox(
-                height: _touch(context) ? grid.lines(2) : grid.lineHeight,
-                child: Row(
-                  children: [
-                    Text(
-                      guides(item.row),
-                      style: theme.textStyle.copyWith(
-                        color: focused
-                            ? theme.onAccent
-                            : own.edge ?? theme.rule,
+            // The keyboard's focus: the cursor over the row from its
+            // disclosure to its end, as a list's row has it, the name cut out
+            // of it; the guides stay clear of it, so a branch's line runs on
+            // unbroken past the row the keys are on. A press: the name alone
+            // in inverse video. A row at any depth is a top row's height;
+            // only where it starts moves.
+            return SizedBox(
+              height: _touch(context) ? grid.lines(2) : grid.lineHeight,
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: grid.cols(2 * item.row.depth),
+                    height: double.infinity,
+                    child: CustomPaint(
+                      painter: _TreeGuides(
+                        marks: guides(item.row),
+                        cell: grid.cellWidth,
+                        color: own.edge ?? theme.rule,
+                        stroke: termStrokeWidth(theme, grid),
+                        rtl: rtl,
                       ),
                     ),
-                    SizedBox(
-                      width: grid.cols(2),
-                      child: item.hasChildren
-                          ? GestureDetector(
-                              onTap: item.toggle,
+                  ),
+                  Expanded(
+                    child: ColoredBox(
+                      color: focused ? theme.accent : _clear,
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: grid.cols(2),
+                            child: item.hasChildren
+                                ? GestureDetector(
+                                    onTap: item.toggle,
+                                    child: Text(
+                                      item.expanded
+                                          ? '▾'
+                                          : rtl
+                                          ? '◂'
+                                          : '▸',
+                                      style: theme.textStyle.copyWith(
+                                        color: focused
+                                            ? theme.onAccent
+                                            : theme.dim,
+                                      ),
+                                    ),
+                                  )
+                                : null,
+                          ),
+                          Flexible(
+                            child: ColoredBox(
+                              color: lit ? own.fill ?? ink : _clear,
                               child: Text(
-                                item.expanded ? '▾' : '▸',
-                                style: theme.textStyle.copyWith(
-                                  color: focused ? theme.onAccent : theme.dim,
-                                ),
+                                labelOf(item.row.node),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style:
+                                    (item.selected
+                                            ? theme.boldStyle
+                                            : theme.textStyle)
+                                        .copyWith(
+                                          color: lit
+                                              ? theme.background
+                                              : focused
+                                              ? theme.onAccent
+                                              : name,
+                                        ),
                               ),
-                            )
-                          : null,
-                    ),
-                    Flexible(
-                      child: ColoredBox(
-                        color: lit ? own.fill ?? ink : _clear,
-                        child: Text(
-                          labelOf(item.row.node),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style:
-                              (item.selected
-                                      ? theme.boldStyle
-                                      : theme.textStyle)
-                                  .copyWith(
-                                    color: lit
-                                        ? theme.background
-                                        : focused
-                                        ? theme.onAccent
-                                        : name,
-                                  ),
-                        ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             );
           },
@@ -1227,6 +1250,79 @@ class TermTree<T extends Object> extends StatelessWidget {
       },
     );
   }
+}
+
+/// One indent of a tree row's guides.
+enum _Guide {
+  /// Nothing: the ancestor there was its parent's last.
+  none,
+
+  /// A line on down, past this row (`│`).
+  line,
+
+  /// The row's branch, its siblings after it (`├─`).
+  branch,
+
+  /// The row's branch, the last of its siblings (`└─`).
+  lastBranch,
+}
+
+/// A tree row's guides, drawn as a box line is, the row's whole height: two
+/// cells an indent, the line down the middle of the first, a branch turning
+/// from it to the row's disclosure. A row two lines tall (under a finger)
+/// keeps its lines joined to the next row's; right to left the branch turns
+/// the other way.
+class _TreeGuides extends CustomPainter {
+  _TreeGuides({
+    required this.marks,
+    required this.cell,
+    required this.color,
+    required this.stroke,
+    required this.rtl,
+  });
+
+  final List<_Guide> marks;
+  final double cell;
+  final Color color;
+  final double stroke;
+  final bool rtl;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    final middle = size.height / 2;
+    double x(double fromStart) => rtl ? size.width - fromStart : fromStart;
+    for (final (i, mark) in marks.indexed) {
+      if (mark == _Guide.none) continue;
+      final down = x(cell * 2 * i + cell / 2);
+      final bottom = mark == _Guide.lastBranch
+          ? middle + stroke / 2
+          : size.height;
+      canvas.drawRect(
+        Rect.fromLTRB(down - stroke / 2, 0, down + stroke / 2, bottom),
+        paint,
+      );
+      if (mark == _Guide.line) continue;
+      final end = x(cell * 2 * (i + 1));
+      canvas.drawRect(
+        Rect.fromLTRB(
+          math.min(down, end),
+          middle - stroke / 2,
+          math.max(down, end),
+          middle + stroke / 2,
+        ),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_TreeGuides old) =>
+      !listEquals(old.marks, marks) ||
+      old.cell != cell ||
+      old.color != color ||
+      old.stroke != stroke ||
+      old.rtl != rtl;
 }
 
 /// One entry of a [TermTimeline].
@@ -1605,6 +1701,7 @@ class TermMedia extends StatelessWidget {
             height: grid.lines(lines),
             child: CustomPaint(
               foregroundPainter: TermFramePainter(
+                rounded: theme.corners == TermCorners.rounded,
                 grid: grid,
                 color: own.edge ?? theme.rule,
                 stroke: termStrokeWidth(theme, grid),

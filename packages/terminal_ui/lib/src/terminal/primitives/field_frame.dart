@@ -9,8 +9,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../grid.dart';
-import '../internal/frame_edge.dart';
-import '../internal/list_open.dart';
+import 'frame_edge.dart';
+import 'list_open.dart';
 import '../theme.dart';
 import 'box.dart';
 import 'control.dart';
@@ -128,10 +128,16 @@ class TermFieldFrame extends StatelessWidget {
                   right: termRaisedEdge(grid, stroke),
                   top: lh / 2,
                   bottom: lh / 2,
-                  child: ColoredBox(color: theme.surface),
+                  child: termFrameGround(
+                    theme.surface,
+                    rounded: theme.corners == TermCorners.rounded,
+                    grid: grid,
+                    inset: termRaisedEdge(grid, stroke),
+                  ),
                 ),
               CustomPaint(
                 painter: TermFramePainter(
+                  rounded: theme.corners == TermCorners.rounded,
                   grid: grid,
                   color: _edgeColor(theme, parts, edge, t),
                   stroke: stroke * (1 + t.clamp(0.0, 1.0)),

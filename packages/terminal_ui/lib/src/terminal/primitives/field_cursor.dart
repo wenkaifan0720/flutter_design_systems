@@ -6,7 +6,7 @@ library;
 
 import 'package:flutter/widgets.dart';
 
-import '../primitives/control.dart';
+import 'control.dart';
 import '../theme.dart';
 
 /// [child], a field's value line, under the cursor by [focus]: a block of

@@ -10,7 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../internal/words.dart';
+import '../primitives/words.dart';
 import '../style.dart';
 import '../theme.dart';
 import '../localizations.dart';
@@ -177,7 +177,7 @@ class TermConfirmDialog extends StatefulWidget {
     required this.title,
     required this.message,
     required this.confirmLabel,
-    this.cancelLabel = 'no',
+    this.cancelLabel,
     this.isDestructiveAction = false,
     this.typedConfirmation,
     this.sheet = false,
@@ -205,9 +205,9 @@ class TermConfirmDialog extends StatefulWidget {
 
   /// The no button's words.
   ///
-  /// Left as `'no'`, it is the reader's words for it
-  /// (`TermLocalizations.noLabel`): Arabic or German in an app in either.
-  final String cancelLabel;
+  /// Null: the reader's words for it ([TermLocalizations.noLabel]),
+  /// Arabic or German in an app in either; a string is shown as given.
+  final String? cancelLabel;
 
   /// Whether the yes destroys something.
   final bool isDestructiveAction;
@@ -351,7 +351,7 @@ class _TermConfirmDialogState extends State<TermConfirmDialog> {
     // The question's `[y/N]` names the keys; the buttons don't again.
     final actions = [
       TermButton(
-        label: termWords(context, widget.cancelLabel, 'no', (w) => w.noLabel),
+        label: widget.cancelLabel ?? TermLocalizations.of(context).noLabel,
         autofocus: !focusField,
         onPressed: widget.onCancel,
       ),
@@ -424,7 +424,7 @@ Future<bool?> showTermConfirmDialog({
   required String title,
   required String message,
   required String confirmLabel,
-  String cancelLabel = 'no',
+  String? cancelLabel,
   bool isDestructiveAction = false,
   String? typedConfirmation,
   bool? sheet,

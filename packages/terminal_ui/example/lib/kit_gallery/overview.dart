@@ -3,7 +3,7 @@
 /// holds, and then the parts.
 library;
 
-import 'package:material_ui/material_ui.dart';
+import 'package:terminal_ui/terminal_parts.dart' show termKeysShown;
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'kit.dart';
@@ -33,11 +33,10 @@ class OverviewPage extends StatelessWidget {
   /// Opens a part's page.
   final ValueChanged<String>? onOpenPart;
 
-  // An ordinary app's push: Flutter's own MaterialPageRoute, which reads the
-  // app's theme (kitApp's), so it changes screens as Terminal does.
+  // A push of the app's own: Terminal's screen change.
   void _study(BuildContext context, SlipwayPlace place, {int? run}) =>
       Navigator.of(context).push(
-        MaterialPageRoute<void>(
+        TermPageRoute<void>(
           builder: (route) => SlipwayShell(
             place: place,
             initialRun: run,

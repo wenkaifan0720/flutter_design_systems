@@ -46,7 +46,7 @@ void main() {
                 builder: (context) => Center(
                   child: TermButton(
                     label: 'deploy',
-                    onPressed: () => TermToaster.show(
+                    onPressed: () => showTermToast(
                       context,
                       message: 'deployed atlas-api to staging',
                     ),

@@ -8,8 +8,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../grid.dart';
-import '../internal/key_focus.dart';
-import '../internal/pointer.dart';
+import '../primitives/key_focus.dart';
+import '../primitives/pointer.dart';
 import '../primitives/box.dart';
 import '../primitives/control.dart';
 import '../primitives/spring.dart';
@@ -768,4 +768,79 @@ class _Thumb extends CustomPainter {
       old.press != press ||
       old.grid != grid ||
       old.direction != direction;
+}
+
+/// A palette as a settings choice shows it: a little screen three cells
+/// wide and a line tall in the palette's own ground, its accent standing in
+/// the middle cell as the cursor's block, the whole edged by a frame in the
+/// ink the row's words take, so it stands apart from any ground by day and
+/// by night, the palette's own included.
+///
+/// One line tall, it sits after a [TermRadio]'s words (its `trailing`) or
+/// at the end of a [TermListTile]. The row's words name the palette, so the
+/// swatch says nothing to a screen reader.
+///
+/// ```dart
+/// TermRadio<String>(
+///   value: palette.id,
+///   groupValue: paletteId,
+///   label: palette.label,
+///   trailing: TermPaletteSwatch(palette: palette),
+///   onChanged: (id) => setState(() => paletteId = id!),
+/// )
+/// ```
+class TermPaletteSwatch extends StatelessWidget {
+  /// The swatch of [palette]: [TermThemeData.defaultPalette] or an app's
+  /// own.
+  const TermPaletteSwatch({super.key, required this.palette, this.brightness});
+
+  /// The palette it shows: its first swatch is the accent, its second (if
+  /// any) the ground.
+  final RawNamedPalette palette;
+
+  /// Which of the palette's faces it shows; null: the one for the theme's
+  /// [TermThemeData.brightness], the face the app would take.
+  final Brightness? brightness;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = TermTheme.of(context);
+    final grid = context.termGrid;
+    final swatches = palette.swatchesFor(brightness ?? theme.brightness);
+    final accent = swatches.first;
+    final ground = swatches.length > 1 ? swatches[1] : theme.background;
+    // The row's own ink reads on the row's ground, chosen or not; outside a
+    // row, the theme's words on its screen.
+    final edge = DefaultTextStyle.of(context).style.color ?? theme.foreground;
+    final stroke = theme.stroke.width;
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: grid.cols(3),
+        height: grid.lineHeight,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: ground,
+            border: Border.all(color: edge, width: stroke),
+          ),
+          child: Center(
+            child: SizedBox(
+              width: grid.cellWidth - stroke,
+              height: grid.lineHeight - stroke * 4,
+              child: ColoredBox(color: accent),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('palette', palette.id))
+      ..add(
+        EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
+      );
+  }
 }

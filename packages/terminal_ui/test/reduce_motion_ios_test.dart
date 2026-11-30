@@ -9,6 +9,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminal_ui/terminal_parts.dart' show TermSpring, TermStepper;
 import 'package:terminal_ui/terminal_ui.dart';
 
 const _bouncy = (dampingRatio: 0.4, stiffness: 400.0);

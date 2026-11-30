@@ -336,8 +336,8 @@ class TermCaret extends StatelessWidget {
   }
 }
 
-/// Hosts Terminal's toasts over [child]: put it in the app's builder, above
-/// the navigator, and show one with [TermToaster.show].
+/// Hosts Terminal's toasts over [child] (`TermApp` and [TermHost] put one
+/// above the navigator) for [showTermToast].
 ///
 /// A toast is a raised pane over the foot of the screen: the tone's glyph,
 /// the message, the action as a bracketed button, and `esc` to dismiss
@@ -345,7 +345,7 @@ class TermCaret extends StatelessWidget {
 /// enters.
 ///
 /// ```dart
-/// TermToaster.show(
+/// showTermToast(
 ///   context,
 ///   message: 'deployed atlas-api to staging',
 ///   tone: TermTone.success,
@@ -357,27 +357,6 @@ class TermToaster extends StatelessWidget {
 
   /// The app.
   final Widget child;
-
-  /// Shows a toast reading [message] in [tone], with an action when
-  /// [actionLabel] and [onAction] are given.
-  static RawToastController show(
-    BuildContext context, {
-    required String message,
-    String? title,
-    TermTone tone = TermTone.neutral,
-    String? actionLabel,
-    VoidCallback? onAction,
-    Duration? duration = const Duration(seconds: 4),
-  }) => RawToaster.of(context).show(
-    RawToast(
-      message: message,
-      title: title,
-      actionLabel: actionLabel,
-      onAction: onAction,
-      duration: duration,
-      data: tone,
-    ),
-  );
 
   @override
   Widget build(BuildContext context) {
@@ -395,6 +374,44 @@ class TermToaster extends StatelessWidget {
     );
   }
 }
+
+/// Shows a toast reading [message] in [tone] under the nearest [TermToaster],
+/// with an action when [actionLabel] and [onAction] are given; it goes after
+/// [duration], never under 4 s, or under 10 s with an action, so it can be
+/// read and reached (null: when it is dismissed). The handle dismisses it
+/// early.
+///
+/// ```dart
+/// showTermToast(context, message: 'saved', tone: TermTone.success)
+/// ```
+RawToastController showTermToast(
+  BuildContext context, {
+  required String message,
+  String? title,
+  TermTone tone = TermTone.neutral,
+  String? actionLabel,
+  VoidCallback? onAction,
+  Duration? duration = const Duration(seconds: 4),
+}) => RawToaster.of(context).show(
+  RawToast(
+    message: message,
+    title: title,
+    actionLabel: actionLabel,
+    onAction: onAction,
+    duration: switch (duration) {
+      null => null,
+      final d when actionLabel != null && d < _toastWithAction =>
+        _toastWithAction,
+      final d when d < _toastLeast => _toastLeast,
+      final d => d,
+    },
+    data: tone,
+  ),
+);
+
+// The least a toast stays: one to read, one with an action to reach.
+const Duration _toastLeast = Duration(seconds: 4);
+const Duration _toastWithAction = Duration(seconds: 10);
 
 /// One toast's face, as [TermToaster] paints it from [details].
 class TermToast extends StatelessWidget {

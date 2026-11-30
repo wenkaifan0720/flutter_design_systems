@@ -1,6 +1,6 @@
 // The family's round-3 items, as Terminal answers them: the faces the parts
 // draw with (Terminal's glyphs are its face's own) load before the first
-// frame, the README's one list of delegates is the example's and works, and
+// frame, the example is a TermApp whose languages work as the README says, and
 // at a desk a page's keys stand in its column, under its answers.
 // ignore_for_file: avoid_relative_lib_imports
 import 'dart:async';
@@ -9,7 +9,6 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import '../example/lib/main.dart';
@@ -41,6 +40,7 @@ void main() {
       });
       // Every family a theme's words name (a glyph, a box line and a mark are
       // characters of the face) is one the loader loads.
+      const face = TermFace.jetBrainsMono;
       for (final theme in [TermThemeData.dark(), TermThemeData.light()]) {
         for (final style in [
           theme.textStyle,
@@ -50,9 +50,9 @@ void main() {
           final families = [style.fontFamily, ...?style.fontFamilyFallback];
           for (final family in families.nonNulls) {
             expect(
-              [termFontFamily, termFallbackFontFamily]
-                  .map(termRegisteredFamily)
-                  .followedBy([termFontFamily, termFallbackFontFamily]),
+              [face.family, ...face.fallback]
+                  .map((f) => 'packages/${face.package}/$f')
+                  .followedBy([face.family, ...face.fallback]),
               contains(family),
             );
           }
@@ -62,18 +62,19 @@ void main() {
   );
 
   test(
-    "the README's delegates are the example's, with no flutter_localizations",
+    "the README's languages are TermApp's, with no flutter_localizations",
     () {
       // The README names them in its prose, whitespace aside.
       final readme = File('README.md')
           .readAsStringSync()
           .replaceAll(RegExp(r'\s+'), ' ');
-      for (final line in [
-        '...GlobalMaterialLocalizations.delegates,',
-        'RawWidgetsLocalizations.delegate,',
-        'TermLocalizations.delegate,',
+      for (final words in [
+        '`TermApp` brings',
+        'RawWidgetsLocalizations',
+        'TermLocalizations',
+        'supportedLocales: TermLocalizations.supportedLocales',
       ]) {
-        expect(readme, contains(line.substring(0, line.length - 1)));
+        expect(readme, contains(words));
       }
       expect(readme, contains('no `flutter_localizations`'));
       expect(readme, isNot(contains('Nothing needs setting')));
@@ -81,7 +82,8 @@ void main() {
   );
 
   testWidgets(
-    'the example lists the README\'s delegates, and they speak Arabic',
+    'the example is a TermApp with no delegates of its own, and it speaks '
+    'Arabic',
     (tester) async {
       tester.platformDispatcher.localesTestValue = const [Locale('ar')];
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
@@ -89,12 +91,9 @@ void main() {
       addTearDown(shelf.dispose);
       await tester.pumpWidget(ShelfApp(shelf: shelf));
       await tester.pumpAndSettle();
-      final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
-      expect(app.localizationsDelegates, [
-        ...GlobalMaterialLocalizations.delegates,
-        RawWidgetsLocalizations.delegate,
-        TermLocalizations.delegate,
-      ]);
+      final app = tester.widget<TermApp>(find.byType(TermApp));
+      expect(app.localizationsDelegates, isNull);
+      expect(app.supportedLocales, TermLocalizations.supportedLocales);
       final context = tester.element(find.byType(ShelfShell));
       expect(Localizations.localeOf(context).languageCode, 'ar');
       expect(
@@ -161,7 +160,7 @@ void main() {
       );
       unawaited(
         Navigator.of(tester.element(find.byType(BooksScreen))).push(
-          MaterialPageRoute<void>(
+          TermPageRoute<void>(
             builder: (context) => BookScreen(id: middlemarch.id),
           ),
         ),

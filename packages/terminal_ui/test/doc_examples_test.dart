@@ -13,6 +13,8 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminal_ui/terminal_parts.dart'
+    show termInventory, termKeyLabel, termMatchRanges;
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'doc_examples.dart';
@@ -115,6 +117,7 @@ class FilterForm extends Home {
 Brightness? appearance;
 var place = 0;
 var paletteId = 'standard';
+final palette = TermThemeData.defaultPalette;
 final title = TextEditingController();
 final titleFocus = FocusNode();
 String? titleError;
@@ -344,7 +347,7 @@ final Map<String, DocExample> _examples = {
     return TermButton(
       label: 'open',
       onPressed: () {
-        TermToaster.show(
+        showTermToast(
           context,
           message: 'deployed atlas-api to staging',
           tone: TermTone.success,
@@ -352,11 +355,18 @@ final Map<String, DocExample> _examples = {
       },
     );
   },
-  "host.dart:26": (context) => MaterialApp(
+  "feedback.dart:395": (context) => TermButton(
+    label: 'save',
+    onPressed: () =>
+        showTermToast(context, message: 'saved', tone: TermTone.success),
+  ),
+  "host.dart:55": (context) => MaterialApp(
     builder: (context, child) =>
         TermHost(brightness: appearance, child: child!),
     home: const HomePage(),
   ),
+  "host.dart:172": (context) =>
+      TermApp(title: 'slipway', home: const HomePage()),
   "inputs.dart:41": (context) {
     final token = _own(TextEditingController());
     return TermPasswordField(labelText: 'token', controller: token);
@@ -623,6 +633,13 @@ final Map<String, DocExample> _examples = {
       ),
     ),
   ),
+  "selection.dart:784": (context) => TermRadio<String>(
+    value: palette.id,
+    groupValue: paletteId,
+    label: palette.label,
+    trailing: TermPaletteSwatch(palette: palette),
+    onChanged: (id) => setState(() => paletteId = id!),
+  ),
   "selection.dart:540": (context) => TermSwitch(
     value: notify,
     label: 'notify on failure',
@@ -727,12 +744,6 @@ final Map<String, DocExample> _examples = {
     final theme = TermThemeData.dark(face: plex);
     return theme;
   },
-  "fonts.dart:103": (context) async {
-    final loader = FontLoader(termRegisteredFamily(termFontFamily))
-      ..addFont(bytes);
-    await loader.load();
-    return loader;
-  },
   "fonts.dart:124": (context) async {
     Future<void> main() async {
       WidgetsFlutterBinding.ensureInitialized();
@@ -790,17 +801,16 @@ final Map<String, DocExample> _examples = {
         );
     return theme;
   },
-  "theme.dart:350": (context) => TermHost(
-    palette: TermThemeData.palettes.firstWhere((p) => p.id == paletteId),
-    child: app,
-  ),
-  "theme.dart:417": (context) => TermTheme(
-    data: TermThemeData.preset(
-      'amber',
-      MediaQuery.platformBrightnessOf(context),
-    ),
-    child: child,
-  ),
+  "theme.dart:358": (context) {
+    const forest = RawNamedPalette(
+      id: 'forest',
+      label: 'forest',
+      swatches: [Color(0xFF1F6B3A), Color(0xFFF6F3EB)],
+      darkSwatches: [Color(0xFF8BD6A4), Color(0xFF0E1013)],
+    );
+    final theme = TermThemeData.fromPalette(forest, Brightness.dark);
+    return theme;
+  },
   "theme.dart:1758": (context) => MaterialApp(
     builder: (context, child) =>
         TermTheme(data: TermThemeData.dark(), child: child!),
@@ -810,10 +820,6 @@ final Map<String, DocExample> _examples = {
     data: dark ? TermThemeData.dark() : TermThemeData.light(),
     child: child,
   ),
-  "theme.dart:1988": (context) {
-    const TermCells(cols: 20, lines: 1, child: Text('ready'));
-    return null;
-  },
 };
 
 void main() {

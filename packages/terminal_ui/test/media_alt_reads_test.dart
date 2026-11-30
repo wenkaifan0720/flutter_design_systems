@@ -7,16 +7,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'palettes.dart';
 
 void main() {
   setUpAll(loadFaces);
 
-  for (final id in TermThemeData.palettes.map((p) => p.id)) {
+  for (final id in termPalettes.map((p) => p.id)) {
     for (final b in Brightness.values) {
       testWidgets('$id, ${b.name}: the alt words read on the shade', (
         tester,
       ) async {
-        final theme = TermThemeData.preset(id, b);
+        final theme = termPreset(id, b);
         await tester.pumpWidget(
           MaterialApp(
             home: TermTheme(

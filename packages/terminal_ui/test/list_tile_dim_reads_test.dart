@@ -4,16 +4,18 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminal_ui/terminal_parts.dart' show termRowShade;
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';
+import 'palettes.dart';
 
 void main() {
   setUpAll(loadFaces);
 
   const meta = 'Open studio · Nov 20';
 
-  for (final id in TermThemeData.palettes.map((p) => p.id)) {
+  for (final id in termPalettes.map((p) => p.id)) {
     for (final b in Brightness.values) {
       for (final withAction in [false, true]) {
         final where = '${withAction ? 'with' : 'without'} an action';
@@ -23,7 +25,7 @@ void main() {
           tester.view.devicePixelRatio = 1;
           tester.view.physicalSize = const Size(900, 200);
           addTearDown(tester.view.reset);
-          final theme = TermThemeData.preset(id, b);
+          final theme = termPreset(id, b);
           await tester.pumpWidget(
             MaterialApp(
               home: TermTheme(

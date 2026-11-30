@@ -8,7 +8,7 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import '../primitives/menu.dart';
+import 'menu.dart';
 
 /// Walks the rows under [child] that take the focus (a menu's, a select's)
 /// by typed letters: a letter takes the focus to the next row whose words

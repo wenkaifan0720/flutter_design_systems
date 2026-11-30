@@ -3,7 +3,7 @@
 Terminal is a design system for Flutter drawn the way a well-made terminal program draws itself, on a character grid:
 box-drawn panes with their titles cut into the top line, bracketed buttons, the chosen row in inverse video, the
 cursor as the keyboard's focus and the key beside every action, across navigation, forms, lists, overlays and charts,
-in six palettes by day and by night.
+by day and by night.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/desktop_light.webp" width="72.7%" alt="Terminal on a 1024 × 768 desktop by day: numbered places down the left, the book list in a box-drawn pane beside the open book's form, bracketed buttons.">
@@ -21,19 +21,17 @@ reference](https://pub.dev/documentation/terminal_ui/latest/)
 ## Install
 
 ```sh
-flutter pub add terminal_ui material_ui
+flutter pub add terminal_ui
 ```
 
 ## A first app
 
 ```dart
-import 'package:material_ui/material_ui.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 void main() => runApp(
-  MaterialApp(
-    builder: (context, child) => TermHost(child: child!),
-    home: const TermScreen(
+  const TermApp(
+    home: TermScreen(
       title: 'books',
       body: TermListTile(title: Text('stoner')),
     ),
@@ -41,9 +39,13 @@ void main() => runApp(
 );
 ```
 
+`TermApp` is the whole app: Terminal's theme by day and by night, its screen change, its words and each language's
+reading direction, with no other import. On Flutter 3.50 or later a new project's `lib/main.dart` imports material_ui
+and builds a `MaterialApp`; replace it with this.
+
 `example/lib/main.dart` grows this into Shelf, the app in the pictures: three destinations, a book list that opens
 each book beside it on a wide window and on its own screen on a phone, a form that checks its answers and takes a
-date, a y/N question answered, and settings with the six palettes. `example/lib/gallery.dart` (`flutter run -t
+date, a y/N question answered, and settings with Terminal's palette and Shelf's own. `example/lib/gallery.dart` (`flutter run -t
 lib/gallery.dart`) opens slipway, a made-up deploy console built only from these widgets, and every part on a page of
 its own.
 
@@ -51,33 +53,42 @@ its own.
 
 | Group | Parts |
 |---|---|
-| Shell and navigation | `TermHost`, `TermScaffold` (`.branches`), `TermScreen`, `TermTopBar`, `TermStatusLine`, `TermNavigationBar`, `TermNavigationRail`, `TermSideBar`, `TermTabBar`, `TermMenuBar`, `TermPageRoute`, `TermCommandPalette`, `TermBreadcrumb`, `TermPagination`, `TermPageDots`, `TermSteps` |
+| Shell and navigation | `TermApp` (`.router`), `TermHost`, `TermScaffold` (`.branches`), `TermScreen`, `TermTopBar`, `TermStatusLine`, `TermNavigationBar`, `TermNavigationRail`, `TermSideBar`, `TermTabBar`, `TermMenuBar`, `TermPageRoute`, `TermBreadcrumb`, `TermPagination`, `TermPageDots`, `TermSteps` |
 | Forms | `TermButton` (`.filled`), `TermIconButton`, `TermButtonGroup`, `TermSplitButton`, `TermLink`, `TermKey`, `TermTextField` (`lines:` for a text area), `TermPasswordField`, `TermOtpField`, `TermNumberField`, `TermSelect`, `TermCombobox`, `TermTagInput`, `TermFileField`, `TermColorPicker`, `TermCheckbox`, `TermRadio`, `TermSwitch`, `TermToggleGroup`, `TermChip`, `TermSlider`, `TermRangeSlider`, `TermRating`, `TermDatePicker`, `TermDateRangePicker`, `TermCalendar`, `TermTimeField` |
-| Lists and data | `TermPane` (`.list`), `TermListTile`, `TermSectionHeader`, `TermDescriptionList`, `TermDisclosure`, `TermTree`, `TermReorderableList`, `TermPullToRefresh`, `TermDivider`, `TermSplitView`, `TermScrollArea`, `TermTable`, `TermDataTable`, `TermTimeline`, `TermAvatar`, `TermAvatarGroup`, `TermMedia`, `TermCells`, `TermGrid` |
-| Overlays | `TermDialog`, `showTermConfirmDialog`, `showTermSheet`, `showTermSideSheet`, `showTermActionSheet`, `TermPopover`, `TermHoverCard`, `TermMenu`, `TermContextMenu`, `TermTooltip` |
-| Feedback | `TermToaster`, `TermBanner`, `TermEmptyState`, `TermStatusView`, `TermTag`, `TermBadge`, `TermSpinner`, `TermSkeleton`, `TermCaret`, `TermMeter`, `TermProgressBar` |
+| Lists and data | `TermPane` (`.list`), `TermListTile`, `TermSectionHeader`, `TermDescriptionList`, `TermDisclosure`, `TermTree`, `TermReorderableList`, `TermPullToRefresh`, `TermDivider`, `TermSplitView`, `TermPaneScope`, `TermWholeLines`, `TermScrollArea`, `TermTable`, `TermDataTable`, `TermTimeline`, `TermAvatar`, `TermAvatarGroup`, `TermMedia`, `TermGrid` |
+| Overlays | `TermDialog` (`showTermDialog`), `TermConfirmDialog` (`showTermConfirmDialog`), `TermSheet` (`showTermSheet`), `TermSideSheet` (`showTermSideSheet`), `TermActionSheet` (`showTermActionSheet`), `TermCommandPalette` (`showTermCommandPalette`), `TermPopover`, `TermHoverCard`, `TermMenu`, `TermContextMenu`, `TermTooltip` |
+| Feedback | `TermToaster`, `TermToast` (`showTermToast`), `TermBanner`, `TermEmptyState`, `TermStatusView`, `TermTag`, `TermBadge`, `TermSpinner`, `TermSkeleton`, `TermCaret`, `TermMeter`, `TermProgressBar` |
 | Charts | `TermLineChart`, `TermAreaChart`, `TermBarChart`, `TermSparkline` |
 
-## Palettes
+The painters, faces and springs the parts are drawn with (box frames, brackets, the block cursor) are in
+`package:terminal_ui/terminal_parts.dart`, for a part of your own or one copied out and changed.
 
-`TermThemeData.palettes` holds six palettes, each by day and by night, shown in a picker by their lower-case names:
+## Colour
 
-- **standard** (`standard`, the default): Terminal's own night and paper, a cyan accent.
-- **harbor** (`harbor`): a navy screen, a blue accent.
-- **dusk** (`dusk`): a plum screen, a magenta accent.
-- **mono** (`mono`): one ink, as a monochrome terminal draws.
-- **phosphor** (`phosphor`): one green ink.
-- **amber** (`amber`): one amber ink.
+Terminal ships one palette, its own: `TermThemeData.dark()`, the night screen with a cyan accent, and
+`TermThemeData.light()`, paper. They are what `TermApp` and `TermHost` show by night and by day, and
+`TermThemeData.defaultPalette` names them for a picker as a `RawNamedPalette` (an `id` to store, a `label` to show
+and `swatchesFor(brightness)`, its accent and its screen).
 
-Each is a `RawNamedPalette`: an `id` to store, a `label` to show and `swatchesFor(brightness)`, its accent and its
-screen as they show now (the example's settings draw the ink as `██` a cell after each name, a `TermRadio`'s
-`trailing`). Hand the chosen one to `TermHost(palette:)`; `TermThemeData.preset(id, brightness)` gives one's theme for
-a part of the tree, and `TermThemeData.fromPalette` takes an app's own `RawNamedPalette` too, its first swatch the
-accent. `TermThemeData.monochrome()` is a theme in one ink.
+- **Your own palette.** Give `TermApp(palette:)` a `RawNamedPalette` of your own, such as `const RawNamedPalette(id:
+  'forest', label: 'forest', swatches: [Color(0xFF1F6B3A), Color(0xFFF6F3EB)], darkSwatches: [Color(0xFF8BD6A4),
+  Color(0xFF0E1013)])`, and its first swatch is the accent on Terminal's screens by day and by night
+  (`TermThemeData.fromPalette`), stepped until it reads at 4.5:1. For a screen of your own, `TermThemeData.from` takes
+  a `TermPalette` (the sixteen colours, which `TermAnsi` names) and an accent, and `TermApp(theme:, darkTheme:)` takes
+  the two themes.
+- **A picker.** `TermPaletteSwatch(palette: palette)` draws a palette as a settings choice shows it: a three-cell
+  screen in the palette's ground, its accent as the cursor's block, edged in the row's ink so it stands apart by day
+  and by night. The example's settings offer Terminal's palette and Shelf's own, the swatch after each name as a
+  `TermRadio`'s `trailing`.
+- **Checking it.** ui_core_test checks a palette as the package's tests check the default: `DesignContrastCheck` reads
+  a screen's drawn words against their ground (4.5:1 for words, 3:1 for icons and edges), and `DesignToneCheck` holds
+  the status tones apart by day and by night.
+- **Ready-made palettes.** The [docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/)
+  show more palettes (a navy harbor, a plum dusk, one-ink mono, phosphor and amber) as code to copy.
 
 ## Make it yours
 
-- **Light and dark.** `TermHost(brightness:)` left null follows the device; `Brightness.light` (paper) or
+- **Light and dark.** `TermApp(brightness:)` (or `TermHost`'s) left null follows the device; `Brightness.light` (paper) or
   `Brightness.dark` (night) pins it. A change of brightness or palette blends across in 200 ms, a cut under Reduce
   Motion.
 - **Your own colours.** `TermThemeData.dark(accent:)` or `.light(accent:)` takes your brand's colour; one that reads
@@ -86,12 +97,16 @@ accent. `TermThemeData.monochrome()` is a theme in one ink.
 - **The grid.** Every width is whole cells and every height whole lines: a 15 px face on a 9 by 24 cell. The text
   scale grows the grid, so at 200% a cell is twice the size and the lattice still holds. `TermThemeData` takes a
   `face` (a `TermFace`: a monospace face and its advance together) and a `stroke` (box drawing's light or heavy line).
-- **Corners.** A part's corners are fixed (ui_core's `cornerFreedom: fixed`): a frame's corners are box-drawing cells,
-  so there is no radius to set.
+- **Corners.** A frame's corners are box-drawing cells, so there is no radius to set (ui_core's `cornerFreedom:
+  fixed`). `TermThemeData(corners:)` picks which cells: `TermCorners.square` (`┌ ┐ └ ┘`, Terminal's own) or
+  `TermCorners.rounded` (`╭ ╮ ╰ ╯`, arcs half a cell across); either turns on a cell's middle, so every frame keeps
+  its cells.
 - **One part, or one subtree.** Every part takes a `style:` (a `TermStyle`) over its slot in `TermThemeData`, one slot
   a part and one a kind of button (`filledButtonStyle`). A style sets colours, and a weight on parts with words of
   their own; sizes stay whole cells and lines, so a style can't take the look off its grid. `TermTheme` gives a
-  subtree the theme alone (no toasts, no screen, no blend), and `AnimatedTermTheme` animates a change.
+  subtree the theme alone (no toasts, no screen, no blend), and `AnimatedTermTheme` animates a change. A `TermTheme`
+  of the other brightness from the one around it (a night pane on a paper page) paints its own background under its
+  subtree, so its words read; that ground is a box, so put such a `TermTheme` inside an `Expanded`, not around one.
 - **Hover.** The pointer over a part changes nothing by default: a terminal has no hover, and the cursor already says
   what presses; only the lit row of an open menu or select follows it. Every style still sees `WidgetState.hovered`,
   so a style's `fill` gives a hover where an app wants one.
@@ -101,17 +116,28 @@ accent. `TermThemeData.monochrome()` is a theme in one ink.
 ## Good to know
 
 - **Imports.** `package:terminal_ui/terminal_ui.dart` holds every part and re-exports ui_core (`RawNamedPalette`,
-  `RawPalette`, `RawWidgetsLocalizations`, the `Raw*` parts) and Flutter's widgets (`package:flutter/widgets.dart`),
-  so a file of Terminal's parts needs no other import. `package:material_ui/material_ui.dart` brings `MaterialApp`;
-  import it where a file needs it, rather than `package:flutter/material.dart`. On Flutter 3.50 or later a new project
-  already has material_ui. Terminal draws its glyphs in its own face (`✓`, `›`, `←`), so no icon package is needed.
-- **The host.** `TermHost`, in the app's `builder` above the navigator, is the one mount: the theme for the brightness
-  in force, the screen behind the app, Terminal's page motion for every route a `MaterialApp` pushes (screens open
-  with a brief fade and pop with a cut; the iOS one keeps the swipe from the leading edge) and the toaster
-  `TermToaster.show` needs. A `CupertinoApp` takes it in the same place; a `WidgetsApp` also takes Terminal's route,
-  `pageRouteBuilder: <T>(settings, builder) => TermPageRoute<T>(settings: settings, builder: builder)`. Call `await
-  termLoadFonts()` after `WidgetsFlutterBinding.ensureInitialized()` and before `runApp`, so nothing is measured in a
-  fallback face.
+  `RawPalette`, `RawWidgetsLocalizations`, the `Raw*` parts), Flutter's widgets (`package:flutter/widgets.dart`) and
+  the text input types Material's text field carries (`TextInputType`, `TextInputAction`, `TextCapitalization`,
+  `SmartDashesType`, `SmartQuotesType`), so a file of Terminal's parts needs no other import. terminal_ui depends on material_ui and cupertino_ui for
+  its text field's copy and paste menu and re-exports neither, so an app on `TermApp` imports neither.
+- **Glyphs and words are characters.** Terminal draws its glyphs in its own face (`✓`, `›`, `←`), so no icon
+  package is needed, and a part's glyph (`TermIconButton.glyph`, `TermNavigationDestination.glyph`,
+  `TermEmptyState.glyph`) is a `String`: any character of the face, or one an app adds with its own face (a
+  `TermFace` with a `fallback`), set on whole cells. A frame's title, a button's label and a heading are `String`s
+  too, since they are cells cut into a frame's line or set in brackets; where a part holds content rather than
+  lettering (a list tile's title and subtitle, a dialog's content, a table's cells, a banner's action) it takes a
+  `Widget`, as Material's parts do.
+- **The app.** `TermApp` mounts Terminal over the app, as `CupertinoApp` mounts Cupertino: `theme` and `darkTheme`
+  (or a `palette`'s by day and by night) in the `brightness` asked for (null follows the device), Terminal's page
+  motion for `home`, `routes` and every page pushed by name (screens open with a brief fade and pop with a cut; the
+  iOS one keeps the swipe from the leading edge), the toaster `showTermToast` needs, the grid's words as the
+  default text style and a scroll that stretches at its end on Android. `TermApp.router` takes a `routerConfig`
+  instead. Call `await termLoadFonts()` after `WidgetsFlutterBinding.ensureInitialized()` and before `runApp`, so
+  nothing is measured in a fallback face.
+- **Under another app.** An app that keeps its `MaterialApp`, `CupertinoApp` or `WidgetsApp` mounts `TermHost` in its
+  `builder`, above the navigator: the theme for the brightness in force, the screen behind the app, the toaster, and
+  Terminal's page motion for every route a `MaterialApp` pushes. A `WidgetsApp` also takes Terminal's route,
+  `pageRouteBuilder: <T>(settings, builder) => TermPageRoute<T>(settings: settings, builder: builder)`.
 - **The shell.** `TermScaffold` puts its destinations (`TermNavigationDestination`s, a label and a glyph) in a window
   list along a phone's foot, a rail from 600 wide and the side pane from 1100, with an optional `TermStatusLine` along
   the foot; pass the current one in `selectedIndex` and change it in `onDestinationSelected`. `TermScaffold.branches`
@@ -142,8 +168,8 @@ accent. `TermThemeData.monochrome()` is a theme in one ink.
   below.
 - **Questions and toasts.** `showTermConfirmDialog` asks a y/N question and completes with true for yes, false for no,
   null when dismissed (Escape, the scrim, system back); under 600 wide it stands as a sheet at the foot, where a thumb
-  reaches. `TermToaster.show` says what happened.
-- **Never by colour alone.** Every tone has a glyph (`✓ ✗ ! i`); the monochrome palettes prove it. A destructive
+  reaches. `showTermToast` says what happened.
+- **Never by colour alone.** Every tone has a glyph (`✓ ✗ ! i`), so a palette of one ink still reads. A destructive
   action (a button, a menu's or a sheet's entry, a confirm's yes, `isDestructiveAction`) carries the danger's `✗`
   before its words, since in a palette of one ink the danger's ink is the words'; a screen reader hears the words
   alone.
@@ -160,12 +186,15 @@ accent. `TermThemeData.monochrome()` is a theme in one ink.
 - **Touch and text size.** A control's target is one line under a pointer and two under a finger. The navigation bar
   wraps its labelled destinations where space is tight, and a chosen date range takes extra lines at large text so
   both dates stay visible.
-- **Languages and right to left.** Give the app `localizationsDelegates: [...GlobalMaterialLocalizations.delegates,
-  RawWidgetsLocalizations.delegate, TermLocalizations.delegate]` and the locales it speaks: Material's words from
-  material_ui (so no `flutter_localizations`), ui_core's words, dates and digits in 30 languages (English without
-  them), and Terminal's own in English, Arabic and German. Terminal's own words (a pager's "next page", a
-  confirmation's `proceed? [y/N]`, a file field's `browse`, the palette names) follow the locale even without its
-  delegate; for another language, extend `DefaultTermLocalizations` and list a delegate for it instead. Words an app
+- **Languages and right to left.** `TermApp` brings ui_core's words, dates and digits in 30 languages
+  (`RawWidgetsLocalizations`), Terminal's own in English, Arabic and German (`TermLocalizations`) and each language's
+  reading direction, with no `flutter_localizations`; give it the languages the app speaks, `supportedLocales:
+  TermLocalizations.supportedLocales` for Terminal's three. A text field's copy and paste menu says its words in
+  English; for the app's language, add material_ui's `GlobalMaterialLocalizations.delegates` to its
+  `localizationsDelegates`. Under a `MaterialApp`, give it
+  `localizationsDelegates: [...GlobalMaterialLocalizations.delegates, RawWidgetsLocalizations.delegate,
+  TermLocalizations.delegate]`. Terminal's own words (a pager's "next page", a confirmation's `proceed? [y/N]`, a file
+  field's `browse`, the palette names) follow the locale even without its delegate; for another language, extend `DefaultTermLocalizations` and list a delegate for it instead. Words an app
   passes are its own. In a right-to-left locale panes, keys, menus and charts read from the right, and Hebrew draws in
   Liberation Mono on the same grid. Figures write the reader's digits and separators: Arabic-Indic in Arabic, `2,5` in
   German.
@@ -173,8 +202,9 @@ accent. `TermThemeData.monochrome()` is a theme in one ink.
 ## Platforms and requirements
 
 Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. terminal_ui depends on ui_core
-^0.9.0 and re-exports it with Flutter's widgets, so `RawWidgetsLocalizations`, `RawNamedPalette` and the `Raw*` parts
-come with the one import; it builds on material_ui.
+^1.0.0 and re-exports it with Flutter's widgets, so `RawWidgetsLocalizations`, `RawNamedPalette` and the `Raw*` parts
+come with the one import. It depends on material_ui and cupertino_ui for its text field's menu and re-exports
+neither.
 
 ## Licence and notices
 

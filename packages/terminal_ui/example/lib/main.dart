@@ -1,12 +1,11 @@
-// Shelf, a reading list built on Terminal: one app you can copy. TermHost
-// over MaterialApp (by day, by night or as the device is, in any of
-// Terminal's six palettes), TermScaffold.branches with three places (a
+// Shelf, a reading list built on Terminal: one app you can copy. TermApp
+// (by day, by night or as the device is, in Terminal's palette or Shelf's
+// own), TermScaffold.branches with three places (a
 // window list along a phone's foot, a rail from 600 wide, the side pane from
 // 1100), each keeping its own screens; the list of books with a pushed
 // screen for each, a form that checks its answers, a question popped with
 // its answer, and the settings. Terminal's gallery, every part on a page of
 // its own, is lib/gallery.dart: `flutter run -t lib/gallery.dart`.
-import 'package:material_ui/material_ui.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 Future<void> main() async {
@@ -15,6 +14,21 @@ Future<void> main() async {
   await termLoadFonts();
   runApp(ShelfApp(shelf: Shelf.sample()));
 }
+
+/// Shelf's own palette: a forest green accent on Terminal's screens, by day
+/// and by night ([TermThemeData.fromPalette] steps it until it reads).
+const RawNamedPalette forest = RawNamedPalette(
+  id: 'forest',
+  label: 'forest',
+  swatches: [Color(0xFF1F6B3A), Color(0xFFF6F3EB)],
+  darkSwatches: [Color(0xFF8BD6A4), Color(0xFF0E1013)],
+);
+
+/// The palettes the settings offer: Terminal's and Shelf's own.
+const List<RawNamedPalette> shelfPalettes = [
+  TermThemeData.defaultPalette,
+  forest,
+];
 
 /// The app: Terminal over the whole of it, in the reader's appearance and
 /// palette.
@@ -28,22 +42,14 @@ class ShelfApp extends StatelessWidget {
     shelf: shelf,
     child: ListenableBuilder(
       listenable: shelf,
-      builder: (context, _) => MaterialApp(
+      builder: (context, _) => TermApp(
         title: 'Shelf',
         debugShowCheckedModeBanner: false,
-        // The README's delegates: Flutter's from material_ui, ui_core's and
-        // Terminal's own.
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-          RawWidgetsLocalizations.delegate,
-          TermLocalizations.delegate,
-        ],
-        supportedLocales: const [Locale('en'), Locale('ar'), Locale('de')],
-        builder: (context, child) => TermHost(
-          brightness: shelf.appearance.brightness,
-          palette: shelf.palette,
-          child: child!,
-        ),
+        brightness: shelf.appearance.brightness,
+        palette: shelf.palette,
+        // TermApp brings ui_core's words and Terminal's; Terminal speaks
+        // these three.
+        supportedLocales: TermLocalizations.supportedLocales,
         home: const ShelfShell(),
       ),
     ),
@@ -126,7 +132,7 @@ class BooksScreen extends StatelessWidget {
                   cancellable: true,
                   onSaved: (changed) {
                     shelf.put(changed);
-                    TermToaster.show(
+                    showTermToast(
                       context,
                       message: 'saved “${changed.title}”',
                       tone: TermTone.success,
@@ -194,7 +200,7 @@ class BooksScreen extends StatelessWidget {
                     onTap: open != null
                         ? () => shelf.select(book.id)
                         : () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
+                            TermPageRoute<void>(
                               builder: (context) => BookScreen(id: book.id),
                             ),
                           ),
@@ -225,7 +231,7 @@ class BookScreen extends StatelessWidget {
     if (book == null) return const SizedBox.shrink();
     final grid = context.termGrid;
     void edit() => Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      TermPageRoute<void>(
         builder: (context) => TermScreen(
           maxCols: TermScreen.formCols,
           title: 'edit book',
@@ -299,7 +305,7 @@ Future<bool> deleteBook(BuildContext context, Book book) async {
   if (delete != true) return false;
   shelf.remove(book.id);
   if (context.mounted) {
-    TermToaster.show(context, message: 'deleted “${book.title}”');
+    showTermToast(context, message: 'deleted “${book.title}”');
   }
   return true;
 }
@@ -319,7 +325,7 @@ class AddBookScreen extends StatelessWidget {
       saveLabel: 'save book',
       onSaved: (book) {
         ShelfScope.read(context).put(book);
-        TermToaster.show(
+        showTermToast(
           context,
           message: 'added “${book.title}”',
           tone: TermTone.success,
@@ -516,21 +522,22 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
           ),
-          // Terminal's six palettes, each by its name and its ink as it
-          // shows now; an app stores the id.
+          // Terminal's palette and Shelf's own, each by its name and its
+          // ink as it shows now; an app stores the id.
           TermPane(
             title: 'palette',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final palette in TermThemeData.palettes)
+                for (final palette in shelfPalettes)
                   TermRadio<String>(
                     value: palette.id,
                     groupValue: shelf.palette.id,
                     label: palette.label,
-                    trailing: PaletteSwatch(palette: palette),
-                    onChanged: (id) => shelf.palette = TermThemeData.palettes
-                        .firstWhere((palette) => palette.id == id),
+                    trailing: TermPaletteSwatch(palette: palette),
+                    onChanged: (id) => shelf.palette = shelfPalettes.firstWhere(
+                      (palette) => palette.id == id,
+                    ),
                   ),
               ],
             ),
@@ -549,25 +556,6 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// A palette's ink as it shows now (by day or by night), two cells after
-/// its name: what the name stands for, seen.
-class PaletteSwatch extends StatelessWidget {
-  const PaletteSwatch({super.key, required this.palette});
-
-  final RawNamedPalette palette;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = TermTheme.of(context);
-    return Text(
-      '██',
-      style: theme.textStyle.copyWith(
-        color: palette.swatchesFor(theme.brightness).first,
       ),
     );
   }
@@ -781,7 +769,7 @@ class Shelf extends ChangeNotifier {
   }
 
   RawNamedPalette get palette => _palette;
-  RawNamedPalette _palette = TermThemeData.palettes.first;
+  RawNamedPalette _palette = TermThemeData.defaultPalette;
   set palette(RawNamedPalette value) {
     _palette = value;
     notifyListeners();

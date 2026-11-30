@@ -2,6 +2,8 @@
 /// Terminal's part for it, live, or why the look leaves it out.
 library;
 
+import 'package:terminal_ui/terminal_parts.dart'
+    show termInventory, TermInventoryGallery;
 import 'package:terminal_ui/terminal_ui.dart';
 
 import '../kit.dart';

@@ -5,6 +5,7 @@
 // cell the fill leaves, inside the bar.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:terminal_ui/terminal_parts.dart' show TermBlocksPainter;
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'faces.dart';

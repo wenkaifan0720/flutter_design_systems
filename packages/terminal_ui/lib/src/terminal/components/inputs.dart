@@ -10,10 +10,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../internal/words.dart';
 import '../grid.dart';
-import '../internal/frame_edge.dart';
-import '../internal/list_open.dart';
+import '../primitives/frame_edge.dart';
+import '../primitives/list_open.dart';
 import '../primitives/box.dart';
 import '../primitives/control.dart';
 import '../primitives/menu.dart';
@@ -127,7 +126,8 @@ class TermPasswordField extends StatelessWidget {
 
 /// A one-time code: [length] cells, each in its own brackets, `[4][8][ ]`,
 /// the next one's caret a block in the accent; a dim `-` halves an even
-/// code. Paste fills it; a phone offers the code from its messages.
+/// code. Paste fills it; a phone offers the code from its messages. A code
+/// that is wrong says so on the line under it, after a `✗`, as a field does.
 ///
 /// ```dart
 /// TermOtpField(onCompleted: (code) => verify(code))
@@ -143,9 +143,9 @@ class TermOtpField extends StatelessWidget {
     this.onCompleted,
     this.autofocus = false,
     this.enabled = true,
-    this.isError = false,
+    this.errorText,
     this.obscureText = false,
-    this.semanticLabel = 'one-time code',
+    this.semanticLabel,
     this.style,
   });
 
@@ -174,17 +174,19 @@ class TermOtpField extends StatelessWidget {
   /// Whether it takes input.
   final bool enabled;
 
-  /// Whether the code is wrong: every bracket in the danger ink.
-  final bool isError;
+  /// What is wrong with the code, said on the line under it after a `✗`
+  /// in the danger ink, every bracket in that ink while it is given; null:
+  /// nothing is.
+  final String? errorText;
 
   /// Whether each character is written `*`.
   final bool obscureText;
 
   /// What a screen reader calls it.
   ///
-  /// Left as `'one-time code'`, it is the reader's words for it
-  /// (`TermLocalizations.oneTimeCodeLabel`): Arabic or German in an app in either.
-  final String semanticLabel;
+  /// Null: the reader's words for it ([TermLocalizations.oneTimeCodeLabel]),
+  /// Arabic or German in an app in either; a string is shown as given.
+  final String? semanticLabel;
 
   // The code grows with the reader's text to twice its size, and never
   // past the width it is given: past that a six-character code runs off a
@@ -195,9 +197,24 @@ class TermOtpField extends StatelessWidget {
       final cells = length * 3 + (length.isEven ? 3 : 0);
       final whole = TermTheme.of(context).grid.cols(cells);
       final fits = box.hasBoundedWidth ? box.maxWidth / whole : 2.0;
-      return MediaQuery.withClampedTextScaling(
+      final code = MediaQuery.withClampedTextScaling(
         maxScaleFactor: math.max(1, math.min(2, fits)),
         child: Builder(builder: _code),
+      );
+      if (errorText == null) return code;
+      // The note grows with the reader's text, as a field's does.
+      final theme = TermTheme.of(context);
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          code,
+          Text(
+            '✗ $errorText',
+            semanticsLabel: errorText,
+            style: theme.textStyle.copyWith(color: theme.danger),
+          ),
+        ],
       );
     },
   );
@@ -218,14 +235,10 @@ class TermOtpField extends StatelessWidget {
         onCompleted: onCompleted,
         autofocus: autofocus,
         enabled: enabled,
-        isError: isError,
+        isError: errorText != null,
         obscureText: obscureText,
-        semanticLabel: termWords(
-          context,
-          semanticLabel,
-          'one-time code',
-          (w) => w.oneTimeCodeLabel,
-        ),
+        semanticLabel:
+            semanticLabel ?? TermLocalizations.of(context).oneTimeCodeLabel,
         slotBuilder: (context, slot) {
           final focus = slot.active && slot.focused ? 1.0 : 0.0;
           final own = TermStyleOf(
@@ -306,7 +319,7 @@ class TermOtpField extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('length', length))
-      ..add(FlagProperty('isError', value: isError, ifTrue: 'error'));
+      ..add(StringProperty('errorText', errorText, defaultValue: null));
   }
 }
 
@@ -540,12 +553,12 @@ class TermCombobox<T extends Object> extends StatelessWidget {
     this.hintText,
     this.helperText,
     this.prompt,
-    this.emptyText = 'no match',
+    this.emptyText,
     this.search,
     this.debounceDuration,
-    this.loadingText = 'searching',
-    this.searchFailedText = 'search failed',
-    this.retryText = 'try again',
+    this.loadingText,
+    this.searchFailedText,
+    this.retryText,
     this.controller,
     this.focusNode,
     this.style,
@@ -568,21 +581,21 @@ class TermCombobox<T extends Object> extends StatelessWidget {
 
   /// What the list says while [search] runs.
   ///
-  /// Left as `'searching'`, it is the reader's words for it
-  /// (`TermLocalizations.searchingLabel`): Arabic or German in an app in either.
-  final String loadingText;
+  /// Null: the reader's words for it ([TermLocalizations.searchingLabel]),
+  /// Arabic or German in an app in either; a string is shown as given.
+  final String? loadingText;
 
   /// What the list says when [search] fails.
   ///
-  /// Left as `'search failed'`, it is the reader's words for it
-  /// (`TermLocalizations.searchFailedLabel`): Arabic or German in an app in either.
-  final String searchFailedText;
+  /// Null: the reader's words for it ([TermLocalizations.searchFailedLabel]),
+  /// Arabic or German in an app in either; a string is shown as given.
+  final String? searchFailedText;
 
   /// The row under [searchFailedText] that runs [search] again.
   ///
-  /// Left as `'try again'`, it is the reader's words for it
-  /// (`TermLocalizations.retryLabel`): Arabic or German in an app in either.
-  final String retryText;
+  /// Null: the reader's words for it ([TermLocalizations.retryLabel]),
+  /// Arabic or German in an app in either; a string is shown as given.
+  final String? retryText;
 
   /// The words for an option; null: its `toString`.
   final String Function(T option)? displayStringForOption;
@@ -612,9 +625,9 @@ class TermCombobox<T extends Object> extends StatelessWidget {
 
   /// What the list says when nothing matches.
   ///
-  /// Left as `'no match'`, it is the reader's words for it
-  /// (`TermLocalizations.noMatchLabel`): Arabic or German in an app in either.
-  final String emptyText;
+  /// Null: the reader's words for it ([TermLocalizations.noMatchLabel]),
+  /// Arabic or German in an app in either; a string is shown as given.
+  final String? emptyText;
 
   /// The words typed; one given is the caller's to dispose.
   final TextEditingController? controller;
@@ -651,27 +664,12 @@ class TermCombobox<T extends Object> extends StatelessWidget {
     search: search,
     debounceDuration: debounceDuration,
     loadingBuilder: (context) => _Searching(
-      text: termWords(
-        context,
-        loadingText,
-        'searching',
-        (w) => w.searchingLabel,
-      ),
+      text: loadingText ?? TermLocalizations.of(context).searchingLabel,
     ),
     errorBuilder: (context, error) => _SearchFailed(
       error: error,
-      text: termWords(
-        context,
-        searchFailedText,
-        'search failed',
-        (w) => w.searchFailedLabel,
-      ),
-      retryText: termWords(
-        context,
-        retryText,
-        'try again',
-        (w) => w.retryLabel,
-      ),
+      text: searchFailedText ?? TermLocalizations.of(context).searchFailedLabel,
+      retryText: retryText ?? TermLocalizations.of(context).retryLabel,
     ),
     displayStringForOption: show,
     onSelected: onSelected,
@@ -725,7 +723,7 @@ class TermCombobox<T extends Object> extends StatelessWidget {
     emptyBuilder: (context) => Padding(
       padding: EdgeInsetsDirectional.symmetric(horizontal: grid.cellWidth),
       child: Text(
-        termWords(context, emptyText, 'no match', (w) => w.noMatchLabel),
+        emptyText ?? TermLocalizations.of(context).noMatchLabel,
         style: theme.dimStyle,
       ),
     ),
@@ -860,9 +858,9 @@ class TermTagInput<T extends Object> extends StatelessWidget {
     this.maxTags,
     this.search,
     this.debounceDuration,
-    this.loadingText = 'searching',
-    this.searchFailedText = 'search failed',
-    this.retryText = 'try again',
+    this.loadingText,
+    this.searchFailedText,
+    this.retryText,
     this.style,
   });
 
@@ -875,21 +873,21 @@ class TermTagInput<T extends Object> extends StatelessWidget {
 
   /// What the list says while [search] runs.
   ///
-  /// Left as `'searching'`, it is the reader's words for it
-  /// (`TermLocalizations.searchingLabel`): Arabic or German in an app in either.
-  final String loadingText;
+  /// Null: the reader's words for it ([TermLocalizations.searchingLabel]),
+  /// Arabic or German in an app in either; a string is shown as given.
+  final String? loadingText;
 
   /// What the list says when [search] fails.
   ///
-  /// Left as `'search failed'`, it is the reader's words for it
-  /// (`TermLocalizations.searchFailedLabel`): Arabic or German in an app in either.
-  final String searchFailedText;
+  /// Null: the reader's words for it ([TermLocalizations.searchFailedLabel]),
+  /// Arabic or German in an app in either; a string is shown as given.
+  final String? searchFailedText;
 
   /// The row under [searchFailedText] that runs [search] again.
   ///
-  /// Left as `'try again'`, it is the reader's words for it
-  /// (`TermLocalizations.retryLabel`): Arabic or German in an app in either.
-  final String retryText;
+  /// Null: the reader's words for it ([TermLocalizations.retryLabel]),
+  /// Arabic or German in an app in either; a string is shown as given.
+  final String? retryText;
 
   /// Overrides for the field, over the theme's
   /// [TermThemeData.textFieldStyle]; the tags read
@@ -951,27 +949,12 @@ class TermTagInput<T extends Object> extends StatelessWidget {
     search: search,
     debounceDuration: debounceDuration,
     loadingBuilder: (context) => _Searching(
-      text: termWords(
-        context,
-        loadingText,
-        'searching',
-        (w) => w.searchingLabel,
-      ),
+      text: loadingText ?? TermLocalizations.of(context).searchingLabel,
     ),
     errorBuilder: (context, error) => _SearchFailed(
       error: error,
-      text: termWords(
-        context,
-        searchFailedText,
-        'search failed',
-        (w) => w.searchFailedLabel,
-      ),
-      retryText: termWords(
-        context,
-        retryText,
-        'try again',
-        (w) => w.retryLabel,
-      ),
+      text: searchFailedText ?? TermLocalizations.of(context).searchFailedLabel,
+      retryText: retryText ?? TermLocalizations.of(context).retryLabel,
     ),
     displayStringForOption: show,
     isOptionEnabled: isOptionEnabled,
@@ -1137,10 +1120,16 @@ class _TagFrameState extends State<_TagFrame> {
                     right: termRaisedEdge(grid, termStrokeWidth(theme, grid)),
                     top: lh / 2,
                     bottom: lh / 2,
-                    child: ColoredBox(color: theme.surface),
+                    child: termFrameGround(
+                      theme.surface,
+                      rounded: theme.corners == TermCorners.rounded,
+                      grid: grid,
+                      inset: termRaisedEdge(grid, termStrokeWidth(theme, grid)),
+                    ),
                   ),
                 CustomPaint(
                   painter: TermFramePainter(
+                    rounded: theme.corners == TermCorners.rounded,
                     grid: grid,
                     color:
                         widget.edge ??

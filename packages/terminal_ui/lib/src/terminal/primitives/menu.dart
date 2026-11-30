@@ -6,9 +6,9 @@ library;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../internal/danger_mark.dart';
-import '../internal/menu_marks.dart';
-import '../internal/reveal.dart';
+import 'danger_mark.dart';
+import 'menu_marks.dart';
+import 'reveal.dart';
 import '../style.dart';
 import '../theme.dart';
 import 'box.dart';

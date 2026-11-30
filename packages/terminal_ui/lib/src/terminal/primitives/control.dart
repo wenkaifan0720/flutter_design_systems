@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../grid.dart';
-import '../internal/face_align.dart';
+import 'face_align.dart';
 import '../theme.dart';
 import 'box.dart';
 import 'spring.dart';

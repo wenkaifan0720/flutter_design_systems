@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 
 import '../grid.dart';
 import '../primitives/box.dart';
-import '../internal/snap.dart';
+import '../primitives/snap.dart';
 import '../primitives/spring.dart';
 import '../style.dart';
 import '../theme.dart';
@@ -331,6 +331,7 @@ class _TermPaneState extends State<TermPane> {
             )!;
             final fill = own.fill ?? (widget.raised ? theme.surface : null);
             TermFramePainter frame({required bool moved}) => TermFramePainter(
+              rounded: theme.corners == TermCorners.rounded,
               grid: grid,
               color: color,
               stroke: stroke,

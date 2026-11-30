@@ -7,10 +7,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../internal/field_cursor.dart';
-import '../internal/list_open.dart';
-import '../internal/menu_marks.dart';
-import '../internal/type_ahead.dart';
+import '../primitives/field_cursor.dart';
+import '../primitives/list_open.dart';
+import '../primitives/menu_marks.dart';
+import '../primitives/type_ahead.dart';
 import '../primitives/field_frame.dart';
 import '../primitives/control.dart';
 import '../style.dart';
