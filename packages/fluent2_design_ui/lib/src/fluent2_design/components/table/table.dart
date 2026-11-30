@@ -4,9 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../icons.dart';
-import '../../internal/cap_label.dart';
-import '../../internal/well.dart';
 import '../../localizations.dart';
+import '../../parts/cap_label.dart';
+import '../../parts/well.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../list/check_indicator.dart';

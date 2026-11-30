@@ -4,9 +4,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../icons.dart';
-import '../../internal/key_focus.dart';
-import '../../internal/well.dart';
 import '../../localizations.dart';
+import '../../parts/key_focus.dart';
+import '../../parts/well.dart';
 import '../../theme.dart';
 
 /// The ink a rating's stars wear: Fluent's `neutral` (the first ink),

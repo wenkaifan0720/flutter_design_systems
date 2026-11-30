@@ -5,11 +5,11 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/well.dart';
 import '../../localizations.dart';
+import '../../parts/well.dart';
+import '../../parts/windows.dart';
 import '../../theme.dart';
 import '../charts/charts.dart';
-import '../../internal/windows.dart';
 
 /// A progress bar's thickness, Fluent's `thickness`: [medium] 2 (the
 /// default), [large] 4.

@@ -223,7 +223,7 @@ final behaviourParts = <String, LawPart>{
   ),
   'Fluent2Form': lawText(
     (hit) => Fluent2Form(
-      onSubmit: hit,
+      onSubmitted: hit,
       child: const Fluent2TextFormField(labelText: 'Title'),
     ),
   ),

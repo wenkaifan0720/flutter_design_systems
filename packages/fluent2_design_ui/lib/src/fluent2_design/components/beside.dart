@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/layer.dart';
-import '../internal/windows.dart';
+import '../parts/layer.dart';
+import '../parts/windows.dart';
 import '../theme.dart';
 
 /// The desktop's two columns: the [pane] at the start on the ground, and

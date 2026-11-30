@@ -9,9 +9,9 @@ import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
 import '../icons.dart';
-import '../internal/corners.dart';
-import '../internal/footer_band.dart';
 import '../localizations.dart';
+import '../parts/corners.dart';
+import '../parts/footer_band.dart';
 import '../styled.dart';
 import '../theme.dart';
 import 'host.dart';
@@ -75,7 +75,7 @@ _Overlaid? _up;
 /// [Fluent2Toaster] it queues there, after any already showing; with no
 /// toaster it stands alone: a new one replaces the one still up, gutter to
 /// gutter 16 over the tab bar on a phone, 292 wide at the window's bottom
-/// end on the desktop. It stays for [duration] (three seconds, six with
+/// end on the desktop. It stays for [duration] (four seconds, ten with
 /// its one inline action) and a tap on the action takes it down.
 ///
 /// ```dart
@@ -90,7 +90,7 @@ Fluent2Raised showFluent2Toast(
   VoidCallback? onAction,
   Duration? duration,
 }) {
-  final stays = duration ?? Duration(seconds: actionLabel == null ? 3 : 6);
+  final stays = duration ?? Duration(seconds: actionLabel == null ? 4 : 10);
   final toaster = RawToaster.maybeOf(context);
   if (toaster != null) {
     return _Queued(

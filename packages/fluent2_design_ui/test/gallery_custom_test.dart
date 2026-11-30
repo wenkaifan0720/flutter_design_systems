@@ -13,6 +13,7 @@ import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 import '../example/lib/kit_gallery/kit.dart';
 import '../example/lib/gallery.dart';
 import 'gallery_support.dart';
+import 'palette_fixtures.dart';
 import 'tiers.dart';
 
 /// Every setting: each density away from the look's own, each brand colour of your own, and both at once.
@@ -38,16 +39,13 @@ void main() {
   setUpAll(loadFluent2TestFonts);
 
   void customize(GalleryCustom custom) {
-    kitShownTheme = (brightness) => custom.theme('lapis', brightness);
+    kitShownTheme = custom.theme;
     addTearDown(() => kitShownTheme = null);
   }
 
-  test('the panel untouched is the preset as designed', () {
+  test("the panel untouched is Fluent 2's own theme as designed", () {
     for (final b in Brightness.values) {
-      expect(
-        const GalleryCustom().theme('lapis', b),
-        Fluent2ThemeData.preset('lapis', b),
-      );
+      expect(const GalleryCustom().theme(b), testTheme('lapis', b));
     }
   });
 
@@ -147,7 +145,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(galleryWidth, 160);
     addTearDown(tester.view.reset);
-    final theme = Fluent2ThemeData.preset('lapis', Brightness.light);
+    final theme = testTheme('lapis', Brightness.light);
     await tester.pumpWidget(
       Fluent2Theme(
         data: theme,

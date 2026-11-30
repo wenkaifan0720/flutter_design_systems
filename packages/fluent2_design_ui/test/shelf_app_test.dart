@@ -136,8 +136,8 @@ void main() {
           tester.element(find.byType(SettingsPage)).fluent2Theme;
       await _tap(tester, find.text('Dark'));
       expect(theme().isDark, isTrue);
-      await _tap(tester, find.text('Berry'));
-      expect(theme().id, 'berry');
+      await _tap(tester, find.text('Juniper'));
+      expect(theme().id, 'juniper');
       expect(theme().isDark, isTrue);
       await _tap(tester, find.text('Light'));
       expect(theme().isDark, isFalse);
@@ -151,27 +151,18 @@ void main() {
       for (final dark in [false, true]) {
         if (dark) await _tap(tester, find.text('Dark'));
         final brightness = dark ? Brightness.dark : Brightness.light;
-        for (final palette in Fluent2ThemeData.palettes) {
+        for (final palette in shelfPalettes) {
           final swatches = find.byWidgetPredicate(
-            (w) => w is PaletteSwatches && w.palette == palette,
+            (w) => w is Fluent2PaletteSwatch && w.palette == palette,
           );
           expect(swatches, findsOneWidget, reason: palette.label);
-          final dots = find.descendant(
-            of: swatches,
-            matching: find.byType(Container),
-          );
+          // The ground's tile, then the brand colour on it.
+          final colours = palette.swatchesFor(brightness);
           expect(
-            [
-              for (final dot in tester.widgetList<Container>(dots))
-                (dot.decoration! as BoxDecoration).color,
-            ],
-            // The ground's tile, then the colours on it.
-            [
-              palette.swatchesFor(brightness).last,
-              ...palette
-                  .swatchesFor(brightness)
-                  .take(palette.swatchesFor(brightness).length - 1),
-            ],
+            find.descendant(of: swatches, matching: find.byType(CustomPaint)),
+            paints
+              ..rrect(color: colours.last)
+              ..circle(color: colours.first),
             reason: '${palette.label} ${brightness.name}',
           );
           // Beside its name, on its line, after it.

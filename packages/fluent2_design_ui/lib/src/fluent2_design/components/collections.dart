@@ -3,11 +3,11 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../icons.dart';
-import '../internal/icon_fill.dart';
-import '../internal/layer.dart';
-import '../internal/measure.dart';
-import '../internal/well.dart';
 import '../localizations.dart';
+import '../parts/icon_fill.dart';
+import '../parts/layer.dart';
+import '../parts/measure.dart';
+import '../parts/well.dart';
 import '../theme.dart';
 import 'button/button.dart';
 import 'checkbox/checkbox.dart';
@@ -399,14 +399,19 @@ class Fluent2ScrollArea extends StatelessWidget {
             ),
         ],
       ),
-      child: thumbVisibility
-          ? Padding(
-              padding: axis == Axis.vertical
-                  ? const EdgeInsetsDirectional.only(end: _barThickness)
-                  : const EdgeInsets.only(bottom: _barThickness),
-              child: child,
-            )
-          : child,
+      // The area's bar is the only one: the app's scroll behaviour (Fluent's,
+      // Material's) draws none over it.
+      child: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+        child: thumbVisibility
+            ? Padding(
+                padding: axis == Axis.vertical
+                    ? const EdgeInsetsDirectional.only(end: _barThickness)
+                    : const EdgeInsets.only(bottom: _barThickness),
+                child: child,
+              )
+            : child,
+      ),
     );
   }
 

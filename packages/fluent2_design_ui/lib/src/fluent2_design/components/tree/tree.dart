@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../icons.dart';
-import '../../internal/well.dart';
+import '../../parts/well.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
@@ -322,14 +322,19 @@ class _TreeRow<T> extends StatelessWidget {
                 child: Icon(glyph, size: Fluent2IconSize.i20, color: ink),
               ),
             Expanded(
+              // A label longer than the row wraps and the row grows with it,
+              // as Fluent UI's TreeItemLayout lets its words wrap: no word is
+              // cut short, at any text size. The words keep clear of the row's
+              // edges, where its focus ring is drawn.
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Fluent2Spacing.xxs,
+                padding: const EdgeInsetsDirectional.only(
+                  start: Fluent2Spacing.xxs,
+                  end: Fluent2Spacing.s,
+                  top: Fluent2Spacing.xs,
+                  bottom: Fluent2Spacing.xs,
                 ),
                 child: Text(
                   item.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: (selected ? type.strong : type).c(ink),
                 ),
               ),

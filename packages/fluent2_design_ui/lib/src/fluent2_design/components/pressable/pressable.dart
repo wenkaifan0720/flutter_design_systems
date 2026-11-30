@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
+import '../../parts/one_choice.dart';
 import '../../theme.dart';
 
 /// What a [Fluent2Pressable] is to assistive technology.
@@ -254,6 +255,9 @@ class Fluent2Pressable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final on = (selected ?? false) || (checked ?? false) || (toggled ?? false);
+    // One choice of a set (a segment, a tag of a one-choice group) is a radio,
+    // checked or not, as ui_core's RawSegmentedButton announces a segment.
+    final oneChoice = selected != null && Fluent2OneChoice.of(context);
     final drawn = builder;
     final face = child;
     return RawButton(
@@ -269,14 +273,14 @@ class Fluent2Pressable extends StatelessWidget {
       semanticLabel: semantics ? semanticLabel : null,
       semanticValue: semantics ? value : null,
       semanticHint: semantics ? hint : null,
-      button: semantics && role == Fluent2PressRole.button,
+      button: semantics && role == Fluent2PressRole.button && !oneChoice,
       link: semantics && role == Fluent2PressRole.link,
-      semanticSelected: semantics ? selected : null,
-      checked: semantics ? checked : null,
+      semanticSelected: semantics && !oneChoice ? selected : null,
+      checked: semantics ? (oneChoice ? selected : checked) : null,
       mixed: semantics && mixed,
       toggled: semantics ? toggled : null,
       expanded: semantics ? expanded : null,
-      inMutuallyExclusiveGroup: semantics && inGroup,
+      inMutuallyExclusiveGroup: semantics && (inGroup || oneChoice),
       excludeSemantics: !semantics || (excludeChild && semanticLabel != null),
       mergeSemantics: mergeSemantics,
       // Fluent's controls answer a press with their own face, not a click.

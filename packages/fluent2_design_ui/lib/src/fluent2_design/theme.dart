@@ -11,9 +11,9 @@ import 'colors.dart';
 import 'component_themes.dart';
 import 'components/page_motion.dart' show fluent2PageTransitions;
 import 'fonts.dart';
-import 'internal/platform_words.dart';
-import 'internal/presets.g.dart';
+import 'parts/presets.g.dart';
 import 'knobs.dart';
+import 'parts/platform_words.dart';
 
 export 'colors.dart';
 export 'component_themes.dart';
@@ -30,13 +30,11 @@ export 'knobs.dart';
 /// Fluent theme's radius tokens are (`borderRadiusMedium` is
 /// [Fluent2ThemeData.radiusMedium]); the colours are the alias tokens
 /// of one preset in one appearance, generated as [Fluent2Colors]
-/// (`internal/presets.g.dart`), carried by [Fluent2ThemeData.colors] and read by the
+/// (`parts/presets.g.dart`), carried by [Fluent2ThemeData.colors] and read by the
 /// name the Fluent React component's styles read (`t.colors.neutralBackground1`).
 ///
-/// The theme instances come from [Fluent2ThemeData.preset]: seven brand ramps,
-/// each with its designed light and dark (Fluent's `webLightTheme` and
-/// `webDarkTheme` for `lapis`, Fluent's indigo light and dark for `iris`, the
-/// theme designer's mapping for the five generated brands).
+/// The default theme is [Fluent2ThemeData.lapis], Fluent's own web light and
+/// dark (`webLightTheme` and `webDarkTheme`).
 /// [Fluent2ThemeData.from] makes one from a brand colour;
 /// [Fluent2ThemeData.copyWith] changes any part of one, and [Fluent2Theme]
 /// puts one in scope.
@@ -94,41 +92,6 @@ abstract final class Fluent2Spacing {
 abstract final class Fluent2Radius {
   /// Fluent's `borderRadiusNone`: 0.
   static const double none = 0;
-
-  /// Fluent's `borderRadiusSmall`: 2.
-  @Deprecated(
-    "Read the theme's corner, Fluent2Theme.of(context).radiusSmall, which follows "
-    'its shapeScheme. Removed in 0.10.0.',
-  )
-  static const double small = 2;
-
-  /// Fluent's `borderRadiusMedium`: 4.
-  @Deprecated(
-    "Read the theme's corner, Fluent2Theme.of(context).radiusMedium, which follows "
-    'its shapeScheme. Removed in 0.10.0.',
-  )
-  static const double medium = 4;
-
-  /// Fluent's `borderRadiusLarge`: 6.
-  @Deprecated(
-    "Read the theme's corner, Fluent2Theme.of(context).radiusLarge, which follows "
-    'its shapeScheme. Removed in 0.10.0.',
-  )
-  static const double large = 6;
-
-  /// Fluent's `borderRadiusXLarge`: 8.
-  @Deprecated(
-    "Read the theme's corner, Fluent2Theme.of(context).radiusXLarge, which follows "
-    'its shapeScheme. Removed in 0.10.0.',
-  )
-  static const double xLarge = 8;
-
-  /// Fluent's `borderRadius2XLarge`: 12.
-  @Deprecated(
-    "Read the theme's corner, Fluent2Theme.of(context).radius2XLarge, which follows "
-    'its shapeScheme. Removed in 0.10.0.',
-  )
-  static const double x2Large = 12;
 
   /// Fluent's `borderRadius3XLarge`: 16.
   static const double x3Large = 16;
@@ -263,24 +226,6 @@ abstract final class Fluent2Motion {
   /// (250 ms), as the dialog's and the sheets' rise did: ω = 6 / 0.25 s,
   /// k = ω². Its start is as quick as `decelerateMid`'s.
   static const double springGentle = 576;
-}
-
-/// A fixed spacer of one [Fluent2Spacing] step.
-class Fluent2Gap extends StatelessWidget {
-  /// A gap [size] wide and tall.
-  const Fluent2Gap(this.size, {super.key});
-
-  /// Its width and height: one [Fluent2Spacing] step.
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(width: size, height: size);
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(DoubleProperty('size', size));
-  }
 }
 
 /// Responsive layout invariants shared by Fluent 2 apps.
@@ -672,8 +617,8 @@ final class Fluent2ToneColors with Diagnosticable {
 /// the elevations are Fluent's too; a component theme sets one part's
 /// shape.
 ///
-/// Built from a preset ([preset], or a named factory such as
-/// [Fluent2ThemeData.lapis]) and changed with [copyWith]; [lerp] blends two,
+/// Built from Fluent's default ([Fluent2ThemeData.lapis]) or from your brand
+/// ([Fluent2ThemeData.from]) and changed with [copyWith]; [lerp] blends two,
 /// as [AnimatedFluent2Theme] does. [Fluent2Theme] puts one in scope.
 ///
 /// ```dart
@@ -710,35 +655,14 @@ final class Fluent2ThemeData with Diagnosticable {
            : shapeScheme;
 
   /// The `lapis` preset: Fluent's own web light and dark, the familiar web blue (#0F6CBD).
-  factory Fluent2ThemeData.lapis([Brightness brightness = Brightness.light]) =>
-      preset('lapis', brightness);
-
-  /// The `iris` preset: Fluent's indigo light and dark (#5B5FC7).
-  factory Fluent2ThemeData.iris([Brightness brightness = Brightness.light]) =>
-      preset('iris', brightness);
-
-  /// The `juniper` preset: a teal brand ramp (#038387) from Fluent's theme designer.
-  factory Fluent2ThemeData.juniper([
+  /// [flavor] picks which Fluent 2 it draws (the web's unless given).
+  factory Fluent2ThemeData.lapis([
     Brightness brightness = Brightness.light,
-  ]) => preset('juniper', brightness);
+    Fluent2Flavor flavor = Fluent2Flavor.web,
+  ]) => _preset('lapis', brightness, flavor: flavor);
 
-  /// The `pumpkin` preset: a warm orange brand ramp (#CA5010) from Fluent's theme designer.
-  factory Fluent2ThemeData.pumpkin([
-    Brightness brightness = Brightness.light,
-  ]) => preset('pumpkin', brightness);
-
-  /// The `berry` preset: a vivid magenta brand ramp (#C239B3) from Fluent's theme designer.
-  factory Fluent2ThemeData.berry([Brightness brightness = Brightness.light]) =>
-      preset('berry', brightness);
-
-  /// The `flint` preset: graphite (#394146), a neutral ramp with no accent.
-  /// With no hue to mark a choice, its brand inks are its strongest: near
-  /// black by day and near white by night, a chosen tab or page and a link
-  /// reading over the quieter neutral inks.
-  factory Fluent2ThemeData.flint([Brightness brightness = Brightness.light]) =>
-      preset('flint', brightness);
-
-  /// Which of [palettes] this theme is, by its id.
+  /// The theme's name: `lapis` for Fluent 2's own, what [Fluent2ThemeData.from]
+  /// was given for an app's.
   final String id;
 
   /// Which appearance this theme is.
@@ -778,7 +702,7 @@ final class Fluent2ThemeData with Diagnosticable {
 
   /// Which Fluent 2 the parts draw: [Fluent2Flavor.web] (the default) or
   /// [Fluent2Flavor.windows], Windows 11's controls. Set it where the theme
-  /// is made ([preset], [from]) or with [copyWith]; the flavour's ground,
+  /// is made ([Fluent2ThemeData.lapis], [from]) or with [copyWith]; the flavour's ground,
   /// typeface and corners come with it unless set.
   final Fluent2Flavor flavor;
 
@@ -1237,62 +1161,7 @@ final class Fluent2ThemeData with Diagnosticable {
 
   // --- presets ----------------------------------------------------------------
 
-  /// The palettes [preset] builds, the default first, each by day and by
-  /// night: what an app's palette picker lists (each [RawNamedPalette] its
-  /// label, and its brand and ground as swatches) and the
-  /// [RawNamedPalette.id] an app stores and hands back to [preset] or
-  /// [Fluent2Host.palette]. `lapis` is Fluent's own blue (#0F6CBD) and
-  /// `iris` its indigo (#5B5FC7); `juniper` a teal, `pumpkin` an orange,
-  /// `berry` a magenta and `flint` a grey come from Fluent's theme designer.
-  static const List<RawNamedPalette> palettes = <RawNamedPalette>[
-    RawNamedPalette(
-      id: 'lapis',
-      label: 'Lapis',
-      swatches: [Color(0xFF0F6CBD), Color(0xFFF2F4F7)],
-      darkSwatches: [Color(0xFF479EF5), Color(0xFF182027)],
-    ),
-    RawNamedPalette(
-      id: 'iris',
-      label: 'Iris',
-      swatches: [Color(0xFF5B5FC7), Color(0xFFF1F2F6)],
-      darkSwatches: [Color(0xFF7F85F5), Color(0xFF27272F)],
-    ),
-    RawNamedPalette(
-      id: 'juniper',
-      label: 'Juniper',
-      swatches: [Color(0xFF0D7579), Color(0xFFE9EFEF)],
-      darkSwatches: [Color(0xFF3A9194), Color(0xFF1A1E1E)],
-    ),
-    RawNamedPalette(
-      id: 'pumpkin',
-      label: 'Pumpkin',
-      swatches: [Color(0xFFA74411), Color(0xFFF6E9E3)],
-      darkSwatches: [Color(0xFFCF5A20), Color(0xFF201B18)],
-    ),
-    RawNamedPalette(
-      id: 'berry',
-      label: 'Berry',
-      swatches: [Color(0xFFA53398), Color(0xFFF4E9F2)],
-      darkSwatches: [Color(0xFFC94EBA), Color(0xFF201B1F)],
-    ),
-    RawNamedPalette(
-      id: 'flint',
-      label: 'Flint',
-      swatches: [Color(0xFF5F656A), Color(0xFFECECED)],
-      darkSwatches: [Color(0xFF7B8184), Color(0xFF1C1D1D)],
-    ),
-  ];
-
-  /// The theme for one of [palettes], by its id, in [brightness], drawing
-  /// [flavor]'s Fluent 2 (the web's unless given). Throws [ArgumentError]
-  /// for an id that is not one of theirs (an app restoring a stored id it no
-  /// longer trusts reads [palettes] first). The same id, brightness and
-  /// flavour always return the same instance.
-  ///
-  /// ```dart
-  /// Fluent2ThemeData.preset(Fluent2ThemeData.palettes[1].id, Brightness.dark)
-  /// ```
-  static Fluent2ThemeData preset(
+  static Fluent2ThemeData _preset(
     String id,
     Brightness brightness, {
     Fluent2Flavor flavor = Fluent2Flavor.web,
@@ -1301,7 +1170,7 @@ final class Fluent2ThemeData with Diagnosticable {
     if (flavor == Fluent2Flavor.windows) {
       final made = (dark ? _windowsDark : _windowsLight)[id];
       if (made != null) return made;
-      return (dark ? _windowsDark : _windowsLight)[id] = preset(
+      return (dark ? _windowsDark : _windowsLight)[id] = _preset(
         id,
         brightness,
       ).copyWith(flavor: flavor);
@@ -1315,35 +1184,10 @@ final class Fluent2ThemeData with Diagnosticable {
         dark ? fluent2Dark : fluent2Light,
         fluent2Ramp,
       ),
-      'iris' => _build(id, brightness, dark ? irisDark : irisLight, irisRamp),
-      'juniper' => _build(
-        id,
-        brightness,
-        dark ? juniperDark : juniperLight,
-        juniperRamp,
-      ),
-      'pumpkin' => _build(
-        id,
-        brightness,
-        dark ? pumpkinDark : pumpkinLight,
-        pumpkinRamp,
-      ),
-      'berry' => _build(
-        id,
-        brightness,
-        dark ? berryDark : berryLight,
-        berryRamp,
-      ),
-      'flint' => _build(
-        id,
-        brightness,
-        dark ? flintDark : flintLight,
-        flintRamp,
-      ),
       _ => throw ArgumentError.value(
         id,
         'id',
-        'not a Fluent 2 palette (${palettes.map((p) => p.id).join(', ')})',
+        "not one of Fluent 2's palettes",
       ),
     };
     return (dark ? _dark : _light)[id] = built;
@@ -1411,7 +1255,7 @@ final class Fluent2ThemeData with Diagnosticable {
       id: id,
       brightness: brightness,
       colors: c,
-      sharedColors: dark ? sharedDark : sharedLight,
+      sharedColors: dark ? fluent2SharedDark : fluent2SharedLight,
       brandVariants: ramp,
       background: _ground(brightness, c, ramp, tint),
       acrylic: dark ? _acrylicDark : _acrylicLight,
@@ -1460,7 +1304,9 @@ final class Fluent2ThemeData with Diagnosticable {
   ///   `compoundBrandBackground` (a check box's tick) 3:1;
   /// - the brand words and links on the surface (`brandForeground1`,
   ///   `compoundBrandForeground1`, `brandForegroundLink`) reach 4.5:1;
-  /// - the brand strokes (`compoundBrandStroke`, `brandStroke1`) reach 3:1.
+  /// - the brand strokes (`compoundBrandStroke`, `brandStroke1`) reach 3:1;
+  /// - a brand without a hue (a grey) marks a choice by weight: its words
+  ///   and links read stronger than the quieter neutral words around them.
   ///
   /// The density, the typeface, the font fallback, the corners, the
   /// component themes and the [flavor] ride along as `copyWith` takes them.
@@ -1571,6 +1417,16 @@ final class Fluent2ThemeData with Diagnosticable {
     ];
     bool on(Color colour, double bar) =>
         grounds.every((g) => RawPalette.contrastRatio(colour, g) >= bar);
+    // A grey brand can't mark a chosen page or a link by hue, so its words
+    // read stronger than the quieter neutral words they stand among.
+    final hueless = HSLColor.fromColor(seed).saturation < .12;
+    final quieter = RawPalette.contrastRatio(
+      base.neutralForeground2,
+      base.neutralBackground1,
+    );
+    bool byWeight(Color colour) =>
+        !hueless ||
+        RawPalette.contrastRatio(colour, base.neutralBackground1) > quieter;
     hold(
       [
         'brandBackground',
@@ -1612,7 +1468,18 @@ final class Fluent2ThemeData with Diagnosticable {
         'brandForegroundLinkSelected',
       ],
     ]) {
-      hold(family, (colour) => on(colour, 4.5), darker: !dark);
+      hold(
+        family,
+        (colour) => on(colour, 4.5) && byWeight(colour),
+        darker: !dark,
+      );
+    }
+    if (hueless) {
+      hold(
+        ['neutralForeground3BrandHover'],
+        (colour) => on(colour, 3) && byWeight(colour),
+        darker: !dark,
+      );
     }
     for (final family in [
       [
@@ -1621,14 +1488,26 @@ final class Fluent2ThemeData with Diagnosticable {
         'compoundBrandStrokePressed',
       ],
       ['brandStroke1'],
+    ]) {
+      hold(family, (colour) => on(colour, 3), darker: !dark);
+    }
+    // A quiet part's glyph under the pointer (an outline tag's, a subtle
+    // button's) stands on the quiet fill's hover and pressed steps too.
+    final quietFills = [
+      base.subtleBackgroundHover,
+      base.subtleBackgroundPressed,
+    ];
+    hold(
       [
         'neutralForeground2BrandSelected',
         'neutralForeground2BrandHover',
         'neutralForeground2BrandPressed',
       ],
-    ]) {
-      hold(family, (colour) => on(colour, 3), darker: !dark);
-    }
+      (colour) =>
+          on(colour, 3) &&
+          quietFills.every((g) => RawPalette.contrastRatio(colour, g) >= 3),
+      darker: !dark,
+    );
     return _build(
       id,
       brightness,
@@ -1924,7 +1803,7 @@ class _Fluent2Scope extends InheritedTheme {
 /// Puts Fluent 2 in scope for everything under it, as Material's `Theme`
 /// does. It is the whole install: put one in any app's `builder:`, under a
 /// `MaterialApp`, a `CupertinoApp` or a `WidgetsApp`, and every look
-/// installs the same way (`<Look>Theme(data: <Look>ThemeData.preset(...))`).
+/// installs the same way (`<Look>Theme(data: <Look>ThemeData...)`).
 /// Under it, Flutter's own text field reads Fluent's caret, selection and
 /// handles, with no ink, splash or highlight; the default text style is
 /// Fluent's `body1` and the default icon its first ink at 20.
@@ -1936,10 +1815,7 @@ class _Fluent2Scope extends InheritedTheme {
 /// ```dart
 /// MaterialApp(
 ///   builder: (context, child) => Fluent2Theme(
-///     data: Fluent2ThemeData.preset(
-///       'lapis',
-///       MediaQuery.platformBrightnessOf(context),
-///     ),
+///     data: Fluent2ThemeData.lapis(MediaQuery.platformBrightnessOf(context)),
 ///     child: child!,
 ///   ),
 ///   home: const InboxPage(),
@@ -1984,32 +1860,16 @@ class Fluent2Theme extends StatelessWidget {
       context.dependOnInheritedWidgetOfExactType<_Fluent2Scope>()?.dark ??
       _fallback.dark;
 
-  /// [Fluent2ThemeData.preset]: an app's theme file names its preset here.
-  static Fluent2ThemeData preset(
-    String id,
-    Brightness brightness, {
-    Fluent2Flavor flavor = Fluent2Flavor.web,
-  }) => Fluent2ThemeData.preset(id, brightness, flavor: flavor);
-
   /// The default preset's themes, made once: what [of] and [darkOf] give
   /// with no theme above.
   static final ({Fluent2ThemeData light, Fluent2ThemeData dark}) _fallback = (
-    light: Fluent2ThemeData.preset(
-      Fluent2ThemeData.palettes.first.id,
-      Brightness.light,
-    ),
-    dark: Fluent2ThemeData.preset(
-      Fluent2ThemeData.palettes.first.id,
-      Brightness.dark,
-    ),
+    light: Fluent2ThemeData.lapis(),
+    dark: Fluent2ThemeData.lapis(Brightness.dark),
   );
 
   static Fluent2ThemeData _darkFor(Fluent2ThemeData data) {
     if (data.isDark) return data;
-    final id = Fluent2ThemeData.palettes.any((p) => p.id == data.id)
-        ? data.id
-        : Fluent2ThemeData.palettes.first.id;
-    return Fluent2ThemeData.preset(id, Brightness.dark, flavor: data.flavor);
+    return Fluent2ThemeData.lapis(Brightness.dark, data.flavor);
   }
 
   @override

@@ -10,10 +10,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:fluent2_design_ui/fluent2_design_host.dart';
 
+import 'palette_fixtures.dart';
+
 const _width = 390.0;
 
 Widget _screen(RawRoutePresentation presentation, TextDirection direction) {
-  final theme = Fluent2ThemeData.preset('lapis', Brightness.light);
+  final theme = testTheme('lapis', Brightness.light);
   return MaterialApp(
     debugShowCheckedModeBanner: false,
     builder: (context, route) =>

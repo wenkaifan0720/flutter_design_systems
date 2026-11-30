@@ -8,8 +8,8 @@ import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
 import '../icons.dart';
-import '../internal/measure.dart';
-import '../internal/route_motion.dart';
+import '../parts/measure.dart';
+import '../parts/route_motion.dart';
 import '../theme.dart';
 import 'button/button.dart';
 import 'dialog/dialog.dart';
@@ -22,6 +22,10 @@ import 'sheet.dart';
 
 /// Raises the [Fluent2Dialog] [builder] makes over the whole app; completes
 /// with what it pops with, null when the overlay is tapped or Escape pressed.
+/// The way to raise a dialog: [Fluent2Dialog.confirm] is its short form for
+/// a yes-or-no question (`danger: true` for a delete), and
+/// [Fluent2Dialog.show] the same route this calls. With [isAlert] a screen
+/// reader hears an alert dialog.
 ///
 /// ```dart
 /// showFluent2Dialog<bool>(context, builder: (context) => Fluent2Dialog(title: 'Delete Q3 plan.docx?', message: 'It moves to the recycle bin for 30 days.', actions: [cancel, delete]))
@@ -29,7 +33,8 @@ import 'sheet.dart';
 Future<T?> showFluent2Dialog<T>(
   BuildContext context, {
   required WidgetBuilder builder,
-}) => Fluent2Dialog.show<T>(context, builder);
+  bool isAlert = false,
+}) => Fluent2Dialog.show<T>(context, builder, isAlert: isAlert);
 
 /// Raises the [Fluent2Sheet] [builder] makes at the window's [edge], [width]
 /// wide (never closer than 56 to the far side), over the overlay, sliding in

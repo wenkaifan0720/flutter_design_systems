@@ -6,10 +6,10 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../icons.dart';
-import '../internal/key_focus.dart';
-import '../internal/own_words.dart';
-import '../internal/well.dart';
 import '../localizations.dart';
+import '../parts/key_focus.dart';
+import '../parts/own_words.dart';
+import '../parts/well.dart';
 import '../theme.dart';
 import 'button/button.dart';
 import 'date/date_picker.dart';

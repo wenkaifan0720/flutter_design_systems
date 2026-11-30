@@ -9,8 +9,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluent2_design_ui/fluent2_design_ui.dart';
-import 'package:fluent2_design_ui/src/fluent2_design/internal/cap_label.dart';
+import 'package:fluent2_design_ui/fluent2_design_parts.dart';
 import 'package:ui_core_review/ui_core_review.dart';
 
 import 'gallery_support.dart';

@@ -2,8 +2,8 @@
 // host over the navigator (light, dark or the platform's, and the toasts),
 // the shell with three places, a list with a pushed detail, a form with
 // validation and a date, a dialog popped with its answer, and settings with
-// the six palettes. Copy it, rename it, and grow it.
-import 'package:material_ui/material_ui.dart';
+// two palettes, Fluent 2's own and one of Shelf's. Copy it, rename it, and
+// grow it.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 Future<void> main() async {
@@ -107,9 +107,9 @@ class Library extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The palette, one of [Fluent2ThemeData.palettes]; an app would store its
-  /// id and find it again in the list.
-  RawNamedPalette palette = Fluent2ThemeData.palettes.first;
+  /// The palette, one of [shelfPalettes]; an app would store its id and find
+  /// it again in the list.
+  RawNamedPalette palette = shelfPalettes.first;
 
   /// Light or dark; null follows the platform.
   Brightness? brightness;
@@ -136,6 +136,49 @@ class Library extends ChangeNotifier {
   }
 }
 
+// ── The palettes ────────────────────────────────────────────────────────────
+
+/// Shelf's brand colours by palette id: none for Fluent 2's own (lapis),
+/// juniper's teal for Shelf's own.
+const Map<String, Color> _brands = {'juniper': Color(0xFF0D7579)};
+
+/// [palette]'s theme in [brightness]: Fluent 2's own, or one built from
+/// Shelf's brand colour, as Fluent's theme designer builds one.
+Fluent2ThemeData shelfTheme(RawNamedPalette palette, Brightness brightness) {
+  final brand = _brands[palette.id];
+  return brand == null
+      ? Fluent2ThemeData.lapis(brightness)
+      : Fluent2ThemeData.from(
+          brand: brand,
+          brightness: brightness,
+          id: palette.id,
+        );
+}
+
+RawNamedPalette _named(String id, String label) {
+  final bare = RawNamedPalette(
+    id: id,
+    label: label,
+    swatches: const [],
+    darkSwatches: const [],
+  );
+  final day = shelfTheme(bare, Brightness.light);
+  final night = shelfTheme(bare, Brightness.dark);
+  return RawNamedPalette(
+    id: id,
+    label: label,
+    // The brand fill, then the ground it stands on: what the swatch draws.
+    swatches: [day.colors.brandBackground, day.background],
+    darkSwatches: [night.colors.brandBackground, night.background],
+  );
+}
+
+/// The palettes the settings offer, Fluent 2's own first.
+final List<RawNamedPalette> shelfPalettes = [
+  _named('lapis', 'Lapis'),
+  _named('juniper', 'Juniper'),
+];
+
 // ── The app ─────────────────────────────────────────────────────────────────
 
 class ShelfApp extends StatelessWidget {
@@ -146,31 +189,17 @@ class ShelfApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: library,
-    builder: (context, _) => MaterialApp(
+    // The one mount: the theme by day and by night (animating between them
+    // and between palettes), the toasts, Fluent's push for every page, and
+    // every part's words (the shared labels in 30 languages and Fluent's
+    // own).
+    builder: (context, _) => Fluent2App(
       title: 'Shelf',
       debugShowCheckedModeBanner: false,
-      // Every part's words: the shared labels in 30 languages, Fluent's
-      // own, and Material's, Cupertino's and the widgets' (material_ui
-      // carries these, so no flutter_localizations dependency).
-      localizationsDelegates: const [
-        RawWidgetsLocalizations.delegate,
-        Fluent2Localizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
       supportedLocales: RawWidgetsLocalizations.supportedLocales,
-      // Fluent's push and pop for the pages the app pushes.
-      theme: ThemeData(
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: fluent2PageTransitions,
-        ),
-      ),
-      // The one mount: the theme by day and by night (animating between
-      // them and between palettes), and the toasts.
-      builder: (context, child) => Fluent2Host(
-        palette: library.palette,
-        brightness: library.brightness,
-        child: child!,
-      ),
+      light: shelfTheme(library.palette, Brightness.light),
+      dark: shelfTheme(library.palette, Brightness.dark),
+      brightness: library.brightness,
       home: Shell(library: library),
     ),
   );
@@ -272,13 +301,13 @@ class BooksPage extends StatelessWidget {
   ) => Fluent2Scaffold(
     topBar: Fluent2AppBar(
       title: title,
-      caption: Fluent2Format.plural(books.length, 'book'),
+      caption: books.length == 1 ? '1 book' : '${books.length} books',
       actions: [
         Fluent2IconButton(
           Fluent2Icons.add,
           semanticLabel: 'Add a book',
           onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
+            Fluent2PageRoute<void>(
               builder: (context) => BookForm(library: library, parent: title),
             ),
           ),
@@ -307,7 +336,7 @@ class BooksPage extends StatelessWidget {
                   onTap: open != null
                       ? () => library.select(book)
                       : () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
+                          Fluent2PageRoute<void>(
                             builder: (context) => BookPage(
                               library: library,
                               book: book,
@@ -381,7 +410,7 @@ class BookPage extends StatelessWidget {
               Fluent2Icons.edit,
               semanticLabel: 'Edit',
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
+                Fluent2PageRoute<void>(
                   builder: (context) => BookForm(
                     library: library,
                     book: book,
@@ -413,7 +442,8 @@ class BookPage extends StatelessWidget {
               'Started',
               started == null
                   ? 'Not yet'
-                  : Fluent2Format.date(started, year: true),
+                  : RawWidgetsLocalizations.of(context)
+                        .formatMediumDate(started),
               icon: Fluent2Icons.calendarLtr,
             ),
             Fluent2DescriptionItem(
@@ -509,7 +539,7 @@ class _BookFormState extends State<BookForm> {
   @override
   Widget build(BuildContext context) => Fluent2Form(
     // Called once every field is fine, after each field's onSaved.
-    onSubmit: _save,
+    onSubmitted: _save,
     child: Fluent2Scaffold(
       topBar: Fluent2AppBar(
         title: widget.beside
@@ -636,11 +666,11 @@ class SettingsPage extends StatelessWidget {
             value: library.palette,
             onChanged: (value) => library.setAppearance(palette: value),
             options: [
-              for (final palette in Fluent2ThemeData.palettes)
+              for (final palette in shelfPalettes)
                 Fluent2Radio(
                   palette,
                   palette.label,
-                  secondary: PaletteSwatches(palette),
+                  secondary: Fluent2PaletteSwatch(palette),
                 ),
             ],
           ),
@@ -648,48 +678,4 @@ class SettingsPage extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// [palette]'s colours in the brightness on screen, beside its name in the
-/// picker: its accent on a tile of its ground.
-class PaletteSwatches extends StatelessWidget {
-  /// [palette]'s swatches.
-  const PaletteSwatches(this.palette, {super.key});
-
-  /// The palette they show.
-  final RawNamedPalette palette;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.fluent2Theme;
-    final swatches = palette.swatchesFor(theme.brightness);
-    // The last swatch is the palette's ground: a small tile of it, ringed in
-    // the hairline, with the others as dots on it, so a ground as pale as
-    // the page reads as a page and not as an empty ring.
-    final ground = swatches.length > 1 ? swatches.last : null;
-    final dots = ground == null
-        ? swatches
-        : swatches.sublist(0, swatches.length - 1);
-    return Container(
-      margin: const EdgeInsetsDirectional.only(start: 4),
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-      decoration: BoxDecoration(
-        color: ground,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: theme.colors.neutralStroke1),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 3,
-        children: [
-          for (final color in dots)
-            Container(
-              width: 10,
-              height: 10,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-            ),
-        ],
-      ),
-    );
-  }
 }

@@ -1,13 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
+import 'palette_fixtures.dart';
+
 /// Every preset, light and dark, holds Fluent's contrast floors on every
 /// pair a Fluent 2 page sets: words at 4.5:1 on each ground they stand on,
 /// the strokes and glyphs a control is read by at 3:1.
 void main() {
   final themes = [
-    for (final id in Fluent2ThemeData.palettes.map((p) => p.id))
-      for (final b in Brightness.values) Fluent2ThemeData.preset(id, b),
+    for (final id in testPalettes.map((p) => p.id))
+      for (final b in Brightness.values) testTheme(id, b),
   ];
 
   String name(Fluent2ThemeData t) => '${t.id} ${t.brightness.name}';
@@ -143,7 +145,7 @@ void main() {
 
   test('a theme from Fluent\'s own blue is the lapis preset\'s brand', () {
     for (final b in Brightness.values) {
-      final own = Fluent2ThemeData.preset('lapis', b);
+      final own = testTheme('lapis', b);
       final made = Fluent2ThemeData.from(
         brand: own.brandVariants[7],
         brightness: b,
@@ -156,7 +158,7 @@ void main() {
   });
 
   test('the presets are six, the first the default, each designed twice', () {
-    expect(Fluent2ThemeData.palettes.map((p) => p.id), [
+    expect(testPalettes.map((p) => p.id), [
       'lapis',
       'iris',
       'juniper',
@@ -164,35 +166,25 @@ void main() {
       'berry',
       'flint',
     ]);
-    for (final id in Fluent2ThemeData.palettes.map((p) => p.id)) {
-      final light = Fluent2ThemeData.preset(id, Brightness.light);
-      final dark = Fluent2ThemeData.preset(id, Brightness.dark);
+    for (final id in testPalettes.map((p) => p.id)) {
+      final light = testTheme(id, Brightness.light);
+      final dark = testTheme(id, Brightness.dark);
       expect(light.isDark, isFalse);
       expect(dark.isDark, isTrue);
       expect(light.brandVariants, hasLength(16));
-      expect(
-        identical(light.brandVariants, dark.brandVariants),
-        isTrue,
-        reason: id,
-      );
+      expect(light.brandVariants, dark.brandVariants, reason: id);
       expect(
         dark.surface.computeLuminance(),
         lessThan(light.surface.computeLuminance()),
       );
-      expect(
-        identical(Fluent2ThemeData.preset(id, Brightness.light), light),
-        isTrue,
-      );
+      expect(identical(testTheme(id, Brightness.light), light), isTrue);
     }
-    expect(
-      () => Fluent2ThemeData.preset('fluent', Brightness.light),
-      throwsArgumentError,
-    );
+    expect(() => testTheme('fluent', Brightness.light), throwsArgumentError);
   });
 
   test('the lapis preset is Fluent web light and dark', () {
-    final light = Fluent2ThemeData.preset('lapis', Brightness.light);
-    final dark = Fluent2ThemeData.preset('lapis', Brightness.dark);
+    final light = testTheme('lapis', Brightness.light);
+    final dark = testTheme('lapis', Brightness.dark);
     expect(light.colors.brandBackground, const Color(0xFF0F6CBD));
     expect(light.colors.neutralBackground1, const Color(0xFFFFFFFF));
     expect(light.colors.neutralForeground1, const Color(0xFF242424));

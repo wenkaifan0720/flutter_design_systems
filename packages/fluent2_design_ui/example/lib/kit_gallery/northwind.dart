@@ -9,7 +9,6 @@
 /// package's example carries it.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:fluent2_design_ui/fluent2_design_host.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
@@ -284,12 +283,12 @@ class _Home extends StatelessWidget {
       topBar: Fluent2AppBar(title: kitW('Home')),
       body: LayoutBuilder(
         builder: (context, box) {
-          const gap = Fluent2Gap(Fluent2Spacing.xxl);
+          const gap = SizedBox.square(dimension: Fluent2Spacing.xxl);
           if (box.maxWidth < _twoColumns) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Fluent2Gap(Fluent2Spacing.l),
+                const SizedBox.square(dimension: Fluent2Spacing.l),
                 greeting,
                 gap,
                 today,
@@ -438,7 +437,7 @@ class _FilesState extends State<_Files> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Fluent2Gap(Fluent2Spacing.m),
+          const SizedBox.square(dimension: Fluent2Spacing.m),
           _measured(
             400,
             Fluent2SearchBox(
@@ -448,14 +447,14 @@ class _FilesState extends State<_Files> {
               onClear: () => setState(() => _query = ''),
             ),
           ),
-          const Fluent2Gap(Fluent2Spacing.m),
+          const SizedBox.square(dimension: Fluent2Spacing.m),
           Fluent2TabList(
             semanticLabel: kitW('Which files'),
             selectedIndex: _set,
             onChanged: (i) => setState(() => _set = i),
             tabs: [for (final set in _files.keys) kitW(set)],
           ),
-          const Fluent2Gap(Fluent2Spacing.l),
+          const SizedBox.square(dimension: Fluent2Spacing.l),
           if (groups.isEmpty)
             Fluent2EmptyState(
               icon: Fluent2Icons.search,
@@ -475,14 +474,14 @@ class _FilesState extends State<_Files> {
                     subtitle: kitW(f.meta),
                     value: kitW(f.size),
                     onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
+                      Fluent2PageRoute<void>(
                         builder: (context) => _FilePage(f),
                       ),
                     ),
                   ),
               ],
             ),
-            const Fluent2Gap(Fluent2Spacing.xxl),
+            const SizedBox.square(dimension: Fluent2Spacing.xxl),
           ],
         ],
       ),
@@ -502,7 +501,7 @@ class _FilesRoot extends StatelessWidget {
     // modal barrier, which would hide what painted before it.
     container: true,
     child: Navigator(
-      onGenerateRoute: (settings) => MaterialPageRoute<void>(
+      onGenerateRoute: (settings) => Fluent2PageRoute<void>(
         settings: settings,
         builder: (context) => const _Files(),
       ),
@@ -541,17 +540,17 @@ class _FilePage extends StatelessWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Fluent2Gap(Fluent2Spacing.l),
+          const SizedBox.square(dimension: Fluent2Spacing.l),
           Row(
             children: [
               _fileTile(file.name),
-              const Fluent2Gap(Fluent2Spacing.m),
+              const SizedBox.square(dimension: Fluent2Spacing.m),
               Expanded(
                 child: Text(kitW(file.meta), style: t.body1.c(t.textSecondary)),
               ),
             ],
           ),
-          const Fluent2Gap(Fluent2Spacing.xl),
+          const SizedBox.square(dimension: Fluent2Spacing.xl),
           _measured(
             560,
             Fluent2DescriptionList(
@@ -562,7 +561,7 @@ class _FilePage extends StatelessWidget {
               ],
             ),
           ),
-          const Fluent2Gap(Fluent2Spacing.xxl),
+          const SizedBox.square(dimension: Fluent2Spacing.xxl),
           Wrap(
             spacing: Fluent2Spacing.s,
             runSpacing: Fluent2Spacing.s,
@@ -655,7 +654,7 @@ class _RequestState extends State<_Request> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Fluent2Gap(Fluent2Spacing.m),
+          const SizedBox.square(dimension: Fluent2Spacing.m),
           _measured(
             560,
             Text(
@@ -666,7 +665,7 @@ class _RequestState extends State<_Request> {
               style: t.body1.c(t.textSecondary),
             ),
           ),
-          const Fluent2Gap(Fluent2Spacing.xxl),
+          const SizedBox.square(dimension: Fluent2Spacing.xxl),
           Fluent2FormSection(
             title: kitW('What you need'),
             children: [
@@ -717,7 +716,7 @@ class _RequestState extends State<_Request> {
               ),
             ],
           ),
-          const Fluent2Gap(Fluent2Spacing.xxl),
+          const SizedBox.square(dimension: Fluent2Spacing.xxl),
           Fluent2FormSection(
             title: kitW('When and who'),
             children: [
@@ -750,7 +749,7 @@ class _RequestState extends State<_Request> {
               ),
             ],
           ),
-          const Fluent2Gap(Fluent2Spacing.xxl),
+          const SizedBox.square(dimension: Fluent2Spacing.xxl),
           Wrap(
             spacing: Fluent2Spacing.s,
             runSpacing: Fluent2Spacing.s,
@@ -785,7 +784,7 @@ class _SettingsState extends State<_Settings> {
 
   @override
   Widget build(BuildContext context) {
-    final gap = const Fluent2Gap(Fluent2Spacing.xxl);
+    final gap = const SizedBox.square(dimension: Fluent2Spacing.xxl);
     return Fluent2Scaffold(
       topBar: Fluent2AppBar(title: kitW('Settings')),
       body: _measured(
@@ -793,7 +792,7 @@ class _SettingsState extends State<_Settings> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Fluent2Gap(Fluent2Spacing.m),
+            const SizedBox.square(dimension: Fluent2Spacing.m),
             Fluent2ListGroup(
               children: [
                 Fluent2ListItem(

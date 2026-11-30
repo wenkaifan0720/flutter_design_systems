@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../icons.dart';
-import '../../internal/measure.dart';
 import '../../localizations.dart';
+import '../../parts/measure.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../field/field.dart';
@@ -357,9 +357,12 @@ class _Fluent2TextFieldState extends State<Fluent2TextField>
           (scope?.invalid ?? false),
       textNode: true,
       minHeight: m.height,
+      // The room at a side with no slot stands in the frame's padding, as a
+      // select's and a date field's do, so a density moves the words of every
+      // field alike and a column of fields keeps one start line.
       padding: EdgeInsetsDirectional.only(
-        start: before != null ? m.root : 0,
-        end: after.isNotEmpty ? m.root : 0,
+        start: before != null ? m.root : m.combined,
+        end: after.isNotEmpty ? m.root : m.combined,
       ),
       child: Row(
         spacing: m.gap,
@@ -368,8 +371,8 @@ class _Fluent2TextFieldState extends State<Fluent2TextField>
           Expanded(
             child: Padding(
               padding: EdgeInsetsDirectional.only(
-                start: before != null ? m.inner : m.combined,
-                end: after.isNotEmpty ? m.inner : m.combined,
+                start: before != null ? m.inner : 0,
+                end: after.isNotEmpty ? m.inner : 0,
               ),
               child: _Editor(
                 appearance: widget.appearance,

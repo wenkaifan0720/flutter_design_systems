@@ -6,11 +6,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/key_focus.dart';
-import '../../internal/well.dart';
+import '../../parts/key_focus.dart';
+import '../../parts/well.dart';
+import '../../parts/windows.dart';
 import '../../styled.dart';
 import '../../theme.dart';
-import '../../internal/windows.dart';
 import '../pressable/pressable.dart';
 
 /// A slider's size, Fluent's `size`: [medium] a 20 thumb on a 4 rail, 32

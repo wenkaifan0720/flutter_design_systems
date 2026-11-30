@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart' show DesignRadioGroupCheck;
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
+import 'palette_fixtures.dart';
+
 /// The controls and inputs group: every public control pumps under a
 /// Fluent2Host, says its role, value and state to a screen reader, answers
 /// a press (or a key) through its callback, and is inert when disabled;
@@ -479,7 +481,7 @@ void main() {
   });
 
   group('segmented', () {
-    testWidgets('chooses a segment, says selected; disabled is inert', (
+    testWidgets('chooses a segment, says it is checked; disabled is inert', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
@@ -515,7 +517,13 @@ void main() {
       expect(view, 'month');
       expect(
         tester.getSemantics(find.text('Month').first),
-        isSemantics(label: 'Month', isSelected: true),
+        // One choice of a set: a radio, as RawSegmentedButton says it.
+        isSemantics(
+          label: 'Month',
+          isChecked: true,
+          hasCheckedState: true,
+          isInMutuallyExclusiveGroup: true,
+        ),
       );
       await tester.tap(find.text('Week').last);
       await tester.pump();
@@ -1381,9 +1389,9 @@ void main() {
 
   test('the group\'s colour pairs hold the floors in every preset', () {
     final failures = <String>[];
-    for (final id in Fluent2ThemeData.palettes.map((p) => p.id)) {
+    for (final id in testPalettes.map((p) => p.id)) {
       for (final b in Brightness.values) {
-        final t = Fluent2ThemeData.preset(id, b);
+        final t = testTheme(id, b);
         final c = t.colors;
         final s = t.sharedColors;
         final pairs = <(String, Color, Color, double)>[

@@ -90,9 +90,9 @@ Widget kitSpecimenScreenHome() => Stack(
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Fluent2Gap(Fluent2Spacing.s),
+              const SizedBox.square(dimension: Fluent2Spacing.s),
               Text(kitW('Recent'), style: t.subtitle2),
-              const Fluent2Gap(Fluent2Spacing.xs),
+              const SizedBox.square(dimension: Fluent2Spacing.xs),
               const _Row(
                 Fluent2Icons.documentText,
                 'Launch plan.docx',
@@ -117,9 +117,9 @@ Widget kitSpecimenScreenHome() => Stack(
                 'Tomas Lindqvist edited',
                 trailing: 'Oct 27',
               ),
-              const Fluent2Gap(Fluent2Spacing.l),
+              const SizedBox.square(dimension: Fluent2Spacing.l),
               Text(kitW('Folders'), style: t.subtitle2),
-              const Fluent2Gap(Fluent2Spacing.xs),
+              const SizedBox.square(dimension: Fluent2Spacing.xs),
               const _Row(Fluent2Icons.folder, 'Launch', '14 files'),
               const _Row(Fluent2Icons.folder, 'Research', '32 files'),
             ],
@@ -174,13 +174,13 @@ Widget kitSpecimenScreenFooter() => kitInRegister(
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Fluent2Gap(Fluent2Spacing.m),
+            const SizedBox.square(dimension: Fluent2Spacing.m),
             Text(kitW('Today, 15:00–\u206015:45'), style: t.subtitle1),
-            const Fluent2Gap(Fluent2Spacing.xs),
+            const SizedBox.square(dimension: Fluent2Spacing.xs),
             Text(kitW('Video call · Organizer Mara Okafor'), style: t.body1),
-            const Fluent2Gap(Fluent2Spacing.l),
+            const SizedBox.square(dimension: Fluent2Spacing.l),
             const Fluent2AvatarGroup(people: kitPeople, max: 5),
-            const Fluent2Gap(Fluent2Spacing.l),
+            const SizedBox.square(dimension: Fluent2Spacing.l),
             Text(
               kitW(
                 'Walk through the launch screens and agree the last copy '

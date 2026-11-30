@@ -14,7 +14,7 @@ import 'package:flutter/painting.dart' show Color, ColorProperty;
 /// names it without its `color` prefix (`colorNeutralBackground1Hover`
 /// is [neutralBackground1Hover]). A component reads the token its Fluent
 /// counterpart's styles read. The values are generated
-/// (`internal/presets.g.dart`); [Fluent2ThemeData] carries one.
+/// (`parts/presets.g.dart`); [Fluent2ThemeData] carries one.
 final class Fluent2Colors {
   /// A set of Fluent's alias colours, one per token.
   const Fluent2Colors({

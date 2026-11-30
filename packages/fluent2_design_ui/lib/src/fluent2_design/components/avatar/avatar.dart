@@ -5,10 +5,10 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../icons.dart';
-import '../../internal/cap_label.dart';
-import '../../internal/corners.dart';
-import '../../internal/in_row.dart';
 import '../../localizations.dart';
+import '../../parts/cap_label.dart';
+import '../../parts/corners.dart';
+import '../../parts/in_row.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
@@ -62,19 +62,7 @@ enum Fluent2Presence {
   blocked,
 
   /// Unknown: a grey ring.
-  unknown;
-
-  /// What a screen reader says after the person's name.
-  String get spoken => switch (this) {
-    available => 'available',
-    away => 'away',
-    busy => 'busy',
-    doNotDisturb => 'do not disturb',
-    offline => 'offline',
-    outOfOffice => 'out of office',
-    blocked => 'blocked',
-    unknown => 'status unknown',
-  };
+  unknown,
 }
 
 /// The initials Fluent's `getInitials` takes from [name]: the first
@@ -366,7 +354,7 @@ class Fluent2Avatar extends StatelessWidget {
         : letters;
     final spoken = [
       if (named.isNotEmpty) named,
-      if (p != null) p.spoken,
+      if (p != null) _presenceWord(Fluent2Localizations.of(context), p),
     ].join(', ');
     final tap = onPressed;
     if (tap == null) {
@@ -499,7 +487,7 @@ class Fluent2PresenceBadge extends StatelessWidget {
       Fluent2Presence.unknown => (t.colors.neutralForeground3, true),
     };
     return Semantics(
-      label: presence.spoken,
+      label: _presenceWord(Fluent2Localizations.of(context), presence),
       excludeSemantics: true,
       child: Container(
         width: size + ring * 2,
@@ -963,3 +951,16 @@ class Fluent2Persona extends StatelessWidget {
       );
   }
 }
+
+// A presence's words, in the app's language.
+String _presenceWord(Fluent2Localizations words, Fluent2Presence presence) =>
+    switch (presence) {
+      Fluent2Presence.available => words.presenceAvailable,
+      Fluent2Presence.away => words.presenceAway,
+      Fluent2Presence.busy => words.presenceBusy,
+      Fluent2Presence.doNotDisturb => words.presenceDoNotDisturb,
+      Fluent2Presence.offline => words.presenceOffline,
+      Fluent2Presence.outOfOffice => words.presenceOutOfOffice,
+      Fluent2Presence.blocked => words.presenceBlocked,
+      Fluent2Presence.unknown => words.presenceUnknown,
+    };

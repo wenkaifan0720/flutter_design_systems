@@ -4,7 +4,8 @@ library;
 
 export 'fluent2_design/components/accordion/accordion.dart';
 export 'fluent2_design/components/action_bar/action_bar.dart';
-export 'fluent2_design/components/avatar/avatar.dart';
+export 'fluent2_design/components/app.dart';
+export 'fluent2_design/components/avatar/avatar.dart' hide fluent2Initials;
 export 'fluent2_design/components/badge/badge.dart' hide Fluent2BadgeFace;
 export 'fluent2_design/components/beside.dart';
 export 'fluent2_design/components/breadcrumb/breadcrumb.dart';
@@ -13,7 +14,9 @@ export 'fluent2_design/components/button/button.dart'
         Fluent2ActsFill,
         Fluent2ButtonBox,
         Fluent2ButtonFace,
-        Fluent2ButtonLook;
+        Fluent2ButtonLook,
+        fluent2ButtonThemeOf,
+        fluent2OwnWidth;
 export 'fluent2_design/components/button/groups.dart';
 export 'fluent2_design/components/card/card.dart';
 export 'fluent2_design/components/charts/charts.dart';
@@ -41,13 +44,13 @@ export 'fluent2_design/components/list/list.dart';
 export 'fluent2_design/components/list/list_section.dart';
 export 'fluent2_design/components/acrylic.dart';
 export 'fluent2_design/components/app_shell.dart';
-export 'fluent2_design/components/menu/menu.dart';
+export 'fluent2_design/components/menu/menu.dart' hide Fluent2MenuRowFace;
 export 'fluent2_design/components/message_bar/message_bar.dart';
 export 'fluent2_design/components/nav_bar.dart' hide fluent2BarAllowance;
 export 'fluent2_design/components/nav_pane.dart';
 export 'fluent2_design/components/navigation.dart';
 export 'fluent2_design/components/page_motion.dart';
-export 'fluent2_design/components/popover/popover.dart';
+export 'fluent2_design/components/popover/popover.dart' hide fluent2FlyoutFace;
 export 'fluent2_design/components/pressable/pressable.dart'
     show
         Fluent2FocusRing,
@@ -55,7 +58,8 @@ export 'fluent2_design/components/pressable/pressable.dart'
         Fluent2PressRole,
         Fluent2PressStates,
         Fluent2Pressable;
-export 'fluent2_design/components/progress/progress.dart';
+export 'fluent2_design/components/progress/progress.dart'
+    hide fluent2ProgressFill, fluent2ProgressTrack;
 export 'fluent2_design/components/property_list/property_list.dart';
 export 'fluent2_design/components/radio/radio.dart';
 export 'fluent2_design/components/raised.dart';
@@ -82,16 +86,17 @@ export 'fluent2_design/components/top_bar.dart';
 export 'fluent2_design/components/tree/tree.dart';
 export 'fluent2_design/components/week/week.dart';
 export 'fluent2_design/fonts.dart';
-export 'fluent2_design/format.dart';
 export 'fluent2_design/icons.dart';
 export 'fluent2_design/localizations.dart';
-export 'fluent2_design/styled.dart' hide fluent2EasedInks;
+export 'fluent2_design/palette_swatch.dart';
+export 'fluent2_design/styled.dart'
+    hide fluent2CornerOf, fluent2EasedInks, fluent2Rim;
 export 'fluent2_design/theme.dart' hide fluent2CssShadow;
 
 // The shared kit's values the look's parts take and hand back: a range, a
 // date range and its calendar, a colour, a table's rows and columns, a code,
 // a menu bar's entries, a command, where a flyout opens, a toast's handle,
-// the inventory, iOS's swipe back round a page's push, a window's size
+// iOS's swipe back round a page's push, a window's size
 // class, and the corners a theme holds.
 export 'package:ui_core/ui_core.dart' show RawWindowSizeClass;
 export 'package:ui_core/ui_core.dart' show RawPopoverSide, RawPopoverAlign;
@@ -100,8 +105,6 @@ export 'package:ui_core/ui_core.dart'
 export 'package:ui_core/ui_core.dart' show RawColorController;
 export 'package:ui_core/ui_core.dart'
     show RawDataTableController, RawDataColumn, RawSortDirection;
-export 'package:ui_core/inventory.dart'
-    show RawInventory, RawInventoryEntry, RawInventoryRow;
 export 'package:ui_core/ui_core.dart'
     show SwipeBackPageTransitionsBuilder, rawSwipeBack;
 export 'package:ui_core/ui_core.dart' show RawRangeValues;

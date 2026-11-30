@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/well.dart';
+import '../../parts/well.dart';
 import '../../theme.dart';
 import '../avatar/avatar.dart';
 
@@ -279,44 +279,6 @@ class Fluent2DateBlock extends StatelessWidget {
 
   /// Leave the weekday out.
   final bool compact;
-
-  static const List<String> _weekdays = [
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-    'Sunday',
-  ];
-
-  static const List<String> _months = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
-
-  /// The weekday's English name, Monday to Sunday. The block itself says
-  /// the app's ([RawWidgetsLocalizations.formatShortWeekday]).
-  static String weekdayOf(DateTime d) => _weekdays[d.weekday - 1];
-
-  /// The month's English name. The block itself says the app's
-  /// ([RawWidgetsLocalizations.formatShortMonth]).
-  static String monthOf(DateTime d) => _months[d.month - 1];
-
-  /// [date] said whole in English: "Monday, November 3". The block is read
-  /// in the app's words ([RawWidgetsLocalizations.formatFullDate]).
-  static String spoken(DateTime date) =>
-      '${weekdayOf(date)}, ${monthOf(date)} ${date.day}';
 
   @override
   Widget build(BuildContext context) {

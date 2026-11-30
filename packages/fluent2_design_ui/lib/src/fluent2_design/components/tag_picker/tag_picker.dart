@@ -5,11 +5,11 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../icons.dart';
-import '../../internal/cap_label.dart';
-import '../../internal/keys_shown.dart';
-import '../../internal/search_states.dart';
-import '../../internal/well.dart';
 import '../../localizations.dart';
+import '../../parts/cap_label.dart';
+import '../../parts/keys_shown.dart';
+import '../../parts/search_states.dart';
+import '../../parts/well.dart';
 import '../../theme.dart';
 import '../dropdown/dropdown.dart';
 import '../input/field_core.dart';

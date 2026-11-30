@@ -1,3 +1,132 @@
+## 1.0.0
+
+- **1.0.** Fluent 2's API is stable: from 1.0.0 a change that breaks an app comes only in a major release. It
+  needs ui_core 1.0.0 (and ui_core_test 1.0.0 in tests), the first stable ui_core, whose API is 0.9.0's.
+- **The app.** `Fluent2App` (and `Fluent2App.router`) is a Fluent 2 app, as `CupertinoApp` is Cupertino's: a
+  `WidgetsApp` with `Fluent2Host` over its navigator, its routes pushed on the new public `Fluent2PageRoute`
+  (Fluent's push, iOS's swipe back), a hero controller, ui_core's words and Fluent's after the app's, and the words a
+  text field's copy and paste menu reads in any language. It takes `CupertinoApp`'s parameters and the host's:
+  `light`, `dark`, `brightness`, `density`, `flavor` and `customize`. The README, the example, the vendored
+  template and the gallery run on it and import no Material; an app on `MaterialApp` keeps working with
+  `Fluent2Host` in its `builder:`.
+- **One scroll bar, Fluent's.** `Fluent2Host` installs `Fluent2ScrollBehavior`: on a desktop a scroll view the app
+  builds itself shows Fluent's thin bar (6 wide in the accessible stroke, round ends, as `Fluent2ScrollArea` draws
+  its thumb), never Material's or Flutter's grey one, under `Fluent2App` or a `MaterialApp`. A `Fluent2ScrollArea`
+  shows its own bar alone: the app's scroll behaviour, Fluent's or Material's, draws none over it.
+- A menu taller than the window scrolls in the room it opens in, the keys bringing the row they reach into view. Its
+  rows ran off the window's foot.
+- A `Fluent2Scaffold` whose `body` scrolls itself (a `ListView`, a `Fluent2ScrollArea`) asserts `scroll: false`,
+  with the reason, where Flutter threw that a viewport had no height. The `scroll` doc says when to turn it off.
+- `Fluent2ThemeData.from` gives a brand without a hue (a grey) words and links that read stronger than the quieter
+  neutral words around them, so a chosen page still stands out by weight; a quiet part's glyph under the pointer
+  (an outline tag's) holds 3:1 on the subtle hover and pressed fills.
+- **A palette swatch.** `Fluent2PaletteSwatch(palette)` draws an app's `RawNamedPalette` beside its name in a settings choice: Fluent's colour swatch, a tile of the palette's ground at
+  the control corner with its brand colour as a disc on it, as they show by day or by night, edged in the theme's
+  accessible stroke (`edge`, the stroke round the radio beside it), so it keeps its edge on every ground (3:1 or more
+  on the page, the cards and a selected row, in each palette by day and by night). It takes an icon's size where it
+  stands (20 by default), goes in a `Fluent2Radio`'s `secondary`, and a screen reader hears the name beside it. The
+  example's settings and the gallery's Foundations page use it.
+- **The text input types come with the main library.** It re-exports `SmartDashesType`, `SmartQuotesType`,
+  `TextCapitalization`, `TextInputAction` and `TextInputType` from `package:flutter/services.dart`, as material_ui's
+  and cupertino_ui's text fields do: a field's `textInputAction` no longer needs a services import. A file that
+  imported services for these alone may drop that import (`dart fix --apply` does: `unnecessary_import`).
+- **A one-choice set reads as one.** A `Fluent2SegmentedButton`'s segments and a one-choice `Fluent2TagGroup`'s tags
+  are read as radios, the chosen one checked, in a mutually exclusive group, as ui_core's `RawSegmentedButton` reads a
+  one-choice set. They were buttons, selected or not, which a browser reads as the current item. A `multiple` tag
+  group's tags and a toolbar's toggles read as before.
+- A field in error keeps Fluent's danger stroke while it holds the focus, the brand underline growing over its bottom.
+  The field a failed submit sends the focus to had shown its error only in the message under it until the focus left.
+- At `Fluent2Density.compact` a text field's words start where a select's and a date field's do. The density took 4
+  off the select's and the date field's start room but not the text field's, so a form's column of fields stood out of
+  line by 4. A text field's room at a side with no slot now stands in its frame's padding, as theirs does: at the
+  standard density nothing moves.
+- A `Fluent2Select` with a value chosen is read by its name and its value ("Status, To read"), no longer with its
+  prompt between them ("Status, Select an option, To read"). An empty select is still named by its prompt.
+- By night Fluent 2's neutral well stands a step lighter than its ground, a raised grey strip as Windows 11 fills its
+  controls, where it stood a step darker and read as a hole in the page: a segmented control's track, filled tags,
+  filled circular tabs and neutral icon tiles among the parts drawn on it. Under the pointer it lifts, and pressed it
+  sinks back toward its ground. By day nothing changes.
+- `showFluent2Dialog` takes `isAlert`, as `Fluent2Dialog.show` does, and the docs name it the way to raise a dialog;
+  `Fluent2Dialog.confirm(context, title:, confirmLabel: 'Delete', danger: true)` is its short form for a delete.
+- A `Fluent2Tree` label longer than its row wraps and the row grows to hold it, as Fluent UI's tree item does. It
+  stopped at one line with an ellipsis, which at 200% text cut the words mid-word. A row's words keep 4 clear of its
+  top and bottom and 8 of its end, where its focus ring is drawn, so a one-line row at 200% text stands 48 tall.
+- The README says how the example stands the open book beside the list (a `LayoutBuilder` returning a `Row` from
+  720 wide; Fluent 2 has no list-and-detail widget) and which type a pane's `header` takes (`subtitle2`).
+- **Breaking:** `Fluent2Form.onSubmit` is `onSubmitted`, the name `RawForm`, the text fields and Flutter's take.
+- **Breaking:** five helpers the parts are built from leave the main library for the parts library
+  (`fluent2_design_parts.dart`), where a copied component finds them: `fluent2ButtonThemeOf`, `fluent2OwnWidth`,
+  `fluent2FlyoutFace`, `fluent2ProgressFill` and `fluent2ProgressTrack`.
+- **Breaking:** `Fluent2Format` leaves the package. Its formats (`date`, `longDate`, `time`, `timeRange`, `day`,
+  `ago`, `duration`, `bytes`, `count`, `plural`, `money` and the rest) wrote US English words and Western digits only,
+  which a 1.0 that reads in 30 languages cannot offer an app, and no part of Fluent 2 printed through them. The
+  example writes its dates through `RawWidgetsLocalizations.formatMediumDate`, and the gallery's Foundations page no
+  longer lists the formats.
+- **Breaking:** the other English-only formats leave too: `Fluent2Counter.grouped` (a counter now groups its figure
+  through `RawWidgetsLocalizations.formatDecimal`, "1,284" in English, "1.284" in German) and
+  `Fluent2DateBlock.spoken`, `weekdayOf` and `monthOf` (the block already said the app's words).
+- **Breaking:** `Fluent2TaskStatus.spoken` and `Fluent2Presence.spoken` leave the enums: the words are
+  `Fluent2Localizations`' new getters, one a status or a presence (`taskNotStarted`, `taskInProgress`, `taskDone`,
+  `taskAtRisk`, `taskBlocked`, `taskCancelled`; `presenceAvailable`, `presenceAway`, `presenceBusy`,
+  `presenceDoNotDisturb`, `presenceOffline`, `presenceOutOfOffice`, `presenceBlocked`, `presenceUnknown`), so a status
+  glyph and a presence badge read in the app's language. `Fluent2Localizations` also gains `hasEvents` (a week strip's day with events, to a
+  screen reader), which was English in the part. A subclass of `Fluent2LocalizationsEn` inherits the English; a class
+  that implements `Fluent2Localizations` adds them.
+- **Breaking: one palette in the package.** The package ships Fluent 2's own theme, `Fluent2ThemeData.lapis(brightness,
+  [flavor])`, and the way to build another, `Fluent2ThemeData.from(brand:)`. The five other presets leave the
+  package: `Fluent2ThemeData.iris`, `juniper`, `pumpkin`, `berry` and `flint`, the `palettes` list,
+  `Fluent2ThemeData.preset` and `Fluent2Theme.preset`, and `Fluent2Host.palette`. The docs site keeps all six as
+  code to copy, each a `Fluent2ThemeData.from` call; `Fluent2PaletteSwatch` and `RawNamedPalette` stay.
+- **Breaking:** the members deprecated in 0.9.0 go, as that release said: `Fluent2Radius.small`, `medium`, `large`,
+  `xLarge` and `x2Large`, and `Fluent2ChromeMetrics.layerRadius` and `sheetRadius`. `Fluent2Radius.none` and
+  `circular` stay.
+- **Breaking:** `Fluent2Gap` goes: a look ships no layout widgets of its own, and it was a `SizedBox` as tall as
+  it was wide.
+- **Breaking:** the main library no longer re-exports ui_core's inventory types (`RawInventory`, `RawInventoryEntry`,
+  `RawInventoryRow`), which only a tool that lists the parts reads; `package:ui_core/inventory.dart` has them. And
+  four helpers the parts draw with leave it for the parts library: `fluent2CornerOf`, `fluent2Rim`,
+  `fluent2Initials` and `Fluent2MenuRowFace`.
+- A toast stays 4 seconds, 10 with its action (was 3 and 6), long enough to read and to reach the action.
+- Under `Fluent2Flavor.windows` a card themed apart from its page (a `Fluent2Theme` of the other brightness round
+  it) lays WinUI's card fill over its own theme's ground. The fill is translucent, so a dark card on a light page
+  showed the page through it under its white words (1.1:1), and a light card at night went grey.
+- **Breaking (parts library):** the helpers the parts draw with are the parts library's files, as a copied part
+  needs them: `sharedLight` and `sharedDark`, Fluent's shared palette, are `fluent2SharedLight` and
+  `fluent2SharedDark`.
+
+### Moving from 0.11
+
+1. Raise the constraint to `fluent2_design_ui: ^1.0.0` (and `ui_core: ^1.0.0` where the app names
+   ui_core itself) and run `dart fix --apply`. It renames `Fluent2Form`'s
+   `onSubmit` to `onSubmitted`, where the form is built and where it is read.
+2. A file that calls `fluent2ButtonThemeOf`, `fluent2OwnWidth`, `fluent2FlyoutFace`, `fluent2ProgressFill` or
+   `fluent2ProgressTrack` imports `package:fluent2_design_ui/fluent2_design_parts.dart` (it carries the main library
+   too). `dart fix` cannot move an import; `dart analyze` names each call.
+3. Code that called `Fluent2Format` formats through `RawWidgetsLocalizations.of(context)`: `formatMediumDate(day)`
+   for "Nov 9, 2026", `formatShortMonthDay`, `formatFullDate`, `formatMonthYear`, `formatShortWeekday`,
+   `formatTimeOfDay`, `formatDecimal` and `formatPercent`; or keeps a copy of the English formats in its own code. The
+   same goes for `Fluent2Counter.grouped` (`formatDecimal(value.round())`) and `Fluent2DateBlock.spoken`
+   (`formatFullDate`).
+4. Code that read `status.spoken` or `presence.spoken` reads the matching getter of
+   `Fluent2Localizations.of(context)`: `taskDone` for `Fluent2TaskStatus.done.spoken`, `presenceAway` for
+   `Fluent2Presence.away.spoken`.
+5. An app on one of the five palettes copies its `Fluent2ThemeData.from` call from the docs site
+   (wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/) and gives the two themes to
+   `Fluent2App(light:, dark:)` or `Fluent2Host(light:, dark:)` where it gave `palette:`. `Fluent2ThemeData.preset('lapis',
+   brightness)` is `Fluent2ThemeData.lapis(brightness)` (`flavor:` is its second argument), and a palette picker
+   keeps its own list of `RawNamedPalette`s, as the example's settings do.
+6. A corner read from `Fluent2Radius.small` to `x2Large` reads the theme's (`Fluent2Theme.of(context).radiusSmall`
+   to `radius2XLarge`); `layerRadius` and `sheetRadius` read `radiusXLarge`.
+7. `Fluent2Gap(size)` is `SizedBox.square(dimension: size)`, or `SizedBox(height: size)` in a column; a `Column`'s or
+   `Row`'s `spacing:` spaces all its children at once.
+8. A file that read the inventory types imports `package:ui_core/inventory.dart`; one that calls `fluent2CornerOf`,
+   `fluent2Rim`, `fluent2Initials` or `Fluent2MenuRowFace` imports `fluent2_design_parts.dart`. `sharedLight` and
+   `sharedDark` are `fluent2SharedLight` and `fluent2SharedDark` (`dart fix --apply` renames them).
+9. To drop Material, replace `MaterialApp(builder: (context, child) => Fluent2Host(...))` with
+   `Fluent2App(...)`, its `theme: ThemeData(...)` with nothing (the app pushes Fluent's pages itself), and
+   `MaterialPageRoute` with `Fluent2PageRoute`. Nothing forces the move: `Fluent2Host` under a `MaterialApp`
+   keeps working.
+
 ## 0.11.0
 
 - Needs ui_core 0.9.0 (and ui_core_test 0.7.0 in tests), the release that fixes ui_core's API for 1.0.

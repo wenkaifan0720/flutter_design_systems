@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -48,6 +49,24 @@ class Fluent2KeyFocus extends StatefulWidget {
 
   @override
   State<Fluent2KeyFocus> createState() => _Fluent2KeyFocusState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<bool>('enabled', enabled))
+      ..add(
+        DiagnosticsProperty<Map<LogicalKeyboardKey, VoidCallback>>(
+          'keys',
+          keys,
+        ),
+      )
+      ..add(DoubleProperty('radius', radius))
+      ..add(DiagnosticsProperty<EdgeInsets>('ringInsets', ringInsets))
+      ..add(DiagnosticsProperty<FocusNode>('focusNode', focusNode))
+      ..add(DiagnosticsProperty<bool>('autofocus', autofocus))
+      ..add(ObjectFlagProperty<ValueChanged<bool>?>.has('onFocus', onFocus));
+  }
 }
 
 class _Fluent2KeyFocusState extends State<Fluent2KeyFocus> {
@@ -146,6 +165,15 @@ class Fluent2KeyRing extends StatefulWidget {
 
   @override
   State<Fluent2KeyRing> createState() => _Fluent2KeyRingState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<bool>('focused', focused))
+      ..add(DoubleProperty('radius', radius))
+      ..add(DiagnosticsProperty<EdgeInsets>('ringInsets', ringInsets));
+  }
 }
 
 class _Fluent2KeyRingState extends State<Fluent2KeyRing> {

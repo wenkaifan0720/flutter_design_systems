@@ -61,6 +61,14 @@ class Fluent2RowLine extends MultiChildRenderObjectWidget {
       ..endShare = endShare
       ..textDirection = Directionality.of(context);
   }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('gap', gap))
+      ..add(DoubleProperty('endShare', endShare));
+  }
 }
 
 class _RowLineParentData extends ContainerBoxParentData<RenderBox> {}
@@ -235,4 +243,10 @@ class Fluent2RowLeading extends InheritedWidget {
   @override
   bool updateShouldNotify(Fluent2RowLeading oldWidget) =>
       title != oldWidget.title;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(StringProperty('title', title));
+  }
 }

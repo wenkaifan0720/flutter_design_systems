@@ -2,10 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/corners.dart';
-import '../../internal/well.dart';
+import '../../parts/corners.dart';
+import '../../parts/well.dart';
+import '../../parts/windows.dart';
 import '../../styled.dart';
-import '../../internal/windows.dart';
 import '../../theme.dart';
 import '../list/check_indicator.dart';
 import '../pressable/pressable.dart';
@@ -347,15 +347,21 @@ class Fluent2Card extends StatelessWidget {
     // alternative, in `CardStrokeColorDefault`, no shadow), the pointer's
     // wash a list item's (`SubtleFillColorSecondary`, `Tertiary` pressed)
     // over it. A chosen card keeps Fluent's chosen face: WinUI has none.
+    // The fill is laid over the card's own theme's ground, so a card themed
+    // apart from its page (a dark card on a light page) keeps its words'
+    // contrast instead of showing the page through.
     if (fluent2OnWindows(t) &&
         !on &&
         (appearance == Fluent2CardAppearance.filled ||
             appearance == Fluent2CardAppearance.filledAlternative)) {
       return _CardFace(
-        fluent2WinCardFill(
-          t,
-          press,
-          alternative: appearance == Fluent2CardAppearance.filledAlternative,
+        Color.alphaBlend(
+          fluent2WinCardFill(
+            t,
+            press,
+            alternative: appearance == Fluent2CardAppearance.filledAlternative,
+          ),
+          fluent2SolidGround(t),
         ),
         Fluent2WinColors.of(t).cardStrokeColorDefault,
         const [],

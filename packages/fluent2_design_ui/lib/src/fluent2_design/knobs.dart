@@ -17,10 +17,9 @@ import 'fonts.dart';
 /// the typeface and the component themes still apply over it.
 ///
 /// ```dart
-/// final theme = Fluent2ThemeData.preset(
-///   'lapis',
+/// final theme = Fluent2ThemeData.lapis(
 ///   Brightness.light,
-///   flavor: Fluent2Flavor.adaptivePlatformFlavor,
+///   Fluent2Flavor.adaptivePlatformFlavor,
 /// );
 /// ```
 enum Fluent2Flavor {

@@ -5,11 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../icons.dart';
-import '../../internal/cap_label.dart';
-import '../../internal/icon_fill.dart';
-import '../../internal/keys_shown.dart';
-import '../../internal/well.dart';
 import '../../localizations.dart';
+import '../../parts/cap_label.dart';
+import '../../parts/icon_fill.dart';
+import '../../parts/keys_shown.dart';
+import '../../parts/well.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../button/button.dart';

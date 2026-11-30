@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../icons.dart';
-import '../internal/well.dart';
 import '../localizations.dart';
+import '../parts/well.dart';
 import '../theme.dart';
 import 'button/button.dart';
 import 'nav_bar.dart';

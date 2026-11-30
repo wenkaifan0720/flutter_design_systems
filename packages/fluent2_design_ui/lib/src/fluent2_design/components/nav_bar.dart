@@ -4,14 +4,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/measure.dart';
-import '../internal/well.dart';
 import '../localizations.dart';
+import '../parts/measure.dart';
+import '../parts/nav_faces.dart';
+import '../parts/well.dart';
 import '../styled.dart';
 import '../theme.dart';
 import 'acrylic.dart';
 import 'app_shell.dart';
-import '../internal/nav_faces.dart';
 import 'pressable/pressable.dart';
 
 /// A destination in the tab bar or navigation pane. [label] provides the

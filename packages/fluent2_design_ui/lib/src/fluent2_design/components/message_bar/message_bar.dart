@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../icons.dart';
 import '../../localizations.dart';
-import '../../internal/windows.dart';
+import '../../parts/windows.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 

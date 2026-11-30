@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../internal/well.dart';
+import '../../parts/well.dart';
 import '../../theme.dart';
 
 /// A divider's weight, Fluent's `appearance`: [standard] (Fluent's

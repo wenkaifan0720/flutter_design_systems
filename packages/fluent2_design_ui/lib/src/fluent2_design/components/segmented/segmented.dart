@@ -3,10 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawCorner;
 
-import '../../internal/cap_label.dart';
-import '../../internal/corners.dart';
-import '../../internal/measure.dart';
-import '../../internal/well.dart';
+import '../../parts/cap_label.dart';
+import '../../parts/corners.dart';
+import '../../parts/measure.dart';
+import '../../parts/one_choice.dart';
+import '../../parts/well.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
@@ -63,7 +64,8 @@ class Fluent2ButtonSegment<T> {
 /// others in body1 in the second ink, tinted under the pointer. 32 tall
 /// (24 small, 40 large); [expand] fills the row's width, else the widest
 /// segment sets every segment's width. The arrows move the choice. Read
-/// as a group named [semanticLabel] of selectable buttons.
+/// as a group named [semanticLabel] of radios, the chosen one checked, as
+/// ui_core's `RawSegmentedButton` reads a one-choice set.
 ///
 /// ```dart
 /// Fluent2SegmentedButton(semanticLabel: 'Calendar view', segments: const [Fluent2ButtonSegment('day', 'Day'), Fluent2ButtonSegment('week', 'Week')], value: view, onChanged: (v) => setState(() => view = v))
@@ -360,7 +362,7 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
           const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
               _move(rtl ? 1 : -1),
         },
-        child: FocusTraversalGroup(child: sized),
+        child: FocusTraversalGroup(child: Fluent2OneChoice(child: sized)),
       ),
     );
   }

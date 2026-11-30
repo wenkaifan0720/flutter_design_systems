@@ -3,8 +3,10 @@
 // ignore_for_file: deprecated_member_use, deprecated_member_use_from_same_package
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
-import 'package:fluent2_design_ui/fluent2_design_host.dart';
 
 const _rounder = RawShapeScheme(
   corners: RawCornerScale(
@@ -39,9 +41,9 @@ BorderRadius _ringRadius(WidgetTester tester) =>
 
 void main() {
   test("the default corners are Fluent's radius tokens, in every palette", () {
-    for (final p in Fluent2ThemeData.palettes) {
+    for (final p in testPalettes) {
       for (final b in Brightness.values) {
-        final t = Fluent2ThemeData.preset(p.id, b);
+        final t = testTheme(p.id, b);
         expect(t.shapeScheme, Fluent2ThemeData.defaultShapeScheme);
         expect(
           [
@@ -57,18 +59,6 @@ void main() {
     }
     final own = Fluent2ThemeData.from(brand: const Color(0xFF8A3FFC));
     expect(own.shapeScheme, Fluent2ThemeData.defaultShapeScheme);
-    expect(
-      [
-        Fluent2Radius.small,
-        Fluent2Radius.medium,
-        Fluent2Radius.large,
-        Fluent2Radius.xLarge,
-        Fluent2Radius.x2Large,
-        Fluent2ChromeMetrics.layerRadius,
-        Fluent2ChromeMetrics.sheetRadius,
-      ],
-      [2, 4, 6, 8, 12, 8, 8],
-    );
   });
 
   test("an app's corners are held to Fluent's bands, round only", () {

@@ -397,6 +397,36 @@ class _Fluent2Arabic extends Fluent2LocalizationsEn {
   @override
   String get typeAMessage => 'اكتب رسالة';
   @override
+  String get hasEvents => 'فيه أحداث';
+  @override
+  String get taskNotStarted => 'لم يبدأ';
+  @override
+  String get taskInProgress => 'قيد التنفيذ';
+  @override
+  String get taskDone => 'تم';
+  @override
+  String get taskAtRisk => 'معرّض للخطر';
+  @override
+  String get taskBlocked => 'متوقف';
+  @override
+  String get taskCancelled => 'ملغى';
+  @override
+  String get presenceAvailable => 'متاح';
+  @override
+  String get presenceAway => 'بعيد';
+  @override
+  String get presenceBusy => 'مشغول';
+  @override
+  String get presenceDoNotDisturb => 'عدم الإزعاج';
+  @override
+  String get presenceOffline => 'غير متصل';
+  @override
+  String get presenceOutOfOffice => 'خارج المكتب';
+  @override
+  String get presenceBlocked => 'محظور';
+  @override
+  String get presenceUnknown => 'الحالة غير معروفة';
+  @override
   String get message => 'رسالة';
   @override
   String get create => 'إنشاء';

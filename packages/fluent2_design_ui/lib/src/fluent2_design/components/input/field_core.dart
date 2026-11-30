@@ -21,14 +21,14 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/cap_label.dart';
-import '../../internal/chosen.dart';
-import '../../internal/well.dart';
 import '../../icons.dart';
-import '../../internal/corners.dart';
+import '../../parts/cap_label.dart';
+import '../../parts/chosen.dart';
+import '../../parts/corners.dart';
+import '../../parts/well.dart';
+import '../../parts/windows.dart';
 import '../../styled.dart';
 import '../../theme.dart';
-import '../../internal/windows.dart';
 import '../pressable/pressable.dart';
 import 'context_menu.dart';
 
@@ -642,7 +642,10 @@ Color fluent2PlaceholderInk(
 
 /// The face of a field in [appearance] at rest, under the pointer
 /// ([hover]), focused or pressed ([active]), disabled, or invalid, as
-/// Fluent's Input styles step them.
+/// Fluent's Input styles step them. An invalid field keeps its danger
+/// stroke while it holds focus (the brand underline grows over its
+/// bottom), so the field a failed submit sends the focus to shows its
+/// error at once, not only once the focus leaves it.
 Fluent2FieldFace fluent2FieldFace(
   Fluent2ThemeData t,
   Fluent2InputAppearance appearance, {
@@ -655,7 +658,7 @@ Fluent2FieldFace fluent2FieldFace(
   final underline = appearance == Fluent2InputAppearance.underline;
   if (fluent2OnWindows(t) &&
       appearance == Fluent2InputAppearance.outline &&
-      !(invalid && !active && enabled)) {
+      !(invalid && enabled)) {
     // WinUI's TextBox (`TextBox_themeresources.xaml`): `TextControlBackground*`
     // (`ControlFillColorDefault`, `Secondary` under the pointer,
     // `InputActive` focused, `Disabled`) in its elevation border, the sides
@@ -688,7 +691,7 @@ Fluent2FieldFace fluent2FieldFace(
   final red = t.sharedColors.paletteRedBorder2;
   switch (appearance) {
     case Fluent2InputAppearance.outline:
-      if (invalid && !active) {
+      if (invalid) {
         return (fill: c.neutralBackground1, side: red, bottom: red);
       }
       return (
@@ -708,7 +711,7 @@ Fluent2FieldFace fluent2FieldFace(
       return (
         fill: c.transparentBackground,
         side: c.transparentStroke,
-        bottom: invalid && !active
+        bottom: invalid
             ? red
             : active
             ? c.neutralStrokeAccessiblePressed
@@ -723,7 +726,7 @@ Fluent2FieldFace fluent2FieldFace(
       final fill = appearance == Fluent2InputAppearance.filledDarker
           ? fluent2FieldWell(t)
           : c.neutralBackground1;
-      if (invalid && !active) return (fill: fill, side: red, bottom: red);
+      if (invalid) return (fill: fill, side: red, bottom: red);
       final stroke = hover || active
           ? c.transparentStrokeInteractive
           : c.transparentStroke;

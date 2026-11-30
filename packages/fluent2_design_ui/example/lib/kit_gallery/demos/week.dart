@@ -73,8 +73,8 @@ class _WeekState extends State<_Week> {
         ),
         Text(
           _meetings(_day)
-              ? '${Fluent2DateBlock.spoken(_day)}: Design review at 10:00'
-              : '${Fluent2DateBlock.spoken(_day)}: no meetings',
+              ? '${RawWidgetsLocalizations.of(context).formatFullDate(_day)}: Design review at 10:00'
+              : '${RawWidgetsLocalizations.of(context).formatFullDate(_day)}: no meetings',
           style: t.body1.c(t.textSecondary),
         ),
       ],

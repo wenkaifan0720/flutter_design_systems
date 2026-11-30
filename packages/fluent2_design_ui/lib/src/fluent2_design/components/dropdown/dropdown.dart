@@ -5,12 +5,12 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../icons.dart';
-import '../../internal/cap_label.dart';
-import '../../internal/keys_shown.dart';
-import '../../internal/search_states.dart';
-import '../../internal/list_keys.dart';
-import '../../internal/measure.dart';
 import '../../localizations.dart';
+import '../../parts/cap_label.dart';
+import '../../parts/keys_shown.dart';
+import '../../parts/list_keys.dart';
+import '../../parts/measure.dart';
+import '../../parts/search_states.dart';
 import '../../theme.dart';
 import '../input/field_core.dart';
 import '../pressable/pressable.dart';
@@ -399,7 +399,9 @@ class _Fluent2SelectState<T> extends State<Fluent2Select<T>> {
           child: Fluent2FieldButton(
             autofocus: widget.autofocus,
             onOpen: live ? _open : null,
-            semanticLabel: _name ?? _prompt,
+            // The prompt names an empty select; with a value chosen the
+            // value is read, never the prompt beside it.
+            semanticLabel: _name ?? (selected == null ? _prompt : ''),
             value: selected?.label,
             hint: Fluent2Localizations.of(context).opensList,
             expanded: open,

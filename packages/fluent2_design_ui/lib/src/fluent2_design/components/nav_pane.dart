@@ -1,4 +1,4 @@
-import '../internal/well.dart';
+import '../parts/well.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -6,13 +6,13 @@ import 'package:flutter/widgets.dart';
 import '../chrome_metrics.dart';
 import '../icons.dart';
 import '../localizations.dart';
+import '../parts/nav_faces.dart';
 import '../theme.dart';
 import 'account.dart';
 import 'app_shell.dart';
 import 'avatar/avatar.dart';
 import 'button/button.dart';
 import 'nav_bar.dart';
-import '../internal/nav_faces.dart';
 import 'pressable/pressable.dart';
 
 /// The desktop nav pane, Fluent 2's `NavDrawer` standing on the window's

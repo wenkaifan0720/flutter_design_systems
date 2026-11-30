@@ -2,6 +2,9 @@
 // durationNormal, every token at once, and cuts at once under Reduce Motion.
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 Widget _app({
@@ -11,7 +14,12 @@ Widget _app({
 }) => MaterialApp(
   builder: (context, app) => MediaQuery(
     data: MediaQuery.of(context).copyWith(disableAnimations: reduceMotion),
-    child: Fluent2Host(palette: palette, brightness: brightness, child: app!),
+    child: Fluent2Host(
+      light: testTheme((palette).id),
+      dark: testTheme((palette).id, Brightness.dark),
+      brightness: brightness,
+      child: app!,
+    ),
   ),
   home: Builder(
     builder: (context) {
@@ -44,12 +52,11 @@ Color _colour(WidgetTester tester, String key) => tester
     .color;
 
 void main() {
-  final first = Fluent2ThemeData.palettes.first;
-  final second = Fluent2ThemeData.palettes[1];
+  final first = testPalettes.first;
+  final second = testPalettes[1];
   Color brandOf(RawNamedPalette p) =>
-      Fluent2ThemeData.preset(p.id, Brightness.light).colors.brandBackground;
-  Color groundOf(Brightness b) =>
-      Fluent2ThemeData.preset(first.id, b).background;
+      testTheme(p.id, Brightness.light).colors.brandBackground;
+  Color groundOf(Brightness b) => testTheme(first.id, b).background;
 
   testWidgets('a new palette eases in', (tester) async {
     await tester.pumpWidget(_app(palette: first, brightness: Brightness.light));
@@ -86,7 +93,7 @@ void main() {
     await tester.pump();
     expect(
       _colour(tester, 'ground'),
-      Fluent2ThemeData.preset(second.id, Brightness.dark).background,
+      testTheme(second.id, Brightness.dark).background,
     );
   });
 }

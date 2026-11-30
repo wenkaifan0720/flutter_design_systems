@@ -6,20 +6,19 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
+import 'palette_fixtures.dart';
+
 void main() {
   test('six palettes for a picker, lapis the default', () {
     expect(
-      [for (final palette in Fluent2ThemeData.palettes) palette.id],
+      [for (final palette in testPalettes) palette.id],
       ['lapis', 'iris', 'juniper', 'pumpkin', 'berry', 'flint'],
     );
-    expect(
-      () => Fluent2ThemeData.preset('clover', Brightness.light),
-      throwsArgumentError,
-    );
-    for (final palette in Fluent2ThemeData.palettes) {
+    expect(() => testTheme('clover', Brightness.light), throwsArgumentError);
+    for (final palette in testPalettes) {
       expect(palette.label, isNotEmpty);
       for (final brightness in Brightness.values) {
-        final t = Fluent2ThemeData.preset(palette.id, brightness);
+        final t = testTheme(palette.id, brightness);
         // As stored: the ground is a blend, so the swatch is its 8 bits.
         expect(
           [
@@ -39,10 +38,10 @@ void main() {
     }
   });
 
-  for (final id in Fluent2ThemeData.palettes.map((p) => p.id)) {
+  for (final id in testPalettes.map((p) => p.id)) {
     for (final brightness in Brightness.values) {
       test('$id reads in ${brightness.name}', () {
-        final t = Fluent2ThemeData.preset(id, brightness);
+        final t = testTheme(id, brightness);
         final c = t.colors;
         void reads(String what, Color ink, Color ground, double ratio) =>
             expect(
@@ -70,7 +69,7 @@ void main() {
 
   for (final brightness in Brightness.values) {
     test('flint marks a choice by weight in ${brightness.name}', () {
-      final t = Fluent2ThemeData.flint(brightness);
+      final t = testTheme('flint', brightness);
       final c = t.colors;
       double on(Color ink) =>
           RawPalette.contrastRatio(ink, c.neutralBackground1);

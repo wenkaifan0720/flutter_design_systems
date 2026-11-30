@@ -1378,3 +1378,43 @@ transforms:
       - kind: 'renameParameter'
         oldName: 'label'
         newName: 'semanticLabel'
+
+  # 1.0.0: Fluent2Form's callback takes the name RawForm's, TextField's and Flutter's Form fields' take.
+  - title: "Rename to 'onSubmitted'"
+    date: 2026-11-29
+    element:
+      uris: ['fluent2_design_ui.dart']
+      constructor: ''
+      inClass: 'Fluent2Form'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'onSubmit'
+        newName: 'onSubmitted'
+
+  - title: "Rename to 'onSubmitted'"
+    date: 2026-11-29
+    element:
+      uris: ['fluent2_design_ui.dart']
+      field: 'onSubmit'
+      inClass: 'Fluent2Form'
+    changes:
+      - kind: 'rename'
+        newName: 'onSubmitted'
+
+  # 1.0.0: Fluent's shared palette, in the parts library, carries the look's prefix.
+  - title: "Rename to 'fluent2SharedLight'"
+    date: 2026-11-29
+    element:
+      uris: ['fluent2_design_parts.dart']
+      variable: 'sharedLight'
+    changes:
+      - kind: 'rename'
+        newName: 'fluent2SharedLight'
+  - title: "Rename to 'fluent2SharedDark'"
+    date: 2026-11-29
+    element:
+      uris: ['fluent2_design_parts.dart']
+      variable: 'sharedDark'
+    changes:
+      - kind: 'rename'
+        newName: 'fluent2SharedDark'

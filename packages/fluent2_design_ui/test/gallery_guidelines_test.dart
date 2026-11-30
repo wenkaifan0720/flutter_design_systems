@@ -13,6 +13,7 @@ import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'gallery_support.dart';
+import 'palette_fixtures.dart';
 import 'tiers.dart';
 
 void main() {
@@ -21,7 +22,7 @@ void main() {
   // Every run checks the targets on each page in the first preset (leak tracked, so each page's disposal is held),
   // light and dark in turn, and each other preset once, on pages spread over the gallery, the other way; the sweep,
   // the rest.
-  final presets = [for (final p in Fluent2ThemeData.palettes) p.id];
+  final presets = [for (final p in testPalettes) p.id];
   final step = galleryPages.length ~/ (presets.length - 1);
   for (final (i, page) in galleryPages.indexed) {
     final mode = Brightness.values[i % 2];

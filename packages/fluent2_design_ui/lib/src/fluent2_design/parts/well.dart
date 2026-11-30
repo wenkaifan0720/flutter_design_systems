@@ -12,20 +12,20 @@ import 'windows.dart';
 /// Fluent draws these in `neutralBackground3` (#F5F5F5 by day), a step that
 /// reads only on a white card: on the brand-tinted ground (`background`) it
 /// all but disappears, and a chosen thumb is left as one pill among loose
-/// words. So a well is laid over whatever stands under it, a step darker
-/// than its ground everywhere: by day Fluent's `neutralBackground5` step
-/// from white (8% ink), by night Fluent's `neutralBackground4` under a
-/// card (#292929 to #0E0E0E, 65% ink: half, Fluent's `neutralBackground3`
-/// step, stood only 1.14:1 on the warmer presets' tinted night page, where
-/// grounds this dark crowd together). On a card it is Fluent's grey; on the
-/// page, a card or the desktop layer it stands at least 1.15:1 from the
-/// ground. Under the pointer and pressed it takes [fluent2WellWash] over it.
+/// words. So a well is laid over whatever stands under it, a step from its
+/// ground everywhere: by day a step darker, Fluent's `neutralBackground5`
+/// step from white (8% ink); by night a step lighter, a raised grey strip as
+/// Windows 11 fills its controls (`ControlFillColorDefault`, white over the
+/// ground), 10% white. A night well a step darker than the page read as a
+/// hole in it. On the page, a card or the desktop layer it stands at least
+/// 1.15:1 from the ground. Under the pointer and pressed it takes
+/// [fluent2WellWash] over it.
 Color fluent2Well(
   Fluent2ThemeData t, [
   Fluent2Press press = Fluent2Press.rest,
 ]) {
   final rest = t.brightness == Brightness.dark
-      ? const Color(0xA6000000)
+      ? const Color(0x1AFFFFFF)
       : const Color(0x14000000);
   return Color.alphaBlend(fluent2WellWash(t, press), rest);
 }
@@ -35,14 +35,15 @@ Color fluent2Well(
 /// more ink, so the well steps darker under the pointer and darker again
 /// pressed. By day it then stands Fluent's `neutralBackground1Pressed` and
 /// `neutralBackground3Pressed` steps from white (12% and 16%); by night
-/// the well steps darker too, toward black (Fluent lifts its dark hover
-/// back to the card's own grey, where the well would vanish).
+/// the raised well lifts under the pointer (more white, Windows 11's
+/// `ControlFillColorSecondary`) and sinks back toward its ground pressed
+/// (`ControlFillColorTertiary`), still a step lighter than the ground.
 Color fluent2WellWash(Fluent2ThemeData t, Fluent2Press press) =>
     t.brightness == Brightness.dark
     ? press.pick(
         const Color(0x00000000),
-        const Color(0x4D000000),
-        const Color(0x80000000),
+        const Color(0x12FFFFFF),
+        const Color(0x1F000000),
         const Color(0x00000000),
       )
     : press.pick(

@@ -3,15 +3,15 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../icons.dart';
-import '../../internal/measure.dart';
 import '../../localizations.dart';
+import '../../parts/measure.dart';
 import '../../theme.dart';
 import '../date/date_picker.dart' show Fluent2DatePicker;
 import '../dropdown/dropdown.dart' show Fluent2Select;
 import '../input/field_core.dart';
 import '../pressable/pressable.dart';
 
-import '../../internal/message_reveal.dart';
+import '../../parts/message_reveal.dart';
 
 /// What a field's validation says, Fluent's `validationState`: [error]
 /// the red diamond and red words (and the control's red stroke),

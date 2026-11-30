@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart' show MaterialRouteTransitionMixin;
 import 'package:flutter/widgets.dart';
 
-import '../internal/layer.dart';
+import '../parts/layer.dart';
 import '../theme.dart';
 
 /// The go_router [Page] for a route pushed off a root: on Material's page

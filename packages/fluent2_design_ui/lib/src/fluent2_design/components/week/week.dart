@@ -1,9 +1,10 @@
-import '../../internal/well.dart';
+import '../../parts/well.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../localizations.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
 
@@ -87,7 +88,7 @@ class Fluent2WeekStrip extends StatelessWidget {
       return Fluent2Pressable(
         onPressed: pick == null ? null : () => pick(day),
         semanticLabel: isToday ? '$spoken, ${names.currentDateLabel}' : spoken,
-        value: events ? 'Has events' : null,
+        value: events ? Fluent2Localizations.of(context).hasEvents : null,
         selected: picked,
         builder: (context, states) {
           final press = states.press;

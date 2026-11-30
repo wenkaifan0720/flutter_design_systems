@@ -1,4 +1,4 @@
-import '../../internal/well.dart';
+import '../../parts/well.dart';
 
 import 'dart:math' as math;
 
@@ -8,7 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../icons.dart';
-import '../../internal/measure.dart';
+import '../../parts/measure.dart';
 import '../../theme.dart';
 import '../input/field_core.dart';
 import '../pressable/pressable.dart';

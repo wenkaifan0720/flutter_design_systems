@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/measure.dart';
+import '../../parts/measure.dart';
 import '../field/field.dart';
 import '../input/field_core.dart';
 import '../input/input.dart';
@@ -29,20 +29,20 @@ import '../input/input.dart';
 /// The behaviour is ui_core's (`RawForm`); it paints nothing.
 ///
 /// ```dart
-/// Fluent2Form(onSubmit: save, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Fluent2Spacing.l, children: [Fluent2TextFormField(labelText: 'Title', required: true, validator: (value) => (value ?? '').trim().isEmpty ? 'Enter a title' : null)]))
+/// Fluent2Form(onSubmitted: save, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Fluent2Spacing.l, children: [Fluent2TextFormField(labelText: 'Title', required: true, validator: (value) => (value ?? '').trim().isEmpty ? 'Enter a title' : null)]))
 /// ```
 class Fluent2Form extends StatelessWidget {
   /// A form around [child].
-  const Fluent2Form({super.key, required this.child, this.onSubmit});
+  const Fluent2Form({super.key, required this.child, this.onSubmitted});
 
   /// The fields, laid out as the screen likes.
   final Widget child;
 
   /// Called by [submit] when every field is fine, after each field's
   /// `onSaved`.
-  final VoidCallback? onSubmit;
+  final VoidCallback? onSubmitted;
 
-  /// Validates the form around [context]: true, and [onSubmit] called, when
+  /// Validates the form around [context]: true, and [onSubmitted] called, when
   /// every field is fine.
   static bool submit(BuildContext context) => RawForm.of(context).submit();
 
@@ -51,14 +51,16 @@ class Fluent2Form extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawForm(
-    onSubmitted: onSubmit,
+    onSubmitted: onSubmitted,
     child: Fluent2FormColumn(child: child),
   );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(ObjectFlagProperty<VoidCallback>.has('onSubmit', onSubmit));
+    properties.add(
+      ObjectFlagProperty<VoidCallback>.has('onSubmitted', onSubmitted),
+    );
   }
 }
 

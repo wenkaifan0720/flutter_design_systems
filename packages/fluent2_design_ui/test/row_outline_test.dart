@@ -12,6 +12,9 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 const _registers = <String, (TargetPlatform, double)>{
@@ -165,7 +168,7 @@ void main() {
               final row = _row(size);
               t.view.physicalSize = const Size(2800, 240);
               t.view.devicePixelRatio = 1;
-              final theme = Fluent2ThemeData.preset(
+              final theme = testTheme(
                 'lapis',
                 brightness,
               ).copyWith(density: density);
@@ -214,10 +217,7 @@ void main() {
                 ),
               );
               await t.pumpAndSettle();
-              final ground = Fluent2ThemeData.preset(
-                'lapis',
-                brightness,
-              ).background;
+              final ground = testTheme('lapis', brightness).background;
               final box = t.renderObject<RenderRepaintBoundary>(
                 find.byKey(_shot),
               );

@@ -7,6 +7,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:fluent2_design_ui/fluent2_design_host.dart';
 
@@ -80,8 +83,8 @@ Future<void> _pump(
   await tester.pumpWidget(
     MaterialApp(
       builder: (context, app) => Fluent2Host(
-        light: Fluent2ThemeData.preset('lapis', Brightness.light),
-        dark: Fluent2ThemeData.preset('lapis', Brightness.dark),
+        light: testTheme('lapis', Brightness.light),
+        dark: testTheme('lapis', Brightness.dark),
         brightness: Brightness.light,
         child: direction == null
             ? app!

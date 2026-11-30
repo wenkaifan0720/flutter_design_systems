@@ -16,6 +16,7 @@ import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 // ignore_for_file: avoid_relative_lib_imports
 import '../example/lib/gallery_pages.dart';
 import '../example/lib/kit_gallery/kit.dart';
+import 'palette_fixtures.dart';
 import '../example/lib/kit_gallery/theme.dart';
 
 export '../example/lib/gallery_pages.dart';
@@ -84,6 +85,10 @@ Future<void> pumpGalleryPage(
 }) async {
   kitShownPreset = preset;
   addTearDown(() => kitShownPreset = kitPreset);
+  // The package's gallery draws Fluent 2's own theme; the palettes come in
+  // through the shown theme, as an app's own would.
+  kitShownTheme = (b) => testTheme(preset, b);
+  addTearDown(() => kitShownTheme = null);
   addTearDown(releaseImages);
   tester.view.devicePixelRatio = devicePixelRatio;
   tester.view.physicalSize = const Size(galleryWidth, 844) * devicePixelRatio;
@@ -131,7 +136,7 @@ Future<void> pumpWhole(
   Fluent2Density density = Fluent2Density.standard,
 }) async {
   kitShownTheme = (b) =>
-      Fluent2ThemeData.preset(kitShownPreset, b).copyWith(density: density);
+      testTheme(kitShownPreset, b).copyWith(density: density);
   addTearDown(() => kitShownTheme = null);
   addTearDown(releaseImages);
   t.view.devicePixelRatio = 1;
@@ -194,13 +199,13 @@ Future<void> settle(WidgetTester tester) async {
 /// Track widget disposal in both appearances of the first preset. The other
 /// presets exercise the same lifecycle with different colours and dimensions.
 LeakTesting? leakTestingIn(String preset) =>
-    preset == Fluent2ThemeData.palettes.map((p) => p.id).first
+    preset == testPalettes.map((p) => p.id).first
     ? null
     : LeakTesting.settings.withIgnoredAll();
 
 /// Every preset, light and dark.
 Iterable<(String, Brightness)> get presetsAndModes sync* {
-  for (final preset in Fluent2ThemeData.palettes.map((p) => p.id)) {
+  for (final preset in testPalettes.map((p) => p.id)) {
     for (final b in Brightness.values) {
       yield (preset, b);
     }

@@ -7,11 +7,11 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../icons.dart';
-import '../../internal/cap_label.dart';
-import '../../internal/measure.dart';
-import '../../internal/own_words.dart';
-import '../../internal/well.dart';
 import '../../localizations.dart';
+import '../../parts/cap_label.dart';
+import '../../parts/measure.dart';
+import '../../parts/own_words.dart';
+import '../../parts/well.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../input/field_core.dart';
@@ -406,9 +406,8 @@ class _Day extends StatelessWidget {
 /// A date field that opens a [Fluent2Calendar].
 ///
 /// The field displays [value] as a medium date with its year ("Nov 26,
-/// 2026" in English, as `Fluent2Format.date(value, year: true)` prints
-/// it; the app's language's elsewhere), or its [hintText] while [value] is
-/// null. In a [Fluent2Form] or a [Fluent2FormSection] it takes the column's
+/// 2026" in English, as `RawWidgetsLocalizations.formatMediumDate` writes
+/// it in the app's language), or its [hintText] while [value] is null. In a [Fluent2Form] or a [Fluent2FormSection] it takes the column's
 /// width, as a text field does. A
 /// desktop or tablet opens a popover with keyboard focus in the calendar.
 /// Escape closes the popover and returns focus to the field. A touch phone

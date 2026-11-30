@@ -5,10 +5,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/cap_label.dart';
-import '../../internal/icon_fill.dart';
-import '../../internal/key_focus.dart';
-import '../../internal/well.dart';
+import '../../parts/cap_label.dart';
+import '../../parts/icon_fill.dart';
+import '../../parts/key_focus.dart';
+import '../../parts/well.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 /// How far the desktop nav pane stands over the left of the pages under it:
@@ -25,4 +26,10 @@ class Fluent2SideInset extends InheritedWidget {
   @override
   bool updateShouldNotify(Fluent2SideInset oldWidget) =>
       inset != oldWidget.inset;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DoubleProperty('inset', inset));
+  }
 }

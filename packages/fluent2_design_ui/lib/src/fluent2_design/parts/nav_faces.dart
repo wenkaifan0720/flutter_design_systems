@@ -7,6 +7,7 @@ library;
 
 import 'dart:ui' show lerpDouble;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../chrome_metrics.dart';
@@ -119,6 +120,18 @@ class Fluent2TabFace extends StatelessWidget {
         ],
       );
     });
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<IconData>('selectedIcon', selectedIcon))
+      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<bool>('selected', selected))
+      ..add(DoubleProperty('scale', scale))
+      ..add(IterableProperty<WidgetState>('states', states));
   }
 }
 
@@ -369,6 +382,18 @@ class Fluent2PaneItemFace extends StatelessWidget {
         ),
       );
     });
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<IconData>('selectedIcon', selectedIcon))
+      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<bool>('selected', selected))
+      ..add(IterableProperty<WidgetState>('states', states))
+      ..add(DiagnosticsProperty<bool>('collapsed', collapsed));
   }
 }
 

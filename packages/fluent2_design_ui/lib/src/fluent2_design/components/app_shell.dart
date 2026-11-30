@@ -5,10 +5,10 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/measure.dart';
-import '../internal/nav_faces.dart';
-import '../internal/windows.dart';
 import '../localizations.dart';
+import '../parts/measure.dart';
+import '../parts/nav_faces.dart';
+import '../parts/windows.dart';
 import '../theme.dart';
 import 'acrylic.dart';
 import 'button/button.dart';

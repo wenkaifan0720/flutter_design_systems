@@ -165,7 +165,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         Fluent2Form(
-          onSubmit: () => submitted++,
+          onSubmitted: () => submitted++,
           child: Builder(
             builder: (context) {
               formContext = context;
@@ -242,8 +242,6 @@ void main() {
     await tester.tap(find.text('18'));
     await tester.pumpAndSettle();
     expect(picked, DateTime(2026, 11, 18));
-    final medium = Fluent2Format.date(DateTime(2026, 11, 18), year: true);
-    expect(medium, 'Nov 18, 2026');
-    expect(find.text(medium), findsOneWidget);
+    expect(find.text('Nov 18, 2026'), findsOneWidget);
   });
 }

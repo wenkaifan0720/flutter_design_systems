@@ -12,7 +12,7 @@ library;
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/foundation.dart' show IterableProperty, listEquals;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -52,6 +52,15 @@ class Fluent2ListKeys extends StatefulWidget {
 
   @override
   State<Fluent2ListKeys> createState() => _Fluent2ListKeysState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<FocusNode>('nodes', nodes))
+      ..add(IterableProperty<String>('labels', labels))
+      ..add(IterableProperty<bool>('enabled', enabled));
+  }
 }
 
 class _Fluent2ListKeysState extends State<Fluent2ListKeys> {

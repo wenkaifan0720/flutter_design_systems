@@ -1,9 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../../icons.dart';
-import '../../internal/well.dart';
-import '../../internal/windows.dart';
+import '../../parts/well.dart';
+import '../../parts/windows.dart';
 import '../../theme.dart';
 import '../badge/badge.dart';
 import '../charts/charts.dart';
@@ -468,8 +469,8 @@ class Fluent2MetaLine extends StatelessWidget {
 /// arriving): its digits run from the value before (from [from] on its
 /// first showing, when given) over 500 ms, easing out, in figures of one
 /// width so the line never jitters; at once under Reduce
-/// Motion. Formatted by [format] (whole numbers with thousands commas by
-/// default). A screen reader hears only where it lands.
+/// Motion. Formatted by [format] (whole numbers, grouped in the app's
+/// language, by default). A screen reader hears only where it lands.
 ///
 /// ```dart
 /// Fluent2Counter(value: 1284, from: 0, style: Fluent2CounterStyle.title1)
@@ -491,8 +492,9 @@ class Fluent2Counter extends StatelessWidget {
   /// Where it starts on its first showing; null starts at [value].
   final double? from;
 
-  /// The words a value is drawn in; null rounds to a whole number with
-  /// thousands commas.
+  /// The words a value is drawn in; null rounds to a whole number, grouped
+  /// in the app's language (`RawWidgetsLocalizations.formatDecimal`: 1,284
+  /// in English).
   final String Function(double value)? format;
 
   /// The figure's type.
@@ -500,18 +502,6 @@ class Fluent2Counter extends StatelessWidget {
 
   /// The ink; null is the first ink.
   final Color? color;
-
-  /// [value] rounded with thousands commas: 1284 is "1,284".
-  static String grouped(double value) {
-    final n = value.round();
-    final digits = n.abs().toString();
-    final out = StringBuffer(n < 0 ? '-' : '');
-    for (var i = 0; i < digits.length; i++) {
-      if (i > 0 && (digits.length - i) % 3 == 0) out.write(',');
-      out.write(digits[i]);
-    }
-    return out.toString();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -522,7 +512,10 @@ class Fluent2Counter extends StatelessWidget {
       Fluent2CounterStyle.title1 => t.title1,
       Fluent2CounterStyle.largeTitle => t.largeTitle,
     }.tabular.c(color ?? t.textPrimary);
-    final say = format ?? grouped;
+    final say =
+        format ??
+        (double v) =>
+            RawWidgetsLocalizations.of(context).formatDecimal(v.round());
     return Semantics(
       label: say(value),
       liveRegion: true,

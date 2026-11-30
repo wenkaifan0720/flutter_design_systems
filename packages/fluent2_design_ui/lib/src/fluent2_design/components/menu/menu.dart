@@ -4,16 +4,16 @@ import 'package:flutter/widgets.dart';
 
 import '../../chrome_metrics.dart';
 import '../../icons.dart';
-import '../../internal/cap_label.dart';
-import '../../internal/chosen.dart';
-import '../../internal/corners.dart';
-import '../../internal/icon_fill.dart';
-import '../../internal/list_keys.dart';
-import '../../internal/menu_lead.dart';
 import '../../localizations.dart';
+import '../../parts/cap_label.dart';
+import '../../parts/chosen.dart';
+import '../../parts/corners.dart';
+import '../../parts/icon_fill.dart';
+import '../../parts/list_keys.dart';
+import '../../parts/menu_lead.dart';
+import '../../parts/windows.dart';
 import '../../styled.dart';
 import '../../theme.dart';
-import '../../internal/windows.dart';
 import '../host.dart';
 import '../pressable/pressable.dart';
 
@@ -270,49 +270,55 @@ class _Fluent2MenuState<T> extends State<Fluent2Menu<T>> {
                 nodes: _nodes,
                 labels: [for (final item in items) item.label],
                 enabled: [for (final item in items) item.enabled],
+                // A menu taller than the room it opens in scrolls, its rows
+                // kept in view as the keys move through them.
                 child: _led(
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (head != null)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                            Fluent2Spacing.s,
-                            Fluent2Spacing.sNudge,
-                            Fluent2Spacing.s,
-                            Fluent2Spacing.xs,
-                          ),
-                          child: Text(
-                            head,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: t.caption1Strong.c(t.textTertiary),
-                          ),
-                        ),
-                      for (final (i, item) in items.indexed) ...[
-                        if (item.divider)
+                  SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (head != null)
                           Padding(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: Fluent2Spacing.xxs,
+                            padding: const EdgeInsets.fromLTRB(
+                              Fluent2Spacing.s,
+                              Fluent2Spacing.sNudge,
+                              Fluent2Spacing.s,
+                              Fluent2Spacing.xs,
                             ),
-                            child: SizedBox(
-                              height: 1,
-                              child: ColoredBox(color: t.colors.neutralStroke2),
+                            child: Text(
+                              head,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.caption1Strong.c(t.textTertiary),
                             ),
                           ),
-                        _MenuRow<T>(
-                          key: item.key,
-                          item: item,
-                          checks: checks,
-                          icons: icons,
-                          focusNode: _nodes[i],
-                          onTap: item.enabled
-                              ? () => widget.onSelected(item.value)
-                              : null,
-                        ),
+                        for (final (i, item) in items.indexed) ...[
+                          if (item.divider)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: Fluent2Spacing.xxs,
+                              ),
+                              child: SizedBox(
+                                height: 1,
+                                child: ColoredBox(
+                                  color: t.colors.neutralStroke2,
+                                ),
+                              ),
+                            ),
+                          _MenuRow<T>(
+                            key: item.key,
+                            item: item,
+                            checks: checks,
+                            icons: icons,
+                            focusNode: _nodes[i],
+                            onTap: item.enabled
+                                ? () => widget.onSelected(item.value)
+                                : null,
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),

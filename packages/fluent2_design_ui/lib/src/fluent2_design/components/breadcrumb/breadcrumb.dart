@@ -3,8 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../icons.dart';
-import '../../internal/cap_label.dart';
 import '../../localizations.dart';
+import '../../parts/cap_label.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../menu/menu.dart';

@@ -239,7 +239,7 @@ class _Share extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Fluent2Spacing.m,
         children: [
-          const Fluent2Gap(Fluent2Spacing.s),
+          const SizedBox.square(dimension: Fluent2Spacing.s),
           Text('People with access', style: t.caption1Strong),
           for (final person in kitPeople.take(3))
             Fluent2Persona(name: person.name, secondary: 'Can edit'),

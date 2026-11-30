@@ -6,12 +6,15 @@
 // width, and its tabs still take a press.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 const _edge = 40.0;
 
 Widget _host(Widget bar, {TextDirection direction = TextDirection.ltr}) {
-  final theme = Fluent2ThemeData.preset('lapis', Brightness.light);
+  final theme = testTheme('lapis', Brightness.light);
   return MaterialApp(
     debugShowCheckedModeBanner: false,
     builder: (context, route) => Fluent2Host(

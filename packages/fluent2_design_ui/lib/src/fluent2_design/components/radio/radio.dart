@@ -2,12 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/cap_label.dart';
-import '../../internal/corners.dart';
-import '../../internal/hit_slop.dart';
-import '../../internal/keys_shown.dart';
-import '../../internal/well.dart';
-import '../../internal/windows.dart';
+import '../../parts/cap_label.dart';
+import '../../parts/corners.dart';
+import '../../parts/hit_slop.dart';
+import '../../parts/keys_shown.dart';
+import '../../parts/well.dart';
+import '../../parts/windows.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../field/field.dart';

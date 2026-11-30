@@ -8,6 +8,7 @@
 /// place one.
 library;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -83,6 +84,12 @@ class Fluent2MenuLead extends StatefulWidget {
 
   @override
   State<Fluent2MenuLead> createState() => Fluent2MenuLeadState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DiagnosticsProperty<bool>('keys', keys));
+  }
 }
 
 /// What an open menu's rows draw: [shown] filters a row's states.

@@ -5,10 +5,10 @@ import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
 import '../icons.dart';
-import '../internal/corners.dart';
+import '../parts/corners.dart';
+import '../parts/measure.dart';
+import '../parts/route_motion.dart';
 import '../styled.dart';
-import '../internal/measure.dart';
-import '../internal/route_motion.dart';
 import '../theme.dart';
 import 'button/button.dart';
 import 'host.dart';

@@ -3,7 +3,7 @@
 /// from 1024 wide, the other roots a tap away.
 library;
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 
 import '../kit.dart';
 

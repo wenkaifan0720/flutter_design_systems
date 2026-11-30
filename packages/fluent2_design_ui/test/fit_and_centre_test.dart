@@ -8,6 +8,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:fluent2_design_ui/src/fluent2_design/components/button/button.dart'
     show Fluent2ButtonBox;
 
@@ -58,10 +61,7 @@ Future<void> _stage(
 }) async {
   t.view.physicalSize = view;
   t.view.devicePixelRatio = 1;
-  final theme = Fluent2ThemeData.preset(
-    'lapis',
-    Brightness.light,
-  ).copyWith(density: density);
+  final theme = testTheme('lapis', Brightness.light).copyWith(density: density);
   await t.pumpWidget(
     MaterialApp(
       debugShowCheckedModeBanner: false,

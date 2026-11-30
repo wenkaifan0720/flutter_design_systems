@@ -3,8 +3,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/arrow.dart';
-import '../../internal/corners.dart';
+import '../../parts/arrow.dart';
+import '../../parts/corners.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../button/button.dart' show Fluent2IconButton;

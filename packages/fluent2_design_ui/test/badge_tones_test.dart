@@ -3,6 +3,9 @@
 // filled one's words are no stronger than theirs, and they hold 4.5:1.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:fluent2_design_ui/src/fluent2_design/components/badge/badge.dart'
     show Fluent2BadgeFace;
 
@@ -10,8 +13,8 @@ double _ratio(Color a, Color b) => RawPalette.contrastRatio(a, b);
 
 void main() {
   test('by night the informative badge is the quietest', () {
-    for (final palette in Fluent2ThemeData.palettes) {
-      final t = Fluent2ThemeData.preset(palette.id, Brightness.dark);
+    for (final palette in testPalettes) {
+      final t = testTheme(palette.id, Brightness.dark);
       for (final appearance in const [
         Fluent2BadgeAppearance.filled,
         Fluent2BadgeAppearance.tint,

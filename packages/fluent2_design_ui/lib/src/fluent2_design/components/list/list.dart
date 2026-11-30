@@ -3,12 +3,12 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../icons.dart';
-import '../../internal/cap_label.dart';
-import '../../internal/chosen.dart';
-import '../../internal/corners.dart';
-import '../../internal/in_row.dart';
-import '../../internal/well.dart';
-import '../../internal/windows.dart';
+import '../../parts/cap_label.dart';
+import '../../parts/chosen.dart';
+import '../../parts/corners.dart';
+import '../../parts/in_row.dart';
+import '../../parts/well.dart';
+import '../../parts/windows.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';

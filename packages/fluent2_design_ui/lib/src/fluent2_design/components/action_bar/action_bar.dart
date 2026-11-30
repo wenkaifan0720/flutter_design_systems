@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../internal/footer_band.dart';
+import '../../parts/footer_band.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 

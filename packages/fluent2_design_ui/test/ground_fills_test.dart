@@ -16,9 +16,13 @@ import 'package:fluent2_design_ui/src/fluent2_design/components/badge/badge.dart
     show Fluent2BadgeFace;
 import 'package:fluent2_design_ui/src/fluent2_design/components/input/field_core.dart'
     show fluent2PlaceholderInk;
+import 'package:fluent2_design_ui/src/fluent2_design/components/progress/progress.dart'
+    show fluent2ProgressTrack;
 import 'package:fluent2_design_ui/src/fluent2_design/components/tag/tag.dart'
     show Fluent2TagFace;
-import 'package:fluent2_design_ui/src/fluent2_design/internal/well.dart';
+import 'package:fluent2_design_ui/src/fluent2_design/parts/well.dart';
+
+import 'palette_fixtures.dart';
 
 Widget _host(Fluent2ThemeData theme, Widget child) => MaterialApp(
   debugShowCheckedModeBanner: false,
@@ -44,8 +48,8 @@ Color _fillOf(WidgetTester t, Finder of, {int at = 0}) {
 
 void main() {
   final themes = [
-    for (final id in Fluent2ThemeData.palettes.map((p) => p.id))
-      for (final b in Brightness.values) Fluent2ThemeData.preset(id, b),
+    for (final id in testPalettes.map((p) => p.id))
+      for (final b in Brightness.values) testTheme(id, b),
   ];
 
   Map<String, Color> grounds(Fluent2ThemeData t) => {

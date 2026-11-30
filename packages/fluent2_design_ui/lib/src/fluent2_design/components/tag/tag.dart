@@ -5,10 +5,11 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../icons.dart';
-import '../../internal/cap_label.dart';
-import '../../internal/corners.dart';
-import '../../internal/well.dart';
 import '../../localizations.dart';
+import '../../parts/cap_label.dart';
+import '../../parts/corners.dart';
+import '../../parts/one_choice.dart';
+import '../../parts/well.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../avatar/avatar.dart';
@@ -1058,7 +1059,10 @@ class Fluent2TagItem<T> {
 /// a time unless [multiple]): the filters over a list, the topics of a
 /// post. With [onDeleted] each is removable (the recipients picked, the
 /// labels set). Neither: static [Fluent2Tag]s. Null [onSelectionChanged]
-/// draws a choosable group inert. Read as a group named [semanticLabel].
+/// draws a choosable group inert. Read as a group named [semanticLabel]; a
+/// one-choice group's tags as radios, the chosen one checked (as ui_core's
+/// `RawSegmentedButton` reads a one-choice set), a [multiple] group's as
+/// buttons, selected or not.
 ///
 /// ```dart
 /// Fluent2TagGroup<String>(items: const [Fluent2TagItem('all', 'All'), Fluent2TagItem('docs', 'Documents')], selected: {'all'}, onSelectionChanged: (v) => setState(() => picked = v))
@@ -1105,6 +1109,11 @@ class Fluent2TagGroup<T> extends StatelessWidget {
 
   /// What a screen reader calls the group.
   final String? semanticLabel;
+
+  // A one-choice group's tags are one choice of a set, as a segmented
+  // button's segments are: radios, checked or not.
+  Widget _oneChoice(Widget group) =>
+      selected != null && !multiple ? Fluent2OneChoice(child: group) : group;
 
   @override
   Widget build(BuildContext context) {
@@ -1163,11 +1172,13 @@ class Fluent2TagGroup<T> extends StatelessWidget {
       // Faces stand the group's gap apart, along a run and run under run,
       // their targets reaching into the room between (ui_core's
       // RawChipGroup): in a Wrap each target's slack stood between too.
-      child: RawChipGroup(
-        spacing: size.groupGap,
-        runSpacing: size.groupGap,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: tags,
+      child: _oneChoice(
+        RawChipGroup(
+          spacing: size.groupGap,
+          runSpacing: size.groupGap,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: tags,
+        ),
       ),
     );
   }

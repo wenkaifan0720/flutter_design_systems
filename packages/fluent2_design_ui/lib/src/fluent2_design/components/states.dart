@@ -3,9 +3,9 @@ import 'package:flutter/widgets.dart';
 
 import '../chrome_metrics.dart';
 import '../icons.dart';
-import '../internal/icon_fill.dart';
-import '../internal/well.dart';
 import '../localizations.dart';
+import '../parts/icon_fill.dart';
+import '../parts/well.dart';
 import '../theme.dart';
 import 'button/button.dart';
 import 'feedback/spinner.dart';

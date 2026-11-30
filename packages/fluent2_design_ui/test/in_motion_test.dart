@@ -3,6 +3,9 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 Widget _host(Widget child) => MaterialApp(
@@ -12,7 +15,7 @@ Widget _host(Widget child) => MaterialApp(
   home: Center(child: SizedBox(width: 360, child: child)),
 );
 
-final _t = Fluent2ThemeData.preset('lapis', Brightness.light);
+final _t = testTheme('lapis', Brightness.light);
 final _c = _t.colors;
 
 void main() {

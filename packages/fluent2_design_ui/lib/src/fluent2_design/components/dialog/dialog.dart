@@ -5,11 +5,11 @@ import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 import 'package:flutter/widgets.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/corners.dart';
-import '../../internal/route_motion.dart';
+import '../../parts/corners.dart';
+import '../../parts/route_motion.dart';
+import '../../parts/windows.dart';
 import '../../styled.dart';
 import '../../theme.dart';
-import '../../internal/windows.dart';
 import '../button/button.dart';
 import '../host.dart';
 
@@ -20,7 +20,8 @@ import 'package:ui_core/ui_core.dart';
 /// the [title] in subtitle1, the [message] and [content] 8 under it in body1,
 /// the [actions] 24 under that at the end, 8 apart, the primary last (on a
 /// narrow phone they stack, the primary on top). An alert dialog: no dismiss in
-/// its head, closed by its own acts. Raise one with [show] or [confirm]. An
+/// its head, closed by its own acts. Raise one with [showFluent2Dialog];
+/// [confirm] is the short form of a yes-or-no question. An
 /// act that loses something is a [Fluent2Button.danger]: the primary on
 /// danger's solid when the loss is what the dialog asks for (Delete), a
 /// secondary in danger's ink beside another primary (Discard by Save).
@@ -57,7 +58,8 @@ class Fluent2Dialog extends StatelessWidget {
   final List<Widget> actions;
 
   /// Raises [dialog] over the whole app; completes with the value it pops
-  /// with (null when the overlay is tapped or Escape pressed).
+  /// with (null when the overlay is tapped or Escape pressed). The route
+  /// [showFluent2Dialog] raises, which an app calls.
   ///
   /// It is ui_core's dialog route (`RawModalDialogRoute`): it fades in from
   /// .95 of its size on a spring that settles in Fluent's `durationGentle`,
@@ -97,7 +99,8 @@ class Fluent2Dialog extends StatelessWidget {
   /// completes true on [confirmLabel], false on [cancelLabel], null when
   /// dismissed. With [danger] the confirming act is a loss ('Delete'), on
   /// danger's solid. The labels default to "OK" and "Cancel" in the app's
-  /// language.
+  /// language. The short form of [showFluent2Dialog] for a delete:
+  /// `Fluent2Dialog.confirm(context, title: 'Delete Middlemarch?', confirmLabel: 'Delete', danger: true)`.
   static Future<bool?> confirm(
     BuildContext context, {
     required String title,

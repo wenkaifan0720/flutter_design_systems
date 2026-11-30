@@ -8,10 +8,10 @@ import 'package:flutter/widgets.dart';
 
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/figure.dart';
-import '../../internal/key_focus.dart';
-import '../../internal/measure.dart';
 import '../../localizations.dart';
+import '../../parts/figure.dart';
+import '../../parts/key_focus.dart';
+import '../../parts/measure.dart';
 import '../../theme.dart';
 import 'charts.dart';
 

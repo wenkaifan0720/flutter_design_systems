@@ -3,14 +3,14 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../icons.dart';
-import '../../internal/cap_label.dart';
-import '../../internal/corners.dart';
-import '../../internal/well.dart';
 import '../../localizations.dart';
+import '../../parts/cap_label.dart';
+import '../../parts/corners.dart';
+import '../../parts/well.dart';
+import '../../parts/windows.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../button/button.dart' show Fluent2IconPosition;
-import '../../internal/windows.dart';
 
 /// How a [Fluent2LabelBadge] wears its colour, Fluent's `appearance`: [filled]
 /// the solid fill (the default), [ghost] the ink alone, [outline] the ink
@@ -727,17 +727,7 @@ enum Fluent2TaskStatus {
   blocked,
 
   /// Called off: the dismiss circle in the quiet grey.
-  cancelled;
-
-  /// What a screen reader says for it.
-  String get spoken => switch (this) {
-    notStarted => 'Not started',
-    inProgress => 'In progress',
-    done => 'Done',
-    atRisk => 'At risk',
-    blocked => 'Blocked',
-    cancelled => 'Cancelled',
-  };
+  cancelled,
 }
 
 /// A status glyph's size: 16 (in a dense row, beside caption words) or 20
@@ -827,7 +817,10 @@ class Fluent2StatusGlyph extends StatelessWidget {
     final mark = Icon(glyph, size: size.side, color: ink);
     final words = label;
     return Semantics(
-      label: semanticLabel ?? words ?? status.spoken,
+      label:
+          semanticLabel ??
+          words ??
+          _statusWord(Fluent2Localizations.of(context), status),
       excludeSemantics: true,
       child: words == null
           ? mark
@@ -871,3 +864,14 @@ class Fluent2StatusGlyph extends StatelessWidget {
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }
+
+// A status's words, in the app's language.
+String _statusWord(Fluent2Localizations words, Fluent2TaskStatus status) =>
+    switch (status) {
+      Fluent2TaskStatus.notStarted => words.taskNotStarted,
+      Fluent2TaskStatus.inProgress => words.taskInProgress,
+      Fluent2TaskStatus.done => words.taskDone,
+      Fluent2TaskStatus.atRisk => words.taskAtRisk,
+      Fluent2TaskStatus.blocked => words.taskBlocked,
+      Fluent2TaskStatus.cancelled => words.taskCancelled,
+    };

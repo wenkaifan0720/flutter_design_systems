@@ -2,9 +2,16 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:fluent2_design_ui/src/fluent2_design/components/badge/badge.dart'
     show Fluent2BadgeFace;
+import 'package:fluent2_design_ui/src/fluent2_design/components/popover/popover.dart'
+    show fluent2FlyoutFace;
+import 'package:fluent2_design_ui/src/fluent2_design/components/progress/progress.dart'
+    show fluent2ProgressFill, fluent2ProgressTrack;
 import 'package:fluent2_design_ui/src/fluent2_design/components/tag/tag.dart'
     show Fluent2TagFace;
 
@@ -45,8 +52,8 @@ void main() {
   );
 
   final themes = [
-    for (final id in Fluent2ThemeData.palettes.map((p) => p.id))
-      for (final b in Brightness.values) Fluent2ThemeData.preset(id, b),
+    for (final id in testPalettes.map((p) => p.id))
+      for (final b in Brightness.values) testTheme(id, b),
   ];
   String name(Fluent2ThemeData t) => '${t.id} ${t.brightness.name}';
 
@@ -685,8 +692,6 @@ void main() {
     testWidgets('a counter lands on its value at once with motion off', (
       tester,
     ) async {
-      expect(Fluent2Counter.grouped(1234567), '1,234,567');
-      expect(Fluent2Counter.grouped(-1200), '-1,200');
       await tester.pumpWidget(_host(const Fluent2Counter(value: 12, from: 0)));
       await tester.pump();
       expect(find.text('12'), findsOneWidget);

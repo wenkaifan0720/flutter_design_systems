@@ -4,10 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/figure.dart';
-import '../../internal/presets.g.dart' show sharedDark, sharedLight;
-import '../../internal/well.dart';
+import '../../parts/presets.g.dart' show fluent2SharedDark, fluent2SharedLight;
 import '../../localizations.dart';
+import '../../parts/figure.dart';
+import '../../parts/well.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
 
@@ -73,8 +73,8 @@ enum Fluent2ChartHue {
       return dark;
     }
 
-    final l = sharedLight;
-    final d = sharedDark;
+    final l = fluent2SharedLight;
+    final d = fluent2SharedDark;
     return switch (this) {
       brand => t.colors.compoundBrandBackground,
       cornflower => pair(

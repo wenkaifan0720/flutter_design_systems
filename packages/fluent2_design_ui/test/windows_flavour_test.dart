@@ -3,8 +3,10 @@
 // what is its own, and the accent holds its contrast on every palette.
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluent2_design_ui/fluent2_design_ui.dart';
-import 'package:fluent2_design_ui/src/fluent2_design/internal/windows.dart';
+import 'package:fluent2_design_ui/fluent2_design_parts.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 // microsoft-ui-xaml (MIT), controls/dev/CommonStyles/Common_themeresources_any.xaml:
@@ -182,11 +184,11 @@ void main() {
   });
 
   test('the web flavour is the default and 0.9.1\'s', () {
-    for (final p in Fluent2ThemeData.palettes) {
+    for (final p in testPalettes) {
       for (final b in Brightness.values) {
-        final web = Fluent2ThemeData.preset(p.id, b);
+        final web = testTheme(p.id, b);
         expect(web.flavor, Fluent2Flavor.web);
-        expect(identical(web, Fluent2ThemeData.preset(p.id, b)), isTrue);
+        expect(identical(web, testTheme(p.id, b)), isTrue);
         expect(web.typeface, Fluent2Typeface.look);
         expect(web.shapeScheme, Fluent2ThemeData.defaultShapeScheme);
         expect(web.radiusMedium, 4);
@@ -196,11 +198,7 @@ void main() {
 
   test('the Windows preset: Mica fallback, Segoe UI Variable, 4 and 8', () {
     for (final b in Brightness.values) {
-      final win = Fluent2ThemeData.preset(
-        Fluent2ThemeData.palettes.first.id,
-        b,
-        flavor: Fluent2Flavor.windows,
-      );
+      final win = testTheme(testPalettes.first.id, b, Fluent2Flavor.windows);
       expect(win.flavor, Fluent2Flavor.windows);
       expect(
         win.background.toARGB32(),
@@ -228,10 +226,7 @@ void main() {
   });
 
   test('the flavour moves only its own values, and back', () {
-    final web = Fluent2ThemeData.preset(
-      Fluent2ThemeData.palettes.first.id,
-      Brightness.light,
-    );
+    final web = testTheme(testPalettes.first.id, Brightness.light);
     expect(
       web
           .copyWith(flavor: Fluent2Flavor.windows)
@@ -288,13 +283,13 @@ void main() {
     tester,
   ) async {
     late Fluent2ThemeData theme;
-    final id = Fluent2ThemeData.palettes[1].id;
+    final id = testPalettes[1].id;
     await tester.pumpWidget(
       MaterialApp(
         builder: (context, child) => Fluent2Host(
           flavor: Fluent2Flavor.windows,
-          light: Fluent2ThemeData.preset(id, Brightness.light),
-          dark: Fluent2ThemeData.preset(id, Brightness.dark),
+          light: testTheme(id, Brightness.light),
+          dark: testTheme(id, Brightness.dark),
           child: child!,
         ),
         home: Builder(
@@ -306,21 +301,13 @@ void main() {
       ),
     );
     expect(theme.flavor, Fluent2Flavor.windows);
-    expect(
-      theme,
-      Fluent2ThemeData.preset(
-        id,
-        Brightness.light,
-        flavor: Fluent2Flavor.windows,
-      ),
-    );
+    expect(theme, testTheme(id, Brightness.light, Fluent2Flavor.windows));
   });
 
   test('the accent holds 4.5:1 on every palette and brand', () {
     final themes = <String, Fluent2ThemeData Function(Brightness)>{
-      for (final p in Fluent2ThemeData.palettes)
-        p.id: (b) =>
-            Fluent2ThemeData.preset(p.id, b, flavor: Fluent2Flavor.windows),
+      for (final p in testPalettes)
+        p.id: (b) => testTheme(p.id, b, Fluent2Flavor.windows),
       // Brands whose ramps sit light or dark: Windows' gold, teal, mint
       // and violet accents.
       for (final c in const [
@@ -539,6 +526,54 @@ void main() {
         expect(at.left, chosen.left);
         expect(at.center.dy, moreOrLessEquals(chosen.center.dy));
       }
+    });
+  }
+
+  for (final brightness in Brightness.values) {
+    testWidgets('a Windows card themed apart from its page (${brightness.name} '
+        'on the other) lays its fill over its own ground', (tester) async {
+      final theme = testTheme('lapis', brightness, Fluent2Flavor.windows);
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, c) => Fluent2Host(
+            flavor: Fluent2Flavor.windows,
+            brightness: brightness == Brightness.dark
+                ? Brightness.light
+                : Brightness.dark,
+            child: c!,
+          ),
+          home: Center(
+            child: Fluent2Theme(
+              data: theme,
+              child: const SizedBox(
+                width: 300,
+                child: Fluent2Card(children: [Text('Members save 10%')]),
+              ),
+            ),
+          ),
+        ),
+      );
+      final fill = tester
+          .widgetList<Container>(
+            find.descendant(
+              of: find.byType(Fluent2Card),
+              matching: find.byType(Container),
+            ),
+          )
+          .map(
+            (c) => switch (c.decoration) {
+              BoxDecoration(:final color?) => color,
+              ShapeDecoration(:final color?) => color,
+              _ => null,
+            },
+          )
+          .nonNulls
+          .first;
+      expect(fill.a, 1.0);
+      final a = theme.colors.neutralForeground1.computeLuminance();
+      final b = fill.computeLuminance();
+      final ratio = a > b ? (a + 0.05) / (b + 0.05) : (b + 0.05) / (a + 0.05);
+      expect(ratio, greaterThanOrEqualTo(4.5));
     });
   }
 }

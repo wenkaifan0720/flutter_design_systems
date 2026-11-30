@@ -4,11 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../icons.dart';
-import '../../internal/arrow.dart';
 import '../../localizations.dart';
+import '../../parts/arrow.dart';
+import '../../parts/windows.dart';
 import '../../styled.dart';
 import '../../theme.dart';
-import '../../internal/windows.dart';
 import '../button/button.dart';
 import '../host.dart';
 import '../pressable/pressable.dart';

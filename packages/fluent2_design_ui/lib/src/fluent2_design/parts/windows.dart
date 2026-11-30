@@ -3,6 +3,7 @@
 // the Windows flavour. Not exported.
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -757,6 +758,16 @@ class Fluent2WinSurface extends StatelessWidget {
             : Fluent2Acrylic(radius: radius, child: inner),
       ),
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<EdgeInsetsGeometry>('padding', padding))
+      ..add(IterableProperty<BoxShadow>('shadows', shadows))
+      ..add(ColorProperty('fill', fill))
+      ..add(ColorProperty('edge', edge));
   }
 }
 

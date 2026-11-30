@@ -4,7 +4,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import 'internal/windows.dart';
+import 'parts/windows.dart';
 import 'theme.dart';
 
 /// Builds [builder] with [shape], easing to each new shape over Fluent's `durationNormal` (a cut under Reduce

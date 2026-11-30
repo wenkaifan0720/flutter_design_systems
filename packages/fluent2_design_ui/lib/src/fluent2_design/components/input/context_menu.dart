@@ -6,9 +6,9 @@ import 'package:material_ui/material_ui.dart'
 import 'package:flutter/widgets.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/menu_lead.dart';
-import '../../internal/windows.dart';
 import '../../localizations.dart';
+import '../../parts/menu_lead.dart';
+import '../../parts/windows.dart';
 import '../../theme.dart';
 import '../menu/menu.dart';
 import '../pressable/pressable.dart';

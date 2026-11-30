@@ -7,13 +7,14 @@ import 'package:ui_core/host.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
-import '../internal/footer_band.dart';
-import '../internal/layer.dart';
-import '../internal/measure.dart';
-import '../internal/report_height.dart';
-import '../internal/side_inset.dart';
+import '../parts/footer_band.dart';
+import '../parts/layer.dart';
+import '../parts/measure.dart';
+import '../parts/report_height.dart';
+import '../parts/side_inset.dart';
 import '../theme.dart';
 import 'acrylic.dart';
+import 'collections.dart' show Fluent2ScrollArea;
 import 'field/field.dart' show Fluent2FormSection;
 import 'sheet.dart';
 import 'top_bar.dart';
@@ -86,7 +87,9 @@ class Fluent2Scaffold extends StatefulWidget {
   /// the screen's gutters.
   final Widget? footer;
 
-  /// Wrap the page in a scroll view.
+  /// Wrap the page in a scroll view: a page of sections scrolls as one.
+  /// Set it false when [body] scrolls itself (a [ListView], a
+  /// [Fluent2ScrollArea]), which then fills the page.
   final bool scroll;
 
   /// Override the page's room round its content.
@@ -147,6 +150,12 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
 
   @override
   Widget build(BuildContext context) {
+    assert(
+      !widget.scroll ||
+          (widget.body is! ScrollView && widget.body is! Fluent2ScrollArea),
+      'Fluent2Scaffold scrolls its page; a body that scrolls itself (a '
+      '${widget.body.runtimeType}) takes scroll: false.',
+    );
     final t = context.fluent2Theme;
     final mq = MediaQuery.of(context);
     final register = RawRoutePresentation.of(context);
@@ -378,10 +387,7 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
     Flex(:final children) =>
       children.any((child) => child is Fluent2FormSection) &&
           children.every(
-            (child) =>
-                child is Fluent2FormSection ||
-                child is Fluent2Gap ||
-                child is SizedBox,
+            (child) => child is Fluent2FormSection || child is SizedBox,
           ),
     _ => false,
   };

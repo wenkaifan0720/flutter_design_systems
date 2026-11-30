@@ -2,6 +2,9 @@
 // width, a palette's change keeps it, and customize sees the theme at it.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 Future<Fluent2ThemeData> _theme(
@@ -20,7 +23,8 @@ Future<Fluent2ThemeData> _theme(
   await tester.pumpWidget(
     MaterialApp(
       builder: (context, child) => Fluent2Host(
-        palette: palette,
+        light: palette == null ? null : testTheme(palette.id),
+        dark: palette == null ? null : testTheme(palette.id, Brightness.dark),
         brightness: brightness,
         density: density,
         customize: customize,
@@ -60,7 +64,7 @@ void main() {
     final other = await _theme(
       tester,
       width: 1440,
-      palette: Fluent2ThemeData.palettes[2],
+      palette: testPalettes[2],
       density: Fluent2Density.comfortable,
     );
     expect(other.density, Fluent2Density.comfortable);

@@ -4,12 +4,17 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palette_fixtures.dart';
+
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+import 'package:fluent2_design_ui/src/fluent2_design/components/avatar/avatar.dart'
+    show fluent2Initials;
 import 'package:fluent2_design_ui/src/fluent2_design/components/button/button.dart'
     show Fluent2ButtonBox;
 import 'package:fluent2_design_ui/src/fluent2_design/components/input/field_core.dart'
     show Fluent2FieldFrame;
-import 'package:fluent2_design_ui/src/fluent2_design/internal/well.dart'
+import 'package:fluent2_design_ui/src/fluent2_design/parts/well.dart'
     show fluent2WellDisabled;
 
 Widget _host(Widget child, {Brightness brightness = Brightness.light}) =>
@@ -20,7 +25,7 @@ Widget _host(Widget child, {Brightness brightness = Brightness.light}) =>
       home: Center(child: child),
     );
 
-final _light = Fluent2ThemeData.preset('lapis', Brightness.light);
+final _light = testTheme('lapis', Brightness.light);
 
 void _nothing() {}
 
