@@ -127,19 +127,20 @@ void main() {
     await openApp(tester, 390);
     await go(tester, 'Settings');
     expect(
-      find.byType(Swatches),
-      findsNWidgets(LacquerThemeData.palettes.length),
+      find.byType(LacquerPaletteSwatch),
+      findsNWidgets(shelfPalettes.length),
     );
     final group = tester.getRect(
       find.byType(LacquerRadioGroup<RawNamedPalette>),
     );
-    for (final e in find.byType(Swatches).evaluate()) {
+    for (final e in find.byType(LacquerPaletteSwatch).evaluate()) {
       final box = e.renderObject! as RenderBox;
       final right = box.localToGlobal(Offset(box.size.width, 0)).dx;
       expect(right, moreOrLessEquals(group.right, epsilon: 0.5));
     }
     LacquerColors colors() =>
-        LacquerTheme.of(tester.element(find.byType(Swatches).first)).colors;
+        LacquerTheme.of(tester.element(find.byType(LacquerPaletteSwatch).first))
+            .colors;
     await tester.tap(words('Night'));
     await settle(tester);
     final night = colors();
@@ -149,14 +150,14 @@ void main() {
     final day = colors();
     expect(day.brightness, Brightness.light);
     expect(day.ground, isNot(night.ground));
-    final second = LacquerThemeData.palettes[1];
+    final second = shelfPalettes[1];
     await tester.tap(words(second.label));
     await settle(tester);
     expect(
-      LacquerTheme.of(tester.element(find.byType(Swatches).first))
+      LacquerTheme.of(tester.element(find.byType(LacquerPaletteSwatch).first))
           .colors
           .ground,
-      LacquerThemeData.preset(second.id, Brightness.light).colors.ground,
+      LacquerThemeData.fromPalette(second, Brightness.light).colors.ground,
     );
   });
 }

@@ -3,7 +3,7 @@
 // in the index of every part's page. A link opens it as the looks' galleries share: `/#/<page>?theme=light&dir=rtl&text=200`,
 // where the page is a part's page by its id (`buttons`, `fields`, `choices`...) or a screen by its name (`overview`,
 // `library`, `notes`, `settings`), or a scene (`/#/scene/book`, `add`, `addError`, `delete`, `move`, `progress`); Lacquer is
-// night first, so `theme=light` is the day; `palette=jade` one of the six lacquers; `lang=ar` (or `dir=rtl`) Arabic right to
+// night first, so `theme=light` is the day; `palette=indigo` a lacquer of the app's own; `lang=ar` (or `dir=rtl`) Arabic right to
 // left, `dir=rtl&lang=en` English right to left; `text=200`
 // the words at twice the size; `frame=ribbed|chevron|pearl` the large surfaces' border and `trim=restrained|rich` the
 // small parts' (the border prototype). `?slow=8` runs every animation eight times slower; `?a11y=1` turns the semantics on
@@ -13,10 +13,10 @@ import 'package:flutter/scheduler.dart' show timeDilation;
 import 'package:lacquer_ui/lacquer_parts.dart'
     show LacquerInventory, RawInventory, RawInventoryGallery;
 import 'package:lacquer_ui/lacquer_ui.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'gallery_pages.dart';
 import 'kit_gallery/folio/folio.dart';
+import 'kit_gallery/kit.dart' show kitPalettes;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -77,15 +77,9 @@ Future<void> main() async {
           ? TextDirection.rtl
           : TextDirection.ltr,
       initialLocale: Locale(arabic ? 'ar' : 'en'),
-      // Flutter's words from material_ui (no flutter_localizations), ui_core's
-      // in the same language.
-      localizationsDelegates: const [
-        ...GlobalMaterialLocalizations.delegates,
-        RawWidgetsLocalizations.delegate,
-      ],
-      initialPalette: LacquerThemeData.presets.contains(palette)
+      initialPalette: kitPalettes.any((p) => p.id == palette)
           ? palette!
-          : LacquerThemeData.presets.first,
+          : kitPalettes.first.id,
       initialOrnament: ornament,
       // `text=200` is a percentage, `text=2` a factor.
       textScale: text == null ? null : (text > 5 ? text / 100 : text),

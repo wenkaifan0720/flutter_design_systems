@@ -6,29 +6,30 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/inventory.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../actions.dart';
-import '../button.dart';
-import '../charts.dart';
-import '../choices.dart';
-import '../collections.dart';
-import '../display.dart';
-import '../entry.dart';
-import '../feedback.dart';
-import '../lists.dart';
-import '../navigation.dart';
-import '../overlays.dart';
-import '../pickers.dart';
-import '../popovers.dart';
-import '../sliders.dart';
-import '../text_field.dart';
-import '../wayfinding.dart';
+import 'actions.dart';
+import 'button.dart';
+import 'charts.dart';
+import 'choices.dart';
+import 'collections.dart';
+import 'display.dart';
+import 'entry.dart';
+import 'feedback.dart';
+import 'lists.dart';
+import 'navigation.dart';
+import 'overlays.dart';
+import 'pickers.dart';
+import 'popovers.dart';
+import 'sliders.dart';
+import 'text_field.dart';
+import 'theme.dart';
+import 'wayfinding.dart';
 
 void _none() {}
 
 const _places = [
-  LacquerDestination(icon: LucideIcons.libraryBig, label: 'Library'),
-  LacquerDestination(icon: LucideIcons.notebookPen, label: 'Notes'),
-  LacquerDestination(icon: LucideIcons.settings, label: 'Settings'),
+  LacquerDestination(icon: Icon(LucideIcons.libraryBig), label: 'Library'),
+  LacquerDestination(icon: Icon(LucideIcons.notebookPen), label: 'Notes'),
+  LacquerDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
 ];
 
 final _first = DateTime(2026);
@@ -132,16 +133,20 @@ RawInventory _registry() => RawInventory(
           selected: on,
           onSelectionChanged: set,
           toggles: const [
-            LacquerToggle(value: 'bold', label: 'Bold', icon: LucideIcons.bold),
+            LacquerToggle(
+              value: 'bold',
+              label: 'Bold',
+              icon: Icon(LucideIcons.bold),
+            ),
             LacquerToggle(
               value: 'italic',
               label: 'Italic',
-              icon: LucideIcons.italic,
+              icon: Icon(LucideIcons.italic),
             ),
             LacquerToggle(
               value: 'underline',
               label: 'Underline',
-              icon: LucideIcons.underline,
+              icon: Icon(LucideIcons.underline),
             ),
           ],
         ),
@@ -241,7 +246,7 @@ RawInventory _registry() => RawInventory(
       (_) => _Live<bool>(
         true,
         (context, v, set) => LacquerCheckboxListTile(
-          title: 'Remind me to read',
+          title: const Text('Remind me to read'),
           value: v,
           onChanged: set,
         ),
@@ -265,7 +270,7 @@ RawInventory _registry() => RawInventory(
       (_) => _Live<bool>(
         true,
         (context, v, set) => LacquerSwitchListTile(
-          title: 'Night reading',
+          title: const Text('Night reading'),
           value: v,
           onChanged: set,
         ),
@@ -297,7 +302,7 @@ RawInventory _registry() => RawInventory(
         'all',
         (context, v, set) => LacquerSegmentedButton<String>(
           semanticLabel: 'Show',
-          selected: v,
+          value: v,
           onChanged: set,
           segments: const [
             LacquerSegment(value: 'all', label: 'All'),
@@ -337,6 +342,7 @@ RawInventory _registry() => RawInventory(
       (_) => const LacquerFileDrop(
         labelText: 'Cover',
         hintText: 'A JPEG, up to 5 MB',
+        chooseLabel: 'Choose a file',
         onChoose: _none,
       ),
     ),
@@ -555,7 +561,7 @@ RawInventory _registry() => RawInventory(
             LacquerCommand(
               label: 'New book',
               group: 'Books',
-              icon: LucideIcons.plus,
+              icon: Icon(LucideIcons.plus),
               shortcut: '⌘N',
               onPressed: _none,
             ),
@@ -563,7 +569,7 @@ RawInventory _registry() => RawInventory(
             LacquerCommand(
               label: 'Settings',
               group: 'Go to',
-              icon: LucideIcons.settings,
+              icon: Icon(LucideIcons.settings),
               onPressed: _none,
             ),
           ],
@@ -681,7 +687,7 @@ RawInventory _registry() => RawInventory(
         endActions: [
           LacquerSwipeAction(
             label: 'Remove',
-            icon: LucideIcons.trash2,
+            icon: Icon(LucideIcons.trash2),
             isDestructiveAction: true,
             onPressed: _none,
           ),
@@ -748,8 +754,8 @@ RawInventory _registry() => RawInventory(
         spacing: 8,
         children: [
           LacquerTag('Reading'),
-          LacquerTag('Finished', tone: LacquerTagTone.success),
-          LacquerTag('Overdue', tone: LacquerTagTone.danger),
+          LacquerTag('Finished', tone: LacquerTone.success),
+          LacquerTag('Overdue', tone: LacquerTone.danger),
         ],
       ),
     ),
@@ -899,7 +905,7 @@ RawInventory _registry() => RawInventory(
       (_) => const LacquerBanner(
         title: 'Sync paused',
         message: 'Your notes save here until you are online.',
-        tone: LacquerBannerTone.warning,
+        tone: LacquerTone.warning,
       ),
     ),
 

@@ -8,11 +8,12 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lacquer_ui/lacquer_ui.dart';
+import 'package:lacquer_ui/lacquer_parts.dart';
+
+import 'palettes.dart';
+
 // ignore: implementation_imports
-import 'package:lacquer_ui/src/lacquer/internal/border.dart';
 // ignore: implementation_imports
-import 'package:lacquer_ui/src/lacquer/internal/paint.dart';
 
 double _contrast(Color a, Color b) {
   final x = a.computeLuminance(), y = b.computeLuminance();
@@ -20,7 +21,7 @@ double _contrast(Color a, Color b) {
 }
 
 Color _brass(LacquerColors c, double t) {
-  final s = brassStops(c);
+  final s = lacquerBrassStops(c);
   if (t <= s[1]) {
     return Color.lerp(c.metalLight, c.metal, (t - s[0]) / (s[1] - s[0]))!;
   }
@@ -31,14 +32,14 @@ const _clear = Color(0x00000000);
 
 // How far in from its part's own outline a point lies: a rectangle's edges,
 // a row's top and bottom, a disc's rim, a capsule's rim.
-int _depth(TrimShape shape, double x, double y, int w, int h) {
+int _depth(LacquerTrimShape shape, double x, double y, int w, int h) {
   switch (shape) {
-    case TrimShape.rules:
+    case LacquerTrimShape.rules:
       return math.min(y, h - y).floor();
-    case TrimShape.circle:
+    case LacquerTrimShape.circle:
       final rad = math.min(w, h) / 2;
       return (rad - (Offset(x, y) - Offset(w / 2, h / 2)).distance).floor();
-    case TrimShape.capsule:
+    case LacquerTrimShape.capsule:
       final rad = h / 2;
       final cx = x.clamp(rad, w - rad);
       return (rad - (Offset(x, y) - Offset(cx, rad)).distance).floor();
@@ -131,9 +132,9 @@ Future<double> _worstBesideWords(
 void main() {
   final lines = ['Now reading', 'The Age of Innocence', '17 of 24 chapters'];
 
-  for (final name in LacquerThemeData.presets) {
+  for (final name in lacquerPresets) {
     for (final b in Brightness.values) {
-      final c = LacquerColors.preset(name, b);
+      final c = lacquerColors(name, b);
       test('frame and trim marks hold 3:1 in $name by ${b.name}', () {
         final pairs = <String, (Color, Color)>{
           'frame on a card': (c.metal, c.surface),
@@ -166,7 +167,7 @@ void main() {
       });
 
       for (final frame in LacquerFrame.values) {
-        final theme = LacquerThemeData.preset(
+        final theme = lacquerPreset(
           name,
           b,
           ornament: LacquerOrnament.full.copyWith(frame: frame),
@@ -237,17 +238,17 @@ void main() {
   // Each trim at the size its part has: its deepest mark stands no more
   // than seven in from the rim, so words, which stand further in, are
   // never under it.
-  final parts = <(String, TrimShape, Size)>[
-    ('button', TrimShape.filet, const Size(120, 40)),
-    ('wide button', TrimShape.filet, const Size(320, 48)),
-    ('field', TrimShape.brackets, const Size(320, 48)),
-    ('checkbox', TrimShape.pins, const Size(22, 22)),
-    ('menu', TrimShape.brackets, const Size(240, 160)),
-    ('chip', TrimShape.pins, const Size(88, 32)),
-    ('radio', TrimShape.circle, const Size(22, 22)),
-    ('switch', TrimShape.capsule, const Size(52, 30)),
-    ('row', TrimShape.rules, const Size(360, 56)),
-    ('tab', TrimShape.arch, const Size(96, 34)),
+  final parts = <(String, LacquerTrimShape, Size)>[
+    ('button', LacquerTrimShape.filet, const Size(120, 40)),
+    ('wide button', LacquerTrimShape.filet, const Size(320, 48)),
+    ('field', LacquerTrimShape.brackets, const Size(320, 48)),
+    ('checkbox', LacquerTrimShape.pins, const Size(22, 22)),
+    ('menu', LacquerTrimShape.brackets, const Size(240, 160)),
+    ('chip', LacquerTrimShape.pins, const Size(88, 32)),
+    ('radio', LacquerTrimShape.circle, const Size(22, 22)),
+    ('switch', LacquerTrimShape.capsule, const Size(52, 30)),
+    ('row', LacquerTrimShape.rules, const Size(360, 56)),
+    ('tab', LacquerTrimShape.arch, const Size(96, 34)),
   ];
   for (final level in LacquerTrim.values) {
     for (final (what, shape, size) in parts) {
@@ -255,7 +256,7 @@ void main() {
         tester,
       ) async {
         final recorder = ui.PictureRecorder();
-        paintTrim(
+        lacquerPaintTrim(
           Canvas(recorder),
           Offset.zero & size,
           level,

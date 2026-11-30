@@ -11,11 +11,11 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'feedback.dart' show LacquerSpinner;
-import 'internal/corners.dart';
-import 'internal/paint.dart';
-import 'internal/plate.dart';
-import 'internal/states.dart';
-import 'internal/words_fit.dart';
+import 'corners.dart';
+import 'paint.dart';
+import 'plate.dart';
+import 'states.dart';
+import 'words_fit.dart';
 import 'lists.dart' show LacquerListGroup;
 import 'theme.dart';
 
@@ -92,11 +92,11 @@ class _LacquerDisclosureState extends State<LacquerDisclosure> {
           builder: (context, states, _) => LacquerStateSprings(
             states: states,
             builder: (context, v, _) => CustomPaint(
-              painter: PlatePainter(
-                Plate(
+              painter: LacquerPlatePainter(
+                LacquerPlate(
                   shape: lacquerShape(theme, RawCorner.extraSmall),
                   colors: c,
-                  overlay: plateOverlay(
+                  overlay: lacquerPlateOverlay(
                     v,
                     c.ink,
                     metal: c.metal,
@@ -636,7 +636,7 @@ class _TimelineMark extends CustomPainter {
           ..strokeWidth = stroke,
       );
     }
-    final path = lozengePath(centre, const Size.square(mark));
+    final path = lacquerLozengePath(centre, const Size.square(mark));
     if (done) {
       canvas.drawPath(path, Paint()..color = metal);
     } else {
@@ -703,8 +703,8 @@ class LacquerAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
-    final face = c.isNight ? c.raised : c.ebony;
-    final ink = c.isNight
+    final face = c.brightness == Brightness.dark ? c.raised : c.ebony;
+    final ink = c.brightness == Brightness.dark
         ? c.accent
         : Color.lerp(c.metal, const Color(0xFFFFFFFF), 0.3)!;
     return Semantics(
@@ -1230,21 +1230,6 @@ class _MeterPainter extends CustomPainter {
       old.direction != direction;
 }
 
-/// What a [LacquerBanner] says about the page.
-enum LacquerBannerTone {
-  /// News.
-  info,
-
-  /// Done.
-  success,
-
-  /// Take care.
-  warning,
-
-  /// Something went wrong.
-  danger,
-}
-
 /// A notice across the page: a quiet lacquer panel with a band in its
 /// tone at its start, a glyph in the tone, its title and words and its
 /// actions. [live] has a screen reader say it as it arrives.
@@ -1253,7 +1238,7 @@ enum LacquerBannerTone {
 /// LacquerBanner(
 ///   title: 'You are offline',
 ///   message: 'Changes will sync when you reconnect.',
-///   tone: LacquerBannerTone.warning,
+///   tone: LacquerTone.warning,
 /// )
 /// ```
 class LacquerBanner extends StatelessWidget {
@@ -1262,7 +1247,7 @@ class LacquerBanner extends StatelessWidget {
     super.key,
     required this.title,
     this.message,
-    this.tone = LacquerBannerTone.info,
+    this.tone = LacquerTone.info,
     this.icon,
     this.actions = const [],
     this.live = false,
@@ -1275,10 +1260,10 @@ class LacquerBanner extends StatelessWidget {
   final String? message;
 
   /// Its tone.
-  final LacquerBannerTone tone;
+  final LacquerTone tone;
 
   /// Its glyph; null: the tone's own.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Buttons at its foot (text buttons).
   final List<Widget> actions;
@@ -1291,19 +1276,21 @@ class LacquerBanner extends StatelessWidget {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final ink = switch (tone) {
-      LacquerBannerTone.info => c.info,
-      LacquerBannerTone.success => c.success,
-      LacquerBannerTone.warning => c.isNight ? c.accent : c.warning,
-      LacquerBannerTone.danger => c.danger,
+      LacquerTone.neutral => c.inkMuted,
+      LacquerTone.info => c.info,
+      LacquerTone.success => c.success,
+      LacquerTone.warning =>
+        c.brightness == Brightness.dark ? c.accent : c.warning,
+      LacquerTone.danger => c.danger,
     };
     final glyph =
         icon ??
-        switch (tone) {
-          LacquerBannerTone.info => LucideIcons.info,
-          LacquerBannerTone.success => LucideIcons.circleCheck,
-          LacquerBannerTone.warning => LucideIcons.triangleAlert,
-          LacquerBannerTone.danger => LucideIcons.circleAlert,
-        };
+        Icon(switch (tone) {
+          LacquerTone.neutral || LacquerTone.info => LucideIcons.info,
+          LacquerTone.success => LucideIcons.circleCheck,
+          LacquerTone.warning => LucideIcons.triangleAlert,
+          LacquerTone.danger => LucideIcons.circleAlert,
+        });
     final shape = lacquerShape(
       theme,
       RawCorner.small,
@@ -1329,7 +1316,10 @@ class LacquerBanner extends StatelessWidget {
                       children: [
                         Padding(
                           padding: const EdgeInsets.only(top: 1),
-                          child: Icon(glyph, size: 20, color: ink),
+                          child: IconTheme.merge(
+                            data: IconThemeData(size: 20, color: ink),
+                            child: glyph,
+                          ),
                         ),
                         const SizedBox(width: LacquerSpacing.medium),
                         Expanded(
@@ -1381,7 +1371,7 @@ class LacquerBanner extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('title', title))
-      ..add(EnumProperty<LacquerBannerTone>('tone', tone));
+      ..add(EnumProperty<LacquerTone>('tone', tone));
   }
 }
 
@@ -1432,7 +1422,7 @@ class LacquerStatusView extends StatelessWidget {
   final String? message;
 
   /// Its glyph; null: the state's own.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Buttons under it.
   final List<Widget> actions;
@@ -1449,12 +1439,12 @@ class LacquerStatusView extends StatelessWidget {
     };
     final glyph =
         icon ??
-        switch (status) {
+        Icon(switch (status) {
           LacquerStatus.empty => LucideIcons.inbox,
           LacquerStatus.error => LucideIcons.circleAlert,
           LacquerStatus.loading => LucideIcons.loader,
           LacquerStatus.success => LucideIcons.circleCheck,
-        };
+        });
     return Semantics(
       container: true,
       liveRegion: status != LacquerStatus.empty,
@@ -1470,7 +1460,10 @@ class LacquerStatusView extends StatelessWidget {
                 child: Center(
                   child: status == LacquerStatus.loading
                       ? const LacquerSpinner(size: 28)
-                      : Icon(glyph, size: 26, color: ink),
+                      : IconTheme.merge(
+                          data: IconThemeData(size: 26, color: ink),
+                          child: glyph,
+                        ),
                 ),
               ),
             ),
@@ -1526,8 +1519,8 @@ class _FramePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final centre = size.center(Offset.zero);
-    final outer = lozengePath(centre, size);
-    final inner = lozengePath(centre, size * 0.82);
+    final outer = lacquerLozengePath(centre, size);
+    final inner = lacquerLozengePath(centre, size * 0.82);
     final rim = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
@@ -1669,7 +1662,7 @@ class _RulePainter extends CustomPainter {
     }
     if (lozenge) {
       canvas.drawPath(
-        lozengePath(centre, const Size.square(8)),
+        lacquerLozengePath(centre, const Size.square(8)),
         Paint()..color = color,
       );
     }

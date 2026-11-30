@@ -104,7 +104,8 @@ void main() {
         itemCount: 3,
         semanticLabel: 'Plates',
         onPageChanged: turned.add,
-        itemBuilder: (context, i) => Center(child: Text('Plate ${i + 1}')),
+        itemBuilder: (context, i) =>
+            Center(child: Text('LacquerPlate ${i + 1}')),
       ),
     );
     await tester.tap(find.bySemanticsLabel('Next page'));

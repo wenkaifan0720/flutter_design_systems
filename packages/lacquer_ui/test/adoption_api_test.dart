@@ -4,7 +4,7 @@
 // group's `secondaryOf` stands at each row's end, the row's to press and
 // heard by its words alone.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lacquer_ui/lacquer_ui.dart';
+import 'package:lacquer_ui/lacquer_parts.dart';
 
 import 'law_support.dart';
 import 'support/host.dart';
@@ -26,14 +26,14 @@ Widget _form({EdgeInsetsGeometry? padding}) => Column(
     LacquerTextField(labelText: 'Title', controller: _controller()),
     const SizedBox(height: LacquerSpacing.large),
     LacquerSwitchListTile(
-      title: 'Finished',
-      subtitle: 'Read to the end',
+      title: const Text('Finished'),
+      subtitle: const Text('Read to the end'),
       contentPadding: padding,
       value: false,
       onChanged: (_) {},
     ),
     LacquerCheckboxListTile(
-      title: 'Lent out',
+      title: const Text('Lent out'),
       contentPadding: padding,
       value: false,
       onChanged: (_) {},

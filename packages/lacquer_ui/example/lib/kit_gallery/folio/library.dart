@@ -3,7 +3,6 @@
 /// shelves a book moves between.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -83,12 +82,11 @@ class FolioLibrary extends StatelessWidget {
                   runSpacing: LacquerSpacing.tight,
                   children: [
                     LacquerTag(b.genre),
-                    if (b.club)
-                      LacquerTag(w.bookClub, tone: LacquerTagTone.info),
+                    if (b.club) LacquerTag(w.bookClub, tone: LacquerTone.info),
                     if (prefs.progressOnRows && b.shelf == FolioShelf.reading)
                       LacquerTag(
                         w.percent((b.progress * 100).round()),
-                        tone: LacquerTagTone.success,
+                        tone: LacquerTone.success,
                       ),
                   ],
                 ),
@@ -543,8 +541,8 @@ class _FolioAddBookPageState extends State<FolioAddBookPage> {
         const SizedBox(height: LacquerSpacing.regular),
         // On the form's edge, as the fields' labels are.
         LacquerSwitchListTile(
-          title: w.clubPick,
-          subtitle: w.clubShelfToo,
+          title: Text(w.clubPick),
+          subtitle: Text(w.clubShelfToo),
           contentPadding: EdgeInsets.zero,
           value: _club,
           onChanged: (v) => setState(() => _club = v),

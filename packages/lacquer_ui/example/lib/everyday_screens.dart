@@ -1,6 +1,6 @@
 // Folio's everyday screens, each the whole app opened on it, by day or by
-// night, left to right or right to left: what ui_core's sweep reads as
-// everyday/<id>, at every width.
+// night, left to right or right to left, by its id (everyday/<id>), at every
+// width.
 import 'package:flutter/widgets.dart';
 
 import 'kit_gallery/folio/folio.dart';

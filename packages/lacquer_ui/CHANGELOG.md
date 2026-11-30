@@ -1,3 +1,119 @@
+## 0.3.0
+
+- Requires ui_core 1.0.0 (ui_core_test 1.0.0 for the checks), the first stable ui_core, whose API is 0.9.0's. Its
+  fixes come with it: a field's label shows the cursor its control shows (the text cursor over a text entry's label,
+  as Material's does), and `RawDateField` and `RawTimeField` show the text cursor while they take input.
+- `LacquerPaletteSwatch`: a lacquer as a settings choice shows it, a 40 by 16 cut plate of the palette's inks, ground
+  first, strung apart in brass and rimmed in `lineStrong` (an empty control's rim, 3:1 or more on its lacquer) by night
+  and by day. It goes in a `LacquerRadioGroup`'s `secondaryOf`, a menu row or a segment, and says nothing to a screen
+  reader (the row names the lacquer). The example's settings use it in place of their own squares.
+- **Breaking.** `LacquerSwitchListTile` and `LacquerCheckboxListTile` take `title: Widget` and `subtitle: Widget?`, as
+  Material's `SwitchListTile` and `CheckboxListTile` do: a `Text` is set in the row's faces (the body's in ink, the
+  secondary under it) and the row is heard by its words, so a row can carry a `Text.rich`, a glyph or a badge.
+- **Breaking.** `LacquerFileDrop.chooseLabel` is required. Its default, `Choose a file`, was English in every
+  language; what the app's picker does is the app's to say, as a button's words are.
+- The census of choices: `LacquerToggleGroup`, `LacquerSegmentedButton` and `LacquerChip` read as ui_core's
+  `RawSegmentedButton` does (one choice as radios in a group, many as toggle buttons), with a test each. Focus shows
+  after a key only: a dialog answered with the mouse or a touch, and a swiped row's action, leave no focus behind
+  (tests).
+- The main library re-exports the text input types Material's and Cupertino's text fields carry (`TextInputType`,
+  `TextInputAction`, `TextCapitalization`, `SmartDashesType`, `SmartQuotesType`), so a `LacquerTextField`'s
+  `keyboardType` and `textCapitalization` need no import of `package:flutter/services.dart`.
+
+- `LacquerApp`: a Lacquer app on Flutter's `WidgetsApp` (and `WidgetsApp.router` with `LacquerApp.router`), as
+  `MaterialApp` is Material's: the theme by night and by day (`theme`, `darkTheme`, `brightness`, or a `palette`), the
+  look's page transitions, its scroll bars on a desktop, the words' and the reading direction's delegates for every
+  locale an app lists. An app imports `lacquer_ui` alone; no `MaterialApp` underneath. `LacquerPageRoute` is the
+  look's page route for `Navigator.push`, the route `LacquerPage` builds.
+- **Breaking.** One lacquer ships: Laque noire, by night and by day (`LacquerThemeData.defaultPalette`,
+  `LacquerThemeData.of`). The five others (`LacquerThemeData.presets`, `palettes`, `preset` and
+  `LacquerColors.preset`) leave the package; each is three colours an app passes to
+  `LacquerThemeData.from(ground:, metal:, lacquer:)` or, as a palette, to `LacquerThemeData.fromPalette`, and the docs
+  site keeps them as examples. `LacquerColors.from` builds a lacquer of an app's own from a ground, a brass and a
+  lacquer, each optional: a ground carries the cards, the dialogs and the hairlines in its hue, the words and status
+  inks step until they read 4.5:1, the brass until it reads 3:1 as a mark, and the lacquer until its words read
+  (`base:` is gone). A palette's swatches are its ground, its brass and its lacquer, by day and by night.
+- **Breaking.** Icons are Widgets: `icon` on `LacquerDestination`, `LacquerButtonGroupItem`, `LacquerToggle`,
+  `LacquerSwipeAction`, `LacquerSheetAction`, `LacquerMenuItem`, `LacquerCommand`, `LacquerBanner`,
+  `LacquerStatusView` and `LacquerFileDrop`, and `LacquerTree.iconOf`, take a `Widget` (an `Icon`, an `Image`, a
+  glyph), drawn at the part's size in its ink through `IconTheme`.
+- **Breaking.** `LacquerTone` (`neutral`, `info`, `success`, `warning`, `danger`) is the tone of a tag and of a
+  banner, in place of `LacquerTagTone` and `LacquerBannerTone`.
+- **Breaking.** Names as Material's: `LacquerSegmentedButton.value` (was `selected`), `LacquerRangeSlider.valueText`
+  (was `semanticFormatterCallback`, as `LacquerSlider`'s), `LacquerOtpField.error` (was `isError`, as the checkbox's).
+- **Breaking.** `LacquerPanel.crown` is gone (a panel's corner is the theme's), and so are `LacquerColors.isNight`
+  (`brightness == Brightness.dark`) and `lacquerContrast` (ui_core's `RawPalette.contrastRatio`). `showLacquerSheet` is
+  private: `showLacquerBottomSheet` and `showLacquerSideSheet` are the public ways in.
+- **Breaking, `lacquer_parts.dart` only.** A helper a copied part draws with carries the look's prefix:
+  `LacquerPlate`, `LacquerPlatePainter`, `LacquerTrimPainter`, `LacquerTrimShape`, `LacquerWashShape`,
+  `LacquerButtonLook`, `lacquerPaintFrame`, `lacquerPaintBrass`, `lacquerSelectionPlate`, `lacquerPlateOverlay` and
+  the rest of the `paint…` functions (`paintKnob` is `lacquerPaintKnob`), `lacquerStringingInset`; and
+  `LacquerMonogram.faceOf` and `inkOf` are `lacquerMonogramFace` and `lacquerMonogramInk`. The faces and rows a part
+  is built from (`LacquerLabel`, `LacquerCheckFace`, `LacquerRadioFace`, `LacquerSwitchFace`, `LacquerFieldLabel`,
+  `LacquerWell`, `LacquerMenuRow`, `LacquerMenuPanel`, `LacquerMenuReveal`) leave the main library for
+  `lacquer_parts.dart`.
+- A part's look comes from, first to last: its own `style`, its kind's style on the theme, the theme, and the look.
+  `style` is new on `LacquerSwitch` (the track's brass rim), `LacquerTag` (fill, ink, rim, words, and an `icon` in
+  place of its pip), `LacquerSegmentedButton` and `LacquerTabBar` (the chosen lacquer, the words, the rule),
+  `LacquerSlider` and `LacquerRangeSlider` (the polished bar, the line and its stops, the knob's metal) and
+  `LacquerProgressBar` (the bar, the strings and caps); the theme's `tagStyle`, `tabStyle`, `sliderStyle`,
+  `progressStyle` and `navigationStyle` (the bar's, the rail's and the side column's ground, rule and words), which no
+  part read, now do. A `shape` in a style keeps its border side and a rounded rectangle's radius, held to Lacquer's
+  medium corner; a pill, a circle or uneven corners keep the look's stepped outline.
+- Four frames: `LacquerFrame.meander` (a Greek key), `rope` (a twisted cord), `stepped` (a ziggurat's steps) and
+  `scallop` (a run of shells), each with its keystone at the top and its contrast beside words held in every lacquer.
+- `LacquerTextTheme.copyWith` and `merge`; `LacquerTextTheme.from(displayFamily:)` and
+  `LacquerThemeData.from(displayFontFamily:)` set the titles and the amounts in a face of their own.
+- `LacquerAppBar.leading`: an app's mark or an avatar before the title, after the back button when there is one.
+- A toast stays at least 4 seconds, 10 with an action, whatever `duration` `showLacquerToast` is given, so it can be
+  read and its action reached. A press settles within about 150 ms: the release spring is stiffer (1500).
+- `LacquerTree`: a leaf's row is a branch's row, its plate (the pointer's, the keys' and the chosen one's) the row's
+  whole height at every depth: 40, growing with larger words (62 at twice their size) so they keep room around them.
+- `LacquerHost` paints the theme's ground under the app, as `LacquerApp`'s pages do, so a page that paints none under
+  a `MaterialApp` reads on Lacquer's ground, not on the window's black.
+- `LacquerDialog`: its `content` takes the room the title and the actions leave in the window, so a long one in a
+  `SingleChildScrollView` scrolls inside the panel instead of running past the window. A vertical
+  `LacquerRadioGroup` and a `LacquerStepProgress` are as tall as their rows, so a dialog or a sheet holding one
+  keeps to them instead of filling the window (a test holds nine such parts to it).
+
+### Moving from 0.2
+
+1. Raise the constraint to `lacquer_ui: ^0.3.0`.
+2. Wrap a switch or checkbox row's words in a `Text`:
+
+   ```dart
+   // 0.2
+   LacquerSwitchListTile(title: 'Remind me', subtitle: 'Each evening', value: on, onChanged: setOn)
+   // 0.3
+   LacquerSwitchListTile(title: const Text('Remind me'), subtitle: const Text('Each evening'), value: on, onChanged: setOn)
+   ```
+
+3. Give each `LacquerFileDrop` its `chooseLabel` (`'Choose a file'` was the default); `dart analyze` points at each.
+4. An import of `package:flutter/services.dart` kept only for `TextInputType`, `TextInputAction` or
+   `TextCapitalization` beside `lacquer_ui.dart` is now unnecessary (`unnecessary_import`): remove it.
+5. An `IconData` passed as an `icon` becomes an `Icon`: `icon: Icons.home` is `icon: const Icon(Icons.home)`;
+   `LacquerTree(iconOf: (n) => n.icon)` returns `Icon(n.icon)`.
+6. `LacquerTagTone.x` and `LacquerBannerTone.x` are `LacquerTone.x`.
+7. `LacquerSegmentedButton(selected: v)` is `value: v`; `LacquerRangeSlider(semanticFormatterCallback: f)` is
+   `valueText: f`; `LacquerOtpField(isError: e)` is `error: e`; drop `LacquerPanel(crown:)`.
+8. A lacquer other than Laque noire:
+
+   ```dart
+   // 0.2
+   LacquerThemeData.preset('celadon', Brightness.light)
+   // 0.3: the colours of your own lacquer (the docs site lists the five as palettes)
+   LacquerThemeData.from(brightness: Brightness.light, ground: celadonGround, metal: celadonBrass, lacquer: celadonRed)
+   ```
+
+   `LacquerColors.from(base: 'x', metal: m)` is `LacquerColors.from(ground: …, metal: m)`; `LacquerThemeData.palettes`
+   is the app's own list, `LacquerThemeData.defaultPalette` first.
+9. A `MaterialApp` round `LacquerHost` can become `LacquerApp` (optional: `LacquerHost` still works under any app).
+10. `isNight` is `brightness == Brightness.dark`; `lacquerContrast(a, b)` is `RawPalette.contrastRatio(a, b)`;
+    `showLacquerSheet(...)` is `showLacquerBottomSheet(...)` (or `showLacquerSideSheet` for a sheet at the side).
+11. In a part copied out of the package, add the look's prefix to the parts library's helpers (`Plate` is
+    `LacquerPlate`, `paintBrass` is `lacquerPaintBrass`); `dart analyze` names each. A `switch` over `LacquerFrame`
+    without a default takes the four new frames.
+
 ## 0.2.0
 
 - Requires ui_core 0.9.0 (ui_core_test 0.7.0 for the checks), the API ui_core 1.0 keeps. **Breaking**, through the main library, which re-exports ui_core: its behaviours are named for what they do (`RawRadioGroupTraversal`, which goes round a `LacquerRadioGroup`'s rows, was `RadioGroupKeyboardFix`; `RawTooltipFocusTrigger`, `RawTapTargetPadding`, `RawRoutePresentation` and `RawRoutePresentationScope` the same), and the rest of ui_core 0.9.0's list (its CHANGELOG, "Moving from 0.8"). `LacquerOtpField`'s default name is ui_core's `RawWidgetsLocalizations.oneTimeCodeLabel`, "One-time code" in English, in the app's language.

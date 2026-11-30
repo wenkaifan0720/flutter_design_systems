@@ -5,7 +5,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lacquer_ui/lacquer_ui.dart';
+import 'package:lacquer_ui/lacquer_parts.dart';
 
 import '../example/lib/everyday_screens.dart';
 

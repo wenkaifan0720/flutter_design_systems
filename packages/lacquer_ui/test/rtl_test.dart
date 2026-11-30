@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 import 'law_support.dart';
+import 'palettes.dart';
 
 void main() {
   setUpAll(loadLacquerFonts);
@@ -19,7 +20,7 @@ void main() {
           'a section head is ruled ${direction.name} at ${width.toInt()} by ${b.name}',
           (tester) async {
             window(tester, width, 200);
-            final theme = LacquerThemeData.preset('noire', b);
+            final theme = lacquerPreset('noire', b);
             await tester.pumpWidget(
               host(
                 theme,

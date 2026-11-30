@@ -13,13 +13,13 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'fonts.dart';
-import 'internal/border.dart';
-import 'internal/corners.dart';
-import 'internal/entry_well.dart';
-import 'internal/keep_in_view.dart';
-import 'internal/paint.dart';
-import 'internal/spring_value.dart';
-import 'internal/type_ahead.dart';
+import 'border.dart';
+import 'corners.dart';
+import 'entry_well.dart';
+import 'keep_in_view.dart';
+import 'paint.dart';
+import 'spring_value.dart';
+import 'type_ahead.dart';
 import 'ornaments.dart';
 import 'theme.dart';
 
@@ -312,22 +312,22 @@ class _WellPainter extends CustomPainter {
     if (lift.a > 0) canvas.drawPath(inner, Paint()..color = lift);
     canvas.save();
     canvas.clipPath(inner);
-    paintWash(
+    lacquerPaintWash(
       canvas,
       rect.deflate(stroke),
-      WashShape.band,
+      LacquerWashShape.band,
       wash,
       focus,
       direction: direction,
       radius: math.max(0, radius - stroke),
     );
     canvas.restore();
-    paintTrim(
+    lacquerPaintTrim(
       canvas,
       rect,
       trim,
       pins,
-      shape: TrimShape.brackets,
+      shape: LacquerTrimShape.brackets,
       radius: radius,
       stroke: stroke,
     );
@@ -885,15 +885,16 @@ class LacquerMenuPanel extends StatelessWidget {
           shape: shape,
           shadows: [
             BoxShadow(
-              color: const Color(0xFF000000)
-                  .withValues(alpha: c.isNight ? 0.55 : 0.16),
+              color: const Color(0xFF000000).withValues(
+                alpha: c.brightness == Brightness.dark ? 0.55 : 0.16,
+              ),
               blurRadius: 18,
               offset: const Offset(0, 8),
             ),
           ],
         ),
         child: CustomPaint(
-          foregroundPainter: TrimPainter(
+          foregroundPainter: LacquerTrimPainter(
             theme.trim,
             c.metal,
             radius: theme.shapeScheme.corners.small,
@@ -1048,7 +1049,7 @@ class _MenuRowLines extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) =>
-      paintEndLines(canvas, Offset.zero & size, color, t, inset: 4);
+      lacquerPaintEndLines(canvas, Offset.zero & size, color, t, inset: 4);
 
   @override
   bool shouldRepaint(_MenuRowLines old) => old.color != color || old.t != t;

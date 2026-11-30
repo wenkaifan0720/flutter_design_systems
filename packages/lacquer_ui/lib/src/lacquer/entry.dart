@@ -14,12 +14,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'button.dart';
 import 'feedback.dart';
 import 'fonts.dart';
-import 'internal/button_look.dart';
-import 'internal/corners.dart';
-import 'internal/entry_well.dart';
-import 'internal/plate.dart';
-import 'internal/spring_value.dart';
-import 'internal/states.dart';
+import 'button_look.dart';
+import 'corners.dart';
+import 'entry_well.dart';
+import 'plate.dart';
+import 'spring_value.dart';
+import 'states.dart';
 import 'ornaments.dart';
 import 'text_field.dart';
 import 'theme.dart';
@@ -564,7 +564,7 @@ class LacquerOtpField extends StatelessWidget {
     this.onChanged,
     this.onCompleted,
     this.enabled = true,
-    this.isError = false,
+    this.error = false,
     this.obscureText = false,
     this.autofocus = false,
     this.semanticLabel,
@@ -590,7 +590,7 @@ class LacquerOtpField extends StatelessWidget {
   final bool enabled;
 
   /// Whether the code was wrong: the seal stands after the last well.
-  final bool isError;
+  final bool error;
 
   /// Whether the characters are hidden.
   final bool obscureText;
@@ -622,7 +622,7 @@ class LacquerOtpField extends StatelessWidget {
         onChanged: onChanged,
         onCompleted: onCompleted,
         enabled: enabled,
-        isError: isError,
+        isError: error,
         obscureText: obscureText,
         autofocus: autofocus,
         // A code reads left to right in every script.
@@ -640,7 +640,7 @@ class LacquerOtpField extends StatelessWidget {
                 ),
               slot,
             ],
-            if (isError && enabled)
+            if (error && enabled)
               const Padding(
                 padding: EdgeInsets.only(left: LacquerSpacing.medium),
                 child: LacquerSeal(),
@@ -694,7 +694,7 @@ class LacquerOtpField extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('length', length))
-      ..add(FlagProperty('isError', value: isError, ifTrue: 'error'))
+      ..add(FlagProperty('error', value: error, ifTrue: 'error'))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'));
   }
 }
@@ -861,21 +861,25 @@ class LacquerNumberField extends StatelessWidget {
             theme.textFieldStyle,
           ], button.states);
           final off = button.states.contains(WidgetState.disabled);
-          final look = buttonLook(theme, LacquerButtonKind.lacquer, off: off);
+          final look = lacquerButtonLook(
+            theme,
+            LacquerButtonKind.lacquer,
+            off: off,
+          );
           return SizedBox.square(
             dimension: height,
             child: Center(
               child: SizedBox.square(
                 dimension: LacquerMetrics.controlHeight,
                 child: CustomPaint(
-                  painter: PlatePainter(
-                    Plate(
+                  painter: LacquerPlatePainter(
+                    LacquerPlate(
                       shape: lacquerShape(theme, RawCorner.small),
                       colors: c,
                       fill: look.fill,
                       edge: look.edge,
                       inlay: look.inlay,
-                      overlay: plateOverlay(
+                      overlay: lacquerPlateOverlay(
                         v,
                         c.ink,
                         metal: c.metal,
@@ -1443,7 +1447,11 @@ class _Tag extends StatelessWidget {
       line.height + 2 * LacquerSpacing.tight,
     );
     line.dispose();
-    final look = buttonLook(theme, LacquerButtonKind.lacquer, off: !enabled);
+    final look = lacquerButtonLook(
+      theme,
+      LacquerButtonKind.lacquer,
+      off: !enabled,
+    );
     return SizedBox(
       height: math.max(_tagSlot, height + _tagSlot - LacquerMetrics.chipHeight),
       child: Stack(
@@ -1456,8 +1464,8 @@ class _Tag extends StatelessWidget {
               spring: LacquerMotion.focus,
               spatial: false,
               builder: (context, focus, child) => CustomPaint(
-                painter: PlatePainter(
-                  Plate(
+                painter: LacquerPlatePainter(
+                  LacquerPlate(
                     shape: lacquerShape(theme, RawCorner.extraSmall),
                     colors: c,
                     fill: look.fill,
@@ -1502,11 +1510,11 @@ class _Tag extends StatelessWidget {
                   child: SizedBox.square(
                     dimension: 24,
                     child: CustomPaint(
-                      painter: PlatePainter(
-                        Plate(
+                      painter: LacquerPlatePainter(
+                        LacquerPlate(
                           shape: lacquerShape(theme, RawCorner.extraSmall),
                           colors: c,
-                          overlay: plateOverlay(
+                          overlay: lacquerPlateOverlay(
                             v,
                             c.ink,
                             metal: c.metal,
@@ -1544,21 +1552,21 @@ class _Tag extends StatelessWidget {
 /// well calls [onChoose] and shows the names the app gives back.
 ///
 /// ```dart
-/// LacquerFileDrop(labelText: 'Cover', hintText: 'A JPEG or PNG, up to 5 MB', onChoose: pickCover)
+/// LacquerFileDrop(labelText: 'Cover', hintText: 'A JPEG or PNG, up to 5 MB', chooseLabel: 'Choose a file', onChoose: pickCover)
 /// ```
 class LacquerFileDrop extends StatelessWidget {
   /// A file drop.
   const LacquerFileDrop({
     super.key,
     required this.onChoose,
+    required this.chooseLabel,
     this.files = const [],
     this.onRemove,
     this.labelText,
     this.hintText,
-    this.chooseLabel = 'Choose a file',
     this.helperText,
     this.errorText,
-    this.icon = LucideIcons.upload,
+    this.icon = const Icon(LucideIcons.upload),
   });
 
   /// Called when the plate is pressed: open the picker. Null turns it off.
@@ -1577,7 +1585,8 @@ class LacquerFileDrop extends StatelessWidget {
   /// What it takes (kinds, sizes), inside the well.
   final String? hintText;
 
-  /// The plate's words.
+  /// The plate's words (`Choose a file`): what the app's picker does, the
+  /// app's own, as a button's are.
   final String chooseLabel;
 
   /// Help under it.
@@ -1587,7 +1596,7 @@ class LacquerFileDrop extends StatelessWidget {
   final String? errorText;
 
   /// The glyph in the well.
-  final IconData icon;
+  final Widget icon;
 
   @override
   Widget build(BuildContext context) {
@@ -1617,10 +1626,12 @@ class LacquerFileDrop extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    icon,
-                    size: 24,
-                    color: enabled ? c.accent : c.inkDisabled,
+                  IconTheme.merge(
+                    data: IconThemeData(
+                      size: 24,
+                      color: enabled ? c.accent : c.inkDisabled,
+                    ),
+                    child: icon,
                   ),
                   if (hintText != null) ...[
                     const SizedBox(height: LacquerSpacing.small),

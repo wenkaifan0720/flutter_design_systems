@@ -1,6 +1,6 @@
 /// Folio's Settings: the effects (LacquerOrnament's presets and layers,
-/// live), the appearance (day, night or the system's, one of the six
-/// lacquers, the words' size), reading, and the library itself.
+/// live), the appearance (day, night or the system's, the lacquer, the
+/// words' size), reading, and the library itself.
 library;
 
 import 'dart:math' as math;
@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../kit.dart';
 import 'folio.dart';
 
 /// Settings.
@@ -73,28 +74,33 @@ class FolioSettings extends StatelessWidget {
             LacquerSegment(value: 'quiet', label: w.quiet),
             LacquerSegment(value: 'plain', label: w.plainPreset),
           ],
-          selected: preset,
+          value: preset,
           onChanged: (v) =>
               prefs.update((p) => p.ornament = LacquerOrnament.presets[v]!),
         ),
       ),
       const SizedBox(height: LacquerSpacing.large),
-      LacquerField(
+      LacquerSelect<LacquerFrame>(
         labelText: w.frame,
         helperText: w.frameHelp,
-        mergeSemantics: false,
-        child: LacquerSegmentedButton<LacquerFrame>(
-          semanticLabel: w.frame,
-          expand: narrow,
-          segments: [
-            LacquerSegment(value: LacquerFrame.ribbed, label: w.ribbed),
-            LacquerSegment(value: LacquerFrame.chevron, label: w.chevron),
-            LacquerSegment(value: LacquerFrame.pearl, label: w.pearl),
-            LacquerSegment(value: LacquerFrame.plain, label: w.plainFrame),
-          ],
-          selected: ornament.frame,
-          onChanged: (v) => tune((o) => o.copyWith(frame: v)),
-        ),
+        value: ornament.frame,
+        items: [
+          for (final f in LacquerFrame.values)
+            LacquerSelectItem(
+              value: f,
+              label: switch (f) {
+                LacquerFrame.ribbed => w.ribbed,
+                LacquerFrame.chevron => w.chevron,
+                LacquerFrame.pearl => w.pearl,
+                LacquerFrame.meander => w.meander,
+                LacquerFrame.rope => w.rope,
+                LacquerFrame.stepped => w.stepped,
+                LacquerFrame.scallop => w.scallop,
+                LacquerFrame.plain => w.plainFrame,
+              },
+            ),
+        ],
+        onChanged: (v) => tune((o) => o.copyWith(frame: v)),
       ),
       const SizedBox(height: LacquerSpacing.large),
       LacquerField(
@@ -109,7 +115,7 @@ class FolioSettings extends StatelessWidget {
             LacquerSegment(value: LacquerTrim.rich, label: w.rich),
             LacquerSegment(value: LacquerTrim.none, label: w.none),
           ],
-          selected: ornament.trim,
+          value: ornament.trim,
           onChanged: (v) => tune((o) => o.copyWith(trim: v)),
         ),
       ),
@@ -138,14 +144,14 @@ class FolioSettings extends StatelessWidget {
       LacquerListGroup(
         children: [
           LacquerSwitchListTile(
-            title: w.sectionRules,
-            subtitle: w.sectionRulesHelp,
+            title: Text(w.sectionRules),
+            subtitle: Text(w.sectionRulesHelp),
             value: ornament.sectionRules,
             onChanged: (v) => tune((o) => o.copyWith(sectionRules: v)),
           ),
           LacquerSwitchListTile(
-            title: w.grain,
-            subtitle: w.grainHelp,
+            title: Text(w.grain),
+            subtitle: Text(w.grainHelp),
             value: ornament.grain,
             onChanged: (v) => tune((o) => o.copyWith(grain: v)),
           ),
@@ -178,7 +184,7 @@ class FolioSettings extends StatelessWidget {
               icon: const Icon(LucideIcons.monitor),
             ),
           ],
-          selected: prefs.appearance,
+          value: prefs.appearance,
           onChanged: (v) => prefs.update((p) => p.appearance = v),
         ),
       ),
@@ -188,7 +194,7 @@ class FolioSettings extends StatelessWidget {
         helperText: w.lacquerHelp,
         value: prefs.palette,
         items: [
-          for (final p in LacquerThemeData.palettes)
+          for (final p in kitPalettes)
             LacquerSelectItem(value: p.id, label: w.lacquerName(p.id, p.label)),
         ],
         onChanged: (v) => prefs.update((p) => p.palette = v),
@@ -221,19 +227,19 @@ class FolioSettings extends StatelessWidget {
       LacquerListGroup(
         children: [
           LacquerSwitchListTile(
-            title: w.eveningReminder,
-            subtitle: w.eveningReminderHelp,
+            title: Text(w.eveningReminder),
+            subtitle: Text(w.eveningReminderHelp),
             value: prefs.reminder,
             onChanged: (v) => prefs.update((p) => p.reminder = v),
           ),
           LacquerSwitchListTile(
-            title: w.progressOnShelves,
-            subtitle: w.progressOnShelvesHelp,
+            title: Text(w.progressOnShelves),
+            subtitle: Text(w.progressOnShelvesHelp),
             value: prefs.progressOnRows,
             onChanged: (v) => prefs.update((p) => p.progressOnRows = v),
           ),
           LacquerCheckboxListTile(
-            title: w.audiobooks,
+            title: Text(w.audiobooks),
             value: prefs.audiobooks,
             onChanged: (v) => prefs.update((p) => p.audiobooks = v),
           ),

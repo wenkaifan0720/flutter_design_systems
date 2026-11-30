@@ -1,9 +1,11 @@
 // Words on brass keep 4.5:1 in every lacquer, by night and by day, across
 // the middle of the fill where words stand.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lacquer_ui/lacquer_ui.dart';
+import 'package:lacquer_ui/lacquer_parts.dart';
+
+import 'palettes.dart';
+
 // ignore: implementation_imports
-import 'package:lacquer_ui/src/lacquer/internal/paint.dart';
 
 double _contrast(Color a, Color b) {
   final x = a.computeLuminance(), y = b.computeLuminance();
@@ -11,7 +13,7 @@ double _contrast(Color a, Color b) {
 }
 
 Color _at(LacquerColors c, double t) {
-  final s = brassStops(c);
+  final s = lacquerBrassStops(c);
   if (t <= s[1]) {
     return Color.lerp(c.metalLight, c.metal, (t - s[0]) / (s[1] - s[0]))!;
   }
@@ -19,10 +21,10 @@ Color _at(LacquerColors c, double t) {
 }
 
 void main() {
-  for (final name in LacquerThemeData.presets) {
+  for (final name in lacquerPresets) {
     for (final b in Brightness.values) {
       test('words on brass in $name by ${b.name}', () {
-        final c = LacquerColors.preset(name, b);
+        final c = lacquerColors(name, b);
         for (final t in [0.3, 0.4, 0.5, 0.6, 0.7]) {
           expect(
             _contrast(c.onMetal, _at(c, t)),

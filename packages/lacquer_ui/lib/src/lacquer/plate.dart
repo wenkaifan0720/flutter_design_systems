@@ -4,15 +4,15 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../theme.dart';
+import 'theme.dart';
 import 'border.dart';
 import 'paint.dart';
 
 /// How a plate paints at one moment.
 @immutable
-class Plate {
+class LacquerPlate {
   /// Every layer given.
-  const Plate({
+  const LacquerPlate({
     required this.shape,
     required this.colors,
     this.fill,
@@ -26,7 +26,7 @@ class Plate {
     this.linesInset = 8,
     this.trim,
     this.trimColor = const Color(0x00000000),
-    this.trimShape = TrimShape.filet,
+    this.trimShape = LacquerTrimShape.filet,
   });
 
   /// The outline.
@@ -69,16 +69,16 @@ class Plate {
   final Color trimColor;
 
   /// The outline the trim follows.
-  final TrimShape trimShape;
+  final LacquerTrimShape trimShape;
 }
 
 /// Paints [plate] behind its child.
-class PlatePainter extends CustomPainter {
+class LacquerPlatePainter extends CustomPainter {
   /// Paints [plate] in [direction].
-  const PlatePainter(this.plate, this.direction);
+  const LacquerPlatePainter(this.plate, this.direction);
 
   /// What to paint.
-  final Plate plate;
+  final LacquerPlate plate;
 
   /// The reading direction.
   final TextDirection direction;
@@ -94,10 +94,10 @@ class PlatePainter extends CustomPainter {
     if (p.fill case final fill? when fill.a > 0) {
       canvas.drawPath(inner, Paint()..color = fill);
     }
-    if (p.brass > 0) paintBrass(canvas, inner, p.colors, t: p.brass);
+    if (p.brass > 0) lacquerPaintBrass(canvas, inner, p.colors, t: p.brass);
     if (p.overlay.a > 0) canvas.drawPath(inner, Paint()..color = p.overlay);
     if (p.trim case final trim?) {
-      paintTrim(
+      lacquerPaintTrim(
         canvas,
         rect,
         trim,
@@ -115,7 +115,7 @@ class PlatePainter extends CustomPainter {
           ..color = p.inlay,
       );
     }
-    paintEndLines(
+    lacquerPaintEndLines(
       canvas,
       rect,
       p.lines,
@@ -143,7 +143,7 @@ class PlatePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(PlatePainter old) =>
+  bool shouldRepaint(LacquerPlatePainter old) =>
       old.direction != direction ||
       old.plate.shape != plate.shape ||
       old.plate.colors != plate.colors ||
@@ -170,7 +170,7 @@ class PlatePainter extends CustomPainter {
 /// 1 the press leans from brass toward a plain shade (toward black, or
 /// toward light words on a near-black [fill]), so it shows at every strength
 /// and its words keep their contrast.
-Color plateOverlay(
+Color lacquerPlateOverlay(
   LacquerStateLike v,
   Color ink, {
   Color? metal,
@@ -200,7 +200,7 @@ Color plateOverlay(
 
 /// How far a full press may polish [fill] toward [tone], at most [want],
 /// with [ink] still 4.5:1 on the polished fill.
-double pressPolish(Color fill, Color tone, Color ink, double want) {
+double lacquerPressPolish(Color fill, Color tone, Color ink, double want) {
   double ratio(Color a, Color b) {
     final x = a.computeLuminance(), y = b.computeLuminance();
     return x > y ? (x + 0.05) / (y + 0.05) : (y + 0.05) / (x + 0.05);

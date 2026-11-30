@@ -9,26 +9,31 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
 
-import '../theme.dart';
+import 'theme.dart';
 
 /// The brass fill: lit at its top, shaded at its foot.
-Shader brassShader(LacquerColors c, Rect rect) => ui.Gradient.linear(
+Shader lacquerBrassShader(LacquerColors c, Rect rect) => ui.Gradient.linear(
   rect.topCenter,
   rect.bottomCenter,
   [c.metalLight, c.metal, c.metalDark],
-  brassStops(c),
+  lacquerBrassStops(c),
 );
 
 /// Where the brass fill's lit top, its metal and its shaded foot fall, top
 /// to foot. By day the light words sit on the metal or darker, never on the
 /// lit top, so they keep 4.5:1 across the middle where words stand.
-List<double> brassStops(LacquerColors c) =>
-    c.isNight ? const [0, 0.5, 1] : const [0, 0.3, 1];
+List<double> lacquerBrassStops(LacquerColors c) =>
+    c.brightness == ui.Brightness.dark ? const [0, 0.5, 1] : const [0, 0.3, 1];
 
 /// Paints [path] in brass.
-void paintBrass(Canvas canvas, Path path, LacquerColors c, {double t = 1}) {
+void lacquerPaintBrass(
+  Canvas canvas,
+  Path path,
+  LacquerColors c, {
+  double t = 1,
+}) {
   final rect = path.getBounds();
-  final paint = Paint()..shader = brassShader(c, rect);
+  final paint = Paint()..shader = lacquerBrassShader(c, rect);
   if (t < 1) {
     canvas.saveLayer(rect, Paint()..color = Color.fromRGBO(0, 0, 0, t));
     canvas.drawPath(path, paint);
@@ -40,7 +45,7 @@ void paintBrass(Canvas canvas, Path path, LacquerColors c, {double t = 1}) {
 
 /// The slim line inlaid [inset] inside [outer]: a rect, or a rounded rect
 /// concentric with [radius].
-void paintInlay(
+void lacquerPaintInlay(
   Canvas canvas,
   Rect outer,
   Color color, {
@@ -62,7 +67,7 @@ void paintInlay(
 
 /// Two slim lines rising from their middle at [rect]'s start and end
 /// ([t] how far they have risen): a button's and a chip's keyboard focus.
-void paintEndLines(
+void lacquerPaintEndLines(
   Canvas canvas,
   Rect rect,
   Color color,
@@ -86,7 +91,7 @@ void paintEndLines(
 }
 
 /// The shape a small part's focus wash takes.
-enum WashShape {
+enum LacquerWashShape {
   /// A rounded square round a checkbox.
   roundedSquare,
 
@@ -105,10 +110,10 @@ enum WashShape {
 
 /// A polished brass wash in [shape] round (or inside, for a band) [rect],
 /// [t] how far it has come up. A quiet state layer: under 3:1 by design.
-void paintWash(
+void lacquerPaintWash(
   Canvas canvas,
   Rect rect,
-  WashShape shape,
+  LacquerWashShape shape,
   Color color,
   double t, {
   TextDirection direction = TextDirection.ltr,
@@ -119,7 +124,7 @@ void paintWash(
   final a = color.a * t * strength;
   final grow = 0.82 + 0.18 * t;
   switch (shape) {
-    case WashShape.band:
+    case LacquerWashShape.band:
       final ltr = direction == TextDirection.ltr;
       canvas.drawRRect(
         RRect.fromRectAndRadius(rect, Radius.circular(radius)),
@@ -135,12 +140,12 @@ void paintWash(
             const [0, 0.5, 1],
           ),
       );
-    case WashShape.roundedSquare:
-    case WashShape.capsule:
+    case LacquerWashShape.roundedSquare:
+    case LacquerWashShape.capsule:
       // A pool of polish in the part's own outline, its edge soft.
-      final pad = (shape == WashShape.capsule ? 7.0 : 6.0) * grow;
+      final pad = (shape == LacquerWashShape.capsule ? 7.0 : 6.0) * grow;
       final outer = rect.inflate(pad);
-      final r = shape == WashShape.capsule
+      final r = shape == LacquerWashShape.capsule
           ? outer.shortestSide / 2
           : radius + pad;
       canvas.drawRRect(
@@ -149,7 +154,7 @@ void paintWash(
           ..color = color.withValues(alpha: a * 0.5)
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, 3.2 * grow),
       );
-    case WashShape.disc:
+    case LacquerWashShape.disc:
       final r = (rect.shortestSide / 2 + 9) * grow;
       canvas.drawCircle(
         rect.center,
@@ -166,7 +171,7 @@ void paintWash(
             const [0, 0.6, 1],
           ),
       );
-    case WashShape.oval:
+    case LacquerWashShape.oval:
       final oval = Rect.fromCenter(
         center: rect.center,
         width: (rect.width + 44) * grow,
@@ -197,14 +202,14 @@ void paintWash(
 /// The slider's thumb: a turned brass knob, [r] across, held by a tick at
 /// each cardinal point inside its rim, an ebony pin at its heart. [off] 1
 /// dulls it.
-void paintTurnedThumb(
+void lacquerPaintTurnedThumb(
   Canvas canvas,
   Offset c0,
   double r,
   LacquerColors c, {
   double off = 0,
 }) {
-  paintKnob(canvas, c0, r, c, off: off);
+  lacquerPaintKnob(canvas, c0, r, c, off: off);
   final dull = off > 0.5;
   final tick = Paint()
     ..strokeWidth = 1
@@ -223,7 +228,7 @@ void paintTurnedThumb(
 
 /// A turned brass knob: concentric turnings, a rim and a glint at the top
 /// start. [off] dulls it (a switch at rest).
-void paintKnob(
+void lacquerPaintKnob(
   Canvas canvas,
   Offset centre,
   double radius,
@@ -273,7 +278,7 @@ Color _dull(Color x) {
 }
 
 /// A red cabochon set at [centre]: the chosen radio.
-void paintCabochon(
+void lacquerPaintCabochon(
   Canvas canvas,
   Offset centre,
   double radius,
@@ -309,7 +314,7 @@ void paintCabochon(
 }
 
 /// An engraved check on a brass plate, drawn to [t] along its stroke.
-void paintCheck(
+void lacquerPaintCheck(
   Canvas canvas,
   Rect plate,
   Color ink,
@@ -355,7 +360,7 @@ void paintCheck(
 }
 
 /// A lozenge [size] wide centred on [centre].
-Path lozengePath(Offset centre, Size size) => Path()
+Path lacquerLozengePath(Offset centre, Size size) => Path()
   ..moveTo(centre.dx, centre.dy - size.height / 2)
   ..lineTo(centre.dx + size.width / 2, centre.dy)
   ..lineTo(centre.dx, centre.dy + size.height / 2)
@@ -364,7 +369,7 @@ Path lozengePath(Offset centre, Size size) => Path()
 
 /// A Deco fan standing on [base] (its foot's middle), [width] wide: three
 /// arcs, eleven rays and a lozenge at its hub.
-void paintFan(
+void lacquerPaintFan(
   Canvas canvas,
   Offset base,
   double width,
@@ -396,7 +401,7 @@ void paintFan(
   }
   canvas.drawLine(const Offset(2, 35.5), const Offset(70, 35.5), line);
   canvas.drawPath(
-    lozengePath(const Offset(36, 31), const Size(8, 8)),
+    lacquerLozengePath(const Offset(36, 31), const Size(8, 8)),
     Paint()..color = color,
   );
   canvas.restore();
@@ -404,7 +409,7 @@ void paintFan(
 
 /// The vermilion seal: a square stone with a white rim and an
 /// exclamation, [size] wide, centred on [centre].
-void paintSeal(Canvas canvas, Offset centre, double size, Color seal) {
+void lacquerPaintSeal(Canvas canvas, Offset centre, double size, Color seal) {
   final k = size / 20;
   final r = Rect.fromCenter(center: centre, width: 18 * k, height: 18 * k);
   canvas.drawRRect(
@@ -437,7 +442,12 @@ void paintSeal(Canvas canvas, Offset centre, double size, Color seal) {
 /// whole extent, alike on all four. With [foot] false the bottom corners
 /// stay square (a sheet at the screen's foot); with [open] too the path
 /// leaves the bottom edge undrawn, for stringing.
-Path decoPath(Rect rect, double cut, {bool foot = true, bool open = false}) {
+Path lacquerDecoPath(
+  Rect rect,
+  double cut, {
+  bool foot = true,
+  bool open = false,
+}) {
   final c = math.max(0.0, math.min(cut, rect.shortestSide / 2));
   final s = c / 2;
   final l = rect.left, t = rect.top, r = rect.right, b = rect.bottom;
@@ -481,12 +491,12 @@ Path decoPath(Rect rect, double cut, {bool foot = true, bool open = false}) {
 }
 
 /// Where the inner line of the double stringing runs, in from the edge.
-const double stringingInset = 6.25;
+const double lacquerStringingInset = 6.25;
 
 /// Double brass stringing inside [rect], stepped with its [cut] corners: a
-/// line and a half at the edge and a hairline [stringingInset] in, the
+/// line and a half at the edge and a hairline [lacquerStringingInset] in, the
 /// fill showing between them (Ruhlmann's stringing round a panel).
-void paintStringing(
+void lacquerPaintStringing(
   Canvas canvas,
   Rect rect,
   double cut,
@@ -500,13 +510,13 @@ void paintStringing(
     ..strokeJoin = StrokeJoin.miter
     ..color = color;
   canvas.drawPath(
-    decoPath(rect.deflate(outer / 2), cut, foot: foot, open: !foot),
+    lacquerDecoPath(rect.deflate(outer / 2), cut, foot: foot, open: !foot),
     paint..strokeWidth = outer,
   );
-  final inside = rect.deflate(stringingInset);
+  final inside = rect.deflate(lacquerStringingInset);
   if (inside.width <= cut || inside.height <= cut) return;
   canvas.drawPath(
-    decoPath(
+    lacquerDecoPath(
       foot
           ? inside
           : Rect.fromLTRB(inside.left, inside.top, inside.right, rect.bottom),
@@ -522,7 +532,7 @@ void paintStringing(
 /// tall: thirteen brass rays on a lacquer half-disc of [backing], an arc
 /// along their tips and a stepped plinth at their foot. Symmetric about its
 /// middle ray. One per surface.
-void paintSunburst(
+void lacquerPaintSunburst(
   Canvas canvas,
   Offset hub,
   double radius,
@@ -627,7 +637,7 @@ final Path _shellJoints = () {
 /// crushed eggshell in three ivories with dark joints, laid out from the
 /// band's centre and mirrored, so both halves match. A band only: never
 /// behind words.
-void paintEggshellBand(Canvas canvas, Rect band, LacquerColors c) {
+void lacquerPaintEggshellBand(Canvas canvas, Rect band, LacquerColors c) {
   final (mid, deep, joint) = c.eggshellMosaic;
   final tones = [c.eggshell, mid, deep];
   final k = band.height / 12;
@@ -665,7 +675,7 @@ void paintEggshellBand(Canvas canvas, Rect band, LacquerColors c) {
 
 /// The band under an app bar: ebony between two brass lines, a brass
 /// zigzag along it, fading out alike at both ends.
-void paintZigzagBand(Canvas canvas, Rect band, LacquerColors c) {
+void lacquerPaintZigzagBand(Canvas canvas, Rect band, LacquerColors c) {
   canvas.saveLayer(band, Paint());
   canvas.drawRect(band, Paint()..color = c.ebony);
   final line = Paint()
@@ -721,7 +731,7 @@ void paintZigzagBand(Canvas canvas, Rect band, LacquerColors c) {
 
 /// Three speed lines across [rect] (a line and two hairlines), running
 /// out at its end: a section's rule.
-void paintSpeedLines(
+void lacquerPaintSpeedLines(
   Canvas canvas,
   Rect rect,
   Color color, {
@@ -743,7 +753,7 @@ void paintSpeedLines(
 
 /// Shagreen (galuchat) filling [shape]: its green with a fine grain of
 /// paler dots ([grain] false: the green alone).
-void paintShagreen(
+void lacquerPaintShagreen(
   Canvas canvas,
   RRect shape,
   LacquerColors c, {
@@ -782,7 +792,7 @@ void paintShagreen(
 
 /// Macassar ebony filling [shape]: near black with a slanting grain
 /// ([grain] false: the ebony alone).
-void paintEbony(
+void lacquerPaintEbony(
   Canvas canvas,
   RRect shape,
   LacquerColors c, {

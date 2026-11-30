@@ -10,11 +10,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/corners.dart';
-import 'internal/border.dart';
-import 'internal/paint.dart';
-import 'internal/plate.dart';
-import 'internal/states.dart';
+import 'corners.dart';
+import 'border.dart';
+import 'paint.dart';
+import 'plate.dart';
+import 'states.dart';
 import 'theme.dart';
 
 /// A section's head: its title in tracked brass capitals with three speed
@@ -132,7 +132,7 @@ class _LinesAfterWords extends CustomPainter {
     final from = ltr ? last.left + last.width + gap : 0.0;
     final to = ltr ? size.width : last.left - gap;
     if (to - from < 24) return;
-    paintSpeedLines(
+    lacquerPaintSpeedLines(
       canvas,
       Rect.fromLTRB(from, centre - 5.5, to, centre + 5.5),
       color,
@@ -346,10 +346,10 @@ class LacquerListTile extends StatelessWidget {
               ),
               child: CustomPaint(
                 foregroundPainter: selected
-                    ? TrimPainter(
+                    ? LacquerTrimPainter(
                         theme.trim,
                         c.metal,
-                        shape: TrimShape.rules,
+                        shape: LacquerTrimShape.rules,
                         stroke: theme.stroke,
                       )
                     : null,
@@ -368,12 +368,12 @@ class LacquerListTile extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: minHeight),
           child: CustomPaint(
-            painter: PlatePainter(
-              Plate(
+            painter: LacquerPlatePainter(
+              LacquerPlate(
                 shape: const RoundedRectangleBorder(),
                 colors: c,
                 fill: c.chosen.withValues(alpha: v.select.clamp(0.0, 1.0)),
-                overlay: plateOverlay(
+                overlay: lacquerPlateOverlay(
                   v,
                   c.ink,
                   metal: c.metal,
@@ -386,7 +386,7 @@ class LacquerListTile extends StatelessWidget {
                 // A chosen row carries its pins on its dividers.
                 trim: theme.trim,
                 trimColor: c.metal.withValues(alpha: v.select.clamp(0.0, 1.0)),
-                trimShape: TrimShape.rules,
+                trimShape: LacquerTrimShape.rules,
               ),
               Directionality.of(context),
             ),
@@ -484,7 +484,7 @@ class LacquerMonogram extends StatelessWidget {
               style: theme.textTheme.title.copyWith(
                 fontSize: size * 0.5,
                 height: 1,
-                color: Color.lerp(LacquerMonogram.inkOf(c), c.ebony, t),
+                color: Color.lerp(lacquerMonogramInk(c), c.ebony, t),
               ),
             ),
           ),
@@ -492,13 +492,6 @@ class LacquerMonogram extends StatelessWidget {
       ),
     );
   }
-
-  /// A tile's face at rest: lacquer by night, ebony by day.
-  static Color faceOf(LacquerColors c) => c.isNight ? c.raised : c.ebony;
-
-  /// A tile's letter at rest: brass that reads 4.5:1 on its face.
-  static Color inkOf(LacquerColors c) =>
-      c.isNight ? c.accent : Color.lerp(c.metal, const Color(0xFFFFFFFF), 0.3)!;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -521,7 +514,7 @@ class _MonogramPainter extends CustomPainter {
     final r = Offset.zero & size;
     canvas.drawRect(
       r,
-      Paint()..color = Color.lerp(LacquerMonogram.faceOf(c), c.eggshell, t)!,
+      Paint()..color = Color.lerp(lacquerMonogramFace(c), c.eggshell, t)!,
     );
     final rim = Paint()
       ..style = PaintingStyle.stroke
@@ -541,7 +534,11 @@ class _MonogramPainter extends CustomPainter {
       old.colors != colors || old.t != t;
 }
 
-/// How much ornament a [LacquerCard] wears.
+/// How much of the theme's frame a [LacquerCard] draws.
+///
+/// Not the theme's [LacquerOrnament], which picks the layers the whole look
+/// wears (the frame's pattern, the trim, the polish): this picks how much of
+/// that frame one card draws, less for a card repeated down a list.
 enum LacquerCardOrnament {
   /// The least of the theme's frame: a card repeated in a list or a grid,
   /// so a long list stays light (two crosscuts at a corner instead of
@@ -633,7 +630,7 @@ class LacquerCard extends StatelessWidget {
           edge: layered.edge ?? c.metal,
           lift: v == null
               ? const Color(0x00000000)
-              : plateOverlay(
+              : lacquerPlateOverlay(
                   v,
                   c.ink,
                   metal: c.metal,
@@ -700,7 +697,7 @@ class _CardPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final c = colors;
     final frame = Offset.zero & size;
-    final face = decoPath(frame, cut);
+    final face = lacquerDecoPath(frame, cut);
     canvas.drawPath(face, Paint()..color = fill);
     // The glint across its top.
     canvas.drawPath(
@@ -714,7 +711,7 @@ class _CardPainter extends CustomPainter {
         ).createShader(frame),
     );
     if (lift.a > 0) canvas.drawPath(face, Paint()..color = lift);
-    paintFrame(
+    lacquerPaintFrame(
       canvas,
       frame,
       cut,
@@ -725,7 +722,14 @@ class _CardPainter extends CustomPainter {
       quiet: !full,
       stroke: stroke,
     );
-    paintEndLines(canvas, frame, c.accent, lines, inset: 10, stroke: 1.5);
+    lacquerPaintEndLines(
+      canvas,
+      frame,
+      c.accent,
+      lines,
+      inset: 10,
+      stroke: 1.5,
+    );
   }
 
   @override
@@ -741,3 +745,13 @@ class _CardPainter extends CustomPainter {
       old.stroke != stroke ||
       old.direction != direction;
 }
+
+/// A [LacquerMonogram] tile's face at rest: lacquer by night, ebony by day.
+Color lacquerMonogramFace(LacquerColors c) =>
+    c.brightness == Brightness.dark ? c.raised : c.ebony;
+
+/// A [LacquerMonogram] tile's letter at rest: brass that reads 4.5:1 on its
+/// face.
+Color lacquerMonogramInk(LacquerColors c) => c.brightness == Brightness.dark
+    ? c.accent
+    : Color.lerp(c.metal, const Color(0xFFFFFFFF), 0.3)!;

@@ -15,26 +15,30 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'button.dart';
 import 'choices.dart' show LacquerCheckFace;
 import 'feedback.dart' show LacquerSpinner;
-import 'internal/corners.dart';
-import 'internal/focus_lines.dart';
-import 'internal/plate.dart';
-import 'internal/states.dart';
-import 'internal/words_fit.dart';
+import 'corners.dart';
+import 'focus_lines.dart';
+import 'plate.dart';
+import 'states.dart';
+import 'words_fit.dart';
 import 'theme.dart';
 import 'wayfinding.dart' show LacquerPageDots, LacquerPagination;
 
 /// A row's plate in a lacquer list: bare at rest, a faint polish under the
 /// pointer, the chosen one a step apart ([LacquerColors.chosen]), keyboard
 /// focus as the brass end lines.
-Plate _rowPlate(LacquerThemeData theme, LacquerStateValues v, double chosen) {
+LacquerPlate _rowPlate(
+  LacquerThemeData theme,
+  LacquerStateValues v,
+  double chosen,
+) {
   final c = theme.colors;
-  return Plate(
+  return LacquerPlate(
     shape: lacquerShape(theme, RawCorner.extraSmall),
     colors: c,
     fill: chosen > 0
         ? c.chosen.withValues(alpha: chosen.clamp(0.0, 1.0))
         : null,
-    overlay: plateOverlay(
+    overlay: lacquerPlateOverlay(
       v,
       c.ink,
       metal: c.metal,
@@ -171,7 +175,7 @@ class LacquerDataTable<R> extends StatelessWidget {
       headerBuilder: (context, column, sort, states) => LacquerStateSprings(
         states: states,
         builder: (context, v, _) => CustomPaint(
-          painter: PlatePainter(
+          painter: LacquerPlatePainter(
             _rowPlate(theme, v, 0),
             Directionality.of(context),
           ),
@@ -236,7 +240,7 @@ class LacquerDataTable<R> extends StatelessWidget {
                   builder: (context, states, _) => LacquerStateSprings(
                     states: states,
                     builder: (context, v, _) => CustomPaint(
-                      painter: PlatePainter(
+                      painter: LacquerPlatePainter(
                         _rowPlate(theme, v, 0),
                         Directionality.of(context),
                       ),
@@ -280,7 +284,7 @@ class LacquerDataTable<R> extends StatelessWidget {
               states: row.states,
               selected: row.selected,
               builder: (context, v, child) => CustomPaint(
-                painter: PlatePainter(
+                painter: LacquerPlatePainter(
                   _rowPlate(theme, v, v.select),
                   Directionality.of(context),
                 ),
@@ -671,7 +675,7 @@ class LacquerSplitView extends StatelessWidget {
 /// ```dart
 /// LacquerCarousel(
 ///   itemCount: 3,
-///   itemBuilder: (context, i) => Center(child: Text('Plate ${i + 1}')),
+///   itemBuilder: (context, i) => Center(child: Text('LacquerPlate ${i + 1}')),
 /// )
 /// ```
 class LacquerCarousel extends StatelessWidget {
@@ -912,7 +916,7 @@ class LacquerSwipeAction {
   final VoidCallback onPressed;
 
   /// Its glyph, over the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether it destroys something: a plate in the danger red.
   final bool isDestructiveAction;
@@ -981,14 +985,14 @@ class LacquerSwipeRow extends StatelessWidget {
             child: LacquerStateSprings(
               states: details.states,
               builder: (context, v, _) => CustomPaint(
-                painter: PlatePainter(
-                  Plate(
+                painter: LacquerPlatePainter(
+                  LacquerPlate(
                     shape: lacquerShape(theme, RawCorner.extraSmall),
                     colors: c,
                     fill: fill,
                     edge: c.metal,
                     stroke: theme.stroke,
-                    overlay: plateOverlay(
+                    overlay: lacquerPlateOverlay(
                       v,
                       ink,
                       metal: c.metal,
@@ -1005,7 +1009,11 @@ class LacquerSwipeRow extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (a.icon != null) Icon(a.icon, size: 20, color: ink),
+                      if (a.icon case final glyph?)
+                        IconTheme.merge(
+                          data: IconThemeData(size: 20, color: ink),
+                          child: glyph,
+                        ),
                       Text(
                         a.label,
                         maxLines: 1,
@@ -1145,7 +1153,7 @@ class LacquerTree<T extends Object> extends StatelessWidget {
   final String Function(T node) labelOf;
 
   /// A node's glyph.
-  final IconData? Function(T node)? iconOf;
+  final Widget? Function(T node)? iconOf;
 
   /// A node opened (Enter, or a tap on a leaf).
   final ValueChanged<T>? onActivate;
@@ -1166,9 +1174,21 @@ class LacquerTree<T extends Object> extends StatelessWidget {
       semanticLabel: semanticLabel,
       rowBuilder: (context, item) {
         final icon = iconOf?.call(item.row.node);
+        // Every row, leaf or not, is the same height, its plate the whole
+        // row's: 40, or the words' line and the same 18 around them once
+        // larger words need more. The depth only moves where the plate
+        // starts.
+        final body = theme.textTheme.body;
+        final line =
+            MediaQuery.textScalerOf(context).scale(body.fontSize ?? 15) *
+            (body.height ?? 1.45);
         return SizedBox(
-          height: LacquerMetrics.controlHeight - 4,
+          height: math.max(
+            LacquerMetrics.controlHeight - 4,
+            (line + 18).ceilToDouble(),
+          ),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (var d = 0; d < item.row.depth; d++)
                 SizedBox(
@@ -1186,7 +1206,7 @@ class LacquerTree<T extends Object> extends StatelessWidget {
                   states: item.states,
                   selected: item.selected,
                   builder: (context, v, child) => CustomPaint(
-                    painter: PlatePainter(
+                    painter: LacquerPlatePainter(
                       _rowPlate(theme, v, v.select),
                       Directionality.of(context),
                     ),
@@ -1225,7 +1245,10 @@ class LacquerTree<T extends Object> extends StatelessWidget {
                             : null,
                       ),
                       if (icon != null) ...[
-                        Icon(icon, size: 18, color: c.ink),
+                        IconTheme.merge(
+                          data: IconThemeData(size: 18, color: c.ink),
+                          child: icon,
+                        ),
                         const SizedBox(width: LacquerSpacing.small),
                       ],
                       Expanded(

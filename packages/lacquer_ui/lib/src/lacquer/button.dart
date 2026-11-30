@@ -10,10 +10,10 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
-import 'internal/button_look.dart';
-import 'internal/corners.dart';
-import 'internal/plate.dart';
-import 'internal/states.dart';
+import 'button_look.dart';
+import 'corners.dart';
+import 'plate.dart';
+import 'states.dart';
 import 'theme.dart';
 
 /// A button. [LacquerButton] is a lacquer plate strung with brass twice;
@@ -127,23 +127,22 @@ class LacquerButton extends StatelessWidget {
           final dir = Directionality.of(context);
           final off = states.contains(WidgetState.disabled);
           final c = theme.colors;
-          final look = buttonLook(
+          final look = lacquerButtonLook(
             theme,
             _kind,
             off: off,
             danger: isDestructiveAction,
           );
           final ink = layered.foreground ?? look.ink;
-          final shape =
-              layered.shape ??
-              lacquerShape(
-                theme,
-                _kind == LacquerButtonKind.text
-                    ? RawCorner.extraSmall
-                    : RawCorner.small,
-                corners: layered.corners,
-              );
-          final plate = Plate(
+          final shape = lacquerShape(
+            theme,
+            _kind == LacquerButtonKind.text
+                ? RawCorner.extraSmall
+                : RawCorner.small,
+            corners: layered.corners,
+            shape: layered.shape,
+          );
+          final plate = LacquerPlate(
             shape: shape,
             colors: c,
             fill: layered.fill ?? look.fill,
@@ -153,7 +152,7 @@ class LacquerButton extends StatelessWidget {
             inlay: look.inlay,
             overlay: _kind == LacquerButtonKind.text
                 ? ink.withValues(alpha: 0.06 * v.hover)
-                : plateOverlay(
+                : lacquerPlateOverlay(
                     v,
                     look.brass ? c.onMetal : ink,
                     metal: c.metal,
@@ -165,12 +164,12 @@ class LacquerButton extends StatelessWidget {
                     // (and as far as the theme's polish goes).
                     polish:
                         _kind == LacquerButtonKind.primary &&
-                            !c.isNight &&
+                            c.brightness != Brightness.dark &&
                             !isDestructiveAction &&
                             !off &&
                             look.fill != null &&
                             theme.ornament.polish > 0
-                        ? pressPolish(
+                        ? lacquerPressPolish(
                             look.fill!,
                             c.metal,
                             ink,
@@ -217,7 +216,7 @@ class LacquerButton extends StatelessWidget {
               child: Transform.translate(
                 offset: Offset(0, v.press),
                 child: CustomPaint(
-                  painter: PlatePainter(plate, dir),
+                  painter: LacquerPlatePainter(plate, dir),
                   child: Padding(
                     padding: padding,
                     child: Opacity(
@@ -397,18 +396,17 @@ class LacquerIconButton extends StatelessWidget {
               child: Transform.translate(
                 offset: Offset(0, v.press),
                 child: CustomPaint(
-                  painter: PlatePainter(
-                    Plate(
-                      shape:
-                          layered.shape ??
-                          lacquerShape(
-                            theme,
-                            RawCorner.small,
-                            corners: layered.corners,
-                          ),
+                  painter: LacquerPlatePainter(
+                    LacquerPlate(
+                      shape: lacquerShape(
+                        theme,
+                        RawCorner.small,
+                        corners: layered.corners,
+                        shape: layered.shape,
+                      ),
                       colors: c,
                       fill: layered.fill,
-                      overlay: plateOverlay(
+                      overlay: lacquerPlateOverlay(
                         v,
                         c.ink,
                         metal: c.metal,

@@ -82,7 +82,7 @@ class _FolioNotesState extends State<FolioNotes> {
             LacquerSegment(value: 'passages', label: w.passages),
             LacquerSegment(value: 'thoughts', label: w.thoughts),
           ],
-          selected: _kind,
+          value: _kind,
           onChanged: (v) => setState(() => _kind = v),
         ),
         const SizedBox(height: LacquerSpacing.regular),

@@ -5,10 +5,11 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lacquer_ui/lacquer_ui.dart';
+import 'package:lacquer_ui/lacquer_parts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'law_support.dart';
+import 'palettes.dart';
 import 'support/host.dart';
 
 const _tip = 'More actions';
@@ -173,7 +174,7 @@ void main() {
   for (final (name, brightness) in everyLacquer) {
     testWidgets('a skeleton is never louder than a row\'s hairline: $name by '
         '${brightness.name}', (tester) async {
-      final theme = LacquerThemeData.preset(name, brightness);
+      final theme = lacquerPreset(name, brightness);
       final c = theme.colors;
       window(tester, 390);
       await tester.pumpWidget(

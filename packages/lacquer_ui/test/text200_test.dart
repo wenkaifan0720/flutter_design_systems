@@ -22,6 +22,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../example/lib/kit_gallery/folio/folio.dart';
 import 'law_support.dart';
+import 'palettes.dart';
 
 Widget _folio({
   FolioPlace place = FolioPlace.library,
@@ -172,7 +173,7 @@ void main() {
         );
         // The current place's glyph and the room above it for its mark.
         final shot = await shoot(tester);
-        final theme = LacquerThemeData.preset('noire', b);
+        final theme = lacquerPreset('noire', b);
         final bar = tester.getRect(find.byType(LacquerScaffold)).bottom;
         final glyph = rectOf(tester, find.byIcon(LucideIcons.libraryBig));
         // The bar's top line: the first row above the glyph that is the line.
@@ -217,14 +218,26 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pumpWidget(
       host(
-        LacquerThemeData.preset('noire', Brightness.dark),
+        lacquerPreset('noire', Brightness.dark),
         LacquerScaffold(
           destinations: const [
-            LacquerDestination(icon: LucideIcons.libraryBig, label: 'Library'),
-            LacquerDestination(icon: LucideIcons.notebookPen, label: 'Notes'),
-            LacquerDestination(icon: LucideIcons.bookmark, label: 'Saved'),
-            LacquerDestination(icon: LucideIcons.settings, label: 'Settings'),
-            LacquerDestination(icon: LucideIcons.info, label: 'About'),
+            LacquerDestination(
+              icon: Icon(LucideIcons.libraryBig),
+              label: 'Library',
+            ),
+            LacquerDestination(
+              icon: Icon(LucideIcons.notebookPen),
+              label: 'Notes',
+            ),
+            LacquerDestination(
+              icon: Icon(LucideIcons.bookmark),
+              label: 'Saved',
+            ),
+            LacquerDestination(
+              icon: Icon(LucideIcons.settings),
+              label: 'Settings',
+            ),
+            LacquerDestination(icon: Icon(LucideIcons.info), label: 'About'),
           ],
           selectedIndex: 0,
           onDestinationSelected: (_) {},
@@ -256,7 +269,7 @@ void main() {
     tester,
   ) async {
     window(tester, 390, 400);
-    final theme = LacquerThemeData.preset('noire', Brightness.light);
+    final theme = lacquerPreset('noire', Brightness.light);
     // At a text scale: the lowest row the chart inks, the height of the run
     // of rows above it (the x labels), the chart's foot, and whether
     // anything inks before the chart's start (a y label pushed out).
@@ -391,7 +404,7 @@ void main() {
           window(tester, 390);
           await tester.pumpWidget(
             host(
-              LacquerThemeData.preset('noire', Brightness.light),
+              lacquerPreset('noire', Brightness.light),
               direction: direction,
               MediaQuery(
                 data: const MediaQueryData(
@@ -413,7 +426,7 @@ void main() {
                         ].indexed)
                           LacquerSegment(value: i, label: w),
                       ],
-                      selected: 0,
+                      value: 0,
                       onChanged: (_) {},
                     ),
                   ),

@@ -4,7 +4,9 @@
 // a switch turned on, and a monogram's letter on its tile at rest and
 // chosen.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lacquer_ui/lacquer_ui.dart';
+import 'package:lacquer_ui/lacquer_parts.dart';
+
+import 'palettes.dart';
 
 double _contrast(Color a, Color b) {
   final x = a.computeLuminance(), y = b.computeLuminance();
@@ -13,7 +15,7 @@ double _contrast(Color a, Color b) {
 
 void main() {
   test('six lacquers, each by night and by day', () {
-    expect(LacquerThemeData.presets, [
+    expect(lacquerPresets, [
       'noire',
       'rouge',
       'coquille',
@@ -23,9 +25,9 @@ void main() {
     ]);
   });
 
-  for (final name in LacquerThemeData.presets) {
+  for (final name in lacquerPresets) {
     for (final b in Brightness.values) {
-      final c = LacquerColors.preset(name, b);
+      final c = lacquerColors(name, b);
       final grounds = {
         'ground': c.ground,
         'surface': c.surface,
@@ -52,8 +54,8 @@ void main() {
         atLeast('words on the danger fill', ink, fill, 4.5);
         atLeast(
           'a monogram at rest',
-          LacquerMonogram.inkOf(c),
-          LacquerMonogram.faceOf(c),
+          lacquerMonogramInk(c),
+          lacquerMonogramFace(c),
           4.5,
         );
         atLeast('a chosen monogram', c.ebony, c.eggshell, 4.5);
@@ -65,12 +67,7 @@ void main() {
           atLeast('the lacquer plaque on $g', c.lacquer, grounds[g]!, 3);
           atLeast('shagreen on $g', c.shagreen, grounds[g]!, 3);
         }
-        atLeast(
-          'a monogram rim at rest',
-          c.metal,
-          LacquerMonogram.faceOf(c),
-          3,
-        );
+        atLeast('a monogram rim at rest', c.metal, lacquerMonogramFace(c), 3);
       });
     }
   }

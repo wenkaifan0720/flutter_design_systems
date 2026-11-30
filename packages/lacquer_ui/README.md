@@ -3,8 +3,8 @@
 Lacquer is a design system for Flutter in Art Deco lacquer, black and red lacquer, eggshell and shagreen strung with
 brass as its only line: cards and dialogs step twice at each corner inside a double brass border that holds their
 ornament, buttons, chips and fields stay square with a brass trim at the rim, and keyboard focus is inlaid in brass
-inside the part rather than a ring, across a full kit of navigation, forms, lists, overlays and charts in six lacquers
-by night and by day.
+inside the part rather than a ring, across a full kit of navigation, forms, lists, overlays and charts, by night and
+by day, in Laque noire or a lacquer of your own.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/lacquer_ui/screenshots/desktop_light.webp" width="72.7%" alt="Lacquer on a 1024 × 768 desktop by day: Folio's library on sycamore, a side column of places, the book being read framed in brass lines, red tabs.">
@@ -20,19 +20,17 @@ by night and by day.
 ## Install
 
 ```sh
-flutter pub add lacquer_ui material_ui
+flutter pub add lacquer_ui
 ```
 
 ## A first app
 
 ```dart
 import 'package:lacquer_ui/lacquer_ui.dart';
-import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(
-  MaterialApp(
-    builder: (context, child) => LacquerHost(child: child!),
-    home: const LacquerScreen(
+  const LacquerApp(
+    home: LacquerScreen(
       topBar: LacquerAppBar(title: 'Library'),
       body: LacquerListTile(title: 'Stoner'),
     ),
@@ -40,8 +38,13 @@ void main() => runApp(
 );
 ```
 
+`LacquerApp` is the whole app: Lacquer's theme by night and by day, its page change, its toasts, its words and each
+language's reading direction, with no other import. On Flutter 3.50 or later a new project's `lib/main.dart` imports
+material_ui and builds a `MaterialApp`; replace it with this. Under an app of another kind, put `LacquerHost` in its
+`builder:`.
+
 `example/lib/main.dart` grows this into a small app of three places to copy from: a list, a book's page, a form with a
-date and a switch row, and settings with the six lacquers and their swatches. `example/lib/gallery.dart` (`flutter run
+date and a switch row, and settings with Laque noire and a lacquer of the app's own, each with its swatch. `example/lib/gallery.dart` (`flutter run
 -t lib/gallery.dart`) is Folio, a reading log and the app in the pictures (its Library): the Overview, the Library, a
 book's page, the form that adds one (and the same form with an error), Notes, Settings, removing a book, moving it to
 another shelf and the reader's progress in charts. The Overview ends in a page for every group of parts and the
@@ -51,44 +54,57 @@ Inventory. Folio speaks English and Arabic: `?lang=ar` (or `?dir=rtl`) opens it 
 
 | Group | Parts |
 |---|---|
-| Shell and navigation | `LacquerHost`, `LacquerScaffold` (`.branches`), `LacquerScreen`, `LacquerAppBar`, `LacquerNavigationBar`, `LacquerNavigationRail`, `LacquerNavigationDrawer`, `LacquerTabBar`, `LacquerBreadcrumb`, `LacquerPagination`, `LacquerStepProgress`, `LacquerPageDots`, `LacquerMenuBar`, `LacquerCommandPalette` |
-| Forms | `LacquerButton` (`.primary`, `.text`), `LacquerIconButton`, `LacquerButtonGroup`, `LacquerToggleGroup`, `LacquerSplitButton`, `LacquerLink`, `LacquerKbd`, `LacquerTextField`, `LacquerTextArea`, `LacquerSearchField`, `LacquerPasswordField`, `LacquerInputGroup`, `LacquerOtpField`, `LacquerNumberField`, `LacquerSelect`, `LacquerCombobox`, `LacquerTagInput`, `LacquerFileDrop`, `LacquerField`, `LacquerCheckbox`, `LacquerRadioGroup`, `LacquerSwitch`, `LacquerChip`, `LacquerSegmentedButton`, `LacquerSlider`, `LacquerRangeSlider`, `LacquerRating`, `LacquerDatePicker`, `LacquerDateRangePicker`, `LacquerTimeField`, `LacquerCalendar`, `LacquerWheelPicker`, `LacquerTimePicker`, `LacquerColorPicker` |
-| Lists and data | `LacquerCard`, `LacquerListTile`, `LacquerListGroup`, `LacquerSectionHeader`, `LacquerDisclosure`, `LacquerTable`, `LacquerDataTable`, `LacquerDivider`, `LacquerScrollArea`, `LacquerSplitView`, `LacquerCarousel`, `LacquerReorderableList`, `LacquerSwipeRow`, `LacquerPullToRefresh`, `LacquerTree`, `LacquerTimeline`, `LacquerAvatar`, `LacquerAvatarGroup`, `LacquerMedia`, `LacquerDescriptionList`, `LacquerFrameBand`, `LacquerFan`, `LacquerSpeedLines`, `LacquerZigzagBand`, `LacquerEggshellBand`, `LacquerLozenge`, `LacquerSeal`, `LacquerDecoBorder` |
-| Overlays | `LacquerDialog`, `showLacquerDialog`, `showLacquerBottomSheet`, `showLacquerSideSheet`, `showLacquerActionSheet`, `LacquerPopover`, `LacquerHoverCard`, `LacquerTooltip`, `LacquerMenu`, `LacquerContextMenu` |
-| Feedback | `showLacquerToast`, `LacquerBanner`, `LacquerBadge`, `LacquerTag`, `LacquerProgressBar`, `LacquerSpinner`, `LacquerSkeleton`, `LacquerStatusView`, `LacquerMeter` |
+| Shell and navigation | `LacquerApp`, `LacquerHost`, `LacquerPageRoute`, `LacquerPage`, `LacquerScaffold` (`.branches`), `LacquerScreen`, `LacquerAppBar`, `LacquerNavigationBar`, `LacquerNavigationRail`, `LacquerNavigationDrawer`, `LacquerTabBar`, `LacquerBreadcrumb`, `LacquerPagination`, `LacquerStepProgress`, `LacquerPageDots`, `LacquerMenuBar`, `LacquerCommandPalette` |
+| Forms | `LacquerButton` (`.primary`, `.text`), `LacquerIconButton`, `LacquerButtonGroup`, `LacquerToggleGroup`, `LacquerSplitButton`, `LacquerLink`, `LacquerKbd`, `LacquerTextField`, `LacquerTextArea`, `LacquerSearchField`, `LacquerPasswordField`, `LacquerInputGroup`, `LacquerOtpField`, `LacquerNumberField`, `LacquerSelect`, `LacquerCombobox`, `LacquerTagInput`, `LacquerFileDrop`, `LacquerField`, `LacquerCheckbox`, `LacquerCheckboxListTile`, `LacquerRadio`, `LacquerRadioGroup`, `LacquerPaletteSwatch`, `LacquerSwitch`, `LacquerSwitchListTile`, `LacquerChip`, `LacquerChipGroup`, `LacquerSegmentedButton`, `LacquerSlider`, `LacquerRangeSlider`, `LacquerRating`, `LacquerDatePicker`, `LacquerDateRangePicker`, `LacquerTimeField`, `LacquerCalendar`, `LacquerWheelPicker`, `LacquerTimePicker`, `LacquerColorPicker` |
+| Lists and data | `LacquerCard`, `LacquerListTile`, `LacquerListGroup`, `LacquerSectionHeader`, `LacquerDisclosure`, `LacquerDisclosureGroup`, `LacquerTable`, `LacquerDataTable`, `LacquerDivider`, `LacquerScrollArea`, `LacquerSplitView`, `LacquerCarousel`, `LacquerReorderableList`, `LacquerSwipeRow`, `LacquerPullToRefresh`, `LacquerTree`, `LacquerTimeline`, `LacquerAvatar`, `LacquerAvatarGroup`, `LacquerMedia`, `LacquerDescriptionList`, `LacquerFrameBand`, `LacquerFan`, `LacquerSpeedLines`, `LacquerZigzagBand`, `LacquerEggshellBand`, `LacquerLozenge`, `LacquerSeal`, `LacquerDecoBorder` |
+| Overlays | `LacquerDialog`, `showLacquerDialog`, `LacquerPanel`, `LacquerSheet`, `showLacquerBottomSheet`, `showLacquerSideSheet`, `showLacquerActionSheet`, `LacquerPopover`, `LacquerHoverCard`, `LacquerTooltip`, `LacquerMenu`, `LacquerContextMenu`, `showLacquerCommandPalette` |
+| Feedback | `LacquerToaster`, `showLacquerToast`, `LacquerBanner`, `LacquerBadge`, `LacquerTag`, `LacquerProgressBar`, `LacquerSpinner`, `LacquerSkeleton`, `LacquerStatusView`, `LacquerMeter` |
+| Theme | `LacquerTheme`, `AnimatedLacquerTheme`, `LacquerThemeData`, `LacquerColors`, `LacquerTextTheme`, `LacquerOrnament` |
 | Charts | `LacquerLineChart`, `LacquerAreaChart`, `LacquerBarChart`, `LacquerPieChart`, `LacquerSparkline` |
 
-## Palettes
+## Colour
 
-`LacquerThemeData.palettes` holds six lacquers after the Deco lacquerers' materials, each by night and by day, strung
-with brass and choosing in red lacquer, with its own eggshell and ebony:
+Lacquer ships one lacquer, **Laque noire** (`LacquerThemeData.defaultPalette`): black lacquer by night, sycamore by
+day, strung with brass and choosing in red lacquer. `LacquerThemeData.of(brightness)` is its theme.
 
-- **Laque noire** (`noire`, the default): black lacquer; by day, sycamore.
-- **Laque rouge** (`rouge`): oxblood; by day, rose plaster, choosing in crimson.
-- **Coquille** (`coquille`): warm slate; by day, eggshell white, choosing in cinnabar.
-- **Galuchat** (`galuchat`): green-black; by day, pale shagreen.
-- **Macassar** (`macassar`): walnut; by day, amber veneer, choosing in brick and oxblood.
-- **Lapis** (`lapis`): lapis blue; by day, a cool grey-blue, choosing in Chinese red, with a cool pearl.
+A lacquer of your own is three colours, by day and by night: the page's lacquer, the brass and the red lacquer of the
+main action. Write it as a `RawNamedPalette` (an `id` to store, a `label` to show, its swatches in that order) and
+`LacquerThemeData.fromPalette(palette, brightness)` builds its theme; `LacquerApp(palette:)` and `LacquerHost(palette:)`
+take it as they are. The ground's hue and tone carry the cards, the dialogs, the sunk well and the hairlines, each its
+own step from the page; the words keep their ivory and step only until they read; the brass, the lacquer and the
+status inks are toned only as far as they must be to hold 4.5:1 for words and 3:1 for marks. `LacquerColors.from`
+takes the same three colours one by one (`ground:`, `metal:`, `lacquer:`), any left out staying Laque noire's.
 
-Each is a `RawNamedPalette`: an `id` to store, a `label` to show and `swatchesFor(brightness)`, its ground first. Hand
-the chosen one to `LacquerHost(palette:)`; `LacquerThemeData.preset(id, brightness)` dresses a stored id again. To let
-a reader choose, give a `LacquerRadioGroup` the six, with `secondaryOf` putting each one's swatches at its row's end,
-as the example's settings do: each row stays one radio to a screen reader, named by its words. Words read 4.5:1 and
-marks 3:1 in all twelve.
+```dart
+const indigo = RawNamedPalette(
+  id: 'indigo',
+  label: 'Indigo',
+  swatches: [Color(0xFFE3E7EE), Color(0xFF7A6230), Color(0xFFA8283A)],
+  darkSwatches: [Color(0xFF0D1A3A), Color(0xFFCDAE6A), Color(0xFFC23A48)],
+);
+```
+
+To let a reader choose, give a `LacquerRadioGroup` the palettes, with `secondaryOf` putting each one's
+`LacquerPaletteSwatch` at its row's end, as the example's settings do: a 40 by 16 cut plate of its inks, ground first,
+strung apart in brass and rimmed 3:1 or more on its lacquer, by night and by day. Each row stays one radio to a screen
+reader, named by its words. The docs site shows five more lacquers after the Deco lacquerers' materials (Laque rouge,
+Coquille, Galuchat, Macassar and Lapis), each written this way.
 
 ## Make it yours
 
-- **Night and day.** `LacquerHost(brightness:)` left null follows the device; `Brightness.dark` or `Brightness.light`
-  pins it, and the change moves on a calm spring. `theme` and `darkTheme` given to the host are used as they are.
-- **Your own lacquer.** `LacquerThemeData.from(brightness:, metal:, base:)` builds a theme from a brand's metal and a
-  lacquer; a page reads its colours from `context.lacquerTheme.colors`.
+- **Night and day.** `LacquerApp(brightness:)` (or `LacquerHost(brightness:)`) left null follows the device;
+  `Brightness.dark` or `Brightness.light` pins it, and the change moves on a calm spring. `theme` and `darkTheme`
+  given to the app are used as they are.
+- **Your own lacquer and face.** `LacquerThemeData.from(brightness:, ground:, metal:, lacquer:, fontFamily:)` builds a
+  theme from a brand's colours and its face (see Colour); a page reads its colours from
+  `context.lacquerTheme.colors`.
 - **Ornament.** `LacquerThemeData.ornament` (or `LacquerHost(ornament:)`) sets how much ornament an app wears.
   `LacquerOrnament.full` (the default) is the look as drawn: ribbed stringing on cards, dialogs, sheets and the band
   under the app bar, restrained trim on the small parts, speed lines after a section's title, a press that polishes
   toward brass, the switch in grained ebony and shagreen. `.quiet` keeps the frame's two strings alone, the restrained
   trim and the section rules, with half the polish and flat materials. `.plain` is the identity alone: the two
   strings, no trim, no section rules, a press that shades without polishing. `copyWith` sets one layer: `frame`
-  (`ribbed`, `chevron`, `pearl`, `plain`), `trim` (`restrained`, `rich`, `none`), `sectionRules`, `polish` (1 down to
+  (`ribbed`, `chevron`, `pearl`, `meander`, `rope`, `stepped`, `scallop`, `plain`), `trim` (`restrained`, `rich`, `none`), `sectionRules`, `polish` (1 down to
   0) and `grain`. The brass line, the lacquer fill, the turned hardware and the inlaid focus stay in every setting, as
   do the contrast, the touch floor and right to left. The ornament animates with the theme (`AnimatedLacquerTheme`):
   the polish moves, the other layers switch half way.
@@ -98,19 +114,32 @@ marks 3:1 in all twelve.
   card's stepped corner, two steps of 6, and large 16 (8 to 18) for a dialog's and a sheet's, two steps of 8; extra
   large 18 (10 to 22) is held for later. The stroke is 1 (to 1.5). Lacquer is flat: relief is a sheen and a rim, never
   a raised shadow, and the radio, the switch and the slider's turned thumb are fixed. A part's `style` takes one step
-  on all four corners (`RawCorners.all`), from none to medium; corners that differ are brought back to one, and a
-  style's `shape` wins as given.
-- **One part, or one subtree.** Every part takes a `style` (`LacquerStyle`) over the theme.
-- **Pages.** Give `MaterialApp` `theme: ThemeData(pageTransitionsTheme: PageTransitionsTheme(builders:
-  lacquerPageTransitions))` for Lacquer's page motion; under Reduce Motion a page change is a fade.
+  on all four corners (`RawCorners.all`), from none to medium; corners that differ are brought back to one. A
+  style's `shape` is held the same way: a rounded rectangle keeps its radius up to medium's, and a pill, a circle or
+  uneven corners draw the part's own outline in the shape's side.
+- **One part, or one subtree.** A part's look comes from, first to last: its own `style` (`LacquerStyle`), its kind's
+  style on the theme (`buttonStyle`, `textFieldStyle`, `toggleStyle`, `tagStyle`, `tabStyle`, `sliderStyle`,
+  `progressStyle`, `navigationStyle` and the rest), the theme, and Lacquer's own drawing. These parts take a
+  `style`: `LacquerAppBar`, `LacquerButton`, `LacquerButtonGroup`, `LacquerCard`, `LacquerCheckbox`, `LacquerChip`,
+  `LacquerCombobox`, `LacquerDatePicker`, `LacquerDateRangePicker`, `LacquerDialog`, `LacquerIconButton`,
+  `LacquerInputGroup`, `LacquerLink`, `LacquerListTile`, `LacquerNumberField`, `LacquerOtpField`,
+  `LacquerPasswordField`, `LacquerProgressBar`, `LacquerRangeSlider`, `LacquerSearchField`, `LacquerSectionHeader`,
+  `LacquerSegmentedButton`, `LacquerSelect`, `LacquerSheet`, `LacquerSlider`, `LacquerSplitButton`, `LacquerSwitch`,
+  `LacquerTabBar`, `LacquerTag`, `LacquerTagInput`, `LacquerTextArea`, `LacquerTextField`, `LacquerTimeField`,
+  `LacquerToaster` and `LacquerToggleGroup`. The navigation takes the theme's `navigationStyle`. Each part's `style`
+  says which of its fields it reads; a `shape` or `corners` is held to Lacquer's corners (above). `LacquerTheme` (or
+  `AnimatedLacquerTheme`, which moves to the new theme on a spring) re-themes a subtree, as a dark card on a light page.
+- **Pages.** `LacquerApp` pushes every page with Lacquer's page change, and `LacquerPageRoute` (as
+  `MaterialPageRoute` is Material's) and `LacquerPage` (for a router) push one by hand; under Reduce Motion a page
+  change is a fade. Under a `MaterialApp`, give its theme `PageTransitionsTheme(builders: lacquerPageTransitions)`.
 
 ## Good to know
 
 - **Imports.** `package:lacquer_ui/lacquer_ui.dart` carries Flutter's widgets library, as material_ui and cupertino_ui
   do, so `Widget`, `Text` and `Column` come with it. It holds every part and re-exports ui_core (`RawForm`,
-  `RawNamedPalette`, `RawWidgetsLocalizations`, the `Raw*` parts). Import `package:material_ui/material_ui.dart`
-  beside it for `MaterialApp`, rather than `package:flutter/material.dart`. On Flutter 3.50 or later a new project
-  already has material_ui. Lacquer's parts draw Lucide's glyphs; for icons of your own add lucide_icons_flutter
+  `RawNamedPalette`, `RawWidgetsLocalizations`, the `Raw*` parts), so an app on `LacquerApp` needs no other import.
+  lacquer_ui depends on material_ui and cupertino_ui for its text field's copy and paste menu and re-exports neither.
+  Lacquer's parts draw Lucide's glyphs; for icons of your own add lucide_icons_flutter
   (`flutter pub add lucide_icons_flutter`) and `import 'package:lucide_icons_flutter/lucide_icons.dart';` beside the
   look's import. `package:lacquer_ui/lacquer_parts.dart` holds `LacquerInventory.registry`, every shared component
   with a live specimen, and the helpers a component copied out of the package needs;
@@ -160,9 +189,10 @@ marks 3:1 in all twelve.
 - **Accessibility.** Every part answers its keys, pointer and screen reader, at a 44 px control height and a 40 px
   touch floor, with text up to 200%. Focus shows under the keyboard alone, as slim brass lines inside the part,
   nothing behind words.
-- **Languages and right to left.** Give the app `localizationsDelegates: [...GlobalMaterialLocalizations.delegates,
-  RawWidgetsLocalizations.delegate]` and the languages it speaks: Flutter's words from material_ui (so no
-  `flutter_localizations`) and ui_core's words, dates and digits (Arabic's ١٢٣ in Arabic). Right to left, the light
+- **Languages and right to left.** Give `LacquerApp` the languages it speaks in `supportedLocales`: it brings
+  ui_core's words, dates and digits in 30 languages (Arabic's ١٢٣ in Arabic) and each language's reading direction.
+  Under a `MaterialApp`, give it `localizationsDelegates: [...GlobalMaterialLocalizations.delegates,
+  RawWidgetsLocalizations.delegate]`. Right to left, the light
   comes from the top start, the ornament mirrors and Lacquer sets its words without tracking so Arabic's letters join;
   Marcellus and Jost have no Arabic, so Lacquer bundles Amiri, a naskh face, as the fallback of every style it gives.
   Words in the platform's face fall back as the platform does. A name set inside a sentence goes in the locale's
@@ -173,7 +203,7 @@ marks 3:1 in all twelve.
 ## Platforms and requirements
 
 Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. lacquer_ui depends on ui_core
-^0.9.0 and re-exports it, so `RawForm`, `RawWidgetsLocalizations`, `RawNamedPalette` and the `Raw*` parts come with
+^1.0.0 and re-exports it, so `RawForm`, `RawWidgetsLocalizations`, `RawNamedPalette` and the `Raw*` parts come with
 the one import; the main library carries Flutter's widgets too. It builds on material_ui, cupertino_ui and
 lucide_icons_flutter.
 

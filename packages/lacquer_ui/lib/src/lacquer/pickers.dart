@@ -14,11 +14,11 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'fonts.dart';
-import 'internal/corners.dart';
-import 'internal/paint.dart';
-import 'internal/plate.dart';
-import 'internal/spring_value.dart';
-import 'internal/states.dart';
+import 'corners.dart';
+import 'paint.dart';
+import 'plate.dart';
+import 'spring_value.dart';
+import 'states.dart';
 import 'text_field.dart';
 import 'theme.dart';
 
@@ -352,7 +352,7 @@ class _LacquerCalendarState extends State<LacquerCalendar> {
                     return Padding(
                       padding: const EdgeInsets.all(2),
                       child: CustomPaint(
-                        painter: PlatePainter(
+                        painter: LacquerPlatePainter(
                           lacquerPlaque(
                             theme,
                             v,
@@ -442,7 +442,7 @@ class _LozengePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) => canvas.drawPath(
-    lozengePath(size.center(Offset.zero), size),
+    lacquerLozengePath(size.center(Offset.zero), size),
     Paint()..color = color,
   );
 
@@ -987,7 +987,7 @@ class LacquerTimeField extends StatelessWidget {
                                 t,
                               )!;
                         return CustomPaint(
-                          painter: PlatePainter(
+                          painter: LacquerPlatePainter(
                             lacquerPlaque(
                               theme,
                               const LacquerStateValues(
@@ -1102,7 +1102,7 @@ Widget _drums(
               child: LacquerStateSprings(
                 states: column.states,
                 builder: (context, v, _) => CustomPaint(
-                  painter: PlatePainter(
+                  painter: LacquerPlatePainter(
                     lacquerPlaque(
                       theme,
                       v,
@@ -1326,7 +1326,7 @@ class LacquerTimePicker extends StatelessWidget {
                     width: double.infinity,
                     height: row,
                     child: CustomPaint(
-                      painter: PlatePainter(
+                      painter: LacquerPlatePainter(
                         lacquerPlaque(
                           theme,
                           const LacquerStateValues(
@@ -1558,12 +1558,12 @@ class _StarPainter extends CustomPainter {
       if (!enabled) {
         canvas.drawPath(star, Paint()..color = c.inkDisabled);
       } else {
-        paintBrass(canvas, star, c, t: preview ? 0.6 : 1);
+        lacquerPaintBrass(canvas, star, c, t: preview ? 0.6 : 1);
       }
       canvas.restore();
     }
     if (focus > 0) {
-      paintEndLines(
+      lacquerPaintEndLines(
         canvas,
         Rect.fromCenter(center: centre, width: size + 10, height: size * 0.7),
         c.accent,
@@ -1773,7 +1773,7 @@ class _SwatchThumbPainter extends CustomPainter {
     final ink = fill.computeLuminance() > 0.4
         ? const Color(0xFF14110E)
         : const Color(0xFFF6F1E7);
-    paintEndLines(
+    lacquerPaintEndLines(
       canvas,
       Rect.fromCenter(center: centre, width: 10, height: 8),
       ink,

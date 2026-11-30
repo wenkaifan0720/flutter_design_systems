@@ -20,7 +20,7 @@ Widget kitListsDemo(Brightness brightness) => kitScreen(
             LacquerListTile(
               title: 'The Great Gatsby',
               subtitle: 'F. Scott Fitzgerald',
-              below: const LacquerTag('Reading', tone: LacquerTagTone.info),
+              below: const LacquerTag('Reading', tone: LacquerTone.info),
               trailing: const Icon(LucideIcons.chevronRight),
               onTap: () {},
             ),

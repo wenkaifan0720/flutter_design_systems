@@ -135,15 +135,15 @@ class _PlacesState extends State<_Places> {
                         child: LacquerScaffold(
                           destinations: const [
                             LacquerDestination(
-                              icon: LucideIcons.libraryBig,
+                              icon: Icon(LucideIcons.libraryBig),
                               label: 'Library',
                             ),
                             LacquerDestination(
-                              icon: LucideIcons.notebookPen,
+                              icon: Icon(LucideIcons.notebookPen),
                               label: 'Notes',
                             ),
                             LacquerDestination(
-                              icon: LucideIcons.settings,
+                              icon: Icon(LucideIcons.settings),
                               label: 'Settings',
                             ),
                           ],

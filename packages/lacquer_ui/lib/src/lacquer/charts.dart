@@ -12,7 +12,7 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/paint.dart';
+import 'paint.dart';
 import 'theme.dart';
 
 /// One series of a chart: its name and its points.
@@ -259,7 +259,7 @@ class _LinePainter extends _AxesPainter {
         );
         if (run.length == 1) {
           canvas.drawPath(
-            lozengePath(run.first, const Size.square(7)),
+            lacquerLozengePath(run.first, const Size.square(7)),
             Paint()..color = color,
           );
         }
@@ -282,11 +282,11 @@ class _LinePainter extends _AxesPainter {
         final at = Offset(d.x.map(p.x), d.y.map(p.y!));
         canvas
           ..drawPath(
-            lozengePath(at, const Size.square(13)),
+            lacquerLozengePath(at, const Size.square(13)),
             Paint()..color = colors.ground,
           )
           ..drawPath(
-            lozengePath(at, const Size.square(9)),
+            lacquerLozengePath(at, const Size.square(9)),
             Paint()..color = palette[i % palette.length],
           );
       }
@@ -500,7 +500,7 @@ class _Swatch extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) => canvas.drawPath(
-    lozengePath(size.center(Offset.zero), size),
+    lacquerLozengePath(size.center(Offset.zero), size),
     Paint()..color = color,
   );
 
@@ -1252,10 +1252,13 @@ class _SparkPainter extends CustomPainter {
     final end = at(values.length - 1);
     canvas
       ..drawPath(
-        lozengePath(end, const Size.square(10)),
+        lacquerLozengePath(end, const Size.square(10)),
         Paint()..color = ground,
       )
-      ..drawPath(lozengePath(end, const Size.square(7)), Paint()..color = line);
+      ..drawPath(
+        lacquerLozengePath(end, const Size.square(7)),
+        Paint()..color = line,
+      );
   }
 
   @override

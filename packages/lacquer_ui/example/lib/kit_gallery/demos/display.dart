@@ -149,15 +149,15 @@ Widget kitDisplayDemo(Brightness brightness) => kitScreen(
           title: 'New in this edition',
           message: 'Notes now follow the page you are on.',
         ),
-        const LacquerBanner(title: 'Synced', tone: LacquerBannerTone.success),
+        const LacquerBanner(title: 'Synced', tone: LacquerTone.success),
         const LacquerBanner(
           title: 'Sync paused',
           message: 'Your notes save here until you are online.',
-          tone: LacquerBannerTone.warning,
+          tone: LacquerTone.warning,
         ),
         LacquerBanner(
           title: "Couldn't sync",
-          tone: LacquerBannerTone.danger,
+          tone: LacquerTone.danger,
           actions: [
             LacquerButton(onPressed: () {}, child: const Text('Try again')),
           ],

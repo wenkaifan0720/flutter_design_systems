@@ -3,7 +3,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../theme.dart';
+import 'theme.dart';
 import 'plate.dart';
 
 /// Where each state stands, 0 to 1.
@@ -150,7 +150,7 @@ class _LacquerStateSpringsState extends State<LacquerStateSprings>
 /// a time's segment, a wheel's row, a page): bare at rest, a faint polish
 /// under the pointer, the keys' two brass lines inside it; [chosen] from 0
 /// to 1 brings in the lacquer and its brass edge.
-Plate lacquerPlaque(
+LacquerPlate lacquerPlaque(
   LacquerThemeData theme,
   LacquerStateValues v, {
   required ShapeBorder shape,
@@ -159,7 +159,7 @@ Plate lacquerPlaque(
 }) {
   final c = theme.colors;
   final t = chosen.clamp(0.0, 1.0);
-  return Plate(
+  return LacquerPlate(
     shape: shape,
     colors: c,
     fill: t > 0
@@ -167,7 +167,12 @@ Plate lacquerPlaque(
         : null,
     edge: c.metal.withValues(alpha: t),
     stroke: theme.stroke,
-    overlay: plateOverlay(v, ink, metal: c.metal, sheen: theme.ornament.polish),
+    overlay: lacquerPlateOverlay(
+      v,
+      ink,
+      metal: c.metal,
+      sheen: theme.ornament.polish,
+    ),
     lines: Color.lerp(c.accent, c.onLacquer, t)!,
     linesT: v.focus,
     linesInset: 4,

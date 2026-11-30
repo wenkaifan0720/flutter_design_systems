@@ -446,6 +446,18 @@ class FolioWords {
   /// A frame.
   String get plainFrame => _pick('Plain', 'سادة');
 
+  /// A frame.
+  String get meander => _pick('Meander', 'مفتاح يوناني');
+
+  /// A frame.
+  String get rope => _pick('Rope', 'حبل');
+
+  /// A frame.
+  String get stepped => _pick('Stepped', 'مدرّج');
+
+  /// A frame.
+  String get scallop => _pick('Scallop', 'أصداف');
+
   /// The trim's field.
   String get trim => _pick('Trim', 'الحلية');
 
@@ -522,6 +534,7 @@ class FolioWords {
     'galuchat': 'شاغرين',
     'macassar': 'أبنوس مكاسر',
     'lapis': 'لازورد',
+    'indigo': 'نيلي',
   };
 
   /// Lacquer [id]'s name, [english] in English.
@@ -617,7 +630,7 @@ class FolioWords {
   String get openLibrary => _pick('Open the library', 'افتح المكتبة');
 
   /// A button.
-  String get sixLacquers => _pick('Six lacquers', 'ستة ألوان ورنيش');
+  String get lacquersTitle => _pick('Lacquers', 'ألوان الورنيش');
 
   /// A header.
   String get threeMoves => _pick('Three moves', 'ثلاث حركات');

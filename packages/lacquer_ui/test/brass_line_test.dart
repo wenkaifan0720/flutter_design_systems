@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 import 'law_support.dart';
+import 'palettes.dart';
 
 void main() {
   setUpAll(loadLacquerFonts);
@@ -18,7 +19,7 @@ void main() {
       'destructive buttons are strung and focused in brass in $p by ${b.name}',
       (tester) async {
         window(tester, 600, 200);
-        final theme = LacquerThemeData.preset(p, b);
+        final theme = lacquerPreset(p, b);
         final text = FocusNode(), plain = FocusNode(), main = FocusNode();
         addTearDown(text.dispose);
         addTearDown(plain.dispose);
@@ -101,7 +102,7 @@ void main() {
     if (b == Brightness.light) {
       testWidgets('by day Remove has its own fill in $p', (tester) async {
         window(tester, 600, 200);
-        final theme = LacquerThemeData.preset(p, b);
+        final theme = lacquerPreset(p, b);
         await tester.pumpWidget(
           host(
             theme,

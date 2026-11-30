@@ -12,6 +12,7 @@ import 'package:lacquer_ui/lacquer_ui.dart';
 
 import '../example/lib/kit_gallery/folio/folio.dart';
 import 'law_support.dart';
+import 'palettes.dart';
 
 Widget _folio({
   FolioPlace place = FolioPlace.library,
@@ -146,10 +147,7 @@ void main() {
     final painter = TextPainter(
       text: TextSpan(
         text: text,
-        style: LacquerThemeData.preset(
-          'noire',
-          Brightness.light,
-        ).textTheme.title,
+        style: lacquerPreset('noire', Brightness.light).textTheme.title,
       ),
       textDirection: direction,
     )..layout();

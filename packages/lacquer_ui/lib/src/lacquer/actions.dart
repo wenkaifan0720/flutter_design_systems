@@ -11,11 +11,11 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'button.dart';
 import 'choices.dart';
 import 'fonts.dart';
-import 'internal/button_look.dart';
-import 'internal/corners.dart';
-import 'internal/plate.dart';
-import 'internal/states.dart';
-import 'internal/tracking.dart';
+import 'button_look.dart';
+import 'corners.dart';
+import 'plate.dart';
+import 'states.dart';
+import 'tracking.dart';
 import 'text_field.dart';
 import 'theme.dart';
 
@@ -37,7 +37,7 @@ class LacquerButtonGroupItem {
   final VoidCallback? onPressed;
 
   /// A glyph before the words.
-  final IconData? icon;
+  final Widget? icon;
 }
 
 /// Buttons set side by side in one lacquer plate strung with brass, a brass
@@ -89,7 +89,9 @@ class LacquerButtonGroup extends StatelessWidget {
       explicitChildNodes: true,
       child: DecoratedBox(
         decoration: ShapeDecoration(
-          color: layered.fill ?? (c.isNight ? c.ground : c.raised),
+          color:
+              layered.fill ??
+              (c.brightness == Brightness.dark ? c.ground : c.raised),
           shape: shape,
         ),
         child: ClipPath(
@@ -179,11 +181,11 @@ class _GroupButton extends StatelessWidget {
                 minWidth: iconOnly ? LacquerMetrics.controlHeight : 56,
               ),
               child: CustomPaint(
-                painter: PlatePainter(
-                  Plate(
+                painter: LacquerPlatePainter(
+                  LacquerPlate(
                     shape: const RoundedRectangleBorder(),
                     colors: c,
-                    overlay: plateOverlay(
+                    overlay: lacquerPlateOverlay(
                       v,
                       ink,
                       metal: c.metal,
@@ -207,13 +209,15 @@ class _GroupButton extends StatelessWidget {
                     child: Center(
                       widthFactor: 1,
                       child: iconOnly
-                          ? Icon(
-                              item.icon,
-                              size: layered.iconSize ?? 18,
-                              color: ink,
+                          ? IconTheme.merge(
+                              data: IconThemeData(
+                                size: layered.iconSize ?? 18,
+                                color: ink,
+                              ),
+                              child: item.icon ?? const SizedBox.shrink(),
                             )
                           : LacquerLabel(
-                              icon: item.icon == null ? null : Icon(item.icon),
+                              icon: item.icon,
                               iconSize: layered.iconSize ?? 16,
                               style: theme.textTheme.button
                                   .copyWith(color: ink)
@@ -251,7 +255,7 @@ class LacquerToggle<T> {
   final String label;
 
   /// A glyph before the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether it can be pressed.
   final bool enabled;
@@ -366,7 +370,7 @@ class LacquerToggleGroup<T> extends StatelessWidget {
         return LacquerStateSprings(
           states: states,
           builder: (context, v, _) {
-            final plate = selectionPlate(
+            final plate = lacquerSelectionPlate(
               theme,
               v,
               off: states.contains(WidgetState.disabled),
@@ -376,7 +380,10 @@ class LacquerToggleGroup<T> extends StatelessWidget {
             );
             final ink = layered.foreground ?? plate.ink;
             return CustomPaint(
-              painter: PlatePainter(plate.plate, Directionality.of(context)),
+              painter: LacquerPlatePainter(
+                plate.plate,
+                Directionality.of(context),
+              ),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 40, minWidth: 44),
                 child: Padding(
@@ -384,11 +391,12 @@ class LacquerToggleGroup<T> extends StatelessWidget {
                   child: Center(
                     widthFactor: 1,
                     child: iconOnly
-                        ? Icon(toggle.icon, size: 18, color: ink)
+                        ? IconTheme.merge(
+                            data: IconThemeData(size: 18, color: ink),
+                            child: toggle.icon ?? const SizedBox.shrink(),
+                          )
                         : LacquerLabel(
-                            icon: toggle.icon == null
-                                ? null
-                                : Icon(toggle.icon),
+                            icon: toggle.icon,
                             iconSize: 15,
                             style: theme.textTheme.body
                                 .copyWith(
@@ -483,7 +491,7 @@ class LacquerSplitButton extends StatelessWidget {
         ? theme.primaryButtonStyle
         : theme.buttonStyle;
     final layered = RawStyleOf([style, themed], const {});
-    final look = buttonLook(theme, _kind, off: false);
+    final look = lacquerButtonLook(theme, _kind, off: false);
     final shape = lacquerShape(
       theme,
       RawCorner.small,
@@ -491,8 +499,8 @@ class LacquerSplitButton extends StatelessWidget {
     );
     const height = LacquerMetrics.controlHeight;
     return CustomPaint(
-      painter: PlatePainter(
-        Plate(
+      painter: LacquerPlatePainter(
+        LacquerPlate(
           shape: shape,
           colors: c,
           fill: layered.fill ?? look.fill,
@@ -553,11 +561,11 @@ class LacquerSplitButton extends StatelessWidget {
                     minWidth: height,
                   ),
                   child: CustomPaint(
-                    painter: PlatePainter(
-                      Plate(
+                    painter: LacquerPlatePainter(
+                      LacquerPlate(
                         shape: const RoundedRectangleBorder(),
                         colors: c,
-                        overlay: plateOverlay(
+                        overlay: lacquerPlateOverlay(
                           v,
                           look.brass ? c.onMetal : ink,
                           metal: c.metal,
@@ -689,8 +697,8 @@ class LacquerLink extends StatelessWidget {
           final ink = layered.foreground ?? (off ? c.inkDisabled : c.accent);
           return RawTapTargetPadding(
             child: CustomPaint(
-              painter: PlatePainter(
-                Plate(
+              painter: LacquerPlatePainter(
+                LacquerPlate(
                   shape: const RoundedRectangleBorder(),
                   colors: c,
                   lines: c.accent,

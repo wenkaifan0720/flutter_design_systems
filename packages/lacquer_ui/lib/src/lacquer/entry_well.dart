@@ -6,9 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../fonts.dart';
-import '../text_field.dart';
-import '../theme.dart';
+import 'fonts.dart';
+import 'text_field.dart';
+import 'theme.dart';
 import 'spring_value.dart';
 
 /// The editable words of an entry, with its hint, named to a screen reader

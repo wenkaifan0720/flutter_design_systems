@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../example/lib/kit_gallery/folio/folio.dart';
 import 'law_support.dart';
+import 'palettes.dart';
 
 Widget _folio({
   FolioPlace place = FolioPlace.library,
@@ -38,7 +39,7 @@ void main() {
         'a focused row\'s end lines stand clear, ${direction.name} by ${b.name}',
         (tester) async {
           window(tester, 390, 200);
-          final theme = LacquerThemeData.preset('noire', b);
+          final theme = lacquerPreset('noire', b);
           await tester.pumpWidget(
             host(
               theme,
@@ -127,7 +128,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
       host(
-        LacquerThemeData.preset('noire', Brightness.dark),
+        lacquerPreset('noire', Brightness.dark),
         Center(
           child: LacquerListTile(
             leading: const LacquerMonogram('G'),

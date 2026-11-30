@@ -36,7 +36,7 @@ Widget kitEntryDemo(Brightness brightness) => kitScreen(
         const LacquerOtpField(length: 6, semanticLabel: 'Sign-in code'),
         const LacquerOtpField(
           length: 6,
-          isError: true,
+          error: true,
           semanticLabel: 'Wrong code',
         ),
         KitLive<double?>(
@@ -78,6 +78,7 @@ Widget kitEntryDemo(Brightness brightness) => kitScreen(
         LacquerFileDrop(
           labelText: 'Cover',
           hintText: 'A JPEG, up to 5 MB',
+          chooseLabel: 'Choose a file',
           files: const ['orlando-cover.jpg'],
           onChoose: () {},
           onRemove: (_) {},

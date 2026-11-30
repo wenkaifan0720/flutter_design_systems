@@ -12,12 +12,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'actions.dart' show LacquerLink;
 import 'button.dart';
-import 'internal/corners.dart';
-import 'internal/entry_well.dart';
-import 'internal/paint.dart';
-import 'internal/plate.dart';
-import 'internal/spring_value.dart';
-import 'internal/states.dart';
+import 'corners.dart';
+import 'entry_well.dart';
+import 'paint.dart';
+import 'plate.dart';
+import 'spring_value.dart';
+import 'states.dart';
 import 'popovers.dart' show LacquerMenuItem;
 import 'text_field.dart';
 import 'theme.dart';
@@ -126,7 +126,7 @@ class _LozengePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final centre = size.center(Offset.zero);
     final face = Size(size.width - 2 * inset, size.height - 2 * inset);
-    final path = lozengePath(centre, face);
+    final path = lacquerLozengePath(centre, face);
     if (fill != null && fill!.a > 0) {
       canvas.drawPath(path, Paint()..color = fill!);
     }
@@ -141,7 +141,7 @@ class _LozengePainter extends CustomPainter {
     }
     if (ring != null && ring!.a > 0) {
       canvas.drawPath(
-        lozengePath(
+        lacquerLozengePath(
           centre,
           Size(face.width + 2 * _ringGap, face.height + 2 * _ringGap),
         ),
@@ -332,7 +332,7 @@ class _PageKey extends StatelessWidget {
                 minHeight: _pageKey,
               ),
               child: CustomPaint(
-                painter: PlatePainter(
+                painter: LacquerPlatePainter(
                   lacquerPlaque(
                     theme,
                     v,
@@ -412,6 +412,7 @@ class LacquerStepProgress extends StatelessWidget {
             for (final (i, name) in steps.indexed)
               Expanded(
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     SizedBox(
                       height: _stepMark,
@@ -771,7 +772,7 @@ class LacquerMenuBar extends StatelessWidget {
           return LacquerMenuRow(
             label: entry.label,
             enabled: entry.onPressed != null,
-            leading: item?.icon == null ? null : Icon(item!.icon),
+            leading: item?.icon,
             trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
             isDestructiveAction: entry.isDestructiveAction,
             lit:
@@ -785,7 +786,7 @@ class LacquerMenuBar extends StatelessWidget {
           builder: (context, v, _) {
             final ink = Color.lerp(c.ink, c.onLacquer, v.select)!;
             return CustomPaint(
-              painter: PlatePainter(
+              painter: LacquerPlatePainter(
                 lacquerPlaque(
                   theme,
                   v,
@@ -864,7 +865,7 @@ class LacquerCommand {
   final String? group;
 
   /// Its glyph.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Its keys, as the reader's keyboard writes them (⌘N).
   final String? shortcut;
@@ -952,7 +953,7 @@ class LacquerCommandPalette extends StatelessWidget {
         return LacquerMenuRow(
           label: given.label,
           enabled: command.enabled,
-          leading: given.icon == null ? null : Icon(given.icon),
+          leading: given.icon,
           trailing: given.shortcut == null ? null : Text(given.shortcut!),
           // The lit command is the keys' (the focus stays in the well); the
           // pointer's row is only hovered, so two rows never read as lit.

@@ -2,7 +2,7 @@
 // its ends, on the focus spring.
 import 'package:flutter/widgets.dart';
 
-import '../theme.dart';
+import 'theme.dart';
 import 'paint.dart';
 import 'spring_value.dart';
 
@@ -56,7 +56,7 @@ class _EndLines extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (t <= 0) return;
-    paintEndLines(
+    lacquerPaintEndLines(
       canvas,
       Offset.zero & size,
       color,

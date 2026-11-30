@@ -8,8 +8,8 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import 'internal/border.dart';
-import 'internal/paint.dart';
+import 'border.dart';
+import 'paint.dart';
 import 'theme.dart';
 
 /// The Deco cut: each corner stepped twice, [cut] the steps' whole extent
@@ -36,7 +36,7 @@ class LacquerDecoBorder extends OutlinedBorder {
 
   /// The path of this cut round [rect].
   Path pathFor(Rect rect, {double cut = -1}) =>
-      decoPath(rect, cut < 0 ? this.cut : cut, foot: foot);
+      lacquerDecoPath(rect, cut < 0 ? this.cut : cut, foot: foot);
 
   @override
   Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
@@ -147,7 +147,7 @@ class _FanPainter extends CustomPainter {
   final LacquerColors colors;
 
   @override
-  void paint(Canvas canvas, Size size) => paintSunburst(
+  void paint(Canvas canvas, Size size) => lacquerPaintSunburst(
     canvas,
     Offset(size.width / 2, size.height),
     size.width / 2 - 1,
@@ -197,8 +197,12 @@ class _SpeedPainter extends CustomPainter {
   final TextDirection direction;
 
   @override
-  void paint(Canvas canvas, Size size) =>
-      paintSpeedLines(canvas, Offset.zero & size, color, direction: direction);
+  void paint(Canvas canvas, Size size) => lacquerPaintSpeedLines(
+    canvas,
+    Offset.zero & size,
+    color,
+    direction: direction,
+  );
 
   @override
   bool shouldRepaint(_SpeedPainter old) =>
@@ -237,7 +241,7 @@ class _ZigzagPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) =>
-      paintZigzagBand(canvas, Offset.zero & size, colors);
+      lacquerPaintZigzagBand(canvas, Offset.zero & size, colors);
 
   @override
   bool shouldRepaint(_ZigzagPainter old) => old.colors != colors;
@@ -289,8 +293,13 @@ class _FrameBandPainter extends CustomPainter {
   final Color fill;
 
   @override
-  void paint(Canvas canvas, Size size) =>
-      paintFrameBand(canvas, Offset.zero & size, colors, frame, fill: fill);
+  void paint(Canvas canvas, Size size) => lacquerPaintFrameBand(
+    canvas,
+    Offset.zero & size,
+    colors,
+    frame,
+    fill: fill,
+  );
 
   @override
   bool shouldRepaint(_FrameBandPainter old) =>
@@ -330,7 +339,7 @@ class _EggshellPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) =>
-      paintEggshellBand(canvas, Offset.zero & size, colors);
+      lacquerPaintEggshellBand(canvas, Offset.zero & size, colors);
 
   @override
   bool shouldRepaint(_EggshellPainter old) => old.colors != colors;
@@ -367,7 +376,7 @@ class _LozengePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) => canvas.drawPath(
-    lozengePath(size.center(Offset.zero), size),
+    lacquerLozengePath(size.center(Offset.zero), size),
     Paint()..color = color,
   );
 
@@ -404,7 +413,7 @@ class _SealPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) =>
-      paintSeal(canvas, size.center(Offset.zero), size.width, color);
+      lacquerPaintSeal(canvas, size.center(Offset.zero), size.width, color);
 
   @override
   bool shouldRepaint(_SealPainter old) => old.color != color;

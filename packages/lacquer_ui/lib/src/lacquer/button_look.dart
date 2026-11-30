@@ -3,7 +3,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../theme.dart';
+import 'theme.dart';
 
 /// A button's kind: lacquer, the primary, or brass words.
 enum LacquerButtonKind {
@@ -19,7 +19,7 @@ enum LacquerButtonKind {
 
 /// A button plate's layers: its fill (null, none), whether it is brass,
 /// its rim, its inlaid line, its words and its focus lines.
-typedef ButtonLook = ({
+typedef LacquerButtonLook = ({
   Color? fill,
   bool brass,
   Color edge,
@@ -30,7 +30,7 @@ typedef ButtonLook = ({
 
 /// The plate of a [kind] button on [theme], [off] when disabled and
 /// [danger] when it destroys something.
-ButtonLook buttonLook(
+LacquerButtonLook lacquerButtonLook(
   LacquerThemeData theme,
   LacquerButtonKind kind, {
   required bool off,
@@ -67,7 +67,7 @@ ButtonLook buttonLook(
           lines: ink,
         );
       }
-      if (!c.isNight) {
+      if (c.brightness != Brightness.dark) {
         // By day the main action is lacquer, strung with brass.
         return (
           fill: c.lacquer,
@@ -87,7 +87,7 @@ ButtonLook buttonLook(
         lines: c.onMetal,
       );
     case LacquerButtonKind.lacquer:
-      final fill = c.isNight ? c.ground : c.raised;
+      final fill = c.brightness == Brightness.dark ? c.ground : c.raised;
       final ink = danger
           ? RawPalette.readableTone(c.danger, on: [fill])
           : c.ink;

@@ -93,7 +93,7 @@ void main() {
   });
 
   testWidgets('a wrong code sets the seal after the last well', (tester) async {
-    await pumpLacquer(tester, const LacquerOtpField(isError: true));
+    await pumpLacquer(tester, const LacquerOtpField(error: true));
     expect(find.byType(LacquerSeal), findsOneWidget);
   });
 
@@ -189,6 +189,7 @@ void main() {
       LacquerFileDrop(
         labelText: 'Cover',
         hintText: 'A JPEG, up to 5 MB',
+        chooseLabel: 'Choose a file',
         files: const ['cover.jpg'],
         onChoose: () => chose++,
         onRemove: (i) => removed = i,

@@ -1,4 +1,5 @@
-/// Lacquer's theme: its six lacquers (each by night and by day), its type,
+/// Lacquer's theme: Laque noire by night and by day and lacquers of an app's
+/// own built from three colours, its type,
 /// its shapes on ui_core's scheme, its springs and the [LacquerTheme] every
 /// app installs once in its `builder:`.
 library;
@@ -21,11 +22,27 @@ import 'page_transitions.dart';
 /// ```
 typedef LacquerStyle = RawStyle;
 
+/// What a part says about its subject: a [LacquerTag]'s tone, a
+/// [LacquerBanner]'s.
+enum LacquerTone {
+  /// Plain, in the page's quieter ink.
+  neutral,
+
+  /// News, in progress.
+  info,
+
+  /// Done.
+  success,
+
+  /// Take care.
+  warning,
+
+  /// Wrong, late.
+  danger,
+}
+
 /// How tight the parts sit: ui_core's density.
 typedef LacquerDensity = RawDensity;
-
-/// The contrast between two colours, 1 to 21.
-double lacquerContrast(Color a, Color b) => RawPalette.contrastRatio(a, b);
 
 /// One lacquer's colours by night or by day: the lacquer itself (the
 /// ground, the surfaces, the sunk field), the brass inlaid in it as line,
@@ -114,42 +131,88 @@ class LacquerColors with Diagnosticable {
     onDanger: Color(0xFFFFFFFF),
   );
 
-  /// The lacquer [name] (one of [LacquerThemeData.presets]) by
-  /// [brightness].
+  /// A lacquer of the app's own, built on Laque noire's by [brightness]:
+  /// [ground] the page's lacquer, [metal] the brass and [lacquer] the main
+  /// action's fill. A colour left out stays Laque noire's.
+  ///
+  /// The ground's hue and tone carry the card's, the dialog's and the well's
+  /// lacquer and the hairlines, each its own step from the page as in Laque
+  /// noire (on a white or black page the lacquers lighter or darker than it
+  /// stay at white or black, the hairlines still showing); the words keep their ivory and step only until they read at
+  /// 4.5:1 on every lacquer. The brass is toned only as far as it must be to
+  /// hold 3:1 as a mark on the lacquer and 4.5:1 under its words
+  /// ([onMetal]); a navy ground's brass is lighter by night. The lacquer is
+  /// toned until [onLacquer] reads 4.5:1 on it. The status inks keep their
+  /// hues and step until they read.
   ///
   /// ```dart
-  /// LacquerColors.preset('galuchat', Brightness.dark)
-  /// ```
-  factory LacquerColors.preset(String name, Brightness brightness) {
-    final pair = _lacquers[name] ?? _lacquers['noire']!;
-    return brightness == Brightness.dark ? pair.$1 : pair.$2;
-  }
-
-  /// A brand's lacquer: Laque noire's (or [base]'s) with its brass in [metal]
-  /// and its readable brass ink derived from it for the ground. The brass is
-  /// toned only where it must be to hold 3:1 on the lacquer and 4.5:1 under
-  /// its words ([onMetal]): a navy brand's brass is lighter by night.
-  ///
-  /// ```dart
-  /// LacquerColors.from(brightness: Brightness.dark, metal: const Color(0xFFB0A080))
+  /// LacquerColors.from(brightness: Brightness.dark, ground: const Color(0xFF14213D), metal: const Color(0xFFB0A080))
   /// ```
   factory LacquerColors.from({
     required Brightness brightness,
+    Color? ground,
     Color? metal,
-    String base = 'noire',
+    Color? lacquer,
   }) {
-    final c = LacquerColors.preset(base, brightness);
-    if (metal == null) return c;
+    var c = brightness == Brightness.dark ? dark : light;
+    if (ground != null) c = _onGround(c, ground);
+    if (lacquer != null) {
+      c = c.copyWith(
+        lacquer: RawPalette.readableTone(
+          lacquer.withValues(alpha: 1),
+          on: [c.onLacquer],
+        ),
+      );
+    }
+    if (metal == null && ground == null) return c;
+    final brass = metal?.withValues(alpha: 1) ?? c.metal;
     final grounds = [c.ground, c.surface, c.raised];
-    // The brand's brass, toned only as far as brass must hold: 3:1 as a
-    // mark on the lacquer (a line, a knob, a disclosure's chevron) and 4.5:1
-    // under its own words as a fill ([onMetal]).
-    final brass = RawPalette.readableTone(
-      RawPalette.readableTone(metal, on: grounds, ratio: 3),
-      on: [c.onMetal],
+    // The brass, toned only as far as brass must hold: 3:1 as a mark on the
+    // lacquer (a line, a knob, a disclosure's chevron) and 4.5:1 under its
+    // own words as a fill ([onMetal]).
+    return c.copyWith(
+      metal: RawPalette.readableTone(
+        RawPalette.readableTone(brass, on: grounds, ratio: 3),
+        on: [c.onMetal],
+      ),
+      accent: RawPalette.readableTone(
+        metal == null ? c.accent : brass,
+        on: grounds,
+      ),
+      lineStrong: RawPalette.readableTone(c.lineStrong, on: grounds, ratio: 3),
     );
-    final accent = RawPalette.readableTone(metal, on: grounds);
-    return c.copyWith(metal: brass, accent: accent);
+  }
+
+  // [own] moved onto [ground]: each lacquer and hairline its own step of tone
+  // from the page in the ground's hue and chroma, the words and the status
+  // inks stepped until they read on every lacquer.
+  static LacquerColors _onGround(LacquerColors own, Color ground) {
+    final page = ground.withValues(alpha: 1);
+    final tones = RawNeutralTones.of(page, darkChroma: double.infinity);
+    final from = RawNeutralTones.of(own.ground).ownTone;
+    Color step(Color c) =>
+        tones.tone(tones.ownTone + RawNeutralTones.of(c).ownTone - from);
+    final surface = step(own.surface);
+    final raised = step(own.raised);
+    final grounds = [page, surface, raised];
+    Color reads(Color c) => RawPalette.readableTone(c, on: grounds);
+    final danger = reads(own.danger);
+    return own.copyWith(
+      ground: page,
+      surface: surface,
+      raised: raised,
+      sunk: step(own.sunk),
+      line: step(own.line),
+      disabled: step(own.disabled),
+      ink: reads(own.ink),
+      inkMuted: reads(own.inkMuted),
+      inkDisabled: step(own.inkDisabled),
+      info: reads(own.info),
+      success: reads(own.success),
+      warning: reads(own.warning),
+      danger: danger,
+      onDanger: RawPalette.readableTone(own.onDanger, on: [danger]),
+    );
   }
 
   /// Night or day.
@@ -218,13 +281,11 @@ class LacquerColors with Diagnosticable {
   /// Words on [danger].
   final Color onDanger;
 
-  /// Whether this is the night lacquer.
-  bool get isNight => brightness == Brightness.dark;
-
   /// Words on a brass fill (the primary button, a chosen chip): 4.5:1 or
   /// more over the fill's middle.
-  Color get onMetal =>
-      isNight ? const Color(0xFF1A120A) : const Color(0xFFFFF7E8);
+  Color get onMetal => brightness == Brightness.dark
+      ? const Color(0xFF1A120A)
+      : const Color(0xFFFFF7E8);
 
   /// The line on [lacquer] (a chosen tab's arch, a chosen segment's pins):
   /// the light brass, or the words' colour on lacquer where the light brass
@@ -238,12 +299,18 @@ class LacquerColors with Diagnosticable {
   }
 
   /// The brass fill's lit top.
-  Color get metalLight =>
-      Color.lerp(const Color(0xFFFFFFFF), metal, isNight ? 0.55 : 0.78)!;
+  Color get metalLight => Color.lerp(
+    const Color(0xFFFFFFFF),
+    metal,
+    brightness == Brightness.dark ? 0.55 : 0.78,
+  )!;
 
   /// The brass fill's shaded foot.
-  Color get metalDark =>
-      Color.lerp(const Color(0xFF000000), metal, isNight ? 0.8 : 0.82)!;
+  Color get metalDark => Color.lerp(
+    const Color(0xFF000000),
+    metal,
+    brightness == Brightness.dark ? 0.8 : 0.82,
+  )!;
 
   /// The slim brass line inlaid 3 px inside a lacquer part.
   Color get inlay => metal.withValues(alpha: 0.5);
@@ -251,26 +318,30 @@ class LacquerColors with Diagnosticable {
   /// The slim line inlaid 3 px inside a brass part: deep lacquer by night;
   /// by day, where the brass is deep, the light words' colour, so it holds
   /// 3:1 across the fill as the words do.
-  Color get inlayOnMetal => isNight
+  Color get inlayOnMetal => brightness == Brightness.dark
       ? const Color(0xFF120C08).withValues(alpha: 0.55)
       : onMetal.withValues(alpha: 0.85);
 
   /// The polish a focused field lays in its well: a quiet state layer,
   /// under 3:1 by design (the field's inlaid trim carries the contrast).
-  Color get wash =>
-      isNight ? metal : Color.lerp(metal, const Color(0xFFF0B93C), 0.55)!;
+  Color get wash => brightness == Brightness.dark
+      ? metal
+      : Color.lerp(metal, const Color(0xFFF0B93C), 0.55)!;
 
   /// The fill a chosen row stands on: a step up from the lacquer by night,
   /// a step down from it by day, so an eggshell monogram on it always reads
   /// against it.
-  Color get chosen => isNight ? raised : Color.lerp(ground, ink, 0.08)!;
+  Color get chosen =>
+      brightness == Brightness.dark ? raised : Color.lerp(ground, ink, 0.08)!;
 
   /// Eggshell ivory: the mosaic band at a card's foot and a chosen row's
   /// monogram tile. A flat fill under a glyph at most; its mosaic is never
   /// behind words.
   Color get eggshell =>
       _eggshellOverride ??
-      (isNight ? const Color(0xFFECE3CF) : const Color(0xFFF6F0E2));
+      (brightness == Brightness.dark
+          ? const Color(0xFFECE3CF)
+          : const Color(0xFFF6F0E2));
 
   // The palette's own eggshell and ebony; null, Laque noire's.
   final Color? _eggshellOverride;
@@ -283,7 +354,7 @@ class LacquerColors with Diagnosticable {
           Color.lerp(eggshell, ebony, 0.08)!,
           ebony,
         )
-      : isNight
+      : brightness == Brightness.dark
       ? (
           const Color(0xFFE3D8C0),
           const Color(0xFFD9CCB0),
@@ -296,23 +367,28 @@ class LacquerColors with Diagnosticable {
         );
 
   /// Shagreen (galuchat): a switch that is on, its dots a shade lighter.
-  Color get shagreen =>
-      isNight ? const Color(0xFF7FA08A) : const Color(0xFF4B6C58);
+  Color get shagreen => brightness == Brightness.dark
+      ? const Color(0xFF7FA08A)
+      : const Color(0xFF4B6C58);
 
   /// Macassar ebony: a switch that is off, the band under the app bar.
   Color get ebony =>
       _ebonyOverride ??
-      (isNight ? const Color(0xFF1B130D) : const Color(0xFF1C1510));
+      (brightness == Brightness.dark
+          ? const Color(0xFF1B130D)
+          : const Color(0xFF1C1510));
 
   /// The ebony's grain, a shade lighter than [ebony].
   Color get ebonyGrain => _ebonyOverride != null
       ? Color.lerp(_ebonyOverride, metal, 0.16)!
-      : isNight
+      : brightness == Brightness.dark
       ? const Color(0xFF3A2718)
       : const Color(0xFF3D2A1B);
 
   /// The vermilion seal set at a field's end on an error.
-  Color get seal => isNight ? const Color(0xFFB8402C) : const Color(0xFFA8321F);
+  Color get seal => brightness == Brightness.dark
+      ? const Color(0xFFB8402C)
+      : const Color(0xFFA8321F);
 
   /// The chosen radio's cabochon, cut from [lacquer]: its light and dark.
   (Color, Color) get stone => (
@@ -322,17 +398,19 @@ class LacquerColors with Diagnosticable {
 
   /// A destructive button's fill and words: oxblood, by day deeper than
   /// the lacquer a main action wears, so Remove never reads as Save.
-  (Color, Color) get dangerFill => isNight
+  (Color, Color) get dangerFill => brightness == Brightness.dark
       ? (const Color(0xFF8F2A1C), const Color(0xFFFFF4EE))
       : (Color.lerp(danger, const Color(0xFF000000), 0.38)!, onDanger);
 
   /// The veil under a dialog or a sheet.
-  Color get scrim =>
-      isNight ? const Color(0xA8000000) : ink.withValues(alpha: 0.42);
+  Color get scrim => brightness == Brightness.dark
+      ? const Color(0xA8000000)
+      : ink.withValues(alpha: 0.42);
 
   /// The glint across a large surface's top.
-  Color get sheen =>
-      isNight ? const Color(0x0BFFF5E6) : const Color(0x8CFFFFFF);
+  Color get sheen => brightness == Brightness.dark
+      ? const Color(0x0BFFF5E6)
+      : const Color(0x8CFFFFFF);
 
   /// A copy with the given colours.
   LacquerColors copyWith({
@@ -460,260 +538,6 @@ class LacquerColors with Diagnosticable {
   }
 }
 
-const Map<String, (LacquerColors, LacquerColors)> _lacquers = {
-  'noire': (LacquerColors.dark, LacquerColors.light),
-  'rouge': (
-    LacquerColors(
-      brightness: Brightness.dark,
-      ground: Color(0xFF360E09),
-      surface: Color(0xFF44130D),
-      raised: Color(0xFF521911),
-      sunk: Color(0xFF2A0A06),
-      line: Color(0xFF6A2A1E),
-      lineStrong: Color(0xFFC79F5C),
-      ink: Color(0xFFF7ECDE),
-      inkMuted: Color(0xFFDCC2AD),
-      inkDisabled: Color(0xFF8E6356),
-      disabled: Color(0xFF4F1D16),
-      accent: Color(0xFFE8CC92),
-      metal: Color(0xFFD4B06A),
-      lacquer: Color(0xFFE0653F),
-      onLacquer: Color(0xFF2A0D08),
-      info: Color(0xFFA9C6F2),
-      success: Color(0xFFA8D0B0),
-      warning: Color(0xFFF0C272),
-      danger: Color(0xFFFFB3A3),
-      onDanger: Color(0xFF2A0A06),
-      eggshell: Color(0xFFEEDDD3),
-      ebony: Color(0xFF24100E),
-    ),
-    LacquerColors(
-      brightness: Brightness.light,
-      ground: Color(0xFFEFD3CB),
-      surface: Color(0xFFF7E6E1),
-      raised: Color(0xFFFCF3F0),
-      sunk: Color(0xFFFDF6F4),
-      line: Color(0xFFE0BDB3),
-      lineStrong: Color(0xFF85562A),
-      ink: Color(0xFF2B0F12),
-      inkMuted: Color(0xFF5E3236),
-      inkDisabled: Color(0xFFA2847F),
-      disabled: Color(0xFFE9CFC8),
-      accent: Color(0xFF683F1C),
-      metal: Color(0xFF85562A),
-      lacquer: Color(0xFF9B1B30),
-      onLacquer: Color(0xFFFFF1F0),
-      info: Color(0xFF2D5C9E),
-      success: Color(0xFF2C5A3F),
-      warning: Color(0xFF863F0B),
-      danger: Color(0xFF8E1A1A),
-      onDanger: Color(0xFFFFFFFF),
-      eggshell: Color(0xFFF5E4DD),
-      ebony: Color(0xFF1F0C0B),
-    ),
-  ),
-  'coquille': (
-    LacquerColors(
-      brightness: Brightness.dark,
-      ground: Color(0xFF2C2823),
-      surface: Color(0xFF36312B),
-      raised: Color(0xFF403A33),
-      sunk: Color(0xFF231F1B),
-      line: Color(0xFF4B443B),
-      lineStrong: Color(0xFFB39668),
-      ink: Color(0xFFF4EEE2),
-      inkMuted: Color(0xFFCEC3B0),
-      inkDisabled: Color(0xFF7A7165),
-      disabled: Color(0xFF3A352F),
-      accent: Color(0xFFEAD5A6),
-      metal: Color(0xFFCDAE6E),
-      lacquer: Color(0xFFE0523E),
-      onLacquer: Color(0xFF250B06),
-      info: Color(0xFF9DBDF0),
-      success: Color(0xFF9CC2A8),
-      warning: Color(0xFFE8B866),
-      danger: Color(0xFFF2848A),
-      onDanger: Color(0xFF1C0607),
-      eggshell: Color(0xFFEFE9DC),
-      ebony: Color(0xFF1A1714),
-    ),
-    LacquerColors(
-      brightness: Brightness.light,
-      ground: Color(0xFFF9F8F4),
-      surface: Color(0xFFFDFDFA),
-      raised: Color(0xFFFFFFFC),
-      sunk: Color(0xFFFFFFFD),
-      line: Color(0xFFE4E1D8),
-      lineStrong: Color(0xFF7D6430),
-      ink: Color(0xFF1A1714),
-      inkMuted: Color(0xFF514940),
-      inkDisabled: Color(0xFF9D968B),
-      disabled: Color(0xFFEBE7DD),
-      accent: Color(0xFF5F4A1F),
-      metal: Color(0xFF7D6430),
-      lacquer: Color(0xFFA8331C),
-      onLacquer: Color(0xFFFFF6EC),
-      info: Color(0xFF2D5C9E),
-      success: Color(0xFF3B6A4E),
-      warning: Color(0xFF9A4D0E),
-      danger: Color(0xFFA8283A),
-      onDanger: Color(0xFFFFFFFF),
-      eggshell: Color(0xFFF1E8D3),
-      ebony: Color(0xFF191511),
-    ),
-  ),
-  'galuchat': (
-    LacquerColors(
-      brightness: Brightness.dark,
-      ground: Color(0xFF10231A),
-      surface: Color(0xFF162D22),
-      raised: Color(0xFF1D372A),
-      sunk: Color(0xFF0B1A13),
-      line: Color(0xFF2B4637),
-      lineStrong: Color(0xFF8F8A5C),
-      ink: Color(0xFFE9EFE6),
-      inkMuted: Color(0xFFA9BBB0),
-      inkDisabled: Color(0xFF56655C),
-      disabled: Color(0xFF1F2C25),
-      accent: Color(0xFFDCC28A),
-      metal: Color(0xFFC9A35B),
-      lacquer: Color(0xFFD9535F),
-      onLacquer: Color(0xFF230A0B),
-      info: Color(0xFF9DBDF0),
-      success: Color(0xFFA8D0B0),
-      warning: Color(0xFFE8B866),
-      danger: Color(0xFFF2848A),
-      onDanger: Color(0xFF1C0607),
-      eggshell: Color(0xFFE3EBDF),
-      ebony: Color(0xFF0F1A14),
-    ),
-    LacquerColors(
-      brightness: Brightness.light,
-      ground: Color(0xFFD3E3D3),
-      surface: Color(0xFFE2EDE1),
-      raised: Color(0xFFEEF5ED),
-      sunk: Color(0xFFF2F8F1),
-      line: Color(0xFFB9CDB9),
-      lineStrong: Color(0xFF7A6328),
-      ink: Color(0xFF12201A),
-      inkMuted: Color(0xFF3C4F43),
-      inkDisabled: Color(0xFF8D9A91),
-      disabled: Color(0xFFDDE5DC),
-      accent: Color(0xFF54431A),
-      metal: Color(0xFF7A6328),
-      lacquer: Color(0xFF9C2F22),
-      onLacquer: Color(0xFFFFF6EE),
-      info: Color(0xFF2D5C9E),
-      success: Color(0xFF2F6343),
-      warning: Color(0xFF9A4D0E),
-      danger: Color(0xFFA8283A),
-      onDanger: Color(0xFFFFFFFF),
-      eggshell: Color(0xFFECF2E8),
-      ebony: Color(0xFF0B1510),
-    ),
-  ),
-  'macassar': (
-    LacquerColors(
-      brightness: Brightness.dark,
-      ground: Color(0xFF2E1C0E),
-      surface: Color(0xFF382416),
-      raised: Color(0xFF432D1D),
-      sunk: Color(0xFF24150A),
-      line: Color(0xFF523A28),
-      lineStrong: Color(0xFF9A7A4C),
-      ink: Color(0xFFF2E7D6),
-      inkMuted: Color(0xFFC4B096),
-      inkDisabled: Color(0xFF66574A),
-      disabled: Color(0xFF2E2219),
-      accent: Color(0xFFE3C78E),
-      metal: Color(0xFFC9A35B),
-      lacquer: Color(0xFFD0603F),
-      onLacquer: Color(0xFF240B05),
-      info: Color(0xFF9DBDF0),
-      success: Color(0xFF9CC2A8),
-      warning: Color(0xFFE8B866),
-      danger: Color(0xFFF2848A),
-      onDanger: Color(0xFF1C0607),
-      eggshell: Color(0xFFEDDFC4),
-      ebony: Color(0xFF23160D),
-    ),
-    LacquerColors(
-      brightness: Brightness.light,
-      ground: Color(0xFFDEC7A5),
-      surface: Color(0xFFE8D6BB),
-      raised: Color(0xFFF1E4CF),
-      sunk: Color(0xFFF5EADA),
-      line: Color(0xFFC9AE87),
-      lineStrong: Color(0xFF80602A),
-      ink: Color(0xFF1F140B),
-      inkMuted: Color(0xFF4A3524),
-      inkDisabled: Color(0xFF9A8166),
-      disabled: Color(0xFFD6BF9C),
-      accent: Color(0xFF573F14),
-      metal: Color(0xFF80602A),
-      lacquer: Color(0xFF862A19),
-      onLacquer: Color(0xFFFFF3E6),
-      info: Color(0xFF22487E),
-      success: Color(0xFF2C5A3E),
-      warning: Color(0xFF82400B),
-      danger: Color(0xFF8F1F2E),
-      onDanger: Color(0xFFFFFFFF),
-      eggshell: Color(0xFFF3E6CE),
-      ebony: Color(0xFF1B1009),
-    ),
-  ),
-  'lapis': (
-    LacquerColors(
-      brightness: Brightness.dark,
-      ground: Color(0xFF0B1430),
-      surface: Color(0xFF111C3D),
-      raised: Color(0xFF17244A),
-      sunk: Color(0xFF08102A),
-      line: Color(0xFF233360),
-      lineStrong: Color(0xFFB8975A),
-      ink: Color(0xFFEDF0F6),
-      inkMuted: Color(0xFFAAB3C9),
-      inkDisabled: Color(0xFF56607A),
-      disabled: Color(0xFF1C2850),
-      accent: Color(0xFFE3C68E),
-      metal: Color(0xFFC9A35B),
-      lacquer: Color(0xFFC04530),
-      onLacquer: Color(0xFFFFF4E8),
-      info: Color(0xFFA9C6F2),
-      success: Color(0xFF9CC2A8),
-      warning: Color(0xFFE8B866),
-      danger: Color(0xFFF2848A),
-      onDanger: Color(0xFF1C0607),
-      eggshell: Color(0xFFE5EAF2),
-      ebony: Color(0xFF0D152C),
-    ),
-    LacquerColors(
-      brightness: Brightness.light,
-      ground: Color(0xFFDDE3EF),
-      surface: Color(0xFFEBEFF6),
-      raised: Color(0xFFF6F8FB),
-      sunk: Color(0xFFF9FAFC),
-      line: Color(0xFFC3CCDD),
-      lineStrong: Color(0xFF7E6128),
-      ink: Color(0xFF0F1730),
-      inkMuted: Color(0xFF46506A),
-      inkDisabled: Color(0xFF8E95A6),
-      disabled: Color(0xFFDFE3EA),
-      accent: Color(0xFF5E4718),
-      metal: Color(0xFF7E6128),
-      lacquer: Color(0xFFA62B23),
-      onLacquer: Color(0xFFFFF5F2),
-      info: Color(0xFF2D5C9E),
-      success: Color(0xFF3B6A4E),
-      warning: Color(0xFF9A4D0E),
-      danger: Color(0xFFA8283A),
-      onDanger: Color(0xFFFFFFFF),
-      eggshell: Color(0xFFEEF1F6),
-      ebony: Color(0xFF0F1730),
-    ),
-  ),
-};
-
 /// Lacquer's type: Marcellus, an inscriptional capital, for titles and
 /// amounts; Jost, a geometric sans, for words; tracked capitals for labels
 /// and buttons; Amiri for Arabic.
@@ -733,15 +557,29 @@ class LacquerTextTheme with Diagnosticable {
 
   /// The look's type in [colors]' inks; set in [family] (titles too) when
   /// given, so any face reads as Lacquer through its tracking, its capitals
-  /// and its brass.
+  /// and its brass. [displayFamily] sets the titles and the amounts apart
+  /// (an app's own words under Marcellus's capitals, or the reverse);
+  /// [package] and [displayPackage] name the packages that bundle each face,
+  /// null for the app's own.
+  ///
+  /// ```dart
+  /// LacquerTextTheme.from(LacquerColors.dark, family: 'Inter', displayFamily: 'Marcellus')
+  /// ```
   factory LacquerTextTheme.from(
     LacquerColors colors, {
     String? family,
     String? package,
+    String? displayFamily,
+    String? displayPackage,
   }) {
     final text = family ?? lacquerTextFamily;
-    final display = family ?? lacquerDisplayFamily;
+    final display = displayFamily ?? family ?? lacquerDisplayFamily;
     final pack = family == null ? lacquerFontPackage : package;
+    final displayPack = displayFamily != null
+        ? (displayFamily == lacquerDisplayFamily && displayPackage == null
+              ? lacquerFontPackage
+              : displayPackage)
+        : pack;
     TextStyle s(
       String f,
       double size,
@@ -752,7 +590,7 @@ class LacquerTextTheme with Diagnosticable {
     }) => TextStyle(
       inherit: false,
       fontFamily: f,
-      package: pack,
+      package: f == display && f != text ? displayPack : pack,
       fontFamilyFallback: const [lacquerArabicFamily],
       fontSize: size,
       height: height,
@@ -810,6 +648,46 @@ class LacquerTextTheme with Diagnosticable {
 
   /// An amount.
   final TextStyle figure;
+
+  /// These styles with the ones given in their place.
+  ///
+  /// ```dart
+  /// LacquerThemeData.dark().textTheme.copyWith(body: const TextStyle(fontSize: 16))
+  /// ```
+  LacquerTextTheme copyWith({
+    TextStyle? display,
+    TextStyle? title,
+    TextStyle? heading,
+    TextStyle? body,
+    TextStyle? secondary,
+    TextStyle? label,
+    TextStyle? button,
+    TextStyle? figure,
+  }) => LacquerTextTheme(
+    display: display ?? this.display,
+    title: title ?? this.title,
+    heading: heading ?? this.heading,
+    body: body ?? this.body,
+    secondary: secondary ?? this.secondary,
+    label: label ?? this.label,
+    button: button ?? this.button,
+    figure: figure ?? this.figure,
+  );
+
+  /// These styles with [other]'s laid over each ([TextStyle.merge]); null
+  /// keeps these.
+  LacquerTextTheme merge(LacquerTextTheme? other) => other == null
+      ? this
+      : LacquerTextTheme(
+          display: display.merge(other.display),
+          title: title.merge(other.title),
+          heading: heading.merge(other.heading),
+          body: body.merge(other.body),
+          secondary: secondary.merge(other.secondary),
+          label: label.merge(other.label),
+          button: button.merge(other.button),
+          figure: figure.merge(other.figure),
+        );
 
   /// These styles with no tracking: how Lacquer sets words right to left,
   /// where a script's letters (Arabic's) join. [LacquerTheme.of] gives it
@@ -951,7 +829,8 @@ abstract final class LacquerSpacing {
 }
 
 /// Lacquer's springs: the sheen answers slowly, the plate sinks quickly.
-/// Every state change moves on one of these; nothing snaps.
+/// Every state change moves on one of these; nothing snaps. A press and its
+/// release settle within about 150 ms, so a quick run of taps never lags.
 abstract final class LacquerMotion {
   /// A hover's lift.
   static const ({double dampingRatio, double stiffness}) hover = (
@@ -965,10 +844,10 @@ abstract final class LacquerMotion {
     stiffness: 1600,
   );
 
-  /// The plate coming back up.
+  /// The plate coming back up, a shade slower than it sank.
   static const ({double dampingRatio, double stiffness}) release = (
     dampingRatio: 1,
-    stiffness: 700,
+    stiffness: 1500,
   );
 
   /// A switch's knob travelling its groove, a check engraving.
@@ -1021,6 +900,26 @@ enum LacquerFrame {
   /// speed lines at each edge's middle (a Cartier vanity case, 1925).
   pearl,
 
+  /// A running key: a Greek meander of brass between the strings along the
+  /// top and the bottom, laid out from a square key at each edge's middle
+  /// (the Deco revival of the classical fret, Süe et Mare).
+  meander,
+
+  /// A brass cable: short twists between the strings along the top and the
+  /// bottom, leaning toward a ring knot at each edge's middle (the corded
+  /// mouldings of Deco marquetry).
+  rope,
+
+  /// A stepped fret: the line climbing two steps to a crown and down again
+  /// between the strings along the top and the bottom, laid out from a
+  /// ziggurat tablet at each edge's middle (the setbacks of a 1929 tower).
+  stepped,
+
+  /// Seigaiha's waves: a row of brass scallops between the strings along
+  /// the top and the bottom, laid out from a fan at each edge's middle
+  /// (Dunand's Japanese-taught lacquer).
+  scallop,
+
   /// The two brass strings alone, nothing laid between them: the
   /// quietest frame, for [LacquerOrnament.quiet] and
   /// [LacquerOrnament.plain].
@@ -1055,7 +954,7 @@ enum LacquerTrim {
 /// an app that wants only Lacquer's controls.
 ///
 /// ```dart
-/// LacquerThemeData.preset('noire', Brightness.dark, ornament: LacquerOrnament.quiet)
+/// LacquerThemeData(colors: LacquerColors.dark, ornament: LacquerOrnament.quiet)
 /// ```
 ///
 /// ```dart
@@ -1231,109 +1130,103 @@ class LacquerThemeData with Diagnosticable {
       ? LacquerThemeData.dark(density: density)
       : LacquerThemeData.light(density: density);
 
-  /// The six lacquers by name, each by night and by day, after the Deco
-  /// lacquerers' materials, each strung with brass and choosing in red
-  /// lacquer: `noire` (black lacquer, by day sycamore, the default),
-  /// `rouge` (oxblood, by day rose plaster, crimson), `coquille` (warm
-  /// slate, by day eggshell white, cinnabar), `galuchat` (green-black, by
-  /// day pale shagreen), `macassar` (walnut, by day amber veneer, brick and
-  /// oxblood) and `lapis` (lapis blue, by day a cool grey-blue, Chinese
-  /// red). Each has its own eggshell and ebony (a cool pearl in Lapis).
-  static const List<String> presets = [
-    'noire',
-    'rouge',
-    'coquille',
-    'galuchat',
-    'macassar',
-    'lapis',
-  ];
+  /// Laque noire, Lacquer's own lacquer, as ui_core's [RawNamedPalette],
+  /// for an app's palette picker beside its own: its swatches are its
+  /// ground, its brass and its red lacquer, by day and by night.
+  /// [LacquerThemeData.fromPalette] gives its theme, as [LacquerThemeData.of]
+  /// does.
+  static const RawNamedPalette defaultPalette = RawNamedPalette(
+    id: 'noire',
+    label: 'Laque noire',
+    swatches: [Color(0xFFEFE5D1), Color(0xFF866529), Color(0xFF982C1C)],
+    darkSwatches: [Color(0xFF0C0B0A), Color(0xFFC9A35B), Color(0xFFB23A24)],
+  );
 
-  static const Map<String, String> _labels = {
-    'noire': 'Laque noire',
-    'rouge': 'Laque rouge',
-    'coquille': 'Coquille',
-    'galuchat': 'Galuchat',
-    'macassar': 'Macassar',
-    'lapis': 'Lapis',
-  };
-
-  /// The six lacquers as ui_core's [RawNamedPalette]s, for an app's palette
-  /// menu: each one's id is its preset's, its swatches its ground, its
-  /// metal and its lacquer fill, by day and by night.
+  /// [palette]'s theme for [brightness]. [defaultPalette] is Laque noire; an
+  /// app's own palette gives its first swatch the ground's job (the page's
+  /// lacquer, whose hue and tone carry the cards, the dialogs and the
+  /// hairlines), its second the brass's and its third the red lacquer's
+  /// (the main action's fill), each by day and by night, kept readable as
+  /// [LacquerColors.from] keeps them.
   ///
   /// ```dart
-  /// LacquerThemeData.preset(LacquerThemeData.palettes[3].id, Brightness.dark)
+  /// const indigo = RawNamedPalette(
+  ///   id: 'indigo',
+  ///   label: 'Indigo',
+  ///   swatches: [Color(0xFFE3E7EE), Color(0xFF7A6230), Color(0xFFA8283A)],
+  ///   darkSwatches: [Color(0xFF0D1A3A), Color(0xFFCDAE6A), Color(0xFFC23A48)],
+  /// );
+  /// final theme = LacquerThemeData.fromPalette(indigo, Brightness.dark);
   /// ```
-  static final List<RawNamedPalette> palettes = [
-    for (final id in presets)
-      RawNamedPalette(
-        id: id,
-        label: _labels[id]!,
-        swatches: _swatches(LacquerColors.preset(id, Brightness.light)),
-        darkSwatches: _swatches(LacquerColors.preset(id, Brightness.dark)),
-      ),
-  ];
-
-  static List<Color> _swatches(LacquerColors c) => [
-    c.ground,
-    c.metal,
-    c.lacquer,
-  ];
-
-  /// The lacquer [name] (one of [presets]) by [brightness].
-  ///
-  /// ```dart
-  /// LacquerThemeData.preset('rouge', Brightness.dark)
-  /// ```
-  factory LacquerThemeData.preset(
-    String name,
+  factory LacquerThemeData.fromPalette(
+    RawNamedPalette palette,
     Brightness brightness, {
     RawDensity? density,
     RawShapeScheme? shapeScheme,
     LacquerOrnament ornament = LacquerOrnament.full,
   }) {
-    assert(
-      presets.contains(name),
-      'Lacquer has no preset $name; it offers ${presets.join(', ')}.',
-    );
+    if (palette == defaultPalette) {
+      return LacquerThemeData(
+        colors: brightness == Brightness.dark
+            ? LacquerColors.dark
+            : LacquerColors.light,
+        density: density,
+        shapeScheme: shapeScheme,
+        ornament: ornament,
+      );
+    }
+    final inks = palette.swatchesFor(brightness);
     return LacquerThemeData(
-      colors: LacquerColors.preset(name, brightness),
+      colors: LacquerColors.from(
+        brightness: brightness,
+        ground: inks.isEmpty ? null : inks[0],
+        metal: inks.length > 1 ? inks[1] : null,
+        lacquer: inks.length > 2 ? inks[2] : null,
+      ),
       density: density,
       shapeScheme: shapeScheme,
       ornament: ornament,
     );
   }
 
-  /// A brand's Lacquer: its brass in [metal] ([LacquerColors.from]), set in
-  /// [fontFamily] when given. The inlay, the Deco cut, the washes and the
-  /// lacquer's roles stay the look's.
+  /// A brand's Lacquer: its page in [ground], its brass in [metal] and its
+  /// main action in [lacquer] ([LacquerColors.from]), set in [fontFamily]
+  /// when given, its titles and amounts in [displayFontFamily] when given
+  /// ([LacquerTextTheme.from]). The inlay, the Deco cut, the washes and the lacquer's roles
+  /// stay the look's.
   ///
   /// ```dart
-  /// LacquerThemeData.from(brightness: Brightness.dark, fontFamily: 'Georgia')
+  /// LacquerThemeData.from(brightness: Brightness.dark, metal: const Color(0xFFB0A080), fontFamily: 'Georgia')
   /// ```
   factory LacquerThemeData.from({
     required Brightness brightness,
+    Color? ground,
     Color? metal,
-    String base = 'noire',
+    Color? lacquer,
     String? fontFamily,
     String? fontPackage,
+    String? displayFontFamily,
+    String? displayFontPackage,
     RawDensity? density,
     RawShapeScheme? shapeScheme,
     LacquerOrnament ornament = LacquerOrnament.full,
   }) {
     final colors = LacquerColors.from(
       brightness: brightness,
+      ground: ground,
       metal: metal,
-      base: base,
+      lacquer: lacquer,
     );
     return LacquerThemeData(
       colors: colors,
-      textTheme: fontFamily == null
+      textTheme: fontFamily == null && displayFontFamily == null
           ? null
           : LacquerTextTheme.from(
               colors,
               family: fontFamily,
               package: fontPackage,
+              displayFamily: displayFontFamily,
+              displayPackage: displayFontPackage,
             ),
       density: density,
       shapeScheme: shapeScheme,
@@ -1409,16 +1302,17 @@ class LacquerThemeData with Diagnosticable {
   /// The select's style.
   final LacquerStyle? selectStyle;
 
-  /// The checkbox's, radio's and switch's style.
+  /// The checkbox's, radio's and switch's style ([LacquerSwitch.style]).
   final LacquerStyle? toggleStyle;
 
   /// The chip's style.
   final LacquerStyle? chipStyle;
 
-  /// The cartouche tag's style.
+  /// The cartouche tag's style ([LacquerTag.style]).
   final LacquerStyle? tagStyle;
 
-  /// The tab's and segment's style.
+  /// The tab's and segment's style ([LacquerTabBar.style],
+  /// [LacquerSegmentedButton.style]).
   final LacquerStyle? tabStyle;
 
   /// The list row's style.
@@ -1433,7 +1327,10 @@ class LacquerThemeData with Diagnosticable {
   /// The top bar's style.
   final LacquerStyle? appBarStyle;
 
-  /// The navigation's style.
+  /// The navigation's style: `fill` the bar's, the rail's and the side
+  /// column's ground, `edge` the rule beside it, `foreground` a place's
+  /// words and glyph at rest (the current one stays on its lacquer plaque),
+  /// `textStyle` over its words.
   final LacquerStyle? navigationStyle;
 
   /// The dialog's and sheet's style.
@@ -1442,10 +1339,10 @@ class LacquerThemeData with Diagnosticable {
   /// The toast's style.
   final LacquerStyle? toastStyle;
 
-  /// The slider's style.
+  /// The slider's and the range slider's style ([LacquerSlider.style]).
   final LacquerStyle? sliderStyle;
 
-  /// The progress bar's style.
+  /// The progress bar's style ([LacquerProgressBar.style]).
   final LacquerStyle? progressStyle;
 
   /// How much of the look's ornament it wears ([LacquerOrnament.full] by
@@ -1781,7 +1678,7 @@ class _InheritedLacquerTheme extends InheritedTheme {
 /// day, one lacquer to another); at once under Reduce Motion.
 ///
 /// ```dart
-/// AnimatedLacquerTheme(data: LacquerThemeData.preset('galuchat', Brightness.dark), child: page)
+/// AnimatedLacquerTheme(data: LacquerThemeData.fromPalette(palette, Brightness.dark), child: page)
 /// ```
 class AnimatedLacquerTheme extends StatefulWidget {
   /// Moves to [data] whenever it changes.

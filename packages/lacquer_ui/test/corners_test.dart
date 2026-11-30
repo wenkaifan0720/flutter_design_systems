@@ -2,12 +2,13 @@
 // square to the medium step, and keeps the part's own otherwise.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lacquer_ui/lacquer_ui.dart';
+import 'package:lacquer_ui/lacquer_parts.dart';
+
+import 'palettes.dart';
+
 // The parts' own drawing, to read the outline a part was given.
 // ignore: implementation_imports
-import 'package:lacquer_ui/src/lacquer/internal/corners.dart';
 // ignore: implementation_imports
-import 'package:lacquer_ui/src/lacquer/internal/plate.dart';
 
 double _radius(ShapeBorder shape, {bool end = false}) {
   final r = (shape as RawCornerBorder).borderRadius.resolve(TextDirection.ltr);
@@ -15,7 +16,7 @@ double _radius(ShapeBorder shape, {bool end = false}) {
 }
 
 void main() {
-  final theme = LacquerThemeData.preset('noire', Brightness.dark);
+  final theme = lacquerPreset('noire', Brightness.dark);
 
   test('Lacquer lets one step through on all four corners', () {
     expect(
@@ -88,7 +89,7 @@ void main() {
           ),
         )
         .map((p) => p.painter)
-        .whereType<PlatePainter>();
+        .whereType<LacquerPlatePainter>();
     expect(plates, isNotEmpty);
     expect(_radius(plates.first.plate.shape), 0);
   });

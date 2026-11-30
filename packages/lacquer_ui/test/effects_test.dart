@@ -12,6 +12,7 @@ import 'package:lacquer_ui/lacquer_ui.dart';
 
 import '../example/lib/kit_gallery/folio/folio.dart';
 import 'law_support.dart';
+import 'palettes.dart';
 
 const _keys = [
   'head',
@@ -130,7 +131,7 @@ void main() {
 
   test('full is the default, and the presets are what they say', () {
     for (final (p, b) in everyLacquer) {
-      expect(LacquerThemeData.preset(p, b).ornament, LacquerOrnament.full);
+      expect(lacquerPreset(p, b).ornament, LacquerOrnament.full);
     }
     // ignore: use_named_constants, the default constructor is what is tested
     expect(LacquerOrnament.full, const LacquerOrnament());
@@ -167,7 +168,7 @@ void main() {
       ).trim,
       LacquerTrim.none,
     );
-    final theme = LacquerThemeData.preset(
+    final theme = lacquerPreset(
       'noire',
       Brightness.dark,
       ornament: LacquerOrnament.quiet,
@@ -195,9 +196,9 @@ void main() {
 
   for (final b in Brightness.values) {
     for (final p in const ['noire', 'lapis']) {
-      LacquerThemeData base() => LacquerThemeData.preset(p, b);
+      LacquerThemeData base() => lacquerPreset(p, b);
       LacquerThemeData tuned(LacquerOrnament o) =>
-          LacquerThemeData.preset(p, b, ornament: o);
+          lacquerPreset(p, b, ornament: o);
 
       testWidgets(
         'full draws as a theme with no ornament given, $p by ${b.name}',
@@ -366,7 +367,7 @@ void main() {
         'in $name, a press shows and keeps its words in $p by ${b.name}',
         (tester) async {
           window(tester, 400, 200);
-          final theme = LacquerThemeData.preset(p, b, ornament: ornament);
+          final theme = lacquerPreset(p, b, ornament: ornament);
           for (final (kind, key) in [('primary', 'p'), ('plain', 'b')]) {
             await tester.pumpWidget(
               host(
@@ -425,7 +426,7 @@ void main() {
         'in $name, focus stays a mark at 3:1 inside each control by ${b.name}',
         (tester) async {
           window(tester, 400, 200);
-          final theme = LacquerThemeData.preset('noire', b, ornament: ornament);
+          final theme = lacquerPreset('noire', b, ornament: ornament);
           final parts = <String, Widget Function(FocusNode)>{
             'button': (n) => LacquerButton(
               focusNode: n,

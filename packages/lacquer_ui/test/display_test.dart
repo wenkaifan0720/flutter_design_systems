@@ -164,7 +164,7 @@ void main() {
       LacquerBanner(
         title: 'Sync failed',
         message: 'Your notes are safe on this phone.',
-        tone: LacquerBannerTone.danger,
+        tone: LacquerTone.danger,
         live: true,
         actions: [
           LacquerButton.text(

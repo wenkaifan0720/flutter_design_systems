@@ -37,7 +37,7 @@ void main() {
         items: [
           LacquerButtonGroupItem(
             label: 'Bookmark',
-            icon: LucideIcons.bookmark,
+            icon: const Icon(LucideIcons.bookmark),
             onPressed: () => marked++,
           ),
         ],

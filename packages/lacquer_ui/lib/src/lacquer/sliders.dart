@@ -8,9 +8,9 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/paint.dart';
-import 'internal/spring_value.dart';
-import 'internal/states.dart';
+import 'paint.dart';
+import 'spring_value.dart';
+import 'states.dart';
 import 'theme.dart';
 
 /// A slider: a stepped brass thumb (a Deco lozenge, an ebony eye at its
@@ -34,6 +34,7 @@ class LacquerSlider extends StatefulWidget {
     this.onChangeStart,
     this.onChangeEnd,
     this.focusNode,
+    this.style,
   }) : assert(min < max);
 
   /// Where the knob is.
@@ -65,6 +66,11 @@ class LacquerSlider extends StatefulWidget {
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
+
+  /// Overrides, over [LacquerThemeData.sliderStyle]: `fill` the polished
+  /// bar up to the knob, `edge` the line still to go and its stops,
+  /// `foreground` the turned knob's metal.
+  final LacquerStyle? style;
 
   @override
   State<LacquerSlider> createState() => _LacquerSliderState();
@@ -104,6 +110,13 @@ class _LacquerSliderState extends State<LacquerSlider> {
     final dir = Directionality.of(context);
     final rtl = dir == TextDirection.rtl;
     final enabled = widget.onChanged != null;
+    final paints = _SliderPaints.of(
+      c,
+      RawStyleOf(
+        [widget.style, theme.sliderStyle],
+        {if (!enabled) WidgetState.disabled},
+      ),
+    );
     final span = widget.max - widget.min;
     final fraction = ((widget.value - widget.min) / span).clamp(0.0, 1.0);
     return LayoutBuilder(
@@ -147,7 +160,8 @@ class _LacquerSliderState extends State<LacquerSlider> {
                       Positioned.fill(
                         child: CustomPaint(
                           painter: _BandPainter(
-                            colors: c,
+                            colors: paints.bar,
+                            line: paints.line,
                             f: f,
                             enabled: enabled,
                             rtl: rtl,
@@ -181,7 +195,7 @@ class _LacquerSliderState extends State<LacquerSlider> {
                             states: states,
                             builder: (context, v, _) => CustomPaint(
                               painter: _KnobPainter(
-                                colors: c,
+                                colors: paints.knob,
                                 v: v,
                                 enabled: enabled,
                                 direction: dir,
@@ -202,8 +216,27 @@ class _LacquerSliderState extends State<LacquerSlider> {
   }
 }
 
+// A slider's colours under its style: the bar's, the line's and the knob's.
+class _SliderPaints {
+  const _SliderPaints(this.bar, this.line, this.knob);
+
+  factory _SliderPaints.of(LacquerColors c, RawStyleOf layered) {
+    final fill = layered.fill, knob = layered.foreground;
+    return _SliderPaints(
+      fill == null ? c : c.copyWith(metal: fill),
+      layered.edge ?? c.metal,
+      knob == null ? c : c.copyWith(metal: knob),
+    );
+  }
+
+  final LacquerColors bar;
+  final Color line;
+  final LacquerColors knob;
+}
+
 class _BandPainter extends CustomPainter {
   const _BandPainter({
+    required this.line,
     required this.colors,
     required this.f,
     required this.enabled,
@@ -213,6 +246,7 @@ class _BandPainter extends CustomPainter {
   });
 
   final LacquerColors colors;
+  final Color line;
   final double f;
   final bool enabled;
   final bool rtl;
@@ -224,7 +258,7 @@ class _BandPainter extends CustomPainter {
     final c = colors;
     final cy = size.height / 2;
     final left = inset, right = size.width - inset;
-    final brass = enabled ? c.metal : c.inkDisabled;
+    final brass = enabled ? line : c.inkDisabled;
     // The way still to go: one brass line, 3:1 or more by day as by night.
     canvas.drawRect(
       Rect.fromLTRB(left, cy - 0.5, right, cy + 0.5),
@@ -235,7 +269,10 @@ class _BandPainter extends CustomPainter {
     final pin = Paint()..color = brass;
     if (trim != LacquerTrim.none) {
       for (final x in [left - 4, right + 4]) {
-        canvas.drawPath(lozengePath(Offset(x, cy), const Size(5, 7)), pin);
+        canvas.drawPath(
+          lacquerLozengePath(Offset(x, cy), const Size(5, 7)),
+          pin,
+        );
       }
     }
     if (trim == LacquerTrim.rich) {
@@ -252,7 +289,7 @@ class _BandPainter extends CustomPainter {
         ? Rect.fromLTRB(right - w, cy - 1.5, right, cy + 1.5)
         : Rect.fromLTRB(left, cy - 1.5, left + w, cy + 1.5);
     if (enabled) {
-      paintBrass(canvas, Path()..addRect(fill), c);
+      lacquerPaintBrass(canvas, Path()..addRect(fill), c);
     } else {
       canvas.drawRect(fill, Paint()..color = c.inkDisabled);
     }
@@ -261,6 +298,7 @@ class _BandPainter extends CustomPainter {
   @override
   bool shouldRepaint(_BandPainter old) =>
       old.colors != colors ||
+      old.line != line ||
       old.f != f ||
       old.enabled != enabled ||
       old.rtl != rtl ||
@@ -285,7 +323,7 @@ class _KnobPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final centre = size.center(Offset(0, v.press));
     const r = LacquerMetrics.knob / 2;
-    paintTurnedThumb(
+    lacquerPaintTurnedThumb(
       canvas,
       centre,
       r * (1 + 0.06 * v.hover),
@@ -295,7 +333,7 @@ class _KnobPainter extends CustomPainter {
     // Keyboard focus: the end lines inlaid in ebony on the knob's face,
     // either side of its pin, inside its turned rings.
     if (enabled) {
-      paintEndLines(
+      lacquerPaintEndLines(
         canvas,
         Rect.fromCenter(center: centre, width: 9, height: 7),
         colors.ebony,
@@ -338,9 +376,10 @@ class LacquerRangeSlider extends StatelessWidget {
     this.minGap = 0,
     this.onChangeStart,
     this.onChangeEnd,
-    this.semanticFormatterCallback,
+    this.valueText,
     this.startLabel,
     this.endLabel,
+    this.style,
   }) : assert(min < max);
 
   /// The range's two ends.
@@ -369,7 +408,7 @@ class LacquerRangeSlider extends StatelessWidget {
 
   /// How a screen reader says each end; by default a whole percentage of
   /// the range.
-  final String Function(double value)? semanticFormatterCallback;
+  final String Function(double value)? valueText;
 
   /// The lower thumb's name to a screen reader; null: the words' own.
   final String? startLabel;
@@ -377,10 +416,21 @@ class LacquerRangeSlider extends StatelessWidget {
   /// The upper thumb's name to a screen reader.
   final String? endLabel;
 
+  /// Overrides, over [LacquerThemeData.sliderStyle]: `fill` the polished
+  /// bar between the thumbs, `edge` the line beside it and its stops,
+  /// `foreground` the turned thumbs' metal.
+  final LacquerStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
-    final c = theme.colors;
+    final paints = _SliderPaints.of(
+      theme.colors,
+      RawStyleOf(
+        [style, theme.sliderStyle],
+        {if (onChanged == null) WidgetState.disabled},
+      ),
+    );
     final dir = Directionality.of(context);
     return RawRangeSlider(
       values: values,
@@ -391,7 +441,7 @@ class LacquerRangeSlider extends StatelessWidget {
       minGap: minGap,
       onChangeStart: onChangeStart,
       onChangeEnd: onChangeEnd,
-      semanticFormatterCallback: semanticFormatterCallback,
+      semanticFormatterCallback: valueText,
       startLabel: startLabel,
       endLabel: endLabel,
       // A thumb's reach, as the single slider's: the thumbs stop with their
@@ -401,7 +451,8 @@ class LacquerRangeSlider extends StatelessWidget {
         height: 44,
         child: CustomPaint(
           painter: _RangeBandPainter(
-            colors: c,
+            colors: paints.bar,
+            line: paints.line,
             start: track.start,
             end: track.end,
             enabled: track.enabled,
@@ -414,7 +465,7 @@ class LacquerRangeSlider extends StatelessWidget {
         states: states,
         builder: (context, v, _) => CustomPaint(
           painter: _KnobPainter(
-            colors: c,
+            colors: paints.knob,
             v: v,
             enabled: onChanged != null,
             direction: dir,
@@ -437,6 +488,7 @@ class LacquerRangeSlider extends StatelessWidget {
 
 class _RangeBandPainter extends CustomPainter {
   const _RangeBandPainter({
+    required this.line,
     required this.colors,
     required this.start,
     required this.end,
@@ -446,6 +498,7 @@ class _RangeBandPainter extends CustomPainter {
   });
 
   final LacquerColors colors;
+  final Color line;
   final double start;
   final double end;
   final bool enabled;
@@ -456,7 +509,7 @@ class _RangeBandPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final c = colors;
     final cy = size.height / 2;
-    final brass = enabled ? c.metal : c.inkDisabled;
+    final brass = enabled ? line : c.inkDisabled;
     canvas.drawRect(
       Rect.fromLTRB(0, cy - 0.5, size.width, cy + 0.5),
       Paint()..color = brass,
@@ -464,7 +517,10 @@ class _RangeBandPainter extends CustomPainter {
     if (trim != LacquerTrim.none) {
       final pin = Paint()..color = brass;
       for (final x in [-4.0, size.width + 4]) {
-        canvas.drawPath(lozengePath(Offset(x, cy), const Size(5, 7)), pin);
+        canvas.drawPath(
+          lacquerLozengePath(Offset(x, cy), const Size(5, 7)),
+          pin,
+        );
       }
     }
     double x(double f) => (rtl ? 1 - f : f) * size.width;
@@ -472,7 +528,7 @@ class _RangeBandPainter extends CustomPainter {
     final bar = Rect.fromLTRB(a < b ? a : b, cy - 1.5, a < b ? b : a, cy + 1.5);
     if (bar.width <= 0) return;
     if (enabled) {
-      paintBrass(canvas, Path()..addRect(bar), c);
+      lacquerPaintBrass(canvas, Path()..addRect(bar), c);
     } else {
       canvas.drawRect(bar, Paint()..color = c.inkDisabled);
     }
@@ -481,6 +537,7 @@ class _RangeBandPainter extends CustomPainter {
   @override
   bool shouldRepaint(_RangeBandPainter old) =>
       old.colors != colors ||
+      old.line != line ||
       old.start != start ||
       old.end != end ||
       old.enabled != enabled ||
@@ -496,13 +553,22 @@ class _RangeBandPainter extends CustomPainter {
 /// ```
 class LacquerProgressBar extends StatefulWidget {
   /// A progress bar at [value] (0 to 1); null: it waits.
-  const LacquerProgressBar({super.key, this.value, this.semanticLabel});
+  const LacquerProgressBar({
+    super.key,
+    this.value,
+    this.semanticLabel,
+    this.style,
+  });
 
   /// How far along, 0 to 1; null while unknown.
   final double? value;
 
   /// What it measures, for a screen reader.
   final String? semanticLabel;
+
+  /// Overrides, over [LacquerThemeData.progressStyle]: `fill` the polished
+  /// bar, `edge` the strings along the channel and its caps.
+  final LacquerStyle? style;
 
   /// Its height.
   static const double height = 9;
@@ -542,6 +608,10 @@ class _LacquerProgressBarState extends State<LacquerProgressBar>
     final theme = LacquerTheme.of(context);
     final value = widget.value;
     final dir = Directionality.of(context);
+    final paints = _SliderPaints.of(
+      theme.colors,
+      RawStyleOf([widget.style, theme.progressStyle], const {}),
+    );
     return Semantics(
       label: widget.semanticLabel,
       value: value == null ? null : '${(value * 100).round()}%',
@@ -553,10 +623,11 @@ class _LacquerProgressBarState extends State<LacquerProgressBar>
                 animation: _wait,
                 builder: (context, _) => CustomPaint(
                   painter: _ChannelBar(
-                    theme.colors,
+                    paints.bar,
                     _wait.value,
                     dir,
                     theme.trim,
+                    line: paints.line,
                     travelling: true,
                   ),
                 ),
@@ -565,7 +636,13 @@ class _LacquerProgressBarState extends State<LacquerProgressBar>
                 value: value.clamp(0.0, 1.0),
                 spring: LacquerMotion.panel,
                 builder: (context, f, _) => CustomPaint(
-                  painter: _ChannelBar(theme.colors, f, dir, theme.trim),
+                  painter: _ChannelBar(
+                    paints.bar,
+                    f,
+                    dir,
+                    theme.trim,
+                    line: paints.line,
+                  ),
                 ),
               ),
       ),
@@ -579,6 +656,7 @@ class _ChannelBar extends CustomPainter {
     this.f,
     this.direction,
     this.trim, {
+    required this.line,
     this.travelling = false,
   });
 
@@ -586,6 +664,7 @@ class _ChannelBar extends CustomPainter {
   final double f;
   final TextDirection direction;
   final LacquerTrim trim;
+  final Color line;
   final bool travelling;
 
   @override
@@ -594,7 +673,7 @@ class _ChannelBar extends CustomPainter {
     final rect = Offset.zero & size;
     canvas.drawRect(rect, Paint()..color = c.sunk);
     // Brass stringing along both edges of the channel.
-    final string = Paint()..color = c.metal;
+    final string = Paint()..color = line;
     canvas
       ..drawRect(Rect.fromLTWH(0, 0, size.width, 1), string)
       ..drawRect(Rect.fromLTWH(0, size.height - 1, size.width, 1), string);
@@ -616,7 +695,7 @@ class _ChannelBar extends CustomPainter {
           : Rect.fromLTWH(size.width - w, 0, w, size.height);
     }
     if (bar.width > 0) {
-      paintBrass(
+      lacquerPaintBrass(
         canvas,
         Path()
           ..addRRect(RRect.fromRectAndRadius(bar, const Radius.circular(1))),
@@ -637,6 +716,7 @@ class _ChannelBar extends CustomPainter {
   @override
   bool shouldRepaint(_ChannelBar old) =>
       old.colors != colors ||
+      old.line != line ||
       old.f != f ||
       old.direction != direction ||
       old.trim != trim ||

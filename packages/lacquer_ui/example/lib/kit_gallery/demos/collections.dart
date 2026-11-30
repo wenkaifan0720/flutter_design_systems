@@ -60,14 +60,14 @@ Widget kitCollectionsDemo(Brightness brightness) => kitScreen(
           startActions: [
             LacquerSwipeAction(
               label: 'Finished',
-              icon: LucideIcons.check,
+              icon: const Icon(LucideIcons.check),
               onPressed: () {},
             ),
           ],
           endActions: [
             LacquerSwipeAction(
               label: 'Remove',
-              icon: LucideIcons.trash2,
+              icon: const Icon(LucideIcons.trash2),
               isDestructiveAction: true,
               onPressed: () {},
             ),
@@ -234,7 +234,8 @@ class _ShelvesState extends State<_Shelves> {
     controller: _tree,
     semanticLabel: 'Shelves',
     labelOf: (s) => s.name,
-    iconOf: (s) =>
-        s.children.isEmpty ? LucideIcons.bookOpen : LucideIcons.libraryBig,
+    iconOf: (s) => Icon(
+      s.children.isEmpty ? LucideIcons.bookOpen : LucideIcons.libraryBig,
+    ),
   );
 }

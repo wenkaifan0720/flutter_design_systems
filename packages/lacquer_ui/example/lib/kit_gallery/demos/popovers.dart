@@ -20,7 +20,7 @@ Widget kitPopoversDemo(Brightness brightness) => kitScreen(
           items: [
             LacquerMenuItem(
               label: 'By title',
-              icon: LucideIcons.arrowDownAZ,
+              icon: const Icon(LucideIcons.arrowDownAZ),
               onPressed: () {},
             ),
             LacquerMenuItem(label: 'By author', onPressed: () {}),

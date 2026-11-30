@@ -107,17 +107,17 @@ class _Openers extends StatelessWidget {
             LacquerSheetAction(
               label: 'Share',
               value: 'share',
-              icon: LucideIcons.share2,
+              icon: Icon(LucideIcons.share2),
             ),
             LacquerSheetAction(
               label: 'Move to shelf',
               value: 'move',
-              icon: LucideIcons.bookMarked,
+              icon: Icon(LucideIcons.bookMarked),
             ),
             LacquerSheetAction(
               label: 'Remove',
               value: 'remove',
-              icon: LucideIcons.trash2,
+              icon: Icon(LucideIcons.trash2),
               isDestructiveAction: true,
             ),
           ],

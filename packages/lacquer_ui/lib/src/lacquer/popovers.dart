@@ -10,9 +10,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/corners.dart';
-import 'internal/keep_in_view.dart';
-import 'internal/type_ahead.dart';
+import 'corners.dart';
+import 'keep_in_view.dart';
+import 'type_ahead.dart';
 import 'text_field.dart';
 import 'theme.dart';
 
@@ -35,7 +35,7 @@ class LacquerMenuItem {
   final VoidCallback? onPressed;
 
   /// Its glyph, before the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Its keys, as the reader's keyboard writes them (⌘D), after the words.
   final String? shortcut;
@@ -239,7 +239,7 @@ class _MenuListState extends State<_MenuList> {
                     label: item.label,
                     enabled: item.onPressed != null,
                     isDestructiveAction: item.isDestructiveAction,
-                    leading: item.icon == null ? null : Icon(item.icon),
+                    leading: item.icon,
                     trailing: item.shortcut == null
                         ? null
                         : Text(item.shortcut!),
@@ -303,7 +303,7 @@ class LacquerContextMenu extends StatelessWidget {
       return LacquerMenuRow(
         label: entry.label,
         enabled: entry.onPressed != null,
-        leading: item?.icon == null ? null : Icon(item!.icon),
+        leading: item?.icon,
         trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
         isDestructiveAction: entry.isDestructiveAction,
         lit:

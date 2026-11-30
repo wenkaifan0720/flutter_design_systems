@@ -10,6 +10,7 @@ import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'law_support.dart';
+import 'palettes.dart';
 import 'support/host.dart';
 
 /// Where [words]' first line stands its alphabetic baseline, globally: the
@@ -74,8 +75,8 @@ LacquerDialog _dialog({required bool crown}) => LacquerDialog(
 Widget _shelf() => LacquerScaffold.branches(
   header: const Text('Shelf'),
   destinations: const [
-    LacquerDestination(icon: LucideIcons.bookOpen, label: 'Books'),
-    LacquerDestination(icon: LucideIcons.settings, label: 'Settings'),
+    LacquerDestination(icon: Icon(LucideIcons.bookOpen), label: 'Books'),
+    LacquerDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
   ],
   selectedIndex: 0,
   onDestinationSelected: (_) {},
@@ -167,7 +168,7 @@ void main() {
     testWidgets('the side column\'s header stands in the title\'s face on the '
         'app bar title\'s baseline, by ${b.name}', (tester) async {
       await pumpApp(tester, _shelf(), width: 1440, brightness: b);
-      final theme = LacquerThemeData.preset('noire', b);
+      final theme = lacquerPreset('noire', b);
       final header = paragraphOf(tester, find.text('Shelf'));
       final style = header.text.style!;
       expect(style.fontSize, theme.textTheme.title.fontSize);

@@ -64,7 +64,7 @@ Widget kitWayfindingDemo(Brightness brightness) => kitScreen(
               items: [
                 LacquerMenuItem(
                   label: 'New book',
-                  icon: LucideIcons.plus,
+                  icon: const Icon(LucideIcons.plus),
                   shortcut: '⌘N',
                   onPressed: () {},
                 ),
@@ -111,21 +111,21 @@ final _commands = [
   LacquerCommand(
     label: 'New book',
     group: 'Books',
-    icon: LucideIcons.plus,
+    icon: const Icon(LucideIcons.plus),
     shortcut: '⌘N',
     onPressed: () {},
   ),
   LacquerCommand(
     label: 'Shelve',
     group: 'Books',
-    icon: LucideIcons.bookMarked,
+    icon: const Icon(LucideIcons.bookMarked),
     keywords: const ['file', 'move'],
     onPressed: () {},
   ),
   LacquerCommand(
     label: 'Settings',
     group: 'Go to',
-    icon: LucideIcons.settings,
+    icon: const Icon(LucideIcons.settings),
     onPressed: () {},
   ),
 ];

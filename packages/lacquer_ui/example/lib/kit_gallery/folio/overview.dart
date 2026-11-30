@@ -74,7 +74,7 @@ class FolioOverview extends StatelessWidget {
                   ),
                   LacquerButton(
                     onPressed: () => frame.go(FolioPlace.settings),
-                    child: Text(w.sixLacquers),
+                    child: Text(w.lacquersTitle),
                   ),
                 ],
               ),

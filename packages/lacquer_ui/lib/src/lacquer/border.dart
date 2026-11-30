@@ -9,7 +9,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 
-import '../theme.dart';
+import 'theme.dart';
 import 'paint.dart';
 
 // A pattern laid out: each run of marks in one paint, merged into one path,
@@ -117,9 +117,13 @@ abstract final class LacquerFrameMetrics {
   /// How far in from the edge a frame's pattern reaches: words stand
   /// further in than this.
   static double reach(LacquerFrame frame) => switch (frame) {
-    LacquerFrame.ribbed || LacquerFrame.plain => stringingInset + 0.5,
-    LacquerFrame.chevron => _chevronInner + 0.5,
-    LacquerFrame.pearl => _pearlInner + 0.5,
+    LacquerFrame.ribbed || LacquerFrame.plain => lacquerStringingInset + 0.5,
+    LacquerFrame.chevron ||
+    LacquerFrame.pearl ||
+    LacquerFrame.meander ||
+    LacquerFrame.rope ||
+    LacquerFrame.stepped ||
+    LacquerFrame.scallop => _chevronInner + 0.5,
   };
 }
 
@@ -131,7 +135,7 @@ const double _pearlInner = 8.5;
 /// strings and the pattern set into them, on a face of [fill]. [quiet] is a
 /// card repeated in a list (the least of the pattern); with [foot] false
 /// the bottom edge is left open (a sheet at the screen's foot).
-void paintFrame(
+void lacquerPaintFrame(
   Canvas canvas,
   Rect rect,
   double cut,
@@ -179,7 +183,7 @@ void _strings(
     final at = r.deflate(inset);
     if (at.width <= cut || at.height <= cut) continue;
     canvas.drawPath(
-      decoPath(
+      lacquerDecoPath(
         foot ? at : Rect.fromLTRB(at.left, at.top, at.right, r.bottom),
         cut,
         foot: foot,
@@ -251,13 +255,13 @@ void _lozengeStone(
   final size = Size(16, bottom - top);
   canvas
     ..drawPath(
-      lozengePath(at, Size(size.width - stroke, size.height - stroke)),
+      lacquerLozengePath(at, Size(size.width - stroke, size.height - stroke)),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = stroke
         ..color = line,
     )
-    ..drawPath(lozengePath(at, size * 0.42), Paint()..color = line);
+    ..drawPath(lacquerLozengePath(at, size * 0.42), Paint()..color = line);
 }
 
 // The pearl frame's keystone: a brass tablet flush between the strings,
@@ -291,6 +295,214 @@ Path _zigzag(double from, double to, double top, double bottom, double step) {
     x += step;
     up = !up;
     path.lineTo(x, up ? top : bottom);
+  }
+  return path;
+}
+
+// [frame]'s run between the strings, from its keystone at [cx] out to [to]
+// (to the right; the caller mirrors it for the left), between [top] and
+// [bottom] held [inset] clear of them. [brass] fills, [fret] strokes.
+void _run(
+  _Ops canvas,
+  LacquerFrame frame,
+  double cx,
+  double to,
+  double top,
+  double bottom,
+  Paint brass,
+  Paint fret, {
+  required double inset,
+}) {
+  final t = top + inset, b = bottom - inset;
+  switch (frame) {
+    case LacquerFrame.chevron:
+      canvas.drawPath(_zigzag(cx + 11, to, t, b, 7), fret);
+    case LacquerFrame.pearl:
+      _pearls(
+        canvas,
+        cx + 15,
+        to,
+        (top + bottom) / 2,
+        brass,
+        r: inset < 1.2 ? 1.4 : 1.6,
+      );
+    case LacquerFrame.meander:
+      canvas.drawPath(_meander(cx + 12, to, t, b), fret);
+    case LacquerFrame.rope:
+      canvas.drawPath(_rope(cx + 13, to, t, b), fret);
+    case LacquerFrame.stepped:
+      canvas.drawPath(_steps(cx + 12, to, t, b), fret);
+    case LacquerFrame.scallop:
+      canvas.drawPath(_scallops(cx + 13, to, t, b), fret);
+    case LacquerFrame.ribbed:
+    case LacquerFrame.plain:
+      break;
+  }
+}
+
+// [frame]'s keystone at [x], flush between the strings.
+void _stone(
+  _Ops canvas,
+  LacquerFrame frame,
+  double x,
+  double top,
+  double bottom,
+  Color line,
+  Color fill,
+  double stroke,
+) {
+  final h = bottom - top, mid = (top + bottom) / 2;
+  final solid = Paint()..color = line;
+  final outline = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = stroke
+    ..strokeJoin = StrokeJoin.miter
+    ..color = line;
+  switch (frame) {
+    case LacquerFrame.chevron:
+      _lozengeStone(canvas, x, top, bottom, line, stroke);
+    case LacquerFrame.pearl:
+      _speedStone(canvas, x, top, bottom, line, fill);
+    case LacquerFrame.meander:
+      // A square key: an outlined square with a solid square at its heart.
+      final s = h - stroke;
+      canvas
+        ..drawRect(
+          Rect.fromCenter(center: Offset(x, mid), width: s + 4, height: s),
+          outline,
+        )
+        ..drawRect(
+          Rect.fromCenter(
+            center: Offset(x, mid),
+            width: s * 0.5,
+            height: s * 0.42,
+          ),
+          solid,
+        );
+    case LacquerFrame.rope:
+      // The knot: a ring with a brass bead in it.
+      canvas
+        ..drawCircle(Offset(x, mid), (h - stroke) / 2, outline)
+        ..drawCircle(Offset(x, mid), h * 0.2, solid)
+        ..drawRect(
+          Rect.fromLTRB(x - 9, mid - 0.5, x - h / 2 - 1, mid + 0.5),
+          solid,
+        )
+        ..drawRect(
+          Rect.fromLTRB(x + h / 2 + 1, mid - 0.5, x + 9, mid + 0.5),
+          solid,
+        );
+    case LacquerFrame.stepped:
+      // A ziggurat tablet: three steps up to a flat crown, alike both ways.
+      final step = h / 3;
+      canvas.drawPath(
+        Path()
+          ..moveTo(x - 9, bottom)
+          ..lineTo(x - 9, bottom - step)
+          ..lineTo(x - 6, bottom - step)
+          ..lineTo(x - 6, bottom - 2 * step)
+          ..lineTo(x - 3, bottom - 2 * step)
+          ..lineTo(x - 3, top)
+          ..lineTo(x + 3, top)
+          ..lineTo(x + 3, bottom - 2 * step)
+          ..lineTo(x + 6, bottom - 2 * step)
+          ..lineTo(x + 6, bottom - step)
+          ..lineTo(x + 9, bottom - step)
+          ..lineTo(x + 9, bottom)
+          ..close(),
+        solid,
+      );
+    case LacquerFrame.scallop:
+      // A fan risen from the lower string, two ribs cut into it.
+      final r = h;
+      canvas.drawPath(
+        Path()
+          ..moveTo(x - r, bottom)
+          ..arcToPoint(Offset(x + r, bottom), radius: Radius.circular(r))
+          ..close(),
+        solid,
+      );
+      final rib = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8
+        ..color = fill;
+      canvas.drawPath(
+        Path()
+          ..moveTo(x - r * 0.55, bottom)
+          ..arcToPoint(
+            Offset(x + r * 0.55, bottom),
+            radius: Radius.circular(r * 0.55),
+          ),
+        rib,
+      );
+    case LacquerFrame.ribbed:
+    case LacquerFrame.plain:
+      break;
+  }
+}
+
+// A running key (Greek meander) from [from] out to [to]: each key rises,
+// runs over, turns down and in, and drops back to the lower line, 8 wide.
+Path _meander(double from, double to, double top, double bottom) {
+  final mid = (top + bottom) / 2;
+  final path = Path()..moveTo(from, bottom);
+  var x = from;
+  while (x + 8 <= to) {
+    path
+      ..lineTo(x, top)
+      ..lineTo(x + 5.5, top)
+      ..lineTo(x + 5.5, mid)
+      ..lineTo(x + 2.75, mid)
+      ..lineTo(x + 2.75, bottom)
+      ..lineTo(x + 8, bottom);
+    x += 8;
+  }
+  return path;
+}
+
+// A cable: short twists slanting the same way from [from] out to [to], 3
+// apart (the caller's mirror turns the left half, so the twists meet at
+// the knot).
+Path _rope(double from, double to, double top, double bottom) {
+  final path = Path();
+  final lean = (bottom - top) * 0.6;
+  for (var x = from; x + lean <= to; x += 3) {
+    path
+      ..moveTo(x, bottom)
+      ..lineTo(x + lean, top);
+  }
+  return path;
+}
+
+// A stepped fret: the line climbs two steps to a crown and down two, 12 a
+// repeat, from [from] out to [to].
+Path _steps(double from, double to, double top, double bottom) {
+  final step = (bottom - top) / 2;
+  final path = Path()..moveTo(from, bottom);
+  var x = from;
+  while (x + 12 <= to) {
+    path
+      ..lineTo(x + 1.5, bottom)
+      ..lineTo(x + 1.5, bottom - step)
+      ..lineTo(x + 3.5, bottom - step)
+      ..lineTo(x + 3.5, top)
+      ..lineTo(x + 6.5, top)
+      ..lineTo(x + 6.5, bottom - step)
+      ..lineTo(x + 8.5, bottom - step)
+      ..lineTo(x + 8.5, bottom)
+      ..lineTo(x + 12, bottom);
+    x += 12;
+  }
+  return path;
+}
+
+// Seigaiha's waves as a row of scallops risen from the lower line, each as
+// wide as twice the band is tall, from [from] out to [to].
+Path _scallops(double from, double to, double top, double bottom) {
+  final r = bottom - top;
+  final path = Path()..moveTo(from, bottom);
+  for (var x = from; x + 2 * r <= to; x += 2 * r) {
+    path.arcToPoint(Offset(x + 2 * r, bottom), radius: Radius.circular(r));
   }
   return path;
 }
@@ -336,10 +548,10 @@ void _drawFrame(
       // The two strings alone.
       _strings(canvas, r, cut, line, foot, [
         (outer / 2, outer),
-        (stringingInset, stroke),
+        (lacquerStringingInset, stroke),
       ]);
     case LacquerFrame.ribbed:
-      const gap = stringingInset;
+      const gap = lacquerStringingInset;
       _strings(canvas, r, cut, line, foot, [(outer / 2, outer), (gap, stroke)]);
       // Three crosscuts (two on a quiet card) at 5 centres either side of
       // each corner, where both strings run straight.
@@ -359,8 +571,11 @@ void _drawFrame(
       }
     case LacquerFrame.chevron:
     case LacquerFrame.pearl:
-      final chevron = frame == LacquerFrame.chevron;
-      final inner = chevron ? _chevronInner : _pearlInner;
+    case LacquerFrame.meander:
+    case LacquerFrame.rope:
+    case LacquerFrame.stepped:
+    case LacquerFrame.scallop:
+      final inner = frame == LacquerFrame.pearl ? _pearlInner : _chevronInner;
       _strings(canvas, r, cut, line, foot, [
         (outer / 2, outer),
         (inner, stroke),
@@ -389,22 +604,11 @@ void _drawFrame(
                 ..translate(length, 0)
                 ..scale(-1, 1);
             }
-            if (chevron) {
-              canvas.drawPath(
-                _zigzag(cx + 11, end, top + 1.2, bottom - 1.2, 7),
-                fret,
-              );
-            } else {
-              _pearls(canvas, cx + 15, end, (top + bottom) / 2, brass);
-            }
+            _run(canvas, frame, cx, end, top, bottom, brass, fret, inset: 1.2);
             canvas.restore();
           }
         }
-        if (chevron) {
-          _lozengeStone(canvas, cx, top, bottom, line, stroke);
-        } else {
-          _speedStone(canvas, cx, top, bottom, line, fill);
-        }
+        _stone(canvas, frame, cx, top, bottom, line, fill, stroke);
         canvas.restore();
       }
   }
@@ -413,7 +617,7 @@ void _drawFrame(
 /// Paints [frame]'s band across [band] (under an app bar): its strings and
 /// its pattern at the centre, running clean to both ends (the band spans
 /// its pane, so its ends meet the pane's edges, never a fade).
-void paintFrameBand(
+void lacquerPaintFrameBand(
   Canvas canvas,
   Rect band,
   LacquerColors c,
@@ -462,7 +666,16 @@ void _drawBand(
       }
     case LacquerFrame.chevron:
     case LacquerFrame.pearl:
+    case LacquerFrame.meander:
+    case LacquerFrame.rope:
+    case LacquerFrame.stepped:
+    case LacquerFrame.scallop:
       final top = b.top + 2.5, bottom = b.bottom - 2;
+      final fret = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..strokeJoin = StrokeJoin.miter
+        ..color = c.metal;
       canvas
         ..drawRect(Rect.fromLTRB(b.left, b.top + 1, b.right, top), line)
         ..drawRect(Rect.fromLTRB(b.left, bottom, b.right, b.bottom - 1), line);
@@ -473,24 +686,10 @@ void _drawBand(
             ..translate(2 * cx, 0)
             ..scale(-1, 1);
         }
-        if (frame == LacquerFrame.chevron) {
-          canvas.drawPath(
-            _zigzag(cx + 11, b.right, top + 1, bottom - 1, 7),
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 1
-              ..color = c.metal,
-          );
-        } else {
-          _pearls(canvas, cx + 15, b.right, (top + bottom) / 2, line, r: 1.4);
-        }
+        _run(canvas, frame, cx, b.right, top, bottom, line, fret, inset: 1);
         canvas.restore();
       }
-      if (frame == LacquerFrame.chevron) {
-        _lozengeStone(canvas, cx, top, bottom, c.metal, 1);
-      } else {
-        _speedStone(canvas, cx, top, bottom, c.metal, fill);
-      }
+      _stone(canvas, frame, cx, top, bottom, c.metal, fill, 1);
   }
 }
 
@@ -498,7 +697,7 @@ void _drawBand(
 /// family of brass hardware (Ruhlmann's corner mounts, a Cartier bezel's
 /// filet, pins and ticks), set on or just inside an outline that stays the
 /// part's own, never stepped.
-enum TrimShape {
+enum LacquerTrimShape {
   /// A rectangle at a hair's radius (a button, a plate): a filet, its
   /// corners bevelled, 3.5 in; rich, a stud on it at each edge's middle.
   filet,
@@ -531,12 +730,12 @@ enum TrimShape {
 /// Paints [level]'s trim for [shape] inside [rect] in [line] (nothing for
 /// [LacquerTrim.none]). [radius] is the part's own corner; the outline
 /// stays the part's.
-void paintTrim(
+void lacquerPaintTrim(
   Canvas canvas,
   Rect rect,
   LacquerTrim level,
   Color line, {
-  TrimShape shape = TrimShape.filet,
+  LacquerTrimShape shape = LacquerTrimShape.filet,
   double radius = 2,
   double stroke = 1,
 }) {
@@ -567,7 +766,7 @@ void _drawTrim(
   Rect r,
   LacquerTrim level,
   Color line,
-  TrimShape shape,
+  LacquerTrimShape shape,
   double radius,
   double stroke,
 ) {
@@ -579,7 +778,7 @@ void _drawTrim(
     ..strokeJoin = StrokeJoin.miter
     ..color = line;
   void stud(Offset at, [double s = 3.5]) =>
-      canvas.drawPath(lozengePath(at, Size(s, s)), brass);
+      canvas.drawPath(lacquerLozengePath(at, Size(s, s)), brass);
   // A rectangle [i] in, its corners bevelled across [bevel]; [open] leaves
   // its foot off (an arch).
   Path filet(double i, double bevel, {bool open = false}) {
@@ -611,7 +810,7 @@ void _drawTrim(
 
   final w = r.width, h = r.height;
   switch (shape) {
-    case TrimShape.filet:
+    case LacquerTrimShape.filet:
       const i = 3.5;
       canvas.drawPath(filet(i, 2.5), string);
       if (rich) {
@@ -622,7 +821,7 @@ void _drawTrim(
           stud(Offset(r.center.dx, r.bottom - i));
         }
       }
-    case TrimShape.brackets:
+    case LacquerTrimShape.brackets:
       const i = 3.0;
       final weight = rich ? 1.5 * stroke : stroke;
       final arm = math.min(rich ? 7.0 : 5.0, r.shortestSide * 0.24);
@@ -680,7 +879,7 @@ void _drawTrim(
             );
         }
       }
-    case TrimShape.pins:
+    case LacquerTrimShape.pins:
       final s = rich ? 3.0 : 2.0;
       const i = 3.0;
       for (final x in [r.left + i, r.right - i - s]) {
@@ -703,7 +902,7 @@ void _drawTrim(
           );
         }
       }
-    case TrimShape.circle:
+    case LacquerTrimShape.circle:
       final o = r.center, rad = r.shortestSide / 2;
       final tick = Paint()
         ..strokeWidth = stroke
@@ -722,7 +921,7 @@ void _drawTrim(
             ..color = line,
         );
       }
-    case TrimShape.capsule:
+    case LacquerTrimShape.capsule:
       final cx = r.center.dx.roundToDouble();
       for (final dx in [-3.0, 2.0]) {
         canvas
@@ -735,7 +934,7 @@ void _drawTrim(
           string,
         );
       }
-    case TrimShape.rules:
+    case LacquerTrimShape.rules:
       final hairline = Paint()
         ..strokeWidth = stroke
         ..color = line;
@@ -747,21 +946,21 @@ void _drawTrim(
         );
         canvas
           ..drawPath(
-            lozengePath(Offset(r.left + 5, y), const Size(5, 3.5)),
+            lacquerLozengePath(Offset(r.left + 5, y), const Size(5, 3.5)),
             brass,
           )
           ..drawPath(
-            lozengePath(Offset(r.right - 5, y), const Size(5, 3.5)),
+            lacquerLozengePath(Offset(r.right - 5, y), const Size(5, 3.5)),
             brass,
           );
         if (rich && w >= 56) {
           canvas.drawPath(
-            lozengePath(Offset(r.center.dx, y), const Size(6, 3.5)),
+            lacquerLozengePath(Offset(r.center.dx, y), const Size(6, 3.5)),
             brass,
           );
         }
       }
-    case TrimShape.arch:
+    case LacquerTrimShape.arch:
       const i = 3.5;
       canvas.drawPath(filet(i, 2.5, open: true), string);
       if (rich) {
@@ -774,12 +973,12 @@ void _drawTrim(
 
 /// Paints a small part's trim over its face (a menu, a toast): [level]'s
 /// line work in [color], following [shape].
-class TrimPainter extends CustomPainter {
+class LacquerTrimPainter extends CustomPainter {
   /// A trim.
-  const TrimPainter(
+  const LacquerTrimPainter(
     this.level,
     this.color, {
-    this.shape = TrimShape.brackets,
+    this.shape = LacquerTrimShape.brackets,
     this.radius = 2,
     this.stroke = 1,
   });
@@ -791,7 +990,7 @@ class TrimPainter extends CustomPainter {
   final Color color;
 
   /// The outline it follows.
-  final TrimShape shape;
+  final LacquerTrimShape shape;
 
   /// The part's corner.
   final double radius;
@@ -800,7 +999,7 @@ class TrimPainter extends CustomPainter {
   final double stroke;
 
   @override
-  void paint(Canvas canvas, Size size) => paintTrim(
+  void paint(Canvas canvas, Size size) => lacquerPaintTrim(
     canvas,
     Offset.zero & size,
     level,
@@ -811,7 +1010,7 @@ class TrimPainter extends CustomPainter {
   );
 
   @override
-  bool shouldRepaint(TrimPainter old) =>
+  bool shouldRepaint(LacquerTrimPainter old) =>
       old.level != level ||
       old.color != color ||
       old.shape != shape ||
@@ -821,7 +1020,12 @@ class TrimPainter extends CustomPainter {
 
 /// Paints the lacquer plaque a chosen tab stands on across [rect], [t] of
 /// it (0 to 1): the palette's lacquer, its filet arch in light brass.
-void paintPlaque(Canvas canvas, Rect rect, LacquerThemeData theme, double t) {
+void lacquerPaintPlaque(
+  Canvas canvas,
+  Rect rect,
+  LacquerThemeData theme,
+  double t,
+) {
   if (t <= 0.01) return;
   final c = theme.colors;
   final radius = theme.shapeScheme.corners.extraSmall;
@@ -829,12 +1033,12 @@ void paintPlaque(Canvas canvas, Rect rect, LacquerThemeData theme, double t) {
     RRect.fromRectAndRadius(rect, Radius.circular(radius)),
     Paint()..color = c.lacquer.withValues(alpha: t),
   );
-  paintTrim(
+  lacquerPaintTrim(
     canvas,
     rect,
     theme.trim,
     c.lineOnLacquer.withValues(alpha: t),
-    shape: TrimShape.arch,
+    shape: LacquerTrimShape.arch,
     radius: radius,
     stroke: theme.stroke,
   );

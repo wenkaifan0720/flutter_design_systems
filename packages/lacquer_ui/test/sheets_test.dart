@@ -11,9 +11,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'support/host.dart';
 
 const _places = [
-  LacquerDestination(icon: LucideIcons.bookOpen, label: 'Books'),
-  LacquerDestination(icon: LucideIcons.library, label: 'Shelves'),
-  LacquerDestination(icon: LucideIcons.settings, label: 'Settings'),
+  LacquerDestination(icon: Icon(LucideIcons.bookOpen), label: 'Books'),
+  LacquerDestination(icon: Icon(LucideIcons.library), label: 'Shelves'),
+  LacquerDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
 ];
 
 Future<void> _shell(WidgetTester tester, double width) async {

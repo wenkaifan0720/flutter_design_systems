@@ -12,17 +12,17 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
-import 'internal/border.dart';
-import 'internal/corners.dart';
-import 'internal/paint.dart';
-import 'internal/plate.dart';
-import 'internal/states.dart';
-import 'internal/tracking.dart';
+import 'border.dart';
+import 'corners.dart';
+import 'paint.dart';
+import 'plate.dart';
+import 'states.dart';
+import 'tracking.dart';
 import 'ornaments.dart';
 import 'theme.dart';
 
-/// A page's top bar: a back button when [onBack] is given, its [title] in
-/// Marcellus, its [actions] at its end, and under it the theme's frame
+/// A page's top bar: a back button when [onBack] is given, then [leading]
+/// when given, its [title] in Marcellus, its [actions] at its end, and under it the theme's frame
 /// band ([LacquerFrameBand]).
 ///
 /// ```dart
@@ -36,6 +36,7 @@ class LacquerAppBar extends StatelessWidget {
     this.onBack,
     this.backLabel,
     this.closes = false,
+    this.leading,
     this.actions = const [],
     this.style,
   });
@@ -53,6 +54,10 @@ class LacquerAppBar extends StatelessWidget {
 
   /// Whether the back button closes (a cross) rather than goes back.
   final bool closes;
+
+  /// Before the title, after the back button when there is one: an app's
+  /// mark or an avatar.
+  final Widget? leading;
 
   /// Buttons at its end.
   final List<Widget> actions;
@@ -73,6 +78,7 @@ class LacquerAppBar extends StatelessWidget {
     final margin = LacquerSpacing.pageMargin(media.size.width);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final back = onBack;
+    final lead = leading;
     final words = RawWidgetsLocalizations.of(context);
     final wide = media.size.width >= 600;
     // In a screen, the bar's fill and band span the pane while its title
@@ -111,6 +117,10 @@ class LacquerAppBar extends StatelessWidget {
                       onPressed: back,
                     ),
                     const SizedBox(width: LacquerSpacing.tight),
+                  ],
+                  if (lead != null) ...[
+                    lead,
+                    const SizedBox(width: LacquerSpacing.small),
                   ],
                   Expanded(
                     child: Padding(
@@ -187,7 +197,7 @@ class LacquerDestination {
   const LacquerDestination({required this.icon, required this.label, this.key});
 
   /// Its glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// Its name.
   final String label;
@@ -212,7 +222,9 @@ Widget _stacked(
       final c = theme.colors;
       final off = states.contains(WidgetState.disabled);
       final t = v.select.clamp(0.0, 1.0);
-      final rest = Color.lerp(c.inkMuted, c.ink, v.hover)!;
+      final layered = RawStyleOf([theme.navigationStyle], states);
+      final rest =
+          layered.foreground ?? Color.lerp(c.inkMuted, c.ink, v.hover)!;
       final ink = off ? c.inkDisabled : Color.lerp(rest, c.accent, t)!;
       final glyph = off ? c.inkDisabled : Color.lerp(rest, c.onLacquer, t)!;
       return CustomPaint(
@@ -224,7 +236,10 @@ Widget _stacked(
             children: [
               Transform.translate(
                 offset: Offset(0, v.press),
-                child: Icon(d.icon, size: 21, color: glyph),
+                child: IconTheme.merge(
+                  data: IconThemeData(size: 21, color: glyph),
+                  child: d.icon,
+                ),
               ),
               const SizedBox(height: 7),
               Text(
@@ -232,13 +247,15 @@ Widget _stacked(
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.body.copyWith(
-                  fontSize: 11.5,
-                  height: 1.2,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: lacquerTracking(context, 0.3),
-                  color: ink,
-                ),
+                style: theme.textTheme.body
+                    .copyWith(
+                      fontSize: 11.5,
+                      height: 1.2,
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: lacquerTracking(context, 0.3),
+                      color: ink,
+                    )
+                    .merge(layered.textStyle),
               ),
             ],
           ),
@@ -265,8 +282,8 @@ class _PlacePainter extends CustomPainter {
       width: 56,
       height: 28,
     );
-    paintPlaque(canvas, plaque, theme, t);
-    paintEndLines(
+    lacquerPaintPlaque(canvas, plaque, theme, t);
+    lacquerPaintEndLines(
       canvas,
       plaque.inflate(7),
       theme.colors.accent,
@@ -297,14 +314,17 @@ Widget _row(
       final c = theme.colors;
       final off = states.contains(WidgetState.disabled);
       final t = v.select.clamp(0.0, 1.0);
-      final ink = off ? c.inkDisabled : Color.lerp(c.ink, c.onLacquer, t)!;
+      final layered = RawStyleOf([theme.navigationStyle], states);
+      final ink = off
+          ? c.inkDisabled
+          : Color.lerp(layered.foreground ?? c.ink, c.onLacquer, t)!;
       return CustomPaint(
-        painter: PlatePainter(
-          Plate(
+        painter: LacquerPlatePainter(
+          LacquerPlate(
             shape: lacquerShape(theme, RawCorner.extraSmall),
             colors: c,
             fill: c.lacquer.withValues(alpha: t),
-            overlay: plateOverlay(
+            overlay: lacquerPlateOverlay(
               v,
               ink,
               metal: c.metal,
@@ -316,7 +336,7 @@ Widget _row(
             stroke: theme.stroke,
             trim: theme.trim,
             trimColor: c.lineOnLacquer.withValues(alpha: t),
-            trimShape: TrimShape.arch,
+            trimShape: LacquerTrimShape.arch,
           ),
           Directionality.of(context),
         ),
@@ -326,15 +346,22 @@ Widget _row(
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Row(
               children: [
-                Icon(d.icon, size: 19, color: ink),
+                IconTheme.merge(
+                  data: IconThemeData(size: 19, color: ink),
+                  child: d.icon,
+                ),
                 const SizedBox(width: LacquerSpacing.medium),
                 Expanded(
                   child: Text(
                     d.label,
-                    style: theme.textTheme.body.copyWith(
-                      color: ink,
-                      fontWeight: current ? FontWeight.w500 : FontWeight.w400,
-                    ),
+                    style: theme.textTheme.body
+                        .copyWith(
+                          color: ink,
+                          fontWeight: current
+                              ? FontWeight.w500
+                              : FontWeight.w400,
+                        )
+                        .merge(layered.textStyle),
                   ),
                 ),
               ],
@@ -388,12 +415,14 @@ Widget _placesFrame(
   final theme = LacquerTheme.of(context);
   final c = theme.colors;
   final media = MediaQuery.of(context);
-  final line = BorderSide(color: c.line, width: theme.stroke);
+  final nav = RawStyleOf([theme.navigationStyle], const {});
+  final line = BorderSide(color: nav.edge ?? c.line, width: theme.stroke);
+  final ground = nav.fill ?? c.ground;
   switch (mode) {
     case RawNavigationMode.bar:
       return DecoratedBox(
         decoration: BoxDecoration(
-          color: c.ground,
+          color: ground,
           border: Border(top: line),
         ),
         child: Padding(
@@ -405,7 +434,7 @@ Widget _placesFrame(
     case RawNavigationMode.top:
       return DecoratedBox(
         decoration: BoxDecoration(
-          color: c.ground,
+          color: ground,
           border: BorderDirectional(end: line),
         ),
         child: Padding(
@@ -430,7 +459,7 @@ Widget _placesFrame(
     case RawNavigationMode.sidebar:
       return DecoratedBox(
         decoration: BoxDecoration(
-          color: c.ground,
+          color: ground,
           border: BorderDirectional(end: line),
         ),
         child: SizedBox(
@@ -525,8 +554,8 @@ List<Widget> _placeKeys(
 /// ```dart
 /// LacquerNavigationBar(
 ///   destinations: const [
-///     LacquerDestination(icon: LucideIcons.bookOpen, label: 'Books'),
-///     LacquerDestination(icon: LucideIcons.settings, label: 'Settings'),
+///     LacquerDestination(icon: const Icon(LucideIcons.bookOpen), label: 'Books'),
+///     LacquerDestination(icon: const Icon(LucideIcons.settings), label: 'Settings'),
 ///   ],
 ///   selectedIndex: 0,
 ///   onDestinationSelected: (i) {},
@@ -581,8 +610,8 @@ class LacquerNavigationBar extends StatelessWidget {
 /// ```dart
 /// LacquerNavigationRail(
 ///   destinations: const [
-///     LacquerDestination(icon: LucideIcons.bookOpen, label: 'Books'),
-///     LacquerDestination(icon: LucideIcons.settings, label: 'Settings'),
+///     LacquerDestination(icon: const Icon(LucideIcons.bookOpen), label: 'Books'),
+///     LacquerDestination(icon: const Icon(LucideIcons.settings), label: 'Settings'),
 ///   ],
 ///   selectedIndex: 0,
 ///   onDestinationSelected: (i) {},
@@ -638,8 +667,8 @@ class LacquerNavigationRail extends StatelessWidget {
 /// LacquerNavigationDrawer(
 ///   header: const Text('Library'),
 ///   destinations: const [
-///     LacquerDestination(icon: LucideIcons.bookOpen, label: 'Books'),
-///     LacquerDestination(icon: LucideIcons.settings, label: 'Settings'),
+///     LacquerDestination(icon: const Icon(LucideIcons.bookOpen), label: 'Books'),
+///     LacquerDestination(icon: const Icon(LucideIcons.settings), label: 'Settings'),
 ///   ],
 ///   selectedIndex: 0,
 ///   onDestinationSelected: (i) {},
@@ -706,7 +735,7 @@ class LacquerNavigationDrawer extends StatelessWidget {
 /// [LacquerScaffold.branches] keeps a stack of pages for each place.
 ///
 /// ```dart
-/// LacquerScaffold.branches(destinations: const [LacquerDestination(icon: LucideIcons.bookOpen, label: 'Books'), LacquerDestination(icon: LucideIcons.settings, label: 'Settings')], selectedIndex: place, onDestinationSelected: (i) => setState(() => place = i), branches: [(context) => const BooksPage(), (context) => const SettingsPage()])
+/// LacquerScaffold.branches(destinations: const [LacquerDestination(icon: const Icon(LucideIcons.bookOpen), label: 'Books'), LacquerDestination(icon: const Icon(LucideIcons.settings), label: 'Settings')], selectedIndex: place, onDestinationSelected: (i) => setState(() => place = i), branches: [(context) => const BooksPage(), (context) => const SettingsPage()])
 /// ```
 class LacquerScaffold extends StatelessWidget {
   /// The app's places round its own [body].
@@ -824,7 +853,7 @@ class LacquerScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final destinations = [
       for (final d in this.destinations)
-        RawNavigationDestination(label: d.label, icon: d.icon),
+        RawNavigationDestination(label: d.label, icon: _noGlyph, data: d),
     ];
     final branches = this.branches;
     if (branches != null) {
@@ -1012,3 +1041,8 @@ class LacquerScreen extends StatelessWidget {
     );
   }
 }
+
+// ui_core's destination asks for an icon it never draws: Lacquer's builders
+// draw each [LacquerDestination.icon] widget, carried as the destination's
+// data.
+const IconData _noGlyph = IconData(0xE001);

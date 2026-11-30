@@ -19,7 +19,7 @@ import 'theme.dart';
 /// it is a plain fade.
 ///
 /// ```dart
-/// ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: lacquerPageTransitions))
+/// const PageTransitionsTheme(builders: {TargetPlatform.android: LacquerPageTransitionsBuilder()})
 /// ```
 class LacquerPageTransitionsBuilder extends PageTransitionsBuilder {
   /// Lacquer's page change.
@@ -54,7 +54,7 @@ class LacquerPageTransitionsBuilder extends PageTransitionsBuilder {
 /// from the screen's edge goes back.
 ///
 /// ```dart
-/// MaterialApp(theme: ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: lacquerPageTransitions)))
+/// const PageTransitionsTheme(builders: lacquerPageTransitions)
 /// ```
 const Map<TargetPlatform, PageTransitionsBuilder> lacquerPageTransitions = {
   TargetPlatform.android: LacquerPageTransitionsBuilder(),
@@ -163,7 +163,7 @@ class _PageSettleState extends State<_PageSettle> {
           final glint = math.sin(math.pi * arrive.clamp(0.0, 1.0));
           final x = end * (1.3 - 2.6 * arrive);
           final light = colors.metalLight.withValues(
-            alpha: (colors.isNight ? 0.12 : 0.24) * glint,
+            alpha: (colors.brightness == Brightness.dark ? 0.12 : 0.24) * glint,
           );
           page = Stack(
             fit: StackFit.passthrough,
@@ -229,9 +229,53 @@ class LacquerPage<T> extends Page<T> {
   Route<T> createRoute(BuildContext context) => _LacquerPageRoute<T>(this);
 }
 
-class _LacquerPageRoute<T> extends PageRoute<T> {
+/// A pushed page that changes in Lacquer's way on every platform (iOS's
+/// edge swipe included), as `MaterialPageRoute` is Material's: the page
+/// stands at its place and a glint of brass light crosses it. A
+/// [fullscreenDialog] rises from the keyboard's front edge instead.
+///
+/// ```dart
+/// Navigator.of(context).push(LacquerPageRoute<void>(builder: (context) => const Text('Orlando')))
+/// ```
+class LacquerPageRoute<T> extends PageRoute<T> with _LacquerTransitions<T> {
+  /// A page [builder] builds.
+  LacquerPageRoute({
+    required this.builder,
+    super.settings,
+    super.fullscreenDialog,
+    this.maintainState = true,
+  });
+
+  /// Builds the page's content.
+  final WidgetBuilder builder;
+
+  @override
+  final bool maintainState;
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => builder(context);
+}
+
+class _LacquerPageRoute<T> extends PageRoute<T> with _LacquerTransitions<T> {
   _LacquerPageRoute(LacquerPage<T> page) : super(settings: page);
 
+  @override
+  bool get maintainState => true;
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => (settings as LacquerPage<T>).child;
+}
+
+// Lacquer's page change, its timing and its barrier for a page route.
+mixin _LacquerTransitions<T> on PageRoute<T> {
   PageTransitionsBuilder get _builder =>
       lacquerPageTransitions[defaultTargetPlatform] ??
       const LacquerPageTransitionsBuilder();
@@ -243,20 +287,10 @@ class _LacquerPageRoute<T> extends PageRoute<T> {
   String? get barrierLabel => null;
 
   @override
-  bool get maintainState => true;
-
-  @override
   Duration get transitionDuration => _builder.transitionDuration;
 
   @override
   Duration get reverseTransitionDuration => _builder.reverseTransitionDuration;
-
-  @override
-  Widget buildPage(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-  ) => (settings as LacquerPage<T>).child;
 
   @override
   Widget buildTransitions(

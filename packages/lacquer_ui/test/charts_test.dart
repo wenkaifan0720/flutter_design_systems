@@ -4,8 +4,9 @@
 // read 3:1 in every lacquer.
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lacquer_ui/lacquer_ui.dart';
+import 'package:lacquer_ui/lacquer_parts.dart';
 
+import 'palettes.dart';
 import 'support/host.dart';
 
 double _contrast(Color a, Color b) {
@@ -175,9 +176,9 @@ void main() {
   });
 
   test("the series' tones read 3:1 on the ground in every lacquer", () {
-    for (final name in LacquerThemeData.presets) {
+    for (final name in lacquerPresets) {
       for (final b in Brightness.values) {
-        final c = LacquerColors.preset(name, b);
+        final c = lacquerColors(name, b);
         for (var i = 0; i < 6; i++) {
           for (final on in [c.ground, c.surface]) {
             expect(

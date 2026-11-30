@@ -5,10 +5,6 @@
 /// one and the sheet that moves one to another shelf.
 library;
 
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show CupertinoLocalizations, DefaultCupertinoLocalizations;
-import 'package:flutter/foundation.dart' show SynchronousFuture;
-import 'package:material_ui/material_ui.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -97,7 +93,7 @@ class FolioPrefs extends ChangeNotifier {
   /// The reading direction.
   TextDirection direction;
 
-  /// The lacquer, one of [LacquerThemeData.presets].
+  /// The lacquer, one of [kitPalettes]' ids.
   String palette;
 
   /// The words' size, as a factor.
@@ -192,10 +188,9 @@ class FolioApp extends StatefulWidget {
   /// `Locale('en')` with [TextDirection.rtl].
   final Locale? initialLocale;
 
-  /// The app's localizations delegates, in place of Folio's own: an app with
-  /// material_ui passes `GlobalMaterialLocalizations.delegates` and
-  /// `RawWidgetsLocalizations.delegate`. Folio's own give ui_core's words
-  /// in its language and Flutter's in English.
+  /// The app's localizations delegates, before [LacquerApp]'s own (ui_core's
+  /// words in Folio's language, Flutter's in English): an app with
+  /// material_ui may pass `GlobalMaterialLocalizations.delegates`.
   final List<LocalizationsDelegate<Object?>>? localizationsDelegates;
 
   /// The lacquer at first.
@@ -253,46 +248,33 @@ class _FolioAppState extends State<FolioApp> {
       );
       return Semantics(
         container: true,
-        child: MaterialApp(
+        child: LacquerApp(
           debugShowCheckedModeBanner: false,
           title: FolioWords.forLocale(_prefs.locale).folio,
           locale: _prefs.locale,
-          // Folio's routes are Material's, which read their page change
-          // from Material's theme: Lacquer's, given here.
-          theme: ThemeData(
-            pageTransitionsTheme: const PageTransitionsTheme(
-              builders: lacquerPageTransitions,
-            ),
-          ),
-          localizationsDelegates:
-              widget.localizationsDelegates ??
-              const [
-                RawWidgetsLocalizations.delegate,
-                _MaterialInEnglish(),
-                _CupertinoInEnglish(),
-                _WidgetsInEnglish(),
-              ],
+          theme: kitLacquer(
+            _prefs.palette,
+            Brightness.light,
+          ).copyWith(ornament: _prefs.ornament),
+          darkTheme: kitLacquer(
+            _prefs.palette,
+            Brightness.dark,
+          ).copyWith(ornament: _prefs.ornament),
+          brightness: switch (_prefs.appearance) {
+            FolioAppearance.light => Brightness.light,
+            FolioAppearance.dark => Brightness.dark,
+            FolioAppearance.system => null,
+          },
+          localizationsDelegates: widget.localizationsDelegates,
           supportedLocales: FolioWords.supportedLocales,
           onGenerateInitialRoutes: (_) => [
-            MaterialPageRoute<void>(builder: (_) => frame),
+            LacquerPageRoute<void>(builder: (_) => frame),
           ],
-          onGenerateRoute: (_) =>
-              MaterialPageRoute<void>(builder: (_) => frame),
+          onGenerateRoute: (_) => LacquerPageRoute<void>(builder: (_) => frame),
           builder: (context, child) {
-            final platform = MediaQuery.platformBrightnessOf(context);
-            final brightness = switch (_prefs.appearance) {
-              FolioAppearance.light => Brightness.light,
-              FolioAppearance.dark => Brightness.dark,
-              FolioAppearance.system => platform,
-            };
-            Widget app = AnimatedLacquerTheme(
-              data: LacquerThemeData.preset(
-                _prefs.palette,
-                brightness,
-              ).copyWith(ornament: _prefs.ornament),
-              child: KitGalleryScope(
-                child: LacquerToaster(child: child ?? const SizedBox.shrink()),
-              ),
+            // The toasts inside the words' size and direction Folio sets.
+            Widget app = KitGalleryScope(
+              child: LacquerToaster(child: child ?? const SizedBox.shrink()),
             );
             if (_prefs.textSize != 1) {
               app = MediaQuery(
@@ -438,7 +420,7 @@ class FolioFrameState extends State<FolioFrame> {
   /// Pushes [page] over the place (inside the desk beside the places from
   /// 600).
   void push(Widget page) {
-    final route = MaterialPageRoute<void>(builder: (_) => page);
+    final route = LacquerPageRoute<void>(builder: (_) => page);
     final desk = _desk.currentState;
     if (desk != null) {
       desk.push(route);
@@ -548,10 +530,19 @@ class FolioFrameState extends State<FolioFrame> {
     final theme = context.lacquerTheme;
     final w = FolioWords.of(context);
     final places = [
-      LacquerDestination(icon: LucideIcons.libraryBig, label: w.library),
-      LacquerDestination(icon: LucideIcons.notebookPen, label: w.notes),
-      LacquerDestination(icon: LucideIcons.settings, label: w.settings),
-      LacquerDestination(icon: LucideIcons.gem, label: w.about),
+      LacquerDestination(
+        icon: const Icon(LucideIcons.libraryBig),
+        label: w.library,
+      ),
+      LacquerDestination(
+        icon: const Icon(LucideIcons.notebookPen),
+        label: w.notes,
+      ),
+      LacquerDestination(
+        icon: const Icon(LucideIcons.settings),
+        label: w.settings,
+      ),
+      LacquerDestination(icon: const Icon(LucideIcons.gem), label: w.about),
     ];
     final page = switch (_place) {
       FolioPlace.overview => FolioOverview(parts: widget.parts),
@@ -696,63 +687,4 @@ class _PlacePage extends Page<void> {
     reverseTransitionDuration: Duration.zero,
     pageBuilder: (context, _, _) => child,
   );
-}
-
-// Flutter's own words in English, whatever the locale, under Folio's
-// default delegates: an app with material_ui gives its own (see
-// [FolioApp.localizationsDelegates]); Lacquer's words come from ui_core's
-// [RawWidgetsLocalizations], in Arabic too.
-class _MaterialInEnglish extends LocalizationsDelegate<MaterialLocalizations> {
-  const _MaterialInEnglish();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<MaterialLocalizations> load(Locale locale) =>
-      DefaultMaterialLocalizations.load(const Locale('en'));
-
-  @override
-  bool shouldReload(_MaterialInEnglish old) => false;
-}
-
-class _CupertinoInEnglish
-    extends LocalizationsDelegate<CupertinoLocalizations> {
-  const _CupertinoInEnglish();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<CupertinoLocalizations> load(Locale locale) =>
-      DefaultCupertinoLocalizations.load(const Locale('en'));
-
-  @override
-  bool shouldReload(_CupertinoInEnglish old) => false;
-}
-
-// English's widget words, but the locale's direction.
-class _WidgetsInEnglish extends LocalizationsDelegate<WidgetsLocalizations> {
-  const _WidgetsInEnglish();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<WidgetsLocalizations> load(Locale locale) =>
-      SynchronousFuture<WidgetsLocalizations>(
-        _DirectedWidgetsLocalizations(
-          locale.languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
-        ),
-      );
-
-  @override
-  bool shouldReload(_WidgetsInEnglish old) => false;
-}
-
-class _DirectedWidgetsLocalizations extends DefaultWidgetsLocalizations {
-  const _DirectedWidgetsLocalizations(this.textDirection);
-
-  @override
-  final TextDirection textDirection;
 }

@@ -10,10 +10,10 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
-import 'internal/border.dart';
-import 'internal/corners.dart';
-import 'internal/paint.dart';
-import 'internal/spring_value.dart';
+import 'border.dart';
+import 'corners.dart';
+import 'paint.dart';
+import 'spring_value.dart';
 import 'ornaments.dart';
 import 'theme.dart';
 
@@ -30,17 +30,12 @@ class LacquerPanel extends StatelessWidget {
   const LacquerPanel({
     super.key,
     required this.child,
-    this.crown = 0,
     this.foot = true,
     this.color,
   });
 
   /// What it holds.
   final Widget child;
-
-  /// Kept for callers: the ornament lives in the border, so no crown is
-  /// drawn and no room is kept above the edge.
-  final double crown;
 
   /// Whether its foot is stepped (false: a sheet meeting the screen's edge).
   final bool foot;
@@ -59,8 +54,9 @@ class LacquerPanel extends StatelessWidget {
         shape: deco,
         shadows: [
           BoxShadow(
-            color: const Color(0xFF000000)
-                .withValues(alpha: c.isNight ? 0.6 : 0.18),
+            color: const Color(
+              0xFF000000,
+            ).withValues(alpha: c.brightness == Brightness.dark ? 0.6 : 0.18),
             blurRadius: 32,
             offset: const Offset(0, 14),
           ),
@@ -114,7 +110,7 @@ class _PanelPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final c = colors;
     final rect = Offset.zero & size;
-    final face = decoPath(rect, cut, foot: foot);
+    final face = lacquerDecoPath(rect, cut, foot: foot);
     canvas.drawPath(face, Paint()..color = fill);
     canvas.drawPath(
       face,
@@ -126,7 +122,7 @@ class _PanelPainter extends CustomPainter {
           stops: const [0, 0.36],
         ).createShader(rect),
     );
-    paintFrame(
+    lacquerPaintFrame(
       canvas,
       rect,
       cut,
@@ -175,7 +171,9 @@ class LacquerDialog extends StatelessWidget {
   /// Its question or name.
   final String? title;
 
-  /// What it says.
+  /// What it says. It takes the room the title and the actions leave in
+  /// the window: put a long one in a `SingleChildScrollView` and it scrolls
+  /// inside the panel.
   final Widget? content;
 
   /// Its buttons, the main one last.
@@ -209,7 +207,6 @@ class LacquerDialog extends StatelessWidget {
             ? RawWidgetsLocalizations.of(context).dialogLabel
             : null,
         child: LacquerPanel(
-          crown: crown ? 60 : 0,
           color: layered.fill,
           child: Padding(
             padding:
@@ -232,10 +229,14 @@ class LacquerDialog extends StatelessWidget {
                 if (content != null) ...[
                   if (title != null)
                     const SizedBox(height: LacquerSpacing.medium),
-                  DefaultTextStyle.merge(
-                    style: theme.textTheme.body.copyWith(color: c.inkMuted),
-                    textAlign: crown ? TextAlign.center : TextAlign.start,
-                    child: content!,
+                  // The words take the room the title and the actions leave,
+                  // so a long one in a scroll view scrolls inside the panel.
+                  Flexible(
+                    child: DefaultTextStyle.merge(
+                      style: theme.textTheme.body.copyWith(color: c.inkMuted),
+                      textAlign: crown ? TextAlign.center : TextAlign.start,
+                      child: content!,
+                    ),
                   ),
                 ],
                 if (actions.isNotEmpty) ...[
@@ -394,8 +395,10 @@ class _AtTheFoot extends StatelessWidget {
 /// close button, its [child] scrolling, and [footer] buttons sharing its
 /// foot.
 ///
+/// [showLacquerBottomSheet] raises one round its content.
+///
 /// ```dart
-/// showLacquerSheet(context: context, builder: (context) => LacquerSheet(title: 'Move to shelf', child: shelves))
+/// LacquerSheet(title: 'Move to shelf', onClose: close, child: shelves)
 /// ```
 class LacquerSheet extends StatelessWidget {
   /// A sheet.
@@ -547,7 +550,7 @@ class _GripPainter extends CustomPainter {
     final c = colors;
     final centre = Offset((size.width / 2).roundToDouble(), 18);
     final grip = Rect.fromCenter(center: centre, width: 36, height: 6);
-    paintEndLines(
+    lacquerPaintEndLines(
       canvas,
       Rect.fromCenter(center: centre, width: 50, height: 16),
       c.accent,
@@ -574,14 +577,10 @@ class _GripPainter extends CustomPainter {
       old.colors != colors || old.focus != focus;
 }
 
-/// Raises [builder]'s sheet from the screen's foot on the app's root
-/// navigator: the page dims; a tap on the dim (unless [barrierDismissible]
-/// is false), Escape or a drag down closes it.
-///
-/// ```dart
-/// showLacquerSheet(context: context, builder: (context) => LacquerSheet(title: 'Move', child: list))
-/// ```
-Future<T?> showLacquerSheet<T>({
+// Raises [builder]'s sheet from the screen's foot on the app's root
+// navigator: the page dims; a tap on the dim (unless [barrierDismissible]
+// is false), Escape or a drag down closes it.
+Future<T?> _showLacquerSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   bool barrierDismissible = true,
@@ -609,7 +608,7 @@ Future<T?> showLacquerSheet<T>({
   );
 }
 
-/// [showLacquerSheet] with a [LacquerSheet] round [builder]'s content,
+/// Raises a [LacquerSheet] round [builder]'s content from the screen's foot,
 /// named [title], with a close button and [footer] buttons. On a phone and
 /// a tablet the sheet rises on `RawBottomSheetRoute` and stands on the
 /// scaffold's bar of places, which stays whole under it, or on the screen's
@@ -655,7 +654,7 @@ Future<T?> showLacquerBottomSheet<T>({
       ),
     );
   }
-  return showLacquerSheet<T>(
+  return _showLacquerSheet<T>(
     context: context,
     barrierDismissible: barrierDismissible,
     semanticLabel: title,
@@ -837,7 +836,7 @@ class LacquerSheetAction<T> {
   final T value;
 
   /// Its glyph, before the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether it destroys something: its words in the danger red.
   final bool isDestructiveAction;
@@ -869,7 +868,7 @@ Future<T?> showLacquerActionSheet<T>({
   String? cancelLabel,
 }) {
   final words = RawWidgetsLocalizations.of(context);
-  return showLacquerSheet<T>(
+  return _showLacquerSheet<T>(
     context: context,
     semanticLabel: title,
     builder: (context) => _ActionSheet<T>(
@@ -937,7 +936,7 @@ class _ActionSheet<T> extends StatelessWidget {
                 for (final (i, a) in actions.indexed) ...[
                   if (i > 0) const SizedBox(height: LacquerSpacing.small),
                   LacquerButton(
-                    icon: a.icon == null ? null : Icon(a.icon),
+                    icon: a.icon,
                     isDestructiveAction: a.isDestructiveAction,
                     onPressed: a.enabled
                         ? () => navigator.pop<T>(a.value)
@@ -1036,7 +1035,7 @@ class _Toast extends StatelessWidget {
           builder: (context, f, child) => CustomPaint(
             foregroundPainter: _EndLines(c.accent, f),
             child: CustomPaint(
-              foregroundPainter: TrimPainter(
+              foregroundPainter: LacquerTrimPainter(
                 theme.trim,
                 c.metal,
                 radius: theme.shapeScheme.corners.small,
@@ -1051,8 +1050,9 @@ class _Toast extends StatelessWidget {
               shape: shape,
               shadows: [
                 BoxShadow(
-                  color: const Color(0xFF000000)
-                      .withValues(alpha: c.isNight ? 0.5 : 0.16),
+                  color: const Color(0xFF000000).withValues(
+                    alpha: c.brightness == Brightness.dark ? 0.5 : 0.16,
+                  ),
                   blurRadius: 18,
                   offset: const Offset(0, 8),
                 ),
@@ -1124,7 +1124,7 @@ class _EndLines extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) =>
-      paintEndLines(canvas, Offset.zero & size, color, t, inset: 5);
+      lacquerPaintEndLines(canvas, Offset.zero & size, color, t, inset: 5);
 
   @override
   bool shouldRepaint(_EndLines old) => old.color != color || old.t != t;
@@ -1132,7 +1132,8 @@ class _EndLines extends CustomPainter {
 
 /// Shows a toast at the foot of the screen: [message] (and a [title]),
 /// with an [actionLabel] button calling [onAction]. It leaves after
-/// [duration]; null keeps it until it is closed.
+/// [duration], never under 4 s, or under 10 s with an action, so it can be
+/// read and reached; null keeps it until it is closed.
 ///
 /// ```dart
 /// showLacquerToast(context, 'Book moved to Finished', actionLabel: 'Undo', onAction: undo)
@@ -1150,6 +1151,16 @@ RawToastController showLacquerToast(
     title: title,
     actionLabel: actionLabel,
     onAction: onAction,
-    duration: duration,
+    duration: switch (duration) {
+      null => null,
+      final d when actionLabel != null && d < _toastWithAction =>
+        _toastWithAction,
+      final d when d < _toastLeast => _toastLeast,
+      final d => d,
+    },
   ),
 );
+
+// The least a toast stays: one to read, one with an action to reach.
+const Duration _toastLeast = Duration(seconds: 4);
+const Duration _toastWithAction = Duration(seconds: 10);

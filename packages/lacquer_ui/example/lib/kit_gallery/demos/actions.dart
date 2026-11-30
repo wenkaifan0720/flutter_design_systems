@@ -27,17 +27,17 @@ Widget kitActionsDemo(Brightness brightness) => kitScreen(
           items: [
             LacquerButtonGroupItem(
               label: 'Previous chapter',
-              icon: LucideIcons.chevronsLeft,
+              icon: const Icon(LucideIcons.chevronsLeft),
               onPressed: () {},
             ),
             LacquerButtonGroupItem(
               label: 'Bookmark',
-              icon: LucideIcons.bookmark,
+              icon: const Icon(LucideIcons.bookmark),
               onPressed: () {},
             ),
             LacquerButtonGroupItem(
               label: 'Next chapter',
-              icon: LucideIcons.chevronsRight,
+              icon: const Icon(LucideIcons.chevronsRight),
               onPressed: () {},
             ),
           ],
@@ -58,17 +58,17 @@ Widget kitActionsDemo(Brightness brightness) => kitScreen(
               LacquerToggle(
                 value: 'bold',
                 label: 'Bold',
-                icon: LucideIcons.bold,
+                icon: Icon(LucideIcons.bold),
               ),
               LacquerToggle(
                 value: 'italic',
                 label: 'Italic',
-                icon: LucideIcons.italic,
+                icon: Icon(LucideIcons.italic),
               ),
               LacquerToggle(
                 value: 'underline',
                 label: 'Underline',
-                icon: LucideIcons.underline,
+                icon: Icon(LucideIcons.underline),
               ),
             ],
           ),
@@ -86,17 +86,17 @@ Widget kitActionsDemo(Brightness brightness) => kitScreen(
               LacquerToggle(
                 value: 'left',
                 label: 'Align start',
-                icon: LucideIcons.textAlignStart,
+                icon: Icon(LucideIcons.textAlignStart),
               ),
               LacquerToggle(
                 value: 'center',
                 label: 'Centre',
-                icon: LucideIcons.textAlignCenter,
+                icon: Icon(LucideIcons.textAlignCenter),
               ),
               LacquerToggle(
                 value: 'right',
                 label: 'Align end',
-                icon: LucideIcons.textAlignEnd,
+                icon: Icon(LucideIcons.textAlignEnd),
               ),
             ],
           ),
