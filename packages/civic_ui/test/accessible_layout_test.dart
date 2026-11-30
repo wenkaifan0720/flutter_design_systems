@@ -16,9 +16,15 @@ import 'screens_matrix.dart';
 
 const _stage = ValueKey('painted stage');
 const _places = [
-  CivicNavItem(LucideIcons.house, 'Home'),
-  CivicNavItem(LucideIcons.fileText, 'Applications'),
-  CivicNavItem(LucideIcons.circleUser, 'Account'),
+  CivicNavigationDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+  CivicNavigationDestination(
+    icon: Icon(LucideIcons.fileText),
+    label: 'Applications',
+  ),
+  CivicNavigationDestination(
+    icon: Icon(LucideIcons.circleUser),
+    label: 'Account',
+  ),
 ];
 
 Future<void> _show(
@@ -318,7 +324,7 @@ void main() {
               actions: [
                 CivicIconButton(
                   semanticLabel: 'Account',
-                  icon: LucideIcons.user,
+                  icon: const Icon(LucideIcons.user),
                   onPressed: () {},
                 ),
               ],

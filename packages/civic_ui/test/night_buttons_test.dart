@@ -9,8 +9,8 @@
 import 'dart:math' as math;
 
 import 'package:civic_ui/civic_ui.dart';
-import 'package:civic_ui/src/civic/internal/button_face.dart';
-import 'package:civic_ui/src/civic/internal/paint.dart';
+import 'package:civic_ui/src/civic/parts/button_face.dart';
+import 'package:civic_ui/src/civic/parts/paint.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../example/lib/kit_gallery/kit.dart';

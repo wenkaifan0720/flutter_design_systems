@@ -9,7 +9,7 @@
 import 'dart:async';
 
 import 'package:civic_ui/civic_ui.dart';
-import 'package:civic_ui/src/civic/internal/spring.dart';
+import 'package:civic_ui/src/civic/parts/spring.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../example/lib/kit_gallery/kit.dart';
@@ -17,12 +17,13 @@ import '../example/lib/kit_gallery/kit.dart';
 /// iOS's Reduce Motion alone: MediaQuery's disableAnimations stays false.
 const _iosReduceMotion = FakeAccessibilityFeatures(reduceMotion: true);
 
-/// A [CivicSpringValue] sent from 0 to 1 on Civic's state spring, read [at]
-/// after it starts.
+/// A [CivicSpringValue] sent from 0 to 1 on [spring] (Civic's state spring
+/// unless given), read [at] after it starts.
 Future<double> _springAfter(
   WidgetTester tester,
   Duration at, {
   required bool effects,
+  CivicSpring spring = CivicMotion.state,
 }) async {
   await tester.pumpWidget(const SizedBox());
   var value = 0.0;
@@ -36,6 +37,7 @@ Future<double> _springAfter(
           change = setState;
           return CivicSpringValue(
             value: value,
+            spring: spring,
             effects: effects,
             builder: (context, v, _) {
               seen = v;
@@ -90,10 +92,13 @@ void main() {
       'settled within 150 ms', (tester) async {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     const at = Duration(milliseconds: 150);
-    final usual = await _springAfter(tester, at, effects: true);
+    // A panel's fade, Civic's slowest: a control's own settles within 150 ms
+    // either way.
+    const panel = CivicMotion.panel;
+    final usual = await _springAfter(tester, at, effects: true, spring: panel);
     tester.platformDispatcher.accessibilityFeaturesTestValue = _iosReduceMotion;
-    final calmed = await _springAfter(tester, at, effects: true);
-    expect(usual, lessThan(0.99), reason: 'Civic fades slower by default');
+    final calmed = await _springAfter(tester, at, effects: true, spring: panel);
+    expect(usual, lessThan(0.99), reason: 'a panel fades slower by default');
     expect(calmed, closeTo(1, 0.01), reason: 'a short fade under it');
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 

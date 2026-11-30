@@ -18,9 +18,21 @@ import 'screens_matrix.dart' show loadScreenFonts;
 const _keys = ['books', 'add', 'settings'];
 
 const _places = [
-  CivicNavItem(LucideIcons.libraryBig, 'Books', ValueKey('books')),
-  CivicNavItem(LucideIcons.plus, 'Add', ValueKey('add')),
-  CivicNavItem(LucideIcons.settings, 'Settings', ValueKey('settings')),
+  CivicNavigationDestination(
+    icon: Icon(LucideIcons.libraryBig),
+    label: 'Books',
+    key: ValueKey('books'),
+  ),
+  CivicNavigationDestination(
+    icon: Icon(LucideIcons.plus),
+    label: 'Add',
+    key: ValueKey('add'),
+  ),
+  CivicNavigationDestination(
+    icon: Icon(LucideIcons.settings),
+    label: 'Settings',
+    key: ValueKey('settings'),
+  ),
 ];
 
 class _Shell extends StatefulWidget {

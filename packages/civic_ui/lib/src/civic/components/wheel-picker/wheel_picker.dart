@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/field_frame.dart';
+import '../../parts/field_frame.dart';
 import '../../material.dart';
 import '../../theme.dart';
 

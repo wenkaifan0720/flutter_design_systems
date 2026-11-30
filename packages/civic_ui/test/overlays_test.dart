@@ -124,7 +124,7 @@ void main() {
             CivicMenuItem(
               value: 'print',
               label: 'Print your answers',
-              icon: Icons.print,
+              icon: Icon(Icons.print),
             ),
             CivicMenuItem(value: 'withdraw', label: 'Withdraw application'),
           ],
@@ -432,7 +432,7 @@ void main() {
     await _app(
       tester,
       CivicIconButton(
-        icon: Icons.print,
+        icon: const Icon(Icons.print),
         semanticLabel: 'Print this page',
         tooltip: 'Print this page',
         onPressed: () {},

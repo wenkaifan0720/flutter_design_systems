@@ -3,8 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/frame_scope.dart';
-import '../../internal/places.dart';
+import '../../parts/frame_scope.dart';
+import '../../parts/places.dart';
 import '../../theme.dart';
 
 /// One place a [CivicNavigationBar] or a [CivicSideNavigation] goes.
@@ -20,10 +20,10 @@ class CivicNavigationDestination {
 
   /// Its glyph, in the [CivicNavigationBar] (the side navigation is words
   /// alone).
-  final IconData icon;
+  final Widget icon;
 
   /// Its glyph while it is the current place; null keeps [icon].
-  final IconData? selectedIcon;
+  final Widget? selectedIcon;
 
   /// Its name, always shown.
   final String label;
@@ -52,8 +52,8 @@ class CivicNavigationDestination {
 ///   selectedIndex: index,
 ///   onDestinationSelected: (i) => setState(() => index = i),
 ///   destinations: const [
-///     CivicNavigationDestination(icon: LucideIcons.house, label: 'Home'),
-///     CivicNavigationDestination(icon: LucideIcons.fileText, label: 'Applications'),
+///     CivicNavigationDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+///     CivicNavigationDestination(icon: Icon(LucideIcons.fileText), label: 'Applications'),
 ///   ],
 /// )
 /// ```

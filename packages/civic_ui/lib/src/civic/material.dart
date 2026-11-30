@@ -11,11 +11,11 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import 'internal/paint.dart';
-import 'internal/spring.dart';
+import 'parts/paint.dart';
+import 'parts/spring.dart';
 import 'theme.dart';
 
-export 'internal/paint.dart' show CivicMetrics;
+export 'parts/paint.dart' show CivicMetrics;
 
 /// A button's face round [child], for a part of your own: [fill] on a
 /// solid edge [edgeHeight] tall in

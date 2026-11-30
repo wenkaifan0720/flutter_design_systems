@@ -34,7 +34,7 @@ Future<void> _pump(WidgetTester tester, Size size) async {
               message: _tip,
               excludeFromSemantics: true,
               child: CivicIconButton(
-                icon: LucideIcons.ellipsis,
+                icon: const Icon(LucideIcons.ellipsis),
                 semanticLabel: _tip,
                 onPressed: anchor.toggle,
               ),

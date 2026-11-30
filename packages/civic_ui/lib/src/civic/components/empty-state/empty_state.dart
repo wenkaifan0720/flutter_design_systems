@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../internal/fit_words.dart';
+import '../../parts/fit_words.dart';
 import '../../theme.dart';
 
 /// What a list or a page says when it has nothing to show, or cannot show

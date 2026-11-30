@@ -76,7 +76,7 @@ import 'components/toggle-group/toggle_group.dart';
 import 'components/top-bar/top_bar.dart';
 import 'components/tree/tree.dart';
 import 'components/wheel-picker/wheel_picker.dart';
-import 'internal/frame_scope.dart';
+import 'parts/frame_scope.dart';
 import 'theme.dart';
 
 // The inventory's own types, so an app (and Civic's gallery) can list and
@@ -108,9 +108,15 @@ class _HeldState<T> extends State<_Held<T>> {
 }
 
 const _places = [
-  CivicNavigationDestination(icon: LucideIcons.house, label: 'Home'),
-  CivicNavigationDestination(icon: LucideIcons.fileText, label: 'Applications'),
-  CivicNavigationDestination(icon: LucideIcons.settings, label: 'Settings'),
+  CivicNavigationDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+  CivicNavigationDestination(
+    icon: Icon(LucideIcons.fileText),
+    label: 'Applications',
+  ),
+  CivicNavigationDestination(
+    icon: Icon(LucideIcons.settings),
+    label: 'Settings',
+  ),
 ];
 
 typedef _Fee = ({String permit, String year});
@@ -354,7 +360,7 @@ final RawInventory civicInventory = RawInventory(
     RawInventoryEntry.present(
       'IconButton',
       (_) => const CivicIconButton(
-        icon: LucideIcons.x,
+        icon: Icon(LucideIcons.x),
         semanticLabel: 'Close',
         onPressed: _none,
       ),
@@ -558,8 +564,8 @@ final RawInventory civicInventory = RawInventory(
     RawInventoryEntry.present(
       'Chip',
       (_) => const Wrap(
-        spacing: 8,
-        runSpacing: 8,
+        spacing: CivicSpacing.s8,
+        runSpacing: CivicSpacing.s8,
         children: [
           CivicChip(label: 'Open now', selected: true, onSelected: _drop),
           CivicChip.removable(label: 'Zone B', onDeleted: _none),
@@ -892,6 +898,7 @@ final RawInventory civicInventory = RawInventory(
       (_) => const CivicBadge(
         count: 2,
         noun: 'update',
+        nouns: 'updates',
         child: Text('Your applications'),
       ),
     ),
@@ -1010,7 +1017,7 @@ final RawInventory civicInventory = RawInventory(
     RawInventoryEntry.present(
       'Tooltip',
       (_) => const CivicIconButton(
-        icon: LucideIcons.printer,
+        icon: Icon(LucideIcons.printer),
         semanticLabel: 'Print this page',
         tooltip: 'Print this page',
         onPressed: _none,

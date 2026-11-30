@@ -1,3 +1,134 @@
+## 1.0.0
+
+- **1.0.** Civic's API is stable: from 1.0.0 a change that breaks an app comes only in a major release. This release
+  needs ui_core 1.0.1, whose API is stable too.
+- **`CivicApp`: Civic's own app widget**, on Flutter's `WidgetsApp` as `CupertinoApp` is, with its parameters
+  (`home`, `routes`, `CivicApp.router`, `locale`, `builder` and the rest) and Civic's own: `theme`,
+  `darkTheme`, `palette` and `brightness` (null follows the device). It mounts `CivicHost`, gives every route
+  Civic's page change, Civic's scroll bar, ui_core's words, the direction of the app's language, and the Material
+  and Cupertino words a text field's menu reads. An app needs no MaterialApp and no material_ui import: the README
+  installs `civic_ui` alone. `MaterialApp`, `CupertinoApp` or `WidgetsApp` with `CivicHost` in its `builder`
+  works as before.
+- **One scroll bar, Civic's.** `CivicScrollBehavior`, which `CivicTheme` installs, gives an app's own scroll views
+  Civic's square bar in its secondary ink on a desktop, never Material's bar or Flutter's grey one, under any app
+  widget.
+- **One palette and your own.** The package carries Civic's own palette, `CivicThemeData.defaultPalette`, and the
+  ways to build yours: `CivicThemeData.from(action:)` for a service's colour and `CivicThemeData.fromPalette` for
+  an app's own `RawNamedPalette`s in a palette menu. The five other palettes (harbour, indigo, heather, plum,
+  slate) are code to copy on the docs site; the suite keeps checking them as custom palettes. The README's Palettes
+  section is now Colour.
+- **Icons are widgets**, as Flutter's `NavigationDestination` and `MenuItemButton` take them:
+  `CivicNavigationDestination(icon:, selectedIcon:)`, `CivicShellAction.icon`, `CivicIconButton.icon`,
+  `CivicButton.icon`, `CivicChip.icon`, `CivicMenuItem.icon`, `CivicSplitAction.icon`,
+  `CivicSegment.icon`, `CivicSwipeAction.icon`, `CivicActionSheetAction.icon`, `CivicListRow.endIcon` and
+  `CivicTree(iconOf:)` take a `Widget` (an `Icon`, an image, a mark of the app's own), drawn at the part's icon
+  size in its ink. A command's `data` may be a widget too.
+- **The shell takes destinations.** `CivicAppShell(destinations:)` and `CivicPreview(tabs:)` take
+  `CivicNavigationDestination`s, as the bar and the side navigation do.
+- **`CivicColorPicker` takes `value` and `onChanged`**, as the other controls do; a `controller` still holds the
+  colour where an app keeps one.
+- **`civic_parts.dart` carries what a part is built from.** The helpers Civic's parts stand on (`CivicFieldFrame`,
+  `CivicSpringValue`, `CivicMenuRow`, `civicShape` and the rest) leave the package's private files for
+  `src/civic/parts/`, which `civic_parts.dart` exports, so a part copied into an app compiles on public API alone.
+- **A toast stays long enough to act on.** `CivicToast.show` stands 6 seconds, 10 with an action (time to reach
+  it), unless given a `duration`.
+- **Lit and chosen rows keep their words at 4.5:1**, by day and by night, in a list, a tree, a table, a menu, a
+  select's options and a segmented control, and a bare `Text` under `CivicApp` reads in the theme's ink on the
+  page; the suite holds both. An open disclosure's or tree row's chevron points down in either direction, and a
+  shut one points the way the words read.
+- **A tap reaches what a screen reader outlines.** The page dots' live marks stand in the platform's tap floor (a
+  finger's 40, a pointer's 24), a table's sortable names take a press over it, and a file upload takes a press
+  anywhere on its row, its "No file chosen" words included, as a browser's file input does. A menu row with no
+  glyph keeps the glyph's column at the reader's text size, so its words line up with its neighbours' at 200%; a
+  pie chart's key centres each sample on its words' first line.
+- **Spacing from tokens.** `CivicSpacing.s2`, a hairline's clearance inside a part, and `CivicMetrics.hairline`,
+  a floating card's edge, join the scale; the parts' padding reads tokens throughout, and a count badge's sides
+  are `CivicSpacing.s4`, as a tag's are.
+- **A palette swatch.** `CivicPaletteSwatch(palette)` draws `CivicThemeData.defaultPalette` (or an app's own
+  `RawNamedPalette`) beside its name in a settings choice: a disc of the palette's action colour as it shows by day
+  or by night, ringed in the field edge's colour, so a disc close to the page's colour still shows its round. It takes
+  an icon's size where it stands (the ambient `IconTheme`), so it goes in a `CivicRadio`'s `leading`, a menu
+  row's `leading` or a segment's `icon`, and a screen reader hears the name beside it. The example's settings use
+  it (it drew its own circles) and the README's palettes section names it.
+- **The text input types come with the main library.** It re-exports `SmartDashesType`, `SmartQuotesType`,
+  `TextCapitalization`, `TextInputAction` and `TextInputType` from `package:flutter/services.dart`, as material_ui's
+  and cupertino_ui's text fields do. A file that imported services for these alone may drop that import
+  (`unnecessary_import`).
+- **Words in the reader's language.** A part's own words were English defaults typed `String`. Each is now
+  `String?`, and words given show as given. Where the platform has a word, null says Civic's house word in English
+  and the platform's word in another language: `CivicReorderableList.moveUpLabel` and `.moveDownLabel` ("Move up",
+  "Move down"; Flutter's `reorderItemUp` and `reorderItemDown`), `CivicDateRangePicker.startLabel` and
+  `.endLabel` ("From", "To"; Material's `dateRangeStartLabel` and `dateRangeEndLabel`), `CivicDatePicker.chooseLabel`
+  and `CivicDateRangePicker.chooseLabel` ("Choose date", "Choose dates"; ui_core's `datePickerHelpText` and
+  Material's `dateRangePickerHelpText`), `CivicAccordion.showLabel` and `.hideLabel` ("Show", "Hide"; ui_core's
+  `collapsedIconTapHint` and `expandedIconTapHint`), `CivicCarousel.previousLabel` and `.nextLabel` ("Previous",
+  "Next"; ui_core's `previousPageTooltip` and `nextPageTooltip`) and `showCivicCommandPalette(labelText:)` ("Find a
+  page or action"; ui_core's `searchFieldLabel`). A code field with no `labelText` is heard as "Code" in English and
+  ui_core's `oneTimeCodeLabel` in another language.
+- **Words no platform has come from `CivicLocalizations`**, English by default, which an app in another language
+  gives through its `localizationsDelegates`: an image's `missingLabel` (`pictureMissingLabel`, "Picture not
+  available"), a colour picker's `hexLabel` (`hexCodeLabel`, "Hex code"), an accordion's `showAllLabel` and
+  `hideAllLabel` (`showAllSectionsLabel`, `hideAllSectionsLabel`), a reorderable row's grip hint
+  (`reorderGripHint`) and a text area's count (`characterCount`, "You have 12 characters remaining"; it was
+  `CivicTextArea.englishCount`). They were English in every app.
+- **`CivicFormat` writes in the reader's language.** Every member takes the `BuildContext` and formats through
+  ui_core's `RawWidgetsLocalizations`: `money`, `count` and `plural` in the reader's digits and separators,
+  `month` in their month's name, and `clock` and `clockRange` in Civic's house style in English ("9am to 5pm",
+  "midday") and in the language's own time elsewhere. `dateOf`, `dayMonthOf`, `dateRangeOf`, `relativeOf` and
+  `time` are unchanged. `CivicCurrency.read` (a sum as a screen reader hears it) takes the context too, its counts
+  in the reader's digits.
+- **Focus shows for the keyboard only.** A reorderable row's grip kept its yellow plate when the reader who tabbed to
+  it took up the pointer; now, as on every other Civic part, the plate shows only while the keyboard is in use.
+- Every choice control announces as ui_core's `RawSegmentedButton` does, and a test holds each to it: a segmented
+  control reads as radios in a group (checked, one of a mutually exclusive group), a toggle group and a chip as toggle
+  buttons (selected or not).
+- **Breaking:** the context-free date members of `CivicFormat`, deprecated in 0.9.1 for their locale-aware forms, are
+  removed (`date`, `dayMonth`, `dateRange`, `relative`), and `weekday` with them (it wrote English only).
+  `money`, `count`, `plural`, `month`, `clock` and `clockRange` take the `BuildContext` first, and `plural`'s `many`
+  is required: the plural is the app's word, in its language.
+- **Breaking:** `CivicBadge.nouns` is required, for the same reason: "3 updates" is the app's content.
+- **Breaking:** `CivicAmount.show` takes `words` (the reader's `RawWidgetsLocalizations`) as required, and
+  `CivicCurrency.read` takes the `BuildContext` first.
+- **Breaking:** `CivicTextArea.englishCount` is gone; `CivicLocalizations.characterCount` is its words.
+- **Breaking:** `CivicShellFrame`, deprecated in 0.8.0, is removed (`dart fix` renames it `CivicAppShell`).
+- **Breaking:** the words above that were `String` are `String?`. Passing words is unchanged; code that reads one of
+  these fields handles null.
+- **Breaking:** `CivicThemeData.palettes`, `CivicThemeData.preset` and `CivicThemeData.light(palette:)` /
+  `.dark(palette:)` are gone: `CivicThemeData.fromPalette(palette, brightness)` builds any palette's theme, and
+  `light()` and `dark()` are Civic's own.
+- **Breaking:** `CivicNavItem` and `CivicInput`, generated code's short forms, left the package: an app writes
+  `CivicNavigationDestination` and `CivicTextField`.
+- **Breaking:** the icon parameters above take a `Widget`, not `IconData`.
+
+### Moving from 0.10
+
+1. Raise the constraint to `civic_ui: ^1.0.0` (and `ui_core: ^1.0.1` where the app names ui_core itself) and run
+   `dart fix --apply`: it renames `CivicShellFrame` to `CivicAppShell`.
+2. Give `CivicFormat` the context: `CivicFormat.date(d)` is `CivicFormat.dateOf(context, d)`, `dayMonth(d)` is
+   `dayMonthOf(context, d)`, `dateRange(a, b)` is `dateRangeOf(context, a, b)`, `relative(d)` is
+   `relativeOf(context, d)`, `money(n, symbol: s)` is `money(context, n, symbol: s)`, `count(n)` is
+   `count(context, n)`, `plural(n, 'permit')` is `plural(context, n, 'permit', 'permits')`, and `clock` and
+   `clockRange` take `context` first. `weekday(d)` has no replacement: `dateOf(context, d, weekday: true)` writes
+   a date with its day's name. `dart analyze` names each call.
+3. Give each `CivicBadge` its `nouns` ("updates" beside `noun: 'update'`), each `CivicAmount.show` its
+   `words: RawWidgetsLocalizations.of(context)`, and each `CivicCurrency.read` its `context`.
+4. An app that gave `CivicTextArea(countMessage: CivicTextArea.englishCount)` drops the argument; one that called
+   it calls `CivicLocalizations.of(context).characterCount`.
+5. An app in a language other than English gives Civic's own words: a `LocalizationsDelegate<CivicLocalizations>`
+   whose class overrides its words (`pictureMissingLabel`, `hexCodeLabel`, `showAllSectionsLabel`,
+   `hideAllSectionsLabel`, `reorderGripHint`, `characterCount`). Under English nothing changes.
+6. A file that imported `package:flutter/services.dart` only for the text input types may drop it.
+7. Wrap each icon given to a part in `Icon(...)`: `CivicIconButton(icon: LucideIcons.x)` is
+   `CivicIconButton(icon: Icon(LucideIcons.x))`, and `CivicTree(iconOf:)` returns an `Icon`. `dart analyze` names
+   each one.
+8. `CivicNavItem(LucideIcons.house, 'Home')` is `CivicNavigationDestination(icon: Icon(LucideIcons.house),
+   label: 'Home')`; `CivicInput(...)` is `CivicTextField(...)` with the same words.
+9. An app on a palette of Civic's copies it from the docs site, or builds its own, and gives it to
+   `CivicApp(palette:)` or `CivicThemeData.fromPalette`; `CivicThemeData.light(palette: p)` is
+   `CivicThemeData.fromPalette(p, Brightness.light)`.
+10. To leave MaterialApp: `MaterialApp(builder: (context, child) => CivicHost(child: child!), home: ...)` is
+    `CivicApp(home: ...)`; drop the material_ui import.
+
 ## 0.10.0
 
 - **Requires ui_core 0.9.0**, the release that fixes ui_core's API for 1.0. The ui_core names this library passes on

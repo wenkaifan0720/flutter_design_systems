@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../format.dart';
+import '../../parts/words.dart';
 
 /// A currency an amount is in: its [symbol] on the page, and its names
 /// for a screen reader, so "€62.50" is read whole as "62 euros 50 cents".
@@ -60,16 +61,18 @@ class CivicCurrency {
   /// More than one hundredth, read: "cents".
   final String minorMany;
 
-  /// [minorUnits] as a screen reader should hear it: "62 euros 50 cents",
-  /// "minus 5 euros".
-  String read(int minorUnits) {
+  /// [minorUnits] as a screen reader should hear it, its counts in the
+  /// reader's digits: "62 euros 50 cents", "minus 5 euros" (a minus sign
+  /// before the words in another language).
+  String read(BuildContext context, int minorUnits) {
     final whole = minorUnits.abs() ~/ 100;
     final part = minorUnits.abs() % 100;
     final words = [
-      if (whole > 0 || part == 0) CivicFormat.plural(whole, one, many),
-      if (part > 0) CivicFormat.plural(part, minorOne, minorMany),
+      if (whole > 0 || part == 0) CivicFormat.plural(context, whole, one, many),
+      if (part > 0) CivicFormat.plural(context, part, minorOne, minorMany),
     ].join(' ');
-    return minorUnits < 0 ? 'minus $words' : words;
+    if (minorUnits >= 0) return words;
+    return civicEnglish(context) ? 'minus $words' : '−$words';
   }
 
   @override
@@ -118,30 +121,18 @@ class CivicAmount extends StatelessWidget {
   /// The figures' style, over the words' around it.
   final TextStyle? textStyle;
 
-  /// [minorUnits] as the page shows it: "€62.50", "−€5"; with [words], in
-  /// the reader's digits and separators.
+  /// [minorUnits] as the page shows it, in the reader's digits and
+  /// separators ([words]): "€62.50", "−€5".
   static String show(
     int minorUnits, {
+    required RawWidgetsLocalizations words,
     CivicCurrency currency = CivicCurrency.euro,
     bool cents = false,
-    RawWidgetsLocalizations? words,
   }) {
     final magnitude = minorUnits.abs();
-    final String shown;
-    if (words == null) {
-      shown = CivicFormat.money(
-        magnitude,
-        symbol: currency.symbol,
-        cents: cents,
-      );
-    } else {
-      final places = cents || magnitude % 100 != 0 ? 2 : 0;
-      final figure = words.formatDecimal(
-        magnitude / 100,
-        fractionDigits: places,
-      );
-      shown = '${currency.symbol}$figure';
-    }
+    final places = cents || magnitude % 100 != 0 ? 2 : 0;
+    final figure = words.formatDecimal(magnitude / 100, fractionDigits: places);
+    final shown = '${currency.symbol}$figure';
     return minorUnits < 0 ? '−$shown' : shown;
   }
 
@@ -154,7 +145,7 @@ class CivicAmount extends StatelessWidget {
       words: RawWidgetsLocalizations.of(context),
     );
     return Semantics(
-      label: currency.read(minorUnits),
+      label: currency.read(context, minorUnits),
       excludeSemantics: true,
       child: Text(
         // Isolated, so the sign, the symbol and the figure keep their

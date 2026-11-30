@@ -2,9 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/corners.dart';
-import '../../internal/menu_row.dart';
-import '../../internal/tip_hold.dart';
+import '../../parts/corners.dart';
+import '../../parts/menu_row.dart';
+import '../../parts/tip_hold.dart';
 import '../../theme.dart';
 
 /// A short [message] naming [child] (most often a [CivicIconButton]'s
@@ -27,7 +27,7 @@ import '../../theme.dart';
 /// ```dart
 /// CivicTooltip(
 ///   message: 'Print this page',
-///   child: CivicIconButton(icon: LucideIcons.printer, semanticLabel: 'Print this page', onPressed: () {}),
+///   child: CivicIconButton(icon: Icon(LucideIcons.printer), semanticLabel: 'Print this page', onPressed: () {}),
 /// )
 /// ```
 class CivicTooltip extends StatelessWidget {

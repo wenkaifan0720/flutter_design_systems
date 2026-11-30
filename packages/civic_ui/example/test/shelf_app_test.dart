@@ -138,14 +138,11 @@ void main() {
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
     expect(theme().isDark, isTrue);
-    await tester.tap(find.text('Plum'));
+    await tester.tap(find.text('Berry'));
     await tester.pumpAndSettle();
     expect(
       theme().action,
-      CivicThemeData.palettes
-          .firstWhere((p) => p.id == 'plum')
-          .darkSwatches
-          .first,
+      shelfPalettes.firstWhere((p) => p.id == 'berry').darkSwatches.first,
     );
     await tester.tap(find.text('Light'));
     await tester.pumpAndSettle();
@@ -158,16 +155,20 @@ void main() {
       await _open(tester, width: width);
       await tester.tap(find.text('Settings').first);
       await tester.pumpAndSettle();
-      // A round swatch of [colour] on the line of [name].
-      void swatchBeside(String name, Color colour) {
+      // [palette]'s swatch on the line of its name, drawn as [brightness]
+      // shows it (its swatches for that brightness).
+      void swatchBeside(RawNamedPalette palette, Brightness brightness) {
+        final name = palette.label;
         final swatch = find.byWidgetPredicate(
-          (widget) =>
-              widget is DecoratedBox &&
-              widget.decoration is BoxDecoration &&
-              (widget.decoration as BoxDecoration).shape == BoxShape.circle &&
-              (widget.decoration as BoxDecoration).color == colour,
+          (widget) => widget is CivicPaletteSwatch && widget.palette == palette,
         );
-        expect(swatch, findsOneWidget, reason: '$name shows $colour');
+        expect(swatch, findsOneWidget, reason: '$name shows its swatch');
+        expect(
+          tester.widget<CivicPaletteSwatch>(swatch).brightness ??
+              tester.element(swatch).civicTheme.brightness,
+          brightness,
+          reason: '$name shows its ${brightness.name} swatches',
+        );
         final words = tester.getRect(find.text(name));
         final round = tester.getRect(swatch);
         expect(
@@ -183,17 +184,17 @@ void main() {
         expect(gap, moreOrLessEquals(12, epsilon: 0.5), reason: '$name beside');
       }
 
-      for (final palette in CivicThemeData.palettes) {
-        swatchBeside(palette.label, palette.swatches.first);
+      for (final palette in shelfPalettes) {
+        swatchBeside(palette, Brightness.light);
       }
       await tester.tap(find.text('Dark'));
       await tester.pumpAndSettle();
-      for (final palette in CivicThemeData.palettes) {
-        swatchBeside(palette.label, palette.darkSwatches.first);
+      for (final palette in shelfPalettes) {
+        swatchBeside(palette, Brightness.dark);
       }
       // The name says the palette; the colour stays out of its row's name.
       expect(
-        tester.getSemantics(find.text('Plum')).label,
+        tester.getSemantics(find.text('Berry')).label,
         isNot(contains('Color')),
       );
     });

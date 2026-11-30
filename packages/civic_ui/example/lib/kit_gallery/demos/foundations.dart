@@ -1,4 +1,4 @@
-// The foundations: the six palettes, the palette by role (each with its
+// The foundations: the palette by role (each with its
 // contrast on the page), the type ramp, the focus every part shares, the material an app's
 // own part can wear, what an app can change, the measures, and how
 // dates, times and sums are written.
@@ -14,7 +14,6 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
       "Civic's own), red for an error, green for done, yellow for where the "
       'keyboard is. Everything else is ink on white.',
   sections: const [
-    _Palettes(),
     _Palette(),
     _Type(),
     _Focus(),
@@ -24,91 +23,6 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
     _Words(),
   ],
 );
-
-/// The six palettes ([CivicThemeData.palettes]) in the page's brightness,
-/// each a page of its own under its own theme: its name, a button and a
-/// link, the parts themselves.
-class _Palettes extends StatelessWidget {
-  const _Palettes();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.civicTheme;
-    return KitSection(
-      title: 'Palettes',
-      caption:
-          'Six action colours; the words, errors, successes and the focus '
-          'stay the same in each.',
-      spacing: CivicSpacing.s8,
-      children: [
-        // A tile is 168 wide at the reading size, two to a phone's row and three to the reading column's, and
-        // grows with the text (one to a row at twice the size) so a button's word never breaks.
-        LayoutBuilder(
-          builder: (context, box) {
-            final width = MediaQuery.textScalerOf(context)
-                .scale(168)
-                .clamp(0.0, box.maxWidth);
-            return Wrap(
-              spacing: CivicSpacing.s8,
-              runSpacing: CivicSpacing.s8,
-              children: [
-                for (final palette in CivicThemeData.palettes)
-                  _Swatch(
-                    palette.id,
-                    t.brightness == Brightness.dark
-                        ? CivicThemeData.dark(palette: palette)
-                        : CivicThemeData.light(palette: palette),
-                    width: width,
-                  ),
-              ],
-            );
-          },
-        ),
-      ],
-    );
-  }
-}
-
-class _Swatch extends StatelessWidget {
-  const _Swatch(this.id, this.palette, {required this.width});
-
-  final String id;
-  final CivicThemeData palette;
-  final double width;
-
-  @override
-  Widget build(BuildContext context) => CivicTheme(
-    data: palette,
-    child: Builder(
-      builder: (context) {
-        final t = context.civicTheme;
-        return Container(
-          width: width,
-          decoration: BoxDecoration(
-            color: t.background,
-            border: Border.all(color: t.rule),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(CivicSpacing.s12),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: CivicSpacing.s8,
-              children: [
-                Text(
-                  '${id[0].toUpperCase()}${id.substring(1)}',
-                  style: context.civicText.label,
-                ),
-                CivicButton(onPressed: () {}, child: const Text('Continue')),
-                CivicLink(onPressed: () {}, child: const Text('Link')),
-              ],
-            ),
-          ),
-        );
-      },
-    ),
-  );
-}
 
 class _Palette extends StatelessWidget {
   const _Palette();
@@ -449,20 +363,22 @@ class _Words extends StatelessWidget {
             CivicSummaryRow(
               label: 'Times',
               value: Text(
-                '${CivicFormat.clockRange(sent, ends, twentyFourHour: false)}, '
-                'or ${CivicFormat.clock(DateTime(2026, 11, 3, 12), twentyFourHour: false)}',
+                '${CivicFormat.clockRange(context, sent, ends, twentyFourHour: false)}, '
+                'or ${CivicFormat.clock(context, DateTime(2026, 11, 3, 12), twentyFourHour: false)}',
               ),
             ),
             CivicSummaryRow(
               label: 'Sums',
               value: Text(
-                '${CivicFormat.money(6000, symbol: '€')} a year, '
-                '${CivicFormat.money(625, symbol: '€')} a month',
+                '${CivicFormat.money(context, 6000, symbol: '€')} a year, '
+                '${CivicFormat.money(context, 625, symbol: '€')} a month',
               ),
             ),
             CivicSummaryRow(
               label: 'Counts',
-              value: Text(CivicFormat.plural(1240, 'permit')),
+              value: Text(
+                CivicFormat.plural(context, 1240, 'permit', 'permits'),
+              ),
             ),
           ],
         ),

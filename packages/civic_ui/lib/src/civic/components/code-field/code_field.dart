@@ -3,7 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/field_frame.dart';
+import '../../parts/field_frame.dart';
+import '../../parts/words.dart';
 import '../../material.dart';
 import '../../theme.dart';
 
@@ -161,7 +162,13 @@ class _CivicCodeFieldState extends State<CivicCodeField> {
             obscureText: widget.obscureText,
             keyboardType: widget.keyboardType,
             inputFormatters: widget.inputFormatters,
-            semanticLabel: widget.labelText ?? 'Code',
+            semanticLabel:
+                widget.labelText ??
+                civicWord(
+                  context,
+                  'Code',
+                  RawWidgetsLocalizations.of(context).oneTimeCodeLabel,
+                ),
             onChanged: widget.onChanged,
             onCompleted: widget.onCompleted,
             onSubmitted: widget.onSubmitted,

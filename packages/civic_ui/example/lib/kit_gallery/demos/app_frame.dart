@@ -8,9 +8,15 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../kit.dart';
 
 const _places = [
-  CivicNavItem(LucideIcons.house, 'Home'),
-  CivicNavItem(LucideIcons.fileText, 'Applications'),
-  CivicNavItem(LucideIcons.circleUser, 'Account'),
+  CivicNavigationDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+  CivicNavigationDestination(
+    icon: Icon(LucideIcons.fileText),
+    label: 'Applications',
+  ),
+  CivicNavigationDestination(
+    icon: Icon(LucideIcons.circleUser),
+    label: 'Account',
+  ),
 ];
 
 Widget kitAppFrameDemo(Brightness brightness) =>
@@ -35,7 +41,7 @@ class _FrameState extends State<_Frame> {
       onDestinationSelected: (i) => setState(() => _index = i),
       brand: 'Brindlemere parking permits',
       action: CivicShellAction(
-        icon: LucideIcons.plus,
+        icon: Icon(LucideIcons.plus),
         label: 'Apply for a permit',
         accent: true,
         onPressed: (_) {},
@@ -60,7 +66,7 @@ class _FrameState extends State<_Frame> {
               '600 wide, the act at their foot.',
             ),
             const SizedBox(height: CivicSpacing.s32),
-            CivicInput(
+            CivicTextField(
               labelText: 'Your street',
               hintText: 'For example, Harbour Row',
               onChanged: (_) {},

@@ -3,11 +3,11 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/corners.dart';
-import '../../internal/dialog_actions.dart';
-import '../../internal/menu_row.dart';
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../parts/corners.dart';
+import '../../parts/dialog_actions.dart';
+import '../../parts/menu_row.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../icon-button/icon_button.dart';
@@ -191,7 +191,7 @@ class CivicActionSheetAction<T> {
   final String label;
 
   /// A glyph before [label].
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether it destroys something: its words in the error colour.
   final bool isDestructiveAction;
@@ -390,7 +390,7 @@ class _Head extends StatelessWidget {
               0,
             ),
             child: CivicIconButton(
-              icon: LucideIcons.x,
+              icon: const Icon(LucideIcons.x),
               semanticLabel: words,
               tooltip: words,
               onPressed: shut,

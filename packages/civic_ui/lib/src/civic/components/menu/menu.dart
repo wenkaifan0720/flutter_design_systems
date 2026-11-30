@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/menu_row.dart';
-import '../../internal/tip_hold.dart';
+import '../../parts/menu_row.dart';
+import '../../parts/tip_hold.dart';
 import '../../theme.dart';
 
 /// One choice of a [CivicMenu]: its [label] in words, a glyph before it
@@ -13,7 +13,7 @@ import '../../theme.dart';
 /// over it.
 ///
 /// ```dart
-/// CivicMenuItem(value: 'print', label: 'Print this page', icon: LucideIcons.printer)
+/// CivicMenuItem(value: 'print', label: 'Print this page', icon: Icon(LucideIcons.printer))
 /// ```
 @immutable
 class CivicMenuItem<T> {
@@ -35,7 +35,7 @@ class CivicMenuItem<T> {
   final String label;
 
   /// A glyph before [label]; the words always say it.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Quieter words at its end: a shortcut ("Ctrl P"), a count.
   final String? trailing;

@@ -4,16 +4,6 @@ import 'package:civic_ui/civic_host.dart';
 import 'package:civic_ui/civic_ui.dart';
 
 void calls(BuildContext context) {
-  final v1 = CivicInput(
-    label: 'Text',
-    hint: 'Text',
-    error: 'Text',
-    obscure: true,
-  );
-  print(v1.label);
-  print(v1.hint);
-  print(v1.error);
-  print(v1.obscure);
   final v2 = CivicShellFrame(
     places: const [],
     selectedIndex: 1,
@@ -41,13 +31,13 @@ void calls(BuildContext context) {
   final v6 = CivicStepIndicator(steps: const [], current: 1);
   print(v6.current);
   final v7 = CivicIconButton(
-    icon: const IconData(0xe000),
+    icon: const Icon(IconData(0xe000)),
     semanticLabel: 'Text',
     onPressed: () {},
     selected: true,
   );
   print(v7.selected);
-  final v8 = CivicBadge(count: 1, noun: 'Text', max: 1);
+  final v8 = CivicBadge(count: 1, noun: 'Text', nouns: 'Text', max: 1);
   print(v8.max);
   final v9 = CivicThemeData.contrastRatio(
     const Color(0xFF000000),
@@ -55,5 +45,5 @@ void calls(BuildContext context) {
   );
   final v10 = CivicSkeleton(label: 'Text', child: const SizedBox());
   print(v10.label);
-  print([v1, v2, v3, v4, v5, v6, v7, v8, v9, v10]);
+  print([v2, v3, v4, v5, v6, v7, v8, v9, v10]);
 }

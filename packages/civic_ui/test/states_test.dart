@@ -226,7 +226,7 @@ void main() {
       Widget button(VoidCallback? on, WidgetStatesController? c) =>
           CivicIconButton(
             key: _part,
-            icon: LucideIcons.x,
+            icon: const Icon(LucideIcons.x),
             semanticLabel: 'Close',
             onPressed: on,
             statesController: c,

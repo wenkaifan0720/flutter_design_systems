@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../format.dart';
-import '../../internal/corners.dart';
+import '../../parts/corners.dart';
 import '../../theme.dart';
 
 /// How many of something wait, after the words they belong to: [count] in
@@ -19,6 +19,7 @@ import '../../theme.dart';
 /// CivicBadge(
 ///   count: 2,
 ///   noun: 'update',
+///   nouns: 'updates',
 ///   child: Text('Your applications'),
 /// )
 /// ```
@@ -28,7 +29,7 @@ class CivicBadge extends StatelessWidget {
     super.key,
     required this.count,
     required this.noun,
-    this.nouns,
+    required this.nouns,
     this.child,
     this.needsAction = false,
     this.maxCount = 99,
@@ -41,8 +42,9 @@ class CivicBadge extends StatelessWidget {
   /// What one of them is, for a screen reader: "update", "new message".
   final String noun;
 
-  /// What more than one are, when it is not [noun] and an s: "people".
-  final String? nouns;
+  /// What more than one are, for a screen reader: "updates", "new
+  /// messages".
+  final String nouns;
 
   /// The words the count belongs to; null: the plate alone.
   final Widget? child;
@@ -63,7 +65,7 @@ class CivicBadge extends StatelessWidget {
       [style, t.badgeStyle],
       {if (needsAction) WidgetState.error},
     );
-    final said = CivicFormat.plural(count, noun, nouns);
+    final said = CivicFormat.plural(context, count, noun, nouns);
     final words = child;
     final plate = count == 0
         ? null
@@ -75,9 +77,14 @@ class CivicBadge extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minWidth: 24),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: CivicSpacing.s4,
+                  vertical: CivicSpacing.s2,
+                ),
                 child: Text(
-                  count > maxCount ? '$maxCount+' : CivicFormat.count(count),
+                  count > maxCount
+                      ? '${CivicFormat.count(context, maxCount)}+'
+                      : CivicFormat.count(context, count),
                   textAlign: TextAlign.center,
                   style: context.civicText.bodySmall
                       .copyWith(

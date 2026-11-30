@@ -5,10 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/field_frame.dart';
-import '../../internal/list_open.dart';
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../parts/field_frame.dart';
+import '../../parts/list_open.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
 import '../../theme.dart';
 
 /// A box to write in: square, on the page's white, inside a 2-point ink

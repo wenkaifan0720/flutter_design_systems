@@ -3,7 +3,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/spinner_arc.dart';
+import '../../parts/spinner_arc.dart';
 import '../../theme.dart';
 
 /// A short wait the reader must sit through, said in words: a

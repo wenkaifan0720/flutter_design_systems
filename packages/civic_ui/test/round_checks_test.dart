@@ -6,24 +6,24 @@ import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_review/ui_core_review.dart';
 
+import 'palettes.dart';
+
 void main() {
   test(
     'the status tones stand apart in every palette, by day and by night',
     () {
       const DesignToneCheck(look: 'Civic').check([
-        for (final palette in CivicThemeData.palettes)
+        for (final palette in civicPalettes)
           for (final brightness in Brightness.values)
             DesignToneSet(
               palette: palette.label,
               brightness: brightness,
               tones: {
                 for (final tone in CivicTone.values)
-                  tone.name:
-                      (brightness == Brightness.dark
-                              ? CivicThemeData.dark(palette: palette)
-                              : CivicThemeData.light(palette: palette))
-                          .toneOf(tone)
-                          .$2,
+                  tone.name: (CivicThemeData.fromPalette(
+                    palette,
+                    brightness,
+                  )).toneOf(tone).$2,
               },
             ),
       ]).verify();

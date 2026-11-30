@@ -22,9 +22,12 @@ Future<GlobalKey> _pump(WidgetTester tester) async {
       home: CivicScaffold(
         navigationBar: CivicNavigationBar(
           destinations: const [
-            CivicNavigationDestination(icon: LucideIcons.house, label: 'Home'),
             CivicNavigationDestination(
-              icon: LucideIcons.settings,
+              icon: Icon(LucideIcons.house),
+              label: 'Home',
+            ),
+            CivicNavigationDestination(
+              icon: Icon(LucideIcons.settings),
               label: 'Settings',
             ),
           ],

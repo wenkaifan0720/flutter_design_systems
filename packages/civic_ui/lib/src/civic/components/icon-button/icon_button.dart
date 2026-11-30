@@ -4,11 +4,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/corners.dart';
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../parts/corners.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
 import '../../theme.dart';
 import '../tooltip/tooltip.dart';
+import '../../parts/glyph_slot.dart';
 
 /// A glyph that acts, on a squared face only the press and the focus show:
 /// a press sinks it into the page's band, a keyboard focus floods it yellow
@@ -30,7 +31,7 @@ import '../tooltip/tooltip.dart';
 ///
 /// ```dart
 /// CivicIconButton(
-///   icon: LucideIcons.x,
+///   icon: Icon(LucideIcons.x),
 ///   semanticLabel: 'Close',
 ///   tooltip: 'Close',
 ///   onPressed: () => Navigator.of(context).pop(),
@@ -53,7 +54,7 @@ class CivicIconButton extends StatelessWidget {
   });
 
   /// The glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// What it does, in words a screen reader says.
   final String semanticLabel;
@@ -170,7 +171,7 @@ class CivicIconButton extends StatelessWidget {
                 child: SizedBox.fromSize(
                   size: size,
                   child: Center(
-                    child: Icon(
+                    child: CivicGlyphSlot(
                       icon,
                       size: so.iconSize ?? 24,
                       color: Color.lerp(ink, t.onFocus, focus),
@@ -189,7 +190,7 @@ class CivicIconButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null))

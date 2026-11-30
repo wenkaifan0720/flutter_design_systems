@@ -355,7 +355,12 @@ void main() {
           (
             'a badge',
             (t, s) => t.copyWith(badgeStyle: s),
-            (s) => CivicBadge(count: 3, noun: 'update', style: s),
+            (s) => CivicBadge(
+              count: 3,
+              noun: 'update',
+              nouns: 'updates',
+              style: s,
+            ),
           ),
           (
             'a picture',
@@ -462,7 +467,7 @@ void main() {
                 style: const CivicStyle(
                   minimumSize: WidgetStatePropertyAll(Size.square(24)),
                 ),
-                icon: Icons.close,
+                icon: const Icon(Icons.close),
               ),
             ),
           ),

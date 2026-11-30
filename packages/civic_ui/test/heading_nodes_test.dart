@@ -53,11 +53,11 @@ void main() {
             home: CivicAppShell(
               destinations: const [
                 CivicNavigationDestination(
-                  icon: LucideIcons.house,
+                  icon: Icon(LucideIcons.house),
                   label: 'Home',
                 ),
                 CivicNavigationDestination(
-                  icon: LucideIcons.settings,
+                  icon: Icon(LucideIcons.settings),
                   label: 'Settings',
                 ),
               ],

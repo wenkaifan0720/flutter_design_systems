@@ -3,8 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/link_face.dart';
-import '../../internal/link_target.dart';
+import '../../parts/link_face.dart';
+import '../../parts/link_target.dart';
 import '../../theme.dart';
 
 /// Words that go somewhere: underlined, in the action colour. A press

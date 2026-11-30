@@ -5,9 +5,10 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
 import '../../theme.dart';
+import '../../parts/glyph_slot.dart';
 
 // A tree's caller builds its controller and reads what is open and
 // selected.
@@ -59,7 +60,7 @@ class CivicTree<T extends Object> extends StatelessWidget {
   final String Function(T node) labelOf;
 
   /// A node's glyph; null, or null for a node: none.
-  final IconData? Function(T node)? iconOf;
+  final Widget? Function(T node)? iconOf;
 
   /// A press on a row with nothing under it, or its Enter.
   final ValueChanged<T>? onActivate;
@@ -164,7 +165,7 @@ class CivicTree<T extends Object> extends StatelessWidget {
                       ),
                       const SizedBox(width: CivicSpacing.s4),
                       if (glyph != null) ...[
-                        Icon(
+                        CivicGlyphSlot(
                           glyph,
                           size: 20,
                           color: ink,

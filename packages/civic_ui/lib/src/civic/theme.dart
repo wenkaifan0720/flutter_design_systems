@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
-import 'internal/platform_words.dart';
+import 'parts/platform_words.dart';
 
 /// How a part of Civic looks: Civic's name for ui_core's [RawStyle], slots
 /// that each resolve for the part's states, as Material's `ButtonStyle`
@@ -47,6 +47,11 @@ enum CivicTone {
 /// Civic's spacing steps, on its 4 pt grid ([RawSpacingScope] declares
 /// it): tight inside a group, loose between groups.
 abstract final class CivicSpacing {
+  /// 2 pt: a hairline's clearance inside a part: a count clear of its
+  /// disc, a scroll thumb clear of its track, the seam between two joined
+  /// faces.
+  static const double s2 = 2;
+
   /// 4 pt: between a label's two lines of words, inside a tag.
   static const double s4 = 4;
 
@@ -147,10 +152,11 @@ abstract final class CivicLayout {
 typedef CivicSpring = ({double dampingRatio, double stiffness});
 
 /// Civic's motion: critically damped springs, so nothing bounces or
-/// lingers, at three speeds.
+/// lingers. A press and a control's change settle within 150 ms (to 1% of
+/// their travel), so a frequent control never lags a finger.
 abstract final class CivicMotion {
   /// A press sinking and rising: quick.
-  static const CivicSpring press = (dampingRatio: 1, stiffness: 1600);
+  static const CivicSpring press = (dampingRatio: 1, stiffness: 2000);
 
   /// A keyboard focus arriving: all but at once (a frame in it stands
   /// between, a tenth of a second in it is there), so the yellow is seen
@@ -158,7 +164,7 @@ abstract final class CivicMotion {
   static const CivicSpring focus = (dampingRatio: 1, stiffness: 6000);
 
   /// A control changing state (a check, a thumb, a selection bar).
-  static const CivicSpring state = (dampingRatio: 1, stiffness: 900);
+  static const CivicSpring state = (dampingRatio: 1, stiffness: 2000);
 
   /// A panel, a dialog or a menu opening or closing.
   static const CivicSpring panel = (dampingRatio: 1, stiffness: 500);
@@ -522,106 +528,54 @@ final class CivicThemeData with Diagnosticable {
       'for a pointer: a target can grow, never shrink below them.';
 
   /// Civic by day: white cards on a cool blue-grey ground, ink words, one
-  /// blue for action; [palette], one of [palettes], gives its action colour
-  /// instead.
-  factory CivicThemeData.light({RawNamedPalette? palette}) =>
-      _fromPalette(palette, Brightness.light);
+  /// blue for action. An app's own action colour is [CivicThemeData.from]'s
+  /// or [CivicThemeData.fromPalette]'s.
+  factory CivicThemeData.light() =>
+      CivicThemeData.from(brightness: Brightness.light);
 
   /// Civic by night, designed: slate cards on a deeper ground, light words,
   /// a light-blue action for links and marks; a solid button takes the
-  /// action's hue deep enough to carry white words. [palette], one of
-  /// [palettes], gives its action colour instead.
-  factory CivicThemeData.dark({RawNamedPalette? palette}) =>
-      _fromPalette(palette, Brightness.dark);
+  /// action's hue deep enough to carry white words.
+  factory CivicThemeData.dark() =>
+      CivicThemeData.from(brightness: Brightness.dark);
 
-  /// The palette an app stored by its [id] ([RawNamedPalette.id], one of
-  /// [palettes]) by [brightness]: Civic with that palette's action colour,
-  /// its words, errors, successes and focus plate Civic's own.
-  factory CivicThemeData.preset(String id, Brightness brightness) {
-    final palette = palettes.where((p) => p.id == id).firstOrNull;
-    assert(palette != null, 'Civic has no palette $id');
-    return _fromPalette(palette, brightness);
-  }
-
-  // Civic with [palette]'s action colour: one of Civic's own by its seed,
-  // an app's own by its first swatch.
-  static CivicThemeData _fromPalette(
-    RawNamedPalette? palette,
-    Brightness brightness,
-  ) {
-    final dark = brightness == Brightness.dark;
-    final seeds = palettes.contains(palette)
-        ? _presetActions[palette!.id]
-        : null;
-    final action = palette == null || palette == palettes.first
-        ? null
-        : seeds != null
-        ? (dark ? seeds.$2 : seeds.$1)
-        : palette.swatchesFor(brightness).first;
-    return CivicThemeData.from(brightness: brightness, action: action);
-  }
-
-  /// Civic's six palettes, for an app's palette picker; the first, Civic's
-  /// blue, is the default. Each is an action colour, its one swatch by day
-  /// and by night: Harbour a deep petrol, Indigo a violet-blue, Heather a
-  /// purple, Plum a red-violet and Slate the ink itself, none of them the
-  /// green of a success, the red of an error or the focus's yellow. Civic's
-  /// words, errors, successes and focus stay the same in each.
+  /// Civic in [palette] by [brightness]: [defaultPalette] is Civic's blue,
+  /// and an app's own palette gives its action colour, its first swatch for
+  /// that brightness ([RawNamedPalette.swatchesFor]) taken to 7:1 against
+  /// the page as [CivicThemeData.from] takes any. Civic's words, errors,
+  /// successes and focus plate stay its own.
   ///
   /// ```dart
-  /// CivicHost(
-  ///   palette: CivicThemeData.palettes.firstWhere((p) => p.id == saved),
-  ///   child: app,
-  /// )
+  /// const harbour = RawNamedPalette(
+  ///   id: 'harbour',
+  ///   label: 'Harbour',
+  ///   swatches: [Color(0xFF00596B)],
+  ///   darkSwatches: [Color(0xFF66C8DA)],
+  /// );
+  /// final day = CivicThemeData.fromPalette(harbour, Brightness.light);
   /// ```
-  static const List<RawNamedPalette> palettes = [
-    RawNamedPalette(
-      id: 'civic',
-      label: 'Civic',
-      swatches: [Color(0xFF0F4C81)],
-      darkSwatches: [Color(0xFF7DB8F2)],
-    ),
-    RawNamedPalette(
-      id: 'harbour',
-      label: 'Harbour',
-      swatches: [Color(0xFF00586A)],
-      darkSwatches: [Color(0xFF66C8DA)],
-    ),
-    RawNamedPalette(
-      id: 'indigo',
-      label: 'Indigo',
-      swatches: [Color(0xFF343F9C)],
-      darkSwatches: [Color(0xFFB4BCF5)],
-    ),
-    RawNamedPalette(
-      id: 'heather',
-      label: 'Heather',
-      swatches: [Color(0xFF5A2D91)],
-      darkSwatches: [Color(0xFFC5AEF2)],
-    ),
-    RawNamedPalette(
-      id: 'plum',
-      label: 'Plum',
-      swatches: [Color(0xFF7E1F5E)],
-      darkSwatches: [Color(0xFFF0A6D2)],
-    ),
-    RawNamedPalette(
-      id: 'slate',
-      label: 'Slate',
-      swatches: [Color(0xFF25313B)],
-      darkSwatches: [Color(0xFFD3DCE3)],
-    ),
-  ];
+  factory CivicThemeData.fromPalette(
+    RawNamedPalette palette,
+    Brightness brightness,
+  ) {
+    if (palette == defaultPalette) {
+      return CivicThemeData.from(brightness: brightness);
+    }
+    return CivicThemeData.from(
+      brightness: brightness,
+      action: palette.swatchesFor(brightness).first,
+    );
+  }
 
-  // Each palette's action seed by day and by night; [CivicThemeData.from]
-  // takes it to 7:1 against the page.
-  static const Map<String, (Color, Color)> _presetActions = {
-    'harbour': (Color(0xFF00596B), Color(0xFF66C8DA)),
-    'indigo': (Color(0xFF343F9C), Color(0xFFB4BCF5)),
-    'heather': (Color(0xFF5A2D91), Color(0xFFC5AEF2)),
-    'plum': (Color(0xFF7E1F5E), Color(0xFFF0A6D2)),
-    'slate': (Color(0xFF25313B), Color(0xFFD3DCE3)),
-  };
+  /// Civic's own palette, its blue, as a [RawNamedPalette]: the first entry
+  /// of an app's palette picker beside its own ([CivicPaletteSwatch] draws
+  /// any), and what [CivicHost] and [CivicApp] use when given no palette.
+  static const RawNamedPalette defaultPalette = RawNamedPalette(
+    id: 'civic',
+    label: 'Civic',
+    swatches: [Color(0xFF0F4C81)],
+    darkSwatches: [Color(0xFF7DB8F2)],
+  );
 
   /// Civic from an app's own colours: [action] for buttons and links,
   /// [danger] for errors, [success] for what went well, [focus] for the
@@ -1884,7 +1838,7 @@ class CivicTheme extends StatelessWidget {
     Widget under = child;
     // Civic's text field asks for the words of the Material library it is
     // built on, and a field's menu on iOS for Cupertino's. An app with none
-    // gets Civic's own (internal/platform_words.dart), never a throw; an app
+    // gets Civic's own (parts/platform_words.dart), never a throw; an app
     // that has them keeps its own. The app's own direction is kept.
     final missing = Localizations.maybeLocaleOf(context) == null
         ? const <LocalizationsDelegate<Object?>>[]
@@ -1937,9 +1891,14 @@ class CivicTheme extends StatelessWidget {
           spacing: RawSpacing.fallback,
           child: Theme(
             data: bridge,
-            child: IconTheme.merge(
-              data: IconThemeData(color: data.textPrimary, size: 24),
-              child: DefaultTextStyle(style: text.body, child: under),
+            // Civic's own bar on a desktop, never Material's or Flutter's
+            // grey one, whatever app widget hosts it.
+            child: ScrollConfiguration(
+              behavior: CivicScrollBehavior(data.textSecondary),
+              child: IconTheme.merge(
+                data: IconThemeData(color: data.textPrimary, size: 24),
+                child: DefaultTextStyle(style: text.body, child: under),
+              ),
             ),
           ),
         ),
@@ -2066,4 +2025,58 @@ extension CivicThemeContext on BuildContext {
 
   /// The type ramp for this window: `context.civicText.body`, ...
   CivicTextTheme get civicText => CivicTheme.textOf(this);
+}
+
+/// How a scroll looks under Civic: a square bar in [thumb] on a desktop
+/// (macOS, Windows, Linux, a browser on one), the stretch on Android, and
+/// nothing of Material's. [CivicTheme] installs it, so an app's own scroll
+/// views take it under [CivicApp] and under any other app widget's host;
+/// [CivicScrollArea] draws its own track and thumb instead.
+///
+/// ```dart
+/// ScrollConfiguration(behavior: CivicScrollBehavior(context.civicTheme.textSecondary), child: ListView(children: const [Text('Permits')]))
+/// ```
+@immutable
+class CivicScrollBehavior extends ScrollBehavior {
+  /// A behaviour whose bar is drawn in [thumb].
+  const CivicScrollBehavior(this.thumb);
+
+  /// The bar's colour, solid.
+  final Color thumb;
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => switch (getPlatform(context)) {
+    TargetPlatform.macOS ||
+    TargetPlatform.windows ||
+    TargetPlatform.linux => RawScrollbar(
+      controller: details.controller,
+      thumbColor: thumb,
+      thickness: 8,
+      radius: Radius.zero,
+      child: child,
+    ),
+    _ => child,
+  };
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => switch (getPlatform(context)) {
+    TargetPlatform.android => StretchingOverscrollIndicator(
+      axisDirection: details.direction,
+      clipBehavior: details.decorationClipBehavior ?? Clip.hardEdge,
+      child: child,
+    ),
+    _ => child,
+  };
+
+  @override
+  bool shouldNotify(CivicScrollBehavior oldDelegate) =>
+      thumb != oldDelegate.thumb;
 }

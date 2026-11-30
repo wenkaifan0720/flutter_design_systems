@@ -3,9 +3,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/link_target.dart';
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../parts/link_target.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
 import '../../theme.dart';
 import '../link/link.dart';
 

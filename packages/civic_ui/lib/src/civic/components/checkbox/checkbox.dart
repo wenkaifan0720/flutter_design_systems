@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../internal/option.dart';
+import '../../parts/option.dart';
 import '../../theme.dart';
 
 /// A square box to tick, 40 points, inside a 2-point ink edge, its

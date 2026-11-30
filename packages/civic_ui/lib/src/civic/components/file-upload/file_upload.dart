@@ -3,8 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/field_frame.dart';
-import '../../internal/paint.dart';
+import '../../parts/field_frame.dart';
+import '../../parts/paint.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../link/link.dart';
@@ -89,9 +89,8 @@ class CivicFileUpload extends StatelessWidget {
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,
-      builder: (context, parts) => CivicFieldFrame(
-        parts: parts,
-        control: errorText == null && !isError
+      builder: (context, parts) {
+        final control = errorText == null && !isError
             ? parts.control
             : DecoratedBox(
                 decoration: BoxDecoration(
@@ -104,8 +103,26 @@ class CivicFileUpload extends StatelessWidget {
                   padding: const EdgeInsets.all(CivicSpacing.s12),
                   child: parts.control,
                 ),
-              ),
-      ),
+              );
+        final choose = onChoose;
+        return CivicFieldFrame(
+          parts: parts,
+          // A press anywhere on the row chooses a file, as a browser's file
+          // input takes one on its words too: the row is the one button a
+          // screen reader hears. The remove link keeps its own press.
+          control: choose == null
+              ? control
+              : MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    excludeFromSemantics: true,
+                    onTap: choose,
+                    child: control,
+                  ),
+                ),
+        );
+      },
       child: Wrap(
         spacing: CivicSpacing.s16,
         runSpacing: CivicSpacing.s12,
@@ -115,7 +132,7 @@ class CivicFileUpload extends StatelessWidget {
             onPressed: onChoose,
             focusNode: focusNode,
             expand: false,
-            icon: LucideIcons.upload,
+            icon: const Icon(LucideIcons.upload),
             child: Text(chooseLabel),
           ),
           if (name == null)

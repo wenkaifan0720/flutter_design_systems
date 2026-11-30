@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/choice_face.dart';
+import '../../parts/choice_face.dart';
 import '../../theme.dart';
 
 /// A small face that filters or chooses (Zone B, Open now, Under review):
@@ -73,7 +73,7 @@ class CivicChip extends StatelessWidget {
   final String? deleteLabel;
 
   /// A glyph before the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
@@ -126,7 +126,13 @@ class CivicChip extends StatelessWidget {
             height: 1.3,
           ),
           // Its glyphs grow with the reader's text, as its words do.
-          leading: icon == null ? null : Icon(icon, applyTextScaling: true),
+          leading: switch (icon) {
+            final glyph? => IconTheme.merge(
+              data: const IconThemeData(applyTextScaling: true),
+              child: glyph,
+            ),
+            null => null,
+          },
           child: removable
               ? Row(
                   mainAxisSize: MainAxisSize.min,

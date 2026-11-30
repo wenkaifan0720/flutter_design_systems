@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/paint.dart';
+import '../../parts/paint.dart';
 import '../../theme.dart';
 import '../icon-button/icon_button.dart';
 import '../link/link.dart';
@@ -75,13 +75,15 @@ class CivicToaster extends StatelessWidget {
 /// CivicToast.show(context, 'Your answers have been saved');
 /// ```
 abstract final class CivicToast {
-  /// Shows [message], replacing any still showing.
+  /// Shows [message], replacing any still showing, for [duration]: null is
+  /// 6 seconds for a plain word, and 10 seconds for one with an action
+  /// ([actionLabel]), long enough to reach it.
   static void show(
     BuildContext context,
     String message, {
     String? actionLabel,
     VoidCallback? onActionPressed,
-    Duration duration = const Duration(seconds: 6),
+    Duration? duration,
   }) {
     final toaster = RawToaster.maybeOf(context);
     assert(toaster != null, 'No CivicToaster above this context.');
@@ -91,7 +93,11 @@ abstract final class CivicToast {
         message: message,
         actionLabel: actionLabel,
         onAction: onActionPressed,
-        duration: duration,
+        duration:
+            duration ??
+            (actionLabel == null
+                ? const Duration(seconds: 6)
+                : const Duration(seconds: 10)),
       ),
     );
   }
@@ -155,7 +161,7 @@ class _CivicToastView extends StatelessWidget {
                       child: Text(details.toast.actionLabel!),
                     ),
                   CivicIconButton(
-                    icon: LucideIcons.x,
+                    icon: const Icon(LucideIcons.x),
                     semanticLabel: RawWidgetsLocalizations.of(context)
                         .closeButtonLabel,
                     tooltip: RawWidgetsLocalizations.of(context)

@@ -8,8 +8,9 @@
 // narrow the column, the words wrapping beside it; a row narrower than 440
 // stood every status under its title. On a phone every row of a list still
 // stands its status under the title alike.
-import 'package:civic_ui/civic_parts.dart' show CivicFitWords;
+
 import 'package:civic_ui/civic_ui.dart';
+import 'package:civic_ui/src/civic/parts/fit_words.dart' show CivicFitWords;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';

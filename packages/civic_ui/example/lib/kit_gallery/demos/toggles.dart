@@ -93,7 +93,7 @@ class _ChipsState extends State<_Chips> {
         children: [
           CivicChip(
             label: 'Open now',
-            icon: LucideIcons.clock,
+            icon: Icon(LucideIcons.clock),
             selected: _openNow,
             onSelected: (on) => setState(() => _openNow = on),
           ),

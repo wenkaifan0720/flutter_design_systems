@@ -5,8 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
 import '../../theme.dart';
 import '../icon-button/icon_button.dart';
 
@@ -196,9 +196,9 @@ class _CivicCalendarState extends State<CivicCalendar> {
               children: [
                 if (arrows)
                   CivicIconButton(
-                    icon: rtl
-                        ? LucideIcons.chevronRight
-                        : LucideIcons.chevronLeft,
+                    icon: Icon(
+                      rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
+                    ),
                     semanticLabel: words.previousMonthTooltip,
                     tooltip: words.previousMonthTooltip,
                     onPressed: header.previous,
@@ -216,9 +216,9 @@ class _CivicCalendarState extends State<CivicCalendar> {
                 ),
                 if (arrows)
                   CivicIconButton(
-                    icon: rtl
-                        ? LucideIcons.chevronLeft
-                        : LucideIcons.chevronRight,
+                    icon: Icon(
+                      rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
+                    ),
                     semanticLabel: words.nextMonthTooltip,
                     tooltip: words.nextMonthTooltip,
                     onPressed: header.next,

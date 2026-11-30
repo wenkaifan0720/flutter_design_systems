@@ -6,9 +6,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/chart_look.dart';
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../parts/chart_look.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
 import '../../theme.dart';
 
 /// A part of a [CivicPieChart]'s whole.
@@ -195,6 +195,7 @@ class _CivicPieChartState extends State<CivicPieChart> {
       color: so.foreground ?? t.textPrimary,
       fontFeatures: const [ui.FontFeature.tabularFigures()],
     );
+    final firstLine = scaler.scale(words.fontSize!) * (words.height ?? 1.2);
     final key = ExcludeSemantics(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -205,9 +206,13 @@ class _CivicPieChartState extends State<CivicPieChart> {
             _KeyRow(
               marked: _active == i,
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 3),
-                  child: CivicSeriesSample(look: looks[i], line: false),
+                // Centred on the words' first line, at any text size.
+                SizedBox(
+                  height: firstLine,
+                  child: Center(
+                    widthFactor: 1,
+                    child: CivicSeriesSample(look: looks[i], line: false),
+                  ),
                 ),
                 Flexible(
                   child: Text.rich(

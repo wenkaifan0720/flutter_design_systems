@@ -5,21 +5,21 @@
 // dialog's face, by day and by night, in every palette.
 // ignore_for_file: implementation_imports
 import 'package:civic_ui/civic_ui.dart';
-import 'package:civic_ui/src/civic/internal/paint.dart';
+import 'package:civic_ui/src/civic/parts/paint.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'palettes.dart';
+
 void main() {
-  for (final palette in CivicThemeData.palettes) {
+  for (final palette in civicPalettes) {
     for (final brightness in Brightness.values) {
       testWidgets('${palette.label} ${brightness.name}: a calendar in a '
           "dialog sits on the dialog's face", (tester) async {
         tester.view.physicalSize = const Size(390, 844);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
-        final theme = brightness == Brightness.dark
-            ? CivicThemeData.dark(palette: palette)
-            : CivicThemeData.light(palette: palette);
+        final theme = CivicThemeData.fromPalette(palette, brightness);
         final days = RawCalendarController(
           firstDate: DateTime(2026),
           lastDate: DateTime(2027, 12, 31),

@@ -2,7 +2,7 @@
 
 Civic is a design system for Flutter in the manner of public services: one thing per page, large type, a heavy yellow
 focus, errors said in words and answers checked before they are sent, across a full kit of navigation, questions,
-lists, messages and charts, in six palettes by day and by night.
+lists, messages and charts, by day and by night, in Civic's blue or the app's own colour.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/desktop_light.webp" width="72.7%" alt="Civic on a 1024 × 768 desktop by day: side navigation, the book list with each status tag at the end of its row, beside the open book's form in large type.">
@@ -20,19 +20,17 @@ reference](https://pub.dev/documentation/civic_ui/latest/)
 ## Install
 
 ```sh
-flutter pub add civic_ui material_ui
+flutter pub add civic_ui
 ```
 
 ## A first app
 
 ```dart
 import 'package:civic_ui/civic_ui.dart';
-import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(
-  MaterialApp(
-    builder: (context, child) => CivicHost(child: child!),
-    home: const CivicScreen(
+  const CivicApp(
+    home: CivicScreen(
       topBar: CivicTopBar(title: 'Books'),
       body: CivicListGroup(children: [CivicListRow(title: Text('Stoner'))]),
     ),
@@ -40,45 +38,72 @@ void main() => runApp(
 );
 ```
 
+`CivicApp` takes `WidgetsApp`'s parameters (`home`, `routes`, `CivicApp.router` for a router, `locale`, `builder`
+and the rest, as `CupertinoApp` does) and Civic's own: `theme`, `darkTheme`, `palette` and `brightness` (null
+follows the device). A new project on Flutter 3.50 starts on `MaterialApp` with material_ui in its pubspec: swap
+`MaterialApp` for `CivicApp`, drop the material_ui import, and remove the dependency if nothing else uses it.
+
 `example/lib/main.dart` grows this into Shelf, the app in the pictures: three destinations, a book list that opens
 each book beside it on a wide window and on its own page on a phone, a form that checks its answers on save and takes
-a date, a dialog answered, and settings with the six palettes. `example/lib/gallery.dart` (`flutter run -t
+a date, a dialog answered, and settings with Civic's palette and two of the app's own. `example/lib/gallery.dart` (`flutter run -t
 lib/gallery.dart`) shows a sample public service built from Civic's parts, then every part.
 
 ## What's inside
 
 | Group | Parts |
 |---|---|
-| Shell and navigation | `CivicHost`, `CivicAppShell` (`.branches`), `CivicScreen`, `CivicTopBar`, `CivicPageHeading`, `CivicNavigationBar`, `CivicSideNavigation`, `CivicScaffold`, `CivicPageBody`, `CivicPageRoute`, `CivicTabBar`, `CivicBreadcrumbs`, `CivicBackLink`, `CivicPagination`, `CivicStepIndicator`, `CivicPageDots`, `CivicSectionHeader`, `CivicSplitView`, `showCivicCommandPalette` |
+| Shell and navigation | `CivicApp`, `CivicHost`, `CivicAppShell` (`.branches`), `CivicScreen`, `CivicTopBar`, `CivicPageHeading`, `CivicNavigationBar`, `CivicSideNavigation`, `CivicScaffold`, `CivicPageBody`, `CivicPageRoute`, `CivicTabBar`, `CivicBreadcrumbs`, `CivicBackLink`, `CivicPagination`, `CivicStepIndicator`, `CivicPageDots`, `CivicSectionHeader`, `CivicSplitView`, `showCivicCommandPalette` |
 | Forms | `CivicButton` (`.secondary`), `CivicIconButton`, `CivicButtonGroup`, `CivicSplitButton`, `CivicLink`, `CivicActionBar`, `CivicTextField`, `CivicTextArea`, `CivicNumberField`, `CivicPasswordField`, `CivicSearchField`, `CivicCodeField`, `CivicAmount`, `CivicSelect`, `CivicCombobox`, `CivicMultiSelect`, `CivicRadioGroup`, `CivicCheckbox`, `CivicSwitch`, `CivicSegmentedControl`, `CivicToggleGroup`, `CivicSlider`, `CivicRangeSlider`, `CivicRating`, `CivicColorPicker`, `CivicFileUpload`, `CivicFieldset`, `CivicDatePicker`, `CivicDateRangePicker`, `CivicDateInput`, `CivicTimeInput`, `CivicCalendar`, `CivicWheelPicker` |
 | Lists and data | `CivicListGroup`, `CivicListRow`, `CivicSwipeActions`, `CivicReorderableList`, `CivicSummaryList`, `CivicSummaryCard`, `CivicTable`, `CivicTree`, `CivicTimeline`, `CivicKeyFigure`, `CivicCard`, `CivicGrid`, `CivicAccordion`, `CivicDetails`, `CivicSectionBreak`, `CivicScrollArea`, `CivicCarousel`, `CivicImage`, `CivicChip`, `CivicAvatar`, `CivicKbd`, `CivicPullToRefresh` |
 | Overlays | `CivicDialog`, `showCivicDialog`, `showCivicBottomSheet`, `showCivicSideSheet`, `showCivicActionSheet`, `CivicMenu`, `CivicPopover`, `CivicTooltip` |
 | Feedback | `CivicErrorSummary`, `CivicNotificationBanner`, `CivicConfirmationPanel`, `CivicInset`, `CivicWarning`, `CivicToast`, `CivicEmptyState`, `CivicTag`, `CivicBadge`, `CivicMeter`, `CivicProgressBar`, `CivicSpinner`, `CivicSkeleton` |
 | Charts | `CivicBarChart`, `CivicLineChart`, `CivicAreaChart`, `CivicPieChart`, `CivicSparkline` |
 
-## Palettes
+## Colour
 
-`CivicThemeData.palettes` holds six palettes, each an action colour by day and by night:
+Civic ships one palette, its own, by day and by night: a deep public-service blue for action on white cards over a
+cool blue-grey ground (`CivicThemeData.light()` and `.dark()`). `CivicApp` and `CivicHost` take it when given no
+theme or palette.
 
-- **Civic** (`civic`, the default): a deep public-service blue.
-- **Harbour** (`harbour`): a deep petrol.
-- **Indigo** (`indigo`): a violet-blue.
-- **Heather** (`heather`): a purple.
-- **Plum** (`plum`): a red-violet.
-- **Slate** (`slate`): the ink itself.
+- **Your service's colour.** `CivicThemeData.from(action:, brightness:)` builds Civic round your action colour
+  (buttons, links, marks), with `danger:`, `success:` and `focus:` for the colours that carry a meaning. Each is
+  taken as a seed: one that falls short of 7:1 against the page is darkened by day and lightened by night, keeping
+  its hue; a button's words reach 4.5:1 on its face.
+- **A palette menu.** `CivicThemeData.defaultPalette` is Civic's own as a `RawNamedPalette` (an `id` to store, a
+  `label` to show, `swatchesFor(brightness)`). List it with the app's own, with `CivicPaletteSwatch(palette)` (a
+  disc of its action colour ringed in the field edge's colour, an icon's size) in a `CivicRadio`'s `leading`, as the
+  example's settings do, and hand the chosen one to `CivicApp(palette:)`: `CivicThemeData.fromPalette` gives
+  Civic's own for the default and builds Civic round an own palette's first swatch.
 
-None is the green of a success, the red of an error or the focus's yellow, and Civic's words, errors, successes and
-focus stay the same in each. Each is a `RawNamedPalette`: an `id` to store, a `label` to show and
-`swatchesFor(brightness)`, its one swatch as it shows now, which a picker draws beside each name (the example's
-settings put it as a `CivicRadio`'s `leading`). Hand the chosen one to `CivicHost(palette:)`;
-`CivicThemeData.preset(id, brightness)` builds a stored id's theme again.
+Keep an action colour clear of the green of a success, the red of an error and the focus's yellow: Civic's words,
+errors, successes and focus stay the same in every palette.
+
+```dart
+final app = CivicApp(
+  theme: CivicThemeData.from(
+    action: const Color(0xFF00586A),
+    brightness: Brightness.light,
+  ),
+  darkTheme: CivicThemeData.from(
+    action: const Color(0xFF66C8DA),
+    brightness: Brightness.dark,
+  ),
+  home: const CivicScreen(body: Text('Permits')),
+);
+```
+
+**Checking it.** Pump a page in your palette, by day and by night, and run ui_core_test's checks over it:
+`meetsGuideline(contrastFloorGuideline)` for every word and icon against what it sits on, and `DesignToneCheck` for
+status tones that stand apart. civic_ui's own suite runs them over Civic's palette and five more built this way,
+which the [docs site](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/) gives as code to copy
+(harbour, indigo, heather, plum and slate).
 
 ## Make it yours
 
 - **What stays.** Civic keeps what makes it trustworthy: the yellow focus over a thick ink bar, the fields' 2 pt ink
   edges, large type, and tap targets of at least 40 for a finger and 24 for a pointer. Inside that, your service's
-  colours, face and spacing are yours.
-- **Light and dark.** `CivicHost(brightness:)` left null follows the device; `Brightness.light` or `Brightness.dark`
+  colours, face and corners are yours; its spacing is its own, a 4 pt grid every part keeps.
+- **Light and dark.** `CivicApp(brightness:)` left null follows the device; `Brightness.light` or `Brightness.dark`
   pins it. A change of brightness or palette blends over 200 ms.
 - **Your own colours and face.** `CivicThemeData.from(brightness:, action:, fontFamily:, fontFamilyFallback:)` takes
   your brand's colour and holds it to 7:1 against the page, darkened by day and lightened by night with its hue kept
@@ -94,22 +119,26 @@ settings put it as a `CivicRadio`'s `leading`). Hand the chosen one to `CivicHos
   (`primaryButtonStyle` and the rest, through `copyWith`), taking a `CivicStyle`; a widget's `style:` wins over the
   theme, and a part's documentation says which slots it reads. `CivicFace` (a button's face on its solid edge) and
   `CivicWell` (a field's box) let a part of your own wear the look, focus included.
-- **Pages.** Under `CivicHost` every route a `MaterialApp` pushes takes Civic's page change; `CivicPageRoute` does the
-  same elsewhere.
+- **Pages.** Every route `CivicApp` builds takes Civic's page change (`CivicPageRoute`, for `Navigator.push` too);
+  under another app widget, `CivicHost` gives its pushed routes the same.
 
 ## Good to know
 
 - **Imports.** `package:civic_ui/civic_ui.dart` holds every part and re-exports Flutter's widgets and ui_core
   (`RawNamedPalette`, `RawWidgetsLocalizations`, the `Raw*` parts), so a page of Civic's parts needs no other import.
-  `package:material_ui/material_ui.dart` brings `MaterialApp`; import it rather than `package:flutter/material.dart`. On Flutter 3.50 or later
-  a new project already has material_ui. Civic's glyphs are Lucide's: for icons of your own (a destination's, say) add
-  lucide_icons_flutter and pass `LucideIcons`.
-- **The host.** `CivicHost`, in the app's `builder` above the navigator, is the one mount: the theme for the
-  brightness in force, the page's ground and words, the page change and the toaster `CivicToast.show` needs. A
-  `CupertinoApp` or a `WidgetsApp` takes it in the same place. Call `await civicLoadFonts()` after
+  material_ui and cupertino_ui come with it as dependencies (a field is Flutter's Material text field underneath),
+  not re-exported. Civic's glyphs are Lucide's: for icons of your own (a destination's, say) add lucide_icons_flutter
+  and pass `Icon(LucideIcons.…)`; every part that shows an icon takes a widget, so an image or a mark of the app's
+  own goes there too.
+- **The app and the host.** `CivicApp` is the one mount: `CivicHost` (the theme for the brightness in force, the
+  palette, the page's ground and words, the toaster `CivicToast.show` needs), Civic's page change, Civic's square
+  scroll bar on a desktop (`CivicScrollBehavior`), ui_core's words and the Material and Cupertino words a text
+  field's menu needs. An app that keeps `MaterialApp`, `CupertinoApp` or `WidgetsApp` puts `CivicHost` in its
+  `builder`, above the navigator, and gets the same Civic. Call `await civicLoadFonts()` after
   `WidgetsFlutterBinding.ensureInitialized()` and before `runApp` so the first frame is set in Civic's faces (Atkinson
   Hyperlegible Next and Mono, and Noto Sans Arabic).
-- **The shell.** `CivicAppShell` puts its destinations (`CivicNavItem`s) along a phone's foot, in a rail from 600 wide
+- **The shell.** `CivicAppShell` puts its destinations (`CivicNavigationDestination`s, each an `icon` widget and a
+  `label`) along a phone's foot, in a rail from 600 wide
   and in a side navigation from 1024, with the app's `brand`; pass the current one in `selectedIndex` and change it in
   `onDestinationSelected` (set it to move to another destination after a save). `CivicAppShell.branches` keeps each
   destination's pages: a pushed page stands beside the rail or the side navigation while a phone's bar steps away,
@@ -135,7 +164,7 @@ settings put it as a `CivicRadio`'s `leading`). Hand the chosen one to `CivicHos
   checkbox for an answer sent later and a switch for a setting that applies at once; radios on a form, a segmented
   control in settings.
 - **Dates.** A `CivicDatePicker` shows a day in the order of the app's locale (11/14/2026 under a default
-  `MaterialApp`, which is American English), and `CivicFormat.dateOf` writes it in the same order with its month in
+  `CivicApp`, which is American English), and `CivicFormat.dateOf` writes it in the same order with its month in
   words ("November 14, 2026"). For day-first English give the app `locale: Locale('en', 'GB')` and list it in
   `supportedLocales`: 14/11/2026 and "14 November 2026". `CivicDatePicker.exampleOf(context, day)` writes an example
   for the field's help.
@@ -148,17 +177,16 @@ settings put it as a `CivicRadio`'s `leading`). Hand the chosen one to `CivicHos
   are critically damped, so nothing bounces; under Reduce Motion a colour change is a short fade and a dialog is up
   within 150 ms.
 - **Text size.** Every part works at 200% text, right to left, with a screen reader and with the keyboard alone.
-- **Languages and right to left.** Give the app `localizationsDelegates: [RawWidgetsLocalizations.delegate,
-  ...GlobalMaterialLocalizations.delegates]` and `supportedLocales: RawWidgetsLocalizations.supportedLocales`: Civic's
-  own words (Back, Close) and its dates' order, month words and digits in ui_core's 30 languages, and Material's from
-  material_ui, so no `flutter_localizations` is needed. The words of your service (Continue, There is a problem) are
+- **Languages and right to left.** Give `CivicApp` `supportedLocales: RawWidgetsLocalizations.supportedLocales`:
+  it brings Civic's own words (Back, Close) and its dates' order, month words and digits in ui_core's 30 languages,
+  the direction of each, and the words a field's menu reads, so no `flutter_localizations` is needed. The words of your service (Continue, There is a problem) are
   yours to give. A page in Arabic reads right to left in Noto Sans Arabic; for another script, load a face and name it
   in `CivicThemeData.from(fontFamilyFallback:)`.
 
 ## Platforms and requirements
 
 Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. civic_ui depends on ui_core
-^0.9.0 and re-exports it, so `RawWidgetsLocalizations`, `RawNamedPalette` and the `Raw*` parts come with the one
+^1.0.1 and re-exports it, so `RawWidgetsLocalizations`, `RawNamedPalette` and the `Raw*` parts come with the one
 import; it builds on material_ui, cupertino_ui and lucide_icons_flutter.
 
 ## Licence and notices

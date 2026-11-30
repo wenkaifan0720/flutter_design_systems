@@ -3,9 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/bidi.dart';
-import '../../internal/field_frame.dart';
-import '../../internal/slider_parts.dart';
+import '../../parts/bidi.dart';
+import '../../parts/field_frame.dart';
+import '../../parts/slider_parts.dart';
 import '../../theme.dart';
 
 // A range slider's caller holds its two values.

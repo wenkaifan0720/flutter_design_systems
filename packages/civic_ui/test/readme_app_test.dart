@@ -1,15 +1,16 @@
 // The README's Dart. Its first block is a whole app of 12 lines or fewer
-// (the production bar's line 5): it imports civic_ui, calls runApp and puts
-// Civic's host over the app. Every block compiles: a block with imports as
-// a file of its own, any other one as an expression in a file that imports
-// Civic and Material, where `context` and `child` are in scope. Copied into
+// (the production bar's line 5): it imports civic_ui, calls runApp and runs
+// CivicApp, no Material in it. Every block compiles: a block with imports as
+// a file of its own, a declaration as a statement and any other one as an
+// expression in a file that imports Civic and Material, where `context` and
+// `child` are in scope. Copied into
 // files of this package and analysed, they give no error and no warning.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
 const _prelude = '''
-// ignore_for_file: unused_import, unused_element
+// ignore_for_file: unused_import, unused_element, unused_local_variable
 import 'package:civic_ui/civic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,18 +35,23 @@ void main() {
     expect(block.trimRight().split('\n'), hasLength(lessThanOrEqualTo(12)));
     expect(block, contains("import 'package:civic_ui/civic_ui.dart';"));
     expect(block, contains('runApp('));
-    expect(block, contains('CivicHost('));
+    expect(block, contains('CivicApp('));
+    expect(block, isNot(contains('material')));
   });
 
   test('every Dart block in the README compiles', () {
     final blocks = _blocks();
-    // The README's template keeps one Dart block: the first app.
-    expect(blocks, hasLength(1));
+    expect(blocks, isNotEmpty);
     final dir = Directory('test/zz_readme_blocks')..createSync(recursive: true);
     addTearDown(() => dir.deleteSync(recursive: true));
     for (final (i, block) in blocks.indexed) {
       final source = block.contains("import '")
           ? block
+          : RegExp(r'^(?:final|var|const) ').hasMatch(block.trim())
+          ? '$_prelude\n'
+                'void readmeBlock$i(BuildContext context, Widget child) {\n'
+                '${block.trim()}\n'
+                '}\n'
           : '$_prelude\n'
                 'Object? readmeBlock$i(BuildContext context, Widget child) =>\n'
                 '    ${block.trim().replaceFirst(RegExp(r';$'), '')};\n';

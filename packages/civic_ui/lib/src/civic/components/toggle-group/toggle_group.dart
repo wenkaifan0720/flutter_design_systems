@@ -3,10 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/choice_face.dart';
-import '../../internal/corners.dart';
-import '../../internal/field_frame.dart';
-import '../../internal/fit_row.dart';
+import '../../parts/choice_face.dart';
+import '../../parts/corners.dart';
+import '../../parts/field_frame.dart';
+import '../../parts/fit_row.dart';
 import '../../theme.dart';
 
 /// One choice of a [CivicToggleGroup] or a [CivicSegmentedControl]: its
@@ -29,7 +29,7 @@ class CivicSegment<T> {
   final String label;
 
   /// A glyph before the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether it can be chosen.
   final bool enabled;
@@ -220,7 +220,13 @@ class _CivicChoiceGroup<T> extends StatelessWidget {
         corner: joined ? null : RawCorner.small,
         // The faces stand the same whatever is chosen.
         tickRoom: true,
-        leading: icon == null ? null : Icon(icon, applyTextScaling: true),
+        leading: switch (icon) {
+          final glyph? => IconTheme.merge(
+            data: const IconThemeData(applyTextScaling: true),
+            child: glyph,
+          ),
+          null => null,
+        },
         child: Text(segment?.label ?? '$value'),
       );
       // A band's faces fill their equal shares, seam to seam.

@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../internal/bidi.dart';
+import '../../localizations.dart';
 import '../../theme.dart';
 import '../text-field/text_field.dart';
 
@@ -18,7 +18,8 @@ import '../text-field/text_field.dart';
 ///
 /// A screen reader hears the count when typing pauses, not at every key.
 /// The words are the page's to give ([countMessage]); the default is
-/// English.
+/// [CivicLocalizations.characterCount], English unless the app gives its
+/// own.
 ///
 /// Reads [CivicStyle] as [CivicTextField] does, through
 /// [CivicThemeData.textFieldStyle].
@@ -78,7 +79,7 @@ class CivicTextArea extends StatefulWidget {
   /// count.
   final int? maxLength;
 
-  /// The count's words for the characters [left] of [maxLength] (below 0
+  /// The count's words for the characters `left` of [maxLength] (below 0
   /// past it, and [maxLength] itself while the area is empty); null: Civic's
   /// English.
   final String Function(int left, int maxLength)? countMessage;
@@ -112,17 +113,6 @@ class CivicTextArea extends StatefulWidget {
 
   /// Overrides for the well's look.
   final CivicStyle? style;
-
-  /// Civic's English count: "You can enter up to 500 characters", "You have
-  /// 1 character remaining", "You have 3 characters too many".
-  static String englishCount(int left, int maxLength) {
-    String chars(int n) => n == 1
-        ? '${civicIsolate('1')} character'
-        : '${civicIsolate('$n')} characters';
-    if (left == maxLength) return 'You can enter up to ${chars(maxLength)}';
-    if (left >= 0) return 'You have ${chars(left)} remaining';
-    return 'You have ${chars(-left)} too many';
-  }
 
   @override
   State<CivicTextArea> createState() => _CivicTextAreaState();
@@ -189,7 +179,8 @@ class _CivicTextAreaState extends State<CivicTextArea> {
   String _message() {
     final max = widget.maxLength!;
     final left = _controller.text.isEmpty ? max : max - _length;
-    return (widget.countMessage ?? CivicTextArea.englishCount)(left, max);
+    return (widget.countMessage ??
+        CivicLocalizations.of(context).characterCount)(left, max);
   }
 
   @override

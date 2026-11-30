@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/spring.dart';
+import '../../parts/spring.dart';
 import '../../theme.dart';
 
 /// Where a reader is in a form of several pages: "Step 2 of 5" over a band

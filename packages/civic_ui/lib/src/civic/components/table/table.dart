@@ -5,9 +5,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
-import '../../internal/underline.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
+import '../../parts/underline.dart';
 import '../../theme.dart';
 import '../pagination/pagination.dart';
 
@@ -241,54 +241,62 @@ class CivicTable<R> extends StatelessWidget {
             builder: (context, focus, _) {
               // The words turn to ink as the plate comes up.
               final ink = Color.lerp(t.action, t.onFocus, focus)!;
-              return CustomPaint(
-                painter: CivicFacePainter(
-                  fill: t.focus.withValues(alpha: 0),
-                  edgeColor: t.onFocus,
-                  edgeHeight: 0,
-                  press: 0,
-                  focus: focus,
-                  focusColor: t.focus,
-                  barColor: t.focusBar,
-                  // The plate reaches past the words, as a link's does.
-                  outset: CivicMetrics.edge,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: CivicMetrics.bar),
-                  child: Wrap(
-                    spacing: CivicSpacing.s4,
-                    alignment: column.numeric
-                        ? WrapAlignment.end
-                        : WrapAlignment.start,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      // Right to left the line stands clear of Arabic's
-                      // tails; under the focus the ink bar is the one line,
-                      // the underline fading as the plate comes, as a
-                      // link's does.
-                      CivicUnderlined(
-                        style: names.copyWith(
-                          color: ink,
-                          decoration: TextDecoration.underline,
-                          decorationColor: Color.lerp(
-                            t.action,
-                            t.onFocus.withValues(alpha: 0),
-                            focus,
+              // The name takes a press over the platform's tap floor, on
+              // its column's side.
+              return RawTapTargetPadding(
+                alignment: column.numeric
+                    ? AlignmentDirectional.centerEnd
+                    : AlignmentDirectional.centerStart,
+                child: CustomPaint(
+                  painter: CivicFacePainter(
+                    fill: t.focus.withValues(alpha: 0),
+                    edgeColor: t.onFocus,
+                    edgeHeight: 0,
+                    press: 0,
+                    focus: focus,
+                    focusColor: t.focus,
+                    barColor: t.focusBar,
+                    // The plate reaches past the words, as a link's does.
+                    outset: CivicMetrics.edge,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: CivicMetrics.bar),
+                    child: Wrap(
+                      spacing: CivicSpacing.s4,
+                      alignment: column.numeric
+                          ? WrapAlignment.end
+                          : WrapAlignment.start,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        // Right to left the line stands clear of Arabic's
+                        // tails; under the focus the ink bar is the one line,
+                        // the underline fading as the plate comes, as a
+                        // link's does.
+                        CivicUnderlined(
+                          style: names.copyWith(
+                            color: ink,
+                            decoration: TextDecoration.underline,
+                            decorationColor: Color.lerp(
+                              t.action,
+                              t.onFocus.withValues(alpha: 0),
+                              focus,
+                            ),
                           ),
+                          child: Text(column.label),
                         ),
-                        child: Text(column.label),
-                      ),
-                      Icon(
-                        switch (sort) {
-                          RawSortDirection.ascending => LucideIcons.arrowUp,
-                          RawSortDirection.descending => LucideIcons.arrowDown,
-                          null => LucideIcons.arrowUpDown,
-                        },
-                        size: _glyph,
-                        applyTextScaling: true,
-                        color: ink,
-                      ),
-                    ],
+                        Icon(
+                          switch (sort) {
+                            RawSortDirection.ascending => LucideIcons.arrowUp,
+                            RawSortDirection.descending =>
+                              LucideIcons.arrowDown,
+                            null => LucideIcons.arrowUpDown,
+                          },
+                          size: _glyph,
+                          applyTextScaling: true,
+                          color: ink,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               );

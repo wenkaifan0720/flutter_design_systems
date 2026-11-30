@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/host.dart';
 
 import '../../theme.dart';
+import '../navigation/navigation.dart';
 import 'frame.dart';
 import 'host.dart';
 import 'routes.dart';
@@ -45,7 +46,7 @@ class CivicPreview extends StatelessWidget {
     this.darkTheme,
     this.brightness = Brightness.light,
     this.presentation = CivicPresentation.root,
-    this.tabs = const <CivicNavItem>[],
+    this.tabs = const <CivicNavigationDestination>[],
     this.selectedIndex = 0,
     this.action,
     this.brand,
@@ -69,7 +70,7 @@ class CivicPreview extends StatelessWidget {
   final CivicPresentation presentation;
 
   /// The app's places; empty draws no frame.
-  final List<CivicNavItem> tabs;
+  final List<CivicNavigationDestination> tabs;
 
   /// The current place.
   final int selectedIndex;
@@ -95,7 +96,7 @@ class CivicPreview extends StatelessWidget {
       onDestinationSelected: (_) {},
       action: switch (action) {
         final ShellAction act => CivicShellAction(
-          icon: act.icon,
+          icon: Icon(act.icon),
           onPressed: act.onPressed,
           label: act.label,
           accent: act.accent,

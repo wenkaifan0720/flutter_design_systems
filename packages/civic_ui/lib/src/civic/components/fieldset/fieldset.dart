@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/field_frame.dart';
-import '../../internal/option.dart';
+import '../../parts/field_frame.dart';
+import '../../parts/option.dart';
 import '../../theme.dart';
 import '../checkbox/checkbox.dart';
 

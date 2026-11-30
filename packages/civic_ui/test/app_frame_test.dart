@@ -18,9 +18,21 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'screens_matrix.dart' show loadScreenFonts;
 
 const _places = [
-  CivicNavItem(LucideIcons.house, 'Home', ValueKey('home')),
-  CivicNavItem(LucideIcons.fileText, 'Applications', ValueKey('applications')),
-  CivicNavItem(LucideIcons.circleUser, 'Account', ValueKey('account')),
+  CivicNavigationDestination(
+    icon: Icon(LucideIcons.house),
+    label: 'Home',
+    key: ValueKey('home'),
+  ),
+  CivicNavigationDestination(
+    icon: Icon(LucideIcons.fileText),
+    label: 'Applications',
+    key: ValueKey('applications'),
+  ),
+  CivicNavigationDestination(
+    icon: Icon(LucideIcons.circleUser),
+    label: 'Account',
+    key: ValueKey('account'),
+  ),
 ];
 
 const _act = ValueKey('act');
@@ -464,7 +476,7 @@ void main() {
       tester,
       _hosted(
         CivicScreen(
-          body: CivicInput(
+          body: CivicTextField(
             labelText: 'Vehicle registration number',
             hintText: 'For example, CU57 ABC',
             errorText: 'Enter your vehicle registration number',

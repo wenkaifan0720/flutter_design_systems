@@ -9,6 +9,7 @@ import '../theme.dart';
 import 'corners.dart';
 import 'paint.dart';
 import 'spring.dart';
+import 'glyph_slot.dart';
 
 // An app's places as Civic paints them: the band along a phone's foot, the
 // rail down a tablet's start and the site's side navigation, each round its
@@ -425,10 +426,10 @@ class CivicBarPlace extends StatelessWidget {
   final List<CivicStyle?> styles;
 
   /// Its glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// Its glyph while it is the current place.
-  final IconData? selectedIcon;
+  final Widget? selectedIcon;
 
   /// Its name.
   final String label;
@@ -510,7 +511,7 @@ class CivicBarPlace extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       spacing: CivicSpacing.s4,
                       children: [
-                        Icon(
+                        CivicGlyphSlot(
                           selected ? selectedIcon ?? icon : icon,
                           size: 24,
                           color: ink,

@@ -7,10 +7,10 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../chrome_metrics.dart';
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
-import '../../internal/underline.dart';
-import '../../internal/frame_scope.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
+import '../../parts/underline.dart';
+import '../../parts/frame_scope.dart';
 import '../../theme.dart';
 import '../icon-button/icon_button.dart';
 
@@ -35,7 +35,7 @@ import '../icon-button/icon_button.dart';
 /// CivicTopBar(
 ///   title: 'Brindlemere parking permits',
 ///   onTitlePressed: () => router.go('/'),
-///   actions: [CivicIconButton(icon: LucideIcons.user, semanticLabel: 'Your account', onPressed: openAccount)],
+///   actions: [CivicIconButton(icon: Icon(LucideIcons.user), semanticLabel: 'Your account', onPressed: openAccount)],
 /// )
 /// ```
 class CivicTopBar extends StatelessWidget {
@@ -112,7 +112,7 @@ class CivicTopBar extends StatelessWidget {
       ),
       RawRoutePresentation.sheet => CivicIconButton(
         key: key,
-        icon: LucideIcons.x,
+        icon: const Icon(LucideIcons.x),
         semanticLabel: words.closeButtonLabel,
         tooltip: words.closeButtonLabel,
         onPressed: leave,
@@ -140,7 +140,7 @@ class CivicTopBar extends StatelessWidget {
     flipX: Directionality.of(context) == TextDirection.rtl,
     child: CivicIconButton(
       key: key,
-      icon: LucideIcons.chevronLeft,
+      icon: const Icon(LucideIcons.chevronLeft),
       semanticLabel: RawWidgetsLocalizations.of(context).backButtonTooltip,
       tooltip: RawWidgetsLocalizations.of(context).backButtonTooltip,
       onPressed: onPressed,

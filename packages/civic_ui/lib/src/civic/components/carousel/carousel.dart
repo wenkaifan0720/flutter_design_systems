@@ -2,9 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/corners.dart';
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../parts/corners.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
+import '../../parts/words.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../page-dots/page_dots.dart';
@@ -42,8 +43,8 @@ class CivicCarousel extends StatelessWidget {
     this.viewportFraction = 1,
     this.initialPage = 0,
     this.onPageChanged,
-    this.previousLabel = 'Previous',
-    this.nextLabel = 'Next',
+    this.previousLabel,
+    this.nextLabel,
     this.style,
   });
 
@@ -69,10 +70,14 @@ class CivicCarousel extends StatelessWidget {
   final ValueChanged<int>? onPageChanged;
 
   /// The button that turns back.
-  final String previousLabel;
+  ///
+  /// Null says "Previous" in English, ui_core's `previousPageTooltip` in another language.
+  final String? previousLabel;
 
   /// The button that turns on.
-  final String nextLabel;
+  ///
+  /// Null says "Next" in English, ui_core's `nextPageTooltip` in another language.
+  final String? nextLabel;
 
   /// Overrides for this carousel's look.
   final CivicStyle? style;
@@ -151,12 +156,26 @@ class CivicCarousel extends StatelessWidget {
               CivicButton.secondary(
                 expand: false,
                 onPressed: controls.previous,
-                child: Text(previousLabel),
+                child: Text(
+                  previousLabel ??
+                      civicWord(
+                        context,
+                        'Previous',
+                        RawWidgetsLocalizations.of(context).previousPageTooltip,
+                      ),
+                ),
               ),
               CivicButton.secondary(
                 expand: false,
                 onPressed: controls.next,
-                child: Text(nextLabel),
+                child: Text(
+                  nextLabel ??
+                      civicWord(
+                        context,
+                        'Next',
+                        RawWidgetsLocalizations.of(context).nextPageTooltip,
+                      ),
+                ),
               ),
             ],
           ),

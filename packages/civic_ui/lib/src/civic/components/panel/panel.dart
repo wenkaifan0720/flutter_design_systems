@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/paint.dart';
-import '../../internal/fit_words.dart';
+import '../../parts/paint.dart';
+import '../../parts/fit_words.dart';
 import '../../theme.dart';
 
 /// The page that says it is done: a block in the success colour with the

@@ -160,7 +160,7 @@ Future<void> _openAll(WidgetTester tester, String where) async {
           .toList()) {
     final show = find.descendant(
       of: find.byWidget(accordion),
-      matching: find.text(accordion.showAllLabel),
+      matching: find.text(accordion.showAllLabel ?? 'Show all sections'),
     );
     if (show.evaluate().isEmpty) continue;
     await tester.ensureVisible(show.first);

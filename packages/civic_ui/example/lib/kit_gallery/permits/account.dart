@@ -118,9 +118,11 @@ Widget permitsFilterFold(
             CivicListRow(
               leading: const Icon(LucideIcons.listFilter),
               title: Text(filterTitle),
-              endIcon: state.filtersOpen
-                  ? LucideIcons.chevronUp
-                  : LucideIcons.chevronDown,
+              endIcon: Icon(
+                state.filtersOpen
+                    ? LucideIcons.chevronUp
+                    : LucideIcons.chevronDown,
+              ),
               onTap: () {
                 state.filtersOpen = !state.filtersOpen;
                 state.changed();

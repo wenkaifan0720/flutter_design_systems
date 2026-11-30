@@ -2,16 +2,18 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
 import '../../theme.dart';
 
 /// Which of [pageCount] pages shows ([selectedIndex], from 0): a row of square marks,
 /// the shown one a longer bar in ink, the others on the rule, then the
-/// place in words ("2 of 5"), so no one has to count marks.
+/// place in words ("2 of 5"), so no one has to count marks. Where the row
+/// has no room (a phone at large text, many pages) the words go below the
+/// marks, and the marks take another line, rather than run off the edge.
 ///
-/// With [onPageChanged] each mark is a button (24 wide, 48 tall) that shows
-/// its page: a pointer over one darkens it, a press darkens it further, a
+/// With [onPageChanged] each mark is a button that shows its page, 48 tall
+/// and as wide as the platform's tap floor (a finger's 40, a pointer's 24): a pointer over one darkens it, a press darkens it further, a
 /// keyboard focus lays it on the yellow plate over the ink bar. A screen
 /// reader hears each as "Page 2 of 5", the shown one selected. Every
 /// change moves on Civic's springs.
@@ -57,36 +59,38 @@ class CivicPageDots extends StatelessWidget {
     final so = RawStyleOf([style, t.pageDotsStyle], const {});
     final at = selectedIndex.clamp(0, pageCount - 1);
     final change = onPageChanged;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    return Wrap(
       spacing: CivicSpacing.s8,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
+        Wrap(
           children: [
             for (var i = 0; i < pageCount; i++)
-              RawButton(
-                // The shown page's mark stays in reach of the keys; a press
-                // on it changes nothing.
-                onPressed: change == null
-                    ? null
-                    : () {
-                        if (i != at) change(i);
-                      },
-                selected: i == at,
-                semanticSelected: i == at,
-                semanticLabel:
-                    pageLabel?.call(i + 1, pageCount) ??
-                    'Page ${i + 1} of $pageCount',
-                excludeSemantics: true,
-                mouseCursor: change == null
-                    ? SystemMouseCursors.basic
-                    : SystemMouseCursors.click,
-                builder: (context, states, _) => _Mark(
-                  states: states,
-                  shown: i == at,
-                  live: change != null,
-                  fill: so.fill ?? t.textPrimary,
+              _floor(
+                live: change != null,
+                child: RawButton(
+                  // The shown page's mark stays in reach of the keys; a press
+                  // on it changes nothing.
+                  onPressed: change == null
+                      ? null
+                      : () {
+                          if (i != at) change(i);
+                        },
+                  selected: i == at,
+                  semanticSelected: i == at,
+                  semanticLabel:
+                      pageLabel?.call(i + 1, pageCount) ??
+                      'Page ${i + 1} of $pageCount',
+                  excludeSemantics: true,
+                  mouseCursor: change == null
+                      ? SystemMouseCursors.basic
+                      : SystemMouseCursors.click,
+                  builder: (context, states, _) => _Mark(
+                    states: states,
+                    shown: i == at,
+                    live: change != null,
+                    fill: so.fill ?? t.textPrimary,
+                  ),
                 ),
               ),
           ],
@@ -120,6 +124,11 @@ class CivicPageDots extends StatelessWidget {
       );
   }
 }
+
+// A live mark stands in the platform's tap floor; a mark that only says
+// where the reader is keeps its own width.
+Widget _floor({required bool live, required Widget child}) =>
+    live ? RawTapTargetPadding(child: child) : child;
 
 class _Mark extends StatelessWidget {
   const _Mark({

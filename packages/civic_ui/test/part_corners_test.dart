@@ -3,8 +3,9 @@
 // right-to-left app; a full corner is held to extra large; a style's shape
 // wins over its corners; a split button and a sheet take them on their
 // outer corners alone.
-import 'package:civic_ui/civic_parts.dart' show CivicFacePainter;
+
 import 'package:civic_ui/civic_ui.dart';
+import 'package:civic_ui/src/civic/parts/paint.dart' show CivicFacePainter;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -55,7 +56,7 @@ final List<_Shaped> _parts = [
     'icon button',
     RawCorner.small,
     (s) => CivicIconButton(
-      icon: Icons.close,
+      icon: const Icon(Icons.close),
       semanticLabel: 'Close',
       onPressed: () {},
       style: s,
@@ -65,7 +66,7 @@ final List<_Shaped> _parts = [
   _on(
     'badge',
     RawCorner.extraSmall,
-    (s) => CivicBadge(count: 3, noun: 'message', style: s),
+    (s) => CivicBadge(count: 3, noun: 'message', nouns: 'messages', style: s),
   ),
   _on('key', RawCorner.small, (s) => CivicKbd('Esc', style: s)),
   _on(
@@ -171,8 +172,11 @@ final List<_Shaped> _parts = [
       height: 300,
       child: CivicSideNavigation(
         destinations: const [
-          CivicNavigationDestination(icon: Icons.home, label: 'Home'),
-          CivicNavigationDestination(icon: Icons.article, label: 'Permits'),
+          CivicNavigationDestination(icon: Icon(Icons.home), label: 'Home'),
+          CivicNavigationDestination(
+            icon: Icon(Icons.article),
+            label: 'Permits',
+          ),
         ],
         selectedIndex: 0,
         onDestinationSelected: (_) {},

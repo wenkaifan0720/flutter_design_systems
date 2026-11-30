@@ -15,7 +15,7 @@ Widget kitPageDemo(Brightness brightness) => kitApp(
       onTitlePressed: () {},
       actions: [
         CivicIconButton(
-          icon: LucideIcons.circleUser,
+          icon: Icon(LucideIcons.circleUser),
           semanticLabel: 'Your account',
           onPressed: () {},
         ),
@@ -58,7 +58,7 @@ class _Bars extends StatelessWidget {
         emblem: const KitEmblem(),
         actions: [
           CivicIconButton(
-            icon: LucideIcons.menu,
+            icon: Icon(LucideIcons.menu),
             semanticLabel: 'Menu',
             onPressed: () {},
           ),

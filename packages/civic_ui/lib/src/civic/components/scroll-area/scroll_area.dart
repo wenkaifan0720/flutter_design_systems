@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
 import '../../theme.dart';
 
 /// A region that scrolls inside the page (terms, a long list of
@@ -87,7 +87,7 @@ class CivicScrollArea extends StatelessWidget {
           spring: CivicMotion.press,
           builder: (context, w, _) => Padding(
             // The thumb stands clear of the track's sides, square.
-            padding: const EdgeInsets.all(2),
+            padding: const EdgeInsets.all(CivicSpacing.s2),
             child: ColoredBox(
               color: so.fill ?? Color.lerp(t.textSecondary, t.textPrimary, w)!,
             ),

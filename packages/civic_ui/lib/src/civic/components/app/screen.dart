@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/host.dart';
 
-import '../../internal/frame_scope.dart';
+import '../../parts/frame_scope.dart';
 import '../../theme.dart';
 import '../scaffold/scaffold.dart';
 

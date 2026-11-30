@@ -8,6 +8,7 @@ import 'corners.dart';
 import 'paint.dart';
 import 'spinner_arc.dart';
 import 'spring.dart';
+import 'glyph_slot.dart';
 
 /// A solid button's face by night, from [colour] (the action's or the
 /// error's): its hue at full strength at the lightest tone that carries
@@ -91,7 +92,7 @@ class CivicButtonFace extends StatelessWidget {
   final bool destructive;
 
   /// A glyph after the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The part's own style, over its kind's theme.
   final CivicStyle? style;
@@ -229,14 +230,14 @@ class CivicButtonFace extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (icon != null)
+                if (icon case final glyph?)
                   // The start's arrow points the way the words read.
                   Transform.flip(
                     flipX:
                         start &&
                         Directionality.of(context) == TextDirection.rtl,
-                    child: Icon(
-                      icon,
+                    child: CivicGlyphSlot(
+                      glyph,
                       size: so.iconSize ?? (start ? 28 : 22),
                       color: fg,
                       applyTextScaling: true,

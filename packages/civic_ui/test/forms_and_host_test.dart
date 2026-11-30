@@ -14,6 +14,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'screens_matrix.dart' show loadScreenFonts;
 
+import 'palettes.dart';
+
 Future<void> _show(
   WidgetTester tester,
   Widget home, {
@@ -225,8 +227,8 @@ void main() {
       ),
     );
     Color seen() => tester.widget<ColoredBox>(find.byKey(probe)).color;
-    final first = CivicThemeData.palettes.first;
-    final plum = CivicThemeData.palettes.firstWhere((p) => p.id == 'plum');
+    final first = civicPalettes.first;
+    final plum = civicPalettes.firstWhere((p) => p.id == 'plum');
     await tester.pumpWidget(app(Brightness.light, first));
     await tester.pumpAndSettle();
     final day = seen();
@@ -257,7 +259,7 @@ void main() {
               const CivicAvatar(name: 'Ana Ruiz'),
               CivicChip(
                 label: 'Zone B',
-                icon: LucideIcons.mapPin,
+                icon: const Icon(LucideIcons.mapPin),
                 selected: false,
                 onSelected: (_) {},
               ),

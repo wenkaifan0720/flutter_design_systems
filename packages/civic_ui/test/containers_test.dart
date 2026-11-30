@@ -644,9 +644,24 @@ void main() {
         tester,
         const Column(
           children: [
-            CivicBadge(count: 2, noun: 'update', child: Text('Applications')),
-            CivicBadge(count: 140, noun: 'message', child: Text('Messages')),
-            CivicBadge(count: 0, noun: 'update', child: Text('Permits')),
+            CivicBadge(
+              count: 2,
+              noun: 'update',
+              nouns: 'updates',
+              child: Text('Applications'),
+            ),
+            CivicBadge(
+              count: 140,
+              noun: 'message',
+              nouns: 'messages',
+              child: Text('Messages'),
+            ),
+            CivicBadge(
+              count: 0,
+              noun: 'update',
+              nouns: 'updates',
+              child: Text('Permits'),
+            ),
           ],
         ),
       );
@@ -707,14 +722,31 @@ void main() {
       );
     });
 
-    test('an amount is shown in figures and read whole', () {
-      expect(CivicAmount.show(6250), '€62.50');
-      expect(CivicAmount.show(6000), '€60');
-      expect(CivicAmount.show(-500), '−€5');
-      expect(CivicCurrency.euro.read(6250), '62 euros 50 cents');
-      expect(CivicCurrency.euro.read(100), '1 euro');
-      expect(CivicCurrency.euro.read(5), '5 cents');
-      expect(CivicCurrency.pound.read(-201), 'minus 2 pounds 1 penny');
+    testWidgets('an amount is shown in figures and read whole', (tester) async {
+      late BuildContext context;
+      await tester.pumpWidget(
+        Localizations(
+          locale: const Locale('en'),
+          delegates: const [
+            RawWidgetsLocalizations.delegate,
+            DefaultWidgetsLocalizations.delegate,
+          ],
+          child: Builder(
+            builder: (c) {
+              context = c;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      final words = RawWidgetsLocalizations.of(context);
+      expect(CivicAmount.show(6250, words: words), '€62.50');
+      expect(CivicAmount.show(6000, words: words), '€60');
+      expect(CivicAmount.show(-500, words: words), '−€5');
+      expect(CivicCurrency.euro.read(context, 6250), '62 euros 50 cents');
+      expect(CivicCurrency.euro.read(context, 100), '1 euro');
+      expect(CivicCurrency.euro.read(context, 5), '5 cents');
+      expect(CivicCurrency.pound.read(context, -201), 'minus 2 pounds 1 penny');
     });
 
     test("an amount's figures are the reader's", () async {

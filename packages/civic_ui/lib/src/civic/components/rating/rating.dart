@@ -2,12 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/bidi.dart';
-import '../../internal/corners.dart';
-import '../../internal/field_frame.dart';
-import '../../internal/key_focus.dart';
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../parts/bidi.dart';
+import '../../parts/corners.dart';
+import '../../parts/field_frame.dart';
+import '../../parts/key_focus.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
 import '../../theme.dart';
 
 /// A score out of a few: a row of numbered square marks, filled in the

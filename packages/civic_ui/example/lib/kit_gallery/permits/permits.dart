@@ -566,19 +566,19 @@ class _PermitsFrameState extends State<_PermitsFrame> {
     final shell = _shellPages.contains(place);
     final destinations = [
       CivicNavigationDestination(
-        icon: LucideIcons.layoutGrid,
+        icon: Icon(LucideIcons.layoutGrid),
         label: context.say('Overview'),
       ),
       CivicNavigationDestination(
-        icon: LucideIcons.squarePen,
+        icon: Icon(LucideIcons.squarePen),
         label: context.say('Apply'),
       ),
       CivicNavigationDestination(
-        icon: LucideIcons.fileText,
+        icon: Icon(LucideIcons.fileText),
         label: context.say('Applications'),
       ),
       CivicNavigationDestination(
-        icon: LucideIcons.settings,
+        icon: Icon(LucideIcons.settings),
         label: context.say('Settings'),
       ),
     ];

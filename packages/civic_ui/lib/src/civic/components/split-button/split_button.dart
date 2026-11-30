@@ -5,10 +5,10 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/button_face.dart';
-import '../../internal/menu_row.dart';
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../parts/button_face.dart';
+import '../../parts/menu_row.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
 import '../../theme.dart';
 import '../tooltip/tooltip.dart';
 
@@ -37,7 +37,7 @@ class CivicSplitAction {
   final VoidCallback? onPressed;
 
   /// A glyph before [label].
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether it destroys something: its words in the error colour.
   final bool isDestructiveAction;
@@ -166,7 +166,7 @@ class CivicSplitButton extends StatelessWidget {
           mainAxisSize: stretch ? MainAxisSize.max : MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           // A seam of the page between the two faces: two buttons, joined.
-          spacing: 2,
+          spacing: CivicSpacing.s2,
           children: [
             if (stretch) Expanded(child: main) else Flexible(child: main),
             CivicTooltip(

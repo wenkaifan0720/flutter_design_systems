@@ -79,12 +79,12 @@ class _Overlays extends StatelessWidget {
                 CivicActionSheetAction(
                   value: 'print',
                   label: 'Print your answers',
-                  icon: LucideIcons.printer,
+                  icon: Icon(LucideIcons.printer),
                 ),
                 CivicActionSheetAction(
                   value: 'download',
                   label: 'Download a copy',
-                  icon: LucideIcons.download,
+                  icon: Icon(LucideIcons.download),
                 ),
                 CivicActionSheetAction(
                   value: 'withdraw',

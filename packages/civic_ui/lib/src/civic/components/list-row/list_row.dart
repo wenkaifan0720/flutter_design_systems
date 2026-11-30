@@ -6,12 +6,13 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/option.dart';
+import '../../parts/option.dart';
 import '../avatar/avatar.dart';
-import '../../internal/paint.dart';
-import '../../internal/row_hover.dart';
-import '../../internal/spring.dart';
+import '../../parts/paint.dart';
+import '../../parts/row_hover.dart';
+import '../../parts/spring.dart';
 import '../../theme.dart';
+import '../../parts/glyph_slot.dart';
 
 /// A row of a list: its [title] in bold ink, a [subtitle] (its meta line)
 /// under it, a [leading] glyph before them, a [trailing] status (a
@@ -104,7 +105,7 @@ class CivicListRow extends StatelessWidget {
   /// The glyph the row ends in in place of the chevron that points the way
   /// the words read: a row that opens something in place (a fold of
   /// filters) ends in a chevron down, or up while it is open.
-  final IconData? endIcon;
+  final Widget? endIcon;
 
   /// Whether its record stands open beside the list.
   final bool selected;
@@ -199,8 +200,8 @@ class CivicListRow extends StatelessWidget {
                 ? null
                 : Transform.flip(
                     flipX: rtl && endIcon == null,
-                    child: Icon(
-                      endIcon ?? LucideIcons.chevronRight,
+                    child: CivicGlyphSlot(
+                      endIcon ?? const Icon(LucideIcons.chevronRight),
                       size: 24,
                       applyTextScaling: true,
                       color: Color.lerp(t.action, t.onFocus, focus),

@@ -7,8 +7,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/chart_look.dart';
-import '../../internal/spring.dart';
+import '../../parts/chart_look.dart';
+import '../../parts/spring.dart';
 import '../../theme.dart';
 
 /// A named run of values, one for each of a chart's labels; a null is a
@@ -1113,15 +1113,17 @@ class _Spark extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (values.isEmpty) return;
-    const inset = 6.0;
+    // Room round the plot for the end mark (3.5 across its centre) and the
+    // line's half width: a painter's measure.
+    const room = 6.0;
     final low = values.reduce(math.min);
     final high = values.reduce(math.max);
     final span = high - low == 0 ? 1 : high - low;
     Offset at(int i) {
       final along = values.length == 1 ? 0.5 : i / (values.length - 1);
-      final x = inset + along * (size.width - 2 * inset);
+      final x = room + along * (size.width - 2 * room);
       final y =
-          inset + (1 - (values[i] - low) / span) * (size.height - 2 * inset);
+          room + (1 - (values[i] - low) / span) * (size.height - 2 * room);
       return Offset(rtl ? size.width - x : x, y);
     }
 

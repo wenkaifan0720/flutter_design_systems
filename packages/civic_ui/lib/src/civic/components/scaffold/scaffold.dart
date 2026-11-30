@@ -4,12 +4,12 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
-import '../../internal/fit_words.dart';
-import '../../internal/frame_scope.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
+import '../../parts/fit_words.dart';
+import '../../parts/frame_scope.dart';
 import '../../theme.dart';
-import '../../internal/underline.dart';
+import '../../parts/underline.dart';
 
 /// A page of a service, on the theme's ground: the [topBar] across the top,
 /// the places ([navigationBar] along the bottom on a phone and down the

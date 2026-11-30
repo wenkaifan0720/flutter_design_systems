@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../internal/fit_words.dart';
+import '../../parts/fit_words.dart';
 import '../../theme.dart';
 
 /// A heading over a section of a page, a screen reader's heading, with an

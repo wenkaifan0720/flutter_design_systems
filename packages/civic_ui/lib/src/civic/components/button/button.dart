@@ -4,8 +4,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/button_face.dart';
-import '../../internal/button_stretch.dart';
+import '../../parts/button_face.dart';
+import '../../parts/button_stretch.dart';
 import '../../theme.dart';
 
 enum _Kind { primary, secondary, start }
@@ -104,7 +104,7 @@ class CivicButton extends StatelessWidget {
     super.key,
     required this.onPressed,
     required this.child,
-    this.icon = LucideIcons.arrowRight,
+    this.icon = const Icon(LucideIcons.arrowRight),
     this.expand,
     this.style,
     this.focusNode,
@@ -128,7 +128,7 @@ class CivicButton extends StatelessWidget {
 
   /// A glyph after the words; the start button's arrow turns with the
   /// reading direction.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether the button spans its column; null spans it below 600 wide and
   /// keeps the width of its words from 600, even in a column that
@@ -221,7 +221,7 @@ class CivicButton extends StatelessWidget {
           ifTrue: 'destructive',
         ),
       )
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(DiagnosticsProperty<bool>('expand', expand, defaultValue: null))
       ..add(DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null))
       ..add(

@@ -4,11 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
 import '../../theme.dart';
 import '../inset/inset.dart';
-import '../../internal/underline.dart';
+import '../../parts/underline.dart';
 
 /// Help a reader may need and most will not, folded under its [title]: a
 /// small triangle and the title as an underlined link; a press opens the

@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/spinner_arc.dart';
-import '../../internal/spring.dart';
+import '../../parts/spinner_arc.dart';
+import '../../parts/spring.dart';
 import '../../theme.dart';
 
 /// A list a finger pulls down to fetch again: [child], a scroll view, and

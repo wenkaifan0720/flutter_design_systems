@@ -4,15 +4,19 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/field_frame.dart';
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../parts/field_frame.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
+import '../../localizations.dart';
 import '../../material.dart';
 import '../../theme.dart';
 import '../text-field/text_field.dart';
 
 // A colour picker's caller builds its controller and reads the colour.
 export 'package:ui_core/ui_core.dart' show RawColorController;
+
+// A channel's track: one band of its colours, 24 tall.
+const double _trackHeight = 24;
 
 /// A named colour a [CivicColorPicker] offers.
 @immutable
@@ -33,8 +37,9 @@ class CivicColorSwatch {
 /// over a hue track, and the colour's hex code typed in a well. Every part
 /// works by keyboard; the area and the track step with the arrow keys.
 ///
-/// The [controller] holds the colour; the caller makes, keeps and disposes
-/// it, and listens to it for changes.
+/// The colour is [value], told to [onChanged] as it is picked, as other
+/// controls take theirs; or a [controller] the caller makes, keeps, listens
+/// to and disposes holds it.
 ///
 /// Reads [CivicStyle]'s fill and edge (a swatch's square) by state: its
 /// `style:`, then [CivicThemeData.colorPickerStyle].
@@ -42,30 +47,43 @@ class CivicColorSwatch {
 /// ```dart
 /// CivicColorPicker(
 ///   labelText: 'Badge colour',
-///   controller: badge,
+///   value: badge,
+///   onChanged: (colour) => setState(() => badge = colour),
 ///   swatches: const [
 ///     CivicColorSwatch(Color(0xFF0F4C81), 'Harbour blue'),
 ///     CivicColorSwatch(Color(0xFF0B6136), 'Park green'),
 ///   ],
 /// )
 /// ```
-class CivicColorPicker extends StatelessWidget {
+class CivicColorPicker extends StatefulWidget {
   /// A colour picker.
   const CivicColorPicker({
     super.key,
-    required this.controller,
+    this.value,
+    this.onChanged,
+    this.controller,
     this.swatches = const [],
     this.showCustom = true,
     this.showAlpha = false,
     this.labelText,
     this.helperText,
     this.errorText,
-    this.hexLabel = 'Hex code',
+    this.hexLabel,
     this.style,
-  }) : assert(swatches.length > 0 || showCustom);
+  }) : assert(swatches.length > 0 || showCustom),
+       assert(
+         controller == null || value == null,
+         'Give the colour by value or by controller, not both.',
+       );
 
-  /// The colour.
-  final RawColorController controller;
+  /// The colour shown where no [controller] holds it; null starts at black.
+  final Color? value;
+
+  /// Told each colour picked.
+  final ValueChanged<Color>? onChanged;
+
+  /// Holds the colour instead of [value]; the caller disposes it.
+  final RawColorController? controller;
 
   /// The named colours offered first.
   final List<CivicColorSwatch> swatches;
@@ -86,19 +104,98 @@ class CivicColorPicker extends StatelessWidget {
   final String? errorText;
 
   /// The hex field's label.
-  final String hexLabel;
+  ///
+  /// Null says [CivicLocalizations.hexCodeLabel] ("Hex code").
+  final String? hexLabel;
 
   /// Overrides for the swatches' look.
   final CivicStyle? style;
 
   @override
+  State<CivicColorPicker> createState() => _CivicColorPickerState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(ColorProperty('value', value, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<ValueChanged<Color>?>.has('onChanged', onChanged),
+      )
+      ..add(
+        DiagnosticsProperty<RawColorController>(
+          'controller',
+          controller,
+          defaultValue: null,
+        ),
+      )
+      ..add(IterableProperty<CivicColorSwatch>('swatches', swatches))
+      ..add(
+        FlagProperty('showCustom', value: showCustom, ifFalse: 'swatches only'),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+class _CivicColorPickerState extends State<CivicColorPicker> {
+  RawColorController? _own;
+  // Set while the picker takes a new [CivicColorPicker.value]: that is no
+  // pick to tell.
+  bool _taking = false;
+
+  RawColorController get _controller =>
+      widget.controller ??
+      (_own ??= RawColorController(widget.value ?? const Color(0xFF000000)));
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_picked);
+  }
+
+  void _picked() {
+    if (!_taking) widget.onChanged?.call(_controller.color);
+  }
+
+  @override
+  void didUpdateWidget(CivicColorPicker old) {
+    super.didUpdateWidget(old);
+    if (old.controller != widget.controller) {
+      (old.controller ?? _own)?.removeListener(_picked);
+      if (widget.controller != null) {
+        _own?.dispose();
+        _own = null;
+      }
+      _controller.addListener(_picked);
+    }
+    final value = widget.value;
+    if (widget.controller == null &&
+        value != null &&
+        value.toARGB32() != _controller.color.toARGB32()) {
+      _taking = true;
+      _controller.value = HSVColor.fromColor(value);
+      _taking = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_picked);
+    _own?.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final t = context.civicTheme;
     final body = ValueListenableBuilder<HSVColor>(
-      valueListenable: controller,
+      valueListenable: _controller,
       builder: (context, hsv, _) {
         final current = hsv.toColor();
-        final picked = swatches.indexWhere(
+        final picked = widget.swatches.indexWhere(
           (s) => s.color.toARGB32() == current.toARGB32(),
         );
         return Column(
@@ -106,40 +203,41 @@ class CivicColorPicker extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: CivicSpacing.s16,
           children: [
-            if (swatches.isNotEmpty)
+            if (widget.swatches.isNotEmpty)
               Semantics(
                 container: true,
                 explicitChildNodes: true,
-                // The swatches are one radio group, Flutter's: one Tab stop,
+                // The widget.swatches are one radio group, Flutter's: one Tab stop,
                 // and the arrow keys pick as they move.
                 child: RadioGroup<int>(
                   groupValue: picked < 0 ? null : picked,
-                  onChanged: (i) => controller.color = swatches[i!].color,
+                  onChanged: (i) =>
+                      _controller.color = widget.swatches[i!].color,
                   child: RawRadioGroupTraversal<int>(
                     child: Wrap(
                       spacing: CivicSpacing.s16,
                       runSpacing: CivicSpacing.s8,
                       children: [
-                        for (final (i, swatch) in swatches.indexed)
+                        for (final (i, swatch) in widget.swatches.indexed)
                           _Swatch(
                             key: ObjectKey(i),
                             index: i,
                             swatch: swatch,
                             chosen:
                                 swatch.color.toARGB32() == current.toARGB32(),
-                            styles: [style, t.colorPickerStyle],
+                            styles: [widget.style, t.colorPickerStyle],
                           ),
                       ],
                     ),
                   ),
                 ),
               ),
-            if (showCustom) ...[
+            if (widget.showCustom) ...[
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 360),
                 child: RawColorPicker(
-                  controller: controller,
-                  showAlpha: showAlpha,
+                  controller: _controller,
+                  showAlpha: widget.showAlpha,
                   areaHeight: 180,
                   layoutBuilder: (context, parts) => Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -172,7 +270,7 @@ class CivicColorPicker extends StatelessWidget {
                     ),
                     child: CustomPaint(
                       painter: _Track(channel, color),
-                      child: const SizedBox(height: 24),
+                      child: const SizedBox(height: _trackHeight),
                     ),
                   ),
                   thumbBuilder: (context, states) => _Thumb(states: states),
@@ -181,40 +279,29 @@ class CivicColorPicker extends StatelessWidget {
               _Hex(
                 key: ValueKey(current.toARGB32()),
                 color: current,
-                label: hexLabel,
-                onChanged: (c) => controller.color = c,
+                label:
+                    widget.hexLabel ??
+                    CivicLocalizations.of(context).hexCodeLabel,
+                onChanged: (c) => _controller.color = c,
               ),
             ],
           ],
         );
       },
     );
-    if (labelText == null && helperText == null && errorText == null) {
+    if (widget.labelText == null &&
+        widget.helperText == null &&
+        widget.errorText == null) {
       return body;
     }
     return RawInputDecorator(
-      labelText: labelText,
-      helperText: helperText,
-      errorText: errorText,
+      labelText: widget.labelText,
+      helperText: widget.helperText,
+      errorText: widget.errorText,
       builder: (context, parts) =>
           CivicFieldFrame(parts: parts, isLegend: true),
       child: body,
     );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(DiagnosticsProperty<RawColorController>('controller', controller))
-      ..add(IterableProperty<CivicColorSwatch>('swatches', swatches))
-      ..add(
-        FlagProperty('showCustom', value: showCustom, ifFalse: 'swatches only'),
-      )
-      ..add(StringProperty('labelText', labelText, defaultValue: null))
-      ..add(
-        DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
-      );
   }
 }
 
@@ -322,7 +409,12 @@ class _SwatchState extends State<_Swatch> {
           barColor: t.focusBar,
         ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(4, 4, 8, 4 + CivicMetrics.bar),
+          padding: const EdgeInsets.fromLTRB(
+            CivicSpacing.s4,
+            CivicSpacing.s4,
+            CivicSpacing.s8,
+            CivicSpacing.s4 + CivicMetrics.bar,
+          ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             spacing: CivicSpacing.s8,

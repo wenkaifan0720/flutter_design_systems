@@ -1,6 +1,6 @@
-// Shelf, a reading list built on Civic: one app you can copy. CivicHost
-// over MaterialApp (by day, by night or as the device is, in any of Civic's
-// six palettes), CivicAppShell with three places (a bar along a phone's
+// Shelf, a reading list built on Civic: one app you can copy. CivicApp
+// holds Civic over the whole app (by day, by night or as the device is, in
+// Civic's palette or one of Shelf's own), CivicAppShell with three places (a bar along a phone's
 // foot, a rail from 600 wide, the side navigation from 1024), each keeping
 // its own pages; the list of books with a pushed page for each, a form that
 // checks its answers, a dialog popped with its answer, and the settings.
@@ -8,13 +8,31 @@
 // `flutter run -t lib/gallery.dart`.
 import 'package:civic_ui/civic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await civicLoadFonts();
   runApp(ShelfApp(shelf: Shelf.sample()));
 }
+
+/// The palettes a reader picks from: Civic's own, then two of Shelf's, each
+/// an action colour of its own by day and by night on Civic's page
+/// (CivicThemeData.fromPalette builds Civic round the first swatch).
+const shelfPalettes = [
+  CivicThemeData.defaultPalette,
+  RawNamedPalette(
+    id: 'grape',
+    label: 'Grape',
+    swatches: [Color(0xFF4B2A7B)],
+    darkSwatches: [Color(0xFFCDB5F5)],
+  ),
+  RawNamedPalette(
+    id: 'berry',
+    label: 'Berry',
+    swatches: [Color(0xFF8A1A50)],
+    darkSwatches: [Color(0xFFF29AC5)],
+  ),
+];
 
 /// The app: Civic over the whole of it, in the reader's appearance and
 /// palette.
@@ -28,19 +46,12 @@ class ShelfApp extends StatelessWidget {
     shelf: shelf,
     child: ListenableBuilder(
       listenable: shelf,
-      builder: (context, _) => MaterialApp(
+      builder: (context, _) => CivicApp(
         title: 'Shelf',
         debugShowCheckedModeBanner: false,
-        localizationsDelegates: const [
-          RawWidgetsLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
         supportedLocales: RawWidgetsLocalizations.supportedLocales,
-        builder: (context, child) => CivicHost(
-          brightness: shelf.appearance.brightness,
-          palette: shelf.palette,
-          child: child!,
-        ),
+        brightness: shelf.appearance.brightness,
+        palette: shelf.palette,
         home: const ShelfShell(),
       ),
     ),
@@ -63,9 +74,15 @@ class _ShelfShellState extends State<ShelfShell> {
   Widget build(BuildContext context) => CivicAppShell.branches(
     brand: 'Shelf',
     destinations: const [
-      CivicNavItem(LucideIcons.libraryBig, 'Books'),
-      CivicNavItem(LucideIcons.plus, 'Add'),
-      CivicNavItem(LucideIcons.settings, 'Settings'),
+      CivicNavigationDestination(
+        icon: Icon(LucideIcons.libraryBig),
+        label: 'Books',
+      ),
+      CivicNavigationDestination(icon: Icon(LucideIcons.plus), label: 'Add'),
+      CivicNavigationDestination(
+        icon: Icon(LucideIcons.settings),
+        label: 'Settings',
+      ),
     ],
     selectedIndex: _place,
     onDestinationSelected: (place) => setState(() => _place = place),
@@ -147,7 +164,7 @@ class BooksPage extends StatelessWidget {
             value: shelf.finished.toDouble(),
             max: shelf.goal.toDouble(),
             valueLabel:
-                '${CivicFormat.plural(shelf.finished, 'book')} of '
+                '${CivicFormat.plural(context, shelf.finished, 'book', 'books')} of '
                 '${shelf.goal} finished',
           ),
           const SizedBox(height: CivicSpacing.s48),
@@ -158,7 +175,7 @@ class BooksPage extends StatelessWidget {
             )
           else
             CivicListGroup(
-              title: CivicFormat.plural(books.length, 'book'),
+              title: CivicFormat.plural(context, books.length, 'book', 'books'),
               children: [
                 for (final book in books)
                   CivicSwipeActions(
@@ -167,7 +184,7 @@ class BooksPage extends StatelessWidget {
                     endActions: [
                       CivicSwipeAction(
                         label: 'Delete',
-                        icon: LucideIcons.trash2,
+                        icon: Icon(LucideIcons.trash2),
                         isDestructiveAction: true,
                         onPressed: () => deleteBook(context, book),
                       ),
@@ -186,7 +203,7 @@ class BooksPage extends StatelessWidget {
                       onTap: open != null
                           ? () => shelf.select(book.id)
                           : () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
+                              CivicPageRoute<void>(
                                 builder: (context) => BookPage(id: book.id),
                               ),
                             ),
@@ -212,7 +229,7 @@ class BookPage extends StatelessWidget {
     final book = ShelfScope.of(context).byId(id);
     if (book == null) return const SizedBox.shrink();
     void edit() => Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      CivicPageRoute<void>(
         builder: (context) => CivicScreen(
           topBar: CivicTopBar(
             title: 'Change book',
@@ -526,20 +543,21 @@ class SettingsPage extends StatelessWidget {
             value: shelf.appearance,
             onChanged: (appearance) => shelf.appearance = appearance,
           ),
-          // Civic's six palettes, each by its colour as it shows now and
-          // its name; an app stores the id.
+          // Civic's palette and Shelf's two, each by its colour as it shows
+          // now and its name; an app stores the id.
           CivicRadioGroup<String>(
             labelText: 'Colour',
             helperText: 'The colour of buttons, links and marks.',
             groupValue: shelf.palette.id,
-            onChanged: (id) => shelf.palette = CivicThemeData.palettes
-                .firstWhere((palette) => palette.id == id),
+            onChanged: (id) => shelf.palette = shelfPalettes.firstWhere(
+              (palette) => palette.id == id,
+            ),
             children: [
-              for (final palette in CivicThemeData.palettes)
+              for (final palette in shelfPalettes)
                 CivicRadio(
                   value: palette.id,
                   labelText: palette.label,
-                  leading: PaletteSwatches(palette: palette),
+                  leading: CivicPaletteSwatch(palette),
                 ),
             ],
           ),
@@ -554,37 +572,6 @@ class SettingsPage extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// A palette's colours as they show now (by day or by night), beside its
-/// name: what the name stands for, seen.
-class PaletteSwatches extends StatelessWidget {
-  const PaletteSwatches({super.key, required this.palette});
-
-  final RawNamedPalette palette;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.civicTheme;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: CivicSpacing.s4,
-      children: [
-        for (final colour in palette.swatchesFor(theme.brightness))
-          Container(
-            width: 24,
-            height: 24,
-            decoration: BoxDecoration(
-              color: colour,
-              shape: BoxShape.circle,
-              // A ring in the field's edge, so a swatch near the ground
-              // still shows its round.
-              border: Border.all(color: theme.border),
-            ),
-          ),
-      ],
     );
   }
 }
@@ -795,7 +782,7 @@ class Shelf extends ChangeNotifier {
   }
 
   RawNamedPalette get palette => _palette;
-  RawNamedPalette _palette = CivicThemeData.palettes.first;
+  RawNamedPalette _palette = shelfPalettes.first;
   set palette(RawNamedPalette value) {
     _palette = value;
     notifyListeners();

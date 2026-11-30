@@ -5,9 +5,11 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
-import '../../internal/underline.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
+import '../../parts/underline.dart';
+import '../../parts/words.dart';
+import '../../localizations.dart';
 import '../../theme.dart';
 
 /// One section of a [CivicAccordion]: its [title] (a heading), a line of
@@ -75,10 +77,10 @@ class CivicAccordion extends StatefulWidget {
     this.expanded,
     this.onExpandedChanged,
     this.initiallyExpanded = const {},
-    this.showAllLabel = 'Show all sections',
-    this.hideAllLabel = 'Hide all sections',
-    this.showLabel = 'Show',
-    this.hideLabel = 'Hide',
+    this.showAllLabel,
+    this.hideAllLabel,
+    this.showLabel,
+    this.hideLabel,
     this.style,
   });
 
@@ -96,16 +98,24 @@ class CivicAccordion extends StatefulWidget {
   final Set<int> initiallyExpanded;
 
   /// The words over the sections while any is shut.
-  final String showAllLabel;
+  ///
+  /// Null says [CivicLocalizations.showAllSectionsLabel] ("Show all sections").
+  final String? showAllLabel;
 
   /// The words over the sections while all are open.
-  final String hideAllLabel;
+  ///
+  /// Null says [CivicLocalizations.hideAllSectionsLabel] ("Hide all sections").
+  final String? hideAllLabel;
 
   /// A shut section's words.
-  final String showLabel;
+  ///
+  /// Null says "Show" in English, ui_core's `collapsedIconTapHint` (Expand) in another language.
+  final String? showLabel;
 
   /// An open section's words.
-  final String hideLabel;
+  ///
+  /// Null says "Hide" in English, ui_core's `expandedIconTapHint` (Collapse) in another language.
+  final String? hideLabel;
 
   /// Overrides for this accordion's look.
   final CivicStyle? style;
@@ -161,7 +171,11 @@ class _CivicAccordionState extends State<CivicAccordion> {
           child: Padding(
             padding: const EdgeInsets.only(bottom: CivicSpacing.s8),
             child: _ShowWords(
-              words: all ? widget.hideAllLabel : widget.showAllLabel,
+              words: all
+                  ? widget.hideAllLabel ??
+                        CivicLocalizations.of(context).hideAllSectionsLabel
+                  : widget.showAllLabel ??
+                        CivicLocalizations.of(context).showAllSectionsLabel,
               open: all,
               style: widget.style,
               onPressed: () => _set(
@@ -186,8 +200,20 @@ class _CivicAccordionState extends State<CivicAccordion> {
               section: section,
               open: _open.contains(i),
               onToggle: () => _toggle(i),
-              showLabel: widget.showLabel,
-              hideLabel: widget.hideLabel,
+              showLabel:
+                  widget.showLabel ??
+                  civicWord(
+                    context,
+                    'Show',
+                    RawWidgetsLocalizations.of(context).collapsedIconTapHint,
+                  ),
+              hideLabel:
+                  widget.hideLabel ??
+                  civicWord(
+                    context,
+                    'Hide',
+                    RawWidgetsLocalizations.of(context).expandedIconTapHint,
+                  ),
               style: widget.style,
             ),
           ),

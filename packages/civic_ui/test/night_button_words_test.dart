@@ -2,11 +2,14 @@
 // in every palette, a primary's and a destructive one's: 4.5:1 is the
 // floor for large bold words, and a face tuned to the floor itself left no
 // margin (about 4.5:1 measured).
-import 'package:civic_ui/civic_parts.dart'
-    show civicNightFace, CivicFacePainter;
+
 import 'package:civic_ui/civic_ui.dart';
+import 'package:civic_ui/src/civic/parts/paint.dart' show CivicFacePainter;
+import 'package:civic_ui/src/civic/parts/button_face.dart' show civicNightFace;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palettes.dart';
 
 double _contrast(Color a, Color b) {
   final x = a.computeLuminance(), y = b.computeLuminance();
@@ -14,10 +17,10 @@ double _contrast(Color a, Color b) {
 }
 
 void main() {
-  for (final palette in CivicThemeData.palettes) {
+  for (final palette in civicPalettes) {
     test('by night in ${palette.label} white words read at 5:1 on a solid '
         'face', () {
-      final t = CivicThemeData.dark(palette: palette);
+      final t = CivicThemeData.fromPalette(palette, Brightness.dark);
       for (final (name, colour) in [
         ('primary', t.action),
         ('destructive', t.danger),

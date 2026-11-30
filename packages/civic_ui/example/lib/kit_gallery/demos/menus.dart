@@ -45,7 +45,7 @@ class _MenusState extends State<_Menus> {
                 CivicMenuItem(
                   value: 'Print your answers',
                   label: 'Print your answers',
-                  icon: LucideIcons.printer,
+                  icon: Icon(LucideIcons.printer),
                   // The browser's own print keys, as the platform names them.
                   trailing: switch (defaultTargetPlatform) {
                     TargetPlatform.macOS || TargetPlatform.iOS => '⌘ P',
@@ -55,7 +55,7 @@ class _MenusState extends State<_Menus> {
                 const CivicMenuItem(
                   value: 'Download a copy',
                   label: 'Download a copy',
-                  icon: LucideIcons.download,
+                  icon: Icon(LucideIcons.download),
                 ),
                 const CivicMenuItem(
                   value: 'Change your vehicle',
@@ -72,9 +72,11 @@ class _MenusState extends State<_Menus> {
               onSelected: (action) => setState(() => _done = action),
               builder: (context, anchor) => CivicButton.secondary(
                 onPressed: anchor.toggle,
-                icon: anchor.isOpen
-                    ? LucideIcons.chevronUp
-                    : LucideIcons.chevronDown,
+                icon: Icon(
+                  anchor.isOpen
+                      ? LucideIcons.chevronUp
+                      : LucideIcons.chevronDown,
+                ),
                 child: const Text('Actions'),
               ),
             ),
@@ -118,7 +120,7 @@ class _SplitState extends State<_Split> {
             ),
             CivicSplitAction(
               'Print your answers',
-              icon: LucideIcons.printer,
+              icon: Icon(LucideIcons.printer),
               onPressed: () => _say('Print your answers'),
             ),
           ],
@@ -183,13 +185,13 @@ class _Tips extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           CivicIconButton(
-            icon: LucideIcons.printer,
+            icon: Icon(LucideIcons.printer),
             semanticLabel: 'Print this page',
             tooltip: 'Print this page',
             onPressed: () {},
           ),
           CivicIconButton(
-            icon: LucideIcons.share2,
+            icon: Icon(LucideIcons.share2),
             semanticLabel: 'Share this page',
             tooltip: 'Share this page',
             onPressed: () {},

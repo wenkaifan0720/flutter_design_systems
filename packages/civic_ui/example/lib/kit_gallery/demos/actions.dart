@@ -128,25 +128,25 @@ class _IconButtons extends StatelessWidget {
         spacing: CivicSpacing.s8,
         children: [
           CivicIconButton(
-            icon: LucideIcons.menu,
+            icon: Icon(LucideIcons.menu),
             semanticLabel: 'Menu',
             onPressed: () {},
           ),
           CivicIconButton(
-            icon: LucideIcons.printer,
+            icon: Icon(LucideIcons.printer),
             semanticLabel: 'Print this page',
             onPressed: () {},
           ),
           KitFocused(
             builder: (c) => CivicIconButton(
-              icon: LucideIcons.x,
+              icon: Icon(LucideIcons.x),
               semanticLabel: 'Close',
               statesController: c,
               onPressed: () {},
             ),
           ),
           const CivicIconButton(
-            icon: LucideIcons.trash2,
+            icon: Icon(LucideIcons.trash2),
             semanticLabel: 'Remove',
             onPressed: null,
           ),

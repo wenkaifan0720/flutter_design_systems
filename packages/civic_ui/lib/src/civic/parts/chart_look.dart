@@ -177,9 +177,10 @@ void civicFillHatched(
   canvas
     ..save()
     ..clipPath(area);
-  const gap = 7.0;
+  // One stripe every 7 px: the hatch's pitch, a painter's measure.
+  const pitch = 7.0;
   if (hatch == CivicHatch.diagonal || hatch == CivicHatch.cross) {
-    for (var x = box.left - box.height; x < box.right; x += gap) {
+    for (var x = box.left - box.height; x < box.right; x += pitch) {
       canvas.drawLine(
         Offset(x, box.bottom),
         Offset(x + box.height, box.top),
@@ -188,7 +189,7 @@ void civicFillHatched(
     }
   }
   if (hatch == CivicHatch.horizontal || hatch == CivicHatch.cross) {
-    for (var y = box.top + gap / 2; y < box.bottom; y += gap) {
+    for (var y = box.top + pitch / 2; y < box.bottom; y += pitch) {
       canvas.drawLine(Offset(box.left, y), Offset(box.right, y), stripe);
     }
   }

@@ -2,9 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/corners.dart';
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../parts/corners.dart';
+import '../../parts/key_focus.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
+import '../../parts/words.dart';
+import '../../localizations.dart';
 import '../../theme.dart';
 import '../link/link.dart';
 
@@ -41,8 +44,8 @@ class CivicReorderableList<T extends Object> extends StatelessWidget {
     required this.labelOf,
     this.itemBuilder,
     this.keyOf,
-    this.moveUpLabel = 'Move up',
-    this.moveDownLabel = 'Move down',
+    this.moveUpLabel,
+    this.moveDownLabel,
     this.style,
   });
 
@@ -63,10 +66,14 @@ class CivicReorderableList<T extends Object> extends StatelessWidget {
   final Object Function(T item)? keyOf;
 
   /// The words that move an item up one.
-  final String moveUpLabel;
+  ///
+  /// Null says "Move up" in English, Flutter's `reorderItemUp` in another language.
+  final String? moveUpLabel;
 
   /// The words that move an item down one.
-  final String moveDownLabel;
+  ///
+  /// Null says "Move down" in English, Flutter's `reorderItemDown` in another language.
+  final String? moveDownLabel;
 
   /// Overrides for this list's look.
   final CivicStyle? style;
@@ -99,6 +106,20 @@ class CivicReorderableList<T extends Object> extends StatelessWidget {
           ),
           itemBuilder: (context, item, reorder) {
             final label = labelOf(item);
+            final up =
+                moveUpLabel ??
+                civicWord(
+                  context,
+                  'Move up',
+                  WidgetsLocalizations.of(context).reorderItemUp,
+                );
+            final down =
+                moveDownLabel ??
+                civicWord(
+                  context,
+                  'Move down',
+                  WidgetsLocalizations.of(context).reorderItemDown,
+                );
             final words =
                 itemBuilder?.call(context, item) ??
                 Text(label, style: text.body.copyWith(color: t.textPrimary));
@@ -107,13 +128,13 @@ class CivicReorderableList<T extends Object> extends StatelessWidget {
               children: [
                 CivicLink(
                   onPressed: reorder.moveUp,
-                  semanticLabel: '$moveUpLabel: $label',
-                  child: Text(moveUpLabel),
+                  semanticLabel: '$up: $label',
+                  child: Text(up),
                 ),
                 CivicLink(
                   onPressed: reorder.moveDown,
-                  semanticLabel: '$moveDownLabel: $label',
-                  child: Text(moveDownLabel),
+                  semanticLabel: '$down: $label',
+                  child: Text(down),
                 ),
               ],
             );
@@ -198,53 +219,64 @@ class _GripState extends State<_Grip> {
   @override
   Widget build(BuildContext context) {
     final t = context.civicTheme;
-    final focused = Focus.of(context).hasFocus;
-    final states = {
-      if (_over) WidgetState.hovered,
-      if (focused) WidgetState.focused,
-    };
-    final so = RawStyleOf([widget.style, t.reorderableListStyle], states);
-    return Semantics(
-      label: widget.label,
-      hint: 'Drag, or press Alt with the up or down arrow, to move it',
-      child: MouseRegion(
-        cursor: SystemMouseCursors.grab,
-        onEnter: (_) => setState(() => _over = true),
-        onExit: (_) => setState(() => _over = false),
-        child: CivicSpringValue(
-          value: _over ? 1 : 0,
-          spring: CivicMotion.press,
-          builder: (context, over, _) => CivicSpringValue(
-            value: focused ? 1 : 0,
-            spring: CivicMotion.focus,
-            effects: true,
-            builder: (context, focus, _) => SizedBox.square(
-              dimension: CivicMetrics.controlHeight,
-              child: Center(
-                child: CustomPaint(
-                  painter: CivicFacePainter(
-                    fill: t.focus.withValues(alpha: 0),
-                    edgeColor: t.onFocus,
-                    edgeHeight: 0,
-                    press: 0,
-                    focus: focus,
-                    focusColor: t.focus,
-                    barColor: t.focusBar,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
+    // The plate shows while the keyboard is in use: the grip a reader
+    // tabbed to unlights when they take up the pointer.
+    return CivicKeyFocus(
+      node: Focus.of(context),
+      builder: (context, focused) {
+        final states = {
+          if (_over) WidgetState.hovered,
+          if (focused) WidgetState.focused,
+        };
+        final so = RawStyleOf([widget.style, t.reorderableListStyle], states);
+        return Semantics(
+          label: widget.label,
+          hint: CivicLocalizations.of(context).reorderGripHint,
+          child: MouseRegion(
+            cursor: SystemMouseCursors.grab,
+            onEnter: (_) => setState(() => _over = true),
+            onExit: (_) => setState(() => _over = false),
+            child: CivicSpringValue(
+              value: _over ? 1 : 0,
+              spring: CivicMotion.press,
+              builder: (context, over, _) => CivicSpringValue(
+                value: focused ? 1 : 0,
+                spring: CivicMotion.focus,
+                effects: true,
+                builder: (context, focus, _) => SizedBox.square(
+                  dimension: CivicMetrics.controlHeight,
+                  child: Center(
                     child: CustomPaint(
-                      size: const Size(12, 16),
-                      painter: _Dots(
-                        Color.lerp(
-                          Color.lerp(
-                            so.foreground ?? t.textSecondary,
-                            t.textPrimary,
-                            over,
+                      painter: CivicFacePainter(
+                        fill: t.focus.withValues(alpha: 0),
+                        edgeColor: t.onFocus,
+                        edgeHeight: 0,
+                        press: 0,
+                        focus: focus,
+                        focusColor: t.focus,
+                        barColor: t.focusBar,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          CivicSpacing.s8,
+                          CivicSpacing.s8,
+                          CivicSpacing.s8,
+                          CivicSpacing.s12,
+                        ),
+                        child: CustomPaint(
+                          size: const Size(12, 16),
+                          painter: _Dots(
+                            Color.lerp(
+                              Color.lerp(
+                                so.foreground ?? t.textSecondary,
+                                t.textPrimary,
+                                over,
+                              ),
+                              t.onFocus,
+                              focus,
+                            )!,
                           ),
-                          t.onFocus,
-                          focus,
-                        )!,
+                        ),
                       ),
                     ),
                   ),
@@ -252,8 +284,8 @@ class _GripState extends State<_Grip> {
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

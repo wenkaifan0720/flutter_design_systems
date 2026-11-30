@@ -5,6 +5,10 @@ import '../theme.dart';
 import 'corners.dart';
 import 'paint.dart';
 import 'spring.dart';
+import 'glyph_slot.dart';
+
+// A row's glyph, before the reader's text size.
+const double _glyph = 24;
 
 /// One row of a menu Civic opens (a menu's, a split button's, a command
 /// palette's), each state its own and none read as another, as an open
@@ -37,7 +41,7 @@ class CivicMenuRow extends StatelessWidget {
   final Set<WidgetState> states;
 
   /// A glyph before the words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether its list has glyphs: one without [icon] keeps the glyph's
   /// column empty, so every row's words start on one line.
@@ -112,9 +116,18 @@ class CivicMenuRow extends StatelessWidget {
                   spacing: CivicSpacing.s12,
                   children: [
                     if (icon case final glyph?)
-                      Icon(glyph, size: 24, color: ink, applyTextScaling: true)
+                      CivicGlyphSlot(
+                        glyph,
+                        size: _glyph,
+                        color: ink,
+                        applyTextScaling: true,
+                      )
                     else if (glyphColumn)
-                      const SizedBox(width: 24),
+                      // The glyph's column, as wide as a glyph at the
+                      // reader's text size, so the words line up.
+                      SizedBox(
+                        width: MediaQuery.textScalerOf(context).scale(_glyph),
+                      ),
                     Expanded(
                       child: Text(
                         label,

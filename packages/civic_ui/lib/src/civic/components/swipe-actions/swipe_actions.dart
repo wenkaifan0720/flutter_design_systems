@@ -3,12 +3,13 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/paint.dart';
-import '../../internal/row_hover.dart';
-import '../../internal/spring.dart';
+import '../../parts/paint.dart';
+import '../../parts/row_hover.dart';
+import '../../parts/spring.dart';
 import '../../theme.dart';
 import '../icon-button/icon_button.dart';
 import '../menu/menu.dart';
+import '../../parts/glyph_slot.dart';
 
 // A row's caller may open and shut it from outside.
 export 'package:ui_core/ui_core.dart' show RawSwipeActionsController;
@@ -32,7 +33,7 @@ class CivicSwipeAction {
   final VoidCallback onPressed;
 
   /// A glyph over the words on its ground; the words always say it.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether it destroys something: a red ground, and a full swipe slides
   /// the row away first.
@@ -168,7 +169,7 @@ class CivicSwipeActions extends StatelessWidget {
         ],
         onSelected: (a) => a.onPressed(),
         builder: (context, anchor) => CivicIconButton(
-          icon: LucideIcons.ellipsisVertical,
+          icon: const Icon(LucideIcons.ellipsisVertical),
           semanticLabel: menuLabel,
           tooltip: menuLabel,
           onPressed: anchor.toggle,
@@ -319,7 +320,7 @@ class _Ground extends StatelessWidget {
                       spacing: CivicSpacing.s4,
                       children: [
                         if (icon != null)
-                          Icon(
+                          CivicGlyphSlot(
                             icon,
                             size: 24,
                             color: ink,

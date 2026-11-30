@@ -4,10 +4,12 @@
 // secondary's face lifted to #5E4343 and its #FF9A8F words fell to 4.35:1.
 // ignore_for_file: implementation_imports
 import 'package:civic_ui/civic_ui.dart';
-import 'package:civic_ui/src/civic/internal/paint.dart';
+import 'package:civic_ui/src/civic/parts/paint.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'palettes.dart';
 
 Future<(Color, Color)> _face(WidgetTester tester) async {
   final painter = tester
@@ -27,15 +29,13 @@ Future<(Color, Color)> _face(WidgetTester tester) async {
 }
 
 void main() {
-  for (final palette in CivicThemeData.palettes) {
+  for (final palette in civicPalettes) {
     for (final brightness in Brightness.values) {
       for (final destructive in [false, true]) {
         testWidgets('${palette.label} ${brightness.name}: a '
             '${destructive ? 'destructive ' : ''}secondary button under a '
             'pointer keeps its words at 4.5:1', (tester) async {
-          final theme = brightness == Brightness.dark
-              ? CivicThemeData.dark(palette: palette)
-              : CivicThemeData.light(palette: palette);
+          final theme = CivicThemeData.fromPalette(palette, brightness);
           await tester.pumpWidget(
             MaterialApp(
               builder: (context, app) => CivicTheme(data: theme, child: app!),

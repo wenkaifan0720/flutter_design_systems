@@ -3,8 +3,8 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/corners.dart';
-import '../../internal/spring.dart';
+import '../../parts/corners.dart';
+import '../../parts/spring.dart';
 import '../../theme.dart';
 
 /// How far a task the reader is waiting on has come, in words and a bar:

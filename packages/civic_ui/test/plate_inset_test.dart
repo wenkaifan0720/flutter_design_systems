@@ -95,12 +95,12 @@ void main() {
                   onDestinationSelected: (_) {},
                   destinations: const [
                     CivicNavigationDestination(
-                      icon: LucideIcons.house,
+                      icon: Icon(LucideIcons.house),
                       label: 'Home',
                       key: ValueKey('home'),
                     ),
                     CivicNavigationDestination(
-                      icon: LucideIcons.user,
+                      icon: Icon(LucideIcons.user),
                       label: 'Account',
                     ),
                   ],

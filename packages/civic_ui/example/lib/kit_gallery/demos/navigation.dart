@@ -6,10 +6,16 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../kit.dart';
 
 const _places = [
-  CivicNavigationDestination(icon: LucideIcons.house, label: 'Home'),
-  CivicNavigationDestination(icon: LucideIcons.fileText, label: 'Applications'),
-  CivicNavigationDestination(icon: LucideIcons.search, label: 'Search'),
-  CivicNavigationDestination(icon: LucideIcons.circleUser, label: 'Account'),
+  CivicNavigationDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+  CivicNavigationDestination(
+    icon: Icon(LucideIcons.fileText),
+    label: 'Applications',
+  ),
+  CivicNavigationDestination(icon: Icon(LucideIcons.search), label: 'Search'),
+  CivicNavigationDestination(
+    icon: Icon(LucideIcons.circleUser),
+    label: 'Account',
+  ),
 ];
 
 Widget kitNavigationDemo(Brightness brightness) => kitScreen(

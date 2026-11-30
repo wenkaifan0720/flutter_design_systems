@@ -2,10 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/corners.dart';
-import '../../internal/menu_row.dart';
-import '../../internal/paint.dart';
-import '../../internal/tip_hold.dart';
+import '../../parts/corners.dart';
+import '../../parts/menu_row.dart';
+import '../../parts/paint.dart';
+import '../../parts/tip_hold.dart';
 import '../../theme.dart';
 
 /// A little more about something, on a panel beside the control [builder]

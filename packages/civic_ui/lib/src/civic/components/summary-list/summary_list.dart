@@ -4,10 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/corners.dart';
-import '../../internal/option.dart';
-import '../../internal/overhang.dart';
-import '../../internal/paint.dart';
+import '../../parts/corners.dart';
+import '../../parts/option.dart';
+import '../../parts/overhang.dart';
+import '../../parts/paint.dart';
 import '../../theme.dart';
 import '../link/link.dart';
 

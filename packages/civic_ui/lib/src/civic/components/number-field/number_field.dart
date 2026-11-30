@@ -3,9 +3,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/choice_face.dart';
-import '../../internal/field_frame.dart';
-import '../../internal/paint.dart';
+import '../../parts/choice_face.dart';
+import '../../parts/field_frame.dart';
+import '../../parts/paint.dart';
 import '../../theme.dart';
 import '../text-field/text_field.dart';
 

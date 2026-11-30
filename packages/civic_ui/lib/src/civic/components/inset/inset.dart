@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/field_frame.dart';
-import '../../internal/paint.dart';
+import '../../parts/field_frame.dart';
+import '../../parts/paint.dart';
 import '../../theme.dart';
 
 /// Words set apart on the inset rule: a quotation, an example, a thing to

@@ -2,9 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/corners.dart';
-import '../../internal/dialog_actions.dart';
-import '../../internal/paint.dart';
+import '../../parts/corners.dart';
+import '../../parts/dialog_actions.dart';
+import '../../parts/paint.dart';
 import '../../theme.dart';
 
 /// Opens [builder]'s [CivicDialog] over the page, on a scrim of ink, and

@@ -3,7 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../internal/corners.dart';
+import '../../parts/corners.dart';
+import '../../localizations.dart';
 import '../../theme.dart';
 
 /// A picture that tells the reader something (a permit zone's map, a
@@ -36,7 +37,7 @@ class CivicImage extends StatelessWidget {
     this.caption,
     this.aspectRatio = 3 / 2,
     this.alignment = Alignment.center,
-    this.missingLabel = 'Picture not available',
+    this.missingLabel,
     this.style,
   }) : assert(aspectRatio > 0);
 
@@ -47,7 +48,7 @@ class CivicImage extends StatelessWidget {
     this.caption,
     this.aspectRatio = 3 / 2,
     this.alignment = Alignment.center,
-    this.missingLabel = 'Picture not available',
+    this.missingLabel,
     this.style,
   }) : description = null,
        assert(aspectRatio > 0);
@@ -69,7 +70,9 @@ class CivicImage extends StatelessWidget {
   final Alignment alignment;
 
   /// The words on the ground when there is no picture.
-  final String missingLabel;
+  ///
+  /// Null says [CivicLocalizations.pictureMissingLabel] ("Picture not available").
+  final String? missingLabel;
 
   /// Overrides for this picture's look.
   final CivicStyle? style;
@@ -94,7 +97,8 @@ class CivicImage extends StatelessWidget {
               children: [
                 Icon(LucideIcons.imageOff, size: 32, color: quiet),
                 Text(
-                  missingLabel,
+                  missingLabel ??
+                      CivicLocalizations.of(context).pictureMissingLabel,
                   style: text.bodySmall.copyWith(color: quiet),
                 ),
               ],

@@ -191,7 +191,7 @@ class CivicAvatarGroup extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Padding(
-                      padding: const EdgeInsets.all(2),
+                      padding: const EdgeInsets.all(CivicSpacing.s2),
                       child: Text(
                         '+$others',
                         textScaler: TextScaler.noScaling,

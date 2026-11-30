@@ -27,6 +27,9 @@ abstract final class CivicMetrics {
 
   /// The inset rule a hint, a warning or an error group stands on.
   static const double insetRule = 4;
+
+  /// A floating card's hairline edge (an open list, a menu, a dialog).
+  static const double hairline = 1;
 }
 
 /// Tints a control with its own ink on hover and while the pointer is held.
@@ -57,7 +60,10 @@ ShapeDecoration civicFloating({
 }) => ShapeDecoration(
   color: face,
   shape: shape.copyWith(
-    side: BorderSide(color: dark ? _readable(hairline, face) : hairline),
+    side: BorderSide(
+      color: dark ? _readable(hairline, face) : hairline,
+      width: CivicMetrics.hairline,
+    ),
   ),
   shadows: [
     BoxShadow(

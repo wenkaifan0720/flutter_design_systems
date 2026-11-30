@@ -31,20 +31,20 @@ void main() {
       Row(
         children: [
           CivicIconButton(
-            icon: Icons.notifications_outlined,
+            icon: const Icon(Icons.notifications_outlined),
             semanticLabel: 'Alerts',
             semanticValue: '3 new',
             isSelected: true,
             onPressed: () {},
           ),
           CivicIconButton(
-            icon: Icons.bookmark_outline,
+            icon: const Icon(Icons.bookmark_outline),
             semanticLabel: 'Save',
             isSelected: false,
             onPressed: () {},
           ),
           CivicIconButton(
-            icon: Icons.share_outlined,
+            icon: const Icon(Icons.share_outlined),
             semanticLabel: 'Share',
             onPressed: () {},
           ),

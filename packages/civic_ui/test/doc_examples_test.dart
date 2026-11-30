@@ -145,7 +145,6 @@ class _Picked {
 class _Caller {
   int index = 0;
   int sends = 1;
-  String saved = 'harbour';
   final app = const Text('Your permit');
   final pages = const [Text('Home'), Text('Applications')];
   String? emailError = 'Enter an email address';
@@ -161,9 +160,9 @@ class _Caller {
   late final nameFocus = _own(FocusNode());
   _Picked? proof = const _Picked('council-tax-bill.pdf');
   final destinations = const [
-    CivicNavigationDestination(icon: LucideIcons.house, label: 'Home'),
+    CivicNavigationDestination(icon: Icon(LucideIcons.house), label: 'Home'),
     CivicNavigationDestination(
-      icon: LucideIcons.fileText,
+      icon: Icon(LucideIcons.fileText),
       label: 'Applications',
     ),
   ];
@@ -216,7 +215,7 @@ class _Caller {
   );
   DateTime? chosen;
   List<int> slot = [9, 2];
-  late final badge = _own(RawColorController(const Color(0xFF0F4C81)));
+  Color badge = const Color(0xFF0F4C81);
   final languages = const ['English', 'Welsh', 'Polish', 'Urdu'];
   List<String> spoken = ['English'];
   final router = _Router();
@@ -252,25 +251,19 @@ class _Caller {
 
   Map<String, DocExample> get examples => {
     // app/frame.dart
-    'CivicNavItem': (context) {
-      const item = CivicNavItem(
-        LucideIcons.fileText,
-        'Applications',
-        ValueKey('applications'),
-      );
-      return CivicAppShell(
-        destinations: const [CivicNavItem(LucideIcons.house, 'Home'), item],
-        selectedIndex: 1,
-        onDestinationSelected: (_) {},
-        child: const CivicScreen(body: Text('Applications')),
-      );
-    },
+    'CivicLocalizations': (context) =>
+        Text(CivicLocalizations.of(context).pictureMissingLabel),
     'CivicShellAction': (context) => CivicAppShell(
-      destinations: const [CivicNavItem(LucideIcons.house, 'Home')],
+      destinations: const [
+        CivicNavigationDestination(
+          icon: Icon(LucideIcons.house),
+          label: 'Home',
+        ),
+      ],
       selectedIndex: 0,
       onDestinationSelected: (_) {},
       action: CivicShellAction(
-        icon: LucideIcons.plus,
+        icon: const Icon(LucideIcons.plus),
         label: 'Apply for a permit',
         onPressed: (context) => Navigator.of(context).pushNamed('/apply'),
       ),
@@ -278,8 +271,14 @@ class _Caller {
     ),
     'CivicAppShell': (context) => CivicAppShell.branches(
       destinations: const [
-        CivicNavItem(LucideIcons.house, 'Home'),
-        CivicNavItem(LucideIcons.fileText, 'Applications'),
+        CivicNavigationDestination(
+          icon: Icon(LucideIcons.house),
+          label: 'Home',
+        ),
+        CivicNavigationDestination(
+          icon: Icon(LucideIcons.fileText),
+          label: 'Applications',
+        ),
       ],
       selectedIndex: index,
       onDestinationSelected: (i) => setState(() => index = i),
@@ -288,16 +287,14 @@ class _Caller {
         (context) => const ApplicationsPage(),
       ],
     ),
+    // app/app.dart
+    'CivicApp': (context) =>
+        const CivicApp(home: CivicScaffold(body: Text('Apply for a permit'))),
     // app/host.dart
-    'CivicHost': (context) => MaterialApp.router(
+    'CivicHost': (context) => WidgetsApp.router(
+      color: const Color(0xFF0F4C81),
       routerConfig: router,
       builder: (context, child) => CivicHost(child: child!),
-    ),
-    // app/input.dart
-    'CivicInput': (context) => CivicInput(
-      labelText: 'Email address',
-      errorText: emailError,
-      onChanged: (value) => email = value,
     ),
     // app/preview.dart
     'CivicPreview': (context) => const CivicPreview(
@@ -460,7 +457,7 @@ class _Caller {
       onRemoved: () => setState(() => proof = null),
     ),
     'CivicIconButton': (context) => CivicIconButton(
-      icon: LucideIcons.x,
+      icon: const Icon(LucideIcons.x),
       semanticLabel: 'Close',
       tooltip: 'Close',
       onPressed: () => Navigator.of(context).pop(),
@@ -504,9 +501,12 @@ class _Caller {
       selectedIndex: index,
       onDestinationSelected: (i) => setState(() => index = i),
       destinations: const [
-        CivicNavigationDestination(icon: LucideIcons.house, label: 'Home'),
         CivicNavigationDestination(
-          icon: LucideIcons.fileText,
+          icon: Icon(LucideIcons.house),
+          label: 'Home',
+        ),
+        CivicNavigationDestination(
+          icon: Icon(LucideIcons.fileText),
           label: 'Applications',
         ),
       ],
@@ -670,7 +670,7 @@ class _Caller {
       onTitlePressed: () => router.go('/'),
       actions: [
         CivicIconButton(
-          icon: LucideIcons.user,
+          icon: const Icon(LucideIcons.user),
           semanticLabel: 'Your account',
           onPressed: openAccount,
         ),
@@ -734,9 +734,19 @@ class _Caller {
       onPressed: () {},
       child: const Text('Continue'),
     ),
-    'CivicThemeData.palettes': (context) => CivicHost(
-      palette: CivicThemeData.palettes.firstWhere((p) => p.id == saved),
-      child: app,
+    'CivicThemeData.fromPalette': (context) {
+      const harbour = RawNamedPalette(
+        id: 'harbour',
+        label: 'Harbour',
+        swatches: [Color(0xFF00596B)],
+        darkSwatches: [Color(0xFF66C8DA)],
+      );
+      final day = CivicThemeData.fromPalette(harbour, Brightness.light);
+      return CivicTheme(data: day, child: app);
+    },
+    'CivicScrollBehavior': (context) => ScrollConfiguration(
+      behavior: CivicScrollBehavior(context.civicTheme.textSecondary),
+      child: ListView(children: const [Text('Permits')]),
     ),
     'CivicThemeData': (context) {
       final theme = CivicThemeData.light();
@@ -798,7 +808,8 @@ class _Caller {
     'CivicColorPicker': (context) => SingleChildScrollView(
       child: CivicColorPicker(
         labelText: 'Badge colour',
-        controller: badge,
+        value: badge,
+        onChanged: (colour) => setState(() => badge = colour),
         swatches: const [
           CivicColorSwatch(Color(0xFF0F4C81), 'Harbour blue'),
           CivicColorSwatch(Color(0xFF0B6136), 'Park green'),
@@ -931,7 +942,7 @@ class _Caller {
       const item = CivicMenuItem(
         value: 'print',
         label: 'Print this page',
-        icon: LucideIcons.printer,
+        icon: Icon(LucideIcons.printer),
       );
       return Text(item.label);
     },
@@ -976,7 +987,7 @@ class _Caller {
     'CivicTooltip': (context) => CivicTooltip(
       message: 'Print this page',
       child: CivicIconButton(
-        icon: LucideIcons.printer,
+        icon: const Icon(LucideIcons.printer),
         semanticLabel: 'Print this page',
         onPressed: () {},
       ),
@@ -1141,6 +1152,7 @@ class _Caller {
     'CivicBadge': (context) => const CivicBadge(
       count: 2,
       noun: 'update',
+      nouns: 'updates',
       child: Text('Your applications'),
     ),
     // image/image.dart
@@ -1245,6 +1257,25 @@ class _Caller {
         CivicButton.secondary(onPressed: renew, child: const Text('Renew')),
       ],
     ),
+    // palette-swatch/palette_swatch.dart
+    'CivicPaletteSwatch': (context) {
+      const saved = 'civic';
+      const palettes = [CivicThemeData.defaultPalette];
+      void choose(String? id) {}
+      return CivicRadioGroup<String>(
+        labelText: 'Colour',
+        groupValue: saved,
+        onChanged: choose,
+        children: [
+          for (final palette in palettes)
+            CivicRadio(
+              value: palette.id,
+              labelText: palette.label,
+              leading: CivicPaletteSwatch(palette),
+            ),
+        ],
+      );
+    },
     // format.dart
     'CivicFormat': (context) {
       final permit = (ends: DateTime(2026, 11, 3));

@@ -2,9 +2,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/corners.dart';
-import '../../internal/menu_row.dart';
-import '../../internal/paint.dart';
+import '../../parts/corners.dart';
+import '../../parts/menu_row.dart';
+import '../../parts/paint.dart';
+import '../../parts/words.dart';
 import '../../theme.dart';
 import '../text-field/text_field.dart';
 
@@ -13,7 +14,8 @@ export 'package:ui_core/ui_core.dart' show RawCommand;
 
 /// Opens a palette over the page that finds a page or an action of the
 /// service by its words: a text field ([labelText]: "Find a page or
-/// action" by default) over the [commands] that match what is typed, in
+/// action" in English by default, the platform's search word in another
+/// language) over the [commands] that match what is typed, in
 /// their groups, each worded, its shortcut at its end. The panel is the
 /// dialog's card floating on its hairline and soft shadow, at most 560
 /// wide: ui_core's [showRawCommandPalette], Civic's painting.
@@ -45,7 +47,7 @@ export 'package:ui_core/ui_core.dart' show RawCommand;
 Future<void> showCivicCommandPalette({
   required BuildContext context,
   required List<RawCommand> commands,
-  String labelText = 'Find a page or action',
+  String? labelText,
   String? hintText,
   CivicStyle? style,
 }) {
@@ -67,7 +69,13 @@ Future<void> showCivicCommandPalette({
         child: CivicTextField(
           controller: field.controller,
           focusNode: field.focusNode,
-          labelText: labelText,
+          labelText:
+              labelText ??
+              civicWord(
+                context,
+                'Find a page or action',
+                RawWidgetsLocalizations.of(context).searchFieldLabel,
+              ),
           hintText: hintText,
           textInputAction: TextInputAction.go,
           // Enter runs the lit command and the field keeps its input:
@@ -96,8 +104,14 @@ Future<void> showCivicCommandPalette({
       itemBuilder: (context, command, states) => CivicMenuRow(
         label: command.label,
         states: {...states, if (!command.enabled) WidgetState.disabled},
-        icon: command.data is IconData ? command.data! as IconData : null,
-        glyphColumn: commands.any((c) => c.data is IconData),
+        icon: switch (command.data) {
+          final IconData glyph => Icon(glyph),
+          final Widget glyph => glyph,
+          _ => null,
+        },
+        glyphColumn: commands.any(
+          (c) => c.data is IconData || c.data is Widget,
+        ),
         trailing: command.shortcut,
         style: style,
       ),
@@ -145,11 +159,11 @@ Future<void> showCivicCommandPalette({
                 // The rows' faces stop inside the hairline, their corners
                 // concentric with the card's.
                 child: Padding(
-                  padding: const EdgeInsets.all(1),
+                  padding: const EdgeInsets.all(CivicMetrics.hairline),
                   child: ClipPath.shape(
                     shape: switch (shape) {
                       final RawCornerBorder own => own.inset(
-                        const EdgeInsets.all(1),
+                        const EdgeInsets.all(CivicMetrics.hairline),
                       ),
                       _ => shape,
                     },

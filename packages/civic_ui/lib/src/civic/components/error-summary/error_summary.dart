@@ -5,10 +5,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../internal/announce.dart';
-import '../../internal/overhang.dart';
-import '../../internal/paint.dart';
-import '../../internal/spring.dart';
+import '../../parts/announce.dart';
+import '../../parts/overhang.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
 import '../../theme.dart';
 import '../link/link.dart';
 

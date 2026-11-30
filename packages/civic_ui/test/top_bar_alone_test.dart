@@ -16,7 +16,7 @@ Widget _bar() => CivicTopBar(
   title: _title,
   actions: [
     CivicIconButton(
-      icon: LucideIcons.menu,
+      icon: const Icon(LucideIcons.menu),
       semanticLabel: 'Menu',
       onPressed: () {},
     ),

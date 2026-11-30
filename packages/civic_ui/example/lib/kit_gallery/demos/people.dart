@@ -31,7 +31,12 @@ Widget kitPeopleDemo(Brightness brightness) => kitScreen(
       title: 'Badges',
       caption: 'A count after its words, read with its noun.',
       children: [
-        CivicBadge(count: 2, noun: 'update', child: Text('Your applications')),
+        CivicBadge(
+          count: 2,
+          noun: 'update',
+          nouns: 'updates',
+          child: Text('Your applications'),
+        ),
         CivicBadge(
           count: 1,
           noun: 'thing to do',
@@ -39,7 +44,12 @@ Widget kitPeopleDemo(Brightness brightness) => kitScreen(
           needsAction: true,
           child: Text('Your permits'),
         ),
-        CivicBadge(count: 140, noun: 'message', child: Text('Messages')),
+        CivicBadge(
+          count: 140,
+          noun: 'message',
+          nouns: 'messages',
+          child: Text('Messages'),
+        ),
       ],
     ),
     KitSection(
