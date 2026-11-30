@@ -16,16 +16,17 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import 'internal/corners.dart';
-import 'internal/control_light.dart';
-import 'internal/field_frame.dart';
+import 'parts/corners.dart';
+import 'parts/control_light.dart';
+import 'parts/field_frame.dart';
 
 import 'button.dart';
 import 'controls.dart';
-import 'internal/focus_light.dart';
+import 'parts/focus_light.dart';
 import 'select.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'words.dart';
 
 Color _ring(StudioColors c, Set<WidgetState> states) =>
     states.contains(WidgetState.focused)
@@ -499,7 +500,7 @@ class _StudioCalendarState extends State<StudioCalendar> {
         radius: theme.radiusBank,
         fill: frame.fill,
         corners: frame.corners,
-        borderRadius: studioRadiiOf(frame.shape),
+        borderRadius: studioRadiiOf(frame.shape, theme.radiusBank),
       ),
       child: body,
     );
@@ -728,7 +729,7 @@ class StudioDatePicker extends StatelessWidget {
     required this.firstDate,
     required this.lastDate,
     this.labelText,
-    this.hintText = 'Choose a day',
+    this.hintText,
     this.helperText,
     this.errorText,
     this.currentDate,
@@ -756,8 +757,9 @@ class StudioDatePicker extends StatelessWidget {
   /// The label above it.
   final String? labelText;
 
-  /// What it says while empty.
-  final String hintText;
+  /// What it says while empty; when null, the localized
+  /// [StudioLocalizations.datePickerHintText] ("Choose a day").
+  final String? hintText;
 
   /// A note under it.
   final String? helperText;
@@ -774,6 +776,7 @@ class StudioDatePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
+    final hint = hintText ?? StudioLocalizations.of(context).datePickerHintText;
     final enabled = onChanged != null;
     final text = value == null ? null : words.formatMediumDate(value!);
     return _labelled(
@@ -781,7 +784,7 @@ class StudioDatePicker extends StatelessWidget {
           ? _PickerWindow(
               anchor: null,
               text: text,
-              hint: hintText,
+              hint: hint,
               icon: LucideIcons.calendar,
               enabled: false,
               error: errorText != null,
@@ -796,7 +799,7 @@ class StudioDatePicker extends StatelessWidget {
               anchorBuilder: (context, anchor) => _PickerWindow(
                 anchor: anchor,
                 text: text,
-                hint: hintText,
+                hint: hint,
                 icon: LucideIcons.calendar,
                 enabled: true,
                 error: errorText != null,
@@ -866,7 +869,7 @@ class StudioDateRangePicker extends StatelessWidget {
     required this.firstDate,
     required this.lastDate,
     this.labelText,
-    this.hintText = 'Choose the days',
+    this.hintText,
     this.helperText,
     this.errorText,
     this.currentDate,
@@ -894,8 +897,9 @@ class StudioDateRangePicker extends StatelessWidget {
   /// The label above it.
   final String? labelText;
 
-  /// What it says while empty.
-  final String hintText;
+  /// What it says while empty; when null, the localized
+  /// [StudioLocalizations.dateRangePickerHintText] ("Choose the days").
+  final String? hintText;
 
   /// A note under it.
   final String? helperText;
@@ -912,6 +916,8 @@ class StudioDateRangePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
+    final hint =
+        hintText ?? StudioLocalizations.of(context).dateRangePickerHintText;
     final enabled = onChanged != null;
     final text = value == null
         ? null
@@ -922,7 +928,7 @@ class StudioDateRangePicker extends StatelessWidget {
           ? _PickerWindow(
               anchor: null,
               text: text,
-              hint: hintText,
+              hint: hint,
               icon: LucideIcons.calendarRange,
               enabled: false,
               error: errorText != null,
@@ -937,7 +943,7 @@ class StudioDateRangePicker extends StatelessWidget {
               anchorBuilder: (context, anchor) => _PickerWindow(
                 anchor: anchor,
                 text: text,
-                hint: hintText,
+                hint: hint,
                 icon: LucideIcons.calendarRange,
                 enabled: true,
                 error: errorText != null,
@@ -1054,9 +1060,8 @@ Widget _drums(
       );
     },
     columnBuilder: (context, column, wheel) {
-      final focused =
-          column.states.contains(WidgetState.focused) &&
-          FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+      // ui_core's column is focused for the keyboard only (RawFocusShown).
+      final focused = column.states.contains(WidgetState.focused);
       return SizedBox(
         width: width,
         height: _drumRow * _drumRows,
@@ -1826,7 +1831,7 @@ class StudioChip extends StatelessWidget {
     this.onDeleted,
     this.icon,
     this.enabled = true,
-    this.deleteLabel = 'Remove',
+    this.deleteLabel,
     this.style,
   });
 
@@ -1848,8 +1853,10 @@ class StudioChip extends StatelessWidget {
   /// Whether it can be pressed.
   final bool enabled;
 
-  /// The cross's name ("Remove Interviews").
-  final String deleteLabel;
+  /// The cross's name, before the chip's words ("Remove Interviews"); when
+  /// null, the localized [RawWidgetsLocalizations.tagInputDeleteLabel]
+  /// ("Remove").
+  final String? deleteLabel;
 
   /// Its style, over [StudioThemeData.chipStyle].
   final StudioStyle? style;
@@ -1989,7 +1996,8 @@ class StudioChip extends StatelessWidget {
             width: math.max(_cross, floor.width),
             child: RawButton(
               onPressed: enabled ? onDeleted : null,
-              semanticLabel: '$deleteLabel $label',
+              semanticLabel:
+                  '${deleteLabel ?? RawWidgetsLocalizations.of(context).tagInputDeleteLabel} $label',
               builder: (context, cross, _) => Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: SizedBox(
@@ -2250,8 +2258,8 @@ class StudioFileDrop extends StatelessWidget {
     this.labelText,
     this.hintText,
     this.errorText,
-    this.chooseLabel = 'Choose a file',
-    this.removeLabel = 'Remove',
+    this.chooseLabel,
+    this.removeLabel,
     this.multiple = true,
     this.style,
   });
@@ -2278,11 +2286,14 @@ class StudioFileDrop extends StatelessWidget {
   /// What is wrong (it would not go up), under it.
   final String? errorText;
 
-  /// The chooser key's legend.
-  final String chooseLabel;
+  /// The chooser key's legend; when null, the localized
+  /// [StudioLocalizations.fileDropChooseLabel] ("Choose a file").
+  final String? chooseLabel;
 
-  /// A remove key's name ("Remove take-3.wav").
-  final String removeLabel;
+  /// A remove key's name, before the file's name ("Remove take-3.wav");
+  /// when null, the localized [RawWidgetsLocalizations.tagInputDeleteLabel]
+  /// ("Remove").
+  final String? removeLabel;
 
   /// Its style, over [StudioThemeData.fileDropStyle].
   final StudioStyle? style;
@@ -2356,7 +2367,9 @@ class StudioFileDrop extends StatelessWidget {
                           ],
                           const SizedBox(height: StudioSpacing.medium),
                           StudioButton(
-                            chooseLabel,
+                            chooseLabel ??
+                                StudioLocalizations.of(context)
+                                    .fileDropChooseLabel,
                             icon: const Icon(LucideIcons.folderOpen),
                             onPressed: onChoose,
                           ),
@@ -2371,7 +2384,8 @@ class StudioFileDrop extends StatelessWidget {
           const SizedBox(height: StudioSpacing.small),
           _FileRow(
             file: f,
-            removeLabel: '$removeLabel ${f.name}',
+            removeLabel:
+                '${removeLabel ?? RawWidgetsLocalizations.of(context).tagInputDeleteLabel} ${f.name}',
             onRemove: onRemove == null ? null : () => onRemove!(f),
           ),
         ],

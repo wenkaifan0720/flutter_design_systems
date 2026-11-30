@@ -3,7 +3,6 @@
 /// again.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 import 'data.dart';
@@ -88,10 +87,10 @@ class _RoomtonePublishPageState extends State<RoomtonePublishPage>
   }
 
   String _scheduleLabel(BuildContext context) {
-    final strings = MaterialLocalizations.of(context);
+    final strings = RawWidgetsLocalizations.of(context);
     final date = strings.formatFullDate(_day!);
     final time = strings.formatTimeOfDay(
-      TimeOfDay(hour: _time.hour, minute: _time.minute),
+      RawTimeOfDay(hour: _time.hour, minute: _time.minute),
       alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
     );
     return '$date at $time';

@@ -10,9 +10,9 @@ import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
 const _places = [
-  StudioTab(LucideIcons.disc3, 'Books'),
-  StudioTab(LucideIcons.plus, 'Add'),
-  StudioTab(LucideIcons.settings, 'Settings'),
+  StudioDestination(icon: Icon(LucideIcons.disc3), label: 'Books'),
+  StudioDestination(icon: Icon(LucideIcons.plus), label: 'Add'),
+  StudioDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
 ];
 
 class _Shell extends StatefulWidget {
@@ -29,7 +29,7 @@ class _ShellState extends State<_Shell> {
 
   @override
   Widget build(BuildContext context) => StudioAppShell.branches(
-    tabs: _places,
+    destinations: _places,
     selectedIndex: _place,
     onSelected: (index) => setState(() => _place = index),
     action: widget.action,
@@ -101,7 +101,7 @@ void _placesReachable(WidgetTester tester) =>
         .verify();
 
 StudioShellAction _act(List<String> log) => StudioShellAction(
-  icon: LucideIcons.plus,
+  icon: const Icon(LucideIcons.plus),
   label: 'New book',
   onPressed: (context) => log.add('act'),
 );

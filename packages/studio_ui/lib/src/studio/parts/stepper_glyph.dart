@@ -18,7 +18,7 @@ class StudioStepperGlyph extends StatelessWidget {
     tween: ColorTween(end: color),
     duration: MediaQuery.maybeDisableAnimationsOf(context) ?? false
         ? Duration.zero
-        : const Duration(milliseconds: 160),
+        : const Duration(milliseconds: 140),
     builder: (context, color, _) => CustomPaint(
       size: const Size(10, 14),
       painter: _WedgesPainter(color ?? this.color),

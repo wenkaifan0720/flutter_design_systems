@@ -13,9 +13,9 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
-import 'internal/strip.dart';
-import 'internal/control_light.dart';
-import 'internal/page_measure.dart';
+import 'parts/strip.dart';
+import 'parts/control_light.dart';
+import 'parts/page_measure.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -167,7 +167,7 @@ class StudioAppBar extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: margin),
                 // On a page's measure: the title over the body's start, the
                 // actions over its end.
-                child: PageMeasure.hold(
+                child: StudioPageMeasure.hold(
                   context,
                   Row(
                     children: [
@@ -211,7 +211,7 @@ class StudioAppBar extends StatelessWidget {
             if (bottom case final bottom?)
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: margin),
-                child: PageMeasure.hold(context, bottom),
+                child: StudioPageMeasure.hold(context, bottom),
               ),
           ],
         ),
@@ -922,6 +922,8 @@ class _SideFace extends StatelessWidget {
 /// light under it that slides to the next choice on a spring. Arrows move
 /// among them.
 ///
+/// [icons] puts a glyph before each name, inked as its legend is.
+///
 /// Reads [style]'s `foreground` (the unlit legends), `fill` (the lit bar)
 /// and `minimumSize` (its height), then [StudioThemeData.tabBarStyle].
 ///
@@ -935,11 +937,16 @@ class StudioTabBar extends StatefulWidget {
     required this.tabs,
     required this.selectedIndex,
     required this.onChanged,
+    this.icons,
     this.style,
-  });
+  }) : assert(icons == null || icons.length == tabs.length);
 
   /// The tabs' names.
   final List<String> tabs;
+
+  /// A glyph before each tab's name, in [tabs]' order (an [Icon]), inked
+  /// and sized as the legend beside it; none when null.
+  final List<Widget>? icons;
 
   /// The chosen tab.
   final int selectedIndex;
@@ -959,6 +966,7 @@ class StudioTabBar extends StatefulWidget {
     properties
       ..add(IterableProperty<String>('tabs', tabs))
       ..add(IntProperty('selectedIndex', selectedIndex))
+      ..add(IterableProperty<Widget>('icons', icons, defaultValue: null))
       ..add(ObjectFlagProperty<ValueChanged<int>>.has('onChanged', onChanged))
       ..add(
         DiagnosticsProperty<StudioStyle>('style', style, defaultValue: null),
@@ -1103,17 +1111,35 @@ class _StudioTabBarState extends State<StudioTabBar>
                                 MediaQuery.maybeDisableAnimationsOf(context) ??
                                     false
                                 ? Duration.zero
-                                : const Duration(milliseconds: 180),
-                            builder: (context, color, _) => Text(
-                              tab.label,
-                              maxLines: 1,
-                              style: theme.textTheme.label.copyWith(
-                                color: color,
-                                // One weight chosen or not: choosing never
-                                // moves the legends beside it.
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
+                                : const Duration(milliseconds: 140),
+                            builder: (context, color, _) {
+                              final legend = Text(
+                                tab.label,
+                                maxLines: 1,
+                                style: theme.textTheme.label.copyWith(
+                                  color: color,
+                                  // One weight chosen or not: choosing never
+                                  // moves the legends beside it.
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              );
+                              final icon = widget.icons?[i];
+                              if (icon == null) return legend;
+                              return Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconTheme.merge(
+                                    data: IconThemeData(
+                                      color: color,
+                                      size: StudioIconSizes.small,
+                                    ),
+                                    child: icon,
+                                  ),
+                                  const SizedBox(width: StudioSpacing.tight),
+                                  legend,
+                                ],
+                              );
+                            },
                           ),
                         ),
                       ),

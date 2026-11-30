@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core_review/ui_core_review.dart';
 
+import 'palettes.dart';
+
 void main() {
   test('the README works as an adopter follows it', () async {
     const check = DesignReadmeCheck(look: 'Studio');
@@ -46,17 +48,14 @@ void main() {
     'the lit and failing tones stay apart in every palette, day and night',
     () {
       const DesignToneCheck(look: 'Studio').check([
-        for (final palette in StudioThemeData.palettes)
+        for (final palette in studioPalettes)
           for (final brightness in Brightness.values)
             DesignToneSet(
               palette: palette.label,
               brightness: brightness,
               tones: {
-                'lit': StudioThemeData.preset(
-                  palette.id,
-                  brightness,
-                ).colors.litLegend,
-                'danger': StudioThemeData.preset(
+                'lit': paletteTheme(palette.id, brightness).colors.litLegend,
+                'danger': paletteTheme(
                   palette.id,
                   brightness,
                 ).colors.dangerLegend,

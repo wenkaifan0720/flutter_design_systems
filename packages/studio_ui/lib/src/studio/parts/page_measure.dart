@@ -3,16 +3,20 @@ import 'package:flutter/widgets.dart';
 
 /// The widest a page's column stands on a wide window: a [StudioScreen]
 /// sets it over its bar, and the bar's title and actions keep to it.
-class PageMeasure extends InheritedWidget {
+class StudioPageMeasure extends InheritedWidget {
   /// [maxWidth] over [child].
-  const PageMeasure({super.key, required this.maxWidth, required super.child});
+  const StudioPageMeasure({
+    super.key,
+    required this.maxWidth,
+    required super.child,
+  });
 
   /// The column's widest.
   final double maxWidth;
 
   /// The measure over [context], if a page set one.
   static double? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<PageMeasure>()?.maxWidth;
+      context.dependOnInheritedWidgetOfExactType<StudioPageMeasure>()?.maxWidth;
 
   /// [child] centred on [maxWidth], or as it is with no measure.
   static Widget hold(BuildContext context, Widget child) {
@@ -28,6 +32,6 @@ class PageMeasure extends InheritedWidget {
   }
 
   @override
-  bool updateShouldNotify(PageMeasure oldWidget) =>
+  bool updateShouldNotify(StudioPageMeasure oldWidget) =>
       maxWidth != oldWidget.maxWidth;
 }

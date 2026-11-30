@@ -15,8 +15,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import 'internal/corners.dart';
-import 'internal/curved.dart';
+import 'parts/corners.dart';
+import 'parts/curved.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -142,7 +142,8 @@ class _Rise extends StatelessWidget {
 /// equally on a phone, at the trailing edge on a wider screen. When they do
 /// not fit, they stack in one column of one width, the main action first
 /// and the rest after it in reverse, so a quiet Cancel comes last (ui_core's
-/// RawActionBar).
+/// RawActionBar). It is never taller than the window: a long [content]
+/// scrolls between the title and the actions, which stay in view.
 ///
 /// Reads [style]'s `fill`, `foreground` and `padding`, then
 /// [StudioThemeData.dialogStyle].
@@ -183,10 +184,16 @@ class StudioDialog extends StatelessWidget {
       theme.radiusPanel,
       Directionality.of(context),
     );
-    final narrow = MediaQuery.sizeOf(context).width < StudioMetrics.tablet;
+    final screen = MediaQuery.sizeOf(context);
+    final narrow = screen.width < StudioMetrics.tablet;
     final night = c.brightness == Brightness.dark;
+    // Never taller than the window: a long [content] scrolls between the
+    // title and the keys, which stay in view.
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 440),
+      constraints: BoxConstraints(
+        maxWidth: 440,
+        maxHeight: math.max(0, screen.height - 2 * StudioSpacing.large),
+      ),
       child: Semantics(
         scopesRoute: true,
         namesRoute: true,
@@ -226,13 +233,17 @@ class StudioDialog extends StatelessWidget {
                   ),
                   if (content != null) ...[
                     const SizedBox(height: StudioSpacing.small),
-                    DefaultTextStyle(
-                      style: theme.textTheme.body.copyWith(
-                        color: c.legendMuted,
-                        fontSize: 15,
-                        height: 22 / 15,
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: DefaultTextStyle(
+                          style: theme.textTheme.body.copyWith(
+                            color: c.legendMuted,
+                            fontSize: 15,
+                            height: 22 / 15,
+                          ),
+                          child: content!,
+                        ),
                       ),
-                      child: content!,
                     ),
                   ],
                   if (actions.isNotEmpty) ...[
@@ -922,6 +933,10 @@ class _ToastKey extends StatelessWidget {
 /// Shows a toast saying [message] from the nearest [StudioToaster]: what
 /// just happened, with an optional [actionLabel] and [onAction] (Undo).
 ///
+/// It stays [duration], at least 4 seconds to be read, and a toast with an
+/// action at least 10 seconds to reach its key: a shorter [duration] is
+/// lengthened to that. A null [duration] keeps it until it is dismissed.
+///
 /// ```dart
 /// showStudioToast(context, 'Marker added at 12:04', actionLabel: 'Undo', onAction: () {})
 /// ```
@@ -932,12 +947,17 @@ RawToastController showStudioToast(
   String? actionLabel,
   VoidCallback? onAction,
   Duration? duration = const Duration(seconds: 4),
-}) => RawToaster.of(context).show(
-  RawToast(
-    message: message,
-    title: title,
-    actionLabel: actionLabel,
-    onAction: onAction,
-    duration: duration,
-  ),
-);
+}) {
+  final least = actionLabel != null && onAction != null
+      ? const Duration(seconds: 10)
+      : const Duration(seconds: 4);
+  return RawToaster.of(context).show(
+    RawToast(
+      message: message,
+      title: title,
+      actionLabel: actionLabel,
+      onAction: onAction,
+      duration: duration == null || duration >= least ? duration : least,
+    ),
+  );
+}

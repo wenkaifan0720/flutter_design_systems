@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:studio_ui/studio_ui.dart';
+import 'package:studio_ui/studio_parts.dart';
 
 const _projects = ['Open studio', 'Field guide', 'Workshop series'];
 

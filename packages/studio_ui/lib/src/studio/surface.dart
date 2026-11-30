@@ -12,8 +12,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/brush.dart';
-import 'internal/corners.dart';
+import 'parts/brush.dart';
+import 'parts/corners.dart';
 import 'theme.dart';
 
 /// Where a surface stands under the light: set into the metal, flush with
@@ -985,8 +985,9 @@ extension StudioFaces on StudioColors {
 /// A part's two style layers ([RawStyleOf]) put on a [StudioFace]: the
 /// style's `fill` (both tones), its `foreground`, its `edge` for a lit rim,
 /// and its `corners` (a step per corner, held to Studio's limits) or its
-/// `shape`'s radii (outside them; a shape wins). The light and the depths are
-/// the look's.
+/// `shape`'s radii (a shape wins, each corner held to the band of the face's
+/// own step: never sharp, and a key never a pill). The light and the depths
+/// are the look's.
 extension StudioStyleFace on RawStyleOf {
   /// [face] in these layers' colours and corners.
   StudioFace on(StudioFace face) {
@@ -994,7 +995,7 @@ extension StudioStyleFace on RawStyleOf {
     final foreground = this.foreground;
     final edge = side?.color ?? this.edge;
     final corners = this.corners;
-    final radii = studioRadiiOf(shape);
+    final radii = studioRadiiOf(shape, face.radius);
     if (fill == null &&
         foreground == null &&
         edge == null &&

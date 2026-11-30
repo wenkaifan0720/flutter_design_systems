@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 
+import 'palettes.dart';
+
 Widget _app({
   required RawNamedPalette palette,
   required Brightness brightness,
@@ -11,7 +13,12 @@ Widget _app({
 }) => MaterialApp(
   builder: (context, app) => MediaQuery(
     data: MediaQuery.of(context).copyWith(disableAnimations: reduceMotion),
-    child: StudioHost(palette: palette, brightness: brightness, child: app!),
+    child: StudioHost(
+      theme: paletteTheme(palette.id, Brightness.light),
+      darkTheme: paletteTheme(palette.id, Brightness.dark),
+      brightness: brightness,
+      child: app!,
+    ),
   ),
   home: Builder(
     builder: (context) {
@@ -45,14 +52,12 @@ Color _colour(WidgetTester tester, String key) => tester
 
 void main() {
   setUpAll(studioLoadFonts);
-  final first = StudioThemeData.palettes.first;
-  final second = StudioThemeData.palettes[1];
+  final first = studioPalettes.first;
+  final second = studioPalettes[1];
   Color lampOf(RawNamedPalette p) =>
-      StudioThemeData.preset(p.id, Brightness.light).colors.indicator;
-  Color metalOf(Brightness b) =>
-      StudioThemeData.preset(first.id, b).colors.panel;
-  Color chassisOf(Brightness b) =>
-      StudioThemeData.preset(first.id, b).colors.chassis;
+      paletteTheme(p.id, Brightness.light).colors.indicator;
+  Color metalOf(Brightness b) => paletteTheme(first.id, b).colors.panel;
+  Color chassisOf(Brightness b) => paletteTheme(first.id, b).colors.chassis;
   Color chassis(WidgetTester tester) => tester
       .widgetList<ColoredBox>(find.byType(ColoredBox))
       .firstWhere(
@@ -102,7 +107,7 @@ void main() {
     await tester.pump();
     expect(
       _colour(tester, 'metal'),
-      StudioThemeData.preset(second.id, Brightness.dark).colors.panel,
+      paletteTheme(second.id, Brightness.dark).colors.panel,
     );
   });
 }

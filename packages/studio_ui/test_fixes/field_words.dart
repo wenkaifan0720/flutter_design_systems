@@ -104,30 +104,11 @@ void calls(BuildContext context) {
   print(v10.hint);
   print(v10.helper);
   print(v10.error);
-  final v11 = StudioInput(
-    hint: 'Text',
-    label: 'Text',
-    error: 'Text',
-    obscure: true,
-  );
-  print(v11.label);
-  print(v11.hint);
-  print(v11.error);
-  print(v11.obscure);
   final v12 = StudioSearchField(hint: 'Text');
   print(v12.hint);
   final v13 = StudioHost(light: null, dark: null, child: const SizedBox());
   print(v13.light);
   print(v13.dark);
-  final v14 = StudioPreview(
-    light: null,
-    dark: null,
-    activeIndex: 1,
-    child: const SizedBox(),
-  );
-  print(v14.light);
-  print(v14.dark);
-  print(v14.activeIndex);
   final v15 = StudioStepProgress(steps: const [], current: 1);
   print(v15.current);
   final v16 = StudioFileDrop(

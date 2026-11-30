@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
+import 'palettes.dart';
+
 Future<({Color ink, Color glass, bool lamp})> _tag(
   WidgetTester tester,
   StudioThemeData theme,
@@ -44,14 +46,14 @@ Future<({Color ink, Color glass, bool lamp})> _tag(
 }
 
 void main() {
-  for (final palette in StudioThemeData.palettes) {
+  for (final palette in studioPalettes) {
     for (final brightness in Brightness.values) {
       final at =
           '${palette.label} by ${brightness == Brightness.dark ? 'night' : 'day'}';
       testWidgets('plain, lit and failing tags stand apart: $at', (
         tester,
       ) async {
-        final theme = StudioThemeData.preset(palette.id, brightness);
+        final theme = paletteTheme(palette.id, brightness);
         final c = theme.colors;
         final plain = await _tag(tester, theme, StudioTagTone.plain);
         final lit = await _tag(tester, theme, StudioTagTone.lit);

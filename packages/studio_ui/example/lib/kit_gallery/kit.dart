@@ -11,7 +11,6 @@
 /// Studio depends on.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 import 'theme.dart';
@@ -23,10 +22,22 @@ String kitShownPreset = kitPreset;
 /// A live theme override, for a test or the example.
 StudioThemeData Function(Brightness brightness)? kitShownTheme;
 
+/// The palettes the gallery offers, each by its name with its swatches:
+/// none in the package's gallery, which wears Studio's own finish.
+const List<RawNamedPalette> kitPalettes = [];
+
+/// Preset [id]'s theme by [brightness]: in the package's gallery, Studio's
+/// own.
+StudioThemeData kitPresetTheme(
+  String id,
+  Brightness brightness, {
+  StudioDensity? density,
+}) => StudioThemeData.anodised(brightness, density: density);
+
 /// The shown preset in either appearance.
 StudioThemeData kitTheme(Brightness brightness) =>
     kitShownTheme?.call(brightness) ??
-    StudioThemeData.preset(kitShownPreset, brightness);
+    kitPresetTheme(kitShownPreset, brightness);
 
 /// Marks pages that share the example's app and navigator.
 class KitGalleryScope extends InheritedWidget {
@@ -41,28 +52,20 @@ class KitGalleryScope extends InheritedWidget {
   bool updateShouldNotify(KitGalleryScope oldWidget) => false;
 }
 
-/// [home] as an app of its own, lit by [brightness]: the theme over the
-/// navigator, toasts over the app.
+/// [home] as an app of its own, lit by [brightness]: a [StudioApp] in the
+/// shown theme, in a semantics container of its own so its navigator hides
+/// nothing painted before it.
 Widget kitApp({required Brightness brightness, required Widget home}) =>
-    MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: studioPageTransitions,
-        ),
+    Semantics(
+      container: true,
+      child: StudioApp(
+        debugShowCheckedModeBanner: false,
+        theme: kitTheme(Brightness.light),
+        darkTheme: kitTheme(Brightness.dark),
+        brightness: brightness,
+        supportedLocales: RawWidgetsLocalizations.supportedLocales,
+        home: home,
       ),
-      localizationsDelegates: const [
-        StudioLocalizations.delegate,
-        RawWidgetsLocalizations.delegate,
-        DefaultMaterialLocalizations.delegate,
-        DefaultWidgetsLocalizations.delegate,
-      ],
-      supportedLocales: RawWidgetsLocalizations.supportedLocales,
-      builder: (context, child) => StudioTheme(
-        data: kitTheme(brightness),
-        child: StudioToaster(child: child ?? const SizedBox.shrink()),
-      ),
-      home: home,
     );
 
 /// A demo page titled [title]: its [sections] down a column, each a

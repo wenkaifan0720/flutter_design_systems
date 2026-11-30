@@ -22,9 +22,12 @@ void main() {
           ),
           home: StudioAppShell(
             brand: 'Stint',
-            tabs: const [
-              StudioTab(LucideIcons.house, 'Home'),
-              StudioTab(LucideIcons.listTodo, 'Tasks'),
+            destinations: const [
+              StudioDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+              StudioDestination(
+                icon: Icon(LucideIcons.listTodo),
+                label: 'Tasks',
+              ),
             ],
             selectedIndex: 0,
             onSelected: (_) {},
@@ -53,9 +56,9 @@ void main() {
             StudioHost(brightness: Brightness.light, child: app!),
         home: StudioAppShell(
           brand: 'Roomtone',
-          tabs: const [
-            StudioTab(LucideIcons.house, 'Home'),
-            StudioTab(LucideIcons.listTodo, 'Tasks'),
+          destinations: const [
+            StudioDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+            StudioDestination(icon: Icon(LucideIcons.listTodo), label: 'Tasks'),
           ],
           selectedIndex: 0,
           onSelected: (_) {},

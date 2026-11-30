@@ -15,8 +15,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/control_light.dart';
-import 'internal/corners.dart';
+import 'parts/control_light.dart';
+import 'parts/corners.dart';
 
 import 'surface.dart';
 import 'theme.dart';
@@ -1505,5 +1505,80 @@ class _StudioSegmentedButtonState<T> extends State<StudioSegmentedButton<T>> {
       ),
       child: child,
     );
+  }
+}
+
+/// A palette as a settings choice shows it: a small plate of the palette's
+/// metal, raised under Studio's light and edged in the groove, with its lamp
+/// lit on it, by day or by night. The relief and the groove edge it on any
+/// panel, a metal as pale or as dark as the panel included. Sized for a
+/// radio group's [StudioRadioGroup.secondaryOf], a menu row or a segment
+/// ([size], 36 by 20). Silent to a screen reader: the row names the palette.
+///
+/// It reads a [RawNamedPalette]'s swatches as Studio's own give them: the
+/// first the lamp, the last the metal (one swatch is a lamp on the theme's
+/// own panel).
+///
+/// ```dart
+/// StudioRadioGroup<RawNamedPalette>(options: palettes, value: palette, labelOf: (p) => p.label, secondaryOf: (p) => StudioPaletteSwatch(palette: p), onChanged: (p) => setState(() => palette = p))
+/// ```
+class StudioPaletteSwatch extends StatelessWidget {
+  /// A swatch of [palette]'s lamp and metal.
+  const StudioPaletteSwatch({
+    super.key,
+    required this.palette,
+    this.brightness,
+  });
+
+  /// The palette shown.
+  final RawNamedPalette palette;
+
+  /// Which face of [palette] to show; null for the theme's (the one the app
+  /// shows now).
+  final Brightness? brightness;
+
+  /// The plate's size: 36 by 20.
+  static const Size size = Size(36, 20);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = StudioTheme.of(context);
+    final c = theme.colors;
+    final swatches = palette.swatchesFor(brightness ?? c.brightness);
+    final lamp = swatches.isEmpty ? c.indicator : swatches.first;
+    final metal = swatches.length > 1 ? swatches.last : c.panel;
+    final corner = BorderRadius.circular(theme.radiusCap);
+    return ExcludeSemantics(
+      child: SizedBox.fromSize(
+        size: size,
+        child: DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            borderRadius: corner,
+            border: Border.all(color: c.groove),
+          ),
+          child: StudioSurface(
+            face: StudioFace(
+              fill: metal,
+              fillLow: Color.lerp(metal, const Color(0xFF000000), 0.12)!,
+              depth: StudioDepth.raised,
+              radius: theme.radiusCap,
+              brushed: true,
+            ),
+            child: Center(child: StudioLamp(on: true, size: 8, color: lamp)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('palette', palette.id))
+      ..add(
+        EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
+      );
   }
 }

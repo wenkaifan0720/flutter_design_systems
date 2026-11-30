@@ -13,7 +13,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -864,7 +864,7 @@ class StudioTag extends StatelessWidget {
         radius: theme.radiusCap + 1,
         fill: layered.fill,
         corners: layered.corners,
-        borderRadius: studioRadiiOf(layered.shape),
+        borderRadius: studioRadiiOf(layered.shape, theme.radiusCap + 1),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(

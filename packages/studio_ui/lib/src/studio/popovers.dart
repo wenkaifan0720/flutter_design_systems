@@ -10,7 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 import 'button.dart';
 import 'overlays.dart';
 import 'surface.dart';

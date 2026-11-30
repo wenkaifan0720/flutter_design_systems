@@ -10,6 +10,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
@@ -630,7 +631,7 @@ class StudioBanner extends StatelessWidget {
     this.onAction,
     this.onClose,
     this.danger = false,
-    this.closeLabel = 'Close',
+    this.closeLabel,
   });
 
   /// What it says.
@@ -651,8 +652,9 @@ class StudioBanner extends StatelessWidget {
   /// Whether it warns.
   final bool danger;
 
-  /// The close key's name.
-  final String closeLabel;
+  /// The close key's name; when null, the localized
+  /// [RawWidgetsLocalizations.closeButtonLabel] ("Close").
+  final String? closeLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -704,7 +706,9 @@ class StudioBanner extends StatelessWidget {
               if (onClose != null)
                 StudioIconButton(
                   icon: const Icon(LucideIcons.x),
-                  tooltip: closeLabel,
+                  tooltip:
+                      closeLabel ??
+                      RawWidgetsLocalizations.of(context).closeButtonLabel,
                   onPressed: onClose,
                 ),
             ],

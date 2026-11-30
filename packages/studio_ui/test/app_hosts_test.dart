@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' as material;
 import 'package:studio_ui/studio_ui.dart';
 
+import 'palettes.dart';
+
 typedef _Host = Widget Function(Brightness brightness, Widget home);
 
 Widget _hosted(BuildContext context, Widget? child, Brightness brightness) =>
@@ -109,7 +111,7 @@ void main() {
           );
           expect(
             theme.colors.chassis,
-            StudioThemeData.preset('anodised', b).colors.chassis,
+            paletteTheme('anodised', b).colors.chassis,
           );
 
           await tester.enterText(find.byType(EditableText), 'Roomtone');

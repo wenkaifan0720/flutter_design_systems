@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 import '../kit.dart';
@@ -120,11 +119,13 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
       ],
     ),
     KitSection(
-      title: 'Presets',
-      note:
-          'Six finishes, each by day and by night: the metal, its legend, the '
-          'lamp and the readout glass. StudioThemeData.preset(id, brightness) '
-          'picks one.',
+      title: kitPalettes.isEmpty ? 'Colour' : 'Presets',
+      note: kitPalettes.isEmpty
+          ? "Studio's own finish by day and by night: the metal, its legend, "
+                'the lamp and the readout glass. StudioThemeData.from(indicator:, '
+                "finish:) builds an app's own."
+          : 'Six finishes, each by day and by night: the metal, its legend, '
+                'the lamp and the readout glass.',
       children: const [_Presets()],
     ),
     KitSection(
@@ -170,7 +171,7 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
       title: 'Page change',
       note:
           'StudioPageTransitionsBuilder: a page slides 40 px in on its rails from the end side, as a module into a rack, '
-          'and the page it covers dims; back is the reverse. Give an app studioPageTransitions.',
+          'and the page it covers dims; back is the reverse. StudioApp opens its routes on it, and StudioPageRoute pushes one.',
       children: [
         Builder(
           builder: (context) => Align(
@@ -178,21 +179,8 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
             child: StudioButton(
               'Open a page',
               onPressed: () => Navigator.of(context).push(
-                PageRouteBuilder<void>(
-                  transitionDuration:
-                      const StudioPageTransitionsBuilder().transitionDuration,
-                  reverseTransitionDuration:
-                      const StudioPageTransitionsBuilder()
-                          .reverseTransitionDuration,
-                  pageBuilder: (context, _, _) => const _PageChangeDemo(),
-                  transitionsBuilder: (context, animation, secondary, child) =>
-                      const StudioPageTransitionsBuilder().buildTransitions(
-                        ModalRoute.of(context)! as PageRoute<void>,
-                        context,
-                        animation,
-                        secondary,
-                        child,
-                      ),
+                StudioPageRoute<void>(
+                  builder: (context) => const _PageChangeDemo(),
                 ),
               ),
             ),
@@ -225,7 +213,10 @@ class _Presets extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final id in [for (final p in StudioThemeData.palettes) p.id])
+        for (final id
+            in kitPalettes.isEmpty
+                ? const ['anodised']
+                : [for (final p in kitPalettes) p.id])
           Padding(
             padding: const EdgeInsets.only(bottom: StudioSpacing.medium),
             child: Column(
@@ -268,7 +259,7 @@ class _PresetTile extends StatelessWidget {
       label: '$id, ${night ? 'night' : 'day'}',
       excludeSemantics: true,
       child: StudioTheme(
-        data: StudioThemeData.preset(id, brightness),
+        data: kitPresetTheme(id, brightness),
         child: Builder(
           builder: (context) {
             final theme = StudioTheme.of(context);
@@ -339,7 +330,7 @@ class _PageChangeDemo extends StatelessWidget {
           StudioAppBar(
             title: 'A page',
             leading: StudioIconButton(
-              icon: const Icon(Icons.arrow_back),
+              icon: const Icon(LucideIcons.chevronLeft),
               tooltip: 'Back',
               onPressed: () => Navigator.of(context).pop(),
             ),

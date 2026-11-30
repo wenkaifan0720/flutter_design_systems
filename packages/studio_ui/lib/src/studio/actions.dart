@@ -13,9 +13,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import 'internal/control_light.dart';
-import 'internal/corners.dart';
-import 'internal/strip.dart';
+import 'parts/control_light.dart';
+import 'parts/corners.dart';
+import 'parts/strip.dart';
 import 'menu.dart';
 import 'select.dart';
 import 'surface.dart';

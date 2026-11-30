@@ -2,7 +2,8 @@
 // rail's and a desktop's: an episode opens over the list (beside it on a wide
 // window) while the three places stay in reach of a screen reader, the form
 // checks its fields before it saves, deleting asks first, and settings change
-// the appearance and the palette, each palette's colours beside its name.
+// the appearance and the finish, each finish's StudioPaletteSwatch beside its
+// name.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
@@ -128,7 +129,7 @@ void main() {
       await _toastsDone(tester);
     });
 
-    testWidgets('settings change the appearance and the palette $at', (
+    testWidgets('settings change the appearance and the finish $at', (
       tester,
     ) async {
       await _app(tester, width);
@@ -137,17 +138,14 @@ void main() {
           tester.element(find.byType(SettingsPage)).studioTheme.colors;
       await _tap(tester, find.text('Dark'));
       expect(colors().brightness, Brightness.dark);
-      await _tap(tester, find.text('Cobalt'));
-      expect(
-        colors().indicator,
-        StudioThemeData.preset('cobalt', Brightness.dark).colors.indicator,
-      );
+      await _tap(tester, find.text('Teal'));
+      expect(colors().indicator, finishes[1].night.colors.indicator);
       expect(colors().brightness, Brightness.dark);
       await _tap(tester, find.text('Light'));
       expect(colors().brightness, Brightness.light);
     });
 
-    testWidgets('each palette shows its colours beside its name $at', (
+    testWidgets('each finish shows its swatch beside its name $at', (
       tester,
     ) async {
       await _app(tester, width);
@@ -155,27 +153,22 @@ void main() {
       for (final dark in [false, true]) {
         if (dark) await _tap(tester, find.text('Dark'));
         final brightness = dark ? Brightness.dark : Brightness.light;
-        for (final palette in StudioThemeData.palettes) {
+        for (final palette in [for (final f in finishes) f.palette]) {
           final swatches = find.byWidgetPredicate(
-            (w) => w is PaletteSwatches && w.palette == palette,
+            (w) => w is StudioPaletteSwatch && w.palette == palette,
           );
           expect(swatches, findsOneWidget, reason: palette.label);
-          final dots = find.descendant(
-            of: swatches,
-            matching: find.byType(Container),
-          );
+          // Its lamp lit in the finish's indicator, by day and by night.
           expect(
-            [
-              for (final dot in tester.widgetList<Container>(dots))
-                (dot.decoration! as BoxDecoration).color,
-            ],
-            // The ground's tile, then the colours on it.
-            [
-              palette.swatchesFor(brightness).last,
-              ...palette
-                  .swatchesFor(brightness)
-                  .take(palette.swatchesFor(brightness).length - 1),
-            ],
+            tester
+                .widget<StudioLamp>(
+                  find.descendant(
+                    of: swatches,
+                    matching: find.byType(StudioLamp),
+                  ),
+                )
+                .color,
+            palette.swatchesFor(brightness).first,
             reason: '${palette.label} ${brightness.name}',
           );
           // Right after its name, on its line.

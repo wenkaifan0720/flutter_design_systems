@@ -20,7 +20,7 @@ import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:studio_ui/studio_ui.dart';
+import 'package:studio_ui/studio_parts.dart';
 
 import '../example/lib/everyday_screens.dart';
 import '../example/lib/gallery_pages.dart';

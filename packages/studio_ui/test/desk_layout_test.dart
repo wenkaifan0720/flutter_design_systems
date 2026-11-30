@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:studio_ui/src/studio/parts/fonts.dart';
 
 import '../example/lib/everyday_screens.dart';
 import '../example/lib/kit_gallery/roomtone/episode.dart' show RoomtonePlayer;

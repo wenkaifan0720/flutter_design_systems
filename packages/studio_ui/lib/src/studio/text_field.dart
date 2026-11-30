@@ -8,10 +8,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/field_frame.dart';
+import 'parts/field_frame.dart';
 import 'surface.dart';
 import 'theme.dart';
-import 'internal/message_reveal.dart';
+import 'parts/message_reveal.dart';
 
 /// A field's label, printed on the metal above it: sentence case, in the
 /// legend's ink.

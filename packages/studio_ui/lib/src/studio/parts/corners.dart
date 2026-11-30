@@ -9,24 +9,71 @@ import 'package:ui_core/ui_core.dart';
 import '../surface.dart';
 import '../theme.dart';
 
-/// The radii [shape] gives a face, or null for a border Studio doesn't draw:
-/// a rounded rectangle's, a stadium's or a circle's (half the shorter side).
-BorderRadiusGeometry? studioRadiiOf(ShapeBorder? shape) => switch (shape) {
-  StadiumBorder() || CircleBorder() => _full,
-  RawCornerBorder(full: true) => _full,
-  RawCornerBorder(:final borderRadius) => borderRadius,
-  RoundedRectangleBorder(:final borderRadius) => borderRadius,
-  ContinuousRectangleBorder(:final borderRadius) => borderRadius,
-  _ => null,
-};
+/// The radii [shape] gives a part whose own corner is [own], or null for a
+/// border Studio doesn't draw: a rounded rectangle's, a stadium's or a
+/// circle's, each corner held to the band of the part's own step in
+/// [StudioThemeData.shapeLimits] (a key from 4 to 10, a panel from 8 to 18).
+/// A milled corner is never sharp, and a key is never a pill: a stadium or a
+/// circle asked of a key gives the band's roundest corner, a radius of 0 its
+/// tightest. A part drawn square edge to edge (own 0) may stay square.
+BorderRadiusGeometry? studioRadiiOf(ShapeBorder? shape, double own) {
+  final asked = switch (shape) {
+    StadiumBorder() || CircleBorder() => _full,
+    RawCornerBorder(full: true) => _full,
+    RawCornerBorder(:final borderRadius) => borderRadius,
+    RoundedRectangleBorder(:final borderRadius) => borderRadius,
+    ContinuousRectangleBorder(:final borderRadius) => borderRadius,
+    _ => null,
+  };
+  if (asked == null) return null;
+  final band = studioBandOf(own);
+  Radius hold(Radius r) => Radius.elliptical(band.clamp(r.x), band.clamp(r.y));
+  if (asked is BorderRadiusDirectional) {
+    return BorderRadiusDirectional.only(
+      topStart: hold(asked.topStart),
+      topEnd: hold(asked.topEnd),
+      bottomStart: hold(asked.bottomStart),
+      bottomEnd: hold(asked.bottomEnd),
+    );
+  }
+  final r = asked.resolve(TextDirection.ltr);
+  return BorderRadius.only(
+    topLeft: hold(r.topLeft),
+    topRight: hold(r.topRight),
+    bottomLeft: hold(r.bottomLeft),
+    bottomRight: hold(r.bottomRight),
+  );
+}
 
 const _full = BorderRadius.all(Radius.circular(double.infinity));
+
+/// The band a part's style may move its corner in: that of the step of
+/// Studio's own scale nearest [own] (the larger on a tie), or, for a part
+/// drawn square edge to edge (own 0), up to the smallest step's band.
+RawBand studioBandOf(double own) {
+  const limits = StudioThemeData.shapeLimits;
+  if (own <= 0) return RawBand(0, limits.extraSmall.max);
+  final scale = StudioThemeData.defaultShapeScheme.corners;
+  final steps = [
+    (scale.extraSmall, limits.extraSmall),
+    (scale.small, limits.small),
+    (scale.medium, limits.medium),
+    (scale.large, limits.large),
+    (scale.extraLarge, limits.extraLarge),
+  ];
+  var best = steps.first;
+  for (final step in steps) {
+    if ((own - step.$1).abs() <= (own - best.$1).abs()) best = step;
+  }
+  return best.$2;
+}
 
 /// The outer corners [frame] gives a part made of several keys whose own
 /// corner is [radius], start and end as it reads in [direction], or null
 /// when it gives none and the part keeps its own.
 ///
-/// A `shape` wins as given; else `corners` name a step per corner, held to
+/// A `shape` wins, its radii held to the band of [radius]'s step
+/// ([studioRadiiOf]); else `corners` name a step per corner, held to
 /// [StudioThemeData.shapeLimits] and drawn in [theme]'s scale.
 BorderRadiusDirectional? studioOuterCorners(
   StudioThemeData theme,
@@ -34,7 +81,7 @@ BorderRadiusDirectional? studioOuterCorners(
   double radius,
   TextDirection direction,
 ) {
-  final radii = studioRadiiOf(frame.shape);
+  final radii = studioRadiiOf(frame.shape, radius);
   if (radii != null) return _directional(radii, direction);
   final corners = frame.corners;
   if (corners == null) return null;

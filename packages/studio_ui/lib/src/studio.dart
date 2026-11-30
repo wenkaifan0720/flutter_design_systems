@@ -31,9 +31,11 @@ export 'studio/overlays.dart';
 export 'studio/panel.dart';
 export 'studio/pickers.dart';
 export 'studio/popovers.dart';
-export 'studio/select.dart';
-export 'studio/surface.dart';
-export 'studio/text_field.dart';
+export 'studio/select.dart'
+    hide StudioListBezel, StudioMenuEntry, StudioMenuList, StudioMenuRow;
+export 'studio/surface.dart'
+    hide StudioFacePainter, paintStudioFace, paintStudioFocusLight;
+export 'studio/text_field.dart' hide StudioFieldLabel, StudioFieldMessage;
 export 'studio/theme.dart';
 export 'studio/transitions.dart';
 export 'studio/wayfinding.dart';

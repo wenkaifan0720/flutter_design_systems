@@ -3,7 +3,7 @@ import 'package:studio_ui/studio_parts.dart';
 
 import 'package:material_ui/material_ui.dart'
     show MaterialApp, PageTransitionsTheme, ThemeData;
-import 'package:flutter/services.dart' show FontLoader, LogicalKeyboardKey;
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'doc_examples.dart';
@@ -129,10 +129,6 @@ const _places = [
 
 final Map<String, DocExample> _examples = {
   // fonts.dart
-  'FontLoader': (context) {
-    final loader = FontLoader(studioRegisteredFamily(studioFontFamily));
-    return loader;
-  },
   'studioLoadFonts': (context) {
     Future<void> main() async {
       WidgetsFlutterBinding.ensureInitialized();
@@ -368,6 +364,24 @@ final Map<String, DocExample> _examples = {
       value: format,
       labelOf: (f) => f.toUpperCase(),
       onChanged: (f) => setState(() => format = f),
+    );
+  },
+  'StudioPaletteSwatch': (context) {
+    final palettes = [
+      RawNamedPalette(
+        id: 'anodised',
+        label: 'Anodised',
+        swatches: [StudioThemeData.light().colors.indicator],
+        darkSwatches: [StudioThemeData.dark().colors.indicator],
+      ),
+    ];
+    var palette = palettes.first;
+    return StudioRadioGroup<RawNamedPalette>(
+      options: palettes,
+      value: palette,
+      labelOf: (p) => p.label,
+      secondaryOf: (p) => StudioPaletteSwatch(palette: p),
+      onChanged: (p) => setState(() => palette = p),
     );
   },
   'StudioSwitch': (context) {
@@ -858,21 +872,43 @@ final Map<String, DocExample> _examples = {
     ),
   ),
   // app.dart
-  'StudioHost': (context) =>
-      // The app itself is not run here: it has no home, so its builder's
-      // child is the navigator an app with routes would give it.
-      () => MaterialApp(
-        builder: (context, child) =>
-            StudioHost(palette: StudioThemeData.palettes[1], child: child!),
-      ),
-  'StudioHost.density': (context) =>
-      () => MaterialApp(
-        builder: (context, child) => StudioHost(
-          palette: StudioThemeData.palettes[1],
-          density: StudioDensity.compact,
-          child: child!,
+  // An app runs inside the bare app: a navigator of its own.
+  'StudioApp': (context) => const StudioApp(
+    home: StudioScreen(
+      topBar: StudioAppBar(title: 'Episodes'),
+      body: StudioListTile(title: 'Room tone'),
+    ),
+  ),
+  'StudioScrollBehavior': (context) => const StudioApp(
+    scrollBehavior: StudioScrollBehavior(),
+    home: StudioScreen(body: SizedBox()),
+  ),
+  'StudioPageRoute': (context) => _afterFrame(
+    () => Navigator.of(context).push(
+      StudioPageRoute<void>(
+        builder: (context) => const StudioScreen(
+          topBar: StudioAppBar(title: 'Episode'),
+          body: Text('Recorded in one take.'),
         ),
       ),
+    ),
+  ),
+  'StudioHost': (context) => WidgetsApp(
+    color: const Color(0xFFFFAE3A),
+    pageRouteBuilder: <T>(settings, page) =>
+        StudioPageRoute<T>(settings: settings, builder: page),
+    builder: (context, child) => StudioHost(child: child!),
+    home: const StudioScreen(body: SizedBox()),
+  ),
+  // Its child is the app's, as in an app's builder.
+  'StudioHost.density': (context) => WidgetsApp(
+    color: const Color(0xFFFFAE3A),
+    pageRouteBuilder: <T>(settings, page) =>
+        StudioPageRoute<T>(settings: settings, builder: page),
+    builder: (context, child) =>
+        StudioHost(density: StudioDensity.compact, child: child!),
+    home: const StudioScreen(body: SizedBox()),
+  ),
   'StudioScreen': (context) => const StudioScreen(
     topBar: StudioAppBar(title: 'Episode'),
     body: Text('Recorded in one take.'),
@@ -881,23 +917,19 @@ final Map<String, DocExample> _examples = {
     const state = (pageKey: ValueKey<String>('/episode'));
     return StudioPage<void>(key: state.pageKey, child: const EpisodePage());
   },
-  'StudioPreview': (context) => const StudioPreview(
-    presentation: StudioPresentation.pushed,
-    child: StudioScreen(body: Text('Recorded in one take.')),
-  ),
   'StudioAppShell': (context) => StudioAppShell(
-    tabs: const [
-      StudioTab(LucideIcons.house, 'Home'),
-      StudioTab(LucideIcons.mic, 'Record'),
+    destinations: const [
+      StudioDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+      StudioDestination(icon: Icon(LucideIcons.mic), label: 'Record'),
     ],
     selectedIndex: 0,
     onSelected: (i) {},
     child: const HomePage(),
   ),
   'StudioAppShell.branches': (context) => StudioAppShell.branches(
-    tabs: const [
-      StudioTab(LucideIcons.house, 'Home'),
-      StudioTab(LucideIcons.mic, 'Record'),
+    destinations: const [
+      StudioDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+      StudioDestination(icon: Icon(LucideIcons.mic), label: 'Record'),
     ],
     selectedIndex: 0,
     onSelected: (i) {},
@@ -930,12 +962,10 @@ final Map<String, DocExample> _examples = {
     );
     return (field, () => title);
   },
-  'StudioTab': (context) =>
-      const StudioTab(LucideIcons.house, 'Home', ValueKey('open-home')),
   'StudioShellAction': (context) {
     void startRecording(BuildContext context) {}
     return StudioShellAction(
-      icon: LucideIcons.mic,
+      icon: const Icon(LucideIcons.mic),
       accent: true,
       onPressed: (context) => startRecording(context),
     );
@@ -948,10 +978,6 @@ final Map<String, DocExample> _examples = {
       message: 'Check your connection.',
       onRetry: reload,
     );
-  },
-  'StudioInput': (context) {
-    void search(String words) {}
-    return StudioInput(hintText: 'Search episodes', onSubmitted: search);
   },
   // surface.dart
   'StudioSurface': (context) {
@@ -990,10 +1016,6 @@ final Map<String, DocExample> _examples = {
   },
   'StudioThemeData.from': (context) {
     final theme = StudioThemeData.from(indicator: const Color(0xFF4FD1C5));
-    return theme;
-  },
-  'StudioThemeData.preset': (context) {
-    final theme = StudioThemeData.preset('cobalt', Brightness.dark);
     return theme;
   },
   'StudioThemeData.shapeScheme': (context) {

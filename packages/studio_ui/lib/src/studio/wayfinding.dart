@@ -10,9 +10,10 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
-import 'internal/strip.dart';
+import 'parts/strip.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'words.dart';
 
 /// One place in a [StudioBreadcrumb].
 ///
@@ -164,7 +165,7 @@ class StudioPagination extends StatelessWidget {
     required this.page,
     required this.pageCount,
     required this.onChanged,
-    this.semanticLabel = 'Page',
+    this.semanticLabel,
   }) : assert(pageCount > 0),
        assert(page >= 1 && page <= pageCount);
 
@@ -177,8 +178,9 @@ class StudioPagination extends StatelessWidget {
   /// Called with the page to show; null disables it.
   final ValueChanged<int>? onChanged;
 
-  /// What a screen reader calls the readout.
-  final String semanticLabel;
+  /// What a screen reader calls the readout; when null, the localized
+  /// [StudioLocalizations.paginationLabel] ("Page").
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -207,7 +209,9 @@ class StudioPagination extends StatelessWidget {
           ),
           const SizedBox(width: StudioSpacing.small),
           Semantics(
-            label: semanticLabel,
+            label:
+                semanticLabel ??
+                StudioLocalizations.of(context).paginationLabel,
             value: words.positionLabel(page, pageCount),
             liveRegion: true,
             excludeSemantics: true,

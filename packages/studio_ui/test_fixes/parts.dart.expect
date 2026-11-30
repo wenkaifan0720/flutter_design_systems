@@ -1,0 +1,9 @@
+import 'package:studio_ui/studio_parts.dart';
+
+const parts = [
+  StudioListBezel,
+  StudioMenuRow,
+  StudioFacePainter,
+  StudioFieldLabel,
+  StudioFieldMessage,
+];

@@ -1,9 +1,10 @@
 // Takes: a small podcast recorder's episode list on Studio, the whole app in
-// one file. The host over the navigator (light, dark or the platform's, and
-// the toasts), the shell with three places, a list with a pushed detail, a
-// form with validation and a date, a dialog popped with its answer, and
-// settings with the six palettes. Copy it, rename it, and grow it.
-import 'package:material_ui/material_ui.dart';
+// one file. StudioApp is the app (light, dark or the platform's, in Studio's
+// own finish or a teal of the app's own, with the toasts), the shell holds
+// three places, a list pushes its detail with StudioPageRoute (Studio's page
+// change), a form validates and takes a date, a dialog pops with its answer,
+// and settings choose the appearance and the finish, each finish a radio
+// with its StudioPaletteSwatch. Copy it, rename it, and grow it.
 import 'package:studio_ui/studio_ui.dart';
 
 Future<void> main() async {
@@ -47,6 +48,53 @@ class Episode {
   bool explicit;
   String notes;
 }
+
+/// A finish a listener can choose: its name and swatches for the choice, and
+/// its theme by day and by night.
+@immutable
+class Finish {
+  /// The finish [label] (stored as [id]) of the [day] and [night] themes.
+  Finish(String id, String label, this.day, this.night)
+    : palette = RawNamedPalette(
+        id: id,
+        label: label,
+        swatches: [day.colors.indicator, day.colors.panel],
+        darkSwatches: [night.colors.indicator, night.colors.panel],
+      );
+
+  /// Its name and swatches, for the choice.
+  final RawNamedPalette palette;
+
+  /// Its theme by day.
+  final StudioThemeData day;
+
+  /// Its theme by night.
+  final StudioThemeData night;
+}
+
+/// Takes' finishes: Studio's own anodised silver and graphite under amber
+/// lamps, and a teal of the app's own, built with StudioThemeData.from.
+final finishes = [
+  Finish(
+    'anodised',
+    'Anodised',
+    StudioThemeData.light(),
+    StudioThemeData.dark(),
+  ),
+  Finish(
+    'teal',
+    'Teal',
+    StudioThemeData.from(
+      indicator: const Color(0xFF2CD4C0),
+      finish: const Color(0xFF7FA8AC),
+    ),
+    StudioThemeData.from(
+      indicator: const Color(0xFF2CD4C0),
+      finish: const Color(0xFF7FA8AC),
+      brightness: Brightness.dark,
+    ),
+  ),
+];
 
 /// The episodes, and the app's appearance: what every page reads and changes.
 class Library extends ChangeNotifier {
@@ -112,9 +160,9 @@ class Library extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The palette, one of [StudioThemeData.palettes]; an app would store its
-  /// id and find it again in the list.
-  RawNamedPalette palette = StudioThemeData.palettes.first;
+  /// The finish, one of [finishes]; an app would store its id and find it
+  /// again in the list.
+  Finish finish = finishes.first;
 
   /// Light or dark; null follows the platform.
   Brightness? brightness;
@@ -131,11 +179,11 @@ class Library extends ChangeNotifier {
   }
 
   void setAppearance({
-    RawNamedPalette? palette,
+    Finish? finish,
     Brightness? brightness,
     bool system = false,
   }) {
-    this.palette = palette ?? this.palette;
+    this.finish = finish ?? this.finish;
     this.brightness = system ? null : brightness ?? this.brightness;
     notifyListeners();
   }
@@ -151,31 +199,16 @@ class TakesApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: library,
-    builder: (context, _) => MaterialApp(
+    // The app: the finish by day and by night (moving smoothly between them
+    // and between finishes), the toasts, the chassis, Studio's page change
+    // and the parts' words in 30 languages.
+    builder: (context, _) => StudioApp(
       title: 'Takes',
       debugShowCheckedModeBanner: false,
-      // Every part's words: the shared labels in 30 languages, Studio's
-      // own, and Material's, Cupertino's and the widgets' (material_ui
-      // carries these, so no flutter_localizations dependency).
-      localizationsDelegates: const [
-        RawWidgetsLocalizations.delegate,
-        StudioLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
+      theme: library.finish.day,
+      darkTheme: library.finish.night,
+      brightness: library.brightness,
       supportedLocales: RawWidgetsLocalizations.supportedLocales,
-      // Studio's push and pop for the pages the app pushes.
-      theme: ThemeData(
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: studioPageTransitions,
-        ),
-      ),
-      // The one mount: the theme by day and by night (moving smoothly
-      // between them and between palettes), the toasts and the chassis.
-      builder: (context, child) => StudioHost(
-        palette: library.palette,
-        brightness: library.brightness,
-        child: child!,
-      ),
       home: Shell(library: library),
     ),
   );
@@ -196,10 +229,13 @@ class _ShellState extends State<Shell> {
   @override
   Widget build(BuildContext context) => StudioAppShell.branches(
     brand: 'Takes',
-    tabs: const [
-      StudioTab(LucideIcons.listMusic, 'Episodes'),
-      StudioTab(LucideIcons.audioWaveform, 'Editing'),
-      StudioTab(LucideIcons.settings, 'Settings'),
+    destinations: const [
+      StudioDestination(icon: Icon(LucideIcons.listMusic), label: 'Episodes'),
+      StudioDestination(
+        icon: Icon(LucideIcons.audioWaveform),
+        label: 'Editing',
+      ),
+      StudioDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
     ],
     selectedIndex: _place,
     onSelected: (index) => setState(() => _place = index),
@@ -278,7 +314,7 @@ class EpisodesPage extends StatelessWidget {
               icon: const Icon(LucideIcons.plus),
               tooltip: 'New episode',
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
+                StudioPageRoute<void>(
                   builder: (context) => EpisodeForm(library: library),
                 ),
               ),
@@ -306,7 +342,7 @@ class EpisodesPage extends StatelessWidget {
                       onTap: open != null
                           ? () => library.select(episode)
                           : () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
+                              StudioPageRoute<void>(
                                 builder: (context) => EpisodePage(
                                   library: library,
                                   episode: episode,
@@ -370,7 +406,7 @@ class EpisodePage extends StatelessWidget {
               icon: const Icon(LucideIcons.pencil),
               tooltip: 'Edit',
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
+                StudioPageRoute<void>(
                   builder: (context) =>
                       EpisodeForm(library: library, episode: episode),
                 ),
@@ -599,62 +635,21 @@ class SettingsPage extends StatelessWidget {
                     ),
             ),
           ),
+          // The finishes, one choice to a screen reader, each by its name
+          // and its StudioPaletteSwatch.
           StudioFormField(
-            labelText: 'Palette',
-            child: StudioRadioGroup<RawNamedPalette>(
-              options: StudioThemeData.palettes,
-              labelOf: (palette) => palette.label,
-              secondaryOf: PaletteSwatches.new,
-              value: library.palette,
-              onChanged: (value) => library.setAppearance(palette: value),
+            labelText: 'Finish',
+            child: StudioRadioGroup<Finish>(
+              options: finishes,
+              labelOf: (finish) => finish.palette.label,
+              secondaryOf: (finish) =>
+                  StudioPaletteSwatch(palette: finish.palette),
+              value: library.finish,
+              onChanged: (value) => library.setAppearance(finish: value),
             ),
           ),
         ],
       ),
     ),
   );
-}
-
-/// [palette]'s colours in the brightness on screen, beside its name in the
-/// picker: its accent on a tile of its ground.
-class PaletteSwatches extends StatelessWidget {
-  /// [palette]'s swatches.
-  const PaletteSwatches(this.palette, {super.key});
-
-  /// The palette they show.
-  final RawNamedPalette palette;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = StudioTheme.of(context);
-    final swatches = palette.swatchesFor(theme.colors.brightness);
-    // The last swatch is the palette's ground: a small tile of it, ringed in
-    // the hairline, with the others as dots on it, so a ground as pale as
-    // the page reads as a page and not as an empty ring.
-    final ground = swatches.length > 1 ? swatches.last : null;
-    final dots = ground == null
-        ? swatches
-        : swatches.sublist(0, swatches.length - 1);
-    return Container(
-      margin: const EdgeInsetsDirectional.only(start: 4),
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-      decoration: BoxDecoration(
-        color: ground,
-        borderRadius: BorderRadius.circular(3),
-        border: Border.all(color: theme.colors.groove),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 3,
-        children: [
-          for (final color in dots)
-            Container(
-              width: 10,
-              height: 10,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-            ),
-        ],
-      ),
-    );
-  }
 }

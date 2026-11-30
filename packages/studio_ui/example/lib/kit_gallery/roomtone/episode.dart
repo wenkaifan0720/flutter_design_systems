@@ -3,7 +3,6 @@
 /// on a desk, beside the Library.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:studio_ui/studio_ui.dart';
@@ -331,7 +330,7 @@ Future<void> copyRoomtoneEpisodeLink(
       context: context,
       builder: (context) => StudioDialog(
         title: 'Share episode',
-        content: SelectableText(link),
+        content: RoomtoneCopyable(link, label: 'Link'),
         actions: [
           StudioButton('Done', onPressed: () => Navigator.pop(context)),
         ],

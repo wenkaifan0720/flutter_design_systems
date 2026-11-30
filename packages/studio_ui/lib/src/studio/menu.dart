@@ -13,12 +13,13 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import 'internal/corners.dart';
-import 'internal/strip.dart';
+import 'parts/corners.dart';
+import 'parts/strip.dart';
 import 'select.dart';
 import 'surface.dart';
 import 'text_field.dart';
 import 'theme.dart';
+import 'words.dart';
 
 /// One action in a menu: words, a glyph, its keys.
 ///
@@ -220,7 +221,7 @@ class StudioMenuBar extends StatelessWidget {
         face: c.panelFace.copyWith(
           radius: theme.radiusSmall,
           corners: bar.corners,
-          borderRadius: studioRadiiOf(bar.shape),
+          borderRadius: studioRadiiOf(bar.shape, theme.radiusSmall),
           fill: bar.fill,
           brushed: true,
         ),
@@ -376,8 +377,8 @@ class StudioCommandPalette extends StatelessWidget {
     super.key,
     required this.commands,
     this.onSelected,
-    this.hint = 'Type a command or search',
-    this.emptyText = 'No commands match',
+    this.hint,
+    this.emptyText,
     this.autofocus = false,
     this.style,
   });
@@ -388,11 +389,14 @@ class StudioCommandPalette extends StatelessWidget {
   /// Called with the command taken.
   final ValueChanged<StudioCommand>? onSelected;
 
-  /// What the search says while empty.
-  final String hint;
+  /// What the search says while empty; when null, the localized
+  /// [StudioLocalizations.commandPaletteHintText] ("Type a command or
+  /// search").
+  final String? hint;
 
-  /// What the list says when nothing matches.
-  final String emptyText;
+  /// What the list says when nothing matches; when null, the localized
+  /// [StudioLocalizations.commandPaletteEmptyLabel] ("No commands match").
+  final String? emptyText;
 
   /// {@macro design.autofocus}
   final bool autofocus;
@@ -418,8 +422,9 @@ class StudioCommandPalette extends StatelessWidget {
     fieldBuilder: (context, field) => StudioTextField(
       controller: field.controller,
       focusNode: field.focusNode,
-      hintText: hint,
-      semanticLabel: hint,
+      hintText: hint ?? StudioLocalizations.of(context).commandPaletteHintText,
+      semanticLabel:
+          hint ?? StudioLocalizations.of(context).commandPaletteHintText,
       textCapitalization: TextCapitalization.none,
       prefixIcon: const Icon(LucideIcons.search),
       // Enter runs the lit command and the search keeps the keyboard.
@@ -451,7 +456,7 @@ class StudioCommandPalette extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.all(StudioSpacing.medium),
         child: Text(
-          emptyText,
+          emptyText ?? StudioLocalizations.of(context).commandPaletteEmptyLabel,
           style: theme.textTheme.secondary.copyWith(
             color: theme.colors.onDisplayMuted,
           ),
@@ -542,7 +547,9 @@ Widget _panel(BuildContext context, StudioStyle? style, Widget child) {
 }
 
 /// Shows a [StudioCommandPalette] of [commands] over the page, under a
-/// dimmed barrier, and runs the command taken.
+/// dimmed barrier, and runs the command taken. Its search says [hint] while
+/// empty; when null, the localized
+/// [StudioLocalizations.commandPaletteHintText].
 ///
 /// ```dart
 /// showStudioCommandPalette(context, commands: commands)
@@ -550,7 +557,7 @@ Widget _panel(BuildContext context, StudioStyle? style, Widget child) {
 Future<void> showStudioCommandPalette(
   BuildContext context, {
   required List<StudioCommand> commands,
-  String hint = 'Type a command or search',
+  String? hint,
   StudioStyle? style,
 }) {
   final scrim = StudioTheme.of(context).colors.scrim;

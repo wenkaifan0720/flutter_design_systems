@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 
+import 'palettes.dart';
+
 const _rounder = RawShapeScheme(
   corners: RawCornerScale(
     extraSmall: 5,
@@ -35,9 +37,9 @@ double _faceRadius(WidgetTester tester, Finder part) => tester
 
 void main() {
   test("the default corners are Studio's own, in every palette", () {
-    for (final p in StudioThemeData.palettes) {
+    for (final p in studioPalettes) {
       for (final b in Brightness.values) {
-        final t = StudioThemeData.preset(p.id, b);
+        final t = paletteTheme(p.id, b);
         expect(t.shapeScheme, StudioThemeData.defaultShapeScheme);
         expect(_radii(t), [3, 5, 6, 10, 12, 10]);
       }

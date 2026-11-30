@@ -12,8 +12,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'fonts.dart';
-import 'internal/label_stride.dart';
+import 'parts/fonts.dart';
+import 'parts/label_stride.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -456,8 +456,55 @@ class _BarPainter extends _AxesPainter {
   }
 }
 
-abstract class _AxesChart extends StatelessWidget {
-  const _AxesChart({
+// An axes chart (line, area, bar) on the scope's glass: its [painter] over the
+// graticule, its legend, and its values read out to a screen reader.
+Widget _axesChart(
+  BuildContext context, {
+  required List<String> labels,
+  required List<StudioSeries> series,
+  required String semanticLabel,
+  required double height,
+  required CustomPainter Function(
+    StudioColors c,
+    TextStyle text,
+    TextDirection direction,
+  )
+  painter,
+}) {
+  final theme = StudioTheme.of(context);
+  final c = theme.colors;
+  final words = RawWidgetsLocalizations.of(context);
+  final text = theme.textTheme.caption.copyWith(
+    locale: Localizations.maybeLocaleOf(context),
+    fontSize: MediaQuery.textScalerOf(context).scale(11),
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
+  final readOut = [
+    for (final s in series)
+      '${s.label}: ${[for (final (i, v) in s.values.indexed) '${i < labels.length ? labels[i] : i} ${_figure(words, v)}'].join(', ')}',
+  ].join('. ');
+  final scope = painter(c, text, Directionality.of(context));
+  if (scope is _AxesPainter) scope.words = words;
+  return _Scope(
+    semanticLabel: semanticLabel,
+    readOut: readOut,
+    height: height,
+    legend: [
+      for (final (i, s) in series.indexed) (s.label, _lightOf(c, i, s.color)),
+    ],
+    chart: CustomPaint(size: Size.infinite, painter: scope),
+  );
+}
+
+/// Values over steps as traces of light: each series a glowing line with
+/// a dot at each step, on the scope's graticule.
+///
+/// ```dart
+/// StudioLineChart(semanticLabel: 'Plays by day', labels: const ['Mon', 'Tue', 'Wed'], series: const [StudioSeries('Plays', [120, 180, 150])])
+/// ```
+class StudioLineChart extends StatelessWidget {
+  /// A line chart.
+  const StudioLineChart({
     super.key,
     required this.labels,
     required this.series,
@@ -465,43 +512,34 @@ abstract class _AxesChart extends StatelessWidget {
     this.height = 220,
   });
 
+  /// The steps' names, along the scope's foot.
   final List<String> labels;
+
+  /// The values, one series a trace of light.
   final List<StudioSeries> series;
+
+  /// What a screen reader calls the chart, before its values.
   final String semanticLabel;
+
+  /// Its height; the scope takes the width it is given.
   final double height;
 
-  CustomPainter painter(
-    StudioColors c,
-    TextStyle text,
-    TextDirection direction,
-  );
-
   @override
-  Widget build(BuildContext context) {
-    final theme = StudioTheme.of(context);
-    final c = theme.colors;
-    final words = RawWidgetsLocalizations.of(context);
-    final text = theme.textTheme.caption.copyWith(
-      locale: Localizations.maybeLocaleOf(context),
-      fontSize: MediaQuery.textScalerOf(context).scale(11),
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
-    final readOut = [
-      for (final s in series)
-        '${s.label}: ${[for (final (i, v) in s.values.indexed) '${i < labels.length ? labels[i] : i} ${_figure(words, v)}'].join(', ')}',
-    ].join('. ');
-    final scope = painter(c, text, Directionality.of(context));
-    if (scope is _AxesPainter) scope.words = words;
-    return _Scope(
-      semanticLabel: semanticLabel,
-      readOut: readOut,
-      height: height,
-      legend: [
-        for (final (i, s) in series.indexed) (s.label, _lightOf(c, i, s.color)),
-      ],
-      chart: CustomPaint(size: Size.infinite, painter: scope),
-    );
-  }
+  Widget build(BuildContext context) => _axesChart(
+    context,
+    labels: labels,
+    series: series,
+    semanticLabel: semanticLabel,
+    height: height,
+    painter: (c, text, d) => _LinePainter(
+      colors: c,
+      text: text,
+      labels: labels,
+      series: series,
+      direction: d,
+      area: false,
+    ),
+  );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -512,60 +550,58 @@ abstract class _AxesChart extends StatelessWidget {
   }
 }
 
-/// Values over steps as traces of light: each series a glowing line with
-/// a dot at each step, on the scope's graticule.
-///
-/// ```dart
-/// StudioLineChart(semanticLabel: 'Plays by day', labels: const ['Mon', 'Tue', 'Wed'], series: const [StudioSeries('Plays', [120, 180, 150])])
-/// ```
-class StudioLineChart extends _AxesChart {
-  /// A line chart.
-  const StudioLineChart({
-    super.key,
-    required super.labels,
-    required super.series,
-    required super.semanticLabel,
-    super.height,
-  });
-
-  @override
-  CustomPainter painter(StudioColors c, TextStyle text, TextDirection d) =>
-      _LinePainter(
-        colors: c,
-        text: text,
-        labels: labels,
-        series: series,
-        direction: d,
-        area: false,
-      );
-}
-
 /// Values over steps as traces with the glass under them glowing faintly
 /// down to the base line.
 ///
 /// ```dart
 /// StudioAreaChart(semanticLabel: 'Listeners', labels: days, series: [StudioSeries('Listeners', listeners)])
 /// ```
-class StudioAreaChart extends _AxesChart {
+class StudioAreaChart extends StatelessWidget {
   /// An area chart.
   const StudioAreaChart({
     super.key,
-    required super.labels,
-    required super.series,
-    required super.semanticLabel,
-    super.height,
+    required this.labels,
+    required this.series,
+    required this.semanticLabel,
+    this.height = 220,
   });
 
+  /// The steps' names, along the scope's foot.
+  final List<String> labels;
+
+  /// The values, one series a trace over its glow.
+  final List<StudioSeries> series;
+
+  /// What a screen reader calls the chart, before its values.
+  final String semanticLabel;
+
+  /// Its height; the scope takes the width it is given.
+  final double height;
+
   @override
-  CustomPainter painter(StudioColors c, TextStyle text, TextDirection d) =>
-      _LinePainter(
-        colors: c,
-        text: text,
-        labels: labels,
-        series: series,
-        direction: d,
-        area: true,
-      );
+  Widget build(BuildContext context) => _axesChart(
+    context,
+    labels: labels,
+    series: series,
+    semanticLabel: semanticLabel,
+    height: height,
+    painter: (c, text, d) => _LinePainter(
+      colors: c,
+      text: text,
+      labels: labels,
+      series: series,
+      direction: d,
+      area: true,
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(IntProperty('series', series.length));
+  }
 }
 
 /// Values per step as columns of lit segments, as level meters stand.
@@ -573,25 +609,51 @@ class StudioAreaChart extends _AxesChart {
 /// ```dart
 /// StudioBarChart(semanticLabel: 'Downloads by episode', labels: const ['1', '2', '3'], series: const [StudioSeries('Downloads', [340, 410, 290])])
 /// ```
-class StudioBarChart extends _AxesChart {
+class StudioBarChart extends StatelessWidget {
   /// A bar chart.
   const StudioBarChart({
     super.key,
-    required super.labels,
-    required super.series,
-    required super.semanticLabel,
-    super.height,
+    required this.labels,
+    required this.series,
+    required this.semanticLabel,
+    this.height = 220,
   });
 
+  /// The steps' names, along the scope's foot.
+  final List<String> labels;
+
+  /// The values, one series a trace of lit segments.
+  final List<StudioSeries> series;
+
+  /// What a screen reader calls the chart, before its values.
+  final String semanticLabel;
+
+  /// Its height; the scope takes the width it is given.
+  final double height;
+
   @override
-  CustomPainter painter(StudioColors c, TextStyle text, TextDirection d) =>
-      _BarPainter(
-        colors: c,
-        text: text,
-        labels: labels,
-        series: series,
-        direction: d,
-      );
+  Widget build(BuildContext context) => _axesChart(
+    context,
+    labels: labels,
+    series: series,
+    semanticLabel: semanticLabel,
+    height: height,
+    painter: (c, text, d) => _BarPainter(
+      colors: c,
+      text: text,
+      labels: labels,
+      series: series,
+      direction: d,
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(IntProperty('series', series.length));
+  }
 }
 
 /// A share of a [StudioPieChart].

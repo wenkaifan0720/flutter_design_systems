@@ -8,7 +8,7 @@
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:studio_ui/studio_ui.dart';
+import 'package:studio_ui/studio_parts.dart';
 
 typedef _Part = Widget Function(StudioStyle style);
 
@@ -355,9 +355,8 @@ void main() {
     );
   }
 
-  testWidgets("a style's shape wins, unclamped, over its corners", (
-    tester,
-  ) async {
+  testWidgets("a style's shape wins over its corners, held to the part's "
+      'band: never sharp, and a key never a pill', (tester) async {
     const style = StudioStyle(
       corners: WidgetStatePropertyAll(RawCorners.all(RawCorner.large)),
       shape: WidgetStatePropertyAll(
@@ -371,7 +370,26 @@ void main() {
       StudioButton('Save', style: style, onPressed: () {}),
       TextDirection.ltr,
     );
-    expect(_reading(_radii(_outer(faces).$2), TextDirection.ltr), [1, 1, 1, 1]);
+    // A key's band is 4 to 10: a radius of 1 stands at 4.
+    expect(_reading(_radii(_outer(faces).$2), TextDirection.ltr), [4, 4, 4, 4]);
+    final pill = await _show(
+      tester,
+      StudioButton(
+        'Save',
+        style: const StudioStyle(
+          shape: WidgetStatePropertyAll(StadiumBorder()),
+        ),
+        onPressed: () {},
+      ),
+      TextDirection.ltr,
+    );
+    // A stadium asked of a key gives its band's roundest corner, 10.
+    expect(_reading(_radii(_outer(pill).$2), TextDirection.ltr), [
+      10,
+      10,
+      10,
+      10,
+    ]);
     final bank = await _show(
       tester,
       _parts['StudioKeyRow']!(
@@ -380,7 +398,11 @@ void main() {
       TextDirection.ltr,
     );
     final r = _radii(_outer(bank).$2);
-    expect(r.topLeft.x, double.infinity);
+    expect(r.topLeft.x, isNot(double.infinity));
+    expect(
+      r.topLeft.x,
+      lessThanOrEqualTo(StudioThemeData.shapeLimits.extraLarge.max),
+    );
   });
 
   testWidgets("a step is drawn in the theme's scale", (tester) async {

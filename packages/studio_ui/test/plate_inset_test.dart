@@ -5,7 +5,7 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:studio_ui/studio_ui.dart';
+import 'package:studio_ui/studio_parts.dart';
 
 const _frame = ValueKey('painted edges');
 const _red = Color(0xFFEF0000), _green = Color(0xFF00EF00);

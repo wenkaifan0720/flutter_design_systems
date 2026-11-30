@@ -18,13 +18,14 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'feedback.dart' show StudioSpinner;
-import 'internal/control_light.dart';
-import 'internal/field_frame.dart';
-import 'internal/stepper_glyph.dart';
+import 'parts/control_light.dart';
+import 'parts/field_frame.dart';
+import 'parts/stepper_glyph.dart';
 import 'select.dart';
 import 'surface.dart';
 import 'text_field.dart';
 import 'theme.dart';
+import 'words.dart';
 
 // A window's face for [states]: the glass, its rim lit while focused and
 // red with an error, dimmed when off. Focus lights its edge as it does a
@@ -176,13 +177,13 @@ class StudioSearchField extends StatefulWidget {
     super.key,
     this.controller,
     this.focusNode,
-    this.hintText = 'Search',
+    this.hintText,
     this.onChanged,
     this.onSubmitted,
     this.enabled = true,
     this.autofocus = false,
     this.semanticLabel,
-    this.clearLabel = 'Clear',
+    this.clearLabel,
     this.style,
   });
 
@@ -192,8 +193,9 @@ class StudioSearchField extends StatefulWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// What it says while empty.
-  final String hintText;
+  /// What it says while empty; when null, the localized
+  /// [RawWidgetsLocalizations.searchFieldLabel] ("Search").
+  final String? hintText;
 
   /// Called as the words change (cleared included).
   final ValueChanged<String>? onChanged;
@@ -210,8 +212,9 @@ class StudioSearchField extends StatefulWidget {
   /// What a screen reader calls it; its [hintText] when null.
   final String? semanticLabel;
 
-  /// The clear key's name.
-  final String clearLabel;
+  /// The clear key's name; when null, the localized
+  /// [RawWidgetsLocalizations.clearButtonTooltip] ("Clear").
+  final String? clearLabel;
 
   /// Its style, over [StudioThemeData.textFieldStyle].
   final StudioStyle? style;
@@ -263,32 +266,36 @@ class _StudioSearchFieldState extends State<StudioSearchField> {
   }
 
   @override
-  Widget build(BuildContext context) => StudioTextField(
-    controller: _controller,
-    focusNode: widget.focusNode,
-    hintText: widget.hintText,
-    semanticLabel: widget.semanticLabel ?? widget.hintText,
-    enabled: widget.enabled,
-    autofocus: widget.autofocus,
-    textInputAction: TextInputAction.search,
-    textCapitalization: TextCapitalization.none,
-    onChanged: widget.onChanged,
-    onSubmitted: widget.onSubmitted,
-    style: widget.style,
-    prefixIcon: const Icon(LucideIcons.search),
-    suffix: _controller.text.isEmpty
-        ? null
-        : _WindowKey(
-            icon: LucideIcons.x,
-            label: widget.clearLabel,
-            onPressed: widget.enabled
-                ? () {
-                    _controller.clear();
-                    widget.onChanged?.call('');
-                  }
-                : null,
-          ),
-  );
+  Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final hint = widget.hintText ?? words.searchFieldLabel;
+    return StudioTextField(
+      controller: _controller,
+      focusNode: widget.focusNode,
+      hintText: hint,
+      semanticLabel: widget.semanticLabel ?? hint,
+      enabled: widget.enabled,
+      autofocus: widget.autofocus,
+      textInputAction: TextInputAction.search,
+      textCapitalization: TextCapitalization.none,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      style: widget.style,
+      prefixIcon: const Icon(LucideIcons.search),
+      suffix: _controller.text.isEmpty
+          ? null
+          : _WindowKey(
+              icon: LucideIcons.x,
+              label: widget.clearLabel ?? words.clearButtonTooltip,
+              onPressed: widget.enabled
+                  ? () {
+                      _controller.clear();
+                      widget.onChanged?.call('');
+                    }
+                  : null,
+            ),
+    );
+  }
 }
 
 /// A password field: its words hidden as dots, with a key at its end that
@@ -314,8 +321,8 @@ class StudioPasswordField extends StatelessWidget {
     this.onSubmitted,
     this.enabled = true,
     this.autofillHints = const [AutofillHints.password],
-    this.showLabel = 'Show password',
-    this.hideLabel = 'Hide password',
+    this.showLabel,
+    this.hideLabel,
     this.style,
   });
 
@@ -346,11 +353,13 @@ class StudioPasswordField extends StatelessWidget {
   /// What autofill may put in it.
   final Iterable<String>? autofillHints;
 
-  /// The reveal key's name while the words are hidden.
-  final String showLabel;
+  /// The reveal key's name while the words are hidden; when null, the
+  /// localized [RawWidgetsLocalizations.showPasswordLabel] ("Show password").
+  final String? showLabel;
 
-  /// The reveal key's name while they show.
-  final String hideLabel;
+  /// The reveal key's name while they show; when null, the localized
+  /// [RawWidgetsLocalizations.hidePasswordLabel] ("Hide password").
+  final String? hideLabel;
 
   /// Its style, over [StudioThemeData.textFieldStyle].
   final StudioStyle? style;
@@ -359,8 +368,10 @@ class StudioPasswordField extends StatelessWidget {
   Widget build(BuildContext context) => RawPasswordReveal(
     focusNode: focusNode,
     hideOnBlur: true,
-    showLabel: showLabel,
-    hideLabel: hideLabel,
+    showLabel:
+        showLabel ?? RawWidgetsLocalizations.of(context).showPasswordLabel,
+    hideLabel:
+        hideLabel ?? RawWidgetsLocalizations.of(context).hidePasswordLabel,
     builder: (context, password) => StudioTextField(
       controller: controller,
       focusNode: focusNode,
@@ -744,8 +755,8 @@ class StudioStepper extends StatelessWidget {
     this.step = 1,
     this.semanticLabel,
     this.format,
-    this.decreaseLabel = 'Fewer',
-    this.increaseLabel = 'More',
+    this.decreaseLabel,
+    this.increaseLabel,
   });
 
   /// The count.
@@ -770,11 +781,13 @@ class StudioStepper extends StatelessWidget {
   /// digits when null.
   final String Function(int value)? format;
 
-  /// The take-away key's name.
-  final String decreaseLabel;
+  /// The take-away key's name; when null, the localized
+  /// [StudioLocalizations.stepperDecreaseLabel] ("Fewer").
+  final String? decreaseLabel;
 
-  /// The add key's name.
-  final String increaseLabel;
+  /// The add key's name; when null, the localized
+  /// [StudioLocalizations.stepperIncreaseLabel] ("More").
+  final String? increaseLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -838,7 +851,9 @@ class StudioStepper extends StatelessWidget {
                   child: ExcludeFocus(
                     child: StudioIconButton(
                       icon: const Icon(LucideIcons.minus),
-                      tooltip: decreaseLabel,
+                      tooltip:
+                          decreaseLabel ??
+                          StudioLocalizations.of(context).stepperDecreaseLabel,
                       style: keyStyle,
                       onPressed: canDown ? down : null,
                     ),
@@ -877,7 +892,9 @@ class StudioStepper extends StatelessWidget {
                   child: ExcludeFocus(
                     child: StudioIconButton(
                       icon: const Icon(LucideIcons.plus),
-                      tooltip: increaseLabel,
+                      tooltip:
+                          increaseLabel ??
+                          StudioLocalizations.of(context).stepperIncreaseLabel,
                       style: keyStyle,
                       onPressed: canUp ? up : null,
                     ),
@@ -1204,7 +1221,7 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
     this.hintText,
     this.helperText,
     this.errorText,
-    this.emptyText = 'Nothing matches',
+    this.emptyText,
     this.requireSelection = true,
     this.enabled = true,
     this.isOptionEnabled,
@@ -1242,8 +1259,9 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
   /// What is wrong, under it.
   final String? errorText;
 
-  /// What the list says when nothing matches.
-  final String emptyText;
+  /// What the list says when nothing matches; when null, the localized
+  /// [StudioLocalizations.comboboxEmptyLabel] ("Nothing matches").
+  final String? emptyText;
 
   /// Whether only an option may stand in it.
   final bool requireSelection;
@@ -1322,7 +1340,10 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
         ),
         surfaceBuilder: (context, list) =>
             _OpenedList(child: _suggestions(context, list)),
-        emptyBuilder: (context) => _nothing(context, emptyText),
+        emptyBuilder: (context) => _nothing(
+          context,
+          emptyText ?? StudioLocalizations.of(context).comboboxEmptyLabel,
+        ),
       ),
     );
   }
@@ -1368,7 +1389,7 @@ class StudioTagInput<T extends Object> extends StatefulWidget {
     this.maxTags,
     this.enabled = true,
     this.isOptionEnabled,
-    this.removeLabel = 'Remove',
+    this.removeLabel,
     this.style,
   });
 
@@ -1415,8 +1436,10 @@ class StudioTagInput<T extends Object> extends StatefulWidget {
   /// Whether `option` may be taken.
   final bool Function(T option)? isOptionEnabled;
 
-  /// A plate's cross's name ("Remove Interviews").
-  final String removeLabel;
+  /// A plate's cross's name, before the plate's words ("Remove
+  /// Interviews"); when null, the localized
+  /// [RawWidgetsLocalizations.tagInputDeleteLabel] ("Remove").
+  final String? removeLabel;
 
   /// The window's style, over [StudioThemeData.textFieldStyle].
   final StudioStyle? style;
@@ -1482,7 +1505,9 @@ class _StudioTagInputState<T extends Object> extends State<StudioTagInput<T>> {
         highlightFollowsPointer: true,
         focusNode: _focus,
         semanticLabel: widget.labelText,
-        deleteLabel: widget.removeLabel,
+        deleteLabel:
+            widget.removeLabel ??
+            RawWidgetsLocalizations.of(context).tagInputDeleteLabel,
         layoutBuilder: (context, tags, field) => MouseRegion(
           cursor: widget.enabled
               ? SystemMouseCursors.text
@@ -1548,7 +1573,9 @@ class _StudioTagInputState<T extends Object> extends State<StudioTagInput<T>> {
           label: widget.labelOf(value),
           focused: tag.focused,
           enabled: widget.enabled,
-          removeLabel: '${widget.removeLabel} ${widget.labelOf(value)}',
+          removeLabel:
+              '${widget.removeLabel ?? RawWidgetsLocalizations.of(context).tagInputDeleteLabel} '
+              '${widget.labelOf(value)}',
           onDeleted: tag.onDeleted,
         ),
         optionBuilder: (context, option, states) =>

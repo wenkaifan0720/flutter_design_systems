@@ -12,11 +12,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/control_light.dart';
-import 'internal/field_frame.dart';
+import 'parts/control_light.dart';
+import 'parts/field_frame.dart';
 
-import 'internal/list_keys.dart';
-import 'internal/stepper_glyph.dart';
+import 'parts/list_keys.dart';
+import 'parts/stepper_glyph.dart';
 import 'surface.dart';
 import 'theme.dart';
 

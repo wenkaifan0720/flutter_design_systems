@@ -12,7 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/corners.dart';
+import 'parts/corners.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -982,7 +982,7 @@ class StudioMeter extends StatelessWidget {
           face: c.readoutFace.copyWith(
             radius: theme.radiusCap,
             corners: layered.corners,
-            borderRadius: studioRadiiOf(layered.shape),
+            borderRadius: studioRadiiOf(layered.shape, theme.radiusCap),
           ),
           child: Padding(
             padding: const EdgeInsets.all(StudioSpacing.hair),

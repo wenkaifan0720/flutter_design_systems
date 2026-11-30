@@ -14,8 +14,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import 'internal/corners.dart';
-import 'internal/group_pane.dart';
+import 'parts/corners.dart';
+import 'parts/group_pane.dart';
 import 'button.dart';
 import 'feedback.dart';
 import 'surface.dart';
@@ -79,6 +79,9 @@ class StudioTableController<R> extends RawDataTableController<R> {
 /// Built on ui_core's RawDataTable: the arrows walk the rows, Space
 /// chooses one, Enter opens it ([onActivate]).
 ///
+/// A cell is [cell]'s words, or what [cellBuilder] builds in their place
+/// (a lamp, a tag, a readout).
+///
 /// Reads [style]'s `fill` (the glass) and `padding` (a cell's), then
 /// [StudioThemeData.dataTableStyle].
 ///
@@ -91,9 +94,10 @@ class StudioDataTable<R> extends StatelessWidget {
     super.key,
     required this.controller,
     required this.cell,
+    this.cellBuilder,
     this.selectable = true,
     this.onActivate,
-    this.emptyText = 'Nothing to show',
+    this.emptyText,
     this.style,
   });
 
@@ -103,14 +107,21 @@ class StudioDataTable<R> extends StatelessWidget {
   /// A cell's words: `row`'s value in the column `columnId`.
   final String Function(R row, String columnId) cell;
 
+  /// A cell of the app's own in place of [cell]'s words: `row`'s cell in
+  /// the column `columnId`, set in the cell's padding at its start (at its
+  /// end in a numeric column), or null for the words.
+  final Widget? Function(BuildContext context, R row, String columnId)?
+  cellBuilder;
+
   /// Whether rows can be chosen.
   final bool selectable;
 
   /// Opens a row (Enter, a double press).
   final ValueChanged<R>? onActivate;
 
-  /// What it says with no rows.
-  final String emptyText;
+  /// What it says with no rows; when null, the localized
+  /// [StudioLocalizations.dataTableEmptyLabel] ("Nothing to show").
+  final String? emptyText;
 
   /// Its style, over [StudioThemeData.dataTableStyle].
   final StudioStyle? style;
@@ -200,7 +211,8 @@ class StudioDataTable<R> extends StatelessWidget {
                   onPressed: controller.pageRows.isEmpty
                       ? null
                       : controller.togglePage,
-                  semanticLabel: 'Choose the page',
+                  semanticLabel: StudioLocalizations.of(context)
+                      .dataTableSelectPageLabel,
                   checked: page == RawDataTableSelection.all,
                   mixed: page == RawDataTableSelection.some,
                   builder: (context, states, _) => AnimatedStudioSurface(
@@ -226,6 +238,19 @@ class StudioDataTable<R> extends StatelessWidget {
         );
       },
       cellBuilder: (context, row, column) {
+        final own = cellBuilder?.call(context, row, column.id);
+        if (own != null) {
+          return Padding(
+            padding: pad,
+            child: Align(
+              alignment: column.numeric
+                  ? AlignmentDirectional.topEnd
+                  : AlignmentDirectional.topStart,
+              heightFactor: 1,
+              child: own,
+            ),
+          );
+        }
         final text = Text(
           cell(row, column.id),
           textAlign: column.numeric ? TextAlign.end : TextAlign.start,
@@ -317,7 +342,10 @@ class StudioDataTable<R> extends StatelessWidget {
               radius: StudioTheme.of(context).radiusDisplay,
               fill: frame.fill,
               corners: frame.corners,
-              borderRadius: studioRadiiOf(frame.shape),
+              borderRadius: studioRadiiOf(
+                frame.shape,
+                StudioTheme.of(context).radiusDisplay,
+              ),
             ),
             child: Padding(
               padding: const EdgeInsets.all(StudioMetrics.recessInset),
@@ -334,7 +362,8 @@ class StudioDataTable<R> extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.all(StudioSpacing.regular),
                       child: Text(
-                        emptyText,
+                        emptyText ??
+                            StudioLocalizations.of(context).dataTableEmptyLabel,
                         style: t.secondary.copyWith(color: c.onDisplayMuted),
                       ),
                     ),
@@ -503,7 +532,7 @@ class StudioSplitView extends StatelessWidget {
     this.minFirst = 160,
     this.minSecond = 160,
     this.onChanged,
-    this.semanticLabel = 'Resize the panes',
+    this.semanticLabel,
   });
 
   /// The start (or top) pane.
@@ -527,8 +556,9 @@ class StudioSplitView extends StatelessWidget {
   /// Called with the first pane's share as it moves.
   final ValueChanged<double>? onChanged;
 
-  /// What a screen reader calls the grip.
-  final String semanticLabel;
+  /// What a screen reader calls the grip; when null, the localized
+  /// [StudioLocalizations.splitViewGripLabel] ("Resize the panes").
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -541,7 +571,8 @@ class StudioSplitView extends StatelessWidget {
       minFirst: minFirst,
       minSecond: minSecond,
       onChanged: onChanged,
-      semanticLabel: semanticLabel,
+      semanticLabel:
+          semanticLabel ?? StudioLocalizations.of(context).splitViewGripLabel,
       dividerThickness: 3,
       hitExtent: 16,
       dividerBuilder: (context, states, axis) {
@@ -1164,6 +1195,11 @@ class StudioTree<T extends Object> extends StatelessWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
+  // A row's wedge column, and the step each level is set in by: the line
+  // stands under the wedge's centre, 7.5 px clear of the slot after it.
+  static const double _wedge = 32;
+  static const double _step = 24;
+
   @override
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
@@ -1176,106 +1212,125 @@ class StudioTree<T extends Object> extends StatelessWidget {
       semanticLabel: semanticLabel,
       rowBuilder: (context, item) {
         final states = item.states;
-        final ink = item.selected ? c.legend : c.legend;
         final icon = iconOf?.call(item.row.node);
-        return AnimatedStudioSurface(
-          stiffness: StudioMotion.lampStiffness,
-          face: c.recessFace.copyWith(
-            radius: theme.radiusSmall,
-            presence:
-                item.selected ||
-                    states.contains(WidgetState.pressed) ||
-                    states.contains(WidgetState.hovered)
-                ? 1
-                : 0,
-            focus: _ring(c, states),
-          ),
-          // A row is a little under a key's height, never under a finger's
-          // floor where a finger reaches it.
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: math.max(
-                theme.controlHeight - 4,
-                RawTapTargets.of(context).floorOn().height,
-              ),
-            ),
-            child: IntrinsicHeight(
-              child: Row(
-                children: [
-                  for (var d = 0; d < item.row.depth; d++)
-                    SizedBox(
-                      width: 20,
-                      child: Center(
-                        child: Container(width: 1, color: c.groove),
+        // The rows under a row are set in a step each, an engraved line
+        // standing under the wedge of each row above; the slot of a hover,
+        // a choice or a focus starts after the step, clear of the lines, as
+        // tall as a top row's and padded as it is.
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var d = 0; d < item.row.depth; d++)
+                SizedBox(
+                  width: _step,
+                  child: Container(
+                    margin: const EdgeInsetsDirectional.only(
+                      start: _wedge / 2 - 0.5,
+                      end: _step - _wedge / 2 - 0.5,
+                    ),
+                    color: c.groove,
+                  ),
+                ),
+              Expanded(
+                child: AnimatedStudioSurface(
+                  stiffness: StudioMotion.lampStiffness,
+                  face: c.recessFace.copyWith(
+                    radius: theme.radiusSmall,
+                    presence:
+                        item.selected ||
+                            states.contains(WidgetState.pressed) ||
+                            states.contains(WidgetState.hovered)
+                        ? 1
+                        : 0,
+                    focus: _ring(c, states),
+                  ),
+                  // A row is a little under a key's height, never under a
+                  // finger's floor where a finger reaches it.
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: math.max(
+                        theme.controlHeight - 4,
+                        RawTapTargets.of(context).floorOn().height,
                       ),
                     ),
-                  SizedBox(
-                    width: 32,
-                    child: item.hasChildren
-                        ? MouseRegion(
-                            cursor: SystemMouseCursors.click,
-                            child: GestureDetector(
-                              onTap: item.toggle,
-                              behavior: HitTestBehavior.opaque,
-                              child: Center(
-                                child: AnimatedRotation(
-                                  turns: item.expanded ? 0.25 : 0,
-                                  duration:
-                                      MediaQuery.maybeDisableAnimationsOf(
-                                            context,
-                                          ) ??
-                                          false
-                                      ? Duration.zero
-                                      : const Duration(milliseconds: 140),
-                                  child: Transform.flip(
-                                    flipX: rtl,
-                                    child: Icon(
-                                      LucideIcons.chevronRight,
-                                      size: 16,
-                                      color: c.legendMuted,
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: _wedge,
+                          child: item.hasChildren
+                              ? MouseRegion(
+                                  cursor: SystemMouseCursors.click,
+                                  child: GestureDetector(
+                                    onTap: item.toggle,
+                                    behavior: HitTestBehavior.opaque,
+                                    // Turned, then mirrored: open points
+                                    // down in both reading directions, and
+                                    // closed toward the reading direction.
+                                    child: Center(
+                                      child: Transform.flip(
+                                        flipX: rtl,
+                                        child: AnimatedRotation(
+                                          turns: item.expanded ? 0.25 : 0,
+                                          duration:
+                                              MediaQuery.maybeDisableAnimationsOf(
+                                                    context,
+                                                  ) ??
+                                                  false
+                                              ? Duration.zero
+                                              : const Duration(
+                                                  milliseconds: 140,
+                                                ),
+                                          child: Icon(
+                                            LucideIcons.chevronRight,
+                                            size: 16,
+                                            color: c.legendMuted,
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                ),
+                                )
+                              : null,
+                        ),
+                        if (icon != null) ...[
+                          IconTheme.merge(
+                            data: IconThemeData(
+                              size: StudioIconSizes.medium,
+                              color: c.legendMuted,
+                            ),
+                            child: icon,
+                          ),
+                          const SizedBox(width: StudioSpacing.small),
+                        ],
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: StudioSpacing.hair,
+                            ),
+                            child: Text(
+                              labelOf(item.row.node),
+                              style: theme.textTheme.body.copyWith(
+                                color: c.legend,
+                                fontWeight: item.selected
+                                    ? FontWeight.w600
+                                    : FontWeight.w400,
                               ),
                             ),
-                          )
-                        : null,
-                  ),
-                  if (icon != null) ...[
-                    IconTheme.merge(
-                      data: IconThemeData(
-                        size: StudioIconSizes.medium,
-                        color: c.legendMuted,
-                      ),
-                      child: icon,
-                    ),
-                    const SizedBox(width: StudioSpacing.small),
-                  ],
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: StudioSpacing.hair,
-                      ),
-                      child: Text(
-                        labelOf(item.row.node),
-                        style: theme.textTheme.body.copyWith(
-                          color: ink,
-                          fontWeight: item.selected
-                              ? FontWeight.w600
-                              : FontWeight.w400,
+                          ),
                         ),
-                      ),
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                            end: StudioSpacing.medium,
+                          ),
+                          child: StudioLamp(on: item.selected, size: 6),
+                        ),
+                      ],
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      end: StudioSpacing.medium,
-                    ),
-                    child: StudioLamp(on: item.selected, size: 6),
-                  ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         );
       },

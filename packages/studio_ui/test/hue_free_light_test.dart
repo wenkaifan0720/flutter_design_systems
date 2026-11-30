@@ -10,7 +10,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 
-final _day = StudioThemeData.preset('graphite', Brightness.light);
+import 'palettes.dart';
+
+final _day = paletteTheme('graphite', Brightness.light);
 
 Widget _app(Widget child) => MaterialApp(
   debugShowCheckedModeBanner: false,

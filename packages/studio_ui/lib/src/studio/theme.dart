@@ -11,7 +11,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'fonts.dart';
+import 'parts/fonts.dart';
 import 'transitions.dart' show studioPageTransitions;
 
 // Below this chroma an indicator is a white or a grey: a light with no hue of
@@ -156,11 +156,12 @@ abstract final class StudioMotion {
   /// The damping ratio of every spring that should stop dead.
   static const double dampingRatio = 1;
 
-  /// A key sinking under a press and coming back.
+  /// A key sinking under a press and coming back: settled (within 1%) in
+  /// about 142 ms.
   static const double pressStiffness = 2200;
 
-  /// A toggle's cap snapping through its throw.
-  static const double throwStiffness = 1500;
+  /// A toggle's cap snapping through its throw: settled in about 148 ms.
+  static const double throwStiffness = 2000;
 
   /// A knob settling into its detent: a little under critical, the click.
   static const double detentDampingRatio = 0.72;
@@ -169,11 +170,12 @@ abstract final class StudioMotion {
   static const double detentStiffness = 1800;
 
   /// A fader's cap or a lit bar moving to a new place by itself (a key, a
-  /// tab).
-  static const double moveStiffness = 900;
+  /// tab): settled in about 148 ms, so a held arrow key never outruns it.
+  static const double moveStiffness = 2000;
 
-  /// A lamp warming up or going dark.
-  static const double lampStiffness = 1100;
+  /// A lamp warming up or going dark (a hover, a chosen row): settled in
+  /// about 148 ms.
+  static const double lampStiffness = 2000;
 
   /// A dialog, a drawer, a menu or a message arriving or leaving.
   static const double overlayStiffness = 650;
@@ -1189,95 +1191,6 @@ class StudioThemeData with Diagnosticable {
 
   // The most chroma a finish lends the display glass.
   static const double _glassChroma = 4;
-
-  // By day moss's olive at the silver's own tones reads as khaki, so its
-  // metal stands this many tones lighter, a pale anodised olive. Two is as
-  // far as it goes while a key's top stays under white, proud of the panel.
-  static const double _mossDayLift = 2;
-
-  /// The look's six palettes, the first its default, each by day and by
-  /// night: what an app's palette picker lists (each [RawNamedPalette] its
-  /// label, and its lamp and its metal as swatches) and the
-  /// [RawNamedPalette.id] an app stores and hands back to [preset] or
-  /// [StudioHost.palette]. anodised: amber lamps on silver and graphite;
-  /// cobalt: blue light on blue-anodised metal; teal: cyan lamps on
-  /// blue-green steel; moss: green lamps on olive, a pale olive by day;
-  /// violet: violet light on plum; graphite: cool white lamps on neutral
-  /// steel, the one set with no hue.
-  static const List<RawNamedPalette> palettes = <RawNamedPalette>[
-    RawNamedPalette(
-      id: 'anodised',
-      label: 'Anodised',
-      swatches: [Color(0xFFFFAE3A), Color(0xFFE3E5E8)],
-      darkSwatches: [Color(0xFFFFAE3A), Color(0xFF292B2F)],
-    ),
-    RawNamedPalette(
-      id: 'cobalt',
-      label: 'Cobalt',
-      swatches: [Color(0xFF4DA3FF), Color(0xFFE3E5ED)],
-      darkSwatches: [Color(0xFF4DA3FF), Color(0xFF292B30)],
-    ),
-    RawNamedPalette(
-      id: 'teal',
-      label: 'Teal',
-      swatches: [Color(0xFF2CD4C0), Color(0xFFDFE6E7)],
-      darkSwatches: [Color(0xFF2CD4C0), Color(0xFF262C2D)],
-    ),
-    RawNamedPalette(
-      id: 'moss',
-      label: 'Moss',
-      swatches: [Color(0xFF7BD34F), Color(0xFFEAECDE)],
-      darkSwatches: [Color(0xFF7BD34F), Color(0xFF2A2C24)],
-    ),
-    RawNamedPalette(
-      id: 'violet',
-      label: 'Violet',
-      swatches: [Color(0xFFB38CFF), Color(0xFFECE2EC)],
-      darkSwatches: [Color(0xFFB38CFF), Color(0xFF2E2A2F)],
-    ),
-    RawNamedPalette(
-      id: 'graphite',
-      label: 'Graphite',
-      swatches: [Color(0xFF313539), Color(0xFFE7E4E3)],
-      darkSwatches: [Color(0xFFDFE3E8), Color(0xFF2B2B2A)],
-    ),
-  ];
-
-  /// The preset of the palette [id] (one of [palettes]) in [brightness]:
-  /// [StudioThemeData.anodised], or [StudioThemeData.from] its indicator
-  /// and finish.
-  ///
-  /// ```dart
-  /// final theme = StudioThemeData.preset('cobalt', Brightness.dark);
-  /// ```
-  factory StudioThemeData.preset(
-    String id,
-    Brightness brightness, {
-    StudioDensity? density,
-  }) {
-    assert(
-      palettes.any((p) => p.id == id),
-      'Studio has no palette "$id": ${[for (final p in palettes) p.id]}',
-    );
-    final (Color, Color)? light = switch (id) {
-      'cobalt' => (const Color(0xFF4DA3FF), const Color(0xFF2C5A8C)),
-      'teal' => (const Color(0xFF2CD4C0), const Color(0xFF7FA8AC)),
-      'moss' => (const Color(0xFF7BD34F), const Color(0xFF5C6B45)),
-      'violet' => (const Color(0xFFB38CFF), const Color(0xFF5B4570)),
-      'graphite' => (const Color(0xFFDFE3E8), const Color(0xFF8E8E8E)),
-      _ => null,
-    };
-    if (light == null) {
-      return StudioThemeData.anodised(brightness, density: density);
-    }
-    return StudioThemeData._lit(
-      indicator: light.$1,
-      finish: light.$2,
-      brightness: brightness,
-      density: density,
-      lift: id == 'moss' && brightness == Brightness.light ? _mossDayLift : 0,
-    );
-  }
 
   /// The colours.
   final StudioColors colors;

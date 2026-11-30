@@ -1,5 +1,6 @@
-# studio_ui's data-driven fixes: `dart fix --apply` moves a caller to each name 0.3.0 renames. test_fixes/ holds
-# their before and after (`dart fix --compare-to-golden test_fixes`).
+# studio_ui's data-driven fixes: `dart fix --apply` moves a caller to each name 0.3.0 renames, and imports
+# studio_parts.dart for the parts 1.0.0 keeps out of the main library. test_fixes/ holds their before and after
+# (`dart fix --compare-to-golden test_fixes`).
 version: 1
 transforms:
 
@@ -759,90 +760,6 @@ transforms:
       - kind: 'rename'
         newName: 'errorText'
 
-  - title: "Rename to 'labelText'"
-    date: 2026-11-22
-    element:
-      uris: ['studio_ui.dart']
-      constructor: ''
-      inClass: 'StudioInput'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'labelText'
-
-  - title: "Rename to 'labelText'"
-    date: 2026-11-22
-    element:
-      uris: ['studio_ui.dart']
-      field: 'label'
-      inClass: 'StudioInput'
-    changes:
-      - kind: 'rename'
-        newName: 'labelText'
-
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: ['studio_ui.dart']
-      constructor: ''
-      inClass: 'StudioInput'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'hint'
-        newName: 'hintText'
-
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: ['studio_ui.dart']
-      field: 'hint'
-      inClass: 'StudioInput'
-    changes:
-      - kind: 'rename'
-        newName: 'hintText'
-
-  - title: "Rename to 'errorText'"
-    date: 2026-11-22
-    element:
-      uris: ['studio_ui.dart']
-      constructor: ''
-      inClass: 'StudioInput'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'error'
-        newName: 'errorText'
-
-  - title: "Rename to 'errorText'"
-    date: 2026-11-22
-    element:
-      uris: ['studio_ui.dart']
-      field: 'error'
-      inClass: 'StudioInput'
-    changes:
-      - kind: 'rename'
-        newName: 'errorText'
-
-  - title: "Rename to 'obscureText'"
-    date: 2026-11-22
-    element:
-      uris: ['studio_ui.dart']
-      constructor: ''
-      inClass: 'StudioInput'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'obscure'
-        newName: 'obscureText'
-
-  - title: "Rename to 'obscureText'"
-    date: 2026-11-22
-    element:
-      uris: ['studio_ui.dart']
-      field: 'obscure'
-      inClass: 'StudioInput'
-    changes:
-      - kind: 'rename'
-        newName: 'obscureText'
-
   - title: "Rename to 'hintText'"
     date: 2026-11-22
     element:
@@ -905,69 +822,6 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'darkTheme'
-
-  - title: "Rename to 'theme'"
-    date: 2026-11-22
-    element:
-      uris: ['studio_ui.dart']
-      constructor: ''
-      inClass: 'StudioPreview'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'light'
-        newName: 'theme'
-
-  - title: "Rename to 'theme'"
-    date: 2026-11-22
-    element:
-      uris: ['studio_ui.dart']
-      field: 'light'
-      inClass: 'StudioPreview'
-    changes:
-      - kind: 'rename'
-        newName: 'theme'
-
-  - title: "Rename to 'darkTheme'"
-    date: 2026-11-22
-    element:
-      uris: ['studio_ui.dart']
-      constructor: ''
-      inClass: 'StudioPreview'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'dark'
-        newName: 'darkTheme'
-
-  - title: "Rename to 'darkTheme'"
-    date: 2026-11-22
-    element:
-      uris: ['studio_ui.dart']
-      field: 'dark'
-      inClass: 'StudioPreview'
-    changes:
-      - kind: 'rename'
-        newName: 'darkTheme'
-
-  - title: "Rename to 'selectedIndex'"
-    date: 2026-11-22
-    element:
-      uris: ['studio_ui.dart']
-      constructor: ''
-      inClass: 'StudioPreview'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'activeIndex'
-        newName: 'selectedIndex'
-
-  - title: "Rename to 'selectedIndex'"
-    date: 2026-11-22
-    element:
-      uris: ['studio_ui.dart']
-      field: 'activeIndex'
-      inClass: 'StudioPreview'
-    changes:
-      - kind: 'rename'
-        newName: 'selectedIndex'
 
   - title: "Rename to 'currentStep'"
     date: 2026-11-22
@@ -1066,3 +920,146 @@ transforms:
           method: 'contrastRatio'
           inClass: 'RawPalette'
           static: true
+
+  - title: "Import 'StudioListBezel' from studio_parts.dart"
+    date: 2026-11-29
+    element:
+      uris: ['studio_ui.dart']
+      class: 'StudioListBezel'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['studio_parts.dart']
+          class: 'StudioListBezel'
+
+  - title: "Import 'StudioMenuEntry' from studio_parts.dart"
+    date: 2026-11-29
+    element:
+      uris: ['studio_ui.dart']
+      class: 'StudioMenuEntry'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['studio_parts.dart']
+          class: 'StudioMenuEntry'
+
+  - title: "Import 'StudioMenuList' from studio_parts.dart"
+    date: 2026-11-29
+    element:
+      uris: ['studio_ui.dart']
+      class: 'StudioMenuList'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['studio_parts.dart']
+          class: 'StudioMenuList'
+
+  - title: "Import 'StudioMenuRow' from studio_parts.dart"
+    date: 2026-11-29
+    element:
+      uris: ['studio_ui.dart']
+      class: 'StudioMenuRow'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['studio_parts.dart']
+          class: 'StudioMenuRow'
+
+  - title: "Import 'StudioFacePainter' from studio_parts.dart"
+    date: 2026-11-29
+    element:
+      uris: ['studio_ui.dart']
+      class: 'StudioFacePainter'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['studio_parts.dart']
+          class: 'StudioFacePainter'
+
+  - title: "Import 'paintStudioFace' from studio_parts.dart"
+    date: 2026-11-29
+    element:
+      uris: ['studio_ui.dart']
+      function: 'paintStudioFace'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['studio_parts.dart']
+          function: 'paintStudioFace'
+
+  - title: "Import 'paintStudioFocusLight' from studio_parts.dart"
+    date: 2026-11-29
+    element:
+      uris: ['studio_ui.dart']
+      function: 'paintStudioFocusLight'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['studio_parts.dart']
+          function: 'paintStudioFocusLight'
+
+  - title: "Import 'StudioFieldLabel' from studio_parts.dart"
+    date: 2026-11-29
+    element:
+      uris: ['studio_ui.dart']
+      class: 'StudioFieldLabel'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['studio_parts.dart']
+          class: 'StudioFieldLabel'
+
+  - title: "Import 'StudioFieldMessage' from studio_parts.dart"
+    date: 2026-11-29
+    element:
+      uris: ['studio_ui.dart']
+      class: 'StudioFieldMessage'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['studio_parts.dart']
+          class: 'StudioFieldMessage'
+
+  - title: "Import 'studioFontPackage' from studio_parts.dart"
+    date: 2026-11-30
+    element:
+      uris: ['studio_ui.dart']
+      variable: 'studioFontPackage'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['studio_parts.dart']
+          variable: 'studioFontPackage'
+
+  - title: "Import 'studioFontFamily' from studio_parts.dart"
+    date: 2026-11-30
+    element:
+      uris: ['studio_ui.dart']
+      variable: 'studioFontFamily'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['studio_parts.dart']
+          variable: 'studioFontFamily'
+
+  - title: "Import 'studioCapHeightFactor' from studio_parts.dart"
+    date: 2026-11-30
+    element:
+      uris: ['studio_ui.dart']
+      variable: 'studioCapHeightFactor'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['studio_parts.dart']
+          variable: 'studioCapHeightFactor'
+
+  - title: "Import 'studioRegisteredFamily' from studio_parts.dart"
+    date: 2026-11-30
+    element:
+      uris: ['studio_ui.dart']
+      function: 'studioRegisteredFamily'
+    changes:
+      - kind: 'replacedBy'
+        newElement:
+          uris: ['studio_parts.dart']
+          function: 'studioRegisteredFamily'

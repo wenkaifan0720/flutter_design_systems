@@ -3,7 +3,6 @@
 /// choice here drives the app.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:studio_ui/studio_ui.dart';
 
 import 'data.dart';
@@ -42,7 +41,10 @@ class RoomtoneSettings extends StatelessWidget {
                     context: context,
                     builder: (context) => StudioDialog(
                       title: roomtoneListener.name,
-                      content: SelectableText(roomtoneListener.email),
+                      content: RoomtoneCopyable(
+                        roomtoneListener.email,
+                        label: 'Email',
+                      ),
                       actions: [
                         StudioButton(
                           'Done',
@@ -186,11 +188,6 @@ class _Labelled extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      ExcludeSemantics(child: StudioFieldLabel(label)),
-      child,
-    ],
-  );
+  Widget build(BuildContext context) =>
+      StudioFormField(labelText: label, child: child);
 }

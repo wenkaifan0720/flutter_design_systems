@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart' show DesignPalette;
 
+import 'palettes.dart';
+
 double _worst(Color c, Iterable<Color> on) =>
     on.map((g) => RawPalette.contrastRatio(c, g)).reduce(math.min);
 
@@ -39,13 +41,13 @@ void _reads(StudioColors c, String name) {
 }
 
 /// The palettes' ids, in their order.
-final List<String> _ids = [for (final p in StudioThemeData.palettes) p.id];
+final List<String> _ids = [for (final p in studioPalettes) p.id];
 
 void main() {
   test("each palette's swatches are its lamp and its metal", () {
-    for (final palette in StudioThemeData.palettes) {
+    for (final palette in studioPalettes) {
       for (final b in Brightness.values) {
-        final c = StudioThemeData.preset(palette.id, b).colors;
+        final c = paletteTheme(palette.id, b).colors;
         expect(palette.swatchesFor(b), [
           c.indicator,
           c.panel,
@@ -61,12 +63,12 @@ void main() {
     expect(_ids.toSet(), hasLength(6));
     final lights = {
       for (final id in _ids)
-        StudioThemeData.preset(id, Brightness.light).colors.indicator,
+        paletteTheme(id, Brightness.light).colors.indicator,
     };
     expect(lights, hasLength(6), reason: 'each preset has its own light');
     for (final b in Brightness.values) {
       expect(
-        StudioThemeData.preset('anodised', b).colors,
+        paletteTheme('anodised', b).colors,
         StudioThemeData.anodised(b).colors,
       );
     }
@@ -75,7 +77,7 @@ void main() {
   for (final b in Brightness.values) {
     for (final id in _ids) {
       test('every word reads in $id by ${b.name}', () {
-        _reads(StudioThemeData.preset(id, b).colors, '$id ${b.name}');
+        _reads(paletteTheme(id, b).colors, '$id ${b.name}');
       });
     }
     for (final p in DesignPalette.briefs) {
@@ -216,7 +218,7 @@ void main() {
 
   test('the words on a preset\'s lit glass take the glass\'s hue', () {
     for (final id in _ids.skip(1)) {
-      final c = StudioThemeData.preset(id, Brightness.light).colors;
+      final c = paletteTheme(id, Brightness.light).colors;
       for (final ink in [c.onReadout, c.onReadoutMuted]) {
         expect(
           hueGap(ink, c.readout),
@@ -237,7 +239,7 @@ void main() {
   test('graphite is the one hue-free set: neutral steel, ice glass, a cool '
       'white light', () {
     for (final b in Brightness.values) {
-      final c = StudioThemeData.preset('graphite', b).colors;
+      final c = paletteTheme('graphite', b).colors;
       final metals = [c.chassis, c.panel, c.panelLow, c.bar, c.key, c.keyLow];
       for (final metal in [...metals, c.display, c.displayLow]) {
         expect(
@@ -319,7 +321,7 @@ void main() {
   test('a preset\'s unlit lamps are its own lamp, dark', () {
     for (final b in Brightness.values) {
       for (final id in _ids.skip(1)) {
-        final c = StudioThemeData.preset(id, b).colors;
+        final c = paletteTheme(id, b).colors;
         expect(
           hueGap(c.lampOff, c.indicator),
           lessThan(20),

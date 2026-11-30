@@ -1,6 +1,6 @@
 // Roomtone's everyday screens, each the whole app opened on it, by day or by
-// night, left to right or right to left: what ui_core's sweep reads as
-// everyday/<id>, at every width.
+// night, left to right or right to left: the screens the package's golden
+// tests and its pictures are taken from, at every width.
 import 'package:flutter/widgets.dart';
 
 import 'kit_gallery/roomtone/roomtone.dart';

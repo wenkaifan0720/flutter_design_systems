@@ -9,9 +9,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/corners.dart';
-import 'internal/control_light.dart';
-import 'internal/group_pane.dart';
+import 'parts/corners.dart';
+import 'parts/control_light.dart';
+import 'parts/group_pane.dart';
 
 import 'choices.dart';
 import 'display.dart' show StudioTag;
@@ -335,7 +335,10 @@ class StudioListTile extends StatelessWidget {
         depth: StudioDepth.sunk,
         radius: theme.radiusDisplay - StudioMetrics.recessInset,
         corners: layered.corners,
-        borderRadius: studioRadiiOf(layered.shape),
+        borderRadius: studioRadiiOf(
+          layered.shape,
+          theme.radiusDisplay - StudioMetrics.recessInset,
+        ),
         foreground: ink,
         presence: pressed || selected ? 1 : 0,
       );
