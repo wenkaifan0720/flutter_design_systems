@@ -80,6 +80,8 @@ class CivicCarousel extends StatelessWidget {
   final String? nextLabel;
 
   /// Overrides for this carousel's look.
+  ///
+  /// Reads only `fill`, `shape` and `corners`.
   final CivicStyle? style;
 
   @override
@@ -94,7 +96,10 @@ class CivicCarousel extends StatelessWidget {
       viewportFraction: viewportFraction,
       onPageChanged: onPageChanged,
       semanticLabel: semanticLabel,
-      duration: const Duration(milliseconds: 300),
+      motion: const RawMotion.timed(
+        duration: Duration(milliseconds: 300),
+        curve: Curves.easeInOutCubic,
+      ),
       layoutBuilder: (context, viewport, controls) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -102,7 +107,7 @@ class CivicCarousel extends StatelessWidget {
         children: [
           CivicSpringValue(
             value: controls.focused ? 1 : 0,
-            spring: CivicMotion.focus,
+            role: CivicMotionRole.focus,
             effects: true,
             child: SizedBox(
               height: height,

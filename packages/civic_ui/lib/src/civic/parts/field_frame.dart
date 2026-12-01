@@ -2,8 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
+import 'content.dart';
 import 'fit_words.dart';
-import 'paint.dart';
+
 import 'spring.dart';
 
 /// Lays out a field's parts the way every Civic field and group stands: the
@@ -119,7 +120,7 @@ class CivicFieldFrame extends StatelessWidget {
       ],
     );
     // The rule shows while the value is invalid, with words or without.
-    return CivicErrorRule(show: parts.invalid, child: column);
+    return CivicErrorRule(show: parts.isError, child: column);
   }
 }
 
@@ -140,10 +141,10 @@ class CivicErrorRule extends StatelessWidget {
     final t = context.civicTheme;
     return CivicSpringValue(
       value: show ? 1 : 0,
-      spring: CivicMotion.state,
+      role: CivicMotionRole.state,
       child: child,
       builder: (context, v, child) {
-        final rule = CivicMetrics.insetRule * v.clamp(0, 1);
+        final rule = t.noticeRule * v.clamp(0, 1);
         final gap = CivicSpacing.s16 * v.clamp(0, 1);
         return CustomPaint(
           painter: CivicRulePainter(
@@ -192,4 +193,65 @@ class CivicRulePainter extends CustomPainter {
   @override
   bool shouldRepaint(CivicRulePainter old) =>
       old.width != width || old.color != color || old.direction != direction;
+}
+
+/// The words a field's [labelText], [helperText] and [errorText] say, or,
+/// where one is null, the words its [label], [helper] or [error] widget
+/// spells (a [Text]'s): what the field gives its [RawInputDecorator].
+({String? label, String? helper, String? error}) civicFieldWords({
+  String? labelText,
+  String? helperText,
+  String? errorText,
+  Widget? label,
+  Widget? helper,
+  Widget? error,
+}) => (
+  label: labelText ?? civicWordsOf(label),
+  helper: helperText ?? civicWordsOf(helper),
+  error: errorText ?? civicWordsOf(error),
+);
+
+/// [parts] with a field's own [label], [helper] and [error] widgets drawn in
+/// place of the decorator's words. They stay out of the semantics tree as
+/// the decorator's do: the control says the words each spells. A tap on the
+/// label focuses [focusNode]. An error that is no [Text] says nothing to a
+/// screen reader: give the field its errorText too.
+RawInputDecoratorDetails civicFieldSlots(
+  BuildContext context,
+  RawInputDecoratorDetails parts, {
+  Widget? label,
+  Widget? helper,
+  Widget? error,
+  FocusNode? focusNode,
+}) {
+  if (label == null && helper == null && error == null) return parts;
+  final node = focusNode;
+  final heard = parts.errorText != null;
+  return RawInputDecoratorDetails(
+    control: parts.control,
+    labelText: parts.labelText,
+    helperText: parts.helperText,
+    errorText: parts.errorText,
+    label: label == null
+        ? parts.label
+        : ExcludeSemantics(
+            child: parts.enabled && node != null
+                ? GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: node.requestFocus,
+                    child: label,
+                  )
+                : label,
+          ),
+    helper: helper == null ? parts.helper : ExcludeSemantics(child: helper),
+    error: error == null
+        ? parts.error
+        : !heard || MediaQuery.supportsAnnounceOf(context)
+        ? ExcludeSemantics(child: error)
+        : Semantics(container: true, liveRegion: true, child: error),
+    required: parts.required,
+    enabled: parts.enabled,
+    focused: parts.focused,
+    isError: parts.isError || error != null,
+  );
 }

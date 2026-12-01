@@ -27,7 +27,7 @@ class _Parts extends StatelessWidget {
             ),
           ),
           CivicTable<(String, int)>(
-            caption: 'Your permits',
+            caption: const Text('Your permits'),
             controller: permits,
             cellBuilder: (context, row, column) =>
                 Text(column.id == 'car' ? row.$1 : '${row.$2}'),

@@ -49,14 +49,14 @@ class CivicSliderThumb extends StatelessWidget {
     final focused = states.contains(WidgetState.focused);
     return CivicSpringValue(
       value: hovered || pressed ? 1 : 0,
-      spring: CivicMotion.press,
+      role: CivicMotionRole.press,
       effects: true,
       builder: (context, hover, _) => CivicSpringValue(
         value: pressed ? 1 : 0,
-        spring: CivicMotion.press,
+        role: CivicMotionRole.press,
         builder: (context, press, _) => CivicSpringValue(
           value: focused ? 1 : 0,
-          spring: CivicMotion.focus,
+          role: CivicMotionRole.focus,
           effects: true,
           builder: (context, focus, _) {
             final over = t.isDark

@@ -62,6 +62,8 @@ class CivicTimeline extends StatelessWidget {
   final List<CivicTimelineEntry> entries;
 
   /// Overrides for this timeline's look.
+  ///
+  /// Reads only `fill`, `edge` and `textStyle`.
   final CivicStyle? style;
 
   @override

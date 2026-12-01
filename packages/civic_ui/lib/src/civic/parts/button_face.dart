@@ -10,41 +10,6 @@ import 'spinner_arc.dart';
 import 'spring.dart';
 import 'glyph_slot.dart';
 
-/// A solid button's face by night, from [colour] (the action's or the
-/// error's): its hue at full strength at the lightest tone that carries
-/// white words at 5:1, on an edge of the same hue darker. 4.5:1 is the
-/// floor for large bold words; a face tuned to the floor itself left them
-/// no margin. The light tone those colours take by night for words on the
-/// page (7:1) is too pale for a face, and too grey: a button in it read
-/// washed out. This one keeps the button's weight on the slate (about 3.4:1
-/// against the night page).
-(Color, Color, Color) civicNightFace(Color colour) {
-  const white = Color(0xFFFFFFFF);
-  const ratio = 5.0;
-  final hsl = HSLColor.fromColor(colour);
-  // The hue at full strength: the colour's saturation (to 0.85) at half
-  // lightness. A pale night colour's own chroma is a tint's.
-  final strong = RawHct.fromColor(
-    hsl
-        .withSaturation(math.min(hsl.saturation, 0.85))
-        .withLightness(0.5)
-        .toColor(),
-  );
-  // The lightest tone white reads on (ui_core's RawPalette walks it). A
-  // ratio to white is a matter of tone alone, so the strong hue takes that
-  // tone; the second walk only settles the channels' rounding.
-  final tone = RawHct.fromColor(
-    RawPalette.readableTone(colour, on: const [white], ratio: ratio),
-  ).tone;
-  final face = RawPalette.readableTone(
-    strong.withTone(tone).toColor(),
-    on: const [white],
-    ratio: ratio,
-  );
-  final lit = HSLColor.fromColor(face);
-  return (face, white, lit.withLightness(lit.lightness * 0.68).toColor());
-}
-
 /// Which of Civic's buttons a [CivicButtonFace] paints.
 enum CivicButtonKind {
   /// The page's one action, solid in the action colour.
@@ -95,6 +60,10 @@ class CivicButtonFace extends StatelessWidget {
   final Widget? icon;
 
   /// The part's own style, over its kind's theme.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize` and `depth`.
   final CivicStyle? style;
 
   /// The room round [child] where the style gives none; null: the kind's.
@@ -122,14 +91,8 @@ class CivicButtonFace extends StatelessWidget {
     final t = context.civicTheme;
     final text = context.civicText;
     final start = kind == CivicButtonKind.start;
-    final height = start ? 56.0 : CivicMetrics.controlHeight;
-    final kindStyle = destructive
-        ? t.destructiveButtonStyle
-        : switch (kind) {
-            CivicButtonKind.primary => t.primaryButtonStyle,
-            CivicButtonKind.secondary => t.secondaryButtonStyle,
-            CivicButtonKind.start => t.startButtonStyle,
-          };
+    final height = start ? t.density.height(56) : t.controlHeight;
+    final kindStyle = civicButtonKindStyle(t, kind, destructive: destructive);
     final so = RawStyleOf([style, kindStyle], states);
     final disabled = states.contains(WidgetState.disabled);
     final secondary = kind == CivicButtonKind.secondary;
@@ -147,14 +110,12 @@ class CivicButtonFace extends StatelessWidget {
             tint(t.danger, t.isDark ? 0.45 : 0.4),
           )
         : destructive
-        ? (t.isDark
-              ? civicNightFace(t.danger)
-              : (t.danger, t.onDanger, t.dangerEdge))
+        ? (t.destructiveFill, t.onDestructiveFill, t.destructiveEdge)
         : secondary
         ? (t.secondaryFill, t.onSecondary, t.secondaryEdge)
-        : t.isDark
-        ? civicNightFace(t.action)
-        : (t.action, t.onAction, t.actionEdge);
+        : (t.buttonFill, t.onButtonFill, t.buttonEdge);
+    // The edge the face stands on: the style's depth, else the theme's.
+    final depth = so.depth ?? t.edge.depth;
     final pressed = !busy && states.contains(WidgetState.pressed) ? 1.0 : 0.0;
     final focused = states.contains(WidgetState.focused) ? 1.0 : 0.0;
     final hovered = !busy && states.contains(WidgetState.hovered) ? 1.0 : 0.0;
@@ -166,25 +127,32 @@ class CivicButtonFace extends StatelessWidget {
         so.padding(Directionality.of(context)) ??
         contentPadding ??
         EdgeInsets.symmetric(
-          horizontal: start ? CivicSpacing.s24 : CivicSpacing.s20,
-        );
+          horizontal:
+              (start ? CivicSpacing.s24 : CivicSpacing.s20) +
+              t.density.paddingDelta,
+        ).clamp(EdgeInsets.zero, EdgeInsetsGeometry.infinity).resolve(null);
     // The face's room over and under the words grows with them, so
     // large words never run edge to edge.
     final room = CivicSpacing.s8 * scaler.scale(1).clamp(1.0, 1.75);
     final asked = so.minimumSize;
-    final min = Size(asked?.width ?? 0, math.max(asked?.height ?? 0, height));
+    final box = civicSizeBox(
+      so,
+      Size(asked?.width ?? 0, math.max(asked?.height ?? 0, height)),
+    );
     return CivicSpringValue(
       value: hovered,
-      spring: CivicMotion.press,
+      role: CivicMotionRole.press,
       effects: true,
       builder: (context, hover, _) => CivicSpringValue(
         value: pressed,
-        spring: CivicMotion.press,
+        role: CivicMotionRole.press,
         builder: (context, press, _) => CivicSpringValue(
           value: focused,
-          spring: CivicMotion.focus,
+          role: CivicMotionRole.focus,
           effects: true,
           builder: (context, focus, _) {
+            // A press sinks the face onto its edge, when the edge lets it.
+            final sink = t.edge.sinks ? press : 0.0;
             // A pointer over it deepens its face (by night, lifts it):
             // a solid face a clear step darker, a tinted one a step
             // toward its edge.
@@ -194,7 +162,11 @@ class CivicButtonFace extends StatelessWidget {
             // contrast either way.
             final deepens = (so.foreground ?? ink).computeLuminance() > 0.5;
             final over = secondary
-                ? _towardKeeping(rest, so.edge ?? edge, so.foreground ?? ink)
+                ? Color.lerp(
+                    rest,
+                    so.edge ?? t.edge.color ?? edge,
+                    _hoverStep(t.isDark, destructive),
+                  )!
                 : deepens
                 ? Color.lerp(
                     rest,
@@ -205,7 +177,7 @@ class CivicButtonFace extends StatelessWidget {
             final face = disabled ? rest : Color.lerp(rest, over, hover)!;
             // A deepening face's edge deepens with it, so the deeper face
             // still stands on a darker edge.
-            final base = so.edge ?? edge;
+            final base = so.edge ?? t.edge.color ?? edge;
             final under = disabled || secondary || !deepens
                 ? base
                 : Color.lerp(base, const Color(0xFF000000), 0.5 * hover)!;
@@ -233,13 +205,18 @@ class CivicButtonFace extends StatelessWidget {
                 if (icon case final glyph?)
                   // The start's arrow points the way the words read.
                   Transform.flip(
+                    // Civic's own arrow mirrors as its role does.
                     flipX:
                         start &&
+                        glyph is! CivicGlyph &&
                         Directionality.of(context) == TextDirection.rtl,
                     child: CivicGlyphSlot(
                       glyph,
                       size: so.iconSize ?? (start ? 28 : 22),
-                      color: fg,
+                      color: switch (so.iconColor) {
+                        final own? => Color.lerp(own, t.onFocus, focus)!,
+                        null => fg,
+                      },
                       applyTextScaling: true,
                     ),
                   ),
@@ -248,7 +225,7 @@ class CivicButtonFace extends StatelessWidget {
             final content = busy || busyLabel != null
                 ? CivicSpringValue(
                     value: busy ? 1 : 0,
-                    spring: CivicMotion.state,
+                    role: CivicMotionRole.state,
                     effects: true,
                     builder: (context, b, _) {
                       final arc = scaler.scale(18);
@@ -310,8 +287,8 @@ class CivicButtonFace extends StatelessWidget {
               painter: CivicFacePainter(
                 fill: face,
                 edgeColor: under,
-                edgeHeight: CivicMetrics.bar,
-                press: press,
+                edgeHeight: depth,
+                press: sink,
                 focus: focus,
                 focusColor: t.focus,
                 barColor: t.focusBar,
@@ -326,20 +303,18 @@ class CivicButtonFace extends StatelessWidget {
                 textDirection: Directionality.of(context),
               ),
               child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minWidth: min.width,
-                  minHeight: min.height,
-                ),
+                constraints: box,
                 child: Padding(
                   // The words stand on the face, above the edge, and
                   // sink with it.
                   padding: EdgeInsets.only(
-                    top: CivicMetrics.bar * press,
-                    bottom: CivicMetrics.bar * (1 - press),
+                    top: depth * sink,
+                    bottom: depth * (1 - sink),
                   ),
                   child: Padding(
                     padding: padding.add(EdgeInsets.symmetric(vertical: room)),
-                    child: Center(
+                    child: Align(
+                      alignment: so.alignment ?? Alignment.center,
                       widthFactor: 1,
                       heightFactor: 1,
                       child: content,
@@ -355,14 +330,43 @@ class CivicButtonFace extends StatelessWidget {
   }
 }
 
-// A tinted face's step under a pointer: from [rest] toward its [edge], at
-// most 0.45 of the way, and only as far as [words] keep 4.5:1 on it. By night
-// the edge is the lighter tint, so a full step took a destructive secondary's
-// words from 5.7:1 to 4.35:1.
-Color _towardKeeping(Color rest, Color edge, Color words) {
-  for (var k = 0.45; k > 0; k -= 0.01) {
-    final face = Color.lerp(rest, edge, k)!;
-    if (RawPalette.contrastRatio(face, words) >= 4.5) return face;
+// A tinted face's step under a pointer, from its rest toward its edge:
+// 0.45 of the way by day; by night, where the edge is the lighter tint,
+// 0.34 (0.40 for a destructive one), so its words still read.
+double _hoverStep(bool dark, bool destructive) =>
+    !dark ? 0.45 : (destructive ? 0.40 : 0.34);
+
+/// The part theme a button of [kind] reads under its own style.
+CivicStyle? civicButtonKindStyle(
+  CivicThemeData t,
+  CivicButtonKind kind, {
+  bool destructive = false,
+}) => destructive
+    ? t.destructiveButtonStyle
+    : switch (kind) {
+        CivicButtonKind.primary => t.primaryButtonStyle,
+        CivicButtonKind.secondary => t.secondaryButtonStyle,
+        CivicButtonKind.start => t.startButtonStyle,
+      };
+
+/// The box a face takes: at least [least], at most the style's
+/// `maximumSize`, and its `fixedSize` on each finite side, within those.
+BoxConstraints civicSizeBox(RawStyleOf so, Size least) {
+  final most = so.maximumSize ?? Size.infinite;
+  final fixed = so.fixedSize;
+  var minWidth = least.width, minHeight = least.height;
+  var maxWidth = math.max(minWidth, most.width);
+  var maxHeight = math.max(minHeight, most.height);
+  if (fixed != null && fixed.width.isFinite) {
+    minWidth = maxWidth = fixed.width.clamp(minWidth, maxWidth);
   }
-  return rest;
+  if (fixed != null && fixed.height.isFinite) {
+    minHeight = maxHeight = fixed.height.clamp(minHeight, maxHeight);
+  }
+  return BoxConstraints(
+    minWidth: minWidth,
+    minHeight: minHeight,
+    maxWidth: maxWidth,
+    maxHeight: maxHeight,
+  );
 }

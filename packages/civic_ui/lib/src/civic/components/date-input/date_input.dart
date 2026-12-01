@@ -51,6 +51,9 @@ class CivicDateInput extends StatelessWidget {
     this.labelText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.helper,
+    this.error,
     this.errorParts = const {},
     this.isPageHeading = false,
     this.dayController,
@@ -81,6 +84,18 @@ class CivicDateInput extends StatelessWidget {
 
   /// What is wrong with the date; null while it is fine.
   final String? errorText;
+
+  /// The label as a widget, in place of [labelText]: a [Text] is set as the
+  /// label's words are, and a screen reader hears its words.
+  final Widget? label;
+
+  /// The help as a widget, in place of [helperText].
+  final Widget? helper;
+
+  /// The error as a widget, in place of [errorText]: it puts the field in
+  /// error. A screen reader hears a [Text]'s words; for any other widget give
+  /// [errorText] too.
+  final Widget? error;
 
   /// The boxes to put right.
   final Set<CivicDatePart> errorParts;
@@ -113,12 +128,15 @@ class CivicDateInput extends StatelessWidget {
   final bool enabled;
 
   /// Overrides for the boxes' look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `shape`, `padding`, `textStyle`
+  /// and `shadows`.
   final CivicStyle? style;
 
   @override
   Widget build(BuildContext context) {
     // Where no box is named, an error marks all three.
-    final marked = errorText == null
+    final marked = errorText == null && error == null
         ? const <CivicDatePart>{}
         : errorParts.isEmpty
         ? CivicDatePart.values.toSet()
@@ -174,6 +192,9 @@ class CivicDateInput extends StatelessWidget {
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,
+      label: label,
+      helper: helper,
+      error: error,
       isPageHeading: isPageHeading,
       direction: Axis.horizontal,
       children: [
@@ -207,6 +228,9 @@ class CivicDateInput extends StatelessWidget {
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(IterableProperty<CivicDatePart>('errorParts', errorParts))
       ..add(
         FlagProperty(

@@ -86,7 +86,7 @@ void main() {
       await _app(
         tester,
         CivicCard(
-          title: 'Visitor permits',
+          title: const Text('Visitor permits'),
           url: Uri.parse('/permits/visitor'),
           onPressed: () => opened++,
           child: const Text('8 of 10 days left'),
@@ -109,7 +109,7 @@ void main() {
       final handle = tester.ensureSemantics();
       await _app(
         tester,
-        const CivicCard(title: 'Your permit', child: Text('Zone B')),
+        const CivicCard(title: Text('Your permit'), child: Text('Zone B')),
       );
       expect(
         tester.getSemantics(find.text('Your permit')),
@@ -682,7 +682,7 @@ void main() {
           child: CivicImage(
             image: null,
             description: 'Map of Zone B',
-            caption: 'Zone B',
+            caption: Text('Zone B'),
           ),
         ),
       );
@@ -767,10 +767,10 @@ void main() {
       await _app(
         tester,
         const CivicKeyFigure(
-          label: 'Paid this year',
-          value: '€120',
+          label: Text('Paid this year'),
+          value: Text('€120'),
           semanticValue: '120 euros',
-          detail: 'To 31 October',
+          detail: Text('To 31 October'),
         ),
       );
       expect(
@@ -797,13 +797,13 @@ void main() {
           width: 640,
           child: CivicGrid(
             children: [
-              CivicCard(title: 'Parking', child: Text('Permits')),
+              CivicCard(title: Text('Parking'), child: Text('Permits')),
               CivicCard(
-                title: 'Bins',
+                title: Text('Bins'),
                 child: Text('Collections\nNew bins\nRecycling'),
               ),
-              CivicCard(title: 'Roads', child: Text('Potholes')),
-              CivicCard(title: 'Libraries', child: Text('Join')),
+              CivicCard(title: Text('Roads'), child: Text('Potholes')),
+              CivicCard(title: Text('Libraries'), child: Text('Join')),
             ],
           ),
         ),

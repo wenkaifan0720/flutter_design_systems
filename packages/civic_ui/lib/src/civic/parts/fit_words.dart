@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
+import 'content.dart';
 
 /// A heading's words at the reader's text size, at most [most] times their
 /// size, and never so large that its longest word is wider than the room:
@@ -101,4 +102,26 @@ class CivicFitWords extends StatelessWidget {
       );
     },
   );
+}
+
+/// A heading's [slot] as [CivicFitWords] sets its words: a [Text]'s words fit
+/// the room (its own style over [style]); any other widget is laid out as
+/// given under [style].
+Widget civicFitSlot(
+  Widget slot, {
+  required TextStyle style,
+  TextAlign? textAlign,
+  double most = CivicLayout.headingScaleMost,
+}) {
+  if (slot is Text && slot.data != null) {
+    final own = slot.style;
+    return CivicFitWords(
+      slot.data!,
+      key: slot.key,
+      style: own == null ? style : style.merge(own),
+      textAlign: slot.textAlign ?? textAlign,
+      most: most,
+    );
+  }
+  return civicText(slot, style, textAlign: textAlign);
 }

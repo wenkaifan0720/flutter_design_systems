@@ -176,7 +176,7 @@ Future<void> _openAll(WidgetTester tester, String where) async {
   for (final fold in folds) {
     final title = find.descendant(
       of: find.byWidget(fold),
-      matching: find.text(fold.title),
+      matching: find.byWidget(fold.title),
     );
     if (title.evaluate().isEmpty) continue;
     await tester.ensureVisible(title.first);

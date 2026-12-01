@@ -14,14 +14,14 @@ Widget kitWaitsDemo(Brightness brightness) => kitScreen(
   sections: const [
     KitSection(
       title: 'Spinner',
-      children: [CivicSpinner(label: 'Checking your vehicle')],
+      children: [CivicSpinner(label: Text('Checking your vehicle'))],
     ),
     _Upload(),
     KitSection(
       title: 'Progress without a measure',
       children: [
         CivicProgressBar(
-          label: 'Checking your documents',
+          label: Text('Checking your documents'),
           valueLabel: 'This can take up to a minute',
         ),
       ],
@@ -30,14 +30,14 @@ Widget kitWaitsDemo(Brightness brightness) => kitScreen(
       title: 'Meter',
       children: [
         CivicMeter(
-          label: 'Visitor days used this year',
+          label: Text('Visitor days used this year'),
           value: 38,
           max: 60,
           high: 50,
           valueLabel: '38 of 60 days used',
         ),
         CivicMeter(
-          label: 'Visitor days used this year',
+          label: Text('Visitor days used this year'),
           value: 54,
           max: 60,
           high: 50,
@@ -92,7 +92,7 @@ class _UploadState extends State<_Upload> {
     title: 'Progress bar',
     children: [
       CivicProgressBar(
-        label: 'Uploading proof of address',
+        label: const Text('Uploading proof of address'),
         value: _pages / 5,
         valueLabel: '$_pages of 5 pages uploaded',
       ),

@@ -12,7 +12,7 @@ class _Permits extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CivicScreen(
-    topBar: const CivicTopBar(title: 'Permits'),
+    topBar: const CivicTopBar(title: Text('Permits')),
     body: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -24,7 +24,7 @@ class _Permits extends StatelessWidget {
           onPressed: () => showCivicDialog<void>(
             context: context,
             builder: (context) => CivicDialog(
-              title: 'Withdraw it?',
+              title: const Text('Withdraw it?'),
               content: const Text('The application is closed.'),
               actions: [
                 CivicButton(
@@ -53,7 +53,7 @@ Widget _app({Brightness? brightness, Locale? locale}) => CivicApp(
   routes: {
     '/': (_) => const _Permits(),
     '/permit': (_) => const CivicScreen(
-      topBar: CivicTopBar(title: 'Resident parking'),
+      topBar: CivicTopBar(title: Text('Resident parking')),
       body: Text('Zone A: Old Town'),
     ),
   },

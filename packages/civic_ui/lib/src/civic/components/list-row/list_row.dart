@@ -4,8 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../parts/content.dart';
+import '../../parts/corners.dart';
 import '../../parts/option.dart';
 import '../avatar/avatar.dart';
 import '../../parts/paint.dart';
@@ -44,7 +45,7 @@ import '../../parts/glyph_slot.dart';
 ///     CivicListRow(
 ///       title: const Text('Resident permit, Zone B'),
 ///       subtitle: const Text('BRM-4821-K · Sent 3 November'),
-///       trailing: const CivicTag(label: 'In review', tone: CivicTone.info),
+///       trailing: const CivicTag(label: Text('In review'), tone: CivicTone.info),
 ///       onTap: () => openApplication('BRM-4821-K'),
 ///     ),
 ///   ],
@@ -118,6 +119,8 @@ class CivicListRow extends StatelessWidget {
   final String? semanticValue;
 
   /// Overrides for this row's look.
+  ///
+  /// Reads only `foreground`, `padding` and `textStyle`.
   final CivicStyle? style;
 
   /// {@macro civic.focusNode}
@@ -132,7 +135,6 @@ class CivicListRow extends StatelessWidget {
     final text = context.civicText;
     final acts = onTap != null;
     final grouped = _GroupScope.of(context);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final heard = leading != null && !_onlyRepeats(leading!);
     // A row that names itself keeps its own words out of its node; a leading
     // that is heard stays in the tree beside them.
@@ -198,14 +200,11 @@ class CivicListRow extends StatelessWidget {
             ),
             end: !(acts && showChevron)
                 ? null
-                : Transform.flip(
-                    flipX: rtl && endIcon == null,
-                    child: CivicGlyphSlot(
-                      endIcon ?? const Icon(LucideIcons.chevronRight),
-                      size: 24,
-                      applyTextScaling: true,
-                      color: Color.lerp(t.action, t.onFocus, focus),
-                    ),
+                : CivicGlyphSlot(
+                    endIcon ?? const CivicGlyph(RawGlyph.chevronEnd),
+                    size: 24,
+                    applyTextScaling: true,
+                    color: Color.lerp(t.action, t.onFocus, focus),
                   ),
           ),
         ),
@@ -238,7 +237,7 @@ class CivicListRow extends StatelessWidget {
                         !CivicRowHover.inRow(context)
                   ? 0.5
                   : 0,
-              spring: CivicMotion.press,
+              role: CivicMotionRole.press,
               effects: true,
               builder: (context, touch, _) => CustomPaint(
                 foregroundPainter: selected
@@ -261,7 +260,7 @@ class CivicListRow extends StatelessWidget {
                         )!,
                   child: CivicSpringValue(
                     value: states.contains(WidgetState.focused) ? 1 : 0,
-                    spring: CivicMotion.focus,
+                    role: CivicMotionRole.focus,
                     effects: true,
                     builder: (context, focus, _) => CustomPaint(
                       painter: CivicFacePainter(
@@ -350,9 +349,13 @@ class _StartMark extends CustomPainter {
 /// what they are. A list of things (applications, tasks, settings, search
 /// results) stands in one, as an app's lists do.
 ///
+/// Reads [CivicStyle]'s fill, side and shape or corners (the card): its
+/// `style:`, then [CivicThemeData.listGroupStyle], then
+/// [CivicThemeData.cardStyle].
+///
 /// ```dart
 /// CivicListGroup(
-///   title: 'Your applications',
+///   title: Text('Your applications'),
 ///   children: [
 ///     CivicListRow(
 ///       title: const Text('Visitor permits, 10 days'),
@@ -363,26 +366,47 @@ class _StartMark extends CustomPainter {
 /// ```
 class CivicListGroup extends StatelessWidget {
   /// A group of [children], most often [CivicListRow]s.
-  const CivicListGroup({super.key, required this.children, this.title});
+  const CivicListGroup({
+    super.key,
+    required this.children,
+    this.title,
+    this.style,
+  });
 
   /// The rows.
   final List<Widget> children;
 
   /// What the rows are, over the card.
-  final String? title;
+  final Widget? title;
+
+  /// Overrides for this group's card.
+  ///
+  /// Reads only `fill`, `side`, `shape` and `corners`.
+  final CivicStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final t = context.civicTheme;
     final text = context.civicText;
     final head = title;
-    final card = ClipPath.shape(
-      shape: t.shapeScheme.corners.border(RawCorner.medium),
-      child: ColoredBox(
-        color: t.background,
-        child: _GroupScope(
-          child: CivicCardScope(
-            child: _Ruled(color: t.hairline, children: children),
+    // A group is a card: its own style's fill, side and corners, then the
+    // group's theme style, then the card's.
+    final so = RawStyleOf([style, t.listGroupStyle, t.cardStyle], const {});
+    final shape = civicShape(t, so, RawCorner.medium);
+    final side = so.side;
+    final card = DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: ShapeDecoration(
+        shape: shape.copyWith(side: side ?? BorderSide.none),
+      ),
+      child: ClipPath.shape(
+        shape: shape,
+        child: ColoredBox(
+          color: so.fill ?? t.background,
+          child: _GroupScope(
+            child: CivicCardScope(
+              child: _Ruled(color: t.hairline, children: children),
+            ),
           ),
         ),
       ),
@@ -392,7 +416,7 @@ class CivicListGroup extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Semantics(header: true, child: Text(head, style: text.headingS)),
+        Semantics(header: true, child: civicText(head, text.headingS)),
         const SizedBox(height: CivicSpacing.s12),
         card,
       ],
@@ -403,8 +427,11 @@ class CivicListGroup extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(IntProperty('children', children.length));
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(IntProperty('children', children.length))
+      ..add(
+        DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
+      );
   }
 }
 

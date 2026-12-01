@@ -93,6 +93,8 @@ class CivicWheelPicker extends StatelessWidget {
   final bool autofocus;
 
   /// Overrides for the chosen band's look.
+  ///
+  /// Reads only `fill` and `foreground`.
   final CivicStyle? style;
 
   @override

@@ -15,17 +15,17 @@ Widget kitContainersDemo(Brightness brightness) => kitScreen(
       caption: 'A card holds one thing; a card that is a link goes one place.',
       children: [
         const CivicCard(
-          title: 'Resident permit, Zone B',
+          title: Text('Resident permit, Zone B'),
           child: Text('Runs out on 3 November 2027.'),
         ),
         CivicCard(
-          title: 'Visitor permits',
+          title: const Text('Visitor permits'),
           onPressed: () {},
           child: const Text('8 of 10 days left this year.'),
         ),
         KitFocused(
           builder: (states) => CivicCard(
-            title: 'Pay a parking fine',
+            title: const Text('Pay a parking fine'),
             onPressed: () {},
             statesController: states,
             child: const Text('Pay within 14 days for half the fine.'),
@@ -75,7 +75,11 @@ Widget kitContainersDemo(Brightness brightness) => kitScreen(
               ('Libraries', 'Join, renew and opening times'),
               ('Roads', 'Report a pothole or a broken light'),
             ])
-              CivicCard(title: title, onPressed: () {}, child: Text(words)),
+              CivicCard(
+                title: Text(title),
+                onPressed: () {},
+                child: Text(words),
+              ),
           ],
         ),
       ],

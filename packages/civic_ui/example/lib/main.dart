@@ -120,7 +120,7 @@ class BooksPage extends StatelessWidget {
             SizedBox(width: listWidth, child: list),
             Expanded(
               child: CivicScreen(
-                topBar: const CivicTopBar(title: 'Book'),
+                topBar: const CivicTopBar(title: Text('Book')),
                 body: BookForm(
                   key: ValueKey(open.id),
                   heading: open.title,
@@ -153,14 +153,14 @@ class BooksPage extends StatelessWidget {
     Book? open,
   ) {
     return CivicScreen(
-      topBar: const CivicTopBar(title: 'Books'),
+      topBar: const CivicTopBar(title: Text('Books')),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const CivicPageHeading('Your reading list'),
+          const CivicPageHeading(Text('Your reading list')),
           const SizedBox(height: CivicSpacing.s24),
           CivicMeter(
-            label: 'Reading goal for 2026',
+            label: const Text('Reading goal for 2026'),
             value: shelf.finished.toDouble(),
             max: shelf.goal.toDouble(),
             valueLabel:
@@ -170,12 +170,14 @@ class BooksPage extends StatelessWidget {
           const SizedBox(height: CivicSpacing.s48),
           if (books.isEmpty)
             const CivicEmptyState(
-              title: 'No books yet',
+              title: Text('No books yet'),
               children: [Text('Books you add show here.')],
             )
           else
             CivicListGroup(
-              title: CivicFormat.plural(context, books.length, 'book', 'books'),
+              title: Text(
+                CivicFormat.plural(context, books.length, 'book', 'books'),
+              ),
               children: [
                 for (final book in books)
                   CivicSwipeActions(
@@ -193,7 +195,7 @@ class BooksPage extends StatelessWidget {
                       title: Text(book.title),
                       subtitle: Text(book.byline),
                       trailing: CivicTag(
-                        label: book.status.label,
+                        label: Text(book.status.label),
                         tone: book.status.tone,
                       ),
                       selected: book.id == open?.id,
@@ -232,7 +234,7 @@ class BookPage extends StatelessWidget {
       CivicPageRoute<void>(
         builder: (context) => CivicScreen(
           topBar: CivicTopBar(
-            title: 'Change book',
+            title: const Text('Change book'),
             leading: CivicTopBar.autoLeading(context),
           ),
           body: BookForm(
@@ -257,17 +259,20 @@ class BookPage extends StatelessWidget {
     );
     return CivicScreen(
       topBar: CivicTopBar(
-        title: 'Book',
+        title: const Text('Book'),
         leading: CivicTopBar.autoLeading(context),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CivicPageHeading(book.title),
+          CivicPageHeading(Text(book.title)),
           const SizedBox(height: CivicSpacing.s16),
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: CivicTag(label: book.status.label, tone: book.status.tone),
+            child: CivicTag(
+              label: Text(book.status.label),
+              tone: book.status.tone,
+            ),
           ),
           const SizedBox(height: CivicSpacing.s32),
           CivicSummaryList(
@@ -312,7 +317,7 @@ Future<bool> deleteBook(BuildContext context, Book book) async {
   final delete = await showCivicDialog<bool>(
     context: context,
     builder: (context) => CivicDialog(
-      title: 'Delete “${book.title}”?',
+      title: Text('Delete “${book.title}”?'),
       content: const Text('It comes off your list. You cannot undo this.'),
       actions: [
         CivicButton(
@@ -342,7 +347,7 @@ class AddBookPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CivicScreen(
-    topBar: const CivicTopBar(title: 'Add'),
+    topBar: const CivicTopBar(title: Text('Add')),
     body: BookForm(
       heading: 'Add a book',
       saveLabel: 'Save book',
@@ -447,7 +452,7 @@ class _BookFormState extends State<BookForm> {
     children: [
       if (_titleError case final error?)
         CivicErrorSummary(
-          title: 'There is a problem',
+          title: const Text('There is a problem'),
           submission: _sends,
           errors: [
             CivicErrorSummaryItem(
@@ -456,7 +461,7 @@ class _BookFormState extends State<BookForm> {
             ),
           ],
         ),
-      CivicPageHeading(widget.heading),
+      CivicPageHeading(Text(widget.heading)),
       CivicTextField(
         labelText: 'Title',
         controller: _title,
@@ -527,12 +532,12 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final shelf = ShelfScope.of(context);
     return CivicScreen(
-      topBar: const CivicTopBar(title: 'Settings'),
+      topBar: const CivicTopBar(title: Text('Settings')),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: CivicSpacing.s48,
         children: [
-          const CivicPageHeading('Settings'),
+          const CivicPageHeading(Text('Settings')),
           CivicSegmentedControl<Appearance>(
             labelText: 'Appearance',
             helperText: 'System follows your device.',

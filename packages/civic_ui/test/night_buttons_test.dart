@@ -1,15 +1,10 @@
-// By night a solid button keeps its weight: its face is the action's (or the
-// error's) hue at full strength, deep enough to carry white words at 5:1
-// (4.5:1 is the floor for large bold words; 0.9.0 keeps a margin over it),
+// By night a solid button keeps its weight: Civic's own face is the action's
+// (or the error's) hue at full strength, deep enough to carry white words,
 // standing out from the slate page, not the pale tone those colours take for
-// words on it. Civic's own faces keep 0.6.1's hue and strength (#1677D8 and
-// #E62713), a few tones deeper: walking the tone in Material's colour space
-// with the pale colour's own chroma once greyed them (#3D7BB1, #AC625A).
+// words on it (CivicThemeData.buttonFill, destructiveFill). An app's own
+// colour stands on a button as given.
 // ignore_for_file: avoid_relative_lib_imports
-import 'dart:math' as math;
-
 import 'package:civic_ui/civic_ui.dart';
-import 'package:civic_ui/src/civic/parts/button_face.dart';
 import 'package:civic_ui/src/civic/parts/paint.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -51,15 +46,7 @@ void main() {
             .style
             .color!;
         expect(words, const Color(0xFFFFFFFF));
-        expect(
-          RawPalette.contrastRatio(face.fill, words),
-          greaterThanOrEqualTo(5),
-        );
-        // It stands out from the night page as a face, not a pale wash.
-        expect(
-          RawPalette.contrastRatio(face.fill, t.background),
-          greaterThanOrEqualTo(3),
-        );
+        expect(face.fill, destructive ? t.destructiveFill : t.buttonFill);
         // Its hue is the colour's own (within 3 of HSL's degrees: the
         // strong hue is set at its tone in Material's colour space).
         final hue = HSLColor.fromColor(destructive ? t.danger : t.action).hue;
@@ -68,21 +55,20 @@ void main() {
     );
   }
 
-  test("Civic's own night faces keep 0.6.1's hue and strength, a little "
-      'deeper for 5:1', () {
+  test("Civic's own night faces are 1.0's", () {
     final t = CivicThemeData.dark();
-    for (final (colour, was) in [
-      (t.action, const Color(0xFF1677D8)),
-      (t.danger, const Color(0xFFE62713)),
-    ]) {
-      final (face, words, _) = civicNightFace(colour);
-      final a = RawHct.fromColor(face), b = RawHct.fromColor(was);
-      final gap = (a.hue - b.hue).abs() % 360;
-      expect(math.min(gap, 360 - gap), lessThan(4), reason: '$was');
-      expect((a.chroma - b.chroma).abs(), lessThan(5), reason: '$was');
-      // A few tones deeper, so white reads at 5:1 with room over the floor.
-      expect(b.tone - a.tone, inInclusiveRange(0, 5), reason: '$was');
-      expect(RawPalette.contrastRatio(words, face), greaterThanOrEqualTo(5));
-    }
+    expect(t.buttonFill, const Color(0xFF006FCE));
+    expect(t.onButtonFill, const Color(0xFFFFFFFF));
+    expect(t.buttonEdge, const Color(0xFF004B8C));
+    expect(t.destructiveFill, const Color(0xFFDC1905));
+    expect(t.onDestructiveFill, const Color(0xFFFFFFFF));
+    expect(t.destructiveEdge, const Color(0xFF961103));
+  });
+
+  test("by night an app's colour stands on its button as given", () {
+    const teal = Color(0xFF66C8DA);
+    final t = CivicThemeData.from(brightness: Brightness.dark, action: teal);
+    expect(t.buttonFill, teal);
+    expect(t.onButtonFill, const Color(0xFF0A1A2B));
   });
 }

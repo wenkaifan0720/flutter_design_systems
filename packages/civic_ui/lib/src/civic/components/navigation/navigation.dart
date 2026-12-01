@@ -14,6 +14,7 @@ class CivicNavigationDestination {
   const CivicNavigationDestination({
     required this.icon,
     required this.label,
+    this.labelWidget,
     this.selectedIcon,
     this.key,
   });
@@ -27,6 +28,11 @@ class CivicNavigationDestination {
 
   /// Its name, always shown.
   final String label;
+
+  /// What stands in place of [label]'s words (a label with a count, words in
+  /// two styles); null shows [label], which stays its name to a screen
+  /// reader.
+  final Widget? labelWidget;
 
   /// The key its control carries, so a test can find it and press it.
   final Key? key;
@@ -77,6 +83,8 @@ class CivicNavigationBar extends StatelessWidget {
   final ValueChanged<int>? onDestinationSelected;
 
   /// Overrides for these places' look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge` and `textStyle`.
   final CivicStyle? style;
 
   /// Minimum height of a destination row, excluding the safe area.
@@ -106,6 +114,7 @@ class CivicNavigationBar extends StatelessWidget {
             icon: d.icon,
             selectedIcon: d.selectedIcon,
             label: d.label,
+            labelWidget: d.labelWidget,
             states: states,
             selected: i == selectedIndex,
             rail: rail,
@@ -184,6 +193,9 @@ class CivicSideNavigation extends StatelessWidget {
   final ValueChanged<int>? onDestinationSelected;
 
   /// Overrides for these places' look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `shape`, `corners` and
+  /// `textStyle`.
   final CivicStyle? style;
 
   /// What stands above the places.
@@ -216,6 +228,7 @@ class CivicSideNavigation extends StatelessWidget {
             builder: (context, states, _) => CivicSidePlace(
               styles: styles,
               label: d.label,
+              labelWidget: d.labelWidget,
               states: states,
               selected: i == selectedIndex,
             ),

@@ -17,13 +17,13 @@ import '../example/lib/kit_gallery/kit.dart';
 /// iOS's Reduce Motion alone: MediaQuery's disableAnimations stays false.
 const _iosReduceMotion = FakeAccessibilityFeatures(reduceMotion: true);
 
-/// A [CivicSpringValue] sent from 0 to 1 on [spring] (Civic's state spring
+/// A [CivicSpringValue] sent from 0 to 1 on [motion] (Civic's state spring
 /// unless given), read [at] after it starts.
 Future<double> _springAfter(
   WidgetTester tester,
   Duration at, {
   required bool effects,
-  CivicSpring spring = CivicMotion.state,
+  RawMotion? motion,
 }) async {
   await tester.pumpWidget(const SizedBox());
   var value = 0.0;
@@ -37,7 +37,7 @@ Future<double> _springAfter(
           change = setState;
           return CivicSpringValue(
             value: value,
-            spring: spring,
+            motion: motion,
             effects: effects,
             builder: (context, v, _) {
               seen = v;
@@ -94,10 +94,10 @@ void main() {
     const at = Duration(milliseconds: 150);
     // A panel's fade, Civic's slowest: a control's own settles within 150 ms
     // either way.
-    const panel = CivicMotion.panel;
-    final usual = await _springAfter(tester, at, effects: true, spring: panel);
+    final panel = CivicMotion.standard.panel;
+    final usual = await _springAfter(tester, at, effects: true, motion: panel);
     tester.platformDispatcher.accessibilityFeaturesTestValue = _iosReduceMotion;
-    final calmed = await _springAfter(tester, at, effects: true, spring: panel);
+    final calmed = await _springAfter(tester, at, effects: true, motion: panel);
     expect(usual, lessThan(0.99), reason: 'a panel fades slower by default');
     expect(calmed, closeTo(1, 0.01), reason: 'a short fade under it');
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));

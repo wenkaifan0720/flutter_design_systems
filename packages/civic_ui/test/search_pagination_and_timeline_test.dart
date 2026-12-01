@@ -147,7 +147,7 @@ void main() {
     await _pump(
       tester,
       const CivicEmptyState(
-        title: 'You have no applications yet',
+        title: Text('You have no applications yet'),
         children: [Text('When you apply, it will show here.')],
       ),
     );

@@ -201,7 +201,7 @@ void main() {
         onChanged: (next) => setState(() => chosen = next),
         children: const [
           CivicRadio(value: 'A', labelText: 'Car'),
-          CivicRadioDivider(label: 'or'),
+          CivicRadioDivider(label: Text('or')),
           Text('Another way to travel'),
           CivicRadio(value: 'B', labelText: 'Motorcycle'),
         ],

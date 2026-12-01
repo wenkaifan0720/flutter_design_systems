@@ -8,8 +8,7 @@ import '../theme.dart';
 
 /// The outline of a part whose own corners take [step]: its style's
 /// `shape` when it gives one (drawn as given), else its style's `corners`
-/// over [step] on every corner, held to [CivicThemeData.shapeLimits], on
-/// [t]'s scale. [side] strokes it. An app's corners reach its start corners
+/// over [step] on every corner, on [t]'s scale. [side] strokes it. An app's corners reach its start corners
 /// only with [start], its end ones only with [end]: a face joined to another
 /// at one side (a split button's halves) keeps its joined corners its own.
 OutlinedBorder civicShape(
@@ -46,17 +45,14 @@ OutlinedBorder civicShapeOf(
     return side == BorderSide.none ? shape : shape.copyWith(side: side);
   }
   final given = so.corners;
-  final held = CivicThemeData.shapeLimits.clampCorners(
-    given == null || (start && end && bottom)
-        ? given
-        : RawCorners(
-            topStart: start ? given.topStart : null,
-            bottomStart: start && bottom ? given.bottomStart : null,
-            topEnd: end ? given.topEnd : null,
-            bottomEnd: end && bottom ? given.bottomEnd : null,
-          ),
-    base: base,
-    look: 'Civic',
-  );
+  final own = given == null || (start && end && bottom)
+      ? given
+      : RawCorners(
+          topStart: start ? given.topStart : null,
+          bottomStart: start && bottom ? given.bottomStart : null,
+          topEnd: end ? given.topEnd : null,
+          bottomEnd: end && bottom ? given.bottomEnd : null,
+        );
+  final held = own == null ? base : own.over(base);
   return t.shapeScheme.corners.borderOf(held, side: side);
 }

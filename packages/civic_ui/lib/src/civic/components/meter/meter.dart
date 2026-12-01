@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/content.dart';
 import '../../parts/corners.dart';
 import '../../parts/spring.dart';
 import '../../theme.dart';
@@ -26,7 +27,7 @@ import '../../theme.dart';
 ///
 /// ```dart
 /// CivicMeter(
-///   label: 'Visitor days used this year',
+///   label: Text('Visitor days used this year'),
 ///   value: 38,
 ///   max: 60,
 ///   high: 50,
@@ -48,7 +49,7 @@ class CivicMeter extends StatelessWidget {
   }) : assert(max > min);
 
   /// What it measures, over the bar.
-  final String label;
+  final Widget label;
 
   /// The amount.
   final double value;
@@ -70,6 +71,9 @@ class CivicMeter extends StatelessWidget {
   final String? highLabel;
 
   /// Overrides for this meter's look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `shape`, `corners` and
+  /// `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -90,26 +94,24 @@ class CivicMeter extends StatelessWidget {
     final warning = over ? highLabel : null;
     return Semantics(
       container: true,
-      label: label,
+      label: civicWordsOf(label),
       value: warning == null ? amount : '$amount${l.listSeparator}$warning',
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
+          civicText(
             label,
-            style: text.label
-                .copyWith(color: t.textPrimary)
-                .merge(so.textStyle),
+            text.label.copyWith(color: t.textPrimary).merge(so.textStyle),
           ),
           const SizedBox(height: CivicSpacing.s8),
           CivicSpringValue(
             value: share(value),
-            spring: CivicMotion.state,
+            role: CivicMotionRole.state,
             builder: (context, at, _) => CivicSpringValue(
               value: over ? 1 : 0,
-              spring: CivicMotion.state,
+              role: CivicMotionRole.state,
               effects: true,
               builder: (context, warn, _) => SizedBox(
                 height: 16,
@@ -147,7 +149,7 @@ class CivicMeter extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(DoubleProperty('value', value))
       ..add(DoubleProperty('min', min, defaultValue: 0))
       ..add(DoubleProperty('max', max))

@@ -19,7 +19,7 @@ Widget _charts({required bool arabic}) {
     padding: const EdgeInsets.all(CivicSpacing.s16),
     children: [
       CivicLineChart(
-        title: w('Permits issued each month', 'التصاريح الصادرة كل شهر'),
+        title: Text(w('Permits issued each month', 'التصاريح الصادرة كل شهر')),
         labelHeader: w('Month', 'الشهر'),
         labels: arabic
             ? const ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو']
@@ -45,7 +45,7 @@ Widget _charts({required bool arabic}) {
       ),
       const SizedBox(height: CivicSpacing.s32),
       CivicBarChart(
-        title: w('Fines paid by quarter', 'الغرامات المدفوعة كل ربع سنة'),
+        title: Text(w('Fines paid by quarter', 'الغرامات المدفوعة كل ربع سنة')),
         labelHeader: w('Quarter', 'الربع'),
         missingLabel: w('No data yet', 'لا توجد بيانات بعد'),
         labels: arabic
@@ -58,7 +58,7 @@ Widget _charts({required bool arabic}) {
       ),
       const SizedBox(height: CivicSpacing.s32),
       CivicPieChart(
-        title: w('Permits by kind', 'التصاريح حسب النوع'),
+        title: Text(w('Permits by kind', 'التصاريح حسب النوع')),
         labelHeader: w('Kind', 'النوع'),
         valueHeader: w('Permits', 'التصاريح'),
         shareHeader: w('Share', 'النسبة'),

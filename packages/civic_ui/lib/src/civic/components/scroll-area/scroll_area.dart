@@ -61,6 +61,8 @@ class CivicScrollArea extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides for this region's look.
+  ///
+  /// Reads only `fill` and `edge`.
   final CivicStyle? style;
 
   @override
@@ -84,7 +86,7 @@ class CivicScrollArea extends StatelessWidget {
         final over = thumb.states.contains(WidgetState.hovered);
         return CivicSpringValue(
           value: held ? 1 : (over ? 0.5 : 0),
-          spring: CivicMotion.press,
+          role: CivicMotionRole.press,
           builder: (context, w, _) => Padding(
             // The thumb stands clear of the track's sides, square.
             padding: const EdgeInsets.all(CivicSpacing.s2),
@@ -97,7 +99,7 @@ class CivicScrollArea extends StatelessWidget {
       frameBuilder: focusable
           ? (context, states, area) => CivicSpringValue(
               value: states.contains(WidgetState.focused) ? 1 : 0,
-              spring: CivicMotion.focus,
+              role: CivicMotionRole.focus,
               effects: true,
               child: area,
               // The well's focus: an ink edge inside, the yellow ring

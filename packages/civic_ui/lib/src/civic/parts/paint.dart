@@ -1,7 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart';
+
+import '../theme.dart';
 
 /// Civic's fixed measures: the edges, the focus bar and the boxes every part
 /// is drawn with.
@@ -32,6 +33,15 @@ abstract final class CivicMetrics {
   static const double hairline = 1;
 }
 
+/// A field's edge width in [t]: its [CivicThemeData.fieldSide]'s, else
+/// Civic's [CivicMetrics.edge].
+double civicFieldEdge(CivicThemeData t) =>
+    t.fieldSide?.width ?? CivicMetrics.edge;
+
+/// A field's edge colour at rest in [t]: its [CivicThemeData.fieldSide]'s,
+/// else the border's.
+Color civicFieldEdgeColor(CivicThemeData t) => t.fieldSide?.color ?? t.border;
+
 /// Tints a control with its own ink on hover and while the pointer is held.
 Color civicPointerFill(Color fill, Color ink, Set<WidgetState> states) {
   if (states.contains(WidgetState.disabled)) return fill;
@@ -49,35 +59,46 @@ Color civicPointerFill(Color fill, Color ink, Set<WidgetState> states) {
 /// A surface that floats over the page (an open list, a menu, a popover, a
 /// dialog): the card's [face] in its [shape], a [hairline]
 /// round it and a soft shadow under it; never an ink edge, which Civic keeps
-/// for a field's well. By night the shadow is lost on the dark ground, so
-/// the edge carries the surface: a [hairline] that reads at less than 3:1
-/// against the [face] is lifted toward white until it does.
+/// for a field's well. The theme's `floatingEdge` is the hairline Civic's
+/// parts pass: by night it is lighter than the rows' rule,
+/// so the edge carries the surface where the shadow is lost on the dark
+/// ground.
 ShapeDecoration civicFloating({
   required Color face,
   required Color hairline,
   required bool dark,
   required OutlinedBorder shape,
+  List<BoxShadow>? shadows,
 }) => ShapeDecoration(
   color: face,
   shape: shape.copyWith(
-    side: BorderSide(
-      color: dark ? _readable(hairline, face) : hairline,
-      width: CivicMetrics.hairline,
-    ),
+    side: BorderSide(color: hairline, width: CivicMetrics.hairline),
   ),
-  shadows: [
-    BoxShadow(
-      color: Color(dark ? 0x99000000 : 0x2E0C1116),
-      blurRadius: 24,
-      offset: const Offset(0, 8),
-    ),
-  ],
+  shadows:
+      shadows ??
+      [
+        BoxShadow(
+          color: Color(dark ? 0x99000000 : 0x2E0C1116),
+          blurRadius: 24,
+          offset: const Offset(0, 8),
+        ),
+      ],
 );
 
-/// [edge], or the nearest tone of its hue that reads at 3:1 against [face]
-/// (ui_core's RawPalette).
-Color _readable(Color edge, Color face) =>
-    RawPalette.readableTone(edge, on: [face], ratio: 3);
+/// [child] over the [shadows] a part's style casts, in [shape]'s outline;
+/// [child] alone when there are none.
+Widget civicCast(List<BoxShadow>? shadows, ShapeBorder shape, Widget child) =>
+    shadows == null || shadows.isEmpty
+    ? child
+    : DecoratedBox(
+        decoration: ShapeDecoration(
+          shape: shape is OutlinedBorder
+              ? shape.copyWith(side: BorderSide.none)
+              : shape,
+          shadows: shadows,
+        ),
+        child: child,
+      );
 
 /// Paints a face: its fill and, under it, a solid edge [edgeHeight] tall
 /// that a press sinks onto ([press] 0 to 1); with [focus] (0 to 1) the fill
@@ -235,6 +256,8 @@ class CivicWellPainter extends CustomPainter {
     required this.focusEdgeColor,
     this.edge = CivicMetrics.edge,
     this.circle = false,
+    this.shape,
+    this.textDirection,
   });
 
   /// The well's fill.
@@ -258,6 +281,13 @@ class CivicWellPainter extends CustomPainter {
   /// Whether the well is round.
   final bool circle;
 
+  /// The well's outline in place of its square corners (a field style's
+  /// shape); its fill, its edge and the focus ring follow it.
+  final ShapeBorder? shape;
+
+  /// The reading direction [shape] is laid out in.
+  final TextDirection? textDirection;
+
   @override
   void paint(Canvas canvas, Size size) {
     final outer = Offset.zero & size;
@@ -280,6 +310,16 @@ class CivicWellPainter extends CustomPainter {
       canvas.drawCircle(c, r, fillPaint);
       canvas.drawCircle(c, r - width / 2, edgePaint);
       if (ringWidth > 0) canvas.drawCircle(c, r + ringWidth / 2, ringPaint);
+    } else if (shape case final outline?) {
+      final bare = outline is OutlinedBorder
+          ? outline.copyWith(side: BorderSide.none)
+          : outline;
+      Path at(Rect r) => bare.getOuterPath(r, textDirection: textDirection);
+      canvas.drawPath(at(outer), fillPaint);
+      canvas.drawPath(at(outer.deflate(width / 2)), edgePaint);
+      if (ringWidth > 0) {
+        canvas.drawPath(at(outer.inflate(ringWidth / 2)), ringPaint);
+      }
     } else {
       canvas.drawRect(outer, fillPaint);
       canvas.drawRect(outer.deflate(width / 2), edgePaint);
@@ -297,5 +337,7 @@ class CivicWellPainter extends CustomPainter {
       old.focus != focus ||
       old.focusColor != focusColor ||
       old.focusEdgeColor != focusEdgeColor ||
-      old.circle != circle;
+      old.circle != circle ||
+      old.shape != shape ||
+      old.textDirection != textDirection;
 }

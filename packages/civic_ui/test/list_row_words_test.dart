@@ -41,7 +41,7 @@ Future<void> _pump(
     Directionality(
       textDirection: direction,
       child: CivicPageBody(
-        title: 'Books',
+        title: const Text('Books'),
         children: [
           if (grouped)
             CivicListGroup(children: [for (final t in _titles) row(t)])

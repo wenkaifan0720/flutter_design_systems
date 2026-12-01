@@ -77,7 +77,7 @@ CivicPreview _place({
     onPressed: onAct,
   ),
   child: const CivicScreen(
-    topBar: CivicTopBar(title: 'Parking permits'),
+    topBar: CivicTopBar(title: Text('Parking permits')),
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -293,7 +293,7 @@ void main() {
             child: Builder(
               builder: (context) => CivicScreen(
                 topBar: CivicTopBar(
-                  title: 'Your permit',
+                  title: const Text('Your permit'),
                   leading: CivicTopBar.autoLeading(context, key: _leading),
                 ),
                 body: const Text('Permit'),
@@ -304,18 +304,18 @@ void main() {
       );
       expect(find.byKey(_leading), findsOneWidget);
       expect(find.bySemanticsLabel('Back'), findsOneWidget);
-      final flip = tester.widget<Transform>(
-        find
-            .ancestor(
-              of: find.byKey(_leading),
-              matching: find.byType(Transform),
-            )
-            .first,
+      // The back role's chevron, mirrored right to left.
+      final drawn = find.descendant(
+        of: find.byKey(_leading),
+        matching: find.byType(Icon),
       );
-      expect(
-        flip.transform.storage[0],
-        direction == TextDirection.rtl ? -1 : 1,
-      );
+      expect(tester.widget<Icon>(drawn).icon, LucideIcons.chevronLeft);
+      final flips = tester
+          .widgetList<Transform>(
+            find.ancestor(of: drawn, matching: find.byType(Transform)),
+          )
+          .where((t) => t.transform.storage[0] == -1);
+      expect(flips, direction == TextDirection.rtl ? isNotEmpty : isEmpty);
       // A preview is looked at, not walked out of: the page stays.
       await tester.tap(find.byKey(_leading));
       await tester.pumpAndSettle();
@@ -333,7 +333,7 @@ void main() {
         child: Builder(
           builder: (context) => CivicScreen(
             topBar: CivicTopBar(
-              title: 'Apply for a permit',
+              title: const Text('Apply for a permit'),
               leading: CivicTopBar.autoLeading(context, key: _leading),
             ),
             body: const Text('Question'),
@@ -433,10 +433,10 @@ void main() {
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const CivicLoadingState(label: 'Loading your permits'),
+              const CivicLoadingState(label: Text('Loading your permits')),
               CivicErrorState(
-                title: 'Sorry, there is a problem with the service',
-                message: 'Try again later.',
+                title: const Text('Sorry, there is a problem with the service'),
+                message: const Text('Try again later.'),
                 onRetry: () => retried++,
               ),
             ],
@@ -516,7 +516,7 @@ class _StackState extends State<_Stack> {
     final page = Builder(
       builder: (context) => CivicScreen(
         topBar: CivicTopBar(
-          title: 'Your permit',
+          title: const Text('Your permit'),
           leading: CivicTopBar.autoLeading(context, key: _leading),
         ),
         body: const Text('Permit'),

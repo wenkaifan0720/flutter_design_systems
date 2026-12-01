@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
+import '../../parts/content.dart';
 import '../../parts/fit_words.dart';
 import '../../theme.dart';
 
@@ -9,8 +11,12 @@ import '../../theme.dart';
 /// heading; [isLarge] makes it the large one, for a page's main sections.
 ///
 /// ```dart
-/// CivicSectionHeader(title: 'Your permits', action: CivicLink(onPressed: openAll, child: const Text('View all')))
+/// CivicSectionHeader(title: Text('Your permits'), action: CivicLink(onPressed: openAll, child: const Text('View all')))
 /// ```
+///
+/// Reads [CivicStyle]'s foreground and textStyle (the heading's words) and
+/// padding (round it; 12 under it when null): its `style:`, then
+/// [CivicThemeData.sectionHeaderStyle].
 class CivicSectionHeader extends StatelessWidget {
   /// A section's heading.
   const CivicSectionHeader({
@@ -18,10 +24,11 @@ class CivicSectionHeader extends StatelessWidget {
     required this.title,
     this.action,
     this.isLarge = false,
+    this.style,
   });
 
-  /// The heading's words.
-  final String title;
+  /// The heading's words, most often a [Text].
+  final Widget title;
 
   /// What stands at the heading's end.
   final Widget? action;
@@ -29,20 +36,31 @@ class CivicSectionHeader extends StatelessWidget {
   /// Whether it is the large heading.
   final bool isLarge;
 
+  /// Overrides for this heading's look.
+  ///
+  /// Reads only `foreground`, `padding` and `textStyle`.
+  final CivicStyle? style;
+
   @override
   Widget build(BuildContext context) {
+    final t = context.civicTheme;
     final text = context.civicText;
+    final so = RawStyleOf([style, t.sectionHeaderStyle], const {});
     final heading = Semantics(
       header: true,
-      child: CivicFitWords(
+      child: civicFitSlot(
         title,
-        style: isLarge ? text.headingL : text.headingM,
+        style: (isLarge ? text.headingL : text.headingM)
+            .copyWith(color: so.foreground)
+            .merge(so.textStyle),
         most: isLarge ? CivicLayout.headingScaleMost : double.infinity,
       ),
     );
     final end = action;
     return Padding(
-      padding: const EdgeInsets.only(bottom: CivicSpacing.s12),
+      padding:
+          so.padding(Directionality.of(context)) ??
+          const EdgeInsets.only(bottom: CivicSpacing.s12),
       child: end == null
           ? heading
           : Wrap(
@@ -58,8 +76,11 @@ class CivicSectionHeader extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(FlagProperty('isLarge', value: isLarge, ifTrue: 'large'));
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(FlagProperty('isLarge', value: isLarge, ifTrue: 'large'))
+      ..add(
+        DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -75,28 +96,42 @@ class CivicSectionHeader extends StatelessWidget {
 /// headings keep, and wrap; a word too long for the width shrinks to fit.
 ///
 /// ```dart
-/// CivicPageHeading('Add a book', caption: 'Your reading list')
+/// CivicPageHeading(Text('Add a book'), caption: Text('Your reading list'))
 /// ```
+///
+/// Reads [CivicStyle]'s foreground and textStyle (the heading's words, not
+/// the caption's): its `style:`, then [CivicThemeData.pageHeadingStyle].
 class CivicPageHeading extends StatelessWidget {
   /// A page's title saying [title].
-  const CivicPageHeading(this.title, {super.key, this.caption});
+  const CivicPageHeading(this.title, {super.key, this.caption, this.style});
 
-  /// The heading's words: what the page is for.
-  final String title;
+  /// The heading's words: what the page is for; most often a [Text].
+  final Widget title;
 
   /// A quieter line over the heading: the section or the step the page
-  /// belongs to; null shows none.
-  final String? caption;
+  /// belongs to, most often a [Text]; null shows none.
+  final Widget? caption;
+
+  /// Overrides for this heading's look.
+  ///
+  /// Reads only `foreground` and `textStyle`.
+  final CivicStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final text = context.civicText;
     final over = caption;
+    final so = RawStyleOf([
+      style,
+      context.civicTheme.pageHeadingStyle,
+    ], const {});
     final heading = Semantics(
       header: true,
-      child: CivicFitWords(
+      child: civicFitSlot(
         title,
-        style: text.headingXL,
+        style: text.headingXL
+            .copyWith(color: so.foreground)
+            .merge(so.textStyle),
         most: CivicLayout.headingScaleMost,
       ),
     );
@@ -106,9 +141,9 @@ class CivicPageHeading extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: CivicSpacing.s8,
       children: [
-        Text(
+        civicText(
           over,
-          style: text.headingM.copyWith(
+          text.headingM.copyWith(
             color: context.civicTheme.textSecondary,
             fontWeight: FontWeight.w400,
           ),
@@ -122,7 +157,10 @@ class CivicPageHeading extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('caption', caption, defaultValue: null));
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('caption', caption, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
+      );
   }
 }

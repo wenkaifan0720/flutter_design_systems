@@ -74,6 +74,9 @@ class CivicPasswordField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
 
   /// Overrides for the box's look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `shape`, `padding`, `textStyle`
+  /// and `shadows`.
   final CivicStyle? style;
 
   @override

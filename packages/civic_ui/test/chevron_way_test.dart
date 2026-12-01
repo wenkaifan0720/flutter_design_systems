@@ -126,7 +126,7 @@ void main() {
           tester,
           _page(
             const CivicDetails(
-              title: 'Pantry',
+              title: Text('Pantry'),
               child: Text('What a permit covers'),
             ),
           ),

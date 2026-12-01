@@ -138,9 +138,9 @@ Widget kitScreen({
 }) => kitApp(
   brightness: brightness,
   home: CivicScaffold(
-    topBar: const CivicTopBar(title: 'Civic', emblem: KitEmblem()),
+    topBar: const CivicTopBar(title: Text('Civic'), emblem: KitEmblem()),
     body: CivicPageBody(
-      title: title,
+      title: Text(title),
       maxWidth: maxWidth,
       children: [
         if (intro != null) ...[
@@ -185,7 +185,7 @@ class KitSection extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     mainAxisSize: MainAxisSize.min,
     children: [
-      CivicSectionHeader(title: title),
+      CivicSectionHeader(title: Text(title)),
       if (caption != null) ...[
         Text(caption!, style: context.civicText.caption),
         const SizedBox(height: CivicSpacing.s16),

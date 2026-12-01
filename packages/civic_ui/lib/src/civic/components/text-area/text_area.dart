@@ -41,6 +41,10 @@ class CivicTextArea extends StatefulWidget {
     this.labelText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.helper,
+    this.error,
+    this.hint,
     this.hintText,
     this.maxLength,
     this.countMessage,
@@ -72,8 +76,23 @@ class CivicTextArea extends StatefulWidget {
   /// What to fix; null while the answer is fine.
   final String? errorText;
 
+  /// The label as a widget, in place of [labelText]: a [Text] is set as the
+  /// label's words are, and a screen reader hears its words.
+  final Widget? label;
+
+  /// The help as a widget, in place of [helperText].
+  final Widget? helper;
+
+  /// The error as a widget, in place of [errorText]: it puts the field in
+  /// error. A screen reader hears a [Text]'s words; for any other widget give
+  /// [errorText] too.
+  final Widget? error;
+
   /// Shown while the area is empty.
   final String? hintText;
+
+  /// What stands in the empty box as a widget, in place of [hintText].
+  final Widget? hint;
 
   /// The most characters the answer may have; null for no limit and no
   /// count.
@@ -112,6 +131,9 @@ class CivicTextArea extends StatefulWidget {
   final List<TextInputFormatter>? inputFormatters;
 
   /// Overrides for the well's look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `shape`, `padding`, `textStyle`
+  /// and `shadows`.
   final CivicStyle? style;
 
   @override
@@ -123,6 +145,10 @@ class CivicTextArea extends StatefulWidget {
     properties
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(IntProperty('maxLength', maxLength, defaultValue: null))
       ..add(IntProperty('minLines', minLines, defaultValue: 5))
       ..add(IntProperty('maxLines', maxLines, defaultValue: 12))
@@ -195,6 +221,10 @@ class _CivicTextAreaState extends State<CivicTextArea> {
       helperText: widget.helperText,
       errorText: widget.errorText,
       hintText: widget.hintText,
+      label: widget.label,
+      helper: widget.helper,
+      error: widget.error,
+      hint: widget.hint,
       isPageHeading: widget.isPageHeading,
       isError: over,
       enabled: widget.enabled,

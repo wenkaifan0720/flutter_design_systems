@@ -61,6 +61,8 @@ class CivicSwitch extends StatelessWidget {
   final bool autofocus;
 
   /// Overrides for this switch's look.
+  ///
+  /// Reads only `fill` and `foreground`.
   final CivicStyle? style;
 
   /// The track's size.
@@ -93,11 +95,11 @@ class CivicSwitch extends StatelessWidget {
             so.foreground ?? (disabled ? t.textDisabled : t.textPrimary);
         final track = CivicSpringValue(
           value: focused ? 1 : 0,
-          spring: CivicMotion.focus,
+          role: CivicMotionRole.focus,
           effects: true,
           builder: (context, focus, _) => CivicSpringValue(
             value: value ? 1 : 0,
-            spring: CivicMotion.state,
+            role: CivicMotionRole.state,
             builder: (context, on, _) => CustomPaint(
               size: trackSize,
               painter: CivicWellPainter(
@@ -137,9 +139,7 @@ class CivicSwitch extends StatelessWidget {
         );
         if (label == null) return track;
         return ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: CivicMetrics.controlHeight,
-          ),
+          constraints: BoxConstraints(minHeight: t.controlHeight),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: CivicSpacing.s8),
             child: Row(

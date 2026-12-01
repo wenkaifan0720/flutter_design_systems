@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../parts/spring.dart';
 import '../../theme.dart';
+import '../../parts/glyph_slot.dart';
 
 /// Where a reader is in a form of several pages: "Step 2 of 5" over a band
 /// of [steps]' segments, the steps done in the action colour, the
@@ -47,6 +47,8 @@ class CivicStepIndicator extends StatelessWidget {
   final String Function(int step, int count)? countLabel;
 
   /// Overrides for this indicator's look.
+  ///
+  /// Reads only `fill` and `foreground`.
   final CivicStyle? style;
 
   @override
@@ -127,7 +129,7 @@ class _Segment extends StatelessWidget {
     final label = words;
     return CivicSpringValue(
       value: done ? 1 : (current ? 0.5 : 0),
-      spring: CivicMotion.state,
+      role: CivicMotionRole.state,
       builder: (context, v, _) {
         // To come, on the rule; the current step in ink; done, the action.
         final band = v <= 0.5
@@ -150,8 +152,8 @@ class _Segment extends StatelessWidget {
                 spacing: CivicSpacing.s4,
                 children: [
                   if (done)
-                    Icon(
-                      LucideIcons.check,
+                    CivicGlyph(
+                      RawGlyph.check,
                       size: 18,
                       color: t.textPrimary,
                       applyTextScaling: true,

@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
@@ -69,6 +68,8 @@ class CivicTree<T extends Object> extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides for this tree's look.
+  ///
+  /// Reads only `fill`, `foreground` and `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -95,13 +96,13 @@ class CivicTree<T extends Object> extends StatelessWidget {
         final glyph = iconOf?.call(item.row.node);
         return CivicSpringValue(
           value: item.selected ? 1 : 0,
-          spring: CivicMotion.state,
+          role: CivicMotionRole.state,
           builder: (context, sel, _) => CivicSpringValue(
             value: wash,
-            spring: CivicMotion.press,
+            role: CivicMotionRole.press,
             builder: (context, w, _) => CivicSpringValue(
               value: states.contains(WidgetState.focused) ? 1 : 0,
-              spring: CivicMotion.focus,
+              role: CivicMotionRole.focus,
               effects: true,
               builder: (context, focus, _) {
                 final rest =
@@ -139,7 +140,7 @@ class CivicTree<T extends Object> extends StatelessWidget {
                       // The selected row's bar at its start.
                       SizedBox(
                         width: CivicMetrics.bar,
-                        height: CivicMetrics.controlHeight - CivicMetrics.bar,
+                        height: t.controlHeight - CivicMetrics.bar,
                         child: ColoredBox(
                           color: t.action.withValues(alpha: sel * (1 - focus)),
                         ),
@@ -150,12 +151,12 @@ class CivicTree<T extends Object> extends StatelessWidget {
                         child: item.hasChildren
                             ? CivicSpringValue(
                                 value: item.expanded ? 1 : 0,
-                                spring: CivicMotion.state,
+                                role: CivicMotionRole.state,
                                 builder: (context, turn, _) => Transform.rotate(
                                   angle:
                                       (rtl ? -1 : 1) * (turn - 1) * math.pi / 2,
-                                  child: Icon(
-                                    LucideIcons.chevronDown,
+                                  child: CivicGlyph(
+                                    RawGlyph.expand,
                                     size: 20,
                                     color: ink,
                                   ),

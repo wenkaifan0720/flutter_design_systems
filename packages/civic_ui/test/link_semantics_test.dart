@@ -217,7 +217,7 @@ void main() {
         mainAxisSize: MainAxisSize.min,
         children: [
           CivicErrorSummary(
-            title: 'There is a problem',
+            title: const Text('There is a problem'),
             errors: [
               CivicErrorSummaryItem(
                 text: 'Enter your full name',
@@ -251,7 +251,7 @@ void main() {
       SizedBox(
         width: 320,
         child: CivicCard(
-          title: 'Resident permit, Zone B',
+          title: const Text('Resident permit, Zone B'),
           url: Uri.parse('/permits/BRM-4821-K'),
           onPressed: () => opened++,
           child: const Text('Valid until 31 March'),
@@ -269,7 +269,7 @@ void main() {
       SizedBox(
         width: 320,
         child: CivicCard(
-          title: 'Visitor permits',
+          title: const Text('Visitor permits'),
           onPressed: () {},
           child: const Text('Buy a book of 10'),
         ),

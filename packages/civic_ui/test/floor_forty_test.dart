@@ -38,11 +38,6 @@ void main() {
     expect(CivicThemeData.light().tapTargets, RawTapTargets.fallback);
     expect(CivicThemeData.dark().tapTargets, RawTapTargets.fallback);
     expect(RawTapTargets.fallback.touch, const Size.square(40));
-    expect(CivicThemeData.floorsHold(RawTapTargets.fallback), isTrue);
-    expect(
-      CivicThemeData.floorsHold(const RawTapTargets(touch: Size.square(39))),
-      isFalse,
-    );
   });
 
   testWidgets('under a finger the targets stand on 40', (tester) async {

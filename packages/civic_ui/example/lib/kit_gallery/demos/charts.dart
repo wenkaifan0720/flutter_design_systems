@@ -16,8 +16,8 @@ Widget kitChartsDemo(Brightness brightness) => kitScreen(
       title: 'Line chart',
       children: [
         CivicLineChart(
-          title: 'Permits issued each month',
-          summary: 'Visitor permits rose each month to June.',
+          title: Text('Permits issued each month'),
+          summary: Text('Visitor permits rose each month to June.'),
           labelHeader: 'Month',
           labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
           series: [
@@ -31,7 +31,7 @@ Widget kitChartsDemo(Brightness brightness) => kitScreen(
       title: 'Bar chart',
       children: [
         CivicBarChart(
-          title: 'Fines paid by quarter',
+          title: Text('Fines paid by quarter'),
           labelHeader: 'Quarter',
           missingLabel: 'No data yet',
           labels: ['Q1', 'Q2', 'Q3', 'Q4'],
@@ -46,7 +46,7 @@ Widget kitChartsDemo(Brightness brightness) => kitScreen(
       title: 'Area chart',
       children: [
         CivicAreaChart(
-          title: 'Applications waiting to be checked',
+          title: Text('Applications waiting to be checked'),
           labelHeader: 'Day',
           labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
           series: [
@@ -59,8 +59,8 @@ Widget kitChartsDemo(Brightness brightness) => kitScreen(
       title: 'Pie chart',
       children: [
         CivicPieChart(
-          title: 'Permits by kind',
-          summary: '2,000 permits in force on 31 October 2026.',
+          title: Text('Permits by kind'),
+          summary: Text('2,000 permits in force on 31 October 2026.'),
           labelHeader: 'Kind',
           valueHeader: 'Permits',
           shareHeader: 'Share',

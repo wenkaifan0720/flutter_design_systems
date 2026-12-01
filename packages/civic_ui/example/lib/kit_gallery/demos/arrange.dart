@@ -43,9 +43,9 @@ class _ArrangeState extends State<_Arrange> {
 
   @override
   Widget build(BuildContext context) => CivicScaffold(
-    topBar: const CivicTopBar(title: 'Civic', emblem: KitEmblem()),
+    topBar: const CivicTopBar(title: Text('Civic'), emblem: KitEmblem()),
     body: CivicPageBody(
-      title: 'Scrolling, panes, ordering & trees',
+      title: const Text('Scrolling, panes, ordering & trees'),
       maxWidth: CivicLayout.maxContentWidth,
       children: [
         KitSection(

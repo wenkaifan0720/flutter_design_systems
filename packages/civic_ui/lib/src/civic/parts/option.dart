@@ -151,8 +151,8 @@ class CivicOptionFace extends StatelessWidget {
     final scaled = MediaQuery.textScalerOf(context).scale(line);
     // The first line's middle on the box's: the words drop by what is left,
     // or, at a large text size, the box by what the line has over it.
-    final drop = math.max(0.0, (CivicMetrics.box - scaled) / 2);
-    final boxDrop = math.max(0.0, (scaled - CivicMetrics.box) / 2);
+    final drop = math.max(0.0, (t.choiceBox - scaled) / 2);
+    final boxDrop = math.max(0.0, (scaled - t.choiceBox) / 2);
     final label = labelText;
     final helper = helperText;
     final so = RawStyleOf(styles, states);
@@ -170,11 +170,11 @@ class CivicOptionFace extends StatelessWidget {
     final ink = so.foreground ?? (disabled ? t.textDisabled : t.textPrimary);
     final box = CivicSpringValue(
       value: touch,
-      spring: CivicMotion.press,
+      role: CivicMotionRole.press,
       effects: true,
       builder: (context, halo, _) => CivicSpringValue(
         value: focused ? 1 : 0,
-        spring: CivicMotion.focus,
+        role: CivicMotionRole.focus,
         effects: true,
         builder: (context, focus, _) => CustomPaint(
           painter: _HaloPainter(
@@ -186,13 +186,15 @@ class CivicOptionFace extends StatelessWidget {
           ),
           child: CivicSpringValue(
             value: mark == CivicMark.none ? 0 : 1,
-            spring: CivicMotion.press,
+            role: CivicMotionRole.press,
             effects: true,
             builder: (context, on, _) => CustomPaint(
-              size: const Size.square(CivicMetrics.box),
+              size: Size.square(t.choiceBox),
               painter: CivicWellPainter(
                 fill: so.fill ?? (disabled ? t.disabledFill : t.background),
-                edgeColor: so.edge ?? (disabled ? t.rule : t.border),
+                edgeColor:
+                    so.edge ?? (disabled ? t.rule : civicFieldEdgeColor(t)),
+                edge: civicFieldEdge(t),
                 focus: focus,
                 focusColor: t.focus,
                 focusEdgeColor: t.border,
@@ -217,7 +219,7 @@ class CivicOptionFace extends StatelessWidget {
           : const Color(0x00000000),
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          minHeight: card ? 56 : CivicMetrics.controlHeight,
+          minHeight: card ? t.density.height(56) : t.controlHeight,
         ),
         child: Padding(
           padding: card
@@ -386,15 +388,17 @@ class _MarkPainter extends CustomPainter {
     final a = amount.clamp(0.0, 1.0);
     if (a <= 0 || mark == CivicMark.none) return;
     final c = size.center(Offset.zero);
+    // Drawn for Civic's 40 box, grown or shrunk with a density's box.
+    final k = size.shortestSide / CivicMetrics.box;
     final paint = Paint()..color = color;
     switch (mark) {
       case CivicMark.none:
         return;
       case CivicMark.dot:
-        canvas.drawCircle(c, 10 * a, paint);
+        canvas.drawCircle(c, 10 * a * k, paint);
       case CivicMark.dash:
         canvas.drawRect(
-          Rect.fromCenter(center: c, width: 20 * a, height: 5),
+          Rect.fromCenter(center: c, width: 20 * a * k, height: 5 * k),
           paint,
         );
       case CivicMark.tick:
@@ -403,12 +407,12 @@ class _MarkPainter extends CustomPainter {
         final stroke = Paint()
           ..color = color
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 5
+          ..strokeWidth = 5 * k
           ..strokeCap = StrokeCap.square
           ..strokeJoin = StrokeJoin.miter;
-        final p0 = c + const Offset(-10, 0);
-        final p1 = c + const Offset(-3, 7);
-        final p2 = c + const Offset(11, -8);
+        final p0 = c + const Offset(-10, 0) * k;
+        final p1 = c + const Offset(-3, 7) * k;
+        final p2 = c + const Offset(11, -8) * k;
         final path = Path()..moveTo(p0.dx, p0.dy);
         final first = (p1 - p0).distance;
         final second = (p2 - p1).distance;

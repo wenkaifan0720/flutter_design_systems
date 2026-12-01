@@ -31,7 +31,7 @@ export 'package:ui_core/ui_core.dart' show RawCommand;
 /// action), never only here. Name its keys on the page with [CivicKbd]
 /// where it has some ("Press Ctrl K to find a page").
 ///
-/// Reads [CivicStyle]'s fill, edge and corners (or shape) of the panel,
+/// Reads [CivicStyle]'s fill, edge, corners (or shape) and shadows of the panel,
 /// foreground, padding and textStyle (the rows), by state: its `style:`, then
 /// [CivicThemeData.commandPaletteStyle].
 ///
@@ -44,6 +44,9 @@ export 'package:ui_core/ui_core.dart' show RawCommand;
 ///   ],
 /// );
 /// ```
+///
+/// [style] reads only `fill`, `foreground`, `edge`, `shape`, `corners`,
+/// `padding`, `textStyle` and `shadows`.
 Future<void> showCivicCommandPalette({
   required BuildContext context,
   required List<RawCommand> commands,
@@ -152,9 +155,10 @@ Future<void> showCivicCommandPalette({
               child: DecoratedBox(
                 decoration: civicFloating(
                   face: so.fill ?? t.background,
-                  hairline: so.edge ?? t.rule,
+                  hairline: so.edge ?? t.floatingEdge,
                   dark: t.isDark,
                   shape: shape,
+                  shadows: so.shadows,
                 ),
                 // The rows' faces stop inside the hairline, their corners
                 // concentric with the card's.

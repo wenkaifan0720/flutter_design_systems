@@ -134,9 +134,11 @@ class _PermitsZonesPageState extends State<PermitsZonesPage> {
       main: [
         if (found.isEmpty)
           CivicEmptyState(
-            title: context
-                .say('No streets match “Quillon”')
-                .replaceAll('Quillon', state.query.trim()),
+            title: Text(
+              context
+                  .say('No streets match “Quillon”')
+                  .replaceAll('Quillon', state.query.trim()),
+            ),
             announce: true,
             children: [
               Text(context.say('To find more streets:')),

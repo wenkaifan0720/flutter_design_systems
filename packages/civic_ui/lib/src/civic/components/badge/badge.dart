@@ -56,6 +56,8 @@ class CivicBadge extends StatelessWidget {
   final int maxCount;
 
   /// Overrides for this badge's look.
+  ///
+  /// Reads only `fill`, `foreground`, `shape`, `corners` and `textStyle`.
   final CivicStyle? style;
 
   @override

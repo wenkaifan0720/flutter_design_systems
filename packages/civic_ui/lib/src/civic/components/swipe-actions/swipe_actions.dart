@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../parts/paint.dart';
 import '../../parts/row_hover.dart';
@@ -10,6 +9,7 @@ import '../../theme.dart';
 import '../icon-button/icon_button.dart';
 import '../menu/menu.dart';
 import '../../parts/glyph_slot.dart';
+import '../../knobs.dart' show civicSpringOf;
 
 // A row's caller may open and shut it from outside.
 export 'package:ui_core/ui_core.dart' show RawSwipeActionsController;
@@ -121,12 +121,14 @@ class CivicSwipeActions extends StatelessWidget {
   final RawSwipeActionsController? controller;
 
   /// Overrides for this row's look.
+  ///
+  /// Reads only `fill` and `foreground`.
   final CivicStyle? style;
 
   RawSwipeAction _design(CivicSwipeAction a) => RawSwipeAction(
     label: a.label,
     onPressed: a.onPressed,
-    destructive: a.isDestructiveAction,
+    isDestructiveAction: a.isDestructiveAction,
     data: a,
   );
 
@@ -141,8 +143,8 @@ class CivicSwipeActions extends StatelessWidget {
       initiallyOpen: initiallyOpen,
       onOpenChanged: onOpenChanged,
       controller: controller,
-      dampingRatio: CivicMotion.panel.dampingRatio,
-      stiffness: CivicMotion.panel.stiffness,
+      dampingRatio: civicSpringOf(context.civicTheme.motion.panel).dampingRatio,
+      stiffness: civicSpringOf(context.civicTheme.motion.panel).stiffness,
       actionBuilder: (context, action, details) => _Ground(
         action: action.data! as CivicSwipeAction,
         details: details,
@@ -169,7 +171,7 @@ class CivicSwipeActions extends StatelessWidget {
         ],
         onSelected: (a) => a.onPressed(),
         builder: (context, anchor) => CivicIconButton(
-          icon: const Icon(LucideIcons.ellipsisVertical),
+          icon: const CivicGlyph(RawGlyph.more),
           semanticLabel: menuLabel,
           tooltip: menuLabel,
           onPressed: anchor.toggle,
@@ -227,7 +229,7 @@ class _OneRowState extends State<_OneRow> {
       // the row's spring; the row inside leaves its own pointer's grey to it.
       child: CivicSpringValue(
         value: _hovered ? 0.5 : 0,
-        spring: CivicMotion.press,
+        role: CivicMotionRole.press,
         effects: true,
         builder: (context, touch, child) => ColoredBox(
           color: Color.lerp(
@@ -283,10 +285,10 @@ class _Ground extends StatelessWidget {
     final icon = action.icon;
     return CivicSpringValue(
       value: wash,
-      spring: CivicMotion.press,
+      role: CivicMotionRole.press,
       builder: (context, w, _) => CivicSpringValue(
         value: states.contains(WidgetState.focused) ? 1 : 0,
-        spring: CivicMotion.focus,
+        role: CivicMotionRole.focus,
         effects: true,
         builder: (context, focus, _) {
           final face = Color.lerp(

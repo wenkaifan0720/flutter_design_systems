@@ -16,7 +16,7 @@ class _Inventory extends StatelessWidget {
     final text = context.civicText;
     final margin = CivicLayout.marginFor(MediaQuery.sizeOf(context).width);
     return CivicScaffold(
-      topBar: const CivicTopBar(title: 'Civic', emblem: KitEmblem()),
+      topBar: const CivicTopBar(title: Text('Civic'), emblem: KitEmblem()),
       body: Align(
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(

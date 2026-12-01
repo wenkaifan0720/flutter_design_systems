@@ -61,6 +61,8 @@ class CivicCheckbox extends StatelessWidget {
   final bool autofocus;
 
   /// Overrides for this checkbox's look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge` and `textStyle`.
   final CivicStyle? style;
 
   @override

@@ -27,12 +27,12 @@ class _ErrorsState extends State<_Errors> {
 
   @override
   Widget build(BuildContext context) => CivicScaffold(
-    topBar: const CivicTopBar(title: 'Civic', emblem: KitEmblem()),
+    topBar: const CivicTopBar(title: Text('Civic'), emblem: KitEmblem()),
     body: CivicPageBody(
       backLink: CivicBackLink(onPressed: () {}),
       children: [
         CivicErrorSummary(
-          title: 'There is a problem',
+          title: const Text('There is a problem'),
           autofocus: false,
           errors: [
             CivicErrorSummaryItem(

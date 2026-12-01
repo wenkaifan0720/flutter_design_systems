@@ -78,10 +78,10 @@ class CivicFace extends StatelessWidget {
     final t = context.civicTheme;
     return CivicSpringValue(
       value: pressed ? 1 : 0,
-      spring: CivicMotion.press,
+      role: CivicMotionRole.press,
       builder: (context, press, _) => CivicSpringValue(
         value: focused ? 1 : 0,
-        spring: CivicMotion.focus,
+        role: CivicMotionRole.focus,
         effects: true,
         builder: (context, focus, _) => CustomPaint(
           painter: CivicFacePainter(
@@ -160,13 +160,14 @@ class CivicWell extends StatelessWidget {
     final t = context.civicTheme;
     return CivicSpringValue(
       value: focused ? 1 : 0,
-      spring: CivicMotion.focus,
+      role: CivicMotionRole.focus,
       effects: true,
       child: child,
       builder: (context, focus, child) => CustomPaint(
         painter: CivicWellPainter(
           fill: fill ?? t.background,
-          edgeColor: edgeColor ?? t.border,
+          edgeColor: edgeColor ?? civicFieldEdgeColor(t),
+          edge: civicFieldEdge(t),
           focus: focus,
           focusColor: t.focus,
           focusEdgeColor: t.border,

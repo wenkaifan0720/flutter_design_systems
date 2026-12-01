@@ -37,6 +37,8 @@ class CivicLinkFace extends StatelessWidget {
   final TextStyle? textStyle;
 
   /// Overrides over [CivicThemeData.linkStyle].
+  ///
+  /// Reads only `foreground` and `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -62,10 +64,10 @@ class CivicLinkFace extends StatelessWidget {
         states.contains(WidgetState.hovered);
     return CivicSpringValue(
       value: touched ? 1 : 0,
-      spring: CivicMotion.press,
+      role: CivicMotionRole.press,
       builder: (context, press, _) => CivicSpringValue(
         value: states.contains(WidgetState.focused) ? 1 : 0,
-        spring: CivicMotion.focus,
+        role: CivicMotionRole.focus,
         effects: true,
         builder: (context, focus, _) => CustomPaint(
           painter: CivicFacePainter(
@@ -91,11 +93,12 @@ class CivicLinkFace extends StatelessWidget {
                       ? TextDecoration.none
                       : TextDecoration.underline,
                   decorationColor: Color.lerp(
-                    deep(press),
+                    t.underline.colorAt(deep(press), press),
                     t.onFocus.withValues(alpha: 0),
                     focus,
                   ),
-                  decorationThickness: 1.2 + 1.8 * press,
+                  decorationThickness: t.underline.thicknessAt(press),
+                  decorationStyle: t.underline.style,
                 ),
                 // Words over two lines are as wide as their longest.
                 child: DefaultTextStyle.merge(

@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../parts/choice_face.dart';
 import '../../parts/field_frame.dart';
@@ -11,6 +10,7 @@ import '../../parts/paint.dart';
 import '../../parts/list_open.dart';
 import '../../theme.dart';
 import '../text-field/text_field.dart';
+import '../../parts/glyph_slot.dart';
 
 /// Several answers chosen from a long list: the answers chosen so far
 /// stand over the field, each solid in the action colour with a cross
@@ -101,6 +101,9 @@ class CivicMultiSelect<T extends Object> extends StatelessWidget {
   final bool enabled;
 
   /// Overrides for the field's look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `shape`, `corners`, `padding`,
+  /// `textStyle` and `shadows`.
   final CivicStyle? style;
 
   String _say(T option) =>
@@ -272,7 +275,11 @@ class _ChosenState extends State<_Chosen> {
                 spacing: CivicSpacing.s8,
                 children: [
                   Flexible(child: Text(widget.label)),
-                  const Icon(LucideIcons.x, size: 18, applyTextScaling: true),
+                  const CivicGlyph(
+                    RawGlyph.close,
+                    size: 18,
+                    applyTextScaling: true,
+                  ),
                 ],
               ),
             ),

@@ -193,7 +193,12 @@ void main() {
               alignment: Alignment.topCenter,
               child: StatefulBuilder(
                 builder: (context, set) => CivicTabBar(
-                  tabs: const ['Details', 'Documents', 'History', 'Renewals'],
+                  tabs: const [
+                    CivicTab(label: Text('Details')),
+                    CivicTab(label: Text('Documents')),
+                    CivicTab(label: Text('History')),
+                    CivicTab(label: Text('Renewals')),
+                  ],
                   selectedIndex: index,
                   onTap: (i) => set(() => index = i),
                 ),
@@ -244,11 +249,14 @@ void main() {
             home: Column(
               children: [
                 CivicTabBar(
-                  tabs: const ['Active', 'Baseline'],
+                  tabs: const [
+                    CivicTab(label: Text('Active')),
+                    CivicTab(label: Text('Baseline')),
+                  ],
                   selectedIndex: 0,
                   onTap: (_) {},
                 ),
-                CivicBackLink(label: 'Back', onPressed: () {}),
+                CivicBackLink(label: const Text('Back'), onPressed: () {}),
               ],
             ),
           ),
@@ -287,7 +295,7 @@ void main() {
             selectedIndex: 0,
             brand: 'Brindlemere parking permits',
             child: CivicScreen(
-              topBar: CivicTopBar(title: 'Applications'),
+              topBar: CivicTopBar(title: Text('Applications')),
               body: SizedBox(),
             ),
           ),
@@ -318,7 +326,7 @@ void main() {
           home: Align(
             alignment: Alignment.topCenter,
             child: CivicTopBar(
-              title: 'Brindlemere parking permits',
+              title: const Text('Brindlemere parking permits'),
               emblem: const KitEmblem(),
               onTitlePressed: () {},
               actions: [

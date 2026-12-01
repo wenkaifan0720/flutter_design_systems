@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../format.dart';
+import '../../theme.dart';
 import '../../parts/words.dart';
 
 /// A currency an amount is in: its [symbol] on the page, and its names
@@ -94,7 +95,9 @@ class CivicCurrency {
 /// reader's digits and separators (Arabic's "€٦٢٫٥٠"), kept in their order
 /// inside right-to-left words.
 ///
-/// Its style is the words' around it; [textStyle] over that.
+/// Its style is the words' around it; [CivicStyle]'s foreground and
+/// textStyle over that (its `style:`, then [CivicThemeData.amountStyle]),
+/// then [textStyle].
 ///
 /// ```dart
 /// CivicAmount(6250)
@@ -107,6 +110,7 @@ class CivicAmount extends StatelessWidget {
     this.currency = CivicCurrency.euro,
     this.cents = false,
     this.textStyle,
+    this.style,
   });
 
   /// The amount in hundredths: 6250 is €62.50.
@@ -118,8 +122,13 @@ class CivicAmount extends StatelessWidget {
   /// Whether a whole amount still shows its cents: "€60.00".
   final bool cents;
 
-  /// The figures' style, over the words' around it.
+  /// The figures' style, over the words' around it and [style]'s.
   final TextStyle? textStyle;
+
+  /// Overrides for this amount's look.
+  ///
+  /// Reads only `foreground` and `textStyle`.
+  final CivicStyle? style;
 
   /// [minorUnits] as the page shows it, in the reader's digits and
   /// separators ([words]): "€62.50", "−€5".
@@ -144,6 +153,7 @@ class CivicAmount extends StatelessWidget {
       cents: cents,
       words: RawWidgetsLocalizations.of(context),
     );
+    final so = RawStyleOf([style, context.civicTheme.amountStyle], const {});
     return Semantics(
       label: currency.read(context, minorUnits),
       excludeSemantics: true,
@@ -152,6 +162,8 @@ class CivicAmount extends StatelessWidget {
         // order in right-to-left words.
         '\u2068$shown\u2069',
         style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()])
+            .copyWith(color: so.foreground)
+            .merge(so.textStyle)
             .merge(textStyle),
       ),
     );
@@ -163,6 +175,9 @@ class CivicAmount extends StatelessWidget {
     properties
       ..add(IntProperty('minorUnits', minorUnits))
       ..add(StringProperty('currency', currency.symbol))
-      ..add(FlagProperty('cents', value: cents, ifTrue: 'cents'));
+      ..add(FlagProperty('cents', value: cents, ifTrue: 'cents'))
+      ..add(
+        DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
+      );
   }
 }

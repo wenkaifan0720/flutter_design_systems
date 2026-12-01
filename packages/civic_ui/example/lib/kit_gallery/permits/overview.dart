@@ -105,8 +105,8 @@ class PermitsOverview extends StatelessWidget {
       ),
     ];
     return CivicPageBody(
-      caption: 'A design system for Flutter',
-      title: 'Civic',
+      caption: const Text('A design system for Flutter'),
+      title: const Text('Civic'),
       maxWidth: wide ? CivicLayout.maxContentWidth : CivicLayout.readingWidth,
       children: [
         Align(
@@ -166,7 +166,10 @@ class PermitsOverview extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const CivicSectionHeader(title: 'Every part', isLarge: true),
+                  const CivicSectionHeader(
+                    title: Text('Every part'),
+                    isLarge: true,
+                  ),
                   for (final part in parts)
                     CivicListRow(
                       title: Text(part.title),
@@ -205,7 +208,7 @@ class _OwnCorners extends StatelessWidget {
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: CivicLayout.readingWidth),
       child: CivicCard(
-        title: 'Corners of its own',
+        title: const Text('Corners of its own'),
         style: const CivicStyle(
           corners: WidgetStatePropertyAll(
             RawCorners(

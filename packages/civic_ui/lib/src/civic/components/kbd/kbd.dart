@@ -49,6 +49,9 @@ class CivicKbd extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides for the caps' look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `shape`, `corners`, `padding` and
+  /// `textStyle`.
   final CivicStyle? style;
 
   @override

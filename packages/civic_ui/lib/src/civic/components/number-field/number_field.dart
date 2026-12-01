@@ -1,13 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../parts/choice_face.dart';
 import '../../parts/field_frame.dart';
-import '../../parts/paint.dart';
 import '../../theme.dart';
 import '../text-field/text_field.dart';
+import '../../parts/glyph_slot.dart';
 
 /// A number typed or stepped: the field's well between a minus and a plus
 /// in the secondary button's material, each a finger's 48 points. A step
@@ -93,6 +92,9 @@ class CivicNumberField extends StatelessWidget {
   final bool autofocus;
 
   /// Overrides for the well's look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `shape`, `corners`, `padding`,
+  /// `textStyle` and `shadows`.
   final CivicStyle? style;
 
   @override
@@ -131,13 +133,13 @@ class CivicNumberField extends StatelessWidget {
       ),
       buttonBuilder: (context, button) => RawTapTargetPadding(
         child: SizedBox(
-          width: CivicMetrics.controlHeight,
+          width: t.controlHeight,
           child: CivicChoiceFace(
             states: button.states,
             styles: [t.secondaryButtonStyle],
             padding: EdgeInsets.zero,
-            child: Icon(
-              button.isIncrement ? LucideIcons.plus : LucideIcons.minus,
+            child: CivicGlyph(
+              button.isIncrement ? RawGlyph.add : RawGlyph.remove,
               size: 24,
             ),
           ),

@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
@@ -11,6 +10,7 @@ import '../../parts/underline.dart';
 import '../../parts/words.dart';
 import '../../localizations.dart';
 import '../../theme.dart';
+import '../../parts/glyph_slot.dart';
 
 /// One section of a [CivicAccordion]: its [title] (a heading), a line of
 /// [summary] under it, and the [child] it shows when open.
@@ -118,6 +118,8 @@ class CivicAccordion extends StatefulWidget {
   final String? hideLabel;
 
   /// Overrides for this accordion's look.
+  ///
+  /// Reads only `foreground` and `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -243,7 +245,7 @@ class _ShowWords extends StatelessWidget {
     expanded: open,
     semanticLabel: words,
     excludeSemantics: true,
-    minimumSize: const Size(0, CivicMetrics.controlHeight),
+    minimumSize: Size(0, context.civicTheme.controlHeight),
     mouseCursor: SystemMouseCursors.click,
     builder: (context, states, _) => _Focusable(
       states: states,
@@ -339,7 +341,7 @@ class _Section extends StatelessWidget {
         heading,
         CivicSpringValue(
           value: open ? 1 : 0,
-          spring: CivicMotion.panel,
+          role: CivicMotionRole.panel,
           child: Padding(
             padding: const EdgeInsets.only(bottom: CivicSpacing.s24),
             child: DefaultTextStyle.merge(
@@ -385,7 +387,7 @@ class _Focusable extends StatelessWidget {
     final t = context.civicTheme;
     return CivicSpringValue(
       value: states.contains(WidgetState.focused) ? 1 : 0,
-      spring: CivicMotion.focus,
+      role: CivicMotionRole.focus,
       effects: true,
       builder: (context, focus, _) => CustomPaint(
         painter: CivicFacePainter(
@@ -422,7 +424,7 @@ class _Ink extends StatelessWidget {
     final t = context.civicTheme;
     return CivicSpringValue(
       value: states.contains(WidgetState.focused) ? 1 : 0,
-      spring: CivicMotion.focus,
+      role: CivicMotionRole.focus,
       effects: true,
       builder: (context, focus, _) =>
           builder(Color.lerp(rest, t.onFocus, focus)!),
@@ -454,10 +456,10 @@ class _Toggle extends StatelessWidget {
     final over = held || states.contains(WidgetState.hovered);
     return CivicSpringValue(
       value: over ? 1 : 0,
-      spring: CivicMotion.press,
+      role: CivicMotionRole.press,
       builder: (context, press, _) => CivicSpringValue(
         value: states.contains(WidgetState.focused) ? 1 : 0,
-        spring: CivicMotion.focus,
+        role: CivicMotionRole.focus,
         effects: true,
         builder: (context, focus, _) {
           final ink = Color.lerp(
@@ -475,11 +477,11 @@ class _Toggle extends StatelessWidget {
             children: [
               CivicSpringValue(
                 value: open ? 1 : 0,
-                spring: CivicMotion.state,
+                role: CivicMotionRole.state,
                 builder: (context, turn, _) => Transform.rotate(
                   angle: turn * math.pi,
-                  child: Icon(
-                    LucideIcons.chevronDown,
+                  child: CivicGlyph(
+                    RawGlyph.expand,
                     size: 20,
                     color: ink,
                     applyTextScaling: true,
@@ -491,9 +493,10 @@ class _Toggle extends StatelessWidget {
                   style: text.body.copyWith(
                     color: ink,
                     decoration: TextDecoration.underline,
-                    decorationThickness: 1.2 + 1.8 * press,
+                    decorationThickness: t.underline.thicknessAt(press),
+                    decorationStyle: t.underline.style,
                     decorationColor: Color.lerp(
-                      ink,
+                      t.underline.colorAt(ink, press),
                       t.onFocus.withValues(alpha: 0),
                       focus,
                     ),

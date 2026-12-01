@@ -2,12 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
 import '../../theme.dart';
 import '../text-field/text_field.dart';
+import '../../parts/glyph_slot.dart';
 
 /// A box to search with: a [CivicTextField] under its label with the search
 /// button joined at its end, square, in the action colour, a magnifier on
@@ -80,6 +80,9 @@ class CivicSearchField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
 
   /// Overrides for the box's look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `shape`, `padding`, `textStyle`
+  /// and `shadows`.
   final CivicStyle? style;
 
   /// Overrides for the button's look.
@@ -204,11 +207,11 @@ class _SearchButton extends StatelessWidget {
               : states.contains(WidgetState.hovered)
               ? 0.5
               : 0,
-          spring: CivicMotion.press,
+          role: CivicMotionRole.press,
           effects: true,
           builder: (context, press, _) => CivicSpringValue(
             value: states.contains(WidgetState.focused) ? 1 : 0,
-            spring: CivicMotion.focus,
+            role: CivicMotionRole.focus,
             effects: true,
             builder: (context, focus, _) => CustomPaint(
               painter: CivicFacePainter(
@@ -225,8 +228,8 @@ class _SearchButton extends StatelessWidget {
                 barColor: t.focusBar,
               ),
               child: Center(
-                child: Icon(
-                  LucideIcons.search,
+                child: CivicGlyph(
+                  RawGlyph.search,
                   size: _glyph,
                   color: Color.lerp(
                     so.foreground ?? (disabled ? t.textDisabled : t.onAction),

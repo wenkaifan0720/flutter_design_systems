@@ -46,7 +46,7 @@ Widget kitHistoryDemo(Brightness brightness) => kitScreen(
       title: 'Empty state',
       children: [
         CivicEmptyState(
-          title: 'You have no applications yet',
+          title: const Text('You have no applications yet'),
           actions: [
             CivicButton(
               onPressed: () {},
@@ -63,7 +63,7 @@ Widget kitHistoryDemo(Brightness brightness) => kitScreen(
       title: 'No results',
       children: [
         CivicEmptyState(
-          title: 'No streets match "Quillon"',
+          title: Text('No streets match "Quillon"'),
           children: [
             Text('Check the spelling, or search without the house number.'),
           ],
@@ -72,14 +72,16 @@ Widget kitHistoryDemo(Brightness brightness) => kitScreen(
     ),
     const KitSection(
       title: 'Loading',
-      children: [CivicLoadingState(label: 'Loading your applications')],
+      children: [CivicLoadingState(label: Text('Loading your applications'))],
     ),
     KitSection(
       title: 'Could not load',
       children: [
         CivicErrorState(
-          title: 'Sorry, there is a problem with the service',
-          message: 'Your applications could not be shown. Try again later.',
+          title: const Text('Sorry, there is a problem with the service'),
+          message: const Text(
+            'Your applications could not be shown. Try again later.',
+          ),
           onRetry: () {},
         ),
       ],

@@ -57,7 +57,7 @@ class CivicDateSegment extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: gap - 2),
         child: CivicSpringValue(
           value: focused ? 1 : 0,
-          spring: CivicMotion.focus,
+          role: CivicMotionRole.focus,
           effects: true,
           builder: (context, f, _) => DecoratedBox(
             decoration: BoxDecoration(
@@ -109,7 +109,7 @@ Widget civicSegmentWell(
   final disabled = states.contains(WidgetState.disabled);
   final error = isError || states.contains(WidgetState.error);
   return ConstrainedBox(
-    constraints: const BoxConstraints(minHeight: CivicMetrics.controlHeight),
+    constraints: BoxConstraints(minHeight: t.controlHeight),
     child: CivicWell(
       fill: so.fill ?? (disabled ? t.disabledFill : t.background),
       edgeColor:
@@ -128,8 +128,8 @@ Widget civicSegmentWell(
           vertical: CivicMetrics.edge,
         ),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: CivicMetrics.controlHeight - 2 * CivicMetrics.edge,
+          constraints: BoxConstraints(
+            minHeight: t.controlHeight - 2 * CivicMetrics.edge,
           ),
           child: Align(
             alignment: AlignmentDirectional.centerStart,

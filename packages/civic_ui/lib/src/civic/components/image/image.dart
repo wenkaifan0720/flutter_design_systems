@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../parts/content.dart';
 import '../../parts/corners.dart';
 import '../../localizations.dart';
 import '../../theme.dart';
@@ -25,7 +26,7 @@ import '../../theme.dart';
 /// CivicImage(
 ///   image: AssetImage('assets/zone-b.png'),
 ///   description: 'Map of Zone B: from the river to Mill Lane',
-///   caption: 'Zone B runs from the river to Mill Lane.',
+///   caption: Text('Zone B runs from the river to Mill Lane.'),
 /// )
 /// ```
 class CivicImage extends StatelessWidget {
@@ -61,7 +62,7 @@ class CivicImage extends StatelessWidget {
   final String? description;
 
   /// The words under it.
-  final String? caption;
+  final Widget? caption;
 
   /// Its width over its height.
   final double aspectRatio;
@@ -75,6 +76,8 @@ class CivicImage extends StatelessWidget {
   final String? missingLabel;
 
   /// Overrides for this picture's look.
+  ///
+  /// Reads only `fill`, `foreground`, `shape` and `corners`.
   final CivicStyle? style;
 
   @override
@@ -143,7 +146,7 @@ class CivicImage extends StatelessWidget {
       spacing: CivicSpacing.s8,
       children: [
         if (said == null) ExcludeSemantics(child: body) else body,
-        Text(words, style: text.bodySmall.copyWith(color: quiet)),
+        civicText(words, text.bodySmall.copyWith(color: quiet)),
       ],
     );
   }
@@ -156,7 +159,7 @@ class CivicImage extends StatelessWidget {
         DiagnosticsProperty<ImageProvider>('image', image, defaultValue: null),
       )
       ..add(StringProperty('description', description, defaultValue: null))
-      ..add(StringProperty('caption', caption, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('caption', caption, defaultValue: null))
       ..add(DoubleProperty('aspectRatio', aspectRatio, defaultValue: 3 / 2))
       ..add(
         DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),

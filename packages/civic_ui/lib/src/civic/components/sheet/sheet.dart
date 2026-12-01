@@ -1,8 +1,8 @@
 import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../parts/content.dart';
 import '../../parts/corners.dart';
 import '../../parts/dialog_actions.dart';
 import '../../parts/menu_row.dart';
@@ -11,6 +11,8 @@ import '../../parts/spring.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../icon-button/icon_button.dart';
+import '../../knobs.dart' show civicSpringOf;
+import '../../parts/glyph_slot.dart';
 
 /// The scrim under a sheet: ink by day, a deeper black by night, as the
 /// dialog's.
@@ -38,21 +40,24 @@ Color _scrim(CivicThemeData t) => t.isDark
 /// A sheet holds a short task beside the page (filters, a choice of
 /// places): never the page's one question, which is a page of its own.
 ///
-/// Reads [CivicStyle]'s fill, edge and corners (or shape; its top two) of
-/// the sheet, foreground, padding and textStyle (the title): its `style:`, then [CivicThemeData.sheetStyle].
+/// Reads [CivicStyle]'s fill, edge, corners (or shape; its top two) and
+/// shadows of the sheet, foreground, padding and textStyle (the title): its `style:`, then [CivicThemeData.sheetStyle].
 ///
 /// ```dart
 /// showCivicBottomSheet<void>(
 ///   context: context,
-///   title: 'Filter applications',
+///   title: Text('Filter applications'),
 ///   builder: (context) => const Text('Status'),
 ///   actions: [CivicButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Show applications'))],
 /// );
 /// ```
+///
+/// [style] reads only `fill`, `foreground`, `edge`, `shape`, `corners`,
+/// `padding`, `textStyle` and `shadows`.
 Future<T?> showCivicBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
-  String? title,
+  Widget? title,
   List<Widget> actions = const [],
   List<double>? snapSizes,
   double? initialSize,
@@ -72,9 +77,9 @@ Future<T?> showCivicBottomSheet<T>({
       useSafeArea: true,
       barrierDismissible: isDismissible,
       barrierColor: _scrim(t),
-      semanticLabel: semanticLabel ?? title,
-      dampingRatio: CivicMotion.panel.dampingRatio,
-      stiffness: CivicMotion.panel.stiffness,
+      semanticLabel: semanticLabel ?? civicWordsOf(title),
+      dampingRatio: civicSpringOf(context.civicTheme.motion.panel).dampingRatio,
+      stiffness: civicSpringOf(context.civicTheme.motion.panel).stiffness,
       builder: (sheetContext, details) => CivicTheme(
         data: t,
         child: PopScope<T>(
@@ -118,14 +123,16 @@ Future<T?> showCivicBottomSheet<T>({
 /// ```dart
 /// showCivicSideSheet<void>(
 ///   context: context,
-///   title: 'Filter applications',
+///   title: Text('Filter applications'),
 ///   builder: (context) => const Text('Status'),
 /// );
 /// ```
+///
+/// [style] reads only `fill`, `foreground`, `edge`, `padding` and `textStyle`.
 Future<T?> showCivicSideSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
-  String? title,
+  Widget? title,
   List<Widget> actions = const [],
   RawSheetEdge edge = RawSheetEdge.end,
   double width = 400,
@@ -145,9 +152,9 @@ Future<T?> showCivicSideSheet<T>({
       minGap: phone ? 0 : 56,
       barrierDismissible: isDismissible,
       barrierColor: _scrim(t),
-      semanticLabel: semanticLabel ?? title,
-      dampingRatio: CivicMotion.panel.dampingRatio,
-      stiffness: CivicMotion.panel.stiffness,
+      semanticLabel: semanticLabel ?? civicWordsOf(title),
+      dampingRatio: civicSpringOf(context.civicTheme.motion.panel).dampingRatio,
+      stiffness: civicSpringOf(context.civicTheme.motion.panel).stiffness,
       builder: (sheetContext, info) => CivicTheme(
         data: t,
         child: PopScope<T>(
@@ -179,6 +186,7 @@ class CivicActionSheetAction<T> {
   const CivicActionSheetAction({
     required this.value,
     required this.label,
+    this.labelWidget,
     this.icon,
     this.isDestructiveAction = false,
     this.enabled = true,
@@ -189,6 +197,11 @@ class CivicActionSheetAction<T> {
 
   /// What it does, in words.
   final String label;
+
+  /// What stands in place of [label]'s words (a label with a count, words in
+  /// two styles); null shows [label], which stays its name to a screen
+  /// reader.
+  final Widget? labelWidget;
 
   /// A glyph before [label].
   final Widget? icon;
@@ -214,18 +227,21 @@ class CivicActionSheetAction<T> {
 /// ```dart
 /// final action = await showCivicActionSheet<String>(
 ///   context: context,
-///   title: 'Application BRM-4821-K',
+///   title: Text('Application BRM-4821-K'),
 ///   actions: const [
 ///     CivicActionSheetAction(value: 'print', label: 'Print your answers'),
 ///     CivicActionSheetAction(value: 'withdraw', label: 'Withdraw application', isDestructiveAction: true),
 ///   ],
 /// );
 /// ```
+///
+/// [style] reads only `fill`, `foreground`, `edge`, `shape`, `corners`,
+/// `padding`, `textStyle` and `shadows`.
 Future<T?> showCivicActionSheet<T>({
   required BuildContext context,
   required List<CivicActionSheetAction<T>> actions,
-  String? title,
-  String? message,
+  Widget? title,
+  Widget? message,
   String? cancelLabel,
   bool useRootNavigator = true,
   CivicStyle? style,
@@ -234,7 +250,7 @@ Future<T?> showCivicActionSheet<T>({
   title: title,
   showClose: false,
   useRootNavigator: useRootNavigator,
-  semanticLabel: title,
+  semanticLabel: civicWordsOf(title),
   style: style,
   actions: [
     Builder(
@@ -262,7 +278,7 @@ class _ActionList<T> extends StatelessWidget {
   });
 
   final List<CivicActionSheetAction<T>> actions;
-  final String? message;
+  final Widget? message;
   final ValueChanged<T> onSelected;
 
   @override
@@ -278,10 +294,7 @@ class _ActionList<T> extends StatelessWidget {
         if (words != null)
           Padding(
             padding: const EdgeInsets.only(bottom: CivicSpacing.s12),
-            child: Text(
-              words,
-              style: text.body.copyWith(color: t.textSecondary),
-            ),
+            child: civicText(words, text.body.copyWith(color: t.textSecondary)),
           ),
         // The rows reach the sheet's edges, as a menu's reach its panel's.
         _Bleed(
@@ -299,6 +312,7 @@ class _ActionList<T> extends StatelessWidget {
                       : SystemMouseCursors.basic,
                   builder: (context, states, _) => CivicMenuRow(
                     label: a.label,
+                    labelWidget: a.labelWidget,
                     states: states,
                     icon: a.icon,
                     glyphColumn: glyphs,
@@ -348,7 +362,7 @@ double _margin(BuildContext context) =>
 class _Head extends StatelessWidget {
   const _Head({required this.title, required this.close, required this.so});
 
-  final String? title;
+  final Widget? title;
   final VoidCallback? close;
   final RawStyleOf so;
 
@@ -370,9 +384,9 @@ class _Head extends StatelessWidget {
                   padding: const EdgeInsets.only(top: CivicSpacing.s8),
                   child: Semantics(
                     header: true,
-                    child: Text(
+                    child: civicText(
                       heading,
-                      style: text.headingM
+                      text.headingM
                           .merge(so.textStyle)
                           .copyWith(color: so.foreground ?? t.textPrimary),
                     ),
@@ -390,7 +404,7 @@ class _Head extends StatelessWidget {
               0,
             ),
             child: CivicIconButton(
-              icon: const Icon(LucideIcons.x),
+              icon: const CivicGlyph(RawGlyph.close),
               semanticLabel: words,
               tooltip: words,
               onPressed: shut,
@@ -441,7 +455,7 @@ class _BottomPanel extends StatelessWidget {
     required this.child,
   });
 
-  final String? title;
+  final Widget? title;
   final List<Widget> actions;
   final bool grabber;
   final VoidCallback? close;
@@ -470,9 +484,10 @@ class _BottomPanel extends StatelessWidget {
     final sheet = DecoratedBox(
       decoration: civicFloating(
         face: face,
-        hairline: so.edge ?? t.rule,
+        hairline: so.edge ?? t.floatingEdge,
         dark: t.isDark,
         shape: shape,
+        shadows: so.shadows,
       ),
       child: ClipPath.shape(
         shape: shape,
@@ -521,7 +536,7 @@ class _BottomPanel extends StatelessWidget {
     return Align(
       alignment: Alignment.bottomCenter,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: CivicLayout.readingWidth),
+        constraints: BoxConstraints(maxWidth: context.civicTheme.measure),
         child: sheet,
       ),
     );
@@ -541,7 +556,7 @@ class _Grabber extends StatelessWidget {
       // turns to the ink bar.
       builder: (context, states) => CivicSpringValue(
         value: states.contains(WidgetState.focused) ? 1 : 0,
-        spring: CivicMotion.focus,
+        role: CivicMotionRole.focus,
         effects: true,
         builder: (context, focus, _) => SizedBox(
           width: CivicMetrics.controlHeight * 2,
@@ -579,7 +594,7 @@ class _SidePanel extends StatelessWidget {
     required this.child,
   });
 
-  final String? title;
+  final Widget? title;
   final List<Widget> actions;
   final VoidCallback close;
   final bool left;

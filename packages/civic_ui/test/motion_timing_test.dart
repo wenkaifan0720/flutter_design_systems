@@ -7,10 +7,11 @@ import 'package:flutter/physics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  for (final (name, token) in [
-    ('press', CivicMotion.press),
-    ('change', CivicMotion.state),
+  for (final (name, motion) in [
+    ('press', CivicMotion.standard.press),
+    ('change', CivicMotion.standard.state),
   ]) {
+    final token = motion as RawSpringMotion;
     test("a control's $name settles within 150 ms", () {
       final spring = const RawMotionPolicy().spatial(
         dampingRatio: token.dampingRatio,

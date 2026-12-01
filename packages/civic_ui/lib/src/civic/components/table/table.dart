@@ -3,13 +3,15 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../parts/content.dart';
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
 import '../../parts/underline.dart';
 import '../../theme.dart';
 import '../pagination/pagination.dart';
+
+import '../../parts/glyph_slot.dart';
 
 // A table's caller builds its controller and columns, and reads its sort
 // and selection.
@@ -41,13 +43,13 @@ export 'package:ui_core/ui_core.dart'
 /// and disposes it.
 ///
 /// Reads [CivicStyle]'s fill (a row, by state: hovered, selected),
-/// foreground (a row's words), edge (the rows' rules) and textStyle (the
-/// columns' names): its `style:`, then [CivicThemeData.tableStyle]. The
+/// foreground (a row's words), edge (the rows' rules), shadows (a row's) and
+/// textStyle (the columns' names): its `style:`, then [CivicThemeData.tableStyle]. The
 /// ink rule under the names and the focus plate are the look's.
 ///
 /// ```dart
 /// CivicTable<Map<String, String>>(
-///   caption: 'Permits in your household',
+///   caption: Text('Permits in your household'),
 ///   controller: permits,
 ///   cellBuilder: (context, permit, column) => Text(permit[column.id] ?? ''),
 /// )
@@ -72,7 +74,7 @@ class CivicTable<R> extends StatelessWidget {
   cellBuilder;
 
   /// What the table shows, over it.
-  final String? caption;
+  final Widget? caption;
 
   /// Whether rows can be ticked.
   final bool selectable;
@@ -82,6 +84,8 @@ class CivicTable<R> extends StatelessWidget {
   final ValueChanged<R>? onActivate;
 
   /// Overrides for this table's look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `textStyle` and `shadows`.
   final CivicStyle? style;
 
   @override
@@ -142,8 +146,8 @@ class CivicTable<R> extends StatelessWidget {
               border: Border.all(color: ink, width: CivicMetrics.edge),
             ),
             child: on
-                ? Icon(
-                    LucideIcons.check,
+                ? CivicGlyph(
+                    RawGlyph.check,
                     size: _glyph,
                     color: ink,
                     applyTextScaling: true,
@@ -236,7 +240,7 @@ class CivicTable<R> extends StatelessWidget {
           final focused = states.contains(WidgetState.focused);
           return CivicSpringValue(
             value: focused ? 1 : 0,
-            spring: CivicMotion.focus,
+            role: CivicMotionRole.focus,
             effects: true,
             builder: (context, focus, _) {
               // The words turn to ink as the plate comes up.
@@ -284,12 +288,13 @@ class CivicTable<R> extends StatelessWidget {
                           ),
                           child: Text(column.label),
                         ),
-                        Icon(
+                        CivicGlyph(
                           switch (sort) {
-                            RawSortDirection.ascending => LucideIcons.arrowUp,
+                            RawSortDirection.ascending =>
+                              RawGlyph.sortAscending,
                             RawSortDirection.descending =>
-                              LucideIcons.arrowDown,
-                            null => LucideIcons.arrowUpDown,
+                              RawGlyph.sortDescending,
+                            null => RawGlyph.sortable,
                           },
                           size: _glyph,
                           applyTextScaling: true,
@@ -319,49 +324,54 @@ class CivicTable<R> extends StatelessWidget {
                   : t.surface.withValues(alpha: 0));
           return CivicSpringValue(
             value: focused ? 1 : 0,
-            spring: CivicMotion.focus,
+            role: CivicMotionRole.focus,
             effects: true,
             builder: (context, focus, _) {
               // The words turn to ink as the plate comes up.
               final ink = Color.lerp(words, t.onFocus, focus)!;
-              return CustomPaint(
-                // The plate grows past the row's ends as it comes up, so its
-                // words stand inset on it; the focus bar comes up under it
-                // as the hairline goes.
-                painter: CivicFacePainter(
-                  fill: rest,
-                  edgeColor: t.onFocus,
-                  edgeHeight: 0,
-                  press: 0,
-                  focus: focus,
-                  focusColor: t.focus,
-                  barColor: t.focusBar,
-                  outset: CivicSpacing.s8 * focus,
-                ),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(
-                        color: Color.lerp(
-                          so.edge ?? t.rule,
-                          (so.edge ?? t.rule).withValues(alpha: 0),
-                          focus,
-                        )!,
+              return civicCast(
+                so.shadows,
+                const RoundedRectangleBorder(),
+                CustomPaint(
+                  // The plate grows past the row's ends as it comes up, so its
+                  // words stand inset on it; the focus bar comes up under it
+                  // as the hairline goes.
+                  painter: CivicFacePainter(
+                    fill: rest,
+                    edgeColor: t.onFocus,
+                    edgeHeight: 0,
+                    press: 0,
+                    focus: focus,
+                    focusColor: t.focus,
+                    barColor: t.focusBar,
+                    outset: CivicSpacing.s8 * focus,
+                  ),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(
+                          color: Color.lerp(
+                            so.edge ?? t.rule,
+                            (so.edge ?? t.rule).withValues(alpha: 0),
+                            focus,
+                          )!,
+                        ),
                       ),
                     ),
-                  ),
-                  child: DefaultTextStyle.merge(
-                    style: text.body.copyWith(color: ink),
-                    child: IconTheme.merge(
-                      data: IconThemeData(color: ink),
-                      child: stacked
-                          ? block(cells, row.selected, ink, focus)
-                          : Row(
-                              children: [
-                                if (selectable) tick(row.selected, ink),
-                                for (final (i, c) in cells.indexed) cell(i, c),
-                              ],
-                            ),
+                    child: DefaultTextStyle.merge(
+                      style: text.body.copyWith(color: ink),
+                      child: IconTheme.merge(
+                        data: IconThemeData(color: ink),
+                        child: stacked
+                            ? block(cells, row.selected, ink, focus)
+                            : Row(
+                                children: [
+                                  if (selectable) tick(row.selected, ink),
+                                  for (final (i, c) in cells.indexed)
+                                    cell(i, c),
+                                ],
+                              ),
+                      ),
                     ),
                   ),
                 ),
@@ -383,7 +393,7 @@ class CivicTable<R> extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (heading != null) ...[
-            Semantics(header: true, child: Text(heading, style: text.headingM)),
+            Semantics(header: true, child: civicText(heading, text.headingM)),
             const SizedBox(height: CivicSpacing.s16),
           ],
           LayoutBuilder(builder: table),
@@ -467,7 +477,7 @@ class CivicTable<R> extends StatelessWidget {
           controller,
         ),
       )
-      ..add(StringProperty('caption', caption, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('caption', caption, defaultValue: null))
       ..add(FlagProperty('selectable', value: selectable, ifTrue: 'selectable'))
       ..add(ObjectFlagProperty<ValueChanged<R>>.has('onActivate', onActivate))
       ..add(

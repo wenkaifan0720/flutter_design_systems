@@ -3,6 +3,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/content.dart';
 import '../../parts/spinner_arc.dart';
 import '../../theme.dart';
 
@@ -21,20 +22,23 @@ import '../../theme.dart';
 /// [CivicThemeData.spinnerStyle].
 ///
 /// ```dart
-/// const CivicSpinner(label: 'Checking your vehicle')
+/// const CivicSpinner(label: Text('Checking your vehicle'))
 /// ```
 class CivicSpinner extends StatelessWidget {
   /// A wait.
   const CivicSpinner({super.key, this.label, this.size = 24, this.style});
 
-  /// The words; null says "Loading" in the reader's language.
-  final String? label;
+  /// The words, most often a [Text]; null says "Loading" in the reader's
+  /// language.
+  final Widget? label;
 
   /// The arc's size across, at the reader's text size of 1; it grows with
   /// the words.
   final double size;
 
   /// Overrides for this spinner's look.
+  ///
+  /// Reads only `foreground`, `edge` and `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -42,13 +46,14 @@ class CivicSpinner extends StatelessWidget {
     final t = context.civicTheme;
     final text = context.civicText;
     final so = RawStyleOf([style, t.spinnerStyle], const {});
-    final words = label ?? RawWidgetsLocalizations.of(context).loadingLabel;
+    final words =
+        label ?? Text(RawWidgetsLocalizations.of(context).loadingLabel);
     final across = MediaQuery.textScalerOf(context).scale(size);
     return Semantics(
       container: true,
       role: SemanticsRole.loadingSpinner,
       liveRegion: true,
-      label: words,
+      label: civicWordsOf(words),
       excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -60,11 +65,9 @@ class CivicSpinner extends StatelessWidget {
             ring: so.edge ?? t.rule,
           ),
           Flexible(
-            child: Text(
+            child: civicText(
               words,
-              style: text.body
-                  .copyWith(color: t.textSecondary)
-                  .merge(so.textStyle),
+              text.body.copyWith(color: t.textSecondary).merge(so.textStyle),
             ),
           ),
         ],
@@ -76,7 +79,7 @@ class CivicSpinner extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(DoubleProperty('size', size, defaultValue: 24))
       ..add(
         DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),

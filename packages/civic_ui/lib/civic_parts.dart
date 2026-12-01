@@ -12,12 +12,14 @@ export 'package:ui_core/inventory.dart';
 
 export 'civic_ui.dart';
 export 'civic_host.dart';
+export 'src/civic/knobs.dart';
 export 'src/civic/parts/announce.dart';
 export 'src/civic/parts/bidi.dart';
 export 'src/civic/parts/button_face.dart';
 export 'src/civic/parts/button_stretch.dart';
 export 'src/civic/parts/chart_look.dart';
 export 'src/civic/parts/choice_face.dart';
+export 'src/civic/parts/content.dart';
 export 'src/civic/parts/corners.dart';
 export 'src/civic/parts/dialog_actions.dart';
 export 'src/civic/parts/field_frame.dart';

@@ -62,7 +62,7 @@ Widget _frame(int place) => CivicPreview(
     onPressed: (_) {},
   ),
   child: const CivicScreen(
-    topBar: CivicTopBar(title: _service),
+    topBar: CivicTopBar(title: Text(_service)),
     body: Text('A permit lets you park in your zone at any time.'),
   ),
 );

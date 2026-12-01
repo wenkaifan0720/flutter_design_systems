@@ -93,6 +93,8 @@ class CivicRating extends StatefulWidget {
   final bool autofocus;
 
   /// Overrides for the marks' look.
+  ///
+  /// Reads only `fill`, `foreground`, `shape` and `corners`.
   final CivicStyle? style;
 
   @override
@@ -259,15 +261,15 @@ class _Mark extends StatelessWidget {
     );
     return CivicSpringValue(
       value: focused ? 1 : 0,
-      spring: CivicMotion.focus,
+      role: CivicMotionRole.focus,
       effects: true,
       builder: (context, focus, _) => CivicSpringValue(
         value: pressed ? 1 : 0,
-        spring: CivicMotion.press,
+        role: CivicMotionRole.press,
         effects: true,
         builder: (context, press, _) => CivicSpringValue(
           value: item.fill,
-          spring: CivicMotion.press,
+          role: CivicMotionRole.press,
           effects: true,
           builder: (context, f, _) => SizedBox.square(
             dimension: size,

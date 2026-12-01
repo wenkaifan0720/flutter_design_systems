@@ -17,6 +17,7 @@ class CivicSegment<T> {
   const CivicSegment({
     required this.value,
     required this.label,
+    this.labelWidget,
     this.icon,
     this.enabled = true,
     this.semanticLabel,
@@ -27,6 +28,11 @@ class CivicSegment<T> {
 
   /// Its words. Always shown: a glyph alone says nothing to many readers.
   final String label;
+
+  /// What stands in place of [label]'s words (a label with a count, words in
+  /// two styles); null shows [label], which stays its name to a screen
+  /// reader.
+  final Widget? labelWidget;
 
   /// A glyph before the words.
   final Widget? icon;
@@ -111,6 +117,9 @@ class CivicToggleGroup<T> extends StatelessWidget {
   final bool emptySelectionAllowed;
 
   /// Overrides for the faces' look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `shape`, `corners`, `padding` and
+  /// `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -120,7 +129,6 @@ class CivicToggleGroup<T> extends StatelessWidget {
     onSelectionChanged: onSelectionChanged,
     multiSelectionEnabled: true,
     emptySelectionAllowed: emptySelectionAllowed,
-    selectFollowsFocus: false,
     joined: false,
     labelText: labelText,
     helperText: helperText,
@@ -158,7 +166,6 @@ class _CivicChoiceGroup<T> extends StatelessWidget {
     required this.onSelectionChanged,
     required this.multiSelectionEnabled,
     required this.emptySelectionAllowed,
-    required this.selectFollowsFocus,
     required this.joined,
     this.labelText,
     this.helperText,
@@ -172,7 +179,6 @@ class _CivicChoiceGroup<T> extends StatelessWidget {
   final ValueChanged<Set<T>>? onSelectionChanged;
   final bool multiSelectionEnabled;
   final bool emptySelectionAllowed;
-  final bool selectFollowsFocus;
   final bool joined;
   final String? labelText;
   final String? helperText;
@@ -227,7 +233,7 @@ class _CivicChoiceGroup<T> extends StatelessWidget {
           ),
           null => null,
         },
-        child: Text(segment?.label ?? '$value'),
+        child: segment?.labelWidget ?? Text(segment?.label ?? '$value'),
       );
       // A band's faces fill their equal shares, seam to seam.
       return RawTapTargetPadding(
@@ -243,7 +249,6 @@ class _CivicChoiceGroup<T> extends StatelessWidget {
         onSelectionChanged: change,
         multiSelectionEnabled: true,
         emptySelectionAllowed: emptySelectionAllowed,
-        selectFollowsFocus: selectFollowsFocus,
         isEnabled: (v) => byValue[v]?.enabled ?? false,
         labelOf: labelOf,
         semanticLabel: labelText,
@@ -512,6 +517,9 @@ class CivicSegmentedControl<T> extends StatelessWidget {
   final bool isQuestion;
 
   /// Overrides for the faces' look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `shape`, `corners`, `padding` and
+  /// `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -528,7 +536,6 @@ class CivicSegmentedControl<T> extends StatelessWidget {
             },
       multiSelectionEnabled: false,
       emptySelectionAllowed: false,
-      selectFollowsFocus: true,
       joined: true,
       labelText: labelText,
       helperText: helperText,

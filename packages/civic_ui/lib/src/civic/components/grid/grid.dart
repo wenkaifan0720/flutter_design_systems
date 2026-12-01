@@ -13,9 +13,9 @@ import '../../theme.dart';
 /// ```dart
 /// CivicGrid(
 ///   children: [
-///     CivicCard(title: 'Parking', child: Text('Permits, fines, bays')),
-///     CivicCard(title: 'Bins', child: Text('Collections, new bins')),
-///     CivicCard(title: 'Council tax', child: Text('Pay, discounts')),
+///     CivicCard(title: Text('Parking'), child: Text('Permits, fines, bays')),
+///     CivicCard(title: Text('Bins'), child: Text('Collections, new bins')),
+///     CivicCard(title: Text('Council tax'), child: Text('Pay, discounts')),
 ///   ],
 /// )
 /// ```

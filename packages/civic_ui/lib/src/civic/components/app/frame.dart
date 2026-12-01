@@ -8,10 +8,11 @@ import '../../theme.dart';
 import '../button/button.dart';
 import '../icon-button/icon_button.dart';
 import '../navigation/navigation.dart';
+import '../../knobs.dart' show civicSpringOf;
 
 // A place's glyph in ui_core's terms; Civic's place draws the destination's
 // own widget instead.
-const IconData _drawnByThePlace = IconData(0x20);
+const Widget _drawnByThePlace = SizedBox.shrink();
 
 /// The app's one act beside its places (Apply, Report a problem): a square
 /// in the action colour at the end of the places on a phone, over them in a
@@ -297,8 +298,10 @@ class CivicAppShell extends StatelessWidget {
           ? RawAdaptiveShell(
               modeForWidth: modeFor,
               showNavigation: showPlaces,
-              dampingRatio: CivicMotion.panel.dampingRatio,
-              stiffness: CivicMotion.panel.stiffness,
+              dampingRatio: civicSpringOf(context.civicTheme.motion.panel)
+                  .dampingRatio,
+              stiffness: civicSpringOf(context.civicTheme.motion.panel)
+                  .stiffness,
               selectedIndex: selectedIndex,
               onDestinationSelected: onDestinationSelected,
               destinations: raw,
@@ -312,8 +315,10 @@ class CivicAppShell extends StatelessWidget {
               hideBarOnPush: hideBarOnPush,
               backBehavior: backBehavior,
               navigatorKeys: navigatorKeys,
-              dampingRatio: CivicMotion.panel.dampingRatio,
-              stiffness: CivicMotion.panel.stiffness,
+              dampingRatio: civicSpringOf(context.civicTheme.motion.panel)
+                  .dampingRatio,
+              stiffness: civicSpringOf(context.civicTheme.motion.panel)
+                  .stiffness,
               selectedIndex: selectedIndex,
               onDestinationSelected: onDestinationSelected,
               destinations: raw,

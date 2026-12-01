@@ -34,7 +34,7 @@ void main() {
   for (final (name, heading) in [
     (
       'the look\'s section header',
-      const CivicSectionHeader(title: 'Tide tables'),
+      const CivicSectionHeader(title: Text('Tide tables')),
     ),
     (
       'a header the app marks',

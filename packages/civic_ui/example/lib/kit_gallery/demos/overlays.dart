@@ -14,9 +14,9 @@ class _Overlays extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CivicScaffold(
-    topBar: const CivicTopBar(title: 'Civic', emblem: KitEmblem()),
+    topBar: const CivicTopBar(title: Text('Civic'), emblem: KitEmblem()),
     body: CivicPageBody(
-      title: 'Dialog, sheets, palette & toast',
+      title: const Text('Dialog, sheets, palette & toast'),
       children: [
         const Text(
           'A dialog stops the page for one question; a sheet holds a short '
@@ -39,7 +39,7 @@ class _Overlays extends StatelessWidget {
           builder: (context) => CivicButton.secondary(
             onPressed: () => showCivicBottomSheet<void>(
               context: context,
-              title: 'Filter applications',
+              title: const Text('Filter applications'),
               builder: (context) => const _Filters(),
               actions: [
                 CivicButton(
@@ -56,7 +56,7 @@ class _Overlays extends StatelessWidget {
           builder: (context) => CivicButton.secondary(
             onPressed: () => showCivicSideSheet<void>(
               context: context,
-              title: 'Filter applications',
+              title: const Text('Filter applications'),
               builder: (context) => const _Filters(),
               actions: [
                 CivicButton(
@@ -73,8 +73,8 @@ class _Overlays extends StatelessWidget {
           builder: (context) => CivicButton.secondary(
             onPressed: () => showCivicActionSheet<String>(
               context: context,
-              title: 'Application BRM-4821-K',
-              message: 'Resident permit, Zone C',
+              title: const Text('Application BRM-4821-K'),
+              message: const Text('Resident permit, Zone C'),
               actions: const [
                 CivicActionSheetAction(
                   value: 'print',
@@ -137,7 +137,7 @@ class _Overlays extends StatelessWidget {
           ),
         ),
         const SizedBox(height: CivicSpacing.s48),
-        const CivicSectionHeader(title: 'The dialog, open'),
+        const CivicSectionHeader(title: Text('The dialog, open')),
         const _Cancel(),
       ],
     ),
@@ -149,7 +149,7 @@ class _Cancel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CivicDialog(
-    title: 'Cancel your application?',
+    title: const Text('Cancel your application?'),
     content: const Text(
       'You will lose the answers you have given. You can start again at any '
       'time.',

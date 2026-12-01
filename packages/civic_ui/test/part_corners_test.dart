@@ -1,6 +1,6 @@
 // F17: an app's own corners on a part of Civic. Civic takes a step per
 // corner: two diagonal cuts or one corner alone draw as given, mirrored in a
-// right-to-left app; a full corner is held to extra large; a style's shape
+// right-to-left app; a full corner is drawn full; a style's shape
 // wins over its corners; a split button and a sheet take them on their
 // outer corners alone.
 
@@ -62,7 +62,11 @@ final List<_Shaped> _parts = [
       style: s,
     ),
   ),
-  _on('tag', RawCorner.small, (s) => CivicTag(label: 'Due', style: s)),
+  _on(
+    'tag',
+    RawCorner.small,
+    (s) => CivicTag(label: const Text('Due'), style: s),
+  ),
   _on(
     'badge',
     RawCorner.extraSmall,
@@ -72,13 +76,17 @@ final List<_Shaped> _parts = [
   _on(
     'card',
     RawCorner.medium,
-    (s) => CivicCard(title: 'Permit', style: s, child: const Text('Zone B')),
+    (s) => CivicCard(
+      title: const Text('Permit'),
+      style: s,
+      child: const Text('Zone B'),
+    ),
   ),
   _on(
     'chip',
     RawCorner.small,
     (s) => CivicChip(
-      label: 'Parking',
+      label: const Text('Parking'),
       selected: false,
       onSelected: (_) {},
       style: s,
@@ -124,7 +132,7 @@ final List<_Shaped> _parts = [
     'summary card',
     RawCorner.medium,
     (s) => CivicSummaryCard(
-      title: 'Your details',
+      title: const Text('Your details'),
       style: s,
       child: const Text('Ana Ruiz'),
     ),
@@ -158,12 +166,14 @@ final List<_Shaped> _parts = [
   _on(
     'progress bar',
     RawCorner.extraSmall,
-    (s) => CivicProgressBar(label: 'Uploaded', value: 0.4, style: s),
+    (s) =>
+        CivicProgressBar(label: const Text('Uploaded'), value: 0.4, style: s),
   ),
   _on(
     'meter',
     RawCorner.extraSmall,
-    (s) => CivicMeter(label: 'Storage', value: 3, max: 10, style: s),
+    (s) =>
+        CivicMeter(label: const Text('Storage'), value: 3, max: 10, style: s),
   ),
   _on(
     'side navigation',
@@ -231,7 +241,7 @@ final List<_Shaped> _parts = [
         onPressed: () => showCivicDialog<void>(
           context: context,
           builder: (context) => CivicDialog(
-            title: 'Leave?',
+            title: const Text('Leave?'),
             style: s,
             content: const Text('Your answers go.'),
           ),
@@ -377,12 +387,17 @@ BorderRadius _expect(
 }
 
 void main() {
-  test('Civic opens a step per corner, from square to extra large', () {
-    const limits = CivicThemeData.shapeLimits;
-    expect(limits.cornerFreedom, RawCornerFreedom.perCorner);
-    expect(limits.cornerSteps, contains(RawCorner.none));
-    expect(limits.cornerSteps, isNot(contains(RawCorner.full)));
-    expect(limits.nearestStep(RawCorner.full), RawCorner.extraLarge);
+  test("an app's shapes are drawn as given, past Civic's own steps", () {
+    final scheme = CivicThemeData.defaultShapeScheme.copyWith(
+      corners: CivicThemeData.defaultShapeScheme.corners.copyWith(
+        small: 24,
+        medium: 40,
+      ),
+    );
+    expect(
+      CivicThemeData.light().copyWith(shapeScheme: scheme).shapeScheme,
+      scheme,
+    );
   });
 
   const none = RawCorner.none;
@@ -426,17 +441,14 @@ void main() {
           _corners(const RawCorners.only(topStart: RawCorner.large)),
           _expect(RawCorner.large, none, none, none, direction),
         );
-        // A full corner is held to the extra large.
-        await check(
+        // A full corner is drawn full, as given.
+        final pill = await _shown(
+          tester,
+          part,
           _corners(const RawCorners.all(RawCorner.full)),
-          _expect(
-            RawCorner.extraLarge,
-            RawCorner.extraLarge,
-            RawCorner.extraLarge,
-            RawCorner.extraLarge,
-            direction,
-          ),
+          direction: direction,
         );
+        expect((pill as RawCornerBorder).full, isTrue);
       });
     }
   }
@@ -500,7 +512,7 @@ void main() {
         await _pump(
           tester,
           CivicSplitButton(
-            label: 'Send',
+            label: const Text('Send'),
             onPressed: () {},
             expand: false,
             actions: [CivicSplitAction('Save for later', onPressed: () {})],
@@ -550,7 +562,7 @@ void main() {
               builder: (context) => CivicButton(
                 onPressed: () => showCivicBottomSheet<void>(
                   context: context,
-                  title: 'Filter',
+                  title: const Text('Filter'),
                   style: style,
                   builder: (context) => const Text('By zone'),
                 ),

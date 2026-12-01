@@ -31,7 +31,7 @@ import 'package:civic_ui/civic_ui.dart';
 void main() => runApp(
   const CivicApp(
     home: CivicScreen(
-      topBar: CivicTopBar(title: 'Books'),
+      topBar: CivicTopBar(title: Text('Books')),
       body: CivicListGroup(children: [CivicListRow(title: Text('Stoner'))]),
     ),
   ),
@@ -67,8 +67,7 @@ theme or palette.
 
 - **Your service's colour.** `CivicThemeData.from(action:, brightness:)` builds Civic round your action colour
   (buttons, links, marks), with `danger:`, `success:` and `focus:` for the colours that carry a meaning. Each is
-  taken as a seed: one that falls short of 7:1 against the page is darkened by day and lightened by night, keeping
-  its hue; a button's words reach 4.5:1 on its face.
+  drawn as given; a button's words take white or Civic's ink, whichever reads better on its face.
 - **A palette menu.** `CivicThemeData.defaultPalette` is Civic's own as a `RawNamedPalette` (an `id` to store, a
   `label` to show, `swatchesFor(brightness)`). List it with the app's own, with `CivicPaletteSwatch(palette)` (a
   disc of its action colour ringed in the field edge's colour, an icon's size) in a `CivicRadio`'s `leading`, as the
@@ -100,25 +99,255 @@ which the [docs site](https://wenkaifan0720.github.io/flutter_design_systems/doc
 
 ## Make it yours
 
-- **What stays.** Civic keeps what makes it trustworthy: the yellow focus over a thick ink bar, the fields' 2 pt ink
-  edges, large type, and tap targets of at least 40 for a finger and 24 for a pointer. Inside that, your service's
-  colours, face and corners are yours; its spacing is its own, a 4 pt grid every part keeps.
 - **Light and dark.** `CivicApp(brightness:)` left null follows the device; `Brightness.light` or `Brightness.dark`
   pins it. A change of brightness or palette blends over 200 ms.
-- **Your own colours and face.** `CivicThemeData.from(brightness:, action:, fontFamily:, fontFamilyFallback:)` takes
-  your brand's colour and holds it to 7:1 against the page, darkened by day and lightened by night with its hue kept
-  (#0A7D4F becomes about #086640 by day and #0FB673 by night); the face reaches every part and Flutter's own widgets,
-  and the fallback serves a script the face lacks. Give the host such themes as `theme` and `darkTheme`.
-- **Corners.** Civic's steps are 2, 4, 8, 12 and 16, round; the theme's `shapeScheme` (a `RawShapeScheme` of
-  `RawCornerScale`) moves each within a band where Civic still reads plain and public, `CivicThemeData.shapeLimits`:
-  extra small 1 to 3 (a bar, a badge), small 2 to 6 (a button, a tag, a menu), medium 4 to 12 (a card, a dialog, a
-  sheet), large 8 to 16 and extra large 12 to 20. A field, a select, a row, a table's cell and a notice stay square. A
-  style's `corners` (`RawCorners`) sets one part's corners by step, start and end as the text reads; a full corner is
-  held to extra large.
-- **One part, or one subtree.** Each part has a slot in the theme, and each kind of button its own
-  (`primaryButtonStyle` and the rest, through `copyWith`), taking a `CivicStyle`; a widget's `style:` wins over the
-  theme, and a part's documentation says which slots it reads. `CivicFace` (a button's face on its solid edge) and
-  `CivicWell` (a field's box) let a part of your own wear the look, focus included.
+- **Density.** `CivicThemeData.density` (a ui_core `RawDensity`): each step of its vertical takes 4 from (or adds 4
+  to) a control's 48 and a radio's or a checkbox's 40, each step of its horizontal 2 from a button's, a tab's and a
+  chip's padding at either side. Civic's own is `RawDensity.standard`; `RawDensity.compact` tightens it. The tap
+  targets stand as they are. `measure` sets the longest line of a page's words and fields (Civic's 640).
+- **Corners.** `CivicThemeData.shapeScheme` sets the corner steps, each drawn as given: start from
+  `CivicThemeData.defaultShapeScheme`, Civic's own (2, 4, 8, 12 and 16). A bar and a badge take extra small; a
+  button, a tag, a tooltip and a menu small; a card, a dialog and a sheet medium. Civic's own fields, selects, rows,
+  table cells and notices are square: a part's style's `shape` rounds any of them, and its `corners` (`RawCorners`,
+  start and end mirrored right to left) sets one part's corners by step.
+- **The look's signature.** On `CivicThemeData`: `edge` (`CivicEdge`: how deep a button's solid edge stands, in
+  which colour and whether a press sinks onto it; `CivicEdge.flat` for none), `fieldSide` (a field's edge, Civic's
+  2 wide), `noticeRule` (the rule a hint, a warning, an inset and a field in error stand on, Civic's 4),
+  `underline` (`CivicUnderline`: a link's line at rest and under a pointer, its style, and whether it shows always
+  or under a pointer alone), `tabForm` (`CivicTabForm.underlined` or `.boxed`) and `tagForm`
+  (`CivicTagForm.tinted` or `.solid`). The focus plate over its ink bar is Civic's in every theme, in `focus:`'s
+  colour.
+- **Typeface.** Civic sets everything in Atkinson Hyperlegible Next (`CivicTextTheme.atkinson`).
+  `CivicThemeData.from(typeface:)` takes your own with its cap height (`RawTypeface(family: 'Mine', capHeight: .7)`,
+  or `RawTypeface.fromAsset` reads it from the file), so a label still centres by its capitals, and
+  `fontFamilyFallback` serves a script it lacks. `mapText` changes the type of a theme:
+  `text.withHeadings(CivicTextTheme.fraunces, weight: FontWeight.w600)` sets the headings in a serif,
+  `text.apply(fontSizeFactor: 1.2)` scales every size.
+- **Glyphs, tap floors, motion, your own tokens.** `CivicThemeData.glyphs` draws the close key, the chevrons, checks,
+  sort marks and the tones' marks by role (`RawGlyphs({RawGlyph.close: (context) => ...})` over
+  `CivicGlyphs.roles`, Lucide's); `tapTargets` sets the least tap area for a finger and a pointer; `motion:
+  CivicMotion.none` (or an app's `RawMotionScope`) cuts every move; `extensions` carries your own
+  `RawThemeExtension`s, lerped with the theme.
+- **One part, or one subtree.** Every part takes a `CivicStyle`, each property resolved per `WidgetState`: fill,
+  foreground, edge or side, shape, corners or border radius, padding, minimum size, text style, icon size and colour,
+  mouse cursor, the edge's depth, shadows and the tap target, where the part draws one; a button takes a fixed and a
+  maximum size and an alignment too. A part's `style:` wins over its slot in the theme (`primaryButtonStyle`,
+  `textFieldStyle`, `cardStyle`, `topBarStyle`... through `copyWith`), and a part's documentation says which
+  properties it reads. `CivicButton.styleFrom(fill: ...)` builds one from plain values, `CivicStyle.from(fill:
+  ...)` its state tones from one colour. Colours are drawn as given. `CivicTheme(data: CivicThemeData.dark())`
+  restyles one subtree and `AnimatedCivicTheme` eases between themes. `CivicFace` (a button's face on its solid
+  edge) and `CivicWell` (a field's box) let a part of your own wear the look, focus included.
+- **Your own content.** Titles, labels, captions, messages and a tab's label are widgets: a `Text` takes Civic's type
+  and a screen reader hears its words, any other widget is laid out as given. A field takes `label:`, `hint:`,
+  `helper:` and `error:` as widgets beside its words. Item classes (menu items, options, segments, crumbs,
+  destinations, actions) take a `labelWidget` beside their words.
+- **Presets.** Five from the example, each a style with no colours of its own over a theme in any palette, and its
+  own colours by day and by night. `archive(CivicThemeData.fromPalette(archiveColours, Brightness.dark))` is
+  Archive in its own night colours; `archive(CivicThemeData.fromPalette(CivicThemeData.defaultPalette,
+  Brightness.light))` dresses Civic's own colours in its style. Give one to `CivicApp(theme:, darkTheme:)`:
+
+  **Quayside.** A harbour town, led by its sea-green colours: a band in its own colour, lighter headings, rounder corners and a dotted link line.
+
+  ```dart
+  const quaysideColours = RawNamedPalette(
+    id: 'quayside',
+    label: 'Quayside',
+    swatches: [Color(0xFF005F69)],
+    darkSwatches: [Color(0xFF6FD3DC)],
+  );
+
+  CivicThemeData quayside(CivicThemeData base) => base
+      .mapText(
+        (text) => text.withHeadings(
+          CivicTextTheme.atkinson,
+          weight: FontWeight.w400,
+          height: 1.3,
+        ),
+      )
+      .copyWith(
+        shapeScheme: CivicThemeData.defaultShapeScheme.copyWith(
+          corners: const RawCornerScale(
+            extraSmall: 3,
+            small: 5,
+            medium: 10,
+            large: 14,
+            extraLarge: 18,
+          ),
+        ),
+        // By day the band in the town's own colour, not a deep shade of it; by
+        // night Civic's deep band, which never outshines the page.
+        topBarStyle: base.isDark
+            ? null
+            : CivicStyle.from(fill: base.action, foreground: base.onAction),
+        edge: const CivicEdge(depth: 3),
+        underline: const CivicUnderline(
+          thickness: 1.6,
+          style: TextDecorationStyle.dotted,
+        ),
+        measure: 720,
+      );
+  ```
+
+  **Archive.** A records office: headings in a serif, square corners, cards in a hairline instead of a fill and a thin link line.
+
+  ```dart
+  const archiveColours = RawNamedPalette(
+    id: 'archive',
+    label: 'Archive',
+    swatches: [
+      Color(0xFF6B3A1F),
+      Color(0xFFF1EADF),
+      Color(0xFFFFFBF4),
+      Color(0xFF2B1D12),
+    ],
+    darkSwatches: [
+      Color(0xFFE6B98C),
+      Color(0xFF15110D),
+      Color(0xFF1F1913),
+      Color(0xFFEDE4D6),
+    ],
+  );
+
+  CivicThemeData archive(CivicThemeData base) => base
+      .mapText(
+        (text) => text.withHeadings(
+          CivicTextTheme.fraunces,
+          weight: FontWeight.w600,
+          letterSpacing: -0.2,
+        ),
+      )
+      .copyWith(
+        shapeScheme: CivicThemeData.defaultShapeScheme.copyWith(
+          corners: const RawCornerScale(
+            extraSmall: 0,
+            small: 0,
+            medium: 0,
+            large: 0,
+            extraLarge: 0,
+          ),
+        ),
+        // A card on the page's own ground, drawn in a hairline.
+        cardStyle: CivicStyle.from(
+          fill: const Color(0x00000000),
+          side: BorderSide(color: base.rule),
+        ),
+        edge: const CivicEdge(depth: 2),
+        underline: const CivicUnderline(thickness: 1, hoverThickness: 2),
+        noticeRule: 6,
+      );
+  ```
+
+  **Transit.** Wayfinding signs: bold, tightly set words, the deepest button edge, boxed tabs and solid status tags.
+
+  ```dart
+  const transitColours = RawNamedPalette(
+    id: 'transit',
+    label: 'Transit',
+    swatches: [Color(0xFF0B3D91)],
+    darkSwatches: [Color(0xFF8DB6FF)],
+  );
+
+  CivicTextTheme transitSigns(CivicTextTheme text) {
+    final tight = text
+        .apply(letterSpacing: -0.3)
+        .withHeadings(CivicTextTheme.atkinson, letterSpacing: -0.8, height: 1.05);
+    return tight.copyWith(
+      caption: tight.caption.copyWith(fontWeight: FontWeight.w700),
+      bodySmall: tight.bodySmall.copyWith(fontWeight: FontWeight.w700),
+    );
+  }
+
+  CivicThemeData transit(CivicThemeData base) => base
+      .mapText(transitSigns)
+      .copyWith(
+        shapeScheme: CivicThemeData.defaultShapeScheme.copyWith(
+          corners: const RawCornerScale(
+            extraSmall: 2,
+            small: 3,
+            medium: 4,
+            large: 8,
+            extraLarge: 12,
+          ),
+        ),
+        edge: const CivicEdge(depth: 6, sinks: false),
+        tabForm: CivicTabForm.boxed,
+        tagForm: CivicTagForm.solid,
+        underline: const CivicUnderline(thickness: 2, hoverThickness: 3),
+        motion: CivicMotion.none,
+      );
+  ```
+
+  **Portal.** An account portal for repeat visits: compact controls, the roundest corners, bordered cards on a white page and a light header.
+
+  ```dart
+  const portalColours = RawNamedPalette(
+    id: 'portal',
+    label: 'Portal',
+    swatches: [Color(0xFF2A5DB0), Color(0xFFFFFFFF), Color(0xFFFFFFFF)],
+    darkSwatches: [Color(0xFF9DBDF5), Color(0xFF111519), Color(0xFF111519)],
+  );
+
+  CivicThemeData portal(CivicThemeData base) => base
+      .mapText((text) => text.apply(fontSizeFactor: 0.9))
+      .copyWith(
+        shapeScheme: CivicThemeData.defaultShapeScheme.copyWith(
+          corners: const RawCornerScale(
+            extraSmall: 3,
+            small: 6,
+            medium: 12,
+            large: 16,
+            extraLarge: 20,
+          ),
+        ),
+        density: RawDensity.compact,
+        // Cards stand on the page in an edge, not a fill of their own.
+        cardStyle: CivicStyle.from(side: BorderSide(color: base.rule)),
+        // A light header: the page's colour, the words' ink, a thin rule.
+        topBarStyle: CivicStyle.from(
+          fill: base.background,
+          foreground: base.textPrimary,
+          side: BorderSide(color: base.rule),
+        ),
+        edge: const CivicEdge(depth: 2),
+        underline: const CivicUnderline(thickness: 1, hoverThickness: 2),
+        measure: 600,
+      );
+  ```
+
+  **Kiosk.** A touch screen in a public hall: big words, roomy controls with 48-point targets, large radios and checks and a heavier field edge.
+
+  ```dart
+  const kioskColours = RawNamedPalette(
+    id: 'kiosk',
+    label: 'Kiosk',
+    swatches: [Color(0xFF3B1F8F)],
+    darkSwatches: [Color(0xFFB7A6FF)],
+  );
+
+  CivicThemeData kiosk(CivicThemeData base) => base
+      .mapText((text) => text.apply(fontSizeFactor: 1.2))
+      .copyWith(
+        shapeScheme: CivicThemeData.defaultShapeScheme.copyWith(
+          corners: const RawCornerScale(
+            extraSmall: 2,
+            small: 6,
+            medium: 10,
+            large: 14,
+            extraLarge: 18,
+          ),
+        ),
+        density: const RawDensity(horizontal: 2, vertical: 2),
+        tapTargets: const RawTapTargets(
+          touch: Size.square(48),
+          pointer: Size.square(48),
+        ),
+        fieldSide: (base.fieldSide ?? BorderSide(color: base.textPrimary))
+            .copyWith(width: 3),
+        underline: const CivicUnderline(thickness: 2, hoverThickness: 4),
+        noticeRule: 8,
+        measure: 880,
+      );
+  ```
 - **Pages.** Every route `CivicApp` builds takes Civic's page change (`CivicPageRoute`, for `Navigator.push` too);
   under another app widget, `CivicHost` gives its pushed routes the same.
 

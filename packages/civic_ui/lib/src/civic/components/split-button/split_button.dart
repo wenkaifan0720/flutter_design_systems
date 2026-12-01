@@ -3,14 +3,14 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../parts/content.dart';
 import '../../parts/button_face.dart';
 import '../../parts/menu_row.dart';
-import '../../parts/paint.dart';
 import '../../parts/spring.dart';
 import '../../theme.dart';
 import '../tooltip/tooltip.dart';
+import '../../parts/glyph_slot.dart';
 
 /// One of a [CivicSplitButton]'s other actions: its [label] on a menu row,
 /// what it runs ([onPressed]; null disables it), a glyph before it
@@ -26,12 +26,18 @@ class CivicSplitAction {
   const CivicSplitAction(
     this.label, {
     required this.onPressed,
+    this.labelWidget,
     this.icon,
     this.isDestructiveAction = false,
   });
 
   /// What it does, in words.
   final String label;
+
+  /// What stands in place of [label]'s words (a label with a count, words in
+  /// two styles); null shows [label], which stays its name to a screen
+  /// reader.
+  final Widget? labelWidget;
 
   /// Runs it, once the menu has closed; null disables it.
   final VoidCallback? onPressed;
@@ -72,7 +78,7 @@ class CivicSplitAction {
 ///
 /// ```dart
 /// CivicSplitButton(
-///   label: 'Send application',
+///   label: Text('Send application'),
 ///   onPressed: () {},
 ///   actions: [
 ///     CivicSplitAction('Save and come back later', onPressed: () {}),
@@ -107,8 +113,8 @@ class CivicSplitButton extends StatelessWidget {
 
   final bool _secondary;
 
-  /// The main action's words.
-  final String label;
+  /// The main action's words, most often a [Text].
+  final Widget label;
 
   /// The main action; null disables both halves.
   final VoidCallback? onPressed;
@@ -124,6 +130,10 @@ class CivicSplitButton extends StatelessWidget {
   final bool? expand;
 
   /// Overrides for both halves' look, over the button kind's theme.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize` and `depth`.
   final CivicStyle? style;
 
   /// Opens and closes the menu from outside; null: its own.
@@ -140,12 +150,12 @@ class CivicSplitButton extends StatelessWidget {
     final stretch = expand ?? width < CivicLayout.medium;
     final glyphs = actions.any((a) => a.icon != null);
     final split = RawSplitButton(
-      label: label,
+      label: civicWordsOf(label) ?? '',
       onPressed: onPressed,
       menuLabel: words,
       controller: controller,
       highlightFollowsPointer: false,
-      minimumSize: const Size.square(CivicMetrics.controlHeight),
+      minimumSize: Size.square(context.civicTheme.controlHeight),
       // Under the pair from the action's start: a menu wider than the pair
       // grows toward the column's room, not past its start.
       placement: const RawPopoverPlacement(
@@ -190,7 +200,7 @@ class CivicSplitButton extends StatelessWidget {
               kind: kind,
               style: style,
               outerEnd: false,
-              child: Text(label),
+              child: label,
             ),
             RawSplitPart.toggle => CivicButtonFace(
               states: states,
@@ -202,10 +212,10 @@ class CivicSplitButton extends StatelessWidget {
               ),
               child: CivicSpringValue(
                 value: isOpen ? 1 : 0,
-                spring: CivicMotion.state,
+                role: CivicMotionRole.state,
                 builder: (context, turn, _) => Transform.rotate(
                   angle: turn * math.pi,
-                  child: const Icon(LucideIcons.chevronDown, size: 24),
+                  child: const CivicGlyph(RawGlyph.dropdown, size: 24),
                 ),
               ),
             ),
@@ -216,6 +226,7 @@ class CivicSplitButton extends StatelessWidget {
         final a = action.data! as CivicSplitAction;
         return CivicMenuRow(
           label: a.label,
+          labelWidget: a.labelWidget,
           states: states,
           icon: a.icon,
           glyphColumn: glyphs,
@@ -255,7 +266,7 @@ class CivicSplitButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(IterableProperty<CivicSplitAction>('actions', actions))
       ..add(StringProperty('menuLabel', menuLabel, defaultValue: null))

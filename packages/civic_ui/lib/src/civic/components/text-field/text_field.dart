@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/content.dart';
 import '../../parts/field_frame.dart';
 import '../../parts/list_open.dart';
 import '../../parts/paint.dart';
@@ -30,10 +31,11 @@ import '../../theme.dart';
 /// box for a paragraph. [isPageHeading] makes the label the page's heading,
 /// for a page that asks this one question.
 ///
-/// Reads [CivicStyle]'s fill, foreground, edge, textStyle and padding, by
-/// state (`focused`, `error`, `disabled`): its `style:`, then
-/// [CivicThemeData.textFieldStyle]. The edge's width, its doubling on focus
-/// and the yellow ring are the look's.
+/// Reads [CivicStyle]'s fill, foreground, edge, shape, shadows, textStyle
+/// and padding, by state (`focused`, `error`, `disabled`): its `style:`,
+/// then [CivicThemeData.textFieldStyle]. The edge's width is the theme's
+/// [CivicThemeData.fieldSide]; its doubling on focus and the yellow ring are
+/// the look's.
 ///
 /// In a form the fields stand in one column, each the column's width, with
 /// `CivicSpacing.s32` between them (a question's room).
@@ -72,6 +74,10 @@ class CivicTextField extends StatefulWidget {
     this.labelText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.helper,
+    this.error,
+    this.hint,
     this.hintText,
     this.prefix,
     this.suffix,
@@ -119,10 +125,25 @@ class CivicTextField extends StatefulWidget {
   /// What is wrong and how to put it right, in words; null while it is fine.
   final String? errorText;
 
+  /// The label as a widget, in place of [labelText]: a [Text] is set as the
+  /// label's words are, and a screen reader hears its words.
+  final Widget? label;
+
+  /// The help as a widget, in place of [helperText].
+  final Widget? helper;
+
+  /// The error as a widget, in place of [errorText]: it puts the field in
+  /// error. A screen reader hears a [Text]'s words; for any other widget give
+  /// [errorText] too.
+  final Widget? error;
+
   /// Shown in the box while it is empty. Put what the reader needs in
   /// [helperText]: a hint goes as they start writing. A screen reader hears
   /// it as the field's hint only where there is no help or error to hear.
   final String? hintText;
+
+  /// What stands in the empty box as a widget, in place of [hintText].
+  final Widget? hint;
 
   /// What stands in a joined cell before the box: a currency sign, as
   /// `Text('£')`. A screen reader skips it: say it in [labelText] too.
@@ -200,6 +221,9 @@ class CivicTextField extends StatefulWidget {
   final VoidCallback? onEditingComplete;
 
   /// Overrides for this field's look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `shape`, `padding`, `textStyle`
+  /// and `shadows`.
   final CivicStyle? style;
 
   /// The box's width for [characters] in [words] (at the size they are
@@ -236,6 +260,10 @@ class CivicTextField extends StatefulWidget {
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('prefix', prefix, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('suffix', suffix, defaultValue: null))
@@ -355,12 +383,21 @@ class _CivicTextFieldState extends State<CivicTextField> {
     final t = context.civicTheme;
     final text = context.civicText;
     final enabled = widget.enabled;
-    final hasError = widget.errorText != null || widget.isError;
-    final oneLine = widget.maxLines == 1 || widget.obscureText;
-    return RawInputDecorator(
+    final hasError =
+        widget.errorText != null || widget.error != null || widget.isError;
+    final said = civicFieldWords(
       labelText: widget.labelText,
       helperText: widget.helperText,
       errorText: widget.errorText,
+      label: widget.label,
+      helper: widget.helper,
+      error: widget.error,
+    );
+    final oneLine = widget.maxLines == 1 || widget.obscureText;
+    return RawInputDecorator(
+      labelText: said.label,
+      helperText: said.helper,
+      errorText: said.error,
       enabled: enabled,
       focusNode: _focus,
       builder: (context, parts) {
@@ -385,7 +422,8 @@ class _CivicTextFieldState extends State<CivicTextField> {
                 ? t.rule
                 : hasError
                 ? t.danger
-                : t.border);
+                : civicFieldEdgeColor(t));
+        final ew = civicFieldEdge(t);
         final width = widget.widthInCharacters;
         // One control: a focus on the box or on what is joined to it (the
         // search button) rings the whole.
@@ -398,25 +436,31 @@ class _CivicTextFieldState extends State<CivicTextField> {
               : SystemMouseCursors.basic,
           builder: (context, states, line) => CivicSpringValue(
             value: states.contains(WidgetState.focused) ? 1 : 0,
-            spring: CivicMotion.focus,
+            role: CivicMotionRole.focus,
             effects: true,
             child: line,
-            builder: (context, focus, line) => CustomPaint(
-              painter: CivicWellPainter(
-                fill: fill,
-                edgeColor: edge,
-                // An error doubles the edge, as a focus does: the focus then
-                // takes it to its own colour at the same width.
-                edge: hasError && enabled
-                    ? CivicMetrics.edge +
-                          CivicMetrics.focusEdgeGrowth *
-                              (1 - focus.clamp(0.0, 1.0))
-                    : CivicMetrics.edge,
-                focus: focus,
-                focusColor: t.focus,
-                focusEdgeColor: t.border,
+            builder: (context, focus, line) => civicCast(
+              so.shadows,
+              so.shape ?? const RoundedRectangleBorder(),
+              CustomPaint(
+                painter: CivicWellPainter(
+                  fill: fill,
+                  edgeColor: edge,
+                  // An error doubles the edge, as a focus does: the focus then
+                  // takes it to its own colour at the same width.
+                  edge: hasError && enabled
+                      ? ew +
+                            CivicMetrics.focusEdgeGrowth *
+                                (1 - focus.clamp(0.0, 1.0))
+                      : ew,
+                  focus: focus,
+                  focusColor: t.focus,
+                  focusEdgeColor: t.border,
+                  shape: so.shape,
+                  textDirection: Directionality.of(context),
+                ),
+                child: line,
               ),
-              child: line,
             ),
           ),
           child: _line(
@@ -432,7 +476,7 @@ class _CivicTextFieldState extends State<CivicTextField> {
                               .scale(words.fontSize ?? 0),
                         ),
                       ) -
-                      2 * CivicMetrics.edge,
+                      2 * ew,
           ),
         );
         if (width != null) {
@@ -444,7 +488,14 @@ class _CivicTextFieldState extends State<CivicTextField> {
           );
         }
         return CivicFieldFrame(
-          parts: parts,
+          parts: civicFieldSlots(
+            context,
+            parts,
+            label: widget.label,
+            helper: widget.helper,
+            error: widget.error,
+            focusNode: _focus,
+          ),
           isPageHeading: widget.isPageHeading,
           isLegend: widget.isQuestion,
           labelFocuses: true,
@@ -464,7 +515,8 @@ class _CivicTextFieldState extends State<CivicTextField> {
       [widget.style, t.textFieldStyle],
       {
         if (!widget.enabled) WidgetState.disabled,
-        if (widget.errorText != null || widget.isError) WidgetState.error,
+        if (widget.errorText != null || widget.error != null || widget.isError)
+          WidgetState.error,
       },
     );
     final words = text.body
@@ -503,18 +555,24 @@ class _CivicTextFieldState extends State<CivicTextField> {
         ),
       ),
     );
-    final hint = widget.hintText;
+    final hint = widget.hintText ?? civicWordsOf(widget.hint);
+    final shown =
+        widget.hint ??
+        switch (widget.hintText) {
+          final words? => Text(words),
+          null => null,
+        };
     final box = RawTextEntryBox(
-      minHeight: CivicMetrics.controlHeight - 2 * CivicMetrics.edge,
-      controller: hint == null ? null : _controller,
-      hint: hint == null
+      minHeight: t.controlHeight - 2 * civicFieldEdge(t),
+      controller: shown == null ? null : _controller,
+      hint: shown == null
           ? null
-          : Text(
-              hint,
+          : civicText(
+              shown,
+              words.copyWith(color: t.textSecondary),
               maxLines: 1,
               softWrap: false,
               overflow: TextOverflow.ellipsis,
-              style: words.copyWith(color: t.textSecondary),
             ),
       maxLines: widget.obscureText ? 1 : widget.maxLines,
       child: editable,
@@ -526,7 +584,11 @@ class _CivicTextFieldState extends State<CivicTextField> {
     // The help and the error are the field's hint; the placeholder only
     // where there is neither.
     final typed =
-        hint == null || widget.helperText != null || widget.errorText != null
+        hint == null ||
+            widget.helperText != null ||
+            widget.helper != null ||
+            widget.errorText != null ||
+            widget.error != null
         ? entry
         : Semantics(hint: hint, child: entry);
     // The seat: the box's whole width inside its edge is the field's, so a
@@ -552,7 +614,7 @@ class _CivicTextFieldState extends State<CivicTextField> {
             // Inside the edge; the seat runs under it, so the input is the
             // box's whole height to a tap and to a screen reader.
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: CivicMetrics.edge),
+              padding: EdgeInsets.symmetric(vertical: civicFieldEdge(t)),
               child: typed,
             ),
           ),
@@ -570,12 +632,13 @@ class _CivicTextFieldState extends State<CivicTextField> {
   }) {
     final t = context.civicTheme;
     // A joined cell: a box's height inside the edge, on the band's grey.
-    const inner = CivicMetrics.controlHeight - 2 * CivicMetrics.edge;
+    final ew = civicFieldEdge(t);
+    final inner = t.controlHeight - 2 * ew;
     final ink = context.civicText.label.copyWith(color: t.textPrimary);
     Widget cell(Widget child) => ExcludeSemantics(
       child: Container(
-        margin: const EdgeInsets.symmetric(vertical: CivicMetrics.edge),
-        constraints: const BoxConstraints(
+        margin: EdgeInsets.symmetric(vertical: ew),
+        constraints: BoxConstraints(
           minWidth: CivicMetrics.box,
           minHeight: inner,
         ),
@@ -611,10 +674,8 @@ class _CivicTextFieldState extends State<CivicTextField> {
     // Each of the line's pieces keeps inside the edge above and below.
     final line = Padding(
       padding: EdgeInsetsDirectional.only(
-        start: CivicMetrics.edge,
-        end: suffixIcon == null
-            ? CivicMetrics.edge
-            : CivicMetrics.controlHeight,
+        start: ew,
+        end: suffixIcon == null ? ew : t.controlHeight,
       ),
       child: Row(
         mainAxisSize: boxWidth == null ? MainAxisSize.max : MainAxisSize.min,
@@ -646,7 +707,7 @@ class _CivicTextFieldState extends State<CivicTextField> {
           top: 0,
           bottom: 0,
           end: 0,
-          width: CivicMetrics.controlHeight,
+          width: t.controlHeight,
           child: suffixIcon,
         ),
       ],
@@ -654,11 +715,11 @@ class _CivicTextFieldState extends State<CivicTextField> {
   }
 
   Widget _divider(CivicThemeData t) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: CivicMetrics.edge),
+    padding: EdgeInsets.symmetric(vertical: civicFieldEdge(t)),
     child: SizedBox(
-      width: CivicMetrics.edge,
-      height: CivicMetrics.controlHeight - 2 * CivicMetrics.edge,
-      child: ColoredBox(color: t.border),
+      width: civicFieldEdge(t),
+      height: t.controlHeight - 2 * civicFieldEdge(t),
+      child: ColoredBox(color: civicFieldEdgeColor(t)),
     ),
   );
 }

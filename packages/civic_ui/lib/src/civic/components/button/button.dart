@@ -2,11 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../parts/button_face.dart';
 import '../../parts/button_stretch.dart';
 import '../../theme.dart';
+import '../../parts/glyph_slot.dart';
 
 enum _Kind { primary, secondary, start }
 
@@ -32,14 +32,15 @@ enum _Kind { primary, secondary, start }
 /// width (give [busyLabel] up front and the face is as wide as the wider of
 /// the two words throughout).
 ///
-/// Reads [CivicStyle]'s fill, foreground, edge, side (a stroke round the
-/// face, none by default), padding, minimumSize (a face never stands lower than its 48
-/// points), textStyle, iconSize and corners (or shape):
+/// Reads [CivicStyle]'s fill, foreground, iconColor, edge, side (a stroke
+/// round the face, none by default), depth (how tall its edge stands),
+/// padding, minimumSize (a face never stands lower than
+/// [CivicThemeData.controlHeight]), fixedSize, maximumSize, alignment,
+/// textStyle, iconSize, mouseCursor, tapTargetSize and corners (or shape):
 /// its `style:` first, then its kind's theme
 /// ([CivicThemeData.primaryButtonStyle], [CivicThemeData.secondaryButtonStyle],
 /// [CivicThemeData.startButtonStyle], [CivicThemeData.destructiveButtonStyle]).
-/// Its corners, its solid edge and the focus flood are the look's and take
-/// no style.
+/// [styleFrom] builds one from plain values. The focus flood is the look's.
 ///
 /// ```dart
 /// CivicButton(
@@ -104,7 +105,7 @@ class CivicButton extends StatelessWidget {
     super.key,
     required this.onPressed,
     required this.child,
-    this.icon = const Icon(LucideIcons.arrowRight),
+    this.icon = const CivicGlyph(RawGlyph.forward),
     this.expand,
     this.style,
     this.focusNode,
@@ -136,6 +137,11 @@ class CivicButton extends StatelessWidget {
   final bool? expand;
 
   /// Overrides for this button's look.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth` and
+  /// `tapTargetSize`.
   final CivicStyle? style;
 
   /// {@template civic.focusNode}
@@ -163,6 +169,60 @@ class CivicButton extends StatelessWidget {
   /// language.
   final String? busyLabel;
 
+  /// A [CivicStyle] from plain values, each the same in every state: one
+  /// button's own [fill], [foreground] (its words), [iconColor] (its glyph),
+  /// [edge] (the colour of the edge it stands on) or [side] (a stroke round
+  /// it), [depth] (how tall its edge stands), [shape], [padding],
+  /// [minimumSize], [fixedSize], [maximumSize], [alignment] (of its words),
+  /// [textStyle], [iconSize] and [tapTargetSize]. What is left null stays the
+  /// theme's. For a value that changes with the state, build the [CivicStyle]
+  /// with a `WidgetStateProperty`.
+  ///
+  /// ```dart
+  /// CivicButton(
+  ///   onPressed: save,
+  ///   style: CivicButton.styleFrom(fill: const Color(0xFF00703C), depth: 2),
+  ///   child: const Text('Save and continue'),
+  /// )
+  /// ```
+  static CivicStyle styleFrom({
+    Color? fill,
+    Color? foreground,
+    Color? iconColor,
+    Color? edge,
+    BorderSide? side,
+    double? depth,
+    OutlinedBorder? shape,
+    EdgeInsetsGeometry? padding,
+    Size? minimumSize,
+    Size? fixedSize,
+    Size? maximumSize,
+    AlignmentGeometry? alignment,
+    TextStyle? textStyle,
+    double? iconSize,
+    Size? tapTargetSize,
+  }) {
+    WidgetStateProperty<T?>? all<T>(T? value) =>
+        value == null ? null : WidgetStatePropertyAll<T?>(value);
+    return CivicStyle(
+      fill: all(fill),
+      foreground: all(foreground),
+      iconColor: all(iconColor),
+      edge: all(edge),
+      side: all(side),
+      depth: all(depth),
+      shape: all(shape),
+      padding: all(padding),
+      minimumSize: all(minimumSize),
+      fixedSize: all(fixedSize),
+      maximumSize: all(maximumSize),
+      alignment: alignment,
+      textStyle: all(textStyle),
+      iconSize: all(iconSize),
+      tapTargetSize: tapTargetSize,
+    );
+  }
+
   static void _hold() {}
 
   @override
@@ -172,11 +232,27 @@ class CivicButton extends StatelessWidget {
         expand ??
         CivicButtonStretch.maybeOf(context) ??
         width < CivicLayout.medium;
+    final kind = switch (_kind) {
+      _Kind.primary => CivicButtonKind.primary,
+      _Kind.secondary => CivicButtonKind.secondary,
+      _Kind.start => CivicButtonKind.start,
+    };
+    final kindStyle = civicButtonKindStyle(
+      context.civicTheme,
+      kind,
+      destructive: isDestructiveAction,
+    );
+    final cursor = onPressed == null
+        ? SystemMouseCursors.basic
+        : busy
+        ? SystemMouseCursors.progress
+        : SystemMouseCursors.click;
     // Spans a bounded column without a LayoutBuilder, so a dialog or a row
     // can still measure the button by its words.
     return _Stretch(
       stretch: stretch,
       child: RawTapTargetPadding(
+        minSize: RawStyleOf([style, kindStyle], const {}).tapTargetSize,
         child: RawButton(
           // Busy, it keeps its focus and its look: it takes the press and
           // does nothing with it.
@@ -184,18 +260,17 @@ class CivicButton extends StatelessWidget {
           focusNode: focusNode,
           autofocus: autofocus,
           statesController: statesController,
-          mouseCursor: onPressed == null
-              ? SystemMouseCursors.basic
-              : busy
-              ? SystemMouseCursors.progress
-              : SystemMouseCursors.click,
+          mouseCursor:
+              style?.mouseCursor == null && kindStyle?.mouseCursor == null
+              ? cursor
+              : WidgetStateMouseCursor.resolveWith(
+                  (states) =>
+                      RawStyleOf([style, kindStyle], states).mouseCursor ??
+                      cursor,
+                ),
           builder: (context, states, _) => CivicButtonFace(
             states: states,
-            kind: switch (_kind) {
-              _Kind.primary => CivicButtonKind.primary,
-              _Kind.secondary => CivicButtonKind.secondary,
-              _Kind.start => CivicButtonKind.start,
-            },
+            kind: kind,
             destructive: isDestructiveAction,
             icon: icon,
             style: style,

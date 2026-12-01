@@ -98,6 +98,8 @@ class CivicSplitView extends StatelessWidget {
   final String? backLabel;
 
   /// Overrides for this view's look.
+  ///
+  /// Reads only `fill` and `foreground`.
   final CivicStyle? style;
 
   @override
@@ -209,7 +211,10 @@ class _OnePaneState extends State<_OnePane> {
             alignment: AlignmentDirectional.centerStart,
             child: CivicBackLink(
               onPressed: back,
-              label: widget.backLabel,
+              label: switch (widget.backLabel) {
+                final words? => Text(words),
+                null => null,
+              },
               focusNode: _back,
             ),
           ),
@@ -220,7 +225,7 @@ class _OnePaneState extends State<_OnePane> {
     );
     return CivicSpringValue(
       value: shownSecond ? 1 : 0,
-      spring: CivicMotion.panel,
+      role: CivicMotionRole.panel,
       builder: (context, v, _) {
         // The pane coming in slides a little from the side it leads to,
         // the one going out fades toward the other.
@@ -281,13 +286,13 @@ class _Divider extends StatelessWidget {
     final over = held || states.contains(WidgetState.hovered);
     return CivicSpringValue(
       value: held ? 1 : 0,
-      spring: CivicMotion.press,
+      role: CivicMotionRole.press,
       builder: (context, fill, _) => CivicSpringValue(
         value: over ? 1 : 0,
-        spring: CivicMotion.press,
+        role: CivicMotionRole.press,
         builder: (context, edge, _) => CivicSpringValue(
           value: states.contains(WidgetState.focused) ? 1 : 0,
-          spring: CivicMotion.focus,
+          role: CivicMotionRole.focus,
           effects: true,
           builder: (context, focus, _) {
             final ink =

@@ -61,7 +61,7 @@ Widget _list(List<(String, String)> rows) => CivicListGroup(
       CivicListRow(
         title: Text(title),
         subtitle: const Text('George Eliot'),
-        trailing: CivicTag(label: status),
+        trailing: CivicTag(label: Text(status)),
         onTap: () {},
       ),
   ],
@@ -80,7 +80,11 @@ void main() {
 
   group('a page heading in a narrow column', () {
     testWidgets('keeps its size and its words with room', (tester) async {
-      await _show(tester, const CivicPageHeading('Middlemarch'), room: 600);
+      await _show(
+        tester,
+        const CivicPageHeading(Text('Middlemarch')),
+        room: 600,
+      );
       final words = _words(tester, 'Middlemarch');
       expect(_scale(words), 1);
       expect(_lineCount(words), 1);
@@ -89,14 +93,22 @@ void main() {
     testWidgets('sets smaller for a word wider than the column, whole', (
       tester,
     ) async {
-      await _show(tester, const CivicPageHeading('Middlemarch'), room: 900);
+      await _show(
+        tester,
+        const CivicPageHeading(Text('Middlemarch')),
+        room: 900,
+      );
       final word = _words(
         tester,
         'Middlemarch',
       ).getMinIntrinsicWidth(double.infinity);
       // The README's book page: a column narrower than its title's word.
       final room = (word * .9).floorToDouble();
-      await _show(tester, const CivicPageHeading('Middlemarch'), room: room);
+      await _show(
+        tester,
+        const CivicPageHeading(Text('Middlemarch')),
+        room: room,
+      );
       final words = _words(tester, 'Middlemarch');
       expect(_lineCount(words), 1);
       expect(words.didExceedMaxLines, isFalse);
@@ -108,14 +120,18 @@ void main() {
 
     testWidgets('wraps a long title between its words', (tester) async {
       const title = 'Middlemarch: A Study of Provincial Life';
-      await _show(tester, const CivicPageHeading('Middlemarch:'), room: 900);
+      await _show(
+        tester,
+        const CivicPageHeading(Text('Middlemarch:')),
+        room: 900,
+      );
       final word = _words(
         tester,
         'Middlemarch:',
       ).getMinIntrinsicWidth(double.infinity);
       await _show(
         tester,
-        const CivicPageHeading(title),
+        const CivicPageHeading(Text(title)),
         room: (word * .9).floorToDouble(),
       );
       expect(_lineCount(_words(tester, title)), greaterThan(1));
@@ -125,7 +141,11 @@ void main() {
     testWidgets('cuts a word wider still with an ellipsis, on one line', (
       tester,
     ) async {
-      await _show(tester, const CivicPageHeading('Middlemarch'), room: 120);
+      await _show(
+        tester,
+        const CivicPageHeading(Text('Middlemarch')),
+        room: 120,
+      );
       final words = _words(tester, 'Middlemarch');
       expect(words.maxLines, 1);
       expect(words.overflow, TextOverflow.ellipsis);

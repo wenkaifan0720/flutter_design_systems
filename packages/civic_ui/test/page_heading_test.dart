@@ -15,8 +15,11 @@ void main() {
       MaterialApp(
         builder: (context, child) => CivicHost(child: child!),
         home: const CivicScreen(
-          topBar: CivicTopBar(title: 'Add'),
-          body: CivicPageHeading('Add a book', caption: 'Your reading list'),
+          topBar: CivicTopBar(title: Text('Add')),
+          body: CivicPageHeading(
+            Text('Add a book'),
+            caption: Text('Your reading list'),
+          ),
         ),
       ),
     );

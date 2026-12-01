@@ -76,6 +76,8 @@ class CivicReorderableList<T extends Object> extends StatelessWidget {
   final String? moveDownLabel;
 
   /// Overrides for this list's look.
+  ///
+  /// Reads only `fill`, `foreground`, `shape` and `corners`.
   final CivicStyle? style;
 
   @override
@@ -238,13 +240,13 @@ class _GripState extends State<_Grip> {
             onExit: (_) => setState(() => _over = false),
             child: CivicSpringValue(
               value: _over ? 1 : 0,
-              spring: CivicMotion.press,
+              role: CivicMotionRole.press,
               builder: (context, over, _) => CivicSpringValue(
                 value: focused ? 1 : 0,
-                spring: CivicMotion.focus,
+                role: CivicMotionRole.focus,
                 effects: true,
                 builder: (context, focus, _) => SizedBox.square(
-                  dimension: CivicMetrics.controlHeight,
+                  dimension: t.controlHeight,
                   child: Center(
                     child: CustomPaint(
                       painter: CivicFacePainter(

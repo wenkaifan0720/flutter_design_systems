@@ -95,6 +95,8 @@ class CivicCodeField extends StatefulWidget {
   final List<TextInputFormatter> inputFormatters;
 
   /// Overrides for the well's look.
+  ///
+  /// Reads only `fill`, `foreground` and `edge`.
   final CivicStyle? style;
 
   @override

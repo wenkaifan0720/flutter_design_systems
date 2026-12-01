@@ -48,7 +48,11 @@ void main() {
             semanticLabel: 'Share',
             onPressed: () {},
           ),
-          CivicChip(label: 'Open now', selected: true, onSelected: (_) {}),
+          CivicChip(
+            label: const Text('Open now'),
+            selected: true,
+            onSelected: (_) {},
+          ),
         ],
       ),
     );
@@ -134,21 +138,21 @@ void main() {
       const Column(
         children: [
           CivicNotificationBanner(
-            title: 'Saved',
+            title: Text('Saved'),
             tone: CivicTone.success,
             child: Text('Your details are saved.'),
           ),
           CivicNotificationBanner(
-            title: 'Opening hours',
+            title: Text('Opening hours'),
             child: Text('We close at 5pm on Fridays.'),
           ),
           CivicNotificationBanner(
-            title: 'Checking',
+            title: Text('Checking'),
             announce: true,
             child: Text('We are checking your documents.'),
           ),
           CivicNotificationBanner(
-            title: 'Renewed',
+            title: Text('Renewed'),
             tone: CivicTone.success,
             announce: false,
             child: Text('Your permit runs to May.'),
@@ -170,7 +174,7 @@ void main() {
     await _pump(
       tester,
       const CivicPageBody(
-        title: 'Apply for a permit',
+        title: Text('Apply for a permit'),
         children: [Text('Who is it for?')],
       ),
     );

@@ -2,11 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/content.dart';
 import '../../parts/corners.dart';
 import '../../parts/menu_row.dart';
 import '../../parts/paint.dart';
 import '../../parts/tip_hold.dart';
 import '../../theme.dart';
+import '../../knobs.dart' show civicSpringOf;
 
 /// A little more about something, on a panel beside the control [builder]
 /// paints: an explanation ("What counts as a visitor?"), a short form (a
@@ -21,12 +23,12 @@ import '../../theme.dart';
 /// hover alone. What the reader must know to finish the page stands on the
 /// page, never only here.
 ///
-/// Reads [CivicStyle]'s fill, edge and corners (or shape) of the panel,
+/// Reads [CivicStyle]'s fill, edge, corners (or shape) and shadows of the panel,
 /// foreground, padding and textStyle (the title): its `style:`, then [CivicThemeData.popoverStyle].
 ///
 /// ```dart
 /// CivicPopover(
-///   title: 'Who counts as a visitor',
+///   title: Text('Who counts as a visitor'),
 ///   content: const Text('Anyone staying less than 14 days who does not live at the address.'),
 ///   builder: (context, anchor) => CivicLink(
 ///     onPressed: anchor.toggle,
@@ -58,7 +60,7 @@ class CivicPopover extends StatelessWidget {
   final Widget content;
 
   /// Its heading.
-  final String? title;
+  final Widget? title;
 
   /// What a screen reader calls it; null: [title].
   final String? semanticLabel;
@@ -79,15 +81,18 @@ class CivicPopover extends StatelessWidget {
   final RawPopoverAlign align;
 
   /// Overrides for this popover's look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `shape`, `corners`, `padding`,
+  /// `textStyle` and `shadows`.
   final CivicStyle? style;
 
   @override
   Widget build(BuildContext context) => RawPopover(
     controller: controller,
-    semanticLabel: semanticLabel ?? title,
+    semanticLabel: semanticLabel ?? civicWordsOf(title),
     onOpenChanged: onOpenChanged,
-    dampingRatio: CivicMotion.state.dampingRatio,
-    stiffness: CivicMotion.state.stiffness,
+    dampingRatio: civicSpringOf(context.civicTheme.motion.state).dampingRatio,
+    stiffness: civicSpringOf(context.civicTheme.motion.state).stiffness,
     placement: RawPopoverPlacement(
       side: side,
       align: align,
@@ -118,9 +123,10 @@ class CivicPopover extends StatelessWidget {
             child: DecoratedBox(
               decoration: civicFloating(
                 face: face,
-                hairline: so.edge ?? t.rule,
+                hairline: so.edge ?? t.floatingEdge,
                 dark: t.isDark,
                 shape: civicShape(t, so, RawCorner.small),
+                shadows: so.shadows,
               ),
               child: CivicTheme(
                 data: t.copyWith(background: face),
@@ -138,9 +144,9 @@ class CivicPopover extends StatelessWidget {
                         if (heading != null)
                           Semantics(
                             header: true,
-                            child: Text(
+                            child: civicText(
                               heading,
-                              style: text.headingS
+                              text.headingS
                                   .merge(so.textStyle)
                                   .copyWith(color: ink),
                             ),
@@ -162,7 +168,7 @@ class CivicPopover extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(DoubleProperty('width', width, defaultValue: 320))
       ..add(

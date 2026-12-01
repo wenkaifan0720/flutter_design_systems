@@ -8,6 +8,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'content.dart';
 import '../components/details/details.dart';
 import '../theme.dart';
 import 'paint.dart';
@@ -512,10 +513,10 @@ class CivicChartFrame extends StatefulWidget {
   });
 
   /// The chart's name.
-  final String title;
+  final Widget title;
 
   /// What it shows, in a sentence.
-  final String? summary;
+  final Widget? summary;
 
   /// Its legend.
   final Widget? legend;
@@ -554,14 +555,14 @@ class _CivicChartFrameState extends State<CivicChartFrame> {
       children: [
         // The chart says its name itself; this is its caption to the eye.
         ExcludeSemantics(
-          child: Text(
+          child: civicText(
             widget.title,
-            style: text.headingS.copyWith(color: t.textPrimary),
+            text.headingS.copyWith(color: t.textPrimary),
           ),
         ),
         if (summary != null) ...[
           const SizedBox(height: CivicSpacing.s4),
-          Text(summary, style: text.body.copyWith(color: t.textSecondary)),
+          civicText(summary, text.body.copyWith(color: t.textSecondary)),
         ],
         if (legend != null) ...[
           const SizedBox(height: CivicSpacing.s16),
@@ -572,9 +573,10 @@ class _CivicChartFrameState extends State<CivicChartFrame> {
         const SizedBox(height: CivicSpacing.s16),
         CivicDetails(
           key: ValueKey(_opened),
-          title:
-              widget.tableLabel ??
-              RawWidgetsLocalizations.of(context).chartShowTableLabel,
+          title: Text(
+            widget.tableLabel ??
+                RawWidgetsLocalizations.of(context).chartShowTableLabel,
+          ),
           initiallyExpanded: _open,
           onExpansionChanged: (open) => _open = open,
           child: widget.table,
@@ -605,7 +607,7 @@ class CivicChartFocus extends StatelessWidget {
     final t = context.civicTheme;
     return CivicSpringValue(
       value: focused ? 1 : 0,
-      spring: CivicMotion.focus,
+      role: CivicMotionRole.focus,
       effects: true,
       child: child,
       builder: (context, focus, child) => DecoratedBox(

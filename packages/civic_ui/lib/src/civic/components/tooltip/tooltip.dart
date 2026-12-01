@@ -60,6 +60,9 @@ class CivicTooltip extends StatelessWidget {
   final bool excludeFromSemantics;
 
   /// Overrides for this tooltip's look.
+  ///
+  /// Reads only `fill`, `foreground`, `shape`, `corners`, `padding` and
+  /// `textStyle`.
   final CivicStyle? style;
 
   /// The widest a tip stands before its words wrap.

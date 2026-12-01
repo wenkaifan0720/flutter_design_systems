@@ -50,6 +50,8 @@ class CivicPageDots extends StatelessWidget {
   final String Function(int page, int count)? pageLabel;
 
   /// Overrides for these marks' look.
+  ///
+  /// Reads only `fill` and `foreground`.
   final CivicStyle? style;
 
   @override
@@ -153,13 +155,13 @@ class _Mark extends StatelessWidget {
         : 0.0;
     return CivicSpringValue(
       value: shown ? 1 : 0,
-      spring: CivicMotion.state,
+      role: CivicMotionRole.state,
       builder: (context, on, _) => CivicSpringValue(
         value: wash,
-        spring: CivicMotion.press,
+        role: CivicMotionRole.press,
         builder: (context, w, _) => CivicSpringValue(
           value: states.contains(WidgetState.focused) ? 1 : 0,
-          spring: CivicMotion.focus,
+          role: CivicMotionRole.focus,
           effects: true,
           builder: (context, focus, _) {
             final rest = Color.lerp(t.rule, t.textSecondary, w)!;

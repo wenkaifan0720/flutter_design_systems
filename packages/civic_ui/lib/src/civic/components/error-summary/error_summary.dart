@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/content.dart';
 import '../../parts/announce.dart';
 import '../../parts/overhang.dart';
 import '../../parts/paint.dart';
@@ -61,7 +62,7 @@ class CivicErrorSummaryItem {
 ///   children: [
 ///     if (errors.isNotEmpty)
 ///       CivicErrorSummary(
-///         title: 'There is a problem',
+///         title: Text('There is a problem'),
 ///         submission: sends,
 ///         errors: [
 ///           CivicErrorSummaryItem(
@@ -86,8 +87,9 @@ class CivicErrorSummary extends StatefulWidget {
     this.style,
   });
 
-  /// The title: There is a problem, in the reader's language.
-  final String title;
+  /// The title: There is a problem, in the reader's language; most often a
+  /// [Text].
+  final Widget title;
 
   /// The problems, in the order the fields stand.
   final List<CivicErrorSummaryItem> errors;
@@ -107,6 +109,8 @@ class CivicErrorSummary extends StatefulWidget {
   final FocusNode? focusNode;
 
   /// Overrides for this summary's look.
+  ///
+  /// Reads only `fill`, `edge`, `padding` and `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -116,7 +120,7 @@ class CivicErrorSummary extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(IntProperty('errors', errors.length))
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
       ..add(
@@ -213,7 +217,10 @@ class _CivicErrorSummaryState extends State<CivicErrorSummary> {
   void _announce() {
     civicAnnounce(
       context,
-      [widget.title, for (final e in widget.errors) e.text].join('. '),
+      [
+        ?civicWordsOf(widget.title),
+        for (final e in widget.errors) e.text,
+      ].join('. '),
     );
   }
 
@@ -275,7 +282,7 @@ class _CivicErrorSummaryState extends State<CivicErrorSummary> {
         // stands outside it while the keyboard is in use (a pointer or a
         // finger that sent the page sees the box itself).
         value: _focused && _keys ? 1 : 0,
-        spring: CivicMotion.focus,
+        role: CivicMotionRole.focus,
         effects: true,
         builder: (context, focus, child) => CustomPaint(
           foregroundPainter: _Ring(focus: focus, color: t.focus),
@@ -297,9 +304,9 @@ class _CivicErrorSummaryState extends State<CivicErrorSummary> {
                 children: [
                   Semantics(
                     header: true,
-                    child: Text(
+                    child: civicText(
                       widget.title,
-                      style: text.headingM.merge(so.textStyle),
+                      text.headingM.merge(so.textStyle),
                     ),
                   ),
                   // The title stands off its links further than they stand

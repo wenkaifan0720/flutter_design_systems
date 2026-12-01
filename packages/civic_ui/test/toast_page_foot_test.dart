@@ -22,7 +22,7 @@ void main() {
           ),
           home: CivicPageBody(
             key: page,
-            title: 'Task',
+            title: const Text('Task'),
             action: CivicButton(onPressed: () {}, child: const Text('Save')),
             children: const [Text('Details')],
           ),

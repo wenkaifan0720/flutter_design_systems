@@ -3,12 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../theme.dart';
 import 'corners.dart';
 import 'paint.dart';
 import 'spring.dart';
+import 'glyph_slot.dart';
 
 /// The face a choice wears (a toggle, a segment, a chip, a day): Civic's
 /// button material with its state read from [states]. Chosen, it is solid
@@ -30,7 +30,7 @@ class CivicChoiceFace extends StatelessWidget {
     this.tickRoom = false,
     this.corner = RawCorner.small,
     this.padding,
-    this.minHeight = CivicMetrics.controlHeight,
+    this.minHeight,
     this.textStyle,
     this.leading,
     this.alignment = AlignmentDirectional.center,
@@ -66,8 +66,9 @@ class CivicChoiceFace extends StatelessWidget {
   /// Room round the words; null: 16 across, 8 over and under.
   final EdgeInsetsGeometry? padding;
 
-  /// Its least height, the edge included.
-  final double minHeight;
+  /// Its least height, the edge included; null: the theme's
+  /// [CivicThemeData.controlHeight].
+  final double? minHeight;
 
   /// Its words' style; null: the button's.
   final TextStyle? textStyle;
@@ -99,14 +100,14 @@ class CivicChoiceFace extends StatelessWidget {
     final words = (textStyle ?? context.civicText.button).merge(so.textStyle);
     return CivicSpringValue(
       value: pressed ? 2 : (hovered ? 1 : 0),
-      spring: CivicMotion.press,
+      role: CivicMotionRole.press,
       effects: true,
       builder: (context, touch, _) => CivicSpringValue(
         value: pressed && edge ? 1 : 0,
-        spring: CivicMotion.press,
+        role: CivicMotionRole.press,
         builder: (context, press, _) => CivicSpringValue(
           value: focused ? 1 : 0,
-          spring: CivicMotion.focus,
+          role: CivicMotionRole.focus,
           effects: true,
           builder: (context, focus, _) {
             // A pointer deepens the face as a button's: a solid one a clear
@@ -134,8 +135,8 @@ class CivicChoiceFace extends StatelessWidget {
               spacing: CivicSpacing.s8,
               children: [
                 if (selected && tick)
-                  Icon(
-                    LucideIcons.check,
+                  CivicGlyph(
+                    RawGlyph.check,
                     size: 20,
                     color: fg,
                     applyTextScaling: true,
@@ -176,7 +177,9 @@ class CivicChoiceFace extends StatelessWidget {
                 textDirection: Directionality.of(context),
               ),
               child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: minHeight),
+                constraints: BoxConstraints(
+                  minHeight: minHeight ?? context.civicTheme.controlHeight,
+                ),
                 child: Padding(
                   padding: EdgeInsets.only(
                     top: edgeHeight * press,

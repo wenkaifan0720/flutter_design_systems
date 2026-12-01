@@ -50,7 +50,7 @@ class _FrameState extends State<_Frame> {
         skipLinkLabel: 'Skip to main content',
         // The service is named once, over its places from 1024 wide; the bar
         // names the place, as the gallery's own app does.
-        topBar: CivicTopBar(title: _places[_index].label),
+        topBar: CivicTopBar(title: Text(_places[_index].label)),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

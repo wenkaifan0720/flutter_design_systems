@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart'
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../parts/field_frame.dart';
 import '../../parts/paint.dart';
@@ -15,6 +14,7 @@ import '../../parts/words.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../calendar/calendar.dart';
+import '../../parts/glyph_slot.dart';
 
 // A date's caller reads the range it holds; a time's caller, the time.
 export 'package:ui_core/ui_core.dart' show RawTimeOfDay;
@@ -105,6 +105,8 @@ class CivicDatePicker extends StatefulWidget {
   final bool autofocus;
 
   /// Overrides for the well's look.
+  ///
+  /// Reads only `fill` and `edge`.
   final CivicStyle? style;
 
   /// [day] written as the date fields at [context] write it: the reader's
@@ -313,7 +315,7 @@ class _CalendarButton extends StatelessWidget {
       anchorBuilder: (context, anchor) => around(
         CivicButton.secondary(
           onPressed: enabled ? anchor.toggle : null,
-          icon: const Icon(LucideIcons.calendarDays),
+          icon: const CivicGlyph(RawGlyph.calendar),
           expand: false,
           child: Text(label),
         ),
@@ -325,7 +327,7 @@ class _CalendarButton extends StatelessWidget {
           child: DecoratedBox(
             decoration: civicFloating(
               face: face,
-              hairline: t.rule,
+              hairline: t.floatingEdge,
               dark: t.isDark,
               shape: t.shapeScheme.corners.border(RawCorner.small),
             ),
@@ -422,6 +424,8 @@ class CivicDateRangePicker extends StatefulWidget {
   final String? chooseLabel;
 
   /// Overrides for the wells' look.
+  ///
+  /// Reads only `fill` and `edge`.
   final CivicStyle? style;
 
   @override
@@ -951,6 +955,8 @@ class CivicTimeInput extends StatelessWidget {
   final bool autofocus;
 
   /// Overrides for the well's look.
+  ///
+  /// Reads only `fill` and `edge`.
   final CivicStyle? style;
 
   @override

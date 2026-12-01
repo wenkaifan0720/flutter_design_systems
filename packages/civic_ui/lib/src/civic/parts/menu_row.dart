@@ -1,3 +1,5 @@
+import 'content.dart';
+
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -27,6 +29,7 @@ class CivicMenuRow extends StatelessWidget {
     super.key,
     required this.label,
     required this.states,
+    this.labelWidget,
     this.icon,
     this.glyphColumn = false,
     this.trailing,
@@ -36,6 +39,9 @@ class CivicMenuRow extends StatelessWidget {
 
   /// What it does.
   final String label;
+
+  /// What stands in place of [label]'s words; null shows [label].
+  final Widget? labelWidget;
 
   /// Its pressable's states.
   final Set<WidgetState> states;
@@ -55,6 +61,8 @@ class CivicMenuRow extends StatelessWidget {
 
   /// The menu's style ([CivicThemeData.menuStyle] under it): foreground,
   /// padding and textStyle, by state.
+  ///
+  /// Reads only `foreground`, `padding` and `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -77,11 +85,11 @@ class CivicMenuRow extends StatelessWidget {
     final quiet = disabled ? t.textDisabled : t.textSecondary;
     return CivicSpringValue(
       value: wash,
-      spring: CivicMotion.press,
+      role: CivicMotionRole.press,
       effects: true,
       builder: (context, w, _) => CivicSpringValue(
         value: focused ? 1 : 0,
-        spring: CivicMotion.focus,
+        role: CivicMotionRole.focus,
         effects: true,
         builder: (context, focus, _) {
           final grey = Color.lerp(t.surface, t.rule, w.clamp(0.5, 0.8))!;
@@ -102,9 +110,7 @@ class CivicMenuRow extends StatelessWidget {
               barColor: t.focusBar,
             ),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: CivicMetrics.controlHeight,
-              ),
+              constraints: BoxConstraints(minHeight: t.controlHeight),
               child: Padding(
                 padding:
                     so.padding(Directionality.of(context)) ??
@@ -129,11 +135,9 @@ class CivicMenuRow extends StatelessWidget {
                         width: MediaQuery.textScalerOf(context).scale(_glyph),
                       ),
                     Expanded(
-                      child: Text(
-                        label,
-                        style: text.body
-                            .merge(so.textStyle)
-                            .copyWith(color: ink),
+                      child: civicText(
+                        labelWidget ?? Text(label),
+                        text.body.merge(so.textStyle).copyWith(color: ink),
                       ),
                     ),
                     if (trailing case final words?)
@@ -171,6 +175,8 @@ class CivicMenuPanel extends StatelessWidget {
   final Widget child;
 
   /// The menu's style ([CivicThemeData.menuStyle] under it): fill and edge.
+  ///
+  /// Reads only `fill`, `edge`, `shape`, `corners` and `shadows`.
   final CivicStyle? style;
 
   /// The least it stands.
@@ -190,9 +196,10 @@ class CivicMenuPanel extends StatelessWidget {
       child: DecoratedBox(
         decoration: civicFloating(
           face: face,
-          hairline: so.edge ?? t.rule,
+          hairline: so.edge ?? t.floatingEdge,
           dark: t.isDark,
           shape: civicShape(t, so, RawCorner.small),
+          shadows: so.shadows,
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(

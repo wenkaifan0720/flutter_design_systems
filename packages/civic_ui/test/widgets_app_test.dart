@@ -56,7 +56,7 @@ void main() {
             home: StatefulBuilder(
               builder: (context, setState) => CivicScaffold(
                 body: CivicPageBody(
-                  title: 'Your details',
+                  title: const Text('Your details'),
                   children: [
                     CivicTextField(
                       labelText: 'Full name',
@@ -71,7 +71,7 @@ void main() {
                       onPressed: () => showCivicDialog<void>(
                         context: context,
                         builder: (context) => CivicDialog(
-                          title: 'Send your application?',
+                          title: const Text('Send your application?'),
                           content: const Text('You cannot change it after.'),
                           actions: [
                             CivicButton(

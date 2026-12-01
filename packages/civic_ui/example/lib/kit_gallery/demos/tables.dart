@@ -50,7 +50,7 @@ class _FeesState extends State<_Fees> {
     title: 'Table',
     children: [
       CivicTable<_Fee>(
-        caption: 'Permit fees',
+        caption: const Text('Permit fees'),
         controller: _rows,
         cellBuilder: (context, fee, column) => Text(switch (column.id) {
           'year' => fee.year,
@@ -129,7 +129,7 @@ class _PermitsState extends State<_Permits> {
         ),
       ),
       CivicTable<_Permit>(
-        caption: 'Permits you manage',
+        caption: const Text('Permits you manage'),
         controller: _rows,
         selectable: true,
         cellBuilder: (context, permit, column) => Text(switch (column.id) {

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/content.dart';
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
 import '../../theme.dart';
@@ -54,12 +55,14 @@ class CivicActionBar extends StatefulWidget {
   final VoidCallback? onClear;
 
   /// The count in words; null: "2 items selected" in the reader's language.
-  final String? label;
+  final Widget? label;
 
   /// The clear link's words; null: "Clear" in the reader's language.
   final String? clearLabel;
 
   /// Overrides for this bar's look.
+  ///
+  /// Reads only `fill`, `edge` and `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -72,7 +75,7 @@ class CivicActionBar extends StatefulWidget {
       ..add(IntProperty('count', count))
       ..add(IntProperty('actions', actions.length))
       ..add(ObjectFlagProperty<VoidCallback>.has('onClear', onClear))
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('clearLabel', clearLabel, defaultValue: null))
       ..add(
         DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
@@ -98,7 +101,7 @@ class _CivicActionBarState extends State<CivicActionBar> {
     final l = RawWidgetsLocalizations.of(context);
     final open = widget.count > 0;
     final words =
-        (open ? widget.label : null) ?? l.selectedRowCountTitle(_shown);
+        (open ? widget.label : null) ?? Text(l.selectedRowCountTitle(_shown));
     final onClear = widget.onClear;
     final band = DecoratedBox(
       decoration: BoxDecoration(
@@ -122,11 +125,9 @@ class _CivicActionBarState extends State<CivicActionBar> {
           children: [
             Semantics(
               liveRegion: open,
-              child: Text(
+              child: civicText(
                 words,
-                style: text.label
-                    .copyWith(color: t.textPrimary)
-                    .merge(so.textStyle),
+                text.label.copyWith(color: t.textPrimary).merge(so.textStyle),
               ),
             ),
             ...widget.actions,
@@ -141,7 +142,7 @@ class _CivicActionBarState extends State<CivicActionBar> {
     );
     return CivicSpringValue(
       value: open ? 1 : 0,
-      spring: CivicMotion.panel,
+      role: CivicMotionRole.panel,
       child: band,
       builder: (context, shown, band) {
         final at = shown.clamp(0.0, 1.0);

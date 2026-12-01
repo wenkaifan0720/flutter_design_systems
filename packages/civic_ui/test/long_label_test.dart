@@ -141,7 +141,14 @@ void main() {
         final semantics = tester.ensureSemantics();
         await _app(
           tester,
-          CivicTabBar(tabs: ['Open', label], selectedIndex: 0, onTap: (_) {}),
+          CivicTabBar(
+            tabs: [
+              const CivicTab(label: Text('Open')),
+              CivicTab(label: Text(label)),
+            ],
+            selectedIndex: 0,
+            onTap: (_) {},
+          ),
           direction: direction,
         );
         expectLabelWhole(tester, find.byKey(_key), label, state: 'tab, $way');

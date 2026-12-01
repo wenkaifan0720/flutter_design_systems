@@ -2,10 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/content.dart';
 import '../../parts/corners.dart';
 import '../../parts/dialog_actions.dart';
 import '../../parts/paint.dart';
 import '../../theme.dart';
+import '../../knobs.dart' show civicSpringOf;
 
 /// Opens [builder]'s [CivicDialog] over the page, on a scrim of ink, and
 /// returns what it closes with: ui_core's [RawModalDialogRoute], Civic's
@@ -21,7 +23,7 @@ import '../../theme.dart';
 /// final cancel = await showCivicDialog<bool>(
 ///   context: context,
 ///   builder: (context) => CivicDialog(
-///     title: 'Cancel your application?',
+///     title: Text('Cancel your application?'),
 ///     content: const Text('You will lose the answers you have given.'),
 ///     actions: [
 ///       CivicButton(isDestructiveAction: true, onPressed: () => Navigator.of(context).pop(true), child: const Text('Cancel application')),
@@ -48,8 +50,8 @@ Future<T?> showCivicDialog<T>({
           : const Color(0xFF0C1116).withValues(alpha: 0.6),
       // The scrim comes up on Civic's panel spring; the dialog itself does
       // not move.
-      dampingRatio: CivicMotion.panel.dampingRatio,
-      stiffness: CivicMotion.panel.stiffness,
+      dampingRatio: civicSpringOf(context.civicTheme.motion.panel).dampingRatio,
+      stiffness: civicSpringOf(context.civicTheme.motion.panel).stiffness,
       builder: (context, _) => CivicTheme(
         data: t,
         // One that must be answered: neither Escape nor back closes it.
@@ -71,7 +73,7 @@ Future<T?> showCivicDialog<T>({
 /// on the raised surface, not on the darker page under the scrim.
 ///
 /// Reads [CivicStyle]'s fill, edge, foreground, padding, textStyle (the
-/// question) and corners (or shape): its `style:`, then [CivicThemeData.dialogStyle]. The edge's
+/// question), corners (or shape) and shadows: its `style:`, then [CivicThemeData.dialogStyle]. The edge's
 /// width is the look's.
 ///
 /// [showCivicDialog] opens one; its example builds a dialog with its
@@ -87,7 +89,7 @@ class CivicDialog extends StatelessWidget {
   });
 
   /// The question.
-  final String title;
+  final Widget title;
 
   /// What else to know.
   final Widget? content;
@@ -96,6 +98,9 @@ class CivicDialog extends StatelessWidget {
   final List<Widget> actions;
 
   /// Overrides for this dialog's look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `shape`, `corners`, `padding`,
+  /// `textStyle` and `shadows`.
   final CivicStyle? style;
 
   /// The widest a dialog stands.
@@ -128,15 +133,16 @@ class CivicDialog extends StatelessWidget {
             child: Semantics(
               namesRoute: true,
               explicitChildNodes: true,
-              label: title,
+              label: civicWordsOf(title),
               child: DecoratedBox(
                 // A card over the scrim, its corners a card's; by night it
                 // stands on the raised band, apart from the page under it.
                 decoration: civicFloating(
                   face: face,
-                  hairline: so.edge ?? t.rule,
+                  hairline: so.edge ?? t.floatingEdge,
                   dark: t.isDark,
                   shape: civicShape(t, so, RawCorner.medium),
+                  shadows: so.shadows,
                 ),
                 child: CivicTheme(
                   data: t.copyWith(background: face),
@@ -166,9 +172,9 @@ class CivicDialog extends StatelessWidget {
                         children: [
                           Semantics(
                             header: true,
-                            child: Text(
+                            child: civicText(
                               title,
-                              style: text.headingM
+                              text.headingM
                                   .copyWith(color: so.foreground)
                                   .merge(so.textStyle),
                             ),
@@ -198,7 +204,7 @@ class CivicDialog extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(IntProperty('actions', actions.length))
       ..add(
         DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),

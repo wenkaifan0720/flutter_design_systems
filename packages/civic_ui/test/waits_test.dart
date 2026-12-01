@@ -39,7 +39,7 @@ void main() {
     testWidgets('is heard once, in words, as a wait', (tester) async {
       final semantics = tester.ensureSemantics();
       await tester.pumpWidget(
-        _app(const CivicSpinner(label: 'Checking your vehicle')),
+        _app(const CivicSpinner(label: Text('Checking your vehicle'))),
       );
       await _frames(tester, 2);
       final node = _node(tester, find.byType(CivicSpinner));
@@ -73,7 +73,7 @@ void main() {
       await tester.pumpWidget(
         _app(
           const CivicProgressBar(
-            label: 'Uploading proof of address',
+            label: Text('Uploading proof of address'),
             value: 0.4,
             valueLabel: '2 of 5 pages uploaded',
           ),
@@ -94,7 +94,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        _app(const CivicProgressBar(label: 'Uploading', value: 0.25)),
+        _app(const CivicProgressBar(label: Text('Uploading'), value: 0.25)),
       );
       await tester.pumpAndSettle();
       expect(find.text('25%'), findsOneWidget);
@@ -103,7 +103,7 @@ void main() {
     testWidgets('springs to a new value', (tester) async {
       Widget at(double v) => _app(
         RepaintBoundary(
-          child: CivicProgressBar(label: 'Uploading', value: v),
+          child: CivicProgressBar(label: const Text('Uploading'), value: v),
         ),
       );
       await tester.pumpWidget(at(0.2));
@@ -117,13 +117,13 @@ void main() {
     testWidgets('without a measure slides, and stands still under Reduce '
         'Motion', (tester) async {
       await tester.pumpWidget(
-        _app(const CivicProgressBar(label: 'Checking your documents')),
+        _app(const CivicProgressBar(label: Text('Checking your documents'))),
       );
       await tester.pump(const Duration(milliseconds: 50));
       expect(tester.binding.hasScheduledFrame, isTrue);
       await tester.pumpWidget(
         _app(
-          const CivicProgressBar(label: 'Checking your documents'),
+          const CivicProgressBar(label: Text('Checking your documents')),
           still: true,
         ),
       );
@@ -139,7 +139,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       Widget at(double v) => _app(
         CivicMeter(
-          label: 'Visitor days used this year',
+          label: const Text('Visitor days used this year'),
           value: v,
           max: 60,
           high: 50,
@@ -418,7 +418,7 @@ void main() {
 
   group('a chart', () {
     const chart = CivicLineChart(
-      title: 'Permits issued each month',
+      title: Text('Permits issued each month'),
       labelHeader: 'Month',
       labels: ['Jan', 'Feb', 'Mar'],
       series: [
@@ -501,7 +501,7 @@ void main() {
       await tester.pumpWidget(
         _app(
           const CivicPieChart(
-            title: 'Permits by kind',
+            title: Text('Permits by kind'),
             slices: [
               CivicPieSlice('Resident', 1240),
               CivicPieSlice('Visitor', 610),

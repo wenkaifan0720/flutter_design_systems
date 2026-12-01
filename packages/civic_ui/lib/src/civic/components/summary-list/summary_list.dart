@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/content.dart';
 import '../../parts/corners.dart';
 import '../../parts/option.dart';
 import '../../parts/overhang.dart';
@@ -76,6 +77,8 @@ class CivicSummaryList extends StatelessWidget {
   final List<CivicSummaryRow> rows;
 
   /// Overrides for this list's look.
+  ///
+  /// Reads only `foreground`, `edge`, `shape`, `corners` and `padding`.
   final CivicStyle? style;
 
   @override
@@ -266,7 +269,7 @@ bool _acts(CivicSummaryRow row) =>
 ///
 /// ```dart
 /// CivicSummaryCard(
-///   title: 'Vehicle 1',
+///   title: Text('Vehicle 1'),
 ///   actions: [CivicLink(onPressed: remove, child: const Text('Remove'))],
 ///   child: CivicSummaryList(rows: rows),
 /// )
@@ -281,8 +284,8 @@ class CivicSummaryCard extends StatelessWidget {
     this.style,
   });
 
-  /// The title.
-  final String title;
+  /// The title, most often a [Text].
+  final Widget title;
 
   /// What it holds: a summary list.
   final Widget child;
@@ -291,6 +294,8 @@ class CivicSummaryCard extends StatelessWidget {
   final List<Widget> actions;
 
   /// Overrides for this card's look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `shape`, `corners` and `padding`.
   final CivicStyle? style;
 
   @override
@@ -322,7 +327,7 @@ class CivicSummaryCard extends StatelessWidget {
                   children: [
                     Semantics(
                       header: true,
-                      child: Text(title, style: text.headingS),
+                      child: civicText(title, text.headingS),
                     ),
                     if (actions.isNotEmpty)
                       Wrap(spacing: CivicSpacing.s16, children: actions),
@@ -345,7 +350,7 @@ class CivicSummaryCard extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(
         DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
       );

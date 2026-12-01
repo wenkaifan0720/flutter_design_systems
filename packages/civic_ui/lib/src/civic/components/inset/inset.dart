@@ -2,8 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../parts/field_frame.dart';
 import '../../parts/paint.dart';
+import '../../parts/field_frame.dart';
+
 import '../../theme.dart';
 
 /// Words set apart on the inset rule: a quotation, an example, a thing to
@@ -11,9 +12,9 @@ import '../../theme.dart';
 /// the secondary words' colour, so it never fades from the page) says "this
 /// aside", and the words keep the page's colour.
 ///
-/// Reads [CivicStyle]'s edge (the rule), foreground and textStyle (the
-/// words): its `style:`, then [CivicThemeData.insetStyle]. The rule's width
-/// is the look's.
+/// Reads [CivicStyle]'s edge (the rule), foreground, textStyle (the words)
+/// and shadows: its `style:`, then [CivicThemeData.insetStyle]. The rule's
+/// width is the theme's [CivicThemeData.noticeRule].
 ///
 /// ```dart
 /// const CivicInset(child: Text('It can take up to 5 working days to decide.'))
@@ -26,29 +27,35 @@ class CivicInset extends StatelessWidget {
   final Widget child;
 
   /// Overrides for this inset's look.
+  ///
+  /// Reads only `foreground`, `edge`, `textStyle` and `shadows`.
   final CivicStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final t = context.civicTheme;
     final so = RawStyleOf([style, t.insetStyle], const {});
-    return CustomPaint(
-      painter: CivicRulePainter(
-        width: CivicMetrics.insetRule,
-        color: so.edge ?? t.textSecondary,
-        direction: Directionality.of(context),
-      ),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.only(
-          start: CivicMetrics.insetRule + CivicSpacing.s16,
-          top: CivicSpacing.s8,
-          bottom: CivicSpacing.s8,
+    return civicCast(
+      so.shadows,
+      const RoundedRectangleBorder(),
+      CustomPaint(
+        painter: CivicRulePainter(
+          width: t.noticeRule,
+          color: so.edge ?? t.textSecondary,
+          direction: Directionality.of(context),
         ),
-        child: DefaultTextStyle(
-          style: context.civicText.body
-              .merge(so.textStyle)
-              .copyWith(color: so.foreground),
-          child: child,
+        child: Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: t.noticeRule + CivicSpacing.s16,
+            top: CivicSpacing.s8,
+            bottom: CivicSpacing.s8,
+          ),
+          child: DefaultTextStyle(
+            style: context.civicText.body
+                .merge(so.textStyle)
+                .copyWith(color: so.foreground),
+            child: child,
+          ),
         ),
       ),
     );
@@ -93,6 +100,8 @@ class CivicWarning extends StatelessWidget {
   final String assistiveLabel;
 
   /// Overrides for this warning's look.
+  ///
+  /// Reads only `fill`, `foreground` and `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -114,11 +123,10 @@ class CivicWarning extends StatelessWidget {
             child: Text(
               '!',
               style: text.headingM.copyWith(
-                color:
-                    RawPalette.contrastRatio(mark, t.background) >=
-                        RawPalette.contrastRatio(mark, t.textPrimary)
-                    ? t.background
-                    : t.textPrimary,
+                color: RawPalette.mostReadable(
+                  [t.background, t.textPrimary],
+                  on: [mark],
+                ),
                 height: 1,
               ),
             ),

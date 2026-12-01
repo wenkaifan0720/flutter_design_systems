@@ -3,12 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
 import '../../theme.dart';
 import '../icon-button/icon_button.dart';
+import '../../parts/glyph_slot.dart';
 
 // A calendar's caller builds its controller and reads the day it holds.
 export 'package:ui_core/ui_core.dart' show RawCalendarController, RawDateRange;
@@ -75,6 +75,8 @@ class CivicCalendar extends StatefulWidget {
   final bool autofocus;
 
   /// Overrides for the days' look.
+  ///
+  /// Reads only `fill` and `foreground`.
   final CivicStyle? style;
 
   /// A month's widest at the reader's usual text: seven days of 56, near
@@ -161,7 +163,6 @@ class _CivicCalendarState extends State<CivicCalendar> {
     final t = context.civicTheme;
     final text = context.civicText;
     final words = RawWidgetsLocalizations.of(context);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final widest = CivicCalendar.monthWidthOf(context);
     final calendar = RawCalendarDatePicker(
       controller: controller,
@@ -196,9 +197,7 @@ class _CivicCalendarState extends State<CivicCalendar> {
               children: [
                 if (arrows)
                   CivicIconButton(
-                    icon: Icon(
-                      rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
-                    ),
+                    icon: const CivicGlyph(RawGlyph.chevronStart),
                     semanticLabel: words.previousMonthTooltip,
                     tooltip: words.previousMonthTooltip,
                     onPressed: header.previous,
@@ -216,9 +215,7 @@ class _CivicCalendarState extends State<CivicCalendar> {
                 ),
                 if (arrows)
                   CivicIconButton(
-                    icon: Icon(
-                      rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
-                    ),
+                    icon: const CivicGlyph(RawGlyph.chevronEnd),
                     semanticLabel: words.nextMonthTooltip,
                     tooltip: words.nextMonthTooltip,
                     onPressed: header.next,
@@ -291,11 +288,11 @@ class _Day extends StatelessWidget {
         : Color.lerp(fill, t.rule, pressed ? 0.75 : 0.45)!;
     return CivicSpringValue(
       value: pressed ? 1 : (hovered ? 0.7 : 0),
-      spring: CivicMotion.press,
+      role: CivicMotionRole.press,
       effects: true,
       builder: (context, touch, _) => CivicSpringValue(
         value: focused ? 1 : 0,
-        spring: CivicMotion.focus,
+        role: CivicMotionRole.focus,
         effects: true,
         builder: (context, focus, _) => CustomPaint(
           painter: CivicFacePainter(

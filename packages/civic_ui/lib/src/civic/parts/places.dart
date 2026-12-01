@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'content.dart';
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -417,6 +419,7 @@ class CivicBarPlace extends StatelessWidget {
     required this.icon,
     this.selectedIcon,
     required this.label,
+    this.labelWidget,
     required this.states,
     required this.selected,
     this.rail = false,
@@ -434,6 +437,9 @@ class CivicBarPlace extends StatelessWidget {
   /// Its name.
   final String label;
 
+  /// What stands in place of [label]'s words; null shows [label].
+  final Widget? labelWidget;
+
   /// Its pressable states.
   final Set<WidgetState> states;
 
@@ -448,16 +454,16 @@ class CivicBarPlace extends StatelessWidget {
     final t = context.civicTheme;
     return CivicSpringValue(
       value: states.contains(WidgetState.focused) ? 1 : 0,
-      spring: CivicMotion.focus,
+      role: CivicMotionRole.focus,
       effects: true,
       builder: (context, focus, _) => CivicSpringValue(
         // A press held on a place greys it, as a list row's.
         value: states.contains(WidgetState.pressed) ? 1 : 0,
-        spring: CivicMotion.press,
+        role: CivicMotionRole.press,
         effects: true,
         builder: (context, held, _) => CivicSpringValue(
           value: selected ? 1 : 0,
-          spring: CivicMotion.state,
+          role: CivicMotionRole.state,
           builder: (context, on, _) {
             final so = RawStyleOf(styles, {
               ...states,
@@ -520,10 +526,9 @@ class CivicBarPlace extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                             horizontal: CivicSpacing.s4,
                           ),
-                          child: Text(
-                            label,
-                            textAlign: TextAlign.center,
-                            style: civicPlaceNameStyle(
+                          child: civicText(
+                            labelWidget ?? Text(label),
+                            civicPlaceNameStyle(
                               context,
                               styles,
                               bold: selected,
@@ -532,6 +537,7 @@ class CivicBarPlace extends StatelessWidget {
                                 if (selected) WidgetState.selected,
                               },
                             ).copyWith(color: ink),
+                            textAlign: TextAlign.center,
                           ),
                         ),
                       ],
@@ -599,6 +605,7 @@ class CivicSidePlace extends StatelessWidget {
     super.key,
     required this.styles,
     required this.label,
+    this.labelWidget,
     required this.states,
     required this.selected,
   });
@@ -608,6 +615,9 @@ class CivicSidePlace extends StatelessWidget {
 
   /// Its name.
   final String label;
+
+  /// What stands in place of [label]'s words; null shows [label].
+  final Widget? labelWidget;
 
   /// Its pressable states.
   final Set<WidgetState> states;
@@ -621,7 +631,7 @@ class CivicSidePlace extends StatelessWidget {
     final text = context.civicText;
     return CivicSpringValue(
       value: states.contains(WidgetState.focused) ? 1 : 0,
-      spring: CivicMotion.focus,
+      role: CivicMotionRole.focus,
       effects: true,
       builder: (context, focus, _) {
         final so = RawStyleOf(styles, {
@@ -664,9 +674,7 @@ class CivicSidePlace extends StatelessWidget {
                 direction: Directionality.of(context),
               ),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: CivicMetrics.controlHeight,
-                ),
+                constraints: BoxConstraints(minHeight: t.controlHeight),
                 child: Padding(
                   // The words start where the bar's do: the face's margin
                   // and its own room make the side navigation's inset.
@@ -692,9 +700,9 @@ class CivicSidePlace extends StatelessWidget {
                                   .copyWith(fontWeight: FontWeight.w700),
                             ),
                           ),
-                          child: Text(
-                            label,
-                            style: text.body
+                          child: civicText(
+                            labelWidget ?? Text(label),
+                            text.body
                                 .merge(so.textStyle)
                                 .copyWith(
                                   color: ink,

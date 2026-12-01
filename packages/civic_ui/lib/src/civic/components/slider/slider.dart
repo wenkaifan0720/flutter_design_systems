@@ -114,6 +114,8 @@ class CivicSlider extends StatefulWidget {
   final bool autofocus;
 
   /// Overrides for the thumb's look.
+  ///
+  /// Reads only `fill`, `edge`, `shape` and `corners`.
   final CivicStyle? style;
 
   @override
@@ -439,6 +441,8 @@ class CivicRangeSlider extends StatelessWidget {
   final ValueChanged<RawRangeValues>? onChangeEnd;
 
   /// Overrides for the thumbs' look.
+  ///
+  /// Reads only `fill`, `edge`, `shape` and `corners`.
   final CivicStyle? style;
 
   @override

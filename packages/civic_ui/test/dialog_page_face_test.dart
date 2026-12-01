@@ -31,7 +31,7 @@ void main() {
             debugShowCheckedModeBanner: false,
             builder: (context, app) => CivicTheme(data: theme, child: app!),
             home: CivicDialog(
-              title: 'Due date',
+              title: const Text('Due date'),
               content: CivicCalendar(controller: days),
             ),
           ),

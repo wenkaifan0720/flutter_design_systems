@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/content.dart';
 import '../../parts/chart_look.dart';
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
@@ -49,7 +50,7 @@ class CivicPieSlice {
 ///
 /// ```dart
 /// CivicPieChart(
-///   title: 'Permits by kind',
+///   title: Text('Permits by kind'),
 ///   slices: const [
 ///     CivicPieSlice('Resident', 1240),
 ///     CivicPieSlice('Visitor', 610),
@@ -74,10 +75,10 @@ class CivicPieChart extends StatefulWidget {
   });
 
   /// Its name, over it and said first.
-  final String title;
+  final Widget title;
 
   /// What it shows, in a sentence under its name.
-  final String? summary;
+  final Widget? summary;
 
   /// The slices, clockwise from twelve o'clock (the other way right to
   /// left).
@@ -102,6 +103,8 @@ class CivicPieChart extends StatefulWidget {
   final FocusNode? focusNode;
 
   /// Overrides for this chart's look.
+  ///
+  /// Reads only `foreground`.
   final CivicStyle? style;
 
   @override
@@ -111,8 +114,8 @@ class CivicPieChart extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('summary', summary, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('summary', summary, defaultValue: null))
       ..add(IntProperty('slices', slices.length))
       ..add(
         ObjectFlagProperty<String Function(double value)>.has(
@@ -174,7 +177,7 @@ class _CivicPieChartState extends State<CivicPieChart> {
       dimension: across,
       child: RawPieChart(
         slices: data,
-        semanticLabel: title,
+        semanticLabel: civicWordsOf(title) ?? '',
         formatValue: say,
         focusNode: focusNode,
         onShowTable: showTable,
@@ -259,7 +262,7 @@ class _CivicPieChartState extends State<CivicPieChart> {
               ),
       ),
       table: CivicChartTableView(
-        label: title,
+        label: civicWordsOf(title) ?? '',
         headers: [labelHeader ?? '', valueHeader ?? '', shareHeader ?? ''],
         rows: [
           for (final s in slices) [s.label, say(s.value), share(s.value)],
@@ -283,7 +286,7 @@ class _KeyRow extends StatelessWidget {
     final t = context.civicTheme;
     return CivicSpringValue(
       value: marked ? 1 : 0,
-      spring: CivicMotion.state,
+      role: CivicMotionRole.state,
       effects: true,
       builder: (context, on, _) {
         final a = on.clamp(0.0, 1.0);

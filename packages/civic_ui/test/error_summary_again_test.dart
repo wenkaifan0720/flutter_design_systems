@@ -42,7 +42,7 @@ class _FormState extends State<_Form> {
           const SizedBox(height: 200),
           if (errors.isNotEmpty)
             CivicErrorSummary(
-              title: 'There is a problem',
+              title: const Text('There is a problem'),
               submission: sends,
               errors: [
                 for (final e in errors)

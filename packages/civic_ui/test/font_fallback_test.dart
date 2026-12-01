@@ -48,15 +48,14 @@ void main() {
   test("an app's own face keeps Civic's Arabic behind it", () {
     final t = CivicThemeData.from(
       brightness: Brightness.light,
-      fontFamily: 'Inter',
+      typeface: const RawTypeface(family: 'Inter'),
       fontFamilyFallback: const ['NotoSansJP'],
     );
     expect(t.text.body.fontFamily, 'Inter');
     expect(t.text.body.fontFamilyFallback, [arabic, 'NotoSansJP']);
     final packaged = CivicThemeData.from(
       brightness: Brightness.light,
-      fontFamily: 'Inter',
-      fontPackage: 'my_fonts',
+      typeface: const RawTypeface(family: 'Inter', package: 'my_fonts'),
     );
     expect(packaged.text.body.fontFamily, 'packages/my_fonts/Inter');
     expect(packaged.text.body.fontFamilyFallback, [arabic]);

@@ -61,7 +61,7 @@ final Map<String, _Opener> _surfaces = {
       showCivicDialog<void>(
         context: page,
         builder: (context) => const CivicDialog(
-          title: 'Cancel your application?',
+          title: Text('Cancel your application?'),
           content: Text('You will lose the answers you have given.'),
         ),
       ),
@@ -114,7 +114,7 @@ Future<BuildContext> _pump(WidgetTester tester, Brightness brightness) async {
                 onChanged: (_) {},
               ),
               CivicPopover(
-                title: 'Who counts as a visitor',
+                title: const Text('Who counts as a visitor'),
                 content: const Text('Anyone staying less than 14 days.'),
                 builder: (context, anchor) => CivicLink(
                   onPressed: anchor.toggle,

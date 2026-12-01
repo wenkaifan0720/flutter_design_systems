@@ -1,0 +1,13 @@
+Fraunces
+
+Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
+
+Licensed under the SIL Open Font License, Version 1.1. The full licence
+text ships beside the faces:
+
+  assets/fonts/LICENSES/Fraunces-OFL.txt
+
+The bundled files (assets/fonts/Fraunces-600.ttf and Fraunces-700.ttf,
+sha256 ff7cf63717c27756df857ca12045a83522569f7b561bedaff813a25274eb263f and
+f0a9d39b9f14079c55070189562da36c794f824cbcf514b50a0ad0ef20c69379) are the
+Fraunces SemiBold and Bold instances, version 1.000, unmodified.

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/content.dart';
 import '../../parts/paint.dart';
 import '../../parts/fit_words.dart';
 import '../../theme.dart';
@@ -11,13 +12,13 @@ import '../../theme.dart';
 /// keeps (a reference number, in large bold figures). Once per service, at
 /// its end.
 ///
-/// Reads [CivicStyle]'s fill (the block), foreground (its words), padding
-/// and textStyle (the heading): its `style:`, then
+/// Reads [CivicStyle]'s fill (the block), foreground (its words), padding,
+/// textStyle (the heading) and shadows: its `style:`, then
 /// [CivicThemeData.panelStyle].
 ///
 /// ```dart
 /// CivicConfirmationPanel(
-///   title: 'Application sent',
+///   title: Text('Application sent'),
 ///   child: Column(children: [
 ///     const Text('Your reference number'),
 ///     Text('BRM-4821-K', style: context.civicText.code),
@@ -33,13 +34,15 @@ class CivicConfirmationPanel extends StatelessWidget {
     this.style,
   });
 
-  /// The outcome: the page's heading.
-  final String title;
+  /// The outcome: the page's heading, most often a [Text].
+  final Widget title;
 
   /// What the reader keeps.
   final Widget? child;
 
   /// Overrides for this panel's look.
+  ///
+  /// Reads only `fill`, `foreground`, `padding`, `textStyle` and `shadows`.
   final CivicStyle? style;
 
   @override
@@ -61,36 +64,40 @@ class CivicConfirmationPanel extends StatelessWidget {
         so.foreground ?? (night ? const Color(0xFFFFFFFF) : t.onSuccess);
     return Semantics(
       container: true,
-      child: ColoredBox(
-        color: fill,
-        child: Padding(
-          padding:
-              so.padding(Directionality.of(context)) ??
-              const EdgeInsets.all(CivicSpacing.s32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            spacing: CivicSpacing.s16,
-            children: [
-              Semantics(
-                header: true,
-                child: CivicFitWords(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: text.headingXL
-                      .merge(so.textStyle)
-                      .copyWith(color: words),
-                ),
-              ),
-              if (body != null)
-                DefaultTextStyle(
-                  textAlign: TextAlign.center,
-                  style: text.headingS.copyWith(
-                    color: words,
-                    fontWeight: FontWeight.w400,
+      child: civicCast(
+        so.shadows,
+        const RoundedRectangleBorder(),
+        ColoredBox(
+          color: fill,
+          child: Padding(
+            padding:
+                so.padding(Directionality.of(context)) ??
+                const EdgeInsets.all(CivicSpacing.s32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: CivicSpacing.s16,
+              children: [
+                Semantics(
+                  header: true,
+                  child: civicFitSlot(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: text.headingXL
+                        .merge(so.textStyle)
+                        .copyWith(color: words),
                   ),
-                  child: body,
                 ),
-            ],
+                if (body != null)
+                  DefaultTextStyle(
+                    textAlign: TextAlign.center,
+                    style: text.headingS.copyWith(
+                      color: words,
+                      fontWeight: FontWeight.w400,
+                    ),
+                    child: body,
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -101,7 +108,7 @@ class CivicConfirmationPanel extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(
         DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
       );
@@ -117,13 +124,13 @@ class CivicConfirmationPanel extends StatelessWidget {
 /// problem), so it never rests on the colour. A success or an error is
 /// announced as it appears, unless [announce] says otherwise.
 ///
-/// Reads [CivicStyle]'s fill (the band), foreground (its words) and
-/// textStyle (the message): its `style:`, then
+/// Reads [CivicStyle]'s fill (the band), foreground (its words), textStyle
+/// (the message) and shadows: its `style:`, then
 /// [CivicThemeData.bannerStyle].
 ///
 /// ```dart
 /// CivicNotificationBanner(
-///   title: 'Important',
+///   title: Text('Important'),
 ///   child: const Text('Permits for Zone C are paused until 1 December.'),
 /// )
 /// ```
@@ -138,8 +145,8 @@ class CivicNotificationBanner extends StatelessWidget {
     this.style,
   });
 
-  /// The band's words: Important, Success.
-  final String title;
+  /// The band's words: Important, Success; most often a [Text].
+  final Widget title;
 
   /// The message.
   final Widget child;
@@ -152,6 +159,8 @@ class CivicNotificationBanner extends StatelessWidget {
   final bool? announce;
 
   /// Overrides for this banner's look.
+  ///
+  /// Reads only `fill`, `foreground`, `textStyle` and `shadows`.
   final CivicStyle? style;
 
   @override
@@ -183,6 +192,7 @@ class CivicNotificationBanner extends StatelessWidget {
           color: band,
           // Square, as the error summary and the panel are.
           border: Border.all(color: band, width: CivicMetrics.bar),
+          boxShadow: so.shadows,
         ),
         // The band's colour frames the message all round.
         child: Padding(
@@ -200,7 +210,7 @@ class CivicNotificationBanner extends StatelessWidget {
                 ),
                 child: Semantics(
                   header: true,
-                  child: Text(title, style: text.label.copyWith(color: onBand)),
+                  child: civicText(title, text.label.copyWith(color: onBand)),
                 ),
               ),
               ColoredBox(
@@ -224,7 +234,7 @@ class CivicNotificationBanner extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(EnumProperty<CivicTone>('tone', tone, defaultValue: CivicTone.info))
       ..add(DiagnosticsProperty<bool>('announce', announce, defaultValue: null))
       ..add(

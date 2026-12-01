@@ -21,7 +21,7 @@ Future<void> _show(WidgetTester tester, Widget row) async {
       builder: (context, child) =>
           CivicHost(child: child ?? const SizedBox.shrink()),
       home: CivicScreen(
-        body: CivicPageBody(title: 'Today', children: [row]),
+        body: CivicPageBody(title: const Text('Today'), children: [row]),
       ),
     ),
   );

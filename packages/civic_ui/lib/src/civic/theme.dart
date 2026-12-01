@@ -7,12 +7,18 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'dart:ui' show lerpDouble;
+
 import 'fonts.dart';
+import 'knobs.dart';
+import 'parts/paint.dart' show CivicMetrics;
+
+export 'knobs.dart' hide civicSpringOf;
 import 'parts/platform_words.dart';
 
 /// How a part of Civic looks: Civic's name for ui_core's [RawStyle], slots
 /// that each resolve for the part's states, as Material's `ButtonStyle`
-/// does (`corners` held to [CivicThemeData.shapeLimits]; `shape` wins). A part reads its `style:` first, then its component
+/// does (`shape` wins over `borderRadius`, which wins over `corners`). A part reads its `style:` first, then its component
 /// theme on [CivicThemeData], then Civic's own default.
 ///
 /// ```dart
@@ -147,29 +153,6 @@ abstract final class CivicLayout {
       : CivicSpacing.s20;
 }
 
-/// One of Civic's springs: a damping ratio and a stiffness, as ui_core's
-/// `rawSpring` takes them.
-typedef CivicSpring = ({double dampingRatio, double stiffness});
-
-/// Civic's motion: critically damped springs, so nothing bounces or
-/// lingers. A press and a control's change settle within 150 ms (to 1% of
-/// their travel), so a frequent control never lags a finger.
-abstract final class CivicMotion {
-  /// A press sinking and rising: quick.
-  static const CivicSpring press = (dampingRatio: 1, stiffness: 2000);
-
-  /// A keyboard focus arriving: all but at once (a frame in it stands
-  /// between, a tenth of a second in it is there), so the yellow is seen
-  /// whole, never a muddy half-way.
-  static const CivicSpring focus = (dampingRatio: 1, stiffness: 6000);
-
-  /// A control changing state (a check, a thumb, a selection bar).
-  static const CivicSpring state = (dampingRatio: 1, stiffness: 2000);
-
-  /// A panel, a dialog or a menu opening or closing.
-  static const CivicSpring panel = (dampingRatio: 1, stiffness: 500);
-}
-
 /// Civic's type: the steps every part and page takes its words from.
 ///
 /// Civic has two ramps, as public-service pages set type: a phone's
@@ -195,32 +178,33 @@ final class CivicTextTheme with Diagnosticable {
   /// Civic's ramp in [ink] with [secondary] for the quiet steps; [wide] for
   /// windows from [CivicLayout.medium] up.
   ///
-  /// [fontFamily] sets the face (from [fontPackage] when a package bundles
-  /// it): Atkinson Hyperlegible Next when null. Any face that tells its
-  /// letters apart keeps the look (a hyperlegible-class face, or one for a
-  /// script Atkinson lacks); give its [capHeight] so words sit in the
-  /// middle of a box. Codes keep Atkinson Hyperlegible Mono.
+  /// [typeface] sets the face and its cap height: [atkinson], Atkinson
+  /// Hyperlegible Next, by default. Any face that tells its letters apart
+  /// keeps the look (a hyperlegible-class face, or one for a script Atkinson
+  /// lacks); give its `capHeight` (or read it with `RawTypeface.fromAsset`)
+  /// so words sit in the middle of a box. Codes keep Atkinson Hyperlegible
+  /// Mono.
   ///
-  /// Every step falls back on Civic's Noto Sans Arabic, then on the
-  /// families in [fontFamilyFallback] (a face the app loads for a script
-  /// the others lack, as Material's `ThemeData.fontFamilyFallback`).
+  /// Every step falls back on the face's own fallbacks, Civic's Noto Sans
+  /// Arabic, then the families in [fontFamilyFallback] (a face the app loads
+  /// for a script the others lack, as Material's
+  /// `ThemeData.fontFamilyFallback`).
   factory CivicTextTheme.standard({
     required Color ink,
     required Color secondary,
     bool wide = false,
-    String? fontFamily,
-    String? fontPackage,
-    double capHeight = atkinsonCapHeight,
+    RawTypeface typeface = atkinson,
     List<String> fontFamilyFallback = const [],
   }) {
     // Each face by the name Flutter registers it by (a package's own under
     // its prefix), so the app's fallback families keep their own names.
-    final family = fontFamily == null
-        ? civicFontFamily('AtkinsonNext')
-        : fontPackage == null
-        ? fontFamily
-        : 'packages/$fontPackage/$fontFamily';
-    final fallback = [civicFontFamily('NotoSansArabic'), ...fontFamilyFallback];
+    final family = typeface.fontFamily;
+    final capHeight = typeface.capHeight ?? atkinsonCapHeight;
+    final fallback = [
+      ...typeface.fallback,
+      civicFontFamily('NotoSansArabic'),
+      ...fontFamilyFallback,
+    ];
     TextStyle face(double size, double height, FontWeight weight, Color c) =>
         TextStyle(
           inherit: false,
@@ -304,6 +288,22 @@ final class CivicTextTheme with Diagnosticable {
   /// Atkinson Hyperlegible Next's [capHeight].
   static const double atkinsonCapHeight = 0.668;
 
+  /// Atkinson Hyperlegible Next, Civic's face, with its cap height: the
+  /// default of [CivicTextTheme.standard] and [CivicThemeData.typeface].
+  static const RawTypeface atkinson = RawTypeface(
+    family: 'AtkinsonNext',
+    package: civicFontPackage,
+    capHeight: atkinsonCapHeight,
+  );
+
+  /// Fraunces, a serif Civic bundles for headings an app may choose
+  /// ([CivicTextTheme.withHeadings]), at weights 600 and 700, with its cap height.
+  static const RawTypeface fraunces = RawTypeface(
+    family: 'Fraunces',
+    package: civicFontPackage,
+    capHeight: 0.7,
+  );
+
   /// This ramp with the given steps changed.
   CivicTextTheme copyWith({
     TextStyle? headingXL,
@@ -330,6 +330,61 @@ final class CivicTextTheme with Diagnosticable {
     code: code ?? this.code,
     capHeight: capHeight ?? this.capHeight,
   );
+
+  /// This ramp with every step's size times [fontSizeFactor] and, when
+  /// given, its letters spaced [letterSpacing] apart: a bigger or a smaller
+  /// type scale, as Material's `TextTheme.apply`.
+  ///
+  /// ```dart
+  /// final big = CivicTextTheme.standard(ink: ink, secondary: grey).apply(fontSizeFactor: 1.2);
+  /// ```
+  CivicTextTheme apply({double fontSizeFactor = 1, double? letterSpacing}) {
+    TextStyle s(TextStyle x) => x.copyWith(
+      fontSize: (x.fontSize ?? 18) * fontSizeFactor,
+      letterSpacing: letterSpacing,
+    );
+    return CivicTextTheme(
+      headingXL: s(headingXL),
+      headingL: s(headingL),
+      headingM: s(headingM),
+      headingS: s(headingS),
+      body: s(body),
+      bodySmall: s(bodySmall),
+      label: s(label),
+      caption: s(caption),
+      button: s(button),
+      code: s(code),
+      capHeight: capHeight,
+    );
+  }
+
+  /// This ramp with its four headings set in [face] at [weight], their
+  /// letters [letterSpacing] apart and their lines [height] high (each as
+  /// it was when not given); the words under them stay as they are.
+  ///
+  /// ```dart
+  /// final serif = text.withHeadings(CivicTextTheme.fraunces, weight: FontWeight.w600);
+  /// ```
+  CivicTextTheme withHeadings(
+    RawTypeface face, {
+    FontWeight? weight,
+    double? letterSpacing,
+    double? height,
+  }) {
+    TextStyle s(TextStyle x) => x.copyWith(
+      fontFamily: face.fontFamily,
+      fontFamilyFallback: [...face.fallback, ...?x.fontFamilyFallback],
+      fontWeight: weight,
+      letterSpacing: letterSpacing,
+      height: height,
+    );
+    return copyWith(
+      headingXL: s(headingXL),
+      headingL: s(headingL),
+      headingM: s(headingM),
+      headingS: s(headingS),
+    );
+  }
 
   /// Between [a] and [b], step by step.
   static CivicTextTheme lerp(CivicTextTheme a, CivicTextTheme b, double t) {
@@ -429,6 +484,13 @@ final class CivicThemeData with Diagnosticable {
     required this.secondaryFill,
     required this.onSecondary,
     required this.secondaryEdge,
+    Color? floatingEdge,
+    Color? destructiveEdge,
+    Color? onDestructiveFill,
+    Color? destructiveFill,
+    Color? buttonEdge,
+    Color? onButtonFill,
+    Color? buttonFill,
     required this.danger,
     required this.onDanger,
     required this.dangerEdge,
@@ -443,6 +505,19 @@ final class CivicThemeData with Diagnosticable {
     required this.text,
     required this.compactText,
     this.tapTargets = RawTapTargets.fallback,
+    this.edge = const CivicEdge(),
+    this.underline = const CivicUnderline(),
+    this.fieldSide,
+    this.noticeRule = 4,
+    this.density = RawDensity.standard,
+    this.tabForm = CivicTabForm.underlined,
+    this.tagForm = CivicTagForm.tinted,
+    this.measure = CivicLayout.readingWidth,
+    this.spacing = RawSpacing.fallback,
+    this.motion = CivicMotion.standard,
+    this.glyphs = CivicGlyphs.roles,
+    this.extensions = RawThemeExtensions.empty,
+    this.typeface = CivicTextTheme.atkinson,
     RawShapeScheme? shapeScheme,
     this.primaryButtonStyle,
     this.secondaryButtonStyle,
@@ -507,25 +582,24 @@ final class CivicThemeData with Diagnosticable {
     this.pieChartStyle,
     this.pullToRefreshStyle,
     this.actionBarStyle,
-  }) : shapeScheme = shapeLimits.clamp(
-         shapeScheme ?? defaultShapeScheme,
-         look: 'Civic',
-       );
-
-  /// Whether [targets] keep Civic's floors, ui_core's
-  /// ([RawTapTargets.fallback]): 40 by 40 for a finger, 24 by 24 for a
-  /// pointer. [copyWith] and [CivicTheme] assert it.
-  static bool floorsHold(RawTapTargets targets) {
-    const least = RawTapTargets.fallback;
-    return targets.touch.width >= least.touch.width &&
-        targets.touch.height >= least.touch.height &&
-        targets.pointer.width >= least.pointer.width &&
-        targets.pointer.height >= least.pointer.height;
-  }
-
-  static const String _floorsMessage =
-      "Civic's tap floors are ui_core's, 40 by 40 for a finger and 24 by 24 "
-      'for a pointer: a target can grow, never shrink below them.';
+    this.sectionHeaderStyle,
+    this.pageHeadingStyle,
+    this.amountStyle,
+    this.emptyStateStyle,
+    this.listGroupStyle,
+    this.breadcrumbsStyle,
+    this.backLinkStyle,
+    this.fileUploadStyle,
+    this.fieldsetStyle,
+    this.dividerStyle,
+  }) : shapeScheme = shapeScheme ?? defaultShapeScheme,
+       buttonFill = buttonFill ?? action,
+       onButtonFill = onButtonFill ?? onAction,
+       buttonEdge = buttonEdge ?? actionEdge,
+       destructiveFill = destructiveFill ?? danger,
+       onDestructiveFill = onDestructiveFill ?? onDanger,
+       destructiveEdge = destructiveEdge ?? dangerEdge,
+       floatingEdge = floatingEdge ?? rule;
 
   /// Civic by day: white cards on a cool blue-grey ground, ink words, one
   /// blue for action. An app's own action colour is [CivicThemeData.from]'s
@@ -539,11 +613,12 @@ final class CivicThemeData with Diagnosticable {
   factory CivicThemeData.dark() =>
       CivicThemeData.from(brightness: Brightness.dark);
 
-  /// Civic in [palette] by [brightness]: [defaultPalette] is Civic's blue,
-  /// and an app's own palette gives its action colour, its first swatch for
-  /// that brightness ([RawNamedPalette.swatchesFor]) taken to 7:1 against
-  /// the page as [CivicThemeData.from] takes any. Civic's words, errors,
-  /// successes and focus plate stay its own.
+  /// Civic in [palette] by [brightness]: [defaultPalette] is Civic's blue.
+  /// An app's own palette names, for that brightness
+  /// ([RawNamedPalette.swatchesFor]), its action colour, then as many as it
+  /// gives of the ground pages stand on, the page (cards, fields and lists)
+  /// and the words, each drawn as given. Civic's errors, successes and focus
+  /// plate stay its own.
   ///
   /// ```dart
   /// const harbour = RawNamedPalette(
@@ -561,9 +636,16 @@ final class CivicThemeData with Diagnosticable {
     if (palette == defaultPalette) {
       return CivicThemeData.from(brightness: brightness);
     }
-    return CivicThemeData.from(
+    final swatches = palette.swatchesFor(brightness);
+    final made = CivicThemeData.from(
       brightness: brightness,
-      action: palette.swatchesFor(brightness).first,
+      action: swatches.first,
+    );
+    if (swatches.length == 1) return made;
+    return made.copyWith(
+      ground: swatches[1],
+      background: swatches.length > 2 ? swatches[2] : null,
+      textPrimary: swatches.length > 3 ? swatches[3] : null,
     );
   }
 
@@ -579,30 +661,27 @@ final class CivicThemeData with Diagnosticable {
 
   /// Civic from an app's own colours: [action] for buttons and links,
   /// [danger] for errors, [success] for what went well, [focus] for the
-  /// focus plate; and its own face ([fontFamily], see
+  /// focus plate; and its own face ([typeface], see
   /// [CivicTextTheme.standard]).
   ///
-  /// Civic's words reach 7:1 against the page, so each of [action],
-  /// [danger] and [success] is taken as a seed: one that falls short is
-  /// darkened by day and lightened by night, keeping its hue, until it
-  /// reaches 7:1 (#0A7D4F becomes about #086640 by day and #0FB673 by
-  /// night). The words on a button's face are picked to reach 4.5:1 (they
-  /// are large and bold). [focus] must carry ink words at 7:1: a debug
-  /// assert names a plate that cannot.
+  /// Each colour is drawn as given: on the page and its ground as words, on a
+  /// solid button's face, with white or Civic's deep ink on it, whichever
+  /// reads better ([RawPalette.mostReadable]). Civic's own read plainly on the
+  /// page; an app picks its own to read as well. By night Civic's
+  /// own blue and red deepen on a button's face to carry white words, an
+  /// app's stand as given ([buttonFill], [destructiveFill]).
   ///
   /// [fontFamilyFallback] names the families every step of both ramps falls
   /// back on after Civic's own (see [CivicTextTheme.standard]).
   ///
-  /// [shapeScheme] gives an app's shapes, held to [shapeLimits].
+  /// [shapeScheme] gives an app's shapes, drawn as given.
   factory CivicThemeData.from({
     required Brightness brightness,
     Color? action,
     Color? danger,
     Color? success,
     Color? focus,
-    String? fontFamily,
-    String? fontPackage,
-    double capHeight = CivicTextTheme.atkinsonCapHeight,
+    RawTypeface typeface = CivicTextTheme.atkinson,
     List<String> fontFamilyFallback = const [],
     RawShapeScheme? shapeScheme,
   }) {
@@ -613,37 +692,38 @@ final class CivicThemeData with Diagnosticable {
     // The ground pages stand on: a cool blue-grey by day, the deepest slate
     // by night; cards, fields and lists stand on it in the page's colour.
     final ground = dark ? const Color(0xFF0B0F12) : const Color(0xFFECF0F4);
-    // Words stand on both, at 7:1: a seed that falls short takes the
-    // nearest tone of its hue that reads so on each (ui_core's RawPalette).
-    Color words(Color seed) =>
-        RawPalette.readableTone(seed, on: [page, ground], ratio: 7);
-    final act = words(
-      action ?? (dark ? const Color(0xFF7DB8F2) : const Color(0xFF0F4C81)),
-    );
+    // Civic's own tones: deep by day and light by night, plain to read on the
+    // page and its ground.
+    final act =
+        action ?? (dark ? const Color(0xFF7DB8F2) : const Color(0xFF0F4C81));
     final onAct = _onColor(act);
-    final err = words(
-      danger ?? (dark ? const Color(0xFFFF9A8F) : const Color(0xFFA8180C)),
-    );
-    final ok = words(
-      success ?? (dark ? const Color(0xFF7FD6A2) : const Color(0xFF0B6136)),
-    );
+    final err =
+        danger ?? (dark ? const Color(0xFFFF9A8F) : const Color(0xFFA11207));
+    final ok =
+        success ?? (dark ? const Color(0xFF7FD6A2) : const Color(0xFF045D33));
     const onPlate = Color(0xFF0C1116);
     final plate = focus ?? const Color(0xFFFFD21F);
-    assert(
-      [act, err, ok].every(
-        (c) =>
-            RawPalette.contrastRatio(c, page) >= 7 &&
-            RawPalette.contrastRatio(c, ground) >= 7,
-      ),
-      "Civic's words reach 7:1 against the page and its ground.",
-    );
-    assert(
-      RawPalette.contrastRatio(onPlate, plate) >= 7,
-      "Civic's focus plate carries ink words at 7:1: "
-      '$plate reaches '
-      '${RawPalette.contrastRatio(onPlate, plate).toStringAsFixed(2)}:1 '
-      'with ink. Take a lighter, warmer plate.',
-    );
+    // A solid button's face: by day the action itself; by night Civic's own
+    // light blue (and red) for words deepen on a face to carry white words,
+    // an app's colour stands as given.
+    final (buttonFill, onButtonFill, buttonEdge) = !dark
+        ? (act, onAct, _edgeOf(act, dark))
+        : action == null
+        ? (
+            const Color(0xFF006FCE),
+            const Color(0xFFFFFFFF),
+            const Color(0xFF004B8C),
+          )
+        : (act, onAct, _edgeOf(act, dark));
+    final (destructiveFill, onDestructiveFill, destructiveEdge) = !dark
+        ? (err, _onColor(err), _edgeOf(err, dark))
+        : danger == null
+        ? (
+            const Color(0xFFDC1905),
+            const Color(0xFFFFFFFF),
+            const Color(0xFF961103),
+          )
+        : (err, _onColor(err), _edgeOf(err, dark));
     // A secondary button's face: the action's own tint, no stroke round it.
     final tint = Color.alphaBlend(
       act.withValues(alpha: dark ? 0.2 : 0.13),
@@ -675,8 +755,17 @@ final class CivicThemeData with Diagnosticable {
       dangerEdge: _edgeOf(err, dark),
       success: ok,
       onSuccess: _onColor(ok),
+      buttonFill: buttonFill,
+      onButtonFill: onButtonFill,
+      buttonEdge: buttonEdge,
+      destructiveFill: destructiveFill,
+      onDestructiveFill: onDestructiveFill,
+      destructiveEdge: destructiveEdge,
       border: dark ? const Color(0xFFC9D0D6) : const Color(0xFF0C1116),
       rule: dark ? const Color(0xFF3F484F) : const Color(0xFFB4B8BC),
+      // By night a floating surface's hairline is lighter than the rows' rule,
+      // so it carries the surface on the dark ground.
+      floatingEdge: dark ? const Color(0xFF667077) : const Color(0xFFB4B8BC),
       focus: plate,
       onFocus: onPlate,
       disabledFill: dark ? const Color(0xFF222A30) : const Color(0xFFE3E5E7),
@@ -685,20 +774,17 @@ final class CivicThemeData with Diagnosticable {
         ink: ink,
         secondary: secondary,
         wide: true,
-        fontFamily: fontFamily,
-        fontPackage: fontPackage,
-        capHeight: capHeight,
+        typeface: typeface,
         fontFamilyFallback: fontFamilyFallback,
       ),
       compactText: CivicTextTheme.standard(
         ink: ink,
         secondary: secondary,
-        fontFamily: fontFamily,
-        fontPackage: fontPackage,
-        capHeight: capHeight,
+        typeface: typeface,
         fontFamilyFallback: fontFamilyFallback,
       ),
       shapeScheme: shapeScheme,
+      typeface: typeface,
     );
   }
 
@@ -719,28 +805,18 @@ final class CivicThemeData with Diagnosticable {
   };
 
   /// The words on a face of [c]: white or the deep ink, whichever reads
-  /// better; a button's words are large and bold, so 4.5:1 is AAA for them.
-  static Color _onColor(Color c) {
-    const white = Color(0xFFFFFFFF);
-    const deep = Color(0xFF0A1A2B);
-    final on =
-        RawPalette.contrastRatio(white, c) >= RawPalette.contrastRatio(deep, c)
-        ? white
-        : deep;
-    assert(
-      RawPalette.contrastRatio(on, c) >= 4.5,
-      'Words on $c reach only '
-      '${RawPalette.contrastRatio(on, c).toStringAsFixed(2)}:1.',
-    );
-    return on;
-  }
+  /// better.
+  static Color _onColor(Color c) => RawPalette.mostReadable(
+    const [Color(0xFFFFFFFF), Color(0xFF0A1A2B)],
+    on: [c],
+  );
 
   /// The solid edge under a button of [c]: darker by day, deeper by night.
   static Color _edgeOf(Color c, bool dark) {
     final hsl = HSLColor.fromColor(c);
     // By night a light face stands on a deep, quieter edge: darker than the
-    // face and less saturated, never a brighter line under it, yet 3:1
-    // against the night page, so the base still reads.
+    // face and less saturated, never a brighter line under it, yet apart
+    // from the night page, so the base still reads.
     return hsl
         .withLightness((hsl.lightness * (dark ? 0.55 : 0.68)).clamp(0, 1))
         .withSaturation((hsl.saturation * (dark ? 0.7 : 1)).clamp(0, 1))
@@ -767,7 +843,8 @@ final class CivicThemeData with Diagnosticable {
   /// Words people read, and every field's and box's ink.
   final Color textPrimary;
 
-  /// Hints, captions and second lines, still at 7:1 on the page.
+  /// Hints, captions and second lines: quieter than [textPrimary], still
+  /// plain to read on the page.
   final Color textSecondary;
 
   /// Words of a part that cannot be used now.
@@ -792,6 +869,31 @@ final class CivicThemeData with Diagnosticable {
 
   /// The solid edge under a secondary button.
   final Color secondaryEdge;
+
+  /// A solid button's face: [action] by day; by night Civic's own is its blue
+  /// deepened to carry white words. An app's colour is drawn as given.
+  final Color buttonFill;
+
+  /// Words on [buttonFill].
+  final Color onButtonFill;
+
+  /// The solid edge under a solid button, which a press sinks onto.
+  final Color buttonEdge;
+
+  /// A destructive button's face: [danger] by day; by night Civic's own is
+  /// its red deepened to carry white words.
+  final Color destructiveFill;
+
+  /// Words on [destructiveFill].
+  final Color onDestructiveFill;
+
+  /// The solid edge under a destructive button.
+  final Color destructiveEdge;
+
+  /// The hairline round a surface that floats over the page (an open list, a
+  /// menu, a popover, a dialog, a sheet): the [rule] by day; by night
+  /// Civic's is lighter, so the edge carries the surface on the dark ground.
+  final Color floatingEdge;
 
   /// Errors: their words, their rule, a destructive button's face.
   final Color danger;
@@ -844,31 +946,82 @@ final class CivicThemeData with Diagnosticable {
   /// `context.civicText.body` follows the window.
   TextStyle get body => compactText.body;
 
-  /// The floors a tap reaches: ui_core's 40 for a finger, 24 for a pointer.
-  /// They can rise, never fall (an assert holds them).
+  /// The floors a tap reaches: ui_core's 40 for a finger, 24 for a pointer
+  /// by default. An app's own are drawn as given, smaller ones too (as
+  /// Material's `MaterialTapTargetSize.shrinkWrap`).
   final RawTapTargets tapTargets;
 
-  /// The shapes an app can change, held to [shapeLimits]: Civic's corner
-  /// steps. A bar, a badge and a sheet's handle take extra small; a button,
-  /// a tag, a tooltip, a menu and an open list small; a card, a dialog and a
-  /// sheet medium; large and extra large are an app's, for a part it rounds
-  /// further. A field's well, a select, a row, a table's cell and a notice
-  /// (a panel, a banner, an inset, an error summary) stay square, and a
-  /// radio, a switch and an avatar round, whatever the scheme. Civic draws a
-  /// field's 2 px edge and its hairlines to be read, and its button's edge
-  /// as a seat, so it opens no stroke and no depth.
-  ///
-  /// | Shape | Civic's | Band | Why |
-  /// |---|---|---|---|
-  /// | extra small | 2 | 1–3 | a bar's ends, softened, never a pill |
-  /// | small | 4 | 2–6 | a face to press, never a box drawn round words |
-  /// | medium | 8 | 4–12 | a card, plain; past 12 it reads as an app's tile |
-  /// | large | 12 | 8–16 | an app's step past a card |
-  /// | extra large | 16 | 12–20 | an app's roundest |
-  /// | style | round | round | plain arcs: no bevel, notch or squircle |
-  /// | stroke | not opened | | a field's edge and the hairlines are for reading |
-  /// | depth | not opened | | a button's edge is its seat, 4 px |
-  /// | a part's own corners | each corner its step, or square | none to extra large | never full: a stadium steps past every band |
+  /// The solid edge Civic's buttons stand on: 4 deep by default, [CivicEdge.flat]
+  /// for none. A part's style's `depth` wins over its depth.
+  final CivicEdge edge;
+
+  /// How links are underlined: Civic's always shows the line, 1.2 at rest and
+  /// 3 under a pointer.
+  final CivicUnderline underline;
+
+  /// The edge of a field's well (a text field, a select, a date input, a
+  /// search field); null: Civic's, 2 wide in [border]. A part's style's
+  /// `side` wins over it.
+  final BorderSide? fieldSide;
+
+  /// How wide the rule is that a hint, a warning, an inset, an error summary
+  /// and a field in error stand on, in their tone's colour: Civic's 4.
+  final double noticeRule;
+
+  /// How roomy the controls stand: each step of its vertical takes 4 from
+  /// (or adds 4 to) a control's 48 and a radio's or a checkbox's 40, each
+  /// step of its horizontal 2 from a button's, a tab's and a chip's padding
+  /// at either side. Civic's own: [RawDensity.standard]. The tap targets
+  /// ([tapTargets]) stand as they are.
+  final RawDensity density;
+
+  /// How a tab bar shows its tabs: Civic's underlined links, or boxed in a
+  /// row with the chosen one filled ([CivicTabForm]).
+  final CivicTabForm tabForm;
+
+  /// How a tag shows its tone: Civic's tint with the tone's words on it, or
+  /// solid in the tone's ink ([CivicTagForm]).
+  final CivicTagForm tagForm;
+
+  /// A control's height at [density]: Civic's 48 a step at a time.
+  double get controlHeight => density.height(CivicMetrics.controlHeight);
+
+  /// A radio's and a checkbox's box at [density]: Civic's 40 a step at a
+  /// time.
+  double get choiceBox => density.height(CivicMetrics.box);
+
+  /// The longest measure of a page's words and fields: Civic's 640, about 70
+  /// characters of body text.
+  final double measure;
+
+  /// The spacing scale the parts under the theme read ([RawSpacingScope]):
+  /// ui_core's 4 pt grid.
+  final RawSpacing spacing;
+
+  /// How Civic's parts move: [CivicMotion.standard], critically damped
+  /// springs; [CivicMotion.none] lands every change at once.
+  final CivicMotion motion;
+
+  /// The glyphs Civic's parts draw by role (close, the chevrons, check, the
+  /// sort marks, ...): [CivicGlyphs.roles], Lucide's. [copyWith] lays an
+  /// app's roles over them.
+  final RawGlyphs glyphs;
+
+  /// An app's own tokens on the theme, found by type
+  /// (`theme.extensions.get<BrandTokens>()`), lerped with it.
+  final RawThemeExtensions extensions;
+
+  /// The face the ramps set words in, with its cap height: Atkinson
+  /// Hyperlegible Next. [CivicTheme] installs it in a [RawTypefaceScope], so a
+  /// part centres words on its capitals.
+  final RawTypeface typeface;
+
+  /// Civic's shapes: its corner steps, as given. A bar, a badge and a
+  /// sheet's handle take extra small; a button, a tag, a tooltip, a menu and
+  /// an open list small; a card, a dialog and a sheet medium; large and extra
+  /// large are an app's, for a part it rounds further. Civic's own fields,
+  /// selects, rows, table cells and notices are square and its radios,
+  /// switches and avatars round; a part's style changes any of them.
   ///
   /// ```dart
   /// CivicThemeData.light().copyWith(shapeScheme: CivicThemeData.defaultShapeScheme.copyWith(corners: CivicThemeData.defaultShapeScheme.corners.copyWith(medium: 4)))
@@ -884,33 +1037,6 @@ final class CivicThemeData with Diagnosticable {
       large: 12,
       extraLarge: 16,
     ),
-  );
-
-  /// The bands Civic holds a [shapeScheme] to, so that every end still reads
-  /// as a public service's plain forms: round corners alone, each step
-  /// within a few pixels of its own (a button from 2 to 6, a card from 4 to
-  /// 12), no stroke and no depth.
-  ///
-  /// A part's own corners (its style's `corners`) take a step per corner:
-  /// an app can round a card's top corners and square its bottom ones, as a
-  /// file's tab is, or set any corner on its own. Each corner takes none to
-  /// extra large; a full corner is held to extra large, and debug says so
-  /// once.
-  static const RawShapeLimits shapeLimits = RawShapeLimits(
-    extraSmall: RawBand(1, 3),
-    small: RawBand(2, 6),
-    medium: RawBand(4, 12),
-    large: RawBand(8, 16),
-    extraLarge: RawBand(12, 20),
-    cornerFreedom: RawCornerFreedom.perCorner,
-    cornerSteps: {
-      RawCorner.none,
-      RawCorner.extraSmall,
-      RawCorner.small,
-      RawCorner.medium,
-      RawCorner.large,
-      RawCorner.extraLarge,
-    },
   );
 
   /// [CivicButton]'s component theme: the page's one action.
@@ -1104,11 +1230,50 @@ final class CivicThemeData with Diagnosticable {
   /// [CivicActionBar]'s component theme.
   final CivicStyle? actionBarStyle;
 
+  /// [CivicSectionHeader]'s component theme.
+  final CivicStyle? sectionHeaderStyle;
+
+  /// [CivicPageHeading]'s component theme.
+  final CivicStyle? pageHeadingStyle;
+
+  /// [CivicAmount]'s component theme.
+  final CivicStyle? amountStyle;
+
+  /// [CivicEmptyState]'s component theme.
+  final CivicStyle? emptyStateStyle;
+
+  /// [CivicListGroup]'s component theme.
+  final CivicStyle? listGroupStyle;
+
+  /// [CivicBreadcrumbs]' trail (its links take [linkStyle])'s component theme.
+  final CivicStyle? breadcrumbsStyle;
+
+  /// [CivicBackLink] (over [linkStyle])'s component theme.
+  final CivicStyle? backLinkStyle;
+
+  /// [CivicFileUpload]'s component theme.
+  final CivicStyle? fileUploadStyle;
+
+  /// [CivicFieldset]'s component theme.
+  final CivicStyle? fieldsetStyle;
+
+  /// the dividers: [CivicRadioDivider], [CivicMenuDivider] and [CivicSectionBreak]'s component theme.
+  final CivicStyle? dividerStyle;
+
   /// Whether this is the night theme.
   bool get isDark => brightness == Brightness.dark;
 
   /// [tone]'s ground and words.
   (Color, Color) toneOf(CivicTone tone) => tones[tone]!;
+
+  /// This theme with [change] made to its words, on a phone's ramp
+  /// ([compactText]) and a wider window's ([text]) alike.
+  ///
+  /// ```dart
+  /// final big = theme.mapText((text) => text.apply(fontSizeFactor: 1.2));
+  /// ```
+  CivicThemeData mapText(CivicTextTheme Function(CivicTextTheme text) change) =>
+      copyWith(text: change(text), compactText: change(compactText));
 
   /// This theme with the given tokens changed.
   CivicThemeData copyWith({
@@ -1125,6 +1290,13 @@ final class CivicThemeData with Diagnosticable {
     Color? secondaryFill,
     Color? onSecondary,
     Color? secondaryEdge,
+    Color? buttonFill,
+    Color? onButtonFill,
+    Color? buttonEdge,
+    Color? destructiveFill,
+    Color? onDestructiveFill,
+    Color? destructiveEdge,
+    Color? floatingEdge,
     Color? danger,
     Color? onDanger,
     Color? dangerEdge,
@@ -1139,6 +1311,19 @@ final class CivicThemeData with Diagnosticable {
     CivicTextTheme? text,
     CivicTextTheme? compactText,
     RawTapTargets? tapTargets,
+    CivicEdge? edge,
+    CivicUnderline? underline,
+    BorderSide? fieldSide,
+    double? noticeRule,
+    RawDensity? density,
+    CivicTabForm? tabForm,
+    CivicTagForm? tagForm,
+    double? measure,
+    RawSpacing? spacing,
+    CivicMotion? motion,
+    RawGlyphs? glyphs,
+    RawThemeExtensions? extensions,
+    RawTypeface? typeface,
     RawShapeScheme? shapeScheme,
     CivicStyle? primaryButtonStyle,
     CivicStyle? secondaryButtonStyle,
@@ -1203,8 +1388,17 @@ final class CivicThemeData with Diagnosticable {
     CivicStyle? pieChartStyle,
     CivicStyle? pullToRefreshStyle,
     CivicStyle? actionBarStyle,
+    CivicStyle? sectionHeaderStyle,
+    CivicStyle? pageHeadingStyle,
+    CivicStyle? amountStyle,
+    CivicStyle? emptyStateStyle,
+    CivicStyle? listGroupStyle,
+    CivicStyle? breadcrumbsStyle,
+    CivicStyle? backLinkStyle,
+    CivicStyle? fileUploadStyle,
+    CivicStyle? fieldsetStyle,
+    CivicStyle? dividerStyle,
   }) {
-    assert(tapTargets == null || floorsHold(tapTargets), _floorsMessage);
     return CivicThemeData(
       brightness: brightness ?? this.brightness,
       ground: ground ?? this.ground,
@@ -1219,6 +1413,13 @@ final class CivicThemeData with Diagnosticable {
       secondaryFill: secondaryFill ?? this.secondaryFill,
       onSecondary: onSecondary ?? this.onSecondary,
       secondaryEdge: secondaryEdge ?? this.secondaryEdge,
+      buttonFill: buttonFill ?? this.buttonFill,
+      onButtonFill: onButtonFill ?? this.onButtonFill,
+      buttonEdge: buttonEdge ?? this.buttonEdge,
+      destructiveFill: destructiveFill ?? this.destructiveFill,
+      onDestructiveFill: onDestructiveFill ?? this.onDestructiveFill,
+      destructiveEdge: destructiveEdge ?? this.destructiveEdge,
+      floatingEdge: floatingEdge ?? this.floatingEdge,
       danger: danger ?? this.danger,
       onDanger: onDanger ?? this.onDanger,
       dangerEdge: dangerEdge ?? this.dangerEdge,
@@ -1233,6 +1434,19 @@ final class CivicThemeData with Diagnosticable {
       text: text ?? this.text,
       compactText: compactText ?? this.compactText,
       tapTargets: tapTargets ?? this.tapTargets,
+      edge: edge ?? this.edge,
+      underline: underline ?? this.underline,
+      fieldSide: fieldSide ?? this.fieldSide,
+      noticeRule: noticeRule ?? this.noticeRule,
+      density: density ?? this.density,
+      tabForm: tabForm ?? this.tabForm,
+      tagForm: tagForm ?? this.tagForm,
+      measure: measure ?? this.measure,
+      spacing: spacing ?? this.spacing,
+      motion: motion ?? this.motion,
+      glyphs: this.glyphs.merge(glyphs),
+      extensions: extensions ?? this.extensions,
+      typeface: typeface ?? this.typeface,
       shapeScheme: shapeScheme ?? this.shapeScheme,
       primaryButtonStyle: primaryButtonStyle ?? this.primaryButtonStyle,
       secondaryButtonStyle: secondaryButtonStyle ?? this.secondaryButtonStyle,
@@ -1298,6 +1512,16 @@ final class CivicThemeData with Diagnosticable {
       pieChartStyle: pieChartStyle ?? this.pieChartStyle,
       pullToRefreshStyle: pullToRefreshStyle ?? this.pullToRefreshStyle,
       actionBarStyle: actionBarStyle ?? this.actionBarStyle,
+      sectionHeaderStyle: sectionHeaderStyle ?? this.sectionHeaderStyle,
+      pageHeadingStyle: pageHeadingStyle ?? this.pageHeadingStyle,
+      amountStyle: amountStyle ?? this.amountStyle,
+      emptyStateStyle: emptyStateStyle ?? this.emptyStateStyle,
+      listGroupStyle: listGroupStyle ?? this.listGroupStyle,
+      breadcrumbsStyle: breadcrumbsStyle ?? this.breadcrumbsStyle,
+      backLinkStyle: backLinkStyle ?? this.backLinkStyle,
+      fileUploadStyle: fileUploadStyle ?? this.fileUploadStyle,
+      fieldsetStyle: fieldsetStyle ?? this.fieldsetStyle,
+      dividerStyle: dividerStyle ?? this.dividerStyle,
     );
   }
 
@@ -1327,6 +1551,13 @@ final class CivicThemeData with Diagnosticable {
       secondaryFill: c(a.secondaryFill, b.secondaryFill),
       onSecondary: c(a.onSecondary, b.onSecondary),
       secondaryEdge: c(a.secondaryEdge, b.secondaryEdge),
+      buttonFill: c(a.buttonFill, b.buttonFill),
+      onButtonFill: c(a.onButtonFill, b.onButtonFill),
+      buttonEdge: c(a.buttonEdge, b.buttonEdge),
+      destructiveFill: c(a.destructiveFill, b.destructiveFill),
+      onDestructiveFill: c(a.onDestructiveFill, b.onDestructiveFill),
+      destructiveEdge: c(a.destructiveEdge, b.destructiveEdge),
+      floatingEdge: c(a.floatingEdge, b.floatingEdge),
       danger: c(a.danger, b.danger),
       onDanger: c(a.onDanger, b.onDanger),
       dangerEdge: c(a.dangerEdge, b.dangerEdge),
@@ -1341,6 +1572,21 @@ final class CivicThemeData with Diagnosticable {
       text: CivicTextTheme.lerp(a.text, b.text, t),
       compactText: CivicTextTheme.lerp(a.compactText, b.compactText, t),
       tapTargets: t < 0.5 ? a.tapTargets : b.tapTargets,
+      edge: CivicEdge.lerp(a.edge, b.edge, t),
+      underline: CivicUnderline.lerp(a.underline, b.underline, t),
+      fieldSide: a.fieldSide == null || b.fieldSide == null
+          ? (t < 0.5 ? a.fieldSide : b.fieldSide)
+          : BorderSide.lerp(a.fieldSide!, b.fieldSide!, t),
+      noticeRule: lerpDouble(a.noticeRule, b.noticeRule, t)!,
+      density: RawDensity.lerp(a.density, b.density, t),
+      tabForm: t < 0.5 ? a.tabForm : b.tabForm,
+      tagForm: t < 0.5 ? a.tagForm : b.tagForm,
+      measure: lerpDouble(a.measure, b.measure, t)!,
+      spacing: RawSpacing.lerp(a.spacing, b.spacing, t),
+      motion: CivicMotion.lerp(a.motion, b.motion, t),
+      glyphs: RawGlyphs.lerp(a.glyphs, b.glyphs, t),
+      extensions: RawThemeExtensions.lerp(a.extensions, b.extensions, t),
+      typeface: RawTypeface.lerp(a.typeface, b.typeface, t),
       shapeScheme: RawShapeScheme.lerp(a.shapeScheme, b.shapeScheme, t),
       primaryButtonStyle: RawStyle.lerp(
         a.primaryButtonStyle,
@@ -1465,6 +1711,28 @@ final class CivicThemeData with Diagnosticable {
         t,
       ),
       actionBarStyle: RawStyle.lerp(a.actionBarStyle, b.actionBarStyle, t),
+      sectionHeaderStyle: RawStyle.lerp(
+        a.sectionHeaderStyle,
+        b.sectionHeaderStyle,
+        t,
+      ),
+      pageHeadingStyle: RawStyle.lerp(
+        a.pageHeadingStyle,
+        b.pageHeadingStyle,
+        t,
+      ),
+      amountStyle: RawStyle.lerp(a.amountStyle, b.amountStyle, t),
+      emptyStateStyle: RawStyle.lerp(a.emptyStateStyle, b.emptyStateStyle, t),
+      listGroupStyle: RawStyle.lerp(a.listGroupStyle, b.listGroupStyle, t),
+      breadcrumbsStyle: RawStyle.lerp(
+        a.breadcrumbsStyle,
+        b.breadcrumbsStyle,
+        t,
+      ),
+      backLinkStyle: RawStyle.lerp(a.backLinkStyle, b.backLinkStyle, t),
+      fileUploadStyle: RawStyle.lerp(a.fileUploadStyle, b.fileUploadStyle, t),
+      fieldsetStyle: RawStyle.lerp(a.fieldsetStyle, b.fieldsetStyle, t),
+      dividerStyle: RawStyle.lerp(a.dividerStyle, b.dividerStyle, t),
     );
   }
 
@@ -1484,6 +1752,13 @@ final class CivicThemeData with Diagnosticable {
       other.secondaryFill == secondaryFill &&
       other.onSecondary == onSecondary &&
       other.secondaryEdge == secondaryEdge &&
+      other.buttonFill == buttonFill &&
+      other.onButtonFill == onButtonFill &&
+      other.buttonEdge == buttonEdge &&
+      other.destructiveFill == destructiveFill &&
+      other.onDestructiveFill == onDestructiveFill &&
+      other.destructiveEdge == destructiveEdge &&
+      other.floatingEdge == floatingEdge &&
       other.danger == danger &&
       other.onDanger == onDanger &&
       other.dangerEdge == dangerEdge &&
@@ -1498,6 +1773,19 @@ final class CivicThemeData with Diagnosticable {
       other.text == text &&
       other.compactText == compactText &&
       other.tapTargets == tapTargets &&
+      other.edge == edge &&
+      other.underline == underline &&
+      other.fieldSide == fieldSide &&
+      other.noticeRule == noticeRule &&
+      other.density == density &&
+      other.tabForm == tabForm &&
+      other.tagForm == tagForm &&
+      other.measure == measure &&
+      other.spacing == spacing &&
+      other.motion == motion &&
+      other.glyphs == glyphs &&
+      other.extensions == extensions &&
+      other.typeface == typeface &&
       other.shapeScheme == shapeScheme &&
       other.primaryButtonStyle == primaryButtonStyle &&
       other.secondaryButtonStyle == secondaryButtonStyle &&
@@ -1561,7 +1849,17 @@ final class CivicThemeData with Diagnosticable {
       other.chartStyle == chartStyle &&
       other.pieChartStyle == pieChartStyle &&
       other.pullToRefreshStyle == pullToRefreshStyle &&
-      other.actionBarStyle == actionBarStyle;
+      other.actionBarStyle == actionBarStyle &&
+      other.sectionHeaderStyle == sectionHeaderStyle &&
+      other.pageHeadingStyle == pageHeadingStyle &&
+      other.amountStyle == amountStyle &&
+      other.emptyStateStyle == emptyStateStyle &&
+      other.listGroupStyle == listGroupStyle &&
+      other.breadcrumbsStyle == breadcrumbsStyle &&
+      other.backLinkStyle == backLinkStyle &&
+      other.fileUploadStyle == fileUploadStyle &&
+      other.fieldsetStyle == fieldsetStyle &&
+      other.dividerStyle == dividerStyle;
 
   @override
   int get hashCode => Object.hashAll([
@@ -1579,6 +1877,13 @@ final class CivicThemeData with Diagnosticable {
     onSecondary,
     secondaryEdge,
     danger,
+    buttonFill,
+    onButtonFill,
+    buttonEdge,
+    destructiveFill,
+    onDestructiveFill,
+    destructiveEdge,
+    floatingEdge,
     onDanger,
     dangerEdge,
     success,
@@ -1593,6 +1898,19 @@ final class CivicThemeData with Diagnosticable {
     compactText,
     tapTargets,
     shapeScheme,
+    edge,
+    underline,
+    fieldSide,
+    noticeRule,
+    density,
+    tabForm,
+    tagForm,
+    measure,
+    spacing,
+    motion,
+    glyphs,
+    extensions,
+    typeface,
     primaryButtonStyle,
     secondaryButtonStyle,
     startButtonStyle,
@@ -1656,6 +1974,16 @@ final class CivicThemeData with Diagnosticable {
     pieChartStyle,
     pullToRefreshStyle,
     actionBarStyle,
+    sectionHeaderStyle,
+    pageHeadingStyle,
+    amountStyle,
+    emptyStateStyle,
+    listGroupStyle,
+    breadcrumbsStyle,
+    backLinkStyle,
+    fileUploadStyle,
+    fieldsetStyle,
+    dividerStyle,
   ]);
 
   @override
@@ -1675,6 +2003,13 @@ final class CivicThemeData with Diagnosticable {
       ('secondaryFill', secondaryFill),
       ('onSecondary', onSecondary),
       ('secondaryEdge', secondaryEdge),
+      ('buttonFill', buttonFill),
+      ('onButtonFill', onButtonFill),
+      ('buttonEdge', buttonEdge),
+      ('destructiveFill', destructiveFill),
+      ('onDestructiveFill', onDestructiveFill),
+      ('destructiveEdge', destructiveEdge),
+      ('floatingEdge', floatingEdge),
       ('danger', danger),
       ('onDanger', onDanger),
       ('dangerEdge', dangerEdge),
@@ -1692,6 +2027,93 @@ final class CivicThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<CivicTextTheme>('text', text))
       ..add(DiagnosticsProperty<CivicTextTheme>('compactText', compactText))
       ..add(DiagnosticsProperty<RawTapTargets>('tapTargets', tapTargets))
+      ..add(
+        DiagnosticsProperty<CivicEdge>(
+          'edge',
+          edge,
+          defaultValue: const CivicEdge(),
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<CivicUnderline>(
+          'underline',
+          underline,
+          defaultValue: const CivicUnderline(),
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<BorderSide>(
+          'fieldSide',
+          fieldSide,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<double>('noticeRule', noticeRule, defaultValue: 4),
+      )
+      ..add(
+        DiagnosticsProperty<RawDensity>(
+          'density',
+          density,
+          defaultValue: RawDensity.standard,
+        ),
+      )
+      ..add(
+        EnumProperty<CivicTabForm>(
+          'tabForm',
+          tabForm,
+          defaultValue: CivicTabForm.underlined,
+        ),
+      )
+      ..add(
+        EnumProperty<CivicTagForm>(
+          'tagForm',
+          tagForm,
+          defaultValue: CivicTagForm.tinted,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<double>(
+          'measure',
+          measure,
+          defaultValue: CivicLayout.readingWidth,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawSpacing>(
+          'spacing',
+          spacing,
+          defaultValue: RawSpacing.fallback,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<CivicMotion>(
+          'motion',
+          motion,
+          defaultValue: CivicMotion.standard,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawGlyphs>(
+          'glyphs',
+          glyphs,
+          defaultValue: CivicGlyphs.roles,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawThemeExtensions>(
+          'extensions',
+          extensions,
+          defaultValue: RawThemeExtensions.empty,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawTypeface>(
+          'typeface',
+          typeface,
+          defaultValue: CivicTextTheme.atkinson,
+        ),
+      )
       ..add(DiagnosticsProperty<RawShapeScheme>('shapeScheme', shapeScheme));
     for (final (name, style) in [
       ('primaryButtonStyle', primaryButtonStyle),
@@ -1757,6 +2179,16 @@ final class CivicThemeData with Diagnosticable {
       ('pieChartStyle', pieChartStyle),
       ('pullToRefreshStyle', pullToRefreshStyle),
       ('actionBarStyle', actionBarStyle),
+      ('sectionHeaderStyle', sectionHeaderStyle),
+      ('pageHeadingStyle', pageHeadingStyle),
+      ('amountStyle', amountStyle),
+      ('emptyStateStyle', emptyStateStyle),
+      ('listGroupStyle', listGroupStyle),
+      ('breadcrumbsStyle', breadcrumbsStyle),
+      ('backLinkStyle', backLinkStyle),
+      ('fileUploadStyle', fileUploadStyle),
+      ('fieldsetStyle', fieldsetStyle),
+      ('dividerStyle', dividerStyle),
     ]) {
       properties.add(
         DiagnosticsProperty<CivicStyle>(name, style, defaultValue: null),
@@ -1866,10 +2298,6 @@ class CivicTheme extends StatelessWidget {
             : Directionality(textDirection: direction, child: under),
       );
     }
-    assert(
-      CivicThemeData.floorsHold(data.tapTargets),
-      CivicThemeData._floorsMessage,
-    );
     // The ramp from [data] for the window's width: [textOf] would read the
     // theme above this one, not [data].
     final width = MediaQuery.maybeSizeOf(context)?.width ?? 1024;
@@ -1883,12 +2311,13 @@ class CivicTheme extends StatelessWidget {
       bridge = _bridges[data] = _materialUnder(data)
           .copyWith(pageTransitionsTheme: transitions);
     }
+    under = RawTypefaceScope.merge(typefaces: [data.typeface], child: under);
     return _CivicScope(
       data: data,
       child: RawTapTargetScope(
         targets: data.tapTargets,
         child: RawSpacingScope(
-          spacing: RawSpacing.fallback,
+          spacing: data.spacing,
           child: Theme(
             data: bridge,
             // Civic's own bar on a desktop, never Material's or Flutter's

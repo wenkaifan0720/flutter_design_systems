@@ -52,7 +52,7 @@ class _ShellState extends State<_Shell> {
     onDestinationSelected: (i) => setState(() => _index = i),
     branches: [
       (context) => CivicScreen(
-        topBar: const CivicTopBar(title: 'Books'),
+        topBar: const CivicTopBar(title: Text('Books')),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -61,7 +61,7 @@ class _ShellState extends State<_Shell> {
                 MaterialPageRoute<void>(
                   builder: (context) => CivicScreen(
                     topBar: CivicTopBar(
-                      title: 'Dune',
+                      title: const Text('Dune'),
                       leading: CivicTopBar.autoLeading(context),
                     ),
                     body: const Text('Frank Herbert'),
@@ -80,11 +80,11 @@ class _ShellState extends State<_Shell> {
         ),
       ),
       (context) => const CivicScreen(
-        topBar: CivicTopBar(title: 'Add'),
+        topBar: CivicTopBar(title: Text('Add')),
         body: Text('Add a book'),
       ),
       (context) => const CivicScreen(
-        topBar: CivicTopBar(title: 'Settings'),
+        topBar: CivicTopBar(title: Text('Settings')),
         body: Text('Appearance'),
       ),
     ],

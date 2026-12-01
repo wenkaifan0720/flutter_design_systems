@@ -113,7 +113,13 @@ void main() {
         selected: on ? const {'In stock'} : const {},
       );
       await t.pumpWidget(
-        _host(CivicChip(label: 'In stock', selected: on, onSelected: (_) {})),
+        _host(
+          CivicChip(
+            label: const Text('In stock'),
+            selected: on,
+            onSelected: (_) {},
+          ),
+        ),
       );
       expect(_said(t, 'In stock'), want['In stock']);
       semantics.dispose();

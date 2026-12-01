@@ -111,7 +111,7 @@ class _SplitState extends State<_Split> {
           'like it. Two buttons, two tab stops.',
       children: [
         CivicSplitButton(
-          label: 'Send application',
+          label: const Text('Send application'),
           onPressed: () => _say('Send application'),
           actions: [
             CivicSplitAction(
@@ -126,7 +126,7 @@ class _SplitState extends State<_Split> {
           ],
         ),
         CivicSplitButton.secondary(
-          label: 'Download',
+          label: const Text('Download'),
           menuLabel: 'More ways to download',
           onPressed: () => _say('Download'),
           actions: [
@@ -155,7 +155,7 @@ class _Popover extends StatelessWidget {
         'when it closes. Nothing opens on a hover.',
     children: [
       CivicPopover(
-        title: 'Who counts as a visitor',
+        title: const Text('Who counts as a visitor'),
         content: const Text(
           'Anyone staying less than 14 days who does not live at the '
           'address. A carer is not a visitor: apply for a carer’s permit.',

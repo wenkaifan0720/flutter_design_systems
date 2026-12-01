@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../parts/field_frame.dart';
 import '../../parts/paint.dart';
@@ -11,6 +10,7 @@ import '../../localizations.dart';
 import '../../material.dart';
 import '../../theme.dart';
 import '../text-field/text_field.dart';
+import '../../parts/glyph_slot.dart';
 
 // A colour picker's caller builds its controller and reads the colour.
 export 'package:ui_core/ui_core.dart' show RawColorController;
@@ -109,6 +109,8 @@ class CivicColorPicker extends StatefulWidget {
   final String? hexLabel;
 
   /// Overrides for the swatches' look.
+  ///
+  /// Reads only `fill` and `edge`.
   final CivicStyle? style;
 
   @override
@@ -396,7 +398,7 @@ class _SwatchState extends State<_Swatch> {
     final hovered = states.contains(WidgetState.hovered);
     return CivicSpringValue(
       value: focused ? 1 : 0,
-      spring: CivicMotion.focus,
+      role: CivicMotionRole.focus,
       effects: true,
       builder: (context, focus, _) => CustomPaint(
         painter: CivicFacePainter(
@@ -425,8 +427,8 @@ class _SwatchState extends State<_Swatch> {
                 child: SizedBox.square(
                   dimension: 40,
                   child: chosen
-                      ? Icon(
-                          LucideIcons.check,
+                      ? CivicGlyph(
+                          RawGlyph.check,
                           size: 24,
                           color: swatch.color.computeLuminance() > 0.4
                               ? const Color(0xFF0C1116)
@@ -469,11 +471,11 @@ class _Thumb extends StatelessWidget {
     return Center(
       child: CivicSpringValue(
         value: focused ? 1 : 0,
-        spring: CivicMotion.focus,
+        role: CivicMotionRole.focus,
         effects: true,
         builder: (context, f, _) => CivicSpringValue(
           value: pressed ? 1 : 0,
-          spring: CivicMotion.press,
+          role: CivicMotionRole.press,
           builder: (context, p, _) => Container(
             width: 24 + 4 * p,
             height: 24 + 4 * p,

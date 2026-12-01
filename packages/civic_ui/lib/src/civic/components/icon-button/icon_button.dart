@@ -63,6 +63,9 @@ class CivicIconButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   /// Overrides for this button's look.
+  ///
+  /// Reads only `fill`, `foreground`, `shape`, `corners`, `minimumSize` and
+  /// `iconSize`.
   final CivicStyle? style;
 
   /// {@macro civic.focusNode}
@@ -127,11 +130,10 @@ class CivicIconButton extends StatelessWidget {
                     (on ? t.onAction : null) ??
                     IconTheme.of(context).color ??
                     t.textPrimary;
-          final asked =
-              so.minimumSize ?? const Size.square(CivicMetrics.controlHeight);
+          final asked = so.minimumSize ?? Size.square(t.controlHeight);
           final size = Size(
-            math.max(asked.width, CivicMetrics.controlHeight),
-            math.max(asked.height, CivicMetrics.controlHeight),
+            math.max(asked.width, t.controlHeight),
+            math.max(asked.height, t.controlHeight),
           );
           // A pointer over it veils the face lightly, a press deeper.
           final veil = disabled
@@ -143,11 +145,11 @@ class CivicIconButton extends StatelessWidget {
               : 0.0;
           return CivicSpringValue(
             value: veil,
-            spring: CivicMotion.press,
+            role: CivicMotionRole.press,
             effects: true,
             builder: (context, press, _) => CivicSpringValue(
               value: states.contains(WidgetState.focused) ? 1 : 0,
-              spring: CivicMotion.focus,
+              role: CivicMotionRole.focus,
               effects: true,
               builder: (context, focus, _) => CustomPaint(
                 painter: CivicFacePainter(

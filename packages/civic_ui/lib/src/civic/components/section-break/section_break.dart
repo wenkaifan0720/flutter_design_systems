@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../../theme.dart';
 
@@ -19,15 +20,27 @@ enum CivicSectionBreakSize {
 /// below, with [size]'s room on either side. A heading parts sections
 /// better; a rule is for the page whose parts have none.
 ///
+/// Reads [CivicStyle]'s edge (the rule's colour): its `style:`, then
+/// [CivicThemeData.dividerStyle].
+///
 /// ```dart
 /// const CivicSectionBreak(size: CivicSectionBreakSize.large)
 /// ```
 class CivicSectionBreak extends StatelessWidget {
   /// A rule.
-  const CivicSectionBreak({super.key, this.size = CivicSectionBreakSize.none});
+  const CivicSectionBreak({
+    super.key,
+    this.size = CivicSectionBreakSize.none,
+    this.style,
+  });
 
   /// The room on either side.
   final CivicSectionBreakSize size;
+
+  /// Overrides for this rule's look.
+  ///
+  /// Reads only `edge`.
+  final CivicStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +54,7 @@ class CivicSectionBreak extends StatelessWidget {
       child: SizedBox(
         height: _hairline,
         width: double.infinity,
-        child: ColoredBox(color: context.civicTheme.rule),
+        child: ColoredBox(color: civicRuleInk(context, style)),
       ),
     );
   }
@@ -51,12 +64,25 @@ class CivicSectionBreak extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      EnumProperty<CivicSectionBreakSize>(
-        'size',
-        size,
-        defaultValue: CivicSectionBreakSize.none,
-      ),
-    );
+    properties
+      ..add(
+        EnumProperty<CivicSectionBreakSize>(
+          'size',
+          size,
+          defaultValue: CivicSectionBreakSize.none,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
+      );
   }
+}
+
+/// A divider's rule colour: [style]'s edge, then
+/// [CivicThemeData.dividerStyle]'s, then the theme's rule.
+///
+/// [style] reads only `edge`.
+Color civicRuleInk(BuildContext context, CivicStyle? style) {
+  final t = context.civicTheme;
+  return RawStyleOf([style, t.dividerStyle], const {}).edge ?? t.rule;
 }

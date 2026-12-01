@@ -595,13 +595,13 @@ class _PermitsFrameState extends State<_PermitsFrame> {
       // the site's masthead (and an app's places) say whose service it is.
       topBar: app && (!shell || back != null)
           ? CivicTopBar(
-              title: context.say(_placeOf(page)),
+              title: Text(context.say(_placeOf(page))),
               leading: back == null
                   ? null
                   : CivicTopBar.backButton(context, onPressed: state.back),
             )
           : CivicTopBar(
-              title: context.say('Brindlemere parking permits'),
+              title: Text(context.say('Brindlemere parking permits')),
               emblem: const KitEmblem(),
               onTitlePressed: () => state.go(PermitsPage.start),
             ),

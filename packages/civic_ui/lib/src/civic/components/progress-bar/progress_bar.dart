@@ -3,6 +3,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/content.dart';
 import '../../parts/corners.dart';
 import '../../parts/spring.dart';
 import '../../theme.dart';
@@ -27,7 +28,7 @@ import '../../theme.dart';
 ///
 /// ```dart
 /// CivicProgressBar(
-///   label: 'Uploading proof of address',
+///   label: Text('Uploading proof of address'),
 ///   value: 0.4,
 ///   valueLabel: '2 of 5 pages uploaded',
 /// )
@@ -43,7 +44,7 @@ class CivicProgressBar extends StatelessWidget {
   });
 
   /// What is under way, over the bar.
-  final String label;
+  final Widget label;
 
   /// How far, 0 to 1; null: a wait without a measure.
   final double? value;
@@ -53,6 +54,8 @@ class CivicProgressBar extends StatelessWidget {
   final String? valueLabel;
 
   /// Overrides for this bar's look.
+  ///
+  /// Reads only `fill`, `foreground`, `shape`, `corners` and `textStyle`.
   final CivicStyle? style;
 
   /// The bar's height.
@@ -72,9 +75,10 @@ class CivicProgressBar extends StatelessWidget {
     final outline = civicShape(t, so, RawCorner.extraSmall);
     // A progress bar's share is a number from 0 to 100, as the platforms
     // read it; the words go with its name.
+    final words = civicWordsOf(label) ?? '';
     final heard = valueLabel == null
-        ? label
-        : '$label${l.listSeparator}$valueLabel';
+        ? words
+        : '$words${l.listSeparator}$valueLabel';
     return Semantics(
       container: true,
       role: v == null
@@ -89,11 +93,9 @@ class CivicProgressBar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
+          civicText(
             label,
-            style: text.label
-                .copyWith(color: t.textPrimary)
-                .merge(so.textStyle),
+            text.label.copyWith(color: t.textPrimary).merge(so.textStyle),
           ),
           const SizedBox(height: CivicSpacing.s8),
           SizedBox(
@@ -107,7 +109,7 @@ class CivicProgressBar extends StatelessWidget {
                   )
                 : CivicSpringValue(
                     value: v,
-                    spring: CivicMotion.state,
+                    role: CivicMotionRole.state,
                     builder: (context, at, _) => CustomPaint(
                       painter: _Bar(
                         from: 0,
@@ -134,7 +136,7 @@ class CivicProgressBar extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(DoubleProperty('value', value, defaultValue: null))
       ..add(StringProperty('valueLabel', valueLabel, defaultValue: null))
       ..add(

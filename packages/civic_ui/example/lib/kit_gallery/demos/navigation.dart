@@ -104,7 +104,11 @@ class _TabsState extends State<_Tabs> {
     caption: 'Views of one thing.',
     children: [
       CivicTabBar(
-        tabs: const ['Details', 'Documents', 'History'],
+        tabs: const [
+          CivicTab(label: Text('Details')),
+          CivicTab(label: Text('Documents')),
+          CivicTab(label: Text('History')),
+        ],
         selectedIndex: _index,
         onTap: (i) => setState(() => _index = i),
       ),

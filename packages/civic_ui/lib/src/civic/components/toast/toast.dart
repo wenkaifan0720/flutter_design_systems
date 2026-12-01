@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../parts/paint.dart';
 import '../../theme.dart';
 import '../icon-button/icon_button.dart';
 import '../link/link.dart';
 import '../top-bar/top_bar.dart';
+import '../../parts/glyph_slot.dart';
 
 /// Hosts Civic's toasts over [child], for [CivicToast.show]. `CivicHost`
 /// puts one over the app; an app that scopes Civic with [CivicTheme] alone
@@ -18,8 +18,8 @@ import '../top-bar/top_bar.dart';
 ///
 /// Its toasts read [CivicStyle]'s fill (the band), edge (its hairline by
 /// night), foreground (the words and the glyph) and textStyle: its
-/// `style:`, then [CivicThemeData.toastStyle]. Keep the words at 7:1 on the
-/// band.
+/// `style:`, then [CivicThemeData.toastStyle]. Keep the words plain to read
+/// on the band.
 ///
 /// In an app's `builder:` with no host, under its theme:
 /// `builder: (context, child) => CivicTheme(data: CivicThemeData.light(), child: CivicToaster(child: child!))`.
@@ -31,6 +31,8 @@ class CivicToaster extends StatelessWidget {
   final Widget child;
 
   /// Overrides for its toasts' look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `textStyle` and `shadows`.
   final CivicStyle? style;
 
   @override
@@ -136,9 +138,10 @@ class _CivicToastView extends StatelessWidget {
           decoration: night
               ? civicFloating(
                   face: band,
-                  hairline: so.edge ?? t.rule,
+                  hairline: so.edge ?? t.floatingEdge,
                   dark: true,
                   shape: t.shapeScheme.corners.border(RawCorner.none),
+                  shadows: so.shadows,
                 )
               : BoxDecoration(color: band),
           child: Padding(
@@ -161,7 +164,7 @@ class _CivicToastView extends StatelessWidget {
                       child: Text(details.toast.actionLabel!),
                     ),
                   CivicIconButton(
-                    icon: const Icon(LucideIcons.x),
+                    icon: const CivicGlyph(RawGlyph.close),
                     semanticLabel: RawWidgetsLocalizations.of(context)
                         .closeButtonLabel,
                     tooltip: RawWidgetsLocalizations.of(context)

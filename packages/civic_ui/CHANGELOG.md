@@ -1,3 +1,76 @@
+## 2.0.0
+
+- **2.0: make it yours.** Every part takes a `style:` over its slot in the theme, and Civic's signature elements
+  are options with Civic's own as the defaults. Untouched, every part draws exactly as in 1.0: the published goldens
+  move by nothing.
+- **A style on every part.** Each part layers its own `CivicStyle` over its slot in `CivicThemeData`, resolved
+  per `WidgetState`: fill, foreground, edge or side, shape, corners, padding, minimum size, text style and icon
+  size, each where the part draws one. New slots: `sectionHeaderStyle`, `pageHeadingStyle`, `amountStyle`,
+  `emptyStateStyle`, `listGroupStyle`, `breadcrumbsStyle`, `backLinkStyle`, `fileUploadStyle`,
+  `fieldsetStyle` and `dividerStyle`. A style's 2.0 slots draw where a part has them: `shadows` (cards,
+  dialogs, sheets, menus, popovers, toasts, the command palette, notices, panels, table rows, fields and selects),
+  `shape` on a field and a select (their fill, edge and focus ring follow it), and on the buttons `iconColor`,
+  `fixedSize`, `maximumSize`, `alignment`, `mouseCursor` and `tapTargetSize`. `CivicButton.styleFrom`
+  builds a style from plain values.
+- **Every style is read where its doc says.** The new slots draw: `CivicSectionHeader` (foreground, text style,
+  padding), `CivicPageHeading`, `CivicAmount`, `CivicEmptyState` and `CivicBackLink` (foreground, text
+  style), `CivicBreadcrumbs` (foreground, text style, the chevrons' icon colour), `CivicListGroup` (fill, side,
+  corners, over the card style), `CivicFileUpload` (foreground, text style, the file mark's icon colour, the
+  error edge), `CivicFieldset` (fill, edge, corners and padding draw a box round its controls) and the dividers
+  (`CivicSectionBreak` and `CivicMenuDivider`'s rule takes edge, `CivicRadioDivider`'s word foreground and
+  text style), each taking a `style:` too. Each styled part's `style` doc ends with the slots it reads
+  ("Reads only ...").
+- **Content is widgets.** Titles, labels, captions, messages and summaries are Widgets: a `Text` takes Civic's type
+  as before and a screen reader hears its words; any other widget is laid out as given under the part's text style.
+  The tab bar takes `CivicTab`s (a label and an icon, each a widget). A text field, a text area, a select, a date
+  input, a file upload and a fieldset take `label`, `helper` and `error` (and the first three `hint`) as
+  widgets beside their words. Data classes (menu and select items, segments, destinations, crumbs, split and action
+  sheet actions) keep their strings for screen readers and type-ahead and take a `labelWidget` beside them.
+- **Signature options.** On `CivicThemeData`: `edge` (`CivicEdge`: a button's solid edge, its depth, its
+  colour and whether a press sinks onto it), `underline` (`CivicUnderline`: a link's line at rest and under a
+  pointer, its style, always or under a pointer alone), `fieldSide`, `noticeRule`, `density` (`RawDensity`:
+  controls a step of 4 at a time, padding a step of 2), `tabForm` (underlined or boxed), `tagForm` (tinted or
+  solid) and `measure`. `mapText` with `CivicTextTheme.apply` (size factor, letter spacing) and `withHeadings`
+  (a face, weight, spacing and line height for the headings); Fraunces is bundled for serif headings
+  (`CivicTextTheme.fraunces`). Civic's own are the defaults.
+- **Presets as code.** `example/lib/presets` holds five to copy: Quayside, Archive, Transit, Portal and Kiosk. Each
+  has a name, a line on what it is, a style with no colours of its own (corners, edge, links, field side, notice
+  rule, measure, density, type, tap floors, motion) and its own palette by day and by night, so a style dresses any
+  palette. They keep to Civic's laws, and between them every option within those laws shows.
+- **No clamps, no contrast walk.** Corners are drawn as given, `tapTargets` takes any floor, and
+  `CivicThemeData.from` draws `action`, `danger`, `success` and `focus` as given; a button's words are
+  white or Civic's ink, whichever reads better on its face. `fromPalette` takes a palette's ground, page and words
+  when it names them. Civic's own colours keep 1.0's pixels.
+- **On ui_core 2.0.** The faces are `RawTypeface`s (`CivicTextTheme.atkinson`, `CivicTextTheme.fraunces`, each
+  with its cap height) in a `RawTypefaceScope`, so a label centres by its own face's capitals, an app's font too.
+  `CivicThemeData.glyphs` (a `RawGlyphs`, `CivicGlyphs.roles` unless given) draws the close key, chevrons,
+  checks, sort marks and the tones' marks by role: an app's roles stand in Civic's parts. `tapTargets` takes the
+  tap floors, `motion` (`CivicMotion`, ui_core `RawMotion` tokens; `CivicMotion.none` cuts every move) the
+  motion, and `extensions` an app's own tokens, lerped with the theme.
+
+### Moving from 1.x
+
+None of 2.0's moves is a rename, so `dart fix` has none to make; its data keeps the renames of 0.5 and 0.8.
+
+- A text slot takes a Widget: `CivicDialog(title: 'Delete?')` is `CivicDialog(title: Text('Delete?'))`. A title,
+  label, caption, message, summary or value given as a String is wrapped in `Text`: `CivicChartFrame`, `CivicActionBar`, `CivicLoadingState`, `CivicErrorState`, `CivicCard`, `CivicLineChart`, `CivicAreaChart`, `CivicBarChart`, `CivicPieChart`, `CivicChip`, `CivicDetails`, `CivicDialog`, `CivicEmptyState`, `CivicErrorSummary`, `CivicImage`, `CivicKeyFigure`, `CivicBackLink`, `CivicListGroup`, `CivicMeter`, `CivicConfirmationPanel`, `CivicNotificationBanner`, `CivicPopover`, `CivicProgressBar`, `CivicRadioDivider`, `CivicPageBody`, `CivicSectionHeader`, `CivicPageHeading`, `CivicSpinner`, `CivicSplitButton`, `CivicSummaryCard`, `CivicTable`, `CivicTag`, `CivicTopBar`,
+  and the title and message of `showCivicBottomSheet`, `showCivicSideSheet` and `showCivicActionSheet`.
+- `CivicTabBar(tabs: ['Details', 'Files'])` is
+  `CivicTabBar(tabs: [CivicTab(label: Text('Details')), CivicTab(label: Text('Files'))])`.
+- `CivicThemeData.from(fontFamily: 'Mine', fontPackage: p, capHeight: .7)` is
+  `CivicThemeData.from(typeface: RawTypeface(family: 'Mine', package: p, capHeight: .7))`, and
+  `CivicTextTheme.standard` takes `typeface:` the same way.
+- `CivicThemeData.from` no longer darkens or lightens a colour to a ratio: pass the tone you want drawn.
+- `CivicThemeData.shapeLimits` and `floorsHold` are gone: corners draw as given, and smaller `tapTargets` no
+  longer assert. `civicNightFace` is gone with the walk it served.
+- `CivicMotion.press`, `.focus`, `.state` and `.panel` are no longer statics: read the theme's,
+  `CivicTheme.of(context).motion.press` (a `RawMotion`). In the parts library, `CivicSpringValue(spring:)` is
+  `role:` (a `CivicMotionRole`) with an optional `motion:`.
+- `CivicChoiceFace.minHeight` and `CivicPageBody.maxWidth` are nullable: null takes the theme's
+  `controlHeight` and `measure`.
+- A style's `shadows` on a card, a notice, a panel, a table row, a field and a floating panel, and its `shape` on
+  a field and a select, now draw: remove any you set that 1.x ignored.
+
 ## 1.0.0
 
 - **1.0.** Civic's API is stable: from 1.0.0 a change that breaks an app comes only in a major release. This release

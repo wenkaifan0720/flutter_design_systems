@@ -35,6 +35,8 @@ class CivicAvatar extends StatelessWidget {
   final double size;
 
   /// Overrides for this avatar's look.
+  ///
+  /// Reads only `fill`, `foreground` and `textStyle`.
   final CivicStyle? style;
 
   /// [name]'s initials: "Ana Ruiz" is "AR", "Ana" is "A".
@@ -153,6 +155,8 @@ class CivicAvatarGroup extends StatelessWidget {
   final String Function(List<String> shown, int others)? othersLabel;
 
   /// Overrides for the avatars' look.
+  ///
+  /// Reads only `fill`, `foreground` and `textStyle`.
   final CivicStyle? style;
 
   @override

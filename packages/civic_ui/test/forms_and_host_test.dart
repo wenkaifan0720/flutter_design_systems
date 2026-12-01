@@ -183,7 +183,7 @@ void main() {
                     SizedBox(height: before),
                     if (list.isNotEmpty)
                       CivicErrorSummary(
-                        title: 'There is a problem',
+                        title: const Text('There is a problem'),
                         errors: [
                           for (final e in list)
                             CivicErrorSummaryItem(text: e, onPressed: () {}),
@@ -258,7 +258,7 @@ void main() {
             children: [
               const CivicAvatar(name: 'Ana Ruiz'),
               CivicChip(
-                label: 'Zone B',
+                label: const Text('Zone B'),
                 icon: const Icon(LucideIcons.mapPin),
                 selected: false,
                 onSelected: (_) {},

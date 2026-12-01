@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../parts/content.dart';
 import '../../chrome_metrics.dart';
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
@@ -13,6 +13,7 @@ import '../../parts/underline.dart';
 import '../../parts/frame_scope.dart';
 import '../../theme.dart';
 import '../icon-button/icon_button.dart';
+import '../../parts/glyph_slot.dart';
 
 /// The band across the top of every page: the [title] in bold white on a
 /// deep band of the action's hue (a navy for Civic's blue), an [emblem]
@@ -27,13 +28,14 @@ import '../icon-button/icon_button.dart';
 /// light and dark, so the service reads as itself in both.
 ///
 /// Reads [CivicStyle]'s fill (the band), foreground (the title and the
-/// glyphs on it), edge (the rule under it) and textStyle (the title): its
-/// `style:`, then [CivicThemeData.topBarStyle]. Keep the title at 7:1 on
-/// the band.
+/// glyphs on it), edge (the rule under it), side (the rule's width and
+/// colour: a light band's thin line) and textStyle (the title): its
+/// `style:`, then [CivicThemeData.topBarStyle]. Keep the title plain to read
+/// on the band.
 ///
 /// ```dart
 /// CivicTopBar(
-///   title: 'Brindlemere parking permits',
+///   title: Text('Brindlemere parking permits'),
 ///   onTitlePressed: () => router.go('/'),
 ///   actions: [CivicIconButton(icon: Icon(LucideIcons.user), semanticLabel: 'Your account', onPressed: openAccount)],
 /// )
@@ -51,7 +53,7 @@ class CivicTopBar extends StatelessWidget {
   });
 
   /// The service's name.
-  final String title;
+  final Widget title;
 
   /// A mark before the title: the body's own, never a borrowed one.
   final Widget? emblem;
@@ -72,6 +74,8 @@ class CivicTopBar extends StatelessWidget {
   static const double height = CivicChromeMetrics.topBar;
 
   /// Overrides for this bar's look.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side` and `textStyle`.
   final CivicStyle? style;
 
   /// The rule under the band.
@@ -98,7 +102,7 @@ class CivicTopBar extends StatelessWidget {
   /// its name in the reader's language; [key] goes on the control.
   ///
   /// ```dart
-  /// CivicTopBar(title: 'Your permit', leading: CivicTopBar.autoLeading(context))
+  /// CivicTopBar(title: Text('Your permit'), leading: CivicTopBar.autoLeading(context))
   /// ```
   static Widget? autoLeading(BuildContext context, {Key? key}) {
     final words = RawWidgetsLocalizations.of(context);
@@ -112,7 +116,7 @@ class CivicTopBar extends StatelessWidget {
       ),
       RawRoutePresentation.sheet => CivicIconButton(
         key: key,
-        icon: const Icon(LucideIcons.x),
+        icon: const CivicGlyph(RawGlyph.close),
         semanticLabel: words.closeButtonLabel,
         tooltip: words.closeButtonLabel,
         onPressed: leave,
@@ -127,7 +131,7 @@ class CivicTopBar extends StatelessWidget {
   ///
   /// ```dart
   /// CivicTopBar(
-  ///   title: 'Apply for a permit',
+  ///   title: Text('Apply for a permit'),
   ///   leading: CivicTopBar.backButton(context, onPressed: goBack),
   /// )
   /// ```
@@ -135,16 +139,13 @@ class CivicTopBar extends StatelessWidget {
     BuildContext context, {
     required VoidCallback onPressed,
     Key? key,
-  }) => Transform.flip(
-    // The face is the same either way round; the chevron turns.
-    flipX: Directionality.of(context) == TextDirection.rtl,
-    child: CivicIconButton(
-      key: key,
-      icon: const Icon(LucideIcons.chevronLeft),
-      semanticLabel: RawWidgetsLocalizations.of(context).backButtonTooltip,
-      tooltip: RawWidgetsLocalizations.of(context).backButtonTooltip,
-      onPressed: onPressed,
-    ),
+  }) => CivicIconButton(
+    key: key,
+    // The back role points back as read: it turns right to left.
+    icon: const CivicGlyph(RawGlyph.back),
+    semanticLabel: RawWidgetsLocalizations.of(context).backButtonTooltip,
+    tooltip: RawWidgetsLocalizations.of(context).backButtonTooltip,
+    onPressed: onPressed,
   );
 
   @override
@@ -168,9 +169,7 @@ class CivicTopBar extends StatelessWidget {
             data: IconThemeData(color: onBand, size: 28),
             child: mark,
           ),
-        Flexible(
-          child: Text(title, style: heading.copyWith(color: onBand)),
-        ),
+        Flexible(child: civicText(title, heading.copyWith(color: onBand))),
       ],
     );
     final press = onTitlePressed;
@@ -183,7 +182,7 @@ class CivicTopBar extends StatelessWidget {
             mouseCursor: SystemMouseCursors.click,
             builder: (context, states, _) => CivicSpringValue(
               value: states.contains(WidgetState.focused) ? 1 : 0,
-              spring: CivicMotion.focus,
+              role: CivicMotionRole.focus,
               effects: true,
               builder: (context, focus, _) => CustomPaint(
                 painter: CivicFacePainter(
@@ -234,7 +233,7 @@ class CivicTopBar extends StatelessWidget {
                                   focus,
                                 ),
                               ),
-                              child: Text(title),
+                              child: title,
                             ),
                           ),
                         ],
@@ -336,12 +335,16 @@ class CivicTopBar extends StatelessWidget {
               ),
             ),
             SizedBox(
-              height: ruleHeight,
+              // The style's side draws the rule (its width and colour).
+              height: so.side?.width ?? ruleHeight,
               // By night the action colour is a light one: the rule takes
               // its deeper edge, so it frames the band and doesn't outshine
               // the page.
               child: ColoredBox(
-                color: so.edge ?? (t.isDark ? t.actionEdge : t.action),
+                color:
+                    so.side?.color ??
+                    so.edge ??
+                    (t.isDark ? t.actionEdge : t.action),
               ),
             ),
           ],
@@ -354,7 +357,7 @@ class CivicTopBar extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(IntProperty('actions', actions.length))
       ..add(
         ObjectFlagProperty<VoidCallback>.has('onTitlePressed', onTitlePressed),

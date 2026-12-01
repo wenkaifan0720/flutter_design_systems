@@ -95,7 +95,7 @@ class _RadiosState extends State<_Radios> {
             labelText: 'Electric vehicle',
             helperText: 'Electric vehicles pay a lower fee.',
           ),
-          CivicRadioDivider(label: 'or'),
+          CivicRadioDivider(label: Text('or')),
           CivicRadio(value: 'none', labelText: 'I do not have a vehicle yet'),
         ],
       ),

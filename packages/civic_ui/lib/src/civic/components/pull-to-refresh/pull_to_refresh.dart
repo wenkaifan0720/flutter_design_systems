@@ -58,6 +58,8 @@ class CivicPullToRefresh extends StatefulWidget {
   final String? doneMessage;
 
   /// Overrides for this refresher's look.
+  ///
+  /// Reads only `fill`, `foreground` and `textStyle`.
   final CivicStyle? style;
 
   /// How tall the band stands while it refreshes, at a text size of 1.
@@ -128,7 +130,7 @@ class CivicPullToRefreshState extends State<CivicPullToRefresh> {
       doneMessage: widget.doneMessage,
       child: CivicSpringValue(
         value: _refreshing ? rest : 0,
-        spring: CivicMotion.panel,
+        role: CivicMotionRole.panel,
         child: widget.child,
         builder: (context, down, list) => Padding(
           padding: EdgeInsets.only(top: down < 0 ? 0 : down),
