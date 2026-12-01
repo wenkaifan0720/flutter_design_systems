@@ -54,7 +54,7 @@ void main() {
         helperText: 'Work address',
         errorText: errorText,
         required: required,
-        invalid: invalid,
+        isError: invalid,
         mergeSemantics: mergeSemantics,
         focusNode: node,
         builder: _layout,
@@ -310,14 +310,14 @@ void main() {
     await tester.pumpWidget(field(invalid: true));
     expect(entry(tester).validationResult, SemanticsValidationResult.invalid);
     expect(entry(tester).hint, 'Work address', reason: 'no words added');
-    expect(_parts.invalid, isTrue);
+    expect(_parts.isError, isTrue);
     expect(_parts.hasError, isFalse);
     await tester.pumpWidget(field());
     expect(entry(tester).validationResult, SemanticsValidationResult.none);
-    expect(_parts.invalid, isFalse);
+    expect(_parts.isError, isFalse);
     await tester.pumpWidget(field(errorText: 'Enter an email'));
     expect(entry(tester).validationResult, SemanticsValidationResult.invalid);
-    expect(_parts.invalid, isTrue);
+    expect(_parts.isError, isTrue);
     for (final merge in [true]) {
       await tester.pumpWidget(field(invalid: true, mergeSemantics: merge));
       expect(

@@ -174,7 +174,7 @@ class _TendTextFieldState extends State<TendTextField> {
                   theme,
                   focused: parts.focused,
                   // Invalid with or without words to say why.
-                  error: parts.invalid,
+                  error: parts.isError,
                   enabled: widget.enabled,
                 ),
                 shape: RoundedRectangleBorder(

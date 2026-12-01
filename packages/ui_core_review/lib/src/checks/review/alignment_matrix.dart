@@ -118,7 +118,7 @@ class DesignAlignmentMatrix {
   /// The look's theme as an app's page gets it, under each density the look
   /// offers, by name ("standard", "compact"). A theme must not pin the
   /// platform: the check runs it as each platform in turn.
-  final Map<String, DesignAlignmentTheme> themes;
+  final Map<String, DesignThemeWrap> themes;
 
   /// One row per size.
   final List<DesignAlignmentRow> rows;
@@ -242,7 +242,7 @@ class DesignAlignmentMatrix {
   ///
   /// It sets [debugDefaultTargetPlatformOverride] for each platform and puts
   /// back the value it found.
-  Future<DesignAlignmentReport> check({
+  Future<DesignReport> check({
     required Future<void> Function(Widget widget) pump,
     required Future<T?> Function<T>(Future<T> Function() work) runAsync,
     List<TargetPlatform> platforms = _platforms,
@@ -306,7 +306,7 @@ class DesignAlignmentMatrix {
       debugDefaultTargetPlatformOverride = before;
     }
     if (byPlatform) found.add(_byPlatform);
-    return DesignAlignmentReport(look, found);
+    return DesignReport(look, found);
   }
 
   Future<_Measured> _measure(
@@ -609,7 +609,7 @@ class DesignTextEntryCheck {
   /// The look's theme as an app's page gets it, under each density, text
   /// size or host theme to check, by name. A theme must not pin the
   /// platform: the check runs it as each platform in turn.
-  final Map<String, DesignAlignmentTheme> themes;
+  final Map<String, DesignThemeWrap> themes;
 
   /// The look's text entries, by name.
   final Map<String, DesignTextEntryBuilder> entries;
@@ -641,7 +641,7 @@ class DesignTextEntryCheck {
   /// A test passes its tester's `pumpWidget` as [pump]. It sets
   /// [debugDefaultTargetPlatformOverride] for each platform, puts back the
   /// value it found, and leaves an empty tree.
-  Future<DesignAlignmentReport> check({
+  Future<DesignReport> check({
     required Future<void> Function(Widget widget) pump,
     List<TargetPlatform> platforms = _platforms,
   }) async {
@@ -765,7 +765,7 @@ class DesignTextEntryCheck {
       }
     }
     if (byPlatform) found.add(_byPlatform);
-    return DesignAlignmentReport(look, found);
+    return DesignReport(look, found);
   }
 }
 
@@ -852,7 +852,7 @@ class _Entry {
       // usual one; their baseline as laid out, and where the engine draws
       // it (on a whole logical pixel below the line's top).
       final factor =
-          _capCentredIn(typedEditable, typed)?.capHeightFactor ??
+          _capCentredIn(typedEditable, typed)?.effectiveCapHeightFactor ??
           typicalCapHeightFactor;
       final caps = drawnCaps(typedEditable, factor);
       double fromMiddle(double y) =>

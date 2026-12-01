@@ -2120,6 +2120,56 @@ void main() {
     );
   });
 
+  testWidgets("a look's own region says why its row's controls differ: both "
+      'checks pass it, and fail the same row without it', (tester) async {
+    // The look builds its strip in its lib, from ui_core's main library
+    // alone (the review package is only a dev dependency).
+    Future<(List<String>, List<String>)> both(Widget strip) async {
+      final key = GlobalKey();
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: RepaintBoundary(
+            key: key,
+            child: ColoredBox(
+              color: _light,
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: Padding(padding: const EdgeInsets.all(24), child: strip),
+              ),
+            ),
+          ),
+        ),
+      );
+      final context = key.currentContext!;
+      final keylines = await const DesignKeylineCheck(look: 'Fixture')
+          .check(context, runAsync: tester.runAsync);
+      final rows = await const DesignRowCheck(look: 'Fixture')
+          .check(context, runAsync: tester.runAsync);
+      return (keylines.problems, rows.problems);
+    }
+
+    final (keylines, rows) = await both(
+      const _FolderTabs(mixedHeights: 'the chosen tab stands raised'),
+    );
+    expect(keylines, isEmpty);
+    expect(rows, isEmpty);
+    final (keylinesBare, rowsBare) = await both(const _FolderTabs());
+    expect(keylinesBare, [
+      'Tabs: in one row, a button "Edit" is 38 px high and a button "View" '
+          '32 px',
+      'Tabs: in one row, a button "Files"\'s centre is 3 px below a button '
+          '"Edit"\'s',
+    ]);
+    expect(rowsBare, [
+      'a button "Edit" beside a button "Files": its top is 6 px above theirs '
+          'as laid out, 18 device px above as drawn',
+      'a button "Edit" beside a button "Files": the capitals of "Edit" are 3 '
+          "px above the row's centre line as laid out, 8.9 device px above as "
+          'drawn',
+    ]);
+  });
+
   testWidgets("text in the test's own font fails the check once", (
     tester,
   ) async {
@@ -2686,4 +2736,35 @@ class _Raised extends CustomPainter {
 
   @override
   bool shouldRepaint(_Raised oldDelegate) => false;
+}
+
+// A look's folder tabs, as its lib builds them: three tabs on one baseline,
+// the chosen one 6 px taller, with the look's reason (or none) on the
+// region round them.
+class _FolderTabs extends StatelessWidget {
+  const _FolderTabs({this.mixedHeights});
+
+  final String? mixedHeights;
+
+  @override
+  Widget build(BuildContext context) => RawKeylineRegion(
+    label: 'Tabs',
+    mixedHeights: mixedHeights,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        for (final (label, height) in [
+          ('Files', 32.0),
+          ('Edit', 38.0),
+          ('View', 32.0),
+        ])
+          _button(
+            label,
+            _face(fill: _blue, width: 80, height: height, radius: 4),
+            text: _label(label, colour: const Color(0xFFFFFFFF)),
+          ),
+      ],
+    ),
+  );
 }

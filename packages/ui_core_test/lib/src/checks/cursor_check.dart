@@ -54,9 +54,9 @@ class DesignCursorCheck {
   final bool web;
 
   /// Checks every control under [context] that is laid out and painted.
-  DesignAlignmentReport check(BuildContext context) {
+  DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
-    if (root == null) return DesignAlignmentReport(look, const []);
+    if (root == null) return DesignReport(look, const []);
     final viewId = View.of(context).viewId;
     final found = <String>[];
     for (final (control, inner) in _controlsWithin(root)) {
@@ -109,7 +109,7 @@ class DesignCursorCheck {
         'over all of it',
       );
     }
-    return DesignAlignmentReport(look, found);
+    return DesignReport(look, found);
   }
 
   // The spots a control is read at: across its box, two pixels in from its

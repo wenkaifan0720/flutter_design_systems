@@ -50,7 +50,7 @@ class RawInputDecoratorDetails {
     required this.required,
     required this.enabled,
     required this.focused,
-    this.invalid = false,
+    this.isError = false,
   });
 
   /// The control, carrying the field's name, hint and validity for a
@@ -90,12 +90,12 @@ class RawInputDecoratorDetails {
   /// Whether anything in the field has focus.
   final bool focused;
 
-  /// Whether the field's value is invalid: it has [errorText], or the
-  /// decorator was told so with no words ([RawInputDecorator.invalid]).
-  /// Paint the error state from this.
-  final bool invalid;
+  /// Whether the field is in error: it has [errorText], or the decorator
+  /// was told so with no words ([RawInputDecorator.isError]). Paint the
+  /// error state from this.
+  final bool isError;
 
-  /// Whether the field shows an error.
+  /// Whether the field shows an error's words ([errorText] is not null).
   bool get hasError => errorText != null;
 }
 
@@ -153,7 +153,7 @@ class RawInputDecorator extends StatefulWidget {
     this.focusNode,
     this.mergeSemantics,
     this.requiredHint,
-    this.invalid = false,
+    this.isError = false,
   });
 
   /// Lays out the parts.
@@ -173,11 +173,11 @@ class RawInputDecorator extends StatefulWidget {
   /// error's words are its hint.
   final String? errorText;
 
-  /// Whether its value is invalid with no words to say why: a screen
-  /// reader hears it invalid ([SemanticsValidationResult.invalid]), as it
-  /// does a field with [errorText], and the builder's
-  /// [RawInputDecoratorDetails.invalid] is true.
-  final bool invalid;
+  /// Whether it is in error with no words to say why: a screen reader
+  /// hears it invalid ([SemanticsValidationResult.invalid]), as it does a
+  /// field with [errorText], and the builder's
+  /// [RawInputDecoratorDetails.isError] is true. As `RawButton.isError`.
+  final bool isError;
 
   /// Whether it must be filled. Its node carries the required flag
   /// ([SemanticsProperties.isRequired]); where the platform says nothing
@@ -258,9 +258,9 @@ class RawInputDecorator extends StatefulWidget {
       ..add(StringProperty('requiredHint', requiredHint, defaultValue: null))
       ..add(
         FlagProperty(
-          'invalid',
-          value: invalid,
-          ifTrue: 'invalid',
+          'isError',
+          value: isError,
+          ifTrue: 'isError',
           defaultValue: false,
         ),
       );
@@ -304,7 +304,7 @@ class _RawFieldState extends State<RawInputDecorator> {
       if (label == null) ?needed,
       if (hint.isNotEmpty) hint,
     ].join(', ');
-    final invalid = error != null || widget.invalid;
+    final invalid = error != null || widget.isError;
     Widget control = Focus(
       canRequestFocus: false,
       skipTraversal: true,
@@ -380,7 +380,7 @@ class _RawFieldState extends State<RawInputDecorator> {
       required: widget.required,
       enabled: widget.enabled,
       focused: _focused,
-      invalid: invalid,
+      isError: invalid,
     );
     final field = widget.builder(context, parts);
     if (merge != false) return field;

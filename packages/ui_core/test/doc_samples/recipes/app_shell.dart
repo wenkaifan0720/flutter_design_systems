@@ -41,7 +41,10 @@ class _NotesShellState extends State<NotesShell> {
             mainAxisSize: MainAxisSize.min,
             spacing: wide ? 12 : 4,
             children: [
-              InkGlyph(destination.icon, color: color),
+              IconTheme.merge(
+                data: IconThemeData(color: color),
+                child: destination.icon,
+              ),
               Text(destination.label, style: TextStyle(color: color)),
             ],
           ),

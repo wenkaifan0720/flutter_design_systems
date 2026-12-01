@@ -75,7 +75,7 @@ class DesignToneCheck {
   }
 
   /// Checks each set's tones, two by two.
-  DesignAlignmentReport check(Iterable<DesignToneSet> sets) {
+  DesignReport check(Iterable<DesignToneSet> sets) {
     final found = <String>[];
     for (final set in sets) {
       final when = set.brightness == Brightness.dark ? 'by night' : 'by day';
@@ -94,7 +94,7 @@ class DesignToneCheck {
         }
       }
     }
-    return DesignAlignmentReport(look, found);
+    return DesignReport(look, found);
   }
 
   static String _hex(Color c) {

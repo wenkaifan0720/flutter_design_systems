@@ -14,7 +14,7 @@ Widget _key(String label) => RawButton(
       SizedBox.square(dimension: 40, child: Center(child: Text(label[0]))),
 );
 
-Future<DesignAlignmentReport> _check(WidgetTester tester, Widget tipped) async {
+Future<DesignReport> _check(WidgetTester tester, Widget tipped) async {
   await tester.pumpWidget(
     harness(Align(alignment: Alignment.topLeft, child: tipped)),
   );

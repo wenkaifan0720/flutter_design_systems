@@ -53,7 +53,7 @@ void main() {
       unawaited(navigator.currentState!.push(page(button('Top'))));
       await tester.pumpAndSettle();
       final context = tester.element(find.byType(Navigator));
-      final reports = <DesignAlignmentReport>[
+      final reports = <DesignReport>[
         await const DesignKeylineCheck(look: 'Test')
             .check(context, runAsync: tester.runAsync),
         await const DesignRowCheck(look: 'Test')

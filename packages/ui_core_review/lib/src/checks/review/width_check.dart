@@ -226,7 +226,7 @@ class DesignWidthCheck {
   /// choices and tab bar under [context] (on screen, under a repaint
   /// boundary), when the screen is at least [from] wide. A test passes its tester's `runAsync` (reading
   /// pixels takes real time); null reads them directly.
-  Future<DesignAlignmentReport> check(
+  Future<DesignReport> check(
     BuildContext context, {
     Future<T?> Function<T>(Future<T> Function() work)? runAsync,
   }) async {
@@ -239,7 +239,7 @@ class DesignWidthCheck {
     final root = context.findRenderObject();
     final screen = MediaQuery.maybeSizeOf(context)?.width;
     if (root == null || (screen != null && screen < from)) {
-      return DesignAlignmentReport(look, found);
+      return DesignReport(look, found);
     }
     final marked = _markedFaces(context);
     final anchors = _anchorBoxes(context);
@@ -563,7 +563,7 @@ class DesignWidthCheck {
         'drawn$takes (at most ${_px(limit)} from ${_px(from)} wide)',
       );
     }
-    return DesignAlignmentReport(look, found);
+    return DesignReport(look, found);
   }
 
   /// Checks the list opened from [field] (a select, a combobox, a menu from
@@ -586,13 +586,13 @@ class DesignWidthCheck {
   /// is its field, held by width and leading edge; its words move with what
   /// is chosen, so the list's words are not held to them. A disabled field
   /// opens nothing, so it has nothing to check.
-  Future<DesignAlignmentReport> checkList(
+  Future<DesignReport> checkList(
     BuildContext field, {
     Future<T?> Function<T>(Future<T> Function() work)? runAsync,
   }) async {
     final box = field.findRenderObject();
     if (box is! RenderBox || !box.hasSize) {
-      return DesignAlignmentReport(look, ['no field to check']);
+      return DesignReport(look, ['no field to check']);
     }
     final rtl = Directionality.maybeOf(field) == TextDirection.rtl;
     final marked = _markedFaces(field);
@@ -605,7 +605,7 @@ class DesignWidthCheck {
         ? _semanticsOf(box).disabled
         : controls.every((c) => _semanticsOf(c).disabled)) {
       // A disabled field opens nothing: there is no list to check.
-      return DesignAlignmentReport(look, const []);
+      return DesignReport(look, const []);
     }
     final control =
         controls.where((c) => _semanticsOf(c).entry).firstOrNull ??
@@ -626,7 +626,7 @@ class DesignWidthCheck {
     }
 
     final fieldReader = await readerFor(control);
-    if (fieldReader == null) return DesignAlignmentReport(look, const []);
+    if (fieldReader == null) return DesignReport(look, const []);
     // What a field or its list stands on is the page under it. One drawn
     // in a repaint boundary of its own size (RawPopover draws
     // its surface in one; a padded ListView, each child) has none of the
@@ -793,7 +793,7 @@ class DesignWidthCheck {
       return reader != null && reader._standsOff(n);
     });
     if (list == null) {
-      return DesignAlignmentReport(look, ['no list open from $name']);
+      return DesignReport(look, ['no list open from $name']);
     }
     // A list with no repaint boundary above it (drawn straight into the
     // overlay) is read as laid out.
@@ -891,7 +891,7 @@ class DesignWidthCheck {
         );
       }
     }
-    return DesignAlignmentReport(look, found);
+    return DesignReport(look, found);
   }
 
   // "12 px in from", "4 px out past", "on".

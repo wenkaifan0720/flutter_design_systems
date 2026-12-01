@@ -114,6 +114,7 @@ class RawNavigationDestination {
     required this.label,
     required this.icon,
     this.selectedIcon,
+    this.labelWidget,
     this.enabled = true,
     this.data,
   });
@@ -122,18 +123,17 @@ class RawNavigationDestination {
   final String label;
 
   /// Its glyph, which the look's `destinationBuilder` draws; the shell draws
-  /// nothing of it itself.
-  ///
-  /// A design with no icon font names its glyphs with code points of its own,
-  /// const and with no `fontFamily` (`IconData(0xE001)`), and its
-  /// `destinationBuilder` draws each by its [IconData.codePoint] (a
-  /// `CustomPaint`, an SVG, a picture) rather than through `Icon`, which would
-  /// look the code point up in a font. [data] carries anything else a
-  /// destination needs. The README's "A look's app shell" shows one.
-  final IconData icon;
+  /// nothing of it itself. Any widget: an `Icon`, a picture, a `CustomPaint`,
+  /// a glyph from the look's `RawGlyphs`. [data] carries anything else a
+  /// destination needs.
+  final Widget icon;
 
   /// Its glyph while selected; null: [icon].
-  final IconData? selectedIcon;
+  final Widget? selectedIcon;
+
+  /// What the look paints in place of [label] (words with a badge); null:
+  /// [label]. [label] stays its name.
+  final Widget? labelWidget;
 
   /// Whether it can be chosen; a disabled destination is skipped by the
   /// arrows.
@@ -455,7 +455,7 @@ enum RawBranchBackBehavior {
 ///   whole shell (a full-screen editor).
 ///
 /// ```dart
-/// RawAdaptiveShell(destinations: const [RawNavigationDestination(label: 'Home', icon: IconData(0xe318)), RawNavigationDestination(label: 'Mail', icon: IconData(0xe158))], selectedIndex: 0, onDestinationSelected: (index) {}, destinationBuilder: (context, destination, details) => Text(destination.label), navigationBuilder: (context, details) => Row(children: details.destinations), body: const Text('Home'))
+/// RawAdaptiveShell(destinations: const [RawNavigationDestination(label: 'Home', icon: Icon(IconData(0xe318))), RawNavigationDestination(label: 'Mail', icon: Icon(IconData(0xe158)))], selectedIndex: 0, onDestinationSelected: (index) {}, destinationBuilder: (context, destination, details) => Text(destination.label), navigationBuilder: (context, details) => Row(children: details.destinations), body: const Text('Home'))
 /// ```
 ///
 /// {@category Recipes}
@@ -474,12 +474,13 @@ class RawAdaptiveShell extends StatefulWidget {
     this.showNavigation = true,
     this.dampingRatio = 1,
     this.stiffness = 700,
+    this.mouseCursor,
   }) : branches = null,
        navigatorKeys = null,
        backBehavior = RawBranchBackBehavior.firstDestination,
        hideBarOnPush = false,
        transitionBuilder = null,
-       transitionDuration = Duration.zero,
+       transitionMotion = RawMotion.none,
        assert(dampingRatio > 0 && stiffness > 0);
 
   /// A shell whose body is one [Navigator] per destination, each starting
@@ -501,7 +502,7 @@ class RawAdaptiveShell extends StatefulWidget {
   /// its page); focus on the navigation stays there.
   ///
   /// ```dart
-  /// RawAdaptiveShell.branches(destinations: const [RawNavigationDestination(label: 'Home', icon: IconData(0xe318)), RawNavigationDestination(label: 'Mail', icon: IconData(0xe158))], selectedIndex: 0, onDestinationSelected: (index) {}, destinationBuilder: (context, destination, details) => Text(destination.label), navigationBuilder: (context, details) => Row(children: details.destinations), branches: [(context) => const Text('Home'), (context) => const Text('Mail')])
+  /// RawAdaptiveShell.branches(destinations: const [RawNavigationDestination(label: 'Home', icon: Icon(IconData(0xe318))), RawNavigationDestination(label: 'Mail', icon: Icon(IconData(0xe158)))], selectedIndex: 0, onDestinationSelected: (index) {}, destinationBuilder: (context, destination, details) => Text(destination.label), navigationBuilder: (context, details) => Row(children: details.destinations), branches: [(context) => const Text('Home'), (context) => const Text('Mail')])
   /// ```
   const RawAdaptiveShell.branches({
     super.key,
@@ -515,14 +516,19 @@ class RawAdaptiveShell extends StatefulWidget {
     this.backBehavior = RawBranchBackBehavior.firstDestination,
     this.hideBarOnPush = true,
     this.transitionBuilder,
-    this.transitionDuration = const Duration(milliseconds: 250),
+    this.transitionMotion = _branchMotion,
     this.mode,
     this.modeForWidth,
     this.showNavigation = true,
     this.dampingRatio = 1,
     this.stiffness = 700,
+    this.mouseCursor,
   }) : body = null,
        assert(dampingRatio > 0 && stiffness > 0);
+
+  /// The cursor over a destination; a [WidgetStateMouseCursor] resolves per state.
+  /// Null: a click cursor over what presses, the one under it over what does not.
+  final MouseCursor? mouseCursor;
 
   /// The destinations.
   final List<RawNavigationDestination> destinations;
@@ -567,9 +573,16 @@ class RawAdaptiveShell extends StatefulWidget {
   /// switches at once.
   final RawBranchTransitionBuilder? transitionBuilder;
 
-  /// How long a [transitionBuilder]'s change of destination takes;
-  /// [Duration.zero] switches at once, as reduced motion does.
-  final Duration transitionDuration;
+  /// How a [transitionBuilder]'s change of destination moves: a duration on
+  /// a curve, by default 250 ms on [Curves.linear] (the builder curves its
+  /// animations itself), a spring, or [RawMotion.none] (or a zero duration),
+  /// which switches at once, as reduced motion does.
+  final RawMotion transitionMotion;
+
+  static const RawMotion _branchMotion = RawMotion.timed(
+    duration: Duration(milliseconds: 250),
+    curve: Curves.linear,
+  );
 
   /// How the destinations show at every width; null: by the shell's width
   /// ([modeForWidth]).
@@ -580,7 +593,7 @@ class RawAdaptiveShell extends StatefulWidget {
   /// Material's window size classes.
   ///
   /// ```dart
-  /// RawAdaptiveShell(modeForWidth: (width) => width < 600 ? RawNavigationMode.bar : RawNavigationMode.top, destinations: const [RawNavigationDestination(label: 'Home', icon: IconData(0xe318)), RawNavigationDestination(label: 'Mail', icon: IconData(0xe158))], selectedIndex: 0, onDestinationSelected: (index) {}, destinationBuilder: (context, destination, details) => Text(destination.label), navigationBuilder: (context, details) => Row(children: details.destinations), body: const Text('Home'))
+  /// RawAdaptiveShell(modeForWidth: (width) => width < 600 ? RawNavigationMode.bar : RawNavigationMode.top, destinations: const [RawNavigationDestination(label: 'Home', icon: Icon(IconData(0xe318))), RawNavigationDestination(label: 'Mail', icon: Icon(IconData(0xe158)))], selectedIndex: 0, onDestinationSelected: (index) {}, destinationBuilder: (context, destination, details) => Text(destination.label), navigationBuilder: (context, details) => Row(children: details.destinations), body: const Text('Home'))
   /// ```
   final RawNavigationModeForWidth? modeForWidth;
 
@@ -600,6 +613,13 @@ class RawAdaptiveShell extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(
         IterableProperty<String>('destinations', [
@@ -654,10 +674,10 @@ class RawAdaptiveShell extends StatefulWidget {
         ),
       )
       ..add(
-        DiagnosticsProperty<Duration>(
-          'transitionDuration',
-          transitionDuration,
-          defaultValue: Duration.zero,
+        DiagnosticsProperty<RawMotion>(
+          'transitionMotion',
+          transitionMotion,
+          defaultValue: RawMotion.none,
         ),
       )
       ..add(EnumProperty<RawNavigationMode>('mode', mode, defaultValue: null))
@@ -714,13 +734,11 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
   // Where the focus was in each branch it left, to come back to.
   final Map<int, WeakReference<FocusNode>> _lastFocus = {};
 
-  AnimationController _inOf(int i) => _in[i] ??= AnimationController(
-    vsync: this,
-    duration: widget.transitionDuration,
-  );
+  AnimationController _inOf(int i) =>
+      _in[i] ??= AnimationController(vsync: this);
 
-  AnimationController _outOf(int i) => _out[i] ??=
-      AnimationController(vsync: this, duration: widget.transitionDuration)
+  AnimationController _outOf(int i) =>
+      _out[i] ??= AnimationController(vsync: this)
         ..addStatusListener((status) {
           if (status == AnimationStatus.completed) _hide(i);
         });
@@ -756,7 +774,11 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
         : null;
     final instant =
         widget.transitionBuilder == null ||
-        widget.transitionDuration == Duration.zero ||
+        switch (widget.transitionMotion) {
+          RawNoMotion() => true,
+          RawTimedMotion(:final duration) => duration == Duration.zero,
+          RawSpringMotion() => false,
+        } ||
         rawReduceMotionOf(context);
     if (instant) {
       _leaving
@@ -770,9 +792,10 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
       _leaving
         ..add(from)
         ..remove(to);
-      _outOf(from).forward();
-      _outOf(to).reverse();
-      _inOf(to).forward();
+      final motion = widget.transitionMotion;
+      motion.drive(_outOf(from), 1);
+      motion.drive(_outOf(to), 0);
+      motion.drive(_inOf(to), 1);
     }
     if (stay != null) {
       SchedulerBinding.instance.addPostFrameCallback((_) {
@@ -831,11 +854,6 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
   void didUpdateWidget(RawAdaptiveShell oldWidget) {
     super.didUpdateWidget(oldWidget);
     _syncBar();
-    if (oldWidget.transitionDuration != widget.transitionDuration) {
-      for (final c in [..._in.values, ..._out.values]) {
-        c.duration = widget.transitionDuration;
-      }
-    }
     if (oldWidget.selectedIndex != widget.selectedIndex) {
       if (widget.branches != null) {
         _switchBranch(oldWidget.selectedIndex, widget.selectedIndex);
@@ -1027,7 +1045,6 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
       // from nothing (made then, in [_switchBranch]).
       final comingIn = _in[i] ??= AnimationController(
         vsync: this,
-        duration: widget.transitionDuration,
         value: shown ? 1 : 0,
       );
       branch = transition(context, comingIn, _outOf(i), branch);
@@ -1077,6 +1094,7 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
         RawButton(
           focusNode: _focus[i],
           onPressed: _enabled(i) ? () => _choose(i) : null,
+          mouseCursor: widget.mouseCursor,
           onKeyEvent: (node, event) => _key(i, event, mode),
           selected: i == widget.selectedIndex,
           tab: true,

@@ -1145,11 +1145,16 @@ class RawBottomSheetDragHandle extends StatelessWidget {
     super.key,
     required this.builder,
     this.semanticLabel,
+    this.mouseCursor,
   });
 
   /// Paints the handle in its pressable states, and dragged while the
   /// sheet is dragged.
   final Widget Function(BuildContext context, Set<WidgetState> states) builder;
+
+  /// The cursor over the handle; a [WidgetStateMouseCursor] resolves per state.
+  /// Null: a click cursor over what presses, the one under it over what does not.
+  final MouseCursor? mouseCursor;
 
   /// What a screen reader calls it; null:
   /// [RawWidgetsLocalizations.dragHandleLabel].
@@ -1158,6 +1163,13 @@ class RawBottomSheetDragHandle extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(
         ObjectFlagProperty<Widget Function(BuildContext, Set<WidgetState>)>.has(
@@ -1181,6 +1193,7 @@ class RawBottomSheetDragHandle extends StatelessWidget {
         semanticLabel: label,
         excludeSemantics: true,
         minimumSize: const Size(40, 40),
+        mouseCursor: mouseCursor,
         builder: (context, states, _) => builder(context, states),
       );
     }
@@ -1202,6 +1215,7 @@ class RawBottomSheetDragHandle extends StatelessWidget {
               onPressed: stops.length == 1
                   ? host.close
                   : () => host.animateToSize(larger ?? stops.first),
+              mouseCursor: mouseCursor,
               semanticLabel: label,
               excludeSemantics: true,
               minimumSize: const Size(40, 40),

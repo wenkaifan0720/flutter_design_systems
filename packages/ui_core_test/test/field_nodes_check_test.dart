@@ -85,7 +85,7 @@ class _SearchState extends State<_Search> {
   );
 }
 
-Future<DesignAlignmentReport> _type(WidgetTester tester, _Search field) async {
+Future<DesignReport> _type(WidgetTester tester, _Search field) async {
   await tester.pumpWidget(
     harness(
       Localizations(

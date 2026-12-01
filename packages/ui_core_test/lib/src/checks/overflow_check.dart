@@ -38,9 +38,9 @@ class DesignOverflowCheck {
 
   /// Checks every row and column under [context] that is laid out and
   /// painted.
-  DesignAlignmentReport check(BuildContext context) {
+  DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
-    if (root == null) return DesignAlignmentReport(look, const []);
+    if (root == null) return DesignReport(look, const []);
     final found = <String>[];
     void visit(RenderObject node) {
       if (node is RenderFlex && node.hasSize) {
@@ -50,7 +50,7 @@ class DesignOverflowCheck {
     }
 
     visit(root);
-    return DesignAlignmentReport(look, found);
+    return DesignReport(look, found);
   }
 
   // What overflows in [flex], "a row holding "Save" overflows its 120 px by

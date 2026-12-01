@@ -209,6 +209,7 @@ class RawDateField extends StatefulWidget {
     this.semanticLabel,
     this.autofocus = false,
     this.onEditingComplete,
+    this.mouseCursor,
   });
 
   /// The day shown; null, empty.
@@ -219,6 +220,10 @@ class RawDateField extends StatefulWidget {
   ///
   /// {@macro design.nullDisables}
   final ValueChanged<DateTime?>? onChanged;
+
+  /// The cursor over the field; a [WidgetStateMouseCursor] resolves per state.
+  /// Null: a text cursor while it takes input, the one under it while it does not.
+  final MouseCursor? mouseCursor;
 
   /// Paints a segment.
   final RawDateSegmentBuilder segmentBuilder;
@@ -251,6 +256,13 @@ class RawDateField extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(
         ObjectFlagProperty<RawDateSegmentBuilder>.has(
@@ -330,6 +342,7 @@ class RawTimeField extends StatefulWidget {
     this.semanticLabel,
     this.autofocus = false,
     this.onEditingComplete,
+    this.mouseCursor,
   });
 
   /// The time shown; null, empty.
@@ -340,6 +353,10 @@ class RawTimeField extends StatefulWidget {
   ///
   /// {@macro design.nullDisables}
   final ValueChanged<RawTimeOfDay?>? onChanged;
+
+  /// The cursor over the field; a [WidgetStateMouseCursor] resolves per state.
+  /// Null: a text cursor while it takes input, the one under it while it does not.
+  final MouseCursor? mouseCursor;
 
   /// Paints a segment.
   final RawDateSegmentBuilder segmentBuilder;
@@ -372,6 +389,13 @@ class RawTimeField extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(
         ObjectFlagProperty<RawDateSegmentBuilder>.has(
@@ -448,6 +472,8 @@ class _RawDateFieldState extends _SegmentedFieldState<RawDateField> {
   RawDateLiteralBuilder? get literalBuilder => widget.literalBuilder;
   @override
   RawDateFieldFrameBuilder? get frameBuilder => widget.frameBuilder;
+  @override
+  MouseCursor? get mouseCursor => widget.mouseCursor;
 
   @override
   String patternOf(RawWidgetsLocalizations l) => l.dateFieldPattern;
@@ -579,6 +605,8 @@ class _RawTimeFieldState extends _SegmentedFieldState<RawTimeField> {
   RawDateLiteralBuilder? get literalBuilder => widget.literalBuilder;
   @override
   RawDateFieldFrameBuilder? get frameBuilder => widget.frameBuilder;
+  @override
+  MouseCursor? get mouseCursor => widget.mouseCursor;
 
   @override
   String patternOf(RawWidgetsLocalizations l) => l.timeFieldPattern(
@@ -733,6 +761,7 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
   RawDateSegmentBuilder get segmentBuilder;
   RawDateLiteralBuilder? get literalBuilder;
   RawDateFieldFrameBuilder? get frameBuilder;
+  MouseCursor? get mouseCursor;
   bool get hasError => false;
 
   String patternOf(RawWidgetsLocalizations l);
@@ -1331,7 +1360,14 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
         child: MouseRegion(
           // The text cursor over the whole field while it takes input, as
           // over Material's date field (a text field); off, it defers.
-          cursor: enabled ? SystemMouseCursors.text : MouseCursor.defer,
+          cursor: switch (mouseCursor) {
+            null => enabled ? SystemMouseCursors.text : MouseCursor.defer,
+            final cursor => WidgetStateProperty.resolveAs<MouseCursor>(cursor, {
+              if (!enabled) WidgetState.disabled,
+              if (_hovered) WidgetState.hovered,
+              if (_focused != null) WidgetState.focused,
+            }),
+          },
           onEnter: (_) => setState(() => _hovered = true),
           onExit: (_) => setState(() => _hovered = false),
           child: GestureDetector(

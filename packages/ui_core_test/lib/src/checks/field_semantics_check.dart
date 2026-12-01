@@ -47,10 +47,10 @@ class DesignFieldSemanticsCheck {
   final String look;
 
   /// Checks every [RawInputDecorator] shown under [context].
-  DesignAlignmentReport check(BuildContext context) {
+  DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
     if (root == null || !root.attached) {
-      return DesignAlignmentReport(look, const []);
+      return DesignReport(look, const []);
     }
     final semantics = root.owner?.semanticsOwner?.rootSemanticsNode;
     if (semantics == null || !SemanticsBinding.instance.semanticsEnabled) {
@@ -74,7 +74,7 @@ class DesignFieldSemanticsCheck {
 
     find(context as Element);
     final placed = _placedNodes(semantics, view.devicePixelRatio);
-    return DesignAlignmentReport(look, [
+    return DesignReport(look, [
       for (final (field, box) in fields)
         ..._FieldSemanticsReader(
           field,

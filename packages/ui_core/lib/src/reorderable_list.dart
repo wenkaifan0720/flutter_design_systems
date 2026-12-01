@@ -25,6 +25,7 @@ class RawReorderItemDetails {
     required this.handle,
     required this.moveUp,
     required this.moveDown,
+    this.mouseCursor,
   });
 
   /// Its place.
@@ -49,14 +50,19 @@ class RawReorderItemDetails {
   /// ```dart
   /// RawReorderableList<String>(items: const ['a', 'b'], onReorder: (from, to) {}, labelOf: (item) => item, itemBuilder: (context, item, reorder) => Row(children: [Text(item), reorder.buildHandle((context, states, _) => Text(states.contains(WidgetState.focused) ? '[=]' : '='))]))
   /// ```
-  Widget buildHandle(RawButtonBuilder builder, {Widget? child}) =>
-      handle(_ReorderHandle(builder: builder, child: child));
+  Widget buildHandle(RawButtonBuilder builder, {Widget? child}) => handle(
+    _ReorderHandle(builder: builder, cursor: mouseCursor, child: child),
+  );
 
   /// Moves it up one; null at the top (a menu's "Move up").
   final VoidCallback? moveUp;
 
   /// Moves it down one; null at the bottom.
   final VoidCallback? moveDown;
+
+  /// The cursor over a handle [buildHandle] makes: the list's
+  /// [RawReorderableList.mouseCursor].
+  final MouseCursor? mouseCursor;
 }
 
 /// A list of [items] the reader puts in order; [onReorder] gets an item's
@@ -87,6 +93,7 @@ class RawReorderableList<T extends Object> extends StatefulWidget {
     this.controller,
     this.padding,
     this.movedMessage,
+    this.mouseCursor,
   });
 
   /// The items, in order.
@@ -94,6 +101,10 @@ class RawReorderableList<T extends Object> extends StatefulWidget {
 
   /// Moves the item at `from` to `to`.
   final void Function(int from, int to) onReorder;
+
+  /// The cursor over an item's drag handle (hovered, pressed); a [WidgetStateMouseCursor] resolves per state.
+  /// Null: the one under it.
+  final MouseCursor? mouseCursor;
 
   /// Paints an item; put its handle in [RawReorderItemDetails.handle].
   final Widget Function(
@@ -136,6 +147,13 @@ class RawReorderableList<T extends Object> extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(IterableProperty<T>('items', items))
       ..add(
@@ -202,10 +220,11 @@ class RawReorderableList<T extends Object> extends StatefulWidget {
 // (the one [RawReorderItemDetails.handle] puts round it) while it shows, a
 // pointer over it, a pointer down on it.
 class _ReorderHandle extends StatefulWidget {
-  const _ReorderHandle({required this.builder, this.child});
+  const _ReorderHandle({required this.builder, this.child, this.cursor});
 
   final RawButtonBuilder builder;
   final Widget? child;
+  final MouseCursor? cursor;
 
   @override
   State<_ReorderHandle> createState() => _ReorderHandleState();
@@ -259,6 +278,14 @@ class _ReorderHandleState extends State<_ReorderHandle> {
 
   @override
   Widget build(BuildContext context) => MouseRegion(
+    cursor: switch (widget.cursor) {
+      null => MouseCursor.defer,
+      final cursor => WidgetStateProperty.resolveAs<MouseCursor>(cursor, {
+        if (_hovered) WidgetState.hovered,
+        if (_focused) WidgetState.focused,
+        if (_pressed) WidgetState.pressed,
+      }),
+    },
     onEnter: (_) => setState(() => _hovered = true),
     onExit: (_) => setState(() => _hovered = false),
     child: Listener(
@@ -360,6 +387,7 @@ class _RawReorderableListState<T extends Object>
       ),
       moveUp: index > 0 ? () => _moveBy(key, -1) : null,
       moveDown: index < n - 1 ? () => _moveBy(key, 1) : null,
+      mouseCursor: widget.mouseCursor,
     );
     Widget child = widget.itemBuilder(context, item, reorder);
     if (widget.longPressToDrag) {

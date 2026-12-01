@@ -184,10 +184,15 @@ Future<void> _labelCheck(WidgetTester tester) async {
 /// [DesignContrastCheck]'s examples: they take a tester, so they are
 /// compiled here and run by contrast_check_test.dart's shapes.
 Future<void> _contrastCheck(WidgetTester tester) async {
-  final report = await const DesignContrastCheck(look: 'Mine').check(
-    tester.element(find.byType(SettingsScreen)),
-    runAsync: tester.runAsync,
-  );
+  final report =
+      await const DesignContrastCheck(
+        look: 'Mine',
+        // WCAG 2's AA levels, for an app that must meet them.
+        failUnder: DesignContrastLevels(words: 4.5, largeWords: 3, icons: 3),
+      ).check(
+        tester.element(find.byType(SettingsScreen)),
+        runAsync: tester.runAsync,
+      );
   report.verify();
 }
 
@@ -211,6 +216,29 @@ Future<void> _contrastSweep(WidgetTester tester) async {
     screen: () => tester.element(find.byType(SettingsScreen)),
     runAsync: tester.runAsync,
   );
+  // Every reading, headed with its palette and brightness.
+  report.advisories.forEach(debugPrint);
+}
+
+/// [DesignSweep]'s example, run by sweep_test.dart's shape.
+Future<void> _sweep(WidgetTester tester) async {
+  final report =
+      await DesignSweep<double>(
+        variants: const {'text scale 1': 1, 'text scale 2': 2},
+        show: (scale) async {
+          await tester.pumpWidget(
+            MediaQuery(
+              data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+              child: const SettingsScreen(),
+            ),
+          );
+          await tester.pumpAndSettle();
+        },
+      ).run(
+        () =>
+            const DesignOverflowCheck(look: 'Mine')
+                .check(tester.element(find.byType(SettingsScreen))),
+      );
   report.verify();
 }
 
@@ -286,7 +314,7 @@ FocusNode _radioBefore(WidgetTester tester) {
 /// label_check_test.dart.
 Future<void> _labelDensities(
   WidgetTester tester,
-  Map<String, DesignAlignmentTheme> densities,
+  Map<String, DesignThemeWrap> densities,
 ) async {
   final report = await const DesignLabelCheck(look: 'Mine').checkDensities(
     densities: densities,
@@ -339,6 +367,7 @@ const Set<String> _checksFiles = {
   'tooltip_node_check.dart',
   'reading.dart',
   'shape.dart',
+  'sweep.dart',
   'drawn_pixels.dart',
   'label_line.dart',
 };
@@ -350,6 +379,7 @@ void main() {
     expect(_faceInsetCheck, isNotNull);
     expect(_contrastCheck, isNotNull);
     expect(_contrastSweep, isNotNull);
+    expect(_sweep, isNotNull);
     expect(_labelDensities, isNotNull);
     expect(_settleImages, isNotNull);
     expect(_fitChecks, isNotNull);

@@ -56,7 +56,7 @@ class DesignDocsCheck {
   );
 
   /// Checks [libraries], each a library's source by its path.
-  DesignAlignmentReport check(Map<String, String> libraries) {
+  DesignReport check(Map<String, String> libraries) {
     final found = <String>[];
     for (final MapEntry(key: path, value: source) in libraries.entries) {
       final lines = source.split('\n');
@@ -99,7 +99,7 @@ class DesignDocsCheck {
         }
       }
     }
-    return DesignAlignmentReport(look, found);
+    return DesignReport(look, found);
   }
 
   static bool _isDoc(String line) => line.trimLeft().startsWith('///');
@@ -300,7 +300,7 @@ class DesignReadmeCheck {
 
   /// Checks [readme]'s install line against [pubspec] (the package's own)
   /// and what its Dart blocks import.
-  DesignAlignmentReport check(String readme, {required String pubspec}) {
+  DesignReport check(String readme, {required String pubspec}) {
     final name = RegExp(
       r'^name:\s*(\S+)',
       multiLine: true,
@@ -346,7 +346,7 @@ class DesignReadmeCheck {
         }
       }
     }
-    return DesignAlignmentReport(look, found);
+    return DesignReport(look, found);
   }
 
   // Whether the range [asked] ("^0.8.0", "0.8.0", ">=0.8.0 <0.9.0", "any")
@@ -457,10 +457,10 @@ class DesignReadmeCheck {
   /// over [libraries]), as problems; a warning such as an unused import
   /// still compiles. With [warnings], each warning is a problem too, as the
   /// README round's template asks of a look's first app.
-  DesignAlignmentReport analysis(
+  DesignReport analysis(
     String output, {
     bool warnings = false,
-  }) => DesignAlignmentReport(look, [
+  }) => DesignReport(look, [
     for (final m in RegExp(
       r'^\s*(error|warning|info) - [^\n]*?readme_block_(\d+)\.dart:\d+:\d+ - '
       r'([^\n]*?)(?: - ([\w_]+))?$',
@@ -548,7 +548,7 @@ class DesignReadmeCheck {
   ///       .verify();
   /// });
   /// ```
-  DesignAlignmentReport template(
+  DesignReport template(
     String readme, {
     required String pubspec,
     List<String>? paletteIds,
@@ -846,7 +846,7 @@ class DesignReadmeCheck {
     if (!notices.contains('THIRD_PARTY_NOTICES/')) {
       found.add('Licence and notices does not point to THIRD_PARTY_NOTICES/');
     }
-    return DesignAlignmentReport(look, found);
+    return DesignReport(look, found);
   }
 
   // [lines]' paragraphs, each on one line with its spaces collapsed.
@@ -906,7 +906,7 @@ class DesignExampleDepsCheck {
 
   /// Checks the example's [pubspec] for [package]'s example, [unpublished]
   /// naming the packages pub.dev does not serve.
-  DesignAlignmentReport check(
+  DesignReport check(
     String pubspec, {
     required String package,
     Set<String> unpublished = const {},
@@ -960,6 +960,6 @@ class DesignExampleDepsCheck {
           }
       }
     }
-    return DesignAlignmentReport(look, found);
+    return DesignReport(look, found);
   }
 }

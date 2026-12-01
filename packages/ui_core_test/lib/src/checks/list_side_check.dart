@@ -47,7 +47,7 @@ class DesignListSideCheck {
   static const double least = 200;
 
   /// Checks every list open under [context].
-  DesignAlignmentReport check(BuildContext context) {
+  DesignReport check(BuildContext context) {
     final problems = <String>[];
     void find(Element e) {
       // The least of it the room below must hold, when it asks for below.
@@ -69,7 +69,7 @@ class DesignListSideCheck {
     }
 
     find(context as Element);
-    return DesignAlignmentReport(look, problems);
+    return DesignReport(look, problems);
   }
 }
 

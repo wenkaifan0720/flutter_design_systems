@@ -217,11 +217,16 @@ class RawTree<T extends Object> extends StatefulWidget {
     this.onActivate,
     this.levelHint,
     this.semanticLabel,
+    this.mouseCursor,
   });
 
   /// The nodes, and which are open and selected. The caller
   /// makes it, keeps it across rebuilds and disposes it.
   final RawTreeController<T> controller;
+
+  /// The cursor over a row; a [WidgetStateMouseCursor] resolves per state.
+  /// Null: a click cursor over what presses, the one under it over what does not.
+  final MouseCursor? mouseCursor;
 
   /// Paints a row (indent it by [RawTreeRow.depth]).
   final Widget Function(BuildContext context, RawTreeItem<T> item) rowBuilder;
@@ -245,6 +250,13 @@ class RawTree<T extends Object> extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(DiagnosticsProperty<RawTreeController<T>>('controller', controller))
       ..add(
@@ -411,6 +423,7 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>> {
           key: ValueKey<Object>(node),
           focusNode: focus,
           onPressed: () => _press(row),
+          mouseCursor: widget.mouseCursor,
           onKeyEvent: (n, event) => _key(row, i, event),
           selected: c.isSelected(node),
           semanticSelected: c.isSelected(node),

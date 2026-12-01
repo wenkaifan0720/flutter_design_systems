@@ -77,7 +77,7 @@ Widget _button(
   return Semantics(button: true, label: label, child: face);
 }
 
-Future<DesignAlignmentReport> _check(
+Future<DesignReport> _check(
   WidgetTester tester,
   Widget row, {
   RawInput? input,
@@ -117,7 +117,7 @@ void main() {
         contains('a screen reader outlines 44 × 44'),
       ),
     );
-    expect(report.verify, throwsA(isA<DesignAlignmentError>()));
+    expect(report.verify, throwsA(isA<DesignCheckError>()));
   });
 
   testWidgets('a hit slop with room round it passes', (tester) async {

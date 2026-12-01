@@ -21,11 +21,20 @@ class RawSplitAction {
   const RawSplitAction({
     required this.label,
     required this.onPressed,
+    this.labelWidget,
+    this.leading,
     this.data,
   });
 
   /// Its name.
   final String label;
+
+  /// What the look paints in place of [label]; null: [label]. [label] stays
+  /// its name and what type-ahead matches.
+  final Widget? labelWidget;
+
+  /// What the look paints before the label (an icon); null: none.
+  final Widget? leading;
 
   /// Runs it, after the menu closed; null disables it.
   final VoidCallback? onPressed;
@@ -56,6 +65,7 @@ class RawSplitButtonDetails {
     required this.part,
     required this.states,
     required this.isOpen,
+    this.labelWidget,
   });
 
   /// Which half: the main action or the toggle.
@@ -67,6 +77,9 @@ class RawSplitButtonDetails {
 
   /// Whether the menu shows.
   final bool isOpen;
+
+  /// The main half's [RawSplitButton.labelWidget]; null on the toggle.
+  final Widget? labelWidget;
 }
 
 /// Paints a split button's half from its [RawSplitButtonDetails].
@@ -96,6 +109,8 @@ class RawSplitButton extends StatelessWidget {
     this.controller,
     this.placement = const RawPopoverPlacement(align: RawPopoverAlign.end),
     this.highlightFollowsPointer = true,
+    this.labelWidget,
+    this.mouseCursor,
   });
 
   /// The main action's name.
@@ -107,6 +122,16 @@ class RawSplitButton extends StatelessWidget {
 
   /// The menu's actions.
   final List<RawSplitAction> actions;
+
+  /// What the look paints in place of [label] on the main half, given to
+  /// [buttonBuilder] as [RawSplitButtonDetails.labelWidget]; null: the look's
+  /// own. [label] stays the main action's name.
+  final Widget? labelWidget;
+
+  /// The cursor over either half and the menu's items; a
+  /// [WidgetStateMouseCursor] resolves per state. Null: a click cursor over
+  /// what presses, the one under it over what does not.
+  final MouseCursor? mouseCursor;
 
   /// Paints a half, from which half it is, its states and whether the menu
   /// shows.
@@ -178,6 +203,7 @@ class RawSplitButton extends StatelessWidget {
           onPressed: onPressed,
           onKeyEvent: open,
           minimumSize: minimumSize,
+          mouseCursor: mouseCursor,
           semanticLabel: label,
           excludeSemantics: true,
           builder: (context, states, _) => buttonBuilder(
@@ -186,6 +212,7 @@ class RawSplitButton extends StatelessWidget {
               part: RawSplitPart.main,
               states: states,
               isOpen: anchor.isOpen,
+              labelWidget: labelWidget,
             ),
           ),
         );
@@ -193,6 +220,7 @@ class RawSplitButton extends StatelessWidget {
           onPressed: actions.isEmpty ? null : anchor.toggle,
           onKeyEvent: open,
           minimumSize: minimumSize,
+          mouseCursor: mouseCursor,
           selected: anchor.isOpen,
           expanded: anchor.isOpen,
           semanticLabel:
@@ -219,6 +247,7 @@ class RawSplitButton extends StatelessWidget {
           for (final a in actions)
             RawMenuRow(
               highlightFollowsPointer: highlightFollowsPointer,
+              mouseCursor: mouseCursor,
               onPressed: a.enabled
                   ? () {
                       info.close();
@@ -265,6 +294,20 @@ class RawSplitButton extends StatelessWidget {
         >.has('surfaceBuilder', surfaceBuilder),
       )
       ..add(StringProperty('menuLabel', menuLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'labelWidget',
+          labelWidget,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<MouseCursor>(
+          'mouseCursor',
+          mouseCursor,
+          defaultValue: null,
+        ),
+      )
       ..add(
         DiagnosticsProperty<RawPopoverPlacement>(
           'placement',

@@ -31,10 +31,19 @@ class RawCommand {
     this.shortcut,
     this.enabled = true,
     this.data,
+    this.labelWidget,
+    this.leading,
   });
 
   /// Its name.
   final String label;
+
+  /// What the look paints in place of [label]; null: [label]. [label] stays
+  /// its name and what the palette searches.
+  final Widget? labelWidget;
+
+  /// What the look paints before the label (an icon); null: none.
+  final Widget? leading;
 
   /// Runs it, after the palette closed.
   final VoidCallback? onPressed;
@@ -115,6 +124,7 @@ class RawCommandPalette extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.autofocus = true,
+    this.mouseCursor,
   }) : assert(maxHeight > 0);
 
   /// The commands, in the order they list with no query.
@@ -123,6 +133,10 @@ class RawCommandPalette extends StatefulWidget {
   /// Paints the search field ([RawComboboxField.submit], its input's
   /// `onEditingComplete`, runs the highlighted command).
   final RawComboboxFieldBuilder fieldBuilder;
+
+  /// The cursor over a command; a [WidgetStateMouseCursor] resolves per state.
+  /// Null: a click cursor over what presses, the one under it over what does not.
+  final MouseCursor? mouseCursor;
 
   /// Paints a command; [WidgetState.focused] marks the highlighted one.
   final Widget Function(
@@ -178,6 +192,13 @@ class RawCommandPalette extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(IterableProperty<RawCommand>('commands', commands))
       ..add(
@@ -460,6 +481,7 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
             },
             child: RawButton(
               onPressed: c.enabled ? () => _run(c) : null,
+              mouseCursor: widget.mouseCursor,
               semanticSelected: lit,
               builder: (context, states, _) => widget.itemBuilder(context, c, {
                 ...states,

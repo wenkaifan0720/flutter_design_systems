@@ -6,5 +6,15 @@ import 'package:ui_core/ui_core.dart';
 const brand = Color(0xFF1B3A6B);
 const page = Color(0xFFFFFFFF);
 const panel = Color(0xFFF2F4F8);
-final words = RawPalette.readableTone(brand, on: [page, panel]);
-final button = RawPalette.accentFill(brand, brightness: Brightness.dark);
+
+// The ratio is the app's own choice: ui_core has no number of its own.
+final words = RawPalette.readableTone(brand, on: [page, panel], ratio: 3);
+final button = RawPalette.accentFill(
+  brand,
+  brightness: Brightness.dark,
+  ratio: 3,
+);
+final ink = RawPalette.mostReadable(
+  [page, const Color(0xFF111111)],
+  on: [brand],
+);

@@ -3,52 +3,77 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Ink's own glyphs, named by code points of its own. Ink ships no icon
-/// font, so they take no fontFamily: each is a name a destination carries,
-/// which Ink's destinationBuilder draws, never an Icon.
+/// Ink's glyphs, drawn with a pen: Ink ships no icon font. [notes] is a role
+/// of Ink's own; the lens answers the shared [RawGlyph.search], so a part
+/// that asks Ink's glyphs for search draws it too.
 abstract final class InkGlyphs {
-  static const notes = IconData(0xE001);
-  static const search = IconData(0xE002);
+  static const notes = RawGlyph('ink.notes');
+
+  static const glyphs = RawGlyphs({notes: _notes, RawGlyph.search: _lens});
+
+  static Widget _notes(BuildContext context) => const InkPen(InkStroke.lines);
+  static Widget _lens(BuildContext context) => const InkPen(InkStroke.lens);
 }
 
 const inkDestinations = [
-  RawNavigationDestination(label: 'Notes', icon: InkGlyphs.notes),
-  RawNavigationDestination(label: 'Search', icon: InkGlyphs.search),
+  RawNavigationDestination(label: 'Notes', icon: InkGlyph(InkGlyphs.notes)),
+  RawNavigationDestination(label: 'Search', icon: InkGlyph(RawGlyph.search)),
 ];
 
-/// Draws one of [InkGlyphs] by its code point: a destinationBuilder builds
-/// `InkGlyph(destination.icon, color: ...)`.
+/// One of Ink's glyphs, by role, in the [IconTheme]'s size and colour.
 class InkGlyph extends StatelessWidget {
-  const InkGlyph(this.icon, {super.key, required this.color});
+  const InkGlyph(this.glyph, {super.key});
 
-  final IconData icon;
-  final Color color;
+  final RawGlyph glyph;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    size: const Size.square(24),
-    painter: _GlyphPainter(icon.codePoint, color),
-  );
+  Widget build(BuildContext context) => InkGlyphs.glyphs.build(context, glyph);
 }
 
-class _GlyphPainter extends CustomPainter {
-  _GlyphPainter(this.codePoint, this.color);
+/// What Ink's pen draws.
+enum InkStroke { lines, lens }
 
-  final int codePoint;
+/// A pen drawing in the [IconTheme]'s size and colour.
+class InkPen extends StatelessWidget {
+  const InkPen(this.stroke, {super.key});
+
+  final InkStroke stroke;
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = IconTheme.of(context);
+    final side = icon.size ?? 24;
+    return CustomPaint(
+      size: Size.square(side),
+      painter: _PenPainter(
+        stroke,
+        icon.color ?? const Color(0xFF000000),
+        side / 24,
+      ),
+    );
+  }
+}
+
+class _PenPainter extends CustomPainter {
+  _PenPainter(this.stroke, this.color, this.scale);
+
+  final InkStroke stroke;
   final Color color;
+  final double scale;
 
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.scale(scale);
     final pen = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
-    switch (codePoint) {
-      case 0xE001: // Three ruled lines.
+    switch (stroke) {
+      case InkStroke.lines: // Three ruled lines.
         for (final y in [7.0, 12.0, 17.0]) {
           canvas.drawLine(Offset(5, y), Offset(19, y), pen);
         }
-      case 0xE002: // A lens and its handle.
+      case InkStroke.lens: // A lens and its handle.
         canvas
           ..drawCircle(const Offset(10, 10), 5, pen)
           ..drawLine(const Offset(14, 14), const Offset(19, 19), pen);
@@ -56,6 +81,8 @@ class _GlyphPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_GlyphPainter oldDelegate) =>
-      oldDelegate.codePoint != codePoint || oldDelegate.color != color;
+  bool shouldRepaint(_PenPainter oldDelegate) =>
+      oldDelegate.stroke != stroke ||
+      oldDelegate.color != color ||
+      oldDelegate.scale != scale;
 }

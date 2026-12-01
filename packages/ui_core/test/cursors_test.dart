@@ -1,282 +1,457 @@
-// The mouse cursor over each draggable value part: a thumb grabs, and
-// grabbing while dragged; a track that a press moves a thumb along clicks;
-// a divider resizes; a disabled part is the basic arrow.
+// Each part that takes presses takes a mouseCursor: given, it shows over
+// the part (a WidgetStateMouseCursor resolved per state); null, the part's
+// cursor is 1.x's.
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'behaviour_harness.dart';
+const _help = SystemMouseCursors.help;
 
-MouseCursor? _cursor() =>
-    RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1);
+Widget _host(Widget child) => WidgetsApp(
+  color: const Color(0xFF2563EB),
+  textStyle: const TextStyle(fontSize: 14, color: Color(0xFF000000)),
+  localizationsDelegates: const [
+    RawWidgetsLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ],
+  pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+    settings: settings,
+    pageBuilder: (context, _, _) => builder(context),
+  ),
+  home: Center(child: SizedBox(width: 600, height: 400, child: child)),
+);
 
-Future<TestGesture> _mouseAt(WidgetTester tester, Offset at) async {
-  final mouse = await tester.createGesture(
+Widget _editable(TextEditingController controller, FocusNode focusNode) =>
+    EditableText(
+      controller: controller,
+      focusNode: focusNode,
+      style: const TextStyle(),
+      cursorColor: const Color(0xFF000000),
+      backgroundCursorColor: const Color(0xFF808080),
+    );
+
+// A part built with [cursor], where the pointer hovers ([at]), and the
+// cursor it shows there with none given.
+typedef _Case = ({
+  Widget Function(MouseCursor? cursor) build,
+  Finder Function() at,
+  MouseCursor fallback,
+  Future<void> Function(WidgetTester tester)? before,
+});
+
+Map<String, _Case> _cases(void Function(ChangeNotifier) own) {
+  const vsync = TestVSync();
+  return {
+    'RawTabBar': (
+      build: (cursor) {
+        final controller = RawTabController(length: 2, vsync: vsync);
+        own(controller);
+        return RawTabBar(
+          controller: controller,
+          mouseCursor: cursor,
+          tabs: const [
+            RawTab(label: 'Inbox'),
+            RawTab(label: 'Sent'),
+          ],
+          tabBuilder: (context, tab, details) => Text(tab.label),
+        );
+      },
+      at: () => find.text('Sent'),
+      fallback: SystemMouseCursors.click,
+      before: null,
+    ),
+    'RawTabGroupTab': (
+      build: (cursor) => RawTabGroup<String>(
+        groupValue: 'a',
+        onChanged: (_) {},
+        child: Row(
+          children: [
+            RawTabGroupTab<String>(
+              value: 'b',
+              mouseCursor: cursor,
+              builder: (context, states, _) => const Text('B'),
+            ),
+          ],
+        ),
+      ),
+      at: () => find.text('B'),
+      fallback: SystemMouseCursors.click,
+      before: null,
+    ),
+    'RawSegmentedButton': (
+      build: (cursor) => RawSegmentedButton<String>(
+        options: const ['day', 'week'],
+        selected: const {'day'},
+        onSelectionChanged: (_) {},
+        mouseCursor: cursor,
+        itemBuilder: (context, value, states) => Text(value),
+      ),
+      at: () => find.text('week'),
+      fallback: SystemMouseCursors.click,
+      before: null,
+    ),
+    'RawCalendarDatePicker': (
+      build: (cursor) {
+        final controller = RawCalendarController(
+          firstDate: DateTime(2026),
+          lastDate: DateTime(2027),
+          initialMonth: DateTime(2026, 6),
+        );
+        own(controller);
+        return RawCalendarDatePicker(
+          controller: controller,
+          mouseCursor: cursor,
+          dayBuilder: (context, day, states) => Text(day.label),
+        );
+      },
+      at: () => find.text('15').first,
+      fallback: SystemMouseCursors.click,
+      before: null,
+    ),
+    'RawDataTable': (
+      build: (cursor) {
+        final controller = RawDataTableController<String>(
+          rows: const ['a', 'b'],
+          columns: [
+            RawDataColumn<String>(id: 'n', label: 'Name', sortKey: (r) => r),
+          ],
+        );
+        own(controller);
+        return RawDataTable<String>(
+          controller: controller,
+          mouseCursor: cursor,
+          headerBuilder: (context, column, sort, states) => Text(column.label),
+          cellBuilder: (context, row, column) => Text(row),
+          rowBuilder: (context, row, cells) => Row(children: cells),
+        );
+      },
+      at: () => find.text('b'),
+      fallback: SystemMouseCursors.click,
+      before: null,
+    ),
+    'RawTree': (
+      build: (cursor) {
+        final controller = RawTreeController<String>(
+          roots: const ['src'],
+          childrenOf: (node) => const [],
+        );
+        own(controller);
+        return RawTree<String>(
+          controller: controller,
+          mouseCursor: cursor,
+          labelOf: (node) => node,
+          rowBuilder: (context, item) => Text(item.row.node),
+        );
+      },
+      at: () => find.text('src'),
+      fallback: SystemMouseCursors.click,
+      before: null,
+    ),
+    'RawMenuBar': (
+      build: (cursor) => RawMenuBar(
+        mouseCursor: cursor,
+        menus: [
+          RawMenuEntry(
+            label: 'File',
+            children: [RawMenuEntry(label: 'New', onPressed: () {})],
+          ),
+        ],
+        itemBuilder: (context, entry, level, states) => Text(entry.label),
+        surfaceBuilder: (context, info, items) =>
+            Column(mainAxisSize: MainAxisSize.min, children: items),
+      ),
+      at: () => find.text('File'),
+      fallback: SystemMouseCursors.click,
+      before: null,
+    ),
+    'RawMenuBar (a menu row)': (
+      build: (cursor) => RawMenuBar(
+        mouseCursor: cursor,
+        menus: [
+          RawMenuEntry(
+            label: 'File',
+            children: [RawMenuEntry(label: 'New', onPressed: () {})],
+          ),
+        ],
+        itemBuilder: (context, entry, level, states) => Text(entry.label),
+        surfaceBuilder: (context, info, items) =>
+            Column(mainAxisSize: MainAxisSize.min, children: items),
+      ),
+      at: () => find.text('New'),
+      fallback: SystemMouseCursors.click,
+      before: (tester) async {
+        await tester.tap(find.text('File'));
+        await tester.pumpAndSettle();
+      },
+    ),
+    'RawContextMenu': (
+      build: (cursor) => RawContextMenu(
+        mouseCursor: cursor,
+        menuChildren: [RawMenuEntry(label: 'Copy', onPressed: () {})],
+        itemBuilder: (context, entry, level, states) => Text(entry.label),
+        surfaceBuilder: (context, info, items) =>
+            Column(mainAxisSize: MainAxisSize.min, children: items),
+        child: const SizedBox(width: 200, height: 100, child: Text('Report')),
+      ),
+      at: () => find.text('Copy'),
+      fallback: SystemMouseCursors.click,
+      before: (tester) async {
+        await tester.tap(find.text('Report'), buttons: kSecondaryButton);
+        await tester.pumpAndSettle();
+      },
+    ),
+    'RawCommandPalette': (
+      build: (cursor) => RawCommandPalette(
+        mouseCursor: cursor,
+        autofocus: false,
+        commands: const [RawCommand(label: 'New file')],
+        fieldBuilder: (context, field) =>
+            _editable(field.controller, field.focusNode),
+        itemBuilder: (context, command, states) => Text(command.label),
+      ),
+      at: () => find.text('New file'),
+      fallback: SystemMouseCursors.click,
+      before: null,
+    ),
+    'RawSwipeActions (an action)': (
+      build: (cursor) => RawSwipeActions(
+        mouseCursor: cursor,
+        initiallyOpen: true,
+        endActions: [RawSwipeAction(label: 'Archive', onPressed: () {})],
+        actionBuilder: (context, action, details) => Text(action.label),
+        child: const SizedBox(height: 48, child: Text('Message')),
+      ),
+      at: () => find.text('Archive'),
+      fallback: SystemMouseCursors.click,
+      before: null,
+    ),
+    'RawSwipeActions (the open row)': (
+      build: (cursor) => RawSwipeActions(
+        mouseCursor: cursor,
+        initiallyOpen: true,
+        endActions: [RawSwipeAction(label: 'Archive', onPressed: () {})],
+        actionBuilder: (context, action, details) => Text(action.label),
+        child: const SizedBox(height: 48, child: Text('Message')),
+      ),
+      at: () => find.text('Message'),
+      fallback: SystemMouseCursors.click,
+      before: null,
+    ),
+    'RawSplitButton': (
+      build: (cursor) => RawSplitButton(
+        label: 'Save',
+        onPressed: () {},
+        mouseCursor: cursor,
+        actions: [RawSplitAction(label: 'Save as', onPressed: () {})],
+        buttonBuilder: (context, details) => Text(details.part.name),
+        itemBuilder: (context, action, states) => Text(action.label),
+        surfaceBuilder: (context, info, items) =>
+            Column(mainAxisSize: MainAxisSize.min, children: items),
+      ),
+      at: () => find.text('main'),
+      fallback: SystemMouseCursors.click,
+      before: null,
+    ),
+    'RawReorderableList': (
+      build: (cursor) => RawReorderableList<String>(
+        items: const ['a', 'b'],
+        onReorder: (from, to) {},
+        mouseCursor: cursor,
+        labelOf: (item) => item,
+        itemBuilder: (context, item, reorder) => Row(
+          children: [
+            Text(item),
+            reorder.buildHandle((context, states, _) => const Text('=')),
+          ],
+        ),
+      ),
+      at: () => find.text('=').first,
+      fallback: SystemMouseCursors.basic,
+      before: null,
+    ),
+    'RawCarousel': (
+      build: (cursor) => RawCarousel(
+        itemCount: 3,
+        mouseCursor: cursor,
+        itemBuilder: (context, index) => Text('Slide $index'),
+      ),
+      at: () => find.text('Slide 0'),
+      fallback: SystemMouseCursors.basic,
+      before: null,
+    ),
+    'RawNumberField': (
+      build: (cursor) => RawNumberField(
+        value: 2,
+        onChanged: (value) {},
+        mouseCursor: cursor,
+        fieldBuilder: (context, field) => SizedBox(
+          width: 80,
+          child: _editable(field.controller, field.focusNode),
+        ),
+        buttonBuilder: (context, button) =>
+            Text(button.isIncrement ? '+' : '-'),
+      ),
+      at: () => find.text('+'),
+      fallback: SystemMouseCursors.basic,
+      before: null,
+    ),
+    'RawOtpField': (
+      build: (cursor) => RawOtpField(
+        length: 4,
+        mouseCursor: cursor,
+        slotBuilder: (context, slot) =>
+            SizedBox(width: 30, height: 30, child: Text(slot.character)),
+      ),
+      at: () => find.byType(RawOtpField),
+      fallback: SystemMouseCursors.text,
+      before: null,
+    ),
+    'RawDateField': (
+      build: (cursor) => RawDateField(
+        value: DateTime(2026, 11, 16),
+        onChanged: (day) {},
+        mouseCursor: cursor,
+        segmentBuilder: (context, details) => Text(details.text),
+      ),
+      at: () => find.byType(RawDateField),
+      fallback: SystemMouseCursors.text,
+      before: null,
+    ),
+    'RawTimeField': (
+      build: (cursor) => RawTimeField(
+        value: const RawTimeOfDay(hour: 9, minute: 30),
+        onChanged: (time) {},
+        mouseCursor: cursor,
+        segmentBuilder: (context, details) => Text(details.text),
+      ),
+      at: () => find.byType(RawTimeField),
+      fallback: SystemMouseCursors.text,
+      before: null,
+    ),
+    'RawPicker': (
+      build: (cursor) => RawPicker(
+        mouseCursor: cursor,
+        columns: (selection) => [
+          RawPickerColumn(
+            itemCount: 24,
+            itemLabel: (index) => '$index',
+            semanticLabel: 'Hour',
+          ),
+        ],
+        selection: const [9],
+        onChanged: (selection) {},
+        itemExtent: 40,
+        itemBuilder: (context, details) => Center(child: Text(details.label)),
+      ),
+      at: () => find.byType(RawPicker),
+      fallback: SystemMouseCursors.grab,
+      before: null,
+    ),
+    'RawRangeSlider': (
+      build: (cursor) => RawRangeSlider(
+        values: const RawRangeValues(20, 80),
+        max: 100,
+        onChanged: (values) {},
+        mouseCursor: cursor,
+        trackBuilder: (context, track) => const SizedBox(height: 4),
+        thumbBuilder: (context, index, states) =>
+            const SizedBox(width: 20, height: 20),
+      ),
+      at: () => find.byType(RawRangeSlider),
+      fallback: SystemMouseCursors.click,
+      before: null,
+    ),
+    'RawBottomSheetDragHandle': (
+      build: (cursor) => RawBottomSheetDragHandle(
+        mouseCursor: cursor,
+        builder: (context, states) => const SizedBox(width: 32, height: 4),
+      ),
+      at: () => find.byType(RawBottomSheetDragHandle),
+      fallback: SystemMouseCursors.basic,
+      before: null,
+    ),
+    'RawAdaptiveShell': (
+      build: (cursor) => RawAdaptiveShell(
+        mouseCursor: cursor,
+        destinations: const [
+          RawNavigationDestination(label: 'Home', icon: SizedBox()),
+          RawNavigationDestination(label: 'Mail', icon: SizedBox()),
+        ],
+        selectedIndex: 0,
+        onDestinationSelected: (index) {},
+        destinationBuilder: (context, destination, details) =>
+            Text(destination.label),
+        navigationBuilder: (context, details) =>
+            Row(children: details.destinations),
+        body: const SizedBox(),
+      ),
+      at: () => find.text('Mail'),
+      fallback: SystemMouseCursors.click,
+      before: null,
+    ),
+  };
+}
+
+Future<MouseCursor?> _cursorOver(
+  WidgetTester tester,
+  _Case c,
+  MouseCursor? given,
+  List<ChangeNotifier> owned,
+) async {
+  await tester.pumpWidget(_host(c.build(given)));
+  await tester.pumpAndSettle();
+  await c.before?.call(tester);
+  final gesture = await tester.createGesture(
     kind: PointerDeviceKind.mouse,
     pointer: 1,
   );
-  await mouse.addPointer(location: at);
-  addTearDown(mouse.removePointer);
+  await gesture.addPointer(location: tester.getCenter(c.at()));
   await tester.pump();
-  return mouse;
-}
-
-Widget _thumb(String key) => SizedBox(
-  key: ValueKey(key),
-  width: 20,
-  height: 20,
-  child: const ColoredBox(color: Color(0xFF333333)),
-);
-
-class _Range extends StatefulWidget {
-  const _Range({this.enabled = true});
-
-  final bool enabled;
-
-  @override
-  State<_Range> createState() => _RangeState();
-}
-
-class _RangeState extends State<_Range> {
-  RawRangeValues values = const RawRangeValues(20, 80);
-
-  @override
-  Widget build(BuildContext context) => Align(
-    alignment: Alignment.topLeft,
-    child: SizedBox(
-      width: 400,
-      child: RawRangeSlider(
-        values: values,
-        max: 100,
-        onChanged: widget.enabled
-            ? (next) => setState(() => values = next)
-            : null,
-        trackBuilder: (context, track) => const SizedBox(
-          height: 4,
-          child: ColoredBox(color: Color(0xFFCCCCCC)),
-        ),
-        thumbBuilder: (context, index, states) => _thumb('thumb $index'),
-      ),
-    ),
+  final shown = RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(
+    1,
   );
+  await gesture.removePointer();
+  await tester.pumpWidget(const SizedBox());
+  for (final o in owned) {
+    o.dispose();
+  }
+  owned.clear();
+  return shown;
 }
 
 void main() {
-  group('a value handle', () {
-    Widget handle({bool enabled = true, bool dragging = false}) => harness(
-      Center(
-        child: RawValueHandle(
-          value: 0.5,
-          dragging: dragging,
-          semanticLabel: 'Volume',
-          onChanged: enabled ? (_) {} : null,
-          builder: (context, states) => _thumb('handle'),
-        ),
-      ),
-    );
-
-    testWidgets('grabs, grabbing while dragged, basic when disabled', (
-      tester,
-    ) async {
-      await tester.pumpWidget(handle());
-      await _mouseAt(
-        tester,
-        tester.getCenter(find.byKey(const ValueKey('handle'))),
+  final owned = <ChangeNotifier>[];
+  for (final MapEntry(key: name, value: c) in _cases(owned.add).entries) {
+    testWidgets('$name: a given cursor shows; none, 1.x\'s', (tester) async {
+      expect(await _cursorOver(tester, c, _help, owned), _help, reason: name);
+      expect(
+        await _cursorOver(tester, c, null, owned),
+        c.fallback,
+        reason: name,
       );
-      expect(_cursor(), SystemMouseCursors.grab);
-      await tester.pumpWidget(handle(dragging: true));
-      expect(_cursor(), SystemMouseCursors.grabbing);
-      await tester.pumpWidget(handle(enabled: false));
-      expect(_cursor(), SystemMouseCursors.basic);
     });
+  }
 
-    testWidgets('a cursor given wins', (tester) async {
-      await tester.pumpWidget(
-        harness(
-          Center(
-            child: RawValueHandle(
-              value: 0.5,
-              mouseCursor: SystemMouseCursors.precise,
-              onChanged: (_) {},
-              builder: (context, states) => _thumb('handle'),
-            ),
-          ),
-        ),
-      );
-      await _mouseAt(
-        tester,
-        tester.getCenter(find.byKey(const ValueKey('handle'))),
-      );
-      expect(_cursor(), SystemMouseCursors.precise);
-    });
-  });
-
-  group('a range slider', () {
-    testWidgets(
-      'its thumbs grab, its track clicks, and a drag is grabbing over the '
-      'whole slider',
-      (tester) async {
-        await tester.pumpWidget(harness(const _Range()));
-        final thumb = tester.getCenter(find.byKey(const ValueKey('thumb 0')));
-        final mouse = await _mouseAt(tester, thumb);
-        expect(_cursor(), SystemMouseCursors.grab);
-        // The track midway between the thumbs.
-        final track = Offset(200, thumb.dy);
-        await mouse.moveTo(track);
-        await tester.pump();
-        expect(_cursor(), SystemMouseCursors.click);
-        await mouse.moveTo(thumb);
-        await mouse.down(thumb);
-        await mouse.moveBy(const Offset(30, 0));
-        await tester.pump();
-        expect(_cursor(), SystemMouseCursors.grabbing);
-        // Past the other thumb, where the dragged one stops: over the
-        // other thumb and then the track, still grabbing.
-        await mouse.moveTo(
-          tester.getCenter(find.byKey(const ValueKey('thumb 1'))),
-        );
-        await tester.pump();
-        expect(_cursor(), SystemMouseCursors.grabbing);
-        await mouse.moveTo(Offset(390, thumb.dy));
-        await tester.pump();
-        expect(_cursor(), SystemMouseCursors.grabbing);
-        await mouse.up();
-        await tester.pump();
-        expect(_cursor(), SystemMouseCursors.click);
-      },
+  testWidgets('a WidgetStateMouseCursor resolves per state', (tester) async {
+    final c = _cases(owned.add)['RawSegmentedButton']!;
+    final byState = WidgetStateMouseCursor.resolveWith(
+      (states) => states.contains(WidgetState.selected)
+          ? SystemMouseCursors.forbidden
+          : _help,
     );
-
-    testWidgets('disabled, it is the basic arrow', (tester) async {
-      await tester.pumpWidget(harness(const _Range(enabled: false)));
-      final thumb = tester.getCenter(find.byKey(const ValueKey('thumb 0')));
-      final mouse = await _mouseAt(tester, thumb);
-      expect(_cursor(), SystemMouseCursors.basic);
-      await mouse.moveTo(Offset(200, thumb.dy));
-      await tester.pump();
-      expect(_cursor(), SystemMouseCursors.basic);
-    });
-  });
-
-  testWidgets("a colour slider's thumb grabs and its track clicks; the area is "
-      'precise', (tester) async {
-    final c = RawColorController(const Color(0xFFFF0000));
-    addTearDown(c.dispose);
-    await tester.pumpWidget(
-      harness(
-        Align(
-          alignment: Alignment.topLeft,
-          child: SizedBox(
-            width: 300,
-            child: RawColorPicker(
-              controller: c,
-              areaHeight: 100,
-              areaBuilder: (context, area) => const ColoredBox(
-                key: ValueKey('area'),
-                color: Color(0xFFFF0000),
-              ),
-              areaThumbBuilder: (context, area) =>
-                  const SizedBox(width: 12, height: 12),
-              trackBuilder: (context, channel, color) => SizedBox(
-                height: 8,
-                child: ColoredBox(
-                  key: ValueKey('track ${channel.name}'),
-                  color: const Color(0xFFCCCCCC),
-                ),
-              ),
-              thumbBuilder: (context, states) => _thumb('hue thumb'),
-            ),
-          ),
-        ),
-      ),
+    expect(await _cursorOver(tester, c, byState, owned), _help);
+    final day = (
+      build: c.build,
+      at: () => find.text('day'),
+      fallback: c.fallback,
+      before: null,
     );
-    final mouse = await _mouseAt(
-      tester,
-      tester.getCenter(find.byKey(const ValueKey('area'))),
+    expect(
+      await _cursorOver(tester, day, byState, owned),
+      SystemMouseCursors.forbidden,
     );
-    expect(_cursor(), SystemMouseCursors.precise);
-    await mouse.moveTo(
-      tester.getCenter(find.byKey(const ValueKey('hue thumb'))),
-    );
-    await tester.pump();
-    expect(_cursor(), SystemMouseCursors.grab);
-    final track = tester.getRect(find.byKey(const ValueKey('track hue')));
-    await mouse.moveTo(track.centerRight - const Offset(20, 0));
-    await tester.pump();
-    expect(_cursor(), SystemMouseCursors.click);
-  });
-
-  testWidgets("a split view's divider resizes along its axis", (tester) async {
-    Widget split(Axis axis) => harness(
-      SizedBox(
-        width: 400,
-        height: 400,
-        child: RawSplitView(
-          axis: axis,
-          first: const SizedBox.expand(),
-          second: const SizedBox.expand(),
-          dividerBuilder: (context, states, axis) => const ColoredBox(
-            key: ValueKey('divider'),
-            color: Color(0xFF000000),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpWidget(split(Axis.horizontal));
-    final mouse = await _mouseAt(
-      tester,
-      tester.getCenter(find.byKey(const ValueKey('divider'))),
-    );
-    expect(_cursor(), SystemMouseCursors.resizeLeftRight);
-    await tester.pumpWidget(split(Axis.vertical));
-    await mouse.moveTo(tester.getCenter(find.byKey(const ValueKey('divider'))));
-    await tester.pump();
-    expect(_cursor(), SystemMouseCursors.resizeUpDown);
-  });
-
-  group('a wheel', () {
-    Widget wheel({bool enabled = true}) => harness(
-      Center(
-        child: SizedBox(
-          width: 200,
-          child: RawPicker(
-            semanticLabel: 'Hour',
-            selection: const [5],
-            itemExtent: 40,
-            columns: (s) => [
-              RawPickerColumn(
-                itemCount: 24,
-                itemLabel: (i) => '$i',
-                semanticLabel: 'Hour',
-              ),
-            ],
-            onChanged: enabled ? (_) {} : null,
-            itemBuilder: (context, details) =>
-                Center(child: Text(details.label)),
-          ),
-        ),
-      ),
-    );
-
-    testWidgets('grabs, grabbing while the mouse turns it', (tester) async {
-      await tester.pumpWidget(wheel());
-      final at = tester.getCenter(find.byType(RawPicker));
-      final mouse = await _mouseAt(tester, at);
-      expect(_cursor(), SystemMouseCursors.grab);
-      await mouse.down(at);
-      await mouse.moveBy(const Offset(0, -30));
-      await tester.pump();
-      expect(_cursor(), SystemMouseCursors.grabbing);
-      await mouse.up();
-      await tester.pumpAndSettle();
-      expect(_cursor(), SystemMouseCursors.grab);
-    });
-
-    testWidgets('disabled, it is the basic arrow', (tester) async {
-      await tester.pumpWidget(wheel(enabled: false));
-      await _mouseAt(tester, tester.getCenter(find.byType(RawPicker)));
-      expect(_cursor(), SystemMouseCursors.basic);
-    });
   });
 }

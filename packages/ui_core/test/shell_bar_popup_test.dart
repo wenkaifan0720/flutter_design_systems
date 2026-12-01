@@ -9,8 +9,8 @@ import 'package:ui_core/ui_core.dart';
 import 'behaviour_harness.dart';
 
 const List<RawNavigationDestination> _destinations = [
-  RawNavigationDestination(label: 'Books', icon: IconData(0xe318)),
-  RawNavigationDestination(label: 'Add', icon: IconData(0xe145)),
+  RawNavigationDestination(label: 'Books', icon: Icon(IconData(0xe318))),
+  RawNavigationDestination(label: 'Add', icon: Icon(IconData(0xe145))),
 ];
 
 // A select's list or a menu: a popup route over the page, as a look's

@@ -101,7 +101,7 @@ bool _focusedOn(String label) {
 
 void main() {
   testWidgets(
-    'widget actions share a phone row, keep their own semantics, and stack when their words grow',
+    'actions drawn by widgets share a phone row, and stack when their words grow',
     (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(390, 844);
@@ -109,18 +109,20 @@ void main() {
       var pressed = 0;
       final actions = [
         for (final text in ['Keep', 'Discard'])
-          RawButton(
-            key: ValueKey(text),
-            semanticLabel: text,
+          RawDialogAction(
+            label: text,
+            isDestructiveAction: text == 'Discard',
             onPressed: () => pressed++,
-            autofocus: text == 'Keep',
-            builder: (_, _, _) =>
-                Padding(padding: const EdgeInsets.all(8), child: Text(text)),
+            labelWidget: Padding(
+              key: ValueKey(text),
+              padding: const EdgeInsets.all(8),
+              child: Text(text),
+            ),
           ),
       ];
       Future<void> show(double scale) => tester.pumpWidget(
         harness(
-          RawAlertDialog(title: 'Changes', actionWidgets: actions),
+          RawAlertDialog(title: 'Changes', actions: actions),
           textDirection: TextDirection.rtl,
           textScale: scale,
         ),

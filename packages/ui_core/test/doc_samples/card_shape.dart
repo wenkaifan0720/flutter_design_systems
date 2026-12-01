@@ -10,18 +10,18 @@ const cut = RawStyle(
   ),
 );
 
-// A look's card: the corners given, held to the look's limits, drawn in its
-// scale. The default card (no override) keeps its medium step.
-ShapeBorder cardShape(
-  RawShapeScheme scheme,
-  RawShapeLimits limits,
-  RawStyle? style,
-) {
+// A look's card: an app's shape as given, else its radii in the look's
+// corner style, else its steps over the card's own (medium), on the look's
+// scale. The default card (nothing given) keeps its medium step.
+ShapeBorder cardShape(RawShapeScheme scheme, RawStyle? style) {
   final look = RawStyleOf([style], const {});
-  final corners = limits.clampCorners(
-    look.corners,
-    base: const RawCorners.all(RawCorner.medium),
-    look: 'Ink',
+  final radius = look.borderRadius;
+  if (look.shape case final shape?) return shape;
+  if (radius != null) {
+    return RawCornerBorder(style: scheme.corners.style, borderRadius: radius);
+  }
+  const own = RawCorners.all(RawCorner.medium);
+  return scheme.corners.borderOf(
+    (look.corners ?? const RawCorners()).over(own),
   );
-  return look.shape ?? scheme.corners.borderOf(corners);
 }

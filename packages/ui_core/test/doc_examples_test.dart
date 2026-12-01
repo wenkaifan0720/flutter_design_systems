@@ -452,7 +452,11 @@ final Map<String, DocExample> _examples = {
   ),
   'RawSwipeActions': (context) => RawSwipeActions(
     endActions: [
-      RawSwipeAction(label: 'Delete', onPressed: () {}, destructive: true),
+      RawSwipeAction(
+        label: 'Delete',
+        onPressed: () {},
+        isDestructiveAction: true,
+      ),
     ],
     actionBuilder: (context, action, details) => Text(action.label),
     child: const Text('Message'),
@@ -622,6 +626,41 @@ final Map<String, DocExample> _examples = {
       const RawKeylineFace(child: SizedBox(width: 120, height: 40)),
   'RawCapCenter': (context) =>
       const RawCapCenter(capHeightFactor: 0.711, child: Text('Save')),
+  'RawLabel': (context) => const RawLabel(child: Text('Save')),
+  'RawMotion.durationOf': (context) => AnimatedOpacity(
+    opacity: .5,
+    duration: RawMotion.durationOf(
+      fade,
+      mode: RawMotionScope.of(context),
+      effects: true,
+    ),
+    curve: RawMotion.curveOf(
+      fade,
+      mode: RawMotionScope.of(context),
+      effects: true,
+    ),
+    child: const Text('Saved'),
+  ),
+  'RawMotion.curveOf': (context) => AnimatedContainer(
+    duration: RawMotion.durationOf(press),
+    curve: RawMotion.curveOf(press),
+    width: 320,
+    child: const Text('Panel'),
+  ),
+  'RawMotionScope': (context) =>
+      const RawMotionScope(mode: RawMotionMode.off, child: Text('App')),
+  'RawTypeface': (context) => const RawTypeface(
+    family: 'Inter',
+    capHeight: 0.728,
+  ).apply(const TextStyle(fontSize: 14)),
+  'RawTypefaceScope': (context) => const RawTypefaceScope(
+    typefaces: [RawTypeface(family: 'Mine', capHeight: 0.7)],
+    child: Text('Save', style: TextStyle(fontFamily: 'Mine')),
+  ),
+  'RawTypefaceScope.merge': (context) => RawTypefaceScope.merge(
+    typefaces: const [RawTypeface(family: 'Mine', capHeight: 0.7)],
+    child: const Text('Save'),
+  ),
   'RawHaptics': (context) {
     RawHaptics.of(context).selectionChanged?.call();
     return null;
@@ -961,8 +1000,8 @@ final Map<String, DocExample> _examples = {
     modeForWidth: (width) =>
         width < 600 ? RawNavigationMode.bar : RawNavigationMode.top,
     destinations: const [
-      RawNavigationDestination(label: 'Home', icon: IconData(0xe318)),
-      RawNavigationDestination(label: 'Mail', icon: IconData(0xe158)),
+      RawNavigationDestination(label: 'Home', icon: Icon(IconData(0xe318))),
+      RawNavigationDestination(label: 'Mail', icon: Icon(IconData(0xe158))),
     ],
     selectedIndex: 0,
     onDestinationSelected: (index) {},
@@ -974,8 +1013,8 @@ final Map<String, DocExample> _examples = {
   ),
   'RawAdaptiveShell': (context) => RawAdaptiveShell(
     destinations: const [
-      RawNavigationDestination(label: 'Home', icon: IconData(0xe318)),
-      RawNavigationDestination(label: 'Mail', icon: IconData(0xe158)),
+      RawNavigationDestination(label: 'Home', icon: Icon(IconData(0xe318))),
+      RawNavigationDestination(label: 'Mail', icon: Icon(IconData(0xe158))),
     ],
     selectedIndex: 0,
     onDestinationSelected: (index) {},
@@ -987,8 +1026,8 @@ final Map<String, DocExample> _examples = {
   ),
   'RawAdaptiveShell.branches': (context) => RawAdaptiveShell.branches(
     destinations: const [
-      RawNavigationDestination(label: 'Home', icon: IconData(0xe318)),
-      RawNavigationDestination(label: 'Mail', icon: IconData(0xe158)),
+      RawNavigationDestination(label: 'Home', icon: Icon(IconData(0xe318))),
+      RawNavigationDestination(label: 'Mail', icon: Icon(IconData(0xe158))),
     ],
     selectedIndex: 0,
     onDestinationSelected: (index) {},
@@ -1003,8 +1042,8 @@ final Map<String, DocExample> _examples = {
   ),
   'RawBranchTransitionBuilder': (context) => RawAdaptiveShell.branches(
     destinations: const [
-      RawNavigationDestination(label: 'Home', icon: IconData(0xe318)),
-      RawNavigationDestination(label: 'Mail', icon: IconData(0xe158)),
+      RawNavigationDestination(label: 'Home', icon: Icon(IconData(0xe318))),
+      RawNavigationDestination(label: 'Mail', icon: Icon(IconData(0xe158))),
     ],
     selectedIndex: 0,
     onDestinationSelected: (index) {},
@@ -1044,11 +1083,21 @@ final Map<String, DocExample> _examples = {
     const brand = Color(0xFF1F3A68);
     const page = Color(0xFF121212);
     const panel = Color(0xFF1E1E1E);
-    final words = RawPalette.readableTone(brand, on: [page, panel]);
-    final button = RawPalette.accentFill(brand, brightness: Brightness.dark);
+    const ink1 = Color(0xFFFFFFFF);
+    const ink2 = Color(0xFF111111);
+    final words = RawPalette.readableTone(brand, on: [page, panel], ratio: 3);
+    final button = RawPalette.accentFill(
+      brand,
+      brightness: Brightness.dark,
+      ratio: 3,
+    );
+    final ink = RawPalette.mostReadable([ink1, ink2], on: [brand]);
     return ColoredBox(
       color: button.fill,
-      child: Text('Go', style: TextStyle(color: words)),
+      child: Text(
+        'Go',
+        style: TextStyle(color: words, backgroundColor: ink),
+      ),
     );
   },
   'RawPalette.readableTone': (context) {
@@ -1056,6 +1105,7 @@ final Map<String, DocExample> _examples = {
     final accent = RawPalette.readableTone(
       const Color(0xFF1F3A68),
       on: const [Color(0xFF121212), Color(0xFF1E1E1E)],
+      ratio: 3,
     );
     return ColoredBox(color: accent);
   },
@@ -1064,6 +1114,7 @@ final Map<String, DocExample> _examples = {
       const Color(0xFFC9A227),
       brightness: Brightness.light,
       rule: RawAccentRule.named,
+      ratio: 3,
     );
     // stop.fill is the gold itself and stop.ink the dark ink.
     return ColoredBox(
@@ -1112,10 +1163,47 @@ final Map<String, DocExample> _examples = {
     0.5,
   ),
   'RawBand': (context) => const RawBand(10, 20).clamp(40),
-  'RawShapeLimits': (context) => const RawShapeLimits(
-    medium: RawBand(10, 20),
-    stroke: RawBand(1, 3),
-  ).clamp(const RawShapeScheme(corners: RawCornerScale(medium: 40), stroke: 2)),
+  'RawShapeRanges': (context) =>
+      const RawShapeRanges(
+        medium: RawBand(10, 20),
+        stroke: RawBand(1, 3),
+      ).describe(
+        const RawShapeScheme(corners: RawCornerScale(medium: 40), stroke: 2),
+      ),
+  'RawCornerBorder.maybeFrom': (context) => RawCornerBorder.maybeFrom(
+    const RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(12)),
+    ),
+  )?.inset(const EdgeInsets.all(3)),
+  'RawCorners.vertical': (context) => const RawCorners.vertical(
+    top: RawCorner.extraLarge,
+    bottom: RawCorner.none,
+  ),
+  'RawCorners.horizontal': (context) =>
+      const RawCorners.horizontal(start: RawCorner.full, end: RawCorner.none),
+  'rawShadowExtent': (context) => rawShadowExtent(const [
+    BoxShadow(color: Color(0x33000000), offset: Offset(0, 4), blurRadius: 8),
+  ]),
+  'RawStyle.from': (context) => RawStyle.from(
+    fill: const Color(0xFF2563EB),
+    foreground: const Color(0xFFFFFFFF),
+    borderRadius: const BorderRadius.all(Radius.circular(10)),
+  ),
+  'RawStateTones': (context) => const RawStateTones.tone(
+    hovered: 3,
+    pressed: 6,
+  ).fill(const Color(0xFF2563EB), {WidgetState.pressed}),
+  'RawPalette.mostReadable': (context) => RawPalette.mostReadable(
+    const [Color(0xFFFFFFFF), Color(0xFF111111)],
+    on: const [Color(0xFF2563EB)],
+  ),
+  'RawGlyph': (context) => const RawGlyph('appliance.lamp'),
+  'RawGlyphs': (context) =>
+      RawGlyphs({RawGlyph.close: (context) => const Text('×')})
+          .merge(const RawGlyphs.icons({RawGlyph.check: IconData(0xe156)})),
+  'RawGlyphs.icons': (context) => const RawGlyphs.icons({
+    RawGlyph.close: IconData(0xe16a, fontFamily: 'MaterialIcons'),
+  }),
   'RawCorners': (context) =>
       const RawCorners(topEnd: RawCorner.none, bottomStart: RawCorner.none),
   'RawCorners.only': (context) =>
@@ -1126,13 +1214,48 @@ final Map<String, DocExample> _examples = {
           const RawCorners(topEnd: RawCorner.none, bottomStart: RawCorner.none),
         ),
       ),
-  'RawShapeLimits.clampCorners': (context) =>
-      const RawShapeLimits(
-        cornerFreedom: RawCornerFreedom.perCorner,
-      ).clampCorners(
-        const RawCorners(topEnd: RawCorner.none, bottomStart: RawCorner.none),
-        base: const RawCorners.all(RawCorner.medium),
+  'RawCornerStyles': (context) => const RawCornerStyles(
+    topStart: RawCornerStyle.bevel,
+    bottomEnd: RawCornerStyle.notch,
+  ),
+  'RawDashedBorder': (context) => const DecoratedBox(
+    decoration: ShapeDecoration(
+      shape: RawDashedBorder(
+        border: RoundedRectangleBorder(
+          side: BorderSide(color: Color(0xFF5B6270)),
+          borderRadius: BorderRadius.all(Radius.circular(8)),
+        ),
+        dashes: [6, 3],
       ),
+    ),
+    child: SizedBox(width: 120, height: 48),
+  ),
+  'RawGlyphs.text': (context) => RawGlyphs.text(const {
+    RawGlyph.close: 'x',
+    RawGlyph.chevronEnd: '>',
+  }, style: const TextStyle(fontFamily: 'monospace')),
+  'RawLitEdge': (context) => const RawLitEdge(
+    highlight: Color(0x99FFFFFF),
+    shade: Color(0x33000000),
+    width: 2,
+  ),
+  'RawPattern': (context) => const RawPattern(
+    kind: RawPatternKind.lines,
+    color: Color(0xFF111111),
+    weight: 2,
+  ),
+  'RawPatternDecoration': (context) => const DecoratedBox(
+    decoration: RawPatternDecoration(
+      pattern: RawPattern(
+        kind: RawPatternKind.dots,
+        color: Color(0xFF222222),
+        pitch: 5,
+        weight: 2,
+      ),
+      color: Color(0xFFFFE066),
+    ),
+    child: SizedBox(width: 120, height: 48),
+  ),
 };
 
 /// The host app's own layer (its router, its app chrome and its
@@ -1171,6 +1294,7 @@ const Set<String> _checksFiles = {
   'tooltip_node_check.dart',
   'reading.dart',
   'shape.dart',
+  'sweep.dart',
   'drawn_pixels.dart',
   'review.dart',
   'alignment_matrix.dart',
@@ -1255,7 +1379,50 @@ Future<void> _capHeightFactorOf() async {
   expect(RawCapCenter.capHeightFactorOf(font), closeTo(0.711, 0.0005));
 }
 
+/// [RawMotion]'s example: a look's motion tokens.
+const press = RawMotion.spring(dampingRatio: 0.8, stiffness: 1400);
+const fade = RawMotion.timed(duration: Duration(milliseconds: 150));
+final fromFlutter = RawMotion.fromAnimationStyle(AnimationStyle.noAnimation);
+
+/// [RawStyleSlot]'s example: a look's own slot, set and read back.
+const relief = RawStyleSlot<double>('demo.relief');
+const raised = RawStyle(slots: {relief: WidgetStatePropertyAll(2.0)});
+final depth = const RawStyleOf([raised], {}).slot(relief);
+
+/// [RawThemeExtension]'s example: a look's own token on its theme, held and
+/// read back.
+class BrandGlow extends RawThemeExtension<BrandGlow> {
+  const BrandGlow({required this.glow});
+
+  final Color glow;
+
+  @override
+  BrandGlow copyWith({Color? glow}) => BrandGlow(glow: glow ?? this.glow);
+
+  @override
+  BrandGlow lerp(BrandGlow? other, double t) =>
+      other == null ? this : BrandGlow(glow: Color.lerp(glow, other.glow, t)!);
+}
+
+final extensions = RawThemeExtensions(const [
+  BrandGlow(glow: Color(0xFF00E5FF)),
+]);
+final glow = extensions.get<BrandGlow>()?.glow;
+
+/// [RawTypeface.fromAsset]'s example: an app that bundles its own face.
+Future<RawTypeface> _fromAsset() async {
+  final face = await RawTypeface.fromAsset(
+    'assets/fonts/Mine-Regular.ttf',
+    family: 'Mine',
+  );
+  return face;
+}
+
 void main() {
+  test("the face reader's example compiles", () {
+    expect(_fromAsset, isNotNull);
+  });
+
   test("the font reader's example compiles", () {
     expect(_capHeightFactorOf, isNotNull);
   });

@@ -94,11 +94,16 @@ class RawCarousel extends StatefulWidget {
     this.autofocus = false,
     this.semanticLabel,
     this.slideLabel,
-    this.duration = const Duration(milliseconds: 350),
+    this.motion = _turnMotion,
     this.clipBehavior = Clip.hardEdge,
+    this.mouseCursor,
   }) : assert(itemCount >= 0),
        assert(initialPage >= 0),
        assert(viewportFraction > 0);
+
+  /// The cursor over the slides (hovered); a [WidgetStateMouseCursor] resolves per state.
+  /// Null: the one under it.
+  final MouseCursor? mouseCursor;
 
   /// How many slides there are.
   final int itemCount;
@@ -151,8 +156,18 @@ class RawCarousel extends StatefulWidget {
   /// [RawWidgetsLocalizations.carouselSlideLabel].
   final String Function(int index, int count)? slideLabel;
 
-  /// How long a turn takes.
-  final Duration duration;
+  /// How a turn moves (an arrow, a dot, a key, autoplay): a duration on a
+  /// curve, by default 350 ms on [Curves.easeInOutCubic], a spring
+  /// ([RawMotion.spring]), or [RawMotion.none], which lands at once. A turn
+  /// either way runs on the same duration and curve. A swipe settles on the
+  /// page physics, as a [PageView]'s does. Under reduced motion
+  /// ([rawReduceMotionOf]) a turn lands at once.
+  final RawMotion motion;
+
+  static const RawMotion _turnMotion = RawMotion.timed(
+    duration: Duration(milliseconds: 350),
+    curve: Curves.easeInOutCubic,
+  );
 
   /// How the slides are cut at the viewport's edge, as
   /// [PageView.clipBehavior]: [Clip.hardEdge], a square cut, by default.
@@ -166,6 +181,13 @@ class RawCarousel extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(IntProperty('itemCount', itemCount))
       ..add(
@@ -234,10 +256,10 @@ class RawCarousel extends StatefulWidget {
         ),
       )
       ..add(
-        DiagnosticsProperty<Duration>(
-          'duration',
-          duration,
-          defaultValue: const Duration(milliseconds: 350),
+        DiagnosticsProperty<RawMotion>(
+          'motion',
+          motion,
+          defaultValue: _turnMotion,
         ),
       )
       ..add(
@@ -371,16 +393,48 @@ class _RawCarouselState extends State<RawCarousel> {
 
   void _show(int page) {
     if (!_pages.hasClients) return;
-    if (_still) {
-      _pages.jumpToPage(page);
-    } else {
-      _pages.animateToPage(
-        page,
-        duration: widget.duration,
-        curve: Curves.easeInOutCubic,
-      );
+    switch (widget.motion) {
+      case _ when _still:
+      case RawNoMotion():
+      case RawTimedMotion(duration: Duration.zero):
+        _pages.jumpToPage(page);
+      case RawTimedMotion(:final duration, :final curve):
+        _pages.animateToPage(page, duration: duration, curve: curve);
+      case final RawSpringMotion spring:
+        _springTo(page, spring.spring);
     }
   }
+
+  // Turns to [page] on [spring], keeping a turn's momentum: page by page as
+  // a PageView lays them, so the target is the page's pixels.
+  void _springTo(int page, SpringDescription spring) {
+    final position = _pages.position;
+    final at = _pages.page;
+    if (position is! ScrollPositionWithSingleContext || at == null) {
+      _pages.jumpToPage(page);
+      return;
+    }
+    final pixels =
+        position.pixels +
+        (page - at) * position.viewportDimension * widget.viewportFraction;
+    position.beginActivity(
+      _turning = BallisticScrollActivity(
+        position,
+        rawSpringSimulation(
+          spring,
+          from: position.pixels,
+          to: pixels,
+          velocity: _turning?.velocity ?? 0,
+        ),
+        position.context.vsync,
+        false,
+      ),
+    );
+  }
+
+  // The last spring turn, so a turn retargeted mid-way keeps its momentum
+  // (none once it has settled or a swipe took over).
+  BallisticScrollActivity? _turning;
 
   void _goTo(int slide) {
     final n = widget.itemCount;
@@ -502,6 +556,12 @@ class _RawCarouselState extends State<RawCarousel> {
       focused: widget.focusable ? _slidesFocused : null,
       onFocus: widget.focusable ? _slides.requestFocus : null,
       child: MouseRegion(
+        cursor: switch (widget.mouseCursor) {
+          null => MouseCursor.defer,
+          final cursor => WidgetStateProperty.resolveAs<MouseCursor>(cursor, {
+            if (_hovered) WidgetState.hovered,
+          }),
+        },
         onEnter: (_) => _update(() => _hovered = true),
         onExit: (_) => _update(() => _hovered = false),
         child: Focus(

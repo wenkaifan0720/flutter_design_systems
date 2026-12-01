@@ -15,8 +15,8 @@ import 'package:ui_core/ui_core.dart';
 import 'behaviour_harness.dart';
 
 const List<RawNavigationDestination> _places = [
-  RawNavigationDestination(label: 'Books', icon: IconData(0xe318)),
-  RawNavigationDestination(label: 'Add', icon: IconData(0xe145)),
+  RawNavigationDestination(label: 'Books', icon: Icon(IconData(0xe318))),
+  RawNavigationDestination(label: 'Add', icon: Icon(IconData(0xe145))),
 ];
 
 const _card = ValueKey('card');

@@ -1,28 +1,16 @@
 part of '../alignment.dart';
 
-/// Whether the words and icons a screen draws read on what is drawn under
-/// them, at two levels: faults, which fail [DesignAlignmentReport.verify],
-/// and findings under Material's bar, which it lists as advisories.
+/// The contrast each word and icon a screen draws reads against what is
+/// drawn under it, measured: a report lists every reading as an advisory,
+/// and fails only under the levels a test passes as [failUnder]. It holds
+/// no levels of its own, and no look's test runs it: it is for an app that
+/// must meet a level (WCAG's, a public service's), which it names.
 ///
-/// Material's bar is WCAG 2's: words at 4.5:1, large words (24 px, or
-/// 18.66 px bold) and icons at 3:1 (1.4.3 and 1.4.11). Material's own
-/// controls meet it in Material's own palettes, but for a disabled control.
-/// Cupertino's do not, by its design: in its own palettes (measured on
-/// `cupertino_ui` 1.1.7) its tint words read 4.01:1 on white, its
-/// `secondaryLabel` words 3.43, a search field's placeholder 3.24, a tab
-/// bar's inactive label 2.70, its list chevron 2.21, an orange icon 1.97
-/// and a text field's placeholder 1.72 by day (2.23 by night). Words under
-/// [wordsBar] (or a large word under [largeWordsBar]) and icons under
-/// [iconsBar] are findings: what a look following Material leaves to fix,
-/// which a Cupertino-like look may keep.
-///
-/// A fault is what neither Material nor Cupertino draws: words under
-/// [wordsFloor] (2.6:1, below Cupertino's least, its tab bar's inactive
-/// label at 2.70), an icon under [iconsFloor] (1.9:1, below its orange
-/// icon's 1.97), and a text entry's hint or placeholder under [hintFloor]
-/// (1.7:1, below its text field's placeholder at 1.72). A named palette
-/// that a look's colour API lets fall there (a navy accent's words on a
-/// night page) is one.
+/// Each reading names the words (or an icon, a run of separators alone, a
+/// text entry's hint), their size, their colour and their ground's, and the
+/// ratio, to two places and never rounded up: `words "Due soon" (14.0 px):
+/// #959595 on #ffffff reads 2.99:1`. A reading under its level is a
+/// problem too, with the level: `..., under 3:1`.
 ///
 /// A disabled control's words and icon are left out, as WCAG leaves them:
 /// its semantics say it is not enabled, or it is a control whose own focus
@@ -44,76 +32,46 @@ part of '../alignment.dart';
 /// colour (its style's, through any opacity on the way) against the
 /// commonest colour drawn under it, as the screen shows it: a list row's
 /// own layer holds the words, not the page under them. It reads the drawn
-/// pixels.
-/// A test passes its tester's `runAsync`:
+/// pixels, so words in the test's own font (no ratio can be read) are a
+/// problem whatever the levels.
+/// A test passes its tester's `runAsync`, and the levels its app must meet:
 ///
 /// ```dart
-/// final report = await const DesignContrastCheck(look: 'Mine').check(
-///   tester.element(find.byType(SettingsScreen)),
-///   runAsync: tester.runAsync,
-/// );
+/// final report = await const DesignContrastCheck(
+///   look: 'Mine',
+///   // WCAG 2's AA levels, for an app that must meet them.
+///   failUnder: DesignContrastLevels(words: 4.5, largeWords: 3, icons: 3),
+/// ).check(tester.element(find.byType(SettingsScreen)), runAsync: tester.runAsync);
 /// report.verify();
 /// ```
 @immutable
 class DesignContrastCheck {
-  /// A check for [look].
+  /// A check for [look], failing under [failUnder]'s levels.
   const DesignContrastCheck({
     required this.look,
-    this.wordsFloor = 2.6,
-    this.iconsFloor = 1.9,
-    this.hintFloor = 1.7,
-    this.wordsBar = 4.5,
-    this.largeWordsBar = 3,
-    this.iconsBar = 3,
+    this.failUnder = const DesignContrastLevels(),
     this.pixelRatio = 3,
-  }) : assert(
-         wordsFloor <= wordsBar && wordsFloor <= largeWordsBar,
-         'the words floor is at or under their bars',
-       ),
-       assert(
-         iconsFloor <= iconsBar,
-         'the icons floor is at or under their bar',
-       ),
-       assert(
-         hintFloor <= wordsBar && hintFloor <= largeWordsBar,
-         'the hint floor is at or under its bars',
-       );
+  });
 
   /// The look's name, for messages.
   final String look;
 
-  /// The least contrast words of any size keep: under it is a fault.
-  final double wordsFloor;
-
-  /// The least contrast an icon keeps: under it is a fault.
-  final double iconsFloor;
-
-  /// The least contrast a text entry's hint or placeholder keeps (words
-  /// drawn where its typed text goes): under it is a fault.
-  final double hintFloor;
-
-  /// Material's bar for words: under it (and over the floor) is a finding.
-  final double wordsBar;
-
-  /// Material's bar for large words (24 px, or 18.66 px bold, at the text
-  /// scale shown): under it is a finding.
-  final double largeWordsBar;
-
-  /// Material's bar for an icon: under it is a finding.
-  final double iconsBar;
+  /// The levels under which a reading is a problem, which [DesignReport.verify]
+  /// fails on. None by default: the report only measures.
+  final DesignContrastLevels failUnder;
 
   /// The scale the screen is drawn at to read its pixels.
   final double pixelRatio;
 
-  /// Checks every word and icon drawn under [context] (on screen, under a
+  /// Reads every word and icon drawn under [context] (on screen, under a
   /// repaint boundary as every route is). A test passes its tester's
   /// `runAsync` (reading pixels takes real time); null reads them directly.
-  Future<DesignAlignmentReport> check(
+  Future<DesignReport> check(
     BuildContext context, {
     Future<T?> Function<T>(Future<T> Function() work)? runAsync,
   }) async {
     final root = context.findRenderObject();
-    if (root == null) return DesignAlignmentReport(look, const []);
+    if (root == null) return DesignReport(look, const []);
     final shown = _shownIn(root);
     final off = _offWords(context);
     final entries = [
@@ -121,8 +79,8 @@ class DesignContrastCheck {
         if (b is RenderEditable) _global(b),
     ];
     final pixels = <RenderRepaintBoundary, DrawnPixels>{};
-    final faults = <String>[];
-    final findings = <String>[];
+    final problems = <String>[];
+    final readings = <String>[];
     final fallback = <String>[];
     for (final p in shown.whereType<RenderParagraph>()) {
       if (off.contains(p) || _disabledAbove(p)) continue;
@@ -152,48 +110,40 @@ class DesignContrastCheck {
           fallback.add('"${run.text}"');
           continue;
         }
-        final (floor, bar, what) = run.icon
-            ? (iconsFloor, iconsBar, 'an icon')
+        final glyph = run.icon || run.separator;
+        final what = run.icon
+            ? 'an icon'
             : run.separator
-            ? (iconsFloor, iconsBar, 'a separator')
+            ? 'a separator'
             : hint
-            ? (hintFloor, run.large ? largeWordsBar : wordsBar, 'a hint')
-            : (
-                wordsFloor,
-                run.large ? largeWordsBar : wordsBar,
-                run.large ? 'large words' : 'words',
-              );
-        if (run.ratio >= bar) continue;
+            ? 'a hint'
+            : run.large
+            ? 'large words'
+            : 'words';
         final said =
             '$what ${run.icon ? '' : '"${run.text}" '}'
             '(${run.size.toStringAsFixed(1)} px): '
             '${_hex(run.ink)} on ${_hex(run.ground)} reads '
             '${_under(run.ratio)}:1';
-        if (run.ratio < floor) {
-          faults.add(
-            '$said, under ${_ratio(floor)}, less than Material or Cupertino '
-            'give ${run.icon || run.separator
-                ? 'an icon'
-                : hint
-                ? 'a placeholder'
-                : 'words outside a text entry'} '
-            'in their own palettes',
-          );
-        } else {
-          findings.add('$said, under Material\'s ${_ratio(bar)}');
+        readings.add(said);
+        final level = glyph
+            ? failUnder.icons
+            : failUnder._words(large: run.large, hint: hint);
+        if (level != null && run.ratio < level) {
+          problems.add('$said, under ${_ratio(level)}');
         }
       }
     }
     if (fallback.isNotEmpty) {
-      return DesignAlignmentReport(look, [_testFontProblem(fallback)]);
+      return DesignReport(look, [_testFontProblem(fallback)]);
     }
-    return DesignAlignmentReport(look, faults, advisories: findings);
+    return DesignReport(look, problems, advisories: readings);
   }
 
   /// Checks the screen `screen` gives in each of [palettes], by day and by
   /// night: [show] puts the look in a palette (null: the look's own) and a
   /// brightness and pumps it. One report, each line headed with its palette
-  /// and brightness.
+  /// and brightness. (For variants other than palettes, see [DesignSweep].)
   ///
   /// ```dart
   /// final report = await const DesignContrastCheck(look: 'Mine').sweep(
@@ -214,9 +164,10 @@ class DesignContrastCheck {
   ///   screen: () => tester.element(find.byType(SettingsScreen)),
   ///   runAsync: tester.runAsync,
   /// );
-  /// report.verify();
+  /// // Every reading, headed with its palette and brightness.
+  /// report.advisories.forEach(debugPrint);
   /// ```
-  Future<DesignAlignmentReport> sweep({
+  Future<DesignReport> sweep({
     required Future<void> Function(
       DesignPalette? palette,
       Brightness brightness,
@@ -226,8 +177,8 @@ class DesignContrastCheck {
     Iterable<DesignPalette?> palettes = const [null, ...DesignPalette.briefs],
     Future<T?> Function<T>(Future<T> Function() work)? runAsync,
   }) async {
-    final faults = <String>[];
-    final findings = <String>[];
+    final problems = <String>[];
+    final readings = <String>[];
     for (final palette in palettes) {
       for (final brightness in Brightness.values) {
         await show(palette, brightness);
@@ -235,11 +186,11 @@ class DesignContrastCheck {
         final head =
             '${palette?.name ?? 'its own palette'}, '
             '${brightness == Brightness.dark ? 'night' : 'day'}: ';
-        faults.addAll(report.problems.map((p) => '$head$p'));
-        findings.addAll(report.advisories.map((a) => '$head$a'));
+        problems.addAll(report.problems.map((p) => '$head$p'));
+        readings.addAll(report.advisories.map((a) => '$head$a'));
       }
     }
-    return DesignAlignmentReport(look, faults, advisories: findings);
+    return DesignReport(look, problems, advisories: readings);
   }
 
   // Whether something an overlay draws after [p] stands over its run at
@@ -410,6 +361,59 @@ class DesignContrastCheck {
   // [ratio] to two places, never rounded up to a level it is under.
   static String _under(double ratio) =>
       ((ratio * 100).floor() / 100).toStringAsFixed(2);
+}
+
+/// The contrast levels a test holds a screen's words and icons to, as
+/// [DesignContrastCheck.failUnder]: a reading under its level is a problem.
+/// None is set by default, and a kind left unset is held to nothing but as
+/// each says. They are the app's own levels (WCAG 2's AA is words 4.5:1,
+/// large words and icons 3:1), never a look's.
+@immutable
+class DesignContrastLevels {
+  /// Levels for words, large words, icons and hints.
+  const DesignContrastLevels({
+    this.words,
+    this.largeWords,
+    this.icons,
+    this.hints,
+  });
+
+  /// The least ratio for words, and for large words and hints left unset.
+  final double? words;
+
+  /// The least ratio for large words (24 px, or 18.66 px bold, at the text
+  /// scale shown); unset, they are held to [words].
+  final double? largeWords;
+
+  /// The least ratio for an icon, and for a run of separators alone (a "·"
+  /// between two dates); unset, they are held to nothing.
+  final double? icons;
+
+  /// The least ratio for a text entry's hint or placeholder (words drawn
+  /// where its typed text goes); unset, a hint is held as words of its size.
+  final double? hints;
+
+  // The level for words, large or not, a hint or not.
+  double? _words({required bool large, required bool hint}) {
+    final asWords = large ? largeWords ?? words : words;
+    return hint ? hints ?? asWords : asWords;
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is DesignContrastLevels &&
+      other.words == words &&
+      other.largeWords == largeWords &&
+      other.icons == icons &&
+      other.hints == hints;
+
+  @override
+  int get hashCode => Object.hash(words, largeWords, icons, hints);
+
+  @override
+  String toString() =>
+      'DesignContrastLevels(words: $words, largeWords: $largeWords, '
+      'icons: $icons, hints: $hints)';
 }
 
 /// A palette a person names in a brief: an [accent] and, when they name

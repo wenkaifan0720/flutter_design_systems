@@ -76,7 +76,7 @@ class _NotesTextFieldState extends State<NotesTextField> {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(6),
                 border: Border.all(
-                  color: parts.invalid
+                  color: parts.isError
                       ? const Color(0xFFB91C1C)
                       : parts.focused
                       ? const Color(0xFF2563EB)
@@ -301,6 +301,7 @@ Parts: one `RawButton` round the row with `toggled`, a `RawControlBox` for the r
 | Takes taps | The `RawButton`: anywhere on the row; Space and Enter flip it from the keyboard. |
 | Sets the cursor | The `RawButton`: the click cursor; while it is off it defers to what is under it. |
 | Carries semantics | The `RawButton`: one node, a switch with its on or off state (`toggled` drops the button role), named by the row's words. |
+| Moves | The track: a 150 ms slide, at once when the app turns motion off (`RawMotionScope`). |
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -374,8 +375,11 @@ class _Track extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The app's motion setting (RawMotionScope) and the reader's: off lands
+    // at once, reduced keeps the short slide.
+    final off = RawMotionScope.of(context) == RawMotionMode.off;
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 150),
+      duration: off ? Duration.zero : const Duration(milliseconds: 150),
       width: 40,
       height: 24,
       padding: const EdgeInsets.all(2),
@@ -781,6 +785,8 @@ import 'package:ui_core/ui_core.dart';
 
 import 'ink_glyphs.dart';
 
+/// The app's shell: a bar on a phone, a rail from 600, a sidebar from 1024,
+/// each destination drawn with its glyph and label.
 class NotesShell extends StatefulWidget {
   const NotesShell({super.key, required this.branches});
 
@@ -815,7 +821,10 @@ class _NotesShellState extends State<NotesShell> {
             mainAxisSize: MainAxisSize.min,
             spacing: wide ? 12 : 4,
             children: [
-              InkGlyph(destination.icon, color: color),
+              IconTheme.merge(
+                data: IconThemeData(color: color),
+                child: destination.icon,
+              ),
               Text(destination.label, style: TextStyle(color: color)),
             ],
           ),

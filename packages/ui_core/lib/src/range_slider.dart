@@ -78,6 +78,7 @@ class RawRangeSlider extends StatefulWidget {
     this.startLabel,
     this.endLabel,
     this.thumbSize = const Size(40, 40),
+    this.mouseCursor,
   }) : assert(min <= max, 'min is at most max'),
        assert(divisions == null || divisions > 0),
        assert(minGap >= 0),
@@ -91,6 +92,10 @@ class RawRangeSlider extends StatefulWidget {
   ///
   /// {@macro design.nullDisables}
   final ValueChanged<RawRangeValues>? onChanged;
+
+  /// The cursor over the track and the thumbs (disabled, dragged); a [WidgetStateMouseCursor] resolves per state.
+  /// Null: a click cursor over the track, grabbing while a thumb is dragged, a grab cursor over a thumb, the basic one while it is off.
+  final MouseCursor? mouseCursor;
 
   /// Paints the track (full width, centred under the thumbs).
   final Widget Function(BuildContext context, RawRangeSliderTrackDetails track)
@@ -149,6 +154,13 @@ class RawRangeSlider extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(DiagnosticsProperty<RawRangeValues>('values', values))
       ..add(
@@ -338,8 +350,13 @@ class _RawRangeSliderState extends State<RawRangeSlider> {
             dragging: _dragging == index,
             // While the other thumb is dragged, the pointer holds it here too.
             mouseCursor: _dragging != null && _dragging != index
-                ? SystemMouseCursors.grabbing
-                : null,
+                ? (widget.mouseCursor == null
+                      ? SystemMouseCursors.grabbing
+                      : WidgetStateProperty.resolveAs<MouseCursor>(
+                          widget.mouseCursor!,
+                          const {WidgetState.dragged},
+                        ))
+                : widget.mouseCursor,
             minimumSize: thumb,
             semanticLabel: index == 0
                 ? widget.startLabel ??
@@ -363,11 +380,18 @@ class _RawRangeSliderState extends State<RawRangeSlider> {
         // adds no unlabelled node of its own. A press on it moves a thumb
         // (the click cursor), the thumbs grab, and a drag holds (grabbing)
         // wherever the pointer goes over the slider.
-        final track = !enabled
-            ? SystemMouseCursors.basic
-            : _dragging != null
-            ? SystemMouseCursors.grabbing
-            : SystemMouseCursors.click;
+        final track = switch (widget.mouseCursor) {
+          null =>
+            !enabled
+                ? SystemMouseCursors.basic
+                : _dragging != null
+                ? SystemMouseCursors.grabbing
+                : SystemMouseCursors.click,
+          final cursor => WidgetStateProperty.resolveAs<MouseCursor>(cursor, {
+            if (!enabled) WidgetState.disabled,
+            if (enabled && _dragging != null) WidgetState.dragged,
+          }),
+        };
         return MouseRegion(
           cursor: track,
           child: GestureDetector(

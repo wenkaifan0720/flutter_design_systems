@@ -109,6 +109,22 @@ class RawTapTargets with Diagnosticable {
         input: input ?? this.input,
       );
 
+  /// Between [a] and [b], for a theme that lerps: the floors move, never
+  /// under nothing (a curve past either end), and [input] steps at half way.
+  static RawTapTargets lerp(RawTapTargets a, RawTapTargets b, double t) {
+    if (identical(a, b)) return a;
+    Size between(Size x, Size y) {
+      final size = Size.lerp(x, y, t)!;
+      return Size(math.max(0, size.width), math.max(0, size.height));
+    }
+
+    return RawTapTargets(
+      touch: between(a.touch, b.touch),
+      pointer: between(a.pointer, b.pointer),
+      input: t < 0.5 ? a.input : b.input,
+    );
+  }
+
   @override
   bool operator ==(Object other) =>
       other is RawTapTargets &&
@@ -517,8 +533,10 @@ class RenderTapTargetPadding extends RenderShiftedBox {
 
 /// How compact a look's controls stand, as Material's `VisualDensity`: each
 /// step of [vertical] takes [heightStep] from a control's height and each
-/// step of [horizontal] [paddingStep] from its padding at either side, from
-/// -4 (tightest) to 4 (roomiest).
+/// step of [horizontal] [paddingStep] from its padding at either side;
+/// negative steps tighten, positive ones loosen, as many as a look or an app
+/// gives. A height or padding never goes under the `least` its caller
+/// passes (0 unless it passes its own floor).
 ///
 /// Density tightens a control's face, never its tap target
 /// ([RawTapTargets]): a compact face stands in the same target, with
@@ -533,15 +551,13 @@ class RenderTapTargetPadding extends RenderShiftedBox {
 ///  * [RawTapTargets], the floors density leaves alone.
 @immutable
 class RawDensity with Diagnosticable {
-  /// Steps from the look's own, each between -4 and 4.
+  /// Steps from the look's own: negative tighter, positive roomier.
   const RawDensity({
     this.horizontal = 0,
     this.vertical = 0,
     this.heightStep = 4,
     this.paddingStep = 2,
-  }) : assert(horizontal >= -4 && horizontal <= 4),
-       assert(vertical >= -4 && vertical <= 4),
-       assert(heightStep >= 0 && paddingStep >= 0);
+  }) : assert(heightStep >= 0 && paddingStep >= 0);
 
   /// The look's own.
   static const RawDensity standard = RawDensity();
@@ -585,13 +601,15 @@ class RawDensity with Diagnosticable {
   /// What it adds to a control's padding at either side.
   double get paddingDelta => horizontal * paddingStep;
 
-  /// [height] at this density, at least [least].
-  double height(double height, {double least = 16}) =>
+  /// [height] at this density, at least [least] (0 unless the caller
+  /// passes its own floor).
+  double height(double height, {double least = 0}) =>
       math.max(least, height + heightDelta);
 
   /// [padding] at this density, its sides at least [least] (or as they
-  /// were, when less).
-  EdgeInsets padding(EdgeInsets padding, {double least = 4}) {
+  /// were, when less; 0 unless the caller passes its own floor; top and
+  /// bottom at least half of it).
+  EdgeInsets padding(EdgeInsets padding, {double least = 0}) {
     if (horizontal == 0 && vertical == 0) return padding;
     double across(double v) => math.max(math.min(least, v), v + paddingDelta);
     double down(double v) =>

@@ -9,10 +9,9 @@ import 'behaviour_harness.dart';
 final Map<String, Set<WidgetState>> _states = {};
 
 class _Host extends StatefulWidget {
-  const _Host({this.multiple = false, this.follow = false});
+  const _Host({this.multiple = false});
 
   final bool multiple;
-  final bool follow;
 
   @override
   State<_Host> createState() => _HostState();
@@ -33,7 +32,6 @@ class _HostState extends State<_Host> {
           options: const ['day', 'week', 'month', 'year'],
           selected: selected,
           multiSelectionEnabled: widget.multiple,
-          selectFollowsFocus: widget.follow,
           isEnabled: (v) => v != 'month',
           semanticLabel: 'Range',
           onSelectionChanged: (next) => setState(() => selected = next),
@@ -192,11 +190,11 @@ void main() {
     expect(_host.selected, {'week', 'year'});
   });
 
-  testWidgets('selectFollowsFocus chooses as the arrows move; right to left '
+  testWidgets('one choice follows the arrows as they move; right to left '
       'mirrors them', (tester) async {
     _keyboard();
     await tester.pumpWidget(
-      harness(const _Host(follow: true), textDirection: TextDirection.rtl),
+      harness(const _Host(), textDirection: TextDirection.rtl),
     );
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);

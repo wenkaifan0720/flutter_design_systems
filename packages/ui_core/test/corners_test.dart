@@ -1,6 +1,6 @@
 // Per-part corners: the steps an app gives a part's corners (RawCorners),
-// the border a look's scale draws from them (RawCornerScale.borderOf), what
-// a look's limits let through (RawShapeLimits.clampCorners), and the motion
+// the border a look's scale draws from them (RawCornerScale.borderOf), every
+// corner given drawn as given (no look holds them), and the motion
 // between them: a lerp, a ShapeBorderTween, and a theme switch under a
 // card that reads its style's corners.
 import 'dart:math' as math;
@@ -119,33 +119,19 @@ double _rate(List<double> reach) {
   return 3 * span * 16 / 200 + 0.5;
 }
 
-List<String> _printed(void Function() body) {
-  final lines = <String>[];
-  final print = debugPrint;
-  debugPrint = (message, {wrapWidth}) => lines.add(message ?? '');
-  try {
-    body();
-  } finally {
-    debugPrint = print;
-  }
-  return lines;
-}
-
-// --- A look in miniature: its theme holds a scheme, its limits and a card
-// style; its card reads its style's corners over its theme's, held to the
-// limits, drawn in the scheme's scale, and morphs the border it resolves to
+// --- A look in miniature: its theme holds a scheme and a card style; its
+// card reads its style's shape, then radii, then corners over its theme's,
+// drawn as given in the scheme's scale, and morphs the border it resolves to
 // (its design moves its shapes).
 
 class _DeckTheme extends InheritedWidget {
   const _DeckTheme({
     required this.scheme,
-    required this.limits,
     required this.card,
     required super.child,
   });
 
   final RawShapeScheme scheme;
-  final RawShapeLimits limits;
   final RawStyle card;
 
   static _DeckTheme of(BuildContext context) =>
@@ -153,7 +139,7 @@ class _DeckTheme extends InheritedWidget {
 
   @override
   bool updateShouldNotify(_DeckTheme old) =>
-      scheme != old.scheme || limits != old.limits || card != old.card;
+      scheme != old.scheme || card != old.card;
 }
 
 class _SchemeTween extends Tween<RawShapeScheme> {
@@ -174,13 +160,11 @@ class _StyleTween extends Tween<RawStyle> {
 class _AnimatedDeckTheme extends ImplicitlyAnimatedWidget {
   const _AnimatedDeckTheme({
     required this.scheme,
-    required this.limits,
     this.card = const RawStyle(),
     required this.child,
   }) : super(duration: const Duration(milliseconds: 200));
 
   final RawShapeScheme scheme;
-  final RawShapeLimits limits;
   final RawStyle card;
   final Widget child;
 
@@ -211,7 +195,6 @@ class _AnimatedDeckThemeState
   @override
   Widget build(BuildContext context) => _DeckTheme(
     scheme: _scheme!.evaluate(animation),
-    limits: widget.limits,
     card: _card!.evaluate(animation),
     child: widget.child,
   );
@@ -231,12 +214,17 @@ class _DeckCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = _DeckTheme.of(context);
     final look = RawStyleOf([style, theme.card], states);
-    final corners = theme.limits.clampCorners(
-      look.corners,
-      base: _medium,
-      look: 'Deck',
-    );
-    final border = look.shape ?? theme.scheme.corners.borderOf(corners);
+    final radius = look.borderRadius;
+    final border =
+        look.shape ??
+        (radius != null
+            ? RawCornerBorder(
+                style: theme.scheme.corners.style,
+                borderRadius: radius,
+              )
+            : theme.scheme.corners.borderOf(
+                (look.corners ?? const RawCorners()).over(_medium),
+              ));
     Widget face(ShapeBorder shape) => SizedBox(
       width: 100,
       height: 60,
@@ -256,13 +244,6 @@ class _DeckCard extends StatelessWidget {
     );
   }
 }
-
-const _deckLimits = RawShapeLimits(
-  styles: {RawCornerStyle.bevel, RawCornerStyle.round},
-  medium: RawBand(8, 24),
-  large: RawBand(12, 32),
-  cornerFreedom: RawCornerFreedom.perCorner,
-);
 
 ShapeBorder _shown(WidgetTester tester) =>
     (tester
@@ -494,221 +475,91 @@ void main() {
     });
   });
 
-  group('clampCorners', () {
-    test('a fixed look keeps the part\'s own and says so once', () {
-      const fixed = RawShapeLimits();
-      expect(fixed.cornerFreedom, RawCornerFreedom.fixed);
-      final lines = _printed(() {
-        for (var i = 0; i < 3; i++) {
-          expect(
-            fixed.clampCorners(_diagonal, base: _medium, look: 'Fixed test'),
-            _medium,
-          );
-        }
-        expect(fixed.clampCorners(null, base: _medium), _medium);
-        expect(
-          fixed.clampCorners(
-            const RawCorners(topStart: RawCorner.medium),
-            base: _medium,
-            look: 'Quiet test',
-          ),
-          _medium,
-          reason: 'an override that changes nothing is no news',
-        );
-      });
-      expect(lines, [
-        'Fixed test ignores a corners override: its corners are fixed.',
-      ]);
-    });
-
-    test('a uniform look takes an override that leaves all four corners one '
-        'step over the part\'s own, and ignores one that leaves them '
-        'differing', () {
-      const uniform = RawShapeLimits(cornerFreedom: RawCornerFreedom.uniform);
-      final lines = _printed(() {
-        expect(
-          uniform.clampCorners(
-            const RawCorners.all(RawCorner.small),
-            base: _medium,
-            look: 'Uniform test',
-          ),
-          const RawCorners.all(RawCorner.small),
-        );
-        expect(
-          uniform.clampCorners(
-            const RawCorners(topStart: RawCorner.large),
-            base: const RawCorners(
-              topStart: RawCorner.small,
-              topEnd: RawCorner.large,
-              bottomStart: RawCorner.large,
-              bottomEnd: RawCorner.large,
-            ),
-            look: 'Uniform test',
-          ),
-          const RawCorners.all(RawCorner.large),
-          reason: 'a partial override that leaves the four equal',
-        );
-        expect(
-          uniform.clampCorners(_diagonal, base: _medium, look: 'Uniform test'),
-          _medium,
-          reason: 'two diagonal cuts are not squared all round',
-        );
-        expect(
-          uniform.clampCorners(
-            const RawCorners(topStart: RawCorner.large),
-            base: _medium,
-            look: 'Uniform test',
-          ),
-          _medium,
-        );
-        for (var i = 0; i < 2; i++) {
-          expect(
-            uniform.clampCorners(
-              const RawCorners.only(topStart: RawCorner.large),
-              base: _medium,
-              look: 'Uniform test',
-            ),
-            _medium,
-          );
-        }
-      });
-      expect(lines, [
-        'Uniform test ignores a corners override whose corners differ: it '
-            'takes one step on every corner.',
-      ]);
-    });
-
-    test('a per-corner look takes each corner given', () {
-      const free = RawShapeLimits(cornerFreedom: RawCornerFreedom.perCorner);
+  group('every corner given is drawn', () {
+    test('the steps given over the part\'s own, each corner its own', () {
+      const scale = RawCornerScale(style: RawCornerStyle.bevel);
       expect(
-        free.clampCorners(_diagonal, base: _medium),
-        _diagonal.over(_medium),
-      );
-      expect(
-        free.clampCorners(
-          const RawCorners.only(topStart: RawCorner.large),
-          base: _medium,
+        scale.borderOf(_diagonal.over(_medium)).borderRadius.resolve(_ltr),
+        const BorderRadius.only(
+          topLeft: Radius.circular(12),
+          bottomRight: Radius.circular(12),
         ),
-        const RawCorners.only(topStart: RawCorner.large),
       );
-      expect(free.clampCorners(const RawCorners(), base: _medium), _medium);
-    });
-
-    test('a step the look does not allow goes to the nearest, the larger on '
-        'a tie, told once', () {
-      const steps = RawShapeLimits(
-        cornerFreedom: RawCornerFreedom.perCorner,
-        cornerSteps: {
-          RawCorner.extraSmall,
-          RawCorner.medium,
-          RawCorner.large,
-          RawCorner.full,
-        },
-      );
-      expect(steps.nearestStep(RawCorner.none), RawCorner.extraSmall);
-      expect(steps.nearestStep(RawCorner.small), RawCorner.medium);
-      expect(steps.nearestStep(RawCorner.extraLarge), RawCorner.full);
-      expect(steps.nearestStep(RawCorner.medium), RawCorner.medium);
       expect(
-        const RawShapeLimits().nearestStep(RawCorner.small),
-        RawCorner.small,
+        scale
+            .borderOf(const RawCorners.only(topStart: RawCorner.large))
+            .borderRadius
+            .resolve(_rtl),
+        const BorderRadius.only(topRight: Radius.circular(16)),
+        reason: 'start mirrors right to left',
       );
-      final lines = _printed(() {
-        expect(
-          steps.clampCorners(_diagonal, base: _medium, look: 'Steps test'),
-          const RawCorners(
-            topStart: RawCorner.medium,
-            topEnd: RawCorner.extraSmall,
-            bottomStart: RawCorner.extraSmall,
-            bottomEnd: RawCorner.medium,
-          ),
-        );
-        expect(
-          const RawShapeLimits(
-            cornerFreedom: RawCornerFreedom.uniform,
-            cornerSteps: {RawCorner.small, RawCorner.large},
-          ).clampCorners(
-            const RawCorners.all(RawCorner.none),
-            base: _medium,
-            look: 'Steps test',
-          ),
-          const RawCorners.all(RawCorner.small),
-          reason: 'a uniform look holds its one step too',
-        );
-      });
-      expect(lines, [
-        'Steps test holds corner none to extraSmall, the nearest step it '
-            'allows.',
-      ]);
     });
 
-    test('every corner lies in its step\'s band, scaled(3) and scaled(0) '
-        'alike', () {
-      const limits = RawShapeLimits(
-        small: RawBand(6, 12),
-        medium: RawBand(10, 18),
-        large: RawBand(14, 24),
-        cornerFreedom: RawCornerFreedom.perCorner,
-      );
+    test('a step past what a look\'s design uses is drawn, scaled(3) and '
+        'scaled(0) alike', () {
       const scale = RawCornerScale(medium: 14, large: 18);
       const asked = RawCorners(
         topStart: RawCorner.small,
         topEnd: RawCorner.none,
         bottomEnd: RawCorner.large,
       );
-      BorderRadius radii(double factor) => limits
-          .clamp(RawShapeScheme(corners: scale.scaled(factor)))
-          .corners
-          .borderOf(limits.clampCorners(asked, base: _medium))
+      BorderRadius radii(double factor) => scale
+          .scaled(factor)
+          .borderOf(asked.over(_medium))
           .borderRadius
           .resolve(_ltr);
       expect(
         radii(3),
         const BorderRadius.only(
-          topLeft: Radius.circular(12),
-          bottomRight: Radius.circular(24),
-          bottomLeft: Radius.circular(18),
+          topLeft: Radius.circular(24),
+          bottomRight: Radius.circular(54),
+          bottomLeft: Radius.circular(42),
         ),
       );
-      expect(
-        radii(0),
-        const BorderRadius.only(
-          topLeft: Radius.circular(6),
-          bottomRight: Radius.circular(14),
-          bottomLeft: Radius.circular(10),
-        ),
-      );
+      expect(radii(0), BorderRadius.zero);
     });
 
-    test('limits compare and describe their corner freedom and steps', () {
-      const a = RawShapeLimits(
-        cornerFreedom: RawCornerFreedom.uniform,
-        cornerSteps: {RawCorner.small, RawCorner.large},
-      );
-      const b = RawShapeLimits(
-        cornerFreedom: RawCornerFreedom.uniform,
-        cornerSteps: {RawCorner.large, RawCorner.small},
-      );
-      expect(a, b);
-      expect(a.hashCode, b.hashCode);
-      expect(a, isNot(const RawShapeLimits()));
+    test('vertical and horizontal pair the corners, mirrored by direction', () {
       expect(
-        a,
-        isNot(const RawShapeLimits(cornerFreedom: RawCornerFreedom.uniform)),
+        const RawCorners.vertical(top: RawCorner.large, bottom: RawCorner.none),
+        const RawCorners(
+          topStart: RawCorner.large,
+          topEnd: RawCorner.large,
+          bottomStart: RawCorner.none,
+          bottomEnd: RawCorner.none,
+        ),
       );
-      final builder = DiagnosticPropertiesBuilder();
-      a.debugFillProperties(builder);
-      final shown = builder.properties
-          .where((p) => !p.isFiltered(DiagnosticLevel.info))
-          .map((p) => p.name);
-      expect(shown, containsAll(['cornerFreedom', 'cornerSteps']));
-      final plain = DiagnosticPropertiesBuilder();
-      const RawShapeLimits().debugFillProperties(plain);
+      const ends = RawCorners.horizontal(
+        start: RawCorner.full,
+        end: RawCorner.none,
+      );
       expect(
-        plain.properties
-            .where((p) => !p.isFiltered(DiagnosticLevel.info))
-            .map((p) => p.name),
-        isNot(contains('cornerFreedom')),
+        ends,
+        const RawCorners(
+          topStart: RawCorner.full,
+          bottomStart: RawCorner.full,
+          topEnd: RawCorner.none,
+          bottomEnd: RawCorner.none,
+        ),
+      );
+      expect(
+        const RawCorners.vertical(top: RawCorner.small).over(_medium),
+        const RawCorners(
+          topStart: RawCorner.small,
+          topEnd: RawCorner.small,
+          bottomStart: RawCorner.medium,
+          bottomEnd: RawCorner.medium,
+        ),
+        reason: 'a side left null keeps the part\'s own',
+      );
+      final rtl = const RawCornerScale()
+          .borderOf(ends)
+          .getOuterPath(_rect, textDirection: _rtl);
+      expect(rtl.contains(const Offset(99, 30)), isTrue);
+      expect(
+        rtl.contains(const Offset(1, 1)),
+        isTrue,
+        reason: 'the end, on the left right to left, is square',
       );
     });
   });
@@ -970,23 +821,19 @@ void main() {
       RawShapeScheme scheme = const RawShapeScheme(
         corners: RawCornerScale(style: RawCornerStyle.bevel),
       ),
-      RawShapeLimits limits = _deckLimits,
       RawStyle cardTheme = const RawStyle(),
       TextDirection direction = _ltr,
     }) => _app(
-      _AnimatedDeckTheme(
-        scheme: limits.clamp(scheme, look: 'Deck'),
-        limits: limits,
-        card: cardTheme,
-        child: card,
-      ),
+      _AnimatedDeckTheme(scheme: scheme, card: cardTheme, child: card),
       direction: direction,
     );
 
     const scale = RawCornerScale(style: RawCornerStyle.bevel);
 
-    testWidgets('the corners given, in the theme\'s scale; shape wins; a fixed '
-        'look keeps its own', (tester) async {
+    testWidgets('the corners given, in the theme\'s scale; borderRadius wins '
+        'over them, shape over both; every corner given is drawn', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         deck(
           const _DeckCard(
@@ -1019,24 +866,48 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(_shown(tester), const StadiumBorder());
-      final print = debugPrint;
-      final told = <String>[];
-      debugPrint = (message, {wrapWidth}) => told.add(message ?? '');
-      try {
-        await tester.pumpWidget(
-          deck(
-            const _DeckCard(
-              style: RawStyle(corners: WidgetStatePropertyAll(_diagonal)),
+      const radius = BorderRadiusDirectional.only(
+        topStart: Radius.circular(40),
+        bottomEnd: Radius.circular(2),
+      );
+      await tester.pumpWidget(
+        deck(
+          const _DeckCard(
+            style: RawStyle(
+              borderRadius: WidgetStatePropertyAll(radius),
+              corners: WidgetStatePropertyAll(_diagonal),
             ),
-            limits: const RawShapeLimits(styles: {RawCornerStyle.bevel}),
           ),
-        );
-      } finally {
-        debugPrint = print;
-      }
+        ),
+      );
       await tester.pumpAndSettle();
-      expect(_shown(tester), scale.border(RawCorner.medium));
-      expect(told, ['Deck ignores a corners override: its corners are fixed.']);
+      expect(
+        _shown(tester),
+        const RawCornerBorder(
+          style: RawCornerStyle.bevel,
+          borderRadius: radius,
+        ),
+        reason: "a radius past the look's own, in the look's corner style",
+      );
+      await tester.pumpWidget(
+        deck(
+          const _DeckCard(
+            style: RawStyle(corners: WidgetStatePropertyAll(_diagonal)),
+          ),
+          scheme: const RawShapeScheme(
+            corners: RawCornerScale(style: RawCornerStyle.concave, medium: 60),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        _shown(tester),
+        const RawCornerScale(
+          style: RawCornerStyle.concave,
+          medium: 60,
+        ).borderOf(_diagonal.over(_medium)),
+        reason: 'a scheme is drawn as given: no style or band held',
+      );
     });
 
     testWidgets('pressed takes other corners: the card morphs every frame '

@@ -51,10 +51,10 @@ class DesignFieldWordsCheck {
   final List<String> words;
 
   /// Checks [words] on the screen [context] is in.
-  DesignAlignmentReport check(BuildContext context) {
+  DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
     if (root == null || root is! RenderBox || !root.hasSize) {
-      return DesignAlignmentReport(look, const []);
+      return DesignReport(look, const []);
     }
     final semantics = root.owner?.semanticsOwner?.rootSemanticsNode;
     if (semantics == null || !SemanticsBinding.instance.semanticsEnabled) {
@@ -168,7 +168,7 @@ class DesignFieldWordsCheck {
         'helperText and errorText, the drawn words left out of the tree)',
       );
     }
-    return DesignAlignmentReport(look, found);
+    return DesignReport(look, found);
   }
 
   static bool _live(SemanticsNode node) =>

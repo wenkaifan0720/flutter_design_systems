@@ -8,8 +8,8 @@ that stay true to a physical material ([brief_material.md](brief_material.md)).
 
 ## Running a brief
 
-Run the briefs only against published packages: ui_core ^1.0.0 and
-ui_core_test ^1.0.0 on pub.dev, and Flutter 3.47 or later.
+Run the briefs only against published packages: ui_core ^2.0.0 and
+ui_core_test ^2.0.0 on pub.dev, and Flutter 3.47 or later.
 
 1. Start a fresh agent with this skill installed and nothing else: no
    design's source, no earlier run's output. Leave out this folder's briefs,

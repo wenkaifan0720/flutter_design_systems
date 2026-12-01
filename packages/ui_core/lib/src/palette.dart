@@ -92,9 +92,18 @@ class RawNamedPalette with Diagnosticable {
 /// them): a tone is CIE L*, 0 black to 100 white, so two opaque colours'
 /// tones alone give their contrast.
 ///
+/// ui_core holds no contrast number of its own and never moves an app's
+/// colour: a look or an app that wants a colour to read at a ratio passes
+/// the ratio it chose, and a colour it sets explicitly is drawn as given.
+///
 /// ```dart
-/// final words = RawPalette.readableTone(brand, on: [page, panel]);
-/// final button = RawPalette.accentFill(brand, brightness: Brightness.dark);
+/// final words = RawPalette.readableTone(brand, on: [page, panel], ratio: 3);
+/// final button = RawPalette.accentFill(
+///   brand,
+///   brightness: Brightness.dark,
+///   ratio: 3,
+/// );
+/// final ink = RawPalette.mostReadable([ink1, ink2], on: [brand]);
 /// ```
 abstract final class RawPalette {
   /// WCAG 2's contrast ratio of [foreground] on [background], from 1 (the
@@ -109,7 +118,8 @@ abstract final class RawPalette {
     return (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05);
   }
 
-  /// [color] when it reads at [ratio] on every colour in [on]; else the tone
+  /// [color] when it reads at [ratio] (the contrast ratio the caller chose;
+  /// there is no default) on every colour in [on]; else the tone
   /// of its hue and chroma nearest its own that does, darker or lighter,
   /// whichever is nearer. Its chroma drops only where sRGB cannot hold it at
   /// that tone, and its alpha is kept (read laid over each ground).
@@ -125,12 +135,13 @@ abstract final class RawPalette {
   /// final accent = RawPalette.readableTone(
   ///   const Color(0xFF1F3A68),
   ///   on: const [Color(0xFF121212), Color(0xFF1E1E1E)],
+  ///   ratio: 3,
   /// );
   /// ```
   static Color readableTone(
     Color color, {
     required Iterable<Color> on,
-    double ratio = 4.5,
+    required double ratio,
   }) {
     assert(ratio >= 1, 'a contrast ratio is 1 or more');
     final grounds = on.toList(growable: false);
@@ -190,7 +201,8 @@ abstract final class RawPalette {
   }
 
   /// A filled control's colour and its label's ink for a named [accent],
-  /// each reading on the other at [ratio], by [rule]. [lightInk] and
+  /// each reading on the other at [ratio] (the caller's; there is no
+  /// default), by [rule]. [lightInk] and
   /// [darkInk] are opaque.
   ///
   /// [RawAccentRule.scheme] (the default) pairs them as Material pairs a
@@ -209,6 +221,7 @@ abstract final class RawPalette {
   ///   const Color(0xFFC9A227),
   ///   brightness: Brightness.light,
   ///   rule: RawAccentRule.named,
+  ///   ratio: 3,
   /// );
   /// // stop.fill is the gold itself and stop.ink the dark ink.
   /// ```
@@ -218,7 +231,7 @@ abstract final class RawPalette {
     RawAccentRule rule = RawAccentRule.scheme,
     Color lightInk = const Color(0xFFFFFFFF),
     Color darkInk = const Color(0xFF111111),
-    double ratio = 4.5,
+    required double ratio,
   }) {
     assert(ratio >= 1, 'a contrast ratio is 1 or more');
     assert(lightInk.a == 1 && darkInk.a == 1, 'the inks are opaque');
@@ -247,6 +260,34 @@ abstract final class RawPalette {
             ? RawAccentFill(fill: forOther, ink: other)
             : RawAccentFill(fill: forPreferred, ink: preferred);
     }
+  }
+
+  /// The one of [candidates] that reads best on every colour in [on]: the
+  /// highest contrast ratio on the ground it reads worst on, the first on a
+  /// tie. No number: the best of what is given, however well that reads. A
+  /// look picks a label's ink from its own inks with it.
+  ///
+  /// ```dart
+  /// RawPalette.mostReadable(const [Color(0xFFFFFFFF), Color(0xFF111111)], on: const [Color(0xFF2563EB)])
+  /// ```
+  static Color mostReadable(
+    Iterable<Color> candidates, {
+    required Iterable<Color> on,
+  }) {
+    final grounds = on.toList(growable: false);
+    final inks = candidates.toList(growable: false);
+    assert(inks.isNotEmpty, 'mostReadable needs a candidate');
+    if (grounds.isEmpty) return inks.first;
+    var best = inks.first;
+    var bestWorst = _worst(best, grounds);
+    for (final ink in inks.skip(1)) {
+      final worst = _worst(ink, grounds);
+      if (worst > bestWorst) {
+        best = ink;
+        bestWorst = worst;
+      }
+    }
+    return best;
   }
 
   // How [color] reads on the ground it reads worst on.

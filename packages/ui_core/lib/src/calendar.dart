@@ -472,6 +472,7 @@ class RawCalendarDatePicker extends StatefulWidget {
     this.weekdayLabel,
     this.showOutsideDays = true,
     this.minDayWidth = 0,
+    this.mouseCursor,
   }) : assert(months > 0),
        assert(
          firstWeekday == null || (firstWeekday >= 1 && firstWeekday <= 7),
@@ -483,6 +484,10 @@ class RawCalendarDatePicker extends StatefulWidget {
   /// The caller makes it, keeps it across
   /// rebuilds and disposes it.
   final RawCalendarController controller;
+
+  /// The cursor over a day; a [WidgetStateMouseCursor] resolves per state.
+  /// Null: a click cursor over what presses, the one under it over what does not.
+  final MouseCursor? mouseCursor;
 
   /// Paints a day.
   ///
@@ -557,6 +562,13 @@ class RawCalendarDatePicker extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(
         DiagnosticsProperty<RawCalendarController>('controller', controller),
@@ -774,6 +786,7 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
       Widget face = RawTapTargetPadding(
         child: RawButton(
           onPressed: day.enabled ? () => _select(date) : null,
+          mouseCursor: widget.mouseCursor,
           selected: day.selected,
           semanticLabel: _dayLabel(date),
           semanticSelected: day.selected || day.inRange,

@@ -5,7 +5,7 @@ description: Build a Flutter app's own design on the ui_core package, where ui_c
 
 # An app's own design on ui_core
 
-Written for ui_core 1.x and ui_core_test 1.x, on Flutter 3.47 or later.
+Written for ui_core 2.x and ui_core_test 2.x, on Flutter 3.47 or later.
 
 This skill builds one app's design and the screens made of it: the design's
 laws, its theme, the face its parts share, then each part the screens need,
@@ -34,9 +34,9 @@ To install the skill, copy this folder into the project's `.claude/skills/`
 (or `~/.claude/skills/` for every project). The app takes:
 
 ```text
-flutter pub add ui_core:^1.0.0
+flutter pub add ui_core:^2.0.0
 flutter pub add flutter_localizations --sdk=flutter
-flutter pub add 'dev:ui_core_test:^1.0.0' dev:leak_tracker_flutter_testing
+flutter pub add 'dev:ui_core_test:^2.0.0' dev:leak_tracker_flutter_testing
 ```
 
 The app stands on Flutter's `WidgetsApp`, with no Material or Cupertino
@@ -139,12 +139,22 @@ One immutable `ThemeData`-like class for the design (`copyWith`, `lerp`,
   on every ground they are painted on, `RawPalette.accentFill` for a filled
   control's colour and its label's ink, and `RawNeutralTones` for a tinted
   ground's tones by day and by night;
-- a type ramp that works with the family the app loads, and that family's
-  cap-height factor for `RawCapCenter`;
+- a type ramp that works with the family the app loads, and that family as
+  a `RawTypeface` with its cap height (`RawTypeface.fromAsset` reads it from
+  the font), installed under a `RawTypefaceScope` so every `RawCapCenter`
+  centres by it;
+- its glyphs by role, a `RawGlyphs` (drawn, from an icon font, or from
+  characters), which an app swaps role by role with `merge`;
 - **one control height** every part that can share a row stands at, and a
   `RawDensity` that moves faces, never tap targets;
-- motion tokens as springs (damping ratio and stiffness);
-- a style slot per part the screens restyle (`RawStyle`).
+- motion tokens as `RawMotion`s: springs (damping ratio and stiffness), or
+  a duration on a curve where the design times its motion;
+- a style slot per part the screens restyle (`RawStyle`), the design's own
+  slots (a relief, a grain) keyed by `RawStyleSlot`s;
+- tokens of its own beyond these, as `RawThemeExtension`s, found by type.
+
+Every value an app gives is drawn as given: the design's laws live in its
+defaults, its presets (code an app copies) and its docs, never in a clamp.
 
 The theme widget also installs the tap-target floors and the spacing grid:
 
@@ -251,7 +261,8 @@ return RawTapTargetPadding(
   focus should show, as a browser's focus-visible), `disabled`, `selected`,
   `error`.
 - `RawStyleOf` reads the part's own `style:`, then the theme's slot, then
-  the design's default, state by state.
+  the design's default, state by state; a design's own slot reads the same
+  way (`styled.slot(relief)`, for a `RawStyleSlot` the design declares).
 - `RawControlBox` and `RawCapCenter` put the label's capitals on the
   face's middle, so a button, a field and a select in one row line up.
 
@@ -422,13 +433,15 @@ standing above the bar, a radio group's keys (`DesignRadioGroupCheck`).
 | `DesignLabelCheck` | A label's ink off its face's middle |
 | `DesignFaceInsetCheck` | A label's ink closer than 4 px to its face's edge |
 | `DesignToneCheck` | Two of a design's tones (a signal and a ready) too close to tell apart in one of its palettes, by day or by night |
-| `DesignContrastCheck` | Words, icons or a hint too faint on what is drawn under them; `DesignContrastCheck.sweep` reads a screen in the palettes people name most and the design's own, by day and by night (`contrastFloorGuideline` is the same floor as a guideline) |
+| `DesignContrastCheck` | A measurement, not a gate: each word's, icon's and hint's contrast on what is drawn under it, as advisories; it fails only under the levels an app that must meet them passes (`failUnder: DesignContrastLevels(...)`). `DesignContrastCheck.sweep` reads a screen in the palettes people name most and the design's own, by day and by night |
 | `DesignWordBreakCheck`, `DesignClipCheck` | A word broken across lines; words or a face cut |
 | `DesignShadowClipCheck` | A shadow cut by its parent's clip |
 
 They come from `package:ui_core_test/ui_core_test.dart`; each takes a name
-for its messages and a `BuildContext`, and its report's `verify()` fails
-with one line per problem. The checks that measure ink and words need the
+for its messages and a `BuildContext`, and its report (a `DesignReport`)
+fails `verify()` with one line per problem. `DesignSweep` runs any check
+over named variants of a screen (the design's presets, densities, text
+scale 2, right to left), each line headed with its variant. The checks that measure ink and words need the
 app's real fonts loaded first (in a test, text is drawn in a stand-in font
 whose boxes break words a real font keeps whole). A design that bundles its
 fonts loads every family its FontManifest.json lists with ui_core_test's
@@ -472,7 +485,7 @@ report it to the ui_core maintainers with a test that shows it.
       no paint of its own.
 - [ ] Every interactive part has rest, hover, focus, pressed, disabled and,
       where it has them, selected, error and busy, day and night; each
-      differs from rest; each change animates on the design's springs.
+      differs from rest; each change animates on the design's motion tokens.
 - [ ] Keyboard: Tab reaches every part in reading order; Enter and Space
       act; arrows move inside radio groups, tabs, menus and lists; Escape
       closes what was raised and focus returns.
@@ -484,7 +497,8 @@ report it to the ui_core maintainers with a test that shows it.
 - [ ] Right to left mirrors; built-in words come from
       `RawWidgetsLocalizations`; dates and numbers follow the locale.
 - [ ] Under Reduce Motion nothing overshoots or travels far, and colour
-      and opacity changes settle within 150 ms.
+      and opacity changes settle within 150 ms; with motion off
+      (`RawMotionScope`) every part lands at once.
 - [ ] No part is harder to use than Material's at the same width, text size,
       direction and state.
 - [ ] On the final code, after the last edit: `dart format --set-exit-if-changed

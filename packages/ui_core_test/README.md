@@ -2,14 +2,15 @@
 
 Widget-test checks for design systems built on ui_core, of what is wrong in any design: a checkbox that says
 it is a button, a radio group the arrows cannot cross, a text field a screen reader calls "text field" alone, a tap
-target smaller than it looks, a click cursor missing, a label off its face's middle, words too faint to read, a word
-broken mid-word, words clipped, a shadow cut flat. Each report names the control and what is wrong with it.
+target smaller than it looks, a click cursor missing, a label off its face's middle, a word broken mid-word, words
+clipped, a shadow cut flat. Each report names the control and what is wrong with it. Contrast is measured on request,
+against the levels a test sets, and any check runs over named variants of a screen (presets, palettes, text scale 2).
 
 A design system's tests take it as a dev dependency, as an app takes `flutter_test`:
 
 ```yaml
 dev_dependencies:
-  ui_core_test: ^1.0.1
+  ui_core_test: ^2.0.0
 ```
 
 ```dart
@@ -65,9 +66,10 @@ void main() {
 
 `checkableRoleGuideline`, `fieldSemanticsGuideline`, `textFieldNameGuideline`, `tapTargetReachGuideline`,
 `cursorGuideline`, `labelPlacementGuideline`, `tooltipNodeGuideline`, `listSideGuideline`, `overlayGuideline`,
-`overflowGuideline`, `controlNodesGuideline` and `contrastFloorGuideline`. Only these twelve are guidelines. The
-other ten checks (radio group, field nodes, navigation, field words, dialog actions, face inset, word break, clip, shadow
-clip and tone) run as the next section shows. Three of them could not be guidelines: the radio group check presses
+`overflowGuideline` and `controlNodesGuideline`. Only these eleven are guidelines. The other eleven checks (radio
+group, field nodes, navigation, field words, dialog actions, face inset, contrast, word break, clip, shadow clip and
+tone) run as the next section shows. Contrast is no guideline: it measures, and fails only under the levels a test
+passes; Flutter's `textContrastGuideline` holds text to WCAG's level as a guideline. Three of them could not be guidelines: the radio group check presses
 keys, the field nodes check types and the navigation check needs a page pushed, and a guideline reads a screen without
 changing it. The guidelines library imports `flutter_test`; the main library does not, so the
 checks also run in an app (each takes the tester's `pump` and `runAsync` as functions).
@@ -130,12 +132,12 @@ What is drawn wrong, from the painted pixels where only they show it (each check
   mark beside a label to the label's capitals.
 - `DesignFaceInsetCheck`: a filled or outlined face keeps its label's ink at least 4 px from its edges, the least
   Material's buttons, chips and segments keep at any text scale.
-- `DesignContrastCheck`: the words and icons a screen draws read on what is drawn under them. Faults, which fail
-  `verify`, are under what Material and Cupertino ever draw in their own palettes (words 2.6:1, icons 1.9:1, a hint or
-  placeholder 1.7:1); findings, listed as advisories, are under Material's bar (4.5:1, and 3:1 for large words and
-  icons), which Cupertino's own tint and secondary words, placeholders and tab labels don't meet. A disabled control
-  is left out, as are words over a ground the read boundary holds translucent. Its `sweep` reads a screen in each of
-  `DesignPalette.briefs`, the palettes people name most, by day and by night.
+- `DesignContrastCheck` measures the contrast each word and icon a screen draws reads against what is drawn under it:
+  its advisories list every reading, with the colours and the ratio. It holds no levels of its own, and fails only
+  under those a test passes (`failUnder: DesignContrastLevels(words: 4.5, largeWords: 3, icons: 3)`, WCAG 2's AA, for
+  an app that must meet it). A disabled control is left out, as are words over a ground the read boundary holds
+  translucent. Its `sweep` reads a screen in each of `DesignPalette.briefs`, the palettes people name most, by day and
+  by night.
 - `DesignWordBreakCheck` names a word broken across two lines ("Groce" over "ries"): a box too narrow for its longest
   word.
 - `DesignClipCheck` names a control a clip round it cuts (a month's Saturday cut by the room it is in), giving how
@@ -179,14 +181,43 @@ pixels take the tester's `runAsync`. Each check's documentation has its optional
 | `DesignCursorCheck` | `look` | `check(screen)` |
 | `DesignLabelCheck` | `look` | `await check(screen, runAsync: tester.runAsync)`, or `await checkDensities(densities: ..., screen: ..., pump: tester.pumpWidget, runAsync: tester.runAsync)` |
 | `DesignFaceInsetCheck` | `look` | `await check(screen, runAsync: tester.runAsync)` |
-| `DesignContrastCheck` | `look` | `await check(screen, runAsync: tester.runAsync)`, or `await sweep(show: ..., screen: ..., runAsync: tester.runAsync)` |
+| `DesignContrastCheck` | `look`, and `failUnder`: the levels the app must meet (none by default) | `await check(screen, runAsync: tester.runAsync)`, or `await sweep(show: ..., screen: ..., runAsync: tester.runAsync)` |
 | `DesignWordBreakCheck` | `look` | `check(screen)` |
 | `DesignClipCheck` | `look` | `check(screen)` |
 | `DesignShadowClipCheck` | `look` | `await check(screen, runAsync: tester.runAsync)` |
 | `DesignToneCheck` | `look` | `check(sets)`: the look's `DesignToneSet`s |
 
-Each returns a `DesignAlignmentReport`: `verify()` fails the test with its problems, and `advisories` lists what it
+Each returns a `DesignReport`: `verify()` fails the test with its problems, and `advisories` lists what it
 reports without failing.
+
+## Over variants
+
+`DesignSweep` runs any check over named variants of a screen: a look's style presets, its palettes, its densities,
+text scale 2, right to left. `show` puts the screen in each variant and pumps it; `run` checks it after each, and
+returns one report whose lines are headed with the variant's name:
+
+```dart
+final report = await DesignSweep<double>(
+  variants: const {'text scale 1': 1, 'text scale 2': 2},
+  show: (scale) async {
+    await tester.pumpWidget(
+      MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+        child: const MyApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+  },
+).run(
+  () => const DesignOverflowCheck(
+    look: 'Mine',
+  ).check(tester.element(find.byType(MyApp))),
+);
+report.verify();
+```
+
+A look runs its checks on its own defaults and its presets this way. None of them is a limit on an app: an app that
+shrinks a target or a padding fails only its own tests, if it runs them.
 
 ## A package's colours
 
@@ -200,12 +231,13 @@ Its documentation shows the test that lists the tones from the look's theme.
 
 ## Names
 
-Every check is named `Design…Check`, and the report it returns is a `DesignAlignmentReport`. The names stayed when
-ui_core's widgets took `Raw` (0.6.0): a check is named for what it reads in a design, not for a widget.
+Every check is named `Design…Check`, and the report it returns is a `DesignReport` (`DesignAlignmentReport` before
+2.0.0). The names stayed when ui_core's widgets took `Raw` (0.6.0): a check is named for what it reads in a
+design, not for a widget.
 
 ## Versions and what counts as breaking
 
-Version 1.0.1 takes ui_core ^1.0.1 and requires Flutter 3.47 or later (Dart 3.13), no newer
+Version 2.0.0 takes ui_core ^2.0.0 and requires Flutter 3.47 or later (Dart 3.13), no newer
 Flutter than the ui_core it takes.
 
 ui_core_test follows semantic versioning, and for a checks package what a check counts as a fault is part of its API: a
@@ -217,7 +249,7 @@ change takes a new minor and every other change a patch.
   - a check that fails a design it passed before: a new rule on by default, a stricter threshold, a kind of control it
     did not read before, an advisory that becomes a fault;
   - a check, a member or a parameter removed or renamed, or a parameter's default changed;
-  - a change to the shape of `DesignAlignmentReport` or to what `verify` throws on;
+  - a change to the shape of `DesignReport` or to what `verify` throws on;
   - a ui_core constraint that leaves out a ui_core line it took.
 - **Minor** (before 1.0.0, a patch):
   - a new check, guideline or parameter;
@@ -230,4 +262,5 @@ problem's exact words may need its words updated. What `verify` passes and fails
 
 From 1.0.0 on, a ui_core minor needs no ui_core_test release: the caret takes it.
 
-See the CHANGELOG for changes to measurements and migration instructions.
+See the CHANGELOG for changes to measurements and migration instructions: its "Moving from 1.x" lists every change
+2.0.0 makes, and `dart fix --apply` makes the renames.

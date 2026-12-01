@@ -60,18 +60,27 @@ class RawSwipeAction {
   const RawSwipeAction({
     required this.label,
     required this.onPressed,
-    this.destructive = false,
+    this.isDestructiveAction = false,
     this.data,
+    this.labelWidget,
+    this.leading,
   });
 
   /// Its name (and its screen reader action's).
   final String label;
 
+  /// What the look paints in place of [label]; null: [label]. [label] stays
+  /// its name and its screen reader action's.
+  final Widget? labelWidget;
+
+  /// What the look paints before the label (an icon); null: none.
+  final Widget? leading;
+
   /// Runs it.
   final VoidCallback onPressed;
 
   /// Whether it removes the row: a full swipe slides the row away first.
-  final bool destructive;
+  final bool isDestructiveAction;
 
   /// Anything the look needs to paint it (an icon, a colour).
   final Object? data;
@@ -133,7 +142,7 @@ typedef RawSwipeActionBuilder = Widget Function(
 /// strip on under it, so its corners show the strip, not what is behind.
 ///
 /// ```dart
-/// RawSwipeActions(endActions: [RawSwipeAction(label: 'Delete', onPressed: () {}, destructive: true)], actionBuilder: (context, action, details) => Text(action.label), child: const Text('Message'))
+/// RawSwipeActions(endActions: [RawSwipeAction(label: 'Delete', onPressed: () {}, isDestructiveAction: true)], actionBuilder: (context, action, details) => Text(action.label), child: const Text('Message'))
 /// ```
 class RawSwipeActions extends StatefulWidget {
   /// A row of [child] with actions.
@@ -153,11 +162,16 @@ class RawSwipeActions extends StatefulWidget {
     this.closeOnScroll = true,
     this.dampingRatio = 1,
     this.stiffness = 700,
+    this.mouseCursor,
   }) : assert(actionExtent > 0 && underlap >= 0),
        assert(dampingRatio > 0 && stiffness > 0);
 
   /// The row.
   final Widget child;
+
+  /// The cursor over an action, and over the row while it is open (a press closes it); a [WidgetStateMouseCursor] resolves per state.
+  /// Null: a click cursor.
+  final MouseCursor? mouseCursor;
 
   /// Paints an action.
   final RawSwipeActionBuilder actionBuilder;
@@ -211,6 +225,13 @@ class RawSwipeActions extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(
         ObjectFlagProperty<RawSwipeActionBuilder>.has(
@@ -505,7 +526,7 @@ class _RawSwipeActionsState extends State<RawSwipeActions>
     final actions = start ? widget.startActions : widget.endActions;
     if (_armed(x)) {
       final edge = actions.first;
-      if (edge.destructive) {
+      if (edge.isDestructiveAction) {
         // Slid away at the fling's speed, then run.
         _spring(
           _offset,
@@ -573,6 +594,7 @@ class _RawSwipeActionsState extends State<RawSwipeActions>
     final shares = n + 3 * _arm.value;
     Widget slot(int i, RawSwipeAction a) => RawButton(
       onPressed: () => _run(a),
+      mouseCursor: widget.mouseCursor,
       semanticLabel: a.label,
       excludeSemantics: true,
       builder: (context, states, _) => widget.actionBuilder(
@@ -684,9 +706,14 @@ class _RawSwipeActionsState extends State<RawSwipeActions>
                         // While open, the row is one target that closes it,
                         // and the pointer says so.
                         child: MouseRegion(
-                          cursor: x != 0
+                          cursor: x == 0
+                              ? MouseCursor.defer
+                              : widget.mouseCursor == null
                               ? SystemMouseCursors.click
-                              : MouseCursor.defer,
+                              : WidgetStateProperty.resolveAs<MouseCursor>(
+                                  widget.mouseCursor!,
+                                  const {WidgetState.hovered},
+                                ),
                           opaque: x != 0,
                           child: GestureDetector(
                             behavior: HitTestBehavior.translucent,

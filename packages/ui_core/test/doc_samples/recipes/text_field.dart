@@ -55,7 +55,7 @@ class _NotesTextFieldState extends State<NotesTextField> {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(6),
                 border: Border.all(
-                  color: parts.invalid
+                  color: parts.isError
                       ? const Color(0xFFB91C1C)
                       : parts.focused
                       ? const Color(0xFF2563EB)

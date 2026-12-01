@@ -73,8 +73,11 @@ class _Track extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The app's motion setting (RawMotionScope) and the reader's: off lands
+    // at once, reduced keeps the short slide.
+    final off = RawMotionScope.of(context) == RawMotionMode.off;
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 150),
+      duration: off ? Duration.zero : const Duration(milliseconds: 150),
       width: 40,
       height: 24,
       padding: const EdgeInsets.all(2),

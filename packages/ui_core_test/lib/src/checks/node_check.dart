@@ -37,10 +37,10 @@ class DesignControlNodesCheck {
   final String look;
 
   /// Checks every control shown under [context].
-  DesignAlignmentReport check(BuildContext context) {
+  DesignReport check(BuildContext context) {
     final root = context.findRenderObject();
     if (root == null || root is! RenderBox || !root.hasSize) {
-      return DesignAlignmentReport(look, const []);
+      return DesignReport(look, const []);
     }
     final semantics = root.owner?.semanticsOwner?.rootSemanticsNode;
     if (semantics == null || !SemanticsBinding.instance.semanticsEnabled) {
@@ -136,7 +136,7 @@ class DesignControlNodesCheck {
         'one of them',
       );
     }
-    return DesignAlignmentReport(look, found);
+    return DesignReport(look, found);
   }
 
   // Whether a pointer at [center] reaches another of [controls], one
@@ -240,7 +240,7 @@ class DesignNavigationCheck {
 
   /// Checks that each of [destinations] (their labels, as the navigation
   /// says them) is a node under [context] that takes a tap.
-  DesignAlignmentReport check(
+  DesignReport check(
     BuildContext context, {
     required List<String> destinations,
   }) {
@@ -268,7 +268,7 @@ class DesignNavigationCheck {
     }
 
     visit(semantics);
-    return DesignAlignmentReport(look, [
+    return DesignReport(look, [
       for (final d in destinations)
         if (!heard.containsKey(d))
           'the destination "$d" is not in the semantics tree with a page '

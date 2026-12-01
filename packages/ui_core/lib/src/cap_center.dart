@@ -2,13 +2,13 @@
 /// its own box.
 library;
 
-import 'dart:typed_data' show ByteData;
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import 'control_box.dart' show RawControlBox;
 import 'internal/label_line.dart';
+import 'typeface.dart';
 
 /// Draws a one-line label or text entry so that the middle of its capitals
 /// is the middle of its own box, as [Baseline] puts a baseline where it is
@@ -63,6 +63,12 @@ import 'internal/label_line.dart';
 /// tap target test reads 47.7): a look leaves the clip room for the move (or
 /// clips nothing round the entry).
 ///
+/// The label's capitals are found by its own family: the cap height a
+/// [RawTypefaceScope] above gives its face, else [knownCapHeights]' entry for
+/// the family, else [capHeightFactor], else the platform face's. So a label an
+/// app sets in a face of its own centres by that face's capitals, wherever a
+/// look wraps it.
+///
 /// ```dart
 /// RawCapCenter(capHeightFactor: 0.711, child: Text('Save'))
 /// ```
@@ -73,14 +79,17 @@ class RawCapCenter extends SingleChildRenderObjectWidget {
   /// box's middle.
   const RawCapCenter({
     super.key,
-    required this.capHeightFactor,
+    this.capHeightFactor,
     required Widget super.child,
   });
 
-  /// The height of the label's capitals as a fraction of its font size: the
-  /// typeface's cap height (its OS/2 table's `sCapHeight`) over its units per
-  /// em (its head table's `unitsPerEm`), read once from the font file
-  /// ([capHeightFactorOf] reads it from a font asset's bytes).
+  /// The height of the label's capitals as a fraction of its font size, for
+  /// a label whose family neither a [RawTypefaceScope] nor [knownCapHeights]
+  /// lists (a look's bundled face it has not put in its scope); null: the
+  /// platform face's (on Linux, Noto Sans'). A factor is the typeface's cap height (its OS/2 table's
+  /// `sCapHeight`) over its units per em (its head table's `unitsPerEm`),
+  /// read once from the font file ([capHeightFactorOf] reads it from a font
+  /// asset's bytes).
   ///
   /// Measured from the font files (regular weight; one factor holds for every
   /// weight and width of these families). A label in the platform's own
@@ -121,8 +130,67 @@ class RawCapCenter extends SingleChildRenderObjectWidget {
   /// A few files' `sCapHeight` is not their capitals' height: Caveat's says
   /// 0.610 and its H stands 0.720, Bangers' 0.721 against 0.740, Nunito's
   /// 0.705 against 0.711. Give the capitals' height where they differ: the
-  /// label is drawn by its glyphs, not by the table.
-  final double capHeightFactor;
+  /// label is drawn by its glyphs, not by the table. [knownCapHeights] holds
+  /// these faces' capitals.
+  final double? capHeightFactor;
+
+  /// The cap height factors of the faces in the tables above
+  /// ([capHeightFactor]), by family: the platforms' own faces and the Google
+  /// Fonts families, each its capitals' height. A label in one of these
+  /// families centres by it unless a [RawTypefaceScope] gives its face
+  /// another.
+  static const Map<String, double> knownCapHeights = {
+    // The platforms' faces, by the names their files give (a style that
+    // names the platform's face by an alias, as Cupertino's
+    // CupertinoSystemText, takes the factor given, as in 1.x).
+    'SF Pro': 0.705,
+    'SF Compact': 0.667,
+    'Roboto': 1456 / 2048, // 0.711, read from the file Flutter ships.
+    'Segoe UI': 0.700,
+    'Ubuntu Sans': 0.693,
+    'Ubuntu': 0.693,
+    'Adwaita Sans': 0.728,
+    'Cantarell': 0.694,
+    'Noto Sans': 0.714,
+    'DejaVu Sans': 0.729,
+    // Google Fonts families.
+    'Inter': 0.728,
+    'Lato': 0.717,
+    'Merriweather': 0.743,
+    'Montserrat': 0.700,
+    'Playfair Display': 0.708,
+    'Open Sans': 0.714,
+    'Poppins': 0.698,
+    'Lora': 0.700,
+    'Raleway': 0.710,
+    'Noto Serif': 0.714,
+    'Source Sans 3': 0.660,
+    'Nunito': 0.711,
+    'Source Serif 4': 0.670,
+    'IBM Plex Sans': 0.698,
+    'Work Sans': 0.660,
+    'Instrument Serif': 0.720,
+    'DM Sans': 0.700,
+    'Manrope': 0.720,
+    'Roboto Mono': 0.711,
+    'Plus Jakarta Sans': 0.745,
+    'Geist': 0.710,
+    'JetBrains Mono': 0.730,
+    'Space Grotesk': 0.700,
+    'Public Sans': 0.723,
+    'IBM Plex Mono': 0.698,
+    'Figtree': 0.700,
+    'Outfit': 0.676,
+    'Rubik': 0.700,
+    'Sora': 0.730,
+    'Jost': 0.700,
+    'Barlow': 0.700,
+    'Atkinson Hyperlegible Next': 0.668,
+    'Bricolage Grotesque': 0.660,
+    'Jersey 15': 0.556,
+    'Caveat': 0.720,
+    'Bangers': 0.740,
+  };
 
   /// The cap height factor a font file declares ([capHeightFactor]): its OS/2
   /// table's `sCapHeight` over its head table's `unitsPerEm`, from the bytes
@@ -169,18 +237,24 @@ class RawCapCenter extends SingleChildRenderObjectWidget {
   }
 
   @override
-  RenderCapCenter createRenderObject(BuildContext context) =>
-      RenderCapCenter(capHeightFactor);
+  RenderCapCenter createRenderObject(BuildContext context) => RenderCapCenter(
+    capHeightFactor: capHeightFactor,
+    typefaces: RawTypefaceScope.maybeOf(context)?.typefaces ?? const [],
+  );
 
   @override
   void updateRenderObject(BuildContext context, RenderCapCenter renderObject) {
-    renderObject.capHeightFactor = capHeightFactor;
+    renderObject
+      ..capHeightFactor = capHeightFactor
+      ..typefaces = RawTypefaceScope.maybeOf(context)?.typefaces ?? const [];
   }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DoubleProperty('capHeightFactor', capHeightFactor));
+    properties.add(
+      DoubleProperty('capHeightFactor', capHeightFactor, defaultValue: null),
+    );
   }
 }
 
@@ -191,8 +265,8 @@ class RawCapCenter extends SingleChildRenderObjectWidget {
 /// Public, as [RenderBaseline] is [Baseline]'s, so that a check reading the
 /// drawn pixels (`DesignLabelCheck` in `package:ui_core_test`) can find
 /// the cap center a label is drawn in and
-/// read the [capHeightFactor] it was given. A look writes [RawCapCenter],
-/// never this.
+/// read the factor it centres by ([effectiveCapHeightFactor]). A look writes
+/// [RawCapCenter], never this.
 ///
 /// The move is worked out where it is used (paint, hit testing, transforms),
 /// after any layout of the label below it: a label whose text changes inside
@@ -202,27 +276,93 @@ class RawCapCenter extends SingleChildRenderObjectWidget {
 /// does.
 class RenderCapCenter extends RenderProxyBox
     with RelayoutWhenSystemFontsChangeMixin {
-  /// Draws its child's label with its capitals on its middle, at
-  /// [capHeightFactor] of its font size.
-  RenderCapCenter(this._capHeightFactor);
+  /// Draws its child's label with its capitals on its middle, found by the
+  /// label's family ([RawCapCenter]): in [typefaces], then
+  /// [RawCapCenter.knownCapHeights], then [capHeightFactor], then the platform
+  /// face's.
+  RenderCapCenter({this._capHeightFactor, this._typefaces = const []});
 
-  double _capHeightFactor;
+  double? _capHeightFactor;
 
-  /// The label's cap height as a fraction of its font size
-  /// ([RawCapCenter.capHeightFactor]).
-  double get capHeightFactor => _capHeightFactor;
-  set capHeightFactor(double value) {
+  /// The factor for a label whose family neither [typefaces] nor
+  /// [RawCapCenter.knownCapHeights] lists ([RawCapCenter.capHeightFactor]);
+  /// null: the platform face's.
+  double? get capHeightFactor => _capHeightFactor;
+  set capHeightFactor(double? value) {
     if (value == _capHeightFactor) return;
     _capHeightFactor = value;
+    _changed();
+  }
+
+  List<RawTypeface> _typefaces;
+
+  /// The faces in use ([RawTypefaceScope.typefaces]).
+  List<RawTypeface> get typefaces => _typefaces;
+  set typefaces(List<RawTypeface> value) {
+    if (listEquals(value, _typefaces)) return;
+    _typefaces = value;
+    _changed();
+  }
+
+  void _changed() {
     _forget();
     markNeedsPaint();
     markNeedsSemanticsUpdate();
   }
 
+  /// The factor the label is centred by: its family's ([typefaces], then
+  /// [RawCapCenter.knownCapHeights]), else [capHeightFactor], else the
+  /// platform face's.
+  double get effectiveCapHeightFactor {
+    final child = this.child;
+    final line = child == null ? null : labelLine(child);
+    return _factorFor(line == null ? null : _familyOf(line));
+  }
+
+  // The family [line]'s words are set in, as its style names it.
+  static String? _familyOf(RenderBox line) => switch (line) {
+    RenderParagraph(:final text) => text.style?.fontFamily,
+    RenderEditable(:final text) => text?.style?.fontFamily,
+    _ => null,
+  };
+
+  double _factorFor(String? family) {
+    final scoped = RawTypefaceScope.capHeightIn(_typefaces, family);
+    if (scoped != null) return scoped;
+    if (family != null) {
+      // A packaged face is named packages/<package>/<family>.
+      final bare = family.startsWith('packages/')
+          ? family.split('/').skip(2).join('/')
+          : family;
+      final known = RawCapCenter.knownCapHeights[bare];
+      if (known != null) return known;
+    }
+    return _capHeightFactor ?? _platformFactor(defaultTargetPlatform);
+  }
+
+  // The platform's own face's ([RawCapCenter.capHeightFactor]'s table; on
+  // Linux, Noto Sans').
+  static double _platformFactor(TargetPlatform platform) => switch (platform) {
+    TargetPlatform.iOS || TargetPlatform.macOS => 0.705,
+    TargetPlatform.android || TargetPlatform.fuchsia => 1456 / 2048,
+    TargetPlatform.windows => 0.700,
+    TargetPlatform.linux => 0.714,
+  };
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DoubleProperty('capHeightFactor', capHeightFactor));
+    properties
+      ..add(
+        DoubleProperty('capHeightFactor', capHeightFactor, defaultValue: null),
+      )
+      ..add(
+        IterableProperty<RawTypeface>(
+          'typefaces',
+          typefaces,
+          defaultValue: const <RawTypeface>[],
+        ),
+      );
   }
 
   // The label's capitals as last measured, and what its line laid its words
@@ -255,7 +395,7 @@ class RenderCapCenter extends RenderProxyBox
     _text = text;
     _layout = layout;
     final one = isOneLine(line) || laysOneLine(line);
-    return _caps = one ? drawnCaps(line, capHeightFactor) : null;
+    return _caps = one ? drawnCaps(line, _factorFor(_familyOf(line))) : null;
   }
 
   void _forget() {
@@ -346,5 +486,43 @@ class RenderCapCenter extends RenderProxyBox
   @override
   void applyPaintTransform(RenderBox child, Matrix4 transform) {
     transform.translateByDouble(0, _shift, 0, 1);
+  }
+}
+
+/// What a look wraps each label slot in: a [Text] or [RichText] child has its
+/// capitals centred on its box ([RawCapCenter], by the label's own family);
+/// any other child (an icon beside words in a [Row], a picture) is drawn as
+/// given.
+///
+/// So a part whose label an app may give as words or as a widget
+/// (`labelWidget`) centres the words and leaves the widget alone.
+///
+/// ```dart
+/// const RawLabel(child: Text('Save'))
+/// ```
+class RawLabel extends StatelessWidget {
+  /// Wraps [child], a label slot's content.
+  const RawLabel({super.key, required this.child, this.capHeightFactor});
+
+  /// The label: words are cap-centred, anything else drawn as given.
+  final Widget child;
+
+  /// [RawCapCenter.capHeightFactor] for words in a family no scope or table
+  /// lists; null: the platform face's.
+  final double? capHeightFactor;
+
+  @override
+  Widget build(BuildContext context) => switch (child) {
+    Text() ||
+    RichText() => RawCapCenter(capHeightFactor: capHeightFactor, child: child),
+    _ => child,
+  };
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DoubleProperty('capHeightFactor', capHeightFactor, defaultValue: null),
+    );
   }
 }

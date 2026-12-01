@@ -1,3 +1,36 @@
+## 2.0.0
+
+ui_core_test 2.0 takes ui_core 2.0.0. Its checks test what is wrong in any design, and a look runs them on its own
+defaults and presets; none is a limit on an app, and nothing in ui_core reads them. Contrast is measured, failing only
+under the levels a test passes, and any check runs over named variants of a screen.
+
+### Moving from 1.x
+
+Each break, and what to write instead. `dart fix --apply` makes the ones marked "dart fix" (`lib/fix_data.yaml`;
+`test_fixes/` holds each, before and after).
+
+- **`DesignAlignmentReport` is `DesignReport`, `DesignAlignmentError` is `DesignCheckError` and
+  `DesignAlignmentTheme` is `DesignThemeWrap`**: most checks report more than alignment. `DesignCheckError`'s
+  message heads its lines with the look's name alone ("Mine: 2 problem(s)"). dart fix.
+- **`DesignContrastCheck` holds no levels of its own.** `wordsFloor`, `iconsFloor`, `hintFloor`, `wordsBar`,
+  `largeWordsBar` and `iconsBar` are removed (dart fix drops them). It measures: `advisories` lists every word and
+  icon it reads, with its colours and ratio, and `verify` fails only under the levels a test passes as
+  `failUnder: DesignContrastLevels(...)` (none by default), and on words drawn in the test's own font, whose ratio
+  can't be read. A test that held a screen to 1.x's faults passes them:
+  `failUnder: DesignContrastLevels(words: 2.6, largeWords: 2.6, icons: 1.9, hints: 1.7)`. Its lines no longer compare
+  with Material's or Cupertino's colours.
+- **`contrastFloorGuideline` is removed.** Flutter's `textContrastGuideline` holds text to WCAG's level as a
+  guideline, or a test runs `DesignContrastCheck` with its own levels. dart fix can't remove a use of it.
+
+### Added
+
+- **`DesignSweep`**: any check over named variants of a screen (a look's style presets, palettes, densities, text
+  scale 2, right to left). `show` puts the screen in each variant; `run(check)` returns one report, each line headed
+  with its variant's name.
+- **`DesignContrastLevels`** (words, large words, icons, hints): the levels a test passes to
+  `DesignContrastCheck.failUnder`. Large words left unset are held to the words' level, a hint to the level of words
+  its size, and icons to none.
+
 ## 1.0.1
 
 - README: names every check that is not a guideline (ten of them), and leaves the release history to this file.

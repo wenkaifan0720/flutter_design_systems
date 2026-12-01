@@ -56,7 +56,7 @@ class DesignRadioGroupCheck {
   final String look;
 
   /// Checks the radios under [group], starting from [before].
-  Future<DesignAlignmentReport> check(
+  Future<DesignReport> check(
     BuildContext group, {
     required FocusNode before,
     required Future<bool> Function(LogicalKeyboardKey key) sendKeyEvent,
@@ -68,15 +68,15 @@ class DesignRadioGroupCheck {
     final reader = _RadioReader(group);
     var radios = reader.radios();
     if (radios.length < 2) {
-      if (reader.outOfTree) return DesignAlignmentReport(look, const []);
-      return DesignAlignmentReport(look, [
+      if (reader.outOfTree) return DesignReport(look, const []);
+      return DesignReport(look, [
         'a group of ${radios.length} radios: a group holds two or more',
       ]);
     }
     // A node no Focus widget holds takes no focus: Tab from it starts from
     // nowhere, and every key after reads as the group's fault.
     if (before.context == null) {
-      return DesignAlignmentReport(look, [
+      return DesignReport(look, [
         'before is a FocusNode that no Focus widget holds (it is not '
             'attached), so the check cannot start before the group: give the '
             "node of the control just before it, as Focus.of(tester.element("
@@ -162,7 +162,7 @@ class DesignRadioGroupCheck {
         );
       }
     }
-    return DesignAlignmentReport(look, found);
+    return DesignReport(look, found);
   }
 
   static String _where(List<_Radio> radios, int at) =>

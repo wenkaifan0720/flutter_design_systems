@@ -66,14 +66,14 @@ class DesignShadowClipCheck {
   /// null paints directly, as an app does. With [near] (in global
   /// coordinates: a control's rect), only the boxes whose cast reaches into
   /// it are read.
-  Future<DesignAlignmentReport> check(
+  Future<DesignReport> check(
     BuildContext context, {
     Future<T?> Function<T>(Future<T> Function() work)? runAsync,
     Rect? near,
   }) async {
     final root = context.findRenderObject();
     if (root is! RenderBox || !root.hasSize) {
-      return DesignAlignmentReport(look, const []);
+      return DesignReport(look, const []);
     }
     final rootRect = _global(root);
     final casters = <_Caster>[];
@@ -90,7 +90,7 @@ class DesignShadowClipCheck {
     }
 
     visit(root);
-    if (casters.isEmpty) return DesignAlignmentReport(look, const []);
+    if (casters.isEmpty) return DesignReport(look, const []);
     Future<void> paintAll() async {
       // A test draws box shadows hard (flutter_test turns their blur off
       // for stable goldens): each caster is painted as an app paints it.
@@ -116,7 +116,7 @@ class DesignShadowClipCheck {
       if (cut != null) found.add(cut);
       found.addAll(_squareCorners(c));
     }
-    return DesignAlignmentReport(look, found);
+    return DesignReport(look, found);
   }
 
   // Where a clip above [c] cuts what it paints past its box, in words.

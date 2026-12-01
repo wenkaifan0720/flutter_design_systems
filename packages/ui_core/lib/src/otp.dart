@@ -227,7 +227,12 @@ class RawOtpField extends StatefulWidget {
     this.onSubmitted,
     this.inputFormatters = const [],
     this.autofillHints = const [AutofillHints.oneTimeCode],
+    this.mouseCursor,
   });
+
+  /// The cursor over the boxes; a [WidgetStateMouseCursor] resolves per state.
+  /// Null: a text cursor, as over a text field.
+  final MouseCursor? mouseCursor;
 
   /// Paints one box.
   final RawOtpSlotBuilder slotBuilder;
@@ -308,6 +313,13 @@ class RawOtpField extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<MouseCursor>(
+        'mouseCursor',
+        mouseCursor,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(
         ObjectFlagProperty<RawOtpSlotBuilder>.has('slotBuilder', slotBuilder),
@@ -567,6 +579,13 @@ class _RawOtpFieldState extends State<RawOtpField> {
       autocorrect: false,
       enableSuggestions: false,
       showCursor: false,
+      mouseCursor: switch (widget.mouseCursor) {
+        null => null,
+        final cursor => WidgetStateProperty.resolveAs<MouseCursor>(cursor, {
+          if (!widget.enabled) WidgetState.disabled,
+          if (widget.isError) WidgetState.error,
+        }),
+      },
       textAlign: TextAlign.center,
       inputFormatters: [
         ...widget.inputFormatters,

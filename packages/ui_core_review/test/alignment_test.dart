@@ -67,7 +67,7 @@ DesignAlignmentEntry _entry(
 DesignAlignmentMatrix _matrix(
   List<DesignAlignmentEntry> entries, {
   Map<DesignInlineControl, String> heightExceptions = const {},
-  DesignAlignmentTheme? theme,
+  DesignThemeWrap? theme,
   double pixelRatio = 3,
 }) {
   final used = {for (final e in entries) e.kind};
@@ -370,16 +370,16 @@ void main() {
 
   test('verify throws the problems, and passes none', () {
     expect(
-      const DesignAlignmentReport('Bare', ['one']).verify,
+      const DesignReport('Bare', ['one']).verify,
       throwsA(
-        isA<DesignAlignmentError>().having(
+        isA<DesignCheckError>().having(
           (e) => e.toString(),
           'message',
-          'Bare alignment: 1 problem(s)\none',
+          'Bare: 1 problem(s)\none',
         ),
       ),
     );
-    const clean = DesignAlignmentReport('Bare', []);
+    const clean = DesignReport('Bare', []);
     expect(clean.isAligned, isTrue);
     clean.verify();
   });
@@ -403,13 +403,20 @@ void main() {
   });
 
   group('text entry', () {
-    // A line exactly as tall as the type, so the numbers are the box's.
-    const field = TextStyle(fontSize: 16, height: 1, color: Color(0xFF000000));
+    // A line exactly as tall as the type, so the numbers are the box's; in
+    // the test's own font, named (not Material's Roboto, whose capitals
+    // RawCapCenter would take from its table).
+    const field = TextStyle(
+      fontFamily: 'FlutterTest',
+      fontSize: 16,
+      height: 1,
+      color: Color(0xFF000000),
+    );
 
     Future<List<String>> entries(
       WidgetTester tester,
       Map<String, DesignTextEntryBuilder> entries, {
-      Map<String, DesignAlignmentTheme>? themes,
+      Map<String, DesignThemeWrap>? themes,
       List<TargetPlatform> platforms = const [
         TargetPlatform.android,
         TargetPlatform.iOS,
@@ -533,7 +540,7 @@ void main() {
       isDense: true,
       constraints: BoxConstraints(minHeight: 56),
     );
-    final everywhere = <String, DesignAlignmentTheme>{
+    final everywhere = <String, DesignThemeWrap>{
       for (final (name, density) in [
         ('compact', VisualDensity.compact),
         ('standard', VisualDensity.standard),

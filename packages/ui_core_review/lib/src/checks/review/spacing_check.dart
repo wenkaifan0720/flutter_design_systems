@@ -30,7 +30,7 @@ part of '../../review.dart';
 ///   pitch. Words alone (a table's cells, a calendar's days, a label over
 ///   its value) are set by type and by column, and are not read. Until a
 ///   grid is read by its rows and its columns, uneven gaps are
-///   [DesignAlignmentReport.advisories] unless [failOnGaps];
+///   [DesignReport.advisories] unless [failOnGaps];
 ///
 /// and, from a look's sources ([literals]), each spacing written as a
 /// number in place of a token, and each off the look's grid ([grid], else
@@ -104,13 +104,13 @@ class DesignSpacingCheck {
   /// pixels show (a look's own painter, marked as a [RawKeylineFace]) is
   /// read from the screen, so a test passes its tester's `runAsync`; null
   /// reads directly, as an app does.
-  Future<DesignAlignmentReport> check(
+  Future<DesignReport> check(
     BuildContext context, {
     Future<T?> Function<T>(Future<T> Function() work)? runAsync,
   }) async {
     final root = context.findRenderObject();
     if (root is! RenderBox || !root.hasSize) {
-      return DesignAlignmentReport(look, const []);
+      return DesignReport(look, const []);
     }
     final view = View.of(context);
     final screen = Offset.zero & (view.physicalSize / view.devicePixelRatio);
@@ -133,7 +133,7 @@ class DesignSpacingCheck {
 
     visit(root);
     final gaps = _gaps(root);
-    return DesignAlignmentReport(
+    return DesignReport(
       look,
       [
         ..._margins(root, screen, rtl, faces),
@@ -517,10 +517,7 @@ class DesignSpacingCheck {
   ///   context: tester.element(find.byType(SettingsScreen)),
   /// ).verify();
   /// ```
-  DesignAlignmentReport literals(
-    Map<String, String> sources, {
-    BuildContext? context,
-  }) {
+  DesignReport literals(Map<String, String> sources, {BuildContext? context}) {
     final grid =
         this.grid ??
         (context == null ? null : RawSpacing.maybeOf(context))?.grid ??
@@ -592,7 +589,7 @@ class DesignSpacingCheck {
         ].join('; '),
       );
     }
-    return DesignAlignmentReport(look, found);
+    return DesignReport(look, found);
   }
 }
 

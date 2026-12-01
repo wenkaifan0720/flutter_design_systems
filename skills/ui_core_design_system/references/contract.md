@@ -79,18 +79,30 @@ child: RawButton(
 
 ## Style: `RawStyle` and `RawStyleOf`
 
-`RawStyle` has ten slots, each a `WidgetStateProperty`: `fill`,
-`foreground`, `edge`, `overlay`, `side`, `shape`, `padding`, `minimumSize`,
-`textStyle`, `iconSize`, with `copyWith`, `merge` and `lerp`. A design may
-give it its own name and put a slot per part in its theme:
+`RawStyle` is a part's style, as Material's `ButtonStyle` is a button's, with
+`copyWith`, `merge` and `lerp`. Its slots, each resolved for the part's
+states where a state can change it: colours (`fill`, `foreground`,
+`iconColor`, `edge`, `overlay`); the outline (`side`, and `shape`, any
+`OutlinedBorder` as given, or `borderRadius`, or `corners`, steps on a
+`RawCornerScale`); size and place (`padding`, `minimumSize`, `maximumSize`,
+`fixedSize`, `alignment`, `tapTargetSize`); `textStyle`, `iconSize`,
+`mouseCursor`; `depth` (the design's own relief) and `shadows`; `motion`;
+`backgroundBuilder` and `foregroundBuilder`; and `slots`, the design's own,
+each keyed by a `RawStyleSlot` and read with `RawStyleOf.slot` (a relief, a
+grain), so a design never subclasses `RawStyle`. `RawStyle.from(fill:,
+foreground:, ...)` builds one from single colours in the design's
+`RawStateTones`, as `ButtonStyle.styleFrom` does. Every value is drawn as
+given. A design may give it its own name and put a slot per part in its
+theme:
 
 ```dart
 typedef TendStyle = RawStyle;
 ```
 
 `RawStyleOf(layers, states)` resolves the layers nearest first, slot by
-slot: the part's own `style:`, then its theme slot. A slot no layer sets is
-null, and the design's default fills it:
+slot: the part's own `style:`, then its theme slot (and a theme-wide style
+after it, when the design has one). A slot no layer sets is null, and the
+design's default fills it:
 
 ```dart
 final styled = RawStyleOf([style, theme.buttonStyle], states);
@@ -140,20 +152,36 @@ the spacing grid.
 
 ## Motion
 
-ui_core runs motion on springs, written as a damping ratio and a stiffness:
-`rawSpring(dampingRatio:, stiffness:)`, and
+A design's motion tokens are `RawMotion`s: a spring
+(`RawMotion.spring(dampingRatio:, stiffness:)`), a duration on a curve
+(`RawMotion.timed`, as Flutter's `AnimationStyle` holds one), or
+`RawMotion.none`; a part's `RawStyle.motion` overrides its own, and
+`motion.drive(controller, target, mode: RawMotionScope.of(context))` runs one.
+A spring runs as `rawSpring(dampingRatio:, stiffness:)` and
 `controller.springTo(target, spring)` (the `RawSpringDrive` extension on
-`AnimationController`). `RawMotionPolicy.of(context)` turns a token into the
-spring to run:
+`AnimationController`). An app turns motion down below a
+`RawMotionScope(mode: RawMotionMode.reduced)` or off (`RawMotionMode.off`: every
+part lands at once), and the reader's Reduce Motion still holds.
+`RawMotionPolicy.of(context)` turns a token into the spring to run under the
+mode in force:
 
 - `spatial(...)` for anything that moves, resizes or reshapes. Under Reduce
   Motion it is critically damped: no overshoot, no bounce.
 - `effects(...)` for opacity and colour. Under Reduce Motion it settles
   within 150 ms: a short fade, never a cut that reads as a flash.
+- With motion off, both land at once.
+
+A part that animates by time (an `AnimatedContainer`, an `AnimatedOpacity`)
+takes its time and curve from the token:
+`RawMotion.durationOf(token, mode: RawMotionScope.of(context))` and
+`RawMotion.curveOf(token, mode: ...)`, with `effects: true` for opacity and
+colour. A spring gives its settling time and its own path, so the part moves
+as `drive` would; with motion off it lands at once.
 
 Read the policy where the motion starts (`didUpdateWidget`, a callback). A
 widget that builds differently under Reduce Motion reads
-`rawReduceMotionOf(context)` in `build`, so it rebuilds when the setting
+`rawReduceMotionOf(context)` (true when the reader or the app's scope reduces
+motion or turns it off) in `build`, so it rebuilds when the setting
 changes. Drive transitions with `animation.drive(...)`, not a
 `CurvedAnimation` made per build: that one must be disposed, and leak
 tracking reports it.
@@ -216,12 +244,12 @@ does not have.
 - **`RawInputDecorator`** takes the field's words and reads them with the
   field, as Material's `TextField` does: `labelText` names the entry,
   `errorText` and `helperText` are its hint, `required: true` puts the
-  required flag on its node, and `invalid: true` marks it invalid with no
+  required flag on its node, and `isError: true` marks it invalid with no
   words to say why. Its builder gets `RawInputDecoratorDetails`: `control`
   (the entry, carrying all of that), `label`, `helper` and `error` (the
   words as text a screen reader skips, since the control says them: draw
   these, not copies),
-  `required`, `invalid`, `enabled`, `focused`. Words drawn beside the
+  `required`, `isError`, `enabled`, `focused`. Words drawn beside the
   decorator instead are read on a node of their own, apart from the field.
   A tap on its label focuses the entry, and a pointer over the label shows
   the text cursor, as over Material's.
@@ -260,7 +288,7 @@ if (parts.required)
 
 ```dart
 // Invalid with or without words to say why.
-error: parts.invalid,
+error: parts.isError,
 ```
 
 ```dart

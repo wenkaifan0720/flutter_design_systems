@@ -11,9 +11,9 @@ import 'behaviour_contract.dart';
 import 'behaviour_harness.dart';
 
 const List<RawNavigationDestination> _destinations = [
-  RawNavigationDestination(label: 'Home', icon: IconData(0xe318)),
-  RawNavigationDestination(label: 'Mail', icon: IconData(0xe158)),
-  RawNavigationDestination(label: 'Settings', icon: IconData(0xe57f)),
+  RawNavigationDestination(label: 'Home', icon: Icon(IconData(0xe318))),
+  RawNavigationDestination(label: 'Mail', icon: Icon(IconData(0xe158))),
+  RawNavigationDestination(label: 'Settings', icon: Icon(IconData(0xe57f))),
 ];
 
 final Map<int, RawDestinationDetails> _seen = {};

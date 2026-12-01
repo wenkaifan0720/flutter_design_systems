@@ -315,7 +315,9 @@ void main() {
     test('a step takes from the height and the padding, never past least', () {
       expect(RawDensity.standard.height(44), 44);
       expect(RawDensity.compact.height(44), 36);
-      expect(RawDensity.compact.height(20), 16);
+      // 2.0: no floor of its own; the caller passes one.
+      expect(RawDensity.compact.height(20), 12);
+      expect(RawDensity.compact.height(20, least: 16), 16);
       expect(
         RawDensity.compact.padding(
           const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

@@ -1,3 +1,138 @@
+## 2.0.0
+
+ui_core 2.0 lets an app make every look its own. A look's laws move into its defaults, presets and docs, and nothing
+in ui_core holds an app's styling to them: every radius, corner, stroke, depth and colour given is drawn as given. Parts
+take Flutter's own types where one fits (a `Widget` for an icon or a label, an `OutlinedBorder`, a
+`BorderRadiusGeometry`, a `MouseCursor`, a `List<BoxShadow>`, a duration and curve or Flutter's `AnimationStyle`),
+and a look's theme gains the shared pieces it needs: a glyph set, typefaces with their cap heights, extensions for an
+app's own tokens, and a motion setting with an off switch. Untouched, every part draws exactly as in 1.0.1.
+
+### Moving from 1.x
+
+Each break, and what to write instead. `dart fix --apply` makes the ones marked "dart fix" (`lib/fix_data.yaml`).
+
+- **`RawShapeLimits` is `RawShapeRanges`, and nothing applies it.** `clamp`, `clampCorners`, `nearestStyle`,
+  `nearestStep`, `cornerFreedom`, `cornerSteps` and `debugDescribeClamps` are removed. Use the scheme as given;
+  keep the ranges for docs and tests: `ranges.describe(scheme)` lists what lies outside, `contains` asks, and `fit`
+  moves a scheme in for an editor's reset. `dart fix` renames the class.
+- **`RawCornerFreedom` is removed.** Drop it: a part draws every corner its style gives. A look that keeps its
+  corners symmetric says so in its docs and presets (`RawCorners.vertical`, `RawCorners.horizontal`).
+- **`RawStyle` has twelve more slots.** A subclass that overrides `copyWith`, `merge` or `==` adds them (no
+  published look subclasses it).
+- **`RawPalette.readableTone` and `RawPalette.accentFill` take `ratio` with no default.** Pass the ratio you
+  chose (`ratio: 4.5` is what 1.x used). ui_core holds no contrast number of its own.
+- **`RawTab.icon`, `RawNavigationDestination.icon` and `selectedIcon` are widgets.** Wrap the `IconData` in
+  `Icon(...)`; a `destinationBuilder` that drew a glyph by its code point draws the widget, in an `IconTheme` of its
+  own (`IconTheme.merge(data: IconThemeData(color: ...), child: destination.icon)`). A look without an icon font gives
+  its glyphs as widgets, or by role through `RawGlyphs`.
+- **`RenderCapCenter` takes its factor by name, and the factor may be null.** Write
+  `RenderCapCenter(capHeightFactor: f)`; `RawCapCenter.capHeightFactor` and `RenderCapCenter.capHeightFactor`
+  are `double?` (null: the platform face's). A check that read the factor reads
+  `RenderCapCenter.effectiveCapHeightFactor`, the one the label is centred by. (`dart fix` cannot move a positional
+  argument to a name.)
+- **A label centres by its own family first.** `RawCapCenter` looks the label's family up in the
+  `RawTypefaceScope` above, then in `RawCapCenter.knownCapHeights`, and only then takes the factor it was given.
+  A label in a family neither lists draws exactly as in 1.x. A look that gave a listed family another number puts
+  that face in its scope: `RawTypefaceScope(typefaces: [RawTypeface(family: 'Inter', capHeight: f)], ...)`.
+- **`RawDensity.height` and `RawDensity.padding` hold no floor of their own.** `least` is 0 (it was 16 for a
+  height and 4 for padding). Pass `least: 16` (or your floor) where you relied on it.
+- **`RawMotionPolicy` takes a mode.** `RawMotionPolicy(reduceMotion: true)` is
+  `RawMotionPolicy(mode: RawMotionMode.reduced)`; the `reduceMotion` getter stays (true when reduced or off), and
+  `RawMotionPolicy.of` reads `RawMotionScope.of`. `dart fix` writes
+  `mode: x ? RawMotionMode.reduced : RawMotionMode.full` for `reduceMotion: x`.
+- **`RawCarousel.duration` is `motion`.** `duration: d` is
+  `motion: RawMotion.timed(duration: d, curve: Curves.easeInOutCubic)` (the curve 1.x turned on); a spring or
+  `RawMotion.none` works too. `dart fix` makes the change.
+- **`RawAdaptiveShell.branches(transitionDuration:)` is `transitionMotion:`.** `transitionDuration: d` is
+  `transitionMotion: RawMotion.timed(duration: d, curve: Curves.linear)` (the controllers 1.x ran were linear; the
+  builder curves them), and `Duration.zero` is `RawMotion.none`. `dart fix` makes the change.
+- **`RawInputDecorator.invalid` and `RawInputDecoratorDetails.invalid` are `isError`**, as on `RawButton`,
+  `RawInputGroup` and `RawOtpField`. `dart fix` renames the arguments and the reads.
+- **`RawSwipeAction.destructive` is `isDestructiveAction`**, as on `RawDialogAction` and `RawMenuEntry`.
+  `dart fix` renames it.
+- **`RawSegmentedButton.selectFollowsFocus` is removed.** It changed nothing: a one-choice group chooses as the
+  arrows move, as a radio group does, and a group of many never does. `dart fix` drops the argument.
+- **`RawToaster.tick` is removed.** A toast's time is counted in tenths of a second. `dart fix` drops the
+  argument.
+- **`RawAlertDialog.actionWidgets` is removed.** Give `RawDialogAction`s with a `labelWidget` (each keeps the
+  dialog's focus order, safe action and screen reader label), or draw the whole bar with `actionsBuilder`.
+- **`dart fix` carries 2.0's changes only.** The renames of 0.4.0 to 0.9.0, kept through 1.x, are gone: move a
+  0.x app to 1.x's names with ui_core 1.x first.
+
+### Added
+
+- **`RawStyle` 2.0**: `iconColor`, `borderRadius` (in the look's corner style; `shape` wins over it, it wins over
+  `corners`), `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `depth` (a look's own relief per state),
+  `shadows` (raw, winning over `depth`), `tapTargetSize` (`Size.zero` hugs the face), `backgroundBuilder` and
+  `foregroundBuilder`, each layered, merged, lerped, compared, read by `RawStyleOf` and frozen like the rest.
+- **`RawStyle.from`**: one colour in, the state tones out, as `ButtonStyle.styleFrom`; **`RawStateTones`** gives
+  them: `.layer()` (Material's state layer), `.tone()` (HCT steps in the face), or a look's own subclass.
+- **`RawCornerBorder.maybeFrom`** (public): Flutter's rounded, superellipse, bevelled and stadium borders as corner
+  borders, so a look insets an app's border concentrically. **`RawCorners.vertical`** and
+  **`RawCorners.horizontal`** pair corners. **`rawShadowExtent`** gives how far shadows reach past a box, side by
+  side, so a look keeps room for the shadows it draws.
+- **`RawPalette.mostReadable`**: the ink of a few that reads best on the grounds given, with no number.
+- **`RawGlyph` and `RawGlyphs`**: glyphs by role. Thirty shared roles (back, close, the chevrons, check, search,
+  the sort marks, info to error; `RawGlyph.values`), open to a look's own (`RawGlyph('appliance.lamp')`).
+  `RawGlyphs` draws a role from a builder or an icon font (`RawGlyphs.icons`) in the `IconTheme`'s size and colour,
+  left out of semantics, a directional role mirrored right to left; `merge` puts an app's roles over a look's. A
+  role is built where it is placed, as an `Icon` is, so an `IconTheme.merge` round the call reaches it.
+- **Widgets beside the words**: `labelWidget` on `RawTab`, `RawNavigationDestination`, `RawDialogAction`,
+  `RawSplitAction`, `RawSplitButton` (handed to the main half as `RawSplitButtonDetails.labelWidget`),
+  `RawMenuEntry`, `RawCommand`, `RawDataColumn` and `RawSwipeAction`; `leading` on `RawMenuEntry`, `RawCommand`,
+  `RawSplitAction` and `RawSwipeAction`; `RawAlertDialog.titleWidget`; `RawToast.titleWidget`, `messageWidget` and
+  `actionWidget`. The `String` stays what a screen reader, type-ahead and search read; a dialog's default action
+  builder paints `labelWidget` when given.
+- **`mouseCursor`** on the parts that take presses and had a fixed cursor: `RawTabBar`, `RawTabGroupTab`,
+  `RawSegmentedButton`, `RawCalendarDatePicker`, `RawDataTable`, `RawTree`, `RawMenuBar`, `RawContextMenu`,
+  `RawCommandPalette`, `RawSwipeActions`, `RawSplitButton`, `RawReorderableList` (its handles, through
+  `RawReorderItemDetails.mouseCursor`), `RawCarousel`, `RawNumberField` (its step buttons), `RawOtpField`,
+  `RawDateField`, `RawTimeField`, `RawPicker`, `RawRangeSlider`, `RawBottomSheetDragHandle` and
+  `RawAdaptiveShell` (its destinations). A `WidgetStateMouseCursor` resolves per state; null keeps 1.x's cursor.
+- **`RawTypeface`**: a family, the package that bundles it, its fallbacks and its cap height;
+  `fontFamily` names it as a `TextStyle` does, `apply(style)` sets it on a style, `RawTypeface.fromAsset`
+  reads the cap height from the font file, `lerp` steps at half way.
+- **`RawTypefaceScope`** holds the faces in use below it (a look's theme puts its own there);
+  `RawTypefaceScope.merge` adds an app's over them and `capHeightOf` reads one. Every `RawCapCenter` below
+  centres a label by its face's cap height, so an app's own font centres by its own capitals.
+- **`RawCapCenter.knownCapHeights`**: the cap heights of the platforms' faces and the Google Fonts
+  families in `RawCapCenter`'s doc tables (each its capitals' height), and `capHeightFactor` is optional.
+- **`RawLabel`**, what a look wraps each label slot in: a `Text` or `RichText` is cap-centred, any
+  other widget (an app's `labelWidget`) is laid out as given.
+- **`RawThemeExtension` and `RawThemeExtensions`**: a look's or an app's own tokens on a look's theme, found
+  by type (`get<T>()`), merged and lerped as `ThemeData.extensions` are, without Material.
+- `RawTapTargets.lerp` and `RawSpacing.lerp`, for a theme that lerps.
+- **`RawMotion`**, a motion token: `RawMotion.spring` (ζ, k), `RawMotion.timed` (a duration on a curve, as
+  `AnimationStyle` holds them), `RawMotion.none`, `RawMotion.fromAnimationStyle`; `drive(controller, target)` runs
+  one under a mode, `lerp` blends like with like, and `durationOf` and `curveOf` give the time and curve a part that
+  animates by time runs it on (a spring: its settling time and its own path). `RawSpringMotion`, `RawTimedMotion`
+  (`style` gives an `AnimationStyle`) and `RawNoMotion` are its cases.
+- **`RawMotionScope` and `RawMotionMode`** (`full`, `reduced`, `off`): an app's switch for every part's
+  motion, the reader's Reduce Motion still honoured (the stricter wins). With motion off, every spring and timing
+  lands at once.
+- `RawStyle.motion`: a part's own motion token, for every state, layered, merged, lerped and read by
+  `RawStyleOf` like the other slots.
+- **`RawStyleSlot<T>` and `RawStyle.slots`**: a look's own slot (a relief, a shadow fill) on any part's style,
+  kept through `copyWith`, `merge`, `layered` and `freeze`, blended by its key's `lerp`, read with
+  `RawStyleOf.slot`. No look subclasses `RawStyle` for it.
+- **`RawGlyphs.text`**: glyphs drawn as characters at the icon size and colour (a terminal's `>`); a directional
+  role is laid out left to right and mirrored once.
+- **`RawCornerStyles` and `RawCornerBorder.styles`**: a style per corner (a chamfer and a notch on one part),
+  start and end mirrored right to left, lerped corner by corner. A border with no `styles` draws as in 1.x.
+- **`RawDashedBorder`**: any `OutlinedBorder`'s side drawn in dashes, where the solid side would draw; it fills,
+  clips and lays out as its border, and lerps from a solid border with its gaps opening.
+- **`RawLitEdge`**: a highlight and a shade along any `ShapeBorder`'s edge, lit from a directional side (top start
+  by default), inside or outside the outline, meeting in a hard line or blended over a `spread`.
+- **`RawPattern`, `RawPatternKind` and `RawPatternDecoration`**: lines, a crosshatch or dots over any path, on a
+  grid from its corner; the decoration fills a shape, patterns it, and draws its side.
+
+### Changed
+
+- `RawDensity` takes any number of steps (the -4 to 4 assert is gone); a height or padding never goes under the
+  `least` its caller passes.
+- `rawReduceMotionOf` is also true under an app's `RawMotionScope` of `reduced` or `off`, so every part that
+  holds still under Reduce Motion holds still there too. Without a scope it reads as in 1.x.
+
 ## 1.0.1
 
 - **Fixed: one scrollbar in a scroll area.** On desktop, `RawScrollArea` turns off the app's own scrollbar (Material's,

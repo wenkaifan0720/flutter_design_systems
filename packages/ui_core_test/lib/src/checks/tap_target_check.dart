@@ -93,7 +93,7 @@ class DesignTapTargetCheck {
   final double tolerance;
 
   /// Checks every live tap target under [context].
-  DesignAlignmentReport check(BuildContext context) {
+  DesignReport check(BuildContext context) {
     final targets =
         context.getInheritedWidgetOfExactType<RawTapTargetScope>()?.targets ??
         RawTapTargets.fallback;
@@ -126,10 +126,10 @@ class _TapReader {
     RawInput.pointer => 'a pointer needs',
   };
 
-  DesignAlignmentReport _check(BuildContext context) {
+  DesignReport _check(BuildContext context) {
     final root = context.findRenderObject();
     if (root == null || root is! RenderBox || !root.hasSize) {
-      return DesignAlignmentReport(look, const []);
+      return DesignReport(look, const []);
     }
     final semantics = root.owner?.semanticsOwner?.rootSemanticsNode;
     if (semantics == null || !SemanticsBinding.instance.semanticsEnabled) {
@@ -160,7 +160,7 @@ class _TapReader {
       final problem = _read(node, data, rect, viewId);
       if (problem != null) found.add(problem);
     }
-    return DesignAlignmentReport(look, found);
+    return DesignReport(look, found);
   }
 
   String? _read(SemanticsNode node, SemanticsData data, Rect rect, int viewId) {

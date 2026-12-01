@@ -681,9 +681,9 @@ void main() {
     });
   });
 
-  group("a look's bands", () {
-    // A look's bands, as one that opens its corners and stroke only.
-    const limits = RawShapeLimits(
+  group("a look's ranges", () {
+    // A look's ranges, as one that opens its corners and stroke only.
+    const ranges = RawShapeRanges(
       styles: {RawCornerStyle.round, RawCornerStyle.continuous},
       extraSmall: RawBand(2, 6),
       small: RawBand(6, 12),
@@ -694,90 +694,177 @@ void main() {
     );
     const base = RawCornerScale(medium: 14, large: 18, extraLarge: 26);
 
-    test('scaled(3) ends at every band\'s most, scaled(0) at its least', () {
-      final up = limits.clamp(RawShapeScheme(corners: base.scaled(3))).corners;
+    test('a scheme inside them is contained, with nothing to describe', () {
+      const inside = RawShapeScheme(corners: base, stroke: 2);
+      expect(ranges.contains(inside), isTrue);
+      expect(ranges.describe(inside), isEmpty);
+      expect(const RawShapeRanges().contains(const RawShapeScheme()), isTrue);
+    });
+
+    test('describe names what lies outside, one line each, and changes '
+        'nothing', () {
+      const outside = RawShapeScheme(
+        corners: RawCornerScale(style: RawCornerStyle.concave, medium: 40),
+        stroke: 5,
+        depth: 1.2,
+      );
+      expect(ranges.contains(outside), isFalse);
+      expect(ranges.describe(outside), [
+        'style concave, not one of round, continuous',
+        "medium 40, past the range's most, 18",
+        "stroke 5, past the range's most, 3",
+        'depth 1.2, a look with no depth range',
+      ]);
+      expect(
+        outside.corners.medium,
+        40,
+        reason: 'ranges are read, never applied',
+      );
+    });
+
+    test("fit moves a scheme into the ranges for an editor's reset: each "
+        'value to its nearer end, the style to its kin, a value with no '
+        'range kept', () {
+      final up = ranges.fit(RawShapeScheme(corners: base.scaled(3))).corners;
       expect(
         [up.extraSmall, up.small, up.medium, up.large, up.extraLarge],
         [6, 12, 18, 24, 32],
       );
-      final down = limits
-          .clamp(RawShapeScheme(corners: base.scaled(0)))
-          .corners;
+      final down = ranges.fit(RawShapeScheme(corners: base.scaled(0))).corners;
       expect(
         [down.extraSmall, down.small, down.medium, down.large, down.extraLarge],
         [2, 6, 10, 14, 20],
       );
-    });
-
-    test('a value inside its band stays; one the look does not open goes', () {
-      final held = limits.clamp(
+      final fitted = ranges.fit(
         const RawShapeScheme(corners: base, stroke: 5, depth: 1.2),
       );
-      expect(held.corners, base);
-      expect(held.stroke, 3);
-      expect(held.depth, isNull);
-      const scoop = RawShapeScheme(
-        corners: RawCornerScale(style: RawCornerStyle.concave),
-      );
-      expect(limits.clamp(scoop).corners.style, RawCornerStyle.round);
-      expect(limits.debugDescribeClamps(scoop), ['style concave to round']);
+      expect(fitted.corners, base);
+      expect(fitted.stroke, 3);
+      expect(fitted.depth, 1.2, reason: 'no depth range: kept as given');
+      expect(ranges.contains(fitted.copyWith(depth: 0)), isFalse);
       expect(
-        limits.debugDescribeClamps(
-          const RawShapeScheme(
-            corners: RawCornerScale(medium: 40),
-            stroke: 2,
-            depth: 1,
-          ),
-        ),
-        contains("medium 40 to 18, the band's most"),
+        ranges
+            .fit(
+              const RawShapeScheme(
+                corners: RawCornerScale(style: RawCornerStyle.concave),
+              ),
+            )
+            .corners
+            .style,
+        RawCornerStyle.round,
       );
-      expect(limits.debugDescribeClamps(const RawShapeScheme(depth: 1)), [
-        'depth 1: not opened, dropped',
-      ]);
+      expect(
+        const RawShapeRanges(
+              styles: {RawCornerStyle.round, RawCornerStyle.step},
+            )
+            .fit(
+              const RawShapeScheme(
+                corners: RawCornerScale(style: RawCornerStyle.bevel),
+              ),
+            )
+            .corners
+            .style,
+        RawCornerStyle.step,
+        reason: 'a bevel goes to its kin',
+      );
     });
 
-    test(
-      'the nearest allowed style stands in: its kin first, else the default',
-      () {
-        expect(
-          limits.nearestStyle(RawCornerStyle.continuous),
-          RawCornerStyle.continuous,
-        );
-        expect(
-          const RawShapeLimits().nearestStyle(RawCornerStyle.continuous),
-          RawCornerStyle.round,
-        );
-        expect(
-          const RawShapeLimits(
-            styles: {RawCornerStyle.round, RawCornerStyle.step},
-          ).nearestStyle(RawCornerStyle.bevel),
-          RawCornerStyle.step,
-        );
-        expect(
-          limits.nearestStyle(RawCornerStyle.concave),
-          RawCornerStyle.round,
-        );
-      },
-    );
+    test('ranges compare and describe themselves', () {
+      const a = RawShapeRanges(stroke: RawBand(1, 2));
+      const b = RawShapeRanges(stroke: RawBand(1, 2));
+      expect(a, b);
+      expect(a.hashCode, b.hashCode);
+      expect(a, isNot(const RawShapeRanges()));
+      final builder = DiagnosticPropertiesBuilder();
+      a.debugFillProperties(builder);
+      expect(
+        builder.properties
+            .where((p) => !p.isFiltered(DiagnosticLevel.info))
+            .map((p) => p.name),
+        contains('stroke'),
+      );
+    });
+  });
 
-    test('in debug, each value held is told once per band end', () {
-      final lines = <String>[];
-      final print = debugPrint;
-      debugPrint = (message, {wrapWidth}) => lines.add(message ?? '');
-      try {
-        for (final medium in <double>[30, 40, 50, 0]) {
-          limits.clamp(
-            RawShapeScheme(corners: RawCornerScale(medium: medium)),
-            look: 'Shapes test',
-          );
-        }
-      } finally {
-        debugPrint = print;
-      }
-      expect(lines, [
-        "Shapes test holds medium 30 to 18, the band's most.",
-        "Shapes test holds medium 0 to 10, the band's least.",
-      ]);
+  group('rawShadowExtent', () {
+    test('each side: spread and twice the blur, moved by the offset', () {
+      expect(
+        rawShadowExtent(const [
+          BoxShadow(
+            color: Color(0x33000000),
+            offset: Offset(0, 4),
+            blurRadius: 8,
+          ),
+        ]),
+        const EdgeInsets.fromLTRB(16, 12, 16, 20),
+      );
+      expect(
+        rawShadowExtent(const [
+          BoxShadow(offset: Offset(6, 6), spreadRadius: 1),
+          BoxShadow(offset: Offset(-2, 0), blurRadius: 1),
+        ]),
+        const EdgeInsets.fromLTRB(4, 2, 7, 7),
+        reason: 'the most of every shadow on each side',
+      );
+    });
+
+    test('none, an inner one, and one that stays inside reach nothing', () {
+      expect(rawShadowExtent(const []), EdgeInsets.zero);
+      expect(
+        rawShadowExtent(const [
+          BoxShadow(blurRadius: 10, blurStyle: BlurStyle.inner),
+        ]),
+        EdgeInsets.zero,
+      );
+      expect(
+        rawShadowExtent(const [
+          BoxShadow(offset: Offset(0, 3), spreadRadius: -4),
+        ]),
+        EdgeInsets.zero,
+      );
+    });
+  });
+
+  group('RawCornerBorder.maybeFrom', () {
+    test("Flutter's four borders and its own, else null", () {
+      const side = BorderSide(width: 2);
+      expect(
+        RawCornerBorder.maybeFrom(
+          const RoundedRectangleBorder(
+            side: side,
+            borderRadius: BorderRadius.all(Radius.circular(8)),
+          ),
+        ),
+        const RawCornerBorder(
+          side: side,
+          borderRadius: BorderRadius.all(Radius.circular(8)),
+        ),
+      );
+      expect(RawCornerBorder.maybeFrom(const StadiumBorder())?.full, isTrue);
+      expect(
+        RawCornerBorder.maybeFrom(const BeveledRectangleBorder())?.style,
+        RawCornerStyle.bevel,
+      );
+      expect(
+        RawCornerBorder.maybeFrom(const RoundedSuperellipseBorder())?.style,
+        RawCornerStyle.continuous,
+      );
+      const own = RawCornerBorder(style: RawCornerStyle.notch);
+      expect(RawCornerBorder.maybeFrom(own), same(own));
+      expect(RawCornerBorder.maybeFrom(const CircleBorder()), isNull);
+      expect(RawCornerBorder.maybeFrom(null), isNull);
+    });
+
+    test("an app's rounded border insets concentrically", () {
+      final inner = RawCornerBorder.maybeFrom(
+        const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(12)),
+        ),
+      )!.inset(const EdgeInsets.all(3));
+      const rect = Rect.fromLTWH(0, 0, 100, 40);
+      final path = inner.getOuterPath(rect.deflate(3));
+      expect(path.contains(const Offset(3 + 9, 3 + 0.5)), isTrue);
+      expect(path.contains(const Offset(3 + 1, 3 + 1)), isFalse);
     });
   });
 }

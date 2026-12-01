@@ -11,9 +11,9 @@ import 'package:ui_core/ui_core.dart';
 import 'behaviour_harness.dart';
 
 const List<RawNavigationDestination> _destinations = [
-  RawNavigationDestination(label: 'Books', icon: IconData(0xe318)),
-  RawNavigationDestination(label: 'Shelves', icon: IconData(0xe158)),
-  RawNavigationDestination(label: 'Settings', icon: IconData(0xe57f)),
+  RawNavigationDestination(label: 'Books', icon: Icon(IconData(0xe318))),
+  RawNavigationDestination(label: 'Shelves', icon: Icon(IconData(0xe158))),
+  RawNavigationDestination(label: 'Settings', icon: Icon(IconData(0xe57f))),
 ];
 
 RawNavigationDetails? _details;

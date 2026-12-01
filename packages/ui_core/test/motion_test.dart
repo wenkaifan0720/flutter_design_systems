@@ -91,7 +91,7 @@ void main() {
     });
 
     test('critically damps spatial springs under Reduce Motion', () {
-      const policy = RawMotionPolicy(reduceMotion: true);
+      const policy = RawMotionPolicy(mode: RawMotionMode.reduced);
       for (final (ratio, stiffness) in _tokens) {
         final spatial = policy.spatial(
           dampingRatio: ratio,
@@ -105,7 +105,7 @@ void main() {
 
     test('under Reduce Motion an effects spring is a short fade: no '
         'overshoot, settled within 150 ms', () {
-      const policy = RawMotionPolicy(reduceMotion: true);
+      const policy = RawMotionPolicy(mode: RawMotionMode.reduced);
       for (final (ratio, stiffness) in [
         ..._tokens,
         // A slow fade a look might write, and a bouncy colour change.
@@ -134,7 +134,7 @@ void main() {
     ) async {
       expect(
         await _policyUnder(tester, disableAnimations: true),
-        const RawMotionPolicy(reduceMotion: true),
+        const RawMotionPolicy(mode: RawMotionMode.reduced),
       );
       expect(
         await _policyUnder(tester, disableAnimations: false),
@@ -212,11 +212,15 @@ void main() {
 
     test('equal policies share a hash; reduced and full differ', () {
       expect(
-        RawMotionPolicy(reduceMotion: DateTime.now().year > 0).hashCode,
-        const RawMotionPolicy(reduceMotion: true).hashCode,
+        RawMotionPolicy(
+          mode: DateTime.now().year > 0
+              ? RawMotionMode.reduced
+              : RawMotionMode.full,
+        ).hashCode,
+        const RawMotionPolicy(mode: RawMotionMode.reduced).hashCode,
       );
       expect(
-        const RawMotionPolicy(reduceMotion: true),
+        const RawMotionPolicy(mode: RawMotionMode.reduced),
         isNot(const RawMotionPolicy()),
       );
     });
@@ -269,7 +273,7 @@ void main() {
       unawaited(
         controller.springTo(
           1,
-          const RawMotionPolicy(reduceMotion: true)
+          const RawMotionPolicy(mode: RawMotionMode.reduced)
               .spatial(dampingRatio: 0.6, stiffness: 800),
         ),
       );

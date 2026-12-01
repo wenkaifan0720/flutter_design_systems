@@ -94,7 +94,7 @@ Widget _page({
   ),
 );
 
-Future<DesignAlignmentReport> _check(
+Future<DesignReport> _check(
   WidgetTester tester,
   Widget page, {
   bool failOnGaps = false,
