@@ -871,17 +871,50 @@ extension BrutalStyleFace on RawStyleOf {
     );
   }
 
+  /// [face] as a cell of a group framed in these same layers (a segment, a
+  /// stepper's key, a menu's row). The frame's outline cuts the group, so
+  /// the cell's fill takes the frame's corners from that cut, or, inside a
+  /// [BrutalNest], the frame's corners less the nest's inset (family rule
+  /// 8); it takes none of these layers' `shape`, `borderRadius` or
+  /// `corners`. Only a shape the app sets on the cell's [own] style gives it
+  /// one of its own.
+  BrutalFace formCell(
+    BuildContext context,
+    BrutalFace face, {
+    RawStyleOf? own,
+  }) {
+    final mine = own;
+    if (mine != null &&
+        (mine.shape != null ||
+            mine.borderRadius != null ||
+            mine.corners != null)) {
+      return form(face);
+    }
+    final cell = form(face, outline: false);
+    final nest = BrutalNest.maybeOf(context);
+    final shape = nest == null
+        ? null
+        : brutalNestedOutline(nest.outer, nest.inset);
+    return shape == null ? cell : cell.copyWith(shape: shape);
+  }
+
   /// [face] with these layers' outline: the `side`'s width as the rule's
   /// (`BorderSide.none` draws none), and the `shape` (or the `corners`).
   /// A face that shares its rules with its neighbours (width 0) keeps them
   /// shared.
-  BrutalFace form(BrutalFace face) {
+  ///
+  /// With [outline] false it takes none of the `shape`, `borderRadius` or
+  /// `corners`: a cell whose group draws them ([formCell]).
+  BrutalFace form(BrutalFace face, {bool outline = true}) {
     final side = this.side;
-    final radius = borderRadius;
-    final shape =
-        this.shape ??
-        (radius == null ? null : RoundedRectangleBorder(borderRadius: radius));
-    final corners = this.corners;
+    final radius = outline ? borderRadius : null;
+    final shape = !outline
+        ? null
+        : this.shape ??
+              (radius == null
+                  ? null
+                  : RoundedRectangleBorder(borderRadius: radius));
+    final corners = outline ? this.corners : null;
     final iconColor = this.iconColor;
     final shadows = this.shadows;
     final depth = this.depth;
@@ -930,6 +963,130 @@ extension BrutalStyleFace on RawStyleOf {
 
   /// [base] with these layers' `textStyle` over it.
   TextStyle text(TextStyle base) => base.merge(textStyle);
+
+  /// A part's [base] size as these layers set it, as Material's buttons do:
+  /// `fixedSize` (a side it leaves infinite keeps [base]'s), held within
+  /// `minimumSize` and `maximumSize`. [base] itself when none is set.
+  Size sizeOf(Size base) {
+    final min = minimumSize;
+    final max = maximumSize;
+    final fixed = fixedSize;
+    if (min == null && max == null && fixed == null) return base;
+    double side(double base, double? fixed, double? min, double? max) {
+      final v = fixed != null && fixed.isFinite ? fixed : base;
+      final hi = max ?? double.infinity;
+      final lo = math.min(min ?? 0, hi);
+      return v.clamp(lo, hi);
+    }
+
+    return Size(
+      side(base.width, fixed?.width, min?.width, max?.width),
+      side(base.height, fixed?.height, min?.height, max?.height),
+    );
+  }
+
+  /// A square part's [base] side as these layers set it: the shorter finite
+  /// side of `fixedSize` (`Size.fromHeight(28)` gives 28), held within the
+  /// longer side of `minimumSize` and the shorter of `maximumSize`.
+  double squareOf(double base) {
+    final min = minimumSize;
+    final max = maximumSize;
+    final fixed = fixedSize;
+    if (min == null && max == null && fixed == null) return base;
+    final asked = fixed == null
+        ? double.infinity
+        : math.min(
+            fixed.width.isFinite ? fixed.width : double.infinity,
+            fixed.height.isFinite ? fixed.height : double.infinity,
+          );
+    final hi = max == null ? double.infinity : max.shortestSide;
+    final lo = math.min(min == null ? 0.0 : min.longestSide, hi);
+    return (asked.isFinite ? asked : base).clamp(lo, hi);
+  }
+
+  /// A part's [base] constraints as these layers set them, as Material's
+  /// buttons do: `minimumSize` and `maximumSize` replace the least and
+  /// the most, and `fixedSize` fixes each side it gives as finite, held
+  /// within the style's own `minimumSize` and `maximumSize` (the part's
+  /// own least gives way to it). [base] itself when none is set.
+  BoxConstraints boxOf(BoxConstraints base) {
+    final min = minimumSize;
+    final max = maximumSize;
+    final fixed = fixedSize;
+    if (min == null && max == null && fixed == null) return base;
+    var box = BoxConstraints(
+      minWidth: min?.width ?? base.minWidth,
+      minHeight: min?.height ?? base.minHeight,
+      maxWidth: max?.width ?? base.maxWidth,
+      maxHeight: max?.height ?? base.maxHeight,
+    ).normalize();
+    if (fixed != null) {
+      double held(double asked, double? lo, double? hi) {
+        final least = lo ?? 0.0;
+        return asked.clamp(least, math.max(least, hi ?? double.infinity));
+      }
+
+      if (fixed.width.isFinite) {
+        final w = held(fixed.width, min?.width, max?.width);
+        box = box.copyWith(minWidth: w, maxWidth: w);
+      }
+      if (fixed.height.isFinite) {
+        final h = held(fixed.height, min?.height, max?.height);
+        box = box.copyWith(minHeight: h, maxHeight: h);
+      }
+    }
+    return box;
+  }
+
+  /// The constraints these layers' sizes give a part that has no size of
+  /// its own (a badge, a plate round its content); null when none is set.
+  BoxConstraints? get sizeConstraints =>
+      minimumSize == null && maximumSize == null && fixedSize == null
+      ? null
+      : boxOf(const BoxConstraints());
+
+  /// The outline these layers give a part in [theme]: their `shape`, else
+  /// their `borderRadius`, else their `corners` in the theme's scale;
+  /// null when they give none.
+  OutlinedBorder? outlineIn(BrutalThemeData theme) {
+    final shape = this.shape;
+    if (shape is OutlinedBorder) return shape;
+    final radius = borderRadius;
+    if (radius != null) return RoundedRectangleBorder(borderRadius: radius);
+    final corners = this.corners;
+    return corners == null ? null : theme.cornerScale.borderOf(corners);
+  }
+
+  /// [child] held to these layers' sizes ([sizeConstraints]); [child]
+  /// itself when none is set.
+  Widget constrain(Widget child) => switch (sizeConstraints) {
+    null => child,
+    final box => ConstrainedBox(constraints: box, child: child),
+  };
+}
+
+/// [child] in its tap target: the floor for what reaches it (40 for a
+/// finger, 24 for a pointer), raised to [layered]'s `tapTargetSize` where
+/// that is larger. A style never takes it under the floor.
+Widget brutalTapTarget(
+  BuildContext context,
+  RawStyleOf? layered, {
+  AlignmentGeometry alignment = AlignmentDirectional.center,
+  required Widget child,
+}) {
+  final asked = layered?.tapTargetSize;
+  if (asked == null) {
+    return RawTapTargetPadding(alignment: alignment, child: child);
+  }
+  final floor = RawTapTargets.of(context).floorOn();
+  return RawTapTargetPadding(
+    minSize: Size(
+      math.max(asked.width, floor.width),
+      math.max(asked.height, floor.height),
+    ),
+    alignment: alignment,
+    child: child,
+  );
 }
 
 /// The cursor a part's style layers ask for, state by state: null when no
@@ -947,39 +1104,24 @@ MouseCursor? brutalCursor(List<RawStyle?> layers) {
 
 /// A part's box from its style: at least [minimum] (the part's own floor,
 /// or the style's `minimumSize`), at most the style's `maximumSize`, and
-/// its `fixedSize` on each axis that size gives, as `ButtonStyle` sizes a
-/// button.
-BoxConstraints brutalBox(RawStyleOf layered, Size minimum) {
-  final most = layered.maximumSize ?? Size.infinite;
-  var box = BoxConstraints(
-    minWidth: minimum.width,
-    minHeight: minimum.height,
-    maxWidth: math.max(minimum.width, most.width),
-    maxHeight: math.max(minimum.height, most.height),
-  );
-  final fixed = layered.fixedSize;
-  if (fixed != null) {
-    final size = box.constrain(fixed);
-    if (fixed.width.isFinite) {
-      box = box.copyWith(minWidth: size.width, maxWidth: size.width);
-    }
-    if (fixed.height.isFinite) {
-      box = box.copyWith(minHeight: size.height, maxHeight: size.height);
-    }
-  }
-  return box;
-}
+/// its `fixedSize` on each axis that size gives, held within the style's
+/// own `minimumSize` and `maximumSize`, as `ButtonStyle` sizes a button.
+BoxConstraints brutalBox(RawStyleOf layered, Size minimum) => layered.boxOf(
+  BoxConstraints(minWidth: minimum.width, minHeight: minimum.height),
+);
 
 /// The frame round a group (a list group, a table, a segmented row): a rule
-/// of [width] in [color] round [fill], square as the look's own, or in the
-/// theme's [BrutalThemeData.shape] when it has one.
+/// of [width] in [color] round [fill], square as the look's own, or in
+/// [shape] (a part's style's outline), else the theme's
+/// [BrutalThemeData.shape], when it has one.
 Decoration brutalFrame(
   BrutalThemeData theme,
   Color color,
   double width, {
   Color? fill,
+  OutlinedBorder? shape,
 }) {
-  final shape = theme.shape;
+  shape ??= theme.shape;
   if (shape == null) {
     return BoxDecoration(
       color: fill,
@@ -996,19 +1138,64 @@ Decoration brutalFrame(
   );
 }
 
-/// Clips [child] to a group's frame: a square, or the theme's
-/// [BrutalThemeData.shape] when it has one, laid out in the ambient reading
-/// direction (a shape's start corners stand at the right, right to left).
-Widget brutalClip(BrutalThemeData theme, {required Widget child}) {
-  final shape = theme.shape;
-  if (shape == null) return ClipRect(child: child);
+/// Clips [child] to a group's frame: a square, or [shape] (a part's style's
+/// outline), else the theme's [BrutalThemeData.shape], when it has one, laid
+/// out in the ambient reading direction (a shape's start corners stand at
+/// the right, right to left).
+Widget brutalClip(
+  BrutalThemeData theme, {
+  OutlinedBorder? shape,
+  required Widget child,
+}) {
+  final outline = shape ?? theme.shape;
+  if (outline == null) return ClipRect(child: child);
   return Builder(
     builder: (context) => ClipPath(
       clipper: ShapeBorderClipper(
-        shape: shape,
+        shape: outline,
         textDirection: Directionality.maybeOf(context) ?? TextDirection.ltr,
       ),
       child: child,
     ),
   );
+}
+
+/// The outline of a fill nested [inset] inside a frame of [outer]'s outline
+/// (family rule 8): its corners concentric with the frame's, each the
+/// frame's radius less the inset and never below 0
+/// ([RawCornerBorder.inset]), with no side of its own; null for no outline.
+OutlinedBorder? brutalNestedOutline(
+  OutlinedBorder? outer,
+  EdgeInsetsGeometry inset,
+) => outer == null
+    ? null
+    : (RawCornerBorder.maybeFrom(outer)?.inset(inset) ?? outer).copyWith(
+        side: BorderSide.none,
+      );
+
+/// The outline and inset of a frame whose cells stand [inset] inside it (a
+/// palette's rows inside its room): a cell's fill takes the frame's corners
+/// less the inset ([BrutalStyleFace.formCell]).
+class BrutalNest extends InheritedWidget {
+  /// Cells in [child] stand [inset] inside a frame of [outer]'s outline.
+  const BrutalNest({
+    super.key,
+    required this.outer,
+    required this.inset,
+    required super.child,
+  });
+
+  /// The frame's outline; null for a square frame.
+  final OutlinedBorder? outer;
+
+  /// How far inside the frame's outer edge the cells stand.
+  final EdgeInsetsGeometry inset;
+
+  /// The nearest nest round [context], if any.
+  static BrutalNest? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<BrutalNest>();
+
+  @override
+  bool updateShouldNotify(BrutalNest oldWidget) =>
+      oldWidget.outer != outer || oldWidget.inset != inset;
 }

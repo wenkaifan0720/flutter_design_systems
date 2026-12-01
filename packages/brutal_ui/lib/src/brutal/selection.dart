@@ -55,6 +55,7 @@ class _Track extends StatelessWidget {
     return SizedBox(
       height: _track,
       child: BrutalSurface(
+        clipBehavior: Clip.antiAlias,
         face: layered.form(
           BrutalFace(
             fill: layered.fill ?? c.surface,
@@ -180,8 +181,8 @@ class BrutalSlider extends StatefulWidget {
   /// Its style, over [BrutalThemeData.sliderStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -243,84 +244,87 @@ class _BrutalSliderState extends State<BrutalSlider> {
     final enabled = widget.onChanged != null;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final reach = _reachOf(context);
-    return LayoutBuilder(
-      builder: (context, box) {
-        final width = box.hasBoundedWidth ? box.maxWidth : _rowWidth;
-        final usable = width - reach;
-        final left = (rtl ? 1 - _fraction : _fraction) * usable;
-        void set(double dx) =>
-            widget.onChanged!(_last = _valueAt(dx, width, reach, rtl));
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          excludeFromSemantics: true,
-          // A tap moves it there and ends there, as Flutter's own.
-          onTapUp: enabled
-              ? (d) {
-                  set(d.localPosition.dx);
-                  widget.onChangeEnd?.call(_last ?? widget.value);
-                  _last = null;
-                }
-              : null,
-          onHorizontalDragDown: enabled ? (_) => _setPressed(true) : null,
-          onHorizontalDragCancel: enabled ? () => _setPressed(false) : null,
-          onHorizontalDragStart: enabled
-              ? (d) => set(d.localPosition.dx)
-              : null,
-          onHorizontalDragUpdate: enabled
-              ? (d) => set(d.localPosition.dx)
-              : null,
-          onHorizontalDragEnd: enabled
-              ? (_) {
-                  _setPressed(false);
-                  widget.onChangeEnd?.call(_last ?? widget.value);
-                  _last = null;
-                }
-              : null,
-          // The whole slider is the one control the keyboard and a screen
-          // reader find, as Flutter's own; the thumb is its face.
-          child: RawValueHandle(
-            value: widget.value.clamp(widget.min, widget.max),
-            min: widget.min,
-            max: widget.max,
-            divisions: widget.divisions,
-            dragging: _pressed,
-            minimumSize: Size(width, reach),
-            mouseCursor: enabled ? SystemMouseCursors.click : null,
-            semanticLabel: widget.semanticLabel,
-            semanticFormatterCallback: widget.semanticFormatterCallback,
-            onChanged: widget.onChanged,
-            onChangeEnd: widget.onChangeEnd,
-            builder: (context, states) => SizedBox(
-              height: reach,
-              width: width,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  // The track meets the column's edges; its ink runs from
-                  // the start to the thumb's centre.
-                  Positioned.fill(
-                    child: Center(
-                      child: _Track(
-                        start: 0,
-                        end: (reach / 2 + _fraction * usable) / width,
-                        enabled: enabled,
-                        layers: layers,
+    // Its sizes hold the row it runs along.
+    return RawStyleOf(layers, const {}).constrain(
+      LayoutBuilder(
+        builder: (context, box) {
+          final width = box.hasBoundedWidth ? box.maxWidth : _rowWidth;
+          final usable = width - reach;
+          final left = (rtl ? 1 - _fraction : _fraction) * usable;
+          void set(double dx) =>
+              widget.onChanged!(_last = _valueAt(dx, width, reach, rtl));
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            // A tap moves it there and ends there, as Flutter's own.
+            onTapUp: enabled
+                ? (d) {
+                    set(d.localPosition.dx);
+                    widget.onChangeEnd?.call(_last ?? widget.value);
+                    _last = null;
+                  }
+                : null,
+            onHorizontalDragDown: enabled ? (_) => _setPressed(true) : null,
+            onHorizontalDragCancel: enabled ? () => _setPressed(false) : null,
+            onHorizontalDragStart: enabled
+                ? (d) => set(d.localPosition.dx)
+                : null,
+            onHorizontalDragUpdate: enabled
+                ? (d) => set(d.localPosition.dx)
+                : null,
+            onHorizontalDragEnd: enabled
+                ? (_) {
+                    _setPressed(false);
+                    widget.onChangeEnd?.call(_last ?? widget.value);
+                    _last = null;
+                  }
+                : null,
+            // The whole slider is the one control the keyboard and a screen
+            // reader find, as Flutter's own; the thumb is its face.
+            child: RawValueHandle(
+              value: widget.value.clamp(widget.min, widget.max),
+              min: widget.min,
+              max: widget.max,
+              divisions: widget.divisions,
+              dragging: _pressed,
+              minimumSize: Size(width, reach),
+              mouseCursor: enabled ? SystemMouseCursors.click : null,
+              semanticLabel: widget.semanticLabel,
+              semanticFormatterCallback: widget.semanticFormatterCallback,
+              onChanged: widget.onChanged,
+              onChangeEnd: widget.onChangeEnd,
+              builder: (context, states) => SizedBox(
+                height: reach,
+                width: width,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    // The track meets the column's edges; its ink runs from
+                    // the start to the thumb's centre.
+                    Positioned.fill(
+                      child: Center(
+                        child: _Track(
+                          start: 0,
+                          end: (reach / 2 + _fraction * usable) / width,
+                          enabled: enabled,
+                          layers: layers,
+                        ),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    left: left,
-                    top: 0,
-                    width: reach,
-                    height: reach,
-                    child: _thumbFace(theme, states, _pressed, layers),
-                  ),
-                ],
+                    Positioned(
+                      left: left,
+                      top: 0,
+                      width: reach,
+                      height: reach,
+                      child: _thumbFace(theme, states, _pressed, layers),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
@@ -404,8 +408,8 @@ class BrutalRangeSlider extends StatelessWidget {
   /// Its style, over [BrutalThemeData.sliderStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -413,38 +417,41 @@ class BrutalRangeSlider extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final layers = [style, theme.sliderStyle];
     final reach = _reachOf(context);
-    return RawRangeSlider(
-      values: RawRangeValues(values.start, values.end),
-      onChanged: onChanged == null
-          ? null
-          : (v) => onChanged!(BrutalRangeValues(v.start, v.end)),
-      min: min,
-      max: max,
-      divisions: divisions,
-      startLabel: startLabel,
-      endLabel: endLabel,
-      semanticFormatterCallback: semanticFormatterCallback,
-      thumbSize: Size.square(reach),
-      // The track meets the column's edges, past the thumbs' centres, as a
-      // slider's does; its ink runs between the thumbs' centres.
-      trackBuilder: (context, track) => LayoutBuilder(
-        builder: (context, box) {
-          final w = box.maxWidth;
-          final full = w + reach;
-          return OverflowBox(
-            minWidth: full,
-            maxWidth: full,
-            child: _Track(
-              start: (reach / 2 + track.start * w) / full,
-              end: (reach / 2 + track.end * w) / full,
-              enabled: track.enabled,
-              layers: layers,
-            ),
-          );
-        },
+    // Its sizes hold the row it runs along.
+    return RawStyleOf(layers, const {}).constrain(
+      RawRangeSlider(
+        values: RawRangeValues(values.start, values.end),
+        onChanged: onChanged == null
+            ? null
+            : (v) => onChanged!(BrutalRangeValues(v.start, v.end)),
+        min: min,
+        max: max,
+        divisions: divisions,
+        startLabel: startLabel,
+        endLabel: endLabel,
+        semanticFormatterCallback: semanticFormatterCallback,
+        thumbSize: Size.square(reach),
+        // The track meets the column's edges, past the thumbs' centres, as a
+        // slider's does; its ink runs between the thumbs' centres.
+        trackBuilder: (context, track) => LayoutBuilder(
+          builder: (context, box) {
+            final w = box.maxWidth;
+            final full = w + reach;
+            return OverflowBox(
+              minWidth: full,
+              maxWidth: full,
+              child: _Track(
+                start: (reach / 2 + track.start * w) / full,
+                end: (reach / 2 + track.end * w) / full,
+                enabled: track.enabled,
+                layers: layers,
+              ),
+            );
+          },
+        ),
+        thumbBuilder: (context, index, states) =>
+            _thumbFace(theme, states, false, layers),
       ),
-      thumbBuilder: (context, index, states) =>
-          _thumbFace(theme, states, false, layers),
     );
   }
 
@@ -498,9 +505,9 @@ class BrutalChip extends StatelessWidget {
   /// Its style, over [BrutalThemeData.chipStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`,
-  /// `iconSize`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// Its height at the reader's own text size; it grows with larger text.
@@ -510,7 +517,9 @@ class BrutalChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
-    return RawTapTargetPadding(
+    return brutalTapTarget(
+      context,
+      RawStyleOf([style, theme.chipStyle], const {}),
       child: RawButton(
         mouseCursor: brutalCursor([style, theme.chipStyle]),
         onPressed: onSelected == null ? null : () => onSelected!(!selected),
@@ -535,7 +544,7 @@ class BrutalChip extends StatelessWidget {
                   : c.ink);
           final least = layered.minimumSize?.height ?? height;
           return ConstrainedBox(
-            constraints: BoxConstraints(minHeight: least),
+            constraints: layered.boxOf(BoxConstraints(minHeight: least)),
             child: AnimatedBrutalSurface(
               motion: BrutalTheme.of(context).motion.color,
               face: layered.form(
@@ -664,8 +673,9 @@ class BrutalRating extends StatelessWidget {
   /// Its style, over [BrutalThemeData.ratingStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `iconSize`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `iconSize`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -677,7 +687,7 @@ class BrutalRating extends StatelessWidget {
     final strip = RawStyleOf(layers, {if (!enabled) WidgetState.disabled});
     final rule =
         strip.side?.color ?? strip.edge ?? (enabled ? c.ink : c.disabled);
-    final side = strip.minimumSize?.height ?? 40.0;
+    final side = strip.squareOf(strip.minimumSize?.height ?? 40.0);
     // The strip's states, the same for every cell (the strip is one stop).
     var focused = false;
     return Align(
@@ -709,7 +719,9 @@ class BrutalRating extends StatelessWidget {
                   : c.ink);
           // Each cell stands in its own target (40 under a finger), so a
           // lit cell is a block inside its rules.
-          return RawTapTargetPadding(
+          return brutalTapTarget(
+            context,
+            cell,
             child: SizedBox.square(
               dimension: side,
               child: ColoredBox(
@@ -730,6 +742,7 @@ class BrutalRating extends StatelessWidget {
         },
         // The rating takes keyboard focus as one control.
         layoutBuilder: (context, items) => BrutalSurface(
+          clipBehavior: Clip.antiAlias,
           face: strip.form(
             BrutalFace(
               fill: strip.fill ?? c.surface,
@@ -835,9 +848,9 @@ class BrutalFileDrop extends StatelessWidget {
   /// Its style, over [BrutalThemeData.fileDropStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   static const String _dot = ' · ';
@@ -945,7 +958,8 @@ class BrutalFileDrop extends StatelessWidget {
               ),
             ),
           ),
-        box,
+        // Its sizes hold the drop box.
+        rest.constrain(box),
         for (final file in files) ...[
           const SizedBox(height: BrutalSpacing.small),
           BrutalSurface(
@@ -1011,7 +1025,9 @@ class BrutalFileDrop extends StatelessWidget {
                     ),
                   ),
                   if (onRemove != null)
-                    RawTapTargetPadding(
+                    brutalTapTarget(
+                      context,
+                      rest,
                       child: RawButton(
                         mouseCursor: brutalCursor(layers),
                         onPressed: () => onRemove!(file),

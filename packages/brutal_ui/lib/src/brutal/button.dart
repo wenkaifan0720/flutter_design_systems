@@ -287,8 +287,9 @@ class BrutalButton extends StatelessWidget {
               )
             : row;
         final align = layered.alignment ?? Alignment.center;
-        return RawTapTargetPadding(
-          minSize: layered.tapTargetSize,
+        return brutalTapTarget(
+          context,
+          layered,
           child: ConstrainedBox(
             constraints: brutalBox(layered, minimum),
             child: text
@@ -566,9 +567,9 @@ class BrutalIconButton extends StatelessWidget {
   /// This button's style, over [BrutalThemeData.iconButtonStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `fixedSize`, `alignment`,
-  /// `iconSize`, `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// {@macro design.focusNode}
@@ -629,14 +630,11 @@ class BrutalIconButton extends StatelessWidget {
           ),
         );
         final side = layered.minimumSize?.height ?? theme.controlHeight;
-        final fixed = layered.fixedSize;
-        return RawTapTargetPadding(
-          minSize: layered.tapTargetSize,
-          child: SizedBox(
-            width: fixed != null && fixed.width.isFinite ? fixed.width : side,
-            height: fixed != null && fixed.height.isFinite
-                ? fixed.height
-                : side,
+        return brutalTapTarget(
+          context,
+          layered,
+          child: SizedBox.fromSize(
+            size: layered.sizeOf(Size.square(side)),
             child: AnimatedBrutalSurface(
               face: face,
               child: Align(
@@ -711,11 +709,15 @@ class BrutalSplitButton extends StatelessWidget {
   /// What a screen reader calls the menu half; null: "More options".
   final String? menuLabel;
 
-  /// Both halves' style, over the kind's theme slot.
+  /// Both halves' style, over the kind's theme slot. Its sizes hold both
+  /// halves' height and the menu half's side; the main half is as long as
+  /// its words. Its `tapTargetSize` raises each half's target, never under
+  /// the floor.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -763,8 +765,14 @@ class BrutalSplitButton extends StatelessWidget {
           destructive: false,
           layers: layers,
         );
-        final height = layered.minimumSize?.height ?? theme.controlHeight;
-        return RawTapTargetPadding(
+        final height = layered
+            .sizeOf(
+              Size.square(layered.minimumSize?.height ?? theme.controlHeight),
+            )
+            .height;
+        return brutalTapTarget(
+          context,
+          layered,
           child: SizedBox(
             height: height,
             width: part == RawSplitPart.toggle ? height : null,
@@ -926,9 +934,9 @@ class BrutalFloatingButton extends StatelessWidget {
   /// Its style, over [BrutalThemeData.floatingButtonStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -950,12 +958,12 @@ class BrutalFloatingButton extends StatelessWidget {
           layers: layers,
         );
         final side = layered.minimumSize?.height ?? 64;
-        final fixed = layered.fixedSize;
-        return SizedBox(
-          height: fixed != null && fixed.height.isFinite ? fixed.height : side,
-          width: fixed != null && fixed.width.isFinite
-              ? fixed.width
-              : (label == null ? side : null),
+        // A round key is its square; with a label, as long as its words, and
+        // as the style's sizes hold it.
+        return ConstrainedBox(
+          constraints: label == null
+              ? BoxConstraints.tight(layered.sizeOf(Size.square(side)))
+              : layered.boxOf(BoxConstraints.tightFor(height: side)),
           child: AnimatedBrutalSurface(
             face: face,
             child: Padding(

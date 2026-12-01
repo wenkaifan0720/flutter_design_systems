@@ -62,14 +62,19 @@ class BrutalFieldButton extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.textFieldStyle].
   ///
-  /// Reads only `foreground`, `iconSize` and `mouseCursor`.
+  /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `iconSize`, `mouseCursor` and `tapTargetSize`.
   final BrutalStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
-    return RawTapTargetPadding(
+    // Its own style sizes it; the theme's field style sizes the field.
+    final own = RawStyleOf([style], const {});
+    return brutalTapTarget(
+      context,
+      own,
       child: RawButton(
         mouseCursor: brutalCursor([style, theme.textFieldStyle]),
         onPressed: onPressed,
@@ -83,7 +88,7 @@ class BrutalFieldButton extends StatelessWidget {
               ? c.paper
               : layered.foreground ?? c.ink;
           return SizedBox.square(
-            dimension: 32,
+            dimension: own.squareOf(32),
             child: CustomPaint(
               foregroundPainter: states.contains(WidgetState.focused)
                   ? BrutalInsetFocusPainter(pressed ? c.paper : c.ink)
@@ -190,9 +195,9 @@ class BrutalSearchField extends StatefulWidget {
   /// The box's style, over [BrutalThemeData.textFieldStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -414,9 +419,9 @@ class BrutalPasswordField extends StatelessWidget {
   /// The box's style, over [BrutalThemeData.textFieldStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -660,8 +665,9 @@ class BrutalInputGroup extends StatefulWidget {
   /// The box's style, over [BrutalThemeData.textFieldStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// The grey words in the empty entry.
@@ -822,23 +828,26 @@ class _BrutalInputGroupState extends State<BrutalInputGroup> {
         focusNode: _focus,
         enabled: widget.enabled,
         isError: widget.errorText != null,
-        builder: (context, states, child) => AnimatedBrutalSurface(
-          motion: BrutalTheme.of(context).motion.color,
-          face: rest.form(
-            BrutalFace(
-              fill: RawStyleOf(layers, states).fill ?? c.surface,
-              border: rule,
-              foreground: c.ink,
-              focus: states.contains(WidgetState.focused)
-                  ? (widget.errorText != null
-                        ? c.danger
-                        : theme.focusInkOn(
-                            RawStyleOf(layers, states).fill ?? c.surface,
-                          ))
-                  : rule.withValues(alpha: 0),
+        // Its sizes hold the box.
+        builder: (context, states, child) => rest.constrain(
+          AnimatedBrutalSurface(
+            motion: BrutalTheme.of(context).motion.color,
+            face: rest.form(
+              BrutalFace(
+                fill: RawStyleOf(layers, states).fill ?? c.surface,
+                border: rule,
+                foreground: c.ink,
+                focus: states.contains(WidgetState.focused)
+                    ? (widget.errorText != null
+                          ? c.danger
+                          : theme.focusInkOn(
+                              RawStyleOf(layers, states).fill ?? c.surface,
+                            ))
+                    : rule.withValues(alpha: 0),
+              ),
             ),
+            child: child,
           ),
-          child: child,
         ),
         // An add-on keeps its words on one line while the entry keeps at
         // least a quarter of the box to type in; past that (large text on a
@@ -994,8 +1003,9 @@ class BrutalCodeField extends StatefulWidget {
   /// The cells' style, over [BrutalThemeData.textFieldStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `textStyle`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -1127,7 +1137,10 @@ class _BrutalCodeFieldState extends State<BrutalCodeField> {
             : widget.errorText != null
             ? c.danger
             : c.ink);
-    final height = theme.controlHeight + BrutalSpacing.small;
+    // Its sizes hold its height; its width follows its slots.
+    final height = layered
+        .sizeOf(Size(0, theme.controlHeight + BrutalSpacing.small))
+        .height;
     final decorate = widget.decorate;
     final otp = RawOtpField(
       length: widget.length,
@@ -1246,9 +1259,15 @@ Widget _suggestions(BuildContext context, Widget list, {GlobalKey? field}) {
     ),
     child: brutalShapedClip(
       theme,
+      shape: panel.outlineIn(theme),
       DecoratedBox(
         position: DecorationPosition.foreground,
-        decoration: brutalFrame(theme, rule, theme.borderWidth),
+        decoration: brutalFrame(
+          theme,
+          rule,
+          theme.borderWidth,
+          shape: panel.outlineIn(theme),
+        ),
         child: Padding(padding: EdgeInsets.all(theme.borderWidth), child: list),
       ),
     ),
@@ -1548,8 +1567,9 @@ class BrutalCombobox<T extends Object> extends StatelessWidget {
   /// The box's style, over [BrutalThemeData.textFieldStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `textStyle`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -1602,7 +1622,12 @@ class BrutalCombobox<T extends Object> extends StatelessWidget {
         // The select's mark, at the select's place, so the two read as
         // one kind of field.
         suffix: SizedBox(
-          width: 20,
+          width:
+              RawStyleOf([
+                style,
+                BrutalTheme.of(context).textFieldStyle,
+              ], const {}).iconSize ??
+              20,
           child: Center(
             // Turned over while the list is open, as the select's.
             child: BrutalDropMark(
@@ -1726,8 +1751,9 @@ class BrutalTagInput<T extends Object> extends StatefulWidget {
   /// The box's style, over [BrutalThemeData.textFieldStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `textStyle`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -1814,127 +1840,132 @@ class _BrutalTagInputState<T extends Object> extends State<BrutalTagInput<T>> {
       helperText: widget.helperText,
       errorText: widget.errorText,
       enabled: widget.enabled,
-      child: RawTagInput<T>(
-        values: widget.values,
-        onChanged: widget.onChanged,
-        options: widget.options,
-        search: widget.search,
-        debounceDuration: widget.debounceDuration,
-        displayStringForOption: widget.displayStringForOption,
-        onCreate: widget.onCreate,
-        maxTags: widget.maxTags,
-        isOptionEnabled: widget.isOptionEnabled,
-        // As the combobox's: the pointer's row is the keys' row.
-        highlightFollowsPointer: true,
-        focusNode: _focus,
-        semanticLabel: widget.labelText,
-        layoutBuilder: (context, tags, field) => MouseRegion(
-          cursor: SystemMouseCursors.text,
-          // A press anywhere in the box focuses the entry: the pointer's
-          // convenience, no button to a screen reader, which focuses the
-          // entry itself.
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: true,
-            onTap: widget.enabled ? _focus.requestFocus : null,
-            child: AnimatedBrutalSurface(
-              key: _box,
-              motion: BrutalTheme.of(context).motion.color,
-              face: layered.form(
-                BrutalFace(
-                  fill: layered.fill ?? c.surface,
-                  border: rule,
-                  foreground: c.ink,
-                  focus: _focus.hasFocus
-                      ? (widget.errorText != null
-                            ? c.danger
-                            : theme.focusInkOn(layered.fill ?? c.surface))
-                      : rule.withValues(alpha: 0),
-                ),
-              ),
-              child: Padding(
-                // The first line of tags stands as far under the box's rule
-                // as from its sides: the look's tight spacing here and the
-                // same again in each tag's slot.
-                padding: const EdgeInsetsDirectional.only(
-                  start: BrutalSpacing.small,
-                  top: BrutalSpacing.tight,
-                  end: BrutalSpacing.small,
-                ),
-                // A chip group: each tag's target takes the room between the
-                // faces, so the tags' runs stand the look's spacing apart.
-                child: RawChipGroup(
-                  spacing: BrutalSpacing.small,
-                  // Where the entry takes a line of its own under the tags,
-                  // the room between gives its node the look's tap floor
-                  // where the line and the rule under it come to less.
-                  runSpacing: math.max(
-                    0.0,
-                    RawTapTargets.of(context).floorOn().height -
-                        (theme.controlHeight - theme.borderWidth),
+      // Its sizes hold the box.
+      child: layered.constrain(
+        RawTagInput<T>(
+          values: widget.values,
+          onChanged: widget.onChanged,
+          options: widget.options,
+          search: widget.search,
+          debounceDuration: widget.debounceDuration,
+          displayStringForOption: widget.displayStringForOption,
+          onCreate: widget.onCreate,
+          maxTags: widget.maxTags,
+          isOptionEnabled: widget.isOptionEnabled,
+          // As the combobox's: the pointer's row is the keys' row.
+          highlightFollowsPointer: true,
+          focusNode: _focus,
+          semanticLabel: widget.labelText,
+          layoutBuilder: (context, tags, field) => MouseRegion(
+            cursor: SystemMouseCursors.text,
+            // A press anywhere in the box focuses the entry: the pointer's
+            // convenience, no button to a screen reader, which focuses the
+            // entry itself.
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onTap: widget.enabled ? _focus.requestFocus : null,
+              child: AnimatedBrutalSurface(
+                key: _box,
+                motion: BrutalTheme.of(context).motion.color,
+                face: layered.form(
+                  BrutalFace(
+                    fill: layered.fill ?? c.surface,
+                    border: rule,
+                    foreground: c.ink,
+                    focus: _focus.hasFocus
+                        ? (widget.errorText != null
+                              ? c.danger
+                              : theme.focusInkOn(layered.fill ?? c.surface))
+                        : rule.withValues(alpha: 0),
                   ),
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    ...tags,
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        minWidth: 120,
-                        maxWidth: 240,
+                ),
+                child: Padding(
+                  // The first line of tags stands as far under the box's rule
+                  // as from its sides: the look's tight spacing here and the
+                  // same again in each tag's slot.
+                  padding:
+                      layered.padding(Directionality.of(context)) ??
+                      const EdgeInsetsDirectional.only(
+                        start: BrutalSpacing.small,
+                        top: BrutalSpacing.tight,
+                        end: BrutalSpacing.small,
                       ),
-                      // The inset beside the entry is the well's ground,
-                      // outside the entry's node: the node is what a tap
-                      // on the words reaches.
-                      child: IntrinsicWidth(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: BrutalSpacing.tight,
+                  // A chip group: each tag's target takes the room between the
+                  // faces, so the tags' runs stand the look's spacing apart.
+                  child: RawChipGroup(
+                    spacing: BrutalSpacing.small,
+                    // Where the entry takes a line of its own under the tags,
+                    // the room between gives its node the look's tap floor
+                    // where the line and the rule under it come to less.
+                    runSpacing: math.max(
+                      0.0,
+                      RawTapTargets.of(context).floorOn().height -
+                          (theme.controlHeight - theme.borderWidth),
+                    ),
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      ...tags,
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: 120,
+                          maxWidth: 240,
+                        ),
+                        // The inset beside the entry is the well's ground,
+                        // outside the entry's node: the node is what a tap
+                        // on the words reaches.
+                        child: IntrinsicWidth(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: BrutalSpacing.tight,
+                            ),
+                            child: field,
                           ),
-                          child: field,
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-        // The entry's ground, inside its node: a press anywhere the node
-        // stands (the words cap-centred in it) is the entry's.
-        fieldBuilder: (context, field) => GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          excludeFromSemantics: true,
-          onTap: widget.enabled ? field.focusNode.requestFocus : null,
-          child: _Entry(
-            controller: field.controller,
-            focusNode: field.focusNode,
-            enabled: widget.enabled,
-            layers: layers,
-            hint: widget.values.isEmpty ? widget.hintText : null,
-            semanticLabel: widget.labelText,
-            expanded: field.isOpen,
-            // Enter takes a tag and leaves the keyboard here for the next,
-            // in onEditingComplete alone: with onSubmitted too, Flutter
-            // restarts the text input, and a browser's restarted input
-            // takes no typing.
-            onEditingComplete: field.submit,
+          // The entry's ground, inside its node: a press anywhere the node
+          // stands (the words cap-centred in it) is the entry's.
+          fieldBuilder: (context, field) => GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: widget.enabled ? field.focusNode.requestFocus : null,
+            child: _Entry(
+              controller: field.controller,
+              focusNode: field.focusNode,
+              enabled: widget.enabled,
+              layers: layers,
+              hint: widget.values.isEmpty ? widget.hintText : null,
+              semanticLabel: widget.labelText,
+              expanded: field.isOpen,
+              // Enter takes a tag and leaves the keyboard here for the next,
+              // in onEditingComplete alone: with onSubmitted too, Flutter
+              // restarts the text input, and a browser's restarted input
+              // takes no typing.
+              onEditingComplete: field.submit,
+            ),
           ),
+          tagBuilder: (context, value, tag) => _Tag(
+            label: widget.displayStringForOption(value),
+            focused: tag.focused,
+            enabled: widget.enabled,
+            onDeleted: tag.onDeleted,
+          ),
+          optionBuilder: (context, option, states) => BrutalMenuRow(
+            label: Text(widget.displayStringForOption(option)),
+            states: states,
+            checked: states.contains(WidgetState.selected),
+          ),
+          surfaceBuilder: (context, list) =>
+              _suggestions(context, list, field: _box),
+          loadingBuilder: _searching,
+          errorBuilder: _failed,
         ),
-        tagBuilder: (context, value, tag) => _Tag(
-          label: widget.displayStringForOption(value),
-          focused: tag.focused,
-          enabled: widget.enabled,
-          onDeleted: tag.onDeleted,
-        ),
-        optionBuilder: (context, option, states) => BrutalMenuRow(
-          label: Text(widget.displayStringForOption(option)),
-          states: states,
-          checked: states.contains(WidgetState.selected),
-        ),
-        surfaceBuilder: (context, list) =>
-            _suggestions(context, list, field: _box),
-        loadingBuilder: _searching,
-        errorBuilder: _failed,
       ),
     );
   }

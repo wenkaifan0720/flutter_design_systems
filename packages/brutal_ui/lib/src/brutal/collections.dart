@@ -110,8 +110,9 @@ class BrutalDataTable<R> extends StatelessWidget {
   /// Its style, over [BrutalThemeData.dataTableStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `textStyle`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   static const double _box = 48;
@@ -142,7 +143,7 @@ class BrutalDataTable<R> extends StatelessWidget {
                 ? brutalGlyph(
                     context,
                     RawGlyph.check,
-                    size: 14,
+                    size: frame.iconSize ?? 14,
                     color: c.onColor(ink),
                   )
                 : some
@@ -349,65 +350,68 @@ class BrutalDataTable<R> extends StatelessWidget {
         );
       },
     );
-    return ListenableBuilder(
-      listenable: controller,
-      builder: (context, _) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          BrutalSurface(
-            // The head and the first and last rows' fills take the frame's
-            // corners.
-            clipBehavior: Clip.antiAlias,
-            face: frame.form(
-              BrutalFace(
-                fill: frame.fill ?? c.surface,
-                border: rule,
-                foreground: c.ink,
+    // Its sizes hold it.
+    return frame.constrain(
+      ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            BrutalSurface(
+              // The head and the first and last rows' fills take the frame's
+              // corners.
+              clipBehavior: Clip.antiAlias,
+              face: frame.form(
+                BrutalFace(
+                  fill: frame.fill ?? c.surface,
+                  border: rule,
+                  foreground: c.ink,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  table,
+                  if (controller.pageRows.isEmpty) ...[
+                    BrutalRule(color: rule),
+                    Padding(
+                      padding: const EdgeInsets.all(BrutalSpacing.regular),
+                      child: Text(
+                        emptyText ??
+                            RawWidgetsLocalizations.of(context).noResultsLabel,
+                        style: t.secondary,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                table,
-                if (controller.pageRows.isEmpty) ...[
-                  BrutalRule(color: rule),
-                  Padding(
-                    padding: const EdgeInsets.all(BrutalSpacing.regular),
+            if (controller.pageSize != null && controller.pageCount > 1) ...[
+              const SizedBox(height: BrutalSpacing.medium),
+              Row(
+                children: [
+                  Expanded(
                     child: Text(
-                      emptyText ??
-                          RawWidgetsLocalizations.of(context).noResultsLabel,
+                      selectable && controller.selectedCount > 0
+                          ? RawWidgetsLocalizations.of(context)
+                                .selectedRowCountTitle(controller.selectedCount)
+                          : BrutalLocalizations.of(context)
+                                .rowCount(controller.filteredRows.length),
                       style: t.secondary,
                     ),
                   ),
-                ],
-              ],
-            ),
-          ),
-          if (controller.pageSize != null && controller.pageCount > 1) ...[
-            const SizedBox(height: BrutalSpacing.medium),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    selectable && controller.selectedCount > 0
-                        ? RawWidgetsLocalizations.of(context)
-                              .selectedRowCountTitle(controller.selectedCount)
-                        : BrutalLocalizations.of(context)
-                              .rowCount(controller.filteredRows.length),
-                    style: t.secondary,
+                  BrutalPagination(
+                    page: controller.page + 1,
+                    pageCount: controller.pageCount,
+                    onPageChanged: (p) => controller.goToPage(p - 1),
                   ),
-                ),
-                BrutalPagination(
-                  page: controller.page + 1,
-                  pageCount: controller.pageCount,
-                  onPageChanged: (p) => controller.goToPage(p - 1),
-                ),
-              ],
-            ),
+                ],
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -569,7 +573,8 @@ class BrutalSplitView extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.splitViewStyle].
   ///
-  /// Reads only `fill`, `edge` and `side`.
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize` and `fixedSize`.
   final BrutalStyle? style;
 
   @override
@@ -595,22 +600,26 @@ class BrutalSplitView extends StatelessWidget {
         final along = axis == Axis.horizontal;
         final layered = RawStyleOf(layers, states);
         final rule = layered.side?.color ?? layered.edge ?? theme.ruleInk;
+        final grip = layered.sizeOf(
+          along ? const Size(12, 32) : const Size(32, 12),
+        );
         return Stack(
           clipBehavior: Clip.none,
           alignment: Alignment.center,
           children: [
             Positioned.fill(child: ColoredBox(color: rule)),
+            // Its sizes and outline set the handle's.
             OverflowBox(
-              maxWidth: along ? 12 : 32,
-              maxHeight: along ? 32 : 12,
-              child: SizedBox(
-                width: along ? 12 : 32,
-                height: along ? 32 : 12,
+              maxWidth: grip.width,
+              maxHeight: grip.height,
+              child: SizedBox.fromSize(
+                size: grip,
                 child: DecoratedBox(
                   decoration: brutalFrame(
                     theme,
                     rule,
                     theme.borderWidth,
+                    shape: layered.outlineIn(theme),
                     fill: layered.fill ?? (active ? c.signal : c.surface),
                   ),
                 ),
@@ -680,8 +689,9 @@ class BrutalCarousel extends StatelessWidget {
   /// Its style, over [BrutalThemeData.carouselStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `iconSize`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -706,7 +716,7 @@ class BrutalCarousel extends StatelessWidget {
                 ? c.paper
                 : layered.foreground ?? c.ink;
             return SizedBox.square(
-              dimension: 44,
+              dimension: layered.squareOf(44),
               child: AnimatedBrutalSurface(
                 face: layered.form(
                   BrutalFace(
@@ -742,6 +752,7 @@ class BrutalCarousel extends StatelessWidget {
           AspectRatio(
             aspectRatio: aspectRatio,
             child: BrutalSurface(
+              clipBehavior: Clip.antiAlias,
               face: frame.form(
                 BrutalFace(
                   fill: frame.fill ?? c.surface,
@@ -850,8 +861,9 @@ class BrutalReorderableList<T extends Object> extends StatelessWidget {
   /// Its style, over [BrutalThemeData.reorderableListStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `textStyle`, `iconSize`,
-  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows`, `motion`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -864,6 +876,7 @@ class BrutalReorderableList<T extends Object> extends StatelessWidget {
     final words = layered.foreground ?? c.ink;
     final rowHeight = layered.minimumSize?.height ?? theme.controlHeight + 8;
     return BrutalSurface(
+      clipBehavior: Clip.antiAlias,
       face: layered.form(
         BrutalFace(fill: fill, border: rule, foreground: words),
       ),
@@ -898,7 +911,9 @@ class BrutalReorderableList<T extends Object> extends StatelessWidget {
             DefaultTextStyle.merge(
               style: layered.text(theme.textTheme.body).copyWith(color: words),
               child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: rowHeight),
+                constraints: layered.boxOf(
+                  BoxConstraints(minHeight: rowHeight),
+                ),
                 child: Row(
                   children: [
                     reorder.handle(
@@ -1007,8 +1022,11 @@ class BrutalSwipeRow extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.swipeRowStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `textStyle` and
-  /// `iconSize`.
+  /// `shape`, `borderRadius` and `corners` don't apply: the row stands square
+  /// in its list's rules, and a list group's outline cuts it.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `textStyle`
+  /// and `iconSize`.
   final BrutalStyle? style;
 
   @override
@@ -1056,7 +1074,9 @@ class BrutalSwipeRow extends StatelessWidget {
             // The acts lay out from the row's edge (the end side reversed),
             // so an act's start is the side at the group's rule.
             child: Padding(
-              padding: EdgeInsetsDirectional.only(start: inset),
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  EdgeInsetsDirectional.only(start: inset),
               child: CustomPaint(
                 foregroundPainter: details.states.contains(WidgetState.focused)
                     ? BrutalInsetFocusPainter(pressed ? c.ink : words)
@@ -1142,8 +1162,8 @@ class BrutalPullToRefresh extends StatelessWidget {
   /// Its style, over [BrutalThemeData.pullToRefreshStyle].
   ///
   /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -1176,7 +1196,7 @@ class BrutalPullToRefresh extends StatelessWidget {
           child: ClipRect(
             child: Center(
               child: SizedBox.square(
-                dimension: 40,
+                dimension: layered.squareOf(40),
                 child: BrutalSurface(
                   face: layered.form(
                     BrutalFace(
@@ -1284,8 +1304,9 @@ class BrutalTree<T extends Object> extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.treeStyle].
   ///
-  /// Reads only `fill`, `foreground`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final BrutalStyle? style;
 
   @override
@@ -1307,6 +1328,16 @@ class BrutalTree<T extends Object> extends StatelessWidget {
         });
         final fill = lit ? layered.fill ?? c.ink : c.ink.withValues(alpha: 0);
         final ink = lit ? c.onColor(fill) : layered.foreground ?? c.ink;
+        final outline = layered.outlineIn(theme);
+        final side = layered.side;
+        Decoration plate(Color fill) => outline == null && side == null
+            ? BoxDecoration(color: fill)
+            : ShapeDecoration(
+                color: fill,
+                shape: (outline ?? const RoundedRectangleBorder()).copyWith(
+                  side: side ?? BorderSide.none,
+                ),
+              );
         final icon = iconOf?.call(item.row.node);
         final words = layered.text(theme.textTheme.body).copyWith(color: ink);
         // The row is this tall at the words' own size and grows with them, keeping the room it has above and below
@@ -1318,7 +1349,7 @@ class BrutalTree<T extends Object> extends StatelessWidget {
         // The parents' guides stand beside the row's plate, never on it: a chosen or focused row is marked from its own
         // indent, so each guide runs whole down the tree and no rule crosses the plate or its focus bar.
         return ConstrainedBox(
-          constraints: BoxConstraints(minHeight: height),
+          constraints: layered.boxOf(BoxConstraints(minHeight: height)),
           child: IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1335,8 +1366,10 @@ class BrutalTree<T extends Object> extends StatelessWidget {
                     ),
                   ),
                 Expanded(
-                  child: ColoredBox(
-                    color: fill,
+                  // A row's plate, in a style's outline and side where it
+                  // gives them.
+                  child: DecoratedBox(
+                    decoration: plate(fill),
                     child: CustomPaint(
                       foregroundPainter: states.contains(WidgetState.focused)
                           ? BrutalInsetFocusPainter(ink)
@@ -1375,7 +1408,9 @@ class BrutalTree<T extends Object> extends StatelessWidget {
                           ],
                           Expanded(
                             child: Padding(
-                              padding: EdgeInsets.symmetric(vertical: room),
+                              padding:
+                                  layered.padding(Directionality.of(context)) ??
+                                  EdgeInsets.symmetric(vertical: room),
                               child: Align(
                                 alignment: AlignmentDirectional.centerStart,
                                 child: Text(

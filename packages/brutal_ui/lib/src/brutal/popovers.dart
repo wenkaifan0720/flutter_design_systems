@@ -37,7 +37,7 @@ Widget _box(
     ),
   );
   return ConstrainedBox(
-    constraints: BoxConstraints(maxWidth: width),
+    constraints: layered.boxOf(BoxConstraints(maxWidth: width)),
     child: BrutalSurface(
       face: face,
       child: Padding(
@@ -92,8 +92,9 @@ class BrutalPopover extends StatelessWidget {
   /// Its box's style, over [BrutalThemeData.popoverStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `textStyle`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -164,8 +165,9 @@ class BrutalHoverCard extends StatelessWidget {
   /// Its box's style, over [BrutalThemeData.popoverStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `textStyle`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -230,7 +232,8 @@ class BrutalTooltip extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.tooltipStyle].
   ///
-  /// Reads only `fill`, `foreground`, `padding` and `textStyle`.
+  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -250,7 +253,7 @@ class BrutalTooltip extends StatelessWidget {
             showing: animation,
             child: ExcludeSemantics(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 240),
+                constraints: layered.boxOf(const BoxConstraints(maxWidth: 240)),
                 child: ColoredBox(
                   color: layered.fill ?? c.ink,
                   child: Padding(

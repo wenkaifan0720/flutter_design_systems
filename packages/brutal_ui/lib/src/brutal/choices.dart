@@ -103,8 +103,9 @@ class BrutalCheckbox extends StatelessWidget {
   /// Its style, over [BrutalThemeData.checkboxStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// {@macro design.focusNode}
@@ -155,7 +156,7 @@ class BrutalCheckbox extends StatelessWidget {
                 : inked
                 ? c.paper
                 : rule);
-        final side = layered.minimumSize?.height ?? 24;
+        final side = layered.squareOf(layered.minimumSize?.height ?? 24);
         final box = SizedBox.square(
           dimension: side,
           child: AnimatedBrutalSurface(
@@ -196,7 +197,9 @@ class BrutalCheckbox extends StatelessWidget {
             ),
           ),
         );
-        return RawTapTargetPadding(
+        return brutalTapTarget(
+          context,
+          layered,
           child: disabled && isError
               ? Row(
                   mainAxisSize: MainAxisSize.min,
@@ -317,7 +320,8 @@ class BrutalRadio<T> extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.radioStyle].
   ///
-  /// Reads only `fill`, `edge`, `side` and `minimumSize`.
+  /// Reads only `fill`, `edge`, `side`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `tapTargetSize`.
   final BrutalStyle? style;
 
   /// What a screen reader calls it, when no label beside it says.
@@ -410,9 +414,13 @@ class _BrutalRadioState<T> extends State<_BrutalRadio<T>> {
               // detector finds only what the face paints.
               child: Listener(
                 behavior: HitTestBehavior.opaque,
-                child: RawTapTargetPadding(
+                child: brutalTapTarget(
+                  context,
+                  layered,
                   child: SizedBox.square(
-                    dimension: layered.minimumSize?.height ?? 24,
+                    dimension: layered.squareOf(
+                      layered.minimumSize?.height ?? 24,
+                    ),
                     child: _Spring(
                       value: chosen ? 1 : 0,
                       motion: BrutalTheme.of(context).motion.move,
@@ -543,7 +551,8 @@ class BrutalSwitch extends StatelessWidget {
   /// Its style, over [BrutalThemeData.switchStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
   /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
@@ -593,10 +602,37 @@ class BrutalSwitch extends StatelessWidget {
         // A heavier rule grows the track round a thumb of one size, so the
         // thumb never closes up.
         final grow = 4 * (theme.borderWidth - _ownRule);
-        return RawTapTargetPadding(
-          child: SizedBox(
-            width: trackWidth + grow,
-            height: trackHeight + grow,
+        final size = layered.sizeOf(
+          Size(trackWidth + grow, trackHeight + grow),
+        );
+        final padding =
+            layered.padding(Directionality.of(context)) ??
+            EdgeInsets.all(theme.borderWidth);
+        // The thumb fills the track's height inside its padding, a rule's
+        // width clear of it above and below.
+        final thumb = math.max(
+          0.0,
+          size.height - padding.vertical - 2 * theme.borderWidth,
+        );
+        // The thumb's corners stand concentric with the track's, by its
+        // least room from the track's outer edge (family rule 8).
+        final room = padding.resolve(Directionality.of(context));
+        final nested = brutalNestedOutline(
+          layered.outlineIn(theme) ?? theme.shape,
+          EdgeInsets.all(
+            math.min(
+              math.min(room.left, room.right),
+              math.min(room.top, room.bottom) + theme.borderWidth,
+            ),
+          ),
+        );
+        Color ink(double lit) =>
+            Color.lerp(rule, layered.foreground ?? c.paper, lit)!;
+        return brutalTapTarget(
+          context,
+          layered,
+          child: SizedBox.fromSize(
+            size: size,
             child: AnimatedBrutalSurface(
               motion: BrutalTheme.of(context).motion.color,
               face: layered.form(
@@ -618,21 +654,20 @@ class BrutalSwitch extends StatelessWidget {
                   value: value ? 1 : 0,
                   motion: BrutalTheme.of(context).motion.move,
                   builder: (context, t) {
-                    final inset = theme.borderWidth;
-                    const thumb = trackHeight - 4 * _ownRule;
                     return Padding(
-                      padding: EdgeInsets.all(inset),
+                      padding: padding,
                       child: Align(
                         alignment: AlignmentDirectional(t * 2 - 1, 0),
                         child: SizedBox.square(
                           dimension: thumb,
-                          child: ColoredBox(
-                            color: Color.lerp(
-                              rule,
-                              layered.foreground ?? c.paper,
-                              lit,
-                            )!,
-                          ),
+                          child: nested == null
+                              ? ColoredBox(color: ink(lit))
+                              : DecoratedBox(
+                                  decoration: ShapeDecoration(
+                                    color: ink(lit),
+                                    shape: nested,
+                                  ),
+                                ),
                         ),
                       ),
                     );
@@ -727,9 +762,9 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
   /// Its style, over [BrutalThemeData.segmentedButtonStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`,
-  /// `iconSize`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// What a screen reader calls the group.
@@ -822,13 +857,24 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
         final control = Semantics(
           label: semanticLabel,
           container: true,
+          // Its sizes hold its height; its width follows its segments.
           child: SizedBox(
-            height: frame.minimumSize?.height ?? theme.controlHeight,
+            height: frame
+                .sizeOf(
+                  Size(0, frame.minimumSize?.height ?? theme.controlHeight),
+                )
+                .height,
             child: brutalShapedClip(
               theme,
+              shape: frame.outlineIn(theme),
               DecoratedBox(
                 position: DecorationPosition.foreground,
-                decoration: brutalFrame(theme, rule, theme.borderWidth),
+                decoration: brutalFrame(
+                  theme,
+                  rule,
+                  theme.borderWidth,
+                  shape: frame.outlineIn(theme),
+                ),
                 child: ColoredBox(
                   color: frame.fill ?? c.surface,
                   child: Padding(
@@ -943,7 +989,8 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
         fill,
         AnimatedBrutalSurface(
           motion: BrutalTheme.of(context).motion.color,
-          face: layered.form(
+          face: layered.formCell(
+            context,
             BrutalFace(
               fill: reach == EdgeInsets.zero
                   ? fill
@@ -1170,8 +1217,9 @@ class BrutalStepper extends StatelessWidget {
   /// Its style, over [BrutalThemeData.stepperStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `textStyle`, `iconSize`,
-  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows`, `motion`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final BrutalStyle? style;
 
   // It measures its words as it builds: it builds again when the
@@ -1215,10 +1263,18 @@ class BrutalStepper extends StatelessWidget {
       _numberWidth,
       (widest.width + 2 * BrutalSpacing.small).ceilToDouble(),
     );
-    final h = math.max(
-      frame.minimumSize?.height ?? theme.controlHeight,
-      (widest.height + 2 * BrutalSpacing.small).ceilToDouble(),
-    );
+    // Its sizes hold its height; its width follows its number's.
+    final h = frame
+        .sizeOf(
+          Size(
+            0,
+            math.max(
+              frame.minimumSize?.height ?? theme.controlHeight,
+              (widest.height + 2 * BrutalSpacing.small).ceilToDouble(),
+            ),
+          ),
+        )
+        .height;
     widest.dispose();
     Widget cell(RawNumberFieldButtonDetails button) {
       final states = button.states;
@@ -1229,7 +1285,8 @@ class BrutalStepper extends StatelessWidget {
         width: h - theme.borderWidth,
         child: AnimatedBrutalSurface(
           motion: BrutalTheme.of(context).motion.color,
-          face: layered.form(
+          face: layered.formCell(
+            context,
             BrutalFace(
               fill: lit ? c.ink : c.ink.withValues(alpha: 0),
               border: c.ink.withValues(alpha: 0),
@@ -1264,6 +1321,7 @@ class BrutalStepper extends StatelessWidget {
       child: SizedBox(
         height: h,
         child: BrutalSurface(
+          clipBehavior: Clip.antiAlias,
           face: frame.form(
             BrutalFace(
               fill: frame.fill ?? c.surface,

@@ -168,13 +168,18 @@ class BrutalAppBarAction extends StatelessWidget {
   /// Its style, over [BrutalThemeData.iconButtonStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `iconSize`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: BrutalAppBar.height,
+    // Its sizes set its width; its height is the bar's.
+    width: RawStyleOf([
+      style,
+      BrutalTheme.of(context).iconButtonStyle,
+    ], const {}).sizeOf(const Size.square(BrutalAppBar.height)).width,
     child: _Cell(
       onPressed: onPressed,
       semanticLabel: semanticLabel,
@@ -267,7 +272,13 @@ class BrutalAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// Its style, over [BrutalThemeData.appBarStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side` and `textStyle`.
+  /// `shape`, `borderRadius`, `corners`, `depth` and `shadows` don't apply: the
+  /// bar runs flat from edge to edge under the status bar. `minimumSize`,
+  /// `maximumSize` and `fixedSize` don't apply: its height is its
+  /// [preferredSize], which the page lays out.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding` and
+  /// `textStyle`.
   final BrutalStyle? style;
 
   // The room the bar keeps below its row for its rule: a rule up to 4 px.
@@ -310,10 +321,12 @@ class BrutalAppBar extends StatelessWidget implements PreferredSizeWidget {
             ],
             Expanded(
               child: Padding(
-                padding: EdgeInsetsDirectional.only(
-                  start: lead,
-                  end: BrutalSpacing.regular,
-                ),
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    EdgeInsetsDirectional.only(
+                      start: lead,
+                      end: BrutalSpacing.regular,
+                    ),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: Semantics(
@@ -492,8 +505,9 @@ class BrutalNavigationBar extends StatelessWidget {
   /// Its style, over [BrutalThemeData.navigationBarStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// The places, two to five.
@@ -589,19 +603,25 @@ class BrutalNavigationBar extends StatelessWidget {
             children: [
               Padding(
                 padding: EdgeInsets.only(top: theme.borderWidth),
+                // Its sizes set the bar's height.
                 child: SizedBox(
-                  height: 64,
-                  child: brutalRuledCells(
-                    cells: cells,
-                    gap: theme.borderWidth,
-                    rule: () => BrutalRule(vertical: true, color: rule),
-                    reach: (i) => EdgeInsetsDirectional.fromSTEB(
-                      i > 0 ? half : 0,
-                      half,
-                      i < cells.length - 1 ? half : 0,
-                      0,
+                  height: bar.sizeOf(const Size(0, 64)).height,
+                  child: Padding(
+                    padding:
+                        bar.padding(Directionality.of(context)) ??
+                        EdgeInsets.zero,
+                    child: brutalRuledCells(
+                      cells: cells,
+                      gap: theme.borderWidth,
+                      rule: () => BrutalRule(vertical: true, color: rule),
+                      reach: (i) => EdgeInsetsDirectional.fromSTEB(
+                        i > 0 ? half : 0,
+                        half,
+                        i < cells.length - 1 ? half : 0,
+                        0,
+                      ),
+                      ruleRise: half,
                     ),
-                    ruleRise: half,
                   ),
                 ),
               ),
@@ -662,8 +682,9 @@ class BrutalNavigationRail extends StatelessWidget {
   /// Its style, over [BrutalThemeData.navigationRailStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// The places.
@@ -759,11 +780,15 @@ class BrutalNavigationRail extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            width: width,
+            // Its sizes set the rail's width.
+            width: frame.sizeOf(const Size(width, 0)).width,
             // Places that outgrow a short window scroll, never spill.
             child: SingleChildScrollView(
               primary: false,
-              padding: EdgeInsets.only(top: pad.top, bottom: pad.bottom),
+              padding:
+                  (frame.padding(Directionality.of(context)) ??
+                      EdgeInsets.zero) +
+                  EdgeInsets.only(top: pad.top, bottom: pad.bottom),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -831,8 +856,9 @@ class BrutalSideNavigation extends StatelessWidget {
   /// Its style, over [BrutalThemeData.sideNavigationStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// The places.
@@ -929,20 +955,27 @@ class BrutalSideNavigation extends StatelessWidget {
     final pad = MediaQuery.paddingOf(context);
     final frame = RawStyleOf(layers, const {});
     final rule = frame.side?.color ?? frame.edge;
+    final inset = frame.padding(Directionality.of(context)) ?? EdgeInsets.zero;
     return ColoredBox(
       color: theme.colors.paper,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            width: width,
+            // Its sizes set the column's width.
+            width: frame.sizeOf(const Size(width, 0)).width,
             // Places that outgrow a short window scroll, never spill; the
             // footer keeps the foot while there is room.
             child: CustomScrollView(
               primary: false,
               slivers: [
                 SliverPadding(
-                  padding: EdgeInsets.only(top: pad.top),
+                  padding: EdgeInsets.fromLTRB(
+                    inset.left,
+                    pad.top + inset.top,
+                    inset.right,
+                    0,
+                  ),
                   sliver: SliverList.list(
                     addSemanticIndexes: false,
                     children: [
@@ -972,7 +1005,12 @@ class BrutalSideNavigation extends StatelessWidget {
                 SliverFillRemaining(
                   hasScrollBody: false,
                   child: Padding(
-                    padding: EdgeInsets.only(bottom: pad.bottom),
+                    padding: EdgeInsets.fromLTRB(
+                      inset.left,
+                      0,
+                      inset.right,
+                      pad.bottom + inset.bottom,
+                    ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.end,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1347,8 +1385,9 @@ class BrutalTabBar extends StatefulWidget {
   /// Its style, over [BrutalThemeData.tabBarStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `textStyle`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// The tabs' names.
@@ -1591,8 +1630,9 @@ class _BrutalTabBarState extends State<BrutalTabBar>
       );
     }
 
+    // Its sizes set the tabs' height.
     return SizedBox(
-      height: 48 + theme.borderWidth,
+      height: frame.sizeOf(const Size(0, 48)).height + theme.borderWidth,
       child: Stack(
         children: [
           Positioned(

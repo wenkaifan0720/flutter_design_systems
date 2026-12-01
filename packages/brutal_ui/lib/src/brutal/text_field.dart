@@ -120,6 +120,10 @@ class BrutalFieldMessage extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.fieldMessageStyle].
   ///
+  /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: a message is a
+  /// line of words under its field, as wide as the field and as tall as its
+  /// words.
+  ///
   /// Reads only `foreground`, `padding` and `textStyle`.
   final BrutalStyle? style;
 
@@ -376,8 +380,9 @@ class BrutalTextField extends StatefulWidget {
   /// This field's style, over [BrutalThemeData.textFieldStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `textStyle`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// Checks the text in the `RawForm` (or Flutter's `Form`) above, as
@@ -626,7 +631,7 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
                           ),
                           child: IconTheme.merge(
                             data: IconThemeData(
-                              size: 20,
+                              size: layered.iconSize ?? 20,
                               color: widget.enabled ? c.ink : c.disabled,
                             ),
                             child: widget.prefixIcon!,
@@ -634,9 +639,11 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
                         ),
                       Expanded(
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: BrutalSpacing.medium,
-                          ),
+                          padding:
+                              layered.padding(Directionality.of(context)) ??
+                              const EdgeInsets.symmetric(
+                                horizontal: BrutalSpacing.medium,
+                              ),
                           child: oneLine
                               ? RawCapCenter(
                                   capHeightFactor: BrutalTheme.of(context)
@@ -676,7 +683,8 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
       failureLine: widget.failureLine,
       // A caller's `decorate` names the entry itself.
       semantics: widget.decorate == null,
-      child: box,
+      // Its sizes hold the box.
+      child: layered.constrain(box),
     );
   }
 

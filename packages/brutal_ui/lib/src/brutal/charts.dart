@@ -120,6 +120,7 @@ class _Legend extends StatelessWidget {
                     theme,
                     rule,
                     theme.borderWidth,
+                    shape: layered.outlineIn(theme),
                     fill: color,
                   ),
                 ),
@@ -493,7 +494,8 @@ abstract class BrutalAxesChart extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.chartStyle].
   ///
-  /// Reads only `foreground`, `edge`, `side` and `textStyle`.
+  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final BrutalStyle? style;
 
   /// What draws the plot: its axes, rules and marks, in [theme]'s colours
@@ -525,17 +527,20 @@ abstract class BrutalAxesChart extends StatelessWidget {
         for (final (i, s) in series.indexed)
           (s.label, _colorOf(theme.colors, series, i)),
       ],
-      chart: SizedBox(
-        height: height,
-        child: CustomPaint(
-          painter: painter(
-            theme,
-            layered,
-            Directionality.of(context),
-            RawWidgetsLocalizations.of(context),
-            MediaQuery.textScalerOf(context),
+      // Its sizes hold the plot.
+      chart: layered.constrain(
+        SizedBox(
+          height: height,
+          child: CustomPaint(
+            painter: painter(
+              theme,
+              layered,
+              Directionality.of(context),
+              RawWidgetsLocalizations.of(context),
+              MediaQuery.textScalerOf(context),
+            ),
+            size: Size.infinite,
           ),
-          size: Size.infinite,
         ),
       ),
     );
@@ -716,7 +721,9 @@ class BrutalPieChart extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.chartStyle].
   ///
-  /// Reads only `foreground`, `edge`, `side` and `textStyle`.
+  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -733,7 +740,7 @@ class BrutalPieChart extends StatelessWidget {
       for (final (i, s) in slices.indexed) s.color ?? blocks[i % blocks.length],
     ];
     final pie = SizedBox.square(
-      dimension: size,
+      dimension: layered.squareOf(size),
       child: CustomPaint(
         painter: _PiePainter(
           direction: Directionality.of(context),
@@ -751,7 +758,9 @@ class BrutalPieChart extends StatelessWidget {
       children: [
         for (final (i, s) in slices.indexed)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: BrutalSpacing.tight),
+            padding:
+                layered.padding(Directionality.of(context)) ??
+                const EdgeInsets.symmetric(vertical: BrutalSpacing.tight),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -762,6 +771,7 @@ class BrutalPieChart extends StatelessWidget {
                       theme,
                       rule,
                       theme.borderWidth,
+                      shape: layered.outlineIn(theme),
                       fill: colors[i],
                     ),
                   ),
@@ -918,7 +928,7 @@ class BrutalSparkline extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.chartStyle].
   ///
-  /// Reads only `foreground`.
+  /// Reads only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
   final BrutalStyle? style;
 
   @override
@@ -933,15 +943,18 @@ class BrutalSparkline extends StatelessWidget {
           : 'from ${const RawChartValueFormat().format(values.first, RawWidgetsLocalizations.of(context))} '
                 'to ${const RawChartValueFormat().format(values.last, RawWidgetsLocalizations.of(context))}',
       excludeSemantics: true,
-      child: SizedBox(
-        width: width,
-        height: height,
-        child: CustomPaint(
-          painter: _SparkPainter(
-            direction: Directionality.of(context),
-            values: values,
-            color: color ?? layered.foreground ?? c.ink,
-            width: theme.borderWidth,
+      // Its sizes hold it.
+      child: layered.constrain(
+        SizedBox(
+          width: width,
+          height: height,
+          child: CustomPaint(
+            painter: _SparkPainter(
+              direction: Directionality.of(context),
+              values: values,
+              color: color ?? layered.foreground ?? c.ink,
+              width: theme.borderWidth,
+            ),
           ),
         ),
       ),

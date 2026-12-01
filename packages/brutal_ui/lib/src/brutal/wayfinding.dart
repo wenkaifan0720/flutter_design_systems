@@ -154,9 +154,11 @@ class _StripCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
-    final side =
-        RawStyleOf(layers, const {}).minimumSize?.height ?? theme.controlHeight;
-    return RawTapTargetPadding(
+    final look = RawStyleOf(layers, const {});
+    final side = look.squareOf(look.minimumSize?.height ?? theme.controlHeight);
+    return brutalTapTarget(
+      context,
+      look,
       child: RawButton(
         mouseCursor: brutalCursor(layers),
         onPressed: onPressed,
@@ -247,7 +249,11 @@ Widget _strip(
         ),
       ),
       child: SizedBox(
-        height: strip.minimumSize?.height ?? theme.controlHeight,
+        height: strip
+            .sizeOf(
+              Size.square(strip.minimumSize?.height ?? theme.controlHeight),
+            )
+            .height,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -293,9 +299,9 @@ class BrutalPagination extends StatelessWidget {
   /// Its style, over [BrutalThemeData.paginationStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`,
-  /// `iconSize`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// What a screen reader calls the strip as a whole; null says
@@ -337,8 +343,8 @@ class BrutalPagination extends StatelessWidget {
       ];
     }
 
-    final side =
-        RawStyleOf(layers, const {}).minimumSize?.height ?? theme.controlHeight;
+    final look = RawStyleOf(layers, const {});
+    final side = look.squareOf(look.minimumSize?.height ?? theme.controlHeight);
     // The strip's width for [pages] between back and next: square cells,
     // a narrow gap where pages are skipped, a rule between each two and
     // round them.
@@ -459,8 +465,9 @@ class BrutalStepProgress extends StatelessWidget {
   /// Its style, over [BrutalThemeData.stepProgressStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `textStyle`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// Each step's name.
@@ -483,64 +490,68 @@ class BrutalStepProgress extends StatelessWidget {
     final layered = RawStyleOf([style, theme.stepProgressStyle], const {});
     final rule = layered.side?.color ?? layered.edge ?? theme.ruleInk;
     if (steps.isEmpty) return const SizedBox.shrink();
-    return Semantics(
-      container: true,
-      label:
-          'Step ${(currentStep + 1).clamp(1, steps.length)} of ${steps.length}',
-      child: BrutalSurface(
-        face: layered.form(
-          BrutalFace(
-            fill: layered.fill ?? c.surface,
-            border: rule,
-            foreground: c.ink,
+    // Its sizes hold it.
+    return layered.constrain(
+      Semantics(
+        container: true,
+        label:
+            'Step ${(currentStep + 1).clamp(1, steps.length)} of ${steps.length}',
+        child: BrutalSurface(
+          clipBehavior: Clip.antiAlias,
+          face: layered.form(
+            BrutalFace(
+              fill: layered.fill ?? c.surface,
+              border: rule,
+              foreground: c.ink,
+            ),
           ),
-        ),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final direction = Directionality.of(context);
-            final padding =
-                layered.padding(direction)?.horizontal ??
-                2 * BrutalSpacing.medium;
-            final width =
-                (constraints.maxWidth -
-                        theme.borderWidth * (steps.length - 1)) /
-                    steps.length -
-                padding;
-            final painter = TextPainter(
-              textDirection: direction,
-              textScaler: MediaQuery.textScalerOf(context),
-            );
-            final stack = steps.indexed.any((entry) {
-              painter.text = TextSpan(
-                text: entry.$2,
-                style: _nameStyle(theme, layered, entry.$1 == currentStep),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final direction = Directionality.of(context);
+              final padding =
+                  layered.padding(direction)?.horizontal ??
+                  2 * BrutalSpacing.medium;
+              final width =
+                  (constraints.maxWidth -
+                          theme.borderWidth * (steps.length - 1)) /
+                      steps.length -
+                  padding;
+              final painter = TextPainter(
+                textDirection: direction,
+                textScaler: MediaQuery.textScalerOf(context),
               );
-              painter.layout();
-              return painter.width > width;
-            });
-            painter.dispose();
-            final cells = <Widget>[
-              for (final (i, name) in steps.indexed) ...[
-                if (i > 0) BrutalRule(vertical: !stack, color: rule),
-                if (stack)
-                  _step(context, theme, layered, i, name, stacked: true)
-                else
-                  Expanded(child: _step(context, theme, layered, i, name)),
-              ],
-            ];
-            if (stack) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: cells,
+              final stack = steps.indexed.any((entry) {
+                painter.text = TextSpan(
+                  text: entry.$2,
+                  style: _nameStyle(theme, layered, entry.$1 == currentStep),
+                );
+                painter.layout();
+                return painter.width > width;
+              });
+              painter.dispose();
+              final cells = <Widget>[
+                for (final (i, name) in steps.indexed) ...[
+                  if (i > 0) BrutalRule(vertical: !stack, color: rule),
+                  if (stack)
+                    _step(context, theme, layered, i, name, stacked: true)
+                  else
+                    Expanded(child: _step(context, theme, layered, i, name)),
+                ],
+              ];
+              if (stack) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: cells,
+                );
+              }
+              return IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: cells,
+                ),
               );
-            }
-            return IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: cells,
-              ),
-            );
-          },
+            },
+          ),
         ),
       ),
     );
@@ -676,7 +687,7 @@ class BrutalPageDots extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.pageDotsStyle].
   ///
-  /// Reads only `foreground` and `mouseCursor`.
+  /// Reads only `foreground`, `padding`, `mouseCursor` and `tapTargetSize`.
   final BrutalStyle? style;
 
   /// How many pages.
@@ -721,7 +732,9 @@ class BrutalPageDots extends StatelessWidget {
                 child: ExcludeSemantics(child: dot(i)),
               )
             else
-              RawTapTargetPadding(
+              brutalTapTarget(
+                context,
+                RawStyleOf(layers, const {}),
                 child: RawButton(
                   mouseCursor: brutalCursor(layers),
                   onPressed: () => onPageChanged!(i),
@@ -732,7 +745,12 @@ class BrutalPageDots extends StatelessWidget {
                         ? BrutalInsetFocusPainter(c.ink)
                         : null,
                     child: Padding(
-                      padding: const EdgeInsets.all(BrutalSpacing.small),
+                      padding:
+                          RawStyleOf(
+                            layers,
+                            const {},
+                          ).padding(Directionality.of(context)) ??
+                          const EdgeInsets.all(BrutalSpacing.small),
                       child: dot(i),
                     ),
                   ),
@@ -826,8 +844,9 @@ class BrutalMenuBar extends StatelessWidget {
   /// Its style, over [BrutalThemeData.menuBarStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -859,6 +878,7 @@ class BrutalMenuBar extends StatelessWidget {
       // its window, its menus from the start; a rule closes each menu, but
       // the last where it meets the bar's own end rule.
       barBuilder: (context, items) => BrutalSurface(
+        clipBehavior: Clip.antiAlias,
         face: bar.form(
           BrutalFace(
             fill: bar.fill ?? c.surface,
@@ -866,8 +886,11 @@ class BrutalMenuBar extends StatelessWidget {
             foreground: c.ink,
           ),
         ),
+        // Its sizes hold its height.
         child: SizedBox(
-          height: bar.minimumSize?.height ?? theme.controlHeight,
+          height: bar
+              .sizeOf(Size(0, bar.minimumSize?.height ?? theme.controlHeight))
+              .height,
           child: LayoutBuilder(
             builder: (context, constraints) {
               final room = constraints.maxWidth;
@@ -1040,8 +1063,9 @@ class BrutalCommandPalette extends StatelessWidget {
   /// Its style, over [BrutalThemeData.commandPaletteStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `textStyle`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// What it finds.
@@ -1170,8 +1194,11 @@ Widget _panel(BuildContext context, BrutalStyle? style, Widget child) {
   final theme = BrutalTheme.of(context);
   final c = theme.colors;
   final layered = RawStyleOf([style, theme.commandPaletteStyle], const {});
+  final padding =
+      layered.padding(Directionality.of(context)) ??
+      const EdgeInsets.all(BrutalSpacing.medium);
   return ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 560),
+    constraints: layered.boxOf(const BoxConstraints(maxWidth: 560)),
     child: BrutalSurface(
       face: layered.on(
         BrutalFace(
@@ -1182,10 +1209,13 @@ Widget _panel(BuildContext context, BrutalStyle? style, Widget child) {
         ),
       ),
       child: Padding(
-        padding:
-            layered.padding(Directionality.of(context)) ??
-            const EdgeInsets.all(BrutalSpacing.medium),
-        child: child,
+        padding: padding,
+        // Its rows' fills take its corners less their inset (family rule 8).
+        child: BrutalNest(
+          outer: layered.outlineIn(theme) ?? theme.shape,
+          inset: padding.add(EdgeInsets.all(theme.borderWidth)),
+          child: child,
+        ),
       ),
     ),
   );
@@ -1196,8 +1226,9 @@ Widget _panel(BuildContext context, BrutalStyle? style, Widget child) {
 /// scrim closes it.
 ///
 /// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `side`,
-/// `shape`, `borderRadius`, `corners`, `padding`, `textStyle`, `depth`,
-/// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+/// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+/// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`, `backgroundBuilder`
+/// and `foregroundBuilder`.
 ///
 /// ```dart
 /// showBrutalCommandPalette(context, commands: commands)

@@ -83,8 +83,9 @@ class BrutalNotice extends StatelessWidget {
   /// Its style, over [BrutalThemeData.noticeStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `textStyle`, `iconSize`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// The lead cell's colour for [tone] in [colors]: ink for news, the
@@ -130,88 +131,93 @@ class BrutalNotice extends StatelessWidget {
     return Semantics(
       container: true,
       liveRegion: urgent,
-      child: BrutalSurface(
-        face: face,
-        child: Stack(
-          children: [
-            PositionedDirectional(
-              start: 0,
-              top: 0,
-              bottom: 0,
-              width: leadWidth,
-              child: ColoredBox(
-                color: fill,
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  child: Padding(
-                    // The glyph centred on the title's line.
-                    padding: EdgeInsets.only(
-                      top:
-                          BrutalSpacing.regular +
-                          ((t.label.fontSize ?? 16) * (t.label.height ?? 1) -
-                                  glyphSize) /
-                              2,
-                    ),
-                    child: ExcludeSemantics(
-                      child: IconTheme(
-                        data: IconThemeData(
-                          color: c.onColor(fill),
-                          size: glyphSize,
+      // Its sizes hold it.
+      child: layered.constrain(
+        BrutalSurface(
+          face: face,
+          // The tone's band takes the notice's corners.
+          clipBehavior: Clip.antiAlias,
+          child: Stack(
+            children: [
+              PositionedDirectional(
+                start: 0,
+                top: 0,
+                bottom: 0,
+                width: leadWidth,
+                child: ColoredBox(
+                  color: fill,
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: Padding(
+                      // The glyph centred on the title's line.
+                      padding: EdgeInsets.only(
+                        top:
+                            BrutalSpacing.regular +
+                            ((t.label.fontSize ?? 16) * (t.label.height ?? 1) -
+                                    glyphSize) /
+                                2,
+                      ),
+                      child: ExcludeSemantics(
+                        child: IconTheme(
+                          data: IconThemeData(
+                            color: c.onColor(fill),
+                            size: glyphSize,
+                          ),
+                          child: icon ?? brutalGlyph(context, glyph),
                         ),
-                        child: icon ?? brutalGlyph(context, glyph),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-            PositionedDirectional(
-              start: leadWidth,
-              top: 0,
-              bottom: 0,
-              child: BrutalRule(vertical: true, color: face.border),
-            ),
-            Padding(
-              padding:
-                  EdgeInsetsDirectional.only(
-                    start: leadWidth + theme.borderWidth,
-                  ).add(
-                    layered.padding(Directionality.of(context)) ??
-                        const EdgeInsets.all(BrutalSpacing.regular),
-                  ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  brutalSlot(
-                    title,
-                    layered.text(
-                      t.label.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: face.foreground,
-                      ),
+              PositionedDirectional(
+                start: leadWidth,
+                top: 0,
+                bottom: 0,
+                child: BrutalRule(vertical: true, color: face.border),
+              ),
+              Padding(
+                padding:
+                    EdgeInsetsDirectional.only(
+                      start: leadWidth + theme.borderWidth,
+                    ).add(
+                      layered.padding(Directionality.of(context)) ??
+                          const EdgeInsets.all(BrutalSpacing.regular),
                     ),
-                    (w, s) => Text(w, style: s),
-                  ),
-                  if (message != null) ...[
-                    const SizedBox(height: BrutalSpacing.tight),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
                     brutalSlot(
-                      message!,
-                      t.secondary.copyWith(color: layered.foreground),
+                      title,
+                      layered.text(
+                        t.label.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: face.foreground,
+                        ),
+                      ),
                       (w, s) => Text(w, style: s),
                     ),
+                    if (message != null) ...[
+                      const SizedBox(height: BrutalSpacing.tight),
+                      brutalSlot(
+                        message!,
+                        t.secondary.copyWith(color: layered.foreground),
+                        (w, s) => Text(w, style: s),
+                      ),
+                    ],
+                    if (actions.isNotEmpty) ...[
+                      const SizedBox(height: BrutalSpacing.medium),
+                      Wrap(
+                        spacing: BrutalSpacing.large,
+                        runSpacing: BrutalSpacing.small,
+                        children: actions,
+                      ),
+                    ],
                   ],
-                  if (actions.isNotEmpty) ...[
-                    const SizedBox(height: BrutalSpacing.medium),
-                    Wrap(
-                      spacing: BrutalSpacing.large,
-                      runSpacing: BrutalSpacing.small,
-                      children: actions,
-                    ),
-                  ],
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -284,8 +290,9 @@ class BrutalStateView extends StatelessWidget {
   /// Its style, over [BrutalThemeData.stateViewStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `textStyle`, `iconSize`,
-  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows`, `motion`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// The side of the glyph's cell.
@@ -322,7 +329,9 @@ class BrutalStateView extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           SizedBox.square(
-            dimension: layered.minimumSize?.height ?? cellSize,
+            dimension: layered.squareOf(
+              layered.minimumSize?.height ?? cellSize,
+            ),
             child: BrutalSurface(
               face: face,
               child: Center(
@@ -411,7 +420,9 @@ class BrutalSpinner extends StatefulWidget {
 
   /// Its style, over [BrutalThemeData.spinnerStyle].
   ///
-  /// Reads only `foreground`.
+  /// `textStyle` doesn't apply: a spinner has no words.
+  ///
+  /// Reads only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
   final BrutalStyle? style;
 
   @override
@@ -459,7 +470,10 @@ class _BrutalSpinnerState extends State<BrutalSpinner>
         DefaultTextStyle.of(context).style.color ??
         theme.colors.ink;
     final spinner = SizedBox.square(
-      dimension: widget.size,
+      dimension: RawStyleOf([
+        widget.style,
+        theme.spinnerStyle,
+      ], const {}).squareOf(widget.size),
       child: RepaintBoundary(
         child: CustomPaint(painter: _RunPainter(_turn, ink, theme.borderWidth)),
       ),
@@ -549,8 +563,8 @@ class BrutalProgressBar extends StatelessWidget {
   /// Its style, over [BrutalThemeData.progressBarStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -564,7 +578,9 @@ class BrutalProgressBar extends StatelessWidget {
       label: semanticLabel,
       value: v == null ? null : '${(v * 100).round()}%',
       child: SizedBox(
-        height: height ?? layered.minimumSize?.height ?? 16,
+        height:
+            height ??
+            layered.sizeOf(Size(0, layered.minimumSize?.height ?? 16)).height,
         child: BrutalSurface(
           face: layered.form(
             BrutalFace(
@@ -573,6 +589,8 @@ class BrutalProgressBar extends StatelessWidget {
               foreground: c.ink,
             ),
           ),
+          // The fill takes the track's corners.
+          clipBehavior: Clip.antiAlias,
           child: v == null
               ? _Sliding(color: fill)
               : TweenAnimationBuilder<double>(

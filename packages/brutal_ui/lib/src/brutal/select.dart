@@ -126,9 +126,9 @@ class BrutalSelect<T> extends StatefulWidget {
   /// The box's style, over [BrutalThemeData.textFieldStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -238,8 +238,8 @@ class _BrutalSelectState<T> extends State<BrutalSelect<T>> {
                   : c.ink);
           final ink = layered.foreground ?? (enabled ? c.ink : c.disabled);
           final held = enabled && states.contains(WidgetState.pressed);
-          return SizedBox(
-            height: height,
+          return ConstrainedBox(
+            constraints: layered.boxOf(BoxConstraints.tightFor(height: height)),
             child: AnimatedBrutalSurface(
               motion: BrutalTheme.of(context).motion.color,
               face: layered.form(
@@ -431,9 +431,15 @@ class _SelectListState<T> extends State<_SelectList<T>> {
       ),
       child: brutalShapedClip(
         theme,
+        shape: panel.outlineIn(theme),
         DecoratedBox(
           position: DecorationPosition.foreground,
-          decoration: brutalFrame(theme, ruleColor, theme.borderWidth),
+          decoration: brutalFrame(
+            theme,
+            ruleColor,
+            theme.borderWidth,
+            shape: panel.outlineIn(theme),
+          ),
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: rowHeight * 6.5),
             child: SingleChildScrollView(
@@ -512,7 +518,8 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                                     : null,
                                 child: AnimatedBrutalSurface(
                                   motion: BrutalTheme.of(context).motion.color,
-                                  face: row.form(
+                                  face: row.formCell(
+                                    context,
                                     BrutalFace(
                                       fill:
                                           row.fill ??

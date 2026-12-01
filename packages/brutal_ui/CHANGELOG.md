@@ -1,3 +1,19 @@
+## 2.1.0
+
+- **Every part honours its style, as Material's do.** Each part reads its `style:`, then its theme slot, then
+  Brutal's own, for every slot it draws: `fixedSize`, `minimumSize` and `maximumSize`; `shape`, `borderRadius`
+  and `corners`; `side`, `depth` and `shadows`; `padding`, `textStyle` and `iconSize`. A `fixedSize` may
+  draw a part smaller than a finger while its target stays 40 by 40; `tapTargetSize` raises it. A slot a part can't
+  draw is named in its `style` doc. For an app's own parts, `BrutalStyleFace` adds `sizeOf`, `boxOf`,
+  `squareOf`, `sizeConstraints`, `constrain`, `outlineIn` and `formCell`, and `brutalTapTarget` holds a
+  part's target at the floor. Left alone, every part draws as before.
+- **Nested fills follow their group's corners.** A group's style outline now shapes its frame and cuts its cells, as
+  the theme's shape did: a segment, a stepper's key, a cell of a toggle or button group, a list group's, a select's
+  or a menu's row and a disclosure in a group take the group's corners, and a command palette's row and a switch's
+  thumb stand concentric with their frame, their radius the frame's less the inset. Only a shape on the nested
+  part's own `style:` overrides it; `brutalNestedOutline` and `BrutalNest` do the same for an app's own groups.
+  Under a shaped theme a switch's thumb now follows its track's corners; Brutal's own square look is unchanged.
+
 ## 2.0.0
 
 - **2.0: make Brutal yours.** Every value Brutal draws is open, and a widget goes wherever words did. An app that sets

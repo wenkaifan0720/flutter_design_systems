@@ -106,8 +106,8 @@ class BrutalMenuPanel extends StatelessWidget {
   /// Its style, over [BrutalThemeData.menuStyle].
   ///
   /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -129,9 +129,11 @@ class BrutalMenuPanel extends StatelessWidget {
           ),
         ),
         child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: minWidth - 2 * theme.borderWidth,
-            maxHeight: maxHeight,
+          constraints: layered.boxOf(
+            BoxConstraints(
+              minWidth: minWidth - 2 * theme.borderWidth,
+              maxHeight: maxHeight,
+            ),
           ),
           child: SingleChildScrollView(
             child: IntrinsicWidth(
@@ -226,9 +228,9 @@ class BrutalMenuRow extends StatelessWidget {
   /// Its style, over [BrutalThemeData.menuStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`,
-  /// `iconSize`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -263,9 +265,15 @@ class BrutalMenuRow extends StatelessWidget {
             ? (isDestructiveAction ? c.onDanger : c.paper)
             : (isDestructiveAction ? c.danger : c.ink));
     final row = SizedBox(
-      height:
-          layered.minimumSize?.height ??
-          theme.controlHeight - theme.borderWidth,
+      height: layered
+          .sizeOf(
+            Size(
+              0,
+              layered.minimumSize?.height ??
+                  theme.controlHeight - theme.borderWidth,
+            ),
+          )
+          .height,
       child: CustomPaint(
         // The keyboard's row is ruled round in the row's own ink, as a
         // select's list marks it: the signal stays the screen's one main
@@ -275,13 +283,15 @@ class BrutalMenuRow extends StatelessWidget {
             : null,
         child: AnimatedBrutalSurface(
           motion: BrutalTheme.of(context).motion.color,
-          face: layered.form(
+          face: layered.formCell(
+            context,
             BrutalFace(
               fill: layered.fill ?? (lit ? bar : bar.withValues(alpha: 0)),
               border: bar.withValues(alpha: 0),
               foreground: words,
               borderWidth: 0,
             ),
+            own: RawStyleOf([style], states),
           ),
           child: Padding(
             padding:
@@ -418,9 +428,9 @@ class BrutalMenu extends StatelessWidget {
   /// Its style, over [BrutalThemeData.menuStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`,
-  /// `iconSize`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override

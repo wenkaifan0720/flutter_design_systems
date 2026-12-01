@@ -125,6 +125,15 @@ carry the rest, and a widget goes wherever words do. Left alone, Brutal draws as
   `BeveledRectangleBorder`) for every part, its rule, its shadow and the frames round a list, a table or a row of
   cells; a part's `style: BrutalStyle(shape:)`, or its slot in the theme, sets its own. Under a fully round theme
   shape a check box only rounds its corners, so it never reads as a radio.
+- **Each part's style.** Every part reads its `style:`, then its theme slot (`framedButtonStyle`, `checkboxStyle`,
+  `chipStyle` and the rest), then Brutal's own, for every slot it draws: `fixedSize`, `minimumSize` and
+  `maximumSize`; `shape`, `borderRadius` and `corners`; `side`, `depth` and `shadows`; `padding`, `textStyle`
+  and `iconSize`. A fill nested in a group (a segment, a stepper's key, a cell of a toggle or button group, a list
+  group's, a select's or a menu's row, a disclosure in a group) takes the corners the group's outline gives it; one
+  that stands inside its frame (a switch's thumb, a command palette's row) stands concentric with them, its radius the
+  frame's less the inset. Only a shape on the nested part's own `style:` overrides it. A `fixedSize` may draw a
+  part smaller than a finger: its target stays 40 by 40, and `tapTargetSize` raises it, never lowers it. A slot a
+  part can't draw is named in its `style` doc.
 - **Press.** `press: BrutalPress.sink` (a pressed part sinks into its shadow, the default), `.lift` (it rises and the
   shadow grows) or `.none`.
 - **Lettering.** `lettering: BrutalLettering.upper` (labels in capitals, the default) or `.asWritten`.
@@ -161,7 +170,7 @@ carry the rest, and a widget goes wherever words do. Left alone, Brutal draws as
   alone. Every part that draws a face also takes its style's `iconColor`, `shadows` (drawn as given, in place
   of the hard shadow), `depth` (how far the hard shadow stands: 0 lays the part flat, 2 doubles it), `motion` and
   `backgroundBuilder` / `foregroundBuilder`; every part that takes presses its `mouseCursor`; the buttons also
-  `maximumSize`, `fixedSize`, `alignment` and `tapTargetSize`. `brutalShadowSlot` gives one part its own hard
+  `alignment`. `brutalShadowSlot` gives one part its own hard
   shadow, and `BrutalButton.styleFrom(fill:, foreground:, shadow:, ...)` builds a button's style from single values:
 
   ```dart
@@ -185,6 +194,48 @@ carry the rest, and a widget goes wherever words do. Left alone, Brutal draws as
   edge), and on iOS a page still pops with a swipe from the leading edge; push a page of your own with
   `BrutalPageRoute(builder:)`. Under a `MaterialApp`, give it `theme: ThemeData(pageTransitionsTheme:
   PageTransitionsTheme(builders: brutalPageTransitions))`.
+
+### Your style on every part
+
+One style through the theme: keys, fields and chips 40 high, switches 28 (their targets stay 40), every face cornered
+12 with a 2 px side.
+
+```dart
+BrutalThemeData ours(BrutalThemeData base) {
+  BrutalStyle style({double? height}) => BrutalStyle(
+    shape: const WidgetStatePropertyAll(
+      RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+    ),
+    side: WidgetStatePropertyAll(BorderSide(color: base.colors.inkMuted, width: 2)),
+    fixedSize: height == null ? null : WidgetStatePropertyAll(Size.fromHeight(height)),
+  );
+  return base.copyWith(
+    framedButtonStyle: style(height: 40),
+    filledButtonStyle: style(height: 40),
+    textFieldStyle: style(height: 40),
+    chipStyle: style(height: 40),
+    switchStyle: style(height: 28),
+    listGroupStyle: style(),
+  );
+}
+
+// BrutalApp(theme: ours(BrutalThemeData.light()), darkTheme: ours(BrutalThemeData.dark()), home: ...)
+```
+
+One part, over its theme slot:
+
+```dart
+BrutalButton(
+  onPressed: () {},
+  style: const BrutalStyle(
+    fixedSize: WidgetStatePropertyAll(Size(160, 32)),
+    shape: WidgetStatePropertyAll(StadiumBorder()),
+  ),
+  child: const Text('Save'),
+)
+```
+
+It draws 32 high; its target stays 40.
 
 ### Five presets
 

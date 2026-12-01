@@ -212,8 +212,9 @@ class BrutalDialog extends StatelessWidget {
   /// Its style, over [BrutalThemeData.dialogStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `textStyle`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -235,7 +236,7 @@ class BrutalDialog extends StatelessWidget {
       explicitChildNodes: true,
       label: brutalWordsOf(title),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: maxWidth),
+        constraints: layered.boxOf(const BoxConstraints(maxWidth: maxWidth)),
         child: BrutalSurface(
           face: face,
           child: RawKeylineRegion(
@@ -254,7 +255,10 @@ class BrutalDialog extends StatelessWidget {
                     children: [
                       if (icon != null) ...[
                         IconTheme.merge(
-                          data: IconThemeData(size: 28, color: face.foreground),
+                          data: IconThemeData(
+                            size: layered.iconSize ?? 28,
+                            color: face.foreground,
+                          ),
                           child: icon!,
                         ),
                         const SizedBox(height: BrutalSpacing.medium),
@@ -747,8 +751,9 @@ class BrutalSheet extends StatelessWidget {
   /// Its style, over [BrutalThemeData.bottomSheetStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `textStyle`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -882,9 +887,11 @@ class BrutalSheet extends StatelessWidget {
       explicitChildNodes: true,
       label: brutalWordsOf(title),
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: framed ? 560 : double.infinity,
-          maxHeight: size.height * 0.85,
+        constraints: layered.boxOf(
+          BoxConstraints(
+            maxWidth: framed ? 560 : double.infinity,
+            maxHeight: size.height * 0.85,
+          ),
         ),
         child: Padding(
           padding: EdgeInsets.only(bottom: framed ? BrutalSpacing.large : 0),
@@ -983,15 +990,20 @@ class BrutalToaster extends StatelessWidget {
   /// Every toast's style, over [BrutalThemeData.toastStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `textStyle`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
   Widget build(BuildContext context) => RawToaster(
     dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
     stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
-    constraints: const BoxConstraints(maxWidth: 480),
+    // Its sizes hold each toast.
+    constraints: RawStyleOf([
+      style,
+      BrutalTheme.of(context).toastStyle,
+    ], const {}).boxOf(const BoxConstraints(maxWidth: 480)),
     toastBuilder: (context, details) => _Toast(details, style),
     child: child,
   );

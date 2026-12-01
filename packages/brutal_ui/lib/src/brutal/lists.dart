@@ -110,7 +110,8 @@ class BrutalListGroup extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.listGroupStyle].
   ///
-  /// Reads only `fill`, `edge`, `side` and `textStyle`.
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `textStyle` and `iconSize`.
   final BrutalStyle? style;
 
   @override
@@ -133,17 +134,27 @@ class BrutalListGroup extends StatelessWidget {
           // and nothing a row moves shows past the frame. A list tile and a
           // swipe row keep their words clear of the rule with room of their
           // own; any other row stands inside it.
+          // A style's outline shapes the frame, and the rows' fills take its
+          // corners.
           brutalClip(
             theme,
+            shape: layered.outlineIn(theme),
             child: DecoratedBox(
               position: DecorationPosition.foreground,
-              decoration: brutalFrame(theme, rule, theme.borderWidth),
+              decoration: brutalFrame(
+                theme,
+                rule,
+                theme.borderWidth,
+                shape: layered.outlineIn(theme),
+              ),
               child: ColoredBox(
                 color: layered.fill ?? c.surface,
                 child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: theme.borderWidth),
+                  padding:
+                      layered.padding(Directionality.of(context)) ??
+                      EdgeInsets.symmetric(vertical: theme.borderWidth),
                   child: IconTheme.merge(
-                    data: IconThemeData(color: c.ink),
+                    data: IconThemeData(color: c.ink, size: layered.iconSize),
                     child: DefaultTextStyle.merge(
                       style: TextStyle(color: c.ink),
                       // A rule between each two rows; a row that draws
@@ -215,7 +226,7 @@ class BrutalRule extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.ruleStyle].
   ///
-  /// Reads only `edge` and `side`.
+  /// Reads only `edge`, `side`, `minimumSize`, `maximumSize` and `fixedSize`.
   final BrutalStyle? style;
 
   @override
@@ -224,9 +235,11 @@ class BrutalRule extends StatelessWidget {
     final layered = RawStyleOf([style, theme.ruleStyle], const {});
     final colour =
         color ?? layered.side?.color ?? layered.edge ?? theme.ruleInk;
+    // Its sizes set its weight across the line.
+    final weight = layered.sizeOf(Size(theme.borderWidth, theme.borderWidth));
     return SizedBox(
-      width: vertical ? theme.borderWidth : null,
-      height: vertical ? null : theme.borderWidth,
+      width: vertical ? weight.width : null,
+      height: vertical ? null : weight.height,
       child: ColoredBox(color: colour),
     );
   }
@@ -315,9 +328,9 @@ class BrutalListTile extends StatelessWidget {
   /// Its style, over [BrutalThemeData.listTileStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`,
-  /// `iconSize`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// How far a row's words stand from its start when it has a [leading]
@@ -378,9 +391,12 @@ class BrutalListTile extends StatelessWidget {
                   )
                 : null,
             child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight:
-                    layered.minimumSize?.height ?? (subtitle == null ? 56 : 72),
+              constraints: layered.boxOf(
+                BoxConstraints(
+                  minHeight:
+                      layered.minimumSize?.height ??
+                      (subtitle == null ? 56 : 72),
+                ),
               ),
               child: Padding(
                 padding:
