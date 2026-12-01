@@ -22,7 +22,7 @@ Future<void> _pump(
   final bar = BrutalMenuBar(
     menus: [
       BrutalMenuBarMenu('Edit', [
-        BrutalMenuItem(label: 'Undo', onPressed: () {}),
+        BrutalMenuItem(label: const Text('Undo'), onPressed: () {}),
       ]),
     ],
   );

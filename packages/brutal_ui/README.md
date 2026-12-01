@@ -31,8 +31,8 @@ import 'package:brutal_ui/brutal_ui.dart';
 void main() => runApp(
   const BrutalApp(
     home: BrutalScreen(
-      topBar: BrutalAppBar(title: 'Books'),
-      body: BrutalListGroup(children: [BrutalListTile(title: 'Stoner')]),
+      topBar: BrutalAppBar(title: Text('Books')),
+      body: BrutalListGroup(children: [BrutalListTile(title: Text('Stoner'))]),
     ),
   ),
 );
@@ -69,10 +69,11 @@ words on every block (`BrutalColors.light`, `BrutalColors.dark`, `BrutalThemeDat
 `BrutalApp` and `BrutalHost` take it when given no theme or palette.
 
 - **Your brand's signal.** `BrutalThemeData.from(signal:, lead:, brightness:)` builds Brutal round your signal (the
-  main button's colour) and lead block, with `blue:`, `pink:` and `violet:` for the other blocks; words stay black
-  on every block and the page's words keep 4.5:1.
+  main button's colour) and lead block, with `blue:`, `pink:` and `violet:` for the other blocks; the words on the
+  signal are `BrutalColors.wordsOn(signal)`, black or white, and words stay black on every block.
 - **Every colour your own.** Start from `BrutalColors.light()` or `BrutalColors.dark()` and `copyWith` the page,
   the surface, the inks, the signal, the danger and the blocks; `BrutalThemeData(colors:)` wears them.
+  `copyWith(blocks: [...])` gives any number of block colours for the parts that pick one (an avatar by its name).
 - **A palette menu.** `BrutalThemeData.defaultPalette` is Brutal's own as a `RawNamedPalette` (an `id` to store, a
   `label` to show, `swatchesFor(brightness)`, its signal first). List it with the app's own, with
   `BrutalPaletteSwatch(palette)` (its swatches as stripes in a square ruled in ink, an icon's size) in a
@@ -96,13 +97,15 @@ final app = BrutalApp(
 );
 ```
 
-**Checking it.** Pump a page in your palette, by day and by night, and run ui_core_test's checks over it:
-`meetsGuideline(contrastFloorGuideline)` for every word and icon against what it sits on, and `DesignToneCheck` for
-status tones that stand apart. brutal_ui's own suite runs them over Brutal's palette and five more built this way,
-which the [docs site](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal/) gives as code to copy
-(poster, zine, riso, blueprint and acid).
+**Checking it.** Brutal draws the colours it is given and holds none to a ratio. Its own palette and the presets
+under Make it yours are chosen to read; pump a page in yours by day and by night and look at every word and icon
+against what it sits on. The [docs site](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal/)
+gives five more palettes as code to copy (poster, zine, riso, blueprint and acid).
 
 ## Make it yours
+
+Every value Brutal draws is open. The theme carries the look's signature, each part's theme slot and `style:`
+carry the rest, and a widget goes wherever words do. Left alone, Brutal draws as it always has.
 
 - **Light and dark.** `BrutalApp(brightness:)` left null follows the device; `Brightness.light` or
   `Brightness.dark` pins it. A new brightness or palette blends: every colour of the page eases to it.
@@ -110,16 +113,71 @@ which the [docs site](https://wenkaifan0720.github.io/flutter_design_systems/doc
   `BrutalApp(density:)` over both brightnesses, or by `BrutalThemeData.light(density:)` and its kin. Left null it
   follows the platform, as `VisualDensity.adaptivePlatformDensity` does. It moves controls; list rows and navigation
   keep their height, and every tap target stays at 40 by 40.
-- **Corners.** None: every box is square, so a style's `shape` and `corners` aren't read.
-- **Typeface.** `BrutalThemeData.from(typeface:)` takes a `BrutalTypeface` for every part and the Material theme
-  under them; give the family's cap height so words sit centred in their cells.
+- **The rule.** `BrutalThemeData(borderWidth:)` (2 by default; 0 draws none), `borderColor:` (the ink when null)
+  and `borderLine:`, `BrutalBorderLine.single` or `.double` (two lines in the rule's width). A switch's track grows
+  with a heavier rule, so its thumb keeps its size.
+- **The hard shadow.** `shadow: BrutalShadow(offset:, color:, fill:, spacing:, angle:)`: any offset (4, 4 by
+  default, mirrored right to left), any colour (the ink when null; a block's for a coloured shadow), and a fill:
+  `BrutalShadowFill.solid`, `.hatched`, `.striped`, `.dotted` or `.outline`. A pattern's `weight` (its lines'
+  width and its dots' radius) is the rule's width unless given, so it reads as heavily as the lines round it; its
+  `spacing` follows the weight and its `angle` is 45° unless given. `BrutalShadow.none` lays every part flat.
+- **Shape.** Square by default. `shape:` takes any `OutlinedBorder` (`RoundedRectangleBorder`, `StadiumBorder`,
+  `BeveledRectangleBorder`) for every part, its rule, its shadow and the frames round a list, a table or a row of
+  cells; a part's `style: BrutalStyle(shape:)`, or its slot in the theme, sets its own. Under a fully round theme
+  shape a check box only rounds its corners, so it never reads as a radio.
+- **Press.** `press: BrutalPress.sink` (a pressed part sinks into its shadow, the default), `.lift` (it rises and the
+  shadow grows) or `.none`.
+- **Lettering.** `lettering: BrutalLettering.upper` (labels in capitals, the default) or `.asWritten`.
+- **Focus.** `focusStyle: BrutalFocusStyle(form:, color:, width:, gap:)`: an inset bar (`BrutalFocusForm.bar`, the
+  default), an `.outline` round the part, or `.none` for an app that marks focus its own way. With no colour given
+  it is `BrutalColors.focusOnLight` on a light ground and `.focusOnDark` on a dark one: the signal, except that
+  Brutal's own palettes give a deeper orange on white so the mark stands out.
+- **Typeface.** `BrutalThemeData(typeface:)` and `BrutalThemeData.from(typeface:)` take ui_core's
+  `RawTypeface(family:, package:, fallback:, capHeight:)` for every part and the Material theme under them;
+  `BrutalThemeData.spaceGrotesk` is the look's own. Give the family's `capHeight` (its capitals as a share of its
+  size) so words sit centred in their cells; left null, ui_core's table of known families gives it, else the
+  platform face's.
+- **Glyphs.** `glyphs:` holds every glyph the parts draw by role: back, close, the chevrons, check, search, clear,
+  calendar, the sort arrows, the drag handle, a notice's tone, and Brutal's own `BrutalGlyph` roles (previous, next,
+  pull, date range, empty, retry, rating, file, image). `BrutalThemeData.lucide` is the default;
+  `BrutalThemeData.lucide.merge(RawGlyphs.icons({RawGlyph.close: myClose}))` swaps one. A glyph with a direction
+  (back, the chevrons) turns right to left.
+- **Motion.** `motion: BrutalMotion(press:, color:, move:, overlay:)`: how a press, a change of colour, a thumb or
+  indicator and an overlay move, each a `RawMotion` (`RawMotion.spring`, `.timed` or `.none`).
+  `BrutalMotion.off` stills every part; a part's `style: BrutalStyle(motion:)` sets its own. Reduce Motion is
+  honoured either way.
+- **Your own values.** `extensions: RawThemeExtensions([BrandGlow(...)])` carries an app's own typed values (a
+  `RawThemeExtension` each) beside the theme, blended with it on a change of brightness; read one with
+  `BrutalTheme.of(context).extension<BrandGlow>()`.
+- **Words as widgets.** Every label, title and message takes a widget. A `Text` is drawn in Brutal's type and
+  lettering, centred in its cell; any other widget (a `Row` with an icon, a `Text.rich`) is laid out as given, in
+  the part's text style and icon colour. Fields take `label:`, `hint:`, `helper:` and `error:` widgets beside their
+  `labelText:`-style strings, and a `BrutalSelect`, `BrutalCombobox`, `BrutalFormField` and the date pickers pass
+  them on. A screen reader reads a `Text`'s words; give any other widget the part's `semanticLabel` where it has one.
 - **One part, or one subtree.** Every part takes `style:` (a `BrutalStyle`) and reads its slot in the theme
-  (`BrutalThemeData.chipStyle`, `.dialogStyle` and so on); each part's documentation says which fields it reads. Each
-  field resolves per state, and a value left null falls through to the next layer. A style's `side:` and `edge:` set
-  the rule's colour; its width is always the theme's `borderWidth`, the one heavy rule. A pointer over a part changes only
-  the cursor: hover is a desktop's wash, not Brutal's, but the hovered state reaches every style, so an app can add one.
-  `BrutalTheme(data: BrutalThemeData.dark())` restyles one subtree, and `BrutalTheme.of(context)` reads the theme
-  in scope.
+  (`BrutalThemeData.chipStyle`, `.dialogStyle`, `.dialogActionStyle`, `.formFieldStyle`, `.brandStyle` and so on);
+  each part's documentation says which fields it reads. Each field resolves per state, and a value left null falls
+  through to the next layer. A style's `side:` sets the rule's colour and width for that part, `edge:` its colour
+  alone. Every part that draws a face also takes its style's `iconColor`, `shadows` (drawn as given, in place
+  of the hard shadow), `depth` (how far the hard shadow stands: 0 lays the part flat, 2 doubles it), `motion` and
+  `backgroundBuilder` / `foregroundBuilder`; every part that takes presses its `mouseCursor`; the buttons also
+  `maximumSize`, `fixedSize`, `alignment` and `tapTargetSize`. `brutalShadowSlot` gives one part its own hard
+  shadow, and `BrutalButton.styleFrom(fill:, foreground:, shadow:, ...)` builds a button's style from single values:
+
+  ```dart
+  final loud = BrutalButton.filled(
+    style: BrutalButton.styleFrom(
+      fill: const Color(0xFFFF2E88),
+      shadow: const BrutalShadow(offset: Offset(8, 8), fill: BrutalShadowFill.hatched),
+      enabledMouseCursor: SystemMouseCursors.click,
+    ),
+    onPressed: () {},
+    child: const Text('Buy'),
+  );
+  ```
+ A pointer over a part changes only the cursor: hover is a desktop's wash, not Brutal's, but the hovered state
+  reaches every style, so an app can add one. `BrutalTheme(data: BrutalThemeData.dark())` restyles one subtree, and
+  `BrutalTheme.of(context)` reads the theme in scope.
 - **Copying a part.** To change a part beyond its style, copy its source into your app, rename it and import
   `package:brutal_ui/brutal_parts.dart`, the shared helpers; use `brutal_ui.dart` everywhere else. The parts library
   serves copied parts and follows semantic versioning with the main library.
@@ -127,6 +185,201 @@ which the [docs site](https://wenkaifan0720.github.io/flutter_design_systems/doc
   edge), and on iOS a page still pops with a swipe from the leading edge; push a page of your own with
   `BrutalPageRoute(builder:)`. Under a `MaterialApp`, give it `theme: ThemeData(pageTransitionsTheme:
   PageTransitionsTheme(builders: brutalPageTransitions))`.
+
+### Five presets
+
+Five starting points, built with the API above alone, each leaning on different options; the example app carries them
+in `example/lib/presets/brutal_presets.dart`. Each is a style (the rule, shadow, shape, type, density and motion, with
+no colours) and its own colours by day and by night, so a style also takes colours not its own. Copy the one nearest
+your brand and change what you like.
+
+**Ledger**, a quiet working tool: square, a 2 px rule, a short solid shadow in the blue block, compact controls that
+don't move when pressed, words as written, a focus outline; a deep blue signal over cool pastel blocks.
+
+```dart
+BrutalThemeData ledgerStyle(BrutalColors colors) => BrutalThemeData(
+  colors: colors,
+  density: BrutalDensity.compact,
+  shadow: BrutalShadow(offset: const Offset(3, 3), color: colors.blue),
+  press: BrutalPress.none,
+  lettering: BrutalLettering.asWritten,
+  focusStyle: const BrutalFocusStyle(form: BrutalFocusForm.outline),
+);
+
+BrutalColors ledgerColors(Brightness brightness) {
+  final dark = brightness == Brightness.dark;
+  return (dark ? const BrutalColors.dark() : const BrutalColors.light())
+      .copyWith(
+        signal: dark ? const Color(0xFF8EA6FF) : const Color(0xFF1D3FBF),
+        onSignal: dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF),
+        lead: const Color(0xFFC9D3FF),
+        blue: const Color(0xFF7C9CFF),
+        pink: const Color(0xFFB8E8D2),
+        violet: const Color(0xFFD9CCFF),
+      );
+}
+```
+
+**Billboard**, louder than Brutal: capitals tracked wide, a 4 px rule, a 10 px striped shadow; a hot pink signal over
+yellow, cyan and pink blocks. Give it a poster face of your own through `typeface:`.
+
+```dart
+BrutalThemeData billboardStyle(BrutalColors colors) {
+  final words = BrutalTextTheme.from(colors);
+  return BrutalThemeData(
+    colors: colors,
+    textTheme: words.copyWith(
+      headline: words.headline.copyWith(fontSize: 34, letterSpacing: -1),
+      title: words.title.copyWith(fontSize: 22),
+      label: words.label.copyWith(
+        fontWeight: FontWeight.w700,
+        letterSpacing: 1.2,
+      ),
+    ),
+    borderWidth: 4,
+    shadow: const BrutalShadow(
+      offset: Offset(10, 10),
+      fill: BrutalShadowFill.striped,
+    ),
+  );
+}
+
+BrutalColors billboardColors(Brightness brightness) =>
+    (brightness == Brightness.dark
+            ? const BrutalColors.dark()
+            : const BrutalColors.light())
+        .copyWith(
+          signal: const Color(0xFFFF2E88),
+          onSignal: const Color(0xFF000000),
+          lead: const Color(0xFFFFE14D),
+          blue: const Color(0xFF3DE0FF),
+          pink: const Color(0xFFFF8AD8),
+          violet: const Color(0xFFFFB238),
+        );
+```
+
+**Newsprint**, ink and paper only, its identity in its colours: cream stock, newsprint greys for every block, the ink as
+the signal, a 3 px double rule and a halftone (dotted) shadow.
+
+```dart
+BrutalThemeData newsprintStyle(BrutalColors colors) => BrutalThemeData(
+  colors: colors,
+  borderWidth: 3,
+  borderLine: BrutalBorderLine.double,
+  shadow: const BrutalShadow(
+    offset: Offset(6, 6),
+    fill: BrutalShadowFill.dotted,
+    weight: 1.5,
+  ),
+);
+
+BrutalColors newsprintColors(Brightness brightness) {
+  final dark = brightness == Brightness.dark;
+  final paper = dark ? const Color(0xFF1B1915) : const Color(0xFFF3EBD8);
+  final ink = dark ? const Color(0xFFF3EBD8) : const Color(0xFF15130F);
+  return (dark ? const BrutalColors.dark() : const BrutalColors.light())
+      .copyWith(
+        paper: paper,
+        surface: dark ? const Color(0xFF25221C) : const Color(0xFFFBF6EA),
+        ink: ink,
+        inkMuted: dark ? const Color(0xFFBDB29C) : const Color(0xFF5A5346),
+        signal: ink,
+        onSignal: paper,
+        lead: const Color(0xFFE4DCC8),
+        blue: const Color(0xFFD3CAB4),
+        pink: const Color(0xFFEDE6D4),
+        violet: const Color(0xFFC9C0A9),
+      );
+}
+```
+
+**Pop sticker**, 16 px corners and pill buttons and chips, a heavy hatched shadow, controls that lift, words as written;
+a magenta signal over pink and yellow blocks.
+
+```dart
+BrutalThemeData stickerStyle(BrutalColors colors) {
+  const pill = BrutalStyle(shape: WidgetStatePropertyAll(StadiumBorder()));
+  return BrutalThemeData(
+    colors: colors,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    shadow: const BrutalShadow(
+      offset: Offset(6, 6),
+      fill: BrutalShadowFill.hatched,
+      weight: 3,
+    ),
+    press: BrutalPress.lift,
+    lettering: BrutalLettering.asWritten,
+    filledButtonStyle: pill,
+    framedButtonStyle: pill,
+    chipStyle: pill,
+  );
+}
+
+BrutalColors stickerColors(Brightness brightness) =>
+    (brightness == Brightness.dark
+            ? const BrutalColors.dark()
+            : const BrutalColors.light())
+        .copyWith(
+          signal: const Color(0xFFD6246E),
+          onSignal: const Color(0xFFFFFFFF),
+          lead: const Color(0xFFFFE14D),
+          blue: const Color(0xFFFF9AD5),
+          pink: const Color(0xFFFFC94D),
+          violet: const Color(0xFFFFB3E0),
+        );
+```
+
+**Blueprint**, its identity in its colours: white lines on blueprint blue by day and by night, a yellow signal;
+chamfered corners, an outline shadow, words as written.
+
+```dart
+BrutalThemeData blueprintStyle(BrutalColors colors) => BrutalThemeData(
+  colors: colors,
+  shape: BeveledRectangleBorder(borderRadius: BorderRadius.circular(6)),
+  shadow: const BrutalShadow(
+    offset: Offset(5, 5),
+    fill: BrutalShadowFill.outline,
+  ),
+  lettering: BrutalLettering.asWritten,
+);
+
+BrutalColors blueprintColors(Brightness brightness) {
+  final dark = brightness == Brightness.dark;
+  return (dark ? const BrutalColors.dark() : const BrutalColors.light())
+      .copyWith(
+        paper: dark ? const Color(0xFF0D2552) : const Color(0xFF2456A6),
+        surface: dark ? const Color(0xFF133166) : const Color(0xFF2C62B6),
+        ink: const Color(0xFFFFFFFF),
+        inkMuted: const Color(0xFFCFE0FF),
+        disabled: const Color(0xFF8FA9D6),
+        signal: const Color(0xFFFFD23F),
+        onSignal: const Color(0xFF000000),
+        danger: const Color(0xFFFF8A80),
+        onDanger: const Color(0xFF000000),
+        lead: const Color(0xFFBFE3FF),
+        blue: const Color(0xFF9FD3FF),
+        pink: const Color(0xFFD7ECFF),
+        violet: const Color(0xFFA9C4FF),
+      );
+}
+```
+
+A preset in its own colours, or its style in a brand's:
+
+```dart
+final sticker = BrutalApp(
+  theme: stickerStyle(stickerColors(Brightness.light)),
+  darkTheme: stickerStyle(stickerColors(Brightness.dark)),
+  home: const BrutalScreen(body: Text('Shelf')),
+);
+
+final brand = BrutalApp(
+  theme: stickerStyle(
+    BrutalThemeData.from(signal: const Color(0xFF0A7D4F)).colors,
+  ),
+  home: const BrutalScreen(body: Text('Shelf')),
+);
+```
 
 ## Good to know
 

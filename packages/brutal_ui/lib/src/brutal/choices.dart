@@ -10,25 +10,27 @@ import 'package:material_ui/material_ui.dart'
     show Material, MaterialType, TextField;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'shared/focus_ink.dart';
+import 'shared/group_clip.dart';
 import 'shared/ruled_cells.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/slot.dart';
+
+import 'shared/glyph_slot.dart';
 
 /// A 0-to-1 value that springs to each new target from where it stands: a
 /// check drawing in, a thumb crossing its track.
 class _Spring extends StatefulWidget {
   const _Spring({
     required this.value,
-    required this.stiffness,
+    required this.motion,
     required this.builder,
   });
 
   final double value;
-  final double stiffness;
+  final RawMotion motion;
   final Widget Function(BuildContext context, double t) builder;
 
   @override
@@ -43,13 +45,7 @@ class _SpringState extends State<_Spring> with SingleTickerProviderStateMixin {
   void didUpdateWidget(_Spring old) {
     super.didUpdateWidget(old);
     if (old.value != widget.value) {
-      _t.springTo(
-        widget.value,
-        RawMotionPolicy.of(context).spatial(
-          dampingRatio: BrutalMotion.dampingRatio,
-          stiffness: widget.stiffness,
-        ),
-      );
+      widget.motion.drive(_t, widget.value, mode: RawMotionScope.of(context));
     }
   }
 
@@ -105,6 +101,10 @@ class BrutalCheckbox extends StatelessWidget {
   final bool isError;
 
   /// Its style, over [BrutalThemeData.checkboxStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// {@macro design.focusNode}
@@ -118,6 +118,7 @@ class BrutalCheckbox extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     return RawButton(
+      mouseCursor: brutalCursor([style, theme.checkboxStyle]),
       onPressed: onChanged == null ? null : () => onChanged!(!value),
       focusNode: focusNode,
       autofocus: autofocus,
@@ -154,24 +155,42 @@ class BrutalCheckbox extends StatelessWidget {
                 : inked
                 ? c.paper
                 : rule);
+        final side = layered.minimumSize?.height ?? 24;
         final box = SizedBox.square(
-          dimension: layered.minimumSize?.height ?? 24,
+          dimension: side,
           child: AnimatedBrutalSurface(
-            stiffness: BrutalMotion.colorStiffness,
-            face: BrutalFace(
-              fill: layered.fill ?? (inked ? rule : c.surface),
-              border: rule,
-              foreground: mark,
-              focus: states.contains(WidgetState.focused)
-                  ? brutalFocusInk(
-                      c,
-                      layered.fill ?? (inked ? rule : c.surface),
-                    )
-                  : c.ink.withValues(alpha: 0),
+            motion: BrutalTheme.of(context).motion.color,
+            face: layered.form(
+              BrutalFace(
+                fill: layered.fill ?? (inked ? rule : c.surface),
+                border: rule,
+                foreground: mark,
+                focus: states.contains(WidgetState.focused)
+                    ? theme.focusInkOn(
+                        layered.fill ?? (inked ? rule : c.surface),
+                      )
+                    : c.ink.withValues(alpha: 0),
+                // A box never reads as a radio: it takes the theme's corners
+                // at its own size against a control's, and a fully round
+                // theme shape rounds its corners only. Its own style's shape
+                // still wins.
+                shape: switch (theme.shape) {
+                  StadiumBorder() || CircleBorder() => RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(side / 4),
+                  ),
+                  final RoundedRectangleBorder s => s.copyWith(
+                    borderRadius: s.borderRadius * (side / theme.controlHeight),
+                  ),
+                  final BeveledRectangleBorder s => s.copyWith(
+                    borderRadius: s.borderRadius * (side / theme.controlHeight),
+                  ),
+                  _ => null,
+                },
+              ),
             ),
             child: _Spring(
               value: value ? 1 : 0,
-              stiffness: BrutalMotion.moveStiffness,
+              motion: BrutalTheme.of(context).motion.move,
               builder: (context, t) =>
                   CustomPaint(painter: _CheckPainter(t, mark)),
             ),
@@ -297,6 +316,8 @@ class BrutalRadio<T> extends StatelessWidget {
   final bool? enabled;
 
   /// Its style, over [BrutalThemeData.radioStyle].
+  ///
+  /// Reads only `fill`, `edge`, `side` and `minimumSize`.
   final BrutalStyle? style;
 
   /// What a screen reader calls it, when no label beside it says.
@@ -394,7 +415,7 @@ class _BrutalRadioState<T> extends State<_BrutalRadio<T>> {
                     dimension: layered.minimumSize?.height ?? 24,
                     child: _Spring(
                       value: chosen ? 1 : 0,
-                      stiffness: BrutalMotion.moveStiffness,
+                      motion: BrutalTheme.of(context).motion.move,
                       builder: (context, t) => CustomPaint(
                         painter: _RadioPainter(
                           t: t,
@@ -403,7 +424,7 @@ class _BrutalRadioState<T> extends State<_BrutalRadio<T>> {
                           face: pressed ? rule : face,
                           dot: pressed ? face : rule,
                           width: theme.borderWidth,
-                          focus: focused ? brutalFocusInk(c, c.paper) : null,
+                          focus: focused ? theme.focusInkOn(c.paper) : null,
                         ),
                       ),
                     ),
@@ -520,6 +541,10 @@ class BrutalSwitch extends StatelessWidget {
   final ValueChanged<bool>? onChanged;
 
   /// Its style, over [BrutalThemeData.switchStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// What a screen reader calls it, when no label beside it says.
@@ -537,11 +562,15 @@ class BrutalSwitch extends StatelessWidget {
   /// The track's height.
   static const double trackHeight = 28;
 
+  // The rule the track's size is drawn for.
+  static const double _ownRule = 2;
+
   @override
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     return RawButton(
+      mouseCursor: brutalCursor([style, theme.switchStyle]),
       onPressed: onChanged == null ? null : () => onChanged!(!value),
       focusNode: focusNode,
       autofocus: autofocus,
@@ -561,32 +590,36 @@ class BrutalSwitch extends StatelessWidget {
         // slides the thumb.
         final inked =
             value != (states.contains(WidgetState.pressed) && !disabled);
+        // A heavier rule grows the track round a thumb of one size, so the
+        // thumb never closes up.
+        final grow = 4 * (theme.borderWidth - _ownRule);
         return RawTapTargetPadding(
           child: SizedBox(
-            width: trackWidth,
-            height: trackHeight,
+            width: trackWidth + grow,
+            height: trackHeight + grow,
             child: AnimatedBrutalSurface(
-              stiffness: BrutalMotion.colorStiffness,
-              face: BrutalFace(
-                fill: layered.fill ?? (inked ? rule : c.surface),
-                border: rule,
-                foreground: rule,
-                focus: states.contains(WidgetState.focused)
-                    ? brutalFocusInk(
-                        c,
-                        layered.fill ?? (inked ? rule : c.surface),
-                      )
-                    : c.ink.withValues(alpha: 0),
+              motion: BrutalTheme.of(context).motion.color,
+              face: layered.form(
+                BrutalFace(
+                  fill: layered.fill ?? (inked ? rule : c.surface),
+                  border: rule,
+                  foreground: rule,
+                  focus: states.contains(WidgetState.focused)
+                      ? theme.focusInkOn(
+                          layered.fill ?? (inked ? rule : c.surface),
+                        )
+                      : c.ink.withValues(alpha: 0),
+                ),
               ),
               child: _Spring(
                 value: inked ? 1 : 0,
-                stiffness: BrutalMotion.colorStiffness,
+                motion: BrutalTheme.of(context).motion.color,
                 builder: (context, lit) => _Spring(
                   value: value ? 1 : 0,
-                  stiffness: BrutalMotion.moveStiffness,
+                  motion: BrutalTheme.of(context).motion.move,
                   builder: (context, t) {
                     final inset = theme.borderWidth;
-                    final thumb = trackHeight - 4 * theme.borderWidth;
+                    const thumb = trackHeight - 4 * _ownRule;
                     return Padding(
                       padding: EdgeInsets.all(inset),
                       child: Align(
@@ -639,7 +672,7 @@ class BrutalSegment<T> {
   final T value;
 
   /// What it says.
-  final String label;
+  final Widget label;
 
   /// A glyph before the words.
   final Widget? icon;
@@ -665,7 +698,7 @@ class BrutalSegment<T> {
 /// `minimumSize` (its height), then [BrutalThemeData.segmentedButtonStyle]'s.
 ///
 /// ```dart
-/// BrutalSegmentedButton<String>(segments: const [BrutalSegment(value: 'week', label: 'This week'), BrutalSegment(value: 'month', label: 'This month')], value: range, onChanged: (value) => setState(() => range = value))
+/// BrutalSegmentedButton<String>(segments: const [BrutalSegment(value: 'week', label: Text('This week')), BrutalSegment(value: 'month', label: Text('This month'))], value: range, onChanged: (value) => setState(() => range = value))
 /// ```
 class BrutalSegmentedButton<T> extends StatelessWidget {
   /// Segments over [segments].
@@ -692,6 +725,11 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
   final bool? expand;
 
   /// Its style, over [BrutalThemeData.segmentedButtonStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`,
+  /// `iconSize`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// What a screen reader calls the group.
@@ -724,7 +762,10 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
     double widest = 0;
     for (final s in segments) {
       final painter = TextPainter(
-        text: TextSpan(text: s.label, style: style),
+        text: TextSpan(
+          text: brutalWordsOf(s.label) ?? s.semanticLabel ?? '',
+          style: style,
+        ),
         textDirection: TextDirection.ltr,
         textScaler: scale,
         maxLines: 1,
@@ -783,16 +824,19 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
           container: true,
           child: SizedBox(
             height: frame.minimumSize?.height ?? theme.controlHeight,
-            child: DecoratedBox(
-              position: DecorationPosition.foreground,
-              decoration: BoxDecoration(
-                border: Border.all(color: rule, width: theme.borderWidth),
-              ),
-              child: ColoredBox(
-                color: frame.fill ?? c.surface,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: theme.borderWidth),
-                  child: row,
+            child: brutalShapedClip(
+              theme,
+              DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: brutalFrame(theme, rule, theme.borderWidth),
+                child: ColoredBox(
+                  color: frame.fill ?? c.surface,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: theme.borderWidth,
+                    ),
+                    child: row,
+                  ),
                 ),
               ),
             ),
@@ -846,7 +890,7 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
             groupRegistry: RadioGroup.maybeOf<T>(context),
             enabled: onChanged != null,
             builder: (context, radio) => Semantics(
-              label: s.semanticLabel ?? s.label,
+              label: s.semanticLabel ?? brutalWordsOf(s.label),
               child: ExcludeSemantics(
                 // All of it takes a press, its gaps too, as RawRadio's
                 // detector finds only what the face paints.
@@ -898,17 +942,21 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
         reach,
         fill,
         AnimatedBrutalSurface(
-          stiffness: BrutalMotion.colorStiffness,
-          face: BrutalFace(
-            fill: reach == EdgeInsets.zero ? fill : c.ink.withValues(alpha: 0),
-            border: c.ink.withValues(alpha: 0),
-            foreground: words,
-            borderWidth: 0,
+          motion: BrutalTheme.of(context).motion.color,
+          face: layered.form(
+            BrutalFace(
+              fill: reach == EdgeInsets.zero
+                  ? fill
+                  : c.ink.withValues(alpha: 0),
+              border: c.ink.withValues(alpha: 0),
+              foreground: words,
+              borderWidth: 0,
+            ),
           ),
           child: CustomPaint(
             foregroundPainter: states.contains(WidgetState.focused)
                 ? BrutalInsetFocusPainter(
-                    brutalFocusInk(c, lit ? c.ink : c.surface),
+                    theme.focusInkOn(lit ? c.ink : c.surface),
                   )
                 : null,
             child: Padding(
@@ -932,15 +980,20 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
                   Flexible(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: RawCapCenter(
-                        capHeightFactor: BrutalTheme.of(context)
-                            .capHeightFactor,
-                        child: Text(
-                          s.label,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: style.copyWith(color: words),
+                      child: brutalSlot(
+                        s.label,
+                        style.copyWith(color: words),
+                        (w, s) => RawCapCenter(
+                          capHeightFactor: BrutalTheme.of(context)
+                              .capHeightFactor,
+                          child: Text(
+                            w,
+                            maxLines: 1,
+                            softWrap: false,
+                            style: s,
+                          ),
                         ),
+                        maxLines: 1,
                       ),
                     ),
                   ),
@@ -1115,6 +1168,10 @@ class BrutalStepper extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.stepperStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `textStyle`, `iconSize`,
+  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   // It measures its words as it builds: it builds again when the
@@ -1171,18 +1228,21 @@ class BrutalStepper extends StatelessWidget {
       return SizedBox(
         width: h - theme.borderWidth,
         child: AnimatedBrutalSurface(
-          stiffness: BrutalMotion.colorStiffness,
-          face: BrutalFace(
-            fill: lit ? c.ink : c.ink.withValues(alpha: 0),
-            border: c.ink.withValues(alpha: 0),
-            foreground:
-                layered.foreground ??
-                (disabled ? c.disabled : (lit ? c.paper : c.ink)),
-            borderWidth: 0,
+          motion: BrutalTheme.of(context).motion.color,
+          face: layered.form(
+            BrutalFace(
+              fill: lit ? c.ink : c.ink.withValues(alpha: 0),
+              border: c.ink.withValues(alpha: 0),
+              foreground:
+                  layered.foreground ??
+                  (disabled ? c.disabled : (lit ? c.paper : c.ink)),
+              borderWidth: 0,
+            ),
           ),
           child: Center(
-            child: Icon(
-              button.isIncrement ? LucideIcons.plus : LucideIcons.minus,
+            child: brutalGlyph(
+              context,
+              button.isIncrement ? RawGlyph.add : RawGlyph.remove,
               size: layered.iconSize ?? 20,
             ),
           ),
@@ -1204,10 +1264,12 @@ class BrutalStepper extends StatelessWidget {
       child: SizedBox(
         height: h,
         child: BrutalSurface(
-          face: BrutalFace(
-            fill: frame.fill ?? c.surface,
-            border: ruleColor,
-            foreground: c.ink,
+          face: frame.form(
+            BrutalFace(
+              fill: frame.fill ?? c.surface,
+              border: ruleColor,
+              foreground: c.ink,
+            ),
           ),
           child: RawNumberField(
             value: value.toDouble(),

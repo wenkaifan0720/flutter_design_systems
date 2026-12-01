@@ -2,13 +2,18 @@
 /// density, and the [BrutalTheme] every app installs once in its `builder:`.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'app.dart' show brutalPageTransitions;
 import 'fonts.dart';
+import 'options.dart';
+import 'shared/glyph_slot.dart' show BrutalGlyph;
 import 'shared/platform_words.dart';
 
 /// How one part of Brutal looks, as Material's `ButtonStyle` is: every slot a
@@ -26,39 +31,25 @@ typedef BrutalStyle = RawStyle;
 /// density.
 typedef BrutalDensity = RawDensity;
 
-/// The look's measures: one rule and one shadow, the same on every part.
-///
-/// The rule's weight and the shadow's reach are the two a theme may move
-/// ([BrutalThemeData.borderWidth], [BrutalThemeData.shadowOffset]), within
-/// the bounds here, where every value is still one heavy rule and one hard
-/// shadow. The rest are not settings: square boxes are what Brutal is.
+/// The look's measures by default: one rule and one shadow, the same on every
+/// part. A theme moves the rule ([BrutalThemeData.borderWidth]) and the
+/// shadow ([BrutalThemeData.shadow]) to any value.
 abstract final class BrutalMetrics {
   /// The width of every rule by default: a control's border, a cell's
   /// divider, a table's grid line. [BrutalThemeData.borderWidth] is the one
   /// parts read.
   static const double borderWidth = 2;
 
-  /// The lightest rule a theme may draw: lighter is a hairline, not Brutal.
-  static const double minBorderWidth = 2;
-
-  /// The heaviest rule a theme may draw: heavier crowds a 40 px control.
-  static const double maxBorderWidth = 4;
-
   /// How far the hard shadow stands from its face by default, down and
   /// toward the end side (right in left-to-right text), and how far a press
-  /// moves the face. [BrutalThemeData.shadowOffset] is the one parts read.
+  /// moves the face. [BrutalThemeData.shadow]'s offset is the one parts read.
   static const double shadowOffset = 4;
 
-  /// The shortest shadow a theme may cast: shorter stops reading as one.
-  static const double minShadowOffset = 2;
-
-  /// The longest shadow a theme may cast: longer pulls a face off its row.
-  static const double maxShadowOffset = 8;
-
-  /// The inset of a focus bar in a cell with shared dividers.
+  /// The inset of a focus bar in a cell with shared dividers by default
+  /// ([BrutalFocusStyle.gap]).
   static const double focusGap = 2;
 
-  /// The thickness of a focus bar.
+  /// The thickness of a focus bar by default ([BrutalFocusStyle.width]).
   static const double focusWidth = 2;
 
   /// A control's height at [RawDensity.standard], before density.
@@ -103,27 +94,127 @@ abstract final class BrutalSpacing {
       : regular;
 }
 
-/// Brutal's motion: springs only, all critically damped, so nothing
-/// overshoots or bounces. Run them through `RawMotionPolicy`, which honours
-/// Reduce Motion.
-abstract final class BrutalMotion {
-  /// Every spring's damping ratio: 1, so a face stops dead where it goes.
-  static const double dampingRatio = 1;
+/// Brutal's motion, as ui_core's motion tokens: by default springs only, all
+/// critically damped, so nothing overshoots or bounces. Each runs under the
+/// motion mode in force (`RawMotionScope`, the reader's Reduce Motion), and
+/// a part's own style `motion` wins over its token here. ui_core's overlays
+/// (a dialog, a sheet, a menu, a toast) and moving indicators run as springs:
+/// a timed token runs there as a critically damped spring that settles in its
+/// time, and [RawMotion.none] lands at once.
+///
+/// ```dart
+/// BrutalThemeData.light().copyWith(motion: BrutalMotion.off)
+/// ```
+@immutable
+class BrutalMotion with Diagnosticable {
+  /// Brutal's tokens, each replaceable.
+  const BrutalMotion({
+    this.press = const RawMotion.spring(dampingRatio: 1, stiffness: 3000),
+    this.color = const RawMotion.spring(dampingRatio: 1, stiffness: 2400),
+    this.move = const RawMotion.spring(dampingRatio: 1, stiffness: 2200),
+    this.overlay = const RawMotion.spring(dampingRatio: 1, stiffness: 700),
+  });
+
+  /// Brutal's own motion.
+  static const BrutalMotion standard = BrutalMotion();
+
+  /// No motion: every part lands where it goes at once.
+  static const BrutalMotion off = BrutalMotion(
+    press: RawMotion.none,
+    color: RawMotion.none,
+    move: RawMotion.none,
+    overlay: RawMotion.none,
+  );
 
   /// A press and its release: the face sliding into its shadow and back.
-  static const double pressStiffness = 3000;
+  final RawMotion press;
 
-  /// A fill, a rule or a word changing colour: settled within 150 ms (to
-  /// 1% of its travel), so a frequent control never lags a finger.
-  static const double colorStiffness = 2400;
+  /// A fill, a rule or a word changing colour: by default settled within
+  /// 150 ms, so a frequent control never lags a finger.
+  final RawMotion color;
 
-  /// A thumb, an indicator or a check moving across its control: settled
-  /// within 150 ms, as a colour is.
-  static const double moveStiffness = 2200;
+  /// A thumb, an indicator or a check moving across its control.
+  final RawMotion move;
 
   /// A dialog, a sheet, a menu or a toast arriving or leaving.
-  static const double overlayStiffness = 700;
+  final RawMotion overlay;
+
+  /// [move] as a spring ([brutalSpringOf]), for an indicator that runs on
+  /// one.
+  ({double dampingRatio, double stiffness}) get moveSpring =>
+      brutalSpringOf(move);
+
+  /// [overlay] as a spring ([brutalSpringOf]), for ui_core's overlays.
+  ({double dampingRatio, double stiffness}) get overlaySpring =>
+      brutalSpringOf(overlay);
+
+  /// A copy with the given tokens replaced.
+  BrutalMotion copyWith({
+    RawMotion? press,
+    RawMotion? color,
+    RawMotion? move,
+    RawMotion? overlay,
+  }) => BrutalMotion(
+    press: press ?? this.press,
+    color: color ?? this.color,
+    move: move ?? this.move,
+    overlay: overlay ?? this.overlay,
+  );
+
+  /// Between [a] and [b] at [t]: like tokens blend, unlike ones step at half
+  /// way.
+  static BrutalMotion lerp(BrutalMotion a, BrutalMotion b, double t) {
+    if (identical(a, b)) return a;
+    RawMotion l(RawMotion x, RawMotion y) =>
+        RawMotion.lerp(x, y, t) ?? (t < 0.5 ? x : y);
+    return BrutalMotion(
+      press: l(a.press, b.press),
+      color: l(a.color, b.color),
+      move: l(a.move, b.move),
+      overlay: l(a.overlay, b.overlay),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is BrutalMotion &&
+      other.press == press &&
+      other.color == color &&
+      other.move == move &&
+      other.overlay == overlay;
+
+  @override
+  int get hashCode => Object.hash(press, color, move, overlay);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<RawMotion>('press', press))
+      ..add(DiagnosticsProperty<RawMotion>('color', color))
+      ..add(DiagnosticsProperty<RawMotion>('move', move))
+      ..add(DiagnosticsProperty<RawMotion>('overlay', overlay));
+  }
 }
+
+/// [motion] as a spring, for ui_core's parts that run on one (overlays,
+/// indicators): a spring as it is, a timed token as a critically damped
+/// spring that settles (to 1%) in its time, [RawMotion.none] as one stiff
+/// enough to land within a frame.
+({double dampingRatio, double stiffness}) brutalSpringOf(RawMotion motion) =>
+    switch (motion) {
+      RawSpringMotion(:final dampingRatio, :final stiffness) => (
+        dampingRatio: dampingRatio,
+        stiffness: stiffness,
+      ),
+      RawTimedMotion(:final duration) => (
+        dampingRatio: 1,
+        stiffness: duration <= Duration.zero
+            ? 1e6
+            : math.pow(6.64 / (duration.inMicroseconds / 1e6), 2).toDouble(),
+      ),
+      _ => (dampingRatio: 1, stiffness: 1e6),
+    };
 
 /// Brutal's colours, by role.
 ///
@@ -153,7 +244,16 @@ class BrutalColors with Diagnosticable {
     required this.violet,
     required this.onBlock,
     required this.scrim,
-  }) : lead = lead ?? const Color(0xFFB8F229);
+    List<Color>? blocks,
+    Color? focusOnLight,
+    Color? focusOnDark,
+  }) : lead = lead ?? const Color(0xFFB8F229),
+       // ignore: prefer_initializing_formals, the getter keeps the name.
+       _blocks = blocks,
+       // ignore: prefer_initializing_formals, the getter keeps the name.
+       _focusOnLight = focusOnLight,
+       // ignore: prefer_initializing_formals, the getter keeps the name.
+       _focusOnDark = focusOnDark;
 
   /// The look by day: a white page, black rules and shadows.
   const BrutalColors.light()
@@ -172,7 +272,10 @@ class BrutalColors with Diagnosticable {
       pink = const Color(0xFFFF85C8),
       violet = const Color(0xFFA68BFF),
       onBlock = const Color(0xFF000000),
-      scrim = const Color(0x80000000);
+      scrim = const Color(0x80000000),
+      _blocks = null,
+      _focusOnLight = const Color(0xFFFA660D),
+      _focusOnDark = null;
 
   /// The look by night: a near-black page, white rules and shadows, and the
   /// blocks still saturated, with black words on them.
@@ -192,7 +295,10 @@ class BrutalColors with Diagnosticable {
       pink = const Color(0xFFFF85C8),
       violet = const Color(0xFFAE96FF),
       onBlock = const Color(0xFF000000),
-      scrim = const Color(0xB3000000);
+      scrim = const Color(0xB3000000),
+      _blocks = null,
+      _focusOnLight = const Color(0xFFE46619),
+      _focusOnDark = null;
 
   /// Whether these are colours by day or by night.
   final Brightness brightness;
@@ -245,13 +351,35 @@ class BrutalColors with Diagnosticable {
   /// What a dialog or a sheet lays over the page.
   final Color scrim;
 
+  final List<Color>? _blocks;
+
+  /// The block colours, in the order a part takes them (an avatar picks one
+  /// by its name): [lead], [blue], [pink] and [violet] unless given, and any
+  /// number when given. Each carries [onBlock] words.
+  List<Color> get blocks => _blocks ?? [lead, blue, pink, violet];
+
+  final Color? _focusOnLight;
+  final Color? _focusOnDark;
+
+  /// The keyboard focus mark on a light ground (one that takes black
+  /// words): the signal unless given. Brutal's own palettes give a deeper
+  /// orange here, so the mark stands out on white.
+  Color get focusOnLight => _focusOnLight ?? signal;
+
+  /// The keyboard focus mark on a dark ground: the signal unless given.
+  Color get focusOnDark => _focusOnDark ?? signal;
+
   /// The words on [fill]: [paper] on [ink], [onSignal] on [signal], and so
   /// on; [ink] on anything else.
   Color onColor(Color fill) {
     if (fill == ink) return paper;
     if (fill == signal) return onSignal;
     if (fill == danger) return onDanger;
-    if (fill == lead || fill == blue || fill == pink || fill == violet) {
+    if (fill == lead ||
+        fill == blue ||
+        fill == pink ||
+        fill == violet ||
+        (_blocks?.contains(fill) ?? false)) {
       return onBlock;
     }
     return wordsOn(fill);
@@ -283,6 +411,9 @@ class BrutalColors with Diagnosticable {
     Color? violet,
     Color? onBlock,
     Color? scrim,
+    List<Color>? blocks,
+    Color? focusOnLight,
+    Color? focusOnDark,
   }) => BrutalColors(
     brightness: brightness ?? this.brightness,
     paper: paper ?? this.paper,
@@ -300,6 +431,10 @@ class BrutalColors with Diagnosticable {
     violet: violet ?? this.violet,
     onBlock: onBlock ?? this.onBlock,
     scrim: scrim ?? this.scrim,
+    blocks: blocks ?? _blocks,
+    // A new signal brings its own focus mark unless one is given.
+    focusOnLight: focusOnLight ?? (signal == null ? _focusOnLight : null),
+    focusOnDark: focusOnDark ?? (signal == null ? _focusOnDark : null),
   );
 
   /// Between [a] and [b] at [t].
@@ -323,7 +458,30 @@ class BrutalColors with Diagnosticable {
       violet: c(a.violet, b.violet),
       onBlock: c(a.onBlock, b.onBlock),
       scrim: c(a.scrim, b.scrim),
+      blocks: a._blocks == null && b._blocks == null
+          ? null
+          : a.blocks.length == b.blocks.length
+          ? [
+              for (var i = 0; i < a.blocks.length; i++)
+                c(a.blocks[i], b.blocks[i]),
+            ]
+          : (t < 0.5 ? a.blocks : b.blocks),
+      focusOnLight: a._focusOnLight == null && b._focusOnLight == null
+          ? null
+          : c(a.focusOnLight, b.focusOnLight),
+      focusOnDark: a._focusOnDark == null && b._focusOnDark == null
+          ? null
+          : c(a.focusOnDark, b.focusOnDark),
     );
+  }
+
+  static bool _sameBlocks(List<Color>? a, List<Color>? b) {
+    if (a == null || b == null) return a == b;
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
   }
 
   @override
@@ -344,7 +502,10 @@ class BrutalColors with Diagnosticable {
       other.pink == pink &&
       other.violet == violet &&
       other.onBlock == onBlock &&
-      other.scrim == scrim;
+      other.scrim == scrim &&
+      _sameBlocks(other.blocks, blocks) &&
+      other.focusOnLight == focusOnLight &&
+      other.focusOnDark == focusOnDark;
 
   @override
   int get hashCode => Object.hash(
@@ -364,6 +525,9 @@ class BrutalColors with Diagnosticable {
     violet,
     onBlock,
     scrim,
+    Object.hashAll(blocks),
+    focusOnLight,
+    focusOnDark,
   );
 
   @override
@@ -385,76 +549,10 @@ class BrutalColors with Diagnosticable {
       ..add(ColorProperty('pink', pink))
       ..add(ColorProperty('violet', violet))
       ..add(ColorProperty('onBlock', onBlock))
-      ..add(ColorProperty('scrim', scrim));
-  }
-}
-
-/// The face Brutal sets every word in. Space Grotesk by default; any heavy
-/// grotesk with a 700 weight still reads as Brutal (a serif, a script or a
-/// rounded face does not, and is the app's call to own).
-///
-/// [capHeightFactor] is the face's capital height over its size (its OS/2
-/// cap height over its units per em): what a label is centred by.
-///
-/// ```dart
-/// BrutalThemeData.from(signal: const Color(0xFF0A7D4F), typeface: const BrutalTypeface(family: 'Archivo', capHeightFactor: 0.72))
-/// ```
-@immutable
-class BrutalTypeface with Diagnosticable {
-  /// A face registered as [family] (from [package] when a package bundles
-  /// it).
-  const BrutalTypeface({
-    required this.family,
-    this.package,
-    this.capHeightFactor = 0.7,
-    this.fallback = const [],
-  }) : assert(
-         capHeightFactor > 0.5 && capHeightFactor < 0.85,
-         'A grotesk\'s capitals stand 0.5 to 0.85 of its size.',
-       );
-
-  /// The look's own face: Space Grotesk, bundled.
-  static const BrutalTypeface spaceGrotesk = BrutalTypeface(
-    family: brutalFontFamily,
-    package: brutalFontPackage,
-    capHeightFactor: brutalCapHeightFactor,
-  );
-
-  /// The family name the face is registered under.
-  final String family;
-
-  /// The package that bundles it, or null when the app does.
-  final String? package;
-
-  /// The face's capitals as a fraction of its size.
-  final double capHeightFactor;
-
-  /// Faces to fall back on for a glyph it lacks, by the names they are
-  /// registered under: an app's own as it names them, a package's as
-  /// `packages/<package>/<family>`. They are not read as faces of
-  /// [package].
-  final List<String> fallback;
-
-  @override
-  bool operator ==(Object other) =>
-      other is BrutalTypeface &&
-      other.family == family &&
-      other.package == package &&
-      other.capHeightFactor == capHeightFactor &&
-      listEquals(other.fallback, fallback);
-
-  @override
-  int get hashCode =>
-      Object.hash(family, package, capHeightFactor, Object.hashAll(fallback));
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(StringProperty('family', family))
-      ..add(StringProperty('package', package, defaultValue: null))
-      ..add(DoubleProperty('capHeightFactor', capHeightFactor))
-      ..add(IterableProperty<String>('fallback', fallback, ifEmpty: '[]'));
+      ..add(ColorProperty('scrim', scrim))
+      ..add(IterableProperty<Color>('blocks', _blocks, defaultValue: null))
+      ..add(ColorProperty('focusOnLight', _focusOnLight, defaultValue: null))
+      ..add(ColorProperty('focusOnDark', _focusOnDark, defaultValue: null));
   }
 }
 
@@ -482,7 +580,7 @@ class BrutalTextTheme with Diagnosticable {
   /// The look's styles in [typeface], coloured for [colors].
   factory BrutalTextTheme.from(
     BrutalColors colors, {
-    BrutalTypeface typeface = BrutalTypeface.spaceGrotesk,
+    RawTypeface typeface = BrutalThemeData.spaceGrotesk,
   }) {
     TextStyle face(
       double size,
@@ -491,7 +589,7 @@ class BrutalTextTheme with Diagnosticable {
       double tracking = 0,
       Color? color,
     }) => TextStyle(
-      fontFamily: _familyOf(typeface),
+      fontFamily: typeface.fontFamily,
       fontFamilyFallback: typeface.fallback.isEmpty ? null : typeface.fallback,
       fontSize: size,
       height: height / size,
@@ -576,7 +674,7 @@ class BrutalTextTheme with Diagnosticable {
   /// These styles in [typeface], their sizes, weights and colours kept; these
   /// styles as they are when they are in it already (its family and its
   /// fallbacks).
-  BrutalTextTheme inFace(BrutalTypeface typeface) {
+  BrutalTextTheme inFace(RawTypeface typeface) {
     TextStyle f(TextStyle s) => TextStyle(
       inherit: s.inherit,
       color: s.color,
@@ -590,7 +688,7 @@ class BrutalTextTheme with Diagnosticable {
       decoration: s.decoration,
       fontFeatures: s.fontFeatures,
       fontVariations: s.fontVariations,
-      fontFamily: _familyOf(typeface),
+      fontFamily: typeface.fontFamily,
       fontFamilyFallback: typeface.fallback.isEmpty ? null : typeface.fallback,
     );
     final set = f(body);
@@ -661,10 +759,12 @@ class BrutalTextTheme with Diagnosticable {
 /// that set one kind of part app-wide. Immutable, as `ThemeData` is.
 ///
 /// Every part reads its `style:` first, then its slot here, then the look's
-/// own default; a style reaches only what keeps the look (colours, room,
-/// size, words and glyph size), never a corner, a rule's width or a shadow's
-/// blur. A style's `shape` and its `corners` (ui_core's corners of one
-/// part's own) are not taken: every box is square.
+/// own default; a value left null falls through. Every part that draws a
+/// face also takes its style's `side`, `shape`, `iconColor`, `shadows`
+/// (drawn as given, in place of the hard shadow), `depth` (how far the hard
+/// shadow stands: 0 lays the part flat), `motion`, `backgroundBuilder`,
+/// `foregroundBuilder` and [brutalShadowSlot] (its own hard shadow), and
+/// every part that takes presses its `mouseCursor`.
 ///
 /// ```dart
 /// BrutalThemeData.from(signal: const Color(0xFF0A7D4F)).copyWith(filledButtonStyle: const BrutalStyle(padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 32))))
@@ -674,16 +774,30 @@ class BrutalThemeData with Diagnosticable {
   /// A theme from its parts; [BrutalThemeData.light] and
   /// [BrutalThemeData.dark] are the look's own.
   ///
-  /// [borderWidth] stands from 2 to 4 px and [shadowOffset] from 2 to 8: one
-  /// heavy rule and one hard shadow at every value. Outside those a debug
-  /// build stops with the rule's name; a release build clamps.
+  /// The signature elements default to the look's own: a 2 px rule in the
+  /// ink ([borderWidth], [borderColor], [borderLine]), a solid shadow 4 px
+  /// down and toward the end side ([shadow]), square boxes ([shape]), a press
+  /// that sinks into the shadow ([press]), capitals where the look sets them
+  /// ([lettering]) and a focus bar in the signal ([focusStyle]). Every value
+  /// given is drawn as given.
   BrutalThemeData({
     required this.colors,
     BrutalTextTheme? textTheme,
-    this.typeface = BrutalTypeface.spaceGrotesk,
+    this.typeface = BrutalThemeData.spaceGrotesk,
     BrutalDensity? density,
-    double borderWidth = BrutalMetrics.borderWidth,
-    double shadowOffset = BrutalMetrics.shadowOffset,
+    this.borderWidth = BrutalMetrics.borderWidth,
+    this.borderColor,
+    this.borderLine = BrutalBorderLine.single,
+    this.shadow = const BrutalShadow(),
+    this.shape,
+    this.cornerScale = const RawCornerScale(),
+    this.press = BrutalPress.sink,
+    this.lettering = BrutalLettering.upper,
+    this.focusStyle = const BrutalFocusStyle(),
+    this.tapTargets = RawTapTargets.fallback,
+    this.glyphs = BrutalThemeData.lucide,
+    this.motion = BrutalMotion.standard,
+    this.extensions = RawThemeExtensions.empty,
     this.filledButtonStyle,
     this.framedButtonStyle,
     this.textButtonStyle,
@@ -755,28 +869,10 @@ class BrutalThemeData with Diagnosticable {
     this.pageDotsStyle,
     this.menuBarStyle,
     this.commandPaletteStyle,
-  }) : assert(
-         borderWidth >= BrutalMetrics.minBorderWidth &&
-             borderWidth <= BrutalMetrics.maxBorderWidth,
-         'Brutal draws one heavy rule: borderWidth stands from '
-         '${BrutalMetrics.minBorderWidth} to ${BrutalMetrics.maxBorderWidth} '
-         'px, not $borderWidth.',
-       ),
-       assert(
-         shadowOffset >= BrutalMetrics.minShadowOffset &&
-             shadowOffset <= BrutalMetrics.maxShadowOffset,
-         'Brutal casts one hard shadow: shadowOffset stands from '
-         '${BrutalMetrics.minShadowOffset} to ${BrutalMetrics.maxShadowOffset} '
-         'px, not $shadowOffset.',
-       ),
-       borderWidth = borderWidth.clamp(
-         BrutalMetrics.minBorderWidth,
-         BrutalMetrics.maxBorderWidth,
-       ),
-       shadowOffset = shadowOffset.clamp(
-         BrutalMetrics.minShadowOffset,
-         BrutalMetrics.maxShadowOffset,
-       ),
+    this.dialogActionStyle,
+    this.formFieldStyle,
+    this.brandStyle,
+  }) : assert(borderWidth >= 0, 'A rule is 0 px (none) or wider.'),
        textTheme =
            textTheme ?? BrutalTextTheme.from(colors, typeface: typeface),
        density = density ?? BrutalDensity.adaptivePlatformDensity;
@@ -784,7 +880,7 @@ class BrutalThemeData with Diagnosticable {
   /// The look by day.
   factory BrutalThemeData.light({
     BrutalDensity? density,
-    BrutalTypeface typeface = BrutalTypeface.spaceGrotesk,
+    RawTypeface typeface = BrutalThemeData.spaceGrotesk,
   }) => BrutalThemeData(
     colors: const BrutalColors.light(),
     density: density,
@@ -794,7 +890,7 @@ class BrutalThemeData with Diagnosticable {
   /// The look by night.
   factory BrutalThemeData.dark({
     BrutalDensity? density,
-    BrutalTypeface typeface = BrutalTypeface.spaceGrotesk,
+    RawTypeface typeface = BrutalThemeData.spaceGrotesk,
   }) => BrutalThemeData(
     colors: const BrutalColors.dark(),
     density: density,
@@ -805,21 +901,20 @@ class BrutalThemeData with Diagnosticable {
   /// any block colours it names, and its [typeface]. The rules, shadows,
   /// page and words stay the look's.
   ///
-  /// The signal stays the main action's fill as given, its words black or
-  /// white, whichever holds 4.5:1 on it (ui_core's [RawPalette.accentFill]
-  /// by [RawAccentRule.named]). A flat bright face under black words is the
-  /// style's core, so a gold or a pastel keeps its colour, where Material's
-  /// scheme would darken it under white words.
+  /// The signal is the main action's fill exactly as given, its words black
+  /// or white, whichever reads better on it ([BrutalColors.wordsOn]). A flat
+  /// bright face under black words is the style's core, so a gold or a
+  /// pastel keeps its colour, where Material's scheme would darken it under
+  /// white words.
   ///
   /// [lead] is the lead block's colour: a screen's one block, a chosen row,
   /// a span's days. Unnamed, it takes the signal's hue at the look's own
-  /// lime's tone and chroma, its black words held at 4.5:1, so a
-  /// screen's main action and its lead block are one family. [blue], [pink]
-  /// and [violet] stay the look's own unless named: they are also a chart's
-  /// series and the avatars' colours, which need four hues told apart. A
-  /// named block wins; blocks carry black words whatever the mode, so a
-  /// named one must hold them at 4.5:1, and a darker one stops a debug build
-  /// with the rule's name.
+  /// lime's tone and chroma, so a screen's main action and its lead block
+  /// are one family. [blue], [pink] and [violet] stay the look's own unless
+  /// named: they are also a chart's series and the avatars' colours, which
+  /// need four hues told apart. A named block is used as given; blocks carry
+  /// [BrutalColors.onBlock] words, so pick light blocks or set the words too
+  /// ([BrutalColors.copyWith]).
   ///
   /// ```dart
   /// final theme = BrutalThemeData.from(signal: const Color(0xFF00C2A8), blue: const Color(0xFF3D7BFF));
@@ -830,36 +925,17 @@ class BrutalThemeData with Diagnosticable {
     Color? blue,
     Color? pink,
     Color? violet,
-    BrutalTypeface typeface = BrutalTypeface.spaceGrotesk,
+    RawTypeface typeface = BrutalThemeData.spaceGrotesk,
     Brightness brightness = Brightness.light,
     BrutalDensity? density,
   }) {
     final base = brightness == Brightness.dark
         ? const BrutalColors.dark()
         : const BrutalColors.light();
-    final main = RawPalette.accentFill(
-      signal,
-      brightness: brightness,
-      rule: RawAccentRule.named,
-      darkInk: base.onBlock,
-    );
-    for (final (name, block) in [
-      ('lead', lead),
-      ('blue', blue),
-      ('pink', pink),
-      ('violet', violet),
-    ]) {
-      assert(
-        block == null || RawPalette.contrastRatio(base.onBlock, block) >= 4.5,
-        'Brutal\'s blocks carry black words at 4.5:1: $name $block reads '
-        'them at ${RawPalette.contrastRatio(base.onBlock, block).toStringAsFixed(2)}:1. '
-        'Give a lighter colour.',
-      );
-    }
     return BrutalThemeData(
       colors: base.copyWith(
-        signal: main.fill,
-        onSignal: main.ink,
+        signal: signal,
+        onSignal: BrutalColors.wordsOn(signal),
         lead: lead ?? _leadFrom(signal, base),
         blue: blue,
         pink: pink,
@@ -870,15 +946,14 @@ class BrutalThemeData with Diagnosticable {
     );
   }
 
-  // The lead block for [signal]: its hue at [base]'s own lead's tone and chroma,
-  // under black words at 4.5:1.
+  // The lead block for [signal]: its hue at [base]'s own lead's tone and
+  // chroma.
   static Color _leadFrom(Color signal, BrutalColors base) {
     final own = RawHct.fromColor(base.lead);
-    final lead = RawHct.fromColor(signal)
+    return RawHct.fromColor(signal)
         .withTone(own.tone)
         .withChroma(own.chroma)
         .toColor();
-    return RawPalette.readableTone(lead, on: [base.onBlock]);
   }
 
   /// Brutal's own palette, the default, for an app's palette menu: its id
@@ -913,7 +988,7 @@ class BrutalThemeData with Diagnosticable {
     RawNamedPalette palette,
     Brightness brightness, {
     BrutalDensity? density,
-    BrutalTypeface typeface = BrutalTypeface.spaceGrotesk,
+    RawTypeface typeface = BrutalThemeData.spaceGrotesk,
   }) {
     if (palette == defaultPalette) {
       return brightness == Brightness.dark
@@ -937,19 +1012,125 @@ class BrutalThemeData with Diagnosticable {
   /// The face every word is set in, and the Material theme Brutal installs
   /// under its parts: Space Grotesk unless an app gives its own heavy
   /// grotesk.
-  final BrutalTypeface typeface;
+  final RawTypeface typeface;
 
   /// How tight the controls stand. By default the platform's: compact under
   /// a pointer (macOS, Windows, Linux), standard on touch.
   final BrutalDensity density;
 
   /// The width of every rule: a control's border, a cell's divider, a
-  /// table's grid line. 2 to 4 px; 2 by default.
+  /// table's grid line. 2 by default; any width draws, 0 none.
   final double borderWidth;
 
-  /// How far the hard shadow stands from its face, down and toward the end
-  /// side, and so how far a press moves the face. 2 to 8 px; 4 by default.
-  final double shadowOffset;
+  /// The rule's colour; null draws it in [BrutalColors.ink], as the look
+  /// does. A part's own states (a disabled rule, a danger rule) keep their
+  /// colours.
+  final Color? borderColor;
+
+  /// Whether the rule is one line or two ([BrutalBorderLine.double], a
+  /// newspaper's double rule, in the same width).
+  final BrutalBorderLine borderLine;
+
+  /// The hard shadow under everything you can press: its offset, colour and
+  /// fill. 4 px down and toward the end side, solid ink, by default.
+  final BrutalShadow shadow;
+
+  /// The shape of every face that stands alone (a button, a field, a chip,
+  /// a card, a dialog): null for the look's square boxes. Any
+  /// [OutlinedBorder] draws, a [RoundedRectangleBorder], a [StadiumBorder] or
+  /// a [BeveledRectangleBorder]; the rule, the shadow and the focus mark
+  /// follow its outline. A part's style `shape` wins for that part. Cells
+  /// that share their rules (a table's, a segmented control's) stay square
+  /// inside their group.
+  final OutlinedBorder? shape;
+
+  /// The radius of each corner step a part's style `corners` names
+  /// ([RawCorners]): Material 3's numbers by default. Brutal's own boxes
+  /// are square; this only draws an app's `corners`.
+  final RawCornerScale cornerScale;
+
+  /// What a press does to a face on its shadow: it sinks into it (the
+  /// look's own), lifts away from it, or stays put.
+  final BrutalPress press;
+
+  /// Whether the words Brutal sets in capitals (a section's heading, a tag,
+  /// a column's head, a bar's places) are set in capitals or as written.
+  final BrutalLettering lettering;
+
+  /// The keyboard focus mark: a bar in the signal by default.
+  final BrutalFocusStyle focusStyle;
+
+  /// The tap floors every Brutal control stands at: 40 by 40 for a finger,
+  /// 24 by 24 for a pointer by default ([BrutalChromeMetrics.touchTarget]
+  /// and [BrutalChromeMetrics.pointerTarget]). [BrutalTheme] declares them
+  /// for its subtree; an app may lower or raise them.
+  final RawTapTargets tapTargets;
+
+  /// The glyphs Brutal's parts draw by role (a close, a check, the chevrons,
+  /// search, a calendar, the sort marks, a grip, a field's reveal): Lucide's
+  /// by default ([lucide]). `glyphs.merge` swaps a few, any widget a role.
+  final RawGlyphs glyphs;
+
+  /// Brutal's motion tokens: a press, a colour, a move and an overlay
+  /// ([BrutalMotion.standard]; [BrutalMotion.off] for none).
+  final BrutalMotion motion;
+
+  /// An app's own tokens on Brutal's theme, found by type ([extension]),
+  /// lerped with the theme.
+  final RawThemeExtensions extensions;
+
+  /// Brutal's face: Space Grotesk, bundled, its capitals 0.7 of its size.
+  static const RawTypeface spaceGrotesk = RawTypeface(
+    family: brutalFontFamily,
+    package: brutalFontPackage,
+    capHeight: brutalCapHeightFactor,
+  );
+
+  /// Brutal's glyphs: Lucide's, by role.
+  static const RawGlyphs lucide = RawGlyphs.icons({
+    RawGlyph.back: LucideIcons.arrowLeft,
+    RawGlyph.forward: LucideIcons.arrowRight,
+    RawGlyph.close: LucideIcons.x,
+    RawGlyph.menu: LucideIcons.menu,
+    RawGlyph.more: LucideIcons.ellipsis,
+    RawGlyph.expand: LucideIcons.chevronDown,
+    RawGlyph.collapse: LucideIcons.chevronUp,
+    RawGlyph.dropdown: LucideIcons.chevronDown,
+    RawGlyph.chevronStart: LucideIcons.chevronLeft,
+    RawGlyph.chevronEnd: LucideIcons.chevronRight,
+    RawGlyph.check: LucideIcons.check,
+    RawGlyph.indeterminate: LucideIcons.minus,
+    RawGlyph.search: LucideIcons.search,
+    RawGlyph.clear: LucideIcons.x,
+    RawGlyph.calendar: LucideIcons.calendar,
+    RawGlyph.clock: LucideIcons.clock,
+    RawGlyph.reveal: LucideIcons.eye,
+    RawGlyph.conceal: LucideIcons.eyeOff,
+    RawGlyph.sortAscending: LucideIcons.arrowUp,
+    RawGlyph.sortDescending: LucideIcons.arrowDown,
+    RawGlyph.sortable: LucideIcons.arrowUpDown,
+    RawGlyph.dragHandle: LucideIcons.gripVertical,
+    RawGlyph.add: LucideIcons.plus,
+    RawGlyph.remove: LucideIcons.minus,
+    RawGlyph.upload: LucideIcons.upload,
+    RawGlyph.busy: LucideIcons.loaderCircle,
+    RawGlyph.info: LucideIcons.info,
+    RawGlyph.success: LucideIcons.check,
+    RawGlyph.warning: LucideIcons.triangleAlert,
+    RawGlyph.error: LucideIcons.circleAlert,
+    BrutalGlyph.previous: LucideIcons.arrowLeft,
+    BrutalGlyph.next: LucideIcons.arrowRight,
+    BrutalGlyph.pull: LucideIcons.arrowDown,
+    BrutalGlyph.dateRange: LucideIcons.calendarRange,
+    BrutalGlyph.empty: LucideIcons.inbox,
+    BrutalGlyph.retry: LucideIcons.rotateCw,
+    BrutalGlyph.rating: LucideIcons.star,
+    BrutalGlyph.file: LucideIcons.file,
+    BrutalGlyph.image: LucideIcons.image,
+  });
+
+  /// The app's extension of type [T] on this theme, or null.
+  T? extension<T>() => extensions.get<T>();
 
   /// The style app-wide of [BrutalButton.filled] and a filled [BrutalSplitButton]: a screen's main action, under each one's own `style:`.
   final BrutalStyle? filledButtonStyle;
@@ -1164,6 +1345,18 @@ class BrutalThemeData with Diagnosticable {
   /// The style app-wide of [BrutalCommandPalette], under each one's own `style:`.
   final BrutalStyle? commandPaletteStyle;
 
+  /// The style app-wide of [BrutalDialogAction], under each one's own
+  /// `style:`; null takes [framedButtonStyle] (or [filledButtonStyle] for a
+  /// default action).
+  final BrutalStyle? dialogActionStyle;
+
+  /// The style app-wide of [BrutalFormField]'s box, under each one's own
+  /// `style:`; null takes [textFieldStyle].
+  final BrutalStyle? formFieldStyle;
+
+  /// The style app-wide of [BrutalBrand], under each one's own `style:`.
+  final BrutalStyle? brandStyle;
+
   /// Whether this is the look by day or by night.
   Brightness get brightness => colors.brightness;
 
@@ -1173,12 +1366,41 @@ class BrutalThemeData with Diagnosticable {
 
   /// The face's capitals as a fraction of its size: what a label is centred
   /// by.
-  double get capHeightFactor => typeface.capHeightFactor;
+  double? get capHeightFactor => typeface.capHeight;
 
-  /// Where the hard shadow stands from its face in [direction]: down, and
-  /// toward the end side.
-  Offset shadowIn(TextDirection direction) =>
-      brutalTravelOffset(direction, shadowOffset);
+  /// Where the hard shadow stands from its face in [direction]: [shadow]'s
+  /// offset, its x toward the end side.
+  Offset shadowIn(TextDirection direction) => shadow.shiftIn(direction);
+
+  /// How far the shadow reaches past its face, below or to a side: the room
+  /// a clipping parent leaves for it.
+  double get shadowReach => shadow.offset.dx.abs() > shadow.offset.dy.abs()
+      ? shadow.offset.dx.abs()
+      : shadow.offset.dy.abs();
+
+  /// The rule's colour where the look draws it in ink: [borderColor], else
+  /// [BrutalColors.ink].
+  Color get ruleInk => borderColor ?? colors.ink;
+
+  /// The shadow's colour where the look casts it in ink: [shadow]'s colour,
+  /// else [BrutalColors.ink].
+  Color get shadowInk => shadow.color ?? colors.ink;
+
+  /// The keyboard focus mark's colour over [ground]: [focusStyle]'s colour
+  /// when set, else [BrutalColors.focusOnLight] on a ground that takes black
+  /// words and [BrutalColors.focusOnDark] on one that takes white.
+  Color focusInkOn(Color ground) =>
+      focusStyle.color ??
+      (BrutalColors.wordsOn(ground) == const Color(0xFF000000)
+          ? colors.focusOnLight
+          : colors.focusOnDark);
+
+  /// The keyboard focus mark's colour on the page ([focusInkOn] the paper).
+  Color get focusInk => focusInkOn(colors.paper);
+
+  /// [words] as the look sets the words it sets in capitals ([lettering]).
+  String letters(String words) =>
+      lettering == BrutalLettering.upper ? words.toUpperCase() : words;
 
   /// A copy with the given fields replaced. New [colors] recolour the type
   /// (a custom [textTheme] keeps its own sizes and weights); a new
@@ -1186,10 +1408,21 @@ class BrutalThemeData with Diagnosticable {
   BrutalThemeData copyWith({
     BrutalColors? colors,
     BrutalTextTheme? textTheme,
-    BrutalTypeface? typeface,
+    RawTypeface? typeface,
     BrutalDensity? density,
     double? borderWidth,
-    double? shadowOffset,
+    Color? borderColor,
+    BrutalBorderLine? borderLine,
+    BrutalShadow? shadow,
+    OutlinedBorder? shape,
+    RawCornerScale? cornerScale,
+    BrutalPress? press,
+    BrutalLettering? lettering,
+    BrutalFocusStyle? focusStyle,
+    RawTapTargets? tapTargets,
+    RawGlyphs? glyphs,
+    BrutalMotion? motion,
+    RawThemeExtensions? extensions,
     BrutalStyle? filledButtonStyle,
     BrutalStyle? framedButtonStyle,
     BrutalStyle? textButtonStyle,
@@ -1261,18 +1494,34 @@ class BrutalThemeData with Diagnosticable {
     BrutalStyle? pageDotsStyle,
     BrutalStyle? menuBarStyle,
     BrutalStyle? commandPaletteStyle,
+    BrutalStyle? dialogActionStyle,
+    BrutalStyle? formFieldStyle,
+    BrutalStyle? brandStyle,
   }) => BrutalThemeData(
     colors: colors ?? this.colors,
     textTheme:
         textTheme ??
-        _restyled(
-          this.textTheme.recoloured(this.colors, colors ?? this.colors),
-          typeface,
-        ),
+        (colors == null && typeface == null
+            ? this.textTheme
+            : _restyled(
+                this.textTheme.recoloured(this.colors, colors ?? this.colors),
+                typeface,
+              )),
     typeface: typeface ?? this.typeface,
     density: density ?? this.density,
     borderWidth: borderWidth ?? this.borderWidth,
-    shadowOffset: shadowOffset ?? this.shadowOffset,
+    borderColor: borderColor ?? this.borderColor,
+    borderLine: borderLine ?? this.borderLine,
+    shadow: shadow ?? this.shadow,
+    shape: shape ?? this.shape,
+    cornerScale: cornerScale ?? this.cornerScale,
+    press: press ?? this.press,
+    lettering: lettering ?? this.lettering,
+    focusStyle: focusStyle ?? this.focusStyle,
+    tapTargets: tapTargets ?? this.tapTargets,
+    glyphs: glyphs ?? this.glyphs,
+    motion: motion ?? this.motion,
+    extensions: extensions ?? this.extensions,
     filledButtonStyle: filledButtonStyle ?? this.filledButtonStyle,
     framedButtonStyle: framedButtonStyle ?? this.framedButtonStyle,
     textButtonStyle: textButtonStyle ?? this.textButtonStyle,
@@ -1345,11 +1594,14 @@ class BrutalThemeData with Diagnosticable {
     pageDotsStyle: pageDotsStyle ?? this.pageDotsStyle,
     menuBarStyle: menuBarStyle ?? this.menuBarStyle,
     commandPaletteStyle: commandPaletteStyle ?? this.commandPaletteStyle,
+    dialogActionStyle: dialogActionStyle ?? this.dialogActionStyle,
+    formFieldStyle: formFieldStyle ?? this.formFieldStyle,
+    brandStyle: brandStyle ?? this.brandStyle,
   );
 
   static BrutalTextTheme _restyled(
     BrutalTextTheme type,
-    BrutalTypeface? typeface,
+    RawTypeface? typeface,
   ) => typeface == null ? type : type.inFace(typeface);
 
   /// Between [a] and [b] at [t], for [AnimatedBrutalTheme].
@@ -1362,7 +1614,18 @@ class BrutalThemeData with Diagnosticable {
       typeface: t < 0.5 ? a.typeface : b.typeface,
       density: BrutalDensity.lerp(a.density, b.density, t),
       borderWidth: between(a.borderWidth, b.borderWidth),
-      shadowOffset: between(a.shadowOffset, b.shadowOffset),
+      borderColor: Color.lerp(a.borderColor, b.borderColor, t),
+      borderLine: t < 0.5 ? a.borderLine : b.borderLine,
+      shadow: BrutalShadow.lerp(a.shadow, b.shadow, t),
+      shape: t < 0.5 ? a.shape : b.shape,
+      cornerScale: RawCornerScale.lerp(a.cornerScale, b.cornerScale, t),
+      press: t < 0.5 ? a.press : b.press,
+      lettering: t < 0.5 ? a.lettering : b.lettering,
+      focusStyle: BrutalFocusStyle.lerp(a.focusStyle, b.focusStyle, t),
+      tapTargets: RawTapTargets.lerp(a.tapTargets, b.tapTargets, t),
+      glyphs: RawGlyphs.lerp(a.glyphs, b.glyphs, t),
+      motion: BrutalMotion.lerp(a.motion, b.motion, t),
+      extensions: RawThemeExtensions.lerp(a.extensions, b.extensions, t),
       filledButtonStyle: RawStyle.lerp(
         a.filledButtonStyle,
         b.filledButtonStyle,
@@ -1522,6 +1785,13 @@ class BrutalThemeData with Diagnosticable {
         b.commandPaletteStyle,
         t,
       ),
+      dialogActionStyle: RawStyle.lerp(
+        a.dialogActionStyle,
+        b.dialogActionStyle,
+        t,
+      ),
+      formFieldStyle: RawStyle.lerp(a.formFieldStyle, b.formFieldStyle, t),
+      brandStyle: RawStyle.lerp(a.brandStyle, b.brandStyle, t),
     );
   }
 
@@ -1598,6 +1868,9 @@ class BrutalThemeData with Diagnosticable {
     ('pageDotsStyle', pageDotsStyle),
     ('menuBarStyle', menuBarStyle),
     ('commandPaletteStyle', commandPaletteStyle),
+    ('dialogActionStyle', dialogActionStyle),
+    ('formFieldStyle', formFieldStyle),
+    ('brandStyle', brandStyle),
   ];
 
   @override
@@ -1608,7 +1881,18 @@ class BrutalThemeData with Diagnosticable {
       other.typeface == typeface &&
       other.density == density &&
       other.borderWidth == borderWidth &&
-      other.shadowOffset == shadowOffset &&
+      other.borderColor == borderColor &&
+      other.borderLine == borderLine &&
+      other.shadow == shadow &&
+      other.shape == shape &&
+      other.cornerScale == cornerScale &&
+      other.press == press &&
+      other.lettering == lettering &&
+      other.focusStyle == focusStyle &&
+      other.tapTargets == tapTargets &&
+      other.glyphs == glyphs &&
+      other.motion == motion &&
+      other.extensions == extensions &&
       listEquals(
         [for (final (_, s) in other._partStyles) s],
         [for (final (_, s) in _partStyles) s],
@@ -1621,7 +1905,20 @@ class BrutalThemeData with Diagnosticable {
     typeface,
     density,
     borderWidth,
-    shadowOffset,
+    borderColor,
+    borderLine,
+    shadow,
+    shape,
+    cornerScale,
+    Object.hash(
+      press,
+      lettering,
+      focusStyle,
+      tapTargets,
+      glyphs,
+      motion,
+      extensions,
+    ),
     Object.hashAll([for (final (_, s) in _partStyles) s]),
   );
 
@@ -1631,10 +1928,23 @@ class BrutalThemeData with Diagnosticable {
     properties
       ..add(DiagnosticsProperty<BrutalColors>('colors', colors))
       ..add(DiagnosticsProperty<BrutalTextTheme>('textTheme', textTheme))
-      ..add(DiagnosticsProperty<BrutalTypeface>('typeface', typeface))
+      ..add(DiagnosticsProperty<RawTypeface>('typeface', typeface))
       ..add(DiagnosticsProperty<BrutalDensity>('density', density))
       ..add(DoubleProperty('borderWidth', borderWidth))
-      ..add(DoubleProperty('shadowOffset', shadowOffset))
+      ..add(ColorProperty('borderColor', borderColor, defaultValue: null))
+      ..add(EnumProperty<BrutalBorderLine>('borderLine', borderLine))
+      ..add(DiagnosticsProperty<BrutalShadow>('shadow', shadow))
+      ..add(
+        DiagnosticsProperty<OutlinedBorder>('shape', shape, defaultValue: null),
+      )
+      ..add(DiagnosticsProperty<RawCornerScale>('cornerScale', cornerScale))
+      ..add(EnumProperty<BrutalPress>('press', press))
+      ..add(EnumProperty<BrutalLettering>('lettering', lettering))
+      ..add(DiagnosticsProperty<BrutalFocusStyle>('focusStyle', focusStyle))
+      ..add(DiagnosticsProperty<RawTapTargets>('tapTargets', tapTargets))
+      ..add(DiagnosticsProperty<RawGlyphs>('glyphs', glyphs))
+      ..add(DiagnosticsProperty<BrutalMotion>('motion', motion))
+      ..add(DiagnosticsProperty<RawThemeExtensions>('extensions', extensions))
       ..add(DoubleProperty('controlHeight', controlHeight));
     for (final (name, style) in _partStyles) {
       properties.add(
@@ -1664,11 +1974,6 @@ class BrutalTheme extends StatelessWidget {
 
   /// What wears it.
   final Widget child;
-
-  /// The tap floors every Brutal control stands at: 40 by 40 for a finger,
-  /// 24 by 24 for a pointer ([BrutalChromeMetrics.touchTarget] and
-  /// [BrutalChromeMetrics.pointerTarget]).
-  static const RawTapTargets tapTargets = RawTapTargets.fallback;
 
   static final BrutalThemeData _fallback = BrutalThemeData.light();
 
@@ -1707,19 +2012,22 @@ class BrutalTheme extends StatelessWidget {
         // one, whatever app widget hosts it.
         child: ScrollConfiguration(
           behavior: BrutalScrollBehavior(colors.inkMuted),
-          child: RawSpacingScope(
-            // Brutal keeps ui_core's 4 px grid.
-            spacing: RawSpacing.fallback,
-            child: RawTapTargetScope(
-              targets: tapTargets,
-              child: DefaultSelectionStyle(
-                cursorColor: colors.ink,
-                selectionColor: colors.signal.withValues(alpha: 0.4),
-                child: IconTheme(
-                  data: IconThemeData(color: colors.ink, size: 20),
-                  child: DefaultTextStyle(
-                    style: data.textTheme.body,
-                    child: child,
+          child: RawTypefaceScope(
+            typefaces: [data.typeface],
+            child: RawSpacingScope(
+              // Brutal keeps ui_core's 4 px grid.
+              spacing: RawSpacing.fallback,
+              child: RawTapTargetScope(
+                targets: data.tapTargets,
+                child: DefaultSelectionStyle(
+                  cursorColor: colors.ink,
+                  selectionColor: colors.signal.withValues(alpha: 0.4),
+                  child: IconTheme(
+                    data: IconThemeData(color: colors.ink, size: 20),
+                    child: DefaultTextStyle(
+                      style: data.textTheme.body,
+                      child: child,
+                    ),
                   ),
                 ),
               ),
@@ -1765,41 +2073,41 @@ class BrutalTheme extends StatelessWidget {
 
   static final Expando<ThemeData> _bridges = Expando('BrutalTheme bridges');
 
-  static ThemeData _materialUnder(
-    BrutalColors colors,
-    BrutalTypeface typeface,
-  ) => ThemeData(
-    brightness: colors.brightness,
-    fontFamily: _familyOf(typeface),
-    fontFamilyFallback: typeface.fallback.isEmpty ? null : typeface.fallback,
-    useMaterial3: true,
-    pageTransitionsTheme: const PageTransitionsTheme(
-      builders: brutalPageTransitions,
-    ),
-    visualDensity: VisualDensity.standard,
-    materialTapTargetSize: MaterialTapTargetSize.padded,
-    splashFactory: NoSplash.splashFactory,
-    highlightColor: const Color(0x00000000),
-    splashColor: const Color(0x00000000),
-    hoverColor: const Color(0x00000000),
-    focusColor: const Color(0x00000000),
-    scaffoldBackgroundColor: colors.paper,
-    canvasColor: colors.paper,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: colors.signal,
-      brightness: colors.brightness,
-      primary: colors.ink,
-      onPrimary: colors.paper,
-      surface: colors.paper,
-      onSurface: colors.ink,
-      error: colors.danger,
-    ),
-    textSelectionTheme: TextSelectionThemeData(
-      cursorColor: colors.ink,
-      selectionColor: colors.signal.withValues(alpha: 0.4),
-      selectionHandleColor: colors.ink,
-    ),
-  );
+  static ThemeData _materialUnder(BrutalColors colors, RawTypeface typeface) =>
+      ThemeData(
+        brightness: colors.brightness,
+        fontFamily: typeface.fontFamily,
+        fontFamilyFallback: typeface.fallback.isEmpty
+            ? null
+            : typeface.fallback,
+        useMaterial3: true,
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: brutalPageTransitions,
+        ),
+        visualDensity: VisualDensity.standard,
+        materialTapTargetSize: MaterialTapTargetSize.padded,
+        splashFactory: NoSplash.splashFactory,
+        highlightColor: const Color(0x00000000),
+        splashColor: const Color(0x00000000),
+        hoverColor: const Color(0x00000000),
+        focusColor: const Color(0x00000000),
+        scaffoldBackgroundColor: colors.paper,
+        canvasColor: colors.paper,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: colors.signal,
+          brightness: colors.brightness,
+          primary: colors.ink,
+          onPrimary: colors.paper,
+          surface: colors.paper,
+          onSurface: colors.ink,
+          error: colors.danger,
+        ),
+        textSelectionTheme: TextSelectionThemeData(
+          cursorColor: colors.ink,
+          selectionColor: colors.signal.withValues(alpha: 0.4),
+          selectionHandleColor: colors.ink,
+        ),
+      );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -1883,14 +2191,6 @@ extension BrutalThemeContext on BuildContext {
   /// [BrutalTheme.of] this context.
   BrutalThemeData get brutalTheme => BrutalTheme.of(this);
 }
-
-/// [typeface]'s family as it is registered: a package's face under
-/// `packages/<package>/`. Styles take it as the family alone, with no
-/// `package:`, which would read the typeface's fallbacks as faces of the same
-/// package too, and an app's face behind the bundled one would never draw.
-String _familyOf(BrutalTypeface typeface) => typeface.package == null
-    ? typeface.family
-    : 'packages/${typeface.package}/${typeface.family}';
 
 /// How a scroll looks under Brutal: a square bar in [thumb] on a desktop
 /// (macOS, Windows, Linux, a browser on one), the stretch on Android, and

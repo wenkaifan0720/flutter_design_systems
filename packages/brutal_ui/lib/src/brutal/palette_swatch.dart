@@ -56,9 +56,9 @@ class BrutalPaletteSwatch extends StatelessWidget {
     final glyph = IconTheme.of(context);
     final side = size ?? glyph.size ?? 24;
     final colours = palette.swatchesFor(brightness ?? theme.colors.brightness);
-    // The look's one rule, held to a twelfth of the square so the stripes
-    // stay wide enough to read at a segment's 18.
-    final rule = theme.borderWidth.clamp(1.0, side / 12).toDouble();
+    // The look's one rule at an icon's 24, thinning in step on a smaller
+    // square so the stripes stay wide enough to read at a segment's 18.
+    final rule = side < 24 ? theme.borderWidth * side / 24 : theme.borderWidth;
     final face = SizedBox.square(
       dimension: side,
       child: DecoratedBox(

@@ -154,7 +154,7 @@ class BrutalHost extends StatelessWidget {
 /// `builder: (context, child) => BrutalHost(child: child!)` hosts Brutal too.
 ///
 /// ```dart
-/// BrutalApp(home: const BrutalScreen(topBar: BrutalAppBar(title: 'Books'), body: BrutalListTile(title: 'Stoner')))
+/// BrutalApp(home: const BrutalScreen(topBar: BrutalAppBar(title: Text('Books')), body: BrutalListTile(title: Text('Stoner'))))
 /// ```
 class BrutalApp extends StatefulWidget {
   /// An app whose navigator opens on [home] or [initialRoute] and builds
@@ -538,7 +538,7 @@ class _BrutalAppState extends State<BrutalApp> {
 /// content allows and stands on the sheet's face.
 ///
 /// ```dart
-/// BrutalScreen(topBar: BrutalAppBar(title: 'Event', leading: BrutalAppBar.autoLeading(context)), body: const Text('Doors at eight.'))
+/// BrutalScreen(topBar: BrutalAppBar(title: Text('Event'), leading: BrutalAppBar.autoLeading(context)), body: const Text('Doors at eight.'))
 /// ```
 class BrutalScreen extends StatelessWidget {
   /// A page of [body].
@@ -811,7 +811,7 @@ const Map<TargetPlatform, PageTransitionsBuilder> brutalPageTransitions = {
 /// it, and a [BrutalPage] is its page in a router's list.
 ///
 /// ```dart
-/// Navigator.of(context).push(BrutalPageRoute<void>(builder: (context) => const BrutalScreen(topBar: BrutalAppBar(title: 'Stoner'), body: Text('John Williams'))))
+/// Navigator.of(context).push(BrutalPageRoute<void>(builder: (context) => const BrutalScreen(topBar: BrutalAppBar(title: Text('Stoner')), body: Text('John Williams'))))
 /// ```
 class BrutalPageRoute<T> extends PageRoute<T> {
   /// A route whose page [builder] builds.

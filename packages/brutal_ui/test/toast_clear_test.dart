@@ -21,8 +21,11 @@ Future<GlobalKey> _pump(WidgetTester tester) async {
       ),
       home: BrutalScaffold(
         destinations: const [
-          BrutalDestination(icon: Icon(LucideIcons.house), label: 'Home'),
-          BrutalDestination(icon: Icon(LucideIcons.ticket), label: 'Tickets'),
+          BrutalDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+          BrutalDestination(
+            icon: Icon(LucideIcons.ticket),
+            label: Text('Tickets'),
+          ),
         ],
         selectedIndex: 0,
         onDestinationSelected: (_) {},

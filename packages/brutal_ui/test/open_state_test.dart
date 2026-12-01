@@ -114,7 +114,7 @@ void main() {
         value: 3,
         items: [
           for (var i = 1; i <= 6; i++)
-            BrutalSelectItem(value: i, label: 'Row $i'),
+            BrutalSelectItem(value: i, label: Text('Row $i')),
         ],
         onChanged: (_) {},
       ),

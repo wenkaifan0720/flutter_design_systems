@@ -48,8 +48,8 @@ void main() {
       labelText: 'Venue',
       value: 'Hall 1',
       items: const [
-        BrutalSelectItem(value: 'Hall 1', label: 'Hall 1'),
-        BrutalSelectItem(value: 'Hall 2', label: 'Hall 2'),
+        BrutalSelectItem(value: 'Hall 1', label: Text('Hall 1')),
+        BrutalSelectItem(value: 'Hall 2', label: Text('Hall 2')),
       ],
       onChanged: (_) {},
     ),
@@ -63,7 +63,7 @@ void main() {
       displayStringForOption: (v) => v,
       onChanged: (_) {},
     ),
-    'a link': () => BrutalLink('Read more', onPressed: () {}),
+    'a link': () => BrutalLink(const Text('Read more'), onPressed: () {}),
     'a file drop': () => BrutalFileDrop(
       labelText: 'Poster',
       buttonLabel: 'Choose a file',

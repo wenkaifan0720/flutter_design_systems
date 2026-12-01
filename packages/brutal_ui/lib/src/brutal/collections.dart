@@ -7,7 +7,6 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'feedback.dart';
 import 'lists.dart';
@@ -17,6 +16,7 @@ import 'shared/row_inset.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'wayfinding.dart';
+import 'shared/slot.dart';
 
 /// A column of a [BrutalDataTable]: [label] over its cells, sortable when
 /// it has a [sortKey].
@@ -76,6 +76,7 @@ class BrutalDataTable<R> extends StatelessWidget {
     super.key,
     required this.controller,
     required this.cell,
+    this.cellBuilder,
     this.selectable = true,
     this.onActivate,
     this.emptyText,
@@ -88,6 +89,14 @@ class BrutalDataTable<R> extends StatelessWidget {
   /// A cell's words: [R]'s value in the column of that id.
   final String Function(R row, String columnId) cell;
 
+  /// A cell as a widget, over [cell]'s words: a chip, a glyph, a figure in a
+  /// face of its own. It sits in the cell's padding, in the row's words and
+  /// ink (a [Text] in it takes them), aligned to the column's end when the
+  /// column is numeric. [cell] still names the row to a screen reader where
+  /// the table reads it.
+  final Widget Function(BuildContext context, R row, String columnId)?
+  cellBuilder;
+
   /// Whether a press and Space select rows.
   final bool selectable;
 
@@ -99,6 +108,10 @@ class BrutalDataTable<R> extends StatelessWidget {
   final String? emptyText;
 
   /// Its style, over [BrutalThemeData.dataTableStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `textStyle`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   static const double _box = 48;
@@ -110,7 +123,7 @@ class BrutalDataTable<R> extends StatelessWidget {
     final t = theme.textTheme;
     final layers = [style, theme.dataTableStyle];
     final frame = RawStyleOf(layers, const {});
-    final rule = frame.side?.color ?? frame.edge ?? c.ink;
+    final rule = frame.side?.color ?? frame.edge ?? theme.ruleInk;
     BrutalDataColumn<R> brutal(RawDataColumn<R> col) =>
         col as BrutalDataColumn<R>;
     Widget check(bool on, Color ink, {bool some = false}) => SizedBox(
@@ -119,12 +132,19 @@ class BrutalDataTable<R> extends StatelessWidget {
         child: SizedBox.square(
           dimension: 18,
           child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: on ? ink : null,
-              border: Border.all(color: ink, width: theme.borderWidth),
+            decoration: brutalFrame(
+              theme,
+              ink,
+              theme.borderWidth,
+              fill: on ? ink : null,
             ),
             child: on
-                ? Icon(LucideIcons.check, size: 14, color: c.onColor(ink))
+                ? brutalGlyph(
+                    context,
+                    RawGlyph.check,
+                    size: 14,
+                    color: c.onColor(ink),
+                  )
                 : some
                 ? Center(
                     child: SizedBox(
@@ -151,7 +171,7 @@ class BrutalDataTable<R> extends StatelessWidget {
       headerBuilder: (context, column, sort, states) {
         final lit = states.contains(WidgetState.pressed);
         final words = Text(
-          column.label.toUpperCase(),
+          theme.letters(column.label),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: t.caption.copyWith(color: lit ? c.ink : c.paper),
@@ -174,11 +194,13 @@ class BrutalDataTable<R> extends StatelessWidget {
                     Flexible(child: words),
                     if (column.sortable) ...[
                       const SizedBox(width: BrutalSpacing.tight),
-                      Icon(
+                      brutalGlyph(
+                        context,
                         switch (sort) {
-                          RawSortDirection.ascending => LucideIcons.arrowUp,
-                          RawSortDirection.descending => LucideIcons.arrowDown,
-                          null => LucideIcons.arrowUpDown,
+                          RawSortDirection.ascending => RawGlyph.sortAscending,
+                          RawSortDirection.descending =>
+                            RawGlyph.sortDescending,
+                          null => RawGlyph.sortable,
                         },
                         size: 14,
                         color: (lit ? c.ink : c.paper).withValues(
@@ -247,6 +269,22 @@ class BrutalDataTable<R> extends StatelessWidget {
                       frame.textStyle?.color ??
                       DefaultTextStyle.of(context).style.color,
                 );
+            final own = cellBuilder?.call(context, row, column.id);
+            if (own != null) {
+              return DefaultTextStyle.merge(
+                style: words,
+                textAlign: column.numeric ? TextAlign.end : TextAlign.start,
+                child: IconTheme.merge(
+                  data: IconThemeData(color: words.color),
+                  child: Align(
+                    alignment: column.numeric
+                        ? AlignmentDirectional.centerEnd
+                        : AlignmentDirectional.centerStart,
+                    child: own,
+                  ),
+                ),
+              );
+            }
             return Text(
               cell(row, column.id),
               textAlign: column.numeric ? TextAlign.end : TextAlign.start,
@@ -318,10 +356,15 @@ class BrutalDataTable<R> extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           BrutalSurface(
-            face: BrutalFace(
-              fill: frame.fill ?? c.surface,
-              border: rule,
-              foreground: c.ink,
+            // The head and the first and last rows' fills take the frame's
+            // corners.
+            clipBehavior: Clip.antiAlias,
+            face: frame.form(
+              BrutalFace(
+                fill: frame.fill ?? c.surface,
+                border: rule,
+                foreground: c.ink,
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -412,6 +455,8 @@ class BrutalScrollArea extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.scrollAreaStyle].
+  ///
+  /// Reads only `foreground`, `edge` and `side`.
   final BrutalStyle? style;
 
   @override
@@ -523,6 +568,8 @@ class BrutalSplitView extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.splitViewStyle].
+  ///
+  /// Reads only `fill`, `edge` and `side`.
   final BrutalStyle? style;
 
   @override
@@ -547,7 +594,7 @@ class BrutalSplitView extends StatelessWidget {
             states.contains(WidgetState.focused);
         final along = axis == Axis.horizontal;
         final layered = RawStyleOf(layers, states);
-        final rule = layered.side?.color ?? layered.edge ?? c.ink;
+        final rule = layered.side?.color ?? layered.edge ?? theme.ruleInk;
         return Stack(
           clipBehavior: Clip.none,
           alignment: Alignment.center,
@@ -560,9 +607,11 @@ class BrutalSplitView extends StatelessWidget {
                 width: along ? 12 : 32,
                 height: along ? 32 : 12,
                 child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: layered.fill ?? (active ? c.signal : c.surface),
-                    border: Border.all(color: rule, width: theme.borderWidth),
+                  decoration: brutalFrame(
+                    theme,
+                    rule,
+                    theme.borderWidth,
+                    fill: layered.fill ?? (active ? c.signal : c.surface),
                   ),
                 ),
               ),
@@ -629,6 +678,10 @@ class BrutalCarousel extends StatelessWidget {
   final ValueChanged<int>? onPageChanged;
 
   /// Its style, over [BrutalThemeData.carouselStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -637,9 +690,10 @@ class BrutalCarousel extends StatelessWidget {
     final c = theme.colors;
     final layers = [style, theme.carouselStyle];
     final frame = RawStyleOf(layers, const {});
-    final rule = frame.side?.color ?? frame.edge ?? c.ink;
-    Widget turn(IconData icon, String label, VoidCallback? onPressed) =>
+    final rule = frame.side?.color ?? frame.edge ?? theme.ruleInk;
+    Widget turn(RawGlyph icon, String label, VoidCallback? onPressed) =>
         RawButton(
+          mouseCursor: brutalCursor(layers),
           onPressed: onPressed,
           semanticLabel: label,
           builder: (context, states, _) {
@@ -654,17 +708,24 @@ class BrutalCarousel extends StatelessWidget {
             return SizedBox.square(
               dimension: 44,
               child: AnimatedBrutalSurface(
-                face: BrutalFace(
-                  fill: lit ? c.ink : layered.fill ?? c.surface,
-                  border: disabled
-                      ? c.disabled
-                      : layered.side?.color ?? layered.edge ?? c.ink,
-                  foreground: ink,
-                  focus: states.contains(WidgetState.focused)
-                      ? c.ink
-                      : c.ink.withValues(alpha: 0),
+                face: layered.form(
+                  BrutalFace(
+                    fill: lit ? c.ink : layered.fill ?? c.surface,
+                    border: disabled
+                        ? c.disabled
+                        : layered.side?.color ?? layered.edge ?? theme.ruleInk,
+                    foreground: ink,
+                    focus: states.contains(WidgetState.focused)
+                        ? c.ink
+                        : c.ink.withValues(alpha: 0),
+                  ),
                 ),
-                child: Icon(icon, size: layered.iconSize ?? 20, color: ink),
+                child: brutalGlyph(
+                  context,
+                  icon,
+                  size: layered.iconSize ?? 20,
+                  color: ink,
+                ),
               ),
             );
           },
@@ -681,11 +742,13 @@ class BrutalCarousel extends StatelessWidget {
           AspectRatio(
             aspectRatio: aspectRatio,
             child: BrutalSurface(
-              face: BrutalFace(
-                fill: frame.fill ?? c.surface,
-                border: rule,
-                foreground: c.ink,
-                focus: controls.focused ? c.ink : c.ink.withValues(alpha: 0),
+              face: frame.form(
+                BrutalFace(
+                  fill: frame.fill ?? c.surface,
+                  border: rule,
+                  foreground: c.ink,
+                  focus: controls.focused ? c.ink : c.ink.withValues(alpha: 0),
+                ),
               ),
               child: ClipRect(child: viewport),
             ),
@@ -694,7 +757,7 @@ class BrutalCarousel extends StatelessWidget {
           Row(
             children: [
               turn(
-                LucideIcons.arrowLeft,
+                BrutalGlyph.previous,
                 RawWidgetsLocalizations.of(context).previousPageTooltip,
                 controls.previous,
               ),
@@ -708,7 +771,7 @@ class BrutalCarousel extends StatelessWidget {
                 ),
               ),
               turn(
-                LucideIcons.arrowRight,
+                BrutalGlyph.next,
                 RawWidgetsLocalizations.of(context).nextPageTooltip,
                 controls.next,
               ),
@@ -785,6 +848,10 @@ class BrutalReorderableList<T extends Object> extends StatelessWidget {
   final bool shrinkWrap;
 
   /// Its style, over [BrutalThemeData.reorderableListStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `textStyle`, `iconSize`,
+  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -793,11 +860,13 @@ class BrutalReorderableList<T extends Object> extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.reorderableListStyle], const {});
     final fill = layered.fill ?? c.surface;
-    final rule = layered.side?.color ?? layered.edge ?? c.ink;
+    final rule = layered.side?.color ?? layered.edge ?? theme.ruleInk;
     final words = layered.foreground ?? c.ink;
     final rowHeight = layered.minimumSize?.height ?? theme.controlHeight + 8;
     return BrutalSurface(
-      face: BrutalFace(fill: fill, border: rule, foreground: words),
+      face: layered.form(
+        BrutalFace(fill: fill, border: rule, foreground: words),
+      ),
       child: RawReorderableList<T>(
         items: items,
         onReorder: onReorder,
@@ -810,11 +879,13 @@ class BrutalReorderableList<T extends Object> extends StatelessWidget {
             offset:
                 -theme.shadowIn(Directionality.of(context)) * animation.value,
             child: BrutalSurface(
-              face: BrutalFace(
-                fill: fill,
-                border: rule,
-                foreground: words,
-                shadow: c.ink,
+              face: layered.form(
+                BrutalFace(
+                  fill: fill,
+                  border: rule,
+                  foreground: words,
+                  shadow: theme.shadowInk,
+                ),
               ),
               child: child,
             ),
@@ -834,8 +905,9 @@ class BrutalReorderableList<T extends Object> extends StatelessWidget {
                       SizedBox(
                         width: 48,
                         height: rowHeight,
-                        child: Icon(
-                          LucideIcons.gripVertical,
+                        child: brutalGlyph(
+                          context,
+                          RawGlyph.dragHandle,
                           size: layered.iconSize ?? 20,
                           color: c.inkMuted,
                         ),
@@ -890,7 +962,7 @@ class BrutalSwipeAction {
   });
 
   /// What it says.
-  final String label;
+  final Widget label;
 
   /// What it does; the row closes after.
   final VoidCallback onPressed;
@@ -912,7 +984,7 @@ class BrutalSwipeAction {
 /// and `iconSize`, then [BrutalThemeData.swipeRowStyle]'s.
 ///
 /// ```dart
-/// BrutalSwipeRow(endActions: [BrutalSwipeAction(label: 'Delete', isDestructiveAction: true, onPressed: delete)], child: BrutalListTile(title: 'Low Tide'))
+/// BrutalSwipeRow(endActions: [BrutalSwipeAction(label: Text('Delete'), isDestructiveAction: true, onPressed: delete)], child: BrutalListTile(title: Text('Low Tide')))
 /// ```
 class BrutalSwipeRow extends StatelessWidget {
   /// A row over its actions.
@@ -934,6 +1006,9 @@ class BrutalSwipeRow extends StatelessWidget {
   final List<BrutalSwipeAction> endActions;
 
   /// Its style, over [BrutalThemeData.swipeRowStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `textStyle` and
+  /// `iconSize`.
   final BrutalStyle? style;
 
   @override
@@ -945,9 +1020,10 @@ class BrutalSwipeRow extends StatelessWidget {
     // its own row and the acts' words keep inside it.
     final inset = BrutalRowInset.of(context);
     RawSwipeAction wrap(BrutalSwipeAction a) => RawSwipeAction(
-      label: a.label,
+      label: brutalWordsOf(a.label) ?? '',
+      labelWidget: a.label,
       onPressed: a.onPressed,
-      destructive: a.isDestructiveAction,
+      isDestructiveAction: a.isDestructiveAction,
       data: a,
     );
     // The row's box holds the moving row: dragged, it slides under its own
@@ -961,8 +1037,10 @@ class BrutalSwipeRow extends StatelessWidget {
           final a = action.data! as BrutalSwipeAction;
           final pressed = details.states.contains(WidgetState.pressed);
           final layered = RawStyleOf(layers, details.states);
-          final fill = action.destructive ? c.danger : layered.fill ?? c.ink;
-          final words = action.destructive
+          final fill = action.isDestructiveAction
+              ? c.danger
+              : layered.fill ?? c.ink;
+          final words = action.isDestructiveAction
               ? c.onDanger
               : layered.foreground ?? c.onColor(fill);
           return DecoratedBox(
@@ -970,7 +1048,7 @@ class BrutalSwipeRow extends StatelessWidget {
               color: pressed ? c.paper : fill,
               border: BorderDirectional(
                 start: BorderSide(
-                  color: layered.side?.color ?? layered.edge ?? c.ink,
+                  color: layered.side?.color ?? layered.edge ?? theme.ruleInk,
                   width: theme.borderWidth,
                 ),
               ),
@@ -993,10 +1071,9 @@ class BrutalSwipeRow extends StatelessWidget {
                           size: layered.iconSize ?? 20,
                           color: pressed ? c.ink : words,
                         ),
-                      Text(
-                        a.label.toUpperCase(),
-                        maxLines: 1,
-                        style: layered
+                      brutalSlot(
+                        a.label,
+                        layered
                             .text(theme.textTheme.caption)
                             .copyWith(
                               color: pressed ? c.ink : words,
@@ -1005,6 +1082,8 @@ class BrutalSwipeRow extends StatelessWidget {
                                   : null,
                               decorationThickness: 2,
                             ),
+                        (w, s) => Text(theme.letters(w), maxLines: 1, style: s),
+                        maxLines: 1,
                       ),
                     ],
                   ),
@@ -1061,6 +1140,10 @@ class BrutalPullToRefresh extends StatelessWidget {
   final Widget child;
 
   /// Its style, over [BrutalThemeData.pullToRefreshStyle].
+  ///
+  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -1074,13 +1157,15 @@ class BrutalPullToRefresh extends StatelessWidget {
         final armed = details.mode == RawRefreshIndicatorMode.armed;
         final Widget mark = switch (details.mode) {
           RawRefreshIndicatorMode.refresh => const BrutalSpinner(size: 20),
-          RawRefreshIndicatorMode.done => Icon(
-            LucideIcons.check,
+          RawRefreshIndicatorMode.done => brutalGlyph(
+            context,
+            RawGlyph.check,
             size: 20,
             color: c.paper,
           ),
-          _ => Icon(
-            LucideIcons.arrowDown,
+          _ => brutalGlyph(
+            context,
+            BrutalGlyph.pull,
             size: 20,
             color: armed ? c.paper : c.ink,
           ),
@@ -1093,11 +1178,14 @@ class BrutalPullToRefresh extends StatelessWidget {
               child: SizedBox.square(
                 dimension: 40,
                 child: BrutalSurface(
-                  face: BrutalFace(
-                    fill: solid ? c.ink : c.surface,
-                    border: layered.side?.color ?? layered.edge ?? c.ink,
-                    foreground: c.ink,
-                    shadow: c.ink,
+                  face: layered.form(
+                    BrutalFace(
+                      fill: solid ? c.ink : c.surface,
+                      border:
+                          layered.side?.color ?? layered.edge ?? theme.ruleInk,
+                      foreground: c.ink,
+                      shadow: theme.shadowInk,
+                    ),
                   ),
                   child: Stack(
                     alignment: Alignment.center,
@@ -1195,6 +1283,9 @@ class BrutalTree<T extends Object> extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.treeStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `minimumSize`, `textStyle` and
+  /// `iconSize`.
   final BrutalStyle? style;
 
   @override
@@ -1337,9 +1428,7 @@ class _OpenCell extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox.square(
     dimension: 18,
     child: DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border.all(color: ink, width: width),
-      ),
+      decoration: brutalFrame(BrutalTheme.of(context), ink, width),
       child: Stack(
         alignment: Alignment.center,
         children: [

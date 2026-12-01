@@ -44,8 +44,8 @@ void main() {
               child: BrutalSegmentedButton<String>(
                 expand: false,
                 segments: const [
-                  BrutalSegment(value: 'en', label: 'English'),
-                  BrutalSegment(value: 'fr', label: 'Français'),
+                  BrutalSegment(value: 'en', label: Text('English')),
+                  BrutalSegment(value: 'fr', label: Text('Français')),
                 ],
                 value: 'fr',
                 onChanged: (_) {},

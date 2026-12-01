@@ -124,8 +124,8 @@ void main() {
           BrutalBreadcrumb(
             crumbs: [
               for (final name in const ['Events', 'Spring', 'Hall 4', 'Doors'])
-                BrutalCrumb(name, onPressed: () {}),
-              const BrutalCrumb('Low Tide'),
+                BrutalCrumb(Text(name), onPressed: () {}),
+              const BrutalCrumb(Text('Low Tide')),
             ],
           ),
           width: 150,
@@ -174,7 +174,7 @@ void main() {
     await _pump(
       tester,
       RawTapTargetScope(
-        targets: BrutalTheme.tapTargets.copyWith(touch: const Size.square(48)),
+        targets: RawTapTargets.fallback.copyWith(touch: const Size.square(48)),
         child: BrutalTagInput<String>(
           labelText: 'Kinds',
           values: const ['Choral', 'Organ', 'Brass'],
@@ -200,8 +200,8 @@ void main() {
         BrutalBreadcrumb(
           crumbs: [
             for (final name in const ['Events', 'Spring', 'Hall 4', 'Doors'])
-              BrutalCrumb(name, onPressed: () {}),
-            const BrutalCrumb('Low Tide'),
+              BrutalCrumb(Text(name), onPressed: () {}),
+            const BrutalCrumb(Text('Low Tide')),
           ],
         ),
         width: 150,

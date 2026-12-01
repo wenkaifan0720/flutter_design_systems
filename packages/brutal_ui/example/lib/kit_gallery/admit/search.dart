@@ -79,12 +79,12 @@ class _AdmitSearchPageState extends State<AdmitSearchPage> {
         admitGroupGap,
         if (q.isEmpty) ...[
           BrutalListGroup(
-            header: 'Recent searches',
+            header: const Text('Recent searches'),
             children: [
               for (final r in _recent)
                 BrutalListTile(
                   leading: const Icon(LucideIcons.history),
-                  title: r,
+                  title: Text(r),
                   onTap: () => _set(r),
                 ),
             ],
@@ -93,21 +93,22 @@ class _AdmitSearchPageState extends State<AdmitSearchPage> {
           BrutalStateView(
             state: BrutalState.empty,
             icon: const Icon(LucideIcons.searchX),
-            title: 'Nothing matches “$q” this week',
-            message:
-                'Search looks at titles, venues and who is on, from Tue 17 '
-                'to Sun 22 Nov. Try a venue, or see the whole week.',
+            title: Text('Nothing matches “$q” this week'),
+            message: const Text(
+              'Search looks at titles, venues and who is on, from Tue 17 '
+              'to Sun 22 Nov. Try a venue, or see the whole week.',
+            ),
             actions: [
               BrutalButton(
-                'Clear search',
                 onPressed: () {
                   _set('');
                   _field.requestFocus();
                 },
+                child: const Text('Clear search'),
               ),
               BrutalButton.text(
-                'All events',
                 onPressed: () => frame.go(AdmitPlace.events),
+                child: const Text('All events'),
               ),
             ],
           )

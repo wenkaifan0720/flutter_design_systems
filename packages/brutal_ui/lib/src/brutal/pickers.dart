@@ -13,12 +13,13 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'shared/field_frame.dart';
-import 'shared/focus_ink.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/slot.dart';
+
+import 'shared/glyph_slot.dart';
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -330,6 +331,9 @@ class BrutalCalendar extends StatefulWidget {
   final bool autofocus;
 
   /// Its style, over [BrutalThemeData.calendarStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `textStyle`, `iconSize`
+  /// and `mouseCursor`.
   final BrutalStyle? style;
 
   final bool _range;
@@ -415,10 +419,9 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
     final c = theme.colors;
     final t = theme.textTheme;
     final words = RawWidgetsLocalizations.of(context);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final layers = [widget.style, theme.calendarStyle];
     final frame = RawStyleOf(layers, const {});
-    final rule = frame.side?.color ?? frame.edge ?? c.ink;
+    final rule = frame.side?.color ?? frame.edge ?? theme.ruleInk;
     final w = theme.borderWidth;
     // A day's row grows with its figure (at large text, to twice its
     // size), never under the look's week (a visual row, which a finger's
@@ -432,9 +435,10 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
       math.max(_weekHeight, floor),
       scaler.scale(15) * 20 / 15 + 3 * w + 4,
     );
-    Widget turn(IconData icon, String label, VoidCallback? onPressed) =>
+    Widget turn(RawGlyph icon, String label, VoidCallback? onPressed) =>
         RawTapTargetPadding(
           child: RawButton(
+            mouseCursor: brutalCursor(layers),
             onPressed: onPressed,
             semanticLabel: label,
             builder: (context, states, _) {
@@ -449,11 +453,13 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
                 rule: rule,
                 fill: pressed ? c.ink : null,
                 focus: states.contains(WidgetState.focused)
-                    ? brutalFocusInk(c, pressed ? c.ink : c.surface)
+                    ? theme.focusInkOn(pressed ? c.ink : c.surface)
                     : null,
-                child: Transform.flip(
-                  flipX: rtl,
-                  child: Icon(icon, size: frame.iconSize ?? 20, color: ink),
+                child: brutalGlyph(
+                  context,
+                  icon,
+                  size: frame.iconSize ?? 20,
+                  color: ink,
                 ),
               );
             },
@@ -479,7 +485,7 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
               children: [
                 Expanded(
                   child: turn(
-                    LucideIcons.chevronLeft,
+                    RawGlyph.chevronStart,
                     words.previousMonthTooltip,
                     header.previous,
                   ),
@@ -497,7 +503,7 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
                 ),
                 Expanded(
                   child: turn(
-                    LucideIcons.chevronRight,
+                    RawGlyph.chevronEnd,
                     words.nextMonthTooltip,
                     header.next,
                   ),
@@ -509,7 +515,7 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
             height: 32,
             rule: rule,
             child: Text(
-              label.toUpperCase(),
+              theme.letters(label),
               maxLines: 1,
               style: t.caption.copyWith(color: c.inkMuted),
             ),
@@ -549,7 +555,7 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
               rule: rule,
               fill: fill,
               focus: states.contains(WidgetState.focused)
-                  ? brutalFocusInk(c, fill ?? c.surface)
+                  ? theme.focusInkOn(fill ?? c.surface)
                   : null,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -610,7 +616,7 @@ class _PickerField extends StatelessWidget {
   final RawOverlayAnchor anchor;
   final String? text;
   final String? hint;
-  final IconData icon;
+  final RawGlyph icon;
   final bool enabled;
   final bool error;
 
@@ -622,6 +628,7 @@ class _PickerField extends StatelessWidget {
         RawStyleOf([theme.textFieldStyle], const {}).minimumSize?.height ??
         theme.controlHeight;
     return RawButton(
+      mouseCursor: brutalCursor([theme.textFieldStyle]),
       onPressed: enabled ? anchor.toggle : null,
       expanded: anchor.isOpen,
       semanticValue: text,
@@ -645,16 +652,18 @@ class _PickerField extends StatelessWidget {
         return ConstrainedBox(
           constraints: BoxConstraints(minHeight: height),
           child: AnimatedBrutalSurface(
-            stiffness: BrutalMotion.colorStiffness,
-            face: BrutalFace(
-              fill: layered.fill ?? c.surface,
-              border: rule,
-              foreground: ink,
-              focus: states.contains(WidgetState.focused) || anchor.isOpen
-                  ? (error
-                        ? c.danger
-                        : brutalFocusInk(c, layered.fill ?? c.surface))
-                  : rule.withValues(alpha: 0),
+            motion: BrutalTheme.of(context).motion.color,
+            face: layered.form(
+              BrutalFace(
+                fill: layered.fill ?? c.surface,
+                border: rule,
+                foreground: ink,
+                focus: states.contains(WidgetState.focused) || anchor.isOpen
+                    ? (error
+                          ? c.danger
+                          : theme.focusInkOn(layered.fill ?? c.surface))
+                    : rule.withValues(alpha: 0),
+              ),
             ),
             child: Row(
               children: [
@@ -692,7 +701,12 @@ class _PickerField extends StatelessWidget {
                 SizedBox(
                   width: height - 2 * theme.borderWidth,
                   child: Center(
-                    child: Icon(icon, size: layered.iconSize ?? 20, color: ink),
+                    child: brutalGlyph(
+                      context,
+                      icon,
+                      size: layered.iconSize ?? 20,
+                      color: ink,
+                    ),
                   ),
                 ),
               ],
@@ -742,11 +756,13 @@ Widget _panel(
         maxWidth: width,
       ),
       child: BrutalSurface(
-        face: BrutalFace(
-          fill: layered.fill ?? c.surface,
-          border: layered.side?.color ?? layered.edge ?? c.ink,
-          foreground: c.ink,
-          shadow: c.ink,
+        face: layered.form(
+          BrutalFace(
+            fill: layered.fill ?? c.surface,
+            border: layered.side?.color ?? layered.edge ?? theme.ruleInk,
+            foreground: c.ink,
+            shadow: theme.shadowInk,
+          ),
         ),
         child: SingleChildScrollView(
           primary: false,
@@ -770,10 +786,16 @@ Widget _labelled(
   required String? helper,
   required String? error,
   required bool enabled,
+  Widget? labelWidget,
+  Widget? helperWidget,
+  Widget? errorWidget,
 }) => BrutalFieldFrame(
   labelText: label,
   helperText: helper,
   errorText: error,
+  label: labelWidget,
+  helper: helperWidget,
+  error: errorWidget,
   enabled: enabled,
   child: field,
 );
@@ -804,6 +826,9 @@ class BrutalDatePicker extends StatelessWidget {
     this.hintText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.helper,
+    this.error,
     this.currentDate,
     this.style,
   });
@@ -833,10 +858,23 @@ class BrutalDatePicker extends StatelessWidget {
   /// What is wrong, under the field in red.
   final String? errorText;
 
+  /// The label as a widget, over [labelText]; a [Text] reads as its words.
+  final Widget? label;
+
+  /// The help as a widget, over [helperText].
+  final Widget? helper;
+
+  /// The error as a widget, over [errorText]; it marks the box as an error.
+  final Widget? error;
+
   /// Today; null: the clock's.
   final DateTime? currentDate;
 
   /// The calendar's style, over [BrutalThemeData.calendarStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -846,7 +884,7 @@ class BrutalDatePicker extends StatelessWidget {
     final layers = [style, BrutalTheme.of(context).calendarStyle];
     return _labelled(
       RawPopover(
-        semanticLabel: labelText,
+        semanticLabel: labelText ?? brutalWordsOf(label),
         // The calendar opens where its whole month fits: below while below
         // holds it, else above; it shrinks and scrolls only where neither
         // side does.
@@ -858,15 +896,15 @@ class BrutalDatePicker extends StatelessWidget {
           matchAnchorWidth: false,
           fit: RawPopoverFit.whole,
         ),
-        dampingRatio: BrutalMotion.dampingRatio,
-        stiffness: BrutalMotion.overlayStiffness,
+        dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
+        stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
         anchorBuilder: (context, anchor) => _PickerField(
           anchor: anchor,
           text: value == null ? null : words.formatMediumDate(value!),
           hint: hintText ?? words.datePickerHelpText,
-          icon: LucideIcons.calendar,
+          icon: RawGlyph.calendar,
           enabled: enabled,
-          error: errorText != null,
+          error: errorText != null || error != null,
         ),
         overlayBuilder: (context, info) => _panel(
           context,
@@ -890,6 +928,9 @@ class BrutalDatePicker extends StatelessWidget {
       label: labelText,
       helper: helperText,
       error: errorText,
+      labelWidget: label,
+      helperWidget: helper,
+      errorWidget: error,
       enabled: enabled,
     );
   }
@@ -944,6 +985,9 @@ class BrutalDateRangePicker extends StatelessWidget {
     this.hintText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.helper,
+    this.error,
     this.currentDate,
     this.style,
   });
@@ -973,10 +1017,23 @@ class BrutalDateRangePicker extends StatelessWidget {
   /// What is wrong, under the field in red.
   final String? errorText;
 
+  /// The label as a widget, over [labelText]; a [Text] reads as its words.
+  final Widget? label;
+
+  /// The help as a widget, over [helperText].
+  final Widget? helper;
+
+  /// The error as a widget, over [errorText]; it marks the box as an error.
+  final Widget? error;
+
   /// Today; null: the clock's.
   final DateTime? currentDate;
 
   /// The calendar's style, over [BrutalThemeData.calendarStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   static String _span(RawWidgetsLocalizations words, BrutalDateRange r) {
@@ -998,7 +1055,7 @@ class BrutalDateRangePicker extends StatelessWidget {
     final layers = [style, BrutalTheme.of(context).calendarStyle];
     return _labelled(
       RawPopover(
-        semanticLabel: labelText,
+        semanticLabel: labelText ?? brutalWordsOf(label),
         // The calendar opens where its whole month fits: below while below
         // holds it, else above; it shrinks and scrolls only where neither
         // side does.
@@ -1010,15 +1067,15 @@ class BrutalDateRangePicker extends StatelessWidget {
           matchAnchorWidth: false,
           fit: RawPopoverFit.whole,
         ),
-        dampingRatio: BrutalMotion.dampingRatio,
-        stiffness: BrutalMotion.overlayStiffness,
+        dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
+        stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
         anchorBuilder: (context, anchor) => _PickerField(
           anchor: anchor,
           text: value == null ? null : _span(words, value!),
           hint: hintText ?? words.datePickerHelpText,
-          icon: LucideIcons.calendarRange,
+          icon: BrutalGlyph.dateRange,
           enabled: enabled,
-          error: errorText != null,
+          error: errorText != null || error != null,
         ),
         overlayBuilder: (context, info) => _panel(
           context,
@@ -1043,6 +1100,9 @@ class BrutalDateRangePicker extends StatelessWidget {
       label: labelText,
       helper: helperText,
       error: errorText,
+      labelWidget: label,
+      helperWidget: helper,
+      errorWidget: error,
       enabled: enabled,
     );
   }
@@ -1135,7 +1195,9 @@ Widget _wheels(
   final c = theme.colors;
   final enabled = onChanged != null;
   final box = RawStyleOf(layers, const {});
-  final rule = enabled ? box.side?.color ?? box.edge ?? c.ink : c.disabled;
+  final rule = enabled
+      ? box.side?.color ?? box.edge ?? theme.ruleInk
+      : c.disabled;
   final half = theme.borderWidth / 2;
   final last = labels.length - 1;
   // What of a column the rules stand over: half a rule at a side with a
@@ -1168,8 +1230,8 @@ Widget _wheels(
         diameterRatio: 1000,
         squeeze: 1,
         semanticLabel: semanticLabel,
-        dampingRatio: BrutalMotion.dampingRatio,
-        stiffness: BrutalMotion.moveStiffness,
+        dampingRatio: BrutalTheme.of(context).motion.moveSpring.dampingRatio,
+        stiffness: BrutalTheme.of(context).motion.moveSpring.stiffness,
         itemBuilder: (context, row) {
           final layered = RawStyleOf(layers, {
             if (!enabled) WidgetState.disabled,
@@ -1201,7 +1263,7 @@ Widget _wheels(
         columnBuilder: (context, column, wheel) {
           final layered = RawStyleOf(layers, column.states);
           final band = enabled
-              ? layered.side?.color ?? layered.edge ?? c.ink
+              ? layered.side?.color ?? layered.edge ?? theme.ruleInk
               : c.disabled;
           // A rule between two columns is half in each one's reach, so a drag
           // on it turns a wheel; the later column draws it whole, over the
@@ -1319,6 +1381,10 @@ class BrutalWheelPicker<T> extends StatelessWidget {
   final double width;
 
   /// Its style, over [BrutalThemeData.wheelPickerStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `textStyle`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -1334,12 +1400,14 @@ class BrutalWheelPicker<T> extends StatelessWidget {
       child: SizedBox(
         width: width,
         child: BrutalSurface(
-          face: BrutalFace(
-            fill: box.fill ?? c.surface,
-            border: onChanged == null
-                ? c.disabled
-                : box.side?.color ?? box.edge ?? c.ink,
-            foreground: c.ink,
+          face: box.form(
+            BrutalFace(
+              fill: box.fill ?? c.surface,
+              border: onChanged == null
+                  ? c.disabled
+                  : box.side?.color ?? box.edge ?? theme.ruleInk,
+              foreground: c.ink,
+            ),
           ),
           child: _wheels(
             context,
@@ -1410,6 +1478,10 @@ class BrutalTimePicker extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.wheelPickerStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `textStyle`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -1419,7 +1491,9 @@ class BrutalTimePicker extends StatelessWidget {
     final enabled = onChanged != null;
     final layers = [style, theme.wheelPickerStyle];
     final box = RawStyleOf(layers, const {});
-    final rule = enabled ? box.side?.color ?? box.edge ?? c.ink : c.disabled;
+    final rule = enabled
+        ? box.side?.color ?? box.edge ?? theme.ruleInk
+        : c.disabled;
     // The wheels' figures in the app's digits on the locale's 24-hour clock
     // (formatHour: "09", Arabic's "٠٩", Persian's "۹"), and their spoken
     // names in the reader's language.
@@ -1437,10 +1511,12 @@ class BrutalTimePicker extends StatelessWidget {
         widthFactor: 1,
         heightFactor: 1,
         child: BrutalSurface(
-          face: BrutalFace(
-            fill: box.fill ?? c.surface,
-            border: rule,
-            foreground: c.ink,
+          face: box.form(
+            BrutalFace(
+              fill: box.fill ?? c.surface,
+              border: rule,
+              foreground: c.ink,
+            ),
           ),
           // Hours stand before minutes, left to right, in either direction,
           // as Material's time picker keeps them and as the same figures
@@ -1531,6 +1607,10 @@ class BrutalColorPicker extends StatefulWidget {
   final bool showAlpha;
 
   /// Its style, over [BrutalThemeData.colorPickerStyle].
+  ///
+  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `textStyle`, `depth`, `shadows`, `motion`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -1615,12 +1695,14 @@ class _BrutalColorPickerState extends State<BrutalColorPicker> {
     final off = widget.onChanged == null;
     final rule = off
         ? c.disabled
-        : layered.side?.color ?? layered.edge ?? c.ink;
+        : layered.side?.color ?? layered.edge ?? theme.ruleInk;
     Widget ruled(Widget child) => BrutalSurface(
-      face: BrutalFace(
-        fill: layered.fill ?? c.surface,
-        border: rule,
-        foreground: c.ink,
+      face: layered.form(
+        BrutalFace(
+          fill: layered.fill ?? c.surface,
+          border: rule,
+          foreground: c.ink,
+        ),
       ),
       child: child,
     );
@@ -1662,10 +1744,12 @@ class _BrutalColorPickerState extends State<BrutalColorPicker> {
                 SizedBox.square(
                   dimension: theme.controlHeight,
                   child: BrutalSurface(
-                    face: BrutalFace(
-                      fill: hsv.toColor(),
-                      border: rule,
-                      foreground: c.ink,
+                    face: layered.form(
+                      BrutalFace(
+                        fill: hsv.toColor(),
+                        border: rule,
+                        foreground: c.ink,
+                      ),
                     ),
                   ),
                 ),

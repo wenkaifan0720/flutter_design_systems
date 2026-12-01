@@ -25,8 +25,11 @@ void main() {
             ),
             home: BrutalScreen(
               key: page,
-              topBar: const BrutalAppBar(title: 'Task details'),
-              footer: BrutalButton.filled('Save changes', onPressed: () {}),
+              topBar: const BrutalAppBar(title: Text('Task details')),
+              footer: BrutalButton.filled(
+                onPressed: () {},
+                child: const Text('Save changes'),
+              ),
               body: const Text('Proof the studio map'),
             ),
           ),
@@ -49,7 +52,7 @@ void main() {
               )
               .first,
         );
-        final shadow = BrutalThemeData.light().shadowOffset;
+        final shadow = BrutalThemeData.light().shadowReach;
         expect(
           toast.bottom + shadow,
           lessThanOrEqualTo(rule.top),

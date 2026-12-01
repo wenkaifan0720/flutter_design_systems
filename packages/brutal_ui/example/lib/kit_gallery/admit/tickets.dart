@@ -42,7 +42,7 @@ class _AdmitTicketsState extends State<AdmitTickets> {
       title: 'Tickets',
       children: [
         BrutalTabBar(
-          tabs: const ['Upcoming', 'Past'],
+          tabs: const [Text('Upcoming'), Text('Past')],
           selectedIndex: _tab,
           onTap: (i) => setState(() => _tab = i),
         ),
@@ -61,10 +61,11 @@ class _AdmitTicketsState extends State<AdmitTickets> {
                     final e = admitEvent(held.eventId);
                     return BrutalListTile(
                       leading: const Icon(LucideIcons.ticket),
-                      title: e.title,
-                      subtitle:
-                          '${admitDay(e.starts)}, ${admitTime(e.starts)} · '
-                          '${held.description}',
+                      title: Text(e.title),
+                      subtitle: Text(
+                        '${admitDay(e.starts)}, ${admitTime(e.starts)} · '
+                        '${held.description}',
+                      ),
                       selected: identical(held, open),
                       onTap: split
                           ? () => setState(() => _open = held)
@@ -76,12 +77,14 @@ class _AdmitTicketsState extends State<AdmitTickets> {
           )
         else
           BrutalListGroup(
-            footer: 'Past tickets stay here for a year.',
+            footer: const Text('Past tickets stay here for a year.'),
             children: [
               for (final p in admitPast)
                 BrutalListTile(
-                  title: p.title,
-                  subtitle: '${admitDay(p.date)} · ${p.venue} · ${p.line}',
+                  title: Text(p.title),
+                  subtitle: Text(
+                    '${admitDay(p.date)} · ${p.venue} · ${p.line}',
+                  ),
                 ),
             ],
           ),
@@ -142,8 +145,9 @@ class _AdmitTicketPageState extends State<AdmitTicketPage> {
     final sure = await showBrutalDialog<bool>(
       context: context,
       builder: (context) => BrutalDialog(
-        title:
-            'Cancel ${widget.held.count == 1 ? 'this ticket' : 'these tickets'}?',
+        title: Text(
+          'Cancel ${widget.held.count == 1 ? 'this ticket' : 'these tickets'}?',
+        ),
         content: Text(
           '${e.title}, ${admitDay(e.starts)}. '
           '${held.description} ${held.count == 1 ? 'goes' : 'go'} back on sale'
@@ -151,11 +155,11 @@ class _AdmitTicketPageState extends State<AdmitTicketPage> {
         ),
         actions: [
           BrutalDialogAction(
-            label: 'Keep',
+            label: const Text('Keep'),
             onPressed: () => Navigator.of(context).pop(false),
           ),
           BrutalDialogAction(
-            label: 'Cancel tickets',
+            label: const Text('Cancel tickets'),
             isDefaultAction: true,
             isDestructiveAction: true,
             onPressed: () => Navigator.of(context).pop(true),
@@ -254,22 +258,27 @@ class _AdmitTicketPageState extends State<AdmitTicketPage> {
           children: [
             BrutalListTile(
               leading: const Icon(LucideIcons.mapPin),
-              title: e.venue,
-              subtitle: e.address,
+              title: Text(e.venue),
+              subtitle: Text(e.address),
             ),
             BrutalListTile(
               leading: const Icon(LucideIcons.receiptEuro),
-              title: held.total == 0
-                  ? 'Free ticket'
-                  : 'Paid ${admitMoney(held.total)}',
-              subtitle: held.total == 0
+              title: Text(
+                held.total == 0
+                    ? 'Free ticket'
+                    : 'Paid ${admitMoney(held.total)}',
+              ),
+              subtitle: switch (held.total == 0
                   ? null
-                  : 'Card ending ${held.cardEnding}',
+                  : 'Card ending ${held.cardEnding}') {
+                final s? => Text(s),
+                _ => null,
+              },
             ),
             BrutalListTile(
               leading: const Icon(LucideIcons.mail),
-              title: 'Ticket recipient',
-              subtitle: held.recipient,
+              title: const Text('Ticket recipient'),
+              subtitle: Text(held.recipient),
             ),
           ],
         ),
@@ -277,9 +286,9 @@ class _AdmitTicketPageState extends State<AdmitTicketPage> {
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: BrutalButton.text(
-            held.count == 1 ? 'Cancel ticket' : 'Cancel tickets',
             onPressed: _cancel,
             isDestructiveAction: true,
+            child: Text(held.count == 1 ? 'Cancel ticket' : 'Cancel tickets'),
           ),
         ),
       ],

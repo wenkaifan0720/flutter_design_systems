@@ -31,7 +31,7 @@ class BrutalPalette {
   BrutalThemeData theme(
     Brightness brightness, {
     BrutalDensity? density,
-    BrutalTypeface typeface = BrutalTypeface.spaceGrotesk,
+    RawTypeface typeface = BrutalThemeData.spaceGrotesk,
   }) => BrutalThemeData(
     colors: brightness == Brightness.dark ? night : day,
     density: density,

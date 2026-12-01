@@ -183,9 +183,18 @@ class _ShelfAppState extends State<ShelfApp> {
     home: BrutalAppShell.branches(
       brand: const BrutalBrand('Shelf'),
       destinations: const [
-        BrutalDestination(icon: Icon(LucideIcons.bookOpen), label: 'Books'),
-        BrutalDestination(icon: Icon(LucideIcons.plus), label: 'Add a book'),
-        BrutalDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
+        BrutalDestination(
+          icon: Icon(LucideIcons.bookOpen),
+          label: Text('Books'),
+        ),
+        BrutalDestination(
+          icon: Icon(LucideIcons.plus),
+          label: Text('Add a book'),
+        ),
+        BrutalDestination(
+          icon: Icon(LucideIcons.settings),
+          label: Text('Settings'),
+        ),
       ],
       selectedIndex: place,
       onDestinationSelected: (index) => setState(() => place = index),
@@ -278,14 +287,14 @@ class BooksPage extends StatelessWidget {
   );
 
   Widget _list(BuildContext context, Book? open) => BrutalScreen(
-    topBar: const BrutalAppBar(title: 'Books'),
+    topBar: const BrutalAppBar(title: Text('Books')),
     body: PageColumn(
       child: BrutalListGroup(
         children: [
           for (final book in books)
             BrutalListTile(
-              title: book.title,
-              subtitle: book.author,
+              title: Text(book.title),
+              subtitle: Text(book.author),
               // A row's name reads its tag: "Piranesi, Susanna Clarke, Read".
               trailing: StatusTag(book),
               selected: book == open,
@@ -374,7 +383,7 @@ class _BookFormState extends State<BookForm> {
   @override
   Widget build(BuildContext context) => BrutalScreen(
     topBar: BrutalAppBar(
-      title: widget.book.title,
+      title: Text(widget.book.title),
       // The open book's Remove stands in its bar; on a phone the book's own
       // page has it.
       actions: [
@@ -411,7 +420,7 @@ class _BookFormState extends State<BookForm> {
               value: status,
               items: [
                 for (final status in Status.values)
-                  BrutalSelectItem(value: status, label: status.label),
+                  BrutalSelectItem(value: status, label: Text(status.label)),
               ],
               onChanged: (value) => setState(() => status = value),
             ),
@@ -440,10 +449,10 @@ class _BookFormState extends State<BookForm> {
               spacing: BrutalSpacing.small,
               children: [
                 BrutalButton.filled(
-                  'Save',
                   onPressed: () => form.currentState!.submit(),
+                  child: const Text('Save'),
                 ),
-                BrutalButton('Cancel', onPressed: _revert),
+                BrutalButton(onPressed: _revert, child: const Text('Cancel')),
               ],
             ),
           ],
@@ -465,15 +474,15 @@ Future<void> removeBook(
   final remove = await showBrutalDialog<bool>(
     context: context,
     builder: (context) => BrutalDialog(
-      title: 'Remove ${book.title}?',
+      title: Text('Remove ${book.title}?'),
       content: const Text('It leaves your shelf. You can add it again.'),
       actions: [
         BrutalDialogAction(
-          label: 'Keep',
+          label: const Text('Keep'),
           onPressed: () => Navigator.of(context).pop(false),
         ),
         BrutalDialogAction(
-          label: 'Remove',
+          label: const Text('Remove'),
           isDestructiveAction: true,
           onPressed: () => Navigator.of(context).pop(true),
         ),
@@ -502,7 +511,7 @@ class BookPage extends StatelessWidget {
     final started = book.started;
     return BrutalScreen(
       topBar: BrutalAppBar(
-        title: book.title,
+        title: Text(book.title),
         leading: BrutalAppBar.autoLeading(context),
       ),
       body: PageColumn(
@@ -531,11 +540,11 @@ class BookPage extends StatelessWidget {
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: BrutalButton(
-                'Remove from the shelf',
                 icon: const Icon(LucideIcons.trash2),
                 isDestructiveAction: true,
                 onPressed: () =>
                     removeBook(context, book, onRemove, leave: true),
+                child: const Text('Remove from the shelf'),
               ),
             ),
           ],
@@ -571,7 +580,7 @@ class _AddBookPageState extends State<AddBookPage> {
 
   @override
   Widget build(BuildContext context) => BrutalScreen(
-    topBar: const BrutalAppBar(title: 'Add a book'),
+    topBar: const BrutalAppBar(title: Text('Add a book')),
     body: PageColumn(
       child: RawForm(
         key: form,
@@ -619,8 +628,8 @@ class _AddBookPageState extends State<AddBookPage> {
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: BrutalButton.filled(
-                'Save',
                 onPressed: () => form.currentState!.submit(),
+                child: const Text('Save'),
               ),
             ),
           ],
@@ -655,7 +664,7 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BrutalScreen(
-    topBar: const BrutalAppBar(title: 'Settings'),
+    topBar: const BrutalAppBar(title: Text('Settings')),
     body: PageColumn(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -664,14 +673,14 @@ class SettingsPage extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const BrutalFieldLabel('Appearance'),
+              const BrutalFieldLabel(Text('Appearance')),
               // It spans the column, as the select under it does.
               BrutalSegmentedButton<Appearance>(
                 semanticLabel: 'Appearance',
                 expand: true,
                 segments: [
                   for (final option in Appearance.values)
-                    BrutalSegment(value: option, label: option.label),
+                    BrutalSegment(value: option, label: Text(option.label)),
                 ],
                 value: appearance,
                 onChanged: onAppearance,
@@ -681,14 +690,14 @@ class SettingsPage extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const BrutalFieldLabel('Palette'),
+              const BrutalFieldLabel(Text('Palette')),
               // A row a palette: its swatch, by day or by night, beside its name; the chosen one inked.
               BrutalListGroup(
                 children: [
                   for (final option in shelfPalettes)
                     BrutalListTile(
                       leading: BrutalPaletteSwatch(option),
-                      title: option.label,
+                      title: Text(option.label),
                       selected: option.id == palette.id,
                       showChevron: false,
                       onTap: () => onPalette(option),
@@ -713,10 +722,10 @@ class StatusTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => book.status == Status.read
-      ? const BrutalTag('Read', tone: BrutalTagTone.strong)
+      ? const BrutalTag(Text('Read'), tone: BrutalTagTone.strong)
       : book.status == Status.reading
-      ? const BrutalTag('Reading', tone: BrutalTagTone.signal)
-      : const BrutalTag('To read');
+      ? const BrutalTag(Text('Reading'), tone: BrutalTagTone.signal)
+      : const BrutalTag(Text('To read'));
 }
 
 /// A page's column: on a desk a list, a book's page or a form reads in one column at the page's start, at most 720 wide

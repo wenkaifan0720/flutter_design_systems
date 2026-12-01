@@ -35,7 +35,7 @@ const _ink = BrutalFace(
 
 Widget _surface(BrutalFace face) => AnimatedBrutalSurface(
   face: face,
-  stiffness: BrutalMotion.colorStiffness,
+  motion: BrutalMotion.standard.color,
   child: const SizedBox.square(dimension: 48),
 );
 
@@ -87,8 +87,8 @@ void main() {
             labelText: 'Room',
             value: 'hall1',
             items: const [
-              BrutalSelectItem(value: 'hall1', label: 'Hall 1'),
-              BrutalSelectItem(value: 'hall2', label: 'Hall 2'),
+              BrutalSelectItem(value: 'hall1', label: Text('Hall 1')),
+              BrutalSelectItem(value: 'hall2', label: Text('Hall 2')),
             ],
             onChanged: (_) {},
           ),

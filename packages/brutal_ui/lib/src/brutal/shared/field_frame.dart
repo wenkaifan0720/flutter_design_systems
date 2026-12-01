@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../text_field.dart';
+import 'slot.dart';
 
 /// A label over [child] and its help or error under it, as Brutal's fields
 /// stand, through ui_core's [RawInputDecorator]: the label, the help and the
@@ -16,6 +17,9 @@ class BrutalFieldFrame extends StatelessWidget {
     this.labelText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.helper,
+    this.error,
     this.enabled = true,
     this.failureLine,
     this.crossAxisAlignment = CrossAxisAlignment.stretch,
@@ -35,6 +39,16 @@ class BrutalFieldFrame extends StatelessWidget {
   /// stand elsewhere).
   final String? errorText;
 
+  /// The label as a widget, over [labelText]; a [Text] reads as its words.
+  final Widget? label;
+
+  /// The help as a widget, over [helperText].
+  final Widget? helper;
+
+  /// The error as a widget, over [errorText]; it marks the box as an error
+  /// does.
+  final Widget? error;
+
   /// Whether the control is on; off, the label is grey.
   final bool enabled;
 
@@ -51,7 +65,15 @@ class BrutalFieldFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (labelText == null && helperText == null && errorText == null) {
+    final labelWords = labelText ?? brutalWordsOf(label);
+    final helperWords = helperText ?? brutalWordsOf(helper);
+    final hasLabel = labelText != null || label != null;
+    final errorWords =
+        errorText ?? (error == null ? null : brutalWordsOf(error) ?? '');
+    if (!hasLabel &&
+        helperText == null &&
+        helper == null &&
+        errorWords == null) {
       // Laid out as a framed one is: as tall as the control.
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -59,45 +81,45 @@ class BrutalFieldFrame extends StatelessWidget {
         children: [child],
       );
     }
-    final error = errorText;
+    final labelLine = hasLabel
+        ? BrutalFieldLabel(label ?? Text(labelText!), enabled: enabled)
+        : null;
     if (!semantics) {
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: crossAxisAlignment,
         children: [
-          if (labelText != null)
-            ExcludeSemantics(
-              child: BrutalFieldLabel(labelText!, enabled: enabled),
-            ),
+          if (labelLine != null) ExcludeSemantics(child: labelLine),
           child,
           BrutalFieldMessage(
             helperText: helperText,
-            errorText: error,
+            errorText: errorText,
+            helper: helper,
+            error: error,
             failureLine: failureLine,
           ),
         ],
       );
     }
     return RawInputDecorator(
-      labelText: labelText,
-      helperText: helperText,
-      errorText: error == null || error.isEmpty ? null : error,
-      invalid: error != null,
+      labelText: labelWords,
+      helperText: helperWords,
+      errorText: errorWords == null || errorWords.isEmpty ? null : errorWords,
+      isError: errorWords != null,
       enabled: enabled,
       builder: (context, parts) {
         final message = BrutalFieldMessage(
           helperText: helperText,
-          errorText: error,
+          errorText: errorText,
+          helper: helper,
+          error: error,
           failureLine: failureLine,
         );
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: crossAxisAlignment,
           children: [
-            if (labelText != null)
-              ExcludeSemantics(
-                child: BrutalFieldLabel(labelText!, enabled: enabled),
-              ),
+            if (labelLine != null) ExcludeSemantics(child: labelLine),
             parts.control,
             if (parts.errorText != null &&
                 !MediaQuery.supportsAnnounceOf(context))

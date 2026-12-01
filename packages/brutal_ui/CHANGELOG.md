@@ -1,3 +1,107 @@
+## 2.0.0
+
+- **2.0: make Brutal yours.** Every value Brutal draws is open, and a widget goes wherever words did. An app that sets
+  nothing draws exactly as on 1.0.
+- **The look's signature, as options on the theme.** `shadow: BrutalShadow(offset:, color:, fill:, spacing:, angle:)`
+  with `BrutalShadowFill.solid`, `.hatched`, `.striped`, `.dotted` and `.outline` (a pattern's `weight` is the
+  rule's width unless given), and `BrutalShadow.none`;
+  `borderColor:` and `borderLine:` (`BrutalBorderLine.single` or `.double`) beside `borderWidth:`; `shape:`, any
+  `OutlinedBorder`, for every part, its shadow and the frames round lists, tables and rows of cells; `press:`
+  (`BrutalPress.sink`, `.lift`, `.none`); `lettering:` (`BrutalLettering.upper`, `.asWritten`); and
+  `focusStyle: BrutalFocusStyle(form:, color:, width:, gap:)` (`BrutalFocusForm.bar`, `.outline`, `.none`). Each
+  lerps and takes part in `copyWith` and equality; the README's Make it yours shows them.
+- **Words as widgets.** Every label, title and message takes a widget: a `Text` is drawn in Brutal's type and
+  lettering, any other widget as given, in the part's text style and icon colour. Fields add `label:`, `hint:`,
+  `helper:` and `error:` widgets beside their strings, and `BrutalSelect`, `BrutalCombobox`, `BrutalFormField`
+  and the date pickers pass them on.
+- **Three more part styles.** `BrutalThemeData.dialogActionStyle`, `.formFieldStyle` and `.brandStyle`, with
+  `style:` on `BrutalDialogAction`, `BrutalFormField` and `BrutalBrand`. A style's `side:` now sets its part's
+  rule width as well as its colour.
+- **Nothing is held to a band.** `borderWidth` and the shadow's offset are drawn as given (1.x held them to 2 to 4 and
+  2 to 8). `BrutalThemeData.from` keeps the signal it is given, with `BrutalColors.wordsOn(signal)` on it, and takes
+  any block colour (1.x moved the signal, and refused a block, until black or white words read on it at a set
+  ratio). The look's laws live in its defaults and in the presets.
+- **The focus mark's colours.** `BrutalColors.focusOnLight` and `.focusOnDark` colour the mark on light and dark
+  grounds: Brutal's own palettes keep 1.0's deeper orange on white, and any other signal is used as given.
+- **Any number of block colours.** `BrutalColors(blocks:)` and `copyWith(blocks:)` give the blocks a part picks
+  from (an avatar by its name); `blocks` reads the named four unless given.
+- **A data table's cells as widgets.** `BrutalDataTable(cellBuilder:)` draws a cell as any widget, in the row's
+  words and ink; `cell` still gives its words.
+- **Five presets as code**, each leaning on different options: Ledger, Billboard, Newsprint, Pop sticker and
+  Blueprint, in the README and in the example's `lib/presets/brutal_presets.dart`. Each is a style (a function of
+  `BrutalColors` giving the theme) and its own colours by day and by night, so a style also takes colours not its
+  own: `stickerStyle(BrutalThemeData.from(signal: brand).colors)`.
+- **A framed group's fills take its corners.** Under a rounded or chamfered `shape:`, a chosen segment, an on toggle,
+  a held key in a button group, the current or held page, a table's head and chosen first and last rows, a menu's
+  lit first and last rows and a field's suggestions are cut to the group's outline, right to left too.
+  `BrutalSurface(clipBehavior:)` and `AnimatedBrutalSurface(clipBehavior:)` cut an app's own group the same way,
+  with the rule drawn over its cells.
+- **A switch's track grows with a heavier rule**, so its thumb keeps its size; under a fully round theme shape a check
+  box only rounds its corners.
+- **On ui_core 2.0**, with its shared types:
+  - `typeface:` is a `RawTypeface(family:, package:, fallback:, capHeight:)`, and `BrutalThemeData.spaceGrotesk` the
+    look's own. A face given no `capHeight` is centred by the height ui_core knows for its family, else the platform
+    face's.
+  - `glyphs:` (`RawGlyphs`) holds every glyph the parts draw: back, close, the chevrons, check, search, clear,
+    calendar, the sort arrows, the drag handle, a notice's tone, and Brutal's own `BrutalGlyph` roles (previous,
+    next, pull, date range, empty, retry, rating, file, image). `BrutalThemeData.lucide` is the default, and
+    `.merge(RawGlyphs.icons({...}))` swaps any of them; a glyph with a direction turns right to left.
+  - `motion: BrutalMotion(press:, color:, move:, overlay:)`, each a `RawMotion` (a spring, a duration and curve, or
+    none); `BrutalMotion.off` stills every part, and a part's `style: BrutalStyle(motion:)` sets its own.
+  - `extensions:` (`RawThemeExtensions`) carries an app's own typed values beside the theme, blended with it; read
+    one with `BrutalTheme.of(context).extension<T>()`.
+  - Every part that draws a face takes its style's `iconColor`, `shadows` (drawn as given, in place of the hard one),
+    `depth` (how far the hard shadow stands; 0 lays the part flat), `motion` and `backgroundBuilder` and
+    `foregroundBuilder`; every part that takes presses its `mouseCursor`; the buttons also `maximumSize`,
+    `fixedSize`, `alignment` and `tapTargetSize`.
+  - `brutalShadowSlot` gives one part its own hard shadow through its style, and `BrutalButton.styleFrom(...)`
+    builds a button style from single values, with `BrutalStateTones` (a press or focus doesn't tint; disabled
+    is 38 %).
+  - Tabs, menu bar entries, the split button and its actions, and swipe actions hand their label widgets to
+    ui_core's parts as `labelWidget`.
+- **Documentation examples** pass widgets where 2.0 takes them.
+- **Each part says what its style reads.** Every `style` doc ends with the slots that part reads, and no other slot is
+  read. A form field's `style`, over `BrutalThemeData.formFieldStyle`, dresses its label (`foreground`, `padding`,
+  `textStyle`), over the label's own `fieldLabelStyle`.
+
+### Moving from 1.x
+
+Most of these change a type, so the analyzer names every line to change. `dart fix --apply` makes the moves it can
+(`BrutalTheme.tapTargets` and `BrutalTypeface`) and still makes the earlier releases' renames, but for 0.4.0's `label` to
+`labelText` (and `hint`, `helper`, `error`) on the text field, select, combobox, date pickers and field message:
+those names are now the widget slots.
+
+- **Strings to widgets.** Wrap the words in `Text`:
+  - `BrutalButton(label: 'Save')`, `.filled` and `.text` become `BrutalButton(child: Text('Save'))`, and
+    `BrutalSplitButton(label:)` becomes `child:`.
+  - The positional words of `BrutalLink`, `BrutalTag`, `BrutalSectionHeader` and `BrutalFieldLabel` take a
+    `Text`; their `text` field is now `label`.
+  - `label:` on `BrutalDestination`, `BrutalButtonGroupItem`, `BrutalFloatingButton`, `BrutalMenuItem`,
+    `BrutalMenuRow`, `BrutalSegment`, `BrutalSwipeAction`, `BrutalMeter`, `BrutalDialogAction`,
+    `BrutalSheetAction`, `BrutalSelectItem`, `BrutalChip` and `BrutalCrumb`; `title:` on `BrutalDisclosure`,
+    `BrutalTimelineEntry`, `BrutalNotice`, `BrutalStateView`, `BrutalListTile`, `BrutalAppBar`, `BrutalDialog` and
+    `BrutalSheet`; `subtitle:`, `message:`, `time:`, `body:`, `header:` and `footer:` on the same parts;
+    `BrutalDescription`'s `term` and `detail`; `BrutalTabBar(tabs:)`, now a `List<Widget>`.
+  - Code that read a label back as a string reads the widget: `(item.label as Text).data`.
+- **`shadowOffset`** on `BrutalThemeData` and its `copyWith` becomes `shadow: BrutalShadow(offset: Offset(x, x))`;
+  `theme.shadowOffset` becomes `theme.shadow.offset`.
+- **`brutalFocusInk(colors, background)`** is gone: a copied part reads
+  `BrutalTheme.of(context).focusInkOn(background)`.
+- **`BrutalMetrics.minBorderWidth`, `.maxBorderWidth`, `.minShadowOffset` and `.maxShadowOffset`** are gone, with
+  the bands they set.
+- **`BrutalTypeface` is ui_core's `RawTypeface`.** `BrutalTypeface(capHeightFactor:)` becomes
+  `RawTypeface(capHeight:)`, `BrutalTypeface.spaceGrotesk` becomes `BrutalThemeData.spaceGrotesk`, and
+  `BrutalThemeData.capHeightFactor` is null for a face that gives no cap height. `dart fix --apply` makes these
+  moves.
+- **`BrutalMotion`'s numbers** (`dampingRatio`, `pressStiffness`, `colorStiffness`, `moveStiffness` and
+  `overlayStiffness`) are now the theme's motion: read `BrutalTheme.of(context).motion.press` (or `.color`,
+  `.move`, `.overlay`), a `RawMotion`. `AnimatedBrutalSurface(stiffness: s)` becomes
+  `motion: RawMotion.spring(dampingRatio: 1, stiffness: s)`, and leaving it out takes the theme's press.
+- **ui_core 2.0.** Code that uses ui_core's own types beside Brutal moves with it: ui_core's CHANGELOG has its own
+  "Moving from 1.x".
+- **`BrutalTheme.tapTargets`** is gone: read `BrutalTheme.of(context).tapTargets`, which each theme carries. `dart fix
+  --apply` moves a read of the constant to `RawTapTargets.fallback`, the targets a theme that names none takes.
+
 ## 1.0.0
 
 - **1.0.** Brutal's API is stable: from 1.0.0 a change that breaks an app comes only in a major release. This release

@@ -154,7 +154,10 @@ void main() {
                 tooltip: 'Zoom out',
                 onPressed: () {},
               ),
-              BrutalButtonGroupItem(label: '100%', onPressed: () {}),
+              BrutalButtonGroupItem(
+                label: const Text('100%'),
+                onPressed: () {},
+              ),
               BrutalButtonGroupItem(
                 icon: const Icon(LucideIcons.plus),
                 tooltip: 'Zoom in',
@@ -245,7 +248,7 @@ void main() {
             children: [
               for (final l in ['Planning', 'Review', 'Fieldwork'])
                 BrutalChip(
-                  label: l,
+                  label: Text(l),
                   selected: l == 'Review',
                   onSelected: (_) {},
                 ),

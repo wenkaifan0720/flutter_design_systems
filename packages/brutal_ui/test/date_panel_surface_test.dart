@@ -53,7 +53,7 @@ Future<void> _pump(
               ? BrutalThemeData.light()
               : BrutalThemeData.dark(),
           child: RawTapTargetScope(
-            targets: BrutalTheme.tapTargets.copyWith(input: input),
+            targets: RawTapTargets.fallback.copyWith(input: input),
             child: BrutalToaster(child: navigator!),
           ),
         ),
@@ -130,15 +130,18 @@ Future<double> _inkAbove(WidgetTester tester, Rect panel, double edge) async {
 /// Stint's task form, its Due date field low enough on a phone that its
 /// calendar opens above it.
 Widget _form() => BrutalScreen(
-  topBar: const BrutalAppBar(title: 'Task details'),
-  footer: BrutalButton.filled('Save changes', onPressed: () {}),
+  topBar: const BrutalAppBar(title: Text('Task details')),
+  footer: BrutalButton.filled(
+    onPressed: () {},
+    child: const Text('Save changes'),
+  ),
   body: Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 16,
     children: [
       const Align(
         alignment: AlignmentDirectional.centerStart,
-        child: BrutalTag('ST-101'),
+        child: BrutalTag(Text('ST-101')),
       ),
       BrutalTextField(
         labelText: 'Title',

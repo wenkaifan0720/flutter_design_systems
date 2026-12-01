@@ -9,12 +9,14 @@ import 'dart:ui' show PathMetric;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'lists.dart' show BrutalRule;
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/slot.dart';
+
+import 'shared/glyph_slot.dart';
 
 /// What a [BrutalNotice] says about what happened.
 enum BrutalNoticeTone {
@@ -44,7 +46,7 @@ enum BrutalNoticeTone {
 /// tone's colour: it says what happened.
 ///
 /// ```dart
-/// const BrutalNotice(tone: BrutalNoticeTone.danger, title: 'Your bank declined the card', message: 'Nothing was charged.')
+/// const BrutalNotice(tone: BrutalNoticeTone.danger, title: Text('Your bank declined the card'), message: Text('Nothing was charged.'))
 /// ```
 class BrutalNotice extends StatelessWidget {
   /// A notice reading [title].
@@ -60,10 +62,10 @@ class BrutalNotice extends StatelessWidget {
   });
 
   /// What happened, in one line.
-  final String title;
+  final Widget title;
 
   /// What it means and what to do.
-  final String? message;
+  final Widget? message;
 
   /// The kind of news; picks the lead cell's colour and glyph.
   final BrutalNoticeTone tone;
@@ -79,6 +81,10 @@ class BrutalNotice extends StatelessWidget {
   final bool? live;
 
   /// Its style, over [BrutalThemeData.noticeStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `textStyle`, `iconSize`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// The lead cell's colour for [tone] in [colors]: ink for news, the
@@ -108,17 +114,17 @@ class BrutalNotice extends StatelessWidget {
     final t = theme.textTheme;
     final fill = fillOf(c, tone);
     final glyph = switch (tone) {
-      BrutalNoticeTone.info => LucideIcons.info,
-      BrutalNoticeTone.success => LucideIcons.check,
-      BrutalNoticeTone.warning => LucideIcons.triangleAlert,
-      BrutalNoticeTone.danger => LucideIcons.circleAlert,
+      BrutalNoticeTone.info => RawGlyph.info,
+      BrutalNoticeTone.success => RawGlyph.success,
+      BrutalNoticeTone.warning => RawGlyph.warning,
+      BrutalNoticeTone.danger => RawGlyph.error,
     };
     final urgent =
         live ??
         (tone == BrutalNoticeTone.warning || tone == BrutalNoticeTone.danger);
     final layered = RawStyleOf([style, theme.noticeStyle], const {});
     final face = layered.on(
-      BrutalFace(fill: c.surface, border: c.ink, foreground: c.ink),
+      BrutalFace(fill: c.surface, border: theme.ruleInk, foreground: c.ink),
     );
     final glyphSize = layered.iconSize ?? _glyph;
     return Semantics(
@@ -152,7 +158,7 @@ class BrutalNotice extends StatelessWidget {
                           color: c.onColor(fill),
                           size: glyphSize,
                         ),
-                        child: icon ?? Icon(glyph),
+                        child: icon ?? brutalGlyph(context, glyph),
                       ),
                     ),
                   ),
@@ -176,20 +182,22 @@ class BrutalNotice extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
+                  brutalSlot(
                     title,
-                    style: layered.text(
+                    layered.text(
                       t.label.copyWith(
                         fontWeight: FontWeight.w700,
                         color: face.foreground,
                       ),
                     ),
+                    (w, s) => Text(w, style: s),
                   ),
                   if (message != null) ...[
                     const SizedBox(height: BrutalSpacing.tight),
-                    Text(
+                    brutalSlot(
                       message!,
-                      style: t.secondary.copyWith(color: layered.foreground),
+                      t.secondary.copyWith(color: layered.foreground),
+                      (w, s) => Text(w, style: s),
                     ),
                   ],
                   if (actions.isNotEmpty) ...[
@@ -215,7 +223,7 @@ class BrutalNotice extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(EnumProperty<BrutalNoticeTone>('tone', tone));
   }
 }
@@ -244,7 +252,7 @@ enum BrutalState {
 /// then [BrutalThemeData.stateViewStyle]'s.
 ///
 /// ```dart
-/// BrutalStateView(state: BrutalState.empty, title: 'Nothing matches “jazz”', message: 'Try a venue, or see the whole week.', actions: [BrutalButton('Clear search', onPressed: () {})])
+/// BrutalStateView(state: BrutalState.empty, title: Text('Nothing matches “jazz”'), message: Text('Try a venue, or see the whole week.'), actions: [BrutalButton(onPressed: () {}, child: const Text('Clear search'))])
 /// ```
 class BrutalStateView extends StatelessWidget {
   /// A view of [state] titled [title].
@@ -262,10 +270,10 @@ class BrutalStateView extends StatelessWidget {
   final BrutalState state;
 
   /// What it is, in a few words.
-  final String title;
+  final Widget title;
 
   /// Why, and what to do next.
-  final String? message;
+  final Widget? message;
 
   /// A glyph in place of the state's own (not shown while loading).
   final Widget? icon;
@@ -274,6 +282,10 @@ class BrutalStateView extends StatelessWidget {
   final List<Widget> actions;
 
   /// Its style, over [BrutalThemeData.stateViewStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `textStyle`, `iconSize`,
+  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// The side of the glyph's cell.
@@ -285,17 +297,21 @@ class BrutalStateView extends StatelessWidget {
     final c = theme.colors;
     final t = theme.textTheme;
     final (fill, glyph) = switch (state) {
-      BrutalState.empty => (c.surface, LucideIcons.inbox),
-      BrutalState.error => (c.danger, LucideIcons.circleAlert),
+      BrutalState.empty => (c.surface, BrutalGlyph.empty),
+      BrutalState.error => (c.danger, RawGlyph.error),
       BrutalState.loading => (c.surface, null),
       BrutalState.success => (
         BrutalNotice.fillOf(c, BrutalNoticeTone.success),
-        LucideIcons.check,
+        RawGlyph.success,
       ),
     };
     final layered = RawStyleOf([style, theme.stateViewStyle], const {});
     final face = layered.on(
-      BrutalFace(fill: fill, border: c.ink, foreground: c.onColor(fill)),
+      BrutalFace(
+        fill: fill,
+        border: theme.ruleInk,
+        foreground: c.onColor(fill),
+      ),
     );
     final words = face.foreground;
     return Semantics(
@@ -318,7 +334,7 @@ class BrutalStateView extends StatelessWidget {
                             color: words,
                             size: layered.iconSize ?? 28,
                           ),
-                          child: icon ?? Icon(glyph),
+                          child: icon ?? brutalGlyph(context, glyph),
                         ),
                       ),
               ),
@@ -327,11 +343,19 @@ class BrutalStateView extends StatelessWidget {
           const SizedBox(height: BrutalSpacing.large),
           Semantics(
             header: true,
-            child: Text(title, style: layered.text(t.title)),
+            child: brutalSlot(
+              title,
+              layered.text(t.title),
+              (w, s) => Text(w, style: s),
+            ),
           ),
           if (message != null) ...[
             const SizedBox(height: BrutalSpacing.small),
-            Text(message!, style: t.body.copyWith(color: c.inkMuted)),
+            brutalSlot(
+              message!,
+              t.body.copyWith(color: c.inkMuted),
+              (w, s) => Text(w, style: s),
+            ),
           ],
           if (actions.isNotEmpty) ...[
             const SizedBox(height: BrutalSpacing.large),
@@ -352,7 +376,7 @@ class BrutalStateView extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(EnumProperty<BrutalState>('state', state))
-      ..add(StringProperty('title', title));
+      ..add(DiagnosticsProperty<Widget>('title', title));
   }
 }
 
@@ -386,6 +410,8 @@ class BrutalSpinner extends StatefulWidget {
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.spinnerStyle].
+  ///
+  /// Reads only `foreground`.
   final BrutalStyle? style;
 
   @override
@@ -521,6 +547,10 @@ class BrutalProgressBar extends StatelessWidget {
   final double? height;
 
   /// Its style, over [BrutalThemeData.progressBarStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -536,10 +566,12 @@ class BrutalProgressBar extends StatelessWidget {
       child: SizedBox(
         height: height ?? layered.minimumSize?.height ?? 16,
         child: BrutalSurface(
-          face: BrutalFace(
-            fill: layered.fill ?? c.surface,
-            border: layered.side?.color ?? layered.edge ?? c.ink,
-            foreground: c.ink,
+          face: layered.form(
+            BrutalFace(
+              fill: layered.fill ?? c.surface,
+              border: layered.side?.color ?? layered.edge ?? theme.ruleInk,
+              foreground: c.ink,
+            ),
           ),
           child: v == null
               ? _Sliding(color: fill)

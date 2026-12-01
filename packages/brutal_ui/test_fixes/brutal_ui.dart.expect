@@ -31,18 +31,6 @@ void calls(BuildContext context) {
   print(v5.labelText);
   print(v5.helperText);
   print(v5.errorText);
-  final v6 = BrutalCombobox<String>(
-    displayStringForOption: (v) => '$v',
-    labelText: 'Text',
-    hintText: 'Text',
-    helperText: 'Text',
-    errorText: 'Text',
-  );
-  print(v6.labelText);
-  print(v6.hintText);
-  print(v6.helperText);
-  print(v6.errorText);
-  print(v6.displayStringForOption);
   final v7 = BrutalTagInput<String>(
     values: const [],
     onChanged: (_) {},
@@ -57,60 +45,6 @@ void calls(BuildContext context) {
   print(v7.helperText);
   print(v7.errorText);
   print(v7.displayStringForOption);
-  final v8 = BrutalDatePicker(
-    value: DateTime(2026),
-    onChanged: (_) {},
-    firstDate: DateTime(2026),
-    lastDate: DateTime(2026),
-    labelText: 'Text',
-    hintText: 'Text',
-    helperText: 'Text',
-    errorText: 'Text',
-  );
-  print(v8.labelText);
-  print(v8.hintText);
-  print(v8.helperText);
-  print(v8.errorText);
-  final v9 = BrutalDateRangePicker(
-    value: null,
-    onChanged: (_) {},
-    firstDate: DateTime(2026),
-    lastDate: DateTime(2026),
-    labelText: 'Text',
-    hintText: 'Text',
-    helperText: 'Text',
-    errorText: 'Text',
-  );
-  print(v9.labelText);
-  print(v9.hintText);
-  print(v9.helperText);
-  print(v9.errorText);
-  final v10 = BrutalSelect<String>(
-    items: const [],
-    value: 'a',
-    onChanged: (_) {},
-    labelText: 'Text',
-    hintText: 'Text',
-    helperText: 'Text',
-    errorText: 'Text',
-  );
-  print(v10.labelText);
-  print(v10.hintText);
-  print(v10.helperText);
-  print(v10.errorText);
-  final v11 = BrutalTextField(
-    labelText: 'Text',
-    hintText: 'Text',
-    helperText: 'Text',
-    errorText: 'Text',
-  );
-  print(v11.labelText);
-  print(v11.hintText);
-  print(v11.helperText);
-  print(v11.errorText);
-  final v12 = BrutalFieldMessage(helperText: 'Text', errorText: 'Text');
-  print(v12.helperText);
-  print(v12.errorText);
   final v13 = BrutalFileDrop(onChoose: () {}, labelText: 'Text', hintText: 'Text');
   print(v13.labelText);
   print(v13.hintText);
@@ -213,13 +147,7 @@ void calls(BuildContext context) {
     v3,
     v4,
     v5,
-    v6,
     v7,
-    v8,
-    v9,
-    v10,
-    v11,
-    v12,
     v13,
     v14,
     v15,

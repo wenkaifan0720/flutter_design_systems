@@ -128,7 +128,7 @@ void main() {
           (at.dy * _ratio).floor(),
           color,
         );
-        final bottom = rect.bottomCenter + Offset(0, theme.shadowOffset);
+        final bottom = rect.bottomCenter + Offset(0, theme.shadow.offset.dy);
         expect(matches(bottom - const Offset(0, 1), colors.signal), isTrue);
         expect(matches(bottom - const Offset(0, 3), colors.ink), isTrue);
         expect(

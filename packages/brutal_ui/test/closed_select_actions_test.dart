@@ -19,21 +19,21 @@ void main() {
               BrutalSelect<String>(
                 labelText: 'Paper size',
                 value: 'a4',
-                items: const [BrutalSelectItem(value: 'a4', label: 'A4')],
+                items: const [BrutalSelectItem(value: 'a4', label: Text('A4'))],
                 onChanged: (_) {},
               ),
               Builder(
                 builder: (context) => BrutalButton(
-                  'File actions',
                   onPressed: () async {
                     chosen = await showBrutalActionSheet<String>(
                       context: context,
                       title: 'File actions',
                       actions: const [
-                        BrutalSheetAction(label: 'Pin', value: 'pin'),
+                        BrutalSheetAction(label: Text('Pin'), value: 'pin'),
                       ],
                     );
                   },
+                  child: const Text('File actions'),
                 ),
               ),
             ],

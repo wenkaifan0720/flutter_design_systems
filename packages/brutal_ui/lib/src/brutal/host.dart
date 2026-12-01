@@ -203,5 +203,5 @@ class BrutalTab {
 
   /// The place it is in [BrutalAppShell]'s or [BrutalScaffold]'s navigation.
   BrutalDestination get destination =>
-      BrutalDestination(icon: Icon(icon), label: label, key: key);
+      BrutalDestination(icon: Icon(icon), label: Text(label), key: key);
 }

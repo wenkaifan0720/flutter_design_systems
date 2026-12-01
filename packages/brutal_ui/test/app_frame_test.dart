@@ -9,9 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'palettes.dart';
 
 const _tabs = [
-  BrutalDestination(icon: Icon(IconData(0xe318)), label: 'Home'),
-  BrutalDestination(icon: Icon(IconData(0xe158)), label: 'Tickets'),
-  BrutalDestination(icon: Icon(IconData(0xe57f)), label: 'Settings'),
+  BrutalDestination(icon: Icon(IconData(0xe318)), label: Text('Home')),
+  BrutalDestination(icon: Icon(IconData(0xe158)), label: Text('Tickets')),
+  BrutalDestination(icon: Icon(IconData(0xe57f)), label: Text('Settings')),
 ];
 
 void _view(WidgetTester tester, double width, [double height = 900]) {
@@ -51,18 +51,18 @@ class _ShelledState extends State<_Shelled> {
           topBar: BrutalAppBar(title: tab.label, large: true),
           body: Builder(
             builder: (context) => BrutalButton.filled(
-              'Open ${tab.label}',
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (context) => BrutalScreen(
                     topBar: BrutalAppBar(
-                      title: 'Inside ${tab.label}',
+                      title: Text('Inside ${(tab.label as Text).data}'),
                       leading: BrutalAppBar.autoLeading(context),
                     ),
                     body: const Text('A page'),
                   ),
                 ),
               ),
+              child: Text('Open ${(tab.label as Text).data}'),
             ),
           ),
         ),
@@ -91,11 +91,17 @@ void main() {
       _app(
         BrutalAppShell(
           destinations: const [
-            BrutalDestination(icon: Icon(IconData(0xe318)), label: 'الرئيسية'),
-            BrutalDestination(icon: Icon(IconData(0xe158)), label: 'التذاكر'),
+            BrutalDestination(
+              icon: Icon(IconData(0xe318)),
+              label: Text('الرئيسية'),
+            ),
+            BrutalDestination(
+              icon: Icon(IconData(0xe158)),
+              label: Text('التذاكر'),
+            ),
             BrutalDestination(
               icon: Icon(IconData(0xe57f)),
-              label: 'الإعدادات والخصوصية',
+              label: Text('الإعدادات والخصوصية'),
             ),
           ],
           selectedIndex: 0,
@@ -264,8 +270,11 @@ void main() {
         await tester.pumpWidget(
           _app(
             BrutalScreen(
-              topBar: const BrutalAppBar(title: 'Checkout'),
-              footer: BrutalButton.filled('Pay', onPressed: () {}),
+              topBar: const BrutalAppBar(title: Text('Checkout')),
+              footer: BrutalButton.filled(
+                onPressed: () {},
+                child: const Text('Pay'),
+              ),
               body: const SizedBox(
                 height: 40,
                 width: double.infinity,
@@ -301,7 +310,7 @@ void main() {
                 BrutalDestination(icon: t.icon, label: t.label),
             ],
             onDestinationSelected: (_) {},
-            appBar: const BrutalAppBar(title: 'Home', large: true),
+            appBar: const BrutalAppBar(title: Text('Home'), large: true),
             body: const SizedBox.expand(),
           ),
         ),

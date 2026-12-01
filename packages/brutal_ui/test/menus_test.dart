@@ -36,13 +36,13 @@ List<String> _lit(WidgetTester tester) => [
           ),
         )
         .any((paint) => paint.foregroundPainter != null))
-      (row.widget as BrutalMenuRow).label,
+      ((row.widget as BrutalMenuRow).label as Text).data!,
 ];
 
 final _items = [
-  BrutalMenuItem(label: 'Share', onPressed: () {}),
-  BrutalMenuItem(label: 'Duplicate', onPressed: () {}),
-  BrutalMenuItem(label: 'Archive', onPressed: () {}),
+  BrutalMenuItem(label: const Text('Share'), onPressed: () {}),
+  BrutalMenuItem(label: const Text('Duplicate'), onPressed: () {}),
+  BrutalMenuItem(label: const Text('Archive'), onPressed: () {}),
 ];
 
 typedef _Menu = ({
@@ -57,7 +57,7 @@ final List<_Menu> _menus = [
     widget: BrutalMenu(
       items: _items,
       builder: (context, toggle, open) =>
-          BrutalButton('More', onPressed: toggle),
+          BrutalButton(onPressed: toggle, child: const Text('More')),
     ),
     trigger: (tester) => tester.getCenter(find.text('More')),
   ),
@@ -68,7 +68,11 @@ final List<_Menu> _menus = [
   ),
   (
     id: "BrutalSplitButton's menu",
-    widget: BrutalSplitButton(label: 'Save', onPressed: () {}, actions: _items),
+    widget: BrutalSplitButton(
+      onPressed: () {},
+      actions: _items,
+      child: const Text('Save'),
+    ),
     // The toggle: the cell with the triangle.
     trigger: (tester) => tester.getCenter(
       find.byWidgetPredicate(
@@ -211,9 +215,9 @@ void main() {
             labelText: 'Section',
             value: 'Stalls',
             items: const [
-              BrutalSelectItem(value: 'Stalls', label: 'Stalls'),
-              BrutalSelectItem(value: 'Circle', label: 'Circle'),
-              BrutalSelectItem(value: 'Balcony', label: 'Balcony'),
+              BrutalSelectItem(value: 'Stalls', label: Text('Stalls')),
+              BrutalSelectItem(value: 'Circle', label: Text('Circle')),
+              BrutalSelectItem(value: 'Balcony', label: Text('Balcony')),
             ],
             onChanged: (_) {},
           ),
@@ -245,7 +249,9 @@ void main() {
           child: BrutalSelect<String>(
             labelText: 'Section',
             value: 'Stalls',
-            items: [for (final r in rows) BrutalSelectItem(value: r, label: r)],
+            items: [
+              for (final r in rows) BrutalSelectItem(value: r, label: Text(r)),
+            ],
             onChanged: (_) {},
           ),
         ),

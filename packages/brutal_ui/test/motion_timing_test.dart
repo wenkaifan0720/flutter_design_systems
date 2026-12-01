@@ -7,26 +7,15 @@ import 'package:flutter/physics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  for (final (name, damping, stiffness) in [
-    (
-      'a press and its release',
-      BrutalMotion.dampingRatio,
-      BrutalMotion.pressStiffness,
-    ),
-    (
-      "a colour's change",
-      BrutalMotion.dampingRatio,
-      BrutalMotion.colorStiffness,
-    ),
-    (
-      "a thumb's, an indicator's or a check's move",
-      BrutalMotion.dampingRatio,
-      BrutalMotion.moveStiffness,
-    ),
+  for (final (name, motion) in [
+    ('a press and its release', BrutalMotion.standard.press),
+    ("a colour's change", BrutalMotion.standard.color),
+    ("a thumb's, an indicator's or a check's move", BrutalMotion.standard.move),
   ]) {
     test('$name settles within 150 ms', () {
+      final (:dampingRatio, :stiffness) = brutalSpringOf(motion);
       final spring = const RawMotionPolicy().spatial(
-        dampingRatio: damping,
+        dampingRatio: dampingRatio,
         stiffness: stiffness,
       );
       final s = SpringSimulation(spring, 0, 1, 0);
@@ -35,6 +24,50 @@ void main() {
       }
     });
   }
+
+  test('a timed token runs as a spring that settles in its time', () {
+    const timed = RawMotion.timed(duration: Duration(milliseconds: 200));
+    final (:dampingRatio, :stiffness) = brutalSpringOf(timed);
+    final s = SpringSimulation(
+      SpringDescription.withDampingRatio(
+        mass: 1,
+        stiffness: stiffness,
+        ratio: dampingRatio,
+      ),
+      0,
+      1,
+      0,
+    );
+    expect((s.x(0.2) - 1).abs(), lessThan(0.011));
+    expect((s.x(0.1) - 1).abs(), greaterThan(0.01));
+  });
+
+  testWidgets('motion off lands a press at once', (tester) async {
+    var pressed = 0;
+    await tester.pumpWidget(
+      BrutalApp(
+        theme: BrutalThemeData.light().copyWith(motion: BrutalMotion.off),
+        home: BrutalScreen(
+          body: Center(
+            child: BrutalButton.filled(
+              onPressed: () => pressed++,
+              child: const Text('Save'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final at = tester.getCenter(find.byType(BrutalButton));
+    final gesture = await tester.startGesture(at);
+    await tester.pump();
+    // Nothing is left to animate one frame after the press.
+    expect(tester.hasRunningAnimations, isFalse);
+    await gesture.up();
+    await tester.pump();
+    expect(tester.hasRunningAnimations, isFalse);
+    expect(pressed, 1);
+  });
 
   Future<BuildContext> page(WidgetTester tester) async {
     late BuildContext at;

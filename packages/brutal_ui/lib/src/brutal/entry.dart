@@ -14,18 +14,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'feedback.dart';
 import 'lists.dart';
 import 'menu.dart';
+import 'shared/group_clip.dart';
 import 'shared/drop_mark.dart';
 import 'shared/field_frame.dart';
-import 'shared/focus_ink.dart';
 import 'shared/glyph_slot.dart';
 import 'surface.dart';
 import 'text_field.dart';
 import 'theme.dart';
+import 'shared/slot.dart';
 
 // The controller BrutalCodeField takes, from the design kit, so an app (or a
 // kit) reaches it through Brutal.
@@ -61,6 +61,8 @@ class BrutalFieldButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   /// Its style, over [BrutalThemeData.textFieldStyle].
+  ///
+  /// Reads only `foreground`, `iconSize` and `mouseCursor`.
   final BrutalStyle? style;
 
   @override
@@ -69,6 +71,7 @@ class BrutalFieldButton extends StatelessWidget {
     final c = theme.colors;
     return RawTapTargetPadding(
       child: RawButton(
+        mouseCursor: brutalCursor([style, theme.textFieldStyle]),
         onPressed: onPressed,
         semanticLabel: semanticLabel,
         builder: (context, states, _) {
@@ -185,6 +188,11 @@ class BrutalSearchField extends StatefulWidget {
   final Widget Function(Widget input)? decorate;
 
   /// The box's style, over [BrutalThemeData.textFieldStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -292,7 +300,7 @@ class _BrutalSearchFieldState extends State<BrutalSearchField> {
         widget.labelText ??
         widget.hintText ??
         RawWidgetsLocalizations.of(context).searchFieldLabel,
-    prefixIcon: const Icon(LucideIcons.search),
+    prefixIcon: brutalGlyph(context, RawGlyph.search),
     textInputAction: TextInputAction.search,
     autofocus: widget.autofocus,
     enabled: widget.enabled,
@@ -304,7 +312,7 @@ class _BrutalSearchFieldState extends State<BrutalSearchField> {
     suffix: _controller.text.isEmpty
         ? null
         : BrutalFieldButton(
-            icon: const Icon(LucideIcons.x),
+            icon: brutalGlyph(context, RawGlyph.close),
             semanticLabel:
                 widget.clearLabel ??
                 RawWidgetsLocalizations.of(context).clearButtonTooltip,
@@ -404,6 +412,11 @@ class BrutalPasswordField extends StatelessWidget {
   final VoidCallback? onEditingComplete;
 
   /// The box's style, over [BrutalThemeData.textFieldStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -432,7 +445,10 @@ class BrutalPasswordField extends StatelessWidget {
       autofocus: autofocus,
       style: style,
       suffix: BrutalFieldButton(
-        icon: Icon(password.obscured ? LucideIcons.eye : LucideIcons.eyeOff),
+        icon: brutalGlyph(
+          context,
+          password.obscured ? RawGlyph.reveal : RawGlyph.conceal,
+        ),
         semanticLabel: password.toggleLabel,
         onPressed: enabled ? password.toggle : null,
         style: style,
@@ -642,6 +658,10 @@ class BrutalInputGroup extends StatefulWidget {
   final String? labelText;
 
   /// The box's style, over [BrutalThemeData.textFieldStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// The grey words in the empty entry.
@@ -803,19 +823,20 @@ class _BrutalInputGroupState extends State<BrutalInputGroup> {
         enabled: widget.enabled,
         isError: widget.errorText != null,
         builder: (context, states, child) => AnimatedBrutalSurface(
-          stiffness: BrutalMotion.colorStiffness,
-          face: BrutalFace(
-            fill: RawStyleOf(layers, states).fill ?? c.surface,
-            border: rule,
-            foreground: c.ink,
-            focus: states.contains(WidgetState.focused)
-                ? (widget.errorText != null
-                      ? c.danger
-                      : brutalFocusInk(
-                          c,
-                          RawStyleOf(layers, states).fill ?? c.surface,
-                        ))
-                : rule.withValues(alpha: 0),
+          motion: BrutalTheme.of(context).motion.color,
+          face: rest.form(
+            BrutalFace(
+              fill: RawStyleOf(layers, states).fill ?? c.surface,
+              border: rule,
+              foreground: c.ink,
+              focus: states.contains(WidgetState.focused)
+                  ? (widget.errorText != null
+                        ? c.danger
+                        : theme.focusInkOn(
+                            RawStyleOf(layers, states).fill ?? c.surface,
+                          ))
+                  : rule.withValues(alpha: 0),
+            ),
           ),
           child: child,
         ),
@@ -971,6 +992,10 @@ class BrutalCodeField extends StatefulWidget {
   final Widget Function(Widget line)? failureLine;
 
   /// The cells' style, over [BrutalThemeData.textFieldStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `textStyle`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -1119,16 +1144,18 @@ class _BrutalCodeFieldState extends State<BrutalCodeField> {
       onChanged: widget.onChanged,
       onCompleted: widget.onCompleted,
       layoutBuilder: (context, slots) => AnimatedBrutalSurface(
-        stiffness: BrutalMotion.colorStiffness,
-        face: BrutalFace(
-          fill: layered.fill ?? c.surface,
-          border: rule,
-          foreground: c.ink,
-          focus: _focus.hasFocus
-              ? (widget.errorText != null
-                    ? c.danger
-                    : brutalFocusInk(c, layered.fill ?? c.surface))
-              : rule.withValues(alpha: 0),
+        motion: BrutalTheme.of(context).motion.color,
+        face: layered.form(
+          BrutalFace(
+            fill: layered.fill ?? c.surface,
+            border: rule,
+            foreground: c.ink,
+            focus: _focus.hasFocus
+                ? (widget.errorText != null
+                      ? c.danger
+                      : theme.focusInkOn(layered.fill ?? c.surface))
+                : rule.withValues(alpha: 0),
+          ),
         ),
         child: SizedBox(
           height: height - 2 * theme.borderWidth,
@@ -1203,24 +1230,27 @@ Widget _suggestions(BuildContext context, Widget list, {GlobalKey? field}) {
   final theme = BrutalTheme.of(context);
   final c = theme.colors;
   final panel = RawStyleOf([theme.menuStyle], const {});
-  final rule = panel.side?.color ?? panel.edge ?? c.ink;
+  final rule = panel.side?.color ?? panel.edge ?? theme.ruleInk;
   // As the select's list: the rule is drawn over the panel, so the panel is
   // the field's width from the field's edge as drawn too; its rows stand
   // inside the rule.
   final surface = BrutalSurface(
-    face: BrutalFace(
-      fill: panel.fill ?? c.surface,
-      border: rule,
-      foreground: c.ink,
-      shadow: c.ink,
-      borderWidth: 0,
-    ),
-    child: DecoratedBox(
-      position: DecorationPosition.foreground,
-      decoration: BoxDecoration(
-        border: Border.all(color: rule, width: theme.borderWidth),
+    face: panel.form(
+      BrutalFace(
+        fill: panel.fill ?? c.surface,
+        border: rule,
+        foreground: c.ink,
+        shadow: theme.shadowInk,
+        borderWidth: 0,
       ),
-      child: Padding(padding: EdgeInsets.all(theme.borderWidth), child: list),
+    ),
+    child: brutalShapedClip(
+      theme,
+      DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: brutalFrame(theme, rule, theme.borderWidth),
+        child: Padding(padding: EdgeInsets.all(theme.borderWidth), child: list),
+      ),
     ),
   );
   if (field == null) return surface;
@@ -1384,7 +1414,12 @@ Widget _failed(BuildContext context, RawSearchError failed) {
     children: [
       _searchLine(
         context,
-        Icon(LucideIcons.circleAlert, size: 16, color: theme.colors.danger),
+        brutalGlyph(
+          context,
+          RawGlyph.error,
+          size: 16,
+          color: theme.colors.danger,
+        ),
         words.searchFailedMessage,
       ),
       SizedBox(
@@ -1398,8 +1433,8 @@ Widget _failed(BuildContext context, RawSearchError failed) {
           excludeFromSemantics: true,
           onTap: failed.retry,
           child: BrutalMenuRow(
-            label: words.retryButtonLabel,
-            icon: const Icon(LucideIcons.rotateCw),
+            label: Text(words.retryButtonLabel),
+            icon: brutalGlyph(context, BrutalGlyph.retry),
             states: {if (failed.focused) WidgetState.focused},
           ),
         ),
@@ -1441,6 +1476,10 @@ class BrutalCombobox<T extends Object> extends StatelessWidget {
     this.hintText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.hint,
+    this.helper,
+    this.error,
     this.emptyText,
     this.requireSelection = true,
     this.enabled = true,
@@ -1484,6 +1523,18 @@ class BrutalCombobox<T extends Object> extends StatelessWidget {
   /// What is wrong, under the box in red.
   final String? errorText;
 
+  /// The label as a widget, over [labelText]; a [Text] reads as its words.
+  final Widget? label;
+
+  /// The hint as a widget, over [hintText].
+  final Widget? hint;
+
+  /// The help as a widget, over [helperText].
+  final Widget? helper;
+
+  /// The error as a widget, over [errorText]; it marks the box as an error.
+  final Widget? error;
+
   /// What the list says when nothing matches; null says the reader's word
   /// ([RawWidgetsLocalizations.noResultsLabel], "No results").
   final String? emptyText;
@@ -1495,6 +1546,10 @@ class BrutalCombobox<T extends Object> extends StatelessWidget {
   final bool enabled;
 
   /// The box's style, over [BrutalThemeData.textFieldStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `textStyle`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -1505,6 +1560,9 @@ class BrutalCombobox<T extends Object> extends StatelessWidget {
     labelText: labelText,
     helperText: helperText,
     errorText: errorText,
+    label: label,
+    helper: helper,
+    error: error,
     enabled: enabled,
     child: RawCombobox<T>(
       options: options,
@@ -1524,8 +1582,9 @@ class BrutalCombobox<T extends Object> extends StatelessWidget {
         controller: field.controller,
         focusNode: field.focusNode,
         hintText: hintText,
-        errorText: errorText == null ? null : '',
-        semanticLabel: labelText,
+        hint: hint,
+        errorText: errorText == null && error == null ? null : '',
+        semanticLabel: labelText ?? brutalWordsOf(label),
         enabled: enabled,
         style: style,
         // The text input itself says whether its list is open, as the
@@ -1556,7 +1615,7 @@ class BrutalCombobox<T extends Object> extends StatelessWidget {
         ),
       ),
       optionBuilder: (context, option, states) => BrutalMenuRow(
-        label: displayStringForOption(option),
+        label: Text(displayStringForOption(option)),
         states: states,
         checked: states.contains(WidgetState.selected),
       ),
@@ -1665,6 +1724,10 @@ class BrutalTagInput<T extends Object> extends StatefulWidget {
   final bool enabled;
 
   /// The box's style, over [BrutalThemeData.textFieldStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `textStyle`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -1776,16 +1839,18 @@ class _BrutalTagInputState<T extends Object> extends State<BrutalTagInput<T>> {
             onTap: widget.enabled ? _focus.requestFocus : null,
             child: AnimatedBrutalSurface(
               key: _box,
-              stiffness: BrutalMotion.colorStiffness,
-              face: BrutalFace(
-                fill: layered.fill ?? c.surface,
-                border: rule,
-                foreground: c.ink,
-                focus: _focus.hasFocus
-                    ? (widget.errorText != null
-                          ? c.danger
-                          : brutalFocusInk(c, layered.fill ?? c.surface))
-                    : rule.withValues(alpha: 0),
+              motion: BrutalTheme.of(context).motion.color,
+              face: layered.form(
+                BrutalFace(
+                  fill: layered.fill ?? c.surface,
+                  border: rule,
+                  foreground: c.ink,
+                  focus: _focus.hasFocus
+                      ? (widget.errorText != null
+                            ? c.danger
+                            : theme.focusInkOn(layered.fill ?? c.surface))
+                      : rule.withValues(alpha: 0),
+                ),
               ),
               child: Padding(
                 // The first line of tags stands as far under the box's rule
@@ -1862,7 +1927,7 @@ class _BrutalTagInputState<T extends Object> extends State<BrutalTagInput<T>> {
           onDeleted: tag.onDeleted,
         ),
         optionBuilder: (context, option, states) => BrutalMenuRow(
-          label: widget.displayStringForOption(option),
+          label: Text(widget.displayStringForOption(option)),
           states: states,
           checked: states.contains(WidgetState.selected),
         ),
@@ -1900,7 +1965,7 @@ class _Tag extends StatelessWidget {
         : focused
         ? c.paper
         : c.ink;
-    final rule = enabled ? c.ink : c.disabled;
+    final rule = enabled ? theme.ruleInk : c.disabled;
     // The face is 28 tall inside its rules. It stands in a slot that keeps
     // the look's tight spacing above and below it (so a line of tags never
     // sits on the box's rule, nor on the line before), or the tap floor where
@@ -1918,7 +1983,7 @@ class _Tag extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           AnimatedBrutalSurface(
-            stiffness: BrutalMotion.colorStiffness,
+            motion: BrutalTheme.of(context).motion.color,
             face: BrutalFace(
               fill: focused ? c.ink : c.paper,
               border: rule,
@@ -1952,7 +2017,12 @@ class _Tag extends StatelessWidget {
                   SizedBox(
                     width: _face,
                     child: Center(
-                      child: Icon(LucideIcons.x, size: 16, color: words),
+                      child: brutalGlyph(
+                        context,
+                        RawGlyph.close,
+                        size: 16,
+                        color: words,
+                      ),
                     ),
                   ),
                 ],
@@ -2058,7 +2128,7 @@ class _RenderTagTarget extends RenderTapTargetPadding {
 /// [BrutalThemeData.fieldMessageStyle].
 ///
 /// ```dart
-/// BrutalFormField(labelText: 'Seats', helperText: 'Standing has no seat number', child: BrutalSegmentedButton<String>(segments: const [BrutalSegment(value: 'stalls', label: 'Stalls'), BrutalSegment(value: 'standing', label: 'Standing')], value: area, onChanged: (value) => setState(() => area = value)))
+/// BrutalFormField(labelText: 'Seats', helperText: 'Standing has no seat number', child: BrutalSegmentedButton<String>(segments: const [BrutalSegment(value: 'stalls', label: Text('Stalls')), BrutalSegment(value: 'standing', label: Text('Standing'))], value: area, onChanged: (value) => setState(() => area = value)))
 /// ```
 class BrutalFormField extends StatelessWidget {
   /// [child] with its label, help and error.
@@ -2068,9 +2138,13 @@ class BrutalFormField extends StatelessWidget {
     this.labelText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.helper,
+    this.error,
     this.required = false,
     this.enabled = true,
     this.mergeSemantics,
+    this.style,
   });
 
   /// The control.
@@ -2085,6 +2159,15 @@ class BrutalFormField extends StatelessWidget {
   /// What is wrong, under it in red; null when nothing.
   final String? errorText;
 
+  /// The label as a widget, over [labelText]; a [Text] reads as its words.
+  final Widget? label;
+
+  /// The help as a widget, over [helperText].
+  final Widget? helper;
+
+  /// The error as a widget, over [errorText]; it marks the box as an error.
+  final Widget? error;
+
   /// Whether it must be answered: the label says so.
   final bool required;
 
@@ -2097,36 +2180,66 @@ class BrutalFormField extends StatelessWidget {
   /// one control joins, several keep their own nodes.
   final bool? mergeSemantics;
 
+  /// Its label's style, over [BrutalThemeData.formFieldStyle] (then
+  /// [BrutalThemeData.fieldLabelStyle]): `foreground`, `padding` and
+  /// `textStyle`.
+  ///
+  /// Reads only `foreground`, `padding` and `textStyle`.
+  final BrutalStyle? style;
+
   @override
-  Widget build(BuildContext context) => RawInputDecorator(
-    labelText: labelText,
-    helperText: helperText,
-    errorText: errorText,
-    required: required,
-    enabled: enabled,
-    mergeSemantics: mergeSemantics,
-    builder: (context, parts) => Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (labelText != null)
+  Widget build(BuildContext context) {
+    // Its own style over the theme's form-field style dresses the label, over
+    // the label's own theme slot ([BrutalFieldLabel]); with neither, the
+    // label is as a field label always is.
+    final formFieldStyle = BrutalTheme.of(context).formFieldStyle;
+    final labelStyle = style == null && formFieldStyle == null
+        ? null
+        : BrutalStyle.layered([style, formFieldStyle]);
+    return RawInputDecorator(
+      labelText: labelText ?? brutalWordsOf(label),
+      helperText: helperText ?? brutalWordsOf(helper),
+      errorText:
+          errorText ?? (error == null ? null : brutalWordsOf(error) ?? ''),
+      required: required,
+      enabled: enabled,
+      mergeSemantics: mergeSemantics,
+      builder: (context, parts) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (labelText != null || label != null)
+            ExcludeSemantics(
+              child: BrutalFieldLabel(
+                switch (label) {
+                  final label? when required => Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(child: label),
+                      const Text(' (required)'),
+                    ],
+                  ),
+                  final label? => label,
+                  null => Text(required ? '$labelText (required)' : labelText!),
+                },
+                enabled: enabled,
+                style: labelStyle,
+              ),
+            ),
+          parts.control,
           ExcludeSemantics(
-            child: BrutalFieldLabel(
-              required ? '$labelText (required)' : labelText!,
-              enabled: enabled,
+            child: BrutalFieldMessage(
+              helperText: helperText,
+              errorText: errorText,
+              helper: helper,
+              error: error,
             ),
           ),
-        parts.control,
-        ExcludeSemantics(
-          child: BrutalFieldMessage(
-            helperText: helperText,
-            errorText: errorText,
-          ),
-        ),
-      ],
-    ),
-    child: child,
-  );
+        ],
+      ),
+      child: child,
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

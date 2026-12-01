@@ -103,8 +103,8 @@ void main() {
         key: key,
         expand: false,
         segments: const [
-          BrutalSegment(value: 'en', label: 'English'),
-          BrutalSegment(value: 'fr', label: 'Français'),
+          BrutalSegment(value: 'en', label: Text('English')),
+          BrutalSegment(value: 'fr', label: Text('Français')),
         ],
         value: 'en',
         onChanged: (_) {},
@@ -146,7 +146,7 @@ void main() {
       (key) => BrutalTabBar(
         key: key,
         expand: false,
-        tabs: const ['Overview', 'Schedule', 'Tickets'],
+        tabs: const [Text('Overview'), Text('Schedule'), Text('Tickets')],
         selectedIndex: 0,
         onTap: (_) {},
       ),

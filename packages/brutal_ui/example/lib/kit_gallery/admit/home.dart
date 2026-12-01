@@ -41,7 +41,7 @@ class AdmitHome extends StatelessWidget {
     final desk = MediaQuery.sizeOf(context).width >= deskWidth;
     final night = <Widget>[
       if (next != null && event != null) ...[
-        const BrutalSectionHeader('Your next night out'),
+        const BrutalSectionHeader(Text('Your next night out')),
         BrutalBlock(
           lead: true,
           color: c.lead,
@@ -91,10 +91,10 @@ class AdmitHome extends StatelessWidget {
     ];
     final week = <Widget>[
       BrutalSectionHeader(
-        'This week',
+        const Text('This week'),
         trailing: BrutalButton.text(
-          'All events',
           onPressed: () => frame.go(AdmitPlace.events),
+          child: const Text('All events'),
         ),
       ),
       AdmitEventTable(
@@ -140,33 +140,34 @@ class AdmitHome extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   BrutalListGroup(
-                    header: 'Your tickets',
+                    header: const Text('Your tickets'),
                     children: [
                       for (final held in upcoming)
                         BrutalListTile(
                           leading: const Icon(LucideIcons.ticket),
-                          title: admitEvent(held.eventId).title,
-                          subtitle:
-                              '${admitDay(admitEvent(held.eventId).starts)} · '
-                              '${held.description}',
+                          title: Text(admitEvent(held.eventId).title),
+                          subtitle: Text(
+                            '${admitDay(admitEvent(held.eventId).starts)} · '
+                            '${held.description}',
+                          ),
                           onTap: () => frame.push(AdmitTicketPage(held: held)),
                         ),
                     ],
                   ),
                   admitGroupGap,
                   BrutalListGroup(
-                    header: 'This week, booked',
+                    header: const Text('This week, booked'),
                     children: [
                       BrutalListTile(
-                        title: 'Nights out',
+                        title: const Text('Nights out'),
                         trailingText: '${upcoming.length}',
                       ),
                       BrutalListTile(
-                        title: 'Tickets',
+                        title: const Text('Tickets'),
                         trailingText: '$tickets',
                       ),
                       BrutalListTile(
-                        title: 'Paid, fees in',
+                        title: const Text('Paid, fees in'),
                         trailingText: admitMoney(paid),
                       ),
                     ],

@@ -47,8 +47,8 @@ class AdmitOverview extends StatelessWidget {
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: BrutalButton.filled(
-            'Open Admit',
             onPressed: () => frame.go(AdmitPlace.home),
+            child: const Text('Open Admit'),
           ),
         ),
       ],
@@ -101,23 +101,24 @@ class AdmitOverview extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 BrutalListGroup(
-                  header: 'The app',
-                  footer:
-                      'Admit, a week of nights out in one city, set in Brutal.',
+                  header: const Text('The app'),
+                  footer: const Text(
+                    'Admit, a week of nights out in one city, set in Brutal.',
+                  ),
                   children: [
                     BrutalListTile(
-                      title: 'Home',
-                      subtitle: 'The next night out, then the week',
+                      title: const Text('Home'),
+                      subtitle: const Text('The next night out, then the week'),
                       onTap: () => frame.go(AdmitPlace.home),
                     ),
                     BrutalListTile(
-                      title: 'Events',
-                      subtitle: 'The week as a table, with filters',
+                      title: const Text('Events'),
+                      subtitle: const Text('The week as a table, with filters'),
                       onTap: () => frame.go(AdmitPlace.events),
                     ),
                     BrutalListTile(
-                      title: 'Checkout',
-                      subtitle: 'Steppers, card details, the sum',
+                      title: const Text('Checkout'),
+                      subtitle: const Text('Steppers, card details, the sum'),
                       onTap: () => frame.push(
                         AdmitCheckoutPage(
                           event: admitEvent('low-tide'),
@@ -126,8 +127,10 @@ class AdmitOverview extends StatelessWidget {
                       ),
                     ),
                     BrutalListTile(
-                      title: 'Payment failed',
-                      subtitle: 'The bank said no; nothing charged, try again',
+                      title: const Text('Payment failed'),
+                      subtitle: const Text(
+                        'The bank said no; nothing charged, try again',
+                      ),
                       onTap: () => frame.push(
                         AdmitCheckoutPage(
                           event: admitEvent('low-tide'),
@@ -137,57 +140,64 @@ class AdmitOverview extends StatelessWidget {
                       ),
                     ),
                     BrutalListTile(
-                      title: 'Search',
-                      subtitle: 'The week by title, venue or who is on',
+                      title: const Text('Search'),
+                      subtitle: const Text(
+                        'The week by title, venue or who is on',
+                      ),
                       onTap: () => frame.push(const AdmitSearchPage()),
                     ),
                     BrutalListTile(
-                      title: 'Tickets',
-                      subtitle: 'Upcoming and past, the door code',
+                      title: const Text('Tickets'),
+                      subtitle: const Text('Upcoming and past, the door code'),
                       onTap: () => frame.go(AdmitPlace.tickets),
                     ),
                     BrutalListTile(
-                      title: 'Settings',
-                      subtitle: 'Light, dark, density, direction',
+                      title: const Text('Settings'),
+                      subtitle: const Text('Light, dark, density, direction'),
                       onTap: () => frame.go(AdmitPlace.settings),
                     ),
                   ],
                 ),
                 admitGroupGap,
                 const BrutalListGroup(
-                  header: 'In the package',
+                  header: Text('In the package'),
                   children: [
                     BrutalListTile(
-                      title: 'The everyday parts',
-                      subtitle:
-                          'Buttons, fields, selects, choices, rows, blocks, '
-                          'bars, tabs, dialogs, sheets and toasts',
+                      title: Text('The everyday parts'),
+                      subtitle: Text(
+                        'Buttons, fields, selects, choices, rows, blocks, '
+                        'bars, tabs, dialogs, sheets and toasts',
+                      ),
                     ),
                     BrutalListTile(
-                      title: 'Phone to desktop',
-                      subtitle: 'A bottom bar, a rail from 600, a side list from 1024',
+                      title: Text('Phone to desktop'),
+                      subtitle: Text(
+                        'A bottom bar, a rail from 600, a side list from 1024',
+                      ),
                     ),
                     BrutalListTile(
-                      title: 'Light and dark',
-                      subtitle:
-                          'Dark inverts the rules and keeps the colour blocks',
+                      title: Text('Light and dark'),
+                      subtitle: Text(
+                        'Dark inverts the rules and keeps the colour blocks',
+                      ),
                     ),
                     BrutalListTile(
-                      title: 'For everyone',
-                      subtitle:
-                          'Keyboard focus you can see, screen readers, '
-                          '40 px touch targets, text to 200%',
+                      title: Text('For everyone'),
+                      subtitle: Text(
+                        'Keyboard focus you can see, screen readers, '
+                        '40 px touch targets, text to 200%',
+                      ),
                     ),
                   ],
                 ),
                 if (parts.isNotEmpty) ...[
                   admitGroupGap,
                   BrutalListGroup(
-                    header: 'Every part',
+                    header: const Text('Every part'),
                     children: [
                       for (final part in parts)
                         BrutalListTile(
-                          title: part.title,
+                          title: Text(part.title),
                           onTap: () => frame.push(part.build(theme.brightness)),
                         ),
                     ],

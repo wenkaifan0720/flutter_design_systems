@@ -128,10 +128,10 @@ class _SelectsState extends State<_Selects> {
   String? _when;
 
   static const _cities = [
-    BrutalSelectItem(value: 'north', label: 'North quarter'),
-    BrutalSelectItem(value: 'harbour', label: 'Harbour'),
-    BrutalSelectItem(value: 'old-town', label: 'Old town'),
-    BrutalSelectItem(value: 'riverside', label: 'Riverside'),
+    BrutalSelectItem(value: 'north', label: Text('North quarter')),
+    BrutalSelectItem(value: 'harbour', label: Text('Harbour')),
+    BrutalSelectItem(value: 'old-town', label: Text('Old town')),
+    BrutalSelectItem(value: 'riverside', label: Text('Riverside')),
   ];
 
   @override
@@ -149,9 +149,9 @@ class _SelectsState extends State<_Selects> {
         labelText: 'When',
         hintText: 'Any day',
         items: const [
-          BrutalSelectItem(value: 'tonight', label: 'Tonight'),
-          BrutalSelectItem(value: 'weekend', label: 'This weekend'),
-          BrutalSelectItem(value: 'month', label: 'This month'),
+          BrutalSelectItem(value: 'tonight', label: Text('Tonight')),
+          BrutalSelectItem(value: 'weekend', label: Text('This weekend')),
+          BrutalSelectItem(value: 'month', label: Text('This month')),
         ],
         value: _when,
         errorText: _when == null ? 'Pick a day to see times.' : null,
@@ -232,8 +232,8 @@ class _LabelledState extends State<_Labelled> {
     required: true,
     child: BrutalSegmentedButton<String>(
       segments: const [
-        BrutalSegment(value: 'standing', label: 'Standing'),
-        BrutalSegment(value: 'balcony', label: 'Balcony'),
+        BrutalSegment(value: 'standing', label: Text('Standing')),
+        BrutalSegment(value: 'balcony', label: Text('Balcony')),
       ],
       value: _seat,
       onChanged: (v) => setState(() => _seat = v),
@@ -306,9 +306,9 @@ Widget kitSpecimenSelect() => kitState(
     value: venue,
     onChanged: change,
     items: const [
-      BrutalSelectItem(value: 'shed', label: 'The Shed'),
-      BrutalSelectItem(value: 'dock', label: 'Dock 4'),
-      BrutalSelectItem(value: 'cellar', label: 'Cellar'),
+      BrutalSelectItem(value: 'shed', label: Text('The Shed')),
+      BrutalSelectItem(value: 'dock', label: Text('Dock 4')),
+      BrutalSelectItem(value: 'cellar', label: Text('Cellar')),
     ],
   ),
 );

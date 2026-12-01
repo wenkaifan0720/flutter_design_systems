@@ -79,7 +79,7 @@ class _Blocks extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const BrutalTag('From 18'),
+                  const BrutalTag(Text('From 18')),
                 ],
               ),
             ),
@@ -91,10 +91,10 @@ class _Blocks extends StatelessWidget {
           children: [
             KitRow(
               children: [
-                BrutalTag('Standing'),
-                BrutalTag('Sold out', tone: BrutalTagTone.strong),
-                BrutalTag('Few left', tone: BrutalTagTone.signal),
-                BrutalTag('Cancelled', tone: BrutalTagTone.danger),
+                BrutalTag(Text('Standing')),
+                BrutalTag(Text('Sold out'), tone: BrutalTagTone.strong),
+                BrutalTag(Text('Few left'), tone: BrutalTagTone.signal),
+                BrutalTag(Text('Cancelled'), tone: BrutalTagTone.danger),
               ],
             ),
           ],
@@ -134,17 +134,17 @@ class _Media extends StatelessWidget {
             BrutalDisclosureGroup(
               children: [
                 BrutalDisclosure(
-                  title: 'Can I get a refund?',
+                  title: Text('Can I get a refund?'),
                   initiallyExpanded: true,
                   child: Text('Up to a day before the night, in full.'),
                 ),
                 BrutalDisclosure(
-                  title: 'Is there step-free access?',
-                  subtitle: 'The Shed and Dock 4',
+                  title: Text('Is there step-free access?'),
+                  subtitle: Text('The Shed and Dock 4'),
                   child: Text('Yes, by the side door on Quay Street.'),
                 ),
                 BrutalDisclosure(
-                  title: 'Can I bring a camera?',
+                  title: Text('Can I bring a camera?'),
                   child: Text('Phones only, no flash.'),
                 ),
               ],
@@ -227,18 +227,24 @@ class _Media extends StatelessWidget {
             BrutalTimeline(
               entries: [
                 BrutalTimelineEntry(
-                  title: 'Ordered',
-                  time: 'Mon 10:02',
+                  title: Text('Ordered'),
+                  time: Text('Mon 10:02'),
                   done: true,
                 ),
                 BrutalTimelineEntry(
-                  title: 'Tickets sent',
-                  time: 'Mon 10:03',
-                  body: 'To ada@example.com',
+                  title: Text('Tickets sent'),
+                  time: Text('Mon 10:03'),
+                  body: Text('To ada@example.com'),
                   done: true,
                 ),
-                BrutalTimelineEntry(title: 'Doors', time: 'Fri 19:30'),
-                BrutalTimelineEntry(title: 'Last entry', time: 'Fri 22:00'),
+                BrutalTimelineEntry(
+                  title: Text('Doors'),
+                  time: Text('Fri 19:30'),
+                ),
+                BrutalTimelineEntry(
+                  title: Text('Last entry'),
+                  time: Text('Fri 22:00'),
+                ),
               ],
             ),
           ],
@@ -277,16 +283,16 @@ Widget kitSpecimenBlock() => Builder(
 
 Widget kitSpecimenTag() => const KitRow(
   children: [
-    BrutalTag('Few left', tone: BrutalTagTone.signal),
-    BrutalTag('Sold out', tone: BrutalTagTone.strong),
-    BrutalTag('18+'),
-    BrutalTag('Cancelled', tone: BrutalTagTone.danger),
+    BrutalTag(Text('Few left'), tone: BrutalTagTone.signal),
+    BrutalTag(Text('Sold out'), tone: BrutalTagTone.strong),
+    BrutalTag(Text('18+')),
+    BrutalTag(Text('Cancelled'), tone: BrutalTagTone.danger),
   ],
 );
 
 Widget kitSpecimenDisclosure() => const BrutalDisclosure(
-  title: 'Refunds',
-  subtitle: 'Up to a day before',
+  title: Text('Refunds'),
+  subtitle: Text('Up to a day before'),
   initiallyExpanded: true,
   child: Text(
     'Cancel up to a day before the doors open and the money goes back '
@@ -297,15 +303,15 @@ Widget kitSpecimenDisclosure() => const BrutalDisclosure(
 Widget kitSpecimenDisclosureGroup() => const BrutalDisclosureGroup(
   children: [
     BrutalDisclosure(
-      title: 'Getting there',
+      title: Text('Getting there'),
       child: Text('Two minutes from the quay stop.'),
     ),
     BrutalDisclosure(
-      title: 'Bags',
+      title: Text('Bags'),
       child: Text('One small bag each; the cloakroom takes the rest.'),
     ),
     BrutalDisclosure(
-      title: 'Access',
+      title: Text('Access'),
       child: Text('Step-free from the street to the bar.'),
     ),
   ],
@@ -326,20 +332,28 @@ Widget kitSpecimenTable() => const BrutalTable(
 
 Widget kitSpecimenDescriptionList() => const BrutalDescriptionList(
   entries: [
-    BrutalDescription('Doors', '19:30'),
-    BrutalDescription('Venue', 'The Shed, 12 Quay Street'),
-    BrutalDescription('Seat', 'Standing'),
+    BrutalDescription(Text('Doors'), Text('19:30')),
+    BrutalDescription(Text('Venue'), Text('The Shed, 12 Quay Street')),
+    BrutalDescription(Text('Seat'), Text('Standing')),
   ],
 );
 
 Widget kitSpecimenTimeline() => const BrutalTimeline(
   entries: [
-    BrutalTimelineEntry(title: 'Ordered', time: 'Mon 10:02', done: true),
-    BrutalTimelineEntry(title: 'Paid', time: 'Mon 10:03', done: true),
     BrutalTimelineEntry(
-      title: 'Doors',
-      time: 'Fri 19:30',
-      body: 'Show the code at the door.',
+      title: Text('Ordered'),
+      time: Text('Mon 10:02'),
+      done: true,
+    ),
+    BrutalTimelineEntry(
+      title: Text('Paid'),
+      time: Text('Mon 10:03'),
+      done: true,
+    ),
+    BrutalTimelineEntry(
+      title: Text('Doors'),
+      time: Text('Fri 19:30'),
+      body: Text('Show the code at the door.'),
     ),
   ],
 );
@@ -388,8 +402,8 @@ Widget kitSpecimenSkeleton() => Column(
 Widget kitSpecimenMeter() => const Column(
   crossAxisAlignment: CrossAxisAlignment.stretch,
   children: [
-    BrutalMeter(value: 0.6, label: 'Capacity', valueText: '60%'),
+    BrutalMeter(value: 0.6, label: Text('Capacity'), valueText: '60%'),
     SizedBox(height: BrutalSpacing.regular),
-    BrutalMeter(value: 0.92, label: 'Sold', high: 0.85, valueText: '92%'),
+    BrutalMeter(value: 0.92, label: Text('Sold'), high: 0.85, valueText: '92%'),
   ],
 );

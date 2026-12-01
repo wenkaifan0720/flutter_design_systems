@@ -1,6 +1,6 @@
-// The customisation pattern (DECISIONS.md "Customisation"): a part's style over its theme slot over the look; the
-// rule and shadow dials held to their ranges; a fill of the caller's own takes words by contrast; the brand factory
-// holds the contrast bar; the typeface reaches the parts and the Material theme under them.
+// The customisation pattern: a part's style over its theme slot over the look; the rule, shadow, shape, press,
+// lettering and focus dials open, taken as given; a fill of the caller's own takes black or white words; the brand
+// factory keeps its colours as given; the typeface reaches the parts and the Material theme under them.
 import 'package:brutal_ui/brutal_parts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -32,38 +32,54 @@ BrutalFace _faceUnder(WidgetTester tester, Finder of) {
 
 void main() {
   group('dials', () {
-    test('the rule and the shadow take their ranges', () {
+    test('the rule and the shadow take any value', () {
       final theme = BrutalThemeData.light().copyWith(
-        borderWidth: 4,
-        shadowOffset: 8,
+        borderWidth: 6,
+        shadow: const BrutalShadow(
+          offset: Offset(12, -3),
+          color: _navy,
+          fill: BrutalShadowFill.hatched,
+        ),
       );
-      expect(theme.borderWidth, 4);
-      expect(theme.shadowOffset, 8);
+      expect(theme.borderWidth, 6);
+      expect(theme.shadow.offset, const Offset(12, -3));
+      expect(theme.shadowInk, _navy);
+      expect(theme.shadowReach, 12);
+      final bare = BrutalThemeData.light().copyWith(
+        borderWidth: 0,
+        shadow: BrutalShadow.none,
+      );
+      expect(bare.borderWidth, 0);
+      expect(bare.shadow.casts, isFalse);
     });
 
-    test('a rule outside 2 to 4 px is refused', () {
-      expect(
-        () => BrutalThemeData.light().copyWith(borderWidth: 6),
-        throwsAssertionError,
+    test('the other dials keep what they are given', () {
+      final theme = BrutalThemeData.light().copyWith(
+        borderColor: _navy,
+        borderLine: BrutalBorderLine.double,
+        shape: const StadiumBorder(),
+        press: BrutalPress.lift,
+        lettering: BrutalLettering.asWritten,
+        focusStyle: const BrutalFocusStyle(
+          form: BrutalFocusForm.outline,
+          color: _gold,
+        ),
       );
-      expect(
-        () => BrutalThemeData.light().copyWith(borderWidth: 1),
-        throwsAssertionError,
-      );
-    });
-
-    test('a shadow outside 2 to 8 px is refused', () {
-      expect(
-        () => BrutalThemeData.light().copyWith(shadowOffset: 12),
-        throwsAssertionError,
-      );
+      expect(theme.ruleInk, _navy);
+      expect(theme.borderLine, BrutalBorderLine.double);
+      expect(theme.shape, const StadiumBorder());
+      expect(theme.press, BrutalPress.lift);
+      expect(theme.letters('Save'), 'Save');
+      expect(BrutalThemeData.light().letters('Save'), 'SAVE');
+      expect(theme.focusInk, _gold);
+      expect(BrutalThemeData.lerp(BrutalThemeData.light(), theme, 1), theme);
     });
 
     testWidgets('the rule width reaches a part', (tester) async {
       await tester.pumpWidget(
         _app(
           BrutalThemeData.light().copyWith(borderWidth: 3),
-          BrutalButton('Go', onPressed: () {}),
+          BrutalButton(onPressed: () {}, child: const Text('Go')),
         ),
       );
       final face = _faceUnder(tester, find.byType(BrutalButton));
@@ -91,11 +107,15 @@ void main() {
             mainAxisSize: MainAxisSize.min,
             children: [
               BrutalButton.filled(
-                'Buy',
                 key: const Key('filled'),
                 onPressed: () {},
+                child: const Text('Buy'),
               ),
-              BrutalButton('Later', key: const Key('framed'), onPressed: () {}),
+              BrutalButton(
+                key: const Key('framed'),
+                onPressed: () {},
+                child: const Text('Later'),
+              ),
             ],
           ),
         ),
@@ -115,7 +135,7 @@ void main() {
         _app(
           theme,
           BrutalChip(
-            label: 'Free',
+            label: const Text('Free'),
             selected: true,
             onSelected: (_) {},
             style: const BrutalStyle(fill: WidgetStatePropertyAll(_gold)),
@@ -144,9 +164,9 @@ void main() {
         _app(
           theme,
           BrutalButton.filled(
-            'Delete',
             onPressed: () {},
             isDestructiveAction: true,
+            child: const Text('Delete'),
           ),
         ),
       );
@@ -154,7 +174,7 @@ void main() {
     });
   });
 
-  group('contrast', () {
+  group('words', () {
     test('words on a colour are black or white, whichever reads', () {
       expect(BrutalColors.wordsOn(_navy), const Color(0xFFFFFFFF));
       expect(BrutalColors.wordsOn(_gold), const Color(0xFF000000));
@@ -175,11 +195,9 @@ void main() {
       );
     });
 
-    test('the brand factory refuses a block black words cannot read on', () {
-      expect(
-        () => BrutalThemeData.from(signal: _gold, blue: _navy),
-        throwsAssertionError,
-      );
+    test('the brand factory keeps the colours it is given', () {
+      final named = BrutalThemeData.from(signal: _gold, blue: _navy);
+      expect(named.colors.blue, _navy);
       final brand = BrutalThemeData.from(signal: _navy);
       expect(brand.colors.signal, _navy);
       expect(brand.colors.onSignal, const Color(0xFFFFFFFF));
@@ -187,17 +205,15 @@ void main() {
   });
 
   group('typeface', () {
-    test('a cap height outside 0.5 to 0.85 is refused', () {
-      expect(
-        () => BrutalTypeface(family: 'Face', capHeightFactor: 0.95),
-        throwsAssertionError,
-      );
+    test('any cap height is taken', () {
+      const face = RawTypeface(family: 'Face', capHeight: 0.95);
+      expect(face.capHeight, 0.95);
     });
 
     testWidgets('the face reaches the parts and the Material theme', (
       tester,
     ) async {
-      const face = BrutalTypeface(family: 'TestFace', capHeightFactor: 0.72);
+      const face = RawTypeface(family: 'TestFace', capHeight: 0.72);
       late BuildContext inside;
       await tester.pumpWidget(
         _app(
@@ -220,11 +236,11 @@ void main() {
       // An app that adds a script's face to the look's own (Arabic, CJK) by
       // copyWith keeps the family and gains the fallback in every style, as
       // a theme built in that typeface has it.
-      final own = BrutalTypeface.spaceGrotesk;
-      final face = BrutalTypeface(
+      const own = BrutalThemeData.spaceGrotesk;
+      final face = RawTypeface(
         family: own.family,
         package: own.package,
-        capHeightFactor: own.capHeightFactor,
+        capHeight: own.capHeight,
         fallback: const ['Noto Sans Arabic'],
       );
       final copied = BrutalThemeData.light().copyWith(typeface: face);
@@ -252,11 +268,11 @@ void main() {
 
     testWidgets("an app's face behind the bundled one reaches the Material "
         'theme as named', (tester) async {
-      final own = BrutalTypeface.spaceGrotesk;
-      final face = BrutalTypeface(
+      const own = BrutalThemeData.spaceGrotesk;
+      final face = RawTypeface(
         family: own.family,
         package: own.package,
-        capHeightFactor: own.capHeightFactor,
+        capHeight: own.capHeight,
         fallback: const ['Noto Sans Arabic'],
       );
       late BuildContext inside;
@@ -283,6 +299,4 @@ void main() {
 
 /// [typeface]'s family as the engine has it: a package's face under
 /// `packages/<package>/`.
-String _registered(BrutalTypeface typeface) => typeface.package == null
-    ? typeface.family
-    : 'packages/${typeface.package}/${typeface.family}';
+String _registered(RawTypeface typeface) => typeface.fontFamily!;

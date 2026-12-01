@@ -166,11 +166,16 @@ class AdmitApp extends StatefulWidget {
     this.parts = const [],
     this.initialPart,
     this.preset = 'raw',
+    this.theme,
   });
 
   /// The palette it wears, by its id; the package's gallery wears Brutal's
   /// own.
   final String preset;
+
+  /// The theme it wears by day and by night, over [preset]: a style preset
+  /// (example/lib/presets).
+  final BrutalThemeData Function(Brightness brightness)? theme;
 
   /// The place it opens on.
   final AdmitPlace initialPlace;
@@ -228,16 +233,20 @@ class _AdmitAppState extends State<AdmitApp> {
       return BrutalApp(
         debugShowCheckedModeBanner: false,
         title: 'Admit',
-        theme: kitPresetTheme(
-          widget.preset,
-          Brightness.light,
-          density: _prefs.density,
-        ),
-        darkTheme: kitPresetTheme(
-          widget.preset,
-          Brightness.dark,
-          density: _prefs.density,
-        ),
+        theme:
+            widget.theme?.call(Brightness.light) ??
+            kitPresetTheme(
+              widget.preset,
+              Brightness.light,
+              density: _prefs.density,
+            ),
+        darkTheme:
+            widget.theme?.call(Brightness.dark) ??
+            kitPresetTheme(
+              widget.preset,
+              Brightness.dark,
+              density: _prefs.density,
+            ),
         brightness: switch (_prefs.appearance) {
           AdmitAppearance.light => Brightness.light,
           AdmitAppearance.dark => Brightness.dark,
@@ -403,11 +412,17 @@ class AdmitFrameState extends State<AdmitFrame> {
   }
 
   static const _places = [
-    BrutalDestination(icon: Icon(LucideIcons.square), label: 'Brutal'),
-    BrutalDestination(icon: Icon(LucideIcons.house), label: 'Home'),
-    BrutalDestination(icon: Icon(LucideIcons.calendarDays), label: 'Events'),
-    BrutalDestination(icon: Icon(LucideIcons.ticket), label: 'Tickets'),
-    BrutalDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
+    BrutalDestination(icon: Icon(LucideIcons.square), label: Text('Brutal')),
+    BrutalDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+    BrutalDestination(
+      icon: Icon(LucideIcons.calendarDays),
+      label: Text('Events'),
+    ),
+    BrutalDestination(icon: Icon(LucideIcons.ticket), label: Text('Tickets')),
+    BrutalDestination(
+      icon: Icon(LucideIcons.settings),
+      label: Text('Settings'),
+    ),
   ];
 
   @override
@@ -435,8 +450,11 @@ class AdmitFrameState extends State<AdmitFrame> {
         style: theme.textTheme.title,
       ),
       sideFooter: BrutalListTile(
-        title: prefs.signedIn ? prefs.name : 'Sign in',
-        subtitle: prefs.signedIn ? prefs.email : null,
+        title: Text(prefs.signedIn ? prefs.name : 'Sign in'),
+        subtitle: switch (prefs.signedIn ? prefs.email : null) {
+          final s? => Text(s),
+          _ => null,
+        },
         onTap: () => go(AdmitPlace.settings),
       ),
       body: wide
@@ -475,9 +493,9 @@ class AdmitSignIn extends StatelessWidget {
       Align(
         alignment: AlignmentDirectional.centerStart,
         child: BrutalButton.filled(
-          'Sign in',
           onPressed: () =>
               AdmitPrefs.of(context).update((p) => p.signedIn = true),
+          child: const Text('Sign in'),
         ),
       ),
     ],
@@ -525,7 +543,7 @@ class AdmitPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           BrutalAppBar(
-            title: title,
+            title: Text(title),
             onBack: canPop ? () => Navigator.of(context).maybePop() : null,
             actions: actions,
           ),

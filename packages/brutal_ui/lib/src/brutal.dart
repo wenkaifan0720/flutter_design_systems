@@ -18,6 +18,7 @@ export 'brutal/lists.dart';
 export 'brutal/localizations.dart';
 export 'brutal/menu.dart';
 export 'brutal/navigation.dart';
+export 'brutal/options.dart';
 export 'brutal/overlays.dart';
 export 'brutal/palette_swatch.dart';
 export 'brutal/pickers.dart';

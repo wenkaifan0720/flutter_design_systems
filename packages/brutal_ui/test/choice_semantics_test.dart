@@ -60,7 +60,7 @@ void main() {
       _host(
         BrutalSegmentedButton<String>(
           segments: [
-            for (final v in _options) BrutalSegment(value: v, label: v),
+            for (final v in _options) BrutalSegment(value: v, label: Text(v)),
           ],
           value: 'Day',
           onChanged: (_) {},
@@ -114,7 +114,13 @@ void main() {
         selected: on ? const {'In stock'} : const {},
       );
       await t.pumpWidget(
-        _host(BrutalChip(label: 'In stock', selected: on, onSelected: (_) {})),
+        _host(
+          BrutalChip(
+            label: const Text('In stock'),
+            selected: on,
+            onSelected: (_) {},
+          ),
+        ),
       );
       expect(_said(t, 'In stock'), want['In stock']);
       semantics.dispose();

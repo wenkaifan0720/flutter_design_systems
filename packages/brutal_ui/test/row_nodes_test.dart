@@ -39,18 +39,18 @@ void main() {
           BrutalListGroup(
             children: [
               BrutalListTile(
-                title: 'Low Tide',
-                subtitle: 'Doors at 19:00',
-                trailing: const BrutalTag('Sold out'),
+                title: const Text('Low Tide'),
+                subtitle: const Text('Doors at 19:00'),
+                trailing: const BrutalTag(Text('Sold out')),
                 onTap: () {},
               ),
               BrutalListTile(
-                title: _ada,
+                title: const Text(_ada),
                 leading: const BrutalAvatar(name: _ada),
                 onTap: () {},
               ),
               BrutalListTile(
-                title: 'Night Market',
+                title: const Text('Night Market'),
                 onTap: () {},
                 trailing: BrutalIconButton(
                   icon: const Icon(IconData(0xe5d4)),
@@ -104,10 +104,10 @@ void main() {
           const BrutalListGroup(
             children: [
               BrutalListTile(
-                title: 'Tickets',
+                title: Text('Tickets'),
                 trailingText: 'A value much too long to stand beside a title at the end of a row',
               ),
-              BrutalListTile(title: 'Seats', trailingText: '12'),
+              BrutalListTile(title: Text('Seats'), trailingText: '12'),
             ],
           ),
         ),
@@ -149,7 +149,7 @@ void main() {
           Column(
             children: [
               BrutalChip(
-                label: 'Free',
+                label: const Text('Free'),
                 icon: const Icon(IconData(0xe047)),
                 selected: false,
                 onSelected: (_) {},
@@ -158,20 +158,20 @@ void main() {
                 segments: const [
                   BrutalSegment(
                     value: 0,
-                    label: 'Day',
+                    label: Text('Day'),
                     icon: Icon(IconData(0xe048)),
                   ),
-                  BrutalSegment(value: 1, label: 'Night'),
+                  BrutalSegment(value: 1, label: Text('Night')),
                 ],
                 value: 0,
                 onChanged: (_) {},
               ),
               BrutalButton.filled(
-                'Buy',
                 onPressed: () {},
                 icon: const Icon(IconData(0xe049)),
+                child: const Text('Buy'),
               ),
-              const BrutalTag('Sold out'),
+              const BrutalTag(Text('Sold out')),
             ],
           ),
           scale: scale,

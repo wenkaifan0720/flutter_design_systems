@@ -8,9 +8,15 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 void main() {
   final buttons = <String, Widget>{
-    'BrutalButton': BrutalButton('Save', onPressed: () {}),
-    'BrutalButton.filled': BrutalButton.filled('Buy tickets', onPressed: () {}),
-    'BrutalButton.text': BrutalButton.text('Not now', onPressed: () {}),
+    'BrutalButton': BrutalButton(onPressed: () {}, child: const Text('Save')),
+    'BrutalButton.filled': BrutalButton.filled(
+      onPressed: () {},
+      child: const Text('Buy tickets'),
+    ),
+    'BrutalButton.text': BrutalButton.text(
+      onPressed: () {},
+      child: const Text('Not now'),
+    ),
     'BrutalIconButton': BrutalIconButton(
       onPressed: () {},
       tooltip: 'More',
@@ -36,7 +42,7 @@ void main() {
       expect(
         height,
         lessThanOrEqualTo(
-          theme.controlHeight + theme.shadowOffset + theme.borderWidth + 8,
+          theme.controlHeight + theme.shadowReach + theme.borderWidth + 8,
         ),
         reason: name,
       );

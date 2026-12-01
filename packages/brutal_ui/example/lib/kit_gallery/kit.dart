@@ -91,7 +91,7 @@ class _KitPage extends StatelessWidget {
     final route = ModalRoute.of(context);
     return BrutalScaffold(
       appBar: BrutalAppBar(
-        title: title,
+        title: Text(title),
         onBack: route?.canPop ?? false
             ? () => Navigator.of(context).maybePop()
             : null,
@@ -157,7 +157,7 @@ class KitSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          BrutalSectionHeader(title),
+          BrutalSectionHeader(Text(title)),
           if (note != null)
             Padding(
               padding: const EdgeInsets.only(bottom: BrutalSpacing.regular),

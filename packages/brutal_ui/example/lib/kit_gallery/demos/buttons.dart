@@ -17,9 +17,12 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
       children: [
         KitRow(
           children: [
-            BrutalButton.filled('Buy tickets', onPressed: () {}),
-            BrutalButton('Save', onPressed: () {}),
-            BrutalButton.text('Details', onPressed: () {}),
+            BrutalButton.filled(
+              onPressed: () {},
+              child: const Text('Buy tickets'),
+            ),
+            BrutalButton(onPressed: () {}, child: const Text('Save')),
+            BrutalButton.text(onPressed: () {}, child: const Text('Details')),
           ],
         ),
       ],
@@ -30,14 +33,14 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
         KitRow(
           children: [
             BrutalButton.filled(
-              'Get tickets',
               onPressed: () {},
               icon: const Icon(LucideIcons.ticket),
+              child: const Text('Get tickets'),
             ),
             BrutalButton(
-              'Share',
               onPressed: () {},
               icon: const Icon(LucideIcons.share2),
+              child: const Text('Share'),
             ),
           ],
         ),
@@ -49,14 +52,14 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
         KitRow(
           children: [
             BrutalButton.filled(
-              'Cancel ticket',
               onPressed: () {},
               isDestructiveAction: true,
+              child: const Text('Cancel ticket'),
             ),
             BrutalButton(
-              'Remove card',
               onPressed: () {},
               isDestructiveAction: true,
+              child: const Text('Remove card'),
             ),
           ],
         ),
@@ -68,9 +71,9 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
       children: [
         KitRow(
           children: [
-            BrutalButton.filled('Pay', onPressed: null),
-            BrutalButton('Save', onPressed: null),
-            BrutalButton.text('Details', onPressed: null),
+            BrutalButton.filled(onPressed: null, child: Text('Pay')),
+            BrutalButton(onPressed: null, child: Text('Save')),
+            BrutalButton.text(onPressed: null, child: Text('Details')),
           ],
         ),
       ],
@@ -116,35 +119,41 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
         KitRow(
           children: [
             BrutalSplitButton(
-              label: 'Buy tickets',
               filled: true,
               onPressed: () {},
               actions: [
-                BrutalMenuItem(label: 'Buy as a gift', onPressed: () {}),
-                BrutalMenuItem(label: 'Hold for a day', onPressed: () {}),
+                BrutalMenuItem(
+                  label: const Text('Buy as a gift'),
+                  onPressed: () {},
+                ),
+                BrutalMenuItem(
+                  label: const Text('Hold for a day'),
+                  onPressed: () {},
+                ),
               ],
+              child: const Text('Buy tickets'),
             ),
             BrutalSplitButton(
-              label: 'Export',
               onPressed: () {},
               actions: [
                 BrutalMenuItem(
-                  label: 'As a calendar file',
+                  label: const Text('As a calendar file'),
                   icon: const Icon(LucideIcons.calendar),
                   onPressed: () {},
                 ),
                 BrutalMenuItem(
-                  label: 'As a PDF',
+                  label: const Text('As a PDF'),
                   icon: const Icon(LucideIcons.fileText),
                   onPressed: () {},
                 ),
-                const BrutalMenuItem(label: 'To wallet', onPressed: null),
+                const BrutalMenuItem(label: Text('To wallet'), onPressed: null),
               ],
+              child: const Text('Export'),
             ),
             const BrutalSplitButton(
-              label: 'Export',
               onPressed: null,
               actions: [],
+              child: Text('Export'),
             ),
           ],
         ),
@@ -160,17 +169,17 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
           semanticLabel: 'Ticket',
           items: [
             BrutalButtonGroupItem(
-              label: 'Print',
+              label: const Text('Print'),
               icon: const Icon(LucideIcons.printer),
               onPressed: () {},
             ),
             BrutalButtonGroupItem(
-              label: 'Share',
+              label: const Text('Share'),
               icon: const Icon(LucideIcons.share2),
               onPressed: () {},
             ),
             const BrutalButtonGroupItem(
-              label: 'Transfer',
+              label: Text('Transfer'),
               icon: Icon(LucideIcons.arrowLeftRight),
               onPressed: null,
             ),
@@ -184,7 +193,7 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
               tooltip: 'Zoom out',
               onPressed: () {},
             ),
-            BrutalButtonGroupItem(label: '100%', onPressed: () {}),
+            BrutalButtonGroupItem(label: const Text('100%'), onPressed: () {}),
             BrutalButtonGroupItem(
               icon: const Icon(LucideIcons.plus),
               tooltip: 'Zoom in',
@@ -207,9 +216,9 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
       children: [
         KitRow(
           children: [
-            BrutalLink('Terms of sale', onPressed: () {}),
-            BrutalLink('How refunds work', onPressed: () {}),
-            const BrutalLink('Venue map', onPressed: null),
+            BrutalLink(const Text('Terms of sale'), onPressed: () {}),
+            BrutalLink(const Text('How refunds work'), onPressed: () {}),
+            const BrutalLink(Text('Venue map'), onPressed: null),
           ],
         ),
       ],
@@ -285,17 +294,17 @@ Widget kitSpecimenButton() => Builder(
   builder: (context) => KitRow(
     children: [
       BrutalButton.filled(
-        'Get tickets',
         onPressed: () => kitFeedback(context, 'Two tickets held.'),
         icon: const Icon(LucideIcons.ticket),
+        child: const Text('Get tickets'),
       ),
       BrutalButton(
-        'Save',
         onPressed: () => kitFeedback(context, 'Saved for later.'),
+        child: const Text('Save'),
       ),
       BrutalButton.text(
-        'Details',
         onPressed: () => kitFeedback(context, 'The details open here.'),
+        child: const Text('Details'),
       ),
     ],
   ),
@@ -329,20 +338,20 @@ Widget kitSpecimenSplitButton() => Builder(
   builder: (context) => Align(
     alignment: AlignmentDirectional.centerStart,
     child: BrutalSplitButton(
-      label: 'Share',
       onPressed: () => kitFeedback(context, 'Link copied.'),
       actions: [
         BrutalMenuItem(
-          label: 'Copy link',
+          label: const Text('Copy link'),
           icon: const Icon(LucideIcons.link),
           onPressed: () => kitFeedback(context, 'Link copied.'),
         ),
         BrutalMenuItem(
-          label: 'Send by email',
+          label: const Text('Send by email'),
           icon: const Icon(LucideIcons.mail),
           onPressed: () => kitFeedback(context, 'Email written.'),
         ),
       ],
+      child: const Text('Share'),
     ),
   ),
 );
@@ -356,7 +365,7 @@ Widget kitSpecimenFloatingButton() => Builder(
         onPressed: () => kitFeedback(context, 'A new event.'),
         icon: const Icon(LucideIcons.plus),
         tooltip: 'New event',
-        label: 'New event',
+        label: const Text('New event'),
       ),
     ),
   ),
@@ -370,15 +379,15 @@ Widget kitSpecimenButtonGroup() => Builder(
       items: [
         BrutalButtonGroupItem(
           onPressed: () => kitFeedback(context, 'One seat fewer.'),
-          label: 'Fewer',
+          label: const Text('Fewer'),
         ),
         BrutalButtonGroupItem(
           onPressed: () => kitFeedback(context, 'Seats held.'),
-          label: 'Hold',
+          label: const Text('Hold'),
         ),
         BrutalButtonGroupItem(
           onPressed: () => kitFeedback(context, 'One seat more.'),
-          label: 'More',
+          label: const Text('More'),
         ),
       ],
     ),
@@ -403,7 +412,7 @@ Widget kitSpecimenLink() => Builder(
   builder: (context) => Align(
     alignment: AlignmentDirectional.centerStart,
     child: BrutalLink(
-      'Refund terms',
+      const Text('Refund terms'),
       onPressed: () => kitFeedback(context, 'The terms open here.'),
     ),
   ),

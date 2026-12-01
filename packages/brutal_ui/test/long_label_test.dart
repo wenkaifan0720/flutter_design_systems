@@ -49,7 +49,7 @@ void main() {
         await _app(
           tester,
           BrutalListGroup(
-            children: [BrutalListTile(title: label, onTap: () {})],
+            children: [BrutalListTile(title: Text(label), onTap: () {})],
           ),
           direction: direction,
         );
@@ -89,11 +89,13 @@ void main() {
           tester,
           BrutalMenu(
             items: [
-              BrutalMenuItem(label: label, onPressed: () {}),
-              BrutalMenuItem(label: 'Rename', onPressed: () {}),
+              BrutalMenuItem(label: Text(label), onPressed: () {}),
+              BrutalMenuItem(label: const Text('Rename'), onPressed: () {}),
             ],
-            builder: (context, toggle, open) =>
-                BrutalButton.filled('More', onPressed: toggle),
+            builder: (context, toggle, open) => BrutalButton.filled(
+              onPressed: toggle,
+              child: const Text('More'),
+            ),
           ),
           direction: direction,
         );
@@ -116,8 +118,8 @@ void main() {
             labelText: 'Sort by',
             value: 'new',
             items: [
-              const BrutalSelectItem(value: 'new', label: 'Newest'),
-              BrutalSelectItem(value: 'long', label: label),
+              const BrutalSelectItem(value: 'new', label: Text('Newest')),
+              BrutalSelectItem(value: 'long', label: Text(label)),
             ],
             onChanged: (_) {},
           ),
@@ -138,7 +140,11 @@ void main() {
         final semantics = tester.ensureSemantics();
         await _app(
           tester,
-          BrutalTabBar(tabs: ['Open', label], selectedIndex: 0, onTap: (_) {}),
+          BrutalTabBar(
+            tabs: [const Text('Open'), Text(label)],
+            selectedIndex: 0,
+            onTap: (_) {},
+          ),
           direction: direction,
         );
         expectLabelWhole(tester, find.byKey(_key), label, state: 'tab, $way');

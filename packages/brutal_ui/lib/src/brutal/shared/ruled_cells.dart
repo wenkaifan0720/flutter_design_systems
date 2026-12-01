@@ -54,7 +54,7 @@ class BrutalReachingFill extends StatelessWidget {
         right: -reach.right,
         bottom: -reach.bottom,
         child: AnimatedBrutalSurface(
-          stiffness: BrutalMotion.colorStiffness,
+          motion: BrutalTheme.of(context).motion.color,
           face: BrutalFace(
             fill: fill,
             border: fill.withValues(alpha: 0),

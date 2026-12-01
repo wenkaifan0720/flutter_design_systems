@@ -57,12 +57,12 @@ Widget kitSpecimenScreen() => Builder(
     final t = context.brutalTheme.textTheme;
     return BrutalScreen(
       topBar: BrutalAppBar(
-        title: 'Low Tide',
+        title: const Text('Low Tide'),
         onBack: () => kitFeedback(context, 'Back to Events.'),
       ),
       footer: BrutalButton.filled(
-        'Buy tickets',
         onPressed: () => kitFeedback(context, 'Two tickets held.'),
+        child: const Text('Buy tickets'),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -32,7 +32,10 @@ SemanticsNode _node(String words) {
 
 void main() {
   for (final (name, heading) in [
-    ('the look\'s section header', const BrutalSectionHeader('Tide tables')),
+    (
+      'the look\'s section header',
+      const BrutalSectionHeader(Text('Tide tables')),
+    ),
     (
       'a header the app marks',
       Semantics(header: true, child: const Text('Tide tables')),
@@ -49,10 +52,13 @@ void main() {
                 BrutalHost(theme: BrutalThemeData.light(), child: child!),
             home: BrutalScaffold(
               destinations: const [
-                BrutalDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+                BrutalDestination(
+                  icon: Icon(LucideIcons.house),
+                  label: Text('Home'),
+                ),
                 BrutalDestination(
                   icon: Icon(LucideIcons.ticket),
-                  label: 'Tickets',
+                  label: Text('Tickets'),
                 ),
               ],
               onDestinationSelected: (_) {},

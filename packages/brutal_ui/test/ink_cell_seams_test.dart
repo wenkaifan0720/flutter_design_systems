@@ -192,15 +192,15 @@ Future<void> _pump(
 }
 
 const _places = [
-  BrutalDestination(icon: Icon(IconData(0xe900)), label: 'Books'),
-  BrutalDestination(icon: Icon(IconData(0xe901)), label: 'Add'),
-  BrutalDestination(icon: Icon(IconData(0xe902)), label: 'Settings'),
+  BrutalDestination(icon: Icon(IconData(0xe900)), label: Text('Books')),
+  BrutalDestination(icon: Icon(IconData(0xe901)), label: Text('Add')),
+  BrutalDestination(icon: Icon(IconData(0xe902)), label: Text('Settings')),
 ];
 
 const _tabs = [
-  BrutalDestination(icon: Icon(IconData(0xe900)), label: 'Books'),
-  BrutalDestination(icon: Icon(IconData(0xe901)), label: 'Add'),
-  BrutalDestination(icon: Icon(IconData(0xe902)), label: 'Settings'),
+  BrutalDestination(icon: Icon(IconData(0xe900)), label: Text('Books')),
+  BrutalDestination(icon: Icon(IconData(0xe901)), label: Text('Add')),
+  BrutalDestination(icon: Icon(IconData(0xe902)), label: Text('Settings')),
 ];
 
 Widget _bar(int chosen, {BrutalStyle? style}) => Align(
@@ -223,9 +223,9 @@ Widget _segmented(String chosen, {BrutalStyle? style}) => Align(
         expand: true,
         style: style,
         segments: const [
-          BrutalSegment(value: 'Day', label: 'Day'),
-          BrutalSegment(value: 'Week', label: 'Week'),
-          BrutalSegment(value: 'Month', label: 'Month'),
+          BrutalSegment(value: 'Day', label: Text('Day')),
+          BrutalSegment(value: 'Week', label: Text('Week')),
+          BrutalSegment(value: 'Month', label: Text('Month')),
         ],
         value: chosen,
         onChanged: (_) {},
@@ -262,12 +262,13 @@ void main() {
 
   for (final ratio in [2.0, 2.625]) {
     for (final (i, place) in _places.indexed) {
-      testWidgets('a phone bar, ${place.label} chosen, at ${ratio}x', (
-        tester,
-      ) async {
-        await _pump(tester, const Size(390, 844), ratio, _bar(i));
-        await noSeams(tester, ratio, place.label);
-      });
+      testWidgets(
+        'a phone bar, ${(place.label as Text).data} chosen, at ${ratio}x',
+        (tester) async {
+          await _pump(tester, const Size(390, 844), ratio, _bar(i));
+          await noSeams(tester, ratio, (place.label as Text).data!);
+        },
+      );
     }
   }
 
@@ -314,7 +315,7 @@ void main() {
   for (final ratio in [2.0, 2.625]) {
     for (final (i, tab) in _tabs.indexed) {
       testWidgets(
-        "an app shell's places across the top, ${tab.label} chosen, at ${ratio}x",
+        "an app shell's places across the top, ${(tab.label as Text).data} chosen, at ${ratio}x",
         (tester) async {
           await _pump(
             tester,
@@ -328,7 +329,7 @@ void main() {
               child: const SizedBox.expand(),
             ),
           );
-          await noSeams(tester, ratio, tab.label);
+          await noSeams(tester, ratio, (tab.label as Text).data!);
         },
       );
     }

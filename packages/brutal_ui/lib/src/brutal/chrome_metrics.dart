@@ -15,7 +15,7 @@ abstract final class BrutalChromeMetrics {
   static const double pointerTarget = 24;
 
   /// The least area a finger's tap reaches: ui_core's touch floor, which
-  /// [BrutalTheme.tapTargets] declares.
+  /// [BrutalThemeData.tapTargets] declares.
   static const double touchTarget = 40;
 
   /// The floor in effect at [context]: the finger's or the pointer's, by

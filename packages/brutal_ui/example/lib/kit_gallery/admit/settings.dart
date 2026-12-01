@@ -38,18 +38,18 @@ class AdmitSettings extends StatelessWidget {
         ),
         admitGroupGap,
         BrutalListGroup(
-          header: 'Account',
+          header: const Text('Account'),
           children: [
             BrutalListTile(
               leading: const Icon(LucideIcons.user),
-              title: 'Name and email',
+              title: const Text('Name and email'),
               onTap: () =>
                   AdmitFrame.of(context).push(const AdmitAccountPage()),
             ),
             BrutalListTile(
               leading: const Icon(LucideIcons.creditCard),
-              title: 'Payment',
-              subtitle: 'Card ending ${prefs.cardEnding}',
+              title: const Text('Payment'),
+              subtitle: Text('Card ending ${prefs.cardEnding}'),
               onTap: () =>
                   AdmitFrame.of(context).push(const AdmitPaymentPage()),
             ),
@@ -57,13 +57,13 @@ class AdmitSettings extends StatelessWidget {
         ),
         admitGroupGap,
         BrutalListGroup(
-          header: 'Notifications',
-          footer: 'Reminders arrive at 10:00 the day before.',
+          header: const Text('Notifications'),
+          footer: const Text('Reminders arrive at 10:00 the day before.'),
           children: [
             BrutalListTile(
               leading: const Icon(LucideIcons.bell),
-              title: 'Reminders',
-              subtitle: 'A day before each event',
+              title: const Text('Reminders'),
+              subtitle: const Text('A day before each event'),
               trailing: BrutalSwitch(
                 value: prefs.reminders,
                 onChanged: (v) => prefs.update((p) => p.reminders = v),
@@ -72,8 +72,8 @@ class AdmitSettings extends StatelessWidget {
             ),
             BrutalListTile(
               leading: const Icon(LucideIcons.mail),
-              title: 'Weekly listings',
-              subtitle: 'By email, on Mondays',
+              title: const Text('Weekly listings'),
+              subtitle: const Text('By email, on Mondays'),
               trailing: BrutalSwitch(
                 value: prefs.listings,
                 onChanged: (v) => prefs.update((p) => p.listings = v),
@@ -82,7 +82,7 @@ class AdmitSettings extends StatelessWidget {
             ),
             BrutalListTile(
               leading: const Icon(LucideIcons.volume2),
-              title: 'Sounds',
+              title: const Text('Sounds'),
               trailing: BrutalSwitch(
                 value: prefs.sounds,
                 onChanged: (v) => prefs.update((p) => p.sounds = v),
@@ -92,14 +92,14 @@ class AdmitSettings extends StatelessWidget {
           ],
         ),
         admitGroupGap,
-        const BrutalSectionHeader('Appearance'),
+        const BrutalSectionHeader(Text('Appearance')),
         Text('Theme', style: t.label.copyWith(fontSize: 14)),
         const SizedBox(height: BrutalSpacing.small),
         BrutalSegmentedButton<AdmitAppearance>(
           segments: const [
-            BrutalSegment(value: AdmitAppearance.light, label: 'Light'),
-            BrutalSegment(value: AdmitAppearance.dark, label: 'Dark'),
-            BrutalSegment(value: AdmitAppearance.system, label: 'System'),
+            BrutalSegment(value: AdmitAppearance.light, label: Text('Light')),
+            BrutalSegment(value: AdmitAppearance.dark, label: Text('Dark')),
+            BrutalSegment(value: AdmitAppearance.system, label: Text('System')),
           ],
           value: prefs.appearance,
           onChanged: (v) => prefs.update((p) => p.appearance = v),
@@ -109,9 +109,9 @@ class AdmitSettings extends StatelessWidget {
         BrutalSelect<String>(
           labelText: 'Density',
           items: const [
-            BrutalSelectItem(value: 'standard', label: 'Standard'),
-            BrutalSelectItem(value: 'comfortable', label: 'Comfortable'),
-            BrutalSelectItem(value: 'compact', label: 'Compact'),
+            BrutalSelectItem(value: 'standard', label: Text('Standard')),
+            BrutalSelectItem(value: 'comfortable', label: Text('Comfortable')),
+            BrutalSelectItem(value: 'compact', label: Text('Compact')),
           ],
           value: _densityName(prefs.density),
           onChanged: (v) => prefs.update(
@@ -127,8 +127,14 @@ class AdmitSettings extends StatelessWidget {
         const SizedBox(height: BrutalSpacing.small),
         BrutalSegmentedButton<TextDirection>(
           segments: const [
-            BrutalSegment(value: TextDirection.ltr, label: 'Left to right'),
-            BrutalSegment(value: TextDirection.rtl, label: 'Right to left'),
+            BrutalSegment(
+              value: TextDirection.ltr,
+              label: Text('Left to right'),
+            ),
+            BrutalSegment(
+              value: TextDirection.rtl,
+              label: Text('Right to left'),
+            ),
           ],
           value: prefs.direction,
           onChanged: (v) => prefs.update((p) => p.direction = v),
@@ -138,9 +144,9 @@ class AdmitSettings extends StatelessWidget {
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: BrutalButton.text(
-            'Sign out',
             onPressed: () => _signOut(context),
             isDestructiveAction: true,
+            child: const Text('Sign out'),
           ),
         ),
       ],
@@ -152,17 +158,17 @@ class AdmitSettings extends StatelessWidget {
     final sure = await showBrutalDialog<bool>(
       context: context,
       builder: (context) => BrutalDialog(
-        title: 'Sign out?',
+        title: const Text('Sign out?'),
         content: Text(
           'Your tickets stay with $email. Sign in again to see them on this device.',
         ),
         actions: [
           BrutalDialogAction(
-            label: 'Stay signed in',
+            label: const Text('Stay signed in'),
             onPressed: () => Navigator.of(context).pop(false),
           ),
           BrutalDialogAction(
-            label: 'Sign out',
+            label: const Text('Sign out'),
             isDefaultAction: true,
             isDestructiveAction: true,
             onPressed: () => Navigator.of(context).pop(true),
@@ -329,17 +335,17 @@ class _AdmitPaymentPageState extends State<AdmitPaymentPage> {
       ),
       children: [
         BrutalListGroup(
-          header: 'On file',
+          header: const Text('On file'),
           children: [
             BrutalListTile(
               leading: const Icon(LucideIcons.creditCard),
-              title: 'Card ending ${account.cardEnding}',
-              subtitle: 'Expires ${account.expiry}',
+              title: Text('Card ending ${account.cardEnding}'),
+              subtitle: Text('Expires ${account.expiry}'),
             ),
           ],
         ),
         admitGroupGap,
-        const BrutalSectionHeader('Replace it'),
+        const BrutalSectionHeader(Text('Replace it')),
         BrutalTextField(
           controller: _card,
           labelText: 'Card number',
@@ -379,6 +385,6 @@ class _SaveButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox(
     width: MediaQuery.sizeOf(context).width < 600 ? double.infinity : null,
-    child: BrutalButton.filled(label, onPressed: onPressed),
+    child: BrutalButton.filled(onPressed: onPressed, child: Text(label)),
   );
 }

@@ -15,19 +15,22 @@ Widget kitListsDemo(Brightness brightness) => kitScreen(
       note: 'One frame, full-width rules between rows. Flat: rows do not lift.',
       children: [
         BrutalListGroup(
-          header: 'Account',
+          header: const Text('Account'),
           children: [
             BrutalListTile(
-              title: 'Name',
+              title: const Text('Name'),
               trailingText: 'Ada Park',
               onTap: () {},
             ),
             BrutalListTile(
-              title: 'Email',
+              title: const Text('Email'),
               trailingText: 'ada@example.com',
               onTap: () {},
             ),
-            BrutalListTile(title: 'Member since', trailingText: 'March 2024'),
+            const BrutalListTile(
+              title: Text('Member since'),
+              trailingText: 'March 2024',
+            ),
           ],
         ),
       ],
@@ -36,24 +39,24 @@ Widget kitListsDemo(Brightness brightness) => kitScreen(
       title: 'With glyphs and lines',
       children: [
         BrutalListGroup(
-          footer: 'Reminders go out a day before, at 10:00.',
+          footer: const Text('Reminders go out a day before, at 10:00.'),
           children: [
             BrutalListTile(
               leading: const Icon(LucideIcons.bell),
-              title: 'Reminders',
-              subtitle: 'A day before each event',
+              title: const Text('Reminders'),
+              subtitle: const Text('A day before each event'),
               trailing: BrutalSwitch(value: true, onChanged: (_) {}),
             ),
             BrutalListTile(
               leading: const Icon(LucideIcons.mail),
-              title: 'Weekly listings',
-              subtitle: 'Mondays',
+              title: const Text('Weekly listings'),
+              subtitle: const Text('Mondays'),
               trailing: BrutalSwitch(value: false, onChanged: (_) {}),
             ),
             BrutalListTile(
               leading: const Icon(LucideIcons.creditCard),
-              title: 'Payment',
-              subtitle: 'Card ending 4417',
+              title: const Text('Payment'),
+              subtitle: const Text('Card ending 4417'),
               onTap: () {},
             ),
           ],
@@ -65,14 +68,18 @@ Widget kitListsDemo(Brightness brightness) => kitScreen(
       children: [
         BrutalListGroup(
           children: [
-            BrutalListTile(title: 'Harbour', selected: true, onTap: () {}),
-            BrutalListTile(title: 'Old town', onTap: () {}),
             BrutalListTile(
-              title: 'Sign out',
+              title: const Text('Harbour'),
+              selected: true,
+              onTap: () {},
+            ),
+            BrutalListTile(title: const Text('Old town'), onTap: () {}),
+            BrutalListTile(
+              title: const Text('Sign out'),
               isDestructiveAction: true,
               onTap: () {},
             ),
-            const BrutalListTile(title: 'Delete account', enabled: false),
+            const BrutalListTile(title: Text('Delete account'), enabled: false),
           ],
         ),
       ],
@@ -120,7 +127,7 @@ class _TablesState extends State<_Tables> {
         sortKey: (n) => n.title,
         flex: 3,
       ),
-      BrutalDataColumn(id: 'venue', label: 'Venue', flex: 2),
+      const BrutalDataColumn(id: 'venue', label: 'Venue', flex: 2),
       BrutalDataColumn(
         id: 'sold',
         label: 'Sold',
@@ -184,10 +191,16 @@ class _TablesState extends State<_Tables> {
         children: [
           BrutalDescriptionList(
             entries: [
-              BrutalDescription('Doors', '19:30, last entry 22:00'),
-              BrutalDescription('Venue', 'The Shed, 12 Quay Street'),
-              BrutalDescription('Ages', '18 and over, ID at the door'),
-              BrutalDescription('Refunds', 'Up to a day before'),
+              BrutalDescription(Text('Doors'), Text('19:30, last entry 22:00')),
+              BrutalDescription(
+                Text('Venue'),
+                Text('The Shed, 12 Quay Street'),
+              ),
+              BrutalDescription(
+                Text('Ages'),
+                Text('18 and over, ID at the door'),
+              ),
+              BrutalDescription(Text('Refunds'), Text('Up to a day before')),
             ],
           ),
         ],
@@ -269,25 +282,28 @@ class _CollectionsState extends State<_Collections> {
                   BrutalSwipeRow(
                     startActions: [
                       BrutalSwipeAction(
-                        label: 'Save',
+                        label: const Text('Save'),
                         icon: const Icon(LucideIcons.heart),
                         onPressed: () {},
                       ),
                     ],
                     endActions: [
                       BrutalSwipeAction(
-                        label: 'Share',
+                        label: const Text('Share'),
                         icon: const Icon(LucideIcons.share2),
                         onPressed: () {},
                       ),
                       BrutalSwipeAction(
-                        label: 'Hide',
+                        label: const Text('Hide'),
                         icon: const Icon(LucideIcons.eyeOff),
                         isDestructiveAction: true,
                         onPressed: () {},
                       ),
                     ],
-                    child: BrutalListTile(title: n.title, subtitle: n.venue),
+                    child: BrutalListTile(
+                      title: Text(n.title),
+                      subtitle: Text(n.venue),
+                    ),
                   ),
               ],
             ),
@@ -329,7 +345,10 @@ class _CollectionsState extends State<_Collections> {
                           ),
                         ),
                         for (final n in [..._nights, ..._nights])
-                          BrutalListTile(title: n.title, trailingText: n.venue),
+                          BrutalListTile(
+                            title: Text(n.title),
+                            trailingText: n.venue,
+                          ),
                       ],
                     ),
                   ),
@@ -395,9 +414,9 @@ class _CollectionsState extends State<_Collections> {
 
 Widget kitSpecimenSectionHeader() => Builder(
   builder: (context) => BrutalSectionHeader(
-    'This week',
+    const Text('This week'),
     trailing: BrutalLink(
-      'See all',
+      const Text('See all'),
       onPressed: () => kitFeedback(context, 'Every night opens here.'),
     ),
   ),
@@ -406,8 +425,8 @@ Widget kitSpecimenSectionHeader() => Builder(
 Widget kitSpecimenListTile() => Builder(
   builder: (context) => BrutalListTile(
     leading: const Icon(LucideIcons.ticket),
-    title: 'Low Tide',
-    subtitle: 'The Shed, Friday 14',
+    title: const Text('Low Tide'),
+    subtitle: const Text('The Shed, Friday 14'),
     trailingText: '£18',
     showChevron: true,
     onTap: () => kitFeedback(context, 'The night opens here.'),
@@ -416,16 +435,16 @@ Widget kitSpecimenListTile() => Builder(
 
 Widget kitSpecimenListGroup() => Builder(
   builder: (context) => BrutalListGroup(
-    header: 'Account',
-    footer: 'Your tickets go to this address.',
+    header: const Text('Account'),
+    footer: const Text('Your tickets go to this address.'),
     children: [
       BrutalListTile(
-        title: 'Name',
+        title: const Text('Name'),
         trailingText: 'Ada Park',
         onTap: () => kitFeedback(context, 'Your name opens here.'),
       ),
       BrutalListTile(
-        title: 'Email',
+        title: const Text('Email'),
         trailingText: 'ada@example.com',
         onTap: () => kitFeedback(context, 'Your email opens here.'),
       ),
@@ -510,20 +529,20 @@ Widget kitSpecimenSwipeRow() => Builder(
   builder: (context) => BrutalSwipeRow(
     endActions: [
       BrutalSwipeAction(
-        label: 'Archive',
+        label: const Text('Archive'),
         icon: const Icon(LucideIcons.archive),
         onPressed: () => kitFeedback(context, 'Archived.'),
       ),
       BrutalSwipeAction(
-        label: 'Delete',
+        label: const Text('Delete'),
         icon: const Icon(LucideIcons.trash2),
         isDestructiveAction: true,
         onPressed: () => kitFeedback(context, 'Deleted.'),
       ),
     ],
     child: const BrutalListTile(
-      title: 'Low Tide',
-      subtitle: 'Swipe toward the start',
+      title: Text('Low Tide'),
+      subtitle: Text('Swipe toward the start'),
     ),
   ),
 );

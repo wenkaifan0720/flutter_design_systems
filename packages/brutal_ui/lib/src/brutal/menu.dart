@@ -20,11 +20,12 @@ import 'shared/keyed_row.dart';
 import 'shared/type_ahead.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/slot.dart';
 
 /// One command in a [BrutalMenu].
 ///
 /// ```dart
-/// BrutalMenuItem(label: 'Share', icon: const Icon(LucideIcons.share2), onPressed: share)
+/// BrutalMenuItem(label: Text('Share'), icon: const Icon(LucideIcons.share2), onPressed: share)
 /// ```
 @immutable
 class BrutalMenuItem {
@@ -39,7 +40,7 @@ class BrutalMenuItem {
   });
 
   /// The words.
-  final String label;
+  final Widget label;
 
   /// What choosing it does; null disables it.
   final VoidCallback? onPressed;
@@ -103,6 +104,10 @@ class BrutalMenuPanel extends StatelessWidget {
   final double minWidth;
 
   /// Its style, over [BrutalThemeData.menuStyle].
+  ///
+  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -110,14 +115,18 @@ class BrutalMenuPanel extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.menuStyle], const {});
-    final rule = layered.side?.color ?? layered.edge ?? c.ink;
+    final rule = layered.side?.color ?? layered.edge ?? theme.ruleInk;
     return _OnPanel(
       child: BrutalSurface(
-        face: BrutalFace(
-          fill: layered.fill ?? c.surface,
-          border: rule,
-          foreground: c.ink,
-          shadow: c.ink,
+        // The first and last rows' ink takes the panel's corners.
+        clipBehavior: Clip.antiAlias,
+        face: layered.form(
+          BrutalFace(
+            fill: layered.fill ?? c.surface,
+            border: rule,
+            foreground: c.ink,
+            shadow: theme.shadowInk,
+          ),
         ),
         child: ConstrainedBox(
           constraints: BoxConstraints(
@@ -196,7 +205,7 @@ class BrutalMenuRow extends StatelessWidget {
   });
 
   /// The words.
-  final String label;
+  final Widget label;
 
   /// Its states, from the pressable under it.
   final Set<WidgetState> states;
@@ -215,6 +224,11 @@ class BrutalMenuRow extends StatelessWidget {
   final bool checked;
 
   /// Its style, over [BrutalThemeData.menuStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`,
+  /// `iconSize`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -260,12 +274,14 @@ class BrutalMenuRow extends StatelessWidget {
             ? BrutalKeyedRowPainter(lit || layered.fill != null ? words : bar)
             : null,
         child: AnimatedBrutalSurface(
-          stiffness: BrutalMotion.colorStiffness,
-          face: BrutalFace(
-            fill: layered.fill ?? (lit ? bar : bar.withValues(alpha: 0)),
-            border: bar.withValues(alpha: 0),
-            foreground: words,
-            borderWidth: 0,
+          motion: BrutalTheme.of(context).motion.color,
+          face: layered.form(
+            BrutalFace(
+              fill: layered.fill ?? (lit ? bar : bar.withValues(alpha: 0)),
+              border: bar.withValues(alpha: 0),
+              foreground: words,
+              borderWidth: 0,
+            ),
           ),
           child: Padding(
             padding:
@@ -289,16 +305,20 @@ class BrutalMenuRow extends StatelessWidget {
                   const SizedBox(width: BrutalSpacing.medium),
                 ],
                 Expanded(
-                  child: RawCapCenter(
-                    capHeightFactor: BrutalTheme.of(context).capHeightFactor,
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: layered.text(
-                        theme.textTheme.body.copyWith(color: words),
+                  child: brutalSlot(
+                    label,
+                    layered.text(theme.textTheme.body.copyWith(color: words)),
+                    (w, s) => RawCapCenter(
+                      capHeightFactor: BrutalTheme.of(context).capHeightFactor,
+                      child: Text(
+                        w,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: s,
                       ),
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 if (trailing != null) ...[
@@ -336,7 +356,7 @@ class BrutalMenuRow extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(IterableProperty<WidgetState>('states', states))
       ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
@@ -367,7 +387,7 @@ class BrutalMenuRow extends StatelessWidget {
 /// [BrutalMenuRow]), over [BrutalThemeData.menuStyle].
 ///
 /// ```dart
-/// BrutalMenu(items: [BrutalMenuItem(label: 'Share', onPressed: share), BrutalMenuItem(label: 'Delete', onPressed: delete, isDestructiveAction: true)], builder: (context, toggle, open) => BrutalIconButton(onPressed: toggle, tooltip: 'More', icon: const Icon(LucideIcons.ellipsis)))
+/// BrutalMenu(items: [BrutalMenuItem(label: Text('Share'), onPressed: share), BrutalMenuItem(label: Text('Delete'), onPressed: delete, isDestructiveAction: true)], builder: (context, toggle, open) => BrutalIconButton(onPressed: toggle, tooltip: 'More', icon: const Icon(LucideIcons.ellipsis)))
 /// ```
 class BrutalMenu extends StatelessWidget {
   /// A menu of [items] opened from [builder]'s trigger.
@@ -396,6 +416,11 @@ class BrutalMenu extends StatelessWidget {
   final bool alignEnd;
 
   /// Its style, over [BrutalThemeData.menuStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`,
+  /// `iconSize`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -410,8 +435,8 @@ class BrutalMenu extends StatelessWidget {
       margin: BrutalSpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: BrutalMotion.dampingRatio,
-    stiffness: BrutalMotion.overlayStiffness,
+    dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
+    stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
     // Down on the trigger opens it too, as on every platform's menu button.
     anchorBuilder: (context, anchor) => Focus(
       canRequestFocus: false,
@@ -456,7 +481,8 @@ class _MenuList extends StatefulWidget {
 
 class _MenuListState extends State<_MenuList> {
   late final List<FocusNode> _nodes = [
-    for (final item in widget.items) FocusNode(debugLabel: item.label),
+    for (final item in widget.items)
+      FocusNode(debugLabel: brutalWordsOf(item.label)),
   ];
 
   @override
@@ -478,17 +504,21 @@ class _MenuListState extends State<_MenuList> {
     final items = widget.items;
     final info = widget.info;
     return BrutalTypeAhead(
-      labels: [for (final item in items) item.label],
+      labels: [for (final item in items) brutalWordsOf(item.label) ?? ''],
       nodes: [
         for (final (i, item) in items.indexed)
           item.onPressed == null ? null : _nodes[i],
       ],
       child: BrutalMenuPanel(
-        maxHeight: info.maxSize.height - BrutalTheme.of(context).shadowOffset,
+        maxHeight: info.maxSize.height - BrutalTheme.of(context).shadowReach,
         style: widget.style,
         children: [
           for (final (i, item) in items.indexed)
             RawButton(
+              mouseCursor: brutalCursor([
+                widget.style,
+                BrutalTheme.of(context).menuStyle,
+              ]),
               onPressed: item.onPressed == null
                   ? null
                   : () {
@@ -496,8 +526,8 @@ class _MenuListState extends State<_MenuList> {
                       item.onPressed!();
                     },
               focusNode: _nodes[i],
-              semanticLabel: item.label,
-              excludeSemantics: true,
+              semanticLabel: brutalWordsOf(item.label),
+              excludeSemantics: brutalWordsOf(item.label) != null,
               builder: (context, states, _) => BrutalMenuRow(
                 label: item.label,
                 icon: item.icon,

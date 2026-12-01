@@ -51,7 +51,7 @@ void main() {
     expect(box.top, greaterThan(tag.bottom));
     expect(
       entry.rect.height,
-      greaterThanOrEqualTo(BrutalTheme.tapTargets.touch.height),
+      greaterThanOrEqualTo(RawTapTargets.fallback.touch.height),
     );
     semantics.dispose();
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));

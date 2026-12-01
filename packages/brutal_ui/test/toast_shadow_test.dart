@@ -68,10 +68,13 @@ void main() {
           tester,
           BrutalScaffold(
             destinations: const [
-              BrutalDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+              BrutalDestination(
+                icon: Icon(LucideIcons.house),
+                label: Text('Home'),
+              ),
               BrutalDestination(
                 icon: Icon(LucideIcons.ticket),
-                label: 'Tickets',
+                label: Text('Tickets'),
               ),
             ],
             selectedIndex: 0,
@@ -105,7 +108,7 @@ void main() {
         final toast = tester.getRect(surface);
         final bar = _bar(tester);
         expect(
-          toast.bottom + theme.shadowOffset,
+          toast.bottom + theme.shadowReach,
           lessThanOrEqualTo(bar.top),
           reason: 'toast $toast, bar $bar',
         );

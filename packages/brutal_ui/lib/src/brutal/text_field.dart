@@ -9,9 +9,9 @@ import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'shared/field_frame.dart';
-import 'shared/focus_ink.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/slot.dart';
 
 /// A field's label: 14 px, semibold, 8 px above its box.
 ///
@@ -19,24 +19,27 @@ import 'theme.dart';
 /// [BrutalThemeData.fieldLabelStyle]'s.
 ///
 /// ```dart
-/// const BrutalFieldLabel('Email')
+/// const BrutalFieldLabel(Text('Email'))
 /// ```
 class BrutalFieldLabel extends StatelessWidget {
-  /// The label [text].
+  /// The label [label].
   const BrutalFieldLabel(
-    this.text, {
+    this.label, {
     super.key,
     this.enabled = true,
     this.style,
   });
 
-  /// The words.
-  final String text;
+  /// The words, usually a [Text]; any other widget is laid out as given in
+  /// the label's style.
+  final Widget label;
 
   /// Whether the field it names is on; off, it is grey.
   final bool enabled;
 
   /// Its style, over [BrutalThemeData.fieldLabelStyle].
+  ///
+  /// Reads only `foreground`, `padding` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -50,9 +53,9 @@ class BrutalFieldLabel extends StatelessWidget {
       padding:
           layered.padding(Directionality.of(context)) ??
           const EdgeInsets.only(bottom: BrutalSpacing.small),
-      child: Text(
-        text,
-        style: layered.text(
+      child: brutalSlot(
+        label,
+        layered.text(
           theme.textTheme.label.copyWith(
             fontSize: 14,
             height: 20 / 14,
@@ -61,6 +64,7 @@ class BrutalFieldLabel extends StatelessWidget {
                 (enabled ? theme.colors.ink : theme.colors.disabled),
           ),
         ),
+        (w, s) => Text(w, style: s),
       ),
     );
   }
@@ -69,7 +73,7 @@ class BrutalFieldLabel extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('text', text))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(FlagProperty('enabled', value: enabled, ifTrue: 'enabled'))
       ..add(
         DiagnosticsProperty<BrutalStyle>('style', style, defaultValue: null),
@@ -92,6 +96,8 @@ class BrutalFieldMessage extends StatelessWidget {
     super.key,
     this.helperText,
     this.errorText,
+    this.helper,
+    this.error,
     this.failureLine,
     this.style,
   });
@@ -102,11 +108,19 @@ class BrutalFieldMessage extends StatelessWidget {
   /// The error.
   final String? errorText;
 
+  /// The help as a widget, over [helperText].
+  final Widget? helper;
+
+  /// The error as a widget, over [errorText].
+  final Widget? error;
+
   /// Wraps the error line in place of its live region (a form library that
   /// announces the error itself).
   final Widget Function(Widget line)? failureLine;
 
   /// Its style, over [BrutalThemeData.fieldMessageStyle].
+  ///
+  /// Reads only `foreground`, `padding` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -115,15 +129,15 @@ class BrutalFieldMessage extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf(
       [this.style, theme.fieldMessageStyle],
-      {if (errorText != null) WidgetState.error},
+      {if (errorText != null || error != null) WidgetState.error},
     );
     final style = layered.text(theme.textTheme.secondary);
     final padding =
         layered.padding(Directionality.of(context)) ??
         const EdgeInsets.only(top: BrutalSpacing.small);
-    if (errorText != null) {
+    if (errorText != null || error != null) {
       // An empty error marks the box alone; its words stand elsewhere.
-      if (errorText!.isEmpty) return const SizedBox.shrink();
+      if (error == null && errorText!.isEmpty) return const SizedBox.shrink();
       final danger = layered.foreground ?? c.danger;
       final line = Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -143,7 +157,11 @@ class BrutalFieldMessage extends StatelessWidget {
           ),
           const SizedBox(width: BrutalSpacing.small),
           Expanded(
-            child: Text(errorText!, style: style.copyWith(color: danger)),
+            child: brutalSlot(
+              error ?? Text(errorText!),
+              style.copyWith(color: danger),
+              (w, s) => Text(w, style: s),
+            ),
           ),
         ],
       );
@@ -153,12 +171,13 @@ class BrutalFieldMessage extends StatelessWidget {
             failureLine?.call(line) ?? Semantics(liveRegion: true, child: line),
       );
     }
-    if (helperText != null) {
+    if (helperText != null || helper != null) {
       return Padding(
         padding: padding,
-        child: Text(
-          helperText!,
-          style: style.copyWith(color: layered.foreground),
+        child: brutalSlot(
+          helper ?? Text(helperText!),
+          style.copyWith(color: layered.foreground),
+          (w, s) => Text(w, style: s),
         ),
       );
     }
@@ -218,6 +237,10 @@ class BrutalTextField extends StatefulWidget {
     this.hintText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.hint,
+    this.helper,
+    this.error,
     this.prefixIcon,
     this.suffix,
     this.obscureText = false,
@@ -265,6 +288,19 @@ class BrutalTextField extends StatefulWidget {
   /// An empty string turns the rule red and says nothing under it, for a
   /// field whose error stands elsewhere.
   final String? errorText;
+
+  /// The label as a widget, over [labelText] (as [InputDecoration.label] is
+  /// over its labelText); a [Text] reads as its words.
+  final Widget? label;
+
+  /// The hint as a widget, over [hintText].
+  final Widget? hint;
+
+  /// The help as a widget, over [helperText].
+  final Widget? helper;
+
+  /// The error as a widget, over [errorText]; it marks the box as an error.
+  final Widget? error;
 
   /// A glyph at the box's start.
   final Widget? prefixIcon;
@@ -338,6 +374,10 @@ class BrutalTextField extends StatefulWidget {
   final VoidCallback? onEditingComplete;
 
   /// This field's style, over [BrutalThemeData.textFieldStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `textStyle`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// Checks the text in the `RawForm` (or Flutter's `Form`) above, as
@@ -378,6 +418,10 @@ class BrutalTextField extends StatefulWidget {
 }
 
 class _BrutalTextFieldState extends State<BrutalTextField> {
+  // An error given as a widget marks the box as its words would.
+  String? get _errorWords =>
+      widget.error == null ? null : brutalWordsOf(widget.error) ?? '';
+
   TextEditingController? _ownController;
   FocusNode? _ownFocus;
 
@@ -422,7 +466,7 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
   Widget build(BuildContext context) {
     final field = widget;
     if (field.validator == null && field.onSaved == null) {
-      return _field(context, field.errorText, field.onChanged);
+      return _field(context, field.errorText ?? _errorWords, field.onChanged);
     }
     // In a form: ui_core's RawFormField round it, the form's error shown on
     // it, and its focus the one a failed submit asks for.
@@ -437,11 +481,14 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
           : (_) => field.onSaved!(_controller.text),
       autovalidateMode: field.autovalidateMode,
       enabled: field.enabled,
-      builder: (state) =>
-          _field(context, field.errorText ?? state.errorText, (value) {
-            state.didChange(value);
-            field.onChanged?.call(value);
-          }),
+      builder: (state) => _field(
+        context,
+        field.errorText ?? state.errorText ?? _errorWords,
+        (value) {
+          state.didChange(value);
+          field.onChanged?.call(value);
+        },
+      ),
     );
   }
 
@@ -464,22 +511,24 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
           color: layered.foreground ?? (widget.enabled ? c.ink : c.disabled),
         );
     final oneLine = widget.maxLines == 1;
-    final face = BrutalFace(
-      fill: layered.fill ?? c.surface,
-      border:
-          layered.side?.color ??
-          layered.edge ??
-          (!widget.enabled
-              ? c.disabled
-              : errorText != null
-              ? c.danger
-              : c.ink),
-      foreground: words.color!,
-      focus: _focus.hasFocus
-          ? (errorText != null
+    final face = layered.form(
+      BrutalFace(
+        fill: layered.fill ?? c.surface,
+        border:
+            layered.side?.color ??
+            layered.edge ??
+            (!widget.enabled
+                ? c.disabled
+                : errorText != null
                 ? c.danger
-                : brutalFocusInk(c, layered.fill ?? c.surface))
-          : c.ink.withValues(alpha: 0),
+                : c.ink),
+        foreground: words.color!,
+        focus: _focus.hasFocus
+            ? (errorText != null
+                  ? c.danger
+                  : theme.focusInkOn(layered.fill ?? c.surface))
+            : c.ink.withValues(alpha: 0),
+      ),
     );
     final rule = theme.borderWidth;
     // The field's name stands round the whole entry box, the control's full
@@ -489,14 +538,20 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
       minHeight: layered.minimumSize?.height ?? theme.controlHeight,
       controller: _controller,
       maxLines: widget.maxLines,
-      hint: widget.hintText == null
+      hint: widget.hintText == null && widget.hint == null
           ? null
-          : Text(
-              widget.hintText!,
+          : brutalSlot(
+              widget.hint ?? Text(widget.hintText!),
+              // A step lighter than help, so a hint never reads as typed.
+              words.copyWith(color: c.disabled),
+              (w, s) => Text(
+                w,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: s,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              // A step lighter than help, so a hint never reads as typed.
-              style: words.copyWith(color: c.disabled),
             ),
       child: Material(
         type: MaterialType.transparency,
@@ -548,7 +603,7 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
             Positioned.fill(
               child: AnimatedBrutalSurface(
                 face: face,
-                stiffness: BrutalMotion.colorStiffness,
+                motion: BrutalTheme.of(context).motion.color,
                 child: const SizedBox.expand(),
               ),
             ),
@@ -614,6 +669,9 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
       labelText: widget.labelText,
       helperText: widget.helperText,
       errorText: errorText,
+      label: widget.label,
+      helper: widget.helper,
+      error: widget.error,
       enabled: widget.enabled,
       failureLine: widget.failureLine,
       // A caller's `decorate` names the entry itself.
@@ -633,13 +691,19 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
     container:
         widget.decorate != null ||
         (widget.labelText == null &&
+            widget.label == null &&
             widget.helperText == null &&
-            errorText == null),
+            widget.helper == null &&
+            errorText == null &&
+            widget.error == null),
     child:
         widget.decorate?.call(editable) ??
         Semantics(
-          label: widget.semanticLabel ?? widget.labelText,
-          hint: widget.hintText,
+          label:
+              widget.semanticLabel ??
+              widget.labelText ??
+              brutalWordsOf(widget.label),
+          hint: widget.hintText ?? brutalWordsOf(widget.hint),
           child: editable,
         ),
   );

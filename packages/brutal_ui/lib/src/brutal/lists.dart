@@ -8,11 +8,11 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'collections.dart' show BrutalSwipeRow;
-import 'shared/focus_ink.dart';
 import 'shared/row_inset.dart';
 import 'shared/ruled_column.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/slot.dart';
 
 /// The caption over a group: small capitals in bold, tracked, in ink, with
 /// an optional [trailing] action at the end of its line.
@@ -21,19 +21,21 @@ import 'theme.dart';
 /// [BrutalThemeData.sectionHeaderStyle]'s.
 ///
 /// ```dart
-/// const BrutalSectionHeader('Notifications')
+/// const BrutalSectionHeader(Text('Notifications'))
 /// ```
 class BrutalSectionHeader extends StatelessWidget {
-  /// A caption reading [text].
-  const BrutalSectionHeader(this.text, {super.key, this.trailing, this.style});
+  /// A caption reading [label].
+  const BrutalSectionHeader(this.label, {super.key, this.trailing, this.style});
 
   /// The words; shown in capitals.
-  final String text;
+  final Widget label;
 
   /// An action at the line's end, such as a text button.
   final Widget? trailing;
 
   /// Its style, over [BrutalThemeData.sectionHeaderStyle].
+  ///
+  /// Reads only `foreground`, `padding` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -49,11 +51,12 @@ class BrutalSectionHeader extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Text(
-                text.toUpperCase(),
-                style: layered.text(
+              child: brutalSlot(
+                label,
+                layered.text(
                   theme.textTheme.caption.copyWith(color: layered.foreground),
                 ),
+                (w, s) => Text(theme.letters(w), style: s),
               ),
             ),
             ?trailing,
@@ -66,7 +69,7 @@ class BrutalSectionHeader extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('text', text));
+    properties.add(DiagnosticsProperty<Widget>('label', label));
   }
 }
 
@@ -84,7 +87,7 @@ class BrutalSectionHeader extends StatelessWidget {
 /// [BrutalThemeData.listGroupStyle]'s.
 ///
 /// ```dart
-/// BrutalListGroup(header: 'Account', children: [BrutalListTile(title: 'Name', trailingText: 'Ada Park', onTap: () {}), BrutalListTile(title: 'Email', trailingText: 'ada@example.com')])
+/// BrutalListGroup(header: Text('Account'), children: [BrutalListTile(title: Text('Name'), trailingText: 'Ada Park', onTap: () {}), BrutalListTile(title: Text('Email'), trailingText: 'ada@example.com')])
 /// ```
 class BrutalListGroup extends StatelessWidget {
   /// A group of [children].
@@ -100,12 +103,14 @@ class BrutalListGroup extends StatelessWidget {
   final List<Widget> children;
 
   /// A caption over the frame, as [BrutalSectionHeader] draws it.
-  final String? header;
+  final Widget? header;
 
   /// Help under the frame.
-  final String? footer;
+  final Widget? footer;
 
   /// Its style, over [BrutalThemeData.listGroupStyle].
+  ///
+  /// Reads only `fill`, `edge`, `side` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -113,9 +118,9 @@ class BrutalListGroup extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.listGroupStyle], const {});
-    final rule = layered.side?.color ?? layered.edge ?? c.ink;
+    final rule = layered.side?.color ?? layered.edge ?? theme.ruleInk;
     return RawKeylineRegion(
-      label: header ?? 'List group',
+      label: brutalWordsOf(header) ?? 'List group',
       indents: const [BrutalListTile.leadingExtent],
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -128,12 +133,11 @@ class BrutalListGroup extends StatelessWidget {
           // and nothing a row moves shows past the frame. A list tile and a
           // swipe row keep their words clear of the rule with room of their
           // own; any other row stands inside it.
-          ClipRect(
+          brutalClip(
+            theme,
             child: DecoratedBox(
               position: DecorationPosition.foreground,
-              decoration: BoxDecoration(
-                border: Border.all(color: rule, width: theme.borderWidth),
-              ),
+              decoration: brutalFrame(theme, rule, theme.borderWidth),
               child: ColoredBox(
                 color: layered.fill ?? c.surface,
                 child: Padding(
@@ -167,9 +171,10 @@ class BrutalListGroup extends StatelessWidget {
           if (footer != null)
             Padding(
               padding: const EdgeInsets.only(top: BrutalSpacing.small),
-              child: Text(
+              child: brutalSlot(
                 footer!,
-                style: layered.text(theme.textTheme.secondary),
+                layered.text(theme.textTheme.secondary),
+                (w, s) => Text(w, style: s),
               ),
             ),
         ],
@@ -181,8 +186,8 @@ class BrutalListGroup extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('header', header, defaultValue: null))
-      ..add(StringProperty('footer', footer, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('header', header, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('footer', footer, defaultValue: null))
       ..add(
         DiagnosticsProperty<BrutalStyle>('style', style, defaultValue: null),
       );
@@ -209,6 +214,8 @@ class BrutalRule extends StatelessWidget {
   final bool vertical;
 
   /// Its style, over [BrutalThemeData.ruleStyle].
+  ///
+  /// Reads only `edge` and `side`.
   final BrutalStyle? style;
 
   @override
@@ -216,7 +223,7 @@ class BrutalRule extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final layered = RawStyleOf([style, theme.ruleStyle], const {});
     final colour =
-        color ?? layered.side?.color ?? layered.edge ?? theme.colors.ink;
+        color ?? layered.side?.color ?? layered.edge ?? theme.ruleInk;
     return SizedBox(
       width: vertical ? theme.borderWidth : null,
       height: vertical ? null : theme.borderWidth,
@@ -250,7 +257,7 @@ class BrutalRule extends StatelessWidget {
 /// `iconSize` (the leading glyph), then [BrutalThemeData.listTileStyle]'s.
 ///
 /// ```dart
-/// BrutalListTile(leading: const Icon(LucideIcons.bell), title: 'Reminders', subtitle: 'A day before each event', trailing: BrutalSwitch(value: on, onChanged: (v) => setState(() => on = v)))
+/// BrutalListTile(leading: const Icon(LucideIcons.bell), title: Text('Reminders'), subtitle: Text('A day before each event'), trailing: BrutalSwitch(value: on, onChanged: (v) => setState(() => on = v)))
 /// ```
 class BrutalListTile extends StatelessWidget {
   /// A row reading [title].
@@ -271,10 +278,10 @@ class BrutalListTile extends StatelessWidget {
   });
 
   /// The row's words.
-  final String title;
+  final Widget title;
 
   /// A second line under [title].
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// A glyph or a person's monogram at the start, 24 px: decoration, kept
   /// out of the row's name ([title] and [semanticLabel] name it).
@@ -306,6 +313,11 @@ class BrutalListTile extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.listTileStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`,
+  /// `iconSize`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// How far a row's words stand from its start when it has a [leading]
@@ -344,14 +356,16 @@ class BrutalListTile extends StatelessWidget {
           : c.inkMuted;
       final chevron = showChevron ?? (onTap != null && trailing == null);
       return AnimatedBrutalSurface(
-        stiffness: BrutalMotion.colorStiffness,
-        face: BrutalFace(
-          fill:
-              layered.fill ??
-              (lit && !disabled ? c.ink : c.ink.withValues(alpha: 0)),
-          border: c.ink.withValues(alpha: 0),
-          foreground: ink,
-          borderWidth: 0,
+        motion: BrutalTheme.of(context).motion.color,
+        face: layered.form(
+          BrutalFace(
+            fill:
+                layered.fill ??
+                (lit && !disabled ? c.ink : c.ink.withValues(alpha: 0)),
+            border: c.ink.withValues(alpha: 0),
+            foreground: ink,
+            borderWidth: 0,
+          ),
         ),
         // In a group the face runs on under the group's rule at each side;
         // the words and the focus keep inside it.
@@ -360,10 +374,7 @@ class BrutalListTile extends StatelessWidget {
           child: CustomPaint(
             foregroundPainter: states.contains(WidgetState.focused)
                 ? BrutalInsetFocusPainter(
-                    brutalFocusInk(
-                      c,
-                      layered.fill ?? (lit ? c.ink : c.surface),
-                    ),
+                    theme.focusInkOn(layered.fill ?? (lit ? c.ink : c.surface)),
                   )
                 : null,
             child: ConstrainedBox(
@@ -404,14 +415,15 @@ class BrutalListTile extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            RawCapCenter(
-                              capHeightFactor: BrutalTheme.of(context)
-                                  .capHeightFactor,
-                              child: Text(
-                                title,
-                                style: layered.text(
-                                  theme.textTheme.label.copyWith(color: ink),
-                                ),
+                            brutalSlot(
+                              title,
+                              layered.text(
+                                theme.textTheme.label.copyWith(color: ink),
+                              ),
+                              (w, s) => RawCapCenter(
+                                capHeightFactor: BrutalTheme.of(context)
+                                    .capHeightFactor,
+                                child: Text(w, style: s),
                               ),
                             ),
                             if (subtitle != null)
@@ -419,11 +431,12 @@ class BrutalListTile extends StatelessWidget {
                                 padding: const EdgeInsets.only(
                                   top: BrutalSpacing.tight,
                                 ),
-                                child: Text(
+                                child: brutalSlot(
                                   subtitle!,
-                                  style: theme.textTheme.secondary.copyWith(
+                                  theme.textTheme.secondary.copyWith(
                                     color: muted,
                                   ),
+                                  (w, s) => Text(w, style: s),
                                 ),
                               ),
                           ],
@@ -497,6 +510,7 @@ class BrutalListTile extends StatelessWidget {
       );
     }
     return RawButton(
+      mouseCursor: brutalCursor([style, theme.listTileStyle]),
       onPressed: enabled ? onTap : null,
       selected: selected,
       semanticSelected: selected ? true : null,
@@ -510,8 +524,10 @@ class BrutalListTile extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(
+        DiagnosticsProperty<Widget>('subtitle', subtitle, defaultValue: null),
+      )
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'));
   }

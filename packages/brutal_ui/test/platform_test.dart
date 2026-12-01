@@ -37,7 +37,10 @@ class _Pages extends RouterDelegate<Object>
         child: BrutalScreen(
           body: Align(
             alignment: Alignment.topLeft,
-            child: BrutalButton('Open the event', onPressed: push),
+            child: BrutalButton(
+              onPressed: push,
+              child: const Text('Open the event'),
+            ),
           ),
         ),
       ),
@@ -45,7 +48,7 @@ class _Pages extends RouterDelegate<Object>
         BrutalPage<void>(
           key: const ValueKey('second'),
           child: BrutalScreen(
-            topBar: const BrutalAppBar(title: 'Event'),
+            topBar: const BrutalAppBar(title: Text('Event')),
             body: Align(alignment: Alignment.topLeft, child: second),
           ),
         ),
@@ -115,15 +118,15 @@ void main() {
             builder: (context) => Align(
               alignment: Alignment.topLeft,
               child: BrutalButton(
-                'Open the event',
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => const BrutalScreen(
-                      topBar: BrutalAppBar(title: 'Event'),
+                      topBar: BrutalAppBar(title: Text('Event')),
                       body: Text('Doors at eight'),
                     ),
                   ),
                 ),
+                child: const Text('Open the event'),
               ),
             ),
           ),
@@ -151,14 +154,14 @@ void main() {
         tester,
         Builder(
           builder: (context) => BrutalButton(
-            'Refund',
             onPressed: () => showBrutalDialog<void>(
               context: context,
               builder: (_) => const BrutalDialog(
-                title: 'Refund the tickets?',
+                title: Text('Refund the tickets?'),
                 content: Text('The money goes back to the card.'),
               ),
             ),
+            child: const Text('Refund'),
           ),
         ),
       );
@@ -175,15 +178,15 @@ void main() {
         tester,
         Builder(
           builder: (context) => BrutalButton(
-            'Seats',
             onPressed: () => showBrutalSheet<void>(
               context: context,
               builder: (context) => BrutalSheet(
-                title: 'Pick seats',
+                title: const Text('Pick seats'),
                 onClose: () => Navigator.of(context).maybePop(),
                 child: const Text('Row F'),
               ),
             ),
+            child: const Text('Seats'),
           ),
         ),
       );
@@ -200,11 +203,11 @@ void main() {
         tester,
         BrutalMenu(
           items: [
-            BrutalMenuItem(label: 'Share', onPressed: () {}),
-            BrutalMenuItem(label: 'Save', onPressed: () {}),
+            BrutalMenuItem(label: const Text('Share'), onPressed: () {}),
+            BrutalMenuItem(label: const Text('Save'), onPressed: () {}),
           ],
           builder: (context, toggle, open) =>
-              BrutalButton('More', onPressed: toggle),
+              BrutalButton(onPressed: toggle, child: const Text('More')),
         ),
       );
       await tester.tap(find.text('More'));
@@ -226,8 +229,8 @@ void main() {
             labelText: 'Section',
             value: 'Stalls',
             items: const [
-              BrutalSelectItem(value: 'Stalls', label: 'Stalls'),
-              BrutalSelectItem(value: 'Circle', label: 'Circle'),
+              BrutalSelectItem(value: 'Stalls', label: Text('Stalls')),
+              BrutalSelectItem(value: 'Circle', label: Text('Circle')),
             ],
             onChanged: (_) {},
           ),
@@ -296,7 +299,7 @@ void main() {
         tester,
         BrutalPopover(
           builder: (context, toggle, open) =>
-              BrutalButton('Share', onPressed: toggle),
+              BrutalButton(onPressed: toggle, child: const Text('Share')),
           content: (context, close) => const Text('Copy the link'),
         ),
       );

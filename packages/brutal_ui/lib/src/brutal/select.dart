@@ -10,15 +10,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'shared/group_clip.dart';
 import 'shared/drop_mark.dart';
 import 'shared/field_frame.dart';
-import 'shared/focus_ink.dart';
 import 'shared/keep_in_view.dart';
 import 'shared/keyed_row.dart';
 import 'shared/type_ahead.dart';
 import 'surface.dart';
 import 'text_field.dart';
 import 'theme.dart';
+import 'shared/slot.dart';
 
 /// One choice in a [BrutalSelect].
 @immutable
@@ -34,7 +35,7 @@ class BrutalSelectItem<T> {
   final T value;
 
   /// What it says.
-  final String label;
+  final Widget label;
 
   /// Whether it can be chosen.
   final bool enabled;
@@ -65,7 +66,7 @@ class BrutalSelectItem<T> {
 /// [BrutalThemeData.menuStyle], as every menu does.
 ///
 /// ```dart
-/// BrutalSelect<String>(labelText: 'City', value: city, items: const [BrutalSelectItem(value: 'north', label: 'North quarter'), BrutalSelectItem(value: 'harbour', label: 'Harbour')], onChanged: (value) => setState(() => city = value))
+/// BrutalSelect<String>(labelText: 'City', value: city, items: const [BrutalSelectItem(value: 'north', label: Text('North quarter')), BrutalSelectItem(value: 'harbour', label: Text('Harbour'))], onChanged: (value) => setState(() => city = value))
 /// ```
 class BrutalSelect<T> extends StatefulWidget {
   /// A select over [items].
@@ -78,6 +79,10 @@ class BrutalSelect<T> extends StatefulWidget {
     this.hintText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.hint,
+    this.helper,
+    this.error,
     this.focusNode,
     this.style,
   });
@@ -103,10 +108,27 @@ class BrutalSelect<T> extends StatefulWidget {
   /// What is wrong, under the box in red.
   final String? errorText;
 
+  /// The label as a widget, over [labelText]; a [Text] reads as its words.
+  final Widget? label;
+
+  /// The hint as a widget, over [hintText].
+  final Widget? hint;
+
+  /// The help as a widget, over [helperText].
+  final Widget? helper;
+
+  /// The error as a widget, over [errorText]; it marks the box as an error.
+  final Widget? error;
+
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
   /// The box's style, over [BrutalThemeData.textFieldStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -166,6 +188,7 @@ class _BrutalSelectState<T> extends State<BrutalSelect<T>> {
     Widget face(RawOverlayAnchor? anchor) {
       final open = anchor?.isOpen ?? false;
       return RawButton(
+        mouseCursor: brutalCursor([style, theme.textFieldStyle]),
         onPressed: anchor == null
             ? null
             : () {
@@ -196,18 +219,21 @@ class _BrutalSelectState<T> extends State<BrutalSelect<T>> {
         focusNode: _focus,
         expanded: anchor?.isOpen,
         // Named by its field (ui_core's RawInputDecorator), with its help.
-        semanticValue: chosen?.label,
+        semanticValue: brutalWordsOf(chosen?.label),
         builder: (context, states, _) {
           final layered = RawStyleOf(
             [style, theme.textFieldStyle],
-            {...states, if (errorText != null) WidgetState.error},
+            {
+              ...states,
+              if (errorText != null || widget.error != null) WidgetState.error,
+            },
           );
           final rule =
               layered.side?.color ??
               layered.edge ??
               (!enabled
                   ? c.disabled
-                  : errorText != null
+                  : errorText != null || widget.error != null
                   ? c.danger
                   : c.ink);
           final ink = layered.foreground ?? (enabled ? c.ink : c.disabled);
@@ -215,18 +241,20 @@ class _BrutalSelectState<T> extends State<BrutalSelect<T>> {
           return SizedBox(
             height: height,
             child: AnimatedBrutalSurface(
-              stiffness: BrutalMotion.colorStiffness,
-              face: BrutalFace(
-                fill: layered.fill ?? c.surface,
-                border: rule,
-                foreground: ink,
-                // Focused and closed: open, the list says so and the
-                // keyboard is in it (a ring would stub out beside its top).
-                focus: states.contains(WidgetState.focused) && !open
-                    ? (errorText != null
-                          ? c.danger
-                          : brutalFocusInk(c, layered.fill ?? c.surface))
-                    : rule.withValues(alpha: 0),
+              motion: BrutalTheme.of(context).motion.color,
+              face: layered.form(
+                BrutalFace(
+                  fill: layered.fill ?? c.surface,
+                  border: rule,
+                  foreground: ink,
+                  // Focused and closed: open, the list says so and the
+                  // keyboard is in it (a ring would stub out beside its top).
+                  focus: states.contains(WidgetState.focused) && !open
+                      ? (errorText != null || widget.error != null
+                            ? c.danger
+                            : theme.focusInkOn(layered.fill ?? c.surface))
+                      : rule.withValues(alpha: 0),
+                ),
               ),
               child: Row(
                 children: [
@@ -237,23 +265,29 @@ class _BrutalSelectState<T> extends State<BrutalSelect<T>> {
                           const EdgeInsets.symmetric(
                             horizontal: BrutalSpacing.medium,
                           ),
-                      child: RawCapCenter(
-                        capHeightFactor: BrutalTheme.of(context)
-                            .capHeightFactor,
-                        child: Text(
-                          chosen?.label ?? hintText ?? '',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: layered.text(
-                            theme.textTheme.body.copyWith(
-                              color: !enabled
-                                  ? c.disabled
-                                  : chosen == null
-                                  ? c.inkMuted
-                                  : ink,
-                            ),
+                      child: brutalSlot(
+                        chosen?.label ?? widget.hint ?? Text(hintText ?? ''),
+                        layered.text(
+                          theme.textTheme.body.copyWith(
+                            color: !enabled
+                                ? c.disabled
+                                : chosen == null
+                                ? c.inkMuted
+                                : ink,
                           ),
                         ),
+                        (w, s) => RawCapCenter(
+                          capHeightFactor: BrutalTheme.of(context)
+                              .capHeightFactor,
+                          child: Text(
+                            w,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: s,
+                          ),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ),
@@ -292,8 +326,11 @@ class _BrutalSelectState<T> extends State<BrutalSelect<T>> {
               gap: -theme.borderWidth,
               margin: BrutalSpacing.small,
             ),
-            dampingRatio: BrutalMotion.dampingRatio,
-            stiffness: BrutalMotion.overlayStiffness,
+            dampingRatio: BrutalTheme.of(context)
+                .motion
+                .overlaySpring
+                .dampingRatio,
+            stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
             anchorBuilder: (context, anchor) => face(anchor),
             overlayBuilder: (context, info) => FadeTransition(
               opacity: info.animation,
@@ -312,6 +349,9 @@ class _BrutalSelectState<T> extends State<BrutalSelect<T>> {
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,
+      label: widget.label,
+      helper: widget.helper,
+      error: widget.error,
       enabled: enabled,
       child: box,
     );
@@ -337,7 +377,8 @@ class _SelectList<T> extends StatefulWidget {
 
 class _SelectListState<T> extends State<_SelectList<T>> {
   late final List<FocusNode> _nodes = [
-    for (final item in widget.items) FocusNode(debugLabel: item.label),
+    for (final item in widget.items)
+      FocusNode(debugLabel: brutalWordsOf(item.label)),
   ];
 
   // Whether a pointer has moved over the list: from then on the keyboard's row
@@ -375,126 +416,128 @@ class _SelectListState<T> extends State<_SelectList<T>> {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final panel = RawStyleOf([theme.menuStyle], const {});
-    final ruleColor = panel.side?.color ?? panel.edge ?? c.ink;
+    final ruleColor = panel.side?.color ?? panel.edge ?? theme.ruleInk;
     // The rule is drawn over the list, so the list itself is the field's
     // width from the field's edge; its rows stand inside the rule.
     return BrutalSurface(
-      face: BrutalFace(
-        fill: panel.fill ?? c.surface,
-        border: ruleColor,
-        foreground: c.ink,
-        shadow: c.ink,
-        borderWidth: 0,
-      ),
-      child: DecoratedBox(
-        position: DecorationPosition.foreground,
-        decoration: BoxDecoration(
-          border: Border.all(color: ruleColor, width: theme.borderWidth),
+      face: panel.form(
+        BrutalFace(
+          fill: panel.fill ?? c.surface,
+          border: ruleColor,
+          foreground: c.ink,
+          shadow: theme.shadowInk,
+          borderWidth: 0,
         ),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: rowHeight * 6.5),
-          child: SingleChildScrollView(
-            padding: EdgeInsets.all(theme.borderWidth),
-            child: BrutalTypeAhead(
-              labels: [for (final item in items) item.label],
-              nodes: [
-                for (final (i, item) in items.indexed)
-                  item.enabled ? _nodes[i] : null,
-              ],
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, item) in items.indexed) ...[
-                    if (i > 0)
-                      SizedBox(
-                        height: theme.borderWidth,
-                        child: ColoredBox(color: ruleColor),
-                      ),
-                    MouseRegion(
-                      // A move, not a row scrolled under a resting pointer,
-                      // takes the keyboard to the pointer's row.
-                      onHover: item.enabled
-                          ? (_) {
-                              if (!_nodes[i].hasPrimaryFocus) {
-                                _nodes[i].requestFocus();
+      ),
+      child: brutalShapedClip(
+        theme,
+        DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: brutalFrame(theme, ruleColor, theme.borderWidth),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: rowHeight * 6.5),
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(theme.borderWidth),
+              child: BrutalTypeAhead(
+                labels: [
+                  for (final item in items) brutalWordsOf(item.label) ?? '',
+                ],
+                nodes: [
+                  for (final (i, item) in items.indexed)
+                    item.enabled ? _nodes[i] : null,
+                ],
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, item) in items.indexed) ...[
+                      if (i > 0)
+                        SizedBox(
+                          height: theme.borderWidth,
+                          child: ColoredBox(color: ruleColor),
+                        ),
+                      MouseRegion(
+                        // A move, not a row scrolled under a resting pointer,
+                        // takes the keyboard to the pointer's row.
+                        onHover: item.enabled
+                            ? (_) {
+                                if (!_nodes[i].hasPrimaryFocus) {
+                                  _nodes[i].requestFocus();
+                                }
+                                if (!_pointer) setState(() => _pointer = true);
                               }
-                              if (!_pointer) setState(() => _pointer = true);
-                            }
-                          : null,
-                      child: RawButton(
-                        onPressed: item.enabled
-                            ? () => onChosen(item.value)
                             : null,
-                        focusNode: _nodes[i],
-                        // The chosen row takes the keyboard as the list
-                        // opens, and the popover keeps it in view.
-                        autofocus: item.enabled && item.value == value,
-                        selected: item.value == value,
-                        semanticSelected: item.value == value,
-                        semanticLabel: item.label,
-                        builder: (context, states, _) {
-                          final row = RawStyleOf([theme.menuStyle], states);
-                          // Ink is the chosen item, or the one pressed on the way
-                          // to choosing it; where the pointer or the keyboard is,
-                          // a line inside the row: never a second ink row.
-                          final lit =
-                              item.enabled &&
-                              (item.value == value ||
-                                  states.contains(WidgetState.pressed));
-                          // The pointer moves the keyboard (above): one row
-                          // is lit, the keyboard's, whether or not the
-                          // platform shows focus after a touch.
-                          final here =
-                              states.contains(WidgetState.focused) ||
-                              (_pointer && _nodes[i].hasPrimaryFocus);
-                          final words =
-                              row.foreground ??
-                              (!item.enabled
-                                  ? c.disabled
-                                  : row.fill != null
-                                  ? c.onColor(row.fill!)
-                                  : lit
-                                  ? c.paper
-                                  : c.ink);
-                          return SizedBox(
-                            height: rowHeight - theme.borderWidth,
-                            child: CustomPaint(
-                              foregroundPainter: here
-                                  ? BrutalKeyedRowPainter(
-                                      lit || row.fill != null ? words : c.ink,
-                                    )
-                                  : null,
-                              child: AnimatedBrutalSurface(
-                                stiffness: BrutalMotion.colorStiffness,
-                                face: BrutalFace(
-                                  fill:
-                                      row.fill ??
-                                      (lit
-                                          ? c.ink
-                                          : c.ink.withValues(alpha: 0)),
-                                  border: c.ink.withValues(alpha: 0),
-                                  foreground: words,
-                                  borderWidth: 0,
-                                ),
-                                child: Padding(
-                                  padding:
-                                      row.padding(Directionality.of(context)) ??
-                                      const EdgeInsets.symmetric(
-                                        horizontal: BrutalSpacing.medium,
-                                      ),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: RawCapCenter(
-                                          capHeightFactor: BrutalTheme.of(
-                                            context,
-                                          ).capHeightFactor,
-                                          child: Text(
+                        child: RawButton(
+                          onPressed: item.enabled
+                              ? () => onChosen(item.value)
+                              : null,
+                          focusNode: _nodes[i],
+                          // The chosen row takes the keyboard as the list
+                          // opens, and the popover keeps it in view.
+                          autofocus: item.enabled && item.value == value,
+                          selected: item.value == value,
+                          semanticSelected: item.value == value,
+                          semanticLabel: brutalWordsOf(item.label),
+                          builder: (context, states, _) {
+                            final row = RawStyleOf([theme.menuStyle], states);
+                            // Ink is the chosen item, or the one pressed on the way
+                            // to choosing it; where the pointer or the keyboard is,
+                            // a line inside the row: never a second ink row.
+                            final lit =
+                                item.enabled &&
+                                (item.value == value ||
+                                    states.contains(WidgetState.pressed));
+                            // The pointer moves the keyboard (above): one row
+                            // is lit, the keyboard's, whether or not the
+                            // platform shows focus after a touch.
+                            final here =
+                                states.contains(WidgetState.focused) ||
+                                (_pointer && _nodes[i].hasPrimaryFocus);
+                            final words =
+                                row.foreground ??
+                                (!item.enabled
+                                    ? c.disabled
+                                    : row.fill != null
+                                    ? c.onColor(row.fill!)
+                                    : lit
+                                    ? c.paper
+                                    : c.ink);
+                            return SizedBox(
+                              height: rowHeight - theme.borderWidth,
+                              child: CustomPaint(
+                                foregroundPainter: here
+                                    ? BrutalKeyedRowPainter(
+                                        lit || row.fill != null ? words : c.ink,
+                                      )
+                                    : null,
+                                child: AnimatedBrutalSurface(
+                                  motion: BrutalTheme.of(context).motion.color,
+                                  face: row.form(
+                                    BrutalFace(
+                                      fill:
+                                          row.fill ??
+                                          (lit
+                                              ? c.ink
+                                              : c.ink.withValues(alpha: 0)),
+                                      border: c.ink.withValues(alpha: 0),
+                                      foreground: words,
+                                      borderWidth: 0,
+                                    ),
+                                  ),
+                                  child: Padding(
+                                    padding:
+                                        row.padding(
+                                          Directionality.of(context),
+                                        ) ??
+                                        const EdgeInsets.symmetric(
+                                          horizontal: BrutalSpacing.medium,
+                                        ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: brutalSlot(
                                             item.label,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: row.text(
+                                            row.text(
                                               theme.textTheme.body.copyWith(
                                                 color: words,
                                                 fontWeight: item.value == value
@@ -502,25 +545,38 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                                                     : FontWeight.w400,
                                               ),
                                             ),
+                                            (w, s) => RawCapCenter(
+                                              capHeightFactor: BrutalTheme.of(
+                                                context,
+                                              ).capHeightFactor,
+                                              child: Text(
+                                                w,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: s,
+                                              ),
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
                                           ),
                                         ),
-                                      ),
-                                      if (item.value == value)
-                                        SizedBox.square(
-                                          dimension: 12,
-                                          child: ColoredBox(color: words),
-                                        ),
-                                    ],
+                                        if (item.value == value)
+                                          SizedBox.square(
+                                            dimension: 12,
+                                            child: ColoredBox(color: words),
+                                          ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),

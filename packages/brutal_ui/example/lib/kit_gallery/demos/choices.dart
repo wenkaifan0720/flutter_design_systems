@@ -169,9 +169,9 @@ class _ChoicesState extends State<_Choices> {
           children: [
             BrutalSegmentedButton<String>(
               segments: const [
-                BrutalSegment(value: 'today', label: 'Today'),
-                BrutalSegment(value: 'week', label: 'This week'),
-                BrutalSegment(value: 'month', label: 'Month'),
+                BrutalSegment(value: 'today', label: Text('Today')),
+                BrutalSegment(value: 'week', label: Text('This week')),
+                BrutalSegment(value: 'month', label: Text('Month')),
               ],
               value: _range,
               onChanged: (v) => setState(() => _range = v),
@@ -292,13 +292,13 @@ class _MoreState extends State<_More> {
             children: [
               for (final k in const ['Music', 'Film', 'Talks', 'Art'])
                 BrutalChip(
-                  label: k,
+                  label: Text(k),
                   selected: _kinds.contains(k),
                   onSelected: (on) =>
                       setState(() => on ? _kinds.add(k) : _kinds.remove(k)),
                 ),
               const BrutalChip(
-                label: 'Free',
+                label: Text('Free'),
                 icon: Icon(LucideIcons.tag),
                 selected: false,
                 onSelected: null,
@@ -407,9 +407,9 @@ Widget kitSpecimenSegmentedButton() => kitState(
     value: span,
     onChanged: change,
     segments: const [
-      BrutalSegment(value: 'day', label: 'Day'),
-      BrutalSegment(value: 'week', label: 'Week'),
-      BrutalSegment(value: 'month', label: 'Month'),
+      BrutalSegment(value: 'day', label: Text('Day')),
+      BrutalSegment(value: 'week', label: Text('Week')),
+      BrutalSegment(value: 'month', label: Text('Month')),
     ],
   ),
 );
@@ -452,7 +452,7 @@ Widget kitSpecimenChip() => kitState<Set<String>>(
     children: [
       for (final label in const ['Tonight', 'Free', 'Under 18s'])
         BrutalChip(
-          label: label,
+          label: Text(label),
           selected: chosen.contains(label),
           onSelected: (on) =>
               change(on ? {...chosen, label} : ({...chosen}..remove(label))),

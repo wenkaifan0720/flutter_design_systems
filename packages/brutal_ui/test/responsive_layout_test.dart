@@ -99,7 +99,7 @@ void main() {
     t,
   ) async {
     _phone(t);
-    const bar = BrutalAppBar(title: 'Tickets', large: true);
+    const bar = BrutalAppBar(title: Text('Tickets'), large: true);
     await t.pumpWidget(
       _host(
         Align(
@@ -166,7 +166,7 @@ void main() {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   BrutalTabBar(
-                    tabs: const ['Upcoming', 'Past'],
+                    tabs: const [Text('Upcoming'), Text('Past')],
                     selectedIndex: 0,
                     expand: true,
                     onTap: (_) {},
@@ -174,10 +174,10 @@ void main() {
                   BrutalSegmentedButton<String>(
                     value: 'music',
                     segments: const [
-                      BrutalSegment(value: 'all', label: 'All'),
-                      BrutalSegment(value: 'music', label: 'Music'),
-                      BrutalSegment(value: 'talks', label: 'Talks'),
-                      BrutalSegment(value: 'film', label: 'Film'),
+                      BrutalSegment(value: 'all', label: Text('All')),
+                      BrutalSegment(value: 'music', label: Text('Music')),
+                      BrutalSegment(value: 'talks', label: Text('Talks')),
+                      BrutalSegment(value: 'film', label: Text('Film')),
                     ],
                     onChanged: (_) {},
                   ),

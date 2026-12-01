@@ -4,10 +4,13 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../kit.dart';
 
 const _places = [
-  BrutalDestination(icon: Icon(LucideIcons.house), label: 'Home'),
-  BrutalDestination(icon: Icon(LucideIcons.calendarDays), label: 'Events'),
-  BrutalDestination(icon: Icon(LucideIcons.ticket), label: 'Tickets'),
-  BrutalDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
+  BrutalDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+  BrutalDestination(
+    icon: Icon(LucideIcons.calendarDays),
+    label: Text('Events'),
+  ),
+  BrutalDestination(icon: Icon(LucideIcons.ticket), label: Text('Tickets')),
+  BrutalDestination(icon: Icon(LucideIcons.settings), label: Text('Settings')),
 ];
 
 /// The chrome: the top bar with its cells, tabs, the three ways between an
@@ -57,7 +60,7 @@ class _NavigationState extends State<_Navigation> {
           children: [
             framedBar(
               BrutalAppBar(
-                title: 'Event',
+                title: const Text('Event'),
                 onBack: () {},
                 actions: [
                   BrutalAppBarAction(
@@ -73,7 +76,7 @@ class _NavigationState extends State<_Navigation> {
                 ],
               ),
             ),
-            framedBar(const BrutalAppBar(title: 'Tickets', large: true)),
+            framedBar(const BrutalAppBar(title: Text('Tickets'), large: true)),
           ],
         ),
         const SizedBox(height: BrutalSpacing.extraLarge),
@@ -82,13 +85,18 @@ class _NavigationState extends State<_Navigation> {
           note: 'The chosen tab stands on a heavy bar.',
           children: [
             BrutalTabBar(
-              tabs: const ['Upcoming', 'Past'],
+              tabs: const [Text('Upcoming'), Text('Past')],
               selectedIndex: _tab,
               onTap: (i) => setState(() => _tab = i),
               expand: true,
             ),
             BrutalTabBar(
-              tabs: const ['All', 'Music', 'Talks', 'Film'],
+              tabs: const [
+                Text('All'),
+                Text('Music'),
+                Text('Talks'),
+                Text('Film'),
+              ],
               selectedIndex: _tab.clamp(0, 3),
               onTap: (i) => setState(() => _tab = i),
               expand: false,
@@ -202,9 +210,9 @@ class _WayfindingState extends State<_Wayfinding> {
         children: [
           BrutalBreadcrumb(
             crumbs: [
-              BrutalCrumb('Events', onPressed: () {}),
-              BrutalCrumb('Friday', onPressed: () {}),
-              const BrutalCrumb('Low Tide'),
+              BrutalCrumb(const Text('Events'), onPressed: () {}),
+              BrutalCrumb(const Text('Friday'), onPressed: () {}),
+              const BrutalCrumb(Text('Low Tide')),
             ],
           ),
         ],
@@ -236,13 +244,13 @@ class _WayfindingState extends State<_Wayfinding> {
           Row(
             children: [
               BrutalButton(
-                'Back',
                 onPressed: _step == 0 ? null : () => setState(() => _step--),
+                child: const Text('Back'),
               ),
               const SizedBox(width: BrutalSpacing.small),
               BrutalButton.filled(
-                'Next',
                 onPressed: _step == 3 ? null : () => setState(() => _step++),
+                child: const Text('Next'),
               ),
             ],
           ),
@@ -271,31 +279,31 @@ class _WayfindingState extends State<_Wayfinding> {
             menus: [
               BrutalMenuBarMenu('File', [
                 BrutalMenuItem(
-                  label: 'New event',
+                  label: const Text('New event'),
                   shortcut: 'Ctrl N',
                   onPressed: () {},
                 ),
                 BrutalMenuItem(
-                  label: 'Export',
+                  label: const Text('Export'),
                   icon: const Icon(LucideIcons.download),
                   onPressed: () {},
                 ),
               ]),
               BrutalMenuBarMenu('Edit', [
                 BrutalMenuItem(
-                  label: 'Duplicate',
+                  label: const Text('Duplicate'),
                   shortcut: 'Ctrl D',
                   onPressed: () {},
                 ),
                 BrutalMenuItem(
-                  label: 'Delete',
+                  label: const Text('Delete'),
                   isDestructiveAction: true,
                   onPressed: () {},
                 ),
               ]),
               BrutalMenuBarMenu('View', [
-                BrutalMenuItem(label: 'Week', onPressed: () {}),
-                BrutalMenuItem(label: 'Month', onPressed: () {}),
+                BrutalMenuItem(label: const Text('Week'), onPressed: () {}),
+                BrutalMenuItem(label: const Text('Month'), onPressed: () {}),
               ]),
             ],
           ),
@@ -318,10 +326,10 @@ class _WayfindingState extends State<_Wayfinding> {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: BrutalButton(
-              'Open the palette',
               icon: const Icon(LucideIcons.command),
               onPressed: () =>
                   showBrutalCommandPalette(context, commands: _commands),
+              child: const Text('Open the palette'),
             ),
           ),
         ],
@@ -332,7 +340,7 @@ class _WayfindingState extends State<_Wayfinding> {
 
 Widget kitSpecimenAppBar() => Builder(
   builder: (context) => BrutalAppBar(
-    title: 'Low Tide',
+    title: const Text('Low Tide'),
     onBack: () => kitFeedback(context, 'Back to the week.'),
     actions: [
       BrutalAppBarAction(
@@ -392,22 +400,22 @@ Widget kitSpecimenSideNavigation() => kitState(
 Widget kitSpecimenScaffold() => kitState(
   1,
   (context, index, change) => BrutalScaffold(
-    appBar: const BrutalAppBar(title: 'Events'),
+    appBar: const BrutalAppBar(title: Text('Events')),
     destinations: _places,
     selectedIndex: index,
     onDestinationSelected: change,
     body: ListView(
       padding: const EdgeInsets.all(BrutalSpacing.regular),
       children: [
-        const BrutalSectionHeader('This week'),
+        const BrutalSectionHeader(Text('This week')),
         for (final (title, place) in const [
           ('Low Tide', 'The Shed, Friday'),
           ('Paper Walls', 'Dock 4, Saturday'),
           ('Night Garden', 'Glasshouse, Saturday'),
         ])
           BrutalListTile(
-            title: title,
-            subtitle: place,
+            title: Text(title),
+            subtitle: Text(place),
             showChevron: true,
             onTap: () => kitFeedback(context, '$title opens here.'),
           ),
@@ -419,7 +427,7 @@ Widget kitSpecimenScaffold() => kitState(
 Widget kitSpecimenTabBar() => kitState(
   0,
   (context, index, change) => BrutalTabBar(
-    tabs: const ['Upcoming', 'Past', 'Saved'],
+    tabs: const [Text('Upcoming'), Text('Past'), Text('Saved')],
     selectedIndex: index,
     onTap: change,
   ),
@@ -429,14 +437,14 @@ Widget kitSpecimenBreadcrumb() => Builder(
   builder: (context) => BrutalBreadcrumb(
     crumbs: [
       BrutalCrumb(
-        'Events',
+        const Text('Events'),
         onPressed: () => kitFeedback(context, 'Back to events.'),
       ),
       BrutalCrumb(
-        'The Shed',
+        const Text('The Shed'),
         onPressed: () => kitFeedback(context, 'Back to the venue.'),
       ),
-      const BrutalCrumb('Low Tide'),
+      const BrutalCrumb(Text('Low Tide')),
     ],
   ),
 );
@@ -466,19 +474,19 @@ Widget kitSpecimenMenuBar() => Builder(
     menus: [
       BrutalMenuBarMenu('File', [
         BrutalMenuItem(
-          label: 'New event',
+          label: const Text('New event'),
           onPressed: () => kitFeedback(context, 'A new event.'),
         ),
       ]),
       BrutalMenuBarMenu('Edit', [
         BrutalMenuItem(
-          label: 'Undo',
+          label: const Text('Undo'),
           onPressed: () => kitFeedback(context, 'Undone.'),
         ),
       ]),
       BrutalMenuBarMenu('View', [
         BrutalMenuItem(
-          label: 'By week',
+          label: const Text('By week'),
           onPressed: () => kitFeedback(context, 'By week.'),
         ),
       ]),
@@ -494,10 +502,10 @@ Widget kitSpecimenCommandPalette() => const SizedBox(
 // The app frame page's places (its specimen stands here, with the shell's
 // file).
 const _shellPlaces = [
-  BrutalDestination(icon: Icon(LucideIcons.house), label: 'Home'),
-  BrutalDestination(icon: Icon(LucideIcons.calendar), label: 'Events'),
-  BrutalDestination(icon: Icon(LucideIcons.ticket), label: 'Tickets'),
-  BrutalDestination(icon: Icon(LucideIcons.user), label: 'You'),
+  BrutalDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+  BrutalDestination(icon: Icon(LucideIcons.calendar), label: Text('Events')),
+  BrutalDestination(icon: Icon(LucideIcons.ticket), label: Text('Tickets')),
+  BrutalDestination(icon: Icon(LucideIcons.user), label: Text('You')),
 ];
 
 Widget kitSpecimenAppShell() => kitState<int>(
@@ -519,7 +527,10 @@ Widget kitSpecimenAppShell() => kitState<int>(
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(_shellPlaces[index].label, style: t.headline),
+              DefaultTextStyle.merge(
+                style: t.headline,
+                child: _shellPlaces[index].label,
+              ),
               const SizedBox(height: BrutalSpacing.regular),
               Text(
                 'Three nights this week, two of them sold out.',

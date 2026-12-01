@@ -7,9 +7,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'shared/focus_ink.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/slot.dart';
 
 /// A square panel in the look's rule: the card.
 ///
@@ -67,6 +67,10 @@ class BrutalBlock extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.blockStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `mouseCursor`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -76,16 +80,21 @@ class BrutalBlock extends StatelessWidget {
     final raised = lead || onTap != null;
     BrutalFace face(RawStyleOf layered, Set<WidgetState> states) {
       final fill = color ?? layered.fill ?? c.surface;
-      return BrutalFace(
-        fill: fill,
-        border: layered.side?.color ?? layered.edge ?? c.ink,
-        foreground:
-            layered.foreground ?? (fill == c.surface ? c.ink : c.onColor(fill)),
-        shadow: raised ? c.ink : c.ink.withValues(alpha: 0),
-        travel: states.contains(WidgetState.pressed) ? 1 : 0,
-        focus: states.contains(WidgetState.focused)
-            ? brutalFocusInk(c, c.ink)
-            : c.ink.withValues(alpha: 0),
+      return layered.form(
+        BrutalFace(
+          fill: fill,
+          border: layered.side?.color ?? layered.edge ?? theme.ruleInk,
+          foreground:
+              layered.foreground ??
+              (fill == c.surface ? c.ink : c.onColor(fill)),
+          shadow: raised
+              ? theme.shadowInk
+              : theme.shadowInk.withValues(alpha: 0),
+          travel: states.contains(WidgetState.pressed) ? 1 : 0,
+          focus: states.contains(WidgetState.focused)
+              ? theme.focusInkOn(c.ink)
+              : c.ink.withValues(alpha: 0),
+        ),
       );
     }
 
@@ -108,6 +117,7 @@ class BrutalBlock extends StatelessWidget {
       );
     }
     return RawButton(
+      mouseCursor: brutalCursor(layers),
       onPressed: onTap,
       semanticLabel: semanticLabel,
       // Named, it is read by its name alone, not its name and then its words.
@@ -156,24 +166,28 @@ enum BrutalTagTone {
 /// then [BrutalThemeData.tagStyle]'s.
 ///
 /// ```dart
-/// const BrutalTag('Sold out', tone: BrutalTagTone.strong)
+/// const BrutalTag(Text('Sold out'), tone: BrutalTagTone.strong)
 /// ```
 class BrutalTag extends StatelessWidget {
-  /// A tag reading [text].
+  /// A tag reading [label].
   const BrutalTag(
-    this.text, {
+    this.label, {
     super.key,
     this.tone = BrutalTagTone.plain,
     this.style,
   });
 
   /// The words; shown in capitals.
-  final String text;
+  final Widget label;
 
   /// How it reads.
   final BrutalTagTone tone;
 
   /// Its style, over [BrutalThemeData.tagStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `textStyle`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -188,7 +202,7 @@ class BrutalTag extends StatelessWidget {
     };
     final layered = RawStyleOf([style, theme.tagStyle], const {});
     final face = layered.on(
-      BrutalFace(fill: fill, border: c.ink, foreground: words),
+      BrutalFace(fill: fill, border: theme.ruleInk, foreground: words),
     );
     return BrutalSurface(
       face: face,
@@ -199,15 +213,16 @@ class BrutalTag extends StatelessWidget {
               horizontal: BrutalSpacing.small,
               vertical: BrutalSpacing.tight,
             ),
-        child: RawCapCenter(
-          capHeightFactor: BrutalTheme.of(context).capHeightFactor,
-          child: Text(
-            text.toUpperCase(),
-            maxLines: 1,
-            style: layered.text(
-              theme.textTheme.caption.copyWith(color: face.foreground),
-            ),
+        child: brutalSlot(
+          label,
+          layered.text(
+            theme.textTheme.caption.copyWith(color: face.foreground),
           ),
+          (w, s) => RawCapCenter(
+            capHeightFactor: BrutalTheme.of(context).capHeightFactor,
+            child: Text(theme.letters(w), maxLines: 1, style: s),
+          ),
+          maxLines: 1,
         ),
       ),
     );
@@ -217,7 +232,7 @@ class BrutalTag extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('text', text))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(EnumProperty<BrutalTagTone>('tone', tone));
   }
 }

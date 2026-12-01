@@ -69,16 +69,16 @@ void main() {
     tester,
   ) async {
     await _pump(tester, 1, [
-      BrutalListTile(title: 'Pachinko', onTap: () {}),
+      BrutalListTile(title: const Text('Pachinko'), onTap: () {}),
       BrutalSwipeRow(
         endActions: [
           BrutalSwipeAction(
-            label: 'Delete',
+            label: const Text('Delete'),
             isDestructiveAction: true,
             onPressed: () {},
           ),
         ],
-        child: BrutalListTile(title: 'Stoner', onTap: () {}),
+        child: BrutalListTile(title: const Text('Stoner'), onTap: () {}),
       ),
     ]);
     final frame = tester.getRect(find.byType(BrutalListGroup));
@@ -101,7 +101,7 @@ void main() {
       (tester) async {
         final act = [
           BrutalSwipeAction(
-            label: 'Delete',
+            label: const Text('Delete'),
             isDestructiveAction: true,
             onPressed: () {},
           ),
@@ -110,7 +110,7 @@ void main() {
           BrutalSwipeRow(
             startActions: end ? const <BrutalSwipeAction>[] : act,
             endActions: end ? act : const <BrutalSwipeAction>[],
-            child: BrutalListTile(title: 'Stoner', onTap: () {}),
+            child: BrutalListTile(title: const Text('Stoner'), onTap: () {}),
           ),
         ]);
         final frame = tester.getRect(find.byType(BrutalListGroup));
@@ -146,7 +146,7 @@ void main() {
 
   testWidgets('nothing a row moves shows past the frame', (tester) async {
     await _pump(tester, 1, [
-      BrutalListTile(title: 'Pachinko', onTap: () {}),
+      BrutalListTile(title: const Text('Pachinko'), onTap: () {}),
       Transform.translate(
         offset: const Offset(-24, 0),
         child: const SizedBox(height: 56, child: ColoredBox(color: _red)),
@@ -173,8 +173,8 @@ void main() {
   ) async {
     const ratio = 2.625;
     await _pump(tester, ratio, [
-      BrutalListTile(title: 'Pachinko', onTap: () {}),
-      BrutalListTile(title: 'Stoner', onTap: () {}),
+      BrutalListTile(title: const Text('Pachinko'), onTap: () {}),
+      BrutalListTile(title: const Text('Stoner'), onTap: () {}),
     ]);
     final row = _tile(tester, 'Pachinko');
     final press = await tester.startGesture(row.center);

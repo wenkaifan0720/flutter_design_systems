@@ -9,20 +9,21 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'lists.dart';
-import 'shared/focus_ink.dart';
 import 'shared/ruled_column.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/slot.dart';
+
+import 'shared/glyph_slot.dart';
 
 /// One cell of a [BrutalDialog]'s foot: its words on a cell that fills
 /// with ink while pressed; the main one is filled with the signal colour
 /// (the danger colour when [isDestructiveAction]).
 ///
 /// ```dart
-/// BrutalDialogAction(label: 'Keep it', onPressed: () => Navigator.pop(context))
+/// BrutalDialogAction(label: Text('Keep it'), onPressed: () => Navigator.pop(context))
 /// ```
 class BrutalDialogAction extends StatelessWidget {
   /// An action reading [label].
@@ -34,10 +35,19 @@ class BrutalDialogAction extends StatelessWidget {
     this.isDestructiveAction = false,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   /// What it says.
-  final String label;
+  final Widget label;
+
+  /// Its style, over [BrutalThemeData.dialogActionStyle]: `fill`,
+  /// `foreground`, `side`, `shape`, `padding` and `textStyle` per state.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `textStyle`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  final BrutalStyle? style;
 
   /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
@@ -66,28 +76,36 @@ class BrutalDialogAction extends StatelessWidget {
         ? (isDestructiveAction ? c.onDanger : c.onSignal)
         : (isDestructiveAction ? c.danger : c.ink);
     return RawButton(
+      mouseCursor: brutalCursor([style, theme.dialogActionStyle]),
       onPressed: onPressed,
       focusNode: focusNode,
       autofocus: autofocus,
-      semanticLabel: label,
-      excludeSemantics: true,
+      semanticLabel: brutalWordsOf(label),
+      excludeSemantics: brutalWordsOf(label) != null,
       builder: (context, states, _) {
+        final layered = RawStyleOf([style, theme.dialogActionStyle], states);
         final pressed = states.contains(WidgetState.pressed);
         final disabled = states.contains(WidgetState.disabled);
-        final words = disabled
-            ? c.disabled
-            : pressed
-            ? c.paper
-            : restWords;
+        final words =
+            layered.foreground ??
+            (disabled
+                ? c.disabled
+                : pressed
+                ? c.paper
+                : restWords);
         return AnimatedBrutalSurface(
-          stiffness: BrutalMotion.colorStiffness,
-          face: BrutalFace(
-            fill: disabled
-                ? c.ink.withValues(alpha: 0)
-                : (pressed ? c.ink : rest),
-            border: c.ink.withValues(alpha: 0),
-            foreground: words,
-            borderWidth: 0,
+          motion: BrutalTheme.of(context).motion.color,
+          face: layered.form(
+            BrutalFace(
+              fill:
+                  layered.fill ??
+                  (disabled
+                      ? c.ink.withValues(alpha: 0)
+                      : (pressed ? c.ink : rest)),
+              border: c.ink.withValues(alpha: 0),
+              foreground: words,
+              borderWidth: 0,
+            ),
           ),
           child: CustomPaint(
             foregroundPainter: states.contains(WidgetState.focused)
@@ -96,21 +114,26 @@ class BrutalDialogAction extends StatelessWidget {
                   )
                 : null,
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: BrutalSpacing.regular,
-              ),
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  const EdgeInsets.symmetric(horizontal: BrutalSpacing.regular),
               child: Center(
-                child: RawCapCenter(
-                  capHeightFactor: BrutalTheme.of(context).capHeightFactor,
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.label.copyWith(
-                      color: words,
-                      fontWeight: FontWeight.w700,
+                child: brutalSlot(
+                  label,
+                  layered
+                      .text(theme.textTheme.label)
+                      .copyWith(color: words, fontWeight: FontWeight.w700),
+                  (w, s) => RawCapCenter(
+                    capHeightFactor: BrutalTheme.of(context).capHeightFactor,
+                    child: Text(
+                      w,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: s,
                     ),
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ),
@@ -124,7 +147,10 @@ class BrutalDialogAction extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
+      ..add(
+        DiagnosticsProperty<BrutalStyle>('style', style, defaultValue: null),
+      )
       ..add(
         FlagProperty(
           'isDefaultAction',
@@ -154,7 +180,7 @@ class BrutalDialogAction extends StatelessWidget {
 /// the signal: it is the screen's one main action.
 ///
 /// ```dart
-/// BrutalDialog(title: 'Cancel this ticket?', content: const Text('Your seat goes back on sale.'), actions: [BrutalDialogAction(label: 'Keep it', onPressed: () => Navigator.pop(context)), BrutalDialogAction(label: 'Cancel ticket', isDefaultAction: true, isDestructiveAction: true, onPressed: () => Navigator.pop(context, true))])
+/// BrutalDialog(title: Text('Cancel this ticket?'), content: const Text('Your seat goes back on sale.'), actions: [BrutalDialogAction(label: Text('Keep it'), onPressed: () => Navigator.pop(context)), BrutalDialogAction(label: Text('Cancel ticket'), isDefaultAction: true, isDestructiveAction: true, onPressed: () => Navigator.pop(context, true))])
 /// ```
 class BrutalDialog extends StatelessWidget {
   /// A dialog titled [title].
@@ -171,7 +197,7 @@ class BrutalDialog extends StatelessWidget {
   final Widget? icon;
 
   /// What it asks or says, in the title type.
-  final String title;
+  final Widget title;
 
   /// What it says under the title.
   final Widget? content;
@@ -184,6 +210,10 @@ class BrutalDialog extends StatelessWidget {
   static const double maxWidth = 440;
 
   /// Its style, over [BrutalThemeData.dialogStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `textStyle`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -194,16 +224,16 @@ class BrutalDialog extends StatelessWidget {
     final face = layered.on(
       BrutalFace(
         fill: c.surface,
-        border: c.ink,
+        border: theme.ruleInk,
         foreground: c.ink,
-        shadow: c.ink,
+        shadow: theme.shadowInk,
       ),
     );
     return Semantics(
       scopesRoute: true,
       namesRoute: true,
       explicitChildNodes: true,
-      label: title,
+      label: brutalWordsOf(title),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: maxWidth),
         child: BrutalSurface(
@@ -231,13 +261,14 @@ class BrutalDialog extends StatelessWidget {
                       ],
                       Semantics(
                         header: true,
-                        child: Text(
+                        child: brutalSlot(
                           title,
-                          style: layered.text(
+                          layered.text(
                             theme.textTheme.title.copyWith(
                               color: face.foreground,
                             ),
                           ),
+                          (w, s) => Text(w, style: s),
                         ),
                       ),
                       if (content != null) ...[
@@ -290,7 +321,7 @@ class BrutalDialog extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(IntProperty('actions', actions.length));
   }
 }
@@ -305,7 +336,7 @@ class BrutalDialog extends StatelessWidget {
 /// title. It stands clear of the keyboard.
 ///
 /// ```dart
-/// final cancel = await showBrutalDialog<bool>(context: context, builder: (context) => const BrutalDialog(title: 'Cancel this ticket?'));
+/// final cancel = await showBrutalDialog<bool>(context: context, builder: (context) => const BrutalDialog(title: Text('Cancel this ticket?')));
 /// ```
 Future<T?> showBrutalDialog<T>({
   required BuildContext context,
@@ -319,8 +350,8 @@ Future<T?> showBrutalDialog<T>({
       barrierLabel: RawWidgetsLocalizations.of(context)
           .modalBarrierDismissLabel,
       barrierColor: theme.colors.scrim,
-      dampingRatio: BrutalMotion.dampingRatio,
-      stiffness: BrutalMotion.overlayStiffness,
+      dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
+      stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
       builder: (context, details) => BrutalTheme(
         data: theme,
         child: _ClearOfKeyboard(
@@ -443,7 +474,7 @@ class _ArriveState extends State<_Arrive> {
 /// clear of the keyboard, and the focus goes back to what raised it.
 ///
 /// ```dart
-/// showBrutalSheet<void>(context: context, builder: (context) => BrutalSheet(title: 'Filter', onClose: () => Navigator.pop(context), footer: [BrutalButton.filled('Show 12', onPressed: apply)], child: const Text('Tonight')))
+/// showBrutalSheet<void>(context: context, builder: (context) => BrutalSheet(title: Text('Filter'), onClose: () => Navigator.pop(context), footer: [BrutalButton.filled(onPressed: apply, child: const Text('Show 12'))], child: const Text('Tonight')))
 /// ```
 Future<T?> showBrutalSheet<T>({
   required BuildContext context,
@@ -481,8 +512,8 @@ RawBottomSheetRoute<T> _sheetRoute<T>({
   barrierColor: theme.colors.scrim,
   barrierLabel: barrierLabel,
   barrierDismissible: barrierDismissible,
-  dampingRatio: BrutalMotion.dampingRatio,
-  stiffness: BrutalMotion.overlayStiffness,
+  dampingRatio: theme.motion.overlaySpring.dampingRatio,
+  stiffness: theme.motion.overlaySpring.stiffness,
   builder: (context, details) => BrutalTheme(
     data: theme,
     child: _SheetScroll(
@@ -607,9 +638,9 @@ class _SheetFrame extends StatelessWidget {
     final face = layered.on(
       BrutalFace(
         fill: c.surface,
-        border: c.ink,
+        border: theme.ruleInk,
         foreground: c.ink,
-        shadow: c.ink,
+        shadow: theme.shadowInk,
       ),
     );
     final media = MediaQuery.of(context);
@@ -672,7 +703,7 @@ class _SheetFrame extends StatelessWidget {
 /// [BrutalThemeData.bottomSheetStyle]'s.
 ///
 /// ```dart
-/// BrutalSheet(title: 'Filter', onClose: () => Navigator.pop(context), child: const Text('Tonight'))
+/// BrutalSheet(title: Text('Filter'), onClose: () => Navigator.pop(context), child: const Text('Tonight'))
 /// ```
 class BrutalSheet extends StatelessWidget {
   /// A sheet of [child] or of [slivers].
@@ -692,7 +723,7 @@ class BrutalSheet extends StatelessWidget {
        );
 
   /// Its title, a header.
-  final String? title;
+  final Widget? title;
 
   /// What its close cell does; null draws no close.
   final VoidCallback? onClose;
@@ -714,6 +745,10 @@ class BrutalSheet extends StatelessWidget {
   final List<Widget> footer;
 
   /// Its style, over [BrutalThemeData.bottomSheetStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `textStyle`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -724,9 +759,9 @@ class BrutalSheet extends StatelessWidget {
     final face = layered.on(
       BrutalFace(
         fill: c.surface,
-        border: c.ink,
+        border: theme.ruleInk,
         foreground: c.ink,
-        shadow: c.ink,
+        shadow: theme.shadowInk,
       ),
     );
     final size = MediaQuery.sizeOf(context);
@@ -774,15 +809,21 @@ class BrutalSheet extends StatelessWidget {
                           ? null
                           : Semantics(
                               header: true,
-                              child: Text(
+                              child: brutalSlot(
                                 title!,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: layered.text(
+                                layered.text(
                                   theme.textTheme.title.copyWith(
                                     color: face.foreground,
                                   ),
                                 ),
+                                (w, s) => Text(
+                                  w,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: s,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                     ),
@@ -811,7 +852,10 @@ class BrutalSheet extends StatelessWidget {
           Flexible(
             // Given a height, the body takes what the head and foot leave.
             fit: constraints.minHeight > 0 ? FlexFit.tight : FlexFit.loose,
-            child: RawKeylineRegion(label: title ?? 'Sheet', child: body),
+            child: RawKeylineRegion(
+              label: brutalWordsOf(title) ?? 'Sheet',
+              child: body,
+            ),
           ),
           if (footer.isNotEmpty)
             Padding(
@@ -836,7 +880,7 @@ class BrutalSheet extends StatelessWidget {
       scopesRoute: true,
       namesRoute: true,
       explicitChildNodes: true,
-      label: title,
+      label: brutalWordsOf(title),
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: framed ? 560 : double.infinity,
@@ -869,7 +913,7 @@ class BrutalSheet extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
       ..add(FlagProperty('onClose', value: onClose != null, ifTrue: 'closes'))
       ..add(IntProperty('footer', footer.length, defaultValue: 0));
   }
@@ -896,7 +940,7 @@ class _CloseCell extends StatelessWidget {
       builder: (context, states, _) {
         final lit = states.contains(WidgetState.pressed);
         return AnimatedBrutalSurface(
-          stiffness: BrutalMotion.colorStiffness,
+          motion: BrutalTheme.of(context).motion.color,
           face: BrutalFace(
             fill: lit ? c.ink : c.ink.withValues(alpha: 0),
             border: c.ink.withValues(alpha: 0),
@@ -907,7 +951,9 @@ class _CloseCell extends StatelessWidget {
             foregroundPainter: states.contains(WidgetState.focused)
                 ? BrutalInsetFocusPainter(lit ? c.paper : c.ink)
                 : null,
-            child: const Center(child: Icon(LucideIcons.x, size: 24)),
+            child: Center(
+              child: brutalGlyph(context, RawGlyph.close, size: 24),
+            ),
           ),
         );
       },
@@ -935,12 +981,16 @@ class BrutalToaster extends StatelessWidget {
   final Widget child;
 
   /// Every toast's style, over [BrutalThemeData.toastStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `textStyle`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
   Widget build(BuildContext context) => RawToaster(
-    dampingRatio: BrutalMotion.dampingRatio,
-    stiffness: BrutalMotion.overlayStiffness,
+    dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
+    stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
     constraints: const BoxConstraints(maxWidth: 480),
     toastBuilder: (context, details) => _Toast(details, style),
     child: child,
@@ -987,12 +1037,14 @@ class _Toast extends StatelessWidget {
           final lit = states.contains(WidgetState.pressed);
           final fg = lit ? block : ink;
           return AnimatedBrutalSurface(
-            stiffness: BrutalMotion.colorStiffness,
-            face: BrutalFace(
-              fill: lit ? ink : ink.withValues(alpha: 0),
-              border: ink.withValues(alpha: 0),
-              foreground: fg,
-              borderWidth: 0,
+            motion: BrutalTheme.of(context).motion.color,
+            face: layered.form(
+              BrutalFace(
+                fill: lit ? ink : ink.withValues(alpha: 0),
+                border: ink.withValues(alpha: 0),
+                foreground: fg,
+                borderWidth: 0,
+              ),
             ),
             child: CustomPaint(
               foregroundPainter: states.contains(WidgetState.focused)
@@ -1014,14 +1066,16 @@ class _Toast extends StatelessWidget {
         liveRegion: true,
         container: true,
         child: BrutalSurface(
-          face: BrutalFace(
-            fill: block,
-            border: layered.side?.color ?? layered.edge ?? ink,
-            foreground: ink,
-            shadow: c.ink,
-            focus: details.focused
-                ? brutalFocusInk(c, c.ink)
-                : c.ink.withValues(alpha: 0),
+          face: layered.form(
+            BrutalFace(
+              fill: block,
+              border: layered.side?.color ?? layered.edge ?? theme.ruleInk,
+              foreground: ink,
+              shadow: theme.shadowInk,
+              focus: details.focused
+                  ? theme.focusInkOn(c.ink)
+                  : c.ink.withValues(alpha: 0),
+            ),
           ),
           child: IntrinsicHeight(
             child: Row(
@@ -1085,7 +1139,8 @@ class _Toast extends StatelessWidget {
                   label: words.closeButtonLabel,
                   onPressed: details.dismiss,
                   width: 52,
-                  child: (fg) => Icon(LucideIcons.x, size: 20, color: fg),
+                  child: (fg) =>
+                      brutalGlyph(context, RawGlyph.close, size: 20, color: fg),
                 ),
               ],
             ),

@@ -123,7 +123,9 @@ void main() {
       testWidgets('a disclosure, shut and open', (tester) async {
         await _app(
           tester,
-          _page(const BrutalDisclosure(title: 'Pantry', child: Text('Jars'))),
+          _page(
+            const BrutalDisclosure(title: Text('Pantry'), child: Text('Jars')),
+          ),
           direction: dir,
         );
         final shut = await _wayBy(
@@ -146,7 +148,9 @@ void main() {
           tester,
           _page(
             BrutalListGroup(
-              children: [BrutalListTile(title: 'Settings', onTap: () {})],
+              children: [
+                BrutalListTile(title: const Text('Settings'), onTap: () {}),
+              ],
             ),
           ),
           direction: dir,
@@ -168,8 +172,8 @@ void main() {
             labelText: 'Sort',
             value: 'Newest',
             items: const [
-              BrutalSelectItem(value: 'Newest', label: 'Newest'),
-              BrutalSelectItem(value: 'Oldest', label: 'Oldest'),
+              BrutalSelectItem(value: 'Newest', label: Text('Newest')),
+              BrutalSelectItem(value: 'Oldest', label: Text('Oldest')),
             ],
             onChanged: (_) {},
           ),

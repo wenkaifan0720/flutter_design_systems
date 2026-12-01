@@ -1,9 +1,8 @@
 // BrutalThemeData.from on ui_core's palette maths: the signal stays the
-// main action's fill with black or white words at 4.5:1 (the named rule),
-// the lead block takes the signal's hue at the look's own lime tone
-// under black words, the other blocks stay the look's own unless named, a
-// named block wins; the focus ink is the nearest tone of the signal's hue
-// that holds 3:1, not a mix toward black.
+// main action's fill as given, with black or white words; the lead block
+// takes the signal's hue at the look's own lime tone; the other blocks stay
+// the look's own unless named; a named block wins; the focus ink is the
+// signal as given.
 import 'package:brutal_ui/brutal_parts.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -28,21 +27,17 @@ void main() {
         ? const BrutalColors.dark()
         : const BrutalColors.light();
     for (final MapEntry(key: name, value: signal) in _briefs.entries) {
-      test('$name (${brightness.name}): the signal keeps its colour under '
-          'words at 4.5:1', () {
+      test('$name (${brightness.name}): the signal keeps its colour', () {
         final c = BrutalThemeData.from(
           signal: signal,
           brightness: brightness,
         ).colors;
         expect(c.signal, signal);
-        expect(
-          RawPalette.contrastRatio(c.onSignal, c.signal),
-          greaterThanOrEqualTo(4.5),
-        );
+        expect(c.onSignal, BrutalColors.wordsOn(signal));
       });
 
       test('$name (${brightness.name}): the lead block takes the signal\'s '
-          'hue at the look\'s lime tone, under black words', () {
+          'hue at the look\'s lime tone', () {
         final c = BrutalThemeData.from(
           signal: signal,
           brightness: brightness,
@@ -51,10 +46,6 @@ void main() {
         expect(
           RawHct.fromColor(c.lead).tone,
           moreOrLessEquals(RawHct.fromColor(own.lead).tone, epsilon: 1),
-        );
-        expect(
-          RawPalette.contrastRatio(c.onBlock, c.lead),
-          greaterThanOrEqualTo(4.5),
         );
         // The other blocks are a chart's series and the avatars' colours:
         // the look's own four hues.
@@ -82,33 +73,13 @@ void main() {
     expect(c.onSignal, const Color(0xFF000000));
   });
 
-  for (final (name, colors, ground) in [
-    (
-      'the orange on white',
-      const BrutalColors.light(),
-      const Color(0xFFFFFFFF),
-    ),
-    ('the orange on ink', const BrutalColors.dark(), const Color(0xFFF2F2F2)),
-    (
-      'a navy on night',
-      BrutalThemeData.from(
-        signal: _briefs['navy']!,
-        brightness: Brightness.dark,
-      ).colors,
-      const Color(0xFF121212),
-    ),
-  ]) {
-    test('focus ink, $name: the nearest tone of the signal\'s hue at 3:1', () {
-      final ink = brutalFocusInk(colors, ground);
-      final ratio = RawPalette.contrastRatio(ink, ground);
-      expect(ratio, greaterThanOrEqualTo(3));
-      if (RawPalette.contrastRatio(colors.signal, ground) < 3) {
-        // Moved only as far as it must, in its own hue.
-        expect(ratio, lessThan(3.1));
-        expect(_hueApart(ink, colors.signal), lessThan(3));
-      } else {
-        expect(ink, colors.signal);
-      }
+  for (final brightness in Brightness.values) {
+    test('the focus ink is the signal as given (${brightness.name})', () {
+      final theme = BrutalThemeData.from(
+        signal: _briefs['pastel']!,
+        brightness: brightness,
+      );
+      expect(theme.focusInk, _briefs['pastel']);
     });
   }
 }
