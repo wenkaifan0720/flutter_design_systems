@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -115,7 +117,9 @@ class CivicSlider extends StatefulWidget {
 
   /// Overrides for the thumb's look.
   ///
-  /// Reads only `fill`, `edge`, `shape` and `corners`.
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth` and
+  /// `shadows`.
   final CivicStyle? style;
 
   @override
@@ -164,8 +168,7 @@ class _CivicSliderState extends State<CivicSlider> {
     return widget.min + ((c - widget.min) / step).round() * step;
   }
 
-  double _at(double dx, double width, bool rtl) {
-    final inset = CivicSliderMetrics.thumb.width / 2;
+  double _at(double dx, double width, bool rtl, double inset) {
     var f = ((dx - inset) / (width - 2 * inset)).clamp(0.0, 1.0);
     if (rtl) f = 1 - f;
     return _snap(widget.min + f * (widget.max - widget.min));
@@ -196,10 +199,15 @@ class _CivicSliderState extends State<CivicSlider> {
     final value = widget.value.clamp(widget.min, widget.max).toDouble();
     final f = (value - widget.min) / (widget.max - widget.min);
     final hasError = widget.errorText != null;
+    // An app's thumb as given: the strip grows to hold a taller one, the
+    // track keeps step with it.
+    final own = RawStyleOf([widget.style, t.sliderStyle], const {});
+    final thumb = civicSliderThumbSize(own);
+    final high = math.max(CivicSliderMetrics.strip, thumb.height);
     final strip = LayoutBuilder(
       builder: (context, box) {
         final width = box.maxWidth;
-        final inset = CivicSliderMetrics.thumb.width / 2;
+        final inset = thumb.width / 2;
         final x = inset + (rtl ? 1 - f : f) * (width - 2 * inset);
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -208,7 +216,7 @@ class _CivicSliderState extends State<CivicSlider> {
               ? (d) {
                   _focus.requestFocus();
                   _start(value);
-                  _move(_at(d.localPosition.dx, width, rtl));
+                  _move(_at(d.localPosition.dx, width, rtl, inset));
                 }
               : null,
           onTapUp: live ? (_) => _end() : null,
@@ -217,11 +225,11 @@ class _CivicSliderState extends State<CivicSlider> {
                   _focus.requestFocus();
                   setState(() => _dragging = true);
                   _start(value);
-                  _move(_at(d.localPosition.dx, width, rtl));
+                  _move(_at(d.localPosition.dx, width, rtl, inset));
                 }
               : null,
           onHorizontalDragUpdate: live
-              ? (d) => _move(_at(d.localPosition.dx, width, rtl))
+              ? (d) => _move(_at(d.localPosition.dx, width, rtl, inset))
               : null,
           onHorizontalDragEnd: live
               ? (_) {
@@ -232,7 +240,7 @@ class _CivicSliderState extends State<CivicSlider> {
           child: MouseRegion(
             cursor: live ? SystemMouseCursors.click : MouseCursor.defer,
             child: SizedBox(
-              height: CivicSliderMetrics.strip,
+              height: high,
               width: width,
               child: Stack(
                 clipBehavior: Clip.none,
@@ -253,16 +261,17 @@ class _CivicSliderState extends State<CivicSlider> {
                         fill: live ? t.action : t.textDisabled,
                         ticks: widget.divisions ?? 0,
                         tick: live ? t.textSecondary : t.textDisabled,
+                        height: civicSliderTrack(thumb),
                       ),
                     ),
                   ),
                   Positioned(
-                    // The thumb's target is a finger's 48, its face in the
-                    // middle of it.
-                    left: x - CivicSliderMetrics.strip / 2,
+                    // The thumb's target is a finger's 48 (or an app's
+                    // taller thumb), its face in the middle of it.
+                    left: x - high / 2,
                     top: 0,
-                    width: CivicSliderMetrics.strip,
-                    height: CivicSliderMetrics.strip,
+                    width: high,
+                    height: high,
                     child: RawValueHandle(
                       value: value,
                       onChanged: live ? (v) => _move(_snap(v)) : null,
@@ -276,7 +285,7 @@ class _CivicSliderState extends State<CivicSlider> {
                       semanticFormatterCallback: _say,
                       focusNode: _focus,
                       autofocus: widget.autofocus,
-                      minimumSize: const Size.square(CivicSliderMetrics.strip),
+                      minimumSize: Size.square(high),
                       builder: (context, states) => Center(
                         child: CivicSliderThumb(
                           states: states,
@@ -295,9 +304,9 @@ class _CivicSliderState extends State<CivicSlider> {
     final reading = ExcludeSemantics(
       child: Text(
         _say(value),
-        style: text.headingS.copyWith(
-          color: live ? t.textPrimary : t.textDisabled,
-        ),
+        style: text.headingS
+            .merge(own.textStyle)
+            .copyWith(color: live ? t.textPrimary : t.textDisabled),
       ),
     );
     final limits = widget.showLimits
@@ -307,14 +316,18 @@ class _CivicSliderState extends State<CivicSlider> {
                 Expanded(
                   child: Text(
                     _say(widget.min),
-                    style: text.bodySmall.copyWith(color: t.textSecondary),
+                    style: text.bodySmall
+                        .merge(own.textStyle)
+                        .copyWith(color: t.textSecondary),
                   ),
                 ),
                 Expanded(
                   child: Text(
                     _say(widget.max),
                     textAlign: TextAlign.end,
-                    style: text.bodySmall.copyWith(color: t.textSecondary),
+                    style: text.bodySmall
+                        .merge(own.textStyle)
+                        .copyWith(color: t.textSecondary),
                   ),
                 ),
               ],
@@ -442,7 +455,9 @@ class CivicRangeSlider extends StatelessWidget {
 
   /// Overrides for the thumbs' look.
   ///
-  /// Reads only `fill`, `edge`, `shape` and `corners`.
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth` and
+  /// `shadows`.
   final CivicStyle? style;
 
   @override
@@ -453,6 +468,9 @@ class CivicRangeSlider extends StatelessWidget {
     final live = onChanged != null;
     String say(double v) => valueLabel?.call(v) ?? _figure(context, v);
     final hasError = errorText != null;
+    final own = RawStyleOf([style, t.sliderStyle], const {});
+    final thumb = civicSliderThumbSize(own);
+    final high = math.max(CivicSliderMetrics.strip, thumb.height);
     final slider = RawRangeSlider(
       values: values,
       onChanged: onChanged,
@@ -465,9 +483,9 @@ class CivicRangeSlider extends StatelessWidget {
       semanticFormatterCallback: say,
       startLabel: startLabel,
       endLabel: endLabel,
-      thumbSize: const Size(48, CivicSliderMetrics.strip),
+      thumbSize: Size(math.max(48, thumb.width), high),
       trackBuilder: (context, track) => SizedBox(
-        height: CivicSliderMetrics.strip,
+        height: high,
         child: CustomPaint(
           painter: CivicTrackPainter(
             // The box spans the thumbs' centres; the well runs on under
@@ -486,6 +504,7 @@ class CivicRangeSlider extends StatelessWidget {
             fill: live ? t.action : t.textDisabled,
             ticks: divisions ?? 0,
             tick: live ? t.textSecondary : t.textDisabled,
+            height: civicSliderTrack(thumb),
           ),
         ),
       ),
@@ -508,9 +527,9 @@ class CivicRangeSlider extends StatelessWidget {
         ExcludeSemantics(
           child: Text(
             words,
-            style: text.headingS.copyWith(
-              color: live ? t.textPrimary : t.textDisabled,
-            ),
+            style: text.headingS
+                .merge(own.textStyle)
+                .copyWith(color: live ? t.textPrimary : t.textDisabled),
           ),
         ),
         slider,
@@ -522,14 +541,18 @@ class CivicRangeSlider extends StatelessWidget {
                 Expanded(
                   child: Text(
                     say(min),
-                    style: text.bodySmall.copyWith(color: t.textSecondary),
+                    style: text.bodySmall
+                        .merge(own.textStyle)
+                        .copyWith(color: t.textSecondary),
                   ),
                 ),
                 Expanded(
                   child: Text(
                     say(max),
                     textAlign: TextAlign.end,
-                    style: text.bodySmall.copyWith(color: t.textSecondary),
+                    style: text.bodySmall
+                        .merge(own.textStyle)
+                        .copyWith(color: t.textSecondary),
                   ),
                 ),
               ],

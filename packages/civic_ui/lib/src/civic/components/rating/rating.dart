@@ -8,6 +8,7 @@ import '../../parts/field_frame.dart';
 import '../../parts/key_focus.dart';
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// A score out of a few: a row of numbered square marks, filled in the
@@ -94,7 +95,12 @@ class CivicRating extends StatefulWidget {
 
   /// Overrides for the marks' look.
   ///
-  /// Reads only `fill`, `foreground`, `shape` and `corners`.
+  /// `padding` doesn't apply: a mark is a figure in its square, and the row
+  /// keeps room only for the focus bar.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
+  /// `shadows`.
   final CivicStyle? style;
 
   @override
@@ -250,13 +256,23 @@ class _Mark extends StatelessWidget {
     final fill = preview ? t.secondaryEdge : on;
     final ink = preview ? t.onSecondary : onInk;
     final pressed = item.states.contains(WidgetState.pressed);
-    final size = MediaQuery.textScalerOf(context).scale(40).clamp(40.0, 64.0);
+    final own = MediaQuery.textScalerOf(context).scale(40).clamp(40.0, 64.0);
+    // An app's size as given; one under the tap floor keeps the floor's room.
+    final asked = civicAsksSize(so);
+    final size = asked
+        ? civicAskedSize(so, Size.square(own))
+        : Size.square(own);
+    final shape = civicShape(t, so, RawCorner.small);
+    final floor = RawTapTargets.of(context).floorOn();
     final figure = RawWidgetsLocalizations.of(context)
         .formatDecimal(item.index + 1);
     Widget number(Color color) => Center(
       child: Text(
         figure,
-        style: context.civicText.label.copyWith(height: 1, color: color),
+        style: context.civicText.label
+            .copyWith(height: 1)
+            .merge(so.textStyle)
+            .copyWith(color: color),
       ),
     );
     return CivicSpringValue(
@@ -271,66 +287,88 @@ class _Mark extends StatelessWidget {
           value: item.fill,
           role: CivicMotionRole.press,
           effects: true,
-          builder: (context, f, _) => SizedBox.square(
-            dimension: size,
-            child: Stack(
-              clipBehavior: Clip.none,
-              fit: StackFit.expand,
-              children: [
-                ClipPath.shape(
-                  shape: civicShape(t, so, RawCorner.small),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      ColoredBox(color: off),
-                      number(offInk),
-                      // The filled part, from the start edge, carries its
-                      // own number in the face's colour, so a half mark
-                      // reads both ways.
-                      ClipRect(
-                        clipper: _Part(f, Directionality.of(context)),
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            ColoredBox(color: fill),
-                            number(ink),
-                          ],
+          builder: (context, f, _) => _floored(
+            asked,
+            floor,
+            SizedBox.fromSize(
+              size: size,
+              child: Stack(
+                clipBehavior: Clip.none,
+                fit: StackFit.expand,
+                children: [
+                  ClipPath.shape(
+                    shape: shape,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ColoredBox(color: off),
+                        number(offInk),
+                        // The filled part, from the start edge, carries its
+                        // own number in the face's colour, so a half mark
+                        // reads both ways.
+                        ClipRect(
+                          clipper: _Part(f, Directionality.of(context)),
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              ColoredBox(color: fill),
+                              number(ink),
+                            ],
+                          ),
                         ),
-                      ),
-                      if (press > 0)
-                        ColoredBox(
-                          color:
-                              (t.isDark
-                                      ? const Color(0xFFFFFFFF)
-                                      : const Color(0xFF000000))
-                                  .withValues(alpha: 0.22 * press),
-                        ),
-                    ],
-                  ),
-                ),
-                // The focus plate and its bar over the mark, its number on
-                // the plate in the plate's ink.
-                if (focus > 0) ...[
-                  CustomPaint(
-                    painter: CivicFacePainter(
-                      fill: const Color(0x00000000),
-                      edgeColor: t.onFocus,
-                      edgeHeight: 0,
-                      press: 0,
-                      focus: focus,
-                      focusColor: t.focus,
-                      barColor: t.focusBar,
+                        if (press > 0)
+                          ColoredBox(
+                            color:
+                                (t.isDark
+                                        ? const Color(0xFFFFFFFF)
+                                        : const Color(0xFF000000))
+                                    .withValues(alpha: 0.22 * press),
+                          ),
+                      ],
                     ),
                   ),
-                  Opacity(opacity: focus, child: number(t.onFocus)),
+                  // The focus plate and its bar over the mark, its number on
+                  // the plate in the plate's ink.
+                  if (so.side != null || so.shadows != null)
+                    DecoratedBox(
+                      decoration: ShapeDecoration(
+                        shape: shape.copyWith(side: so.side ?? BorderSide.none),
+                        shadows: so.shadows,
+                      ),
+                    ),
+                  if (focus > 0) ...[
+                    CustomPaint(
+                      painter: CivicFacePainter(
+                        fill: const Color(0x00000000),
+                        edgeColor: t.onFocus,
+                        edgeHeight: 0,
+                        press: 0,
+                        focus: focus,
+                        focusColor: t.focus,
+                        barColor: t.focusBar,
+                      ),
+                    ),
+                    Opacity(opacity: focus, child: number(t.onFocus)),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+
+  // A mark an app sized under the tap floor keeps the floor's room.
+  static Widget _floored(bool asked, Size floor, Widget mark) => asked
+      ? ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: floor.width,
+            minHeight: floor.height,
+          ),
+          child: Center(widthFactor: 1, heightFactor: 1, child: mark),
+        )
+      : mark;
 }
 
 class _Part extends CustomClipper<Rect> {

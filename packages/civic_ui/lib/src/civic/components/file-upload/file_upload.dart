@@ -3,12 +3,14 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../parts/corners.dart';
 import '../../parts/field_frame.dart';
+import '../../parts/glyph_slot.dart';
 import '../../parts/paint.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../link/link.dart';
-import '../../parts/glyph_slot.dart';
 
 /// A document the reader sends with their answers: the question, then a
 /// secondary button that chooses the file ([onChoose]; the app opens the
@@ -101,7 +103,8 @@ class CivicFileUpload extends StatelessWidget {
   /// (those words), iconColor (the chosen file's mark) and edge (the error
   /// edge); then [CivicThemeData.fileUploadStyle]. The button takes its own.
   ///
-  /// Reads only `foreground`, `iconColor`, `edge` and `textStyle`.
+  /// Reads only `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `textStyle` and `iconSize`.
   final CivicStyle? style;
 
   @override
@@ -124,17 +127,23 @@ class CivicFileUpload extends StatelessWidget {
       helperText: said.helper,
       errorText: said.error,
       builder: (context, parts) {
+        // The error's frame round the control: an app's side, else red.
+        final frame = BorderSide(
+          color: so.edge ?? so.side?.color ?? t.danger,
+          width: so.side?.width ?? CivicMetrics.edge * 2,
+        );
         final control = errorText == null && error == null && !isError
             ? parts.control
             : DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: so.edge ?? t.danger,
-                    width: CivicMetrics.edge * 2,
-                  ),
-                ),
+                decoration: civicGivesOutline(so)
+                    ? ShapeDecoration(
+                        shape: civicShape(t, so, RawCorner.none, side: frame),
+                      )
+                    : BoxDecoration(border: Border.fromBorderSide(frame)),
                 child: Padding(
-                  padding: const EdgeInsets.all(CivicSpacing.s12),
+                  padding:
+                      so.padding(Directionality.of(context)) ??
+                      const EdgeInsets.all(CivicSpacing.s12),
                   child: parts.control,
                 ),
               );
@@ -193,7 +202,7 @@ class CivicFileUpload extends StatelessWidget {
                   children: [
                     Icon(
                       LucideIcons.fileCheck,
-                      size: 22,
+                      size: so.iconSize ?? 22,
                       color: so.iconColor ?? t.success,
                       applyTextScaling: true,
                     ),

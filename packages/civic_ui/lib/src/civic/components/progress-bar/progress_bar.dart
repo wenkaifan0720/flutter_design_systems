@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 import '../../parts/content.dart';
 import '../../parts/corners.dart';
 import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// How far a task the reader is waiting on has come, in words and a bar:
@@ -55,7 +56,8 @@ class CivicProgressBar extends StatelessWidget {
 
   /// Overrides for this bar's look.
   ///
-  /// Reads only `fill`, `foreground`, `shape`, `corners` and `textStyle`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final CivicStyle? style;
 
   /// The bar's height.
@@ -79,55 +81,63 @@ class CivicProgressBar extends StatelessWidget {
     final heard = valueLabel == null
         ? words
         : '$words${l.listSeparator}$valueLabel';
-    return Semantics(
-      container: true,
-      role: v == null
-          ? SemanticsRole.loadingSpinner
-          : SemanticsRole.progressBar,
-      label: heard,
-      value: v == null ? null : '${(v * 100).round()}',
-      minValue: v == null ? null : '0',
-      maxValue: v == null ? null : '100',
-      excludeSemantics: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          civicText(
-            label,
-            text.label.copyWith(color: t.textPrimary).merge(so.textStyle),
-          ),
-          const SizedBox(height: CivicSpacing.s8),
-          SizedBox(
-            height: thickness,
-            child: v == null
-                ? _Sliding(
-                    track: track,
-                    bar: bar,
-                    rule: t.rule,
-                    outline: outline,
-                  )
-                : CivicSpringValue(
-                    value: v,
-                    role: CivicMotionRole.state,
-                    builder: (context, at, _) => CustomPaint(
-                      painter: _Bar(
-                        from: 0,
-                        to: at.clamp(0.0, 1.0),
-                        track: track,
-                        bar: bar,
-                        rule: t.rule,
-                        outline: outline,
-                        rtl: Directionality.of(context) == TextDirection.rtl,
+    // An app's size asks the bar's height and the whole part's width.
+    final high = civicAsksSize(so)
+        ? civicAskedSize(so, const Size(0, thickness)).height
+        : thickness;
+    final rule = so.side ?? BorderSide(color: t.rule);
+    return civicWidthOf(
+      so,
+      Semantics(
+        container: true,
+        role: v == null
+            ? SemanticsRole.loadingSpinner
+            : SemanticsRole.progressBar,
+        label: heard,
+        value: v == null ? null : '${(v * 100).round()}',
+        minValue: v == null ? null : '0',
+        maxValue: v == null ? null : '100',
+        excludeSemantics: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            civicText(
+              label,
+              text.label.copyWith(color: t.textPrimary).merge(so.textStyle),
+            ),
+            const SizedBox(height: CivicSpacing.s8),
+            SizedBox(
+              height: high,
+              child: v == null
+                  ? _Sliding(
+                      track: track,
+                      bar: bar,
+                      rule: rule,
+                      outline: outline,
+                    )
+                  : CivicSpringValue(
+                      value: v,
+                      role: CivicMotionRole.state,
+                      builder: (context, at, _) => CustomPaint(
+                        painter: _Bar(
+                          from: 0,
+                          to: at.clamp(0.0, 1.0),
+                          track: track,
+                          bar: bar,
+                          rule: rule,
+                          outline: outline,
+                          rtl: Directionality.of(context) == TextDirection.rtl,
+                        ),
                       ),
                     ),
-                  ),
-          ),
-          if (under != null) ...[
-            const SizedBox(height: CivicSpacing.s8),
-            Text(under, style: text.body.copyWith(color: t.textSecondary)),
+            ),
+            if (under != null) ...[
+              const SizedBox(height: CivicSpacing.s8),
+              Text(under, style: text.body.copyWith(color: t.textSecondary)),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -156,7 +166,7 @@ class _Sliding extends StatefulWidget {
 
   final Color track;
   final Color bar;
-  final Color rule;
+  final BorderSide rule;
   final OutlinedBorder outline;
 
   @override
@@ -227,7 +237,7 @@ class _Bar extends CustomPainter {
   final double to;
   final Color track;
   final Color bar;
-  final Color rule;
+  final BorderSide rule;
   final OutlinedBorder outline;
   final bool rtl;
 
@@ -251,9 +261,7 @@ class _Bar extends CustomPainter {
     }
     canvas.restore();
     // The track's end, on a hairline, so its whole length shows.
-    outline
-        .copyWith(side: BorderSide(color: rule))
-        .paint(canvas, whole, textDirection: direction);
+    outline.copyWith(side: rule).paint(canvas, whole, textDirection: direction);
   }
 
   @override

@@ -1,5 +1,6 @@
-// Transit: a transport authority's Civic, set like its wayfinding signs. Bold, tightly set words, the deepest edge
-// under a button (one that stays put), tabs as boxed panels, solid status tags, small corners and no motion.
+// Transit: a transport authority's Civic, set like its wayfinding signs. Bold, tightly set words on strong colour
+// blocks (the header a dark sign band), 36-point checks and radios, the deepest edge under a button (one that stays
+// put), tabs as boxed panels, solid status tags, small corners and no motion.
 import 'package:civic_ui/civic_ui.dart';
 
 import 'preset.dart';
@@ -7,7 +8,7 @@ import 'preset.dart';
 /// Transit.
 const CivicPreset transit = CivicPreset(
   name: 'Transit',
-  description: 'Wayfinding signs: bold, tightly set words, the deepest button edge, boxed tabs and solid status tags.',
+  description: 'Wayfinding signs: bold, tightly set words on a dark sign band, 36-point checks, the deepest button edge, boxed tabs and solid tags.',
   palette: RawNamedPalette(
     id: 'transit',
     label: 'Transit',
@@ -16,6 +17,9 @@ const CivicPreset transit = CivicPreset(
   ),
   style: _style,
 );
+
+// A check's or a radio's box: 36 points.
+final _box = CivicStyle.from(fixedSize: const Size.square(36));
 
 CivicTextTheme _signs(CivicTextTheme text) {
   final tight = text
@@ -39,6 +43,16 @@ CivicThemeData _style(CivicThemeData base) => base
           extraLarge: 12,
         ),
       ),
+      checkboxStyle: _box,
+      radioStyle: _box,
+      // A sign band: the words' ink for the ground, the page's colour for the
+      // words, by day; by night Civic's own deep band.
+      topBarStyle: base.isDark
+          ? null
+          : CivicStyle.from(
+              fill: base.textPrimary,
+              foreground: base.background,
+            ),
       edge: const CivicEdge(depth: 6, sinks: false),
       tabForm: CivicTabForm.boxed,
       tagForm: CivicTagForm.solid,

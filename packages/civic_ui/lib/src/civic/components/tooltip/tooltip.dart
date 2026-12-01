@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../parts/corners.dart';
 import '../../parts/menu_row.dart';
+import '../../parts/style_slots.dart';
 import '../../parts/tip_hold.dart';
 import '../../theme.dart';
 
@@ -61,8 +62,9 @@ class CivicTooltip extends StatelessWidget {
 
   /// Overrides for this tooltip's look.
   ///
-  /// Reads only `fill`, `foreground`, `shape`, `corners`, `padding` and
-  /// `textStyle`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `shadows`.
   final CivicStyle? style;
 
   /// The widest a tip stands before its words wrap.
@@ -121,23 +123,32 @@ class CivicTooltip extends StatelessWidget {
       fromAbove: RawTooltipPlacement.sideOf(context) == RawPopoverSide.below,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: maxWidth),
-        child: DecoratedBox(
-          decoration: ShapeDecoration(
-            color: plate,
-            shape: civicShape(t, so, RawCorner.small),
-          ),
-          child: Padding(
-            padding:
-                so.padding(Directionality.of(context)) ??
-                const EdgeInsets.symmetric(
-                  horizontal: CivicSpacing.s12,
-                  vertical: CivicSpacing.s8,
-                ),
-            child: Text(
-              message,
-              style: text.bodySmall
-                  .merge(so.textStyle)
-                  .copyWith(color: so.foreground ?? t.background),
+        child: civicSized(
+          so,
+          DecoratedBox(
+            decoration: ShapeDecoration(
+              color: plate,
+              shape: civicShape(
+                t,
+                so,
+                RawCorner.small,
+                side: so.side ?? BorderSide.none,
+              ),
+              shadows: so.shadows,
+            ),
+            child: Padding(
+              padding:
+                  so.padding(Directionality.of(context)) ??
+                  const EdgeInsets.symmetric(
+                    horizontal: CivicSpacing.s12,
+                    vertical: CivicSpacing.s8,
+                  ),
+              child: Text(
+                message,
+                style: text.bodySmall
+                    .merge(so.textStyle)
+                    .copyWith(color: so.foreground ?? t.background),
+              ),
             ),
           ),
         ),

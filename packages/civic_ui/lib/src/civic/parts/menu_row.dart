@@ -1,13 +1,15 @@
-import 'content.dart';
+import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
+import 'content.dart';
 import 'corners.dart';
+import 'glyph_slot.dart';
 import 'paint.dart';
 import 'spring.dart';
-import 'glyph_slot.dart';
+import 'style_slots.dart';
 
 // A row's glyph, before the reader's text size.
 const double _glyph = 24;
@@ -62,7 +64,8 @@ class CivicMenuRow extends StatelessWidget {
   /// The menu's style ([CivicThemeData.menuStyle] under it): foreground,
   /// padding and textStyle, by state.
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -110,7 +113,9 @@ class CivicMenuRow extends StatelessWidget {
               barColor: t.focusBar,
             ),
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: t.controlHeight),
+              constraints: civicAsksSize(so)
+                  ? civicAskedBox(so, own: Size(0, t.controlHeight))
+                  : BoxConstraints(minHeight: t.controlHeight),
               child: Padding(
                 padding:
                     so.padding(Directionality.of(context)) ??
@@ -176,7 +181,8 @@ class CivicMenuPanel extends StatelessWidget {
 
   /// The menu's style ([CivicThemeData.menuStyle] under it): fill and edge.
   ///
-  /// Reads only `fill`, `edge`, `shape`, `corners` and `shadows`.
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `shadows`.
   final CivicStyle? style;
 
   /// The least it stands.
@@ -191,28 +197,43 @@ class CivicMenuPanel extends StatelessWidget {
     final so = RawStyleOf([style, t.menuStyle], const {});
     const inset = 1.0;
     final face = so.fill ?? (t.isDark ? t.surface : t.background);
+    final shape = civicShape(t, so, RawCorner.small);
+    final room =
+        so.padding(Directionality.of(context)) ??
+        const EdgeInsets.symmetric(
+          vertical: CivicSpacing.s4,
+          horizontal: inset,
+        );
+    final rows = CivicTheme(
+      data: t.copyWith(background: face),
+      child: IntrinsicWidth(child: child),
+    );
     return ConstrainedBox(
       constraints: BoxConstraints(minWidth: minWidth, maxWidth: maxWidth),
-      child: DecoratedBox(
-        decoration: civicFloating(
-          face: face,
-          hairline: so.edge ?? t.floatingEdge,
-          dark: t.isDark,
-          shape: civicShape(t, so, RawCorner.small),
-          shadows: so.shadows,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            vertical: CivicSpacing.s4,
-            horizontal: inset,
+      child: civicSized(
+        so,
+        DecoratedBox(
+          decoration: civicFloating(
+            face: face,
+            hairline: so.edge ?? t.floatingEdge,
+            dark: t.isDark,
+            shape: shape,
+            shadows: so.shadows,
+            side: so.side,
           ),
-          // As wide as its widest row, within its bounds; the rows take the
-          // panel's face for their page.
-          child: ClipRect(
-            child: CivicTheme(
-              data: t.copyWith(background: face),
-              child: IntrinsicWidth(child: child),
-            ),
+          child: Padding(
+            padding: room,
+            // As wide as its widest row, within its bounds; the rows take the
+            // panel's face for their page. In an app's outline, they stand
+            // inside its corners, concentric.
+            child: civicGivesOutline(so)
+                ? civicClipInside(
+                    context,
+                    shape,
+                    math.min(room.left, room.right),
+                    rows,
+                  )
+                : ClipRect(child: rows),
           ),
         ),
       ),

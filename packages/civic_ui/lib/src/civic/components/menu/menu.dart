@@ -2,11 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../knobs.dart' show civicSpringOf;
 import '../../parts/menu_row.dart';
+import '../../parts/style_slots.dart';
 import '../../parts/tip_hold.dart';
 import '../../theme.dart';
 import '../section-break/section_break.dart' show civicRuleInk;
-import '../../knobs.dart' show civicSpringOf;
 
 /// One choice of a [CivicMenu]: its [label] in words, a glyph before it
 /// ([icon]), quieter words at its end ([trailing]: a shortcut, a count),
@@ -133,7 +134,8 @@ class CivicMenu<T> extends StatelessWidget {
 
   /// Overrides for this menu's look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `shape`, `corners`, `padding`,
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
   /// `textStyle` and `shadows`.
   final CivicStyle? style;
 
@@ -230,17 +232,25 @@ class CivicMenuDivider extends StatelessWidget {
 
   /// Overrides for this rule's look.
   ///
-  /// Reads only `edge`.
+  /// Reads only `edge`, `padding`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
   final CivicStyle? style;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: CivicSpacing.s4),
-    child: SizedBox(
-      height: 1,
-      child: ColoredBox(color: civicRuleInk(context, style)),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final so = RawStyleOf([style, context.civicTheme.dividerStyle], const {});
+    return Padding(
+      padding:
+          so.padding(Directionality.of(context)) ??
+          const EdgeInsets.symmetric(vertical: CivicSpacing.s4),
+      child: SizedBox(
+        height: civicAsksSize(so)
+            ? civicAskedSize(so, const Size(0, 1)).height
+            : 1,
+        child: ColoredBox(color: civicRuleInk(context, style)),
+      ),
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

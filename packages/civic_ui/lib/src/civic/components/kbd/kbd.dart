@@ -50,8 +50,8 @@ class CivicKbd extends StatelessWidget {
 
   /// Overrides for the caps' look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `shape`, `corners`, `padding` and
-  /// `textStyle`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding` and `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -120,6 +120,7 @@ class _Cap extends StatelessWidget {
         focus: 0,
         focusColor: t.focus,
         barColor: t.focusBar,
+        side: so.side,
         shape: civicShape(t, so, RawCorner.small),
         textDirection: Directionality.of(context),
       ),

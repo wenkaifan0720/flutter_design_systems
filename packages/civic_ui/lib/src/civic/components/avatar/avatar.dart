@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// A person, round: their [image] when there is one, else the initials of
@@ -36,7 +37,9 @@ class CivicAvatar extends StatelessWidget {
 
   /// Overrides for this avatar's look.
   ///
-  /// Reads only `fill`, `foreground` and `textStyle`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `shadows`.
   final CivicStyle? style;
 
   /// [name]'s initials: "Ana Ruiz" is "AR", "Ana" is "A".
@@ -53,17 +56,23 @@ class CivicAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.civicTheme;
     final so = RawStyleOf([style, t.avatarStyle], const {});
+    // An app's size and outline as given (its style's fixedSize wins over
+    // [size]); Civic's is a circle [size] round.
+    final box = civicAskedSize(so, Size.square(size));
+    final dimension = box.shortestSide;
     final initials = Center(
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Padding(
-          padding: EdgeInsets.all(size / 8),
+          padding:
+              so.padding(Directionality.of(context)) ??
+              EdgeInsets.all(dimension / 8),
           // The initials grow with the reader's text until they fill the
           // circle, which keeps its size in the layout.
           child: Text(
             initialsOf(name),
             style: context.civicText.label
-                .copyWith(fontSize: size * 0.4, height: 1)
+                .copyWith(fontSize: dimension * 0.4, height: 1)
                 .merge(so.textStyle)
                 .copyWith(color: so.foreground ?? t.textPrimary),
           ),
@@ -75,10 +84,12 @@ class CivicAvatar extends StatelessWidget {
       image: true,
       label: name,
       excludeSemantics: true,
-      child: SizedBox.square(
-        dimension: size,
-        child: ClipOval(
-          child: ColoredBox(
+      child: SizedBox.fromSize(
+        size: box,
+        child: _outlined(
+          context,
+          so,
+          ColoredBox(
             color: so.fill ?? Color.lerp(t.surface, t.action, 0.14)!,
             child: picture == null
                 ? initials
@@ -95,6 +106,13 @@ class CivicAvatar extends StatelessWidget {
       ),
     );
   }
+
+  // [face] clipped round, or to an app's outline, its side ringed round it
+  // and its shadows under it.
+  static Widget _outlined(BuildContext context, RawStyleOf so, Widget face) =>
+      !civicGivesOutline(so) && so.side == null && so.shadows == null
+      ? ClipOval(child: face)
+      : civicOutlined(context, so, face, own: const CircleBorder());
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -156,7 +174,9 @@ class CivicAvatarGroup extends StatelessWidget {
 
   /// Overrides for the avatars' look.
   ///
-  /// Reads only `fill`, `foreground` and `textStyle`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `shadows`.
   final CivicStyle? style;
 
   @override

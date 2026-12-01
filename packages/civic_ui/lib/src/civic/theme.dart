@@ -509,6 +509,7 @@ final class CivicThemeData with Diagnosticable {
     this.underline = const CivicUnderline(),
     this.fieldSide,
     this.noticeRule = 4,
+    double? controlHeight,
     this.density = RawDensity.standard,
     this.tabForm = CivicTabForm.underlined,
     this.tagForm = CivicTagForm.tinted,
@@ -599,7 +600,8 @@ final class CivicThemeData with Diagnosticable {
        destructiveFill = destructiveFill ?? danger,
        onDestructiveFill = onDestructiveFill ?? onDanger,
        destructiveEdge = destructiveEdge ?? dangerEdge,
-       floatingEdge = floatingEdge ?? rule;
+       floatingEdge = floatingEdge ?? rule,
+       _ownControlHeight = controlHeight;
 
   /// Civic by day: white cards on a cool blue-grey ground, ink words, one
   /// blue for action. An app's own action colour is [CivicThemeData.from]'s
@@ -983,8 +985,15 @@ final class CivicThemeData with Diagnosticable {
   /// solid in the tone's ink ([CivicTagForm]).
   final CivicTagForm tagForm;
 
-  /// A control's height at [density]: Civic's 48 a step at a time.
-  double get controlHeight => density.height(CivicMetrics.controlHeight);
+  /// A control's height: a field's, a button's (its edge included), a
+  /// select's, a row's least. An app's height is drawn as given (a part's
+  /// style's `minimumSize` or `fixedSize` wins over it); null takes Civic's
+  /// 48 at [density], a step at a time. A target under the floor keeps the
+  /// floor's room to a tap ([tapTargets]).
+  double get controlHeight =>
+      _ownControlHeight ?? density.height(CivicMetrics.controlHeight);
+
+  final double? _ownControlHeight;
 
   /// A radio's and a checkbox's box at [density]: Civic's 40 a step at a
   /// time.
@@ -1315,6 +1324,7 @@ final class CivicThemeData with Diagnosticable {
     CivicUnderline? underline,
     BorderSide? fieldSide,
     double? noticeRule,
+    double? controlHeight,
     RawDensity? density,
     CivicTabForm? tabForm,
     CivicTagForm? tagForm,
@@ -1438,6 +1448,7 @@ final class CivicThemeData with Diagnosticable {
       underline: underline ?? this.underline,
       fieldSide: fieldSide ?? this.fieldSide,
       noticeRule: noticeRule ?? this.noticeRule,
+      controlHeight: controlHeight ?? _ownControlHeight,
       density: density ?? this.density,
       tabForm: tabForm ?? this.tabForm,
       tagForm: tagForm ?? this.tagForm,
@@ -1578,6 +1589,9 @@ final class CivicThemeData with Diagnosticable {
           ? (t < 0.5 ? a.fieldSide : b.fieldSide)
           : BorderSide.lerp(a.fieldSide!, b.fieldSide!, t),
       noticeRule: lerpDouble(a.noticeRule, b.noticeRule, t)!,
+      controlHeight: a._ownControlHeight == null && b._ownControlHeight == null
+          ? null
+          : lerpDouble(a.controlHeight, b.controlHeight, t),
       density: RawDensity.lerp(a.density, b.density, t),
       tabForm: t < 0.5 ? a.tabForm : b.tabForm,
       tagForm: t < 0.5 ? a.tagForm : b.tagForm,
@@ -1777,6 +1791,7 @@ final class CivicThemeData with Diagnosticable {
       other.underline == underline &&
       other.fieldSide == fieldSide &&
       other.noticeRule == noticeRule &&
+      other._ownControlHeight == _ownControlHeight &&
       other.density == density &&
       other.tabForm == tabForm &&
       other.tagForm == tagForm &&
@@ -1902,6 +1917,7 @@ final class CivicThemeData with Diagnosticable {
     underline,
     fieldSide,
     noticeRule,
+    _ownControlHeight,
     density,
     tabForm,
     tagForm,
@@ -2050,6 +2066,13 @@ final class CivicThemeData with Diagnosticable {
       )
       ..add(
         DiagnosticsProperty<double>('noticeRule', noticeRule, defaultValue: 4),
+      )
+      ..add(
+        DiagnosticsProperty<double>(
+          'controlHeight',
+          _ownControlHeight,
+          defaultValue: null,
+        ),
       )
       ..add(
         DiagnosticsProperty<RawDensity>(

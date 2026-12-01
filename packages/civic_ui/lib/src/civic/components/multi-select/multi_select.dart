@@ -5,12 +5,13 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../parts/choice_face.dart';
 import '../../parts/field_frame.dart';
+import '../../parts/glyph_slot.dart';
+import '../../parts/list_open.dart';
 import '../../parts/list_option.dart';
 import '../../parts/paint.dart';
-import '../../parts/list_open.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../text-field/text_field.dart';
-import '../../parts/glyph_slot.dart';
 
 /// Several answers chosen from a long list: the answers chosen so far
 /// stand over the field, each solid in the action colour with a cross
@@ -102,8 +103,12 @@ class CivicMultiSelect<T extends Object> extends StatelessWidget {
 
   /// Overrides for the field's look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `shape`, `corners`, `padding`,
-  /// `textStyle` and `shadows`.
+  /// `tapTargetSize` doesn't apply: its chosen answers are chips, whose targets
+  /// [CivicThemeData.chipStyle] sets.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   String _say(T option) =>
@@ -237,6 +242,7 @@ class _ChosenState extends State<_Chosen> {
       if (widget.tag.focused) WidgetState.focused,
     };
     return RawTapTargetPadding(
+      minSize: civicTapTarget(context, RawStyleOf(widget.styles, const {})),
       child: MouseRegion(
         cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
         onEnter: (_) => setState(() => _hovered = true),
@@ -275,9 +281,9 @@ class _ChosenState extends State<_Chosen> {
                 spacing: CivicSpacing.s8,
                 children: [
                   Flexible(child: Text(widget.label)),
-                  const CivicGlyph(
+                  CivicGlyph(
                     RawGlyph.close,
-                    size: 18,
+                    size: RawStyleOf(widget.styles, const {}).iconSize ?? 18,
                     applyTextScaling: true,
                   ),
                 ],

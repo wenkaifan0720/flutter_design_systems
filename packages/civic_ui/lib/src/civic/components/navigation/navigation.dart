@@ -194,8 +194,8 @@ class CivicSideNavigation extends StatelessWidget {
 
   /// Overrides for these places' look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `shape`, `corners` and
-  /// `textStyle`.
+  /// Reads only `fill`, `foreground`, `edge`, `shape`, `borderRadius`,
+  /// `corners` and `textStyle`.
   final CivicStyle? style;
 
   /// What stands above the places.

@@ -52,8 +52,8 @@ Color _scrim(CivicThemeData t) => t.isDark
 /// );
 /// ```
 ///
-/// [style] reads only `fill`, `foreground`, `edge`, `shape`, `corners`,
-/// `padding`, `textStyle` and `shadows`.
+/// [style] reads only `fill`, `foreground`, `edge`, `shape`, `borderRadius`,
+/// `corners`, `padding`, `textStyle` and `shadows`.
 Future<T?> showCivicBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -235,8 +235,8 @@ class CivicActionSheetAction<T> {
 /// );
 /// ```
 ///
-/// [style] reads only `fill`, `foreground`, `edge`, `shape`, `corners`,
-/// `padding`, `textStyle` and `shadows`.
+/// [style] reads only `fill`, `foreground`, `edge`, `shape`, `borderRadius`,
+/// `corners`, `padding`, `textStyle` and `shadows`.
 Future<T?> showCivicActionSheet<T>({
   required BuildContext context,
   required List<CivicActionSheetAction<T>> actions,

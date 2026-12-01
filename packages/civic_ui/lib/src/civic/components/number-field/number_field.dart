@@ -4,9 +4,10 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../parts/choice_face.dart';
 import '../../parts/field_frame.dart';
+import '../../parts/glyph_slot.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../text-field/text_field.dart';
-import '../../parts/glyph_slot.dart';
 
 /// A number typed or stepped: the field's well between a minus and a plus
 /// in the secondary button's material, each a finger's 48 points. A step
@@ -93,8 +94,9 @@ class CivicNumberField extends StatelessWidget {
 
   /// Overrides for the well's look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `shape`, `corners`, `padding`,
-  /// `textStyle` and `shadows`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `shadows` and `tapTargetSize`.
   final CivicStyle? style;
 
   @override
@@ -132,6 +134,10 @@ class CivicNumberField extends StatelessWidget {
         ),
       ),
       buttonBuilder: (context, button) => RawTapTargetPadding(
+        minSize: civicTapTarget(
+          context,
+          RawStyleOf([style, t.textFieldStyle], const {}),
+        ),
         child: SizedBox(
           width: t.controlHeight,
           child: CivicChoiceFace(
@@ -140,7 +146,9 @@ class CivicNumberField extends StatelessWidget {
             padding: EdgeInsets.zero,
             child: CivicGlyph(
               button.isIncrement ? RawGlyph.add : RawGlyph.remove,
-              size: 24,
+              size:
+                  RawStyleOf([style, t.textFieldStyle], const {}).iconSize ??
+                  24,
             ),
           ),
         ),

@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// A region that scrolls inside the page (terms, a long list of
@@ -62,7 +63,15 @@ class CivicScrollArea extends StatelessWidget {
 
   /// Overrides for this region's look.
   ///
-  /// Reads only `fill` and `edge`.
+  /// `side` doesn't apply: the ring and the edge round a focused area are the
+  /// focus's, the same on every part.
+  ///
+  /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: the area takes
+  /// the room its parent gives, and its thumb's least length is Civic's
+  /// control height.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners` and
+  /// `padding`.
   final CivicStyle? style;
 
   @override
@@ -88,11 +97,24 @@ class CivicScrollArea extends StatelessWidget {
           value: held ? 1 : (over ? 0.5 : 0),
           role: CivicMotionRole.press,
           builder: (context, w, _) => Padding(
-            // The thumb stands clear of the track's sides, square.
-            padding: const EdgeInsets.all(CivicSpacing.s2),
-            child: ColoredBox(
-              color: so.fill ?? Color.lerp(t.textSecondary, t.textPrimary, w)!,
-            ),
+            // The thumb stands clear of the track's sides, square (in an
+            // app's outline, its side round it).
+            padding:
+                so.padding(Directionality.of(context)) ??
+                const EdgeInsets.all(CivicSpacing.s2),
+            child: switch (civicGivenOutline(t, so)) {
+              final outline? => DecoratedBox(
+                decoration: ShapeDecoration(
+                  color:
+                      so.fill ?? Color.lerp(t.textSecondary, t.textPrimary, w)!,
+                  shape: outline,
+                ),
+              ),
+              null => ColoredBox(
+                color:
+                    so.fill ?? Color.lerp(t.textSecondary, t.textPrimary, w)!,
+              ),
+            },
           ),
         );
       },

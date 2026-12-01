@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../parts/fit_words.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// What a list or a page says when it has nothing to show, or cannot show
@@ -59,7 +60,8 @@ class CivicEmptyState extends StatelessWidget {
 
   /// Overrides for this state's look.
   ///
-  /// Reads only `foreground` and `textStyle`.
+  /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -84,21 +86,24 @@ class CivicEmptyState extends StatelessWidget {
         most: isPageHeading ? CivicLayout.headingScaleMost : double.infinity,
       ),
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        heading,
-        for (final child in children) ...[
-          const SizedBox(height: CivicSpacing.s16),
-          DefaultTextStyle.merge(style: text.body, child: child),
+    return civicSized(
+      so,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          heading,
+          for (final child in children) ...[
+            const SizedBox(height: CivicSpacing.s16),
+            DefaultTextStyle.merge(style: text.body, child: child),
+          ],
+          // The actions stand off the words as a page's Continue does.
+          for (final (i, action) in actions.indexed) ...[
+            SizedBox(height: i == 0 ? CivicSpacing.s32 : CivicSpacing.s16),
+            Align(alignment: AlignmentDirectional.centerStart, child: action),
+          ],
         ],
-        // The actions stand off the words as a page's Continue does.
-        for (final (i, action) in actions.indexed) ...[
-          SizedBox(height: i == 0 ? CivicSpacing.s32 : CivicSpacing.s16),
-          Align(alignment: AlignmentDirectional.centerStart, child: action),
-        ],
-      ],
+      ),
     );
   }
 

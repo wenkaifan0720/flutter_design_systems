@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// How far a [CivicSectionBreak] stands from what is round it.
@@ -39,7 +40,8 @@ class CivicSectionBreak extends StatelessWidget {
 
   /// Overrides for this rule's look.
   ///
-  /// Reads only `edge`.
+  /// Reads only `edge`, `padding`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
   final CivicStyle? style;
 
   @override
@@ -49,11 +51,17 @@ class CivicSectionBreak extends StatelessWidget {
       CivicSectionBreakSize.medium => CivicSpacing.s16,
       CivicSectionBreakSize.large => CivicSpacing.s32,
     };
+    final so = RawStyleOf([style, context.civicTheme.dividerStyle], const {});
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: room),
+      padding:
+          so.padding(Directionality.of(context)) ??
+          EdgeInsets.symmetric(vertical: room),
       child: SizedBox(
-        height: _hairline,
-        width: double.infinity,
+        // An app's size asks the rule's thickness (its height) and length.
+        height: civicAsksSize(so)
+            ? civicAskedSize(so, const Size(0, _hairline)).height
+            : _hairline,
+        width: so.fixedSize?.width ?? double.infinity,
         child: ColoredBox(color: civicRuleInk(context, style)),
       ),
     );

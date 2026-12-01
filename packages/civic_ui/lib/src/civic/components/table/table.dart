@@ -5,13 +5,13 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../parts/content.dart';
+import '../../parts/glyph_slot.dart';
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../parts/underline.dart';
 import '../../theme.dart';
 import '../pagination/pagination.dart';
-
-import '../../parts/glyph_slot.dart';
 
 // A table's caller builds its controller and columns, and reads its sort
 // and selection.
@@ -85,7 +85,12 @@ class CivicTable<R> extends StatelessWidget {
 
   /// Overrides for this table's look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `textStyle` and `shadows`.
+  /// `shape`, `borderRadius` and `corners` don't apply: a table stands on
+  /// rules, with no outline; its ticks are a checkbox's square.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows` and
+  /// `tapTargetSize`.
   final CivicStyle? style;
 
   @override
@@ -93,9 +98,9 @@ class CivicTable<R> extends StatelessWidget {
     final t = context.civicTheme;
     final text = context.civicText;
     final heading = caption;
-    final names = text.label.merge(
-      RawStyleOf([style, t.tableStyle], const {}).textStyle,
-    );
+    final own = RawStyleOf([style, t.tableStyle], const {});
+    final names = text.label.merge(own.textStyle);
+    final glyph = own.iconSize ?? _glyph;
     Widget table(BuildContext context, BoxConstraints constraints) {
       final columns = controller.columns;
       final scaler = MediaQuery.textScalerOf(context);
@@ -124,11 +129,13 @@ class CivicTable<R> extends StatelessWidget {
       Widget cell(int index, Widget child) => Expanded(
         flex: equal ? 1 : minimum[index].ceil(),
         child: Padding(
-          padding: const EdgeInsetsDirectional.only(
-            top: CivicSpacing.s12,
-            bottom: CivicSpacing.s12,
-            end: CivicSpacing.s16,
-          ),
+          padding:
+              own.padding(Directionality.of(context)) ??
+              const EdgeInsetsDirectional.only(
+                top: CivicSpacing.s12,
+                bottom: CivicSpacing.s12,
+                end: CivicSpacing.s16,
+              ),
           child: Align(
             alignment: columns[index].numeric
                 ? AlignmentDirectional.centerEnd
@@ -148,7 +155,7 @@ class CivicTable<R> extends StatelessWidget {
             child: on
                 ? CivicGlyph(
                     RawGlyph.check,
-                    size: _glyph,
+                    size: glyph,
                     color: ink,
                     applyTextScaling: true,
                   )
@@ -205,7 +212,9 @@ class CivicTable<R> extends StatelessWidget {
         headerRowBuilder: (context, cells) => DecoratedBox(
           decoration: BoxDecoration(
             border: Border(
-              bottom: BorderSide(color: t.border, width: CivicMetrics.edge),
+              bottom:
+                  own.side ??
+                  BorderSide(color: t.border, width: CivicMetrics.edge),
             ),
           ),
           child: stacked
@@ -248,6 +257,10 @@ class CivicTable<R> extends StatelessWidget {
               // The name takes a press over the platform's tap floor, on
               // its column's side.
               return RawTapTargetPadding(
+                minSize: civicTapTarget(
+                  context,
+                  RawStyleOf([style, t.tableStyle], const {}),
+                ),
                 alignment: column.numeric
                     ? AlignmentDirectional.centerEnd
                     : AlignmentDirectional.centerStart,
@@ -296,7 +309,7 @@ class CivicTable<R> extends StatelessWidget {
                               RawGlyph.sortDescending,
                             null => RawGlyph.sortable,
                           },
-                          size: _glyph,
+                          size: glyph,
                           applyTextScaling: true,
                           color: ink,
                         ),
@@ -351,10 +364,13 @@ class CivicTable<R> extends StatelessWidget {
                       border: Border(
                         bottom: BorderSide(
                           color: Color.lerp(
-                            so.edge ?? t.rule,
-                            (so.edge ?? t.rule).withValues(alpha: 0),
+                            so.edge ?? so.side?.color ?? t.rule,
+                            (so.edge ?? so.side?.color ?? t.rule).withValues(
+                              alpha: 0,
+                            ),
                             focus,
                           )!,
+                          width: so.side?.width ?? 1,
                         ),
                       ),
                     ),
@@ -396,7 +412,7 @@ class CivicTable<R> extends StatelessWidget {
             Semantics(header: true, child: civicText(heading, text.headingM)),
             const SizedBox(height: CivicSpacing.s16),
           ],
-          LayoutBuilder(builder: table),
+          civicSized(own, LayoutBuilder(builder: table)),
           if (controller.pageCount > 1) ...[
             const SizedBox(height: CivicSpacing.s24),
             CivicPagination(

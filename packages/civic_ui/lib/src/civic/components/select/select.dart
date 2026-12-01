@@ -1,5 +1,3 @@
-import '../../parts/content.dart';
-
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -7,12 +5,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/content.dart';
+import '../../parts/corners.dart';
 import '../../parts/field_frame.dart';
+import '../../parts/glyph_slot.dart';
 import '../../parts/list_option.dart';
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
-import '../../parts/glyph_slot.dart';
 
 /// One choice of a [CivicSelect].
 @immutable
@@ -141,7 +142,9 @@ class CivicSelect<T> extends StatefulWidget {
 
   /// Overrides for this select's look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `shape` and `shadows`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   @override
@@ -231,133 +234,146 @@ class _CivicSelectState<T> extends State<CivicSelect<T>> {
         ),
         labelFocuses: true,
       ),
-      child: RawPopover(
-        arrowKeyNavigation: true,
-        semanticLabel: said.label,
-        placement: const RawPopoverPlacement(
-          gap: CivicSpacing.s8,
-          preferredExtent: 240,
-        ),
-        // Down or Up on the field opens the list, as Enter and Space do.
-        anchorBuilder: (context, anchor) => CallbackShortcuts(
-          bindings: {
-            for (final key in [
-              LogicalKeyboardKey.arrowDown,
-              LogicalKeyboardKey.arrowUp,
-            ])
-              SingleActivator(key): () {
-                if (enabled && !anchor.isOpen) anchor.open();
-              },
-          },
-          child: RawButton(
-            onPressed: enabled ? anchor.toggle : null,
-            focusNode: _focus,
-            autofocus: widget.autofocus,
-            isError: wrong,
-            expanded: anchor.isOpen,
-            semanticValue: chosen?.label,
-            mouseCursor: enabled
-                ? SystemMouseCursors.click
-                : SystemMouseCursors.basic,
-            builder: (context, states, _) {
-              final so = RawStyleOf([widget.style, t.selectStyle], states);
-              final disabled = states.contains(WidgetState.disabled);
-              final ink =
-                  so.foreground ?? (disabled ? t.textDisabled : t.textPrimary);
-              final edge =
-                  so.edge ??
-                  (disabled
-                      ? t.rule
-                      : wrong
-                      ? t.danger
-                      : civicFieldEdgeColor(t));
-              // A keyboard focus rings it, and so does its open list.
-              final ringed =
-                  states.contains(WidgetState.focused) || anchor.isOpen;
-              return CivicSpringValue(
-                value: ringed ? 1 : 0,
-                role: CivicMotionRole.focus,
-                effects: true,
-                builder: (context, focus, _) => civicCast(
-                  so.shadows,
-                  so.shape ?? const RoundedRectangleBorder(),
-                  CustomPaint(
-                    painter: CivicWellPainter(
-                      fill:
-                          so.fill ?? (disabled ? t.disabledFill : t.background),
-                      edgeColor: edge,
-                      edge: civicFieldEdge(t),
-                      focus: focus,
-                      focusColor: t.focus,
-                      focusEdgeColor: t.border,
-                      shape: so.shape,
-                      textDirection: Directionality.of(context),
-                    ),
-                    child: SizedBox(
-                      height: t.controlHeight,
-                      child: Padding(
-                        // The words stand where a text field's do, past the
-                        // edge, so a form's answers line up down the page and
-                        // the open list's words stand on them.
-                        padding: const EdgeInsetsDirectional.only(
-                          start: CivicMetrics.edge + CivicSpacing.s12,
-                          end: CivicSpacing.s8,
-                        ),
-                        child: Row(
-                          spacing: CivicSpacing.s8,
-                          children: [
-                            Expanded(
-                              child: RawCapCenter(
-                                capHeightFactor: context.civicText.capHeight,
-                                child: civicText(
-                                  switch ((chosen, hint)) {
-                                    (final item?, _) =>
-                                      item.labelWidget ?? Text(item.label),
-                                    (null, final shown?) => shown,
-                                    (null, null) => const Text(''),
-                                  },
-                                  text.body.copyWith(
-                                    color: chosen == null
-                                        ? t.textSecondary
-                                        : ink,
+      child: civicWidthOf(
+        RawStyleOf([widget.style, t.selectStyle], const {}),
+        RawPopover(
+          arrowKeyNavigation: true,
+          semanticLabel: said.label,
+          placement: const RawPopoverPlacement(
+            gap: CivicSpacing.s8,
+            preferredExtent: 240,
+          ),
+          // Down or Up on the field opens the list, as Enter and Space do.
+          anchorBuilder: (context, anchor) => CallbackShortcuts(
+            bindings: {
+              for (final key in [
+                LogicalKeyboardKey.arrowDown,
+                LogicalKeyboardKey.arrowUp,
+              ])
+                SingleActivator(key): () {
+                  if (enabled && !anchor.isOpen) anchor.open();
+                },
+            },
+            child: RawButton(
+              onPressed: enabled ? anchor.toggle : null,
+              focusNode: _focus,
+              autofocus: widget.autofocus,
+              isError: wrong,
+              expanded: anchor.isOpen,
+              semanticValue: chosen?.label,
+              mouseCursor: enabled
+                  ? SystemMouseCursors.click
+                  : SystemMouseCursors.basic,
+              builder: (context, states, _) {
+                final so = RawStyleOf([widget.style, t.selectStyle], states);
+                final disabled = states.contains(WidgetState.disabled);
+                final ink =
+                    so.foreground ??
+                    (disabled ? t.textDisabled : t.textPrimary);
+                final edge =
+                    so.edge ??
+                    (disabled
+                        ? t.rule
+                        : wrong
+                        ? t.danger
+                        : civicFieldEdgeColorOf(t, so));
+                final outline = civicGivesOutline(so)
+                    ? civicShape(t, so, RawCorner.none)
+                    : null;
+                final direction = Directionality.of(context);
+                // A keyboard focus rings it, and so does its open list.
+                final ringed =
+                    states.contains(WidgetState.focused) || anchor.isOpen;
+                return CivicSpringValue(
+                  value: ringed ? 1 : 0,
+                  role: CivicMotionRole.focus,
+                  effects: true,
+                  builder: (context, focus, _) => civicCast(
+                    so.shadows,
+                    outline ?? const RoundedRectangleBorder(),
+                    CustomPaint(
+                      painter: CivicWellPainter(
+                        fill:
+                            so.fill ??
+                            (disabled ? t.disabledFill : t.background),
+                        edgeColor: edge,
+                        edge: civicFieldEdgeOf(t, so),
+                        focus: focus,
+                        focusColor: t.focus,
+                        focusEdgeColor: t.border,
+                        shape: outline,
+                        textDirection: direction,
+                      ),
+                      child: SizedBox(
+                        height: civicControlHeightOf(t, so),
+                        child: Padding(
+                          // The words stand where a text field's do, past the
+                          // edge, so a form's answers line up down the page and
+                          // the open list's words stand on them.
+                          padding:
+                              so.padding(direction) ??
+                              const EdgeInsetsDirectional.only(
+                                start: CivicMetrics.edge + CivicSpacing.s12,
+                                end: CivicSpacing.s8,
+                              ),
+                          child: Row(
+                            spacing: CivicSpacing.s8,
+                            children: [
+                              Expanded(
+                                child: RawCapCenter(
+                                  capHeightFactor: context.civicText.capHeight,
+                                  child: civicText(
+                                    switch ((chosen, hint)) {
+                                      (final item?, _) =>
+                                        item.labelWidget ?? Text(item.label),
+                                      (null, final shown?) => shown,
+                                      (null, null) => const Text(''),
+                                    },
+                                    text.body
+                                        .merge(so.textStyle)
+                                        .copyWith(
+                                          color: chosen == null
+                                              ? t.textSecondary
+                                              : ink,
+                                        ),
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                  maxLines: 1,
-                                  softWrap: false,
-                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                            ),
-                            CivicGlyph(
-                              anchor.isOpen
-                                  ? RawGlyph.collapse
-                                  : RawGlyph.dropdown,
-                              size: 24,
-                              color: ink,
-                            ),
-                          ],
+                              CivicGlyph(
+                                anchor.isOpen
+                                    ? RawGlyph.collapse
+                                    : RawGlyph.dropdown,
+                                size: so.iconSize ?? 24,
+                                color: ink,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
-        ),
-        // The overlay sizes the list from its first frame: the field's
-        // width, wider only for its longest item, up to 320 (a field wider
-        // than that keeps its own), so it starts where the field starts and
-        // never spans the screen. A longer item wraps.
-        overlayBuilder: (context, info) => FadeTransition(
-          opacity: info.animation.drive(_unit),
-          child: _CivicSelectList<T>(
-            items: widget.items,
-            value: widget.value,
-            maxHeight: info.maxSize.height,
-            onChosen: (value) {
-              info.close();
-              widget.onChanged?.call(value);
-            },
+          // The overlay sizes the list from its first frame: the field's
+          // width, wider only for its longest item, up to 320 (a field wider
+          // than that keeps its own), so it starts where the field starts and
+          // never spans the screen. A longer item wraps.
+          overlayBuilder: (context, info) => FadeTransition(
+            opacity: info.animation.drive(_unit),
+            child: _CivicSelectList<T>(
+              items: widget.items,
+              value: widget.value,
+              maxHeight: info.maxSize.height,
+              onChosen: (value) {
+                info.close();
+                widget.onChanged?.call(value);
+              },
+            ),
           ),
         ),
       ),

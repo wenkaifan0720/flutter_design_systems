@@ -77,7 +77,8 @@ class CivicImage extends StatelessWidget {
 
   /// Overrides for this picture's look.
   ///
-  /// Reads only `fill`, `foreground`, `shape` and `corners`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `textStyle` and `iconSize`.
   final CivicStyle? style;
 
   @override
@@ -91,18 +92,26 @@ class CivicImage extends StatelessWidget {
       color: ground,
       child: Center(
         child: Padding(
-          padding: const EdgeInsets.all(CivicSpacing.s16),
+          padding:
+              so.padding(Directionality.of(context)) ??
+              const EdgeInsets.all(CivicSpacing.s16),
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               spacing: CivicSpacing.s8,
               children: [
-                Icon(LucideIcons.imageOff, size: 32, color: quiet),
+                Icon(
+                  LucideIcons.imageOff,
+                  size: so.iconSize ?? 32,
+                  color: quiet,
+                ),
                 Text(
                   missingLabel ??
                       CivicLocalizations.of(context).pictureMissingLabel,
-                  style: text.bodySmall.copyWith(color: quiet),
+                  style: text.bodySmall
+                      .merge(so.textStyle)
+                      .copyWith(color: quiet),
                 ),
               ],
             ),
@@ -112,21 +121,26 @@ class CivicImage extends StatelessWidget {
     );
     final loading = ColoredBox(color: ground);
     final picture = image;
+    final outline = civicShape(t, so, RawCorner.medium);
     final framed = AspectRatio(
       aspectRatio: aspectRatio,
-      child: ClipPath.shape(
-        shape: civicShape(t, so, RawCorner.medium),
-        child: picture == null
-            ? missing
-            : Image(
-                image: picture,
-                fit: BoxFit.cover,
-                alignment: alignment,
-                excludeFromSemantics: true,
-                frameBuilder: (context, child, frame, loaded) =>
-                    loaded || frame != null ? child : loading,
-                errorBuilder: (context, error, stack) => missing,
-              ),
+      child: _stroked(
+        so.side,
+        outline,
+        ClipPath.shape(
+          shape: outline,
+          child: picture == null
+              ? missing
+              : Image(
+                  image: picture,
+                  fit: BoxFit.cover,
+                  alignment: alignment,
+                  excludeFromSemantics: true,
+                  frameBuilder: (context, child, frame, loaded) =>
+                      loaded || frame != null ? child : loading,
+                  errorBuilder: (context, error, stack) => missing,
+                ),
+        ),
       ),
     );
     final said = description;
@@ -146,10 +160,26 @@ class CivicImage extends StatelessWidget {
       spacing: CivicSpacing.s8,
       children: [
         if (said == null) ExcludeSemantics(child: body) else body,
-        civicText(words, text.bodySmall.copyWith(color: quiet)),
+        civicText(
+          words,
+          text.bodySmall.merge(so.textStyle).copyWith(color: quiet),
+        ),
       ],
     );
   }
+
+  // [picture] with [side] stroked round its [outline]; as it is with none.
+  static Widget _stroked(
+    BorderSide? side,
+    OutlinedBorder outline,
+    Widget picture,
+  ) => side == null
+      ? picture
+      : DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: ShapeDecoration(shape: outline.copyWith(side: side)),
+          child: picture,
+        );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

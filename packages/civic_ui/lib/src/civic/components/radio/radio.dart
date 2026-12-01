@@ -5,6 +5,7 @@ import 'package:ui_core/ui_core.dart';
 import '../../parts/content.dart';
 import '../../parts/field_frame.dart';
 import '../../parts/option.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// A question with one answer: its [labelText] asks it (on a question page,
@@ -202,7 +203,9 @@ class CivicRadio<T> extends StatefulWidget {
 
   /// Overrides for this answer's look.
   ///
-  /// Reads only `fill`, `foreground`, `edge` and `textStyle`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final CivicStyle? style;
 
   /// Drawn between the circle and the words, on the middle of their first
@@ -327,22 +330,28 @@ class CivicRadioDivider extends StatelessWidget {
 
   /// Overrides for this divider's look.
   ///
-  /// Reads only `foreground` and `textStyle`.
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final CivicStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final so = RawStyleOf([style, context.civicTheme.dividerStyle], const {});
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: CivicSpacing.s4),
-      child: SizedBox(
-        width: 40,
-        child: civicText(
-          label,
-          context.civicText.body
-              .copyWith(color: so.foreground)
-              .merge(so.textStyle),
-          textAlign: TextAlign.center,
+      padding:
+          so.padding(Directionality.of(context)) ??
+          const EdgeInsets.symmetric(vertical: CivicSpacing.s4),
+      child: civicSized(
+        so,
+        SizedBox(
+          width: 40,
+          child: civicText(
+            label,
+            context.civicText.body
+                .copyWith(color: so.foreground)
+                .merge(so.textStyle),
+            textAlign: TextAlign.center,
+          ),
         ),
       ),
     );

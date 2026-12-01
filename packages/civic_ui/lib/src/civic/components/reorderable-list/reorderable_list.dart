@@ -2,12 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../localizations.dart';
 import '../../parts/corners.dart';
 import '../../parts/key_focus.dart';
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../parts/words.dart';
-import '../../localizations.dart';
 import '../../theme.dart';
 import '../link/link.dart';
 
@@ -77,7 +78,9 @@ class CivicReorderableList<T extends Object> extends StatelessWidget {
 
   /// Overrides for this list's look.
   ///
-  /// Reads only `fill`, `foreground`, `shape` and `corners`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -85,108 +88,122 @@ class CivicReorderableList<T extends Object> extends StatelessWidget {
     final t = context.civicTheme;
     final text = context.civicText;
     final so = RawStyleOf([style, t.reorderableListStyle], const {});
-    return ClipPath.shape(
-      shape: civicShape(t, so, RawCorner.medium),
-      child: ColoredBox(
-        color: so.fill ?? t.background,
-        child: RawReorderableList<T>(
-          items: items,
-          onReorder: onReorder,
-          labelOf: labelOf,
-          keyOf: keyOf,
-          shrinkWrap: true,
-          proxyDecorator: (child, index, animation) => DecoratedBox(
-            // The row in the reader's hand stands on an ink edge.
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
-              border: Border.all(
-                color: t.textPrimary,
-                width: CivicMetrics.edge,
-              ),
-            ),
-            child: ColoredBox(color: so.fill ?? t.background, child: child),
-          ),
-          itemBuilder: (context, item, reorder) {
-            final label = labelOf(item);
-            final up =
-                moveUpLabel ??
-                civicWord(
-                  context,
-                  'Move up',
-                  WidgetsLocalizations.of(context).reorderItemUp,
-                );
-            final down =
-                moveDownLabel ??
-                civicWord(
-                  context,
-                  'Move down',
-                  WidgetsLocalizations.of(context).reorderItemDown,
-                );
-            final words =
-                itemBuilder?.call(context, item) ??
-                Text(label, style: text.body.copyWith(color: t.textPrimary));
-            final moves = Wrap(
-              spacing: CivicSpacing.s16,
-              children: [
-                CivicLink(
-                  onPressed: reorder.moveUp,
-                  semanticLabel: '$up: $label',
-                  child: Text(up),
-                ),
-                CivicLink(
-                  onPressed: reorder.moveDown,
-                  semanticLabel: '$down: $label',
-                  child: Text(down),
-                ),
-              ],
-            );
-            return DecoratedBox(
+    return civicSized(
+      so,
+      ClipPath.shape(
+        shape: civicShape(t, so, RawCorner.medium),
+        child: ColoredBox(
+          color: so.fill ?? t.background,
+          child: RawReorderableList<T>(
+            items: items,
+            onReorder: onReorder,
+            labelOf: labelOf,
+            keyOf: keyOf,
+            shrinkWrap: true,
+            proxyDecorator: (child, index, animation) => DecoratedBox(
+              // The row in the reader's hand stands on an ink edge.
+              position: DecorationPosition.foreground,
               decoration: BoxDecoration(
-                border: reorder.index == 0
-                    ? null
-                    : Border(top: BorderSide(color: t.hairline)),
-              ),
-              child: Padding(
-                padding: const EdgeInsetsDirectional.only(
-                  end: CivicSpacing.s16,
+                border: Border.fromBorderSide(
+                  so.side ??
+                      BorderSide(
+                        color: t.textPrimary,
+                        width: CivicMetrics.edge,
+                      ),
                 ),
-                child: LayoutBuilder(
-                  builder: (context, box) {
-                    final narrow = box.maxWidth < 480;
-                    return Row(
-                      crossAxisAlignment: narrow
-                          ? CrossAxisAlignment.start
-                          : CrossAxisAlignment.center,
-                      children: [
-                        reorder.handle(_Grip(label: label, style: style)),
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: CivicSpacing.s12,
+              ),
+              child: ColoredBox(color: so.fill ?? t.background, child: child),
+            ),
+            itemBuilder: (context, item, reorder) {
+              final label = labelOf(item);
+              final up =
+                  moveUpLabel ??
+                  civicWord(
+                    context,
+                    'Move up',
+                    WidgetsLocalizations.of(context).reorderItemUp,
+                  );
+              final down =
+                  moveDownLabel ??
+                  civicWord(
+                    context,
+                    'Move down',
+                    WidgetsLocalizations.of(context).reorderItemDown,
+                  );
+              final words =
+                  itemBuilder?.call(context, item) ??
+                  Text(
+                    label,
+                    style: text.body
+                        .merge(so.textStyle)
+                        .copyWith(color: t.textPrimary),
+                  );
+              final moves = Wrap(
+                spacing: CivicSpacing.s16,
+                children: [
+                  CivicLink(
+                    onPressed: reorder.moveUp,
+                    semanticLabel: '$up: $label',
+                    child: Text(up),
+                  ),
+                  CivicLink(
+                    onPressed: reorder.moveDown,
+                    semanticLabel: '$down: $label',
+                    child: Text(down),
+                  ),
+                ],
+              );
+              return DecoratedBox(
+                decoration: BoxDecoration(
+                  border: reorder.index == 0
+                      ? null
+                      : Border(top: BorderSide(color: t.hairline)),
+                ),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    end: CivicSpacing.s16,
+                  ),
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      final narrow = box.maxWidth < 480;
+                      final room =
+                          so.padding(Directionality.of(context)) ??
+                          const EdgeInsets.symmetric(
+                            vertical: CivicSpacing.s12,
+                          );
+                      return Row(
+                        crossAxisAlignment: narrow
+                            ? CrossAxisAlignment.start
+                            : CrossAxisAlignment.center,
+                        children: [
+                          reorder.handle(_Grip(label: label, style: style)),
+                          Expanded(
+                            child: Padding(
+                              padding: room,
+                              child: narrow
+                                  ? Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      spacing: CivicSpacing.s4,
+                                      children: [words, moves],
+                                    )
+                                  : Row(
+                                      spacing: CivicSpacing.s16,
+                                      children: [
+                                        Expanded(child: words),
+                                        moves,
+                                      ],
+                                    ),
                             ),
-                            child: narrow
-                                ? Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    spacing: CivicSpacing.s4,
-                                    children: [words, moves],
-                                  )
-                                : Row(
-                                    spacing: CivicSpacing.s16,
-                                    children: [
-                                      Expanded(child: words),
-                                      moves,
-                                    ],
-                                  ),
                           ),
-                        ),
-                      ],
-                    );
-                  },
+                        ],
+                      );
+                    },
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );

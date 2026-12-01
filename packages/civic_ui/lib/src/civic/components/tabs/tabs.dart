@@ -2,14 +2,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../knobs.dart' show civicSpringOf;
 import '../../parts/content.dart';
 import '../../parts/corners.dart';
+import '../../parts/glyph_slot.dart';
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
-import '../../theme.dart';
+import '../../parts/style_slots.dart';
 import '../../parts/underline.dart';
-import '../../knobs.dart' show civicSpringOf;
-import '../../parts/glyph_slot.dart';
+import '../../theme.dart';
 
 /// One tab of a [CivicTabBar]: its [label], most often a [Text], with an
 /// [icon] before it.
@@ -86,8 +87,9 @@ class CivicTabBar extends StatefulWidget {
 
   /// Overrides for the tabs' look.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `corners` and
-  /// `textStyle`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   @override
@@ -300,6 +302,11 @@ class _Tab extends StatelessWidget {
     final so = RawStyleOf([style, t.tabStyle], states);
     final base = text.body.merge(so.textStyle);
     final boxed = t.tabForm == CivicTabForm.boxed;
+    // An app's outline for an underlined tab's face (its hover and focus).
+    final outline = !boxed && civicGivesOutline(so)
+        ? civicShape(t, so, RawCorner.none)
+        : null;
+    final least = t.controlHeight + 4;
     final face = CivicSpringValue(
       value: states.contains(WidgetState.focused) ? 1 : 0,
       role: CivicMotionRole.focus,
@@ -326,23 +333,30 @@ class _Tab extends StatelessWidget {
             focus: focus,
             focusColor: t.focus,
             barColor: t.focusBar,
+            side: boxed ? null : so.side,
+            shape: outline,
+            textDirection: Directionality.of(context),
           ),
           foregroundPainter: boxed
               ? null
               : _Under(amount: selection * (1 - focus), color: t.action),
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: t.controlHeight + 4),
+            constraints: civicAsksSize(so)
+                ? civicAskedBox(so, own: Size(0, least))
+                : BoxConstraints(minHeight: least),
             child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: CivicSpacing.s16 + t.density.paddingDelta,
-                vertical: CivicSpacing.s12 + t.density.heightDelta / 2,
-              ).clamp(EdgeInsets.zero, EdgeInsetsGeometry.infinity),
+              padding:
+                  so.padding(Directionality.of(context)) ??
+                  EdgeInsets.symmetric(
+                    horizontal: CivicSpacing.s16 + t.density.paddingDelta,
+                    vertical: CivicSpacing.s12 + t.density.heightDelta / 2,
+                  ).clamp(EdgeInsets.zero, EdgeInsetsGeometry.infinity),
               // The label's bold room, chosen or not: a tab keeps its width
               // as it is chosen (ui_core's strip does not lay the tabs out
               // again as one is), and the tabs beside it stand still.
               child: _BoldRoom(
                 words: icon == null ? civicWordsOf(label) : null,
-                name: _named(label, icon),
+                name: _named(label, icon, so.iconSize),
                 style: base,
                 // Across the room, at the tab's top as before: a label's
                 // underline never lifts or drops it as the choice moves.
@@ -373,7 +387,7 @@ class _Tab extends StatelessWidget {
                           t.underline.thickness /
                           const CivicUnderline().thickness,
                     ),
-                    child: _named(label, icon),
+                    child: _named(label, icon, so.iconSize),
                   ),
                 ),
               ),
@@ -382,7 +396,13 @@ class _Tab extends StatelessWidget {
         );
       },
     );
-    if (!boxed) return face;
+    if (!boxed) {
+      return civicCast(
+        so.shadows,
+        outline ?? const RoundedRectangleBorder(),
+        face,
+      );
+    }
     // A box: the chosen one filled in the action colour as it is chosen,
     // the others on the page in the action's edge.
     final side =
@@ -395,21 +415,22 @@ class _Tab extends StatelessWidget {
       decoration: ShapeDecoration(
         color: so.fill ?? Color.lerp(t.background, t.action, selection),
         shape: civicShape(t, so, RawCorner.small, side: side),
+        shadows: so.shadows,
       ),
       child: face,
     );
   }
 }
 
-// A tab's name, after its glyph when it has one.
-Widget _named(Widget label, Widget? icon) => icon == null
+// A tab's name, after its glyph when it has one, [size] (an app's) or 20.
+Widget _named(Widget label, Widget? icon, double? size) => icon == null
     ? label
     : Row(
         mainAxisSize: MainAxisSize.min,
         spacing: CivicSpacing.s8,
         children: [
           IconTheme.merge(
-            data: const IconThemeData(size: 20, applyTextScaling: true),
+            data: IconThemeData(size: size ?? 20, applyTextScaling: true),
             child: icon,
           ),
           Flexible(child: label),

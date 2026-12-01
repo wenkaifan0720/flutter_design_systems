@@ -2,12 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/glyph_slot.dart';
 import '../../parts/link_target.dart';
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../link/link.dart';
-import '../../parts/glyph_slot.dart';
 
 /// The way through a long list a page at a time: "Previous page" and "Next
 /// page" as links at either end, and the pages' numbers between them, each
@@ -75,7 +76,8 @@ class CivicPagination extends StatelessWidget {
 
   /// Overrides for the numbers' look.
   ///
-  /// Reads only `fill`, `foreground` and `textStyle`.
+  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
   final CivicStyle? style;
 
   /// The pages to show, from 0, with null for a fold: the first, the last,
@@ -235,15 +237,21 @@ class _PageNumber extends StatelessWidget {
         RawStyleOf(styles, const {}).textStyle,
       ),
     );
+    // A page's square: the control height each way, or an app's size.
+    final rest = RawStyleOf(styles, const {});
     Widget square({required Color fill, required Widget child}) => ColoredBox(
       color: fill,
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minWidth: t.controlHeight,
-          minHeight: t.controlHeight,
-        ),
+        constraints: civicAsksSize(rest)
+            ? civicAskedBox(rest, own: Size.square(t.controlHeight))
+            : BoxConstraints(
+                minWidth: t.controlHeight,
+                minHeight: t.controlHeight,
+              ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: CivicSpacing.s8),
+          padding:
+              rest.padding(Directionality.of(context)) ??
+              const EdgeInsets.symmetric(horizontal: CivicSpacing.s8),
           child: Center(widthFactor: 1, heightFactor: 1, child: child),
         ),
       ),
@@ -268,6 +276,7 @@ class _PageNumber extends StatelessWidget {
     final pressed = onPressed;
     Widget face(VoidCallback? onPressed, {required bool link}) =>
         RawTapTargetPadding(
+          minSize: civicTapTarget(context, RawStyleOf(styles, const {})),
           child: RawButton(
             onPressed: onPressed,
             // A link to its page when it has an address; else a button.

@@ -99,8 +99,9 @@ class CivicCombobox<T extends Object> extends StatelessWidget {
 
   /// Overrides for the box's look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `shape`, `padding`, `textStyle`
-  /// and `shadows`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   String _say(T option) =>
@@ -148,7 +149,12 @@ class CivicCombobox<T extends Object> extends StatelessWidget {
                   // Up while the list is open, as the select's.
                   child: CivicGlyph(
                     field.isOpen ? RawGlyph.collapse : RawGlyph.dropdown,
-                    size: 24,
+                    size:
+                        RawStyleOf([
+                          style,
+                          t.textFieldStyle,
+                        ], const {}).iconSize ??
+                        24,
                     color: enabled ? t.textPrimary : t.textDisabled,
                   ),
                 ),

@@ -2,14 +2,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../knobs.dart' show civicSpringOf;
+import '../../parts/glyph_slot.dart';
 import '../../parts/paint.dart';
 import '../../parts/row_hover.dart';
 import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../icon-button/icon_button.dart';
 import '../menu/menu.dart';
-import '../../parts/glyph_slot.dart';
-import '../../knobs.dart' show civicSpringOf;
 
 // A row's caller may open and shut it from outside.
 export 'package:ui_core/ui_core.dart' show RawSwipeActionsController;
@@ -122,7 +123,8 @@ class CivicSwipeActions extends StatelessWidget {
 
   /// Overrides for this row's look.
   ///
-  /// Reads only `fill` and `foreground`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `textStyle` and `iconSize`.
   final CivicStyle? style;
 
   RawSwipeAction _design(CivicSwipeAction a) => RawSwipeAction(
@@ -297,24 +299,27 @@ class _Ground extends StatelessWidget {
             focus,
           )!;
           final ink = Color.lerp(words, t.onFocus, focus)!;
+          final outline = civicGivenOutline(t, so);
           return DecoratedBox(
-            decoration: BoxDecoration(
-              color: face,
-              // The focus's thick dark bar along the foot.
-              border: Border(
-                bottom: BorderSide(
-                  color: t.focusBar.withValues(alpha: focus),
-                  width: CivicMetrics.bar,
-                ),
-              ),
-            ),
+            decoration: outline != null
+                ? ShapeDecoration(color: face, shape: outline)
+                : BoxDecoration(
+                    color: face,
+                    // The focus's thick dark bar along the foot.
+                    border: Border(
+                      bottom: BorderSide(
+                        color: t.focusBar.withValues(alpha: focus),
+                        width: CivicMetrics.bar,
+                      ),
+                    ),
+                  ),
             child: Padding(
               padding: EdgeInsetsDirectional.only(end: details.underlap),
               child: Center(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: CivicSpacing.s8,
-                  ),
+                  padding:
+                      so.padding(Directionality.of(context)) ??
+                      const EdgeInsets.symmetric(horizontal: CivicSpacing.s8),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Column(
@@ -324,14 +329,16 @@ class _Ground extends StatelessWidget {
                         if (icon != null)
                           CivicGlyphSlot(
                             icon,
-                            size: 24,
+                            size: so.iconSize ?? 24,
                             color: ink,
                             applyTextScaling: true,
                           ),
                         Text(
                           action.label,
                           maxLines: 1,
-                          style: text.label.copyWith(color: ink),
+                          style: text.label
+                              .merge(so.textStyle)
+                              .copyWith(color: ink),
                         ),
                       ],
                     ),

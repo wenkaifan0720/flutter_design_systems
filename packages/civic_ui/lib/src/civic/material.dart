@@ -137,6 +137,8 @@ class CivicWell extends StatelessWidget {
     this.edgeColor,
     this.focused = false,
     this.circle = false,
+    this.edge,
+    this.shape,
     this.child,
   });
 
@@ -151,6 +153,12 @@ class CivicWell extends StatelessWidget {
 
   /// Whether the well is round: a radio's.
   final bool circle;
+
+  /// Its edge's width at rest; null is the field edge's.
+  final double? edge;
+
+  /// Its outline; null is Civic's square (or [circle]).
+  final OutlinedBorder? shape;
 
   /// What stands in the well.
   final Widget? child;
@@ -167,11 +175,13 @@ class CivicWell extends StatelessWidget {
         painter: CivicWellPainter(
           fill: fill ?? t.background,
           edgeColor: edgeColor ?? civicFieldEdgeColor(t),
-          edge: civicFieldEdge(t),
+          edge: edge ?? civicFieldEdge(t),
           focus: focus,
           focusColor: t.focus,
           focusEdgeColor: t.border,
-          circle: circle,
+          circle: circle && shape == null,
+          shape: shape,
+          textDirection: Directionality.of(context),
         ),
         child: child,
       ),
@@ -185,6 +195,10 @@ class CivicWell extends StatelessWidget {
       ..add(ColorProperty('fill', fill, defaultValue: null))
       ..add(ColorProperty('edgeColor', edgeColor, defaultValue: null))
       ..add(FlagProperty('focused', value: focused, ifTrue: 'focused'))
-      ..add(FlagProperty('circle', value: circle, ifTrue: 'round'));
+      ..add(FlagProperty('circle', value: circle, ifTrue: 'round'))
+      ..add(DoubleProperty('edge', edge, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<OutlinedBorder>('shape', shape, defaultValue: null),
+      );
   }
 }

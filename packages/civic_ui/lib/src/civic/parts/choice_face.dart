@@ -6,9 +6,10 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
 import 'corners.dart';
+import 'glyph_slot.dart';
 import 'paint.dart';
 import 'spring.dart';
-import 'glyph_slot.dart';
+import 'style_slots.dart';
 
 /// The face a choice wears (a toggle, a segment, a chip, a day): Civic's
 /// button material with its state read from [states]. Chosen, it is solid
@@ -29,6 +30,7 @@ class CivicChoiceFace extends StatelessWidget {
     this.tick = true,
     this.tickRoom = false,
     this.corner = RawCorner.small,
+    this.nested = false,
     this.padding,
     this.minHeight,
     this.textStyle,
@@ -43,7 +45,9 @@ class CivicChoiceFace extends StatelessWidget {
   final Widget child;
 
   /// The styles it reads, first first; fill, foreground and edge by state,
-  /// padding and textStyle.
+  /// side, depth (the solid edge under it), shadows, shape, borderRadius and
+  /// corners, fixedSize, minimumSize and maximumSize, padding, textStyle and
+  /// iconSize (the tick and the glyph).
   final List<RawStyle?> styles;
 
   /// Whether it stands on a solid edge a press sinks onto (a toggle's, a
@@ -62,6 +66,11 @@ class CivicChoiceFace extends StatelessWidget {
   /// Its own corners' step, an app's `corners` over it; null, square (a
   /// segment inside its band).
   final RawCorner? corner;
+
+  /// Whether it stands in a frame that clips it (a segment in its band): the
+  /// frame's corners are its corners, concentric, and its styles' outline
+  /// is not drawn on it.
+  final bool nested;
 
   /// Room round the words; null: 16 across, 8 over and under.
   final EdgeInsetsGeometry? padding;
@@ -96,7 +105,14 @@ class CivicChoiceFace extends StatelessWidget {
     final hovered = !disabled && states.contains(WidgetState.hovered);
     final pressed = !disabled && states.contains(WidgetState.pressed);
     final focused = states.contains(WidgetState.focused);
-    final edgeHeight = edge ? CivicMetrics.bar : 0.0;
+    final edgeHeight = so.depth ?? (edge ? CivicMetrics.bar : 0.0);
+    final glyph = so.iconSize ?? 20;
+    final outline = switch (corner) {
+      _ when nested => null,
+      final step? => civicShape(t, so, step),
+      null when civicGivesOutline(so) => civicShape(t, so, RawCorner.none),
+      null => null,
+    };
     final words = (textStyle ?? context.civicText.button).merge(so.textStyle);
     return CivicSpringValue(
       value: pressed ? 2 : (hovered ? 1 : 0),
@@ -129,7 +145,7 @@ class CivicChoiceFace extends StatelessWidget {
                 CivicSpacing.s8 *
                 MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.5);
             // The tick's size, as its icon scales it with the text.
-            final tickSize = MediaQuery.textScalerOf(context).scale(20);
+            final tickSize = MediaQuery.textScalerOf(context).scale(glyph);
             final content = Row(
               mainAxisSize: MainAxisSize.min,
               spacing: CivicSpacing.s8,
@@ -137,13 +153,13 @@ class CivicChoiceFace extends StatelessWidget {
                 if (selected && tick)
                   CivicGlyph(
                     RawGlyph.check,
-                    size: 20,
+                    size: glyph,
                     color: fg,
                     applyTextScaling: true,
                   ),
                 if (leading case final leading?)
                   IconTheme.merge(
-                    data: IconThemeData(color: fg, size: 20),
+                    data: IconThemeData(color: fg, size: glyph),
                     child: leading,
                   ),
                 Flexible(
@@ -161,48 +177,51 @@ class CivicChoiceFace extends StatelessWidget {
                 ),
               ],
             );
-            return CustomPaint(
-              painter: CivicFacePainter(
-                fill: face,
-                edgeColor: disabled ? t.rule : under,
-                edgeHeight: edgeHeight,
-                press: press,
-                focus: focus,
-                focusColor: t.focus,
-                barColor: t.focusBar,
-                shape: switch (corner) {
-                  final step? => civicShape(t, so, step),
-                  null => null,
-                },
-                textDirection: Directionality.of(context),
-              ),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: minHeight ?? context.civicTheme.controlHeight,
+            final least = minHeight ?? context.civicTheme.controlHeight;
+            return civicCast(
+              so.shadows,
+              outline ?? const RoundedRectangleBorder(),
+              CustomPaint(
+                painter: CivicFacePainter(
+                  fill: face,
+                  edgeColor: disabled ? t.rule : under,
+                  edgeHeight: edgeHeight,
+                  press: press,
+                  focus: focus,
+                  focusColor: t.focus,
+                  barColor: t.focusBar,
+                  side: so.side,
+                  shape: outline,
+                  textDirection: Directionality.of(context),
                 ),
-                child: Padding(
-                  padding: EdgeInsets.only(
-                    top: edgeHeight * press,
-                    bottom: edgeHeight * (1 - press),
-                  ),
+                child: ConstrainedBox(
+                  constraints: civicAsksSize(so)
+                      ? civicAskedBox(so, own: Size(0, least))
+                      : BoxConstraints(minHeight: least),
                   child: Padding(
-                    padding:
-                        so.padding(Directionality.of(context)) ??
-                        padding?.resolve(Directionality.of(context)) ??
-                        EdgeInsets.symmetric(
-                          horizontal: CivicSpacing.s16,
-                          vertical: room,
-                        ),
-                    child: Align(
-                      alignment: alignment,
-                      widthFactor: 1,
-                      heightFactor: 1,
-                      child: tickRoom && tick && !selected
-                          ? _WiderBy(
-                              extra: tickSize + CivicSpacing.s8,
-                              child: content,
-                            )
-                          : content,
+                    padding: EdgeInsets.only(
+                      top: edgeHeight * press,
+                      bottom: edgeHeight * (1 - press),
+                    ),
+                    child: Padding(
+                      padding:
+                          so.padding(Directionality.of(context)) ??
+                          padding?.resolve(Directionality.of(context)) ??
+                          EdgeInsets.symmetric(
+                            horizontal: CivicSpacing.s16,
+                            vertical: room,
+                          ),
+                      child: Align(
+                        alignment: alignment,
+                        widthFactor: 1,
+                        heightFactor: 1,
+                        child: tickRoom && tick && !selected
+                            ? _WiderBy(
+                                extra: tickSize + CivicSpacing.s8,
+                                child: content,
+                              )
+                            : content,
+                      ),
                     ),
                   ),
                 ),

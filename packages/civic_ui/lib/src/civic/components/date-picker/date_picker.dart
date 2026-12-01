@@ -106,7 +106,11 @@ class CivicDatePicker extends StatefulWidget {
 
   /// Overrides for the well's look.
   ///
-  /// Reads only `fill` and `edge`.
+  /// `textStyle` doesn't apply: a date's figures keep the field's figures, so
+  /// each box holds its widest.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
   final CivicStyle? style;
 
   /// [day] written as the date fields at [context] write it: the reader's
@@ -425,7 +429,11 @@ class CivicDateRangePicker extends StatefulWidget {
 
   /// Overrides for the wells' look.
   ///
-  /// Reads only `fill` and `edge`.
+  /// `textStyle` doesn't apply: a date's figures keep the field's figures, so
+  /// each box holds its widest.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
   final CivicStyle? style;
 
   @override
@@ -956,7 +964,11 @@ class CivicTimeInput extends StatelessWidget {
 
   /// Overrides for the well's look.
   ///
-  /// Reads only `fill` and `edge`.
+  /// `textStyle` doesn't apply: a time's figures keep the field's figures, so
+  /// each box holds its widest.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
   final CivicStyle? style;
 
   @override

@@ -132,8 +132,8 @@ class CivicSplitButton extends StatelessWidget {
   /// Overrides for both halves' look, over the button kind's theme.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize` and `depth`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize` and `depth`.
   final CivicStyle? style;
 
   /// Opens and closes the menu from outside; null: its own.

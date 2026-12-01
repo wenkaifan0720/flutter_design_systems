@@ -1,6 +1,6 @@
-// Kiosk: Civic on a touch screen in a public hall. A big type scale, roomy controls (two steps of density out) with
-// 48-point targets for a finger and a pointer alike, large radios and checks, a heavier field edge, the heaviest
-// notice rule and a wide measure for the bigger words.
+// Kiosk: Civic on a touch screen in a public hall. A big type scale, 56-point controls and 48-point checks and
+// radios (two steps of density out), 48-point targets for a finger and a pointer alike, the heaviest field edge, the
+// deepest button edge, the heaviest notice rule and a wide measure for the bigger words.
 import 'package:civic_ui/civic_ui.dart';
 
 import 'preset.dart';
@@ -8,7 +8,7 @@ import 'preset.dart';
 /// Kiosk.
 const CivicPreset kiosk = CivicPreset(
   name: 'Kiosk',
-  description: 'A touch screen in a public hall: big words, roomy controls with 48-point targets, large radios and checks and a heavier field edge.',
+  description: 'A touch screen in a public hall: big words, 56-point controls, 48-point checks and radios, heavy field edges and 48-point targets.',
   palette: RawNamedPalette(
     id: 'kiosk',
     label: 'Kiosk',
@@ -17,6 +17,9 @@ const CivicPreset kiosk = CivicPreset(
   ),
   style: _style,
 );
+
+// A check's or a radio's box: 48 points.
+final _box = CivicStyle.from(fixedSize: const Size.square(48));
 
 CivicThemeData _style(CivicThemeData base) => base
     .mapText((text) => text.apply(fontSizeFactor: 1.2))
@@ -31,12 +34,18 @@ CivicThemeData _style(CivicThemeData base) => base
         ),
       ),
       density: const RawDensity(horizontal: 2, vertical: 2),
+      controlHeight: 56,
+      checkboxStyle: _box,
+      radioStyle: _box,
       tapTargets: const RawTapTargets(
         touch: Size.square(48),
         pointer: Size.square(48),
       ),
-      fieldSide: (base.fieldSide ?? BorderSide(color: base.textPrimary))
-          .copyWith(width: 3),
+      fieldSide: BorderSide(
+        color: base.fieldSide?.color ?? base.textPrimary,
+        width: 3,
+      ),
+      edge: const CivicEdge(depth: 6),
       underline: const CivicUnderline(thickness: 2, hoverThickness: 4),
       noticeRule: 8,
       measure: 880,

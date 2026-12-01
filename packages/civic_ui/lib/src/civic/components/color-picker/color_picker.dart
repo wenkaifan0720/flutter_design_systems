@@ -3,14 +3,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../parts/field_frame.dart';
-import '../../parts/paint.dart';
-import '../../parts/spring.dart';
 import '../../localizations.dart';
 import '../../material.dart';
+import '../../parts/corners.dart';
+import '../../parts/field_frame.dart';
+import '../../parts/glyph_slot.dart';
+import '../../parts/paint.dart';
+import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../text-field/text_field.dart';
-import '../../parts/glyph_slot.dart';
 
 // A colour picker's caller builds its controller and reads the colour.
 export 'package:ui_core/ui_core.dart' show RawColorController;
@@ -110,7 +112,12 @@ class CivicColorPicker extends StatefulWidget {
 
   /// Overrides for the swatches' look.
   ///
-  /// Reads only `fill` and `edge`.
+  /// `depth` and `shadows` don't apply: its wells are sunk into the page, with
+  /// no raised face.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize` and `tapTargetSize`.
   final CivicStyle? style;
 
   @override
@@ -193,6 +200,10 @@ class _CivicColorPickerState extends State<CivicColorPicker> {
   @override
   Widget build(BuildContext context) {
     final t = context.civicTheme;
+    final so = RawStyleOf([widget.style, t.colorPickerStyle], const {});
+    // The area's and the tracks' edge: an app's side, else the ink's.
+    final frame =
+        so.side ?? BorderSide(color: t.border, width: CivicMetrics.edge);
     final body = ValueListenableBuilder<HSVColor>(
       valueListenable: _controller,
       builder: (context, hsv, _) {
@@ -225,6 +236,7 @@ class _CivicColorPickerState extends State<CivicColorPicker> {
                             key: ObjectKey(i),
                             index: i,
                             swatch: swatch,
+                            target: civicTapTarget(context, so),
                             chosen:
                                 swatch.color.toARGB32() == current.toARGB32(),
                             styles: [widget.style, t.colorPickerStyle],
@@ -250,10 +262,7 @@ class _CivicColorPickerState extends State<CivicColorPicker> {
                   areaBuilder: (context, area) => DecoratedBox(
                     position: DecorationPosition.foreground,
                     decoration: BoxDecoration(
-                      border: Border.all(
-                        color: t.border,
-                        width: CivicMetrics.edge,
-                      ),
+                      border: Border.fromBorderSide(frame),
                     ),
                     child: CustomPaint(
                       painter: _Area(area.color.hue),
@@ -265,10 +274,7 @@ class _CivicColorPickerState extends State<CivicColorPicker> {
                   trackBuilder: (context, channel, color) => DecoratedBox(
                     position: DecorationPosition.foreground,
                     decoration: BoxDecoration(
-                      border: Border.all(
-                        color: t.border,
-                        width: CivicMetrics.edge,
-                      ),
+                      border: Border.fromBorderSide(frame),
                     ),
                     child: CustomPaint(
                       painter: _Track(channel, color),
@@ -316,12 +322,16 @@ class _Swatch extends StatefulWidget {
     required this.swatch,
     required this.chosen,
     required this.styles,
+    this.target,
   });
 
   final int index;
   final CivicColorSwatch swatch;
   final bool chosen;
   final List<RawStyle?> styles;
+
+  // The least target an app's style asks; null keeps the tap floor.
+  final Size? target;
 
   @override
   State<_Swatch> createState() => _SwatchState();
@@ -348,6 +358,7 @@ class _SwatchState extends State<_Swatch> {
     final swatch = widget.swatch;
     final chosen = widget.chosen;
     return RawTapTargetPadding(
+      minSize: widget.target,
       // One node for the swatch: RawRadio's (checked, one of a group, its
       // focus and its tap), with its name.
       child: MergeSemantics(
@@ -411,25 +422,31 @@ class _SwatchState extends State<_Swatch> {
           barColor: t.focusBar,
         ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            CivicSpacing.s4,
-            CivicSpacing.s4,
-            CivicSpacing.s8,
-            CivicSpacing.s4 + CivicMetrics.bar,
-          ),
+          padding:
+              so.padding(Directionality.of(context)) ??
+              const EdgeInsets.fromLTRB(
+                CivicSpacing.s4,
+                CivicSpacing.s4,
+                CivicSpacing.s8,
+                CivicSpacing.s4 + CivicMetrics.bar,
+              ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             spacing: CivicSpacing.s8,
             children: [
               CivicWell(
                 fill: so.fill ?? swatch.color,
-                edgeColor: so.edge ?? t.border,
-                child: SizedBox.square(
-                  dimension: 40,
+                edgeColor: so.edge ?? so.side?.color ?? t.border,
+                edge: so.side?.width,
+                shape: civicGivesOutline(so)
+                    ? civicShape(t, so, RawCorner.none)
+                    : null,
+                child: SizedBox.fromSize(
+                  size: civicAskedSize(so, const Size.square(40)),
                   child: chosen
                       ? CivicGlyph(
                           RawGlyph.check,
-                          size: 24,
+                          size: so.iconSize ?? 24,
                           color: swatch.color.computeLuminance() > 0.4
                               ? const Color(0xFF0C1116)
                               : const Color(0xFFFFFFFF),
@@ -441,9 +458,11 @@ class _SwatchState extends State<_Swatch> {
               Flexible(
                 child: Text(
                   swatch.name,
-                  style: (chosen ? text.label : text.body).copyWith(
-                    color: Color.lerp(t.textPrimary, t.onFocus, focus),
-                  ),
+                  style: (chosen ? text.label : text.body)
+                      .merge(so.textStyle)
+                      .copyWith(
+                        color: Color.lerp(t.textPrimary, t.onFocus, focus),
+                      ),
                 ),
               ),
             ],

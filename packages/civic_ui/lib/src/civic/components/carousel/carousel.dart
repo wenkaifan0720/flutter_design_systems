@@ -5,6 +5,7 @@ import 'package:ui_core/ui_core.dart';
 import '../../parts/corners.dart';
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../parts/words.dart';
 import '../../theme.dart';
 import '../button/button.dart';
@@ -81,7 +82,11 @@ class CivicCarousel extends StatelessWidget {
 
   /// Overrides for this carousel's look.
   ///
-  /// Reads only `fill`, `shape` and `corners`.
+  /// `textStyle` doesn't apply: its only words are the Previous and Next
+  /// buttons', in the secondary button's style.
+  ///
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize` and `fixedSize`.
   final CivicStyle? style;
 
   @override
@@ -89,105 +94,133 @@ class CivicCarousel extends StatelessWidget {
     final t = context.civicTheme;
     final so = RawStyleOf([style, t.carouselStyle], const {});
     final shape = civicShape(t, so, RawCorner.medium);
-    return RawCarousel(
-      itemCount: itemCount,
-      itemBuilder: itemBuilder,
-      initialPage: initialPage,
-      viewportFraction: viewportFraction,
-      onPageChanged: onPageChanged,
-      semanticLabel: semanticLabel,
-      motion: const RawMotion.timed(
-        duration: Duration(milliseconds: 300),
-        curve: Curves.easeInOutCubic,
-      ),
-      layoutBuilder: (context, viewport, controls) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        spacing: CivicSpacing.s12,
-        children: [
-          CivicSpringValue(
-            value: controls.focused ? 1 : 0,
-            role: CivicMotionRole.focus,
-            effects: true,
-            child: SizedBox(
-              height: height,
-              child: ClipPath.shape(
-                shape: shape,
-                child: ColoredBox(color: so.fill ?? t.surface, child: viewport),
-              ),
-            ),
-            builder: (context, focus, slides) => DecoratedBox(
-              // The keyboard on the slides: the well's focus, the yellow
-              // ring outside an ink edge, over the slides and never across
-              // them.
-              position: DecorationPosition.foreground,
-              decoration: ShapeDecoration(
-                shape: shape.copyWith(
-                  side: BorderSide(
-                    color: t.focus.withValues(alpha: focus),
-                    width: CivicMetrics.focusRing,
-                    strokeAlign: BorderSide.strokeAlignOutside,
+    // The slides' height: [height], or an app's size.
+    final tall = civicAsksSize(so)
+        ? civicAskedSize(so, Size(0, height)).height
+        : height;
+    return civicWidthOf(
+      so,
+      RawCarousel(
+        itemCount: itemCount,
+        itemBuilder: itemBuilder,
+        initialPage: initialPage,
+        viewportFraction: viewportFraction,
+        onPageChanged: onPageChanged,
+        semanticLabel: semanticLabel,
+        motion: const RawMotion.timed(
+          duration: Duration(milliseconds: 300),
+          curve: Curves.easeInOutCubic,
+        ),
+        layoutBuilder: (context, viewport, controls) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          spacing: CivicSpacing.s12,
+          children: [
+            CivicSpringValue(
+              value: controls.focused ? 1 : 0,
+              role: CivicMotionRole.focus,
+              effects: true,
+              child: SizedBox(
+                height: tall,
+                child: _stroked(
+                  so.side,
+                  shape,
+                  ClipPath.shape(
+                    shape: shape,
+                    child: ColoredBox(
+                      color: so.fill ?? t.surface,
+                      child: viewport,
+                    ),
                   ),
                 ),
               ),
-              child: DecoratedBox(
+              builder: (context, focus, slides) => DecoratedBox(
+                // The keyboard on the slides: the well's focus, the yellow
+                // ring outside an ink edge, over the slides and never across
+                // them.
                 position: DecorationPosition.foreground,
                 decoration: ShapeDecoration(
                   shape: shape.copyWith(
                     side: BorderSide(
-                      color: t.onFocus.withValues(alpha: focus),
-                      width: CivicMetrics.edge,
+                      color: t.focus.withValues(alpha: focus),
+                      width: CivicMetrics.focusRing,
+                      strokeAlign: BorderSide.strokeAlignOutside,
                     ),
                   ),
                 ),
-                child: slides,
-              ),
-            ),
-          ),
-          Center(
-            child: CivicPageDots(
-              pageCount: controls.count,
-              selectedIndex: controls.page,
-              onPageChanged: controls.goToPage,
-            ),
-          ),
-          // Previous at the start and Next at the end; one over the other
-          // when the words are too large for one line.
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            spacing: CivicSpacing.s8,
-            runSpacing: CivicSpacing.s8,
-            children: [
-              CivicButton.secondary(
-                expand: false,
-                onPressed: controls.previous,
-                child: Text(
-                  previousLabel ??
-                      civicWord(
-                        context,
-                        'Previous',
-                        RawWidgetsLocalizations.of(context).previousPageTooltip,
+                child: DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: ShapeDecoration(
+                    shape: shape.copyWith(
+                      side: BorderSide(
+                        color: t.onFocus.withValues(alpha: focus),
+                        width: CivicMetrics.edge,
                       ),
+                    ),
+                  ),
+                  child: slides,
                 ),
               ),
-              CivicButton.secondary(
-                expand: false,
-                onPressed: controls.next,
-                child: Text(
-                  nextLabel ??
-                      civicWord(
-                        context,
-                        'Next',
-                        RawWidgetsLocalizations.of(context).nextPageTooltip,
-                      ),
-                ),
+            ),
+            Center(
+              child: CivicPageDots(
+                pageCount: controls.count,
+                selectedIndex: controls.page,
+                onPageChanged: controls.goToPage,
               ),
-            ],
-          ),
-        ],
+            ),
+            // Previous at the start and Next at the end; one over the other
+            // when the words are too large for one line.
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: CivicSpacing.s8,
+              runSpacing: CivicSpacing.s8,
+              children: [
+                CivicButton.secondary(
+                  expand: false,
+                  onPressed: controls.previous,
+                  child: Text(
+                    previousLabel ??
+                        civicWord(
+                          context,
+                          'Previous',
+                          RawWidgetsLocalizations.of(context)
+                              .previousPageTooltip,
+                        ),
+                  ),
+                ),
+                CivicButton.secondary(
+                  expand: false,
+                  onPressed: controls.next,
+                  child: Text(
+                    nextLabel ??
+                        civicWord(
+                          context,
+                          'Next',
+                          RawWidgetsLocalizations.of(context).nextPageTooltip,
+                        ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
+
+  // [slides] with [side] stroked round their [shape]; as they are with none.
+  static Widget _stroked(
+    BorderSide? side,
+    OutlinedBorder shape,
+    Widget slides,
+  ) => side == null
+      ? slides
+      : DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: ShapeDecoration(shape: shape.copyWith(side: side)),
+          child: slides,
+        );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

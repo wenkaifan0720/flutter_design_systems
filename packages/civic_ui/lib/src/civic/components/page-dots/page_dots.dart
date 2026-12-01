@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// Which of [pageCount] pages shows ([selectedIndex], from 0): a row of square marks,
@@ -51,7 +54,9 @@ class CivicPageDots extends StatelessWidget {
 
   /// Overrides for these marks' look.
   ///
-  /// Reads only `fill` and `foreground`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `tapTargetSize`.
   final CivicStyle? style;
 
   @override
@@ -70,6 +75,7 @@ class CivicPageDots extends StatelessWidget {
             for (var i = 0; i < pageCount; i++)
               _floor(
                 live: change != null,
+                minSize: civicTapTarget(context, so),
                 child: RawButton(
                   // The shown page's mark stays in reach of the keys; a press
                   // on it changes nothing.
@@ -92,6 +98,7 @@ class CivicPageDots extends StatelessWidget {
                     shown: i == at,
                     live: change != null,
                     fill: so.fill ?? t.textPrimary,
+                    so: so,
                   ),
                 ),
               ),
@@ -100,9 +107,9 @@ class CivicPageDots extends StatelessWidget {
         ExcludeSemantics(
           child: Text(
             words.positionLabel(at + 1, pageCount),
-            style: context.civicText.bodySmall.copyWith(
-              color: so.foreground ?? t.textSecondary,
-            ),
+            style: context.civicText.bodySmall
+                .merge(so.textStyle)
+                .copyWith(color: so.foreground ?? t.textSecondary),
           ),
         ),
       ],
@@ -129,8 +136,8 @@ class CivicPageDots extends StatelessWidget {
 
 // A live mark stands in the platform's tap floor; a mark that only says
 // where the reader is keeps its own width.
-Widget _floor({required bool live, required Widget child}) =>
-    live ? RawTapTargetPadding(child: child) : child;
+Widget _floor({required bool live, Size? minSize, required Widget child}) =>
+    live ? RawTapTargetPadding(minSize: minSize, child: child) : child;
 
 class _Mark extends StatelessWidget {
   const _Mark({
@@ -138,12 +145,17 @@ class _Mark extends StatelessWidget {
     required this.shown,
     required this.live,
     required this.fill,
+    required this.so,
   });
 
   final Set<WidgetState> states;
   final bool shown;
   final bool live;
   final Color fill;
+
+  // The dots' style: a dot's size (the page shown's is three dots wide),
+  // its outline and side, and the room round it.
+  final RawStyleOf so;
 
   @override
   Widget build(BuildContext context) {
@@ -170,10 +182,14 @@ class _Mark extends StatelessWidget {
               t.onFocus,
               focus,
             )!;
+            final dot = civicAskedSize(so, const Size.square(8));
+            final outline = civicGivenOutline(t, so);
             return SizedBox(
               // At least 24 wide when it is a button.
-              width: 8 + 16 * on + (live ? 16 : 8),
-              height: live ? CivicMetrics.controlHeight : 16,
+              width: dot.width * (1 + 2 * on) + (live ? 16 : 8),
+              height: live
+                  ? math.max(CivicMetrics.controlHeight, dot.height + 16)
+                  : dot.height + 8,
               child: Center(
                 child: CustomPaint(
                   painter: CivicFacePainter(
@@ -189,15 +205,19 @@ class _Mark extends StatelessWidget {
                   // Room round the mark for the focus plate; a mark that
                   // only says where the reader is takes no focus.
                   child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: live ? 8 : 4,
-                    ),
+                    padding:
+                        so.padding(Directionality.of(context)) ??
+                        EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: live ? 8 : 4,
+                        ),
                     child: SizedBox(
-                      width: 8 + 16 * on,
-                      height: 8,
+                      width: dot.width * (1 + 2 * on),
+                      height: dot.height,
                       child: DecoratedBox(
-                        decoration: BoxDecoration(color: mark),
+                        decoration: outline == null
+                            ? BoxDecoration(color: mark)
+                            : ShapeDecoration(color: mark, shape: outline),
                       ),
                     ),
                   ),

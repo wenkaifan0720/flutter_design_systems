@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../link/link.dart';
 
@@ -99,22 +100,30 @@ class CivicSplitView extends StatelessWidget {
 
   /// Overrides for this view's look.
   ///
-  /// Reads only `fill` and `foreground`.
+  /// `textStyle` doesn't apply: its only words are the back link's, in
+  /// [CivicThemeData.backLinkStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
   final CivicStyle? style;
 
   @override
   Widget build(BuildContext context) {
-    if (axis == Axis.vertical) return _split(context);
-    return LayoutBuilder(
-      builder: (context, box) => box.maxWidth < CivicLayout.medium
-          ? _OnePane(
-              first: first,
-              second: second,
-              showSecond: showSecond,
-              onBack: onBack,
-              backLabel: backLabel,
-            )
-          : _split(context),
+    final so = RawStyleOf([style, context.civicTheme.splitViewStyle], const {});
+    if (axis == Axis.vertical) return civicSized(so, _split(context));
+    return civicSized(
+      so,
+      LayoutBuilder(
+        builder: (context, box) => box.maxWidth < CivicLayout.medium
+            ? _OnePane(
+                first: first,
+                second: second,
+                showSecond: showSecond,
+                onBack: onBack,
+                backLabel: backLabel,
+              )
+            : _split(context),
+      ),
     );
   }
 

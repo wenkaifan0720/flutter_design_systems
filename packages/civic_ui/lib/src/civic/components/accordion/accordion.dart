@@ -11,6 +11,7 @@ import '../../parts/words.dart';
 import '../../localizations.dart';
 import '../../theme.dart';
 import '../../parts/glyph_slot.dart';
+import '../../parts/style_slots.dart';
 
 /// One section of a [CivicAccordion]: its [title] (a heading), a line of
 /// [summary] under it, and the [child] it shows when open.
@@ -119,7 +120,13 @@ class CivicAccordion extends StatefulWidget {
 
   /// Overrides for this accordion's look.
   ///
-  /// Reads only `foreground` and `textStyle`.
+  /// `shape`, `borderRadius` and `corners` don't apply: its sections stand
+  /// between rules, with no outline.
+  ///
+  /// Reads only `foreground`, `side`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`: the size slots size the
+  /// show-all line and each section's heading, whose targets stay at least
+  /// the floor.
   final CivicStyle? style;
 
   @override
@@ -164,6 +171,9 @@ class _CivicAccordionState extends State<CivicAccordion> {
     final all =
         widget.sections.isNotEmpty &&
         _open.containsAll([for (var i = 0; i < widget.sections.length; i++) i]);
+    // The rules between the sections: an app's side, else Civic's hairline.
+    final side = RawStyleOf([widget.style, t.accordionStyle], const {}).side;
+    final rule = side ?? BorderSide(color: t.rule);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -192,9 +202,9 @@ class _CivicAccordionState extends State<CivicAccordion> {
           DecoratedBox(
             decoration: BoxDecoration(
               border: Border(
-                top: BorderSide(color: t.rule),
+                top: rule,
                 bottom: i == widget.sections.length - 1
-                    ? BorderSide(color: t.rule)
+                    ? rule
                     : BorderSide.none,
               ),
             ),
@@ -240,18 +250,30 @@ class _ShowWords extends StatelessWidget {
   final CivicStyle? style;
 
   @override
-  Widget build(BuildContext context) => RawButton(
-    onPressed: onPressed,
-    expanded: open,
-    semanticLabel: words,
-    excludeSemantics: true,
-    minimumSize: Size(0, context.civicTheme.controlHeight),
-    mouseCursor: SystemMouseCursors.click,
-    builder: (context, states, _) => _Focusable(
-      states: states,
-      child: _Toggle(words: words, open: open, states: states, style: style),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final t = context.civicTheme;
+    final so = RawStyleOf([style, t.accordionStyle], const {});
+    // An app's size slots size the line (its style, then the theme's); Civic's own stands a control high.
+    final box = civicAskedBox(so, own: Size(0, t.controlHeight));
+    final line = RawButton(
+      onPressed: onPressed,
+      expanded: open,
+      semanticLabel: words,
+      excludeSemantics: true,
+      minimumSize: Size(box.minWidth, box.minHeight),
+      mouseCursor: SystemMouseCursors.click,
+      builder: (context, states, _) => _Focusable(
+        states: states,
+        child: _Toggle(words: words, open: open, states: states, style: style),
+      ),
+    );
+    if (!civicAsksSize(so) && so.tapTargetSize == null) return line;
+    // A line smaller than the floor keeps the floor's target.
+    return RawTapTargetPadding(
+      minSize: civicTapTarget(context, so),
+      child: ConstrainedBox(constraints: box, child: line),
+    );
+  }
 }
 
 /// A section: its heading as a button, its content folding under it.
@@ -279,58 +301,69 @@ class _Section extends StatelessWidget {
     final summary = section.summary;
     // The heading and its button are one node to a screen reader: a
     // heading that opens, saying whether it is open.
+    // An app's size slots size the heading's button (its style, then the theme's); Civic's own is as tall as its words.
+    final sized = RawStyleOf([style, t.accordionStyle], const {});
     final heading = MergeSemantics(
       child: Semantics(
         header: true,
-        child: RawButton(
-          onPressed: onToggle,
-          expanded: open,
-          semanticLabel: summary == null
-              ? section.title
-              : '${section.title}, $summary',
-          excludeSemantics: true,
-          mouseCursor: SystemMouseCursors.click,
-          builder: (context, states, _) {
-            final so = RawStyleOf([style, t.accordionStyle], states);
-            return _Focusable(
-              states: states,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: CivicSpacing.s12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: CivicSpacing.s4,
-                  children: [
-                    _Ink(
-                      states: states,
-                      rest: so.textStyle?.color ?? t.textPrimary,
-                      builder: (ink) => Text(
-                        section.title,
-                        style: text.headingS
-                            .merge(so.textStyle)
-                            .copyWith(color: ink),
-                      ),
-                    ),
-                    if (summary != null)
-                      _Ink(
-                        states: states,
-                        rest: t.textSecondary,
-                        builder: (ink) => Text(
-                          summary,
-                          style: text.body.copyWith(color: ink),
+        child: _sizedTrigger(
+          context,
+          sized,
+          RawButton(
+            onPressed: onToggle,
+            expanded: open,
+            semanticLabel: summary == null
+                ? section.title
+                : '${section.title}, $summary',
+            excludeSemantics: true,
+            mouseCursor: SystemMouseCursors.click,
+            builder: (context, states, _) {
+              final so = RawStyleOf([style, t.accordionStyle], states);
+              return _Focusable(
+                states: states,
+                child: _centredWhenSized(
+                  sized,
+                  Padding(
+                    padding:
+                        so.padding(Directionality.of(context)) ??
+                        const EdgeInsets.symmetric(vertical: CivicSpacing.s12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: CivicSpacing.s4,
+                      children: [
+                        _Ink(
+                          states: states,
+                          rest: so.textStyle?.color ?? t.textPrimary,
+                          builder: (ink) => Text(
+                            section.title,
+                            style: text.headingS
+                                .merge(so.textStyle)
+                                .copyWith(color: ink),
+                          ),
                         ),
-                      ),
-                    _Toggle(
-                      words: open ? hideLabel : showLabel,
-                      open: open,
-                      states: states,
-                      style: style,
+                        if (summary != null)
+                          _Ink(
+                            states: states,
+                            rest: t.textSecondary,
+                            builder: (ink) => Text(
+                              summary,
+                              style: text.body.copyWith(color: ink),
+                            ),
+                          ),
+                        _Toggle(
+                          words: open ? hideLabel : showLabel,
+                          open: open,
+                          states: states,
+                          style: style,
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
@@ -511,3 +544,22 @@ class _Toggle extends StatelessWidget {
     );
   }
 }
+
+// [trigger] in the box [so]'s size slots ask, its target the style's `tapTargetSize` and at least the floor; [trigger]
+// as it is when the style asks neither.
+Widget _sizedTrigger(BuildContext context, RawStyleOf so, Widget trigger) =>
+    civicAsksSize(so) || so.tapTargetSize != null
+    ? RawTapTargetPadding(
+        minSize: civicTapTarget(context, so),
+        child: ConstrainedBox(constraints: civicAskedBox(so), child: trigger),
+      )
+    : trigger;
+
+// [child] on the middle of a box taller than it, where [so] asks a size; [child] as it is otherwise.
+Widget _centredWhenSized(RawStyleOf so, Widget child) => civicAsksSize(so)
+    ? Align(
+        alignment: AlignmentDirectional.centerStart,
+        heightFactor: 1,
+        child: child,
+      )
+    : child;

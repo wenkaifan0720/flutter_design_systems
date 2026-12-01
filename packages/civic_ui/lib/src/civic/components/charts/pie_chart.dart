@@ -6,10 +6,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../parts/content.dart';
 import '../../parts/chart_look.dart';
+import '../../parts/content.dart';
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// A part of a [CivicPieChart]'s whole.
@@ -104,7 +105,11 @@ class CivicPieChart extends StatefulWidget {
 
   /// Overrides for this chart's look.
   ///
-  /// Reads only `foreground`.
+  /// `side`, `shape`, `borderRadius` and `corners` don't apply: a pie is round,
+  /// and its key's mark is the focus's bar.
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -172,7 +177,10 @@ class _CivicPieChartState extends State<CivicPieChart> {
     final data = [
       for (final s in slices) RawPieSlice(label: s.label, value: s.value),
     ];
-    final across = size * scaler.scale(1).clamp(1.0, 1.5);
+    // An app's size asks the pie's square.
+    final across = civicAsksSize(so)
+        ? civicAskedSize(so, Size.square(size)).shortestSide
+        : size * scaler.scale(1).clamp(1.0, 1.5);
     Widget pie(VoidCallback showTable) => SizedBox.square(
       dimension: across,
       child: RawPieChart(
@@ -184,7 +192,9 @@ class _CivicPieChartState extends State<CivicPieChart> {
         onActiveSliceChanged: (i) {
           if (mounted && i != _active) setState(() => _active = i);
         },
-        padding: const EdgeInsets.all(CivicSpacing.s8),
+        padding:
+            so.padding(Directionality.of(context)) ??
+            const EdgeInsets.all(CivicSpacing.s8),
         builder: (context, pie) => CivicChartFocus(
           focused: pie.states.contains(WidgetState.focused),
           child: CustomPaint(
@@ -194,10 +204,12 @@ class _CivicPieChartState extends State<CivicPieChart> {
         ),
       ),
     );
-    final words = text.body.copyWith(
-      color: so.foreground ?? t.textPrimary,
-      fontFeatures: const [ui.FontFeature.tabularFigures()],
-    );
+    final words = text.body
+        .merge(so.textStyle)
+        .copyWith(
+          color: so.foreground ?? t.textPrimary,
+          fontFeatures: const [ui.FontFeature.tabularFigures()],
+        );
     final firstLine = scaler.scale(words.fontSize!) * (words.height ?? 1.2);
     final key = ExcludeSemantics(
       child: Column(

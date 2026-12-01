@@ -45,8 +45,9 @@ export 'package:ui_core/ui_core.dart' show RawCommand;
 /// );
 /// ```
 ///
-/// [style] reads only `fill`, `foreground`, `edge`, `shape`, `corners`,
-/// `padding`, `textStyle` and `shadows`.
+/// [style] reads only `fill`, `foreground`, `edge`, `shape`, `borderRadius`,
+/// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`
+/// and `shadows`.
 Future<void> showCivicCommandPalette({
   required BuildContext context,
   required List<RawCommand> commands,

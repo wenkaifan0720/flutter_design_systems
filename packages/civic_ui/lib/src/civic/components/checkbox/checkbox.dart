@@ -62,7 +62,9 @@ class CivicCheckbox extends StatelessWidget {
 
   /// Overrides for this checkbox's look.
   ///
-  /// Reads only `fill`, `foreground`, `edge` and `textStyle`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final CivicStyle? style;
 
   @override

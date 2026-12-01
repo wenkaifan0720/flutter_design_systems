@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../parts/content.dart';
 import '../../parts/corners.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// A status in words on its tone's tint: Not started, In progress,
@@ -36,8 +37,9 @@ class CivicTag extends StatelessWidget {
 
   /// Overrides for this tag's look.
   ///
-  /// Reads only `fill`, `foreground`, `shape`, `corners`, `padding` and
-  /// `textStyle`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `shadows`.
   final CivicStyle? style;
 
   @override
@@ -48,24 +50,37 @@ class CivicTag extends StatelessWidget {
     // Solid: the same pair the other way round, the tint's colour on the ink.
     final solid = t.tagForm == CivicTagForm.solid;
     final (fill, ink) = solid ? (toneInk, tint) : (tint, toneInk);
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: so.fill ?? fill,
-        shape: civicShape(t, so, RawCorner.small),
-      ),
-      child: Padding(
-        padding:
-            so.padding(Directionality.of(context)) ??
-            const EdgeInsets.symmetric(
-              horizontal: CivicSpacing.s8,
-              vertical: CivicSpacing.s4,
-            ),
-        child: civicText(
-          label,
-          context.civicText.bodySmall
-              .copyWith(fontWeight: FontWeight.w700, height: 1.25)
-              .merge(so.textStyle)
-              .copyWith(color: so.foreground ?? ink),
+    final words = civicText(
+      label,
+      context.civicText.bodySmall
+          .copyWith(fontWeight: FontWeight.w700, height: 1.25)
+          .merge(so.textStyle)
+          .copyWith(color: so.foreground ?? ink),
+    );
+    // An app's size as given, its words in the middle.
+    return civicSized(
+      so,
+      DecoratedBox(
+        decoration: ShapeDecoration(
+          color: so.fill ?? fill,
+          shape: civicShape(
+            t,
+            so,
+            RawCorner.small,
+            side: so.side ?? BorderSide.none,
+          ),
+          shadows: so.shadows,
+        ),
+        child: Padding(
+          padding:
+              so.padding(Directionality.of(context)) ??
+              const EdgeInsets.symmetric(
+                horizontal: CivicSpacing.s8,
+                vertical: CivicSpacing.s4,
+              ),
+          child: civicAsksSize(so)
+              ? Center(widthFactor: 1, heightFactor: 1, child: words)
+              : words,
         ),
       ),
     );

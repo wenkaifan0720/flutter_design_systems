@@ -7,13 +7,14 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../parts/content.dart';
 import '../../parts/corners.dart';
+import '../../parts/glyph_slot.dart';
 import '../../parts/option.dart';
-import '../avatar/avatar.dart';
 import '../../parts/paint.dart';
 import '../../parts/row_hover.dart';
 import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
-import '../../parts/glyph_slot.dart';
+import '../avatar/avatar.dart';
 
 /// A row of a list: its [title] in bold ink, a [subtitle] (its meta line)
 /// under it, a [leading] glyph before them, a [trailing] status (a
@@ -120,7 +121,9 @@ class CivicListRow extends StatelessWidget {
 
   /// Overrides for this row's look.
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
+  /// `iconSize`.
   final CivicStyle? style;
 
   /// {@macro civic.focusNode}
@@ -141,6 +144,8 @@ class CivicListRow extends StatelessWidget {
     Widget named(Widget words) => acts && heard && semanticLabel != null
         ? ExcludeSemantics(child: words)
         : words;
+    // The row's style at rest: its rule, its outline and its size.
+    final rest = RawStyleOf([style, t.listRowStyle], const {});
     Widget body(Set<WidgetState> states, double focus) {
       final so = RawStyleOf([style, t.listRowStyle], states);
       final titleInk = Color.lerp(
@@ -152,8 +157,11 @@ class CivicListRow extends StatelessWidget {
       final lead = leading;
       final end = trailing;
       final sub = subtitle;
+      final least = acts ? minHeight : 0.0;
       return ConstrainedBox(
-        constraints: BoxConstraints(minHeight: acts ? minHeight : 0),
+        constraints: civicAsksSize(so)
+            ? civicAskedBox(so, own: Size(0, least))
+            : BoxConstraints(minHeight: least),
         child: Padding(
           padding:
               so.padding(Directionality.of(context)) ??
@@ -169,7 +177,7 @@ class CivicListRow extends StatelessWidget {
                 : IconTheme.merge(
                     data: IconThemeData(
                       color: Color.lerp(t.action, t.onFocus, focus),
-                      size: 24,
+                      size: so.iconSize ?? 24,
                     ),
                     // Out of the row's name: a glyph or a monogram only
                     // repeats the title; a status goes in [trailing]. A
@@ -202,7 +210,7 @@ class CivicListRow extends StatelessWidget {
                 ? null
                 : CivicGlyphSlot(
                     endIcon ?? const CivicGlyph(RawGlyph.chevronEnd),
-                    size: 24,
+                    size: so.iconSize ?? 24,
                     applyTextScaling: true,
                     color: Color.lerp(t.action, t.onFocus, focus),
                   ),
@@ -239,41 +247,49 @@ class CivicListRow extends StatelessWidget {
                   : 0,
               role: CivicMotionRole.press,
               effects: true,
-              builder: (context, touch, _) => CustomPaint(
-                foregroundPainter: selected
-                    ? _StartMark(
-                        color: t.action,
-                        direction: Directionality.of(context),
-                      )
-                    : null,
-                child: ColoredBox(
-                  color: selected
-                      ? Color.lerp(
-                          t.secondaryFill,
-                          t.secondaryEdge,
-                          0.5 * touch.clamp(0.0, 1.0),
-                        )!
-                      : Color.lerp(
-                          t.surface.withValues(alpha: 0),
-                          Color.lerp(t.surface, t.rule, 0.6)!,
-                          touch.clamp(0.0, 1.0),
-                        )!,
-                  child: CivicSpringValue(
-                    value: states.contains(WidgetState.focused) ? 1 : 0,
-                    role: CivicMotionRole.focus,
-                    effects: true,
-                    builder: (context, focus, _) => CustomPaint(
-                      painter: CivicFacePainter(
-                        fill: t.focus.withValues(alpha: 0),
-                        outset: grouped ? 0 : CivicSpacing.s8,
-                        edgeColor: t.onFocus,
-                        edgeHeight: 0,
-                        press: 0,
-                        focus: focus,
-                        focusColor: t.focus,
-                        barColor: t.focusBar,
+              builder: (context, touch, _) => _clipped(
+                context,
+                // In a group, only the row's own style shapes it: the group's
+                // corners clip it, concentric.
+                grouped
+                    ? civicNestedOutline(t, style, const {})
+                    : civicGivenOutlineOnly(t, rest),
+                CustomPaint(
+                  foregroundPainter: selected
+                      ? _StartMark(
+                          color: t.action,
+                          direction: Directionality.of(context),
+                        )
+                      : null,
+                  child: ColoredBox(
+                    color: selected
+                        ? Color.lerp(
+                            t.secondaryFill,
+                            t.secondaryEdge,
+                            0.5 * touch.clamp(0.0, 1.0),
+                          )!
+                        : Color.lerp(
+                            t.surface.withValues(alpha: 0),
+                            Color.lerp(t.surface, t.rule, 0.6)!,
+                            touch.clamp(0.0, 1.0),
+                          )!,
+                    child: CivicSpringValue(
+                      value: states.contains(WidgetState.focused) ? 1 : 0,
+                      role: CivicMotionRole.focus,
+                      effects: true,
+                      builder: (context, focus, _) => CustomPaint(
+                        painter: CivicFacePainter(
+                          fill: t.focus.withValues(alpha: 0),
+                          outset: grouped ? 0 : CivicSpacing.s8,
+                          edgeColor: t.onFocus,
+                          edgeHeight: 0,
+                          press: 0,
+                          focus: focus,
+                          focusColor: t.focus,
+                          barColor: t.focusBar,
+                        ),
+                        child: body(states, focus),
                       ),
-                      child: body(states, focus),
                     ),
                   ),
                 ),
@@ -284,11 +300,19 @@ class CivicListRow extends StatelessWidget {
     return DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: t.rule)),
+        border: Border(bottom: rest.side ?? BorderSide(color: t.rule)),
       ),
       child: row,
     );
   }
+
+  // A row's face in an app's outline (its hover, press and chosen fill);
+  // as it is without one.
+  static Widget _clipped(
+    BuildContext context,
+    OutlinedBorder? outline,
+    Widget face,
+  ) => outline == null ? face : ClipPath.shape(shape: outline, child: face);
 
   // A glyph, a picture or a monogram: what it means is in the row's words.
   static bool _onlyRepeats(Widget leading) =>
@@ -381,7 +405,8 @@ class CivicListGroup extends StatelessWidget {
 
   /// Overrides for this group's card.
   ///
-  /// Reads only `fill`, `side`, `shape` and `corners`.
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize` and `fixedSize`.
   final CivicStyle? style;
 
   @override
@@ -394,18 +419,21 @@ class CivicListGroup extends StatelessWidget {
     final so = RawStyleOf([style, t.listGroupStyle, t.cardStyle], const {});
     final shape = civicShape(t, so, RawCorner.medium);
     final side = so.side;
-    final card = DecoratedBox(
-      position: DecorationPosition.foreground,
-      decoration: ShapeDecoration(
-        shape: shape.copyWith(side: side ?? BorderSide.none),
-      ),
-      child: ClipPath.shape(
-        shape: shape,
-        child: ColoredBox(
-          color: so.fill ?? t.background,
-          child: _GroupScope(
-            child: CivicCardScope(
-              child: _Ruled(color: t.hairline, children: children),
+    final card = civicSized(
+      so,
+      DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: ShapeDecoration(
+          shape: shape.copyWith(side: side ?? BorderSide.none),
+        ),
+        child: ClipPath.shape(
+          shape: shape,
+          child: ColoredBox(
+            color: so.fill ?? t.background,
+            child: _GroupScope(
+              child: CivicCardScope(
+                child: _Ruled(color: t.hairline, children: children),
+              ),
             ),
           ),
         ),

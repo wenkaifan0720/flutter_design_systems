@@ -1,10 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../parts/content.dart';
-import '../../parts/paint.dart';
 import '../../parts/fit_words.dart';
+import '../../parts/paint.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// The page that says it is done: a block in the success colour with the
@@ -42,7 +45,9 @@ class CivicConfirmationPanel extends StatelessWidget {
 
   /// Overrides for this panel's look.
   ///
-  /// Reads only `fill`, `foreground`, `padding`, `textStyle` and `shadows`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `shadows`.
   final CivicStyle? style;
 
   @override
@@ -62,41 +67,47 @@ class CivicConfirmationPanel extends StatelessWidget {
             : t.success);
     final words =
         so.foreground ?? (night ? const Color(0xFFFFFFFF) : t.onSuccess);
+    // An app's outline and side as given; Civic's square block without.
+    final outline = civicGivenOutline(t, so);
     return Semantics(
       container: true,
-      child: civicCast(
-        so.shadows,
-        const RoundedRectangleBorder(),
-        ColoredBox(
-          color: fill,
-          child: Padding(
-            padding:
-                so.padding(Directionality.of(context)) ??
-                const EdgeInsets.all(CivicSpacing.s32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              spacing: CivicSpacing.s16,
-              children: [
-                Semantics(
-                  header: true,
-                  child: civicFitSlot(
-                    title,
-                    textAlign: TextAlign.center,
-                    style: text.headingXL
-                        .merge(so.textStyle)
-                        .copyWith(color: words),
-                  ),
-                ),
-                if (body != null)
-                  DefaultTextStyle(
-                    textAlign: TextAlign.center,
-                    style: text.headingS.copyWith(
-                      color: words,
-                      fontWeight: FontWeight.w400,
+      child: civicSized(
+        so,
+        civicCast(
+          so.shadows,
+          outline ?? const RoundedRectangleBorder(),
+          civicFilled(
+            fill,
+            outline,
+            Padding(
+              padding:
+                  so.padding(Directionality.of(context)) ??
+                  const EdgeInsets.all(CivicSpacing.s32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: CivicSpacing.s16,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: civicFitSlot(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: text.headingXL
+                          .merge(so.textStyle)
+                          .copyWith(color: words),
                     ),
-                    child: body,
                   ),
-              ],
+                  if (body != null)
+                    DefaultTextStyle(
+                      textAlign: TextAlign.center,
+                      style: text.headingS.copyWith(
+                        color: words,
+                        fontWeight: FontWeight.w400,
+                      ),
+                      child: body,
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -160,7 +171,14 @@ class CivicNotificationBanner extends StatelessWidget {
 
   /// Overrides for this banner's look.
   ///
-  /// Reads only `fill`, `foreground`, `textStyle` and `shadows`.
+  /// A `side` replaces the band's frame round the message: one ring, the
+  /// side's width and colour, with the band's tone kept behind the title.
+  ///
+  /// `depth` doesn't apply: the banner has no solid edge to stand on.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `shadows`.
   final CivicStyle? style;
 
   @override
@@ -183,49 +201,81 @@ class CivicNotificationBanner extends StatelessWidget {
     };
     final band = so.fill ?? fill;
     final onBand = so.foreground ?? words;
+    // An app's outline as given: the frame takes it, and the well inside
+    // follows it, concentric.
+    final outline = civicGivenOutline(t, so);
+    final direction = Directionality.of(context);
+    final heading = Semantics(
+      header: true,
+      child: civicText(title, text.label.copyWith(color: onBand)),
+    );
+    final message = ColoredBox(
+      color: t.background,
+      child: Padding(
+        padding:
+            so.padding(direction) ?? const EdgeInsets.all(CivicSpacing.s16),
+        child: DefaultTextStyle(
+          style: text.headingS.merge(so.textStyle),
+          child: child,
+        ),
+      ),
+    );
+    const room = EdgeInsets.fromLTRB(
+      CivicSpacing.s16,
+      0,
+      CivicSpacing.s16,
+      CivicSpacing.s4,
+    );
+    final side = so.side;
     return Semantics(
       container: true,
       liveRegion:
           announce ?? (tone == CivicTone.success || tone == CivicTone.error),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: band,
-          // Square, as the error summary and the panel are.
-          border: Border.all(color: band, width: CivicMetrics.bar),
-          boxShadow: so.shadows,
-        ),
-        // The band's colour frames the message all round.
-        child: Padding(
-          padding: const EdgeInsets.all(CivicMetrics.bar),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  CivicSpacing.s16,
-                  0,
-                  CivicSpacing.s16,
-                  CivicSpacing.s4,
-                ),
-                child: Semantics(
-                  header: true,
-                  child: civicText(title, text.label.copyWith(color: onBand)),
-                ),
-              ),
-              ColoredBox(
-                color: t.background,
+      child: civicSized(
+        so,
+        side != null && outline != null
+            ? _sided(
+                outline,
+                side,
+                band,
+                t.background,
+                so.shadows,
+                direction,
+                room,
+                heading,
+                message,
+              )
+            : DecoratedBox(
+                decoration: switch (outline) {
+                  final shape? => ShapeDecoration(
+                    color: band,
+                    shape: shape,
+                    shadows: so.shadows,
+                  ),
+                  // Square, as the error summary and the panel are.
+                  null => BoxDecoration(
+                    color: band,
+                    border: Border.all(color: band, width: CivicMetrics.bar),
+                    boxShadow: so.shadows,
+                  ),
+                },
+                // The band's colour frames the message all round.
                 child: Padding(
-                  padding: const EdgeInsets.all(CivicSpacing.s16),
-                  child: DefaultTextStyle(
-                    style: text.headingS.merge(so.textStyle),
-                    child: child,
+                  padding: const EdgeInsets.all(CivicMetrics.bar),
+                  child: _within(
+                    outline,
+                    direction,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Padding(padding: room, child: heading),
+                        message,
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -242,3 +292,65 @@ class CivicNotificationBanner extends StatelessWidget {
       );
   }
 }
+
+// A banner whose style gives a side: the side replaces the band's frame, as a
+// Material part's side replaces its own outline: one ring, the side's width
+// and colour, round the message's well; the band keeps its tone behind the
+// title, and the words stand where Civic's frame leaves them.
+Widget _sided(
+  OutlinedBorder outline,
+  BorderSide side,
+  Color band,
+  Color well,
+  List<BoxShadow>? shadows,
+  TextDirection direction,
+  EdgeInsets room,
+  Widget words,
+  Widget message,
+) {
+  final w = side.width;
+  final gap = math.max(0.0, CivicMetrics.bar - w);
+  final plain = outline.copyWith(side: BorderSide.none);
+  return DecoratedBox(
+    decoration: ShapeDecoration(color: well, shape: plain, shadows: shadows),
+    child: DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: ShapeDecoration(shape: outline),
+      child: ClipPath(
+        clipper: ShapeBorderClipper(shape: plain, textDirection: direction),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ColoredBox(
+              color: band,
+              child: Padding(
+                padding:
+                    room + EdgeInsets.fromLTRB(w + gap, w + gap, w + gap, 0),
+                child: words,
+              ),
+            ),
+            Padding(padding: EdgeInsets.fromLTRB(w, 0, w, w), child: message),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+// [child] inside a frame of [outline], [CivicMetrics.bar] in: clipped to the
+// outline drawn that far in, so its corners stand concentric; as it is in
+// Civic's square frame.
+Widget _within(
+  OutlinedBorder? outline,
+  TextDirection direction,
+  Widget child,
+) => outline == null
+    ? child
+    : ClipPath(
+        clipper: ShapeBorderClipper(
+          shape: civicInset(outline, CivicMetrics.bar, direction),
+          textDirection: direction,
+        ),
+        child: child,
+      );

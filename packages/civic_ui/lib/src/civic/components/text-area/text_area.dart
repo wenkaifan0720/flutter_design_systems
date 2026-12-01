@@ -132,8 +132,11 @@ class CivicTextArea extends StatefulWidget {
 
   /// Overrides for the well's look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `shape`, `padding`, `textStyle`
-  /// and `shadows`.
+  /// `iconSize` doesn't apply: it holds words only, no glyph.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   @override

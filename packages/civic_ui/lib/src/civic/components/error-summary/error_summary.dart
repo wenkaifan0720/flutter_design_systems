@@ -5,11 +5,13 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../parts/content.dart';
 import '../../parts/announce.dart';
+import '../../parts/content.dart';
+import '../../parts/corners.dart';
 import '../../parts/overhang.dart';
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../link/link.dart';
 
@@ -110,7 +112,11 @@ class CivicErrorSummary extends StatefulWidget {
 
   /// Overrides for this summary's look.
   ///
-  /// Reads only `fill`, `edge`, `padding` and `textStyle`.
+  /// `depth` doesn't apply: the box has no solid edge to stand on.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
+  /// `shadows`.
   final CivicStyle? style;
 
   @override
@@ -239,7 +245,18 @@ class _CivicErrorSummaryState extends State<CivicErrorSummary> {
       [widget.style, t.errorSummaryStyle],
       {if (_focused) WidgetState.focused},
     );
-    final edge = so.edge ?? t.danger;
+    final edge = so.edge ?? so.side?.color ?? t.danger;
+    final frame = so.side?.width ?? CivicMetrics.bar;
+    // An app's outline as given; Civic's square box without. The focus ring
+    // follows it.
+    final outline = civicGivesOutline(so)
+        ? civicShape(
+            t,
+            so,
+            RawCorner.none,
+            side: BorderSide(color: edge, width: frame),
+          )
+        : null;
     final scaler = MediaQuery.textScalerOf(context);
     final grown = scaler.scale(1) - 1;
     // The links stand a little apart however tall their targets: a
@@ -285,58 +302,74 @@ class _CivicErrorSummaryState extends State<CivicErrorSummary> {
         role: CivicMotionRole.focus,
         effects: true,
         builder: (context, focus, child) => CustomPaint(
-          foregroundPainter: _Ring(focus: focus, color: t.focus),
+          foregroundPainter: _Ring(
+            focus: focus,
+            color: t.focus,
+            shape: outline,
+            textDirection: Directionality.of(context),
+          ),
           child: child,
         ),
         child: Semantics(
           container: true,
           liveRegion: true,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: so.fill ?? t.background,
-              border: Border.all(color: edge, width: CivicMetrics.bar),
-            ),
-            child: Padding(
-              padding: pad.copyWith(bottom: pad.bottom - under),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: civicText(
-                      widget.title,
-                      text.headingM.merge(so.textStyle),
-                    ),
-                  ),
-                  // The title stands off its links further than they stand
-                  // apart, so it reads as theirs and not as one of them.
-                  const SizedBox(height: CivicSpacing.s16),
-                  for (final (i, e) in widget.errors.indexed)
-                    // At a large text size a link that wraps fills its tap
-                    // height, so the links take room between them.
-                    Padding(
-                      padding: EdgeInsets.only(
-                        bottom: i == widget.errors.length - 1 ? 0 : gap,
+          child: civicSized(
+            so,
+            DecoratedBox(
+              decoration: switch (outline) {
+                final shape? => ShapeDecoration(
+                  color: so.fill ?? t.background,
+                  shape: shape,
+                  shadows: so.shadows,
+                ),
+                null => BoxDecoration(
+                  color: so.fill ?? t.background,
+                  border: Border.all(color: edge, width: frame),
+                  boxShadow: so.shadows,
+                ),
+              },
+              child: Padding(
+                padding: pad.copyWith(bottom: pad.bottom - under),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: civicText(
+                        widget.title,
+                        text.headingM.merge(so.textStyle),
                       ),
-                      child: CivicOverhang(
-                        // Only what the box's padding could not give.
-                        bottom: i == widget.errors.length - 1
-                            ? spare - under
-                            : 0,
-                        child: _EvenRoom(
-                          room: spare,
-                          words: (width) => wordsAt(e.text, width),
-                          child: CivicLink(
-                            onPressed: e.onPressed,
-                            url: e.url,
-                            textStyle: text.label.copyWith(color: t.danger),
-                            child: Text(e.text),
+                    ),
+                    // The title stands off its links further than they stand
+                    // apart, so it reads as theirs and not as one of them.
+                    const SizedBox(height: CivicSpacing.s16),
+                    for (final (i, e) in widget.errors.indexed)
+                      // At a large text size a link that wraps fills its tap
+                      // height, so the links take room between them.
+                      Padding(
+                        padding: EdgeInsets.only(
+                          bottom: i == widget.errors.length - 1 ? 0 : gap,
+                        ),
+                        child: CivicOverhang(
+                          // Only what the box's padding could not give.
+                          bottom: i == widget.errors.length - 1
+                              ? spare - under
+                              : 0,
+                          child: _EvenRoom(
+                            room: spare,
+                            words: (width) => wordsAt(e.text, width),
+                            child: CivicLink(
+                              onPressed: e.onPressed,
+                              url: e.url,
+                              textStyle: text.label.copyWith(color: t.danger),
+                              child: Text(e.text),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -457,25 +490,48 @@ class _RenderEvenRoom extends RenderProxyBox {
 /// a 2 pt gap of the page between them, so by night the light error edge
 /// and the yellow never run together into one band.
 class _Ring extends CustomPainter {
-  _Ring({required this.focus, required this.color});
+  _Ring({
+    required this.focus,
+    required this.color,
+    this.shape,
+    this.textDirection,
+  });
 
   final double focus;
   final Color color;
+
+  // An app's outline for the box: the ring stands round it, concentric.
+  final OutlinedBorder? shape;
+  final TextDirection? textDirection;
 
   @override
   void paint(Canvas canvas, Size size) {
     final f = focus.clamp(0.0, 1.0);
     if (f <= 0) return;
     final w = CivicMetrics.focusRing * f;
-    canvas.drawRect(
-      (Offset.zero & size).inflate(CivicMetrics.edge * f + w / 2),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = w
-        ..color = color,
-    );
+    final out = CivicMetrics.edge * f + w / 2;
+    final ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w
+      ..color = color;
+    final direction = textDirection;
+    if (shape case final outline? when direction != null) {
+      canvas.drawPath(
+        civicInset(outline, -out, direction).getOuterPath(
+          (Offset.zero & size).inflate(out),
+          textDirection: direction,
+        ),
+        ring,
+      );
+      return;
+    }
+    canvas.drawRect((Offset.zero & size).inflate(out), ring);
   }
 
   @override
-  bool shouldRepaint(_Ring old) => old.focus != focus || old.color != color;
+  bool shouldRepaint(_Ring old) =>
+      old.focus != focus ||
+      old.color != color ||
+      old.shape != shape ||
+      old.textDirection != textDirection;
 }

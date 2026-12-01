@@ -81,7 +81,8 @@ class CivicFieldset extends StatelessWidget {
   /// none of them the controls stand on the page, as a public service's
   /// fieldset does.
   ///
-  /// Reads only `fill`, `edge`, `shape`, `corners` and `padding`.
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners` and
+  /// `padding`.
   final CivicStyle? style;
 
   @override
@@ -107,14 +108,17 @@ class CivicFieldset extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.end,
             children: children,
           );
-    final boxed = fill != null || edge != null || inset != null;
+    final side = so.side;
+    final boxed = fill != null || edge != null || inset != null || side != null;
     final outline = civicShape(
       t,
       so,
       RawCorner.medium,
-      side: edge == null
-          ? BorderSide.none
-          : BorderSide(color: edge, width: CivicMetrics.edge),
+      side:
+          side ??
+          (edge == null
+              ? BorderSide.none
+              : BorderSide(color: edge, width: CivicMetrics.edge)),
     );
     final said = civicFieldWords(
       labelText: labelText,

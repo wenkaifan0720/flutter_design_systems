@@ -2,8 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../parts/field_frame.dart';
 import '../../material.dart';
+import '../../parts/field_frame.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 // A wheel's caller gives its columns.
@@ -94,7 +95,8 @@ class CivicWheelPicker extends StatelessWidget {
 
   /// Overrides for the chosen band's look.
   ///
-  /// Reads only `fill` and `foreground`.
+  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -106,11 +108,12 @@ class CivicWheelPicker extends StatelessWidget {
         .scale((text.body.fontSize ?? 19) * 1.45 + CivicSpacing.s16)
         .clamp(CivicMetrics.controlHeight, 120.0);
     final hasError = errorText != null;
+    final rest = RawStyleOf([style, t.wheelPickerStyle], const {});
     // Each column as wide as its longest row in bold: a wheel's list has no
     // width of its own to give.
-    final chosen = text.label.copyWith(
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
+    final chosen = text.label
+        .merge(rest.textStyle)
+        .copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
     final widths = [
       for (final column in columns(selection))
         _widest(column, chosen, scale) +
@@ -166,28 +169,32 @@ class CivicWheelPicker extends StatelessWidget {
       },
       itemBuilder: (context, item) => Center(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: CivicSpacing.s16),
+          padding:
+              rest.padding(Directionality.of(context)) ??
+              const EdgeInsets.symmetric(horizontal: CivicSpacing.s16),
           child: Text(
             item.label,
             maxLines: 1,
-            style: (item.selected ? text.label : text.body).copyWith(
-              color: !item.enabled
-                  ? t.textDisabled
-                  : item.selected
-                  ? (RawStyleOf(
-                          [style, t.wheelPickerStyle],
-                          const {WidgetState.selected},
-                        ).foreground ??
-                        t.textPrimary)
-                  : t.textSecondary,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
+            style: (item.selected ? text.label : text.body)
+                .merge(rest.textStyle)
+                .copyWith(
+                  color: !item.enabled
+                      ? t.textDisabled
+                      : item.selected
+                      ? (RawStyleOf(
+                              [style, t.wheelPickerStyle],
+                              const {WidgetState.selected},
+                            ).foreground ??
+                            t.textPrimary)
+                      : t.textSecondary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
           ),
         ),
       ),
     );
     if (labelText == null && helperText == null && errorText == null) {
-      return picker;
+      return civicSized(rest, picker);
     }
     return RawInputDecorator(
       labelText: labelText,
@@ -195,7 +202,10 @@ class CivicWheelPicker extends StatelessWidget {
       errorText: errorText,
       enabled: onChanged != null,
       builder: (context, parts) => CivicFieldFrame(parts: parts),
-      child: Align(alignment: AlignmentDirectional.centerStart, child: picker),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: civicSized(rest, picker),
+      ),
     );
   }
 

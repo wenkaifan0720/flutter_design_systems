@@ -59,7 +59,11 @@ class CivicPullToRefresh extends StatefulWidget {
 
   /// Overrides for this refresher's look.
   ///
-  /// Reads only `fill`, `foreground` and `textStyle`.
+  /// `shape`, `borderRadius`, `corners`, `padding`, `fixedSize`,
+  /// `minimumSize` and `maximumSize` don't apply: its band is as tall as the
+  /// pull and spans the list, ruled along its foot.
+  ///
+  /// Reads only `fill`, `foreground`, `side` and `textStyle`.
   final CivicStyle? style;
 
   /// How tall the band stands while it refreshes, at a text size of 1.
@@ -158,7 +162,7 @@ class CivicPullToRefreshState extends State<CivicPullToRefresh> {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: so.fill ?? t.surface,
-                  border: Border(bottom: BorderSide(color: t.rule)),
+                  border: Border(bottom: so.side ?? BorderSide(color: t.rule)),
                 ),
                 child: OverflowBox(
                   alignment: Alignment.bottomCenter,

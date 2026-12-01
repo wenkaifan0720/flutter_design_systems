@@ -1,3 +1,33 @@
+## 2.1.0
+
+- **2.1: every style slot, and presets with range.** Additive: untouched, every part draws exactly as in 2.0 (the
+  published goldens move by nothing).
+- **Every part reads every slot that applies.** Each part draws the `CivicStyle` slots it has a place for, from its
+  `style:`, then its slot in the theme, then Civic's own: fixed, minimum and maximum size, shape, border radius and
+  corners, side, depth and shadows, padding, text style, icon size and the tap target. A slot that can't apply to a part
+  is named in its `style` doc ("`x` doesn't apply: ..."). `tapTargetSize` raises a part's tap area and never takes
+  it under the tap floor of 40.
+- **Checks and radios, any size and shape.** `checkboxStyle` and `radioStyle` (or a part's `style:`) set the box
+  with `fixedSize` and its outline with `shape` or `corners`; the radio stays round unless given a shape, the
+  mark scales with the box and the target stays at least 40, so a box of 24 keeps a target of 40.
+- **Accordion triggers take a size.** `CivicAccordion`'s "Show all sections" line and each section's heading read
+  `minimumSize`, `maximumSize` and `fixedSize` from its `style:`, then `accordionStyle` (Civic's own: the line a
+  control high, a heading as tall as its words); a trigger smaller than the floor keeps a target of 40.
+- **Control height and field edge.** `CivicThemeData.controlHeight` sets a control's height outright (Civic's 48,
+  over density's step); `fieldSide`'s width draws every field's, select's and date well's edge (Civic's 2).
+- **Notices take a shape.** `CivicNotificationBanner`, `CivicErrorSummary` and `CivicConfirmationPanel` read
+  their style's `shape` (square by default): the band and the inner well follow it. A style's `side` replaces a notice's own
+  frame, as in Material: one ring, the side's width and colour (a banner keeps its tone behind the title).
+- **Nested corners stay concentric.** Under an app's outline, what stands in a frame keeps the frame's corners, each
+  its radius less the inset: a list group's rows, a segmented control's segments (an app's side strokes the band
+  too), a split button's halves (square at the seam whatever shape the theme gives), a field's joined cells and its
+  search button, a menu's rows. A theme slot's outline no longer rounds them on their own; a shape on the part's own
+  `style:` still does.
+- **Presets with range** (example/lib/presets): Portal compact (24 checks and radios, 40 controls, hairline cards);
+  Quayside soft (rounded checks, round fields, selects and buttons, a 2 edge); Kiosk large (48 checks and radios, 56
+  controls, heavy edges, 48 targets); Archive square with serif headings (32 checks and radios); Transit a sign
+  (36 checks and radios, a dark sign band, boxed tabs, solid tags). Civic's own is as published.
+
 ## 2.0.0
 
 - **2.0: make it yours.** Every part takes a `style:` over its slot in the theme, and Civic's signature elements

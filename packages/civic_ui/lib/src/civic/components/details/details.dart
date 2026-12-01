@@ -7,9 +7,10 @@ import 'package:ui_core/ui_core.dart';
 import '../../parts/content.dart';
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
+import '../../parts/underline.dart';
 import '../../theme.dart';
 import '../inset/inset.dart';
-import '../../parts/underline.dart';
 
 /// Help a reader may need and most will not, folded under its [title]: a
 /// small triangle and the title as an underlined link; a press opens the
@@ -59,7 +60,7 @@ class CivicDetails extends StatefulWidget {
 
   /// Overrides for this fold's look.
   ///
-  /// Reads only `foreground` and `textStyle`.
+  /// Reads only `foreground`, `padding`, `textStyle` and `tapTargetSize`.
   final CivicStyle? style;
 
   @override
@@ -110,6 +111,10 @@ class _CivicDetailsState extends State<CivicDetails> {
     final text = context.civicText;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final summary = RawTapTargetPadding(
+      minSize: civicTapTarget(
+        context,
+        RawStyleOf([widget.style, t.detailsStyle], const {}),
+      ),
       alignment: AlignmentDirectional.centerStart,
       child: RawButton(
         onPressed: _toggle,
@@ -152,7 +157,9 @@ class _CivicDetailsState extends State<CivicDetails> {
                 barColor: t.focusBar,
               ),
               child: Padding(
-                padding: const EdgeInsets.only(bottom: CivicMetrics.bar),
+                padding:
+                    so.padding(Directionality.of(context)) ??
+                    const EdgeInsets.only(bottom: CivicMetrics.bar),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: CivicSpacing.s8,

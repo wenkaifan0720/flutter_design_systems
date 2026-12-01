@@ -3,10 +3,11 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../parts/content.dart';
+import '../../parts/glyph_slot.dart';
 import '../../parts/link_face.dart';
 import '../../parts/link_target.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
-import '../../parts/glyph_slot.dart';
 
 /// Words that go somewhere: underlined, in the action colour. A press
 /// thickens the underline; a keyboard focus lays the words on the yellow
@@ -104,7 +105,8 @@ class CivicLink extends StatelessWidget {
 
   /// Overrides for this link's look.
   ///
-  /// Reads only `foreground` and `textStyle`.
+  /// Reads only `foreground`, `padding`, `textStyle`, `iconSize` and
+  /// `tapTargetSize`.
   final CivicStyle? style;
 
   @override
@@ -124,17 +126,25 @@ class CivicLink extends StatelessWidget {
     if (address == null) {
       // A link that only runs a callback is a button to a screen reader:
       // on the web an anchor with no address is read as plain words.
-      return _pressable(onPressed, link: false);
+      return _pressable(context, onPressed, link: false);
     }
     return CivicLinkTarget(
       url: address,
       onPressed: onPressed,
-      builder: (context, press) => _pressable(press, link: true),
+      builder: (context, press) => _pressable(context, press, link: true),
     );
   }
 
-  Widget _pressable(VoidCallback? onPressed, {required bool link}) {
+  Widget _pressable(
+    BuildContext context,
+    VoidCallback? onPressed, {
+    required bool link,
+  }) {
     return RawTapTargetPadding(
+      minSize: civicTapTarget(
+        context,
+        RawStyleOf([style, context.civicTheme.linkStyle], const {}),
+      ),
       alignment: AlignmentDirectional.centerStart,
       child: RawButton(
         onPressed: onPressed,

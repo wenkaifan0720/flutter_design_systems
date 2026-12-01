@@ -7,9 +7,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../parts/content.dart';
 import '../../parts/chart_look.dart';
+import '../../parts/content.dart';
 import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// A named run of values, one for each of a chart's labels; a null is a
@@ -114,7 +115,8 @@ class CivicLineChart extends StatelessWidget {
 
   /// Overrides for this chart's look.
   ///
-  /// Reads only `foreground` and `edge`.
+  /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -212,7 +214,8 @@ class CivicAreaChart extends StatelessWidget {
 
   /// Overrides for this chart's look.
   ///
-  /// Reads only `foreground` and `edge`.
+  /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -312,7 +315,8 @@ class CivicBarChart extends StatelessWidget {
 
   /// Overrides for this chart's look.
   ///
-  /// Reads only `foreground` and `edge`.
+  /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -434,10 +438,12 @@ class _Cartesian extends StatelessWidget {
     final l = RawWidgetsLocalizations.of(context);
     String say(double v) => valueLabel?.call(v) ?? l.formatDecimal(v);
     final missing = missingLabel ?? l.emptyValueLabel;
-    final small = text.bodySmall.copyWith(
-      color: so.foreground ?? t.textSecondary,
-      fontFeatures: const [ui.FontFeature.tabularFigures()],
-    );
+    final small = text.bodySmall
+        .merge(so.textStyle)
+        .copyWith(
+          color: so.foreground ?? t.textSecondary,
+          fontFeatures: const [ui.FontFeature.tabularFigures()],
+        );
     final looks = [
       for (var i = 0; i < series.length; i++) CivicSeriesLook.of(t, i),
     ];
@@ -496,34 +502,43 @@ class _Cartesian extends StatelessWidget {
         ),
       ),
     );
-    final tall = height * scaler.scale(1).clamp(1.0, 1.5);
-    return CivicChartFrame(
-      title: title,
-      summary: summary,
-      legend: series.length > 1
-          ? CivicChartLegend(
-              lines: kind != _Kind.bar,
-              entries: [
-                for (final (i, s) in series.indexed) (s.label, looks[i]),
+    // An app's size asks the plot's height (and the chart's width).
+    final tall = civicAsksSize(so)
+        ? civicAskedSize(so, Size(0, height)).height
+        : height * scaler.scale(1).clamp(1.0, 1.5);
+    return civicWidthOf(
+      so,
+      CivicChartFrame(
+        title: title,
+        summary: summary,
+        legend: series.length > 1
+            ? CivicChartLegend(
+                lines: kind != _Kind.bar,
+                entries: [
+                  for (final (i, s) in series.indexed) (s.label, looks[i]),
+                ],
+              )
+            : null,
+        chart: (showTable) => SizedBox(
+          height: tall,
+          child: civicPadded(context, so, chart(showTable)),
+        ),
+        table: CivicChartTableView(
+          label: civicWordsOf(title) ?? '',
+          headers: [labelHeader ?? '', for (final s in series) s.label],
+          rows: [
+            for (final (i, x) in labels.indexed)
+              [
+                x,
+                for (final s in series)
+                  switch (i < s.values.length ? s.values[i] : null) {
+                    final double v => say(v),
+                    null => null,
+                  },
               ],
-            )
-          : null,
-      chart: (showTable) => SizedBox(height: tall, child: chart(showTable)),
-      table: CivicChartTableView(
-        label: civicWordsOf(title) ?? '',
-        headers: [labelHeader ?? '', for (final s in series) s.label],
-        rows: [
-          for (final (i, x) in labels.indexed)
-            [
-              x,
-              for (final s in series)
-                switch (i < s.values.length ? s.values[i] : null) {
-                  final double v => say(v),
-                  null => null,
-                },
-            ],
-        ],
-        missing: missing,
+          ],
+          missing: missing,
+        ),
       ),
     );
   }

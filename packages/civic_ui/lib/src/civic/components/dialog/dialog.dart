@@ -2,12 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../knobs.dart' show civicSpringOf;
 import '../../parts/content.dart';
 import '../../parts/corners.dart';
 import '../../parts/dialog_actions.dart';
 import '../../parts/paint.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
-import '../../knobs.dart' show civicSpringOf;
 
 /// Opens [builder]'s [CivicDialog] over the page, on a scrim of ink, and
 /// returns what it closes with: ui_core's [RawModalDialogRoute], Civic's
@@ -99,7 +100,8 @@ class CivicDialog extends StatelessWidget {
 
   /// Overrides for this dialog's look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `shape`, `corners`, `padding`,
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
   /// `textStyle` and `shadows`.
   final CivicStyle? style;
 
@@ -134,60 +136,64 @@ class CivicDialog extends StatelessWidget {
               namesRoute: true,
               explicitChildNodes: true,
               label: civicWordsOf(title),
-              child: DecoratedBox(
-                // A card over the scrim, its corners a card's; by night it
-                // stands on the raised band, apart from the page under it.
-                decoration: civicFloating(
-                  face: face,
-                  hairline: so.edge ?? t.floatingEdge,
-                  dark: t.isDark,
-                  shape: civicShape(t, so, RawCorner.medium),
-                  shadows: so.shadows,
-                ),
-                child: CivicTheme(
-                  data: t.copyWith(background: face),
-                  child: SingleChildScrollView(
-                    // The room under the last button matches the room the
-                    // title's line leaves over its words.
-                    padding:
-                        so.padding(Directionality.of(context)) ??
-                        (narrow
-                            ? const EdgeInsets.fromLTRB(
-                                CivicSpacing.s20,
-                                CivicSpacing.s20,
-                                CivicSpacing.s20,
-                                CivicSpacing.s24,
-                              )
-                            : const EdgeInsets.fromLTRB(
-                                CivicSpacing.s32,
-                                CivicSpacing.s32,
-                                CivicSpacing.s32,
-                                CivicSpacing.s40,
-                              )),
-                    child: DefaultTextStyle(
-                      style: words,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Semantics(
-                            header: true,
-                            child: civicText(
-                              title,
-                              text.headingM
-                                  .copyWith(color: so.foreground)
-                                  .merge(so.textStyle),
+              child: civicSized(
+                so,
+                DecoratedBox(
+                  // A card over the scrim, its corners a card's; by night it
+                  // stands on the raised band, apart from the page under it.
+                  decoration: civicFloating(
+                    face: face,
+                    hairline: so.edge ?? t.floatingEdge,
+                    dark: t.isDark,
+                    shape: civicShape(t, so, RawCorner.medium),
+                    shadows: so.shadows,
+                    side: so.side,
+                  ),
+                  child: CivicTheme(
+                    data: t.copyWith(background: face),
+                    child: SingleChildScrollView(
+                      // The room under the last button matches the room the
+                      // title's line leaves over its words.
+                      padding:
+                          so.padding(Directionality.of(context)) ??
+                          (narrow
+                              ? const EdgeInsets.fromLTRB(
+                                  CivicSpacing.s20,
+                                  CivicSpacing.s20,
+                                  CivicSpacing.s20,
+                                  CivicSpacing.s24,
+                                )
+                              : const EdgeInsets.fromLTRB(
+                                  CivicSpacing.s32,
+                                  CivicSpacing.s32,
+                                  CivicSpacing.s32,
+                                  CivicSpacing.s40,
+                                )),
+                      child: DefaultTextStyle(
+                        style: words,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Semantics(
+                              header: true,
+                              child: civicText(
+                                title,
+                                text.headingM
+                                    .copyWith(color: so.foreground)
+                                    .merge(so.textStyle),
+                              ),
                             ),
-                          ),
-                          if (body != null) ...[
-                            const SizedBox(height: CivicSpacing.s16),
-                            body,
+                            if (body != null) ...[
+                              const SizedBox(height: CivicSpacing.s16),
+                              body,
+                            ],
+                            if (actions.isNotEmpty) ...[
+                              const SizedBox(height: CivicSpacing.s32),
+                              CivicDialogActions(actions: actions),
+                            ],
                           ],
-                          if (actions.isNotEmpty) ...[
-                            const SizedBox(height: CivicSpacing.s32),
-                            CivicDialogActions(actions: actions),
-                          ],
-                        ],
+                        ),
                       ),
                     ),
                   ),

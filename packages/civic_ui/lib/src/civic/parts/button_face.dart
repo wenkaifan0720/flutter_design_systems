@@ -62,8 +62,8 @@ class CivicButtonFace extends StatelessWidget {
   /// The part's own style, over its kind's theme.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize` and `depth`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize` and `depth`.
   final CivicStyle? style;
 
   /// The room round [child] where the style gives none; null: the kind's.

@@ -5,8 +5,9 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../parts/button_face.dart';
 import '../../parts/button_stretch.dart';
-import '../../theme.dart';
 import '../../parts/glyph_slot.dart';
+import '../../parts/style_slots.dart';
+import '../../theme.dart';
 
 enum _Kind { primary, secondary, start }
 
@@ -139,9 +140,9 @@ class CivicButton extends StatelessWidget {
   /// Overrides for this button's look.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth` and
-  /// `tapTargetSize`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`
+  /// and `tapTargetSize`.
   final CivicStyle? style;
 
   /// {@template civic.focusNode}
@@ -252,7 +253,10 @@ class CivicButton extends StatelessWidget {
     return _Stretch(
       stretch: stretch,
       child: RawTapTargetPadding(
-        minSize: RawStyleOf([style, kindStyle], const {}).tapTargetSize,
+        minSize: civicTapTarget(
+          context,
+          RawStyleOf([style, kindStyle], const {}),
+        ),
         child: RawButton(
           // Busy, it keeps its focus and its look: it takes the press and
           // does nothing with it.

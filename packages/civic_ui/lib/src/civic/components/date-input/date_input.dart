@@ -129,8 +129,11 @@ class CivicDateInput extends StatelessWidget {
 
   /// Overrides for the boxes' look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `shape`, `padding`, `textStyle`
-  /// and `shadows`.
+  /// `iconSize` doesn't apply: its boxes hold figures, no glyph.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   @override

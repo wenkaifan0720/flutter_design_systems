@@ -1,9 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/corners.dart';
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// A setting that takes effect at once: its [labelText] and [helperText]
@@ -62,7 +66,9 @@ class CivicSwitch extends StatelessWidget {
 
   /// Overrides for this switch's look.
   ///
-  /// Reads only `fill` and `foreground`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final CivicStyle? style;
 
   /// The track's size.
@@ -93,7 +99,14 @@ class CivicSwitch extends StatelessWidget {
         final focused = states.contains(WidgetState.focused);
         final ink =
             so.foreground ?? (disabled ? t.textDisabled : t.textPrimary);
-        final track = CivicSpringValue(
+        // An app's size and outline as given; the knob follows the outline,
+        // concentric.
+        final size = civicAskedSize(so, trackSize);
+        final outline = civicGivesOutline(so)
+            ? civicShape(t, so, RawCorner.none)
+            : null;
+        final direction = Directionality.of(context);
+        Widget track = CivicSpringValue(
           value: focused ? 1 : 0,
           role: CivicMotionRole.focus,
           effects: true,
@@ -101,7 +114,7 @@ class CivicSwitch extends StatelessWidget {
             value: value ? 1 : 0,
             role: CivicMotionRole.state,
             builder: (context, on, _) => CustomPaint(
-              size: trackSize,
+              size: size,
               painter: CivicWellPainter(
                 fill: civicPointerFill(
                   Color.lerp(
@@ -115,13 +128,16 @@ class CivicSwitch extends StatelessWidget {
                 edgeColor: disabled
                     ? t.rule
                     : Color.lerp(
-                        t.border,
+                        so.side?.color ?? t.border,
                         so.fill ?? t.action,
                         on.clamp(0, 1),
                       )!,
+                edge: so.side?.width ?? CivicMetrics.edge,
                 focus: focus,
                 focusColor: t.focus,
                 focusEdgeColor: t.border,
+                shape: outline,
+                textDirection: direction,
               ),
               foregroundPainter: _KnobPainter(
                 on: on,
@@ -132,16 +148,34 @@ class CivicSwitch extends StatelessWidget {
                 )!,
                 tick: disabled ? t.rule : (so.fill ?? t.action),
                 cross: disabled ? t.disabledFill : t.background,
-                direction: Directionality.of(context),
+                direction: direction,
+                outline: outline,
               ),
             ),
           ),
         );
-        if (label == null) return track;
+        final floor = RawTapTargets.of(context).floorOn();
+        if (label == null) {
+          // An app's track smaller than the floor keeps the floor's room to
+          // a tap.
+          return civicAsksSize(so)
+              ? ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth: floor.width,
+                    minHeight: floor.height,
+                  ),
+                  child: Center(widthFactor: 1, heightFactor: 1, child: track),
+                )
+              : track;
+        }
         return ConstrainedBox(
-          constraints: BoxConstraints(minHeight: t.controlHeight),
+          constraints: BoxConstraints(
+            minHeight: math.max(t.controlHeight, floor.height),
+          ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: CivicSpacing.s8),
+            padding:
+                so.padding(direction) ??
+                const EdgeInsets.symmetric(vertical: CivicSpacing.s8),
             child: Row(
               spacing: CivicSpacing.s16,
               children: [
@@ -150,7 +184,12 @@ class CivicSwitch extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(label, style: text.body.copyWith(color: ink)),
+                      Text(
+                        label,
+                        style: text.body
+                            .merge(so.textStyle)
+                            .copyWith(color: ink),
+                      ),
                       if (helper != null)
                         Padding(
                           padding: const EdgeInsets.only(top: CivicSpacing.s4),
@@ -197,6 +236,7 @@ class _KnobPainter extends CustomPainter {
     required this.tick,
     required this.cross,
     required this.direction,
+    this.outline,
   });
 
   final double on;
@@ -205,18 +245,38 @@ class _KnobPainter extends CustomPainter {
   final Color cross;
   final TextDirection direction;
 
+  // An app's outline for the track: the knob takes it, concentric.
+  final OutlinedBorder? outline;
+
+  // Civic's track is 36 tall with its knob 8 in; an app's track keeps the
+  // knob's share.
   static const double _inset = 8;
+  static const double _height = 36;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final side = size.height - 2 * _inset;
-    final travel = size.width - 2 * _inset - side;
+    final inset = size.height == _height
+        ? _inset
+        : _inset * size.height / _height;
+    final side = size.height - 2 * inset;
+    final travel = size.width - 2 * inset - side;
     final along = travel * on;
     final x = direction == TextDirection.rtl
-        ? size.width - _inset - side - along
-        : _inset + along;
-    final r = Rect.fromLTWH(x, _inset, side, side);
-    canvas.drawRect(r, Paint()..color = knob);
+        ? size.width - inset - side - along
+        : inset + along;
+    final r = Rect.fromLTWH(x, inset, side, side);
+    if (outline case final shape?) {
+      canvas.drawPath(
+        civicInset(
+          shape,
+          inset,
+          direction,
+        ).getOuterPath(r, textDirection: direction),
+        Paint()..color = knob,
+      );
+    } else {
+      canvas.drawRect(r, Paint()..color = knob);
+    }
     final a = ((on - 0.5) * 2).clamp(0.0, 1.0);
     if (a > 0) {
       final c = r.center;
@@ -258,5 +318,6 @@ class _KnobPainter extends CustomPainter {
       old.knob != knob ||
       old.tick != tick ||
       old.cross != cross ||
-      old.direction != direction;
+      old.direction != direction ||
+      old.outline != outline;
 }

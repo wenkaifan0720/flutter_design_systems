@@ -82,8 +82,8 @@ class CivicCard extends StatelessWidget {
 
   /// Overrides for this card's look.
   ///
-  /// Reads only `fill`, `side`, `shape`, `corners`, `padding`, `textStyle` and
-  /// `shadows`.
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `textStyle` and `shadows`.
   final CivicStyle? style;
 
   @override

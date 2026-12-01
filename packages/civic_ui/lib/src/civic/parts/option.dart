@@ -4,8 +4,10 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
+import 'corners.dart';
 import 'paint.dart';
 import 'spring.dart';
+import 'style_slots.dart';
 
 /// What an option's box shows.
 enum CivicMark {
@@ -54,7 +56,10 @@ class CivicOptionRow extends StatelessWidget {
 
   /// The styles it reads, first first: the part's `style:`, then its
   /// theme's. It reads fill (the box), foreground (the mark and the words),
-  /// edge (the box's edge) and textStyle (the words).
+  /// edge and side (the box's edge), fixedSize, minimumSize and maximumSize
+  /// (the box), shape, borderRadius and corners (the box's outline; a
+  /// radio's is round until one is given), padding (the row's room) and
+  /// textStyle (the words).
   final List<CivicStyle?> styles;
 
   /// The words; null stands the box alone (its caller names it).
@@ -151,11 +156,18 @@ class CivicOptionFace extends StatelessWidget {
     final scaled = MediaQuery.textScalerOf(context).scale(line);
     // The first line's middle on the box's: the words drop by what is left,
     // or, at a large text size, the box by what the line has over it.
-    final drop = math.max(0.0, (t.choiceBox - scaled) / 2);
-    final boxDrop = math.max(0.0, (scaled - t.choiceBox) / 2);
+    final so = RawStyleOf(styles, states);
+    // The box: an app's size and outline as given, else Civic's square (a
+    // radio's circle) at the theme's choice box.
+    final boxSize = civicAskedSize(so, Size.square(t.choiceBox));
+    final outline = civicGivesOutline(so)
+        ? civicShape(t, so, RawCorner.none)
+        : null;
+    final direction = Directionality.of(context);
+    final drop = math.max(0.0, (boxSize.height - scaled) / 2);
+    final boxDrop = math.max(0.0, (scaled - boxSize.height) / 2);
     final label = labelText;
     final helper = helperText;
-    final so = RawStyleOf(styles, states);
     final disabled = states.contains(WidgetState.disabled);
     final focused = states.contains(WidgetState.focused);
     // A pointer over it rings the box in the rule's grey, a press a
@@ -182,23 +194,30 @@ class CivicOptionFace extends StatelessWidget {
                 ? t.rule.withValues(alpha: t.rule.a * halo.clamp(0, 1))
                 : Color.lerp(t.rule, t.textSecondary, 0.35 * (halo - 1))!,
             hidden: focus,
-            round: round,
+            round: round && outline == null,
+            shape: outline,
+            textDirection: direction,
           ),
           child: CivicSpringValue(
             value: mark == CivicMark.none ? 0 : 1,
             role: CivicMotionRole.press,
             effects: true,
             builder: (context, on, _) => CustomPaint(
-              size: Size.square(t.choiceBox),
+              size: boxSize,
               painter: CivicWellPainter(
                 fill: so.fill ?? (disabled ? t.disabledFill : t.background),
                 edgeColor:
-                    so.edge ?? (disabled ? t.rule : civicFieldEdgeColor(t)),
-                edge: civicFieldEdge(t),
+                    so.edge ??
+                    (disabled
+                        ? t.rule
+                        : so.side?.color ?? civicFieldEdgeColor(t)),
+                edge: so.side?.width ?? civicFieldEdge(t),
                 focus: focus,
                 focusColor: t.focus,
                 focusEdgeColor: t.border,
-                circle: round,
+                circle: round && outline == null,
+                shape: outline,
+                textDirection: direction,
               ),
               foregroundPainter: _MarkPainter(
                 mark: mark,
@@ -219,15 +238,22 @@ class CivicOptionFace extends StatelessWidget {
           : const Color(0x00000000),
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          minHeight: card ? t.density.height(56) : t.controlHeight,
+          // The whole row is the target: never under the tap floor, however
+          // small an app's box or control height.
+          minHeight: math.max(
+            card ? t.density.height(56) : t.controlHeight,
+            RawTapTargets.of(context).floorOn().height,
+          ),
         ),
         child: Padding(
-          padding: card
-              ? const EdgeInsets.symmetric(
-                  horizontal: CivicSpacing.s16,
-                  vertical: CivicSpacing.s8,
-                )
-              : const EdgeInsets.symmetric(vertical: CivicSpacing.s4),
+          padding:
+              so.padding(direction) ??
+              (card
+                  ? const EdgeInsets.symmetric(
+                      horizontal: CivicSpacing.s16,
+                      vertical: CivicSpacing.s8,
+                    )
+                  : const EdgeInsets.symmetric(vertical: CivicSpacing.s4)),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: label == null ? MainAxisSize.min : MainAxisSize.max,
@@ -444,11 +470,17 @@ class _HaloPainter extends CustomPainter {
     required this.color,
     required this.hidden,
     required this.round,
+    this.shape,
+    this.textDirection,
   });
 
   final Color color;
   final double hidden;
   final bool round;
+
+  // An app's outline for the box: the ring follows it.
+  final ShapeBorder? shape;
+  final TextDirection? textDirection;
 
   static const double _width = 8;
 
@@ -461,7 +493,12 @@ class _HaloPainter extends CustomPainter {
       ..strokeWidth = _width
       ..color = c;
     final ring = (Offset.zero & size).inflate(_width / 2);
-    if (round) {
+    if (shape case final outline?) {
+      canvas.drawPath(
+        outline.getOuterPath(ring, textDirection: textDirection),
+        paint,
+      );
+    } else if (round) {
       canvas.drawOval(ring, paint);
     } else {
       canvas.drawRect(ring, paint);
@@ -470,5 +507,9 @@ class _HaloPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_HaloPainter old) =>
-      old.color != color || old.hidden != hidden || old.round != round;
+      old.color != color ||
+      old.hidden != hidden ||
+      old.round != round ||
+      old.shape != shape ||
+      old.textDirection != textDirection;
 }

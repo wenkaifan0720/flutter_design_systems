@@ -2,12 +2,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/corners.dart';
+import '../../parts/glyph_slot.dart';
 import '../../parts/paint.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../icon-button/icon_button.dart';
 import '../link/link.dart';
 import '../top-bar/top_bar.dart';
-import '../../parts/glyph_slot.dart';
 
 /// Hosts Civic's toasts over [child], for [CivicToast.show]. `CivicHost`
 /// puts one over the app; an app that scopes Civic with [CivicTheme] alone
@@ -32,7 +34,8 @@ class CivicToaster extends StatelessWidget {
 
   /// Overrides for its toasts' look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `textStyle` and `shadows`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `textStyle`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   @override
@@ -140,19 +143,33 @@ class _CivicToastView extends StatelessWidget {
                   face: band,
                   hairline: so.edge ?? t.floatingEdge,
                   dark: true,
-                  shape: t.shapeScheme.corners.border(RawCorner.none),
+                  shape: civicShape(t, so, RawCorner.none),
+                  shadows: so.shadows,
+                  side: so.side,
+                )
+              : civicGivesOutline(so) || so.side != null || so.shadows != null
+              ? ShapeDecoration(
+                  color: band,
+                  shape: civicShape(
+                    t,
+                    so,
+                    RawCorner.none,
+                    side: so.side ?? BorderSide.none,
+                  ),
                   shadows: so.shadows,
                 )
               : BoxDecoration(color: band),
           child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              CivicSpacing.s20,
-              CivicSpacing.s8,
-              CivicSpacing.s4,
-              CivicSpacing.s8,
-            ),
+            padding:
+                so.padding(Directionality.of(context)) ??
+                const EdgeInsetsDirectional.fromSTEB(
+                  CivicSpacing.s20,
+                  CivicSpacing.s8,
+                  CivicSpacing.s4,
+                  CivicSpacing.s8,
+                ),
             child: IconTheme.merge(
-              data: IconThemeData(color: onBand),
+              data: IconThemeData(color: onBand, size: so.iconSize),
               child: Row(
                 spacing: CivicSpacing.s12,
                 children: [

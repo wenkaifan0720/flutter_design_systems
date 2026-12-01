@@ -69,10 +69,11 @@ ShapeDecoration civicFloating({
   required bool dark,
   required OutlinedBorder shape,
   List<BoxShadow>? shadows,
+  BorderSide? side,
 }) => ShapeDecoration(
   color: face,
   shape: shape.copyWith(
-    side: BorderSide(color: hairline, width: CivicMetrics.hairline),
+    side: side ?? BorderSide(color: hairline, width: CivicMetrics.hairline),
   ),
   shadows:
       shadows ??

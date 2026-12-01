@@ -5,15 +5,16 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../parts/content.dart';
 import '../../chrome_metrics.dart';
+import '../../parts/content.dart';
+import '../../parts/frame_scope.dart';
+import '../../parts/glyph_slot.dart';
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../parts/underline.dart';
-import '../../parts/frame_scope.dart';
 import '../../theme.dart';
 import '../icon-button/icon_button.dart';
-import '../../parts/glyph_slot.dart';
 
 /// The band across the top of every page: the [title] in bold white on a
 /// deep band of the action's hue (a navy for Civic's blue), an [emblem]
@@ -75,7 +76,11 @@ class CivicTopBar extends StatelessWidget {
 
   /// Overrides for this bar's look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side` and `textStyle`.
+  /// `padding` doesn't apply: the band's room is the page's margins, so its
+  /// title stands on the page's column.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
   final CivicStyle? style;
 
   /// The rule under the band.
@@ -166,7 +171,7 @@ class CivicTopBar extends StatelessWidget {
       children: [
         if (mark != null)
           IconTheme.merge(
-            data: IconThemeData(color: onBand, size: 28),
+            data: IconThemeData(color: onBand, size: so.iconSize ?? 28),
             child: mark,
           ),
         Flexible(child: civicText(title, heading.copyWith(color: onBand))),
@@ -212,7 +217,7 @@ class CivicTopBar extends StatelessWidget {
                         children: [
                           if (mark != null)
                             IconTheme.merge(
-                              data: const IconThemeData(size: 28),
+                              data: IconThemeData(size: so.iconSize ?? 28),
                               child: mark,
                             ),
                           Flexible(
@@ -292,7 +297,9 @@ class CivicTopBar extends StatelessWidget {
               window: window,
               insets: insets,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: height),
+                constraints: civicAsksSize(so)
+                    ? civicAskedBox(so, own: const Size(0, height))
+                    : const BoxConstraints(minHeight: height),
                 child: IconTheme.merge(
                   data: IconThemeData(color: onBand),
                   child: Row(

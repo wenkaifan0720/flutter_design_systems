@@ -5,7 +5,9 @@ import 'package:ui_core/ui_core.dart';
 
 import '../material.dart';
 import '../theme.dart';
+import 'corners.dart';
 import 'spring.dart';
+import 'style_slots.dart';
 
 /// One segment of a typed date or time (the day, the hour): its figures,
 /// or its placeholder in the hint's grey, and, while it takes the typing,
@@ -108,36 +110,45 @@ Widget civicSegmentWell(
   final so = RawStyleOf(styles, states);
   final disabled = states.contains(WidgetState.disabled);
   final error = isError || states.contains(WidgetState.error);
-  return ConstrainedBox(
-    constraints: BoxConstraints(minHeight: t.controlHeight),
-    child: CivicWell(
-      fill: so.fill ?? (disabled ? t.disabledFill : t.background),
-      edgeColor:
-          so.edge ??
-          (error
-              ? t.danger
-              : disabled
-              ? t.textDisabled
-              : t.border),
-      focused: states.contains(WidgetState.focused),
-      // A text field's measures: 48 high with its edge, the figures 12 in.
-      child: Padding(
-        // The first and last segments bring their own gap.
-        padding: const EdgeInsets.symmetric(
-          horizontal: CivicMetrics.edge + CivicSpacing.s4,
-          vertical: CivicMetrics.edge,
-        ),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: t.controlHeight - 2 * CivicMetrics.edge,
-          ),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            widthFactor: 1,
-            heightFactor: 1,
-            child: MediaQuery.withClampedTextScaling(
-              maxScaleFactor: civicSegmentScaleMost,
-              child: segments,
+  // A text field's height and edge: Civic's, or an app's.
+  final height = civicControlHeightOf(t, so);
+  return civicWidthOf(
+    so,
+    ConstrainedBox(
+      constraints: BoxConstraints(minHeight: height),
+      child: CivicWell(
+        fill: so.fill ?? (disabled ? t.disabledFill : t.background),
+        edgeColor:
+            so.edge ??
+            (error
+                ? t.danger
+                : disabled
+                ? t.textDisabled
+                : so.side?.color ?? t.border),
+        edge: so.side?.width,
+        shape: civicGivesOutline(so) ? civicShape(t, so, RawCorner.none) : null,
+        focused: states.contains(WidgetState.focused),
+        // A text field's measures: 48 high with its edge, the figures 12 in.
+        child: Padding(
+          // The first and last segments bring their own gap.
+          padding:
+              so.padding(Directionality.of(context)) ??
+              const EdgeInsets.symmetric(
+                horizontal: CivicMetrics.edge + CivicSpacing.s4,
+                vertical: CivicMetrics.edge,
+              ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: height - 2 * CivicMetrics.edge,
+            ),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              widthFactor: 1,
+              heightFactor: 1,
+              child: MediaQuery.withClampedTextScaling(
+                maxScaleFactor: civicSegmentScaleMost,
+                child: segments,
+              ),
             ),
           ),
         ),

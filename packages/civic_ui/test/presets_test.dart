@@ -3,11 +3,13 @@
 // option within those laws; each style leaves a palette's colours as they are and reads in Civic's own palette and in
 // another (its chosen row, chip and tab apart); and each is drawn in its own colours on the preset page (a question
 // with its fields and choices, a notice, a link, tabs, chips, a list and the buttons) at a phone's width and a desk's
-// in the presets sheet (test/goldens/presets), at twice the pixels.
-// ignore_for_file: avoid_relative_lib_imports
+// in the presets sheet (test/goldens/presets), at twice the pixels; each preset's parts side by side, and one app
+// style through the theme on every part.
+// ignore_for_file: avoid_relative_lib_imports, implementation_imports
 import 'dart:io';
 
 import 'package:civic_ui/civic_ui.dart';
+import 'package:civic_ui/src/civic/parts/menu_row.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../example/lib/presets/preset_page.dart';
@@ -144,6 +146,17 @@ void main() {
         for (final t in themes) t.shapeScheme.corners.medium,
       }, containsAll([0.0, 4.0, 12.0]));
       expect({for (final t in themes) t.density.vertical}, {-2.0, 0.0, 2.0});
+      // A check's and a radio's box from 24 to 48, each a target of the tap
+      // floor at least; controls 40 to 56 high.
+      expect(
+        {
+          for (final t in themes)
+            for (final s in [t.checkboxStyle, t.radioStyle])
+              s?.fixedSize?.resolve(const {})?.width ?? t.choiceBox,
+        },
+        {24.0, 32.0, 36.0, 40.0, 48.0},
+      );
+      expect({for (final t in themes) t.controlHeight}, {40.0, 48.0, 56.0});
       expect({for (final t in themes) t.tabForm}, CivicTabForm.values.toSet());
       expect({for (final t in themes) t.tagForm}, CivicTagForm.values.toSet());
       expect(
@@ -192,6 +205,48 @@ void main() {
         );
       }
     }
+  }
+
+  // Each preset's parts side by side, by day and by night: a check and a radio, chosen and not, a field with its label
+  // and its error, the primary and the secondary button, tabs, tags and a notice. The presets sheet sets them in a
+  // strip under each preset, so the range between them shows at a glance.
+  for (final p in civicStylePresets) {
+    for (final b in Brightness.values) {
+      testWidgets(
+        '${p.name} by ${b.name}: its parts',
+        (tester) async {
+          await _pump(tester, p.theme, b, 1040, 780, const _Parts());
+          expect(tester.takeException(), isNull);
+          await expectLater(
+            find.byType(WidgetsApp).first,
+            matchesGoldenFile(
+              'goldens/presets/parts_${_slug(p.name)}_${b.name}.png',
+            ),
+          );
+        },
+        tags: const ['goldens'],
+        skip: _noGoldens,
+      );
+    }
+  }
+
+  // One app style through the theme on every part: choices 28 square, controls 40 high, corners of 12 and a 2-point
+  // side; Civic's colours and laws for the rest. Rows in a group, segments in a band and rows in a menu keep their
+  // frame's corners, concentric (test/nested_corners_test.dart reads them).
+  for (final b in Brightness.values) {
+    testWidgets(
+      'an app style on every part, by ${b.name}',
+      (tester) async {
+        await _pump(tester, _appStyle, b, 1040, 780, const _Parts());
+        expect(tester.takeException(), isNull);
+        await expectLater(
+          find.byType(WidgetsApp).first,
+          matchesGoldenFile('goldens/presets/app_style_${b.name}.png'),
+        );
+      },
+      tags: const ['goldens'],
+      skip: _noGoldens,
+    );
   }
 
   // The chosen row, chip and tab in each preset, by day and by night: in its own colours, then its style in Civic's
@@ -253,6 +308,188 @@ Future<void> _pump(
     ),
   );
   await tester.pumpAndSettle();
+}
+
+// The app style: one shape, one side and one size on every part, set on the theme.
+CivicThemeData _appStyle(Brightness b) {
+  final base = b == Brightness.dark
+      ? CivicThemeData.dark()
+      : CivicThemeData.light();
+  final side = BorderSide(color: base.textPrimary, width: 2);
+  const round = RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(12)),
+  );
+  final choice = CivicStyle.from(fixedSize: const Size.square(28));
+  final face = CivicStyle.from(shape: round, side: side);
+  return base.copyWith(
+    controlHeight: 40,
+    // Boxed, so a tab wears the same face as a field.
+    tabForm: CivicTabForm.boxed,
+    checkboxStyle: CivicStyle.from(
+      fixedSize: const Size.square(28),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(6)),
+      ),
+      side: side,
+    ),
+    radioStyle: choice,
+    textFieldStyle: face,
+    selectStyle: face,
+    primaryButtonStyle: CivicStyle.from(shape: round),
+    secondaryButtonStyle: face,
+    tabStyle: face,
+    tagStyle: CivicStyle.from(shape: round),
+    bannerStyle: face,
+    // Frames and what stands in them: a group's rows, a band's segments, a
+    // menu's rows each keep the frame's corners, concentric.
+    listGroupStyle: face,
+    listRowStyle: CivicStyle.from(shape: round),
+    toggleStyle: face,
+    menuStyle: CivicStyle.from(shape: round),
+  );
+}
+
+/// A preset's parts: checks and radios chosen and not, a field with its label and error, both buttons, tabs, tags
+/// and a notice; then what stands in a frame: a segmented control, a list group, a split button, a field with a
+/// joined cell, a search field and a menu with a row pressed.
+class _Parts extends StatelessWidget {
+  const _Parts();
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: context.civicTheme.background,
+    child: Padding(
+      padding: const EdgeInsets.all(CivicSpacing.s16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: CivicSpacing.s24,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: CivicSpacing.s16,
+              children: [
+                CivicCheckbox(
+                  value: true,
+                  onChanged: (_) {},
+                  labelText: 'Email',
+                ),
+                CivicCheckbox(
+                  value: false,
+                  onChanged: (_) {},
+                  labelText: 'Post',
+                ),
+                CivicRadioGroup<String>(
+                  labelText: 'Vehicle',
+                  groupValue: 'car',
+                  onChanged: (_) {},
+                  children: const [
+                    CivicRadio(value: 'car', labelText: 'Car or van'),
+                    CivicRadio(value: 'bike', labelText: 'Motorcycle'),
+                  ],
+                ),
+                const CivicTextField(
+                  labelText: 'Full name',
+                  errorText: 'Enter your full name',
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: CivicSpacing.s16,
+              children: [
+                CivicButton(onPressed: () {}, child: const Text('Continue')),
+                CivicButton.secondary(
+                  onPressed: () {},
+                  child: const Text('Save as draft'),
+                ),
+                CivicTabBar(
+                  tabs: const [
+                    CivicTab(label: Text('Details')),
+                    CivicTab(label: Text('History')),
+                  ],
+                  selectedIndex: 0,
+                  onTap: (_) {},
+                ),
+                const Wrap(
+                  spacing: CivicSpacing.s8,
+                  runSpacing: CivicSpacing.s8,
+                  children: [
+                    CivicTag(label: Text('Approved'), tone: CivicTone.success),
+                    CivicTag(label: Text('Pending'), tone: CivicTone.warning),
+                  ],
+                ),
+                const CivicNotificationBanner(
+                  title: Text('Important'),
+                  child: Text('Zone C permits are paused until 4 May.'),
+                ),
+              ],
+            ),
+          ),
+          // What stands in a frame: a band's segments, a group's rows, a
+          // pair of joined buttons, a field's steppers, a menu's rows.
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: CivicSpacing.s16,
+              children: [
+                CivicSegmentedControl<String>(
+                  labelText: 'Period',
+                  segments: const [
+                    CivicSegment(value: 'week', label: 'Week'),
+                    CivicSegment(value: 'year', label: 'Year'),
+                  ],
+                  value: 'week',
+                  onChanged: (_) {},
+                ),
+                CivicListGroup(
+                  children: [
+                    CivicListRow(
+                      title: const Text('Resident permit'),
+                      selected: true,
+                      onTap: () {},
+                    ),
+                    CivicListRow(
+                      title: const Text('Visitor permits'),
+                      onTap: () {},
+                    ),
+                  ],
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: CivicSplitButton(
+                    label: const Text('Send'),
+                    onPressed: () {},
+                    expand: false,
+                    actions: [
+                      CivicSplitAction('Save for later', onPressed: () {}),
+                    ],
+                  ),
+                ),
+                const CivicTextField(labelText: 'Fee', prefix: Text('£')),
+                CivicSearchField(onSubmitted: (_) {}),
+                const CivicMenuPanel(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      CivicMenuRow(
+                        label: 'Save for later',
+                        states: {WidgetState.pressed},
+                      ),
+                      CivicMenuRow(label: 'Print your answers', states: {}),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// The chosen tab, chip and row, each beside ones not chosen.

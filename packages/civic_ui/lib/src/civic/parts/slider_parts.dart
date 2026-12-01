@@ -7,6 +7,7 @@ import '../theme.dart';
 import 'corners.dart';
 import 'paint.dart';
 import 'spring.dart';
+import 'style_slots.dart';
 
 /// A slider's measures.
 abstract final class CivicSliderMetrics {
@@ -19,6 +20,17 @@ abstract final class CivicSliderMetrics {
   /// The thumb's face: as wide, and as tall with its solid edge.
   static const Size thumb = Size(28, 40);
 }
+
+/// A thumb's size in [so]: an app's (its `fixedSize` within its
+/// `minimumSize` and `maximumSize`), else Civic's [CivicSliderMetrics.thumb].
+Size civicSliderThumbSize(RawStyleOf so) =>
+    civicAskedSize(so, CivicSliderMetrics.thumb);
+
+/// The track's height under a [thumb]: Civic's 12 under its own thumb, in
+/// step with an app's.
+double civicSliderTrack(Size thumb) => thumb == CivicSliderMetrics.thumb
+    ? CivicSliderMetrics.track
+    : CivicSliderMetrics.track * thumb.height / CivicSliderMetrics.thumb.height;
 
 /// The thumb of a slider or a range slider: a face in the action colour on
 /// its solid edge, which a drag sinks onto; a pointer deepens it, the
@@ -34,7 +46,9 @@ class CivicSliderThumb extends StatelessWidget {
   /// Its states: hovered, focused, pressed (dragged), disabled.
   final Set<WidgetState> states;
 
-  /// The styles it reads: fill, foreground (unused) and edge.
+  /// The styles it reads: fill and edge (its solid edge's colour), depth
+  /// (that edge's height), side, shadows, shape, borderRadius and corners,
+  /// and fixedSize, minimumSize and maximumSize (the face).
   final List<RawStyle?> styles;
 
   @override
@@ -47,6 +61,8 @@ class CivicSliderThumb extends StatelessWidget {
     final hovered = !disabled && states.contains(WidgetState.hovered);
     final pressed = !disabled && states.contains(WidgetState.pressed);
     final focused = states.contains(WidgetState.focused);
+    final depth = so.depth ?? CivicMetrics.bar;
+    final shape = civicShape(t, so, RawCorner.small);
     return CivicSpringValue(
       value: hovered || pressed ? 1 : 0,
       role: CivicMotionRole.press,
@@ -62,27 +78,33 @@ class CivicSliderThumb extends StatelessWidget {
             final over = t.isDark
                 ? Color.lerp(fill, const Color(0xFFFFFFFF), 0.25)!
                 : Color.lerp(fill, const Color(0xFF000000), 0.35)!;
-            return CustomPaint(
-              size: CivicSliderMetrics.thumb,
-              painter: CivicFacePainter(
-                fill: disabled ? fill : Color.lerp(fill, over, hover)!,
-                edgeColor: edge,
-                edgeHeight: CivicMetrics.bar,
-                press: press,
-                focus: focus,
-                focusColor: t.focus,
-                barColor: t.focusBar,
-                shape: civicShape(t, so, RawCorner.small),
-                textDirection: Directionality.of(context),
-              ),
-              // Two grip lines, so the face reads as something to hold.
-              foregroundPainter: _Grip(
-                color: Color.lerp(
-                  disabled ? t.textDisabled : t.onAction,
-                  t.onFocus,
-                  focus,
-                )!,
-                sink: CivicMetrics.bar * press,
+            return civicCast(
+              so.shadows,
+              shape,
+              CustomPaint(
+                size: civicSliderThumbSize(so),
+                painter: CivicFacePainter(
+                  fill: disabled ? fill : Color.lerp(fill, over, hover)!,
+                  edgeColor: edge,
+                  edgeHeight: depth,
+                  press: press,
+                  focus: focus,
+                  focusColor: t.focus,
+                  barColor: t.focusBar,
+                  side: so.side,
+                  shape: shape,
+                  textDirection: Directionality.of(context),
+                ),
+                // Two grip lines, so the face reads as something to hold.
+                foregroundPainter: _Grip(
+                  color: Color.lerp(
+                    disabled ? t.textDisabled : t.onAction,
+                    t.onFocus,
+                    focus,
+                  )!,
+                  sink: depth * press,
+                  depth: depth,
+                ),
               ),
             );
           },
@@ -93,14 +115,15 @@ class CivicSliderThumb extends StatelessWidget {
 }
 
 class _Grip extends CustomPainter {
-  _Grip({required this.color, required this.sink});
+  _Grip({required this.color, required this.sink, required this.depth});
 
   final Color color;
   final double sink;
+  final double depth;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final face = size.height - CivicMetrics.bar;
+    final face = size.height - depth;
     final mid = sink + face / 2;
     final paint = Paint()..color = color;
     for (final dx in [-3.0, 3.0]) {
@@ -116,7 +139,8 @@ class _Grip extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Grip old) => old.color != color || old.sink != sink;
+  bool shouldRepaint(_Grip old) =>
+      old.color != color || old.sink != sink || old.depth != depth;
 }
 
 /// Paints a slider's track: a well [CivicSliderMetrics.track] tall across
@@ -136,7 +160,11 @@ class CivicTrackPainter extends CustomPainter {
     this.overhang = 0,
     this.ticks = 0,
     this.tick,
+    this.height = CivicSliderMetrics.track,
   });
+
+  /// The track's height, its edge included.
+  final double height;
 
   /// Where the filled part starts, 0 to 1.
   final double from;
@@ -171,7 +199,7 @@ class CivicTrackPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final h = CivicSliderMetrics.track;
+    final h = height;
     final top = (size.height - h) / 2;
     final rect = Rect.fromLTWH(-overhang, top, size.width + 2 * overhang, h);
     canvas.drawRect(rect, Paint()..color = well);
@@ -209,6 +237,7 @@ class CivicTrackPainter extends CustomPainter {
       old.to != to ||
       old.inset != inset ||
       old.overhang != overhang ||
+      old.height != height ||
       old.rtl != rtl ||
       old.well != well ||
       old.edge != edge ||

@@ -2,10 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../../parts/content.dart';
 import '../../parts/choice_face.dart';
-import '../../theme.dart';
+import '../../parts/content.dart';
 import '../../parts/glyph_slot.dart';
+import '../../parts/style_slots.dart';
+import '../../theme.dart';
 
 /// A small face that filters or chooses (Zone B, Open now, Under review):
 /// the action's tint with its words in the action colour, and, once on,
@@ -84,8 +85,9 @@ class CivicChip extends StatelessWidget {
 
   /// Overrides for the face's look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `shape`, `corners`, `padding` and
-  /// `textStyle`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
   final CivicStyle? style;
 
   @override
@@ -101,6 +103,10 @@ class CivicChip extends StatelessWidget {
         : () => change(!selected);
     final icon = this.icon;
     return RawTapTargetPadding(
+      minSize: civicTapTarget(
+        context,
+        RawStyleOf([style, t.chipStyle], const {}),
+      ),
       child: RawButton(
         onPressed: press,
         focusNode: focusNode,

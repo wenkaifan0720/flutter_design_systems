@@ -1,5 +1,6 @@
-// Archive: a records office's Civic. Headings in a serif (Fraunces), square corners, cards drawn in a hairline
-// instead of a fill, a thin link line, a heavier rule beside a notice and a shallow edge; brown ink on paper.
+// Archive: a records office's Civic, set like a ledger. Headings in a serif (Fraunces), square corners throughout,
+// 32-point checks and radios, cards drawn in a hairline instead of a fill, the shallowest edge under a button, a thin
+// link line and a heavier rule beside a notice; brown ink on paper.
 import 'package:civic_ui/civic_ui.dart';
 
 import 'preset.dart';
@@ -7,7 +8,7 @@ import 'preset.dart';
 /// Archive.
 const CivicPreset archive = CivicPreset(
   name: 'Archive',
-  description: 'A records office: headings in a serif, square corners, cards in a hairline instead of a fill and a thin link line.',
+  description: 'A records office: serif headings, square corners throughout, 32-point checks and radios, hairline cards, a shallow edge and a thin link line.',
   palette: RawNamedPalette(
     id: 'archive',
     label: 'Archive',
@@ -27,6 +28,9 @@ const CivicPreset archive = CivicPreset(
   style: _style,
 );
 
+// A check's or a radio's box: 32 points; the radio stays round, so it reads as one.
+final _box = CivicStyle.from(fixedSize: const Size.square(32));
+
 CivicThemeData _style(CivicThemeData base) => base
     .mapText(
       (text) => text.withHeadings(
@@ -45,6 +49,8 @@ CivicThemeData _style(CivicThemeData base) => base
           extraLarge: 0,
         ),
       ),
+      checkboxStyle: _box,
+      radioStyle: _box,
       // A card on the page's own ground, drawn in a hairline.
       cardStyle: CivicStyle.from(
         fill: const Color(0x00000000),

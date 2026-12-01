@@ -4,11 +4,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/glyph_slot.dart';
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
+import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../icon-button/icon_button.dart';
-import '../../parts/glyph_slot.dart';
 
 // A calendar's caller builds its controller and reads the day it holds.
 export 'package:ui_core/ui_core.dart' show RawCalendarController, RawDateRange;
@@ -76,7 +77,8 @@ class CivicCalendar extends StatefulWidget {
 
   /// Overrides for the days' look.
   ///
-  /// Reads only `fill` and `foreground`.
+  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final CivicStyle? style;
 
   /// A month's widest at the reader's usual text: seven days of 56, near
@@ -164,6 +166,7 @@ class _CivicCalendarState extends State<CivicCalendar> {
     final text = context.civicText;
     final words = RawWidgetsLocalizations.of(context);
     final widest = CivicCalendar.monthWidthOf(context);
+    final so = RawStyleOf([style, t.calendarStyle], const {});
     final calendar = RawCalendarDatePicker(
       controller: controller,
       onChanged: widget.onChanged,
@@ -192,7 +195,7 @@ class _CivicCalendarState extends State<CivicCalendar> {
         return Padding(
           padding: const EdgeInsets.only(bottom: CivicSpacing.s8),
           child: IconTheme.merge(
-            data: IconThemeData(color: t.textPrimary),
+            data: IconThemeData(color: t.textPrimary, size: so.iconSize),
             child: Row(
               children: [
                 if (arrows)
@@ -209,7 +212,9 @@ class _CivicCalendarState extends State<CivicCalendar> {
                     child: Text(
                       header.label,
                       textAlign: TextAlign.center,
-                      style: text.headingS.copyWith(color: t.textPrimary),
+                      style: text.headingS
+                          .merge(so.textStyle)
+                          .copyWith(color: t.textPrimary),
                     ),
                   ),
                 ),
@@ -246,7 +251,7 @@ class _CivicCalendarState extends State<CivicCalendar> {
     );
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: CivicCalendar.textScaleMost,
-      child: calendar,
+      child: civicSized(so, calendar),
     );
   }
 }
@@ -316,7 +321,9 @@ class _Day extends StatelessWidget {
               ),
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: CivicSpacing.s4),
+              padding:
+                  so.padding(Directionality.of(context)) ??
+                  const EdgeInsets.symmetric(vertical: CivicSpacing.s4),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -324,6 +331,7 @@ class _Day extends StatelessWidget {
                   Text(
                     day.label,
                     style: (day.isToday || end ? text.label : text.body)
+                        .merge(so.textStyle)
                         .copyWith(
                           height: 1.2,
                           color: Color.lerp(ink, t.onFocus, focus),

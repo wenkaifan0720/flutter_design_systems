@@ -38,7 +38,7 @@ class CivicLinkFace extends StatelessWidget {
 
   /// Overrides over [CivicThemeData.linkStyle].
   ///
-  /// Reads only `foreground` and `textStyle`.
+  /// Reads only `foreground`, `padding`, `textStyle` and `iconSize`.
   final CivicStyle? style;
 
   @override
@@ -81,10 +81,13 @@ class CivicLinkFace extends StatelessWidget {
             outset: CivicMetrics.edge,
           ),
           child: Padding(
-            padding: const EdgeInsets.only(bottom: CivicMetrics.bar),
+            padding:
+                so.padding(Directionality.of(context)) ??
+                const EdgeInsets.only(bottom: CivicMetrics.bar),
             child: IconTheme.merge(
               data: IconThemeData(
                 color: Color.lerp(deep(press), t.onFocus, focus),
+                size: so.iconSize,
               ),
               child: CivicUnderlined(
                 style: base.copyWith(

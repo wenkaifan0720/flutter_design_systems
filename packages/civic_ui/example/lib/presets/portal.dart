@@ -1,6 +1,6 @@
-// Portal: an account portal's Civic for people who come back often. Compact controls (two steps of density in) and
-// smaller words, corners at the top of Civic's range, bordered cards on a white page, a light header over a thin
-// rule, a shallow edge and a narrow measure.
+// Portal: an account portal's Civic for people who come back often. Compact: 24-point checks and radios, 40-point
+// controls and smaller words; corners at the top of Civic's range, hairline cards on a white page, a light header over
+// a thin rule, a shallow edge and a narrow measure.
 import 'package:civic_ui/civic_ui.dart';
 
 import 'preset.dart';
@@ -8,7 +8,7 @@ import 'preset.dart';
 /// Portal.
 const CivicPreset portal = CivicPreset(
   name: 'Portal',
-  description: 'An account portal for repeat visits: compact controls, the roundest corners, bordered cards on a white page and a light header.',
+  description: 'An account portal for repeat visits: compact 40-point controls, small checks and radios, hairline cards and a light header.',
   palette: RawNamedPalette(
     id: 'portal',
     label: 'Portal',
@@ -17,6 +17,9 @@ const CivicPreset portal = CivicPreset(
   ),
   style: _style,
 );
+
+// A check's or a radio's box: 24 points, its target still the tap floor.
+final _box = CivicStyle.from(fixedSize: const Size.square(24));
 
 CivicThemeData _style(CivicThemeData base) => base
     .mapText((text) => text.apply(fontSizeFactor: 0.9))
@@ -31,7 +34,10 @@ CivicThemeData _style(CivicThemeData base) => base
         ),
       ),
       density: RawDensity.compact,
-      // Cards stand on the page in an edge, not a fill of their own.
+      controlHeight: 40,
+      checkboxStyle: _box,
+      radioStyle: _box,
+      // Cards stand on the page in a hairline, not a fill of their own.
       cardStyle: CivicStyle.from(side: BorderSide(color: base.rule)),
       // A light header: the page's colour, the words' ink, a thin rule.
       topBarStyle: CivicStyle.from(

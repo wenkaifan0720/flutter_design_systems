@@ -1,14 +1,17 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../knobs.dart' show civicSpringOf;
 import '../../parts/content.dart';
 import '../../parts/corners.dart';
 import '../../parts/menu_row.dart';
 import '../../parts/paint.dart';
+import '../../parts/style_slots.dart';
 import '../../parts/tip_hold.dart';
 import '../../theme.dart';
-import '../../knobs.dart' show civicSpringOf;
 
 /// A little more about something, on a panel beside the control [builder]
 /// paints: an explanation ("What counts as a visitor?"), a short form (a
@@ -82,7 +85,8 @@ class CivicPopover extends StatelessWidget {
 
   /// Overrides for this popover's look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `shape`, `corners`, `padding`,
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
   /// `textStyle` and `shadows`.
   final CivicStyle? style;
 
@@ -113,46 +117,52 @@ class CivicPopover extends StatelessWidget {
       // By night what floats stands on the raised band, and what it holds
       // takes that band for its page.
       final face = so.fill ?? (t.isDark ? t.surface : t.background);
+      // Its width: an app's, else [width]; never past the room it has.
+      final asked = civicAskedSize(so, Size(width, 0));
       return civicRise(
         animation: info.animation,
         fromAbove: info.side == RawPopoverSide.below,
         child: SizedBox(
-          width: width < info.maxSize.width ? width : info.maxSize.width,
+          width: math.min(asked.width, info.maxSize.width),
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: info.maxSize.height),
-            child: DecoratedBox(
-              decoration: civicFloating(
-                face: face,
-                hairline: so.edge ?? t.floatingEdge,
-                dark: t.isDark,
-                shape: civicShape(t, so, RawCorner.small),
-                shadows: so.shadows,
-              ),
-              child: CivicTheme(
-                data: t.copyWith(background: face),
-                child: SingleChildScrollView(
-                  padding:
-                      so.padding(Directionality.of(context)) ??
-                      const EdgeInsets.all(CivicSpacing.s16),
-                  child: DefaultTextStyle(
-                    style: text.body.copyWith(color: ink),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: CivicSpacing.s8,
-                      children: [
-                        if (heading != null)
-                          Semantics(
-                            header: true,
-                            child: civicText(
-                              heading,
-                              text.headingS
-                                  .merge(so.textStyle)
-                                  .copyWith(color: ink),
+            child: civicSized(
+              so,
+              DecoratedBox(
+                decoration: civicFloating(
+                  face: face,
+                  hairline: so.edge ?? t.floatingEdge,
+                  dark: t.isDark,
+                  shape: civicShape(t, so, RawCorner.small),
+                  shadows: so.shadows,
+                  side: so.side,
+                ),
+                child: CivicTheme(
+                  data: t.copyWith(background: face),
+                  child: SingleChildScrollView(
+                    padding:
+                        so.padding(Directionality.of(context)) ??
+                        const EdgeInsets.all(CivicSpacing.s16),
+                    child: DefaultTextStyle(
+                      style: text.body.copyWith(color: ink),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: CivicSpacing.s8,
+                        children: [
+                          if (heading != null)
+                            Semantics(
+                              header: true,
+                              child: civicText(
+                                heading,
+                                text.headingS
+                                    .merge(so.textStyle)
+                                    .copyWith(color: ink),
+                              ),
                             ),
-                          ),
-                        content,
-                      ],
+                          content,
+                        ],
+                      ),
                     ),
                   ),
                 ),
