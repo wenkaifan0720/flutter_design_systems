@@ -17,7 +17,7 @@ final _pages = <String, Widget>{
   'a section header': const Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      TermSectionHeader(title: _heading, trailing: '12'),
+      TermSectionHeader(title: Text(_heading), trailing: Text('12')),
       Text(_body),
     ],
   ),
@@ -116,8 +116,8 @@ void main() {
           _app(
             TermScaffold(
               destinations: const [
-                TermNavigationDestination(label: 'runs'),
-                TermNavigationDestination(label: 'deploys'),
+                TermNavigationDestination(label: Text('runs')),
+                TermNavigationDestination(label: Text('deploys')),
               ],
               onDestinationSelected: (_) {},
               body: page,

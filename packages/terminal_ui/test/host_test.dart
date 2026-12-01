@@ -23,7 +23,7 @@ Widget _app({
   ),
   home: Builder(
     builder: (context) => TermButton(
-      label: 'save',
+      label: const Text('save'),
       onPressed: () => showTermToast(context, message: 'saved'),
     ),
   ),

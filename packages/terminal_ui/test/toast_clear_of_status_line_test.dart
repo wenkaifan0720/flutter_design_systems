@@ -44,15 +44,15 @@ void main() {
           home: TermScaffold(
             destinations: places
                 ? const [
-                    TermNavigationDestination(label: 'runs'),
-                    TermNavigationDestination(label: 'deploys'),
+                    TermNavigationDestination(label: Text('runs')),
+                    TermNavigationDestination(label: Text('deploys')),
                   ]
                 : const [],
-            statusLine: const TermStatusLine(mode: 'RUNS'),
+            statusLine: const TermStatusLine(mode: Text('RUNS')),
             body: Builder(
               builder: (context) => Center(
                 child: TermButton(
-                  label: 'deploy',
+                  label: const Text('deploy'),
                   onPressed: () => showTermToast(
                     context,
                     message: 'deployed atlas-api to staging',

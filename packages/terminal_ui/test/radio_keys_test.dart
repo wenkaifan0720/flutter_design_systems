@@ -60,7 +60,7 @@ Widget _group({
                         TermRadio<String>(
                           key: ValueKey(v),
                           value: v,
-                          label: v,
+                          label: Text(v),
                           enabled: v != 'B',
                           focusNode: nodes[v],
                         ),
@@ -191,13 +191,13 @@ void main() {
               TermRadio<String>(
                 value: 'staging',
                 groupValue: 'production',
-                label: 'staging',
+                label: const Text('staging'),
                 onChanged: heard.add,
               ),
               const TermRadio<String>(
                 value: 'canary',
                 groupValue: 'production',
-                label: 'canary',
+                label: Text('canary'),
               ),
             ],
           ),

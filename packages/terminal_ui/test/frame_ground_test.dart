@@ -78,7 +78,7 @@ void main() {
           t,
           const TermPane(
             raised: true,
-            title: 'start a timer',
+            title: Text('start a timer'),
             child: SizedBox(height: 96),
           ),
         ),
@@ -124,7 +124,7 @@ void main() {
                 width: 360,
                 child: TermPane(
                   raised: true,
-                  title: 'start a timer',
+                  title: Text('start a timer'),
                   child: SizedBox(height: 96),
                 ),
               ),

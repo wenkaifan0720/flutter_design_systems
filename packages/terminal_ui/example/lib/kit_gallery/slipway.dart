@@ -86,23 +86,23 @@ class SlipwayShell extends StatefulWidget {
 
 const _destinations = [
   TermNavigationDestination(
-    label: 'home',
-    glyph: '~',
+    label: Text('home'),
+    glyph: Text('~'),
     shortcut: SingleActivator(LogicalKeyboardKey.digit1, alt: true),
   ),
   TermNavigationDestination(
-    label: 'runs',
-    glyph: '#',
+    label: Text('runs'),
+    glyph: Text('#'),
     shortcut: SingleActivator(LogicalKeyboardKey.digit2, alt: true),
   ),
   TermNavigationDestination(
-    label: 'deploy',
-    glyph: '↑',
+    label: Text('deploy'),
+    glyph: Text('↑'),
     shortcut: SingleActivator(LogicalKeyboardKey.digit3, alt: true),
   ),
   TermNavigationDestination(
-    label: 'config',
-    glyph: '=',
+    label: Text('config'),
+    glyph: Text('='),
     shortcut: SingleActivator(LogicalKeyboardKey.digit4, alt: true),
   ),
 ];
@@ -352,12 +352,12 @@ class _SlipwayShellState extends State<SlipwayShell> {
       return SafeArea(
         child: Center(
           child: TermEmptyState(
-            title: 'no projects',
-            message: 'all projects and their runs have been deleted',
+            title: Text('no projects'),
+            message: Text('all projects and their runs have been deleted'),
             action: widget.onExit == null
                 ? null
                 : TermButton(
-                    label: 'back to overview',
+                    label: Text('back to overview'),
                     onPressed: widget.onExit,
                   ),
           ),
@@ -465,7 +465,7 @@ class _SlipwayShellState extends State<SlipwayShell> {
     };
 
     final path = [
-      _destinations[_tab].label,
+      _destinations[_tab].words,
       if (_tab == 1 && (_openRun != null || desk)) '#${run.number}',
       if (_tab == 1 && _diff) 'change',
       if (_tab == 1 && _logOnly && !desk) 'log',
@@ -489,7 +489,7 @@ class _SlipwayShellState extends State<SlipwayShell> {
     final back = backTo == null
         ? null
         : TermIconButton(
-            glyph: rtl ? '→' : '←',
+            glyph: Text(rtl ? '→' : '←'),
             semanticLabel: backWords!,
             onPressed: backTo,
           );
@@ -505,11 +505,11 @@ class _SlipwayShellState extends State<SlipwayShell> {
 
     final top = TermTopBar(
       leading: back,
-      title: 'slipway',
-      subtitle: path,
+      title: Text('slipway'),
+      subtitle: Text(path),
       actions: [
         TermIconButton(
-          glyph: '>',
+          glyph: Text('>'),
           semanticLabel: 'commands',
           onPressed: _commands,
         ),
@@ -554,7 +554,7 @@ class _SlipwayShellState extends State<SlipwayShell> {
           top,
           Expanded(child: page),
           TermStatusLine(
-            mode: _destinations[_tab].label.toUpperCase(),
+            mode: Text(_destinations[_tab].words.toUpperCase()),
             segments: standing,
           ),
           TermNavigationBar(
@@ -582,7 +582,7 @@ class _SlipwayShellState extends State<SlipwayShell> {
                   child: SizedBox(
                     width: grid.cols(desk ? 26 : 22),
                     child: TermSideBar(
-                      title: 'harbor',
+                      title: Text('harbor'),
                       destinations: _destinations,
                       selectedIndex: _tab,
                       onDestinationSelected: _go,
@@ -594,7 +594,7 @@ class _SlipwayShellState extends State<SlipwayShell> {
             ),
           ),
           TermStatusLine(
-            mode: _destinations[_tab].label.toUpperCase(),
+            mode: Text(_destinations[_tab].words.toUpperCase()),
             segments: [
               if (pane != null) ...deskSegments(theme, _deskPanes, pane),
               ...standing,

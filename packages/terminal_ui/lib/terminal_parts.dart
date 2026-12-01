@@ -33,5 +33,6 @@ export 'src/terminal/primitives/reveal.dart';
 export 'src/terminal/primitives/shell_face.dart';
 export 'src/terminal/primitives/snap.dart';
 export 'src/terminal/primitives/spring.dart';
+export 'src/terminal/primitives/style_slots.dart';
 export 'src/terminal/primitives/type_ahead.dart';
 export 'src/terminal/primitives/words.dart';

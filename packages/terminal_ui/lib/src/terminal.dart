@@ -8,6 +8,12 @@
 /// share box-drawn frames, inverse selection and keyboard navigation.
 library;
 
+export 'terminal/box_set.dart';
+export 'terminal/brackets.dart';
+export 'terminal/component_themes.dart';
+export 'terminal/crt.dart';
+export 'terminal/glyphs.dart';
+export 'terminal/cursor.dart';
 export 'terminal/components/actions.dart';
 export 'terminal/components/button.dart';
 export 'terminal/components/charts.dart';
@@ -36,5 +42,6 @@ export 'terminal/fonts.dart';
 export 'terminal/grid.dart';
 export 'terminal/localizations.dart';
 export 'terminal/palette.dart';
+export 'terminal/progress_glyphs.dart';
 export 'terminal/style.dart';
 export 'terminal/theme.dart';

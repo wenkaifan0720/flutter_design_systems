@@ -1,52 +1,12 @@
-// Terminal's colour API on ui_core's palette maths: the words, the accent
-// and the words on it read on every ground they are drawn on, by day and by
-// night, in Terminal's own palette and in the five the docs site shows beside it,
-// kept here as fixtures of an app's own (test/palettes.dart); a brand colour
-// that reads short is stepped in its own hue rather than refused; a page
+// Terminal's colour API on ui_core's palette maths, by day and by night, in
+// Terminal's own palette and in the five the docs site shows beside it, kept
+// here as fixtures of an app's own (test/palettes.dart): an app's colours are
+// drawn as given, the theme's own roles are derived from them, and a page
 // drawn in each palette builds.
-import 'dart:math' as math;
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'palettes.dart';
-
-double _worst(Color c, Iterable<Color> on) =>
-    on.map((g) => RawPalette.contrastRatio(c, g)).reduce(math.min);
-
-void _reads(TermThemeData t, String name) {
-  final grounds = [t.background, t.surface];
-  for (final (role, c) in [
-    ('foreground', t.foreground),
-    ('dim', t.dim),
-    ('accent', t.accent),
-    ('success', t.success),
-    ('danger', t.danger),
-    ('warning', t.warning),
-    ('info', t.info),
-  ]) {
-    expect(
-      _worst(c, grounds),
-      greaterThanOrEqualTo(4.5),
-      reason: '$name: $role on the background and the surface',
-    );
-  }
-  expect(
-    RawPalette.contrastRatio(t.onAccent, t.accent),
-    greaterThanOrEqualTo(4.5),
-    reason: '$name: the words on the accent',
-  );
-  expect(
-    RawPalette.contrastRatio(t.rule, t.background),
-    greaterThanOrEqualTo(3),
-    reason: '$name: a frame on the background',
-  );
-}
-
-double _hueGap(Color a, Color b) {
-  final d = (RawHct.fromColor(a).hue - RawHct.fromColor(b).hue).abs() % 360;
-  return math.min(d, 360 - d);
-}
 
 void main() {
   test('six palettes, the first Terminal\'s own', () {
@@ -64,17 +24,26 @@ void main() {
 
   for (final id in termPalettes.map((p) => p.id)) {
     for (final b in Brightness.values) {
-      test('$id by ${b == Brightness.dark ? 'night' : 'day'} reads', () {
-        final t = termPreset(id, b);
-        expect(t.brightness, b);
-        _reads(t, '$id ${b.name}');
-        if (const {'mono', 'phosphor', 'amber'}.contains(id)) {
-          // One ink: a state reads by its shape alone.
-          for (final c in [t.accent, t.success, t.danger, t.warning, t.info]) {
-            expect(c, t.foreground);
+      test(
+        '$id by ${b == Brightness.dark ? 'night' : 'day'} draws its own colours',
+        () {
+          final t = termPreset(id, b);
+          expect(t.brightness, b);
+          expect(t.dim, t.palette.brightBlack);
+          if (const {'mono', 'phosphor', 'amber'}.contains(id)) {
+            // One ink: a state reads by its shape alone.
+            for (final c in [
+              t.accent,
+              t.success,
+              t.danger,
+              t.warning,
+              t.info,
+            ]) {
+              expect(c, t.foreground);
+            }
           }
-        }
-      });
+        },
+      );
     }
   }
 
@@ -88,45 +57,43 @@ void main() {
     }
   });
 
-  test('a brand colour that reads short is stepped in its own hue', () {
+  test('a brand colour is drawn as given', () {
     for (final (palette, b, brand) in [
       (TermPalette.night, Brightness.dark, const Color(0xFF0A7D4F)),
       (TermPalette.paper, Brightness.light, const Color(0xFF7DD3FC)),
+      (TermPalette.night, Brightness.dark, const Color(0xFF6CCFD8)),
     ]) {
       final t = TermThemeData.from(palette, brightness: b, accent: brand);
-      expect(
-        _worst(t.accent, [t.background, t.surface]),
-        greaterThanOrEqualTo(4.5),
-      );
-      expect(_hueGap(t.accent, brand), lessThan(12));
-      expect(
-        RawPalette.contrastRatio(t.onAccent, t.accent),
-        greaterThanOrEqualTo(4.5),
-      );
+      expect(t.accent, brand);
+      expect(t.onAccent, anyOf(t.background, t.foreground));
     }
   });
 
-  test('a colour that already reads is kept as given', () {
-    const brand = Color(0xFF6CCFD8);
-    expect(TermThemeData.from(TermPalette.night, accent: brand).accent, brand);
-  });
+  test(
+    "another palette's colours are drawn as given, its frame derived from them",
+    () {
+      final palette = TermPalette.night.copyWith(
+        background: const Color(0xFF20242A),
+        cyan: const Color(0xFF2B8A94),
+      );
+      final t = TermThemeData.from(palette);
+      expect(t.accent, palette.cyan);
+      expect(t.dim, palette.brightBlack);
+      expect(t.rule, Color.lerp(palette.background, palette.brightBlack, 0.7));
+      expect(t.dimOnShade, t.dim);
+      expect(t.dimOnFill, t.dim);
+    },
+  );
 
-  test("another palette's frames and accent read on its own surface", () {
-    final palette = TermPalette.night.copyWith(
-      background: const Color(0xFF20242A),
-      cyan: const Color(0xFF2B8A94),
-    );
-    _reads(
-      TermThemeData.from(palette).copyWith(
-        // Only the accent and the frame are the theme's to step here.
-        dim: const Color(0xFFFFFFFF),
-        success: const Color(0xFFFFFFFF),
-        danger: const Color(0xFFFFFFFF),
-        warning: const Color(0xFFFFFFFF),
-        info: const Color(0xFFFFFFFF),
-      ),
-      'a dark palette of its own',
-    );
+  test("Terminal's own screens keep their dim words on a shade and a fill", () {
+    final night = TermThemeData.dark(), paper = TermThemeData.light();
+    expect(night.dimOnShade, const Color(0xFF9097A2));
+    expect(night.dimOnFill, const Color(0xFF979EA9));
+    expect(paper.dimOnShade, const Color(0xFF55575D));
+    expect(paper.dimOnFill, const Color(0xFF515358));
+    final own = night.copyWith(dimOnShade: const Color(0xFFFF0000));
+    expect(own.dimOnShade, const Color(0xFFFF0000));
+    expect(TermThemeData.lerp(night, paper, 1).dimOnShade, paper.dimOnShade);
   });
 
   testWidgets('a page builds in each palette, by day and by night', (
@@ -139,7 +106,7 @@ void main() {
             textDirection: TextDirection.ltr,
             child: TermTheme(
               data: termPreset(id, b),
-              child: TermButton(label: 'deploy', onPressed: () {}),
+              child: TermButton(label: const Text('deploy'), onPressed: () {}),
             ),
           ),
         );

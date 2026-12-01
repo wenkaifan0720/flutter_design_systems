@@ -1,3 +1,102 @@
+## 2.0.0
+
+- **2.0: make it yours.** Every part takes a `style:` over its slot in the theme, and Terminal's signature elements
+  are options on the theme with Terminal's own as the defaults. Untouched, every part draws as in 1.0 but for the
+  three fixes below (a fill inside its brackets, a chosen chip's mark, a right-to-left pagination's chevrons). Needs
+  ui_core 2.0.0 (ui_core_test 2.0.0 for the checks).
+- **Every part reads every slot that applies.** Each part draws the `TermStyle` slots it has a place for, from its
+  `style:`, then its slot in the theme, then Terminal's own: fixed, minimum and maximum size, alignment, shape, border
+  radius and corners, side, padding, text style, icon size, shadows, the tap target and the pointer's cursor. A
+  style's outline draws round the part in place of its brackets or box lines, the press's fill inside it; shadows fall
+  outside the part's shape, never through one with no fill. A slot that can't apply is named in the part's `style` doc
+  (a pane's `depth`, a table's outline, a chart's side, a spinner's text style).
+- **Checks, radios and switches, any size.** `checkboxStyle`, `radioStyle` and `switchStyle` (or a part's `style:`)
+  set the box with `fixedSize` and its outline with `shape`, and a control's height is its style's `minimumSize`. The
+  tap target stays at the theme's `tapTargets` floor, so a small box keeps a full target.
+- **The part themes in one place.** `TermThemeData.components` (`TermComponentThemes`) holds each part's style;
+  `copyWith(buttonStyle: ...)` and the rest still take them by their flat names.
+- **Nested corners stay concentric.** Under an app's outline, what stands in a frame keeps the frame's corners less
+  the inset, never below 0: a pane's list tiles, a menu's rows, the command palette's commands, a pane in a pane, a
+  button group's buttons and a toggle band's chosen end. A shape on the nested part's own `style:` still wins.
+- **Content is widgets.** Titles, labels, messages, footers and glyphs are Widgets: a `Text` takes Terminal's type and
+  is cut by cells as before, and a screen reader hears its words; any other widget is laid out in the part's text
+  style, on whole cells and lines. Fields take `label`, `hint`, `helper` and `error` widgets beside `labelText` and
+  `hintText`; a widget label is cut into the frame's top line at its width. `TermSelectItem.child`,
+  `TermTree.labelBuilder`, `TermToggleGroup.labelBuilder` and `TermTooltip.content` take widgets too. Strings stay
+  where Terminal types or cuts by cell: table columns, chart series, toasts, palette titles, breadcrumb steps and the
+  app's title.
+- **Signature options on the theme.** `box` (`TermBoxSet`: a weight, single, doubled or dashed lines, square or
+  rounded corners, or glyphs of your own cell by cell; `light`, `heavy`, `doubled`, `rounded`, `dashed`, `ascii`),
+  `brackets` (`TermBracketSet`: square, round, angle, none or a pair of your own, per kind of part), `cursor`
+  (`TermCursor`: block, bar, underline or outline, blinking or steady), `spinner` (`TermSpinnerFrames`: braille, dots,
+  line, pulse or your own), `bars` (`TermBarGlyphs`: blocks, shades, ascii, braille, dots), `crt` (`TermCrt`: glow,
+  scanlines, tint and vignette over the app; off by default), `glyphs` (`TermGlyphs`: every mark a part draws, by
+  role), `motion` (`TermMotion`: the press, move, reveal and surface springs, the screen change and the caret's
+  blink), `face` and `grid`, `tapTargets`, and `extensions` for an app's own tokens, lerped with the theme. Each is
+  shown in the README's "Make it yours".
+- **Colours as given.** `TermThemeData.from` and the palettes draw the colours you pass: no tone is darkened or
+  lightened on the way. A face's advance, a grid's line height and an avatar's lines are no longer asserted.
+- **Presets as code.** `example/lib/presets` holds five to copy, each a name, a line on what it is, a style with no
+  colours of its own and its own palette by day and by night, so a style dresses any palette: Soft shell (rounded box,
+  round brackets, a bar cursor, two-line controls), Mainframe (heavy box, a steady block, a quiet tube, screens that
+  cut), Operator (doubled box, an underline cursor, braille, a tight grid), BBS (an ASCII box and marks, angle
+  brackets) and Modern TUI (no brackets, faint filled buttons, thin bars). Terminal's own is as published.
+- **The pointer's cursor is a slot like the rest.** A style's `mouseCursor` shows over every part that takes a press,
+  from its `style:`, then its slot in the theme, then Terminal's own: a click over what presses, the arrow over what
+  doesn't, a text cursor over a field and the resize arrows over a split view's rule. A part that takes no press of
+  its own (a banner, a button group, a dialog's pane) names it in its `style` doc.
+- **A fill stands clear inside its brackets.** A chosen chip's fill and a pressed radio's, switch's or button's kept
+  no ground from round, angle, doubled or heavy brackets (a round bracket's ends reached into the words' cells, so a
+  chosen chip's fill ran into its `(`; Soft shell's filled button touched both). Those brackets stand out until their
+  ink keeps ground from the fill, the same on both sides, left to right and right to left, at every height; light
+  square brackets (Terminal's own buttons and checkboxes) don't move. A test paints the fill and the brackets apart
+  and reads the gap on every row for each preset, both ways.
+- **A chosen chip's mark stands a cell in from its fill.** `( ✓ failed )`: the mark stood on the fill's start edge
+  while the words ended a cell short of its end. Now a cell of fill leads the mark as one follows the words, left to
+  right and right to left, and an unchosen chip holds its words in the middle, `(  failed  )`; a chip is a cell wider,
+  the same chosen or not. A test reads the ground either side of the ink inside the fill for each preset, by day and
+  by night, both ways.
+- **Right to left, a pagination's chevrons point off their edges.** The previous page's points to the start (`›` right
+  to left) and the next page's to the end; they pointed inward. A test reads their direction from the pixels in both
+  directions, beside the tree's, the disclosure's, the select's and the tab bar's.
+
+### Moving from 1.x
+
+`dart fix --apply` makes the moves that are renames: `TermStyleOf` is ui_core's `RawStyleOf`; `TermStroke` is
+`TermBoxSet` and a theme's `stroke:` its `box:`; `TermBracketShape` is `TermBrackets` and a bracket painter's `shape:`
+its `brackets:`; `TermToggleGroup`'s `selectFollowsFocus:` goes (it changed nothing). The rest by hand:
+- A text slot takes a Widget: `TermButton(label: 'deploy')` is `TermButton(label: Text('deploy'))`. Given as a String,
+  wrap it in `Text`: `TermDisclosure` (`title`), `TermDivider` (`label`), `TermTimelineEntry` (`title`),
+  `TermSplitButton` (`label`), `TermLink` (`label`), `TermButton` (`label`), `TermIconButton` (`glyph`), `TermTag`
+  (`label`), `TermChip` (`label`), `TermDialog` (`title`, `footer`), `TermConfirmDialog` (`title`, `message`),
+  `TermSheet` (`title`, `footer`), `TermCombobox` (`prompt`), `TermSectionHeader` (`title`, `trailing`),
+  `TermNavigationDestination` (`label`, `glyph`), `TermTopBar` (`title`, `subtitle`), `TermScreen` (`title`,
+  `subtitle`), `TermSideBar` (`title`), `TermStatusLine` (`mode`), `TermBanner` (`message`, `title`), `TermEmptyState`
+  (`title`, `message`, `glyph`), `TermSideSheet` (`title`, `footer`), `TermSheetAction` (`label`), `TermActionSheet`
+  (`title`, `message`), `TermPopover` (`title`), `TermHoverCard` (`title`), `TermMenuItem` (`label`), `TermPane`
+  (`title`, `trailing`, `footer`), `TermMeter` (`label`, `reading`), `TermCheckbox` (`label`), `TermRadio` (`label`),
+  `TermSwitch` (`label`), `TermStatusView` (`title`, `message`), `TermTextField` (`prompt`), `TermScaffold` (`title`),
+  the `title` and `message` of `showTermConfirmDialog` and `showTermActionSheet`, and in the parts library the `label`
+  of `TermMenuRow`, `TermCellFace` and `TermBracketFace`. `TermTabBar(tabs: ['logs', 'env'])` is `TermTabBar(tabs:
+  [Text('logs'), Text('env')])`.
+- A theme's part styles: `theme.buttonStyle` is `theme.components.button`, and `TermThemeData.raw(buttonStyle: s)` is
+  `TermThemeData.raw(components: TermComponentThemes(button: s))`; `copyWith` takes the flat names as before.
+- Corners are the box set's: `TermThemeData.dark(corners: TermCorners.rounded)` is `TermThemeData.dark(box:
+  TermBoxSet.rounded)`, and heavy with rounded corners `box: TermBoxSet(weight: 2, corners: TermCorners.rounded)`. In
+  the parts library, `TermFramePainter(rounded: true)` is `TermFramePainter(box: TermBoxSet.rounded)`.
+- `TermMotion.press`, `.move`, `.reveal`, `.surface`, `.screen` and `.caretHalfPeriod` are no longer statics: read the
+  theme's, `context.termTheme.motion.press`; `TermMotion.standard` holds Terminal's own. `TermMotion.spinnerFrame` and
+  `termSpinnerFrames` went: the theme's `spinner` (`TermSpinnerFrames`) holds the frames and their interval.
+- `tone.glyph` is `tone.glyphOf(context.termGlyphs)`: the marks are the theme's.
+- `TermInset` went: a pane's padding is an `EdgeInsetsGeometry`. `TermPane(padding: TermInset(start: 2, end: 2))` is
+  `TermPane(padding: context.termGrid.cells(2))` (cells across, lines down), and `TermInset.zero` is
+  `EdgeInsets.zero`, which `TermPane.list` takes by default.
+- `TermThemeData.from` no longer darkens or lightens a colour, `accent` included: pass the tone you want drawn.
+- In the parts library, `termWords` went (a part's words come from its widget; Terminal's own are
+  `TermLocalizations.of(context)`), and `TermFieldFrame` is a `StatefulWidget`.
+- A style's slots that 1.x left unread now draw (an outline, a side, shadows, a size, padding or a text style on parts
+  that skipped them), `mouseCursor` among them: remove any you set that 1.x ignored.
+
 ## 1.0.1
 
 - Requires ui_core 1.0.1 (ui_core_test 1.0.1 for the checks): on a desktop, a `TermScrollArea` shows one scroll bar,

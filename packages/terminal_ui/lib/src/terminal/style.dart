@@ -1,8 +1,7 @@
-/// A part's style: ui_core's [RawStyle], under Terminal's name, and the
-/// reading of it that keeps the grid.
+/// A part's style: ui_core's [RawStyle] and its reading, under Terminal's
+/// names.
 library;
 
-import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 /// How one Terminal part looks in each of its states, as Material's
@@ -12,14 +11,9 @@ import 'package:ui_core/ui_core.dart';
 /// Material's buttons sit over their `ButtonTheme`): the part's own wins,
 /// state by state, then the theme's, then the look's.
 ///
-/// Terminal reads four slots, the ones that cannot break it:
-/// [RawStyle.fill] (an inverse fill, a ground), [RawStyle.foreground]
-/// (the words), [RawStyle.edge] (a box line, a bracket) and
-/// [RawStyle.textStyle], of which only the colour and the weight count:
-/// a size, a line height, spacing or a face would take the words off the
-/// cell grid. Shape, side, padding, minimum size and icon size are not
-/// read: every part is whole cells, in brackets or box lines. Each part's
-/// documentation says which slots it reads.
+/// A part draws each slot it reads as given: a colour, a line, a size, a
+/// padding or a text style an app sets is what the part draws, even off the
+/// cell grid. Each part's documentation says which slots it reads.
 ///
 /// ```dart
 /// final style = TermStyle(
@@ -31,46 +25,3 @@ import 'package:ui_core/ui_core.dart';
 /// );
 /// ```
 typedef TermStyle = RawStyle;
-
-/// [layers] read at [states] the way Terminal reads them: the first layer
-/// with a value wins, slot by slot, and a text style keeps only its colour
-/// and weight.
-///
-/// ```dart
-/// final own = TermStyleOf([style, theme.buttonStyle], states);
-/// final ink = own.foreground ?? theme.foreground;
-/// ```
-@immutable
-class TermStyleOf {
-  /// [layers], first wins, at [states].
-  TermStyleOf(List<TermStyle?> layers, Set<WidgetState> states)
-    : _of = RawStyleOf(layers, states);
-
-  final RawStyleOf _of;
-
-  /// An inverse fill or a ground.
-  Color? get fill => _of.fill;
-
-  /// The words.
-  Color? get foreground => _of.foreground;
-
-  /// A box line or a bracket.
-  Color? get edge => _of.edge;
-
-  /// The words' colour and weight; nothing else is read.
-  TextStyle? get textStyle {
-    final t = _of.textStyle;
-    if (t == null) return null;
-    assert(
-      t.fontSize == null &&
-          t.height == null &&
-          t.letterSpacing == null &&
-          t.wordSpacing == null &&
-          t.fontFamily == null,
-      "A Terminal part's textStyle sets colour and weight only: a size, a "
-      'line height, spacing or a face takes the words off the cell grid '
-      '(set the face and the cell in TermThemeData instead).',
-    );
-    return TextStyle(color: t.color, fontWeight: t.fontWeight);
-  }
-}

@@ -40,12 +40,12 @@ void main() {
               data: TermThemeData.light(),
               child: Center(
                 child: TermDialog(
-                  title: 'unsaved changes',
+                  title: const Text('unsaved changes'),
                   content: const Text('the form has edits that are not saved.'),
                   actions: [
-                    TermButton(label: _keys[0], onPressed: () {}),
-                    TermButton(label: _keys[1], onPressed: () {}),
-                    TermButton.filled(label: _keys[2], onPressed: () {}),
+                    TermButton(label: Text(_keys[0]), onPressed: () {}),
+                    TermButton(label: Text(_keys[1]), onPressed: () {}),
+                    TermButton.filled(label: Text(_keys[2]), onPressed: () {}),
                   ],
                 ),
               ),

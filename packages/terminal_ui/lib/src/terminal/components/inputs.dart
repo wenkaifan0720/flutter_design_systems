@@ -7,6 +7,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -17,6 +18,8 @@ import '../primitives/box.dart';
 import '../primitives/control.dart';
 import '../primitives/menu.dart';
 import '../primitives/spring.dart';
+import '../primitives/words.dart';
+import '../primitives/style_slots.dart';
 import '../style.dart';
 import '../theme.dart';
 import '../localizations.dart';
@@ -43,6 +46,10 @@ class TermPasswordField extends StatelessWidget {
     this.hintText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.hint,
+    this.helper,
+    this.error,
     this.onSubmitted,
     this.enabled = true,
     this.autofocus = false,
@@ -50,7 +57,11 @@ class TermPasswordField extends StatelessWidget {
   });
 
   /// Overrides for the field, over the theme's
-  /// [TermThemeData.textFieldStyle], as a [TermTextField] reads them.
+  /// [TermComponentThemes.textField], as a [TermTextField] reads them.
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `mouseCursor`.
   final TermStyle? style;
 
   /// The text; one given is the caller's to dispose.
@@ -71,6 +82,20 @@ class TermPasswordField extends StatelessWidget {
   /// What is wrong, in place of the help.
   final String? errorText;
 
+  /// The label as a widget, in place of [labelText]'s words (see
+  /// [TermTextField.label]).
+  final Widget? label;
+
+  /// The hint as a widget, in place of [hintText].
+  final Widget? hint;
+
+  /// The help as a widget, in place of [helperText].
+  final Widget? helper;
+
+  /// The error as a widget, in place of [errorText]: the field is in error
+  /// while it is given.
+  final Widget? error;
+
   /// Called on Return.
   final ValueChanged<String>? onSubmitted;
 
@@ -90,6 +115,10 @@ class TermPasswordField extends StatelessWidget {
       hintText: hintText,
       helperText: helperText,
       errorText: errorText,
+      label: label,
+      hint: hint,
+      helper: helper,
+      error: error,
       onSubmitted: onSubmitted,
       enabled: enabled,
       autofocus: autofocus,
@@ -106,9 +135,11 @@ class TermPasswordField extends StatelessWidget {
         selected: !password.obscured,
         excludeSemantics: true,
         child: TermButton(
-          label: password.obscured
-              ? TermLocalizations.of(context).showLabel
-              : TermLocalizations.of(context).hideLabel,
+          label: Text(
+            password.obscured
+                ? TermLocalizations.of(context).showLabel
+                : TermLocalizations.of(context).hideLabel,
+          ),
           onPressed: enabled ? password.toggle : null,
         ),
       ),
@@ -149,8 +180,12 @@ class TermOtpField extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over the theme's [TermThemeData.otpFieldStyle]:
+  /// Overrides, over the theme's [TermComponentThemes.otpField]:
   /// `foreground` (the characters) and `edge` (the brackets).
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
+  /// `mouseCursor`.
   final TermStyle? style;
 
   /// How many characters.
@@ -210,7 +245,7 @@ class TermOtpField extends StatelessWidget {
         children: [
           code,
           Text(
-            '✗ $errorText',
+            '${context.termGlyphs.cross} $errorText',
             semanticsLabel: errorText,
             style: theme.textStyle.copyWith(color: theme.danger),
           ),
@@ -228,6 +263,10 @@ class TermOtpField extends StatelessWidget {
     return TermTapTarget(
       alignment: AlignmentDirectional.centerStart,
       child: RawOtpField(
+        mouseCursor: termStateCursor([
+          style,
+          TermTheme.of(context).components.otpField,
+        ], standard: WidgetStateMouseCursor.textable),
         length: length,
         controller: controller,
         focusNode: focusNode,
@@ -241,8 +280,8 @@ class TermOtpField extends StatelessWidget {
             semanticLabel ?? TermLocalizations.of(context).oneTimeCodeLabel,
         slotBuilder: (context, slot) {
           final focus = slot.active && slot.focused ? 1.0 : 0.0;
-          final own = TermStyleOf(
-            [style, theme.otpFieldStyle],
+          final own = RawStyleOf(
+            [style, theme.components.otpField],
             {
               if (slot.active && slot.focused) WidgetState.focused,
               if (!slot.enabled) WidgetState.disabled,
@@ -257,17 +296,33 @@ class TermOtpField extends StatelessWidget {
           final shown = slot.filled
               ? (slot.obscured ? '*' : slot.character)
               : '';
+          final side = termSideGiven(own);
+          final box = termFaceSize(own, Size(grid.cols(3), grid.lineHeight));
           return CustomPaint(
             // The cell the keys are in: its brackets heavy in the accent,
             // its caret the block; one line round it, as round the rest.
             painter: TermBracketPainter(
+              brackets: theme.brackets.cell,
+              glyphStyle: theme.textStyle,
+              cursorShape: theme.cursor.shape,
               grid: grid,
-              color: edge,
-              stroke: stroke * (1 + focus),
+              color: side == null || slot.isError || !slot.enabled
+                  ? edge
+                  : Color.lerp(side.color, theme.accent, focus)!,
+              stroke:
+                  (side == null
+                      ? stroke
+                      : side.style == BorderStyle.none
+                      ? 0
+                      : side.width) *
+                  (1 + focus),
+              spansHeight: termSizes(own),
+              outline: termOutlineOf(own),
+              textDirection: Directionality.of(context),
             ),
             child: SizedBox(
-              width: grid.cols(3),
-              height: grid.lineHeight,
+              width: box.width,
+              height: box.height,
               child: Center(
                 child: slot.active && slot.focused && !slot.filled
                     ? ColoredBox(
@@ -279,11 +334,13 @@ class TermOtpField extends StatelessWidget {
                       )
                     : Text(
                         shown,
-                        style: theme.boldStyle.copyWith(
-                          color: slot.enabled
-                              ? own.foreground ?? theme.foreground
-                              : theme.rule,
-                        ),
+                        style: theme.boldStyle
+                            .merge(own.textStyle)
+                            .copyWith(
+                              color: slot.enabled
+                                  ? own.foreground ?? theme.foreground
+                                  : theme.rule,
+                            ),
                       ),
               ),
             ),
@@ -353,7 +410,11 @@ class TermNumberField extends StatelessWidget {
   });
 
   /// Overrides for the two steppers, over the theme's
-  /// [TermThemeData.iconButtonStyle], as a [TermIconButton] reads them.
+  /// [TermComponentThemes.iconButton], as a [TermIconButton] reads them.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `mouseCursor` and `tapTargetSize`.
   final TermStyle? style;
 
   /// The number.
@@ -400,7 +461,7 @@ class TermNumberField extends StatelessWidget {
     Widget key(String glyph, VoidCallback? onPressed) => ExcludeSemantics(
       child: ExcludeFocus(
         child: TermIconButton(
-          glyph: glyph,
+          glyph: Text(glyph),
           semanticLabel: glyph,
           onPressed: onPressed,
           style: style,
@@ -444,13 +505,15 @@ class TermNumberField extends StatelessWidget {
                   child: Text(
                     shown,
                     textAlign: TextAlign.center,
-                    style: theme.boldStyle.copyWith(
-                      color: TermCursorCells.inkOf(
-                        context,
-                        change == null ? theme.rule : theme.foreground,
-                        focus,
-                      ),
-                    ),
+                    style: theme.boldStyle
+                        .merge(RawStyleOf([style], const {}).textStyle)
+                        .copyWith(
+                          color: TermCursorCells.inkOf(
+                            context,
+                            change == null ? theme.rule : theme.foreground,
+                            focus,
+                          ),
+                        ),
                   ),
                 ),
               ),
@@ -552,6 +615,9 @@ class TermCombobox<T extends Object> extends StatelessWidget {
     this.labelText,
     this.hintText,
     this.helperText,
+    this.label,
+    this.hint,
+    this.helper,
     this.prompt,
     this.emptyText,
     this.search,
@@ -565,8 +631,12 @@ class TermCombobox<T extends Object> extends StatelessWidget {
   });
 
   /// Overrides for the field, over the theme's
-  /// [TermThemeData.textFieldStyle]; the list's rows read
-  /// [TermThemeData.menuStyle].
+  /// [TermComponentThemes.textField]; the list's rows read
+  /// [TermComponentThemes.menu].
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `mouseCursor`.
   final TermStyle? style;
 
   /// The options it filters, when there is no [search].
@@ -620,8 +690,18 @@ class TermCombobox<T extends Object> extends StatelessWidget {
   /// Help under the words.
   final String? helperText;
 
-  /// A glyph before the words.
-  final String? prompt;
+  /// The label as a widget, in place of [labelText]'s words (see
+  /// [TermTextField.label]).
+  final Widget? label;
+
+  /// The hint as a widget, in place of [hintText].
+  final Widget? hint;
+
+  /// The help as a widget, in place of [helperText].
+  final Widget? helper;
+
+  /// A glyph before the words: `Text('>')`, an icon.
+  final Widget? prompt;
 
   /// What the list says when nothing matches.
   ///
@@ -680,7 +760,7 @@ class TermCombobox<T extends Object> extends StatelessWidget {
     highlightFollowsPointer: false,
     controller: controller,
     focusNode: focusNode,
-    semanticLabel: labelText,
+    semanticLabel: labelText ?? termWordsOf(label),
     optionsMaxHeight: grid.lines(8),
     // While its list is up, the field stands on the list's ground, and its
     // input says the list is expanded.
@@ -696,6 +776,9 @@ class TermCombobox<T extends Object> extends StatelessWidget {
           hintText: hintText,
           helperText: helperText,
           prompt: prompt,
+          label: label,
+          hint: hint,
+          helper: helper,
           autocorrect: false,
           style: style,
           // Return takes the lit option and keeps the focus: no
@@ -706,7 +789,7 @@ class TermCombobox<T extends Object> extends StatelessWidget {
       ),
     ),
     optionBuilder: (context, option, states) =>
-        TermMenuRow(label: show(option), states: states),
+        TermMenuRow(label: Text(show(option)), states: states),
     // As wide as its field: the field's width is the list's most, and a
     // pane left to itself takes whole cells, short of the field's edge.
     surfaceBuilder: (context, list) => SizedBox(
@@ -716,7 +799,7 @@ class TermCombobox<T extends Object> extends StatelessWidget {
         focused: true,
         // A cell inside the frame each side, as a menu's: the keys' block
         // stands as far from the frame's sides as from its top and bottom.
-        padding: const TermInset(),
+        padding: context.termGrid.cells(1),
         child: list,
       ),
     ),
@@ -815,7 +898,7 @@ class _SearchFailed extends StatelessWidget {
             semanticLabel: retryText,
             excludeSemantics: true,
             builder: (context, states, _) => TermMenuRow(
-              label: retryText,
+              label: Text(retryText),
               states: {...states, if (error.focused) WidgetState.focused},
             ),
           ),
@@ -855,6 +938,9 @@ class TermTagInput<T extends Object> extends StatelessWidget {
     this.labelText,
     this.hintText,
     this.helperText,
+    this.label,
+    this.hint,
+    this.helper,
     this.maxTags,
     this.search,
     this.debounceDuration,
@@ -890,8 +976,12 @@ class TermTagInput<T extends Object> extends StatelessWidget {
   final String? retryText;
 
   /// Overrides for the field, over the theme's
-  /// [TermThemeData.textFieldStyle]; the tags read
-  /// [TermThemeData.tagStyle], the suggestions [TermThemeData.menuStyle].
+  /// [TermComponentThemes.textField]; the tags read
+  /// [TermComponentThemes.tag], the suggestions [TermComponentThemes.menu].
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle` and `mouseCursor`.
   final TermStyle? style;
 
   /// The tags.
@@ -923,6 +1013,16 @@ class TermTagInput<T extends Object> extends StatelessWidget {
 
   /// Help under the words.
   final String? helperText;
+
+  /// The label as a widget, in place of [labelText]'s words (see
+  /// [TermTextField.label]).
+  final Widget? label;
+
+  /// The hint as a widget, in place of [hintText].
+  final Widget? hint;
+
+  /// The help as a widget, in place of [helperText].
+  final Widget? helper;
 
   /// The most tags it takes.
   final int? maxTags;
@@ -963,7 +1063,7 @@ class TermTagInput<T extends Object> extends StatelessWidget {
     highlightFollowsPointer: false,
     onCreate: onCreate,
     maxTags: maxTags,
-    semanticLabel: labelText,
+    semanticLabel: labelText ?? termWordsOf(label),
     optionsMaxHeight: grid.lines(8),
     // Its input says whether the list is expanded.
     fieldBuilder: (context, field) => TermListOpen(
@@ -973,6 +1073,7 @@ class TermTagInput<T extends Object> extends StatelessWidget {
         focusNode: field.focusNode,
         labelText: labelText,
         hintText: hintText,
+        hint: hint,
         // Read on the words' node, as the label is; the frame draws both.
         helperText: helperText,
         autocorrect: false,
@@ -985,9 +1086,9 @@ class TermTagInput<T extends Object> extends StatelessWidget {
       ),
     ),
     optionBuilder: (context, option, states) =>
-        TermMenuRow(label: show(option), states: states),
+        TermMenuRow(label: Text(show(option)), states: states),
     tagBuilder: (context, value, tag) => TermTag(
-      label: show(value),
+      label: Text(show(value)),
       focused: tag.focused,
       onDeleted: tag.onDeleted,
     ),
@@ -998,7 +1099,7 @@ class TermTagInput<T extends Object> extends StatelessWidget {
         raised: true,
         focused: true,
         // A cell inside the frame each side, as a menu's.
-        padding: const TermInset(),
+        padding: context.termGrid.cells(1),
         child: list,
       ),
     ),
@@ -1006,12 +1107,18 @@ class TermTagInput<T extends Object> extends StatelessWidget {
     // cut into its top line and the help into its bottom, as a field's;
     // heavy in the accent while the words have the keyboard.
     layoutBuilder: (context, tags, field) => _TagFrame(
-      label: labelText,
-      helper: helperText,
-      edge: TermStyleOf([
+      label: labelText ?? termWordsOf(label),
+      helper: helperText ?? termWordsOf(helper),
+      labelWidget: labelText == null && termWordsOf(label) == null
+          ? label
+          : null,
+      helperWidget: helperText == null && termWordsOf(helper) == null
+          ? helper
+          : null,
+      style: RawStyleOf([
         style,
-        TermTheme.of(context).textFieldStyle,
-      ], const {}).edge,
+        TermTheme.of(context).components.textField,
+      ], const {}),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1045,13 +1152,22 @@ class _TagFrame extends StatefulWidget {
   const _TagFrame({
     required this.label,
     required this.helper,
-    required this.edge,
+    this.labelWidget,
+    this.helperWidget,
+    required this.style,
     required this.child,
   });
 
   final String? label;
   final String? helper;
-  final Color? edge;
+
+  // A label or help that is a widget with no words: the label laid out in
+  // the top line, the line cut round it; the help under the frame.
+  final Widget? labelWidget;
+  final Widget? helperWidget;
+
+  // The field's style at rest: its edge, outline, side, size and padding.
+  final RawStyleOf style;
   final Widget child;
 
   @override
@@ -1060,6 +1176,23 @@ class _TagFrame extends StatefulWidget {
 
 class _TagFrameState extends State<_TagFrame> {
   bool _focused = false;
+  final _labelWidth = ValueNotifier<double>(0);
+
+  @override
+  void initState() {
+    super.initState();
+    _labelWidth.addListener(_relayout);
+  }
+
+  void _relayout() => SchedulerBinding.instance.addPostFrameCallback((_) {
+    if (mounted) setState(() {});
+  });
+
+  @override
+  void dispose() {
+    _labelWidth.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1106,7 +1239,7 @@ class _TagFrameState extends State<_TagFrame> {
           );
           final frame = TermSpring(
             target: _focused ? 1 : 0,
-            token: TermMotion.move,
+            token: context.termTheme.motion.move,
             focus: true,
             builder: (context, t, child) => Stack(
               children: [
@@ -1122,21 +1255,42 @@ class _TagFrameState extends State<_TagFrame> {
                     bottom: lh / 2,
                     child: termFrameGround(
                       theme.surface,
-                      rounded: theme.corners == TermCorners.rounded,
+                      rounded: theme.box.isRounded,
                       grid: grid,
                       inset: termRaisedEdge(grid, termStrokeWidth(theme, grid)),
+                      outline: termOutlineOf(widget.style),
                     ),
                   ),
                 CustomPaint(
                   painter: TermFramePainter(
-                    rounded: theme.corners == TermCorners.rounded,
+                    box: theme.box,
+                    glyphStyle: theme.textStyle,
                     grid: grid,
                     color:
-                        widget.edge ??
+                        termSideGiven(widget.style)?.color ??
+                        widget.style.edge ??
                         Color.lerp(theme.rule, theme.accent, t.clamp(0, 1))!,
                     stroke:
-                        termStrokeWidth(theme, grid) * (1 + t.clamp(0.0, 1.0)),
-                    topGaps: [if (label != null) gap(label)],
+                        termSideOf(
+                          widget.style,
+                          theme.rule,
+                          termStrokeWidth(theme, grid),
+                        ).width *
+                        (1 + t.clamp(0.0, 1.0)),
+                    outline: termOutlineOf(widget.style),
+                    topGaps: [
+                      if (label != null) gap(label),
+                      if (label == null &&
+                          widget.labelWidget != null &&
+                          _labelWidth.value > 0)
+                        (
+                          start: cw * 1.5,
+                          end: math.min(
+                            cw * 2.5 + _labelWidth.value,
+                            width - cw * 1.5,
+                          ),
+                        ),
+                    ],
                     bottomGaps: [if (inLine != null) gap(inLine)],
                     textDirection: Directionality.of(context),
                   ),
@@ -1144,39 +1298,69 @@ class _TagFrameState extends State<_TagFrame> {
                 ),
               ],
             ),
-            child: SizedBox(
-              width: width,
-              child: Stack(
-                children: [
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: cw * 2,
-                      vertical: lh,
+            child: termSized(
+              widget.style,
+              SizedBox(
+                width: width,
+                child: Stack(
+                  children: [
+                    Padding(
+                      padding:
+                          widget.style.padding(Directionality.of(context)) ??
+                          EdgeInsets.symmetric(
+                            horizontal: cw * 2,
+                            vertical: lh,
+                          ),
+                      child: widget.child,
                     ),
-                    child: widget.child,
-                  ),
-                  if (label != null)
-                    PositionedDirectional(
-                      top: 0,
-                      start: cw * 2,
-                      end: cw * 2,
-                      child: words(label, theme.textStyle),
-                    ),
-                  if (inLine != null)
-                    PositionedDirectional(
-                      bottom: 0,
-                      start: cw * 2,
-                      end: cw * 2,
-                      child: words(inLine, theme.dimStyle),
-                    ),
-                ],
+                    if (label != null)
+                      PositionedDirectional(
+                        top: 0,
+                        start: cw * 2,
+                        end: cw * 2,
+                        child: words(label, theme.textStyle),
+                      ),
+                    if (label == null && widget.labelWidget != null)
+                      PositionedDirectional(
+                        top: 0,
+                        start: cw * 2,
+                        end: cw * 2,
+                        height: lh,
+                        child: ExcludeSemantics(
+                          child: ClipRect(
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: TermReportWidth(
+                                width: _labelWidth,
+                                child: termLabel(
+                                  context,
+                                  widget.labelWidget!,
+                                  style: theme.textStyle,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (inLine != null)
+                      PositionedDirectional(
+                        bottom: 0,
+                        start: cw * 2,
+                        end: cw * 2,
+                        child: words(inLine, theme.dimStyle),
+                      ),
+                  ],
+                ),
               ),
             ),
           );
           return Align(
             alignment: AlignmentDirectional.topStart,
             heightFactor: 1,
-            child: helper == null || inLine != null
+            widthFactor: termSizes(widget.style) ? 1 : null,
+            child:
+                (helper == null || inLine != null) &&
+                    widget.helperWidget == null
                 ? frame
                 : Column(
                     mainAxisSize: MainAxisSize.min,
@@ -1187,7 +1371,11 @@ class _TagFrameState extends State<_TagFrame> {
                         padding: EdgeInsetsDirectional.symmetric(
                           horizontal: cw * 2,
                         ),
-                        child: Text(helper, style: theme.dimStyle),
+                        child: termLabel(
+                          context,
+                          widget.helperWidget ?? Text(helper!),
+                          style: theme.dimStyle,
+                        ),
                       ),
                     ],
                   ),

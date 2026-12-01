@@ -23,9 +23,9 @@ List<String> unheard(WidgetTester tester) => [
     for (final h in tester.widgetList<TermSectionHeader>(
       find.byType(TermSectionHeader),
     ))
-      h.title,
+      (h.title as Text).data!,
     for (final b in tester.widgetList<TermTopBar>(find.byType(TermTopBar)))
-      b.title,
+      (b.title as Text).data!,
   })
     if (find.semantics.byLabel(RegExp(RegExp.escape(title))).evaluate().isEmpty)
       title,

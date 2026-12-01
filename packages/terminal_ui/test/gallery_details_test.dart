@@ -298,7 +298,7 @@ void main() {
     await tester.pumpWidget(
       _host(
         TermTabBar(
-          tabs: const ['log', 'diff'],
+          tabs: const [Text('log'), Text('diff')],
           selectedIndex: 0,
           onTap: (_) {},
         ),
@@ -324,8 +324,8 @@ void main() {
     const banner = SizedBox(
       width: 720,
       child: TermBanner(
-        title: 'degraded',
-        message: 'builds queue longer than usual',
+        title: Text('degraded'),
+        message: Text('builds queue longer than usual'),
         tone: TermTone.warning,
       ),
     );
@@ -347,7 +347,9 @@ void main() {
     final title = of('degraded');
     final message = of('builds queue longer than usual');
     expect(title.left, greaterThan(message.right));
-    final glyph = tester.getRect(find.text(TermTone.warning.glyph));
+    final glyph = tester.getRect(
+      find.text(TermTone.warning.glyphOf(TermGlyphs.standard)),
+    );
     final titleRight = words.localToGlobal(title.topRight).dx;
     expect(glyph.left - titleRight, closeTo(glyph.width, 0.01));
     // Left to right the words are as they were given.
@@ -368,9 +370,9 @@ void main() {
           alignment: Alignment.bottomCenter,
           TermNavigationBar(
             destinations: const [
-              TermNavigationDestination(label: 'runs'),
-              TermNavigationDestination(label: 'deploys'),
-              TermNavigationDestination(label: 'config'),
+              TermNavigationDestination(label: Text('runs')),
+              TermNavigationDestination(label: Text('deploys')),
+              TermNavigationDestination(label: Text('config')),
             ],
             selectedIndex: 0,
             onDestinationSelected: (_) {},
@@ -417,10 +419,10 @@ void main() {
         alignment: Alignment.bottomCenter,
         TermNavigationBar(
           destinations: const [
-            TermNavigationDestination(label: 'home'),
-            TermNavigationDestination(label: 'runs'),
-            TermNavigationDestination(label: 'deploy'),
-            TermNavigationDestination(label: 'config'),
+            TermNavigationDestination(label: Text('home')),
+            TermNavigationDestination(label: Text('runs')),
+            TermNavigationDestination(label: Text('deploy')),
+            TermNavigationDestination(label: Text('config')),
           ],
           selectedIndex: 0,
           onDestinationSelected: (_) {},

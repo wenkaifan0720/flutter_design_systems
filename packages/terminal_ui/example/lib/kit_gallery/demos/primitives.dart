@@ -1,5 +1,5 @@
-/// Make it yours, without leaving the look: a brand colour pulled to
-/// 4.5:1, every primary button restyled from the theme, one button
+/// Make it yours, without leaving the look: a brand colour drawn as
+/// given, every primary button restyled from the theme, one button
 /// restyled on its own, the box lines heavy, and a part of your own drawn
 /// with Terminal's primitives (`TermFramePainter`, `TermBracketFace`,
 /// `TermCellFace`, `TermMenuRow`).
@@ -16,13 +16,13 @@ Widget kitPrimitivesDemo(Brightness brightness) => kitScreen(
   title: 'make it yours',
   sections: [
     kitSection(
-      'a brand colour, held to 4.5:1',
+      'a brand colour',
       children: [
         Builder(
           builder: (context) {
             final base = TermTheme.of(context);
-            // A brand's green: the theme steps it until it reads on the
-            // background and the surface.
+            // A brand's green, drawn as given: pass a tone that reads on
+            // the background and the surface.
             const brand = Color(0xFF0A7D4F);
             final data = base.brightness == Brightness.dark
                 ? TermThemeData.dark(accent: brand)
@@ -59,9 +59,9 @@ Widget kitPrimitivesDemo(Brightness brightness) => kitScreen(
           builder: (context) {
             final theme = TermTheme.of(context);
             return kitRow([
-              TermButton(label: 'deploy', onPressed: () {}),
+              TermButton(label: Text('deploy'), onPressed: () {}),
               TermButton(
-                label: 'roll back',
+                label: Text('roll back'),
                 onPressed: () {},
                 style: TermStyle(
                   foreground: WidgetStatePropertyAll(theme.warning),
@@ -78,7 +78,7 @@ Widget kitPrimitivesDemo(Brightness brightness) => kitScreen(
       children: [
         Builder(
           builder: (context) => TermTheme(
-            data: TermTheme.of(context).copyWith(stroke: TermStroke.heavy),
+            data: TermTheme.of(context).copyWith(box: TermBoxSet.heavy),
             child: const _Sample(),
           ),
         ),
@@ -95,8 +95,8 @@ class _Sample extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TermPane(
-    title: 'atlas-api',
-    trailing: '✓ healthy',
+    title: Text('atlas-api'),
+    trailing: Text('✓ healthy'),
     child: Builder(
       builder: (context) {
         final grid = context.termGrid;
@@ -105,9 +105,13 @@ class _Sample extends StatelessWidget {
           children: [
             SizedBox(height: grid.lineHeight / 2),
             kitRow([
-              TermButton(label: 'logs', onPressed: () {}),
-              TermButton.filled(label: 'deploy', onPressed: () {}),
-              TermChip(label: 'failed', selected: true, onSelected: (_) {}),
+              TermButton(label: Text('logs'), onPressed: () {}),
+              TermButton.filled(label: Text('deploy'), onPressed: () {}),
+              TermChip(
+                label: Text('failed'),
+                selected: true,
+                onSelected: (_) {},
+              ),
             ]),
             SizedBox(height: grid.lineHeight / 2),
             const TermProgressBar(value: 0.62, semanticLabel: 'deploying'),
@@ -163,21 +167,21 @@ class _Own extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: const [
                 TermCellFace(
-                  label: '2 replicas',
+                  label: Text('2 replicas'),
                   on: true,
                   enabled: true,
                   press: 0,
                   focus: 0,
                 ),
                 TermCellFace(
-                  label: '4',
+                  label: Text('4'),
                   on: false,
                   enabled: true,
                   press: 0,
                   focus: 0,
                 ),
                 TermBracketFace(
-                  label: 'scale',
+                  label: Text('scale'),
                   enabled: true,
                   press: 0,
                   focus: 1,

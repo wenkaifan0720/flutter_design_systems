@@ -25,7 +25,7 @@ void main() {
                   child: SizedBox(
                     width: 318,
                     child: TermPane(
-                      title: 'unsaved changes',
+                      title: Text('unsaved changes'),
                       child: Text('ok'),
                     ),
                   ),

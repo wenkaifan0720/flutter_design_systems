@@ -32,9 +32,16 @@ void main() {
   final keys = <String, (String, Widget)>{
     'TermIconButton': (
       'rerun',
-      TermIconButton(glyph: 'r', semanticLabel: 'rerun', onPressed: () {}),
+      TermIconButton(
+        glyph: const Text('r'),
+        semanticLabel: 'rerun',
+        onPressed: () {},
+      ),
     ),
-    'TermButton': ('deploy', TermButton(label: 'deploy', onPressed: () {})),
+    'TermButton': (
+      'deploy',
+      TermButton(label: const Text('deploy'), onPressed: () {}),
+    ),
   };
   for (final MapEntry(key: name, value: (label, key)) in keys.entries) {
     testWidgets("a tipped $name's own node carries its label, its tip and "

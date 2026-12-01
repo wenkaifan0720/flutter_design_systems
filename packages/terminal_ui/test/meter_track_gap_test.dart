@@ -48,7 +48,7 @@ void main() {
                   child: TermTheme(
                     data: theme(),
                     child: Center(
-                      child: TermMeter(value: value, label: 'disk'),
+                      child: TermMeter(value: value, label: const Text('disk')),
                     ),
                   ),
                 ),

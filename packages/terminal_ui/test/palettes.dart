@@ -1,8 +1,8 @@
 // The five palettes the docs site shows beside Terminal's own, kept as test
 // fixtures: themes an app builds with the public API (TermThemeData.from,
 // copyWith, RawHct, RawPalette.readableTone), which the package's tests
-// hold to the same contrast, tone and shape checks as its default. The
-// docs site shows them as code to copy.
+// build every part in, by day and by night. The docs site shows them as
+// code to copy.
 import 'package:terminal_ui/terminal_ui.dart';
 
 /// `standard`: Terminal's own, [TermThemeData.defaultPalette] (the paper and
@@ -155,7 +155,8 @@ TermPalette _screen(
   );
   // The surface TermThemeData.from gives a palette of an app's own.
   final surface = Color.lerp(bg, fg, dark ? 0.05 : 0.06)!;
-  Color fit(Color c) => RawPalette.readableTone(c, on: [bg, surface]);
+  Color fit(Color c) =>
+      RawPalette.readableTone(c, on: [bg, surface], ratio: 4.5);
   return own.copyWith(
     background: bg,
     foreground: fg,

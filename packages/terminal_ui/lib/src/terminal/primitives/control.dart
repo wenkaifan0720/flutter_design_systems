@@ -2,25 +2,43 @@
 /// look's floor, and the press and focus that move in springs.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../cursor.dart';
 import '../grid.dart';
 import 'face_align.dart';
 import '../theme.dart';
 import 'box.dart';
 import 'spring.dart';
 
-/// Lays a control's face out at the look's tap floor, rounded up to whole
-/// cells and lines, so a target padded to the floor still ends on the
-/// lattice: two lines for a finger, one for a pointer.
+/// The tap floor where [context] stands: Terminal's own (two lines for a
+/// finger, one for a pointer) rounded up to whole cells and lines, so a
+/// target padded to it still ends on the lattice; an app's tap areas
+/// ([TermThemeData.tapTargets]) as given.
+Size termTapFloor(BuildContext context) {
+  final floor = RawTapTargets.of(context).floorOn();
+  return TermTheme.of(context).tapTargets == null
+      ? context.termGrid.ceil(floor)
+      : floor;
+}
+
+/// Lays a control's face out at the tap floor ([termTapFloor]): Terminal's
+/// own rounded up to whole cells and lines, an app's as given.
 class TermTapTarget extends StatelessWidget {
   /// [child] at the floor, placed by [alignment].
   const TermTapTarget({
     super.key,
     this.alignment = AlignmentDirectional.center,
+    this.size,
     required this.child,
   });
+
+  /// A larger target an app asks for (its style's `tapTargetSize`): each
+  /// side at least the floor, never under it.
+  final Size? size;
 
   /// Where the face stands in its target.
   final AlignmentGeometry alignment;
@@ -30,10 +48,15 @@ class TermTapTarget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final grid = context.termGrid;
-    final floor = RawTapTargets.of(context).floorOn();
+    final floor = termTapFloor(context);
+    final asked = size;
     return RawTapTargetPadding(
-      minSize: grid.ceil(floor),
+      minSize: asked == null
+          ? floor
+          : Size(
+              math.max(floor.width, asked.width),
+              math.max(floor.height, asked.height),
+            ),
       // Centred, as its caller left it, unless a row puts it on its line.
       alignment: alignment == AlignmentDirectional.center
           ? TermFaceAlign.maybeOf(context) ?? alignment
@@ -68,16 +91,22 @@ class TermStateSprings extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TermSpring(
     target: pressed ? 1 : 0,
-    token: TermMotion.press,
+    token: context.termTheme.motion.press,
     builder: (context, press, _) => TermSpring(
       target: focused ? 1 : 0,
-      token: TermMotion.move,
+      token: context.termTheme.motion.move,
       spatial: true,
       focus: true,
       builder: (context, focus, _) => builder(context, press, focus),
     ),
   );
 }
+
+/// How wide a cursor that is not a block draws: a bar's width, an
+/// underline's height, an outline's line. Two lines' widths, never under two
+/// pixels.
+double termCursorMarkWidth(TermThemeData theme, TermGrid grid) =>
+    math.max(2, termStrokeWidth(theme, grid) * 2);
 
 /// One line's stroke at [grid]: the theme's width grown with the words.
 double termStrokeWidth(TermThemeData theme, TermGrid grid) =>
@@ -92,11 +121,13 @@ Color termCursorInk(
   Color rest,
   double focus, {
   bool hollow = false,
-}) => Color.lerp(
-  rest,
-  hollow ? theme.accent : theme.onAccent,
-  focus.clamp(0, 1),
-)!;
+}) => theme.cursor.shape != TermCursorShape.block
+    ? rest
+    : Color.lerp(
+        rest,
+        hollow ? theme.cursorColor : theme.onAccent,
+        focus.clamp(0, 1),
+      )!;
 
 /// The keyboard's focus as Terminal marks it, on cells with no brackets of
 /// their own: the cursor ([TermCursorPainter]), a block of the accent over
@@ -137,9 +168,12 @@ class TermCursorCells extends StatelessWidget {
       painter: focus <= 0
           ? null
           : TermCursorPainter(
+              shape: theme.cursor.shape,
+              brackets: theme.brackets.cell,
+              glyphStyle: theme.textStyle,
               grid: grid,
               amount: focus,
-              color: theme.accent,
+              color: theme.cursorColor,
               knockout: theme.onAccent,
               stroke: termStrokeWidth(theme, grid),
               hollow: hollow,
@@ -174,6 +208,8 @@ class TermCursorSpan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = TermTheme.of(context);
+    final grid = context.termGrid;
     // The same tree at rest and under the cursor, so the words keep their
     // state as it comes and goes.
     return CustomPaint(
@@ -181,8 +217,11 @@ class TermCursorSpan extends StatelessWidget {
           ? null
           : _SpanCursor(
               amount: focus,
-              color: TermTheme.of(context).accent,
-              reach: context.termGrid.cellWidth * reach,
+              color: theme.cursorColor,
+              reach: grid.cellWidth * reach,
+              shape: theme.cursor.shape,
+              width: termCursorMarkWidth(theme, grid),
+              rtl: Directionality.maybeOf(context) == TextDirection.rtl,
             ),
       child: child,
     );
@@ -194,23 +233,38 @@ class _SpanCursor extends CustomPainter {
     required this.amount,
     required this.color,
     required this.reach,
+    required this.shape,
+    required this.width,
+    required this.rtl,
   });
 
   final double amount;
   final Color color;
   final double reach;
+  final TermCursorShape shape;
+  final double width;
+  final bool rtl;
 
   @override
   void paint(Canvas canvas, Size size) {
     final a = amount.clamp(0.0, 1.0);
     if (a <= 0) return;
-    canvas.drawRect(
+    termPaintCursorShape(
+      canvas,
       Rect.fromLTRB(-reach, 0, size.width + reach, size.height),
+      shape,
       Paint()..color = color.withValues(alpha: color.a * a),
+      width: width,
+      rtl: rtl,
     );
   }
 
   @override
   bool shouldRepaint(_SpanCursor old) =>
-      old.amount != amount || old.color != color || old.reach != reach;
+      old.amount != amount ||
+      old.color != color ||
+      old.reach != reach ||
+      old.shape != shape ||
+      old.width != width ||
+      old.rtl != rtl;
 }

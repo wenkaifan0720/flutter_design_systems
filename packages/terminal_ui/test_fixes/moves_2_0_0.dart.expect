@@ -1,0 +1,23 @@
+// 2.0.0: TermStyleOf is ui_core's RawStyleOf; a theme's stroke is its box set; a bracket painter's shape is its
+// brackets.
+import 'package:terminal_ui/terminal_parts.dart';
+
+Color? ink(List<TermStyle?> layers) => RawStyleOf(layers, const {}).foreground;
+
+TermThemeData heavy() => TermThemeData.dark(box: TermBoxSet.heavy);
+
+TermThemeData light(TermThemeData theme) =>
+    theme.copyWith(box: TermBoxSet.light);
+
+double weight(TermThemeData theme) =>
+    theme.box == TermBoxSet.heavy ? 2 : 1;
+
+TermBracketPainter round(TermGrid grid, Color color) => TermBracketPainter(
+  grid: grid,
+  color: color,
+  stroke: 1,
+  brackets: TermBrackets.round,
+);
+
+bool isRound(TermBracketPainter painter) =>
+    painter.brackets == TermBrackets.round;

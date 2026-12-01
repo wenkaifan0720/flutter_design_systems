@@ -32,21 +32,21 @@ class _Home extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TermScreen(
-    title: 'books',
+    title: const Text('books'),
     body: Column(
       children: [
         const TermListTile(title: Text('stoner')),
         TermButton(
-          label: 'save',
+          label: const Text('save'),
           onPressed: () => showTermToast(context, message: 'saved'),
         ),
         TermButton(
-          label: 'remove',
+          label: const Text('remove'),
           onPressed: () async {
             final yes = await showTermConfirmDialog(
               context: context,
-              title: 'remove the book?',
-              message: 'it goes for good',
+              title: const Text('remove the book?'),
+              message: const Text('it goes for good'),
               confirmLabel: 'yes',
             );
             if (yes ?? false) {
@@ -226,7 +226,7 @@ void main() {
             locale: Locale(language),
             supportedLocales: const [Locale('en'), Locale('ar')],
             home: TermScreen(
-              title: 'add',
+              title: const Text('add'),
               body: TermTextField(labelText: 'title', controller: controller),
             ),
           ),

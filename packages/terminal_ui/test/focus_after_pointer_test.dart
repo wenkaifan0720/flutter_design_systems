@@ -18,8 +18,9 @@ Widget _host(Widget child) => MaterialApp(
   ),
 );
 
-Finder _button(String label) =>
-    find.byWidgetPredicate((w) => w is TermButton && w.label == label);
+Finder _button(String label) => find.byWidgetPredicate(
+  (w) => w is TermButton && w.label is Text && (w.label as Text).data == label,
+);
 
 bool _cursorOn(WidgetTester t, String label) => t
     .widget<TermStateSprings>(
@@ -39,14 +40,14 @@ void main() {
       _host(
         Builder(
           builder: (context) => TermButton(
-            label: 'delete',
+            label: const Text('delete'),
             onPressed: () => showTermDialog<void>(
               context: context,
               builder: (dialog) => TermDialog(
-                title: 'delete the logs',
+                title: const Text('delete the logs'),
                 actions: [
                   TermButton(
-                    label: 'keep',
+                    label: const Text('keep'),
                     onPressed: () => Navigator.of(dialog).pop(),
                   ),
                 ],
@@ -73,11 +74,11 @@ void main() {
       _host(
         Builder(
           builder: (context) => TermButton(
-            label: 'deploy',
+            label: const Text('deploy'),
             onPressed: () => showTermConfirmDialog(
               context: context,
-              title: 'deploy',
-              message: 'to production',
+              title: const Text('deploy'),
+              message: const Text('to production'),
               confirmLabel: 'deploy now',
               cancelLabel: 'not yet',
               sheet: true,
@@ -98,14 +99,14 @@ void main() {
       _host(
         Builder(
           builder: (context) => TermButton(
-            label: 'delete',
+            label: const Text('delete'),
             onPressed: () => showTermDialog<void>(
               context: context,
               builder: (dialog) => TermDialog(
-                title: 'delete the logs',
+                title: const Text('delete the logs'),
                 actions: [
                   TermButton(
-                    label: 'keep',
+                    label: const Text('keep'),
                     onPressed: () => Navigator.of(dialog).pop(),
                   ),
                 ],

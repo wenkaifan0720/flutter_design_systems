@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'menu.dart';
+import 'words.dart';
 
 /// Walks the rows under [child] that take the focus (a menu's, a select's)
 /// by typed letters: a letter takes the focus to the next row whose words
@@ -83,7 +84,7 @@ class _TermTypeAheadState extends State<TermTypeAhead> {
       if (found != null) return;
       final w = e.widget;
       if (w is TermMenuRow) {
-        found = w.label;
+        found = termWordsOf(w.label) ?? '';
       } else if (w is Text) {
         found = w.data ?? w.textSpan?.toPlainText() ?? '';
       } else {

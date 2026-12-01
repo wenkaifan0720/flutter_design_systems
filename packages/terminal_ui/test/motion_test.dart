@@ -248,8 +248,10 @@ void main() {
     unawaited(
       showTermDialog<void>(
         context: page,
-        builder: (_) =>
-            const TermDialog(title: 'delete project', content: Text('sure?')),
+        builder: (_) => const TermDialog(
+          title: Text('delete project'),
+          content: Text('sure?'),
+        ),
       ),
     );
     _expectNoTravel(await _frames(tester));
@@ -281,7 +283,7 @@ void main() {
       showTermSideSheet<void>(
         context: page,
         builder: (_) => const TermSideSheet(
-          title: 'run #1482',
+          title: Text('run #1482'),
           child: Text('fix the cache key'),
         ),
       ),
@@ -295,10 +297,10 @@ void main() {
     unawaited(
       showTermActionSheet<int>(
         context: page,
-        title: 'run #1482',
+        title: const Text('run #1482'),
         actions: const [
-          TermSheetAction(label: 'rerun', value: 1),
-          TermSheetAction(label: 'cancel the run', value: 2),
+          TermSheetAction(label: Text('rerun'), value: 1),
+          TermSheetAction(label: Text('cancel the run'), value: 2),
         ],
       ),
     );

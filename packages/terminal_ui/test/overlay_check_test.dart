@@ -85,13 +85,13 @@ final _anchored = <String, (Widget, Future<void> Function(WidgetTester))>{
   'menu': (
     TermMenu(
       anchorBuilder: (context, anchor) => TermIconButton(
-        glyph: '⋯',
+        glyph: const Text('⋯'),
         semanticLabel: 'more',
         onPressed: anchor.toggle,
       ),
       items: [
         for (final label in ['rerun', 'copy link', 'download logs', 'cancel'])
-          TermMenuItem(label: label, onPressed: () {}),
+          TermMenuItem(label: Text(label), onPressed: () {}),
       ],
     ),
     (tester) => tester.tap(find.byType(TermIconButton)),
@@ -123,7 +123,7 @@ final _anchored = <String, (Widget, Future<void> Function(WidgetTester))>{
   'popover': (
     TermPopover(
       anchorBuilder: (context, anchor) =>
-          TermButton(label: 'filters', onPressed: anchor.toggle),
+          TermButton(label: const Text('filters'), onPressed: anchor.toggle),
       builder: (context) => const Text('only failed runs'),
     ),
     (tester) => tester.tap(find.byType(TermButton)),
@@ -135,44 +135,46 @@ final _modal = <String, void Function(BuildContext)>{
   'dialog': (context) => showTermDialog<void>(
     context: context,
     builder: (context) => TermDialog(
-      title: 'unsaved changes',
+      title: const Text('unsaved changes'),
       content: const Text('the form has edits that are not saved.'),
       actions: [
-        TermButton(label: 'cancel', onPressed: () {}),
-        TermButton(label: 'discard', onPressed: () {}),
-        TermButton.filled(label: 'save changes', onPressed: () {}),
+        TermButton(label: const Text('cancel'), onPressed: () {}),
+        TermButton(label: const Text('discard'), onPressed: () {}),
+        TermButton.filled(label: const Text('save changes'), onPressed: () {}),
       ],
     ),
   ),
   'confirm': (context) => showTermConfirmDialog(
     context: context,
-    title: 'delete logs',
-    message: "run #1482's logs go for good",
+    title: const Text('delete logs'),
+    message: const Text("run #1482's logs go for good"),
     confirmLabel: 'delete',
     isDestructiveAction: true,
   ),
   'sheet': (context) => showTermSheet<void>(
     context: context,
     builder: (context) => TermSheet(
-      title: 'share run #1482',
-      actions: [TermButton.filled(label: 'copy link', onPressed: () {})],
+      title: const Text('share run #1482'),
+      actions: [
+        TermButton.filled(label: const Text('copy link'), onPressed: () {}),
+      ],
       child: const Text('a link anyone on the team can open'),
     ),
   ),
   'side sheet': (context) => showTermSideSheet<void>(
     context: context,
     builder: (context) => const TermSideSheet(
-      title: 'run #1482',
+      title: Text('run #1482'),
       child: Text('failed at test, 3 of 5 steps'),
     ),
   ),
   'action sheet': (context) => showTermActionSheet<String>(
     context: context,
-    title: 'run #1482',
+    title: const Text('run #1482'),
     actions: const [
-      TermSheetAction(label: 'rerun', value: 'rerun'),
+      TermSheetAction(label: Text('rerun'), value: 'rerun'),
       TermSheetAction(
-        label: 'delete logs',
+        label: Text('delete logs'),
         value: 'delete',
         isDestructiveAction: true,
       ),
@@ -219,8 +221,10 @@ void main() {
         _app(
           Center(
             child: Builder(
-              builder: (context) =>
-                  TermButton(label: 'open', onPressed: () => show(context)),
+              builder: (context) => TermButton(
+                label: const Text('open'),
+                onPressed: () => show(context),
+              ),
             ),
           ),
         ),

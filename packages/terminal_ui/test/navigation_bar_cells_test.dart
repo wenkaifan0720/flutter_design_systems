@@ -49,9 +49,9 @@ void main() {
               alignment: Alignment.bottomCenter,
               child: TermNavigationBar(
                 destinations: const [
-                  TermNavigationDestination(label: 'releases'),
-                  TermNavigationDestination(label: 'runs'),
-                  TermNavigationDestination(label: 'env'),
+                  TermNavigationDestination(label: Text('releases')),
+                  TermNavigationDestination(label: Text('runs')),
+                  TermNavigationDestination(label: Text('env')),
                 ],
                 selectedIndex: 0,
                 onDestinationSelected: (_) {},

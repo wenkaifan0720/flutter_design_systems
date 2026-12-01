@@ -41,8 +41,8 @@ void main() {
       _host(
         TermNavigationBar(
           destinations: const [
-            TermNavigationDestination(label: 'runs'),
-            TermNavigationDestination(label: 'env'),
+            TermNavigationDestination(label: Text('runs')),
+            TermNavigationDestination(label: Text('env')),
           ],
           selectedIndex: 0,
           onDestinationSelected: (_) {},
@@ -66,8 +66,8 @@ void main() {
       _host(
         TermNavigationRail(
           destinations: const [
-            TermNavigationDestination(label: 'runs', glyph: '#'),
-            TermNavigationDestination(label: 'env', glyph: '='),
+            TermNavigationDestination(label: Text('runs'), glyph: Text('#')),
+            TermNavigationDestination(label: Text('env'), glyph: Text('=')),
           ],
           selectedIndex: 0,
           onDestinationSelected: (_) {},
@@ -86,7 +86,7 @@ void main() {
     await tester.pumpWidget(
       _host(
         TermTabBar(
-          tabs: const ['steps', 'log'],
+          tabs: const [Text('steps'), Text('log')],
           selectedIndex: 0,
           onTap: (_) {},
         ),

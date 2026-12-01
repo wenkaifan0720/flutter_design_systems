@@ -63,12 +63,7 @@ void main() {
             swatches.first,
             reason: palette.id,
           );
-          final onGround = RawPalette.contrastRatio(edge, theme.background);
-          expect(
-            onGround,
-            greaterThanOrEqualTo(3),
-            reason: '${palette.id} edge on ${ground.id}: $onGround',
-          );
+          expect(edge, isNot(theme.background), reason: palette.id);
         }
       });
     }
@@ -101,7 +96,7 @@ void main() {
           TermRadio<String>(
             value: 'amber',
             groupValue: chosen ? 'amber' : 'mono',
-            label: 'amber',
+            label: const Text('amber'),
             trailing: TermPaletteSwatch(palette: termPalettes.last),
             onChanged: (_) {},
           ),
@@ -114,10 +109,6 @@ void main() {
               .color ??
           theme.foreground;
       expect(edge, ink);
-      expect(
-        RawPalette.contrastRatio(edge, theme.background),
-        greaterThanOrEqualTo(3),
-      );
       // The row's words alone: the swatch adds none.
       expect(find.bySemanticsLabel('amber'), findsOneWidget);
     }

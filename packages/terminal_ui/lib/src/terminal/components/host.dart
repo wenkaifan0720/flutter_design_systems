@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoLocalizations, DefaultCupertinoLocalizations;
 import 'package:flutter/foundation.dart';
@@ -7,8 +9,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../crt.dart';
 import '../localizations.dart';
-import '../style.dart';
 import '../theme.dart';
 import 'feedback.dart';
 import 'route.dart';
@@ -129,10 +131,12 @@ class TermHost extends StatelessWidget {
             value: data.brightness == Brightness.dark
                 ? SystemUiOverlayStyle.light
                 : SystemUiOverlayStyle.dark,
-            child: ColoredBox(
-              color: now.background,
-              // Toasts stand over the app, above its navigator.
-              child: TermToaster(child: child),
+            child: TermCrtScreen(
+              child: ColoredBox(
+                color: now.background,
+                // Toasts stand over the app, above its navigator.
+                child: TermToaster(child: child),
+              ),
             ),
           );
         },
@@ -540,7 +544,8 @@ class _TermScrollBehavior extends ScrollBehavior {
         return RawScrollbar(
           controller: controller,
           thumbColor:
-              TermStyleOf([theme.scrollbarStyle], const {}).fill ?? theme.dim,
+              RawStyleOf([theme.components.scrollbar], const {}).fill ??
+              theme.dim,
           thickness: vertical ? grid.cellWidth : grid.lineHeight / 2,
           radius: Radius.zero,
           minThumbLength: grid.lineHeight,
@@ -607,4 +612,138 @@ class _ReadingDirection extends DefaultWidgetsLocalizations {
 
   static const LocalizationsDelegate<WidgetsLocalizations> delegate =
       _EveryLocale<WidgetsLocalizations>(_load);
+}
+
+/// [child] seen on a cathode-ray screen: [crt], or the theme's [TermThemeData.crt]. Draws nothing over it when
+/// that is off. Pointers and screen readers pass through to [child].
+///
+/// ```dart
+/// TermCrtScreen(crt: TermCrt.amber, child: TermPane(title: Text('log'), child: Text('ok')))
+/// ```
+class TermCrtScreen extends StatelessWidget {
+  /// [child] under [crt].
+  const TermCrtScreen({super.key, this.crt, required this.child});
+
+  /// The screen; null, the theme's.
+  final TermCrt? crt;
+
+  /// What is shown.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = TermTheme.of(context);
+    final crt = this.crt ?? theme.crt;
+    if (crt.isOff) return child;
+    final day = theme.brightness == Brightness.light;
+    var out = child;
+    final tint = crt.tint;
+    if (tint != null) {
+      // One phosphor: each colour's brightness, in the tint's shades.
+      final (r, gr, b) = (tint.r, tint.g, tint.b);
+      out = ColorFiltered(
+        colorFilter: ColorFilter.matrix([
+          0.2126 * r, 0.7152 * r, 0.0722 * r, 0, 0, //
+          0.2126 * gr, 0.7152 * gr, 0.0722 * gr, 0, 0, //
+          0.2126 * b, 0.7152 * b, 0.0722 * b, 0, 0, //
+          0, 0, 0, 1, 0, //
+        ]),
+        child: out,
+      );
+    }
+    // The bloom is the screen behind, blurred, at up to twice its light.
+    final g = day ? 0.0 : crt.glow.clamp(0.0, 1.0) * 2;
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        out,
+        if (g > 0)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: ClipRect(
+                child: BackdropFilter(
+                  // The screen behind, blurred and dimmed by the glow, added
+                  // over it as light: bright words bleed, the dark ground
+                  // stays.
+                  filter: ui.ImageFilter.compose(
+                    outer: ColorFilter.matrix([
+                      g, 0, 0, 0, 0, //
+                      0, g, 0, 0, 0, //
+                      0, 0, g, 0, 0, //
+                      0, 0, 0, 1, 0, //
+                    ]),
+                    inner: ui.ImageFilter.blur(
+                      sigmaX: crt.glowRadius,
+                      sigmaY: crt.glowRadius,
+                    ),
+                  ),
+                  blendMode: BlendMode.screen,
+                  child: const SizedBox.expand(),
+                ),
+              ),
+            ),
+          ),
+        if (crt.scanlines > 0 || crt.vignette > 0)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: CustomPaint(
+                painter: _CrtPainter(
+                  day ? crt.copyWith(scanlines: crt.scanlines / 2) : crt,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<TermCrt>('crt', crt, defaultValue: null),
+    );
+  }
+}
+
+class _CrtPainter extends CustomPainter {
+  const _CrtPainter(this.crt);
+
+  final TermCrt crt;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = crt.scanlines.clamp(0.0, 1.0);
+    if (s > 0 && crt.scanlinePitch > 0) {
+      final line = Paint()..color = Color.fromRGBO(0, 0, 0, s);
+      final h = crt.scanlinePitch / 3;
+      for (
+        var y = crt.scanlinePitch - h;
+        y < size.height;
+        y += crt.scanlinePitch
+      ) {
+        canvas.drawRect(Rect.fromLTWH(0, y, size.width, h), line);
+      }
+    }
+    final v = crt.vignette.clamp(0.0, 1.0);
+    if (v > 0) {
+      final rect = Offset.zero & size;
+      canvas.drawRect(
+        rect,
+        Paint()
+          ..shader = RadialGradient(
+            radius: 0.75,
+            colors: [
+              const Color(0x00000000),
+              const Color(0x00000000),
+              Color.fromRGBO(0, 0, 0, v),
+            ],
+            stops: const [0, 0.55, 1],
+          ).createShader(rect),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CrtPainter old) => old.crt != crt;
 }

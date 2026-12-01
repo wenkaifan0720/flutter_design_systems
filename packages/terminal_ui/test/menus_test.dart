@@ -43,7 +43,7 @@ List<String> _lit() => [
         )
         .evaluate()
         .isNotEmpty)
-      (e.widget as TermMenuRow).label,
+      ((e.widget as TermMenuRow).label as Text).data!,
 ];
 
 // The rows the pointer marks: no cursor, their words or their bar in the
@@ -52,7 +52,7 @@ List<String> _pointed(WidgetTester tester) {
   final accent = TermThemeData.dark().accent;
   return [
     for (final e in find.byType(TermMenuRow).evaluate())
-      if (!_lit().contains((e.widget as TermMenuRow).label) &&
+      if (!_lit().contains(((e.widget as TermMenuRow).label as Text).data!) &&
           tester
               .widgetList(
                 find.descendant(
@@ -65,7 +65,7 @@ List<String> _pointed(WidgetTester tester) {
                 ),
               )
               .isNotEmpty)
-        (e.widget as TermMenuRow).label,
+        ((e.widget as TermMenuRow).label as Text).data!,
   ];
 }
 
@@ -95,7 +95,7 @@ Future<void> _click(WidgetTester tester, TestGesture mouse, Finder f) async {
 }
 
 Finder _row(String label) => find.byWidgetPredicate(
-  (w) => w is TermMenuRow && w.label.startsWith(label),
+  (w) => w is TermMenuRow && ((w.label as Text).data ?? '').startsWith(label),
 );
 
 // The three menus, each with what opens it and its rows' words.
@@ -104,10 +104,10 @@ final _menus = <({String name, Widget menu, Finder opener, List<String> rows})>[
     name: 'a menu',
     menu: TermMenu(
       anchorBuilder: (context, anchor) =>
-          TermButton(label: 'more', onPressed: anchor.toggle),
+          TermButton(label: const Text('more'), onPressed: anchor.toggle),
       items: [
         for (final n in const ['rerun', 'copy link', 'delete logs'])
-          TermMenuItem(label: n, onPressed: () {}),
+          TermMenuItem(label: Text(n), onPressed: () {}),
       ],
     ),
     opener: find.text('more'),
@@ -116,7 +116,7 @@ final _menus = <({String name, Widget menu, Finder opener, List<String> rows})>[
   (
     name: "a split button's menu",
     menu: const TermSplitButton(
-      label: 'deploy',
+      label: Text('deploy'),
       onPressed: _noop,
       menuLabel: 'deploy to',
       actions: [
@@ -296,7 +296,12 @@ void main() {
         await _click(tester, await _mouse(tester), find.text(opener));
       }
       TermMenuRow row(String label) => tester.widget<TermMenuRow>(
-        find.byWidgetPredicate((w) => w is TermMenuRow && w.label == label),
+        find.byWidgetPredicate(
+          (w) =>
+              w is TermMenuRow &&
+              w.label is Text &&
+              (w.label as Text).data == label,
+        ),
       );
       expect(row('delete logs').danger, isTrue);
       expect(row('rerun').danger, isFalse);

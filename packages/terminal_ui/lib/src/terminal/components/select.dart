@@ -13,10 +13,12 @@ import '../primitives/menu_marks.dart';
 import '../primitives/type_ahead.dart';
 import '../primitives/field_frame.dart';
 import '../primitives/control.dart';
+import '../primitives/words.dart';
 import '../style.dart';
 import '../theme.dart';
 import 'list_tile.dart';
 import 'pane.dart';
+import '../primitives/style_slots.dart';
 
 /// One choice in a [TermSelect]: its [value], the [label] shown, and an
 /// optional dim [detail] beside it.
@@ -26,6 +28,7 @@ class TermSelectItem<T> {
   const TermSelectItem({
     required this.value,
     required this.label,
+    this.child,
     this.detail,
     this.enabled = true,
   });
@@ -33,8 +36,13 @@ class TermSelectItem<T> {
   /// What choosing it sets.
   final T value;
 
-  /// Its words.
+  /// Its words: what a screen reader hears, and what a typed letter jumps
+  /// by.
   final String label;
+
+  /// What it shows in place of [label]'s words, in the menu and in the
+  /// field once chosen: an icon and words, say. Null: [label].
+  final Widget? child;
 
   /// Dim words beside it: what it means, a count.
   final String? detail;
@@ -77,6 +85,10 @@ class TermSelect<T> extends StatefulWidget {
     this.hintText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.hint,
+    this.helper,
+    this.error,
     this.focusNode,
     this.autofocus = false,
     this.style,
@@ -96,6 +108,10 @@ class TermSelect<T> extends StatefulWidget {
     this.hintText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.hint,
+    this.helper,
+    this.error,
     this.focusNode,
     this.autofocus = false,
     this.style,
@@ -129,15 +145,34 @@ class TermSelect<T> extends StatefulWidget {
   /// What is wrong, in place of the help; null while it is fine.
   final String? errorText;
 
+  /// The label as a widget, in place of [labelText]'s words (see
+  /// [TermTextField.label]).
+  final Widget? label;
+
+  /// The hint as a widget, in place of [hintText], dim while nothing is
+  /// chosen.
+  final Widget? hint;
+
+  /// The help as a widget, in place of [helperText].
+  final Widget? helper;
+
+  /// The error as a widget, in place of [errorText]: the field is in error
+  /// while it is given.
+  final Widget? error;
+
   /// {@macro term.focusNode}
   final FocusNode? focusNode;
 
   /// {@macro term.autofocus}
   final bool autofocus;
 
-  /// Overrides, over the theme's [TermThemeData.selectStyle]: `edge` (the
+  /// Overrides, over the theme's [TermComponentThemes.select]: `edge` (the
   /// frame or the brackets), `foreground` (the value) and `textStyle` (its
-  /// colour and weight). The menu's rows read [TermThemeData.menuStyle].
+  /// colour and weight). The menu's rows read [TermComponentThemes.menu].
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `mouseCursor`.
   final TermStyle? style;
 
   @override
@@ -196,8 +231,8 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
     }
 
     // The value at rest: its words' colour and weight.
-    final rest = TermStyleOf(
-      [widget.style, theme.selectStyle],
+    final rest = RawStyleOf(
+      [widget.style, theme.components.select],
       {if (!enabled) WidgetState.disabled},
     );
     // What the field shows: the chosen value's words and the `▾`.
@@ -206,8 +241,11 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
       builder: (context) => Row(
         children: [
           Expanded(
-            child: Text(
-              chosen?.label ?? widget.hintText ?? '',
+            child: termLabel(
+              context,
+              chosen == null
+                  ? widget.hint ?? Text(widget.hintText ?? '')
+                  : chosen.child ?? Text(chosen.label),
               maxLines: 1,
               softWrap: false,
               overflow: TextOverflow.ellipsis,
@@ -230,7 +268,7 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
           SizedBox(width: cw),
           ExcludeSemantics(
             child: Text(
-              '▾',
+              context.termGlyphs.dropdown,
               style: theme.textStyle.copyWith(
                 color: TermFieldCursor.inkOf(
                   context,
@@ -248,9 +286,10 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
     Widget field(RawOverlayAnchor? anchor) => TermListOpen(
       open: anchor?.isOpen ?? false,
       child: RawInputDecorator(
-        labelText: widget.labelText,
-        helperText: widget.helperText,
-        errorText: widget.errorText,
+        labelText: widget.labelText ?? termWordsOf(widget.label),
+        helperText: widget.helperText ?? termWordsOf(widget.helper),
+        errorText: widget.errorText ?? termWordsOf(widget.error),
+        isError: widget.error != null,
         enabled: enabled,
         focusNode: _focus,
         builder: (context, parts) {
@@ -265,29 +304,42 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
                   // An off select opens nothing, so it says nothing of
                   // opening.
                   expanded: anchor?.isOpen,
-                  isError: parts.invalid,
+                  isError: parts.isError,
                   semanticValue: chosen?.label,
                   shortcuts: const {
                     SingleActivator(LogicalKeyboardKey.arrowDown):
                         ActivateIntent(),
                   },
-                  mouseCursor: enabled
-                      ? SystemMouseCursors.click
-                      : SystemMouseCursors.basic,
+                  mouseCursor: termMouseCursor([
+                    widget.style,
+                    TermTheme.of(context).components.select,
+                  ], enabled: enabled),
                   builder: (context, states, _) => face(states),
                 ),
               );
-          TermStyleOf own(Set<WidgetState> states) =>
-              TermStyleOf([widget.style, theme.selectStyle], states);
           bool active(Set<WidgetState> states) =>
               states.contains(WidgetState.focused) || (anchor?.isOpen ?? false);
           if (widget.inline) {
             return TermFieldLine(
               parts: parts,
               active: false,
+              style: RawStyleOf([
+                widget.style,
+                theme.components.select,
+              ], const {}),
               labelCols: widget.labelCols,
-              control: (brackets) =>
-                  press((states) => brackets(active(states), own(states).edge)),
+              label: widget.label,
+              helper: widget.helper,
+              error: widget.error,
+              control: (brackets) => press(
+                (states) => brackets(
+                  active(states),
+                  RawStyleOf([
+                    widget.style,
+                    theme.components.select,
+                  ], states).edge,
+                ),
+              ),
               child: parts.control,
             );
           }
@@ -298,7 +350,17 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
               builder: (context, _, focus) => TermFieldFrame(
                 parts: parts,
                 active: active(states),
-                edge: own(states).edge,
+                edge: RawStyleOf([
+                  widget.style,
+                  theme.components.select,
+                ], states).edge,
+                style: RawStyleOf([
+                  widget.style,
+                  theme.components.select,
+                ], states),
+                label: widget.label,
+                helper: widget.helper,
+                error: widget.error,
                 child: TermFieldCursor(focus: focus, child: parts.control),
               ),
             ),
@@ -312,9 +374,9 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
     return RawPopover(
       controller: _menu,
       arrowKeyNavigation: true,
-      dampingRatio: TermMotion.reveal.dampingRatio,
-      stiffness: TermMotion.reveal.stiffness,
-      semanticLabel: widget.labelText,
+      dampingRatio: context.termTheme.motion.reveal.dampingRatio,
+      stiffness: context.termTheme.motion.reveal.stiffness,
+      semanticLabel: widget.labelText ?? termWordsOf(widget.label),
       placement: RawPopoverPlacement(
         gap: 0,
         margin: cw,
@@ -332,8 +394,9 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
               ? TermFieldLine.indentOf(
                   grid,
                   info.anchorRect.width,
-                  widget.labelText,
+                  widget.labelText ?? termWordsOf(widget.label),
                   widget.labelCols,
+                  hasLabel: widget.label != null,
                 )
               : 0.0;
           // As wide as the field's own box: a framed field's, all it is
@@ -368,7 +431,7 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
           // A cell inside the frame each side, as a menu's: the keys'
           // block and the chosen bar stand as far from the frame's sides
           // as from its top and bottom lines.
-          padding: const TermInset(),
+          padding: context.termGrid.cells(1),
           // The keys: the focus on the chosen one (it asks for it as it
           // mounts; with none chosen, the list's first) as the menu comes
           // up, a letter to the next it starts. Opened by the pointer, the
@@ -384,7 +447,7 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
                   children: [
                     for (final (i, item) in widget.items.indexed)
                       TermListTile(
-                        title: Text(item.label),
+                        title: item.child ?? Text(item.label),
                         subtitle: item.detail == null
                             ? null
                             : Text(item.detail!),
@@ -392,7 +455,7 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
                         autofocus: i == wakeAt,
                         enabled: item.enabled,
                         option: true,
-                        style: theme.menuStyle,
+                        style: theme.components.menu,
                         onTap: item.enabled
                             ? () {
                                 info.close();

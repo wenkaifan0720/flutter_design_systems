@@ -16,13 +16,13 @@ Widget kitOverlaysDemo(Brightness brightness) => kitScreen(
       'a dialog, in place',
       children: [
         TermDialog(
-          title: 'discard changes',
-          footer: 'esc keep',
+          title: Text('discard changes'),
+          footer: Text('esc keep'),
           content: const Text('the config has edits that are not saved.'),
           actions: [
-            TermButton(label: 'keep', onPressed: () {}),
+            TermButton(label: Text('keep'), onPressed: () {}),
             TermButton.filled(
-              label: 'discard',
+              label: Text('discard'),
               isDestructiveAction: true,
               onPressed: () {},
             ),
@@ -41,37 +41,37 @@ class _Raise extends StatelessWidget {
   @override
   Widget build(BuildContext context) => kitRow([
     TermButton(
-      label: 'deploy to production',
+      label: Text('deploy to production'),
       onPressed: () => showTermConfirmDialog(
         context: context,
-        title: 'deploy to production',
-        message: 'atlas-api feat/rate-limits → production.',
+        title: Text('deploy to production'),
+        message: Text('atlas-api feat/rate-limits → production.'),
         confirmLabel: 'deploy',
       ),
     ),
     TermButton(
-      label: 'delete project',
+      label: Text('delete project'),
       isDestructiveAction: true,
       onPressed: () => showTermConfirmDialog(
         context: context,
-        title: 'delete project',
-        message: 'atlas-api and its 1482 runs go for good.',
+        title: Text('delete project'),
+        message: Text('atlas-api and its 1482 runs go for good.'),
         confirmLabel: 'delete',
         isDestructiveAction: true,
         typedConfirmation: 'atlas-api',
       ),
     ),
     TermButton(
-      label: 'about',
+      label: Text('about'),
       onPressed: () => showTermDialog<void>(
         context: context,
         builder: (context) => TermDialog(
-          title: 'slipway',
-          footer: 'esc close',
+          title: Text('slipway'),
+          footer: Text('esc close'),
           content: const Text('a deploy console, drawn on a character grid.'),
           actions: [
             TermButton.filled(
-              label: 'ok',
+              label: Text('ok'),
               onPressed: () => Navigator.of(context).pop(),
             ),
           ],
@@ -79,7 +79,7 @@ class _Raise extends StatelessWidget {
       ),
     ),
     TermButton(
-      label: 'toast',
+      label: Text('toast'),
       onPressed: () => showTermToast(
         context,
         message: 'deploy #1490 queued',
@@ -126,7 +126,7 @@ class _Working extends StatelessWidget {
                 .copyWith(color: tone.colorIn(TermTheme.of(context))),
             child: Row(
               children: [
-                Text(tone.glyph),
+                Text(tone.glyphOf(context.termGlyphs)),
                 SizedBox(width: grid.cellWidth),
                 Text(tone.name),
               ],

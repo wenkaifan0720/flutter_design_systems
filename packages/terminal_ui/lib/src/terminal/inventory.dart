@@ -217,35 +217,39 @@ class _HeldState<C extends ChangeNotifier> extends State<_Held<C>> {
 }
 
 const _places = [
-  TermNavigationDestination(label: 'runs', glyph: '#'),
-  TermNavigationDestination(label: 'deploys', glyph: '↑'),
-  TermNavigationDestination(label: 'config', glyph: '='),
+  TermNavigationDestination(label: Text('runs'), glyph: Text('#')),
+  TermNavigationDestination(label: Text('deploys'), glyph: Text('↑')),
+  TermNavigationDestination(label: Text('config'), glyph: Text('=')),
 ];
 
 // Actions
 
 Widget _button(BuildContext context) => const TermButtonGroup(
   children: [
-    TermButton(label: 'cancel', onPressed: _noop),
-    TermButton.filled(label: 'deploy', onPressed: _noop),
-    TermButton(label: 'delete', isDestructiveAction: true, onPressed: _noop),
-    TermButton(label: 'disabled'),
+    TermButton(label: Text('cancel'), onPressed: _noop),
+    TermButton.filled(label: Text('deploy'), onPressed: _noop),
+    TermButton(
+      label: Text('delete'),
+      isDestructiveAction: true,
+      onPressed: _noop,
+    ),
+    TermButton(label: Text('disabled')),
   ],
 );
 
 Widget _iconButton(BuildContext context) => const TermButtonGroup(
   children: [
-    TermIconButton(glyph: 'r', semanticLabel: 'rerun', onPressed: _noop),
-    TermIconButton(glyph: '⋯', semanticLabel: 'more', onPressed: _noop),
+    TermIconButton(glyph: Text('r'), semanticLabel: 'rerun', onPressed: _noop),
+    TermIconButton(glyph: Text('⋯'), semanticLabel: 'more', onPressed: _noop),
   ],
 );
 
 Widget _buttonGroup(BuildContext context) => const TermButtonGroup(
   semanticLabel: 'run',
   children: [
-    TermButton(label: 'rerun', onPressed: _noop),
-    TermButton(label: 'cancel run', onPressed: _noop),
-    TermButton(label: 'logs', onPressed: _noop),
+    TermButton(label: Text('rerun'), onPressed: _noop),
+    TermButton(label: Text('cancel run'), onPressed: _noop),
+    TermButton(label: Text('logs'), onPressed: _noop),
   ],
 );
 
@@ -263,7 +267,7 @@ Widget _toggleGroup(BuildContext context) => _Live<Set<String>>(
 );
 
 Widget _splitButton(BuildContext context) => const TermSplitButton(
-  label: 'deploy',
+  label: Text('deploy'),
   filled: true,
   onPressed: _noop,
   actions: [
@@ -273,7 +277,7 @@ Widget _splitButton(BuildContext context) => const TermSplitButton(
 );
 
 Widget _link(BuildContext context) =>
-    const TermLink(label: 'view the full log', onPressed: _noop);
+    const TermLink(label: Text('view the full log'), onPressed: _noop);
 
 Widget _kbd(BuildContext context) => Wrap(
   spacing: context.termGrid.cellWidth,
@@ -292,7 +296,7 @@ Widget _textArea(BuildContext context) => const TermTextField(
 );
 
 Widget _searchField(BuildContext context) =>
-    const TermTextField(prompt: '/', hintText: 'search runs');
+    const TermTextField(prompt: Text('/'), hintText: 'search runs');
 
 Widget _passwordField(BuildContext context) =>
     const TermPasswordField(labelText: 'deploy token');
@@ -349,8 +353,11 @@ Widget _multiSelect(BuildContext context) => _Live<List<String>>(
 
 Widget _checkbox(BuildContext context) => _Live<bool?>(
   true,
-  (context, v, set) =>
-      TermCheckbox(value: v, onChanged: set, label: 'run the tests first'),
+  (context, v, set) => TermCheckbox(
+    value: v,
+    onChanged: set,
+    label: const Text('run the tests first'),
+  ),
 );
 
 // One Tab stop, the arrows choosing: the radios grouped at the owner of
@@ -368,7 +375,7 @@ Widget _radioGroup(BuildContext context) => _Live<String?>(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             for (final s in const ['rolling', 'blue-green', 'all at once'])
-              TermRadio<String>(value: s, label: s),
+              TermRadio<String>(value: s, label: Text(s)),
           ],
         ),
       ),
@@ -378,8 +385,11 @@ Widget _radioGroup(BuildContext context) => _Live<String?>(
 
 Widget _switch(BuildContext context) => _Live<bool>(
   true,
-  (context, v, set) =>
-      TermSwitch(value: v, onChanged: set, label: 'deploy on merge'),
+  (context, v, set) => TermSwitch(
+    value: v,
+    onChanged: set,
+    label: const Text('deploy on merge'),
+  ),
 );
 
 Widget _slider(BuildContext context) => _Live<double>(
@@ -430,7 +440,6 @@ Widget _segmented(BuildContext context) => _Live<Set<String>>(
   (context, v, set) => TermToggleGroup<String>(
     options: const ['day', 'week', 'month'],
     selected: v,
-    selectFollowsFocus: true,
     labelOf: (s) => s,
     semanticLabel: 'period',
     onSelectionChanged: set,
@@ -442,8 +451,12 @@ Widget _chip(BuildContext context) => _Live<bool>(
   (context, v, set) => Wrap(
     spacing: context.termGrid.cellWidth,
     children: [
-      TermChip(label: 'failed', selected: v, onSelected: set),
-      TermChip(label: 'mine', selected: !v, onSelected: (x) => set(!x)),
+      TermChip(label: const Text('failed'), selected: v, onSelected: set),
+      TermChip(
+        label: const Text('mine'),
+        selected: !v,
+        onSelected: (x) => set(!x),
+      ),
     ],
   ),
 );
@@ -513,9 +526,9 @@ Widget _formField(BuildContext context) => const TermTextField(
 // Navigation
 
 Widget _appBar(BuildContext context) => const TermTopBar(
-  title: 'slipway',
-  subtitle: '~/atlas-api',
-  actions: [TermButton.filled(label: 'deploy', onPressed: _noop)],
+  title: Text('slipway'),
+  subtitle: Text('~/atlas-api'),
+  actions: [TermButton.filled(label: Text('deploy'), onPressed: _noop)],
 );
 
 Widget _navigationBar(BuildContext context) => _Live<int>(
@@ -545,7 +558,7 @@ Widget _sideBar(BuildContext context) => _Live<int>(
     height: 200,
     width: 260,
     child: TermSideBar(
-      title: 'atlas-api',
+      title: const Text('atlas-api'),
       destinations: _places,
       selectedIndex: v,
       onDestinationSelected: set,
@@ -556,7 +569,7 @@ Widget _sideBar(BuildContext context) => _Live<int>(
 Widget _tabBar(BuildContext context) => _Live<int>(
   0,
   (context, v, set) => TermTabBar(
-    tabs: const ['steps', 'log', 'env'],
+    tabs: const [Text('steps'), Text('log'), Text('env')],
     selectedIndex: v,
     onTap: set,
   ),
@@ -642,11 +655,11 @@ Widget _scaffold(BuildContext context) => _Live<int>(
   (context, v, set) => SizedBox(
     height: 220,
     child: TermScaffold(
-      topBar: const TermTopBar(title: 'slipway'),
+      topBar: const TermTopBar(title: Text('slipway')),
       destinations: _places,
       selectedIndex: v,
       onDestinationSelected: set,
-      body: Center(child: Text(_places[v].label)),
+      body: Center(child: _places[v].label),
     ),
   ),
 );
@@ -654,8 +667,8 @@ Widget _scaffold(BuildContext context) => _Live<int>(
 // Containers
 
 Widget _card(BuildContext context) => const TermPane(
-  title: 'atlas-api',
-  trailing: '✓ healthy',
+  title: Text('atlas-api'),
+  trailing: Text('✓ healthy'),
   child: Text('3 replicas · last deploy 2h ago'),
 );
 
@@ -667,7 +680,7 @@ Widget _listTile(BuildContext context) => const TermListTile(
 );
 
 Widget _listSection(BuildContext context) => TermPane.list(
-  title: 'recent runs',
+  title: const Text('recent runs'),
   children: const [
     TermListTile(title: Text('#1482 fix the cache key'), onTap: _noop),
     TermListTile(title: Text('#1481 bump the runtime'), onTap: _noop),
@@ -676,10 +689,10 @@ Widget _listSection(BuildContext context) => TermPane.list(
 );
 
 Widget _sectionHeader(BuildContext context) =>
-    const TermSectionHeader(title: 'environments', trailing: '3');
+    const TermSectionHeader(title: Text('environments'), trailing: Text('3'));
 
 Widget _disclosure(BuildContext context) => const TermDisclosure(
-  title: 'environment',
+  title: Text('environment'),
   initiallyExpanded: true,
   child: Text('NODE_ENV=production\nREGION=eu-west'),
 );
@@ -733,7 +746,7 @@ Widget _divider(BuildContext context) => const Column(
   crossAxisAlignment: CrossAxisAlignment.stretch,
   children: [
     TermDivider(),
-    TermDivider(label: 'older'),
+    TermDivider(label: Text('older')),
   ],
 );
 
@@ -811,17 +824,17 @@ Widget _timeline(BuildContext context) => const TermTimeline(
   entries: [
     TermTimelineEntry(
       time: '14:02',
-      title: 'build passed',
+      title: Text('build passed'),
       tone: TermTone.success,
     ),
     TermTimelineEntry(
       time: '14:05',
-      title: 'deploy started',
+      title: Text('deploy started'),
       detail: 'to staging',
     ),
     TermTimelineEntry(
       time: '14:07',
-      title: 'health check failed',
+      title: Text('health check failed'),
       tone: TermTone.error,
     ),
   ],
@@ -850,8 +863,8 @@ Widget _badge(BuildContext context) => Wrap(
 Widget _tag(BuildContext context) => Wrap(
   spacing: context.termGrid.cellWidth,
   children: const [
-    TermTag(label: 'production', tone: TermTone.warning),
-    TermTag(label: 'v2.4.1'),
+    TermTag(label: Text('production'), tone: TermTone.warning),
+    TermTag(label: Text('v2.4.1')),
   ],
 );
 
@@ -863,8 +876,8 @@ Widget _media(BuildContext context) => const TermMedia(
 );
 
 Widget _emptyState(BuildContext context) => const TermEmptyState(
-  title: 'no runs yet',
-  message: 'push a commit to start one',
+  title: Text('no runs yet'),
+  message: Text('push a commit to start one'),
 );
 
 Widget _descriptionList(BuildContext context) => const TermDescriptionList(
@@ -874,26 +887,26 @@ Widget _descriptionList(BuildContext context) => const TermDescriptionList(
 // Overlays
 
 Widget _dialog(BuildContext context) => const TermDialog(
-  title: 'discard changes',
+  title: Text('discard changes'),
   content: Text('the form has edits that are not saved.'),
   actions: [
-    TermButton(label: 'keep', onPressed: _noop),
-    TermButton.filled(label: 'discard', onPressed: _noop),
+    TermButton(label: Text('keep'), onPressed: _noop),
+    TermButton.filled(label: Text('discard'), onPressed: _noop),
   ],
 );
 
 Widget _bottomSheet(BuildContext context) => const TermSheet(
-  title: 'share run',
-  actions: [TermButton.filled(label: 'copy link', onPressed: _noop)],
+  title: Text('share run'),
+  actions: [TermButton.filled(label: Text('copy link'), onPressed: _noop)],
   child: Text('a link anyone on the team can open'),
 );
 
 Widget _sideSheet(BuildContext context) => TermButton(
-  label: 'open details',
+  label: const Text('open details'),
   onPressed: () => showTermSideSheet<void>(
     context: context,
     builder: (context) => const TermSideSheet(
-      title: 'run #1482',
+      title: Text('run #1482'),
       child: TermDescriptionList(
         items: [('branch', 'main'), ('took', '2m 14s')],
       ),
@@ -902,12 +915,12 @@ Widget _sideSheet(BuildContext context) => TermButton(
 );
 
 Widget _actionSheet(BuildContext context) => TermActionSheet<String>(
-  title: 'run #1482',
+  title: const Text('run #1482'),
   onSelected: (_) {},
   actions: const [
-    TermSheetAction(label: 'rerun', value: 'rerun'),
+    TermSheetAction(label: Text('rerun'), value: 'rerun'),
     TermSheetAction(
-      label: 'delete logs',
+      label: Text('delete logs'),
       value: 'delete',
       isDestructiveAction: true,
     ),
@@ -915,21 +928,25 @@ Widget _actionSheet(BuildContext context) => TermActionSheet<String>(
 );
 
 Widget _popover(BuildContext context) => TermPopover(
-  title: 'filters',
+  title: const Text('filters'),
   anchorBuilder: (context, anchor) =>
-      TermButton(label: 'filters', onPressed: anchor.toggle),
+      TermButton(label: const Text('filters'), onPressed: anchor.toggle),
   builder: (context) => const Text('status: failed\nbranch: main'),
 );
 
 Widget _hoverCard(BuildContext context) => TermHoverCard(
-  title: '4f2a91c',
+  title: const Text('4f2a91c'),
   builder: (context) => const Text('fix the cache key\nAda Okafor · 2h ago'),
-  child: const TermLink(label: '4f2a91c', onPressed: _noop),
+  child: const TermLink(label: Text('4f2a91c'), onPressed: _noop),
 );
 
 Widget _tooltip(BuildContext context) => const TermTooltip(
   message: 'rerun (r)',
-  child: TermIconButton(glyph: 'r', semanticLabel: 'rerun', onPressed: _noop),
+  child: TermIconButton(
+    glyph: Text('r'),
+    semanticLabel: 'rerun',
+    onPressed: _noop,
+  ),
 );
 
 // A menu its key opens, and a context menu over a run: a right click, a
@@ -942,15 +959,15 @@ Widget _menu(BuildContext context) => Wrap(
     TermMenu(
       semanticLabel: 'run actions',
       anchorBuilder: (context, anchor) => TermIconButton(
-        glyph: '⋯',
+        glyph: const Text('⋯'),
         semanticLabel: 'more',
         onPressed: anchor.toggle,
       ),
       items: const [
-        TermMenuItem(label: 'rerun', shortcut: 'r', onPressed: _noop),
-        TermMenuItem(label: 'copy link', shortcut: 'y', onPressed: _noop),
+        TermMenuItem(label: Text('rerun'), shortcut: 'r', onPressed: _noop),
+        TermMenuItem(label: Text('copy link'), shortcut: 'y', onPressed: _noop),
         TermMenuItem(
-          label: 'delete logs',
+          label: Text('delete logs'),
           isDestructiveAction: true,
           onPressed: _noop,
         ),
@@ -967,13 +984,13 @@ Widget _menu(BuildContext context) => Wrap(
           onPressed: _noop,
         ),
       ],
-      child: TermButton(label: 'run #1482', onPressed: _noop),
+      child: TermButton(label: Text('run #1482'), onPressed: _noop),
     ),
   ],
 );
 
 Widget _snackBar(BuildContext context) => TermButton(
-  label: 'show a toast',
+  label: const Text('show a toast'),
   onPressed: () => showTermToast(
     context,
     message: 'deployed atlas-api to staging',
@@ -983,8 +1000,8 @@ Widget _snackBar(BuildContext context) => TermButton(
 
 Widget _banner(BuildContext context) => const TermBanner(
   tone: TermTone.warning,
-  title: 'degraded',
-  message: 'builds queue longer than usual',
+  title: Text('degraded'),
+  message: Text('builds queue longer than usual'),
 );
 
 // Feedback
@@ -998,13 +1015,13 @@ Widget _skeleton(BuildContext context) => const TermSkeleton(cols: 32);
 
 Widget _statusView(BuildContext context) => const TermStatusView(
   status: TermStatus.error,
-  title: "couldn't load runs",
-  message: 'the server did not answer in 30s',
-  action: TermButton(label: 'retry', onPressed: _noop),
+  title: Text("couldn't load runs"),
+  message: Text('the server did not answer in 30s'),
+  action: TermButton(label: Text('retry'), onPressed: _noop),
 );
 
 Widget _meter(BuildContext context) =>
-    const TermMeter(value: 0.72, label: 'disk', reading: '72%');
+    const TermMeter(value: 0.72, label: Text('disk'), reading: Text('72%'));
 
 // Charts
 
@@ -1075,8 +1092,8 @@ class TermInventoryGallery extends StatelessWidget {
       groupBuilder: (context, group, present, total) => Padding(
         padding: EdgeInsets.only(top: grid.lineHeight),
         child: TermSectionHeader(
-          title: group.toLowerCase(),
-          trailing: '$present/$total',
+          title: Text(group.toLowerCase()),
+          trailing: Text('$present/$total'),
         ),
       ),
       rowBuilder: (context, row, entry, specimen) {

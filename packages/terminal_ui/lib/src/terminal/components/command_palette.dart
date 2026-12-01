@@ -15,6 +15,8 @@ import 'package:ui_core/ui_core.dart';
 
 import '../primitives/box.dart';
 import '../primitives/control.dart';
+import '../primitives/style_slots.dart';
+
 import '../style.dart';
 import '../theme.dart';
 import '../localizations.dart';
@@ -83,9 +85,13 @@ class TermCommandPalette extends StatefulWidget {
     this.style,
   }) : assert(maxLines > 0);
 
-  /// Overrides for the rows, over the theme's [TermThemeData.menuStyle]:
+  /// Overrides for the rows, over the theme's [TermComponentThemes.menu]:
   /// `fill` (the cursor on the lit row) and `foreground` (the words). The
-  /// frame is a [TermPane]'s, styled by [TermThemeData.paneStyle].
+  /// frame is a [TermPane]'s, styled by [TermComponentThemes.pane].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `mouseCursor` and `shadows`.
   final TermStyle? style;
 
   /// The commands, in the order they list with no query.
@@ -193,17 +199,26 @@ class _TermCommandPaletteState extends State<TermCommandPalette> {
     final lh = grid.lineHeight;
     final floor = RawTapTargets.of(context).floorOn();
     final row = grid.ceil(Size(0, floor.height)).height;
+    final layered = TermStyle.layered([widget.style, theme.components.menu]);
+    final rest = RawStyleOf([layered], const {});
 
-    return TermPane(
-      title: widget.title ?? TermLocalizations.of(context).commandsLabel,
-      trailing: '$_matching/${widget.commands.length}',
+    final palette = TermPane(
+      title: Text(widget.title ?? TermLocalizations.of(context).commandsLabel),
+      trailing: Text('$_matching/${widget.commands.length}'),
       footer: termKeysShown(context)
-          ? TermLocalizations.of(context).paletteKeysHint
+          ? Text(TermLocalizations.of(context).paletteKeysHint)
           : null,
       focused: true,
       raised: widget.raised,
-      padding: TermInset.zero,
+      padding: EdgeInsets.zero,
+      // An app's outline, line and shadows for the palette; its rows take
+      // the rest.
+      style: termSurfaceOf(layered),
       child: RawCommandPalette(
+        mouseCursor: termStateCursor([
+          widget.style,
+          TermTheme.of(context).components.menu,
+        ]),
         commands: widget.commands,
         onSelected: widget.onSelected,
         controller: _text,
@@ -225,7 +240,7 @@ class _TermCommandPaletteState extends State<TermCommandPalette> {
                 group,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: theme.dimStyle,
+                style: theme.dimStyle.merge(rest.textStyle),
               ),
             ),
           ),
@@ -240,7 +255,7 @@ class _TermCommandPaletteState extends State<TermCommandPalette> {
                 '${widget.emptyText ?? TermLocalizations.of(context).noCommandLabel}: "${_text.text.trim()}"',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: theme.dimStyle,
+                style: theme.dimStyle.merge(rest.textStyle),
               ),
             ),
           ),
@@ -255,6 +270,9 @@ class _TermCommandPaletteState extends State<TermCommandPalette> {
               height: lh,
               child: CustomPaint(
                 painter: TermRulePainter(
+                  box: theme.box,
+                  grid: grid,
+                  glyphStyle: theme.textStyle,
                   color: theme.rule,
                   stroke: termStrokeWidth(theme, grid),
                 ),
@@ -270,10 +288,11 @@ class _TermCommandPaletteState extends State<TermCommandPalette> {
           height: row,
           lit: states.contains(WidgetState.focused),
           enabled: command.enabled,
-          own: TermStyleOf([widget.style, theme.menuStyle], states),
+          own: RawStyleOf([widget.style, theme.components.menu], states),
         ),
       ),
     );
+    return termSized(rest, palette);
   }
 }
 
@@ -313,7 +332,7 @@ class _Field extends StatelessWidget {
                 enableSuggestions: false,
                 textInputAction: TextInputAction.go,
                 style: theme.textStyle,
-                cursorColor: theme.accent,
+                cursorColor: theme.cursorColor,
                 cursorWidth: cw,
                 cursorHeight: grid.fontSize * 1.25,
                 cursorRadius: Radius.zero,
@@ -364,7 +383,7 @@ class _Item extends StatelessWidget {
     required this.own,
   });
 
-  final TermStyleOf own;
+  final RawStyleOf own;
   final RawCommand command;
   final String query;
   final double height;
@@ -381,7 +400,7 @@ class _Item extends StatelessWidget {
         : lit
         ? theme.onAccent
         : own.foreground ?? theme.foreground;
-    final words = theme.textStyle.copyWith(color: ink);
+    final words = theme.textStyle.merge(own.textStyle).copyWith(color: ink);
     // A matched letter: the accent, bold; on the inverse row, bold and
     // underlined in the row's own ink, so it reads on either ground.
     final hit = lit
@@ -409,26 +428,39 @@ class _Item extends StatelessWidget {
     // its first line.
     final pad = (height - grid.lineHeight) / 2;
     // The highlighted command is the cursor: the row in the accent, a pair
-    // of brackets cut out of its end cells.
-    return CustomPaint(
+    // of brackets cut out of its end cells. In a framed palette, inside the
+    // frame's corners less the inset.
+    final nest = termNestOf(context, null);
+    final row = CustomPaint(
       painter: TermCursorPainter(
+        shape: theme.cursor.shape,
+        brackets: theme.brackets.cell,
+        glyphStyle: theme.textStyle,
         grid: grid,
         amount: lit ? 1 : 0,
-        color: own.fill ?? theme.accent,
+        color: own.fill ?? theme.cursorColor,
         knockout: theme.onAccent,
         stroke: termStrokeWidth(theme, grid),
       ),
       child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: height),
+        // A row a finger's floor tall, or the app's size.
+        constraints: BoxConstraints(
+          minHeight: termFaceSize(own, Size(0, height)).height,
+        ),
         child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(cw, pad, cw, pad),
+          padding:
+              own.padding(Directionality.of(context)) ??
+              EdgeInsetsDirectional.fromSTEB(cw, pad, cw, pad),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
                 width: cw,
                 child: ExcludeSemantics(
-                  child: Text(lit ? '›' : ' ', style: words),
+                  child: Text(
+                    lit ? context.termGlyphs.chevronEnd : ' ',
+                    style: words,
+                  ),
                 ),
               ),
               SizedBox(width: cw),
@@ -454,6 +486,15 @@ class _Item extends StatelessWidget {
         ),
       ),
     );
+    return nest == null
+        ? row
+        : ClipPath(
+            clipper: ShapeBorderClipper(
+              shape: termNested(nest.outline!, nest.inset),
+              textDirection: Directionality.of(context),
+            ),
+            child: row,
+          );
   }
 }
 
@@ -489,7 +530,9 @@ Future<void> showTermCommandPalette({
       barrierLabel: RawWidgetsLocalizations.of(context)
           .commandPaletteBarrierLabel,
       barrierColor: theme.background.withValues(alpha: 0.72),
-      transitionDuration: still ? Duration.zero : TermMotion.screen,
+      transitionDuration: still
+          ? Duration.zero
+          : context.termTheme.motion.screen,
       transitionBuilder: (context, animation, _, child) => FadeTransition(
         opacity: animation.drive(CurveTween(curve: Curves.easeOut)),
         child: child,

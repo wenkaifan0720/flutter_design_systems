@@ -30,7 +30,6 @@ class TermGrid with Diagnosticable {
   /// ([TermGrid.forFace]), so the advance is never set on its own.
   const TermGrid({this.fontSize = 15, this.lineHeight = 24})
     : assert(fontSize > 0),
-      assert(lineHeight >= fontSize),
       advance = 0.6,
       _face = null;
 
@@ -69,6 +68,15 @@ class TermGrid with Diagnosticable {
 
   /// [n] lines down, in logical pixels.
   double lines(num n) => n * lineHeight;
+
+  /// Room of [horizontal] cells at the start and the end and [vertical]
+  /// lines at the top and the bottom: a padding that keeps what it holds on
+  /// the grid (`TermPane(padding: grid.cells(2))`).
+  EdgeInsetsDirectional cells(num horizontal, [num vertical = 0]) =>
+      EdgeInsetsDirectional.symmetric(
+        horizontal: cols(horizontal),
+        vertical: lines(vertical),
+      );
 
   /// How many whole cells fit in [width].
   int colsIn(double width) => (width / cellWidth + 1e-6).floor();

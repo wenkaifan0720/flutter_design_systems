@@ -32,7 +32,7 @@ import 'package:terminal_ui/terminal_ui.dart';
 void main() => runApp(
   const TermApp(
     home: TermScreen(
-      title: 'books',
+      title: Text('books'),
       body: TermListTile(title: Text('stoner')),
     ),
   ),
@@ -73,7 +73,7 @@ and `swatchesFor(brightness)`, its accent and its screen).
 - **Your own palette.** Give `TermApp(palette:)` a `RawNamedPalette` of your own, such as `const RawNamedPalette(id:
   'forest', label: 'forest', swatches: [Color(0xFF1F6B3A), Color(0xFFF6F3EB)], darkSwatches: [Color(0xFF8BD6A4),
   Color(0xFF0E1013)])`, and its first swatch is the accent on Terminal's screens by day and by night
-  (`TermThemeData.fromPalette`), stepped until it reads at 4.5:1. For a screen of your own, `TermThemeData.from` takes
+  (`TermThemeData.fromPalette`), as given. For a screen of your own, `TermThemeData.from` takes
   a `TermPalette` (the sixteen colours, which `TermAnsi` names) and an accent, and `TermApp(theme:, darkTheme:)` takes
   the two themes.
 - **A picker.** `TermPaletteSwatch(palette: palette)` draws a palette as a settings choice shows it: a three-cell
@@ -81,7 +81,7 @@ and `swatchesFor(brightness)`, its accent and its screen).
   and by night. The example's settings offer Terminal's palette and Shelf's own, the swatch after each name as a
   `TermRadio`'s `trailing`.
 - **Checking it.** ui_core_test checks a palette as the package's tests check the default: `DesignContrastCheck` reads
-  a screen's drawn words against their ground (4.5:1 for words, 3:1 for icons and edges), and `DesignToneCheck` holds
+  a screen's drawn words, icons and edges against their ground, and `DesignToneCheck` holds
   the status tones apart by day and by night.
 - **Ready-made palettes.** The [docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/)
   show more palettes (a navy harbor, a plum dusk, one-ink mono, phosphor and amber) as code to copy.
@@ -91,19 +91,38 @@ and `swatchesFor(brightness)`, its accent and its screen).
 - **Light and dark.** `TermApp(brightness:)` (or `TermHost`'s) left null follows the device; `Brightness.light` (paper) or
   `Brightness.dark` (night) pins it. A change of brightness or palette blends across in 200 ms, a cut under Reduce
   Motion.
-- **Your own colours.** `TermThemeData.dark(accent:)` or `.light(accent:)` takes your brand's colour; one that reads
-  under 4.5:1 on the background or a surface is stepped lighter (or darker, on paper) in its own hue until it does.
+- **Your own colours.** `TermThemeData.dark(accent:)` or `.light(accent:)` takes your brand's colour, drawn as given.
   `TermPalette` holds the sixteen colours, `TermAnsi` names them.
 - **The grid.** Every width is whole cells and every height whole lines: a 15 px face on a 9 by 24 cell. The text
   scale grows the grid, so at 200% a cell is twice the size and the lattice still holds. `TermThemeData` takes a
-  `face` (a `TermFace`: a monospace face and its advance together) and a `stroke` (box drawing's light or heavy line).
-- **Corners.** A frame's corners are box-drawing cells, so there is no radius to set (ui_core's `cornerFreedom:
-  fixed`). `TermThemeData(corners:)` picks which cells: `TermCorners.square` (`┌ ┐ └ ┘`, Terminal's own) or
-  `TermCorners.rounded` (`╭ ╮ ╰ ╯`, arcs half a cell across); either turns on a cell's middle, so every frame keeps
-  its cells.
-- **One part, or one subtree.** Every part takes a `style:` (a `TermStyle`) over its slot in `TermThemeData`, one slot
-  a part and one a kind of button (`filledButtonStyle`). A style sets colours, and a weight on parts with words of
-  their own; sizes stay whole cells and lines, so a style can't take the look off its grid. `TermTheme` gives a
+  `face` (a `TermFace`: a monospace face and its advance together) and a `grid` (`TermGrid(fontSize:, lineHeight:)`).
+- **Frames and corners.** A frame's corners are box-drawing cells, so there is no radius to set (ui_core's
+  `cornerFreedom: fixed`). `TermThemeData(box:)` picks the cells: `TermBoxSet.light` (`┌ ─ ┐`, Terminal's own),
+  `.heavy`, `.doubled`, `.rounded` (`╭ ╮ ╰ ╯`, arcs half a cell across), `.dashed`, `.ascii` (`+ - |`), or
+  your own (`TermBoxSet(weight:, line:, corners:, glyphs:)`); every frame keeps its cells.
+- **The look's signature.** On `TermThemeData`: `brackets` (`TermBracketSet`: square, round, angle or none, for
+  buttons and toggle bands, checks, radios, chips, switches and a control's cells), `cursor` (`TermCursor`: a block,
+  a bar, an underline or an outline, blinking or steady), `spinner` (`TermSpinnerFrames.braille`, `.dots`, `.line`
+  or `.pulse`), `bars` (`TermBarGlyphs.blocks`, `.shades`, `.ascii`, `.braille`, `.dots` or your own full and
+  empty cells) and `crt` (`TermCrt`: a tube's glow, scanlines, tint and shaded corners; `.off` is Terminal's own,
+  `.subtle` keeps the app's colours, `.phosphor` and `.amber` tint the screen).
+- **Glyphs, motion, your own tokens.** `glyphs` (`TermGlyphs`) draws the characters the parts use by role: a check,
+  a cross, the close key, chevrons, a disclosure's state, sort marks, a step's dots (`TermGlyphs.standard` is
+  Terminal's own; `context.termGlyphs` reads them). `motion` (`TermMotion`) sets the springs of a press, a move, a
+  reveal and a surface, a screen's change and the caret's blink (Reduce Motion still cuts them). `tapTargets` sets
+  the least tap area for a finger and a pointer; `extensions` carries your own `RawThemeExtension`s, read with
+  `theme.extension<T>()` and lerped with the theme.
+- **One part, or every part.** Every part takes a `style:` (a `TermStyle`) over its slot in `TermThemeData`, one slot
+  a part and one a kind of button (`filledButtonStyle`), over Terminal's own drawing: what a style leaves null stays
+  Terminal's. Each part reads every slot that applies to what it draws: its colours, `fixedSize`, `minimumSize` and
+  `maximumSize`, `shape`, `borderRadius` or `corners` (an outline in place of its brackets or its box's cells, its
+  fill inside it), `side`, `padding`, `textStyle`, `iconSize` and `tapTargetSize`; a part's docs name any slot
+  that doesn't apply to it. Set them once for the app, as `TermThemeData.dark().copyWith(buttonStyle:
+  TermStyle.from(fixedSize: const Size.fromHeight(40), shape: const StadiumBorder()), checkboxStyle:
+  TermStyle.from(fixedSize: const Size.square(28)))`, or on one part, as `TermButton(label: const Text('deploy'),
+  onPressed: deploy, style: TermStyle.from(padding: const EdgeInsets.symmetric(horizontal: 24)))`. A part made smaller
+  than a finger still takes a 40 by 40 press (`tapTargetSize` raises that, never lowers it). Sizes and type off the
+  grid's cells are yours to give; Terminal's own drawing keeps its lattice. `TermTheme` gives a
   subtree the theme alone (no toasts, no screen, no blend), and `AnimatedTermTheme` animates a change. A `TermTheme`
   of the other brightness from the one around it (a night pane on a paper page) paints its own background under its
   subtree, so its words read; that ground is a box, so put such a `TermTheme` inside an `Expanded`, not around one.
@@ -112,6 +131,183 @@ and `swatchesFor(brightness)`, its accent and its screen).
   so a style's `fill` gives a hover where an app wants one.
 - **Parts of your own.** The painters and faces the parts are drawn with (`TermFramePainter`, `TermBracketFace`,
   `TermCellFace`, `TermMenuRow`, `TermSpring` and more) are public, for a part of your own in the look.
+- **Presets.** Five in the example (`example/lib/presets/`), each a style with no colours of its own over a theme in
+  any palette, and its own colours by day and by night. `softShell(TermThemeData.fromPalette(softShellColours,
+  Brightness.dark))` is Soft shell in its own night colours; `softShell(TermThemeData.dark())` dresses Terminal's own
+  night in its style. Give one to `TermApp(theme:, darkTheme:)`. Each keeps Terminal's laws: the bundled face on one
+  grid, sizes in whole lines and cells, frames in box-drawing cells, no shade, tap floors of 40 and 24.
+
+  **Soft shell.** A friendly shell: rounded frames, round brackets, a bar cursor, airy lines and two-line controls.
+
+  ```dart
+  const softShellColours = RawNamedPalette(
+    id: 'soft_shell',
+    label: 'Soft shell',
+    swatches: [Color(0xFF9A2A7C), Color(0xFFFBF3F8)],
+    darkSwatches: [Color(0xFFF09AD6), Color(0xFF1D1420)],
+  );
+
+  TermThemeData softShell(TermThemeData base) {
+    const grid = TermGrid(fontSize: 15, lineHeight: 26);
+    // Buttons and fields two lines high.
+    final control = TermStyle.from(minimumSize: Size(0, grid.lines(2)));
+    return base.copyWith(
+      grid: grid,
+      box: TermBoxSet.rounded,
+      brackets: const TermBracketSet(
+        button: TermBrackets.round,
+        toggle: TermBrackets.round,
+        cell: TermBrackets.round,
+      ),
+      cursor: TermCursor.bar,
+      spinner: TermSpinnerFrames.dots,
+      bars: TermBarGlyphs.dots,
+      buttonStyle: control,
+      filledButtonStyle: control,
+      textFieldStyle: control,
+      selectStyle: control,
+      paneStyle: TermStyle.from(padding: grid.cells(2)),
+    );
+  }
+  ```
+
+  **Mainframe.** A green screen: heavy frames, a steady block cursor, bigger letters, a glowing tube and screens that
+  cut.
+
+  ```dart
+  const mainframeColours = RawNamedPalette(
+    id: 'mainframe',
+    label: 'Mainframe',
+    swatches: [Color(0xFF0D5A23), Color(0xFFF0F6EC)],
+    darkSwatches: [Color(0xFF3BE070), Color(0xFF07120A)],
+  );
+
+  TermThemeData mainframe(TermThemeData base) => base.copyWith(
+    grid: const TermGrid(fontSize: 16, lineHeight: 24),
+    box: TermBoxSet.heavy,
+    cursor: const TermCursor(steady: true),
+    spinner: TermSpinnerFrames.pulse,
+    bars: TermBarGlyphs.shades,
+    crt: TermCrt.subtle,
+    // A press and a focus snap; a screen and a dialog cut.
+    motion: TermMotion.standard.copyWith(
+      press: (dampingRatio: 1, stiffness: 4000),
+      move: (dampingRatio: 1, stiffness: 4000),
+      reveal: (dampingRatio: 1, stiffness: 4000),
+      screen: Duration.zero,
+      surface: (dampingRatio: 1, stiffness: 12000),
+    ),
+  );
+  ```
+
+  **Operator.** A dense console: double-line frames, an underline cursor, small type on tight lines and a 44-point
+  finger floor.
+
+  ```dart
+  const operatorColours = RawNamedPalette(
+    id: 'operator',
+    label: 'Operator',
+    swatches: [Color(0xFF1C4FA8), Color(0xFFF2F4F9)],
+    darkSwatches: [Color(0xFF8AB2F8), Color(0xFF0C111C)],
+  );
+
+  TermThemeData operator(TermThemeData base) {
+    const grid = TermGrid(fontSize: 14, lineHeight: 22);
+    return base.copyWith(
+      grid: grid,
+      box: TermBoxSet.doubled,
+      cursor: TermCursor.underline,
+      spinner: TermSpinnerFrames.braille,
+      bars: TermBarGlyphs.braille,
+      tapTargets: RawTapTargets(
+        touch: Size.square(grid.lines(2)),
+        pointer: const Size.square(24),
+      ),
+      paneStyle: TermStyle.from(padding: grid.cells(1)),
+    );
+  }
+  ```
+
+  **BBS.** A dial-up board: ASCII frames and glyphs, angle brackets, a line spinner, `#` bars and bigger letters.
+
+  ```dart
+  const bbsColours = RawNamedPalette(
+    id: 'bbs',
+    label: 'BBS',
+    swatches: [Color(0xFF6B4100), Color(0xFFFFF3E3)],
+    darkSwatches: [Color(0xFFFFB347), Color(0xFF140C04)],
+  );
+
+  TermThemeData bbs(TermThemeData base) => base.copyWith(
+    grid: const TermGrid(fontSize: 16, lineHeight: 22),
+    box: TermBoxSet.ascii,
+    brackets: const TermBracketSet(
+      button: TermBrackets.angle,
+      toggle: TermBrackets.angle,
+      chip: TermBrackets.angle,
+    ),
+    cursor: const TermCursor(shape: TermCursorShape.underline, steady: true),
+    spinner: TermSpinnerFrames.line,
+    bars: TermBarGlyphs.ascii,
+    glyphs: const TermGlyphs(
+      check: '+',
+      cross: 'x',
+      close: 'x',
+      more: '~',
+      dropdown: 'v',
+      expanded: 'v',
+      collapsed: '>',
+      collapsedRtl: '<',
+      chevronStart: '<',
+      chevronEnd: '>',
+      back: '<',
+      forward: '>',
+      up: '^',
+      down: 'v',
+      sortAscending: '^',
+      sortDescending: 'v',
+      filled: '*',
+      hollow: 'o',
+      dot: '.',
+    ),
+  );
+  ```
+
+  **Modern TUI.** Today's terminal apps: block buttons without brackets, round switches and chips, a steady bar cursor
+  and two-line controls.
+
+  ```dart
+  const modernTuiColours = RawNamedPalette(
+    id: 'modern_tui',
+    label: 'Modern TUI',
+    swatches: [Color(0xFF5B3CC4), Color(0xFFF5F3FB)],
+    darkSwatches: [Color(0xFFB7A5FF), Color(0xFF12101C)],
+  );
+
+  TermThemeData modernTui(TermThemeData base) {
+    final control = TermStyle.from(minimumSize: Size(0, base.grid.lines(2)));
+    return base.copyWith(
+      brackets: const TermBracketSet(
+        button: TermBrackets.none,
+        toggle: TermBrackets.round,
+        cell: TermBrackets.none,
+      ),
+      cursor: const TermCursor(shape: TermCursorShape.bar, steady: true),
+      spinner: TermSpinnerFrames.dots,
+      bars: const TermBarGlyphs(full: '━', empty: '─'),
+      // The quiet button: a block in the words' ink, faint.
+      buttonStyle: TermStyle.from(
+        fill: base.foreground.withValues(alpha: 0.1),
+        minimumSize: Size(0, base.grid.lines(2)),
+      ),
+      filledButtonStyle: control,
+      textFieldStyle: control,
+      selectStyle: control,
+      toggleGroupStyle: control,
+      paneStyle: TermStyle.from(padding: base.grid.cells(2)),
+    );
+  }
+  ```
 
 ## Good to know
 

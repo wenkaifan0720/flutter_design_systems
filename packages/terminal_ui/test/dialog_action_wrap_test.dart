@@ -60,19 +60,25 @@ void main() {
             Builder(
               builder: (context) => Center(
                 child: TermButton(
-                  label: 'open',
+                  label: const Text('open'),
                   onPressed: () => showTermDialog<void>(
                     context: context,
                     builder: (context) => TermDialog(
-                      title: 'unsaved changes',
+                      title: const Text('unsaved changes'),
                       content: const Text(
                         'the form has edits that are not saved.',
                       ),
                       actions: [
-                        TermButton(label: 'cancel', onPressed: () {}),
-                        TermButton(label: 'discard', onPressed: () {}),
+                        TermButton(
+                          label: const Text('cancel'),
+                          onPressed: () {},
+                        ),
+                        TermButton(
+                          label: const Text('discard'),
+                          onPressed: () {},
+                        ),
                         TermButton.filled(
-                          label: 'save changes',
+                          label: const Text('save changes'),
                           onPressed: () {},
                         ),
                       ],
@@ -108,7 +114,10 @@ void main() {
         expect(report.problems, isEmpty);
         final key = tester.getRect(
           find.byWidgetPredicate(
-            (w) => w is TermButton && w.label == 'save changes',
+            (w) =>
+                w is TermButton &&
+                w.label is Text &&
+                (w.label as Text).data == 'save changes',
           ),
         );
         expect(_drawn(words, 0, 12).left, greaterThanOrEqualTo(key.left));

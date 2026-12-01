@@ -97,7 +97,13 @@ void main() {
       );
       final want = _said(t, 'failed');
       await t.pumpWidget(
-        _host(TermChip(label: 'failed', selected: on, onSelected: (_) {})),
+        _host(
+          TermChip(
+            label: const Text('failed'),
+            selected: on,
+            onSelected: (_) {},
+          ),
+        ),
       );
       expect(_said(t, 'failed'), want);
       semantics.dispose();

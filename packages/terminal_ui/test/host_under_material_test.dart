@@ -35,15 +35,15 @@ void main() {
           builder: (context) => Column(
             children: [
               TermButton(
-                label: 'save',
+                label: const Text('save'),
                 onPressed: () => showTermToast(context, message: 'saved'),
               ),
               TermButton(
-                label: 'remove',
+                label: const Text('remove'),
                 onPressed: () => showTermConfirmDialog(
                   context: context,
-                  title: 'remove the book?',
-                  message: 'it goes for good',
+                  title: const Text('remove the book?'),
+                  message: const Text('it goes for good'),
                   confirmLabel: 'yes',
                 ),
               ),
@@ -76,7 +76,7 @@ void main() {
         MaterialApp(
           builder: (context, child) => TermHost(child: child!),
           home: TermScreen(
-            title: 'add',
+            title: const Text('add'),
             body: TermTextField(labelText: 'title', controller: controller),
           ),
         ),

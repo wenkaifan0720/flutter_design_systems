@@ -64,7 +64,7 @@ void main() {
     var shown = 0.0;
     Widget at(double target) => TermSpring(
       target: target,
-      token: TermMotion.move,
+      token: TermMotion.standard.move,
       spatial: true,
       focus: true,
       builder: (context, value, child) {

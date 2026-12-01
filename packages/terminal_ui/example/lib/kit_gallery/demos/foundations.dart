@@ -250,8 +250,9 @@ class _Grid extends StatelessWidget {
     final TermGrid grid = context.termGrid;
     final theme = TermTheme.of(context);
     return TermPane(
-      title:
-          '${grid.cellWidth.toStringAsFixed(0)} × ${grid.lineHeight.toStringAsFixed(0)} cells',
+      title: Text(
+        '${grid.cellWidth.toStringAsFixed(0)} × ${grid.lineHeight.toStringAsFixed(0)} cells',
+      ),
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: grid.lineHeight),
         child: Text(
@@ -298,12 +299,12 @@ class _Styled extends StatelessWidget {
     final theme = TermTheme.of(context);
     return kitRow([
       TermButton(
-        label: 'magenta',
+        label: Text('magenta'),
         onPressed: () {},
         style: TermStyle(edge: WidgetStatePropertyAll(theme.palette.magenta)),
       ),
       TermButton.filled(
-        label: 'green',
+        label: Text('green'),
         onPressed: () {},
         style: TermStyle(fill: WidgetStatePropertyAll(theme.palette.green)),
       ),

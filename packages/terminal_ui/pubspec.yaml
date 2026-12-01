@@ -1,7 +1,7 @@
 name: terminal_ui
 description: >-
   Terminal widgets for Flutter: an app drawn on a character grid, with box-drawn panes, bracketed buttons, inverse selection and keys beside every action.
-version: 1.0.1
+version: 2.0.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/terminal_ui
 issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
@@ -30,7 +30,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^1.0.1
+  ui_core: ^2.0.0
   material_ui: ^1.9.0
   cupertino_ui: ^1.0.0
 
@@ -40,7 +40,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^1.0.1
+  ui_core_test: ^2.0.0
   # The layout review, in the repository alone (publish_to: none).
   ui_core_review: ^0.3.0
 

@@ -22,7 +22,7 @@ Widget _app(WidgetBuilder second, {bool termRoute = false}) => MaterialApp(
   home: Builder(
     builder: (context) => Center(
       child: TermButton(
-        label: 'next',
+        label: const Text('next'),
         onPressed: () => Navigator.of(context).push(
           termRoute
               ? TermPageRoute<void>(builder: second)
@@ -108,14 +108,17 @@ void main() {
   // touch, where there are none to press.
   group('keys', () {
     // The sheet's bottom line is painted into its frame.
-    String? sheetFooter(WidgetTester tester) => tester
+    String? sheetFooter(WidgetTester tester) => switch (tester
         .widget<TermPane>(
           find.descendant(
             of: find.byType(TermSheet),
             matching: find.byType(TermPane),
           ),
         )
-        .footer;
+        .footer) {
+      final Text t => t.data,
+      _ => null,
+    };
 
     Widget keyed() => MaterialApp(
       builder: (context, child) =>
@@ -124,7 +127,7 @@ void main() {
         mainAxisSize: MainAxisSize.min,
         children: [
           TermButton(
-            label: 'save',
+            label: const Text('save'),
             shortcut: const SingleActivator(
               LogicalKeyboardKey.keyS,
               control: true,
@@ -135,13 +138,13 @@ void main() {
           const SizedBox(
             width: 400,
             child: TermStatusLine(
-              mode: 'RUNS',
+              mode: Text('RUNS'),
               keys: [(keys: 'M-1', label: 'go')],
             ),
           ),
           const SizedBox(
             width: 400,
-            child: TermSheet(title: 'sheet', child: Text('words')),
+            child: TermSheet(title: Text('sheet'), child: Text('words')),
           ),
         ],
       ),
@@ -193,9 +196,16 @@ void main() {
                 children: [
                   const Text('second page'),
                   TermMenu(
-                    anchorBuilder: (context, anchor) =>
-                        TermButton(label: 'more', onPressed: anchor.toggle),
-                    items: [TermMenuItem(label: 'rerun', onPressed: () {})],
+                    anchorBuilder: (context, anchor) => TermButton(
+                      label: const Text('more'),
+                      onPressed: anchor.toggle,
+                    ),
+                    items: [
+                      TermMenuItem(
+                        label: const Text('rerun'),
+                        onPressed: () {},
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -237,9 +247,11 @@ void main() {
                 children: [
                   const Text('second page'),
                   TermPopover(
-                    title: 'about',
-                    anchorBuilder: (context, anchor) =>
-                        TermButton(label: 'info', onPressed: anchor.toggle),
+                    title: const Text('about'),
+                    anchorBuilder: (context, anchor) => TermButton(
+                      label: const Text('info'),
+                      onPressed: anchor.toggle,
+                    ),
                     builder: (context) => const Text('popover words'),
                   ),
                 ],
@@ -275,11 +287,11 @@ void main() {
                 children: [
                   const Text('second page'),
                   TermButton(
-                    label: 'ask',
+                    label: const Text('ask'),
                     onPressed: () => showTermDialog<void>(
                       context: context,
                       builder: (context) => const TermDialog(
-                        title: 'dialog title',
+                        title: Text('dialog title'),
                         content: Text('dialog words'),
                       ),
                     ),
@@ -297,7 +309,7 @@ void main() {
                 children: [
                   const Text('second page'),
                   TermButton(
-                    label: 'sheet',
+                    label: const Text('sheet'),
                     onPressed: () => showTermSheet<void>(
                       context: context,
                       builder: (context) => const Text('sheet words'),

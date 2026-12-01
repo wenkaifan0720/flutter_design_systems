@@ -17,7 +17,7 @@ Widget kitFieldsDemo(Brightness brightness) => kitScreen(
         const TermTextField(
           labelText: 'branch',
           hintText: 'main',
-          prompt: '\u{E0A0}',
+          prompt: Text('\u{E0A0}'),
         ),
         const TermTextField(
           labelText: 'timeout',

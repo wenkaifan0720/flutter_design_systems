@@ -267,8 +267,8 @@ class HomePage extends StatelessWidget {
     Run last(String project) => runs.firstWhere((r) => r.project == project);
 
     final now = TermPane(
-      title: 'running now',
-      trailing: running == null ? '0' : '1',
+      title: Text('running now'),
+      trailing: Text(running == null ? '0' : '1'),
       child: running == null
           ? Padding(
               padding: EdgeInsets.symmetric(vertical: grid.lineHeight),
@@ -315,7 +315,7 @@ class HomePage extends StatelessWidget {
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
                   child: TermButton(
-                    label: 'watch',
+                    label: Text('watch'),
                     shortcut: const SingleActivator(LogicalKeyboardKey.keyW),
                     onPressed: () => onOpenRun(running.number),
                   ),
@@ -326,8 +326,8 @@ class HomePage extends StatelessWidget {
     );
 
     final projectPane = TermPane.list(
-      title: 'projects',
-      trailing: '${projects.length}',
+      title: Text('projects'),
+      trailing: Text('${projects.length}'),
       children: [
         for (final p in projects)
           TermListTile(
@@ -342,8 +342,8 @@ class HomePage extends StatelessWidget {
 
     final failing = runs.where((r) => r.status == RunStatus.failed).toList();
     final attention = TermPane.list(
-      title: 'needs a look',
-      trailing: '${failing.length}',
+      title: Text('needs a look'),
+      trailing: Text('${failing.length}'),
       children: [
         for (final run in failing)
           runTile(
@@ -363,8 +363,8 @@ class HomePage extends StatelessWidget {
         // At a desk the screen has room for what ran lately, by its
         // message: a phone keeps to the three panes above.
         final recent = TermPane.list(
-          title: 'recent runs',
-          trailing: '${runs.length}',
+          title: Text('recent runs'),
+          trailing: Text('${runs.length}'),
           children: [
             for (final run in runs)
               runTile(
@@ -480,7 +480,7 @@ class _RunFilters extends StatelessWidget {
       controller: query,
       labelText: 'search',
       hintText: 'project, branch or words',
-      prompt: '/',
+      prompt: Text('/'),
       autocorrect: false,
       textDirection: TextDirection.ltr,
     );
@@ -496,7 +496,11 @@ class _RunFilters extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TermTabBar(tabs: _filters, selectedIndex: filter, onTap: onFilter),
+        TermTabBar(
+          tabs: [for (final f in _filters) Text(f)],
+          selectedIndex: filter,
+          onTap: onFilter,
+        ),
         SizedBox(height: grid.lineHeight),
         LayoutBuilder(
           builder: (context, c) => grid.colsIn(c.maxWidth) >= 64
@@ -538,42 +542,46 @@ class _NoRuns extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: grid.cellWidth),
       child: q.isEmpty
           ? const TermEmptyState(
-              title: 'no runs here',
-              message: 'try another status or every branch',
+              title: Text('no runs here'),
+              message: Text('try another status or every branch'),
             )
           : TermEmptyState(
-              title: _say(
-                context,
-                'no runs match "$q"',
-                // The query is isolated, so its quotes stay with it, and
-                // whole: a word joiner after each hyphen, so a wrap never
-                // breaks `mobile-gatway` into two lines.
-                'אין ריצות שתואמות את '
-                    '\u2068"${q.replaceAll('-', '-\u2060')}"\u2069',
+              title: Text(
+                _say(
+                  context,
+                  'no runs match "$q"',
+                  // The query is isolated, so its quotes stay with it, and
+                  // whole: a word joiner after each hyphen, so a wrap never
+                  // breaks `mobile-gatway` into two lines.
+                  'אין ריצות שתואמות את '
+                      '\u2068"${q.replaceAll('-', '-\u2060')}"\u2069',
+                ),
               ),
-              message: meant == null
-                  ? _say(
-                      context,
-                      'try fewer letters, or every branch',
-                      'נסו פחות אותיות, או כל הענפים',
-                    )
-                  : _say(
-                      context,
-                      'did you mean $meant?',
-                      'האם התכוונת ל-$meant?',
-                    ),
+              message: Text(
+                meant == null
+                    ? _say(
+                        context,
+                        'try fewer letters, or every branch',
+                        'נסו פחות אותיות, או כל הענפים',
+                      )
+                    : _say(
+                        context,
+                        'did you mean $meant?',
+                        'האם התכוונת ל-$meant?',
+                      ),
+              ),
               action: Wrap(
                 spacing: grid.cellWidth,
                 runSpacing: grid.lineHeight,
                 children: [
                   if (meant != null)
                     TermButton.filled(
-                      label: 'search $meant',
+                      label: Text('search $meant'),
                       shortcut: const SingleActivator(LogicalKeyboardKey.enter),
                       onPressed: () => onSearch(meant),
                     ),
                   TermButton(
-                    label: 'clear search',
+                    label: Text('clear search'),
                     shortcut: const SingleActivator(LogicalKeyboardKey.escape),
                     onPressed: () => onSearch(''),
                   ),
@@ -596,20 +604,22 @@ class _Offline extends StatelessWidget {
   Widget build(BuildContext context) => retrying
       ? const TermBanner(
           tone: TermTone.info,
-          title: 'retrying',
-          message: 'trying the server again',
+          title: Text('retrying'),
+          message: Text('trying the server again'),
           action: TermSpinner(semanticLabel: 'retrying'),
         )
       : TermBanner(
           tone: TermTone.error,
-          title: 'offline',
-          message: _say(
-            context,
-            'connection lost\u00A0· these runs are from 2 min ago',
-            'החיבור אבד\u00A0· הריצות האלה מלפני 2 דקות',
+          title: Text('offline'),
+          message: Text(
+            _say(
+              context,
+              'connection lost\u00A0· these runs are from 2 min ago',
+              'החיבור אבד\u00A0· הריצות האלה מלפני 2 דקות',
+            ),
           ),
           action: TermButton(
-            label: 'retry',
+            label: Text('retry'),
             shortcut: const SingleActivator(
               LogicalKeyboardKey.keyR,
               control: true,
@@ -710,9 +720,11 @@ class _RunsPageState extends State<RunsPage> with _Reconnects {
           onBranch: (b) => setState(() => _branch = b),
         ),
         TermPane.list(
-          title: 'runs',
-          trailing: '${runs.length}',
-          footer: runs.isEmpty || !termKeysShown(context) ? null : '⏎ open',
+          title: Text('runs'),
+          trailing: Text('${runs.length}'),
+          footer: runs.isEmpty || !termKeysShown(context)
+              ? null
+              : Text('⏎ open'),
           children: [
             for (final run in runs)
               runTile(
@@ -862,8 +874,8 @@ class _RunsTiledState extends State<RunsTiled> with _Reconnects {
                   ),
                   SizedBox(height: grid.lineHeight),
                   TermPane.list(
-                    title: 'runs',
-                    trailing: '${runs.length}',
+                    title: Text('runs'),
+                    trailing: Text('${runs.length}'),
                     focused: _on(0),
                     children: [
                       for (final r in runs)
@@ -962,8 +974,8 @@ class RunSummary extends StatelessWidget {
     final steps = slipwayStepsOf(run);
     final panes = [
       TermPane(
-        title: '#${run.number} ${run.project}',
-        trailing: run.status.name,
+        title: Text('#${run.number} ${run.project}'),
+        trailing: Text(run.status.name),
         // How the run stands, in its tone at a glance.
         trailingColor: switch (run.status) {
           RunStatus.failed => theme.danger,
@@ -995,18 +1007,18 @@ class RunSummary extends StatelessWidget {
               children: [
                 if (onDiff != null)
                   TermButton(
-                    label: 'the change',
+                    label: Text('the change'),
                     shortcut: const SingleActivator(LogicalKeyboardKey.keyD),
                     onPressed: onDiff,
                   ),
                 TermButton(
-                  label: 'rerun',
+                  label: Text('rerun'),
                   shortcut: const SingleActivator(LogicalKeyboardKey.keyR),
                   onPressed: () => onRerun(run),
                 ),
                 if (run.status == RunStatus.running)
                   TermButton(
-                    label: 'cancel',
+                    label: Text('cancel'),
                     isDestructiveAction: true,
                     shortcut: const SingleActivator(LogicalKeyboardKey.keyC),
                     onPressed: () => onCancel(run),
@@ -1019,8 +1031,8 @@ class RunSummary extends StatelessWidget {
       ),
       SizedBox(height: grid.lineHeight),
       TermPane.list(
-        title: 'steps',
-        trailing: '${steps.length}',
+        title: Text('steps'),
+        trailing: Text('${steps.length}'),
         focused: focused == null ? null : false,
         children: [
           for (final s in steps)
@@ -1231,8 +1243,8 @@ class _LogPaneState extends State<LogPane> {
     );
 
     return TermPane(
-      title: 'log · test',
-      trailing: q.isEmpty ? '${log.length} lines' : '$matches found',
+      title: Text('log · test'),
+      trailing: Text(q.isEmpty ? '${log.length} lines' : '$matches found'),
       focused: widget.focused,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1242,7 +1254,7 @@ class _LogPaneState extends State<LogPane> {
             controller: _query,
             labelText: 'search',
             hintText: 'expect',
-            prompt: '/',
+            prompt: Text('/'),
             autocorrect: false,
             textDirection: TextDirection.ltr,
           ),
@@ -1416,8 +1428,8 @@ class _DeployPageState extends State<DeployPage> {
     if (_env == 'production') {
       final yes = await showTermConfirmDialog(
         context: context,
-        title: 'deploy to production',
-        message: '$target, $_strategy. people use this one.',
+        title: Text('deploy to production'),
+        message: Text('$target, $_strategy. people use this one.'),
         confirmLabel: 'deploy',
       );
       if (yes != true || !mounted) return;
@@ -1439,20 +1451,20 @@ class _DeployPageState extends State<DeployPage> {
       runSpacing: grid.lineHeight,
       children: [
         TermButton(
-          label: 'cancel',
+          label: Text('cancel'),
           shortcut: const SingleActivator(LogicalKeyboardKey.escape),
           onPressed: widget.onCancel,
         ),
         TermButton.filled(
-          label: 'deploy',
+          label: Text('deploy'),
           shortcut: const SingleActivator(LogicalKeyboardKey.enter),
           onPressed: _deploy,
         ),
       ],
     );
     final form = TermPane(
-      title: 'new deploy',
-      footer: termKeysShown(context) ? '⏎ deploy · esc cancel' : null,
+      title: Text('new deploy'),
+      footer: termKeysShown(context) ? Text('⏎ deploy · esc cancel') : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1489,14 +1501,14 @@ class _DeployPageState extends State<DeployPage> {
                 setState(() => _missingBranch = false);
               }
             },
-            prompt: '\u{E0A0}',
+            prompt: Text('\u{E0A0}'),
             helperText: 'a branch or a commit',
             autocorrect: false,
             textDirection: TextDirection.ltr,
             onSubmitted: (_) => _deploy(),
           ),
           gap(),
-          const TermSectionHeader(title: 'strategy'),
+          const TermSectionHeader(title: Text('strategy')),
           RadioGroup<String>(
             groupValue: _strategy,
             onChanged: (v) => setState(() => _strategy = v!),
@@ -1507,29 +1519,29 @@ class _DeployPageState extends State<DeployPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (final s in const ['rolling', 'blue-green', 'canary'])
-                      TermRadio<String>(value: s, label: s),
+                      TermRadio<String>(value: s, label: Text(s)),
                   ],
                 ),
               ),
             ),
           ),
           gap(),
-          const TermSectionHeader(title: 'options'),
+          const TermSectionHeader(title: Text('options')),
           // A form's options are boxes, ticked now and taken on deploy;
           // a switch acts at once (the config's).
           TermCheckbox(
             value: _migrate,
-            label: 'run migrations first',
+            label: Text('run migrations first'),
             onChanged: (v) => setState(() => _migrate = v!),
           ),
           TermCheckbox(
             value: _notify,
-            label: 'notify me when it lands',
+            label: Text('notify me when it lands'),
             onChanged: (v) => setState(() => _notify = v!),
           ),
           TermCheckbox(
             value: _skipCache,
-            label: 'build without the cache',
+            label: Text('build without the cache'),
             onChanged: (v) => setState(() => _skipCache = v!),
           ),
           gap(),
@@ -1556,7 +1568,7 @@ class _DeployPageState extends State<DeployPage> {
                   child: Align(
                     alignment: AlignmentDirectional.centerEnd,
                     child: TermButton.filled(
-                      label: 'deploy',
+                      label: Text('deploy'),
                       onPressed: _deploy,
                     ),
                   ),
@@ -1608,8 +1620,8 @@ class _Plan extends StatelessWidget {
       'switch the traffic',
     ];
     return TermPane(
-      title: 'plan',
-      trailing: '${steps.length} steps',
+      title: Text('plan'),
+      trailing: Text('${steps.length} steps'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1707,11 +1719,13 @@ class _SettingsPageState extends State<SettingsPage> {
     final count = widget.runCount;
     final yes = await showTermConfirmDialog(
       context: context,
-      title: 'delete project',
-      message: _say(
-        context,
-        '$name, its $count runs and their logs go for good.',
-        'הפרויקט $name יימחק לתמיד, עם $count הריצות שלו והיומנים שלהן.',
+      title: Text('delete project'),
+      message: Text(
+        _say(
+          context,
+          '$name, its $count runs and their logs go for good.',
+          'הפרויקט $name יימחק לתמיד, עם $count הריצות שלו והיומנים שלהן.',
+        ),
       ),
       confirmLabel: 'delete',
       isDestructiveAction: true,
@@ -1769,14 +1783,14 @@ class _SettingsPageState extends State<SettingsPage> {
         cols: 72,
         children: [
           TermPane(
-            title: '~/.slipway/config',
-            trailing: _edited ? 'edited' : 'saved',
-            footer: termKeysShown(context) ? '^S save' : null,
+            title: Text('~/.slipway/config'),
+            trailing: Text(_edited ? 'edited' : 'saved'),
+            footer: termKeysShown(context) ? Text('^S save') : null,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 gap(),
-                const TermSectionHeader(title: '[project]'),
+                const TermSectionHeader(title: Text('[project]')),
                 // A config value is code: it runs left to right in any
                 // language, as a path does.
                 TermTextField.inline(
@@ -1798,7 +1812,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   onChanged: (v) => _set(() => _env = v),
                 ),
                 gap(),
-                const TermSectionHeader(title: '[deploy]'),
+                const TermSectionHeader(title: Text('[deploy]')),
                 TermTextField.inline(
                   controller: _timeout,
                   labelText: 'timeout',
@@ -1816,7 +1830,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   word: '$_autoMerge',
                   (label) => TermSwitch(
                     value: _autoMerge,
-                    label: label,
+                    label: label == null ? null : Text(label),
                     semanticLabel: 'auto_merge',
                     onChanged: (v) => _set(() => _autoMerge = v),
                   ),
@@ -1826,18 +1840,18 @@ class _SettingsPageState extends State<SettingsPage> {
                   word: '$_review',
                   (label) => TermSwitch(
                     value: _review,
-                    label: label,
+                    label: label == null ? null : Text(label),
                     semanticLabel: 'require_review',
                     onChanged: (v) => _set(() => _review = v),
                   ),
                 ),
                 gap(),
-                const TermSectionHeader(title: '[notify]'),
+                const TermSectionHeader(title: Text('[notify]')),
                 _line(
                   'on_failure',
                   (label) => TermCheckbox(
                     value: _onFailure,
-                    label: label,
+                    label: label == null ? null : Text(label),
                     semanticLabel: 'on_failure',
                     onChanged: (v) => _set(() => _onFailure = v!),
                   ),
@@ -1846,7 +1860,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   'on_success',
                   (label) => TermCheckbox(
                     value: _onSuccess,
-                    label: label,
+                    label: label == null ? null : Text(label),
                     semanticLabel: 'on_success',
                     onChanged: (v) => _set(() => _onSuccess = v!),
                   ),
@@ -1865,7 +1879,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             spacing: grid.cols(2),
                             children: [
                               for (final c in const ['email', 'webhook'])
-                                TermRadio<String>(value: c, label: c),
+                                TermRadio<String>(value: c, label: Text(c)),
                             ],
                           ),
                         ),
@@ -1891,7 +1905,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
                   child: TermButton.filled(
-                    label: 'save',
+                    label: Text('save'),
                     shortcut: const SingleActivator(
                       LogicalKeyboardKey.keyS,
                       control: true,
@@ -1906,7 +1920,7 @@ class _SettingsPageState extends State<SettingsPage> {
           // What cannot be undone stays out of the file, in a pane of its
           // own, away from save.
           TermPane(
-            title: 'danger',
+            title: Text('danger'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -1926,7 +1940,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       style: TermTheme.of(context).dimStyle,
                     ),
                     TermButton(
-                      label: 'delete project',
+                      label: Text('delete project'),
                       isDestructiveAction: true,
                       onPressed: _delete,
                     ),

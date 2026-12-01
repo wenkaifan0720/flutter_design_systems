@@ -31,7 +31,7 @@ void main() {
                 TermButtonGroup(
                   children: [
                     for (final l in ['logs', 'retry', 'roll back', 'promote'])
-                      TermButton(label: l, onPressed: () {}),
+                      TermButton(label: Text(l), onPressed: () {}),
                   ],
                 ),
                 TermBreadcrumb(

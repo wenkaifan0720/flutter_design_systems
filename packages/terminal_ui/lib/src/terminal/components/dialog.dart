@@ -28,11 +28,11 @@ import 'text_field.dart';
 ///
 /// ```dart
 /// TermDialog(
-///   title: 'discard changes',
+///   title: Text('discard changes'),
 ///   content: const Text('the form has edits that are not saved.'),
 ///   actions: [
-///     TermButton(label: 'keep', onPressed: () {}),
-///     TermButton.filled(label: 'discard', onPressed: () {}),
+///     TermButton(label: Text('keep'), onPressed: () {}),
+///     TermButton.filled(label: Text('discard'), onPressed: () {}),
 ///   ],
 /// )
 /// ```
@@ -48,13 +48,17 @@ class TermDialog extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over the theme's [TermThemeData.dialogStyle]: `fill` (the
+  /// Overrides, over the theme's [TermComponentThemes.dialog]: `fill` (the
   /// ground), `foreground` (the title) and `edge` (the box lines).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle` and `shadows`.
   final TermStyle? style;
 
   /// What it asks, cut into the top line; a screen reader hears it as the
   /// dialog's name.
-  final String title;
+  final Widget title;
 
   /// What it says.
   final Widget? content;
@@ -63,20 +67,24 @@ class TermDialog extends StatelessWidget {
   final List<Widget> actions;
 
   /// The keys that work in it, cut into the bottom line: `esc cancel`.
-  final String? footer;
+  final Widget? footer;
 
   /// The most cells across it takes.
   final int cols;
 
   @override
   Widget build(BuildContext context) {
+    final layered = TermStyle.layered([
+      style,
+      TermTheme.of(context).components.dialog,
+    ]);
     return _ModalPane(
       title: title,
       footer: footer,
       cols: cols,
       content: content,
       actions: actions,
-      style: TermStyle.layered([style, TermTheme.of(context).dialogStyle]),
+      style: layered,
     );
   }
 
@@ -84,7 +92,7 @@ class TermDialog extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(IntProperty('cols', cols));
   }
 }
@@ -128,7 +136,7 @@ Future<T?> showTermDialog<T>({
 
 // Terminal's modal surfaces on ui_core's dialog route: the screen behind
 // dimmed in the theme's ground, [page] laying out what [builder] makes, the
-// whole fading up in place on TermMotion.surface (critically damped, so the
+// whole fading up in place on context.termTheme.motion.surface (critically damped, so the
 // presence never passes 1). The route keeps the focus, gives it back, and
 // closes on Escape, Back and the barrier.
 Future<T?> _pushSurface<T>(
@@ -149,8 +157,8 @@ Future<T?> _pushSurface<T>(
       isAlert: isAlert,
       semanticLabel: semanticLabel,
       barrierColor: theme.background.withValues(alpha: 0.72),
-      dampingRatio: TermMotion.surface.dampingRatio,
-      stiffness: TermMotion.surface.stiffness,
+      dampingRatio: context.termTheme.motion.surface.dampingRatio,
+      stiffness: context.termTheme.motion.surface.stiffness,
       builder: (routeContext, details) => FadeTransition(
         opacity: details.animation,
         child: themes.wrap(page(Builder(builder: builder))),
@@ -190,15 +198,22 @@ class TermConfirmDialog extends StatefulWidget {
   /// phone's thumb reaches it there) rather than a [TermDialog].
   final bool sheet;
 
-  /// Overrides for its pane, over the theme's [TermThemeData.dialogStyle]
-  /// (or [TermThemeData.sheetStyle] as a sheet).
+  /// Overrides for its pane, over the theme's [TermComponentThemes.dialog]
+  /// (or [TermComponentThemes.sheet] as a sheet).
+  ///
+  /// `mouseCursor` doesn't apply: the pane takes no press; its buttons and field read
+  /// their own.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle` and `shadows`.
   final TermStyle? style;
 
   /// What it asks, in the top line.
-  final String title;
+  final Widget title;
 
   /// What will happen.
-  final String message;
+  final Widget message;
 
   /// The yes button's words: `destroy`, `deploy`.
   final String confirmLabel;
@@ -228,7 +243,7 @@ class TermConfirmDialog extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(StringProperty('confirmLabel', confirmLabel))
       ..add(FlagProperty('sheet', value: sheet, ifTrue: 'sheet'))
       ..add(
@@ -297,7 +312,7 @@ class _TermConfirmDialogState extends State<TermConfirmDialog> {
                 controller: _typed,
                 autofocus: focusField,
                 labelText: fits ? ask : words.typedConfirmationFieldLabel,
-                prompt: '>',
+                prompt: const Text('>'),
                 autocorrect: false,
                 onSubmitted: (_) => yes?.call(),
               );
@@ -328,12 +343,12 @@ class _TermConfirmDialogState extends State<TermConfirmDialog> {
             },
           );
     final Widget content = typed != null
-        ? Text(widget.message)
+        ? widget.message
         : Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(widget.message),
+              widget.message,
               SizedBox(height: grid.lineHeight),
               Text.rich(
                 TextSpan(
@@ -351,12 +366,14 @@ class _TermConfirmDialogState extends State<TermConfirmDialog> {
     // The question's `[y/N]` names the keys; the buttons don't again.
     final actions = [
       TermButton(
-        label: widget.cancelLabel ?? TermLocalizations.of(context).noLabel,
+        label: Text(
+          widget.cancelLabel ?? TermLocalizations.of(context).noLabel,
+        ),
         autofocus: !focusField,
         onPressed: widget.onCancel,
       ),
       TermButton(
-        label: widget.confirmLabel,
+        label: Text(widget.confirmLabel),
         isDestructiveAction: widget.isDestructiveAction,
         onPressed: yes,
       ),
@@ -365,14 +382,14 @@ class _TermConfirmDialogState extends State<TermConfirmDialog> {
         ? TermSheet(
             style: widget.style,
             title: widget.title,
-            footer: footer,
+            footer: footer == null ? null : Text(footer),
             actions: actions,
             child: content,
           )
         : TermDialog(
             style: widget.style,
             title: widget.title,
-            footer: footer,
+            footer: footer == null ? null : Text(footer),
             content: content,
             actions: actions,
           );
@@ -413,16 +430,16 @@ class _ModalFixed extends InheritedWidget {
 /// ```dart
 /// final sure = await showTermConfirmDialog(
 ///   context: context,
-///   title: 'delete logs',
-///   message: "run #1482's logs go for good",
+///   title: const Text('delete logs'),
+///   message: const Text("run #1482's logs go for good"),
 ///   confirmLabel: 'delete',
 ///   isDestructiveAction: true,
 /// );
 /// ```
 Future<bool?> showTermConfirmDialog({
   required BuildContext context,
-  required String title,
-  required String message,
+  required Widget title,
+  required Widget message,
   required String confirmLabel,
   String? cancelLabel,
   bool isDestructiveAction = false,
@@ -468,8 +485,8 @@ Future<bool?> showTermConfirmDialog({
 /// showTermSheet<void>(
 ///   context: context,
 ///   builder: (context) => TermSheet(
-///     title: 'share run #1482',
-///     actions: [TermButton.filled(label: 'copy link', onPressed: () {})],
+///     title: Text('share run #1482'),
+///     actions: [TermButton.filled(label: Text('copy link'), onPressed: () {})],
 ///     child: const Text('a link anyone on the team can open'),
 ///   ),
 /// );
@@ -481,18 +498,22 @@ class TermSheet extends StatelessWidget {
     this.title,
     required this.child,
     this.actions = const [],
-    this.footer = 'esc close',
+    this.footer = const TermCloseHint(),
     this.cols = 64,
     this.style,
   });
 
-  /// Overrides, over the theme's [TermThemeData.sheetStyle]: `fill` (the
+  /// Overrides, over the theme's [TermComponentThemes.sheet]: `fill` (the
   /// ground), `foreground` (the title) and `edge` (the box lines).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle` and `shadows`.
   final TermStyle? style;
 
   /// What it is about, cut into the top line; a screen reader hears it as
   /// the sheet's name.
-  final String? title;
+  final Widget? title;
 
   /// What it shows.
   final Widget child;
@@ -502,25 +523,26 @@ class TermSheet extends StatelessWidget {
 
   /// The keys that work in it, cut into the bottom line.
   ///
-  /// Left as `'esc close'`, it is the reader's words for it
+  /// Left as [TermCloseHint], it is the reader's words for `esc close`
   /// (`TermLocalizations.closeKeyHint`): Arabic or German in an app in either.
-  final String? footer;
+  final Widget? footer;
 
   /// The most cells across it takes on a wide screen.
   final int cols;
 
   @override
   Widget build(BuildContext context) {
+    final layered = TermStyle.layered([
+      style,
+      TermTheme.of(context).components.sheet,
+    ]);
     return _ModalPane(
       title: title,
-      footer: switch (footer) {
-        final f? => termWords(context, f, 'esc close', (w) => w.closeKeyHint),
-        null => null,
-      },
+      footer: termResolveHint(context, footer),
       cols: cols,
       content: child,
       actions: actions,
-      style: TermStyle.layered([style, TermTheme.of(context).sheetStyle]),
+      style: layered,
     );
   }
 
@@ -528,7 +550,7 @@ class TermSheet extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
       ..add(IntProperty('actions', actions.length))
       ..add(IntProperty('cols', cols, defaultValue: 64));
   }
@@ -544,8 +566,8 @@ class _ModalPane extends StatefulWidget {
     required this.actions,
     required this.style,
   });
-  final String? title;
-  final String? footer;
+  final Widget? title;
+  final Widget? footer;
   final int cols;
   final Widget? content;
   final List<Widget> actions;
@@ -569,9 +591,9 @@ class _ModalPaneState extends State<_ModalPane> {
   bool _measure(ScrollMetrics m) {
     if (m.axis == Axis.vertical) {
       _more.value = m.extentAfter > 0.5
-          ? '↓'
+          ? context.termGlyphs.down
           : m.extentBefore > 0.5
-          ? '↑'
+          ? context.termGlyphs.up
           : null;
     }
     return false;
@@ -606,15 +628,18 @@ class _ModalPaneState extends State<_ModalPane> {
     return Semantics(
       namesRoute: true,
       explicitChildNodes: true,
-      label: title,
+      label: termWordsOf(title),
       child: _OnCells(
         cols: widget.cols,
         child: LayoutBuilder(
           builder: (context, constraints) {
             final heading = title;
+            // A heading too long for the top line goes inside, at the top
+            // of the content; a widget heading stays on the line.
+            final words = termWordsOf(heading);
             final inside =
-                heading != null &&
-                grid.widthOf(heading) > constraints.maxWidth - grid.cols(4);
+                words != null &&
+                grid.widthOf(words) > constraints.maxWidth - grid.cols(4);
             return TermPane(
               title: inside ? null : heading,
               footer: termKeysShown(context) ? footer : null,
@@ -643,8 +668,9 @@ class _ModalPaneState extends State<_ModalPane> {
                                         children: [
                                           Semantics(
                                             header: true,
-                                            child: Text(
-                                              heading,
+                                            child: termLabel(
+                                              context,
+                                              heading!,
                                               style: TermTheme.of(context)
                                                   .boldStyle,
                                             ),
@@ -714,6 +740,7 @@ Future<T?> showTermSheet<T>({
   final themes = InheritedTheme.capture(from: context, to: navigator.context);
   return navigator.push<T>(
     _TermSheetRoute<T>(
+      motion: context.termTheme.motion,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.background.withValues(alpha: 0.72),
       barrierLabel: words.modalBarrierDismissLabel,
@@ -785,11 +812,12 @@ class _TermSheetRoute<T> extends RawBottomSheetRoute<T> {
     required super.barrierColor,
     required super.barrierLabel,
     super.semanticLabel,
+    required TermMotion motion,
   }) : super(
          useSafeArea: true,
          enableDrag: false,
-         dampingRatio: TermMotion.surface.dampingRatio,
-         stiffness: TermMotion.surface.stiffness,
+         dampingRatio: motion.surface.dampingRatio,
+         stiffness: motion.surface.stiffness,
        );
 
   @override

@@ -1,6 +1,9 @@
 // A chevron mark points where its part says, in both reading directions, read
 // from the pixels: a tree node's and a disclosure's point down open (▾) and
-// toward the reading direction closed (▸ LTR, ◂ RTL); a select's points down.
+// toward the reading direction closed (▸ LTR, ◂ RTL); a select's points down;
+// a pagination's previous and next, and a tab bar's mark of more tabs past its
+// edge, point off their own edge (right to left the previous page's points
+// right).
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
@@ -132,7 +135,7 @@ Future<void> _fonts() async {
   }
 }
 
-const _marks = {'▸', '▾', '◂', '▴'};
+const _marks = {'▸', '▾', '◂', '▴', '‹', '›'};
 
 /// Every chevron mark drawn under [of] (a run of words that is one mark),
 /// top to bottom.
@@ -256,11 +259,11 @@ void main() {
             mainAxisSize: MainAxisSize.min,
             children: [
               TermDisclosure(
-                title: 'Open',
+                title: Text('Open'),
                 initiallyExpanded: true,
                 child: Text('inside'),
               ),
-              TermDisclosure(title: 'Closed', child: Text('inside')),
+              TermDisclosure(title: Text('Closed'), child: Text('inside')),
             ],
           ),
         );
@@ -269,6 +272,56 @@ void main() {
         expect(glyphs, hasLength(2));
         expect(await _points(tester, key, glyphs[0]), 'down', reason: 'open');
         expect(await _points(tester, key, glyphs[1]), along, reason: 'closed');
+      },
+    );
+
+    testWidgets(
+      "a pagination's previous and next point off their edges, ${dir.name}",
+      (tester) async {
+        final key = await _pump(
+          tester,
+          dir,
+          TermPagination(page: 2, pageCount: 3, onChanged: (_) {}),
+        );
+        await _shot(tester, key, 'pagination-${dir.name}');
+        final glyphs = _chevrons(tester, find.byType(TermPagination))
+          ..sort(
+            (a, b) => tester.getCenter(a).dx.compareTo(tester.getCenter(b).dx),
+          );
+        expect(glyphs, hasLength(2));
+        expect(await _points(tester, key, glyphs.first), 'left');
+        expect(await _points(tester, key, glyphs.last), 'right');
+        // The previous page's stands at the start.
+        final previous = find.bySemanticsLabel('Previous page');
+        if (previous.evaluate().isNotEmpty) {
+          final atStart = rtl
+              ? tester.getCenter(previous).dx >
+                    tester.getCenter(glyphs.first).dx
+              : tester.getCenter(previous).dx <
+                    tester.getCenter(glyphs.last).dx;
+          expect(atStart, isTrue);
+        }
+      },
+    );
+
+    testWidgets(
+      "a tab bar's mark of more tabs points off its end, ${dir.name}",
+      (tester) async {
+        final key = await _pump(
+          tester,
+          dir,
+          TermTabBar(
+            tabs: [
+              for (final t in ['logs', 'env', 'runs', 'jobs']) Text(t),
+            ],
+            selectedIndex: 0,
+            onTap: (_) {},
+          ),
+        );
+        await _shot(tester, key, 'tabs-${dir.name}');
+        final glyphs = _chevrons(tester, find.byType(TermTabBar));
+        expect(glyphs, hasLength(1), reason: 'more past the end');
+        expect(await _points(tester, key, glyphs.single), along);
       },
     );
 

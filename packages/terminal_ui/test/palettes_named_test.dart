@@ -1,7 +1,7 @@
 // Terminal's palette as ui_core's named palette, for a picker: the default
 // is Terminal's own theme by day and by night, and a palette of an app's own
 // (the five the docs site shows beside it, kept here as fixtures, or any other)
-// takes its first swatch as the accent, stepped until it reads.
+// takes its first swatch as the accent, as given.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
@@ -52,7 +52,7 @@ void main() {
     for (final b in Brightness.values) {
       final t = TermThemeData.fromPalette(own, b);
       expect(t.brightness, b);
-      // The accent is the palette's own swatch, stepped to read.
+      // The accent is the palette's own swatch, as given.
       expect(
         t.accent,
         TermThemeData.from(
@@ -61,10 +61,7 @@ void main() {
           accent: own.swatchesFor(b).first,
         ).accent,
       );
-      expect(
-        RawPalette.contrastRatio(t.accent, t.background),
-        greaterThanOrEqualTo(4.5),
-      );
+      expect(t.accent, own.swatchesFor(b).first);
     }
   });
 }

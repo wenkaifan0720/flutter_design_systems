@@ -21,18 +21,18 @@ class _ShellState extends State<_Shell> {
 
   @override
   Widget build(BuildContext context) => TermScaffold.branches(
-    title: 'shelf',
+    title: const Text('shelf'),
     destinations: const [
-      TermNavigationDestination(label: 'books'),
-      TermNavigationDestination(label: 'add'),
-      TermNavigationDestination(label: 'settings'),
+      TermNavigationDestination(label: Text('books')),
+      TermNavigationDestination(label: Text('add')),
+      TermNavigationDestination(label: Text('settings')),
     ],
     selectedIndex: _place,
     onDestinationSelected: (i) => setState(() => _place = i),
     branches: [
       (context) => Center(
         child: TermButton(
-          label: 'open dune',
+          label: const Text('open dune'),
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (context) => const Center(child: Text('Frank Herbert')),

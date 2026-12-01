@@ -27,8 +27,8 @@ void main() {
                     .copyWith(input: RawInput.pointer),
                 child: Center(
                   child: TermConfirmDialog(
-                    title: 'sign out',
-                    message: 'sign out of fieldwork studio?',
+                    title: const Text('sign out'),
+                    message: const Text('sign out of fieldwork studio?'),
                     confirmLabel: 'sign out',
                     isDestructiveAction: destructive,
                     onConfirm: () => answer = true,

@@ -14,8 +14,8 @@ class Deploy extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TermPane(
-    title: 'new deploy',
-    child: TermButton.filled(label: 'deploy', onPressed: () {}),
+    title: const Text('new deploy'),
+    child: TermButton.filled(label: const Text('deploy'), onPressed: () {}),
   );
 }
 
@@ -24,7 +24,7 @@ void rollBack() {}
 // "Make it yours".
 (TermThemeData, Widget) makeItYours() {
   final base = TermThemeData.dark(
-    // Your brand's colour; the theme steps it until it reads at 4.5:1.
+    // Your brand's colour, drawn as given.
     accent: const Color(0xFF0A7D4F),
   );
 
@@ -38,7 +38,7 @@ void rollBack() {}
 
   // One button.
   final button = TermButton(
-    label: 'roll back',
+    label: const Text('roll back'),
     onPressed: rollBack,
     style: TermStyle(
       foreground: WidgetStatePropertyAll(theme.warning),
@@ -59,7 +59,74 @@ TermThemeData withHover() => TermThemeData.dark().copyWith(
   ),
 );
 
+// "One part, or every part": the app's style set once, and one part's.
+TermThemeData everyPart() => TermThemeData.dark().copyWith(
+  buttonStyle: TermStyle.from(
+    fixedSize: const Size.fromHeight(40),
+    shape: const StadiumBorder(),
+  ),
+  checkboxStyle: TermStyle.from(fixedSize: const Size.square(28)),
+);
+
+void deploy() {}
+
+Widget onePart() => TermButton(
+  label: const Text('deploy'),
+  onPressed: deploy,
+  style: TermStyle.from(padding: const EdgeInsets.symmetric(horizontal: 24)),
+);
+
+// The painted face of the [n]th button or box: its brackets' or its outline's
+// box.
+Size _face(WidgetTester tester, Finder part) => tester.getSize(
+  find
+      .descendant(
+        of: part,
+        matching: find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter != null,
+        ),
+      )
+      .first,
+);
+
 void main() {
+  testWidgets(
+    "the app's style sizes every button and box; one part's pads it",
+    (tester) async {
+      Widget app(TermThemeData theme) => TermApp(
+        theme: theme,
+        darkTheme: theme,
+        home: Align(
+          alignment: Alignment.topLeft,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const TermButton(label: Text('deploy'), onPressed: deploy),
+              onePart(),
+              TermCheckbox(value: true, onChanged: (_) {}),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpWidget(app(TermThemeData.dark()));
+      await tester.pump(const Duration(milliseconds: 400));
+      final plain = _face(tester, find.byType(TermButton).first);
+      await tester.pumpWidget(app(everyPart()));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(_face(tester, find.byType(TermButton).first).height, 40);
+      expect(_face(tester, find.byType(TermCheckbox)), const Size(28, 28));
+      expect(
+        _face(tester, find.byType(TermButton).at(1)).width,
+        greaterThan(plain.width),
+      );
+      expect(
+        tester.getSize(find.byType(TermCheckbox)).height,
+        greaterThanOrEqualTo(40),
+      );
+    },
+  );
+
   test("the README's first Dart block is example/lib/minimal.dart", () {
     final readme = File('README.md').readAsStringSync();
     final block = RegExp(r'```dart\n([\s\S]*?)```')
@@ -87,7 +154,10 @@ void main() {
     await tester.pumpWidget(
       TermApp(
         home: Center(
-          child: TermButton.filled(label: 'deploy', onPressed: () {}),
+          child: TermButton.filled(
+            label: const Text('deploy'),
+            onPressed: () {},
+          ),
         ),
       ),
     );
@@ -100,7 +170,10 @@ void main() {
       MaterialApp(
         builder: (context, child) => TermHost(child: child!),
         home: Center(
-          child: TermButton.filled(label: 'deploy', onPressed: () {}),
+          child: TermButton.filled(
+            label: const Text('deploy'),
+            onPressed: () {},
+          ),
         ),
       ),
     );
@@ -120,14 +193,11 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  test('the brand reads at 4.5:1 and every primary button is magenta', () {
+  test('the brand is the accent and every primary button is magenta', () {
     final (theme, _) = makeItYours();
+    expect(theme.accent, const Color(0xFF0A7D4F));
     expect(
-      RawPalette.contrastRatio(theme.accent, theme.background),
-      greaterThanOrEqualTo(4.5),
-    );
-    expect(
-      theme.filledButtonStyle?.fill?.resolve(const {}),
+      theme.components.filledButton?.fill?.resolve(const {}),
       TermAnsi.magenta.of(theme.palette),
     );
   });
@@ -147,7 +217,7 @@ void main() {
   });
 
   test('a hover style is one line away', () {
-    final style = withHover().listTileStyle!;
+    final style = withHover().components.listTile!;
     expect(style.fill?.resolve(const {}), isNull);
     expect(style.fill?.resolve(const {WidgetState.hovered}), isNotNull);
   });

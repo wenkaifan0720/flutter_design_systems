@@ -8,10 +8,10 @@ import 'package:flutter/widgets.dart';
 /// The sixteen ANSI colours and the terminal's own background and
 /// foreground, as a terminal emulator's colour scheme holds them.
 ///
-/// Every colour is designed against its [background]: each reads at 4.5:1
-/// or more as words on it, and the background reads at 4.5:1 or more when
-/// a colour is used as an inverse fill under it. [night] and [paper] are the
-/// two Terminal ships; an app may write its own.
+/// [night] and [paper], the two Terminal ships, are designed against their
+/// [background]: each colour reads as words on it, and the background reads
+/// when a colour is an inverse fill under it. An app may write its own,
+/// drawn as given.
 ///
 /// ```dart
 /// final palette = TermPalette.night.copyWith(cyan: const Color(0xFF7DD3FC));
@@ -41,8 +41,8 @@ class TermPalette with Diagnosticable {
   });
 
   /// The dark palette, Terminal's default: a near-black screen with a cool
-  /// cast, warm-neutral words, and colours lifted until each reads at 6:1 or
-  /// more on it.
+  /// cast, warm-neutral words, and colours lifted until each reads clearly
+  /// on it.
   static const TermPalette night = TermPalette(
     background: Color(0xFF0E1013),
     foreground: Color(0xFFD9DCE1),

@@ -17,7 +17,7 @@ void main() {
   Widget anchor(RawOverlayAnchor a) => TermTooltip(
     message: 'Task actions',
     child: TermIconButton(
-      glyph: '⋯',
+      glyph: const Text('⋯'),
       semanticLabel: 'Task actions',
       onPressed: a.toggle,
     ),
@@ -30,15 +30,15 @@ void main() {
         semanticLabel: 'Task actions',
         anchorBuilder: (context, a) => anchor(a),
         items: [
-          TermMenuItem(label: 'Mark done', onPressed: () {}),
-          TermMenuItem(label: 'Delete', onPressed: () {}),
+          TermMenuItem(label: const Text('Mark done'), onPressed: () {}),
+          TermMenuItem(label: const Text('Delete'), onPressed: () {}),
         ],
       ),
     ),
     (
       'popover',
       TermPopover(
-        title: 'Mark done',
+        title: const Text('Mark done'),
         anchorBuilder: (context, a) => anchor(a),
         builder: (context) => const Text('Due Friday'),
       ),

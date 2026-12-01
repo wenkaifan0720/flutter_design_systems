@@ -16,9 +16,9 @@ Widget kitListsDemo(Brightness brightness) => kitScreen(
       'a pane',
       children: [
         const TermPane(
-          title: 'atlas-api',
-          trailing: 'production',
-          footer: '⏎ open',
+          title: Text('atlas-api'),
+          trailing: Text('production'),
+          footer: Text('⏎ open'),
           child: Padding(
             padding: EdgeInsets.symmetric(vertical: 24),
             child: Text('last deploy 6m ago, from fix/flaky-auth.'),
@@ -31,7 +31,7 @@ Widget kitListsDemo(Brightness brightness) => kitScreen(
       'a pane that floats',
       children: [
         const TermPane(
-          title: 'note',
+          title: Text('note'),
           raised: true,
           child: Padding(
             padding: EdgeInsets.symmetric(vertical: 24),
@@ -44,7 +44,12 @@ Widget kitListsDemo(Brightness brightness) => kitScreen(
     ),
     kitSection(
       'a header',
-      children: [const TermSectionHeader(title: 'recent runs', trailing: '7')],
+      children: [
+        const TermSectionHeader(
+          title: Text('recent runs'),
+          trailing: Text('7'),
+        ),
+      ],
     ),
   ],
 );
@@ -61,8 +66,8 @@ class _RunsState extends State<_Runs> {
 
   @override
   Widget build(BuildContext context) => TermPane.list(
-    title: 'runs',
-    trailing: '4',
+    title: Text('runs'),
+    trailing: Text('4'),
     children: [
       for (final run in slipwayRuns.take(4))
         TermListTile(

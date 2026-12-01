@@ -6,6 +6,11 @@ library;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import '../primitives/words.dart';
+
+import 'package:ui_core/ui_core.dart' show RawStyleOf;
+
+import '../primitives/style_slots.dart';
 import '../style.dart';
 import '../theme.dart';
 import 'feedback.dart';
@@ -18,8 +23,8 @@ import 'feedback.dart';
 /// ```dart
 /// TermBanner(
 ///   tone: TermTone.error,
-///   message: 'connection lost · showing the runs from 2 min ago',
-///   action: TermButton(label: 'retry', onPressed: retry),
+///   message: Text('connection lost · showing the runs from 2 min ago'),
+///   action: TermButton(label: Text('retry'), onPressed: retry),
 /// )
 /// ```
 class TermBanner extends StatelessWidget {
@@ -33,18 +38,25 @@ class TermBanner extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over the theme's [TermThemeData.bannerStyle]: `fill` (the
+  /// Overrides, over the theme's [TermComponentThemes.banner]: `fill` (the
   /// ground) and `edge` (the bar at the start).
+  ///
+  /// `mouseCursor` doesn't apply: a banner takes no press; its actions are buttons, each with
+  /// its own.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `alignment` and
+  /// `textStyle`.
   final TermStyle? style;
 
   /// What it says.
-  final String message;
+  final Widget message;
 
   /// How it says it: its glyph and its ink.
   final TermTone tone;
 
   /// A word before the message, in bold: `offline`, `failed`.
-  final String? title;
+  final Widget? title;
 
   /// What can be done about it, at the end of the line.
   final Widget? action;
@@ -55,60 +67,101 @@ class TermBanner extends StatelessWidget {
     final grid = context.termGrid;
     final cw = grid.cellWidth;
     final ink = tone.colorIn(theme);
-    final own = TermStyleOf([style, theme.bannerStyle], const {});
+    final own = RawStyleOf([style, theme.components.banner], const {});
     // Right to left, the title and the message each keep their own
     // direction (U+2068 to U+2069, a first-strong isolate), so a title in
     // Latin letters still stands first, next to its glyph, and not at the
     // far end of a Latin message.
     final rtl = Directionality.of(context) == TextDirection.rtl;
     String apart(String text) => rtl ? '\u2068$text\u2069' : text;
-    final words = Text.rich(
-      TextSpan(
-        children: [
-          if (title != null)
+    // Words run on as one paragraph; a widget title or message stands in
+    // the line as laid out, the two a cell pair apart.
+    final titleWords = title == null ? null : termWordsOf(title);
+    final messageWords = termWordsOf(message);
+    final Widget words =
+        (title == null || titleWords != null) && messageWords != null
+        ? Text.rich(
             TextSpan(
-              text: '${apart(title!)}  ',
-              style: theme.boldStyle.copyWith(color: ink),
+              children: [
+                if (titleWords != null)
+                  TextSpan(
+                    text: '${apart(titleWords)}  ',
+                    style: theme.boldStyle
+                        .merge(own.textStyle)
+                        .copyWith(color: ink),
+                  ),
+                TextSpan(text: apart(messageWords)),
+              ],
             ),
-          TextSpan(text: apart(message)),
-        ],
-      ),
-    );
+          )
+        : Wrap(
+            spacing: cw * 2,
+            children: [
+              if (title != null)
+                termLabel(
+                  context,
+                  title!,
+                  style: theme.boldStyle
+                      .merge(own.textStyle)
+                      .copyWith(color: ink),
+                ),
+              termLabel(
+                context,
+                message,
+                style: DefaultTextStyle.of(context).style,
+              ),
+            ],
+          );
     final line = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ExcludeSemantics(
-          child: Text(tone.glyph, style: theme.boldStyle.copyWith(color: ink)),
+          child: Text(
+            tone.glyphOf(context.termGlyphs),
+            style: theme.boldStyle.merge(own.textStyle).copyWith(color: ink),
+          ),
         ),
         SizedBox(width: cw),
         Expanded(child: words),
       ],
     );
-    return Semantics(
-      container: true,
-      liveRegion: true,
-      child: CustomPaint(
-        painter: _BarPainter(
-          ground:
-              own.fill ??
-              Color.alphaBlend(ink.withValues(alpha: 0.12), theme.background),
-          bar: own.edge ?? ink,
-          width: cw * 0.5,
-          direction: Directionality.of(context),
-        ),
-        child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(
-            cw * 2,
-            grid.lineHeight * 0.5,
-            cw,
-            grid.lineHeight * 0.5,
+    return termSized(
+      own,
+      termShaped(
+        own,
+        Directionality.of(context),
+        Semantics(
+          container: true,
+          liveRegion: true,
+          child: CustomPaint(
+            painter: _BarPainter(
+              ground:
+                  own.fill ??
+                  Color.alphaBlend(
+                    ink.withValues(alpha: 0.12),
+                    theme.background,
+                  ),
+              bar: own.edge ?? ink,
+              width: cw * 0.5,
+              direction: Directionality.of(context),
+            ),
+            child: Padding(
+              padding:
+                  own.padding(Directionality.of(context)) ??
+                  EdgeInsetsDirectional.fromSTEB(
+                    cw * 2,
+                    grid.lineHeight * 0.5,
+                    cw,
+                    grid.lineHeight * 0.5,
+                  ),
+              // The action ends the line while the words fit on it whole;
+              // when they would wrap, they take the banner's whole width and the
+              // action stands under them, at the end.
+              child: action == null
+                  ? line
+                  : _BesideOrUnder(gap: cw, lead: line, action: action!),
+            ),
           ),
-          // The action ends the line while the words fit on it whole;
-          // when they would wrap, they take the banner's whole width and the
-          // action stands under them, at the end.
-          child: action == null
-              ? line
-              : _BesideOrUnder(gap: cw, lead: line, action: action!),
         ),
       ),
     );
@@ -118,9 +171,9 @@ class TermBanner extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('message', message))
+      ..add(DiagnosticsProperty<Widget>('message', message))
       ..add(EnumProperty<TermTone>('tone', tone, defaultValue: TermTone.info))
-      ..add(StringProperty('title', title, defaultValue: null));
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null));
   }
 }
 
@@ -130,9 +183,9 @@ class TermBanner extends StatelessWidget {
 ///
 /// ```dart
 /// TermEmptyState(
-///   title: 'no runs match "mobile-gatway"',
-///   message: 'try fewer letters, or another branch',
-///   action: TermButton(label: 'clear search', onPressed: clear),
+///   title: Text('no runs match "mobile-gatway"'),
+///   message: Text('try fewer letters, or another branch'),
+///   action: TermButton(label: Text('clear search'), onPressed: clear),
 /// )
 /// ```
 class TermEmptyState extends StatelessWidget {
@@ -141,23 +194,26 @@ class TermEmptyState extends StatelessWidget {
     super.key,
     required this.title,
     this.message,
-    this.glyph = '∅',
+    this.glyph = const Text('∅'),
     this.action,
     this.style,
   });
 
-  /// Overrides, over the theme's [TermThemeData.emptyStateStyle]:
+  /// Overrides, over the theme's [TermComponentThemes.emptyState]:
   /// `foreground` (the title) and `edge` (the glyph).
+  ///
+  /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment` and `textStyle`.
   final TermStyle? style;
 
   /// What is empty.
-  final String title;
+  final Widget title;
 
   /// What to try.
-  final String? message;
+  final Widget? message;
 
   /// The dim mark before the title.
-  final String glyph;
+  final Widget glyph;
 
   /// What to do about it.
   final Widget? action;
@@ -168,36 +224,52 @@ class TermEmptyState extends StatelessWidget {
     final grid = context.termGrid;
     final cw = grid.cellWidth;
     final lh = grid.lineHeight;
-    final own = TermStyleOf([style, theme.emptyStateStyle], const {});
-    return Semantics(
-      container: true,
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: lh),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ExcludeSemantics(
-              child: Text(
-                glyph,
-                style: theme.boldStyle.copyWith(color: own.edge ?? theme.dim),
+    final own = RawStyleOf([style, theme.components.emptyState], const {});
+    return termSized(
+      own,
+      Semantics(
+        container: true,
+        child: Padding(
+          padding:
+              own.padding(Directionality.of(context)) ??
+              EdgeInsets.symmetric(vertical: lh),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ExcludeSemantics(
+                child: termLabel(
+                  context,
+                  glyph,
+                  style: theme.boldStyle
+                      .merge(own.textStyle)
+                      .copyWith(color: own.edge ?? theme.dim),
+                ),
               ),
-            ),
-            SizedBox(width: cw),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: theme.boldStyle.copyWith(color: own.foreground),
-                  ),
-                  if (message != null) Text(message!, style: theme.dimStyle),
-                  if (action != null) ...[SizedBox(height: lh), action!],
-                ],
+              SizedBox(width: cw),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    termLabel(
+                      context,
+                      title,
+                      style: theme.boldStyle
+                          .merge(own.textStyle)
+                          .copyWith(color: own.foreground),
+                    ),
+                    if (message != null)
+                      termLabel(
+                        context,
+                        message!,
+                        style: theme.dimStyle.merge(own.textStyle),
+                      ),
+                    if (action != null) ...[SizedBox(height: lh), action!],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -207,9 +279,9 @@ class TermEmptyState extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('message', message, defaultValue: null))
-      ..add(StringProperty('glyph', glyph, defaultValue: '∅'));
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('message', message, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('glyph', glyph, defaultValue: '∅'));
   }
 }
 

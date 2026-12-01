@@ -87,9 +87,9 @@ class OverviewPage extends StatelessWidget {
     );
 
     final live = TermPane.list(
-      title: 'slipway · runs',
-      trailing: 'live',
-      footer: termKeysShown(context) ? '⏎ open · M-2 runs' : null,
+      title: Text('slipway · runs'),
+      trailing: Text('live'),
+      footer: termKeysShown(context) ? Text('⏎ open · M-2 runs') : null,
       children: [
         for (final run in slipwayRuns.take(4))
           runTile(
@@ -116,8 +116,8 @@ class OverviewPage extends StatelessWidget {
     );
 
     final studies = TermPane.list(
-      title: 'the example app',
-      trailing: '10 screens',
+      title: Text('the example app'),
+      trailing: Text('10 screens'),
       children: [
         for (final (place, name, what) in const [
           (SlipwayPlace.home, 'home', 'projects and their last runs'),
@@ -151,7 +151,7 @@ class OverviewPage extends StatelessWidget {
       ],
     );
     final inside = TermPane(
-      title: "what's inside",
+      title: Text("what's inside"),
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: grid.lineHeight),
         child: Column(
@@ -179,8 +179,8 @@ class OverviewPage extends StatelessWidget {
     final index = parts.isEmpty
         ? null
         : TermPane.list(
-            title: 'parts',
-            trailing: '${parts.length}',
+            title: Text('parts'),
+            trailing: Text('${parts.length}'),
             children: [
               for (final p in parts)
                 TermListTile(
@@ -216,12 +216,12 @@ class OverviewPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TermTopBar(
-            title: 'terminal_ui',
-            subtitle: 'overview',
+            title: Text('terminal_ui'),
+            subtitle: Text('overview'),
             actions: [
               if (onBrightness != null)
                 TermButton(
-                  label: dark ? 'paper' : 'night',
+                  label: Text(dark ? 'paper' : 'night'),
                   onPressed: onBrightness,
                 ),
             ],

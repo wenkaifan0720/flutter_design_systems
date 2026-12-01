@@ -9,8 +9,11 @@ import 'package:ui_core/ui_core.dart';
 import 'danger_mark.dart';
 import 'menu_marks.dart';
 import 'reveal.dart';
+
 import '../style.dart';
+import 'style_slots.dart';
 import '../theme.dart';
+import 'words.dart';
 import 'box.dart';
 import 'control.dart';
 
@@ -37,12 +40,19 @@ class TermMenuRow extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over the theme's [TermThemeData.menuStyle]: `fill` (the
+  /// Overrides, over the theme's [TermComponentThemes.menu]: `fill` (the
   /// chosen or pressed row's bar) and `foreground` (the words at rest).
+  ///
+  /// `mouseCursor` doesn't apply: a row takes no press of its own; the menu it stands in gives
+  /// the pointer its cursor.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final TermStyle? style;
 
   /// The words.
-  final String label;
+  final Widget label;
 
   /// Its states: selected or pressed fill it, focused or hovered mark it.
   final Set<WidgetState> states;
@@ -90,7 +100,7 @@ class TermMenuRow extends StatelessWidget {
         !disabled &&
         (marks == null ? states.contains(WidgetState.hovered) : keys);
     final here = keys || pointer;
-    final own = TermStyleOf([style, theme.menuStyle], states);
+    final own = RawStyleOf([style, theme.components.menu], states);
     final ink = danger ? theme.danger : own.foreground ?? theme.foreground;
     // A press shows as the press, the cursor stepping aside for it. The
     // cursor jumps from row to row as a terminal's does: a glide would
@@ -111,12 +121,19 @@ class TermMenuRow extends StatelessWidget {
             : pointer && !danger && (!keys || pointerLed)
             ? theme.accent
             : own.fill ?? ink;
-        return ColoredBox(
-          color: hollow ? bar.withValues(alpha: bar.a * (1 - cursor)) : bar,
-          child: TermCursorCells(
+        // In a framed menu, the frame's corners less the inset, and no line
+        // of the menu's own round each row.
+        final nest = termNestOf(context, style, states);
+        return termGroundAs(
+          nest == null
+              ? termOutlineOf(own)
+              : termNested(nest.outline!, nest.inset),
+          nest == null ? termSideGiven(own) : null,
+          hollow ? bar.withValues(alpha: bar.a * (1 - cursor)) : bar,
+          TermCursorCells(
             focus: cursor,
             hollow: hollow,
-            child: _rowCells(context, words, lit, onCursor),
+            child: _rowCells(context, own, words, lit, onCursor),
           ),
         );
       },
@@ -137,18 +154,27 @@ class TermMenuRow extends StatelessWidget {
 
   Widget _rowCells(
     BuildContext context,
+    RawStyleOf own,
     Color words,
     bool lit,
     Color Function(Color rest) onCursor,
   ) {
     final theme = TermTheme.of(context);
+    final text = theme.textStyle.merge(own.textStyle);
     final grid = context.termGrid;
     final cw = grid.cellWidth;
     final touch = RawTapTargets.of(context).inputOn() == RawInput.touch;
     return SizedBox(
-      height: grid.lineHeight * (touch ? 2 : 1),
+      // A row's height: a line (two under a finger), or the app's size; it
+      // spans the menu's width.
+      height: termFaceSize(
+        own,
+        Size(0, grid.lineHeight * (touch ? 2 : 1)),
+      ).height,
       child: Padding(
-        padding: EdgeInsetsDirectional.symmetric(horizontal: cw),
+        padding:
+            own.padding(Directionality.of(context)) ??
+            EdgeInsetsDirectional.symmetric(horizontal: cw),
         child: Row(
           children: [
             if (checked != null)
@@ -157,28 +183,30 @@ class TermMenuRow extends StatelessWidget {
                 child: ExcludeSemantics(
                   child: Text(
                     checked! ? '•' : ' ',
-                    style: theme.textStyle.copyWith(color: words),
+                    style: text.copyWith(color: words),
                   ),
                 ),
               ),
             if (danger) ...[
               ExcludeSemantics(
                 child: Text(
-                  '✗',
+                  context.termGlyphs.cross,
                   maxLines: 1,
                   softWrap: false,
-                  style: theme.textStyle.copyWith(color: words),
+                  style: text.copyWith(color: words),
                 ),
               ),
               SizedBox(width: cw),
             ],
             Expanded(
-              child: Text(
+              child: termLabel(
+                context,
                 label,
                 maxLines: 1,
                 softWrap: false,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textStyle.copyWith(color: words),
+                style: text.copyWith(color: words),
+                iconSize: own.iconSize,
               ),
             ),
             if (trailing != null) ...[
@@ -186,7 +214,7 @@ class TermMenuRow extends StatelessWidget {
               ExcludeSemantics(
                 child: Text(
                   trailing!,
-                  style: theme.textStyle.copyWith(
+                  style: text.copyWith(
                     color: onCursor(lit ? theme.background : theme.dim),
                   ),
                 ),
@@ -231,7 +259,14 @@ class TermBracketBand extends StatelessWidget {
     required this.child,
     this.focus = 0,
     this.edge,
+    this.style,
   });
+
+  /// The group's resolved style: its `shape`, `borderRadius` or
+  /// `corners` drawn round the band in place of the brackets (the cells'
+  /// fills clipped to it, so a chosen end follows the outer corner), its
+  /// `side` the line. The cells read the rest.
+  final RawStyleOf? style;
 
   /// The brackets' ink at rest; null: the rule's.
   final Color? edge;
@@ -246,37 +281,81 @@ class TermBracketBand extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
+    final own = style;
+    final outline = own == null ? null : termOutlineOf(own);
+    final line = own == null
+        ? (color: edge ?? theme.rule, width: termStrokeWidth(theme, grid))
+        : termSideOf(own, edge ?? theme.rule, termStrokeWidth(theme, grid));
+    final direction = Directionality.of(context);
+    // An app's outline stands in the brackets' cells: the cells run to its
+    // line's inner edge, half the line in from the band's.
+    final padding = EdgeInsetsDirectional.symmetric(
+      horizontal: outline == null ? grid.cellWidth : line.width / 2,
+    );
     return Stack(
       children: [
         Positioned.fill(
           child: Center(
             child: SizedBox(
-              height: grid.lineHeight,
+              // An app's outline: round the band's whole height.
+              height: outline == null ? grid.lineHeight : double.infinity,
               width: double.infinity,
               child: CustomPaint(
                 painter: TermBracketPainter(
+                  brackets: theme.brackets.button,
+                  glyphStyle: theme.textStyle,
+                  cursorShape: theme.cursor.shape,
                   grid: grid,
-                  color: edge ?? theme.rule,
-                  stroke: termStrokeWidth(theme, grid),
+                  color: line.color,
+                  stroke: line.width,
                   cursor: focus,
-                  cursorColor: theme.accent,
+                  cursorColor: theme.cursorColor,
                   knockout: theme.onAccent,
                   hollow: true,
                   // The chosen end cell fills beside the bracket: its stem
                   // stands at the outer third, clear of the fill.
-                  stemAt: 0.3,
+                  stemAt: outline == null ? 0.3 : 0,
+                  spansHeight: outline != null,
+                  outline: outline,
+                  textDirection: direction,
                 ),
               ),
             ),
           ),
         ),
         Padding(
-          padding: EdgeInsetsDirectional.symmetric(horizontal: grid.cellWidth),
-          child: child,
+          padding: padding,
+          child: outline == null
+              ? child
+              // The chosen end's fill: inside the line, its corner the
+              // band's less the half line, so the two keep one centre.
+              : ClipRect(
+                  clipper: _InsideLine(line.width / 2),
+                  child: ClipPath(
+                    clipper: ShapeBorderClipper(
+                      shape: termNested(outline, line.width / 2),
+                      textDirection: direction,
+                    ),
+                    child: child,
+                  ),
+                ),
         ),
       ],
     );
   }
+}
+
+// The band's outline, in its cells' box: their fills stop at it.
+class _InsideLine extends CustomClipper<Rect> {
+  const _InsideLine(this.by);
+
+  final double by;
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(0, by, size.width, size.height - by);
+
+  @override
+  bool shouldReclip(_InsideLine oldClipper) => oldClipper.by != by;
 }
 
 /// One choice's cells inside brackets: [label] a cell either side, in
@@ -295,7 +374,12 @@ class TermCellFace extends StatelessWidget {
     this.padCols = 1,
     this.fill,
     this.foreground,
+    this.style,
   });
+
+  /// The cell's resolved style: its `padding` (else [padCols] cells each
+  /// side), `textStyle`, `iconSize` and size slots (a line tall, else).
+  final RawStyleOf? style;
 
   /// The chosen fill; null: the words' ink (inverse video).
   final Color? fill;
@@ -304,7 +388,7 @@ class TermCellFace extends StatelessWidget {
   final Color? foreground;
 
   /// The words.
-  final String label;
+  final Widget label;
 
   /// Whether it is chosen.
   final bool on;
@@ -343,28 +427,38 @@ class TermCellFace extends StatelessWidget {
             cursor,
             hollow: on,
           );
+    final own = style;
+    final sized = own != null && termSizes(own);
+    final face = SizedBox(
+      height: sized ? null : grid.lineHeight,
+      child: Padding(
+        padding:
+            style?.padding(Directionality.of(context)) ??
+            EdgeInsetsDirectional.symmetric(horizontal: grid.cols(padCols)),
+        child: Center(
+          widthFactor: 1,
+          heightFactor: sized ? 1 : null,
+          child: termLabel(
+            context,
+            label,
+            maxLines: 1,
+            softWrap: false,
+            style: theme.textStyle
+                .merge(style?.textStyle)
+                .copyWith(color: words),
+            iconSize: style?.iconSize,
+          ),
+        ),
+      ),
+    );
     return ColoredBox(
       color: ground ?? const Color(0x00000000),
       child: TermCursorCells(
         focus: cursor,
         hollow: on,
-        child: SizedBox(
-          height: grid.lineHeight,
-          child: Padding(
-            padding: EdgeInsetsDirectional.symmetric(
-              horizontal: grid.cols(padCols),
-            ),
-            child: Center(
-              widthFactor: 1,
-              child: Text(
-                label,
-                maxLines: 1,
-                softWrap: false,
-                style: theme.textStyle.copyWith(color: words),
-              ),
-            ),
-          ),
-        ),
+        child: sized
+            ? termSized(own, face, alignment: AlignmentDirectional.center)
+            : face,
       ),
     );
   }
@@ -389,7 +483,14 @@ class TermBracketFace extends StatelessWidget {
     this.foreground,
     this.edge,
     this.textStyle,
+    this.style,
   });
+
+  /// The part's resolved style, for the slots past the colours: its
+  /// `shape`, `borderRadius` or `corners` in place of the brackets, its
+  /// `side`, `padding` (else [padCols] cells each side), `iconSize` and
+  /// size slots.
+  final RawStyleOf? style;
 
   /// The fill between the brackets; null: the look's.
   final Color? fill;
@@ -404,7 +505,7 @@ class TermBracketFace extends StatelessWidget {
   final TextStyle? textStyle;
 
   /// The words in the brackets.
-  final String label;
+  final Widget label;
 
   /// Whether it can be pressed.
   final bool enabled;
@@ -448,9 +549,17 @@ class TermBracketFace extends StatelessWidget {
         hollow: true,
       );
       brackets = edge ?? fill ?? ink;
+    } else if (fill != null) {
+      // An app's ground under the words at rest, as a style's fill is; a
+      // press deepens it.
+      final base = danger ? theme.danger : theme.foreground;
+      ground = Color.lerp(fill, theme.foreground, press * 0.4);
+      amount = 1;
+      words = termCursorInk(theme, foreground ?? base, focus);
+      brackets = edge ?? theme.rule;
     } else {
       final base = danger ? theme.danger : theme.foreground;
-      ground = fill ?? base;
+      ground = base;
       amount = press;
       words = termCursorInk(
         theme,
@@ -459,40 +568,56 @@ class TermBracketFace extends StatelessWidget {
       );
       brackets = edge ?? theme.rule;
     }
-    return CustomPaint(
+    final own = style;
+    final sized = own != null && termSizes(own);
+    final line = own == null
+        ? (color: brackets, width: termStrokeWidth(theme, grid))
+        : termSideOf(own, brackets, termStrokeWidth(theme, grid));
+    final face = CustomPaint(
       painter: TermBracketPainter(
+        brackets: theme.brackets.button,
+        glyphStyle: theme.textStyle,
+        cursorShape: theme.cursor.shape,
         grid: grid,
-        color: brackets,
-        stroke: termStrokeWidth(theme, grid),
+        color: line.color,
+        stroke: line.width,
         fill: ground,
         fillAmount: amount,
         cursor: enabled ? focus : 0,
-        cursorColor: theme.accent,
+        cursorColor: theme.cursorColor,
         knockout: theme.onAccent,
         hollow: filled,
+        spansHeight: sized,
+        outline: own == null ? null : termOutlineOf(own),
+        textDirection: Directionality.of(context),
       ),
       child: SizedBox(
-        height: grid.lineHeight,
+        height: sized ? null : grid.lineHeight,
         child: Padding(
-          padding: EdgeInsetsDirectional.symmetric(
-            horizontal: grid.cols(padCols),
-          ),
-          child: Center(
+          padding:
+              style?.padding(Directionality.of(context)) ??
+              EdgeInsetsDirectional.symmetric(horizontal: grid.cols(padCols)),
+          child: Align(
+            alignment: style?.alignment ?? Alignment.center,
             widthFactor: 1,
+            heightFactor: sized ? 1 : null,
             child: TermDangerMarked(
               marked: danger,
               style: theme.textStyle.merge(textStyle).copyWith(color: words),
-              child: Text(
+              child: termLabel(
+                context,
                 label,
                 maxLines: 1,
                 softWrap: false,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textStyle.merge(textStyle).copyWith(color: words),
+                iconSize: style?.iconSize,
               ),
             ),
           ),
         ),
       ),
     );
+    return sized ? termConstrained(own, face) : face;
   }
 }

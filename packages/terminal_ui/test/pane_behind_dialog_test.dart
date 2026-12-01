@@ -34,17 +34,17 @@ void main() {
                 child: SizedBox(
                   width: 400,
                   child: TermPane(
-                    title: 'Week total',
+                    title: const Text('Week total'),
                     child: TermButton.filled(
-                      label: 'Add entry',
+                      label: const Text('Add entry'),
                       onPressed: () => showTermDialog<void>(
                         context: context,
                         semanticLabel: 'Add entry',
                         builder: (dialog) => TermDialog(
-                          title: 'Add entry',
+                          title: const Text('Add entry'),
                           actions: [
                             TermButton(
-                              label: 'Cancel',
+                              label: const Text('Cancel'),
                               onPressed: () => Navigator.pop(dialog),
                             ),
                           ],

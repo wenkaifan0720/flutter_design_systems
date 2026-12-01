@@ -30,7 +30,7 @@ Widget _host(TermThemeData theme, TextDirection direction) => MaterialApp(
               child: ColoredBox(
                 color: theme.background,
                 child: TermTabBar(
-                  tabs: const ['steps', 'log', 'env'],
+                  tabs: const [Text('steps'), Text('log'), Text('env')],
                   selectedIndex: 0,
                   onTap: (_) {},
                 ),

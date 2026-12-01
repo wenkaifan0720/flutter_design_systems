@@ -55,7 +55,7 @@ void main() {
       await t.pumpWidget(
         _host(
           TermIconButton(
-            glyph: '*',
+            glyph: const Text('*'),
             semanticLabel: 'pin',
             selected: on,
             onPressed: () {},
@@ -74,7 +74,11 @@ void main() {
   ) async {
     await t.pumpWidget(
       _host(
-        TermIconButton(glyph: '?', semanticLabel: 'help', onPressed: () {}),
+        TermIconButton(
+          glyph: const Text('?'),
+          semanticLabel: 'help',
+          onPressed: () {},
+        ),
       ),
     );
     expect(

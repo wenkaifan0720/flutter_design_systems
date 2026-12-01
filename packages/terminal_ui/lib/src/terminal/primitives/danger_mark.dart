@@ -34,7 +34,12 @@ class TermDangerMarked extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ExcludeSemantics(
-          child: Text('✗', maxLines: 1, softWrap: false, style: style),
+          child: Text(
+            context.termGlyphs.cross,
+            maxLines: 1,
+            softWrap: false,
+            style: style,
+          ),
         ),
         SizedBox(width: context.termGrid.cellWidth),
         Flexible(child: child),

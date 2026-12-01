@@ -11,11 +11,13 @@ import 'package:ui_core/ui_core.dart';
 
 import '../grid.dart';
 import '../primitives/face_align.dart';
+import '../primitives/words.dart';
 import '../primitives/menu_marks.dart';
 import '../primitives/shell_face.dart';
 import '../primitives/box.dart';
 import '../primitives/control.dart';
 import '../primitives/spring.dart';
+import '../primitives/style_slots.dart';
 import '../style.dart';
 import '../theme.dart';
 import 'containers.dart';
@@ -110,7 +112,7 @@ class TermListTile extends StatelessWidget {
   ///   selected: true,
   ///   onTap: open,
   ///   action: TermIconButton(
-  ///     glyph: '⋯',
+  ///     glyph: Text('⋯'),
   ///     semanticLabel: 'actions',
   ///     onPressed: menu,
   ///   ),
@@ -151,9 +153,13 @@ class TermListTile extends StatelessWidget {
   /// What a screen reader says in place of the row's words.
   final String? semanticLabel;
 
-  /// Overrides, over the theme's [TermThemeData.listTileStyle]: `fill`
+  /// Overrides, over the theme's [TermComponentThemes.listTile]: `fill`
   /// (selected or pressed), `foreground` (the words), `edge` (the
   /// keyboard's cursor) and `textStyle` (the title's colour and weight).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `mouseCursor`.
   final TermStyle? style;
 
   @override
@@ -175,7 +181,7 @@ class TermListTile extends StatelessWidget {
           ? pressable
           : {...pressable}.difference(const {WidgetState.focused});
       final disabled = !enabled;
-      final own = TermStyleOf([style, theme.listTileStyle], states);
+      final own = RawStyleOf([style, theme.components.listTile], states);
       // An option the keys are on, or the pointer: its words in the accent.
       // Only the keys add the block, so the two never read as one mark.
       final marked =
@@ -186,326 +192,343 @@ class TermListTile extends StatelessWidget {
       // Under the pointer, an option's chosen bar takes the accent.
       final pointer =
           option && !disabled && states.contains(WidgetState.hovered);
-      return TermStateSprings(
-        pressed: states.contains(WidgetState.pressed),
-        focused: states.contains(WidgetState.focused),
-        builder: (context, press, focus) => TermSpring(
-          target: marked ? 1 : 0,
-          token: TermMotion.move,
-          builder: (context, mark, _) => TermSpring(
-            target: selected ? 1 : 0,
-            token: TermMotion.press,
-            builder: (context, chosen, _) {
-              final inverse = ((active ? chosen : 0.0) + press).clamp(0.0, 1.0);
-              // With an action the chosen bar stands under the row and its
-              // action both (_ActionRow); the row paints its press.
-              final under = action == null ? chosen : 0.0;
-              final filled = ((active ? under : 0.0) + press).clamp(0.0, 1.0);
-              // The keys' cursor: a block of the accent over the row, a
-              // pair of brackets cut out of its end cells; on the chosen
-              // bar it goes hollow, the bar cleared under it.
-              final hollow = active && selected;
-              final cursor = disabled ? 0.0 : focus;
-              final shade = termRowShade(theme);
-              // The pointer over a row changes nothing (it says "this presses"
-              // by its cursor), but over an option: its words take the
-              // accent, or its chosen bar does; a style that resolves
-              // `hovered` still can.
-              final bar =
-                  own.fill ??
-                  Color.lerp(
-                    Color.lerp(
-                      shade.withValues(alpha: 0),
-                      shade,
-                      active ? 0.0 : under,
-                    ),
-                    pointer ? theme.accent : theme.foreground,
-                    filled,
-                  )!;
-              final ground = hollow
-                  ? bar.withValues(alpha: bar.a * (1 - cursor))
-                  : bar;
-              final ink =
-                  own.foreground ??
-                  (disabled
-                      ? theme.rule
-                      : termCursorInk(
-                          theme,
-                          Color.lerp(
-                            // An option's marked words take the accent, off the
-                            // chosen bar.
-                            option
-                                ? Color.lerp(
-                                    theme.foreground,
-                                    theme.accent,
-                                    mark,
-                                  )!
-                                : theme.foreground,
-                            theme.background,
-                            inverse,
-                          )!,
-                          cursor,
-                          hollow: hollow,
-                        ));
-              // On the chosen bar (this row's, or under its action) the
-              // dim words step until they read on the shade.
-              final dimOnBar = Color.lerp(
-                theme.dim,
-                RawPalette.readableTone(theme.dim, on: [shade]),
-                active ? 0.0 : chosen,
-              )!;
-              final dim = disabled
-                  ? theme.rule
-                  : termCursorInk(
-                      theme,
-                      Color.lerp(dimOnBar, theme.background, inverse)!,
-                      cursor,
-                      hollow: hollow,
-                    );
-              final words = theme.textStyle
-                  .merge(own.textStyle)
-                  .copyWith(color: ink);
-              final faint = theme.textStyle
-                  .merge(own.textStyle)
-                  .copyWith(color: dim);
-              Widget slot(Widget child, TextStyle style) => DefaultTextStyle(
-                style: style,
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.ellipsis,
-                child: child,
-              );
-              final lead = [
-                if (leading != null) ...[
-                  slot(leading!, words),
-                  SizedBox(width: cw),
-                ],
-              ];
-              // The end's words take at most half the row they share: a long
-              // one ellipsizes rather than push the title off. On a line of
-              // their own ([alone]) they may take all of it.
-              List<Widget> endIn(
-                double width, {
-                double? room,
-                bool alone = false,
-              }) => [
-                if (trailing != null) ...[
-                  SizedBox(width: cw),
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: math.max(
-                        0,
-                        alone ? width - cw : math.min(width / 2, room ?? width),
-                      ),
-                    ),
-                    child: slot(trailing!, faint),
-                  ),
-                ],
-              ];
-              // Under the title, not under the glyph.
-              final indent = [
-                if (leading != null) ...[
-                  Opacity(
-                    opacity: 0,
-                    child: ExcludeSemantics(child: slot(leading!, words)),
-                  ),
-                  SizedBox(width: cw),
-                ],
-              ];
-              // The words of a line of a wrapped [text]: the [i]th of [lines],
-              // one line tall; the first line says the whole text to a
-              // screen reader, the others nothing.
-              Widget part(
-                Text text,
-                List<String> lines,
-                int i,
-                TextStyle style,
-              ) {
-                final shown = slot(
-                  Text(
-                    lines[i],
-                    style: text.style,
-                    textDirection: text.textDirection,
-                    locale: text.locale,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.clip,
-                  ),
-                  style,
+      // An app's outline: the row's ground and its bar inside it; in a
+      // framed pane, the frame's corners less the inset.
+      return termShapedAs(
+        termOutlineIn(context, own, style, states: states),
+        termSideGiven(own),
+        Directionality.of(context),
+        TermStateSprings(
+          pressed: states.contains(WidgetState.pressed),
+          focused: states.contains(WidgetState.focused),
+          builder: (context, press, focus) => TermSpring(
+            target: marked ? 1 : 0,
+            token: context.termTheme.motion.move,
+            builder: (context, mark, _) => TermSpring(
+              target: selected ? 1 : 0,
+              token: context.termTheme.motion.press,
+              builder: (context, chosen, _) {
+                final inverse = ((active ? chosen : 0.0) + press).clamp(
+                  0.0,
+                  1.0,
                 );
-                return i == 0
-                    ? Semantics(
-                        label: text.semanticsLabel ?? text.data,
-                        child: ExcludeSemantics(child: shown),
-                      )
-                    : ExcludeSemantics(child: shown);
-              }
-
-              Widget line(List<Widget> children) => SizedBox(
-                height: lh,
-                child: Row(children: children),
-              );
-
-              Widget body(bool stacked, double width, _Stack plan) {
-                if (stacked) {
-                  // A narrow row stands its words in lines: the title's (a
-                  // long one wrapped at whole words), then the subtitle's,
-                  // the words at the end beside the subtitle's line, in
-                  // every row, so a list's ends keep one column, where both
-                  // fit whole; else on a line of their own, at the end.
-                  // Without a subtitle they stand on the title's line,
-                  // going under it where both don't fit (a phone at large
-                  // text).
-                  final first = Row(
-                    children: [
-                      ...lead,
-                      Expanded(child: slot(title, words)),
-                      if (plan.beside) ...endIn(width),
-                    ],
+                // With an action the chosen bar stands under the row and its
+                // action both (_ActionRow); the row paints its press.
+                final under = action == null ? chosen : 0.0;
+                final filled = ((active ? under : 0.0) + press).clamp(0.0, 1.0);
+                // The keys' cursor: a block of the accent over the row, a
+                // pair of brackets cut out of its end cells; on the chosen
+                // bar it goes hollow, the bar cleared under it.
+                final hollow = active && selected;
+                final cursor = disabled ? 0.0 : focus;
+                final shade = termRowShade(theme);
+                // The pointer over a row changes nothing (it says "this presses"
+                // by its cursor), but over an option: its words take the
+                // accent, or its chosen bar does; a style that resolves
+                // `hovered` still can.
+                final bar =
+                    own.fill ??
+                    Color.lerp(
+                      Color.lerp(
+                        shade.withValues(alpha: 0),
+                        shade,
+                        active ? 0.0 : under,
+                      ),
+                      pointer ? theme.accent : theme.foreground,
+                      filled,
+                    )!;
+                final ground = hollow
+                    ? bar.withValues(alpha: bar.a * (1 - cursor))
+                    : bar;
+                final ink =
+                    own.foreground ??
+                    (disabled
+                        ? theme.rule
+                        : termCursorInk(
+                            theme,
+                            Color.lerp(
+                              // An option's marked words take the accent, off the
+                              // chosen bar.
+                              option
+                                  ? Color.lerp(
+                                      theme.foreground,
+                                      theme.accent,
+                                      mark,
+                                    )!
+                                  : theme.foreground,
+                              theme.background,
+                              inverse,
+                            )!,
+                            cursor,
+                            hollow: hollow,
+                          ));
+                // On the chosen bar of a pane without the keyboard, the dim
+                // words take the theme's for a shade.
+                final dimOnBar = Color.lerp(
+                  theme.dim,
+                  theme.dimOnShade,
+                  active ? 0.0 : chosen,
+                )!;
+                final dim = disabled
+                    ? theme.rule
+                    : termCursorInk(
+                        theme,
+                        Color.lerp(dimOnBar, theme.background, inverse)!,
+                        cursor,
+                        hollow: hollow,
+                      );
+                final words = theme.textStyle
+                    .merge(own.textStyle)
+                    .copyWith(color: ink);
+                final faint = theme.textStyle
+                    .merge(own.textStyle)
+                    .copyWith(color: dim);
+                Widget slot(Widget child, TextStyle style) => DefaultTextStyle(
+                  style: style,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                  child: child,
+                );
+                final lead = [
+                  if (leading != null) ...[
+                    slot(leading!, words),
+                    SizedBox(width: cw),
+                  ],
+                ];
+                // The end's words take at most half the row they share: a long
+                // one ellipsizes rather than push the title off. On a line of
+                // their own ([alone]) they may take all of it.
+                List<Widget> endIn(
+                  double width, {
+                  double? room,
+                  bool alone = false,
+                }) => [
+                  if (trailing != null) ...[
+                    SizedBox(width: cw),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: math.max(
+                          0,
+                          alone
+                              ? width - cw
+                              : math.min(width / 2, room ?? width),
+                        ),
+                      ),
+                      child: slot(trailing!, faint),
+                    ),
+                  ],
+                ];
+                // Under the title, not under the glyph.
+                final indent = [
+                  if (leading != null) ...[
+                    Opacity(
+                      opacity: 0,
+                      child: ExcludeSemantics(child: slot(leading!, words)),
+                    ),
+                    SizedBox(width: cw),
+                  ],
+                ];
+                // The words of a line of a wrapped [text]: the [i]th of [lines],
+                // one line tall; the first line says the whole text to a
+                // screen reader, the others nothing.
+                Widget part(
+                  Text text,
+                  List<String> lines,
+                  int i,
+                  TextStyle style,
+                ) {
+                  final shown = slot(
+                    Text(
+                      lines[i],
+                      style: text.style,
+                      textDirection: text.textDirection,
+                      locale: text.locale,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.clip,
+                    ),
+                    style,
                   );
-                  if (plan.beside) {
-                    // One line of words, centred in the finger's two.
-                    return first;
-                  }
-                  final rows = <Widget>[];
-                  final titles = plan.title;
-                  if (titles == null) {
-                    rows.add(SizedBox(height: lh, child: first));
-                  } else {
-                    for (var i = 0; i < titles.length; i++) {
-                      rows.add(
-                        line([
-                          ...(i == 0 ? lead : indent),
-                          Expanded(
-                            child: part(title as Text, titles, i, words),
-                          ),
-                          if (plan.endAfter && i == titles.length - 1)
-                            ...endIn(width),
-                        ]),
-                      );
+                  return i == 0
+                      ? Semantics(
+                          label: text.semanticsLabel ?? text.data,
+                          child: ExcludeSemantics(child: shown),
+                        )
+                      : ExcludeSemantics(child: shown);
+                }
+
+                Widget line(List<Widget> children) => SizedBox(
+                  height: lh,
+                  child: Row(children: children),
+                );
+
+                Widget body(bool stacked, double width, _Stack plan) {
+                  if (stacked) {
+                    // A narrow row stands its words in lines: the title's (a
+                    // long one wrapped at whole words), then the subtitle's,
+                    // the words at the end beside the subtitle's line, in
+                    // every row, so a list's ends keep one column, where both
+                    // fit whole; else on a line of their own, at the end.
+                    // Without a subtitle they stand on the title's line,
+                    // going under it where both don't fit (a phone at large
+                    // text).
+                    final first = Row(
+                      children: [
+                        ...lead,
+                        Expanded(child: slot(title, words)),
+                        if (plan.beside) ...endIn(width),
+                      ],
+                    );
+                    if (plan.beside) {
+                      // One line of words, centred in the finger's two.
+                      return first;
                     }
-                  }
-                  final more = subtitle;
-                  if (more != null) {
-                    final subtitles = plan.subtitle;
-                    final endHere = !plan.endOwn;
-                    if (subtitles == null) {
-                      rows.add(
-                        line([
-                          ...indent,
-                          Expanded(child: slot(more, faint)),
-                          if (endHere) ...endIn(width),
-                        ]),
-                      );
+                    final rows = <Widget>[];
+                    final titles = plan.title;
+                    if (titles == null) {
+                      rows.add(SizedBox(height: lh, child: first));
                     } else {
-                      for (var i = 0; i < subtitles.length; i++) {
+                      for (var i = 0; i < titles.length; i++) {
                         rows.add(
                           line([
-                            ...indent,
+                            ...(i == 0 ? lead : indent),
                             Expanded(
-                              child: part(more as Text, subtitles, i, faint),
+                              child: part(title as Text, titles, i, words),
                             ),
-                            if (endHere && i == subtitles.length - 1)
+                            if (plan.endAfter && i == titles.length - 1)
                               ...endIn(width),
                           ]),
                         );
                       }
                     }
-                    if (plan.endOwn) {
+                    final more = subtitle;
+                    if (more != null) {
+                      final subtitles = plan.subtitle;
+                      final endHere = !plan.endOwn;
+                      if (subtitles == null) {
+                        rows.add(
+                          line([
+                            ...indent,
+                            Expanded(child: slot(more, faint)),
+                            if (endHere) ...endIn(width),
+                          ]),
+                        );
+                      } else {
+                        for (var i = 0; i < subtitles.length; i++) {
+                          rows.add(
+                            line([
+                              ...indent,
+                              Expanded(
+                                child: part(more as Text, subtitles, i, faint),
+                              ),
+                              if (endHere && i == subtitles.length - 1)
+                                ...endIn(width),
+                            ]),
+                          );
+                        }
+                      }
+                      if (plan.endOwn) {
+                        rows.add(
+                          line([const Spacer(), ...endIn(width, alone: true)]),
+                        );
+                      }
+                    } else if (trailing != null && !plan.endAfter) {
                       rows.add(
-                        line([const Spacer(), ...endIn(width, alone: true)]),
+                        line([...indent, const Spacer(), ...endIn(width)]),
                       );
                     }
-                  } else if (trailing != null && !plan.endAfter) {
-                    rows.add(
-                      line([...indent, const Spacer(), ...endIn(width)]),
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: rows,
                     );
                   }
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: rows,
-                  );
-                }
-                // The glyph and title take three fifths of the row's cells,
-                // counted from the row's own width, so the subtitles of a
-                // list start in one column whatever stands at the end.
-                return subtitle == null
-                    ? Row(
-                        children: [
-                          ...lead,
-                          Expanded(child: slot(title, words)),
-                          ...endIn(width),
-                        ],
-                      )
-                    : LayoutBuilder(
-                        builder: (context, c) {
-                          final cols = grid.colsIn(c.maxWidth);
-                          final start = titleCols == null
-                              ? (cols - 1) * 3 ~/ 5
-                              : titleCols!.clamp(0, cols - 1);
-                          return Row(
-                            children: [
-                              SizedBox(
-                                width: grid.cols(start),
-                                child: Row(
-                                  children: [
-                                    ...lead,
-                                    Expanded(child: slot(title, words)),
-                                  ],
+                  // The glyph and title take three fifths of the row's cells,
+                  // counted from the row's own width, so the subtitles of a
+                  // list start in one column whatever stands at the end.
+                  return subtitle == null
+                      ? Row(
+                          children: [
+                            ...lead,
+                            Expanded(child: slot(title, words)),
+                            ...endIn(width),
+                          ],
+                        )
+                      : LayoutBuilder(
+                          builder: (context, c) {
+                            final cols = grid.colsIn(c.maxWidth);
+                            final start = titleCols == null
+                                ? (cols - 1) * 3 ~/ 5
+                                : titleCols!.clamp(0, cols - 1);
+                            return Row(
+                              children: [
+                                SizedBox(
+                                  width: grid.cols(start),
+                                  child: Row(
+                                    children: [
+                                      ...lead,
+                                      Expanded(child: slot(title, words)),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              SizedBox(width: cw),
-                              Expanded(child: slot(subtitle!, faint)),
-                              ...endIn(
-                                width,
-                                room: c.maxWidth - grid.cols(start) - 2 * cw,
-                              ),
-                            ],
-                          );
-                        },
-                      );
-              }
+                                SizedBox(width: cw),
+                                Expanded(child: slot(subtitle!, faint)),
+                                ...endIn(
+                                  width,
+                                  room: c.maxWidth - grid.cols(start) - 2 * cw,
+                                ),
+                              ],
+                            );
+                          },
+                        );
+                }
 
-              return LayoutBuilder(
-                builder: (context, box) {
-                  // The row's width decides its lines, whatever the
-                  // pointer: a narrow one stacks; a finger's is two lines
-                  // tall either way, its floor.
-                  final stacked =
-                      box.hasBoundedWidth &&
-                      box.maxWidth < grid.cols(besideCols);
-                  final width = box.maxWidth - 2 * cw;
-                  final plan = stacked
-                      ? _stack(grid, width)
-                      : const _Stack(lines: 1);
-                  // A line for each line of words; a finger's floor is two.
-                  final lines = math.max(
-                    stacked ? plan.lines : 1,
-                    touch ? 2 : 1,
-                  );
-                  return CustomPaint(
-                    painter: _RowPainter(
-                      ground: ground,
-                      cursor: TermCursorPainter(
-                        grid: grid,
-                        amount: cursor,
-                        color: own.edge ?? theme.accent,
-                        knockout: theme.onAccent,
-                        stroke: termStrokeWidth(theme, grid),
-                        hollow: hollow,
+                return LayoutBuilder(
+                  builder: (context, box) {
+                    // The row's width decides its lines, whatever the
+                    // pointer: a narrow one stacks; a finger's is two lines
+                    // tall either way, its floor.
+                    final stacked =
+                        box.hasBoundedWidth &&
+                        box.maxWidth < grid.cols(besideCols);
+                    final width = box.maxWidth - 2 * cw;
+                    final plan = stacked
+                        ? _stack(grid, width)
+                        : const _Stack(lines: 1);
+                    // A line for each line of words; a finger's floor is two.
+                    final lines = math.max(
+                      stacked ? plan.lines : 1,
+                      touch ? 2 : 1,
+                    );
+                    return CustomPaint(
+                      painter: _RowPainter(
+                        ground: ground,
+                        cursor: TermCursorPainter(
+                          shape: theme.cursor.shape,
+                          brackets: theme.brackets.cell,
+                          glyphStyle: theme.textStyle,
+                          grid: grid,
+                          amount: cursor,
+                          color: own.edge ?? theme.cursorColor,
+                          knockout: theme.onAccent,
+                          stroke: termStrokeWidth(theme, grid),
+                          hollow: hollow,
+                        ),
                       ),
-                    ),
-                    child: SizedBox(
-                      height: lh * lines,
-                      child: Padding(
-                        padding: EdgeInsetsDirectional.only(start: cw, end: cw),
-                        child: body(stacked, width, plan),
+                      child: SizedBox(
+                        height: termFaceSize(own, Size(0, lh * lines)).height,
+                        child: Padding(
+                          padding:
+                              own.padding(Directionality.of(context)) ??
+                              EdgeInsetsDirectional.only(start: cw, end: cw),
+                          child: body(stacked, width, plan),
+                        ),
                       ),
-                    ),
-                  );
-                },
-              );
-            },
+                    );
+                  },
+                );
+              },
+            ),
           ),
         ),
       );
@@ -525,7 +548,10 @@ class TermListTile extends StatelessWidget {
               semanticSelected: selected,
               semanticLabel: semanticLabel,
               excludeSemantics: semanticLabel != null,
-              mouseCursor: SystemMouseCursors.click,
+              mouseCursor: termMouseCursor([
+                style,
+                TermTheme.of(context).components.listTile,
+              ]),
               statesController: states,
               builder: (context, states, _) => row(states),
             )
@@ -770,7 +796,7 @@ class _ActionRowState extends State<_ActionRow> {
         // The action's width: its tap target's floor, or a bracketed
         // glyph's three cells. In a row of more than one line it stands on
         // the title's line, its face at the top of its target.
-        final floor = grid.ceil(RawTapTargets.of(context).floorOn());
+        final floor = termTapFloor(context);
         final room =
             box.maxWidth - math.max(floor.width, grid.cols(3)) - grid.cellWidth;
         final top = box.hasBoundedWidth && widget.manyLines(room);
@@ -794,10 +820,10 @@ class _ActionRowState extends State<_ActionRow> {
         focused: _states.value.contains(WidgetState.focused),
         builder: (context, _, focus) => TermSpring(
           target: widget.selected ? 1 : 0,
-          token: TermMotion.press,
+          token: context.termTheme.motion.press,
           builder: (context, chosen, _) {
-            final own = TermStyleOf(
-              [widget.style, theme.listTileStyle],
+            final own = RawStyleOf(
+              [widget.style, theme.components.listTile],
               {if (widget.selected) WidgetState.selected},
             );
             final shade = termRowShade(theme);
@@ -873,7 +899,7 @@ class _RowPainter extends CustomPainter {
 /// A screen reader hears [title] as a heading.
 ///
 /// ```dart
-/// const TermSectionHeader(title: 'recent runs', trailing: '12')
+/// const TermSectionHeader(title: Text('recent runs'), trailing: Text('12'))
 /// ```
 class TermSectionHeader extends StatelessWidget {
   /// A heading with a rule.
@@ -884,67 +910,80 @@ class TermSectionHeader extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over the theme's [TermThemeData.sectionHeaderStyle]:
+  /// Overrides, over the theme's [TermComponentThemes.sectionHeader]:
   /// `foreground` (the title) and `edge` (the rule).
+  ///
+  /// Reads only `foreground`, `edge`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment` and `textStyle`.
   final TermStyle? style;
 
   /// What the rows below are.
-  final String title;
+  final Widget title;
 
   /// Dim words at the line's end.
-  final String? trailing;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
     final cw = grid.cellWidth;
-    final own = TermStyleOf([style, theme.sectionHeaderStyle], const {});
-    return SizedBox(
-      height: grid.lineHeight,
-      child: LayoutBuilder(
-        builder: (context, c) => Row(
-          children: [
-            // Not flexible (that would split the line with the rule): the
-            // title keeps its words up to all but three cells, the rule takes
-            // the rest.
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: (c.maxWidth - cw * 3).clamp(0, double.infinity),
+    final own = RawStyleOf([style, theme.components.sectionHeader], const {});
+    return termSized(
+      own,
+      SizedBox(
+        height: grid.lineHeight,
+        child: LayoutBuilder(
+          builder: (context, c) => Row(
+            children: [
+              // Not flexible (that would split the line with the rule): the
+              // title keeps its words up to all but three cells, the rule takes
+              // the rest.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: (c.maxWidth - cw * 3).clamp(0, double.infinity),
+                ),
+                child: Semantics(
+                  container: true,
+                  header: true,
+                  child: termLabel(
+                    context,
+                    title,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.boldStyle
+                        .merge(own.textStyle)
+                        .copyWith(color: own.foreground),
+                  ),
+                ),
               ),
-              child: Semantics(
-                container: true,
-                header: true,
-                child: Text(
-                  title,
+              SizedBox(width: cw),
+              Expanded(
+                child: CustomPaint(
+                  painter: TermRulePainter(
+                    box: theme.box,
+                    grid: grid,
+                    glyphStyle: theme.textStyle,
+                    color: own.edge ?? theme.rule,
+                    stroke: termStrokeWidth(theme, grid),
+                    gaps: const [],
+                  ),
+                  child: SizedBox(height: grid.lineHeight),
+                ),
+              ),
+              if (trailing != null) ...[
+                SizedBox(width: cw),
+                termLabel(
+                  context,
+                  trailing!,
                   maxLines: 1,
                   softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.boldStyle.copyWith(color: own.foreground),
+                  style: theme.dimStyle.merge(own.textStyle),
                 ),
-              ),
-            ),
-            SizedBox(width: cw),
-            Expanded(
-              child: CustomPaint(
-                painter: TermRulePainter(
-                  color: own.edge ?? theme.rule,
-                  stroke: termStrokeWidth(theme, grid),
-                  gaps: const [],
-                ),
-                child: SizedBox(height: grid.lineHeight),
-              ),
-            ),
-            if (trailing != null) ...[
-              SizedBox(width: cw),
-              Text(
-                trailing!,
-                maxLines: 1,
-                softWrap: false,
-                style: theme.dimStyle,
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -954,7 +993,9 @@ class TermSectionHeader extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('trailing', trailing, defaultValue: null));
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(
+        DiagnosticsProperty<Widget>('trailing', trailing, defaultValue: null),
+      );
   }
 }

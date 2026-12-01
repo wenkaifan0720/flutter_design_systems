@@ -44,7 +44,7 @@ void main() {
               children: [
                 for (final tone in TermTone.values)
                   TermTag(
-                    label: 'prod',
+                    label: const Text('prod'),
                     tone: tone,
                     key: ValueKey<Object>(tone),
                   ),
@@ -58,7 +58,11 @@ void main() {
           if (tone == TermTone.neutral) {
             expect(texts.where(_glyphs.contains), isEmpty, reason: tone.name);
           } else {
-            expect(texts.first, tone.glyph, reason: tone.name);
+            expect(
+              texts.first,
+              tone.glyphOf(TermGlyphs.standard),
+              reason: tone.name,
+            );
           }
           expect(
             seen.add(texts.join(' ')),
@@ -87,7 +91,7 @@ void main() {
         final want = switch (tone) {
           TermTone.success ||
           TermTone.warning ||
-          TermTone.error => '${tone.glyph} 3',
+          TermTone.error => '${tone.glyphOf(TermGlyphs.standard)} 3',
           _ => '3',
         };
         expect(_texts(tester, find.byKey(ValueKey<Object>(tone))), [
@@ -111,21 +115,21 @@ void main() {
               TermMeter(
                 key: ValueKey('ok'),
                 value: 0.5,
-                label: 'disk',
+                label: Text('disk'),
                 high: 0.8,
                 full: 0.95,
               ),
               TermMeter(
                 key: ValueKey('high'),
                 value: 0.85,
-                label: 'disk',
+                label: Text('disk'),
                 high: 0.8,
                 full: 0.95,
               ),
               TermMeter(
                 key: ValueKey('full'),
                 value: 0.97,
-                label: 'disk',
+                label: Text('disk'),
                 high: 0.8,
                 full: 0.95,
               ),

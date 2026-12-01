@@ -49,7 +49,7 @@ void main() {
       home: Center(
         child: TermTheme(
           data: inner,
-          child: const TermPane(title: 'log', child: Text('deploy ok')),
+          child: const TermPane(title: Text('log'), child: Text('deploy ok')),
         ),
       ),
     );
@@ -64,10 +64,6 @@ void main() {
     );
     await tester.pumpWidget(page(night));
     expect(under(_groundOf(night.background)), findsOneWidget);
-    expect(
-      RawPalette.contrastRatio(night.foreground, night.background),
-      greaterThanOrEqualTo(4.5),
-    );
     // The words stand on the night ground, wherever they are.
     final words = tester.getRect(find.text('deploy ok'));
     final ground = tester.getRect(under(_groundOf(night.background)));
@@ -93,21 +89,19 @@ void main() {
     );
   });
 
-  test('the corners travel through every way a theme is made', () {
-    const rounded = TermCorners.rounded;
-    expect(TermThemeData.dark().corners, TermCorners.square);
-    expect(TermThemeData.dark(corners: rounded).corners, rounded);
-    expect(TermThemeData.light(corners: rounded).corners, rounded);
-    expect(
-      TermThemeData.from(TermPalette.night, corners: rounded).corners,
-      rounded,
-    );
+  test('the box set travels through every way a theme is made', () {
+    const rounded = TermBoxSet.rounded;
+    expect(TermThemeData.dark().box, TermBoxSet.light);
+    expect(TermThemeData.dark(box: rounded).box, rounded);
+    expect(TermThemeData.light(box: rounded).box, rounded);
+    expect(TermThemeData.from(TermPalette.night, box: rounded).box, rounded);
     final square = TermThemeData.dark();
-    final round = square.copyWith(corners: rounded);
+    final round = square.copyWith(box: rounded);
     expect(round == square, isFalse);
-    expect(round, square.copyWith(corners: rounded));
-    expect(TermThemeData.lerp(square, round, 0.4).corners, TermCorners.square);
-    expect(TermThemeData.lerp(square, round, 0.6).corners, rounded);
+    expect(round, square.copyWith(box: rounded));
+    expect(TermThemeData.lerp(square, round, 0.4).box, TermBoxSet.light);
+    expect(TermThemeData.lerp(square, round, 0.6).box, rounded);
+    expect(TermThemeData.dark(box: TermBoxSet.heavy).strokeWidth, 2);
   });
 
   testWidgets('a rounded frame turns its corners on the same cells', (
@@ -123,7 +117,7 @@ void main() {
         grid: grid,
         color: const Color(0xFFFFFFFF),
         stroke: 1,
-        rounded: rounded,
+        box: rounded ? TermBoxSet.rounded : TermBoxSet.light,
       ).paint(Canvas(recorder), size);
       final picture = recorder.endRecording();
       final image = await picture.toImage(
@@ -159,12 +153,12 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         builder: (context, child) => TermTheme(
-          data: TermThemeData.dark(corners: TermCorners.rounded),
+          data: TermThemeData.dark(box: TermBoxSet.rounded),
           child: child!,
         ),
         home: const Column(
           children: [
-            TermPane(raised: true, title: 'ship', child: Text('ok')),
+            TermPane(raised: true, title: Text('ship'), child: Text('ok')),
             TermTextField(labelText: 'name'),
           ],
         ),
@@ -174,8 +168,8 @@ void main() {
   });
 
   test('a press and a frame moving settle within 150 ms', () {
-    expect(_settleMs(TermMotion.press), lessThanOrEqualTo(150));
-    expect(_settleMs(TermMotion.move), lessThanOrEqualTo(150));
+    expect(_settleMs(TermMotion.standard.press), lessThanOrEqualTo(150));
+    expect(_settleMs(TermMotion.standard.move), lessThanOrEqualTo(150));
   });
 
   testWidgets('a toast stays 4 s at least, 10 s with an action', (
@@ -217,4 +211,36 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('deleted'), findsNothing);
   });
+
+  testWidgets(
+    "an app's tap areas are used as given; Terminal's own round up to whole cells",
+    (tester) async {
+      Future<Size> boxOf(TermThemeData theme) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: TermTheme(
+              data: theme,
+              child: Center(
+                child: TermCheckbox(value: true, onChanged: (_) {}),
+              ),
+            ),
+          ),
+        );
+        return tester.getSize(find.byType(TermCheckbox));
+      }
+
+      const given = RawTapTargets(
+        touch: Size.square(44),
+        pointer: Size.square(44),
+      );
+      expect(
+        await boxOf(TermThemeData.dark().copyWith(tapTargets: given)),
+        const Size.square(44),
+      );
+      final own = await boxOf(TermThemeData.dark());
+      final grid = TermThemeData.dark().grid;
+      expect(own.width % grid.cellWidth, 0);
+      expect(own.height % grid.lineHeight, 0);
+    },
+  );
 }

@@ -34,8 +34,9 @@ Future<void> _open(
   await _settle(tester);
 }
 
-Finder _button(String label) =>
-    find.byWidgetPredicate((w) => w is TermButton && w.label == label);
+Finder _button(String label) => find.byWidgetPredicate(
+  (w) => w is TermButton && w.label is Text && (w.label as Text).data == label,
+);
 
 Future<void> _tap(WidgetTester tester, Finder target) async {
   await tester.ensureVisible(target);
@@ -290,10 +291,7 @@ void main() {
         // every key that can't be pressed: fainter than a live key's, and
         // still read.
         expect(painter.fill, isNull);
-        expect(
-          RawPalette.contrastRatio(tex.style!.color!, theme.surface),
-          greaterThanOrEqualTo(3),
-        );
+        expect(tex.style!.color, theme.rule);
       },
     );
   }
@@ -355,7 +353,7 @@ void main() {
               child: SizedBox(
                 width: 354,
                 child: TermPane(
-                  title: 'atlas-api',
+                  title: const Text('atlas-api'),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -414,11 +412,11 @@ void main() {
           home: Builder(
             builder: (context) => Center(
               child: TermButton(
-                label: 'open',
+                label: const Text('open'),
                 onPressed: () => showTermConfirmDialog(
                   context: context,
-                  title: 'deploy to production',
-                  message: 'deploy atlas-api to production?',
+                  title: const Text('deploy to production'),
+                  message: const Text('deploy atlas-api to production?'),
                   confirmLabel: 'deploy',
                 ),
               ),

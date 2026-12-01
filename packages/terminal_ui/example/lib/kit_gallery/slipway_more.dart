@@ -193,9 +193,9 @@ class _DiffPane extends StatelessWidget {
     final added = slipwayDiff.where((l) => l.op == '+').length;
     final gone = slipwayDiff.where((l) => l.op == '-').length;
     return TermPane(
-      title: slipwayDiffFile,
-      trailing: '+$added −$gone',
-      footer: split ? 'before │ after' : null,
+      title: Text(slipwayDiffFile),
+      trailing: Text('+$added −$gone'),
+      footer: split ? Text('before │ after') : null,
       // A change is code: it runs left to right in any app.
       child: Directionality(
         textDirection: TextDirection.ltr,
@@ -262,8 +262,8 @@ class DiffPage extends StatelessWidget {
       cols: 160,
       children: [
         TermPane(
-          title: 'change',
-          trailing: run.commit,
+          title: Text('change'),
+          trailing: Text(run.commit),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

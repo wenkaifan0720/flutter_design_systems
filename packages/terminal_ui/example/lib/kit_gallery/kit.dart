@@ -100,14 +100,16 @@ class _KitPage extends StatelessWidget {
             leading: kitOnBack == null
                 ? null
                 : TermIconButton(
-                    glyph: Directionality.of(context) == TextDirection.rtl
-                        ? '→'
-                        : '←',
+                    glyph: Text(
+                      Directionality.of(context) == TextDirection.rtl
+                          ? '→'
+                          : '←',
+                    ),
                     semanticLabel: 'back to the overview',
                     onPressed: kitOnBack,
                   ),
-            title: 'terminal_ui',
-            subtitle: title,
+            title: Text('terminal_ui'),
+            subtitle: Text(title),
           ),
           Expanded(
             child: SingleChildScrollView(
@@ -145,7 +147,7 @@ Widget kitSection(String title, {required List<Widget> children}) => Builder(
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TermSectionHeader(title: title),
+        TermSectionHeader(title: Text(title)),
         SizedBox(height: grid.lineHeight),
         for (var i = 0; i < children.length; i++) ...[
           if (i > 0) SizedBox(height: grid.lineHeight),

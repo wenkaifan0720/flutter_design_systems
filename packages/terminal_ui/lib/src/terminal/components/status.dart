@@ -6,6 +6,11 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '../primitives/words.dart';
+
+import 'package:ui_core/ui_core.dart' show RawStyleOf;
+
+import '../primitives/style_slots.dart';
 import '../style.dart';
 import '../theme.dart';
 import '../localizations.dart';
@@ -43,46 +48,53 @@ class TermSkeleton extends StatelessWidget {
   /// Arabic or German in an app in either; a string is shown as given.
   final String? semanticLabel;
 
-  /// Overrides, over the theme's [TermThemeData.skeletonStyle]: `fill`
+  /// Overrides, over the theme's [TermComponentThemes.skeleton]: `fill`
   /// (the shade).
+  ///
+  /// Reads only `fill`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `alignment`.
   final TermStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
+    final rest = RawStyleOf([style, theme.components.skeleton], const {});
     final grid = context.termGrid;
     final shade =
-        TermStyleOf([style, theme.skeletonStyle], const {}).fill ??
+        RawStyleOf([style, theme.components.skeleton], const {}).fill ??
         Color.alphaBlend(theme.rule.withValues(alpha: 0.35), theme.background);
-    return Semantics(
-      label: semanticLabel ?? TermLocalizations.of(context).loadingLabel,
-      excludeSemantics: true,
-      child: LayoutBuilder(
-        builder: (context, c) {
-          final room =
-              cols ?? (c.maxWidth.isFinite ? grid.colsIn(c.maxWidth) : 40);
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var i = 0; i < lines; i++)
-                SizedBox(
-                  height: grid.lineHeight,
-                  child: Center(
-                    child: Container(
-                      width: grid.cols(
-                        i == lines - 1 && lines > 1
-                            ? (room * 0.6).round()
-                            : room,
+    return termSized(
+      rest,
+      Semantics(
+        label: semanticLabel ?? TermLocalizations.of(context).loadingLabel,
+        excludeSemantics: true,
+        child: LayoutBuilder(
+          builder: (context, c) {
+            final room =
+                cols ?? (c.maxWidth.isFinite ? grid.colsIn(c.maxWidth) : 40);
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < lines; i++)
+                  SizedBox(
+                    height: grid.lineHeight,
+                    child: Center(
+                      child: Container(
+                        width: grid.cols(
+                          i == lines - 1 && lines > 1
+                              ? (room * 0.6).round()
+                              : room,
+                        ),
+                        height: grid.fontSize,
+                        color: shade,
                       ),
-                      height: grid.fontSize,
-                      color: shade,
                     ),
                   ),
-                ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -108,9 +120,9 @@ enum TermStatus {
 /// ```dart
 /// TermStatusView(
 ///   status: TermStatus.error,
-///   title: "couldn't load runs",
-///   message: 'the server did not answer in 30s',
-///   action: TermButton(label: 'retry', onPressed: reload),
+///   title: Text("couldn't load runs"),
+///   message: Text('the server did not answer in 30s'),
+///   action: TermButton(label: Text('retry'), onPressed: reload),
 /// )
 /// ```
 class TermStatusView extends StatelessWidget {
@@ -128,64 +140,79 @@ class TermStatusView extends StatelessWidget {
   final TermStatus status;
 
   /// What is happening, or what happened.
-  final String title;
+  final Widget title;
 
   /// More, dim.
-  final String? message;
+  final Widget? message;
 
   /// What to do about it.
   final Widget? action;
 
-  /// Overrides, over the theme's [TermThemeData.emptyStateStyle]:
+  /// Overrides, over the theme's [TermComponentThemes.emptyState]:
   /// `foreground` (the title).
+  ///
+  /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment` and `textStyle`.
   final TermStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
-    final own = TermStyleOf([style, theme.emptyStateStyle], const {});
+    final own = RawStyleOf([style, theme.components.emptyState], const {});
     final Widget mark = switch (status) {
       TermStatus.loading => const TermSpinner(),
       TermStatus.error => Text(
-        '✗',
-        style: theme.boldStyle.copyWith(color: theme.danger),
+        context.termGlyphs.cross,
+        style: theme.boldStyle
+            .merge(own.textStyle)
+            .copyWith(color: theme.danger),
       ),
       TermStatus.success => Text(
-        '✓',
-        style: theme.boldStyle.copyWith(color: theme.success),
+        context.termGlyphs.check,
+        style: theme.boldStyle
+            .merge(own.textStyle)
+            .copyWith(color: theme.success),
       ),
     };
-    return Center(
-      child: Semantics(
-        liveRegion: true,
-        container: true,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ExcludeSemantics(child: mark),
-                SizedBox(width: grid.cellWidth),
-                Flexible(
-                  child: Text(
-                    title,
-                    style: theme.boldStyle.copyWith(
-                      color: own.foreground ?? theme.foreground,
+    return termSized(
+      own,
+      Center(
+        child: Semantics(
+          liveRegion: true,
+          container: true,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ExcludeSemantics(child: mark),
+                  SizedBox(width: grid.cellWidth),
+                  Flexible(
+                    child: termLabel(
+                      context,
+                      title,
+                      style: theme.boldStyle
+                          .merge(own.textStyle)
+                          .copyWith(color: own.foreground ?? theme.foreground),
                     ),
                   ),
-                ),
-              ],
-            ),
-            if (message != null)
-              Text(
-                message!,
-                textAlign: TextAlign.center,
-                style: theme.dimStyle,
+                ],
               ),
-            if (action != null) ...[SizedBox(height: grid.lineHeight), action!],
-          ],
+              if (message != null)
+                termLabel(
+                  context,
+                  message!,
+                  textAlign: TextAlign.center,
+                  style: theme.dimStyle.merge(own.textStyle),
+                ),
+              if (action != null) ...[
+                SizedBox(height: grid.lineHeight),
+                action!,
+              ],
+            ],
+          ),
         ),
       ),
     );
@@ -196,7 +223,7 @@ class TermStatusView extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(EnumProperty<TermStatus>('status', status))
-      ..add(StringProperty('title', title));
+      ..add(DiagnosticsProperty<Widget>('title', title));
   }
 }
 
@@ -222,6 +249,9 @@ class TermFileField extends StatelessWidget {
     this.labelText,
     this.hintText,
     this.helperText,
+    this.label,
+    this.hint,
+    this.helper,
     this.style,
   });
 
@@ -246,51 +276,86 @@ class TermFileField extends StatelessWidget {
   /// Help, dim, under the box.
   final String? helperText;
 
-  /// Overrides, over the theme's [TermThemeData.textFieldStyle]: `edge`
+  /// The label as a widget, in place of [labelText]'s words (see
+  /// [TermTextField.label]).
+  final Widget? label;
+
+  /// The hint as a widget, in place of [hintText].
+  final Widget? hint;
+
+  /// The help as a widget, in place of [helperText].
+  final Widget? helper;
+
+  /// Overrides, over the theme's [TermComponentThemes.textField]: `edge`
   /// (the frame) and `foreground` (the names).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `mouseCursor` and `shadows`.
   final TermStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
+    final layered = TermStyle.layered([style, theme.components.textField]);
     final grid = context.termGrid;
     return Semantics(
       container: true,
-      label: labelText,
+      label: labelText ?? termWordsOf(label),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TermPane(
-            title: labelText,
-            style: TermStyle.layered([style, theme.textFieldStyle]),
+            title: label ?? (labelText == null ? null : Text(labelText!)),
+            style: layered,
             child: Wrap(
               spacing: grid.cellWidth,
               runSpacing: grid.lineHeight / 2,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 if (files.isEmpty)
-                  Text(
-                    hintText ?? TermLocalizations.of(context).noFileLabel,
+                  termLabel(
+                    context,
+                    hint ??
+                        Text(
+                          hintText ?? TermLocalizations.of(context).noFileLabel,
+                        ),
                     style: theme.dimStyle,
                   )
                 else
                   for (final (i, f) in files.indexed)
                     TermTag(
-                      label: f,
+                      label: Text(f),
                       onDeleted: onRemoved == null ? null : () => onRemoved!(i),
                     ),
                 TermButton(
-                  label: TermLocalizations.of(context).browseLabel,
+                  label: Text(TermLocalizations.of(context).browseLabel),
                   onPressed: onBrowse,
+                  // The pointer over Browse: the field's cursor, where its
+                  // style or slot gives one.
+                  style: TermStyle.from(
+                    enabledMouseCursor: RawStyleOf([
+                      style,
+                      theme.components.textField,
+                    ], const {}).mouseCursor,
+                    disabledMouseCursor: RawStyleOf(
+                      [style, theme.components.textField],
+                      const {WidgetState.disabled},
+                    ).mouseCursor,
+                  ),
                 ),
               ],
             ),
           ),
-          if (helperText != null)
+          if (helper != null || helperText != null)
             Padding(
               padding: EdgeInsetsDirectional.only(start: grid.cols(2)),
-              child: Text(helperText!, style: theme.dimStyle),
+              child: termLabel(
+                context,
+                helper ?? Text(helperText!),
+                style: theme.dimStyle,
+              ),
             ),
         ],
       ),

@@ -11,11 +11,14 @@ import 'package:flutter/rendering.dart' show RenderEditable;
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../cursor.dart';
 import '../primitives/list_open.dart';
 import '../primitives/control.dart';
 import '../primitives/field_frame.dart';
+import '../primitives/words.dart';
 import '../style.dart';
 import '../theme.dart';
+import '../primitives/style_slots.dart';
 
 /// A text field drawn as a terminal form draws one: three lines tall, a
 /// frame whose top line carries [labelText] and whose bottom line carries
@@ -36,7 +39,7 @@ import '../theme.dart';
 /// TermTextField(
 ///   labelText: 'branch',
 ///   hintText: 'main',
-///   prompt: '\u{E0A0}',
+///   prompt: const Text('\u{E0A0}'),
 ///   onSubmitted: (value) => deploy(value),
 /// )
 /// ```
@@ -69,6 +72,10 @@ class TermTextField extends StatefulWidget {
     this.hintText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.hint,
+    this.helper,
+    this.error,
     this.prompt,
     this.onChanged,
     this.onSubmitted,
@@ -114,6 +121,10 @@ class TermTextField extends StatefulWidget {
     this.hintText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.hint,
+    this.helper,
+    this.error,
     this.prompt,
     this.onChanged,
     this.onSubmitted,
@@ -170,8 +181,27 @@ class TermTextField extends StatefulWidget {
   /// [helperText]; null while it is fine.
   final String? errorText;
 
-  /// A glyph or two before the input, dim: `$`, `>`, `~/`.
-  final String? prompt;
+  /// The label as a widget, in place of [labelText]'s words: a [Text] is cut
+  /// into the top line as [labelText] is; any other widget (an icon and
+  /// words) stands in the line as laid out. A screen reader reads
+  /// [labelText], or a [Text]'s words.
+  final Widget? label;
+
+  /// The hint as a widget, in place of [hintText], dim while the field is
+  /// empty.
+  final Widget? hint;
+
+  /// The help as a widget, in place of [helperText]: a [Text] goes into the
+  /// bottom line while it fits; any other widget stands under the frame.
+  final Widget? helper;
+
+  /// The error as a widget, in place of [errorText]: the field is in error
+  /// while it is given, and it shows after the `✗` as [helper] does.
+  final Widget? error;
+
+  /// A glyph or two before the input, dim: `Text('$')`, `Text('>')`, an
+  /// icon.
+  final Widget? prompt;
 
   /// Called on every edit.
   final ValueChanged<String>? onChanged;
@@ -218,9 +248,13 @@ class TermTextField extends StatefulWidget {
   /// for a path, a command or a config value in a right-to-left app.
   final TextDirection? textDirection;
 
-  /// Overrides, over the theme's [TermThemeData.textFieldStyle]: `edge`
+  /// Overrides, over the theme's [TermComponentThemes.textField]: `edge`
   /// (the frame), `foreground` (the words typed) and `textStyle` (their
   /// colour and weight).
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `mouseCursor`.
   final TermStyle? style;
 
   /// The lines of words the frame holds: more than one makes it a text
@@ -250,7 +284,7 @@ class TermTextField extends StatefulWidget {
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
-      ..add(StringProperty('prompt', prompt, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('prompt', prompt, defaultValue: null))
       ..add(FlagProperty('inline', value: inline, ifTrue: 'inline'))
       ..add(IntProperty('lines', lines, defaultValue: 1))
       ..add(StringProperty('prefixText', prefixText, defaultValue: null))
@@ -280,6 +314,7 @@ class _TermTextFieldState extends State<TermTextField> {
   FocusNode? _heardFocus;
   TextEditingController? _heardController;
   var _steady = false;
+  var _half = const Duration(milliseconds: 500);
 
   void _hear() {
     final focus = _focus;
@@ -299,10 +334,7 @@ class _TermTextFieldState extends State<TermTextField> {
     _blink = null;
     _caretOn.value = true;
     if (!mounted || _steady || !_focus.hasFocus) return;
-    _blink = Timer.periodic(
-      const Duration(milliseconds: 500),
-      (_) => _caretOn.value = !_caretOn.value,
-    );
+    _blink = Timer.periodic(_half, (_) => _caretOn.value = !_caretOn.value);
   }
 
   @override
@@ -321,18 +353,18 @@ class _TermTextFieldState extends State<TermTextField> {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
     final enabled = widget.enabled;
-    final hasError = widget.errorText != null;
+    final hasError = widget.errorText != null || widget.error != null;
     final states = <WidgetState>{
       if (!enabled) WidgetState.disabled,
       if (hasError) WidgetState.error,
       if (_focus.hasFocus) WidgetState.focused,
     };
-    final own = TermStyleOf([widget.style, theme.textFieldStyle], states);
+    final own = RawStyleOf([widget.style, theme.components.textField], states);
     // The input is as tall as its frame (three lines; on one line, the tap
     // floor), its words on the middle line: the padding round them is
     // still the field's, so a tap anywhere in the frame reaches it.
     final lh = grid.lineHeight;
-    final floor = grid.ceil(RawTapTargets.of(context).floorOn()).height;
+    final floor = termTapFloor(context).height;
     final multiline = widget.lines > 1;
     final tall = widget.inline || !widget.framed
         ? math.max(lh, floor)
@@ -351,14 +383,16 @@ class _TermTextFieldState extends State<TermTextField> {
     // inside the label and the hint. So Flutter's caret has no width and is
     // never shown, and the block is painted behind the words on the cell
     // the caret is at. Under Reduce Motion it holds still.
-    final steady = rawReduceMotionOf(context);
-    if (steady != _steady) {
+    final steady = rawReduceMotionOf(context) || theme.cursor.steady;
+    final half = theme.cursor.blink ?? const Duration(milliseconds: 500);
+    if (steady != _steady || half != _half) {
       _steady = steady;
+      _half = half;
       // After this build: the notifier may have listeners painting.
       scheduleMicrotask(_restartBlink);
     }
     _hear();
-    final caret = hasError ? theme.danger : theme.accent;
+    final caret = hasError ? theme.danger : theme.cursorColor;
     final rtl =
         (widget.textDirection ?? Directionality.of(context)) ==
         TextDirection.rtl;
@@ -374,6 +408,10 @@ class _TermTextFieldState extends State<TermTextField> {
     Widget control = Material(
       type: MaterialType.transparency,
       child: TextField(
+        mouseCursor: termStateCursor([
+          widget.style,
+          TermTheme.of(context).components.textField,
+        ], standard: WidgetStateMouseCursor.textable),
         controller: _controller,
         showCursor: false,
         focusNode: _focus,
@@ -409,13 +447,14 @@ class _TermTextFieldState extends State<TermTextField> {
             ? TextAlignVertical.top
             : TextAlignVertical.center,
         decoration:
-            (rtl && hint != null
+            (widget.hint != null || rtl && hint != null
                     ? InputDecoration.collapsed(
                         hintText: null,
                         hint: Padding(
                           padding: EdgeInsetsDirectional.only(start: gap),
-                          child: Text(
-                            hint,
+                          child: termLabel(
+                            context,
+                            widget.hint ?? Text(hint!),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.dimStyle,
@@ -447,6 +486,8 @@ class _TermTextFieldState extends State<TermTextField> {
           width: grid.cellWidth,
           height: grid.fontSize * 1.25,
           stroke: termStrokeWidth(theme, grid),
+          shape: theme.cursor.shape,
+          mark: termCursorMarkWidth(theme, grid),
           rtl: rtl,
         ),
         child: KeyedSubtree(key: _input, child: control),
@@ -454,9 +495,10 @@ class _TermTextFieldState extends State<TermTextField> {
     }
 
     return RawInputDecorator(
-      labelText: widget.labelText,
-      helperText: widget.helperText,
-      errorText: widget.errorText,
+      labelText: widget.labelText ?? termWordsOf(widget.label),
+      helperText: widget.helperText ?? termWordsOf(widget.helper),
+      errorText: widget.errorText ?? termWordsOf(widget.error),
+      isError: widget.error != null,
       enabled: enabled,
       focusNode: _focus,
       builder: (context, parts) {
@@ -514,10 +556,16 @@ class _TermTextFieldState extends State<TermTextField> {
           final a = whole(before);
           final b = whole(after);
           final prompt = widget.prompt;
+          final promptWords = termWordsOf(prompt);
           final room =
               width -
               grid.cols(_wordsCols) -
-              (prompt == null ? 0 : grid.widthOf(prompt) + grid.cellWidth) -
+              (prompt == null
+                  ? 0
+                  : (promptWords == null
+                            ? grid.cols(2)
+                            : grid.widthOf(promptWords)) +
+                        grid.cellWidth) -
               (before == null ? 0 : grid.cellWidth) -
               (after == null ? 0 : grid.cellWidth) -
               (widget.suffix == null ? 0 : grid.cols(4));
@@ -545,7 +593,11 @@ class _TermTextFieldState extends State<TermTextField> {
                   child: Padding(
                     padding: EdgeInsets.only(top: multiline ? pad : 0),
                     child: ExcludeSemantics(
-                      child: Text(widget.prompt!, style: theme.dimStyle),
+                      child: termLabel(
+                        context,
+                        widget.prompt!,
+                        style: theme.dimStyle,
+                      ),
                     ),
                   ),
                 ),
@@ -595,7 +647,11 @@ class _TermTextFieldState extends State<TermTextField> {
             parts: parts,
             active: parts.focused,
             edge: own.edge,
+            style: own,
             labelCols: widget.labelCols,
+            label: widget.label,
+            helper: widget.helper,
+            error: widget.error,
             child: line,
           );
         } else {
@@ -603,7 +659,11 @@ class _TermTextFieldState extends State<TermTextField> {
             parts: parts,
             active: parts.focused,
             edge: own.edge,
+            style: own,
             lines: widget.lines,
+            label: widget.label,
+            helper: widget.helper,
+            error: widget.error,
             child: line,
           );
         }
@@ -647,6 +707,8 @@ class _Caret extends CustomPainter {
     required this.width,
     required this.height,
     required this.stroke,
+    required this.shape,
+    required this.mark,
     required this.rtl,
   }) : super(repaint: Listenable.merge([focus, controller, on]));
 
@@ -658,6 +720,8 @@ class _Caret extends CustomPainter {
   final double width;
   final double height;
   final double stroke;
+  final TermCursorShape shape;
+  final double mark;
   final bool rtl;
 
   static RenderEditable? _editable(RenderObject? node) {
@@ -703,7 +767,20 @@ class _Caret extends CustomPainter {
       rtl: rtl,
     );
     if (rect == null) return;
-    if (on.value) {
+    if (shape != TermCursorShape.block) {
+      // A bar, an underline or an outline shows while the blink is on and is
+      // gone while it is off, as a terminal's is.
+      if (on.value) {
+        termPaintCursorShape(
+          canvas,
+          rect,
+          shape,
+          Paint()..color = color,
+          width: mark,
+          rtl: rtl,
+        );
+      }
+    } else if (on.value) {
       canvas.drawRect(rect, Paint()..color = color);
     } else {
       canvas.drawRect(
@@ -726,6 +803,8 @@ class _Caret extends CustomPainter {
       old.width != width ||
       old.height != height ||
       old.stroke != stroke ||
+      old.shape != shape ||
+      old.mark != mark ||
       old.rtl != rtl;
 }
 
@@ -765,7 +844,12 @@ class _EndMark extends StatelessWidget {
                 ExcludeSemantics(
                   child: SizedBox(
                     width: grid.cellWidth,
-                    child: Center(child: Text('…', style: theme.dimStyle)),
+                    child: Center(
+                      child: Text(
+                        context.termGlyphs.more,
+                        style: theme.dimStyle,
+                      ),
+                    ),
                   ),
                 ),
             ],

@@ -98,15 +98,15 @@ void main() {
         Column(
           children: [
             TermConfirmDialog(
-              title: 'deploy',
-              message: 'to production',
+              title: const Text('deploy'),
+              message: const Text('to production'),
               confirmLabel: 'deploy',
               cancelLabel: 'no',
               onConfirm: () {},
               onCancel: () {},
             ),
             const TermActionSheet<String>(
-              actions: [TermSheetAction(label: 'rerun', value: 'rerun')],
+              actions: [TermSheetAction(label: Text('rerun'), value: 'rerun')],
               cancelLabel: 'cancel',
             ),
           ],

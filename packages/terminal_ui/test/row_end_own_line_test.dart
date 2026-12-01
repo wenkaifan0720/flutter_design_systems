@@ -35,7 +35,7 @@ Future<void> _list(
             child: SizedBox(
               width: 390,
               child: TermPane.list(
-                title: 'books',
+                title: const Text('books'),
                 children: [
                   for (final (title, author, status) in rows)
                     TermListTile(
@@ -45,7 +45,7 @@ Future<void> _list(
                       trailing: Text(status),
                       onTap: () {},
                       action: TermIconButton(
-                        glyph: '×',
+                        glyph: const Text('×'),
                         semanticLabel: 'delete $title',
                         onPressed: () {},
                       ),

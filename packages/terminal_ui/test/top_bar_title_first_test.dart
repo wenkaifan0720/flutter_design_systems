@@ -38,8 +38,8 @@ void main() {
       tester,
       390,
       const TermTopBar(
-        title: 'The Dispossessed: An Ambiguous Utopia',
-        subtitle: 'books',
+        title: Text('The Dispossessed: An Ambiguous Utopia'),
+        subtitle: Text('books'),
       ),
     );
     final title = find.text('The Dispossessed: An Ambiguous Utopia');
@@ -59,8 +59,8 @@ void main() {
       tester,
       390,
       const TermTopBar(
-        title: 'edit book',
-        subtitle: 'books › The Dispossessed: An Ambiguous Utopia',
+        title: Text('edit book'),
+        subtitle: Text('books › The Dispossessed: An Ambiguous Utopia'),
       ),
     );
     expect(find.text('edit book'), findsOneWidget, reason: _drawn(tester));
@@ -74,8 +74,8 @@ void main() {
       tester,
       390,
       const TermTopBar(
-        title: 'edit book',
-        subtitle: 'books › The Dispossessed: An Ambiguous Utopia',
+        title: Text('edit book'),
+        subtitle: Text('books › The Dispossessed: An Ambiguous Utopia'),
       ),
     );
     expect(
@@ -91,7 +91,7 @@ void main() {
     await _bar(
       tester,
       390,
-      const TermTopBar(title: 'run', subtitle: 'atlas-api › runs'),
+      const TermTopBar(title: Text('run'), subtitle: Text('atlas-api › runs')),
     );
     expect(find.text('run'), findsOneWidget);
     expect(find.textContaining('runs'), findsOneWidget);

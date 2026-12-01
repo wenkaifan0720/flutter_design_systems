@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../primitives/style_slots.dart';
 import '../style.dart';
 import '../theme.dart';
 
@@ -76,8 +77,12 @@ class TermKey extends StatelessWidget {
 
   final SingleActivator? _activator;
 
-  /// Overrides, over the theme's [TermThemeData.keyStyle]: `foreground`
+  /// Overrides, over the theme's [TermComponentThemes.key]: `foreground`
   /// (the keys' words) and `textStyle` (their weight).
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment` and `textStyle`.
   final TermStyle? style;
 
   /// The keys, as written: `^K`, `⏎`, `g h`.
@@ -87,7 +92,7 @@ class TermKey extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!termKeysShown(context)) return const SizedBox.shrink();
     final theme = TermTheme.of(context);
-    final own = TermStyleOf([style, theme.keyStyle], const {});
+    final own = RawStyleOf([style, theme.components.key], const {});
     final activator = _activator;
     return Semantics(
       // `^K` drawn, "Ctrl+K" heard: a screen reader would spell the caret.
@@ -96,16 +101,33 @@ class TermKey extends StatelessWidget {
           : rawShortcutLabel(context, activator, appleSymbols: false),
       excludeSemantics: true,
       // A chord reads left to right in every language: `^S`, never `S^`.
-      child: Text(
-        keys,
-        maxLines: 1,
-        softWrap: false,
-        textDirection: TextDirection.ltr,
-        style: theme.dimStyle
-            .merge(own.textStyle)
-            .copyWith(color: own.foreground),
+      child: _keycap(
+        context,
+        own,
+        Text(
+          keys,
+          maxLines: 1,
+          softWrap: false,
+          textDirection: TextDirection.ltr,
+          style: theme.dimStyle
+              .merge(own.textStyle)
+              .copyWith(color: own.foreground),
+        ),
       ),
     );
+  }
+
+  // The keys as written; an app's fill, outline, side, padding or size
+  // stand them in a keycap.
+  static Widget _keycap(BuildContext context, RawStyleOf own, Widget keys) {
+    final padding = own.padding(Directionality.of(context));
+    var cap = padding == null ? keys : Padding(padding: padding, child: keys);
+    cap = termSized(own, cap, alignment: AlignmentDirectional.center);
+    final fill = own.fill;
+    if (fill != null || termOutlined(own)) {
+      cap = termGround(own, fill ?? const Color(0x00000000), cap);
+    }
+    return cap;
   }
 
   @override

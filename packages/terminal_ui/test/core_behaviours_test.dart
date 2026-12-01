@@ -78,18 +78,18 @@ void main() {
       _host(
         Builder(
           builder: (context) => TermButton(
-            label: 'open',
+            label: const Text('open'),
             onPressed: () => showTermDialog<void>(
               context: context,
               builder: (context) => TermDialog(
-                title: 'discard changes',
+                title: const Text('discard changes'),
                 content: const Text('the form has edits.'),
                 actions: [
                   TermButton(
-                    label: 'keep',
+                    label: const Text('keep'),
                     onPressed: () => Navigator.pop(context),
                   ),
-                  const TermButton(label: 'discard', onPressed: _noop),
+                  const TermButton(label: Text('discard'), onPressed: _noop),
                 ],
               ),
             ),
@@ -121,11 +121,11 @@ void main() {
       _host(
         Builder(
           builder: (context) => TermButton(
-            label: 'delete',
+            label: const Text('delete'),
             onPressed: () => showTermConfirmDialog(
               context: context,
-              title: 'delete run',
-              message: 'its logs go too.',
+              title: const Text('delete run'),
+              message: const Text('its logs go too.'),
               confirmLabel: 'delete',
               sheet: false,
             ),
@@ -157,7 +157,7 @@ void main() {
             _Live<int>(
               0,
               (context, v, set) => TermTabBar(
-                tabs: const ['steps', 'log', 'env'],
+                tabs: const [Text('steps'), Text('log'), Text('env')],
                 selectedIndex: v,
                 onTap: (i) {
                   chosen.add(i);
@@ -165,7 +165,7 @@ void main() {
                 },
               ),
             ),
-            const TermButton(label: 'after', onPressed: _noop),
+            const TermButton(label: Text('after'), onPressed: _noop),
           ],
         ),
       ),
@@ -193,11 +193,14 @@ void main() {
         _Live<int>(
           0,
           (context, v, set) => TermScaffold(
-            title: 'slipway',
+            title: const Text('slipway'),
             destinations: const [
-              TermNavigationDestination(label: 'home', glyph: '~'),
-              TermNavigationDestination(label: 'runs', glyph: '▶'),
-              TermNavigationDestination(label: 'deploy', glyph: '↑'),
+              TermNavigationDestination(label: Text('home'), glyph: Text('~')),
+              TermNavigationDestination(label: Text('runs'), glyph: Text('▶')),
+              TermNavigationDestination(
+                label: Text('deploy'),
+                glyph: Text('↑'),
+              ),
             ],
             selectedIndex: v,
             onDestinationSelected: (i) {
@@ -205,7 +208,7 @@ void main() {
               set(i);
             },
             body: const Center(
-              child: TermButton(label: 'on the page', onPressed: _noop),
+              child: TermButton(label: Text('on the page'), onPressed: _noop),
             ),
           ),
         ),
@@ -235,7 +238,7 @@ void main() {
             RawMenuEntry(label: 'rerun', shortcut: 'r', onPressed: _noop),
             RawMenuEntry(label: 'copy link', onPressed: _noop),
           ],
-          child: TermButton(label: 'run #1482', onPressed: _noop),
+          child: TermButton(label: Text('run #1482'), onPressed: _noop),
         ),
       ),
     );

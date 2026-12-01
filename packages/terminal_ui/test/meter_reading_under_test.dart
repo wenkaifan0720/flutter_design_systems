@@ -27,8 +27,8 @@ Future<void> _meter(WidgetTester tester, double scale, double width) async {
               width: width,
               child: const TermMeter(
                 value: 2 / 12,
-                label: '2026',
-                reading: '2 of 12 done',
+                label: Text('2026'),
+                reading: Text('2 of 12 done'),
               ),
             ),
           ),

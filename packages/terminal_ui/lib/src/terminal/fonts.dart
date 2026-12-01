@@ -41,12 +41,7 @@ class TermFace with Diagnosticable {
     required this.advance,
     this.package,
     this.fallback = const [],
-  }) : assert(
-         advance >= 0.45 && advance <= 0.75,
-         'A TermFace is a monospace face: its advance (one character, as a '
-         'fraction of the size) is 0.45 to 0.75 em; a cell narrower or wider '
-         'is not a terminal cell.',
-       );
+  }) : assert(advance > 0, "A TermFace's advance is a width: above 0.");
 
   /// JetBrains Mono NL, Terminal's own (600/1000 em), with Liberation Mono
   /// for the Hebrew it lacks; the `terminal_ui` package bundles both.
