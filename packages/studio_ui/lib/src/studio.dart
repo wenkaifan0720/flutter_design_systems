@@ -18,12 +18,15 @@ export 'studio/button.dart';
 export 'studio/charts.dart';
 export 'studio/choices.dart';
 export 'studio/collections.dart';
+export 'studio/component_themes.dart';
 export 'studio/controls.dart';
 export 'studio/display.dart';
 export 'studio/entry.dart';
 export 'studio/feedback.dart';
 export 'studio/fonts.dart';
 export 'studio/form.dart';
+export 'studio/glyphs.dart';
+export 'studio/lettering.dart';
 export 'studio/lists.dart';
 export 'studio/menu.dart';
 export 'studio/navigation.dart';
@@ -33,6 +36,7 @@ export 'studio/pickers.dart';
 export 'studio/popovers.dart';
 export 'studio/select.dart'
     hide StudioListBezel, StudioMenuEntry, StudioMenuList, StudioMenuRow;
+export 'studio/signature.dart';
 export 'studio/surface.dart'
     hide StudioFacePainter, paintStudioFace, paintStudioFocusLight;
 export 'studio/text_field.dart' hide StudioFieldLabel, StudioFieldMessage;

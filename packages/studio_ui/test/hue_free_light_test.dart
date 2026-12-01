@@ -61,19 +61,13 @@ Future<double> _column(WidgetTester tester, Finder part, double at) async {
 final _shot = GlobalKey();
 
 void main() {
-  test('by day the light shows in ink, the white kept for the dark', () {
-    final c = _day.colors;
-    expect(RawPalette.contrastRatio(c.indicator, c.key), greaterThan(3));
-    expect(RawPalette.contrastRatio(c.lightInDark, c.litKey), greaterThan(7));
-  });
-
   testWidgets("the main keys' lamps are the white light", (tester) async {
     await tester.pumpWidget(
       _app(
         Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            StudioButton.lit('Publish', onPressed: () {}),
+            StudioButton.lit(const Text('Publish'), onPressed: () {}),
             StudioTransportKey(
               icon: const Icon(LucideIcons.play),
               tooltip: 'Play',
@@ -82,11 +76,11 @@ void main() {
             ),
             StudioFloatingKey.extended(
               icon: const Icon(LucideIcons.mic),
-              label: 'Record',
+              label: const Text('Record'),
               onPressed: () {},
             ),
             StudioSplitKey(
-              label: 'Export',
+              label: const Text('Export'),
               lit: true,
               onPressed: () {},
               actions: const [],

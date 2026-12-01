@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'signature.dart';
 import 'parts/corners.dart';
 import 'surface.dart';
 import 'theme.dart';
@@ -79,7 +80,7 @@ Map<ShortcutActivator, Intent> _stepKeys(bool rtl, Axis axis) => {
 /// value to a screen reader ("1 minute 24 seconds", "-6 dB").
 ///
 /// Reads [style]'s `fill` (the lit slot) and `minimumSize` (its thickness),
-/// then [StudioThemeData.faderStyle].
+/// then [StudioComponentThemes.fader].
 ///
 /// ```dart
 /// StudioFader(value: position, max: length, onChanged: (v) => seek(v), semanticLabel: 'Position')
@@ -145,7 +146,9 @@ class StudioFader extends StatefulWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Its style, over [StudioThemeData.faderStyle].
+  /// Its style, over [StudioComponentThemes.fader].
+  ///
+  /// Reads only `fill` and `minimumSize`.
   final StudioStyle? style;
 
   /// The slot's thickness.
@@ -236,7 +239,7 @@ class _StudioFaderState extends State<StudioFader> {
     final enabled = widget.onChanged != null;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final layered = RawStyleOf(
-      [widget.style, theme.faderStyle],
+      [widget.style, theme.components.fader],
       {
         if (!enabled) WidgetState.disabled,
         if (_focused) WidgetState.focused,
@@ -539,7 +542,7 @@ class _FaderPainter extends CustomPainter {
 /// disables it.
 ///
 /// Reads [style]'s `fill` (the pointer's light) and `minimumSize` (its
-/// diameter), then [StudioThemeData.knobStyle].
+/// diameter), then [StudioComponentThemes.knob].
 ///
 /// ```dart
 /// StudioKnob(value: gain, onChanged: (v) => setState(() => gain = v), semanticLabel: 'Input gain')
@@ -579,7 +582,9 @@ class StudioKnob extends StatefulWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Its style, over [StudioThemeData.knobStyle].
+  /// Its style, over [StudioComponentThemes.knob].
+  ///
+  /// Reads only `fill` and `minimumSize`.
   final StudioStyle? style;
 
   /// Its diameter.
@@ -624,13 +629,13 @@ class _StudioKnobState extends State<StudioKnob>
   }
 
   void _settle() {
+    final detent = StudioTheme.of(context).motion.detent;
     _shown.springTo(
       widget.value,
       RawMotionPolicy.of(context).spatial(
-        dampingRatio: widget.divisions == null
-            ? StudioMotion.dampingRatio
-            : StudioMotion.detentDampingRatio,
-        stiffness: StudioMotion.detentStiffness,
+        // A free knob settles dead; a stepped one clicks into its detent.
+        dampingRatio: widget.divisions == null ? 1 : detent.dampingRatio,
+        stiffness: detent.stiffness,
       ),
     );
   }
@@ -666,7 +671,7 @@ class _StudioKnobState extends State<StudioKnob>
     final enabled = widget.onChanged != null;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final layered = RawStyleOf(
-      [widget.style, theme.knobStyle],
+      [widget.style, theme.components.knob],
       {if (!enabled) WidgetState.disabled, if (_focused) WidgetState.focused},
     );
     final size = layered.minimumSize?.height ?? StudioKnob.size;
@@ -756,6 +761,7 @@ class _StudioKnobState extends State<StudioKnob>
                         enabled: enabled,
                         ticks: widget.divisions ?? 10,
                         focus: _focused ? c.focusRing : null,
+                        form: theme.knob,
                       ),
                     ),
                   ),
@@ -778,6 +784,7 @@ class _KnobPainter extends CustomPainter {
     required this.enabled,
     required this.ticks,
     required this.focus,
+    required this.form,
   });
 
   final double t;
@@ -789,6 +796,7 @@ class _KnobPainter extends CustomPainter {
   final bool enabled;
   final int ticks;
   final Color? focus;
+  final StudioKnobForm form;
 
   static const double _sweep = 1.5 * math.pi;
   static const double _start = 0.75 * math.pi;
@@ -812,84 +820,15 @@ class _KnobPainter extends CustomPainter {
         tick..color = on ? c.litLegend : c.legendMuted.withValues(alpha: 0.6),
       );
     }
-    // Its shadow, then the knurled body: a ring of fine ridges round a
-    // smooth, lit-from-above cap.
-    canvas.drawCircle(
-      centre.translate(0, 2),
-      r,
-      Paint()
-        ..color = c.shadow.withValues(alpha: light.castStrength)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
-    );
-    canvas.drawCircle(
-      centre,
-      r,
-      Paint()
-        ..shader = ui.Gradient.linear(
-          centre.translate(0, -r),
-          centre.translate(0, r),
-          [c.key, c.keyLow],
-        ),
-    );
-    final ridge = Paint()..strokeWidth = 1;
     final turn = _start + _sweep * t;
-    for (var i = 0; i < 36; i++) {
-      final a = turn + i * 2 * math.pi / 36;
-      final dir = Offset(math.cos(a), math.sin(a));
-      canvas.drawLine(
-        centre + dir * (r - 3.5),
-        centre + dir * (r - 0.5),
-        ridge
-          ..color = (dir.dy < 0
-              ? c.edgeLight
-              : c.shadow.withValues(alpha: 0.3)),
-      );
-    }
-    canvas.drawCircle(
-      centre,
-      r - 5,
-      Paint()
-        ..shader = ui.Gradient.linear(
-          centre.translate(0, -r),
-          centre.translate(0, r),
-          [
-            Color.lerp(c.key, const Color(0xFFFFFFFF), 0.15 - 0.1 * grip)!,
-            Color.lerp(c.keyLow, c.shadow, 0.15 * grip)!,
-          ],
-        ),
-    );
-    canvas.drawCircle(
-      centre,
-      r - 5,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = c.edgeLight,
-    );
-    // The pointer: a lit line from near the middle to the rim.
     final dir = Offset(math.cos(turn), math.sin(turn));
-    final from = centre + dir * (r * 0.3);
-    final to = centre + dir * (r - 7);
     final pointer = enabled ? lit : c.disabled;
-    if (enabled) {
-      canvas.drawLine(
-        from,
-        to,
-        Paint()
-          ..strokeWidth = 4
-          ..strokeCap = StrokeCap.round
-          ..color = pointer.withValues(alpha: 0.4 + 0.45 * grip)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 2 + grip),
-      );
+    if (form.bar) {
+      _chickenHead(canvas, centre, r, turn, pointer);
+    } else {
+      _body(canvas, centre, r, turn);
+      _pointer(canvas, centre, r, dir, pointer);
     }
-    canvas.drawLine(
-      from,
-      to,
-      Paint()
-        ..strokeWidth = 2.5
-        ..strokeCap = StrokeCap.round
-        ..color = pointer,
-    );
     // Focused, the knob's own edge lights amber, as Studio's keys do.
     if (focus != null) {
       paintStudioFocusLight(
@@ -904,8 +843,278 @@ class _KnobPainter extends CustomPainter {
     }
   }
 
+  // Its shadow, then the body: a skirt with its scale, the outline (round or fluted), its grip ridges and the
+  // smooth, lit-from-above cap.
+  void _body(Canvas canvas, Offset centre, double r, double turn) {
+    final c = light.colors;
+    final outline = form.flutes > 0
+        ? _fluted(centre, r, turn)
+        : (Path()..addOval(Rect.fromCircle(center: centre, radius: r)));
+    if (form.flutes > 0) {
+      canvas.drawPath(
+        outline.shift(const Offset(0, 2)),
+        Paint()
+          ..color = c.shadow.withValues(alpha: light.castStrength)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
+      );
+      canvas.drawPath(
+        outline,
+        Paint()
+          ..shader = ui.Gradient.linear(
+            centre.translate(0, -r),
+            centre.translate(0, r),
+            [c.key, c.keyLow],
+          ),
+      );
+      canvas.drawPath(
+        outline,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = c.shadow.withValues(alpha: 0.25),
+      );
+    } else {
+      canvas.drawCircle(
+        centre.translate(0, 2),
+        r,
+        Paint()
+          ..color = c.shadow.withValues(alpha: light.castStrength)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
+      );
+      canvas.drawCircle(
+        centre,
+        r,
+        Paint()
+          ..shader = ui.Gradient.linear(
+            centre.translate(0, -r),
+            centre.translate(0, r),
+            [
+              form.skirt ? c.keyLow : c.key,
+              form.skirt ? c.shadow.withValues(alpha: 0.9) : c.keyLow,
+            ],
+          ),
+      );
+    }
+    // A skirt: the knob's cap stands on a wider disc with a scale that turns with it.
+    final cap = form.skirt ? r * 0.68 : r;
+    if (form.skirt) {
+      final scale = Paint()
+        ..strokeWidth = 1
+        ..color = c.edgeLight.withValues(alpha: c.edgeLight.a * 0.8);
+      for (var i = 0; i <= 10; i++) {
+        final a = turn - _sweep / 2 - math.pi + _sweep * i / 10 + math.pi;
+        final d = Offset(math.cos(a), math.sin(a));
+        canvas.drawLine(
+          centre + d * (cap + 2),
+          centre + d * (r - (i % 5 == 0 ? 1.5 : 3.5)),
+          scale,
+        );
+      }
+      canvas.drawCircle(
+        centre.translate(0, 1.5),
+        cap,
+        Paint()
+          ..color = c.shadow.withValues(alpha: light.castStrength)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
+      );
+      canvas.drawCircle(
+        centre,
+        cap,
+        Paint()
+          ..shader = ui.Gradient.linear(
+            centre.translate(0, -cap),
+            centre.translate(0, cap),
+            [c.key, c.keyLow],
+          ),
+      );
+    }
+    if (form.ridges > 0) {
+      final ridge = Paint()..strokeWidth = form.ridges > 48 ? 1.2 : 1;
+      for (var i = 0; i < form.ridges; i++) {
+        final a = turn + i * 2 * math.pi / form.ridges;
+        final dir = Offset(math.cos(a), math.sin(a));
+        canvas.drawLine(
+          centre + dir * (cap - 0.5 - form.ridgeDepth),
+          centre + dir * (cap - 0.5),
+          ridge
+            ..color = (dir.dy < 0
+                ? c.edgeLight
+                : c.shadow.withValues(alpha: 0.3)),
+        );
+      }
+    }
+    final top = cap - form.capInset;
+    canvas.drawCircle(
+      centre,
+      top,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          centre.translate(0, -r),
+          centre.translate(0, r),
+          [
+            Color.lerp(c.key, const Color(0xFFFFFFFF), 0.15 - 0.1 * grip)!,
+            Color.lerp(c.keyLow, c.shadow, 0.15 * grip)!,
+          ],
+        ),
+    );
+    canvas.drawCircle(
+      centre,
+      top,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = c.edgeLight,
+    );
+  }
+
+  // A fluted outline: [form]'s scallops round the rim, turning with the knob.
+  Path _fluted(Offset centre, double r, double turn) {
+    final path = Path();
+    const steps = 180;
+    for (var i = 0; i <= steps; i++) {
+      final a = turn + 2 * math.pi * i / steps;
+      final dip = 2.2 * math.pow(math.sin(form.flutes * (a - turn) / 2), 8);
+      final p = centre + Offset(math.cos(a), math.sin(a)) * (r - dip);
+      i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
+    }
+    return path..close();
+  }
+
+  // The pointer: a lit line from near the middle to the cap's rim (the look's), a dot near the rim or a notch at it.
+  void _pointer(
+    Canvas canvas,
+    Offset centre,
+    double r,
+    Offset dir,
+    Color pointer,
+  ) {
+    final cap = form.skirt ? r * 0.68 : r;
+    final (from, to) = switch (form.pointer) {
+      StudioKnobPointer.line => (
+        centre + dir * (r * 0.3),
+        centre + dir * (cap - form.capInset - 2),
+      ),
+      StudioKnobPointer.dot => (
+        centre + dir * (cap - form.capInset - 4),
+        centre + dir * (cap - form.capInset - 4),
+      ),
+      StudioKnobPointer.notch =>
+        form.skirt
+            ? (centre + dir * (cap + 1), centre + dir * (r - 1))
+            : (
+                centre + dir * (cap - form.capInset - 6),
+                centre + dir * (cap - form.capInset - 1),
+              ),
+    };
+    final dot = form.pointer == StudioKnobPointer.dot;
+    if (enabled) {
+      canvas.drawLine(
+        from,
+        to,
+        Paint()
+          ..strokeWidth = dot ? 6 : 4
+          ..strokeCap = StrokeCap.round
+          ..color = pointer.withValues(alpha: 0.4 + 0.45 * grip)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 2 + grip),
+      );
+    }
+    canvas.drawLine(
+      from,
+      to,
+      Paint()
+        ..strokeWidth = dot ? 4 : 2.5
+        ..strokeCap = StrokeCap.round
+        ..color = pointer,
+    );
+  }
+
+  // A chicken-head: a round base under a tapered bar that points, its lit line along the bar to the tip.
+  void _chickenHead(
+    Canvas canvas,
+    Offset centre,
+    double r,
+    double turn,
+    Color pointer,
+  ) {
+    final c = light.colors;
+    final base = r * 0.62;
+    canvas.drawCircle(
+      centre.translate(0, 2),
+      base,
+      Paint()
+        ..color = c.shadow.withValues(alpha: light.castStrength)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
+    );
+    canvas.drawCircle(
+      centre,
+      base,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          centre.translate(0, -base),
+          centre.translate(0, base),
+          [c.keyLow, Color.lerp(c.keyLow, c.shadow, 0.3)!],
+        ),
+    );
+    canvas.save();
+    canvas.translate(centre.dx, centre.dy);
+    canvas.rotate(turn);
+    final tail = r * 0.55;
+    final tip = r - 1;
+    final bar = Path()
+      ..moveTo(-tail, -r * 0.3)
+      ..quadraticBezierTo(-tail - r * 0.2, 0, -tail, r * 0.3)
+      ..lineTo(tip, r * 0.1)
+      ..quadraticBezierTo(tip + 1.5, 0, tip, -r * 0.1)
+      ..close();
+    canvas.drawPath(
+      bar.shift(const Offset(0, 2)),
+      Paint()
+        ..color = c.shadow.withValues(alpha: light.castStrength)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
+    );
+    canvas.restore();
+    // The bar is lit from above whichever way it points.
+    canvas.save();
+    canvas.translate(centre.dx, centre.dy);
+    canvas.rotate(turn);
+    final shown = Paint()
+      ..shader = ui.Gradient.linear(Offset(0, -r * 0.3), Offset(0, r * 0.3), [
+        Color.lerp(c.key, const Color(0xFFFFFFFF), 0.15 - 0.1 * grip)!,
+        Color.lerp(c.keyLow, c.shadow, 0.15 * grip)!,
+      ]);
+    canvas.drawPath(bar, shown);
+    canvas.drawPath(
+      bar,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = c.edgeLight,
+    );
+    if (enabled) {
+      canvas.drawLine(
+        Offset(r * 0.05, 0),
+        Offset(tip - 3, 0),
+        Paint()
+          ..strokeWidth = 4
+          ..strokeCap = StrokeCap.round
+          ..color = pointer.withValues(alpha: 0.4 + 0.45 * grip)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 2 + grip),
+      );
+    }
+    canvas.drawLine(
+      Offset(r * 0.05, 0),
+      Offset(tip - 3, 0),
+      Paint()
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round
+        ..color = pointer,
+    );
+    canvas.restore();
+  }
+
   @override
   bool shouldRepaint(_KnobPainter old) =>
+      old.form != form ||
       old.t != t ||
       old.grip != grip ||
       old.light != light ||
@@ -963,14 +1172,16 @@ class StudioMeter extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its style (its `fill`, the lit segments), over
-  /// [StudioThemeData.meterStyle].
+  /// [StudioComponentThemes.meter].
+  ///
+  /// Reads only `fill`, `shape` and `corners`.
   final StudioStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([style, theme.meterStyle], const {});
+    final layered = RawStyleOf([style, theme.components.meter], const {});
     final along = axis == Axis.horizontal;
     return Semantics(
       label: semanticLabel,

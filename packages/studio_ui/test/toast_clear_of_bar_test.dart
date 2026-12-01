@@ -27,15 +27,15 @@ Future<Rect> _toast(WidgetTester tester, {required bool bar}) async {
               ? const [
                   StudioDestination(
                     icon: Icon(LucideIcons.house),
-                    label: 'Home',
+                    label: Text('Home'),
                   ),
                   StudioDestination(
                     icon: Icon(LucideIcons.libraryBig),
-                    label: 'Library',
+                    label: Text('Library'),
                   ),
                   StudioDestination(
                     icon: Icon(LucideIcons.mic),
-                    label: 'Record',
+                    label: Text('Record'),
                   ),
                 ]
               : const [],
@@ -43,7 +43,7 @@ Future<Rect> _toast(WidgetTester tester, {required bool bar}) async {
           body: Builder(
             builder: (context) => Center(
               child: StudioButton(
-                'Mark',
+                const Text('Mark'),
                 onPressed: () => showStudioToast(context, _message),
               ),
             ),

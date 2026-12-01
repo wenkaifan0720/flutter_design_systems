@@ -10,9 +10,9 @@ import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
 const _places = [
-  StudioDestination(icon: Icon(LucideIcons.disc3), label: 'Books'),
-  StudioDestination(icon: Icon(LucideIcons.plus), label: 'Add'),
-  StudioDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
+  StudioDestination(icon: Icon(LucideIcons.disc3), label: Text('Books')),
+  StudioDestination(icon: Icon(LucideIcons.plus), label: Text('Add')),
+  StudioDestination(icon: Icon(LucideIcons.settings), label: Text('Settings')),
 ];
 
 class _Shell extends StatefulWidget {
@@ -33,19 +33,19 @@ class _ShellState extends State<_Shell> {
     selectedIndex: _place,
     onSelected: (index) => setState(() => _place = index),
     action: widget.action,
-    brand: 'Shelf',
+    brand: const Text('Shelf'),
     branches: [
       (context) => StudioScreen(
-        topBar: const StudioAppBar(title: 'Books'),
+        topBar: const StudioAppBar(title: Text('Books')),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             StudioButton(
-              'Open',
+              const Text('Open'),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (context) => const StudioScreen(
-                    topBar: StudioAppBar(title: 'Stoner'),
+                    topBar: StudioAppBar(title: Text('Stoner')),
                     body: Text('Detail body'),
                   ),
                 ),
@@ -53,7 +53,7 @@ class _ShellState extends State<_Shell> {
             ),
             Builder(
               builder: (context) => StudioButton(
-                'Toast',
+                const Text('Toast'),
                 onPressed: () => showStudioToast(context, 'Saved'),
               ),
             ),

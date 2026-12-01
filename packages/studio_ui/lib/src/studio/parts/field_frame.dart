@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../lettering.dart';
 import '../text_field.dart';
 
 /// A Studio field's frame: its label stamped over [child], its help or its
@@ -15,6 +16,9 @@ class StudioFieldFrame extends StatelessWidget {
     this.labelText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.helper,
+    this.error,
     this.enabled = true,
     this.focusNode,
     this.crossAxisAlignment = CrossAxisAlignment.stretch,
@@ -33,6 +37,15 @@ class StudioFieldFrame extends StatelessWidget {
   /// with the lamp alone.
   final String? errorText;
 
+  /// The label as a widget, in [labelText]'s place: a [Text] is stamped in the label's print, any other widget as given.
+  final Widget? label;
+
+  /// The note as a widget, in [helperText]'s place.
+  final Widget? helper;
+
+  /// What is wrong as a widget, in [errorText]'s place; it marks the control invalid.
+  final Widget? error;
+
   /// Whether the control takes input.
   final bool enabled;
 
@@ -44,30 +57,40 @@ class StudioFieldFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final error = errorText;
-    final said = error == null || error.isEmpty ? null : error;
+    final wrong = errorText;
+    final said = wrong == null || wrong.isEmpty
+        ? studioPlainText(error)
+        : wrong;
+    final shownLabel = studioWordsOr(label, labelText);
+    final shownError = studioWordsOr(error, wrong);
     return RawInputDecorator(
-      labelText: labelText,
-      helperText: helperText,
-      errorText: said,
-      invalid: error != null,
+      labelText: labelText ?? studioPlainText(label),
+      helperText: helperText ?? studioPlainText(helper),
+      errorText: said == null || said.isEmpty ? null : said,
+      isError: wrong != null || error != null,
       enabled: enabled,
       focusNode: focusNode,
       builder: (context, parts) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: crossAxisAlignment,
         children: [
-          if (labelText != null)
+          if (shownLabel != null)
             ExcludeSemantics(
-              child: StudioFieldLabel(labelText!, enabled: enabled),
+              child: StudioFieldLabel(shownLabel, enabled: enabled),
             ),
           parts.control,
           // The words are the control's hint. Where the platform makes no
           // announcement, the error's line is a live region beside it, as
           // ui_core draws it.
           ExcludeSemantics(
-            excluding: said == null || MediaQuery.supportsAnnounceOf(context),
-            child: StudioFieldMessage(helper: helperText, error: error),
+            excluding:
+                said == null ||
+                said.isEmpty ||
+                MediaQuery.supportsAnnounceOf(context),
+            child: StudioFieldMessage(
+              helper: studioWordsOr(helper, helperText),
+              error: shownError,
+            ),
           ),
         ],
       ),

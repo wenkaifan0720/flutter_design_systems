@@ -16,8 +16,18 @@ void main() {
     await tester.pumpWidget(
       _app(
         StudioTabBar(
-          tabs: const ['Notes', 'Search'],
-          icons: const [Icon(LucideIcons.house), Icon(LucideIcons.search)],
+          tabs: const [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: StudioSpacing.tight,
+              children: [Icon(LucideIcons.house), Text('Notes')],
+            ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: StudioSpacing.tight,
+              children: [Icon(LucideIcons.search), Text('Search')],
+            ),
+          ],
           selectedIndex: 0,
           onChanged: (_) {},
         ),
@@ -31,7 +41,13 @@ void main() {
       final words = find.text(name);
       final icon = find.byIcon(glyph);
       expect(icon, findsOneWidget);
-      final ink = tester.widget<Text>(words).style!.color;
+      final ink = tester
+          .widget<RichText>(
+            find.descendant(of: words, matching: find.byType(RichText)),
+          )
+          .text
+          .style!
+          .color;
       final theme = IconTheme.of(tester.element(icon));
       expect(theme.color, ink, reason: name);
       expect(theme.size, StudioIconSizes.small, reason: name);

@@ -34,12 +34,12 @@ Widget kitChoicesDemo(Brightness brightness) => kitScreen(
           (context, on, set) => StudioListGroup(
             children: [
               StudioListTile.toggle(
-                title: 'New episodes',
+                title: Text('New episodes'),
                 value: on,
                 onChanged: set,
               ),
               StudioListTile.toggle(
-                title: 'Weekly digest',
+                title: Text('Weekly digest'),
                 value: !on,
                 onChanged: (v) => set(!v),
               ),
@@ -102,10 +102,10 @@ Widget kitChoicesDemo(Brightness brightness) => kitScreen(
           (context, v, set) => StudioSegmentedButton<double>(
             semanticLabel: 'Speed',
             segments: const [
-              StudioSegment(value: 1, label: '1×'),
-              StudioSegment(value: 1.25, label: '1.25×'),
-              StudioSegment(value: 1.5, label: '1.5×'),
-              StudioSegment(value: 2, label: '2×'),
+              StudioSegment(value: 1, label: Text('1×')),
+              StudioSegment(value: 1.25, label: Text('1.25×')),
+              StudioSegment(value: 1.5, label: Text('1.5×')),
+              StudioSegment(value: 2, label: Text('2×')),
             ],
             value: v,
             onChanged: set,

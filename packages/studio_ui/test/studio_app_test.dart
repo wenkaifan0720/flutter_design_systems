@@ -15,9 +15,9 @@ class _Page extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => StudioScreen(
-    topBar: StudioAppBar(title: title),
+    topBar: StudioAppBar(title: Text(title)),
     body: StudioButton(
-      'Open',
+      const Text('Open'),
       onPressed: () => Navigator.of(context).pushNamed('/take'),
     ),
   );
@@ -156,14 +156,14 @@ void main() {
             body: Column(
               children: [
                 StudioButton(
-                  'Ask',
+                  const Text('Ask'),
                   onPressed: () => showStudioDialog<void>(
                     context: context,
                     builder: (context) => StudioDialog(
-                      title: 'Discard this take?',
+                      title: const Text('Discard this take?'),
                       actions: [
                         StudioButton(
-                          'Keep',
+                          const Text('Keep'),
                           onPressed: () => Navigator.pop(context),
                         ),
                       ],
@@ -171,7 +171,7 @@ void main() {
                   ),
                 ),
                 StudioButton(
-                  'Tell',
+                  const Text('Tell'),
                   onPressed: () => showStudioToast(context, 'Saved'),
                 ),
               ],

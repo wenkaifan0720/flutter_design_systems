@@ -99,8 +99,12 @@ List<Widget> _parts({String? own}) => [
     increaseLabel: own,
     onChanged: (_) {},
   ),
-  StudioBanner(message: 'Saved.', closeLabel: own, onClose: () {}),
-  StudioChip(label: 'Interviews', deleteLabel: own, onDeleted: () {}),
+  StudioBanner(message: const Text('Saved.'), closeLabel: own, onClose: () {}),
+  StudioChip(
+    label: const Text('Interviews'),
+    deleteLabel: own,
+    onDeleted: () {},
+  ),
   StudioDatePicker(
     labelText: 'Release date',
     value: null,

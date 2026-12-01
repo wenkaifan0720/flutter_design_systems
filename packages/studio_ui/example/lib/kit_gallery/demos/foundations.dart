@@ -61,8 +61,8 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
       note:
           "A style's corners name a step per corner, the top pair one step and "
           'the bottom pair another: a panel rounder at its top over a tight '
-          "foot, a key rounder at its top. Studio holds each to its steps: a "
-          'milled corner is never sharp, a key never a pill.',
+          'foot, a key rounder at its top over a small one. Each corner is '
+          'drawn as named; a corner left out is square.',
       children: [
         KitRow(
           children: [
@@ -83,12 +83,14 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
               ),
             ),
             StudioButton.lit(
-              'Record',
+              Text('Record'),
               style: const StudioStyle(
                 corners: WidgetStatePropertyAll(
-                  RawCorners.only(
+                  RawCorners(
                     topStart: RawCorner.large,
                     topEnd: RawCorner.large,
+                    bottomStart: RawCorner.extraSmall,
+                    bottomEnd: RawCorner.extraSmall,
                   ),
                 ),
               ),
@@ -111,7 +113,7 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
                 const StudioLamp(on: true, size: 10),
                 StudioLamp(on: true, size: 10, color: c.danger),
                 const StudioReadout('1:04:09'),
-                const StudioReadout('-6', unit: ' dB'),
+                const StudioReadout('-6', unit: Text(' dB')),
               ],
             );
           },
@@ -159,8 +161,8 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
                   style: t.caption.copyWith(color: c.legendMuted),
                 ),
                 const SizedBox(height: StudioSpacing.small),
-                const StudioLegend('Audio quality'),
-                const StudioLegend('جودة الصوت'),
+                const StudioLegend(Text('Audio quality')),
+                const StudioLegend(Text('جودة الصوت')),
               ],
             );
           },
@@ -177,7 +179,7 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
           builder: (context) => Align(
             alignment: AlignmentDirectional.centerStart,
             child: StudioButton(
-              'Open a page',
+              Text('Open a page'),
               onPressed: () => Navigator.of(context).push(
                 StudioPageRoute<void>(
                   builder: (context) => const _PageChangeDemo(),
@@ -328,7 +330,7 @@ class _PageChangeDemo extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           StudioAppBar(
-            title: 'A page',
+            title: Text('A page'),
             leading: StudioIconButton(
               icon: const Icon(LucideIcons.chevronLeft),
               tooltip: 'Back',

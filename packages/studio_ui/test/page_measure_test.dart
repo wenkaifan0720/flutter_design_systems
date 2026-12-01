@@ -15,7 +15,7 @@ Future<void> _page(
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final bar = StudioAppBar(
-    title: 'New episode',
+    title: const Text('New episode'),
     automaticallyImplyLeading: false,
     actions: [
       StudioIconButton(
@@ -30,7 +30,7 @@ Future<void> _page(
     height: 200,
     width: double.infinity,
   );
-  final footer = StudioButton.lit('Save', onPressed: () {});
+  final footer = StudioButton.lit(const Text('Save'), onPressed: () {});
   await tester.pumpWidget(
     MaterialApp(
       builder: (context, app) => Directionality(

@@ -112,7 +112,7 @@ class _RoomtonePublishPageState extends State<RoomtonePublishPage>
     return RoomtonePage(
       title: 'Publish',
       bottom: StudioButton.lit(
-        _scheduled ? 'Schedule episode' : 'Publish now',
+        Text(_scheduled ? 'Schedule episode' : 'Publish now'),
         icon: const Icon(LucideIcons.upload),
         onPressed: _publish,
       ),
@@ -121,7 +121,7 @@ class _RoomtonePublishPageState extends State<RoomtonePublishPage>
       children: roomtoneColumns(
         context,
         [
-          const StudioSectionHeader('Details'),
+          const StudioSectionHeader(Text('Details')),
           StudioTextField(
             controller: _title,
             labelText: 'Title',
@@ -160,13 +160,13 @@ class _RoomtonePublishPageState extends State<RoomtonePublishPage>
           ),
         ],
         [
-          const StudioSectionHeader('Goes out'),
+          const StudioSectionHeader(Text('Goes out')),
           StudioSegmentedButton<bool>(
             semanticLabel: 'Goes out',
             expand: true,
             segments: const [
-              StudioSegment(value: false, label: 'Now'),
-              StudioSegment(value: true, label: 'On a day'),
+              StudioSegment(value: false, label: Text('Now')),
+              StudioSegment(value: true, label: Text('On a day')),
             ],
             value: _scheduled,
             onChanged: (v) => setState(() => _scheduled = v),
@@ -204,22 +204,22 @@ class _RoomtonePublishPageState extends State<RoomtonePublishPage>
           ],
           roomtoneGroupGap,
           StudioListGroup(
-            header: 'Listeners',
+            header: Text('Listeners'),
             children: [
               StudioListTile.toggle(
-                title: 'Tell followers',
-                subtitle: 'A notification when it goes out',
+                title: Text('Tell followers'),
+                subtitle: Text('A notification when it goes out'),
                 value: _tell,
                 onChanged: (v) => setState(() => _tell = v),
               ),
               StudioListTile.toggle(
-                title: 'Allow downloads',
+                title: Text('Allow downloads'),
                 value: _downloads,
                 onChanged: (v) => setState(() => _downloads = v),
               ),
               StudioListTile.toggle(
-                title: 'Explicit',
-                subtitle: 'Strong language',
+                title: Text('Explicit'),
+                subtitle: Text('Strong language'),
                 value: _explicit,
                 onChanged: (v) => setState(() => _explicit = v),
               ),
@@ -266,17 +266,18 @@ class _RoomtonePublishPageState extends State<RoomtonePublishPage>
       ],
       [
         StudioStatusView.error(
-          title: 'Upload failed',
-          message:
-              'The connection dropped at 64%. The episode is kept on this '
-              'device; nothing went out.',
-          actionLabel: 'Try again',
+          title: Text('Upload failed'),
+          message: Text(
+            'The connection dropped at 64%. The episode is kept on this '
+            'device; nothing went out.',
+          ),
+          actionLabel: Text('Try again'),
           onAction: _publish,
         ),
         const SizedBox(height: StudioSpacing.regular),
         Center(
           child: StudioButton.text(
-            'Edit the details',
+            Text('Edit the details'),
             onPressed: () => setState(() => _stage = _Stage.editing),
           ),
         ),
@@ -297,11 +298,13 @@ class _RoomtonePublishPageState extends State<RoomtonePublishPage>
         icon: Icon(
           _scheduled ? LucideIcons.calendarClock : LucideIcons.radioTower,
         ),
-        title: _scheduled ? 'Scheduled' : 'On air',
-        message: _scheduled
-            ? 'It goes out on ${_scheduleLabel(context)}.'
-            : 'Followers of ${_showName()} hear about it now.',
-        actionLabel: 'Back to the recorder',
+        title: Text(_scheduled ? 'Scheduled' : 'On air'),
+        message: Text(
+          _scheduled
+              ? 'It goes out on ${_scheduleLabel(context)}.'
+              : 'Followers of ${_showName()} hear about it now.',
+        ),
+        actionLabel: Text('Back to the recorder'),
         onAction: () => Navigator.of(context).maybePop(),
       ),
     ],
@@ -328,10 +331,10 @@ class _UploadRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final row = StudioListTile(
       leading: const Icon(LucideIcons.fileAudio),
-      title: title,
-      subtitle: show,
+      title: Text(title),
+      subtitle: Text(show),
       trailing: StudioTag(
-        status,
+        Text(status),
         tone: status == 'On air' ? StudioTagTone.lit : StudioTagTone.plain,
       ),
     );

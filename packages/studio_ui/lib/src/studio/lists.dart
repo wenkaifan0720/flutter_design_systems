@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'component_themes.dart';
 import 'parts/corners.dart';
 import 'parts/control_light.dart';
 import 'parts/group_pane.dart';
@@ -18,34 +19,40 @@ import 'display.dart' show StudioTag;
 import 'panel.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'lettering.dart';
 
 /// A section's header: its name engraved on the metal as a legend, a
 /// machined groove running on from it to the end, and an optional action at
 /// the end.
 ///
 /// Reads [style]'s `foreground` and `padding`, then
-/// [StudioThemeData.sectionHeaderStyle].
+/// [StudioComponentThemes.sectionHeader].
 ///
 /// ```dart
-/// const StudioSectionHeader('Audio quality')
+/// const StudioSectionHeader(Text('Audio quality'))
 /// ```
 class StudioSectionHeader extends StatelessWidget {
   /// A header naming its section [text].
   const StudioSectionHeader(this.text, {super.key, this.trailing, this.style});
 
   /// The section's name, in sentence case: the legend sets its capitals.
-  final String text;
+  final Widget text;
 
   /// An action at its end ("See all").
   final Widget? trailing;
 
-  /// Its style, over [StudioThemeData.sectionHeaderStyle].
+  /// Its style, over [StudioComponentThemes.sectionHeader].
+  ///
+  /// Reads only `foreground` and `padding`.
   final StudioStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
-    final layered = RawStyleOf([style, theme.sectionHeaderStyle], const {});
+    final layered = RawStyleOf([
+      style,
+      theme.components.sectionHeader,
+    ], const {});
     return Semantics(
       header: true,
       child: Padding(
@@ -105,7 +112,7 @@ const double _leastGroove = 24;
 /// [footer] under it in small print.
 ///
 /// ```dart
-/// StudioListGroup(header: 'Notifications', children: [StudioListTile.toggle(title: 'New episodes', value: on, onChanged: set)])
+/// StudioListGroup(header: Text('Notifications'), children: [StudioListTile.toggle(title: Text('New episodes'), value: on, onChanged: set)])
 /// ```
 class StudioListGroup extends StatelessWidget {
   /// A group of [children].
@@ -115,22 +122,38 @@ class StudioListGroup extends StatelessWidget {
     this.header,
     this.footer,
     this.dividerIndent = StudioSpacing.regular,
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.listGroup].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// The rows, usually [StudioListTile]s.
   final List<Widget> children;
 
   /// Its name, above it.
-  final String? header;
+  final Widget? header;
 
   /// A note under it.
-  final String? footer;
+  final Widget? footer;
 
   /// Where the rules between rows start: the rows' words' start.
   final double dividerIndent;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.listGroup,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     return Column(
@@ -177,7 +200,7 @@ class StudioListGroup extends StatelessWidget {
               start: StudioSpacing.regular,
               end: StudioSpacing.regular,
             ),
-            child: Text(
+            child: StudioWords(
               footer!,
               style: theme.textTheme.caption.copyWith(color: c.legendMuted),
             ),
@@ -202,10 +225,10 @@ enum _RowKind { plain, toggle }
 /// it, and a screen reader hears one switch named by the title.
 ///
 /// Reads [style]'s `fill`, `foreground`, `padding` and `minimumSize`, then
-/// [StudioThemeData.listTileStyle].
+/// [StudioComponentThemes.listTile].
 ///
 /// ```dart
-/// StudioListTile(title: 'Audio quality', trailingText: 'High', onTap: () => pick())
+/// StudioListTile(title: Text('Audio quality'), trailingText: Text('High'), onTap: () => pick())
 /// ```
 class StudioListTile extends StatelessWidget {
   /// A row.
@@ -247,10 +270,10 @@ class StudioListTile extends StatelessWidget {
        _kind = _RowKind.toggle;
 
   /// What it is.
-  final String title;
+  final Widget title;
 
   /// A line more.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// A glyph or a picture at its start.
   final Widget? leading;
@@ -261,7 +284,7 @@ class StudioListTile extends StatelessWidget {
   final Widget? trailing;
 
   /// A value at its end, in the muted ink.
-  final String? trailingText;
+  final Widget? trailingText;
 
   /// What a press does.
   final VoidCallback? onTap;
@@ -282,7 +305,11 @@ class StudioListTile extends StatelessWidget {
   /// What a screen reader calls it, when not its title.
   final String? semanticLabel;
 
-  /// Its style, over [StudioThemeData.listTileStyle].
+  /// Its style, over [StudioComponentThemes.listTile].
+  ///
+  /// Reads only `fill`, `foreground`, `shape`, `corners`, `padding`,
+  /// `minimumSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// A toggle row's value.
@@ -313,7 +340,7 @@ class StudioListTile extends StatelessWidget {
 
     Widget body(Set<WidgetState> states) {
       final layered = RawStyleOf(
-        [style, theme.listTileStyle],
+        [style, theme.components.listTile],
         {...states, if (selected) WidgetState.selected},
       );
       final disabled = !enabled || (toggle && onChanged == null);
@@ -343,8 +370,10 @@ class StudioListTile extends StatelessWidget {
         presence: pressed || selected ? 1 : 0,
       );
       return AnimatedStudioSurface(
+        style: layered,
+        states: states,
         face: slot,
-        stiffness: StudioMotion.lampStiffness,
+        motion: StudioTheme.of(context).motion.lamp,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minHeight:
@@ -394,7 +423,7 @@ class StudioListTile extends StatelessWidget {
                         children: [
                           RawCapCenter(
                             capHeightFactor: theme.capHeightFactor,
-                            child: Text(
+                            child: StudioWords(
                               title,
                               style: layered.text(
                                 theme.textTheme.body.copyWith(
@@ -416,7 +445,7 @@ class StudioListTile extends StatelessWidget {
                               padding: const EdgeInsets.only(
                                 top: StudioSpacing.hair,
                               ),
-                              child: Text(
+                              child: StudioWords(
                                 subtitle!,
                                 style: theme.textTheme.secondary.copyWith(
                                   color: muted,
@@ -435,7 +464,7 @@ class StudioListTile extends StatelessWidget {
                             ? box.maxWidth * 0.45
                             : double.infinity,
                       ),
-                      child: Text(
+                      child: StudioWords(
                         trailingText!,
                         semanticsLabel: control ? '' : null,
                         textAlign: TextAlign.end,
@@ -495,17 +524,30 @@ class StudioListTile extends StatelessWidget {
       );
     }
 
-    final label =
-        semanticLabel ??
-        [title, ?subtitle, if (!toggle) ?trailingText, ?tag?.label].join(', ');
+    // The row's name from its words; a slot holding another widget reads itself (its node is kept).
+    final words = [
+      studioPlainText(title),
+      studioPlainText(subtitle),
+      if (!toggle) studioPlainText(trailingText),
+      studioPlainText(tag?.label),
+    ];
+    final plain =
+        studioPlainText(title) != null &&
+        (subtitle == null || studioPlainText(subtitle) != null) &&
+        (toggle ||
+            trailingText == null ||
+            studioPlainText(trailingText) != null) &&
+        (tag == null || studioPlainText(tag.label) != null);
+    final label = semanticLabel ?? (plain ? words.nonNulls.join(', ') : null);
+    final exclude = !control && label != null;
     if (action == null && !toggle) {
       return Semantics(
         container: true,
         selected: selected ? true : null,
         label: label,
-        excludeSemantics: !control,
+        excludeSemantics: exclude,
         child: ExcludeSemantics(
-          excluding: !control,
+          excluding: exclude,
           child: body({if (!enabled) WidgetState.disabled}),
         ),
       );
@@ -517,7 +559,7 @@ class StudioListTile extends StatelessWidget {
       toggled: toggle ? value : null,
       semanticLabel: label,
       // A control at the end keeps its own node beside the row's.
-      excludeSemantics: !control,
+      excludeSemantics: exclude,
       mergeSemantics: !control,
       builder: (context, states, _) => body(states),
     );
@@ -527,8 +569,10 @@ class StudioListTile extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>('subtitle', subtitle, defaultValue: null),
+      )
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'));
   }

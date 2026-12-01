@@ -57,14 +57,14 @@ void main() {
           builder: (context) => StudioScreen(
             body: Center(
               child: StudioButton(
-                'Discard',
+                const Text('Discard'),
                 onPressed: () => showStudioDialog<void>(
                   context: context,
                   builder: (context) => StudioDialog(
-                    title: 'Discard this take?',
+                    title: const Text('Discard this take?'),
                     actions: [
                       StudioButton(
-                        'Keep',
+                        const Text('Keep'),
                         onPressed: () => Navigator.pop(context),
                       ),
                     ],
@@ -100,14 +100,17 @@ void main() {
               StudioSwipeRow(
                 endActions: [
                   StudioSwipeAction(
-                    label: 'Delete',
-                    destructive: true,
+                    label: const Text('Delete'),
+                    isDestructiveAction: true,
                     onPressed: () {},
                   ),
                 ],
-                child: StudioListTile(title: 'Room tone', onTap: () {}),
+                child: StudioListTile(
+                  title: const Text('Room tone'),
+                  onTap: () {},
+                ),
               ),
-              StudioListTile(title: 'Tape, again', onTap: () {}),
+              StudioListTile(title: const Text('Tape, again'), onTap: () {}),
             ],
           ),
         ),

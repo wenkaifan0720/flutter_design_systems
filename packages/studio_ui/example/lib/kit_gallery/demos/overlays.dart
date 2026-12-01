@@ -15,22 +15,22 @@ Widget kitOverlaysDemo(Brightness brightness) => kitScreen(
           builder: (context) => Align(
             alignment: AlignmentDirectional.centerStart,
             child: StudioButton(
-              'Discard take…',
+              Text('Discard take…'),
               onPressed: () => showStudioDialog<void>(
                 context: context,
                 isAlert: true,
                 builder: (context) => StudioDialog(
-                  title: 'Discard this take?',
+                  title: Text('Discard this take?'),
                   content: const Text(
                     'The 7 minutes you recorded will be gone.',
                   ),
                   actions: [
                     StudioButton(
-                      'Keep',
+                      Text('Keep'),
                       onPressed: () => Navigator.pop(context),
                     ),
                     StudioButton.lit(
-                      'Discard',
+                      Text('Discard'),
                       isDestructiveAction: true,
                       onPressed: () => Navigator.pop(context),
                     ),
@@ -50,18 +50,18 @@ Widget kitOverlaysDemo(Brightness brightness) => kitScreen(
           builder: (context) => Align(
             alignment: AlignmentDirectional.centerStart,
             child: StudioButton(
-              'Export…',
+              Text('Export…'),
               onPressed: () => showStudioBottomSheet<void>(
                 context: context,
                 title: 'Export',
                 builder: (context) => StudioListGroup(
                   children: [
                     StudioListTile(
-                      title: 'MP3, 128 kbps',
+                      title: Text('MP3, 128 kbps'),
                       onTap: () => Navigator.pop(context),
                     ),
                     StudioListTile(
-                      title: 'WAV, 48 kHz',
+                      title: Text('WAV, 48 kHz'),
                       onTap: () => Navigator.pop(context),
                     ),
                   ],
@@ -80,7 +80,7 @@ Widget kitOverlaysDemo(Brightness brightness) => kitScreen(
           builder: (context) => Align(
             alignment: AlignmentDirectional.centerStart,
             child: StudioButton(
-              'Add marker',
+              Text('Add marker'),
               onPressed: () => showStudioToast(
                 context,
                 'Marker added at 7:14',
@@ -103,21 +103,21 @@ Widget kitOverlaysDemo(Brightness brightness) => kitScreen(
               semanticLabel: 'Episode',
               items: [
                 StudioMenuItem(
-                  label: 'Rename',
+                  label: Text('Rename'),
                   onPressed: () => kitFeedback(context, 'Rename'),
                 ),
                 StudioMenuItem(
-                  label: 'Download',
+                  label: Text('Download'),
                   onPressed: () => kitFeedback(context, 'Downloading'),
                 ),
                 StudioMenuItem(
-                  label: 'Delete',
+                  label: Text('Delete'),
                   isDestructiveAction: true,
                   onPressed: () => kitFeedback(context, 'Deleted'),
                 ),
               ],
               builder: (context, toggle, open) =>
-                  StudioButton('More', onPressed: toggle),
+                  StudioButton(Text('More'), onPressed: toggle),
             ),
           ),
         ),
@@ -132,15 +132,15 @@ Widget kitOverlaysDemo(Brightness brightness) => kitScreen(
             StudioPopover(
               semanticLabel: 'Speed',
               builder: (context, toggle, open) =>
-                  StudioButton('Speed', onPressed: toggle),
+                  StudioButton(Text('Speed'), onPressed: toggle),
               content: (context, close) => kitState<double>(
                 1,
                 (context, v, set) => StudioSegmentedButton<double>(
                   semanticLabel: 'Speed',
                   segments: const [
-                    StudioSegment(value: 1, label: '1×'),
-                    StudioSegment(value: 1.5, label: '1.5×'),
-                    StudioSegment(value: 2, label: '2×'),
+                    StudioSegment(value: 1, label: Text('1×')),
+                    StudioSegment(value: 1.5, label: Text('1.5×')),
+                    StudioSegment(value: 2, label: Text('2×')),
                   ],
                   value: v,
                   onChanged: set,
@@ -152,7 +152,7 @@ Widget kitOverlaysDemo(Brightness brightness) => kitScreen(
                   const Text('Noor Haddad has hosted Night Desk since 2024.'),
               child: Builder(
                 builder: (context) => StudioLink(
-                  'Noor Haddad',
+                  Text('Noor Haddad'),
                   onPressed: () => kitFeedback(context, 'Noor Haddad'),
                 ),
               ),
@@ -179,7 +179,7 @@ Widget kitOverlaysDemo(Brightness brightness) => kitScreen(
           builder: (context) => KitRow(
             children: [
               StudioButton(
-                'Filters',
+                Text('Filters'),
                 onPressed: () => showStudioSideSheet<void>(
                   context: context,
                   title: 'Filters',
@@ -187,16 +187,16 @@ Widget kitOverlaysDemo(Brightness brightness) => kitScreen(
                 ),
               ),
               StudioButton(
-                'This take…',
+                Text('This take…'),
                 onPressed: () => showStudioActionSheet<String>(
                   context: context,
                   title: 'This take',
                   message: 'Take 3, 7 min 12 s.',
                   actions: const [
-                    StudioSheetAction(label: 'Keep', value: 'keep'),
-                    StudioSheetAction(label: 'Rename', value: 'rename'),
+                    StudioSheetAction(label: Text('Keep'), value: 'keep'),
+                    StudioSheetAction(label: Text('Rename'), value: 'rename'),
                     StudioSheetAction(
-                      label: 'Discard',
+                      label: Text('Discard'),
                       value: 'discard',
                       isDestructiveAction: true,
                     ),

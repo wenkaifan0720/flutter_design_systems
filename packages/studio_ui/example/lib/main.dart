@@ -228,14 +228,20 @@ class _ShellState extends State<Shell> {
 
   @override
   Widget build(BuildContext context) => StudioAppShell.branches(
-    brand: 'Takes',
+    brand: Text('Takes'),
     destinations: const [
-      StudioDestination(icon: Icon(LucideIcons.listMusic), label: 'Episodes'),
+      StudioDestination(
+        icon: Icon(LucideIcons.listMusic),
+        label: Text('Episodes'),
+      ),
       StudioDestination(
         icon: Icon(LucideIcons.audioWaveform),
-        label: 'Editing',
+        label: Text('Editing'),
       ),
-      StudioDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
+      StudioDestination(
+        icon: Icon(LucideIcons.settings),
+        label: Text('Settings'),
+      ),
     ],
     selectedIndex: _place,
     onSelected: (index) => setState(() => _place = index),
@@ -308,7 +314,7 @@ class EpisodesPage extends StatelessWidget {
       StudioScreen(
         maxWidth: pageMeasure,
         topBar: StudioAppBar(
-          title: only?.label ?? 'Episodes',
+          title: Text(only?.label ?? 'Episodes'),
           actions: [
             StudioIconButton(
               icon: const Icon(LucideIcons.plus),
@@ -324,17 +330,17 @@ class EpisodesPage extends StatelessWidget {
         body: episodes.isEmpty
             ? const StudioStatusView(
                 icon: Icon(LucideIcons.mic),
-                title: 'Nothing here yet',
-                message: 'Episodes you record show up here.',
+                title: Text('Nothing here yet'),
+                message: Text('Episodes you record show up here.'),
               )
             : StudioListGroup(
                 children: [
                   for (final episode in episodes)
                     StudioListTile(
-                      title: episode.title,
-                      subtitle: episode.show,
+                      title: Text(episode.title),
+                      subtitle: Text(episode.show),
                       trailing: StudioTag(
-                        episode.status.label,
+                        Text(episode.status.label),
                         tone: episode.status.tone,
                       ),
                       selected: episode == open,
@@ -368,12 +374,15 @@ Future<void> deleteEpisode(
     context: context,
     isAlert: true,
     builder: (context) => StudioDialog(
-      title: 'Delete "${episode.title}"?',
+      title: Text('Delete "${episode.title}"?'),
       content: const Text('Its takes go with it. This cannot be undone.'),
       actions: [
-        StudioButton('Keep', onPressed: () => Navigator.of(context).pop(false)),
+        StudioButton(
+          Text('Keep'),
+          onPressed: () => Navigator.of(context).pop(false),
+        ),
         StudioButton.lit(
-          'Delete',
+          Text('Delete'),
           isDestructiveAction: true,
           onPressed: () => Navigator.of(context).pop(true),
         ),
@@ -400,7 +409,7 @@ class EpisodePage extends StatelessWidget {
       return StudioScreen(
         maxWidth: pageMeasure,
         topBar: StudioAppBar(
-          title: episode.title,
+          title: Text(episode.title),
           actions: [
             StudioIconButton(
               icon: const Icon(LucideIcons.pencil),
@@ -416,20 +425,25 @@ class EpisodePage extends StatelessWidget {
         ),
         body: StudioDescriptionList(
           entries: [
-            StudioDescription('Show', episode.show),
-            StudioDescription('Status', episode.status.label),
+            StudioDescription(Text('Show'), Text(episode.show)),
+            StudioDescription(Text('Status'), Text(episode.status.label)),
             StudioDescription(
-              'Recorded',
-              recorded == null
-                  ? 'Not yet'
-                  : RawWidgetsLocalizations.of(context)
-                        .formatMediumDate(recorded),
+              Text('Recorded'),
+              Text(
+                recorded == null
+                    ? 'Not yet'
+                    : RawWidgetsLocalizations.of(context)
+                          .formatMediumDate(recorded),
+              ),
             ),
-            StudioDescription('Explicit', episode.explicit ? 'Yes' : 'No'),
+            StudioDescription(
+              Text('Explicit'),
+              Text(episode.explicit ? 'Yes' : 'No'),
+            ),
           ],
         ),
         footer: StudioButton(
-          'Delete',
+          Text('Delete'),
           isDestructiveAction: true,
           onPressed: () =>
               deleteEpisode(context, library, episode, leave: true),
@@ -512,11 +526,13 @@ class _EpisodeFormState extends State<EpisodeForm> {
     child: StudioScreen(
       maxWidth: pageMeasure,
       topBar: StudioAppBar(
-        title: widget.beside
-            ? widget.episode!.title
-            : widget.episode == null
-            ? 'New episode'
-            : 'Edit',
+        title: Text(
+          widget.beside
+              ? widget.episode!.title
+              : widget.episode == null
+              ? 'New episode'
+              : 'Edit',
+        ),
         // Beside the list the open episode's Delete stands in its bar; on a phone
         // the episode's own page has it.
         actions: [
@@ -564,7 +580,7 @@ class _EpisodeFormState extends State<EpisodeForm> {
             onChanged: (value) => setState(() => _draft.recorded = value),
           ),
           StudioCheckRow(
-            label: 'Explicit',
+            label: Text('Explicit'),
             value: _draft.explicit,
             onChanged: (value) => setState(() => _draft.explicit = value),
           ),
@@ -584,15 +600,18 @@ class _EpisodeFormState extends State<EpisodeForm> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 spacing: StudioSpacing.small,
                 children: [
-                  StudioButton('Cancel', onPressed: () => _revert(context)),
+                  StudioButton(
+                    Text('Cancel'),
+                    onPressed: () => _revert(context),
+                  ),
                   StudioButton.lit(
-                    'Save',
+                    Text('Save'),
                     onPressed: () => StudioForm.submit(context),
                   ),
                 ],
               )
             : StudioButton.lit(
-                'Save',
+                Text('Save'),
                 onPressed: () => StudioForm.submit(context),
               ),
       ),
@@ -612,7 +631,7 @@ class SettingsPage extends StatelessWidget {
     listenable: library,
     builder: (context, _) => StudioScreen(
       maxWidth: pageMeasure,
-      topBar: const StudioAppBar(title: 'Settings'),
+      topBar: const StudioAppBar(title: Text('Settings')),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: StudioSpacing.large,

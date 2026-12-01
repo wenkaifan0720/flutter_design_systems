@@ -11,7 +11,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'parts/control_light.dart';
 import 'parts/corners.dart';
@@ -20,6 +19,8 @@ import 'menu.dart';
 import 'select.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'lettering.dart';
+import 'glyphs.dart';
 
 Color _ring(StudioColors c, Set<WidgetState> states) =>
     states.contains(WidgetState.focused)
@@ -89,7 +90,7 @@ List<Shadow>? _glow(Color light, bool on) =>
 /// [onPressed] disables it and puts its light out.
 ///
 /// Reads [style]'s `fill`, `foreground` and `minimumSize`, then
-/// [StudioThemeData.floatingKeyStyle].
+/// [StudioComponentThemes.floatingKey].
 ///
 /// ```dart
 /// StudioFloatingKey(icon: const Icon(LucideIcons.mic), tooltip: 'New recording', onPressed: record)
@@ -109,25 +110,31 @@ class StudioFloatingKey extends StatelessWidget {
   const StudioFloatingKey.extended({
     super.key,
     required this.icon,
-    required String this.label,
+    required Widget this.label,
     required this.onPressed,
+    this.tooltip,
     this.style,
     this.focusNode,
-  }) : tooltip = label;
+  });
 
   /// Its glyph.
   final Widget icon;
 
   /// Its legend, for an extended key.
-  final String? label;
+  final Widget? label;
 
-  /// What it does, for a screen reader.
-  final String tooltip;
+  /// What it does, for a screen reader (and a round key's tooltip); an extended key's label reads itself when null.
+  final String? tooltip;
 
   /// What a press does; null disables it.
   final VoidCallback? onPressed;
 
-  /// Its style, over [StudioThemeData.floatingKeyStyle].
+  /// Its style, over [StudioComponentThemes.floatingKey].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `alignment`, `textStyle`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final StudioStyle? style;
 
   /// {@macro design.focusNode}
@@ -141,10 +148,13 @@ class StudioFloatingKey extends StatelessWidget {
     return RawButton(
       onPressed: onPressed,
       focusNode: focusNode,
-      semanticLabel: tooltip,
+      semanticLabel: tooltip ?? studioPlainText(label),
       excludeSemantics: true,
       builder: (context, states, _) {
-        final layered = RawStyleOf([style, theme.floatingKeyStyle], states);
+        final layered = RawStyleOf([
+          style,
+          theme.components.floatingKey,
+        ], states);
         final side = layered.minimumSize?.height ?? 56;
         final face = layered.on(_litFace(c, states, side / 2));
         final light = face.foreground ?? c.onLitKey;
@@ -178,6 +188,8 @@ class StudioFloatingKey extends StatelessWidget {
             height: side,
             width: label == null ? side : null,
             child: AnimatedStudioSurface(
+              style: layered,
+              states: states,
               face: face,
               child: label == null
                   ? Center(child: glyph)
@@ -195,7 +207,7 @@ class StudioFloatingKey extends StatelessWidget {
                           const SizedBox(width: StudioSpacing.small),
                           RawCapCenter(
                             capHeightFactor: theme.capHeightFactor,
-                            child: Text(
+                            child: StudioWords(
                               label!,
                               maxLines: 1,
                               style: theme.textTheme.label
@@ -222,7 +234,7 @@ class StudioFloatingKey extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('tooltip', tooltip))
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(
         FlagProperty('enabled', value: onPressed != null, ifFalse: 'disabled'),
       );
@@ -241,7 +253,7 @@ class StudioKeyRowItem {
   });
 
   /// Its legend, and its name to a screen reader.
-  final String label;
+  final Widget label;
 
   /// What a press does; null disables this key.
   final VoidCallback? onPressed;
@@ -259,10 +271,10 @@ class StudioKeyRowItem {
 /// [StudioToggleBank]).
 ///
 /// Reads [style]'s `fill`, `foreground`, `minimumSize` and `textStyle` for
-/// each key, then [StudioThemeData.keyRowStyle].
+/// each key, then [StudioComponentThemes.keyRow].
 ///
 /// ```dart
-/// StudioKeyRow(semanticLabel: 'Clip', items: [StudioKeyRowItem(label: 'Cut', icon: const Icon(LucideIcons.scissors), onPressed: cut), StudioKeyRowItem(label: 'Split', onPressed: split)])
+/// StudioKeyRow(semanticLabel: 'Clip', items: [StudioKeyRowItem(label: Text('Cut'), icon: const Icon(LucideIcons.scissors), onPressed: cut), StudioKeyRowItem(label: Text('Split'), onPressed: split)])
 /// ```
 class StudioKeyRow extends StatelessWidget {
   /// A bank of [items].
@@ -279,7 +291,12 @@ class StudioKeyRow extends StatelessWidget {
   /// What a screen reader calls the toolbar.
   final String? semanticLabel;
 
-  /// Each key's style, over [StudioThemeData.keyRowStyle].
+  /// Each key's style, over [StudioComponentThemes.keyRow].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `alignment`, `textStyle`,
+  /// `iconSize`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -287,7 +304,7 @@ class StudioKeyRow extends StatelessWidget {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     const inset = StudioMetrics.recessInset;
-    final frame = RawStyleOf([style, theme.keyRowStyle], const {});
+    final frame = RawStyleOf([style, theme.components.keyRow], const {});
     final minimumHeight = frame.minimumSize?.height ?? theme.controlHeight;
     final words = frame.text(theme.textTheme.label);
     final height = items.any((item) => !item.iconOnly)
@@ -328,12 +345,12 @@ class StudioKeyRow extends StatelessWidget {
                   for (final (i, item) in items.indexed)
                     RawButton(
                       onPressed: item.onPressed,
-                      semanticLabel: item.label,
+                      semanticLabel: studioPlainText(item.label),
                       excludeSemantics: true,
                       builder: (context, states, _) {
                         final layered = RawStyleOf([
                           style,
-                          theme.keyRowStyle,
+                          theme.components.keyRow,
                         ], states);
                         final keyed = layered.on(
                           _keyFace(c, states, radius: theme.radiusBank - inset),
@@ -360,6 +377,8 @@ class StudioKeyRow extends StatelessWidget {
                               minWidth: height - 2 * inset,
                             ),
                             child: AnimatedStudioSurface.inBank(
+                              style: layered,
+                              states: states,
                               face: face,
                               child: Padding(
                                 padding: EdgeInsets.symmetric(
@@ -386,12 +405,16 @@ class StudioKeyRow extends StatelessWidget {
                                     if (!item.iconOnly)
                                       RawCapCenter(
                                         capHeightFactor: theme.capHeightFactor,
-                                        child: Text(
+                                        child: StudioWords(
                                           item.label,
                                           maxLines: 1,
                                           style: theme.textTheme.label
                                               .copyWith(
                                                 color: ink,
+                                                shadows: theme.legend.shadows(
+                                                  c,
+                                                  ink,
+                                                ),
                                                 fontWeight: FontWeight.w500,
                                               )
                                               .merge(layered.textStyle),
@@ -433,7 +456,7 @@ class StudioKeyRow extends StatelessWidget {
 ///
 /// Reads [style]'s `fill`, `foreground`, `minimumSize` and `textStyle` for
 /// each key, in its states (selected while latched), then
-/// [StudioThemeData.toggleBankStyle].
+/// [StudioComponentThemes.toggleBank].
 ///
 /// ```dart
 /// StudioToggleBank<String>(options: const ['Mute', 'Solo'], selected: on, labelOf: (s) => s, onSelectionChanged: (next) => setState(() => on = next))
@@ -446,6 +469,7 @@ class StudioToggleBank<T> extends StatelessWidget {
     required this.selected,
     required this.onSelectionChanged,
     required this.labelOf,
+    this.labelBuilder,
     this.iconOf,
     this.multiSelectionEnabled = true,
     this.emptySelectionAllowed = true,
@@ -466,6 +490,10 @@ class StudioToggleBank<T> extends StatelessWidget {
   /// Each key's legend (its name, when it shows a glyph).
   final String Function(T value) labelOf;
 
+  /// Each key's legend as a widget, in place of [labelOf]'s words (which stay its name): a `Text` is drawn in the
+  /// key's lettering, its own style merged over it.
+  final Widget Function(BuildContext context, T value)? labelBuilder;
+
   /// Each key's glyph; null shows legends.
   final Widget Function(T value)? iconOf;
 
@@ -481,7 +509,12 @@ class StudioToggleBank<T> extends StatelessWidget {
   /// What a screen reader calls the bank.
   final String? semanticLabel;
 
-  /// Each key's style, over [StudioThemeData.toggleBankStyle].
+  /// Each key's style, over [StudioComponentThemes.toggleBank].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `alignment`, `textStyle`,
+  /// `iconSize`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -489,7 +522,7 @@ class StudioToggleBank<T> extends StatelessWidget {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     const inset = StudioMetrics.recessInset;
-    final frame = RawStyleOf([style, theme.toggleBankStyle], const {});
+    final frame = RawStyleOf([style, theme.components.toggleBank], const {});
     final height = frame.minimumSize?.height ?? theme.controlHeight;
     final outer = studioOuterCorners(
       theme,
@@ -526,7 +559,7 @@ class StudioToggleBank<T> extends StatelessWidget {
             itemBuilder: (context, value, states) {
               final layered = RawStyleOf([
                 style,
-                theme.toggleBankStyle,
+                theme.components.toggleBank,
               ], states);
               final on = states.contains(WidgetState.selected);
               final disabled = states.contains(WidgetState.disabled);
@@ -559,6 +592,8 @@ class StudioToggleBank<T> extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minWidth: height - 2 * inset),
                   child: AnimatedStudioSurface.inBank(
+                    style: layered,
+                    states: states,
                     face: face,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
@@ -581,17 +616,20 @@ class StudioToggleBank<T> extends StatelessWidget {
                           else
                             RawCapCenter(
                               capHeightFactor: theme.capHeightFactor,
-                              child: Text(
-                                labelOf(value),
+                              child: DefaultTextStyle(
                                 maxLines: 1,
                                 style: theme.textTheme.label
                                     .copyWith(
                                       color: ink,
+                                      shadows: theme.legend.shadows(c, ink),
                                       // One weight latched or not: a latch
                                       // never moves the keys beside it.
                                       fontWeight: FontWeight.w500,
                                     )
                                     .merge(layered.textStyle),
+                                child:
+                                    labelBuilder?.call(context, value) ??
+                                    Text(labelOf(value)),
                               ),
                             ),
                         ],
@@ -631,10 +669,10 @@ class StudioToggleBank<T> extends StatelessWidget {
 /// main half; the list stays.
 ///
 /// Reads [style] for both halves, then the main key's theme slot
-/// ([StudioThemeData.buttonStyle] or [StudioThemeData.litButtonStyle]).
+/// ([StudioComponentThemes.button] or [StudioComponentThemes.litButton]).
 ///
 /// ```dart
-/// StudioSplitKey(label: 'Export', onPressed: exportMp3, actions: [StudioMenuItem(label: 'Export WAV', onPressed: exportWav)])
+/// StudioSplitKey(label: Text('Export'), onPressed: exportMp3, actions: [StudioMenuItem(label: Text('Export WAV'), onPressed: exportWav)])
 /// ```
 class StudioSplitKey extends StatelessWidget {
   /// A split key whose main action is [onPressed].
@@ -649,7 +687,7 @@ class StudioSplitKey extends StatelessWidget {
   });
 
   /// The main action's legend.
-  final String label;
+  final Widget label;
 
   /// The main action; null disables the main half.
   final VoidCallback? onPressed;
@@ -664,13 +702,21 @@ class StudioSplitKey extends StatelessWidget {
   final String? menuLabel;
 
   /// Both halves' style.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `alignment`, `textStyle`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
-    final layers = [style, lit ? theme.litButtonStyle : theme.buttonStyle];
+    final layers = [
+      style,
+      lit ? theme.components.litButton : theme.components.button,
+    ];
     // An app's corners are the pair's outer ones: the key's start, the
     // narrow key's end; the corners where they meet stay.
     final outer = studioOuterCorners(
@@ -680,11 +726,15 @@ class StudioSplitKey extends StatelessWidget {
       Directionality.of(context),
     );
     return RawSplitButton(
-      label: label,
+      label: (studioPlainText(label) ?? ''),
       onPressed: onPressed,
       actions: [
         for (final a in actions)
-          RawSplitAction(label: a.label, onPressed: a.onPressed, data: a),
+          RawSplitAction(
+            label: studioPlainText(a.label) ?? '',
+            onPressed: a.onPressed,
+            data: a,
+          ),
       ],
       menuLabel: menuLabel,
       minimumSize: Size.zero,
@@ -728,6 +778,8 @@ class StudioSplitKey extends StatelessWidget {
             height: height,
             width: part == RawSplitPart.toggle ? height * 0.8 : null,
             child: AnimatedStudioSurface(
+              style: layered,
+              states: states,
               face: face,
               child: part == RawSplitPart.main
                   ? Padding(
@@ -747,7 +799,7 @@ class StudioSplitKey extends StatelessWidget {
                           ],
                           RawCapCenter(
                             capHeightFactor: theme.capHeightFactor,
-                            child: Text(
+                            child: StudioWords(
                               label,
                               maxLines: 1,
                               style: theme.textTheme.label
@@ -756,7 +808,9 @@ class StudioSplitKey extends StatelessWidget {
                                     fontWeight: lit
                                         ? FontWeight.w600
                                         : FontWeight.w500,
-                                    shadows: _glow(ink, glowing),
+                                    shadows: glowing
+                                        ? _glow(ink, glowing)
+                                        : theme.legend.shadows(c, ink),
                                   )
                                   .merge(layered.textStyle),
                             ),
@@ -772,8 +826,8 @@ class StudioSplitKey extends StatelessWidget {
                                 false
                             ? Duration.zero
                             : const Duration(milliseconds: 160),
-                        child: Icon(
-                          LucideIcons.chevronDown,
+                        child: StudioGlyph(
+                          RawGlyph.dropdown,
                           size: StudioIconSizes.medium,
                           color: ink,
                         ),
@@ -786,7 +840,7 @@ class StudioSplitKey extends StatelessWidget {
       itemBuilder: (context, action, states) {
         final a = action.data as StudioMenuItem?;
         return StudioMenuRow(
-          label: action.label,
+          label: Text(action.label),
           icon: a?.icon,
           isDestructiveAction: a?.isDestructiveAction ?? false,
           trailing: a?.shortcut == null ? null : Text(a!.shortcut!),
@@ -815,7 +869,7 @@ class StudioSplitKey extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(FlagProperty('lit', value: lit, ifTrue: 'lit'))
       ..add(IntProperty('actions', actions.length));
   }
@@ -826,10 +880,10 @@ class StudioSplitKey extends StatelessWidget {
 /// has the focus ring round it. A null [onPressed] greys it.
 ///
 /// Reads [style]'s `foreground` and `textStyle` in its states, then
-/// [StudioThemeData.linkStyle].
+/// [StudioComponentThemes.link].
 ///
 /// ```dart
-/// StudioLink('Show notes', onPressed: () => open(notes))
+/// StudioLink(Text('Show notes'), onPressed: () => open(notes))
 /// ```
 class StudioLink extends StatelessWidget {
   /// A link reading [label].
@@ -841,12 +895,15 @@ class StudioLink extends StatelessWidget {
   });
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// Where it goes; null greys it.
   final VoidCallback? onPressed;
 
-  /// Its style, over [StudioThemeData.linkStyle].
+  /// Its style, over [StudioComponentThemes.link].
+  ///
+  /// Reads only `foreground`, `alignment`, `textStyle`, `mouseCursor`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -855,11 +912,11 @@ class StudioLink extends StatelessWidget {
     final c = theme.colors;
     return RawButton(
       onPressed: onPressed,
-      semanticLabel: label,
+      semanticLabel: studioPlainText(label),
       excludeSemantics: true,
       link: true,
       builder: (context, states, _) {
-        final layered = RawStyleOf([style, theme.linkStyle], states);
+        final layered = RawStyleOf([style, theme.components.link], states);
         final disabled = states.contains(WidgetState.disabled);
         final ink = layered.foreground ?? (disabled ? c.disabled : c.legend);
         final text = theme.textTheme.body
@@ -872,6 +929,8 @@ class StudioLink extends StatelessWidget {
             .merge(layered.textStyle);
         return RawTapTargetPadding(
           child: AnimatedStudioSurface(
+            style: layered,
+            states: states,
             face: c.recessFace.copyWith(
               radius: theme.radiusSmall,
               presence: states.contains(WidgetState.pressed) ? 1 : 0,
@@ -881,7 +940,7 @@ class StudioLink extends StatelessWidget {
               padding: const EdgeInsets.symmetric(
                 horizontal: StudioSpacing.hair,
               ),
-              child: Text(label, style: text),
+              child: StudioWords(label, style: text),
             ),
           ),
         );
@@ -893,7 +952,7 @@ class StudioLink extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(
         FlagProperty('enabled', value: onPressed != null, ifFalse: 'disabled'),
       );
@@ -907,7 +966,7 @@ class StudioLink extends StatelessWidget {
 /// reader's words (ui_core's), and says it as a menu does.
 ///
 /// Reads [style]'s `fill`, `foreground`, `minimumSize` and `textStyle` for
-/// each cap, then [StudioThemeData.kbdStyle].
+/// each cap, then [StudioComponentThemes.kbd].
 ///
 /// ```dart
 /// const StudioKbd(['Ctrl', 'K'], semanticLabel: 'Control K')
@@ -940,14 +999,18 @@ class StudioKbd extends StatelessWidget {
   /// What a screen reader says.
   final String? semanticLabel;
 
-  /// Each cap's style, over [StudioThemeData.kbdStyle].
+  /// Each cap's style, over [StudioComponentThemes.kbd].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `textStyle`, `depth` and
+  /// `shadows`.
   final StudioStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([style, theme.kbdStyle], const {});
+    final layered = RawStyleOf([style, theme.components.kbd], const {});
     final side = layered.minimumSize?.height ?? 24;
     final shortcut = this.shortcut;
     final keys = shortcut == null

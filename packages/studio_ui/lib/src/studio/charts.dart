@@ -12,6 +12,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'component_themes.dart';
 import 'parts/fonts.dart';
 import 'parts/label_stride.dart';
 import 'surface.dart';
@@ -510,7 +511,16 @@ class StudioLineChart extends StatelessWidget {
     required this.series,
     required this.semanticLabel,
     this.height = 220,
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.chart].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// The steps' names, along the scope's foot.
   final List<String> labels;
@@ -525,7 +535,14 @@ class StudioLineChart extends StatelessWidget {
   final double height;
 
   @override
-  Widget build(BuildContext context) => _axesChart(
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.chart,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) => _axesChart(
     context,
     labels: labels,
     series: series,
@@ -564,7 +581,16 @@ class StudioAreaChart extends StatelessWidget {
     required this.series,
     required this.semanticLabel,
     this.height = 220,
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.chart].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// The steps' names, along the scope's foot.
   final List<String> labels;
@@ -579,7 +605,14 @@ class StudioAreaChart extends StatelessWidget {
   final double height;
 
   @override
-  Widget build(BuildContext context) => _axesChart(
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.chart,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) => _axesChart(
     context,
     labels: labels,
     series: series,
@@ -617,7 +650,16 @@ class StudioBarChart extends StatelessWidget {
     required this.series,
     required this.semanticLabel,
     this.height = 220,
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.chart].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// The steps' names, along the scope's foot.
   final List<String> labels;
@@ -632,7 +674,14 @@ class StudioBarChart extends StatelessWidget {
   final double height;
 
   @override
-  Widget build(BuildContext context) => _axesChart(
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.chart,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) => _axesChart(
     context,
     labels: labels,
     series: series,
@@ -686,7 +735,16 @@ class StudioPieChart extends StatelessWidget {
     required this.semanticLabel,
     this.size = 200,
     this.centerLabel,
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.chart].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// The shares.
   final List<StudioSlice> slices;
@@ -701,7 +759,14 @@ class StudioPieChart extends StatelessWidget {
   final String? centerLabel;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.chart,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
@@ -734,7 +799,7 @@ class StudioPieChart extends StatelessWidget {
                 style: theme.textTheme.readout.copyWith(
                   color: c.readoutLit,
                   fontSize: 22,
-                  shadows: c.readoutGlow(c.readoutLit, alpha: 0.5),
+                  shadows: theme.readoutGlow(c.readoutLit, alpha: 0.5),
                 ),
               ),
             ),
@@ -832,7 +897,16 @@ class StudioSparkline extends StatelessWidget {
     this.width = 96,
     this.height = 28,
     this.color,
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.chart].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// The values, in order.
   final List<double> values;
@@ -850,7 +924,14 @@ class StudioSparkline extends StatelessWidget {
   final Color? color;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.chart,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final c = StudioTheme.of(context).colors;
     return Semantics(
       label: semanticLabel,

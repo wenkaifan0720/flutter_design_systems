@@ -12,8 +12,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'component_themes.dart';
 import 'parts/corners.dart';
 import 'parts/group_pane.dart';
 import 'button.dart';
@@ -22,6 +22,8 @@ import 'surface.dart';
 import 'theme.dart';
 import 'wayfinding.dart';
 import 'words.dart';
+import 'lettering.dart';
+import 'glyphs.dart';
 
 Color _ring(StudioColors c, Set<WidgetState> states) =>
     states.contains(WidgetState.focused)
@@ -83,7 +85,7 @@ class StudioTableController<R> extends RawDataTableController<R> {
 /// (a lamp, a tag, a readout).
 ///
 /// Reads [style]'s `fill` (the glass) and `padding` (a cell's), then
-/// [StudioThemeData.dataTableStyle].
+/// [StudioComponentThemes.dataTable].
 ///
 /// ```dart
 /// StudioDataTable<Map<String, String>>(controller: table, cell: (row, id) => row[id] ?? '')
@@ -123,7 +125,11 @@ class StudioDataTable<R> extends StatelessWidget {
   /// [StudioLocalizations.dataTableEmptyLabel] ("Nothing to show").
   final String? emptyText;
 
-  /// Its style, over [StudioThemeData.dataTableStyle].
+  /// Its style, over [StudioComponentThemes.dataTable].
+  ///
+  /// Reads only `fill`, `foreground`, `shape`, `corners`, `padding`,
+  /// `alignment`, `textStyle`, `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final StudioStyle? style;
 
   static const double _box = 44;
@@ -133,7 +139,7 @@ class StudioDataTable<R> extends StatelessWidget {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final t = theme.textTheme;
-    final layers = [style, theme.dataTableStyle];
+    final layers = [style, theme.components.dataTable];
     final frame = RawStyleOf(layers, const {});
     StudioDataColumn<R> col(RawDataColumn<R> column) =>
         column as StudioDataColumn<R>;
@@ -157,7 +163,7 @@ class StudioDataTable<R> extends StatelessWidget {
       selectable: selectable,
       onActivate: onActivate,
       headerBuilder: (context, column, sort, states) => AnimatedStudioSurface(
-        stiffness: StudioMotion.lampStiffness,
+        motion: StudioTheme.of(context).motion.lamp,
         face: _slot(
           c,
           radius: StudioTheme.of(context).radiusSmall,
@@ -178,18 +184,18 @@ class StudioDataTable<R> extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: StudioLegend(
-                      column.label,
+                      Text(column.label),
                       color: sort == null ? c.onDisplayMuted : c.onDisplay,
                     ),
                   ),
                 ),
                 if (column.sortable) ...[
                   const SizedBox(width: StudioSpacing.tight),
-                  Icon(
+                  StudioGlyph(
                     switch (sort) {
-                      RawSortDirection.ascending => LucideIcons.arrowUp,
-                      RawSortDirection.descending => LucideIcons.arrowDown,
-                      null => LucideIcons.arrowUpDown,
+                      RawSortDirection.ascending => RawGlyph.sortAscending,
+                      RawSortDirection.descending => RawGlyph.sortDescending,
+                      null => RawGlyph.sortable,
                     },
                     size: StudioIconSizes.small,
                     color: sort == null ? c.onDisplayMuted : c.litLegend,
@@ -288,7 +294,9 @@ class StudioDataTable<R> extends StatelessWidget {
           children: [
             line(),
             AnimatedStudioSurface(
-              stiffness: StudioMotion.lampStiffness,
+              style: layered,
+              states: layered.states,
+              motion: StudioTheme.of(context).motion.lamp,
               face: _slot(
                 c,
                 radius: StudioTheme.of(context).radiusSmall,
@@ -428,7 +436,16 @@ class StudioScrollArea extends StatelessWidget {
     required this.child,
     this.axis = Axis.vertical,
     this.semanticLabel,
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.scrollArea].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// The scroll it shows.
   final ScrollController controller;
@@ -443,7 +460,14 @@ class StudioScrollArea extends StatelessWidget {
   final String? semanticLabel;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.scrollArea,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final c = StudioTheme.of(context).colors;
     return RawScrollArea(
       controller: controller,
@@ -533,7 +557,16 @@ class StudioSplitView extends StatelessWidget {
     this.minSecond = 160,
     this.onChanged,
     this.semanticLabel,
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.splitView].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// The start (or top) pane.
   final Widget first;
@@ -561,7 +594,14 @@ class StudioSplitView extends StatelessWidget {
   final String? semanticLabel;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.splitView,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final c = StudioTheme.of(context).colors;
     return RawSplitView(
       first: first,
@@ -656,7 +696,16 @@ class StudioCarousel extends StatelessWidget {
     this.aspectRatio = 16 / 9,
     this.semanticLabel,
     this.onPageChanged,
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.carousel].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// How many slides.
   final int itemCount;
@@ -674,9 +723,15 @@ class StudioCarousel extends StatelessWidget {
   final ValueChanged<int>? onPageChanged;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.carousel,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final c = StudioTheme.of(context).colors;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     return RawCarousel(
       itemCount: itemCount,
       itemBuilder: itemBuilder,
@@ -711,10 +766,7 @@ class StudioCarousel extends StatelessWidget {
           Row(
             children: [
               StudioIconButton(
-                icon: Transform.flip(
-                  flipX: rtl,
-                  child: const Icon(LucideIcons.chevronLeft),
-                ),
+                icon: const StudioGlyph(RawGlyph.chevronStart),
                 tooltip: 'Previous slide',
                 onPressed: controls.previous,
               ),
@@ -728,10 +780,7 @@ class StudioCarousel extends StatelessWidget {
                 ),
               ),
               StudioIconButton(
-                icon: Transform.flip(
-                  flipX: rtl,
-                  child: const Icon(LucideIcons.chevronRight),
-                ),
+                icon: const StudioGlyph(RawGlyph.chevronEnd),
                 tooltip: 'Next slide',
                 onPressed: controls.next,
               ),
@@ -895,11 +944,11 @@ class StudioSwipeAction {
     required this.label,
     required this.onPressed,
     this.icon,
-    this.destructive = false,
+    this.isDestructiveAction = false,
   });
 
   /// Its legend.
-  final String label;
+  final Widget label;
 
   /// What it does.
   final VoidCallback onPressed;
@@ -908,7 +957,7 @@ class StudioSwipeAction {
   final Widget? icon;
 
   /// Whether it destroys something: its legend and glyph in red.
-  final bool destructive;
+  final bool isDestructiveAction;
 }
 
 // A swipe action's key, across.
@@ -931,7 +980,7 @@ const double _swipeKeyExtent = 88;
 /// Built on ui_core's RawSwipeActions.
 ///
 /// ```dart
-/// StudioSwipeRow(endActions: [StudioSwipeAction(label: 'Delete', icon: const Icon(LucideIcons.trash2), destructive: true, onPressed: delete)], child: row)
+/// StudioSwipeRow(endActions: [StudioSwipeAction(label: Text('Delete'), icon: const Icon(LucideIcons.trash2), isDestructiveAction: true, onPressed: delete)], child: row)
 /// ```
 class StudioSwipeRow extends StatelessWidget {
   /// [child] with actions behind it.
@@ -940,7 +989,16 @@ class StudioSwipeRow extends StatelessWidget {
     required this.child,
     this.startActions = const [],
     this.endActions = const [],
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.swipeRow].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// The row.
   final Widget child;
@@ -952,13 +1010,20 @@ class StudioSwipeRow extends StatelessWidget {
   final List<StudioSwipeAction> endActions;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.swipeRow,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     RawSwipeAction wrap(StudioSwipeAction a) => RawSwipeAction(
-      label: a.label,
+      label: (studioPlainText(a.label) ?? ''),
       onPressed: a.onPressed,
-      destructive: a.destructive,
+      isDestructiveAction: a.isDestructiveAction,
       data: a,
     );
     // On a group's pane the row is the pane's: square, see-through, the
@@ -980,7 +1045,7 @@ class StudioSwipeRow extends StatelessWidget {
       actionBuilder: (context, action, details) {
         final a = action.data! as StudioSwipeAction;
         final pressed = details.states.contains(WidgetState.pressed);
-        final ink = action.destructive ? c.dangerLegend : c.onKey;
+        final ink = action.isDestructiveAction ? c.dangerLegend : c.onKey;
         // The key stands whole in the metal, anchored at the row's outer
         // edge: the sliding row uncovers it, never squeezes it. The actions
         // are laid out from the row's edge on either side, so that edge is
@@ -1020,10 +1085,12 @@ class StudioSwipeRow extends StatelessWidget {
                             StudioLamp(
                               on: details.armed,
                               size: 5,
-                              color: action.destructive ? c.danger : null,
+                              color: action.isDestructiveAction
+                                  ? c.danger
+                                  : null,
                             ),
                             const SizedBox(width: StudioSpacing.tight),
-                            Text(
+                            StudioWords(
                               a.label,
                               maxLines: 1,
                               style: theme.textTheme.caption.copyWith(
@@ -1116,8 +1183,8 @@ class StudioPullToRefresh extends StatelessWidget {
       indicatorBuilder: (context, details) {
         final Widget mark = switch (details.mode) {
           RawRefreshIndicatorMode.refresh => const StudioSpinner(size: 24),
-          RawRefreshIndicatorMode.done => Icon(
-            LucideIcons.check,
+          RawRefreshIndicatorMode.done => StudioGlyph(
+            RawGlyph.check,
             size: StudioIconSizes.regular,
             color: c.readoutLit,
           ),
@@ -1176,15 +1243,30 @@ class StudioTree<T extends Object> extends StatelessWidget {
     required this.controller,
     required this.labelOf,
     this.iconOf,
+    this.labelBuilder,
     this.onActivate,
     this.semanticLabel,
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.tree].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// The nodes, open and chosen.
   final StudioTreeController<T> controller;
 
-  /// A node's words.
+  /// A node's words: its name for typeahead and a screen reader, and its row's words unless [labelBuilder] gives some.
   final String Function(T node) labelOf;
+
+  /// A node's row words in place of [labelOf]'s, given the row's states (hovered, focused, selected): a [Text] in the
+  /// row's lettering, or any widget.
+  final Widget Function(BuildContext context, T node, Set<WidgetState> states)?
+  labelBuilder;
 
   /// A node's glyph.
   final Widget? Function(T node)? iconOf;
@@ -1201,7 +1283,14 @@ class StudioTree<T extends Object> extends StatelessWidget {
   static const double _step = 24;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.tree,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -1234,7 +1323,7 @@ class StudioTree<T extends Object> extends StatelessWidget {
                 ),
               Expanded(
                 child: AnimatedStudioSurface(
-                  stiffness: StudioMotion.lampStiffness,
+                  motion: StudioTheme.of(context).motion.lamp,
                   face: c.recessFace.copyWith(
                     radius: theme.radiusSmall,
                     presence:
@@ -1271,7 +1360,7 @@ class StudioTree<T extends Object> extends StatelessWidget {
                                       child: Transform.flip(
                                         flipX: rtl,
                                         child: AnimatedRotation(
-                                          turns: item.expanded ? 0.25 : 0,
+                                          turns: item.expanded ? 0 : -0.25,
                                           duration:
                                               MediaQuery.maybeDisableAnimationsOf(
                                                     context,
@@ -1281,8 +1370,8 @@ class StudioTree<T extends Object> extends StatelessWidget {
                                               : const Duration(
                                                   milliseconds: 140,
                                                 ),
-                                          child: Icon(
-                                            LucideIcons.chevronRight,
+                                          child: StudioGlyph(
+                                            RawGlyph.expand,
                                             size: 16,
                                             color: c.legendMuted,
                                           ),
@@ -1308,8 +1397,13 @@ class StudioTree<T extends Object> extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(
                               vertical: StudioSpacing.hair,
                             ),
-                            child: Text(
-                              labelOf(item.row.node),
+                            child: StudioWords(
+                              labelBuilder?.call(
+                                    context,
+                                    item.row.node,
+                                    states,
+                                  ) ??
+                                  Text(labelOf(item.row.node)),
                               style: theme.textTheme.body.copyWith(
                                 color: c.legend,
                                 fontWeight: item.selected

@@ -10,10 +10,11 @@ import 'package:studio_ui/studio_ui.dart';
 void _none() {}
 
 final _keys = <String, Widget Function(bool enabled)>{
-  'key': (on) => StudioButton('Save', onPressed: on ? _none : null),
-  'lit key': (on) => StudioButton.lit('Publish', onPressed: on ? _none : null),
+  'key': (on) => StudioButton(const Text('Save'), onPressed: on ? _none : null),
+  'lit key': (on) =>
+      StudioButton.lit(const Text('Publish'), onPressed: on ? _none : null),
   'destructive key': (on) => StudioButton(
-    'Delete',
+    const Text('Delete'),
     isDestructiveAction: true,
     onPressed: on ? _none : null,
   ),
@@ -87,12 +88,12 @@ void main() {
       (tester) async {
         final plain = await _face(
           tester,
-          const StudioButton('Publish', onPressed: null),
+          const StudioButton(Text('Publish'), onPressed: null),
           brightness,
         );
         final lit = await _face(
           tester,
-          const StudioButton.lit('Publish', onPressed: null),
+          const StudioButton.lit(Text('Publish'), onPressed: null),
           brightness,
         );
         expect(lit, plain);

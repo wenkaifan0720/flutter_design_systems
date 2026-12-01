@@ -25,9 +25,9 @@ Future<GlobalKey> _page(
       ),
       home: StudioScreen(
         key: page,
-        topBar: const StudioAppBar(title: 'Task details'),
+        topBar: const StudioAppBar(title: Text('Task details')),
         footer: footer
-            ? StudioButton.lit('Save changes', onPressed: () {})
+            ? StudioButton.lit(const Text('Save changes'), onPressed: () {})
             : null,
         body: const Text('Proof the studio map'),
       ),

@@ -137,6 +137,7 @@ class RoomtoneApp extends StatefulWidget {
     this.textScale,
     this.parts = const [],
     this.initialPart,
+    this.theme,
   });
 
   /// The place it opens on.
@@ -165,6 +166,9 @@ class RoomtoneApp extends StatefulWidget {
 
   /// The index in [parts] of a part whose page opens after the first frame.
   final int? initialPart;
+
+  /// Its theme by brightness, as a preset gives it; null: the look's own, at the density Settings picks.
+  final StudioThemeData Function(Brightness brightness)? theme;
 
   @override
   State<RoomtoneApp> createState() => _RoomtoneAppState();
@@ -204,8 +208,12 @@ class _RoomtoneAppState extends State<RoomtoneApp> {
       Widget app = StudioApp(
         debugShowCheckedModeBanner: false,
         title: 'Roomtone',
-        theme: StudioThemeData.light(density: _prefs.density),
-        darkTheme: StudioThemeData.dark(density: _prefs.density),
+        theme:
+            widget.theme?.call(Brightness.light) ??
+            StudioThemeData.light(density: _prefs.density),
+        darkTheme:
+            widget.theme?.call(Brightness.dark) ??
+            StudioThemeData.dark(density: _prefs.density),
         brightness: appearance,
         // Roomtone's own words, and the reading direction Settings picks
         // (the toasts and every route read it too).
@@ -425,13 +433,19 @@ class RoomtoneFrameState extends State<RoomtoneFrame> {
   });
 
   static const _places = [
-    StudioDestination(icon: Icon(LucideIcons.audioLines), label: 'Studio'),
-    StudioDestination(icon: Icon(LucideIcons.house), label: 'Home'),
-    StudioDestination(icon: Icon(LucideIcons.libraryBig), label: 'Library'),
-    StudioDestination(icon: Icon(LucideIcons.mic), label: 'Record'),
+    StudioDestination(
+      icon: Icon(LucideIcons.audioLines),
+      label: Text('Studio'),
+    ),
+    StudioDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+    StudioDestination(
+      icon: Icon(LucideIcons.libraryBig),
+      label: Text('Library'),
+    ),
+    StudioDestination(icon: Icon(LucideIcons.mic), label: Text('Record')),
     StudioDestination(
       icon: Icon(LucideIcons.slidersHorizontal),
-      label: 'Settings',
+      label: Text('Settings'),
     ),
   ];
 
@@ -443,13 +457,14 @@ class RoomtoneFrameState extends State<RoomtoneFrame> {
       RoomtonePlace.home ||
       RoomtonePlace.library ||
       RoomtonePlace.record when !signedIn => RoomtonePage(
-        title: _places[_place.index].label,
+        title: (studioPlainText(_places[_place.index].label) ?? ''),
         children: [
           StudioStatusView(
-            title: 'Sign in to Roomtone',
-            message:
-                'Your library, drafts and recordings belong to your account.',
-            actionLabel: 'Sign in',
+            title: Text('Sign in to Roomtone'),
+            message: Text(
+              'Your library, drafts and recordings belong to your account.',
+            ),
+            actionLabel: Text('Sign in'),
             onAction: () => go(RoomtonePlace.settings),
           ),
         ],
@@ -489,14 +504,14 @@ class RoomtoneFrameState extends State<RoomtoneFrame> {
       ),
       navigationFooter: !signedIn
           ? StudioListTile(
-              title: 'Sign in',
+              title: Text('Sign in'),
               leading: const Icon(LucideIcons.userRound),
               onTap: () => go(RoomtonePlace.settings),
               showChevron: false,
             )
           : StudioListTile(
-              title: roomtoneListener.name,
-              subtitle: roomtoneBreakable(roomtoneListener.email),
+              title: Text(roomtoneListener.name),
+              subtitle: Text(roomtoneBreakable(roomtoneListener.email)),
               leading: StudioAvatar(name: roomtoneListener.name, size: 32),
               onTap: () => go(RoomtonePlace.settings),
               showChevron: false,
@@ -560,7 +575,7 @@ class RoomtonePage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          StudioAppBar(title: title, actions: actions),
+          StudioAppBar(title: Text(title), actions: actions),
           Expanded(
             child: MediaQuery.removePadding(
               context: context,

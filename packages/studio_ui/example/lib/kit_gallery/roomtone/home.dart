@@ -27,7 +27,7 @@ class RoomtoneHome extends StatelessWidget {
           frame.push(RoomtoneEpisodePage(episode: roomtoneNowPlaying)),
     );
     final latest = StudioListGroup(
-      header: 'Latest episodes',
+      header: Text('Latest episodes'),
       dividerIndent: StudioSpacing.regular + StudioListTile.leadingExtent + 20,
       children: [
         // A desk has the room for the rest of the week.
@@ -41,17 +41,17 @@ class RoomtoneHome extends StatelessWidget {
       ],
     );
     final drafts = StudioListGroup(
-      header: 'Your drafts',
+      header: Text('Your drafts'),
       children: [
         StudioListTile(
-          title: 'Episode 12: the neighbour with the bees',
-          subtitle: 'Recorded yesterday · 41 min · 3 markers',
+          title: Text('Episode 12: the neighbour with the bees'),
+          subtitle: Text('Recorded yesterday · 41 min · 3 markers'),
           leading: const Icon(LucideIcons.micVocal),
           onTap: () => frame.go(RoomtonePlace.record),
         ),
         StudioListTile(
-          title: 'Trailer, take 4',
-          subtitle: 'Recorded 9 Nov · 1 min',
+          title: Text('Trailer, take 4'),
+          subtitle: Text('Recorded 9 Nov · 1 min'),
           leading: const Icon(LucideIcons.micVocal),
           onTap: () => frame.go(RoomtonePlace.record),
         ),
@@ -108,7 +108,7 @@ class RoomtoneHome extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const StudioSectionHeader('Continue listening'),
+              const StudioSectionHeader(Text('Continue listening')),
               RoomtonePlayer(episode: roomtoneNowPlaying),
             ],
           ),
@@ -140,7 +140,7 @@ class _Shows extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const StudioSectionHeader('Shows you follow'),
+        const StudioSectionHeader(Text('Shows you follow')),
         StudioPanel(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -189,15 +189,17 @@ Widget roomtoneEpisodeRow(
   bool selected = false,
 }) => StudioListTile(
   leading: RoomtoneCover(show: e.show, size: 44),
-  title: e.title,
-  subtitle: [
-    e.show.name,
-    e.published,
-    if (e.started)
-      RoomtoneWords.of(context).timeLeft(e.minutesLeft)
-    else
-      RoomtoneWords.of(context).minutes(e.minutes),
-  ].join(' · '),
+  title: Text(e.title),
+  subtitle: Text(
+    [
+      e.show.name,
+      e.published,
+      if (e.started)
+        RoomtoneWords.of(context).timeLeft(e.minutesLeft)
+      else
+        RoomtoneWords.of(context).minutes(e.minutes),
+    ].join(' · '),
+  ),
   selected: selected,
   onTap: onTap,
 );
@@ -224,7 +226,7 @@ class _ContinueListeningState extends State<_ContinueListening> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const StudioSectionHeader('Continue listening'),
+        const StudioSectionHeader(Text('Continue listening')),
         StudioDisplay(
           onTap: widget.onOpen,
           semanticLabel:
@@ -304,14 +306,14 @@ class _ContinueListeningState extends State<_ContinueListening> {
           children: [
             Expanded(
               child: StudioButton.lit(
-                _playing ? 'Pause' : 'Resume',
+                Text(_playing ? 'Pause' : 'Resume'),
                 icon: Icon(_playing ? LucideIcons.pause : LucideIcons.play),
                 onPressed: () => setState(() => _playing = !_playing),
               ),
             ),
             const SizedBox(width: StudioSpacing.medium),
             StudioButton(
-              'Queue',
+              Text('Queue'),
               icon: const Icon(LucideIcons.listMusic),
               onPressed: () => showStudioToast(context, 'Queue is empty'),
             ),

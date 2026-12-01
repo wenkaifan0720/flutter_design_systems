@@ -43,18 +43,18 @@ Widget kitFeedbackDemo(Brightness brightness) => kitScreen(
       children: [
         Builder(
           builder: (context) => StudioBanner(
-            message: 'A new mix of episode 12 is ready.',
-            actionLabel: 'Listen',
+            message: Text('A new mix of episode 12 is ready.'),
+            actionLabel: Text('Listen'),
             onAction: () => kitFeedback(context, 'Playing the new mix'),
             onClose: () => kitFeedback(context, 'Closed'),
           ),
         ),
         Builder(
           builder: (context) => StudioBanner(
-            title: 'Offline',
-            message: 'Episodes you downloaded still play.',
+            title: Text('Offline'),
+            message: Text('Episodes you downloaded still play.'),
             danger: true,
-            actionLabel: 'Retry',
+            actionLabel: Text('Retry'),
             onAction: () => kitFeedback(context, 'Trying again'),
           ),
         ),
@@ -66,21 +66,21 @@ Widget kitFeedbackDemo(Brightness brightness) => kitScreen(
       children: [
         Builder(
           builder: (context) => StudioStatusView(
-            title: 'No episodes yet',
-            message: 'Record one, or import a file.',
-            actionLabel: 'Record',
+            title: Text('No episodes yet'),
+            message: Text('Record one, or import a file.'),
+            actionLabel: Text('Record'),
             onAction: () => kitFeedback(context, 'Recording'),
           ),
         ),
         Builder(
           builder: (context) => StudioStatusView.error(
-            title: 'Upload failed',
-            message: 'The connection dropped at 64%.',
-            actionLabel: 'Try again',
+            title: Text('Upload failed'),
+            message: Text('The connection dropped at 64%.'),
+            actionLabel: Text('Try again'),
             onAction: () => kitFeedback(context, 'Uploading again'),
           ),
         ),
-        const StudioStatusView.loading(title: 'Fetching your shows'),
+        const StudioStatusView.loading(title: Text('Fetching your shows')),
       ],
     ),
   ],

@@ -45,7 +45,7 @@ void main() {
   testWidgets("a row's title eases to its hover ink", (tester) async {
     final mouse = await _show(
       tester,
-      StudioListTile(title: 'Booth', onTap: () {}),
+      StudioListTile(title: const Text('Booth'), onTap: () {}),
     );
     Color ink() => tester
         .renderObject<RenderParagraph>(find.text('Booth'))

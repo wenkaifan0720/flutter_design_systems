@@ -74,14 +74,14 @@ class _DeskState extends State<_Desk> {
       ),
       const SizedBox(height: 16),
       StudioButton(
-        'Export',
+        const Text('Export'),
         onPressed: () => showStudioDialog<void>(
           context: context,
           builder: (context) => StudioDialog(
-            title: 'Export this take?',
+            title: const Text('Export this take?'),
             actions: [
               StudioButton.lit(
-                'Export now',
+                const Text('Export now'),
                 onPressed: () {
                   setState(() => answer = 'exported');
                   Navigator.of(context).pop();

@@ -51,8 +51,8 @@ class _RowState extends State<_Row> {
 
   @override
   Widget build(BuildContext context) => StudioCheckRow(
-    label: 'Send the invoice',
-    note: 'Due Friday',
+    label: const Text('Send the invoice'),
+    note: const Text('Due Friday'),
     value: done,
     onChanged: widget.enabled ? (v) => setState(() => done = v) : null,
   );

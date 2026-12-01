@@ -80,7 +80,7 @@ class _RoomtoneRecorderState extends State<RoomtoneRecorder>
         ? await showStudioDialog<TakeFormat>(
             context: context,
             builder: (context) => StudioDialog(
-              title: 'Export take',
+              title: Text('Export take'),
               content: _ExportSheet(seconds: seconds, inDialog: true),
             ),
           )
@@ -153,14 +153,17 @@ class _RoomtoneRecorderState extends State<RoomtoneRecorder>
       // not close.
       isAlert: true,
       builder: (context) => StudioDialog(
-        title: 'Discard this take?',
+        title: Text('Discard this take?'),
         content: Text(
           'The ${roomtoneClock(_seconds)} you recorded will be gone.',
         ),
         actions: [
-          StudioButton('Keep', onPressed: () => Navigator.pop(context, false)),
+          StudioButton(
+            Text('Keep'),
+            onPressed: () => Navigator.pop(context, false),
+          ),
           StudioButton.lit(
-            'Discard',
+            Text('Discard'),
             isDestructiveAction: true,
             onPressed: () => Navigator.pop(context, true),
           ),
@@ -265,7 +268,7 @@ class _RoomtoneRecorderState extends State<RoomtoneRecorder>
     final controls = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const StudioSectionHeader('Input'),
+        const StudioSectionHeader(Text('Input')),
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -280,7 +283,11 @@ class _RoomtoneRecorderState extends State<RoomtoneRecorder>
                       StudioReadout(
                         '${roomtoneSigned((-24 + _gain * 30).round())} dB',
                         minWidth: 72,
-                        style: const TextStyle(fontSize: 15, height: 20 / 15),
+                        style: const StudioStyle(
+                          textStyle: WidgetStatePropertyAll(
+                            TextStyle(fontSize: 15, height: 20 / 15),
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -324,7 +331,7 @@ class _RoomtoneRecorderState extends State<RoomtoneRecorder>
         ConstrainedBox(
           constraints: const BoxConstraints(minWidth: _sideKey),
           child: StudioButton(
-            'Mark',
+            Text('Mark'),
             icon: const Icon(LucideIcons.flag),
             onPressed: _mark,
           ),
@@ -340,7 +347,7 @@ class _RoomtoneRecorderState extends State<RoomtoneRecorder>
         ConstrainedBox(
           constraints: const BoxConstraints(minWidth: _sideKey),
           child: StudioButton(
-            'Discard',
+            Text('Discard'),
             isDestructiveAction: true,
             onPressed: _discard,
           ),
@@ -348,16 +355,20 @@ class _RoomtoneRecorderState extends State<RoomtoneRecorder>
       ],
     );
     final markers = StudioListGroup(
-      header: 'Markers',
+      header: Text('Markers'),
       children: [
         for (final m in _markers.reversed)
           StudioListTile(
             leading: StudioReadout(
               roomtoneClock(m.seconds),
               minWidth: 64,
-              style: const TextStyle(fontSize: 14, height: 18 / 14),
+              style: const StudioStyle(
+                textStyle: WidgetStatePropertyAll(
+                  TextStyle(fontSize: 14, height: 18 / 14),
+                ),
+              ),
             ),
-            title: m.label,
+            title: Text(m.label),
           ),
       ],
     );
@@ -372,7 +383,7 @@ class _RoomtoneRecorderState extends State<RoomtoneRecorder>
         ),
       ],
       bottom: StudioButton.lit(
-        'Finish take',
+        Text('Finish take'),
         icon: const Icon(LucideIcons.check),
         onPressed: _seconds == 0
             ? null
@@ -458,8 +469,8 @@ class _ExportSheetState extends State<_ExportSheet> {
           semanticLabel: 'Format',
           expand: true,
           segments: const [
-            StudioSegment(value: 'MP3', label: 'MP3'),
-            StudioSegment(value: 'WAV', label: 'WAV'),
+            StudioSegment(value: 'MP3', label: Text('MP3')),
+            StudioSegment(value: 'WAV', label: Text('WAV')),
           ],
           value: _format,
           onChanged: (v) => setState(() => _format = v),
@@ -490,7 +501,7 @@ class _ExportSheetState extends State<_ExportSheet> {
         StudioListGroup(
           children: [
             StudioListTile.toggle(
-              title: 'Markers as chapters',
+              title: Text('Markers as chapters'),
               value: _chapters,
               onChanged: (v) => setState(() => _chapters = v),
             ),
@@ -507,12 +518,12 @@ class _ExportSheetState extends State<_ExportSheet> {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               StudioButton(
-                'Cancel',
+                Text('Cancel'),
                 onPressed: () => Navigator.of(context).pop(),
               ),
               const SizedBox(width: StudioSpacing.small),
               StudioButton.lit(
-                'Export',
+                Text('Export'),
                 icon: const Icon(LucideIcons.download),
                 onPressed: () => Navigator.of(context).pop(_settings),
               ),
@@ -520,7 +531,7 @@ class _ExportSheetState extends State<_ExportSheet> {
           )
         else
           StudioButton.lit(
-            'Export',
+            Text('Export'),
             icon: const Icon(LucideIcons.download),
             onPressed: () => Navigator.of(context).pop(_settings),
           ),

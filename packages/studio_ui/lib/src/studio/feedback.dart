@@ -13,9 +13,12 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'component_themes.dart';
 import 'button.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'lettering.dart';
+import 'glyphs.dart';
 
 bool _still(BuildContext context) =>
     MediaQuery.maybeDisableAnimationsOf(context) ?? false;
@@ -35,7 +38,16 @@ class StudioProgressBar extends StatefulWidget {
     this.semanticLabel,
     this.segments = 24,
     this.color,
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.progressBar].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// How far, 0 to 1; null while it cannot say.
   final double? value;
@@ -94,7 +106,14 @@ class _StudioProgressBarState extends State<StudioProgressBar>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: widget.style,
+    component: StudioTheme.of(context).components.progressBar,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final c = StudioTheme.of(context).colors;
     final value = widget.value;
     return Semantics(
@@ -196,7 +215,16 @@ class StudioLampRing extends StatelessWidget {
     this.size = 32,
     this.lamps = 10,
     this.semanticLabel,
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.lampRing].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// How far round it is lit, 0 to 1.
   final double lit;
@@ -211,7 +239,14 @@ class StudioLampRing extends StatelessWidget {
   final String? semanticLabel;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.lampRing,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final c = StudioTheme.of(context).colors;
     return Semantics(
       label: semanticLabel,
@@ -244,7 +279,20 @@ class StudioLampRing extends StatelessWidget {
 /// ```
 class StudioSpinner extends StatefulWidget {
   /// A spinner [size] across.
-  const StudioSpinner({super.key, this.size = 32, this.semanticLabel});
+  const StudioSpinner({
+    super.key,
+    this.size = 32,
+    this.semanticLabel,
+    this.style,
+  });
+
+  /// Its style, over [StudioComponentThemes.spinner].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// Its diameter.
   final double size;
@@ -280,7 +328,14 @@ class _StudioSpinnerState extends State<StudioSpinner>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: widget.style,
+    component: StudioTheme.of(context).components.spinner,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final c = StudioTheme.of(context).colors;
     const lamps = 8;
     return Semantics(
@@ -372,7 +427,21 @@ class _RingPainter extends CustomPainter {
 /// ```
 class StudioSkeleton extends StatefulWidget {
   /// A [width] × [height] block (a line of words, a cover).
-  const StudioSkeleton({super.key, this.width, this.height = 16, this.radius});
+  const StudioSkeleton({
+    super.key,
+    this.width,
+    this.height = 16,
+    this.radius,
+    this.style,
+  });
+
+  /// Its style, over [StudioComponentThemes.skeleton].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// Its width; its column's when null.
   final double? width;
@@ -412,7 +481,14 @@ class _StudioSkeletonState extends State<StudioSkeleton>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: widget.style,
+    component: StudioTheme.of(context).components.skeleton,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final c = StudioTheme.of(context).colors;
     return ExcludeSemantics(
       child: SizedBox(
@@ -450,7 +526,7 @@ enum _StatusKind { empty, error, loading }
 /// spinner and no key.
 ///
 /// ```dart
-/// StudioStatusView.error(title: 'Upload failed', message: 'The connection dropped at 64%.', actionLabel: 'Try again', onAction: retry)
+/// StudioStatusView.error(title: Text('Upload failed'), message: Text('The connection dropped at 64%.'), actionLabel: Text('Try again'), onAction: retry)
 /// ```
 class StudioStatusView extends StatelessWidget {
   /// Nothing here yet.
@@ -461,7 +537,16 @@ class StudioStatusView extends StatelessWidget {
     this.icon,
     this.actionLabel,
     this.onAction,
+    this.style,
   }) : _kind = _StatusKind.empty;
+
+  /// Its style, over [StudioComponentThemes.statusView].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// Something failed.
   const StudioStatusView.error({
@@ -471,26 +556,31 @@ class StudioStatusView extends StatelessWidget {
     this.icon,
     this.actionLabel,
     this.onAction,
+    this.style,
   }) : _kind = _StatusKind.error;
 
   /// Still coming.
-  const StudioStatusView.loading({super.key, required this.title, this.message})
-    : icon = null,
-      actionLabel = null,
-      onAction = null,
-      _kind = _StatusKind.loading;
+  const StudioStatusView.loading({
+    super.key,
+    required this.title,
+    this.message,
+    this.style,
+  }) : icon = null,
+       actionLabel = null,
+       onAction = null,
+       _kind = _StatusKind.loading;
 
   /// What it says first.
-  final String title;
+  final Widget title;
 
   /// A line on why, or what to do.
-  final String? message;
+  final Widget? message;
 
   /// The glyph in the dish.
   final Widget? icon;
 
   /// The way on's legend.
-  final String? actionLabel;
+  final Widget? actionLabel;
 
   /// The way on.
   final VoidCallback? onAction;
@@ -498,7 +588,14 @@ class StudioStatusView extends StatelessWidget {
   final _StatusKind _kind;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.statusView,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final error = _kind == _StatusKind.error;
@@ -551,11 +648,9 @@ class StudioStatusView extends StatelessWidget {
                             ),
                             child:
                                 icon ??
-                                Icon(
-                                  error
-                                      ? LucideIcons.triangleAlert
-                                      : LucideIcons.inbox,
-                                ),
+                                (error
+                                    ? const StudioGlyph(RawGlyph.warning)
+                                    : const Icon(LucideIcons.inbox)),
                           ),
                   ),
                 ),
@@ -569,7 +664,7 @@ class StudioStatusView extends StatelessWidget {
                     const SizedBox(width: StudioSpacing.small),
                   ],
                   Flexible(
-                    child: Text(
+                    child: StudioWords(
                       title,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.title.copyWith(color: c.onDisplay),
@@ -581,7 +676,7 @@ class StudioStatusView extends StatelessWidget {
                 const SizedBox(height: StudioSpacing.small),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 360),
-                  child: Text(
+                  child: StudioWords(
                     message!,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.secondary.copyWith(
@@ -593,7 +688,7 @@ class StudioStatusView extends StatelessWidget {
               if (actionLabel != null && onAction != null) ...[
                 const SizedBox(height: StudioSpacing.large),
                 StudioButton(
-                  actionLabel!,
+                  StudioWords(actionLabel!),
                   icon: error ? const Icon(LucideIcons.rotateCw) : null,
                   onPressed: onAction,
                 ),
@@ -609,7 +704,7 @@ class StudioStatusView extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
       ..add(EnumProperty<_StatusKind>('kind', _kind));
   }
 }
@@ -619,7 +714,7 @@ class StudioStatusView extends StatelessWidget {
 /// and a close key at its end.
 ///
 /// ```dart
-/// StudioBanner(message: 'A new version of the mix is ready.', actionLabel: 'Listen', onAction: listen, onClose: dismiss)
+/// StudioBanner(message: Text('A new version of the mix is ready.'), actionLabel: Text('Listen'), onAction: listen, onClose: dismiss)
 /// ```
 class StudioBanner extends StatelessWidget {
   /// A banner saying [message].
@@ -632,16 +727,25 @@ class StudioBanner extends StatelessWidget {
     this.onClose,
     this.danger = false,
     this.closeLabel,
+    this.style,
   });
 
+  /// Its style, over [StudioComponentThemes.banner].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
+
   /// What it says.
-  final String message;
+  final Widget message;
 
   /// A heavier line before it.
-  final String? title;
+  final Widget? title;
 
   /// Its action's legend.
-  final String? actionLabel;
+  final Widget? actionLabel;
 
   /// Its action.
   final VoidCallback? onAction;
@@ -657,7 +761,14 @@ class StudioBanner extends StatelessWidget {
   final String? closeLabel;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.banner,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     return Semantics(
@@ -688,11 +799,12 @@ class StudioBanner extends StatelessWidget {
                     TextSpan(
                       children: [
                         if (title != null)
-                          TextSpan(
-                            text: '$title  ',
+                          studioSpanOf(
+                            title!,
                             style: const TextStyle(fontWeight: FontWeight.w600),
+                            suffix: '  ',
                           ),
-                        TextSpan(text: message),
+                        studioSpanOf(message),
                       ],
                     ),
                     style: theme.textTheme.body.copyWith(color: c.onDisplay),
@@ -701,11 +813,14 @@ class StudioBanner extends StatelessWidget {
               ),
               if (actionLabel != null && onAction != null) ...[
                 const SizedBox(width: StudioSpacing.small),
-                StudioButton.text(actionLabel!, onPressed: onAction),
+                StudioButton.text(
+                  StudioWords(actionLabel!),
+                  onPressed: onAction,
+                ),
               ],
               if (onClose != null)
                 StudioIconButton(
-                  icon: const Icon(LucideIcons.x),
+                  icon: const StudioGlyph(RawGlyph.close),
                   tooltip:
                       closeLabel ??
                       RawWidgetsLocalizations.of(context).closeButtonLabel,
@@ -722,7 +837,7 @@ class StudioBanner extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('message', message))
+      ..add(DiagnosticsProperty<Widget>('message', message, defaultValue: null))
       ..add(FlagProperty('danger', value: danger, ifTrue: 'danger'));
   }
 }

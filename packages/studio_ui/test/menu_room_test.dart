@@ -15,9 +15,9 @@ void main() {
         addTearDown(tester.view.reset);
         final bar = StudioMenuBar(
           menus: [
-            StudioMenuBarMenu('Clip', [
+            StudioMenuBarMenu(const Text('Clip'), [
               for (var i = 0; i < 12; i++)
-                StudioMenuItem(label: 'Choice $i', onPressed: () {}),
+                StudioMenuItem(label: Text('Choice $i'), onPressed: () {}),
             ]),
           ],
         );

@@ -229,9 +229,9 @@ void main() {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    StudioMenuRow(label: 'Open studio', chosen: true),
-                    StudioMenuRow(label: 'Field guide'),
-                    StudioMenuRow(label: 'Workshop series'),
+                    StudioMenuRow(label: Text('Open studio'), chosen: true),
+                    StudioMenuRow(label: Text('Field guide')),
+                    StudioMenuRow(label: Text('Workshop series')),
                   ],
                 ),
               ),

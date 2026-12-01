@@ -253,11 +253,11 @@ void main() {
           mainAxisSize: MainAxisSize.min,
           children: [
             StudioDisclosure(
-              title: 'Open',
+              title: Text('Open'),
               initiallyExpanded: true,
               child: Text('inside'),
             ),
-            StudioDisclosure(title: 'Closed', child: Text('inside')),
+            StudioDisclosure(title: Text('Closed'), child: Text('inside')),
           ],
         ),
       );
@@ -272,11 +272,11 @@ void main() {
       tester,
     ) async {
       final part = StudioSplitKey(
-        label: 'Export',
+        label: const Text('Export'),
         onPressed: () {},
         actions: [
-          StudioMenuItem(label: 'Export WAV', onPressed: () {}),
-          StudioMenuItem(label: 'Export FLAC', onPressed: () {}),
+          StudioMenuItem(label: const Text('Export WAV'), onPressed: () {}),
+          StudioMenuItem(label: const Text('Export FLAC'), onPressed: () {}),
         ],
       );
       final key = await _pump(tester, dir, part);
@@ -303,8 +303,8 @@ void main() {
         dir,
         StudioBreadcrumb(
           crumbs: [
-            StudioCrumb('Shows', onPressed: () {}),
-            const StudioCrumb('Roomtone'),
+            StudioCrumb(const Text('Shows'), onPressed: () {}),
+            const StudioCrumb(Text('Roomtone')),
           ],
         ),
       );

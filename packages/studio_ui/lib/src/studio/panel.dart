@@ -3,6 +3,8 @@
 /// content is read on.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -16,10 +18,10 @@ import 'theme.dart';
 /// people read goes on a [StudioDisplay] set into it.
 ///
 /// Reads [style]'s `fill`, `foreground` and `padding`, then
-/// [StudioThemeData.panelStyle].
+/// [StudioComponentThemes.panel].
 ///
 /// ```dart
-/// StudioPanel(child: Row(children: [StudioButton('Mark', onPressed: mark)]))
+/// StudioPanel(child: Row(children: [StudioButton(Text('Mark'), onPressed: mark)]))
 /// ```
 class StudioPanel extends StatelessWidget {
   /// A panel round [child].
@@ -31,31 +33,127 @@ class StudioPanel extends StatelessWidget {
   /// Round [child]; 16 on every side when null.
   final EdgeInsetsGeometry? padding;
 
-  /// Its style, over [StudioThemeData.panelStyle].
+  /// Its style, over [StudioComponentThemes.panel].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `depth` and `shadows`.
   final StudioStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
-    final layered = RawStyleOf([style, theme.panelStyle], const {});
-    return StudioSurface(
+    final layered = RawStyleOf([style, theme.components.panel], const {});
+    final cheeks = theme.panel.cheeks;
+    final cheekWidth = cheeks == null ? 0.0 : theme.panel.cheekWidth;
+    final panel = StudioSurface(
       face: layered.on(
         theme.colors.panelFace.copyWith(
           radius: StudioTheme.of(context).radiusPanel,
         ),
       ),
       child: Padding(
-        padding:
-            padding ??
-            layered.padding(Directionality.of(context)) ??
-            const EdgeInsets.all(StudioSpacing.regular),
+        padding: cheekWidth == 0
+            ? (padding ??
+                  layered.padding(Directionality.of(context)) ??
+                  const EdgeInsets.all(StudioSpacing.regular))
+            : (padding ??
+                      layered.padding(Directionality.of(context)) ??
+                      const EdgeInsets.all(StudioSpacing.regular))
+                  .add(EdgeInsets.symmetric(horizontal: cheekWidth)),
         child: DefaultTextStyle.merge(
           style: TextStyle(color: layered.foreground ?? theme.colors.legend),
           child: child,
         ),
       ),
     );
+    if (cheeks == null) return panel;
+    // Wood cheeks at the two ends, over the metal, inside its outline.
+    return CustomPaint(
+      foregroundPainter: _Cheeks(
+        wood: cheeks,
+        width: cheekWidth,
+        radius: theme.radiusPanel,
+        shadow: theme.colors.shadow,
+      ),
+      child: panel,
+    );
   }
+}
+
+class _Cheeks extends CustomPainter {
+  _Cheeks({
+    required this.wood,
+    required this.width,
+    required this.radius,
+    required this.shadow,
+  });
+
+  final Color wood;
+  final double width;
+  final double radius;
+  final Color shadow;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final outline = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(radius),
+    );
+    canvas.save();
+    canvas.clipRRect(outline);
+    for (final left in [true, false]) {
+      final rect = left
+          ? Rect.fromLTWH(0, 0, width, size.height)
+          : Rect.fromLTWH(size.width - width, 0, width, size.height);
+      canvas.drawRect(
+        rect,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: [
+              Color.lerp(wood, const Color(0xFFFFFFFF), left ? 0.08 : 0)!,
+              wood,
+              Color.lerp(wood, const Color(0xFF000000), left ? 0 : 0.12)!,
+            ],
+          ).createShader(rect),
+      );
+      // The grain: fine darker lines along the wood, waving gently.
+      final grain = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8
+        ..color = Color.lerp(
+          wood,
+          const Color(0xFF000000),
+          0.35,
+        )!.withValues(alpha: 0.5);
+      for (var k = 1; k < 5; k++) {
+        final x = rect.left + rect.width * k / 5;
+        final path = Path()..moveTo(x, 0);
+        for (var y = 0.0; y <= size.height; y += 6) {
+          path.lineTo(x + 1.2 * math.sin(y / (9 + k * 3) + k), y);
+        }
+        canvas.drawPath(path, grain);
+      }
+      // The seam where the wood meets the metal.
+      final seam = left ? rect.right : rect.left;
+      canvas.drawLine(
+        Offset(seam, 0),
+        Offset(seam, size.height),
+        Paint()
+          ..strokeWidth = 1
+          ..color = shadow.withValues(alpha: 0.45),
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_Cheeks old) =>
+      old.wood != wood ||
+      old.width != width ||
+      old.radius != radius ||
+      old.shadow != shadow;
 }
 
 /// A card for content.
@@ -68,7 +166,7 @@ class StudioPanel extends StatelessWidget {
 /// the keyboard focuses it with a ring outside it.
 ///
 /// Reads [style]'s `fill`, `foreground`, `edge` (the rim) and `padding`,
-/// then [StudioThemeData.displayStyle].
+/// then [StudioComponentThemes.display].
 ///
 /// ```dart
 /// StudioDisplay(child: Text(episode.notes))
@@ -102,7 +200,11 @@ class StudioDisplay extends StatelessWidget {
   /// What a screen reader calls it when it is pressable.
   final String? semanticLabel;
 
-  /// Its style, over [StudioThemeData.displayStyle].
+  /// Its style, over [StudioComponentThemes.display].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `corners`, `padding`, `alignment`, `depth`, `shadows`, `motion` and
+  /// `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -110,7 +212,7 @@ class StudioDisplay extends StatelessWidget {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     StudioFace faceIn(Set<WidgetState> states) {
-      final layered = RawStyleOf([style, theme.displayStyle], states);
+      final layered = RawStyleOf([style, theme.components.display], states);
       final base = readout
           ? c.readoutFace.copyWith(
               radius: theme.radiusDisplay,
@@ -136,7 +238,7 @@ class StudioDisplay extends StatelessWidget {
     }
 
     Widget content(Set<WidgetState> states) {
-      final layered = RawStyleOf([style, theme.displayStyle], states);
+      final layered = RawStyleOf([style, theme.components.display], states);
       final face = faceIn(states);
       final body = Padding(
         padding:
@@ -151,8 +253,10 @@ class StudioDisplay extends StatelessWidget {
       return onTap == null
           ? StudioSurface(face: face, child: body)
           : AnimatedStudioSurface(
+              style: layered,
+              states: states,
               face: face,
-              stiffness: StudioMotion.lampStiffness,
+              motion: StudioTheme.of(context).motion.lamp,
               child: body,
             );
     }

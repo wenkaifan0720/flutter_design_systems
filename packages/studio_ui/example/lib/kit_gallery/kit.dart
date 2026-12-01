@@ -94,7 +94,7 @@ class _KitPage extends StatelessWidget {
     final width = MediaQuery.sizeOf(context).width;
     final margin = StudioSpacing.pageMargin(width);
     return StudioScaffold(
-      appBar: StudioAppBar(title: title),
+      appBar: StudioAppBar(title: Text(title)),
       body: ListView(
         padding: EdgeInsets.fromLTRB(
           margin,
@@ -156,7 +156,7 @@ class KitSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          StudioSectionHeader(title),
+          StudioSectionHeader(Text(title)),
           if (note != null)
             Padding(
               padding: const EdgeInsets.only(bottom: StudioSpacing.regular),

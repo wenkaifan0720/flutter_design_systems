@@ -56,8 +56,8 @@ class _StudioFocusLightState extends State<StudioFocusLight>
     _t.springTo(
       1,
       RawMotionPolicy.of(context).effects(
-        dampingRatio: StudioMotion.dampingRatio,
-        stiffness: StudioMotion.lampStiffness,
+        dampingRatio: StudioTheme.of(context).motion.lamp.dampingRatio,
+        stiffness: StudioTheme.of(context).motion.lamp.stiffness,
       ),
     );
   }

@@ -24,6 +24,7 @@ export 'src/studio/parts/label_stride.dart';
 export 'src/studio/parts/list_keys.dart';
 export 'src/studio/parts/message_reveal.dart';
 export 'src/studio/parts/page_measure.dart';
+export 'src/studio/parts/segments.dart';
 export 'src/studio/parts/stepper_glyph.dart';
 export 'src/studio/parts/strip.dart';
 export 'src/studio/select.dart';

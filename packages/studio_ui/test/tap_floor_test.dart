@@ -34,9 +34,9 @@ Future<void> _show(
 // A glyph's room, drawn as nothing: the legends are what is read.
 const _glyph = SizedBox.square(dimension: 20);
 const _places = [
-  StudioDestination(icon: _glyph, label: 'Home'),
-  StudioDestination(icon: _glyph, label: 'Library'),
-  StudioDestination(icon: _glyph, label: 'Record'),
+  StudioDestination(icon: _glyph, label: Text('Home')),
+  StudioDestination(icon: _glyph, label: Text('Library')),
+  StudioDestination(icon: _glyph, label: Text('Record')),
 ];
 
 void main() {
@@ -144,8 +144,8 @@ void main() {
                 ),
                 StudioBreadcrumb(
                   crumbs: [
-                    StudioCrumb('Files', onPressed: () {}),
-                    const StudioCrumb('Drafts'),
+                    StudioCrumb(const Text('Files'), onPressed: () {}),
+                    const StudioCrumb(Text('Drafts')),
                   ],
                 ),
               ],

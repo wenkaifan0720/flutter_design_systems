@@ -11,8 +11,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'component_themes.dart';
 import 'parts/corners.dart';
 import 'parts/strip.dart';
 import 'select.dart';
@@ -20,11 +20,13 @@ import 'surface.dart';
 import 'text_field.dart';
 import 'theme.dart';
 import 'words.dart';
+import 'lettering.dart';
+import 'glyphs.dart';
 
 /// One action in a menu: words, a glyph, its keys.
 ///
 /// ```dart
-/// StudioMenuItem(label: 'Rename', icon: const Icon(LucideIcons.pencil), onPressed: rename)
+/// StudioMenuItem(label: Text('Rename'), icon: const Icon(LucideIcons.pencil), onPressed: rename)
 /// ```
 @immutable
 class StudioMenuItem {
@@ -38,7 +40,7 @@ class StudioMenuItem {
   });
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// What it does; null disables it.
   final VoidCallback? onPressed;
@@ -59,7 +61,7 @@ class StudioMenuItem {
 /// the next row starting with it, Escape closes it.
 ///
 /// ```dart
-/// StudioMenu(items: [StudioMenuItem(label: 'Rename', onPressed: rename)], builder: (context, toggle, open) => StudioIconButton(icon: const Icon(LucideIcons.ellipsis), tooltip: 'More', selected: open, onPressed: toggle))
+/// StudioMenu(items: [StudioMenuItem(label: Text('Rename'), onPressed: rename)], builder: (context, toggle, open) => StudioIconButton(icon: const Icon(LucideIcons.ellipsis), tooltip: 'More', selected: open, onPressed: toggle))
 /// ```
 class StudioMenu extends StatelessWidget {
   /// A menu of [items].
@@ -69,7 +71,16 @@ class StudioMenu extends StatelessWidget {
     required this.builder,
     this.semanticLabel,
     this.alignEnd = false,
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.menu].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// The actions.
   final List<StudioMenuItem> items;
@@ -85,7 +96,14 @@ class StudioMenu extends StatelessWidget {
   final bool alignEnd;
 
   @override
-  Widget build(BuildContext context) => RawPopover(
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.menu,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) => RawPopover(
     arrowKeyNavigation: true,
     semanticLabel: semanticLabel,
     placement: RawPopoverPlacement(
@@ -94,8 +112,8 @@ class StudioMenu extends StatelessWidget {
       margin: StudioSpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: StudioMotion.dampingRatio,
-    stiffness: StudioMotion.overlayStiffness,
+    dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
+    stiffness: StudioTheme.of(context).motion.overlay.stiffness,
     anchorBuilder: (context, anchor) => Focus(
       canRequestFocus: false,
       skipTraversal: true,
@@ -151,7 +169,7 @@ class StudioMenu extends StatelessWidget {
 /// One menu of a [StudioMenuBar]: its title and its actions.
 ///
 /// ```dart
-/// StudioMenuBarMenu('Episode', [StudioMenuItem(label: 'New', shortcut: '⌘ N', onPressed: create)])
+/// StudioMenuBarMenu(Text('Episode'), [StudioMenuItem(label: Text('New'), shortcut: '⌘ N', onPressed: create)])
 /// ```
 @immutable
 class StudioMenuBarMenu {
@@ -159,7 +177,7 @@ class StudioMenuBarMenu {
   const StudioMenuBarMenu(this.label, this.items);
 
   /// Its title in the bar.
-  final String label;
+  final Widget label;
 
   /// Its actions.
   final List<StudioMenuItem> items;
@@ -172,10 +190,10 @@ class StudioMenuBarMenu {
 /// Built on ui_core's RawMenuBar.
 ///
 /// Reads [style]'s `fill` (the plate), `minimumSize` (its height) and
-/// `textStyle`, then [StudioThemeData.menuBarStyle].
+/// `textStyle`, then [StudioComponentThemes.menuBar].
 ///
 /// ```dart
-/// StudioMenuBar(menus: [StudioMenuBarMenu('Episode', [StudioMenuItem(label: 'New', onPressed: create)])])
+/// StudioMenuBar(menus: [StudioMenuBarMenu(Text('Episode'), [StudioMenuItem(label: Text('New'), onPressed: create)])])
 /// ```
 class StudioMenuBar extends StatelessWidget {
   /// A bar of [menus].
@@ -184,14 +202,18 @@ class StudioMenuBar extends StatelessWidget {
   /// The menus, in order.
   final List<StudioMenuBarMenu> menus;
 
-  /// Its style, over [StudioThemeData.menuBarStyle].
+  /// Its style, over [StudioComponentThemes.menuBar].
+  ///
+  /// Reads only `fill`, `foreground`, `shape`, `corners`, `minimumSize`,
+  /// `alignment`, `textStyle`, `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
-    final layers = [style, theme.menuBarStyle];
+    final layers = [style, theme.components.menuBar];
     final bar = RawStyleOf(layers, const {});
     // Its titles stand a recess inset in from the bar's edges; where a finger
     // reaches them the bar grows so each title is a finger's floor tall.
@@ -204,11 +226,11 @@ class StudioMenuBar extends StatelessWidget {
       menus: [
         for (final menu in menus)
           RawMenuEntry(
-            label: menu.label,
+            label: (studioPlainText(menu.label) ?? ''),
             children: [
               for (final item in menu.items)
                 RawMenuEntry(
-                  label: item.label,
+                  label: (studioPlainText(item.label) ?? ''),
                   onPressed: item.onPressed,
                   shortcut: item.shortcut,
                   isDestructiveAction: item.isDestructiveAction,
@@ -245,7 +267,7 @@ class StudioMenuBar extends StatelessWidget {
         if (level == RawMenuLevel.menu) {
           final item = entry.data as StudioMenuItem?;
           return StudioMenuRow(
-            label: entry.label,
+            label: Text(entry.label),
             icon: item?.icon,
             isDestructiveAction: entry.isDestructiveAction,
             states: states,
@@ -258,7 +280,9 @@ class StudioMenuBar extends StatelessWidget {
             states.contains(WidgetState.pressed);
         final ink = open ? c.litLegend : layered.foreground ?? c.legend;
         return AnimatedStudioSurface(
-          stiffness: StudioMotion.lampStiffness,
+          style: layered,
+          states: states,
+          motion: StudioTheme.of(context).motion.lamp,
           face: c.recessFace.copyWith(
             radius: theme.radiusSmall - 1,
             presence: open || states.contains(WidgetState.hovered) ? 1 : 0,
@@ -366,7 +390,7 @@ class StudioCommand {
 /// [showStudioCommandPalette].
 ///
 /// Reads [style]'s `fill` (the panel), then
-/// [StudioThemeData.commandPaletteStyle].
+/// [StudioComponentThemes.commandPalette].
 ///
 /// ```dart
 /// StudioCommandPalette(commands: commands, onSelected: (c) => c.onPressed?.call())
@@ -401,7 +425,10 @@ class StudioCommandPalette extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Its style, over [StudioThemeData.commandPaletteStyle].
+  /// Its style, over [StudioComponentThemes.commandPalette].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `depth` and `shadows`.
   final StudioStyle? style;
 
   RawCommandPalette _body(ValueChanged<RawCommand>? run) => RawCommandPalette(
@@ -426,14 +453,14 @@ class StudioCommandPalette extends StatelessWidget {
       semanticLabel:
           hint ?? StudioLocalizations.of(context).commandPaletteHintText,
       textCapitalization: TextCapitalization.none,
-      prefixIcon: const Icon(LucideIcons.search),
+      prefixIcon: const StudioGlyph(RawGlyph.search),
       // Enter runs the lit command and the search keeps the keyboard.
       onEditingComplete: field.submit,
     ),
     itemBuilder: (context, command, states) {
       final c = command.data! as StudioCommand;
       return StudioMenuRow(
-        label: c.label,
+        label: Text(c.label),
         icon: c.icon,
         states: states,
         trailing: c.shortcut == null ? null : Text(c.shortcut!),
@@ -448,7 +475,7 @@ class StudioCommandPalette extends StatelessWidget {
           StudioSpacing.medium,
           StudioSpacing.tight,
         ),
-        child: StudioLegend(group, color: theme.colors.onDisplayMuted),
+        child: StudioLegend(Text(group), color: theme.colors.onDisplayMuted),
       );
     },
     emptyBuilder: (context) {
@@ -510,7 +537,10 @@ Widget _panel(BuildContext context, StudioStyle? style, Widget child) {
   final theme = StudioTheme.of(context);
   final c = theme.colors;
   final night = c.brightness == Brightness.dark;
-  final layered = RawStyleOf([style, theme.commandPaletteStyle], const {});
+  final layered = RawStyleOf([
+    style,
+    theme.components.commandPalette,
+  ], const {});
   final outer = studioOuterCorners(
     theme,
     layered,
@@ -550,6 +580,9 @@ Widget _panel(BuildContext context, StudioStyle? style, Widget child) {
 /// dimmed barrier, and runs the command taken. Its search says [hint] while
 /// empty; when null, the localized
 /// [StudioLocalizations.commandPaletteHintText].
+///
+/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `side`,
+/// `shape`, `corners`, `padding`, `depth` and `shadows`.
 ///
 /// ```dart
 /// showStudioCommandPalette(context, commands: commands)

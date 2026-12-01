@@ -9,16 +9,19 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'component_themes.dart';
 import 'button.dart';
 import 'parts/strip.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'words.dart';
+import 'lettering.dart';
+import 'glyphs.dart';
 
 /// One place in a [StudioBreadcrumb].
 ///
 /// ```dart
-/// StudioCrumb('Library', onPressed: () => go(library))
+/// StudioCrumb(Text('Library'), onPressed: () => go(library))
 /// ```
 @immutable
 class StudioCrumb {
@@ -27,7 +30,7 @@ class StudioCrumb {
   const StudioCrumb(this.label, {this.onPressed});
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// Goes there; null for the page you are on.
   final VoidCallback? onPressed;
@@ -38,10 +41,10 @@ class StudioCrumb {
 /// A place you can go back to sinks a recess under its words when pressed.
 ///
 /// Reads [style]'s `foreground` and `textStyle`, then
-/// [StudioThemeData.breadcrumbStyle].
+/// [StudioComponentThemes.breadcrumb].
 ///
 /// ```dart
-/// StudioBreadcrumb(crumbs: [StudioCrumb('Library', onPressed: back), const StudioCrumb('Season 2')])
+/// StudioBreadcrumb(crumbs: [StudioCrumb(Text('Library'), onPressed: back), const StudioCrumb(Text('Season 2'))])
 /// ```
 class StudioBreadcrumb extends StatelessWidget {
   /// A breadcrumb over [crumbs].
@@ -50,14 +53,16 @@ class StudioBreadcrumb extends StatelessWidget {
   /// The places, first to last.
   final List<StudioCrumb> crumbs;
 
-  /// Its style, over [StudioThemeData.breadcrumbStyle].
+  /// Its style, over [StudioComponentThemes.breadcrumb].
+  ///
+  /// Reads only `foreground`, `alignment`, `textStyle`, `mouseCursor`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -68,13 +73,10 @@ class StudioBreadcrumb extends StatelessWidget {
           for (final (i, crumb) in crumbs.indexed) ...[
             if (i > 0)
               ExcludeSemantics(
-                child: Transform.flip(
-                  flipX: rtl,
-                  child: Icon(
-                    LucideIcons.chevronRight,
-                    size: StudioIconSizes.small,
-                    color: c.legendMuted,
-                  ),
+                child: StudioGlyph(
+                  RawGlyph.chevronEnd,
+                  size: StudioIconSizes.small,
+                  color: c.legendMuted,
                 ),
               ),
             if (i == crumbs.length - 1 || crumb.onPressed == null)
@@ -85,11 +87,11 @@ class StudioBreadcrumb extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(
                     horizontal: StudioSpacing.hair,
                   ),
-                  child: Text(
+                  child: StudioWords(
                     crumb.label,
                     style:
                         RawStyleOf(
-                          [style, theme.breadcrumbStyle],
+                          [style, theme.components.breadcrumb],
                           const {WidgetState.selected},
                         ).text(
                           theme.textTheme.secondary.copyWith(
@@ -103,16 +105,18 @@ class StudioBreadcrumb extends StatelessWidget {
             else
               RawButton(
                 onPressed: crumb.onPressed,
-                semanticLabel: crumb.label,
+                semanticLabel: studioPlainText(crumb.label),
                 excludeSemantics: true,
                 link: true,
                 builder: (context, states, _) {
                   final layered = RawStyleOf([
                     style,
-                    theme.breadcrumbStyle,
+                    theme.components.breadcrumb,
                   ], states);
                   return RawTapTargetPadding(
                     child: AnimatedStudioSurface(
+                      style: layered,
+                      states: states,
                       face: c.recessFace.copyWith(
                         radius: theme.radiusSmall,
                         presence: states.contains(WidgetState.pressed) ? 1 : 0,
@@ -124,7 +128,7 @@ class StudioBreadcrumb extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                           horizontal: StudioSpacing.hair,
                         ),
-                        child: Text(
+                        child: StudioWords(
                           crumb.label,
                           style: layered.text(
                             theme.textTheme.secondary.copyWith(
@@ -166,8 +170,17 @@ class StudioPagination extends StatelessWidget {
     required this.pageCount,
     required this.onChanged,
     this.semanticLabel,
+    this.style,
   }) : assert(pageCount > 0),
        assert(page >= 1 && page <= pageCount);
+
+  /// Its style, over [StudioComponentThemes.pagination].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// The page shown, from 1.
   final int page;
@@ -183,7 +196,14 @@ class StudioPagination extends StatelessWidget {
   final String? semanticLabel;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.pagination,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
     final change = onChanged;
     final width = '$pageCount'.length.clamp(2, 4);
@@ -251,7 +271,7 @@ class StudioPagination extends StatelessWidget {
 /// "Step 2 of 3, Details".
 ///
 /// ```dart
-/// StudioStepProgress(steps: const ['Record', 'Edit', 'Publish'], currentStep: 1)
+/// StudioStepProgress(steps: const [Text('Record'), Text('Edit'), Text('Publish')], currentStep: 1)
 /// ```
 class StudioStepProgress extends StatelessWidget {
   /// Progress through [steps], at [currentStep] (from 0).
@@ -259,16 +279,32 @@ class StudioStepProgress extends StatelessWidget {
     super.key,
     required this.steps,
     required this.currentStep,
+    this.style,
   });
 
-  /// The steps' names, in order.
-  final List<String> steps;
+  /// Its style, over [StudioComponentThemes.stepProgress].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
+
+  /// The steps' names, in order: each a [Text] or any widget.
+  final List<Widget> steps;
 
   /// The step you are on, from 0.
   final int currentStep;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.stepProgress,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     assert(steps.length > 1, 'A step progress has two steps or more.');
     final theme = StudioTheme.of(context);
     final c = theme.colors;
@@ -276,7 +312,7 @@ class StudioStepProgress extends StatelessWidget {
       container: true,
       label:
           'Step ${currentStep + 1} of ${steps.length}, '
-          '${steps[currentStep.clamp(0, steps.length - 1)]}',
+          '${studioPlainText(steps[currentStep.clamp(0, steps.length - 1)]) ?? ''}',
       excludeSemantics: true,
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -352,7 +388,7 @@ class StudioStepProgress extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: StudioSpacing.small),
-                          Text(
+                          StudioWords(
                             name,
                             textAlign: TextAlign.center,
                             maxLines: 2,
@@ -382,7 +418,7 @@ class StudioStepProgress extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IterableProperty<String>('steps', steps))
+      ..add(IterableProperty<Widget>('steps', steps))
       ..add(IntProperty('current', currentStep));
   }
 }
@@ -401,7 +437,16 @@ class StudioPageDots extends StatelessWidget {
     required this.count,
     required this.index,
     this.onChanged,
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.pageDots].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// How many pages.
   final int count;
@@ -413,7 +458,14 @@ class StudioPageDots extends StatelessWidget {
   final ValueChanged<int>? onChanged;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.pageDots,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
     final change = onChanged;
     return Semantics(

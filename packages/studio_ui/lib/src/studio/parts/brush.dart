@@ -70,3 +70,52 @@ ui.ImageShader? studioBrushShader(double devicePixelRatio) {
     }
   });
 }
+
+final Map<double, ui.ImageShader?> _stipples = {};
+
+/// A fine even stipple for [devicePixelRatio], as bead blasting or powder coat leaves: single device pixels, light and
+/// dark, faint; null where the platform cannot make an image without waiting.
+ui.ImageShader? studioStippleShader(double devicePixelRatio) {
+  final ratio = (devicePixelRatio * 4).roundToDouble() / 4;
+  return _stipples.putIfAbsent(ratio, () {
+    try {
+      final w = (64 * ratio).round();
+      final h = (64 * ratio).round();
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder);
+      final random = math.Random(2207);
+      final paint = ui.Paint();
+      for (var y = 0; y < h; y++) {
+        for (var x = 0; x < w; x++) {
+          if (random.nextDouble() > 0.45) continue;
+          final lit = random.nextBool();
+          paint.color =
+              (lit ? const Color(0xFFFFFFFF) : const Color(0xFF000000))
+                  .withValues(alpha: 0.03 + random.nextDouble() * 0.05);
+          canvas.drawRect(
+            ui.Rect.fromLTWH(x.toDouble(), y.toDouble(), 1, 1),
+            paint,
+          );
+        }
+      }
+      final picture = recorder.endRecording();
+      final image = picture.toImageSync(w, h);
+      picture.dispose();
+      final scale = Float64List(16)
+        ..[0] = 1 / ratio
+        ..[5] = 1 / ratio
+        ..[10] = 1
+        ..[15] = 1;
+      final shader = ui.ImageShader(
+        image,
+        ui.TileMode.repeated,
+        ui.TileMode.repeated,
+        scale,
+      );
+      image.dispose();
+      return shader;
+    } on Object {
+      return null;
+    }
+  });
+}

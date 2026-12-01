@@ -367,12 +367,15 @@ void main() {
               padding: const EdgeInsets.all(StudioMetrics.recessInset),
               child: StudioSwipeRow(
                 startActions: [
-                  StudioSwipeAction(label: 'Played', onPressed: () {}),
+                  StudioSwipeAction(
+                    label: const Text('Played'),
+                    onPressed: () {},
+                  ),
                 ],
                 endActions: [
                   StudioSwipeAction(
-                    label: 'Delete',
-                    destructive: true,
+                    label: const Text('Delete'),
+                    isDestructiveAction: true,
                     onPressed: () {},
                   ),
                 ],

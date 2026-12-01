@@ -3,11 +3,11 @@ import 'package:studio_ui/studio_ui.dart';
 import '../kit.dart';
 
 const _places = [
-  StudioDestination(icon: Icon(LucideIcons.house), label: 'Home'),
-  StudioDestination(icon: Icon(LucideIcons.libraryBig), label: 'Library'),
+  StudioDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+  StudioDestination(icon: Icon(LucideIcons.libraryBig), label: Text('Library')),
   StudioDestination(
     icon: Icon(LucideIcons.slidersHorizontal),
-    label: 'Settings',
+    label: Text('Settings'),
   ),
 ];
 
@@ -83,7 +83,7 @@ Widget kitSpecimenScreen() => Builder(
     final t = context.studioTheme;
     return StudioScreen(
       topBar: StudioAppBar(
-        title: 'Episode',
+        title: Text('Episode'),
         leading: StudioIconButton(
           icon: const Icon(LucideIcons.chevronLeft),
           tooltip: 'Back',
@@ -91,7 +91,7 @@ Widget kitSpecimenScreen() => Builder(
         ),
       ),
       footer: StudioButton.lit(
-        'Play episode',
+        Text('Play episode'),
         icon: const Icon(LucideIcons.play),
         onPressed: () => kitFeedback(context, 'Playing from the start.'),
       ),
@@ -111,7 +111,7 @@ Widget kitSpecimenScreen() => Builder(
               style: t.textTheme.headline.copyWith(color: t.colors.onDisplay),
             ),
             const SizedBox(height: StudioSpacing.medium),
-            const StudioReadout('38:12', unit: 'min'),
+            const StudioReadout('38:12', unit: Text('min')),
           ],
         ),
       ),
@@ -125,7 +125,7 @@ Widget kitSpecimenAppShell() => kitState<int>(
     destinations: _places,
     selectedIndex: index,
     onSelected: change,
-    brand: 'Roomtone',
+    brand: Text('Roomtone'),
     action: StudioShellAction(
       icon: const Icon(LucideIcons.mic),
       label: 'New recording',
@@ -138,7 +138,7 @@ Widget kitSpecimenAppShell() => kitState<int>(
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
+              StudioWords(
                 _places[index].label,
                 style: t.textTheme.headline.copyWith(color: t.colors.legend),
               ),
@@ -158,8 +158,8 @@ Widget kitSpecimenLoadingState() => const StudioLoadingState();
 
 Widget kitSpecimenErrorState() => Builder(
   builder: (context) => StudioErrorState(
-    title: 'Could not load the library',
-    message: 'Check your connection, then try again.',
+    title: Text('Could not load the library'),
+    message: Text('Check your connection, then try again.'),
     onRetry: () => kitFeedback(context, 'Trying again.'),
   ),
 );

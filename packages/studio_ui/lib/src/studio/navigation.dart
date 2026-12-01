@@ -10,14 +10,16 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'component_themes.dart';
 import 'button.dart';
 import 'parts/strip.dart';
 import 'parts/control_light.dart';
 import 'parts/page_measure.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'lettering.dart';
+import 'glyphs.dart';
 
 /// One of an app's places.
 @immutable
@@ -41,7 +43,7 @@ class StudioDestination {
   final Widget? selectedIcon;
 
   /// Its name, sentence case.
-  final String label;
+  final Widget label;
 }
 
 // The metal of a bar: full bleed, brushed, its edge toward the content
@@ -79,10 +81,10 @@ double _barHeight(StudioThemeData theme) =>
 /// stands under the title.
 ///
 /// Reads [style]'s `fill`, `foreground` and `minimumSize` (its height), then
-/// [StudioThemeData.appBarStyle].
+/// [StudioComponentThemes.appBar].
 ///
 /// ```dart
-/// StudioAppBar(title: 'Library', actions: [StudioIconButton(icon: const Icon(LucideIcons.search), tooltip: 'Search', onPressed: search)])
+/// StudioAppBar(title: Text('Library'), actions: [StudioIconButton(icon: const Icon(LucideIcons.search), tooltip: 'Search', onPressed: search)])
 /// ```
 class StudioAppBar extends StatelessWidget {
   /// A bar titled [title].
@@ -102,22 +104,21 @@ class StudioAppBar extends StatelessWidget {
   /// walk to find it by.
   ///
   /// ```dart
-  /// StudioAppBar(title: 'Episode', leading: StudioAppBar.autoLeading(context))
+  /// StudioAppBar(title: Text('Episode'), leading: StudioAppBar.autoLeading(context))
   /// ```
   static Widget? autoLeading(BuildContext context, {Key? key}) {
     final words = RawWidgetsLocalizations.of(context);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     return switch (RawRoutePresentation.of(context)) {
       RawRoutePresentation.root => null,
       RawRoutePresentation.pushed => StudioIconButton(
         key: key,
-        icon: Icon(rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft),
+        icon: const StudioGlyph(RawGlyph.back),
         tooltip: words.backButtonTooltip,
         onPressed: () => Navigator.maybePop(context),
       ),
       RawRoutePresentation.sheet => StudioIconButton(
         key: key,
-        icon: const Icon(LucideIcons.x),
+        icon: const StudioGlyph(RawGlyph.close),
         tooltip: words.closeButtonLabel,
         onPressed: () => Navigator.maybePop(context),
       ),
@@ -125,7 +126,7 @@ class StudioAppBar extends StatelessWidget {
   }
 
   /// The page's name.
-  final String? title;
+  final Widget? title;
 
   /// What stands at its start in place of the back key.
   final Widget? leading;
@@ -142,13 +143,16 @@ class StudioAppBar extends StatelessWidget {
   /// [leading] is null.
   final bool automaticallyImplyLeading;
 
-  /// Its style, over [StudioThemeData.appBarStyle].
+  /// Its style, over [StudioComponentThemes.appBar].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `depth` and `shadows`.
   final StudioStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
-    final layered = RawStyleOf([style, theme.appBarStyle], const {});
+    final layered = RawStyleOf([style, theme.components.appBar], const {});
     final height = layered.minimumSize?.height ?? _barHeight(theme);
     final margin = StudioSpacing.pageMargin(MediaQuery.sizeOf(context).width);
     final lead =
@@ -182,7 +186,7 @@ class StudioAppBar extends StatelessWidget {
                                 header: true,
                                 child: RawCapCenter(
                                   capHeightFactor: theme.capHeightFactor,
-                                  child: Text(
+                                  child: StudioWords(
                                     title!,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -223,7 +227,7 @@ class StudioAppBar extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(StringProperty('title', studioPlainText(title), defaultValue: null))
       ..add(
         FlagProperty(
           'automaticallyImplyLeading',
@@ -258,7 +262,7 @@ class _BankKey extends StatelessWidget {
     onPressed: onPressed,
     selected: selected,
     semanticSelected: selected,
-    semanticLabel: destination.label,
+    semanticLabel: studioPlainText(destination.label),
     excludeSemantics: true,
     builder: (context, states, _) => _BankFace(
       destination: destination,
@@ -311,6 +315,8 @@ class _BankFace extends StatelessWidget {
           ),
     );
     return AnimatedStudioSurface.inBank(
+      style: layered,
+      states: states,
       face: face,
       child: Stack(
         children: [
@@ -347,7 +353,7 @@ class _BankFace extends StatelessWidget {
                     maxScaleFactor: 1.5,
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(
+                      child: StudioWords(
                         destination.label,
                         maxLines: 1,
                         textAlign: TextAlign.center,
@@ -394,7 +400,7 @@ double _bankKeyHeight(BuildContext context, StudioThemeData theme) {
 /// of latching keys in a recess. The chosen key is latched in, its lamp lit.
 ///
 /// Reads [style]'s `fill`, `foreground` and `minimumSize` (a key's height),
-/// then [StudioThemeData.navigationBarStyle].
+/// then [StudioComponentThemes.navigationBar].
 ///
 /// ```dart
 /// StudioNavigationBar(destinations: places, selectedIndex: tab, onDestinationSelected: go)
@@ -426,13 +432,20 @@ class StudioNavigationBar extends StatelessWidget {
   /// Called with the place chosen.
   final ValueChanged<int> onDestinationSelected;
 
-  /// Its style, over [StudioThemeData.navigationBarStyle].
+  /// Its style, over [StudioComponentThemes.navigationBar].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `alignment`, `mouseCursor`,
+  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
-    final layered = RawStyleOf([style, theme.navigationBarStyle], const {});
+    final layered = RawStyleOf([
+      style,
+      theme.components.navigationBar,
+    ], const {});
     final key = layered.minimumSize?.height ?? _bankKeyHeight(context, theme);
     const inset = StudioMetrics.recessInset;
     final places =
@@ -444,7 +457,7 @@ class StudioNavigationBar extends StatelessWidget {
               destination: d,
               selected: i == selectedIndex,
               onPressed: () => onDestinationSelected(i),
-              style: style ?? theme.navigationBarStyle,
+              style: style ?? theme.components.navigationBar,
             ),
         ];
     return _Faceplate(
@@ -510,7 +523,7 @@ class StudioNavigationBar extends StatelessWidget {
 /// places as a vertical bank of latching keys, a [leading] mark above them.
 ///
 /// Reads [style]'s `fill`, `foreground` and `minimumSize` (a key's height),
-/// then [StudioThemeData.navigationRailStyle].
+/// then [StudioComponentThemes.navigationRail].
 ///
 /// ```dart
 /// StudioNavigationRail(destinations: places, selectedIndex: tab, onDestinationSelected: go)
@@ -549,7 +562,11 @@ class StudioNavigationRail extends StatelessWidget {
   /// A mark above the keys.
   final Widget? leading;
 
-  /// Its style, over [StudioThemeData.navigationRailStyle].
+  /// Its style, over [StudioComponentThemes.navigationRail].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `alignment`, `mouseCursor`,
+  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// Its width.
@@ -558,7 +575,10 @@ class StudioNavigationRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
-    final layered = RawStyleOf([style, theme.navigationRailStyle], const {});
+    final layered = RawStyleOf([
+      style,
+      theme.components.navigationRail,
+    ], const {});
     final key = layered.minimumSize?.height ?? 60.0;
     const inset = StudioMetrics.recessInset;
     final places =
@@ -570,7 +590,7 @@ class StudioNavigationRail extends StatelessWidget {
               destination: d,
               selected: i == selectedIndex,
               onPressed: () => onDestinationSelected(i),
-              style: style ?? theme.navigationRailStyle,
+              style: style ?? theme.components.navigationRail,
             ),
         ];
     return SizedBox(
@@ -641,7 +661,7 @@ class StudioNavigationRail extends StatelessWidget {
 /// tablet's rail are. A key does not light under the pointer.
 ///
 /// Reads [style]'s `fill`, `foreground` and `minimumSize` (a row's height),
-/// then [StudioThemeData.sideNavigationStyle].
+/// then [StudioComponentThemes.sideNavigation].
 ///
 /// ```dart
 /// StudioSideNavigation(header: const Text('Roomtone'), destinations: places, selectedIndex: tab, onDestinationSelected: go)
@@ -686,7 +706,11 @@ class StudioSideNavigation extends StatelessWidget {
   /// What stands at the foot: an account, a readout.
   final Widget? footer;
 
-  /// Its style, over [StudioThemeData.sideNavigationStyle].
+  /// Its style, over [StudioComponentThemes.sideNavigation].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `alignment`, `mouseCursor`,
+  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// Its width.
@@ -696,7 +720,10 @@ class StudioSideNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([style, theme.sideNavigationStyle], const {});
+    final layered = RawStyleOf([
+      style,
+      theme.components.sideNavigation,
+    ], const {});
     final row = layered.minimumSize?.height ?? theme.controlHeight;
     final places =
         _places ??
@@ -708,7 +735,7 @@ class StudioSideNavigation extends StatelessWidget {
               selected: i == selectedIndex,
               height: row,
               onPressed: () => onDestinationSelected(i),
-              style: style ?? theme.sideNavigationStyle,
+              style: style ?? theme.components.sideNavigation,
             ),
         ];
     return SizedBox(
@@ -823,7 +850,7 @@ class _SideRow extends StatelessWidget {
     onPressed: onPressed,
     selected: selected,
     semanticSelected: selected,
-    semanticLabel: destination.label,
+    semanticLabel: studioPlainText(destination.label),
     excludeSemantics: true,
     builder: (context, states, _) => _SideFace(
       destination: destination,
@@ -883,6 +910,8 @@ class _SideFace extends StatelessWidget {
     return SizedBox(
       height: height,
       child: AnimatedStudioSurface.inBank(
+        style: layered,
+        states: states,
         face: face,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: StudioSpacing.medium),
@@ -898,7 +927,7 @@ class _SideFace extends StatelessWidget {
               Expanded(
                 child: RawCapCenter(
                   capHeightFactor: theme.capHeightFactor,
-                  child: Text(
+                  child: StudioWords(
                     destination.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -922,13 +951,14 @@ class _SideFace extends StatelessWidget {
 /// light under it that slides to the next choice on a spring. Arrows move
 /// among them.
 ///
-/// [icons] puts a glyph before each name, inked as its legend is.
+/// A tab is a [Text], drawn as an engraved legend, or any widget: a [Row] of an [Icon] and a [Text] puts a glyph before
+/// the name, inked and sized as the legend.
 ///
 /// Reads [style]'s `foreground` (the unlit legends), `fill` (the lit bar)
-/// and `minimumSize` (its height), then [StudioThemeData.tabBarStyle].
+/// and `minimumSize` (its height), then [StudioComponentThemes.tabBar].
 ///
 /// ```dart
-/// StudioTabBar(tabs: const ['Notes', 'Chapters'], selectedIndex: tab, onChanged: (i) => setState(() => tab = i))
+/// StudioTabBar(tabs: const [Text('Notes'), Text('Chapters')], selectedIndex: tab, onChanged: (i) => setState(() => tab = i))
 /// ```
 class StudioTabBar extends StatefulWidget {
   /// Tabs named [tabs].
@@ -937,16 +967,11 @@ class StudioTabBar extends StatefulWidget {
     required this.tabs,
     required this.selectedIndex,
     required this.onChanged,
-    this.icons,
     this.style,
-  }) : assert(icons == null || icons.length == tabs.length);
+  });
 
-  /// The tabs' names.
-  final List<String> tabs;
-
-  /// A glyph before each tab's name, in [tabs]' order (an [Icon]), inked
-  /// and sized as the legend beside it; none when null.
-  final List<Widget>? icons;
+  /// The tabs, in order: each a [Text] or any widget, drawn in the legend's ink and size.
+  final List<Widget> tabs;
 
   /// The chosen tab.
   final int selectedIndex;
@@ -954,7 +979,9 @@ class StudioTabBar extends StatefulWidget {
   /// Called with the tab chosen.
   final ValueChanged<int> onChanged;
 
-  /// Its style, over [StudioThemeData.tabBarStyle].
+  /// Its style, over [StudioComponentThemes.tabBar].
+  ///
+  /// Reads only `fill`, `foreground` and `minimumSize`.
   final StudioStyle? style;
 
   @override
@@ -964,9 +991,8 @@ class StudioTabBar extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IterableProperty<String>('tabs', tabs))
+      ..add(IterableProperty<Widget>('tabs', tabs))
       ..add(IntProperty('selectedIndex', selectedIndex))
-      ..add(IterableProperty<Widget>('icons', icons, defaultValue: null))
       ..add(ObjectFlagProperty<ValueChanged<int>>.has('onChanged', onChanged))
       ..add(
         DiagnosticsProperty<StudioStyle>('style', style, defaultValue: null),
@@ -984,8 +1010,8 @@ class _StudioTabBarState extends State<StudioTabBar>
     length: widget.tabs.length,
     initialIndex: widget.selectedIndex,
     vsync: this,
-    dampingRatio: StudioMotion.dampingRatio,
-    stiffness: StudioMotion.moveStiffness,
+    dampingRatio: StudioTheme.of(context).motion.move.dampingRatio,
+    stiffness: StudioTheme.of(context).motion.move.stiffness,
   )..addListener(_chosen);
 
   @override
@@ -1030,7 +1056,10 @@ class _StudioTabBarState extends State<StudioTabBar>
     while (_keys.length < widget.tabs.length) {
       _keys.add(GlobalKey());
     }
-    final layered = RawStyleOf([widget.style, theme.tabBarStyle], const {});
+    final layered = RawStyleOf([
+      widget.style,
+      theme.components.tabBar,
+    ], const {});
     final height = layered.minimumSize?.height ?? theme.controlHeight;
     // The gap from a legend's words to its neighbour's is twice this.
     const half = StudioSpacing.regular;
@@ -1066,7 +1095,10 @@ class _StudioTabBarState extends State<StudioTabBar>
             RawTabBar(
               key: _row,
               controller: _controller,
-              tabs: [for (final name in widget.tabs) RawTab(label: name)],
+              tabs: [
+                for (final tab in widget.tabs)
+                  RawTab(label: studioPlainText(tab) ?? ''),
+              ],
               tabBuilder: (context, tab, details) {
                 final i = details.index;
                 final chosen = i == widget.selectedIndex;
@@ -1113,31 +1145,21 @@ class _StudioTabBarState extends State<StudioTabBar>
                                 ? Duration.zero
                                 : const Duration(milliseconds: 140),
                             builder: (context, color, _) {
-                              final legend = Text(
-                                tab.label,
-                                maxLines: 1,
-                                style: theme.textTheme.label.copyWith(
+                              return IconTheme.merge(
+                                data: IconThemeData(
                                   color: color,
-                                  // One weight chosen or not: choosing never
-                                  // moves the legends beside it.
-                                  fontWeight: FontWeight.w600,
+                                  size: StudioIconSizes.small,
                                 ),
-                              );
-                              final icon = widget.icons?[i];
-                              if (icon == null) return legend;
-                              return Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  IconTheme.merge(
-                                    data: IconThemeData(
-                                      color: color,
-                                      size: StudioIconSizes.small,
-                                    ),
-                                    child: icon,
+                                child: StudioWords(
+                                  widget.tabs[i],
+                                  maxLines: 1,
+                                  style: theme.textTheme.label.copyWith(
+                                    color: color,
+                                    // One weight chosen or not: choosing never
+                                    // moves the legends beside it.
+                                    fontWeight: FontWeight.w600,
                                   ),
-                                  const SizedBox(width: StudioSpacing.tight),
-                                  legend,
-                                ],
+                                ),
                               );
                             },
                           ),
@@ -1269,7 +1291,7 @@ class _TabLightPainter extends CustomPainter {
 /// place. Each route draws its own [StudioScreen].
 ///
 /// ```dart
-/// StudioScaffold(destinations: places, selectedIndex: tab, onDestinationSelected: go, appBar: const StudioAppBar(title: 'Home'), body: page)
+/// StudioScaffold(destinations: places, selectedIndex: tab, onDestinationSelected: go, appBar: const StudioAppBar(title: Text('Home')), body: page)
 /// ```
 class StudioScaffold extends StatelessWidget {
   /// A frame round [body].
@@ -1283,9 +1305,18 @@ class StudioScaffold extends StatelessWidget {
     this.header,
     this.navigationFooter,
     this.bottom,
+    this.style,
   }) : branches = null,
        navigatorKeys = null,
        backBehavior = RawBranchBackBehavior.firstDestination;
+
+  /// Its style, over [StudioComponentThemes.screen].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// A frame whose places each keep a navigator of their own, starting on
   /// its [branches] page: a page pushed on a place keeps the rail or the
@@ -1304,6 +1335,7 @@ class StudioScaffold extends StatelessWidget {
     this.backBehavior = RawBranchBackBehavior.firstDestination,
     this.header,
     this.navigationFooter,
+    this.style,
   }) : body = null,
        appBar = null,
        bottom = null;
@@ -1343,7 +1375,14 @@ class StudioScaffold extends StatelessWidget {
   final Widget? bottom;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.screen,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final width = MediaQuery.sizeOf(context).width;
@@ -1411,14 +1450,11 @@ class StudioScaffold extends StatelessWidget {
     final shellPlaces = [
       for (final d in destinations)
         RawNavigationDestination(
-          label: d.label,
-          // ui_core's shell reads no glyph (Studio paints its own); an
-          // [Icon]'s is passed on.
-          icon: _glyphOf(d.icon),
-          selectedIcon: switch (d.selectedIcon) {
-            final Widget w => _glyphOf(w),
-            null => null,
-          },
+          label: (studioPlainText(d.label) ?? ''),
+          // ui_core's shell reads no glyph (Studio paints its own); the
+          // place's own widgets are passed on.
+          icon: d.icon,
+          selectedIcon: d.selectedIcon,
           data: d,
         ),
     ];
@@ -1438,18 +1474,18 @@ class StudioScaffold extends StatelessWidget {
                 states: details.states,
                 height:
                     RawStyleOf([
-                      theme.sideNavigationStyle,
+                      theme.components.sideNavigation,
                     ], const {}).minimumSize?.height ??
                     theme.controlHeight,
-                style: theme.sideNavigationStyle,
+                style: theme.components.sideNavigation,
               )
             : _BankFace(
                 destination: d,
                 selected: selected,
                 states: details.states,
                 style: details.mode == RawNavigationMode.bar
-                    ? theme.navigationBarStyle
-                    : theme.navigationRailStyle,
+                    ? theme.components.navigationBar
+                    : theme.components.navigationRail,
               ),
       );
     }
@@ -1502,8 +1538,8 @@ class StudioScaffold extends StatelessWidget {
               destinations: shellPlaces,
               selectedIndex: selectedIndex,
               onDestinationSelected: onDestinationSelected,
-              dampingRatio: StudioMotion.dampingRatio,
-              stiffness: StudioMotion.moveStiffness,
+              dampingRatio: StudioTheme.of(context).motion.move.dampingRatio,
+              stiffness: StudioTheme.of(context).motion.move.stiffness,
               destinationBuilder: destinationBuilder,
               navigationBuilder: navigationBuilder,
               body: pageOf(body!),
@@ -1514,8 +1550,8 @@ class StudioScaffold extends StatelessWidget {
               destinations: shellPlaces,
               selectedIndex: selectedIndex,
               onDestinationSelected: onDestinationSelected,
-              dampingRatio: StudioMotion.dampingRatio,
-              stiffness: StudioMotion.moveStiffness,
+              dampingRatio: StudioTheme.of(context).motion.move.dampingRatio,
+              stiffness: StudioTheme.of(context).motion.move.stiffness,
               destinationBuilder: destinationBuilder,
               navigationBuilder: navigationBuilder,
               branches: branches,
@@ -1546,7 +1582,3 @@ void _ignore(int _) {}
 
 // A glyph's data for ui_core's destination: an [Icon]'s, else none (Studio
 // paints its destinations' glyphs itself).
-IconData _glyphOf(Widget glyph) =>
-    glyph is Icon ? glyph.icon ?? _noGlyph : _noGlyph;
-
-const IconData _noGlyph = IconData(0x20);

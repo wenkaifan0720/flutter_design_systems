@@ -102,7 +102,7 @@ final _controlFields =
           labelText: 'Publish at',
           helperText: help,
           errorText: error,
-          child: const StudioButton('Pick a time', onPressed: _none),
+          child: const StudioButton(Text('Pick a time'), onPressed: _none),
         ),
       ),
     };

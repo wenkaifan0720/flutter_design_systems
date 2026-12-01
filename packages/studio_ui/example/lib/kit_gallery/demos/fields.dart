@@ -141,9 +141,9 @@ Widget kitFieldsDemo(Brightness brightness) => kitScreen(
             child: StudioSegmentedButton<int>(
               semanticLabel: 'Episode type',
               segments: const [
-                StudioSegment(value: 0, label: 'Full'),
-                StudioSegment(value: 1, label: 'Trailer'),
-                StudioSegment(value: 2, label: 'Bonus'),
+                StudioSegment(value: 0, label: Text('Full')),
+                StudioSegment(value: 1, label: Text('Trailer')),
+                StudioSegment(value: 2, label: Text('Bonus')),
               ],
               value: v,
               onChanged: set,

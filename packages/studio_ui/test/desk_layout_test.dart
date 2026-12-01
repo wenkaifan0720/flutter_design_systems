@@ -76,7 +76,9 @@ void main() {
       final drafts = _box(
         tester,
         find.byWidgetPredicate(
-          (w) => w is StudioListGroup && w.header == 'Your drafts',
+          (w) =>
+              w is StudioListGroup &&
+              studioPlainText(w.header) == 'Your drafts',
         ),
       );
       final shows = _box(tester, panels.last);
@@ -113,7 +115,9 @@ void main() {
     expect(find.byType(RoomtonePlayer), findsNothing);
     expect(
       find.byWidgetPredicate(
-        (w) => w is StudioSectionHeader && w.text == 'Shows you follow',
+        (w) =>
+            w is StudioSectionHeader &&
+            studioPlainText(w.text) == 'Shows you follow',
       ),
       findsNothing,
     );
@@ -123,7 +127,9 @@ void main() {
     await _open(tester, 'home', const Size(390, 844));
     expect(
       find.byWidgetPredicate(
-        (w) => w is StudioSectionHeader && w.text == 'Shows you follow',
+        (w) =>
+            w is StudioSectionHeader &&
+            studioPlainText(w.text) == 'Shows you follow',
       ),
       findsNothing,
     );

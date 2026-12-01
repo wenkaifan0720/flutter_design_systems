@@ -13,12 +13,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'parts/corners.dart';
 import 'parts/curved.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'lettering.dart';
+import 'glyphs.dart';
 
 /// A critically damped spring of [stiffness] (unit mass) as a curve over a
 /// route's duration: the curve reaches 1 where the spring has all but
@@ -70,14 +71,14 @@ class _ClearOfKeyboard extends StatelessWidget {
 /// Raises [builder]'s dialog (a [StudioDialog]) over the page on ui_core's
 /// RawModalDialogRoute: the room's lights lower and the module rises toward
 /// the light, from 96% of its size to its own, on a spring
-/// ([StudioMotion.overlayStiffness]); under Reduce Motion it fades. Focus
+/// ([StudioMotion.overlay]); under Reduce Motion it fades. Focus
 /// moves into it and stays there, and goes back to what held it as it
 /// closes. Escape and Back close it; tapping the scrim does when
 /// [barrierDismissible] (null: unless [isAlert]). A screen reader hears a
 /// dialog, or an alert with [isAlert]. It stands clear of the keyboard.
 ///
 /// ```dart
-/// showStudioDialog<bool>(context: context, builder: (context) => StudioDialog(title: 'Discard this take?', actions: [StudioButton('Keep', onPressed: () => Navigator.pop(context, false))]))
+/// showStudioDialog<bool>(context: context, builder: (context) => StudioDialog(title: Text('Discard this take?'), actions: [StudioButton(Text('Keep'), onPressed: () => Navigator.pop(context, false))]))
 /// ```
 Future<T?> showStudioDialog<T>({
   required BuildContext context,
@@ -91,8 +92,8 @@ Future<T?> showStudioDialog<T>({
       isAlert: isAlert,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
-      dampingRatio: StudioMotion.dampingRatio,
-      stiffness: StudioMotion.overlayStiffness,
+      dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
+      stiffness: StudioTheme.of(context).motion.overlay.stiffness,
       builder: (context, details) => StudioTheme(
         data: theme,
         child: _ClearOfKeyboard(
@@ -146,10 +147,10 @@ class _Rise extends StatelessWidget {
 /// scrolls between the title and the actions, which stay in view.
 ///
 /// Reads [style]'s `fill`, `foreground` and `padding`, then
-/// [StudioThemeData.dialogStyle].
+/// [StudioComponentThemes.dialog].
 ///
 /// ```dart
-/// StudioDialog(title: 'Discard this take?', content: const Text('The 4 minutes you recorded will be gone.'), actions: [StudioButton('Keep', onPressed: keep), StudioButton.lit('Discard', isDestructiveAction: true, onPressed: discard)])
+/// StudioDialog(title: Text('Discard this take?'), content: const Text('The 4 minutes you recorded will be gone.'), actions: [StudioButton(Text('Keep'), onPressed: keep), StudioButton.lit(Text('Discard'), isDestructiveAction: true, onPressed: discard)])
 /// ```
 class StudioDialog extends StatelessWidget {
   /// A dialog titled [title].
@@ -162,7 +163,7 @@ class StudioDialog extends StatelessWidget {
   });
 
   /// What it is about.
-  final String title;
+  final Widget title;
 
   /// What it asks or says.
   final Widget? content;
@@ -170,14 +171,17 @@ class StudioDialog extends StatelessWidget {
   /// Its keys, the main one last.
   final List<Widget> actions;
 
-  /// Its style, over [StudioThemeData.dialogStyle].
+  /// Its style, over [StudioComponentThemes.dialog].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `depth` and `shadows`.
   final StudioStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([style, theme.dialogStyle], const {});
+    final layered = RawStyleOf([style, theme.components.dialog], const {});
     final outer = studioOuterCorners(
       theme,
       layered,
@@ -198,7 +202,7 @@ class StudioDialog extends StatelessWidget {
         scopesRoute: true,
         namesRoute: true,
         explicitChildNodes: true,
-        label: title,
+        label: studioPlainText(title),
         child: DecoratedBox(
           decoration: studioShadowed(
             radii: outer,
@@ -222,7 +226,7 @@ class StudioDialog extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ExcludeSemantics(
-                    child: Text(
+                    child: StudioWords(
                       title,
                       style: theme.textTheme.title.copyWith(
                         fontSize: 20,
@@ -278,7 +282,7 @@ class StudioDialog extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
       ..add(
         DiagnosticsProperty<StudioStyle>('style', style, defaultValue: null),
       );
@@ -294,6 +298,9 @@ const double _leastActionWidth = 112;
 /// Tapping the scrim (when [barrierDismissible]), Escape or Back close it;
 /// its finger slot and its close key are a screen reader's ways out. Focus
 /// moves in and back. It rises clear of the keyboard.
+///
+/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `side`,
+/// `shape`, `corners`, `padding`, `depth` and `shadows`.
 ///
 /// ```dart
 /// showStudioBottomSheet<void>(context: context, title: 'Export', builder: (context) => const Text('MP3, 128 kbps'))
@@ -311,14 +318,17 @@ Future<T?> showStudioBottomSheet<T>({
       barrierColor: theme.colors.scrim,
       barrierDismissible: barrierDismissible,
       semanticLabel: title,
-      dampingRatio: StudioMotion.dampingRatio,
-      stiffness: _drawerStiffness,
+      dampingRatio: _drawerSpring(context).dampingRatio,
+      stiffness: _drawerSpring(context).stiffness,
       builder: (context, details) => StudioTheme(
         data: theme,
         child: _AtTheFoot(
           onTap: barrierDismissible ? details.close : null,
           child: StudioSheet(
-            title: title,
+            title: switch (title) {
+              final v? => Text(v),
+              _ => null,
+            },
             style: style,
             child: Builder(builder: builder),
           ),
@@ -329,7 +339,13 @@ Future<T?> showStudioBottomSheet<T>({
 }
 
 // A drawer's runners: a little softer than a dialog's rise.
-const double _drawerStiffness = StudioMotion.overlayStiffness * 0.8;
+RawSpringMotion _drawerSpring(BuildContext context) {
+  final overlay = StudioTheme.of(context).motion.overlay;
+  return RawSpringMotion(
+    dampingRatio: overlay.dampingRatio,
+    stiffness: overlay.stiffness * 0.8,
+  );
+}
 
 // A sheet at the foot's middle of a panel the screen's width (ui_core's
 // sheet spans the screen): a tap beside it is a tap on the scrim ([onTap],
@@ -400,7 +416,7 @@ class StudioSheetPage<T> extends Page<T> {
   @override
   Route<T> createRoute(BuildContext context) {
     final theme = StudioTheme.of(context);
-    const spring = StudioSpringCurve(_drawerStiffness);
+    final spring = StudioSpringCurve(_drawerSpring(context).stiffness);
     // The page as it stands now: a router that updates the page in place
     // hands the route the new one.
     Widget current(BuildContext context) {
@@ -453,8 +469,8 @@ class StudioSheetPage<T> extends Page<T> {
       // the screen.
       snapSizes: drawer ? null : const [0.9],
       barrierColor: theme.colors.scrim,
-      dampingRatio: StudioMotion.dampingRatio,
-      stiffness: _drawerStiffness,
+      dampingRatio: _drawerSpring(context).dampingRatio,
+      stiffness: _drawerSpring(context).stiffness,
       builder: (context, details) => scoped(
         _AtTheFoot(
           onTap: details.close,
@@ -480,10 +496,10 @@ class StudioSheetPage<T> extends Page<T> {
 /// it spans the screen; wider it stands 560 px wide.
 ///
 /// Reads [style]'s `fill`, `foreground` and `padding`, then
-/// [StudioThemeData.bottomSheetStyle].
+/// [StudioComponentThemes.bottomSheet].
 ///
 /// ```dart
-/// StudioSheet(title: 'Export', child: const Text('MP3, 128 kbps'))
+/// StudioSheet(title: Text('Export'), child: const Text('MP3, 128 kbps'))
 /// ```
 class StudioSheet extends StatelessWidget {
   /// A sheet holding [child].
@@ -493,16 +509,19 @@ class StudioSheet extends StatelessWidget {
   final Widget child;
 
   /// What it is called.
-  final String? title;
+  final Widget? title;
 
-  /// Its style, over [StudioThemeData.bottomSheetStyle].
+  /// Its style, over [StudioComponentThemes.bottomSheet].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `depth` and `shadows`.
   final StudioStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([style, theme.bottomSheetStyle], const {});
+    final layered = RawStyleOf([style, theme.components.bottomSheet], const {});
     final words = RawWidgetsLocalizations.of(context);
     final size = MediaQuery.sizeOf(context);
     final night = c.brightness == Brightness.dark;
@@ -543,7 +562,7 @@ class StudioSheet extends StatelessWidget {
         scopesRoute: true,
         namesRoute: true,
         explicitChildNodes: true,
-        label: title,
+        label: studioPlainText(title),
         child: DecoratedBox(
           decoration: studioShadowed(
             radii: corners,
@@ -587,7 +606,7 @@ class StudioSheet extends StatelessWidget {
                                   Expanded(
                                     child: Semantics(
                                       header: true,
-                                      child: Text(
+                                      child: StudioWords(
                                         title!,
                                         style: theme.textTheme.title.copyWith(
                                           fontSize: 18,
@@ -635,7 +654,7 @@ class StudioSheet extends StatelessWidget {
                                   width: _slotWidth,
                                   height: _slotHeight,
                                   child: AnimatedStudioSurface(
-                                    stiffness: StudioMotion.lampStiffness,
+                                    motion: StudioTheme.of(context).motion.lamp,
                                     face: c.recessFace.copyWith(
                                       radius: _slotHeight / 2,
                                       focus:
@@ -665,7 +684,7 @@ class StudioSheet extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
       ..add(
         DiagnosticsProperty<StudioStyle>('style', style, defaultValue: null),
       );
@@ -701,8 +720,8 @@ class _CloseKey extends StatelessWidget {
                 ? c.focusRing
                 : c.focusRing.withValues(alpha: 0),
           ),
-          child: Icon(
-            LucideIcons.x,
+          child: StudioGlyph(
+            RawGlyph.close,
             size: StudioIconSizes.regular,
             color: c.onKey,
           ),
@@ -719,7 +738,7 @@ class _CloseKey extends StatelessWidget {
 /// and show one with [showStudioToast].
 ///
 /// Each toast reads [style]'s `fill` (the glass) and `foreground`, then
-/// [StudioThemeData.toastStyle].
+/// [StudioComponentThemes.toast].
 ///
 /// ```dart
 /// StudioToaster(child: app)
@@ -731,13 +750,15 @@ class StudioToaster extends StatelessWidget {
   /// The app.
   final Widget child;
 
-  /// Every toast's style, over [StudioThemeData.toastStyle].
+  /// Every toast's style, over [StudioComponentThemes.toast].
+  ///
+  /// Reads only `fill`, `foreground`, `shape` and `corners`.
   final StudioStyle? style;
 
   @override
   Widget build(BuildContext context) => RawToaster(
-    dampingRatio: StudioMotion.dampingRatio,
-    stiffness: StudioMotion.overlayStiffness,
+    dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
+    stiffness: StudioTheme.of(context).motion.overlay.stiffness,
     constraints: const BoxConstraints(maxWidth: 480),
     toastBuilder: (context, details) => _Toast(details, style),
     child: child,
@@ -763,7 +784,7 @@ class _Toast extends StatelessWidget {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final t = details.toast;
-    final layered = RawStyleOf([style, theme.toastStyle], const {});
+    final layered = RawStyleOf([style, theme.components.toast], const {});
     final outer = studioOuterCorners(
       theme,
       layered,
@@ -856,8 +877,8 @@ class _Toast extends StatelessWidget {
                     label: words.closeButtonLabel,
                     onPressed: details.dismiss,
                     square: true,
-                    child: Icon(
-                      LucideIcons.x,
+                    child: StudioGlyph(
+                      RawGlyph.close,
                       size: StudioIconSizes.medium,
                       color: ink,
                     ),

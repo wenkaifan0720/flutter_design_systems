@@ -20,7 +20,7 @@ Future<void> _pump(WidgetTester tester, double scale) async {
               children: [
                 StudioListTile(
                   leading: const Icon(LucideIcons.mic),
-                  title: 'Record',
+                  title: const Text('Record'),
                   onTap: () {},
                 ),
               ],
@@ -31,7 +31,7 @@ Future<void> _pump(WidgetTester tester, double scale) async {
               size: 24,
             ),
             const StudioAvatar(key: ValueKey('row'), name: 'Ada Lovelace'),
-            const StudioTag('Live', tone: StudioTagTone.lit),
+            const StudioTag(Text('Live'), tone: StudioTagTone.lit),
           ],
         ),
       ),

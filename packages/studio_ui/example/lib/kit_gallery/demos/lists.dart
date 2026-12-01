@@ -15,23 +15,26 @@ Widget kitListsDemo(Brightness brightness) => kitScreen(
           children: [
             StudioListTile(
               leading: const Icon(LucideIcons.headphones),
-              title: 'The bookbinder who keeps every offcut',
-              subtitle: 'Low Ceiling · Today · 37 min left',
+              title: Text('The bookbinder who keeps every offcut'),
+              subtitle: Text('Low Ceiling · Today · 37 min left'),
               selected: true,
               onTap: () {},
             ),
             StudioListTile(
               leading: const Icon(LucideIcons.headphones),
-              title: 'A harbour before the boats go out',
-              subtitle: 'Field Notes · Yesterday · 23 min',
+              title: Text('A harbour before the boats go out'),
+              subtitle: Text('Field Notes · Yesterday · 23 min'),
               onTap: () {},
             ),
             StudioListTile(
-              title: 'Audio quality',
-              trailingText: 'High',
+              title: Text('Audio quality'),
+              trailingText: Text('High'),
               onTap: () {},
             ),
-            const StudioListTile(title: 'Version', trailingText: '0.1.0'),
+            const StudioListTile(
+              title: Text('Version'),
+              trailingText: Text('0.1.0'),
+            ),
           ],
         ),
       ],
@@ -44,7 +47,7 @@ Widget kitListsDemo(Brightness brightness) => kitScreen(
           child: Row(
             children: [
               const Expanded(child: Text('A panel of brushed metal')),
-              StudioButton('Key', onPressed: () {}),
+              StudioButton(Text('Key'), onPressed: () {}),
             ],
           ),
         ),
@@ -110,22 +113,22 @@ Widget kitListsDemo(Brightness brightness) => kitScreen(
             child: StudioSwipeRow(
               startActions: [
                 StudioSwipeAction(
-                  label: 'Played',
+                  label: Text('Played'),
                   icon: const Icon(LucideIcons.check),
                   onPressed: () => kitFeedback(context, 'Marked played'),
                 ),
               ],
               endActions: [
                 StudioSwipeAction(
-                  label: 'Delete',
+                  label: Text('Delete'),
                   icon: const Icon(LucideIcons.trash2),
-                  destructive: true,
+                  isDestructiveAction: true,
                   onPressed: () => kitFeedback(context, 'Deleted'),
                 ),
               ],
               child: const StudioListTile(
-                title: 'Episode 11',
-                subtitle: 'Swipe either way',
+                title: Text('Episode 11'),
+                subtitle: Text('Swipe either way'),
               ),
             ),
           ),
@@ -138,9 +141,9 @@ Widget kitListsDemo(Brightness brightness) => kitScreen(
               onRefresh: () => Future<void>.delayed(const Duration(seconds: 1)),
               child: ListView(
                 children: const [
-                  StudioListTile(title: 'Draft 3'),
-                  StudioListTile(title: 'Draft 2'),
-                  StudioListTile(title: 'Draft 1'),
+                  StudioListTile(title: Text('Draft 3')),
+                  StudioListTile(title: Text('Draft 2')),
+                  StudioListTile(title: Text('Draft 1')),
                 ],
               ),
             ),
@@ -248,7 +251,8 @@ class _ScrollDemoState extends State<_ScrollDemo> {
         child: ListView(
           controller: _scroll,
           children: [
-            for (var i = 12; i >= 1; i--) StudioListTile(title: 'Take $i'),
+            for (var i = 12; i >= 1; i--)
+              StudioListTile(title: Text('Take $i')),
           ],
         ),
       ),

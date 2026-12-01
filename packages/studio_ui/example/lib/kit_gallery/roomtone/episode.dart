@@ -259,14 +259,14 @@ class _RoomtonePlayerState extends State<RoomtonePlayer>
         ),
         if (!widget.compact) ...[
           const SizedBox(height: StudioSpacing.large),
-          const StudioSectionHeader('Speed'),
+          const StudioSectionHeader(Text('Speed')),
           StudioSegmentedButton<double>(
             semanticLabel: 'Speed',
             segments: const [
-              StudioSegment(value: 1, label: '1×'),
-              StudioSegment(value: 1.25, label: '1.25×'),
-              StudioSegment(value: 1.5, label: '1.5×'),
-              StudioSegment(value: 2, label: '2×'),
+              StudioSegment(value: 1, label: Text('1×')),
+              StudioSegment(value: 1.25, label: Text('1.25×')),
+              StudioSegment(value: 1.5, label: Text('1.5×')),
+              StudioSegment(value: 2, label: Text('2×')),
             ],
             value: _speed,
             onChanged: (v) => setState(() => _speed = v),
@@ -275,7 +275,7 @@ class _RoomtonePlayerState extends State<RoomtonePlayer>
         if (widget.showDetails) ...[
           roomtoneGroupGap,
           StudioTabBar(
-            tabs: const ['Notes', 'Chapters'],
+            tabs: const [Text('Notes'), Text('Chapters')],
             selectedIndex: _tab,
             onChanged: (i) => setState(() => _tab = i),
           ),
@@ -290,8 +290,8 @@ class _RoomtonePlayerState extends State<RoomtonePlayer>
               children: [
                 for (final (at, name) in e.chapters)
                   StudioListTile(
-                    title: name,
-                    trailingText: roomtoneClock(at),
+                    title: Text(name),
+                    trailingText: Text(roomtoneClock(at)),
                     selected:
                         at ==
                         e.chapters.lastWhere((chapter) => chapter.$1 <= _at).$1,
@@ -329,10 +329,10 @@ Future<void> copyRoomtoneEpisodeLink(
     await showStudioDialog<void>(
       context: context,
       builder: (context) => StudioDialog(
-        title: 'Share episode',
+        title: Text('Share episode'),
         content: RoomtoneCopyable(link, label: 'Link'),
         actions: [
-          StudioButton('Done', onPressed: () => Navigator.pop(context)),
+          StudioButton(Text('Done'), onPressed: () => Navigator.pop(context)),
         ],
       ),
     );

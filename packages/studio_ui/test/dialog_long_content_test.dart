@@ -27,12 +27,12 @@ void main() {
       showStudioDialog<void>(
         context: context,
         builder: (context) => StudioDialog(
-          title: 'Session log',
+          title: const Text('Session log'),
           content: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [for (var i = 0; i < 60; i++) Text('Line $i of the log')],
           ),
-          actions: [StudioButton('Close', onPressed: () {})],
+          actions: [StudioButton(const Text('Close'), onPressed: () {})],
         ),
       ),
     );
@@ -63,9 +63,9 @@ void main() {
       StudioApp(
         home: Center(
           child: StudioDialog(
-            title: 'Discard this take?',
+            title: const Text('Discard this take?'),
             content: const Text('The 4 minutes you recorded will be gone.'),
-            actions: [StudioButton('Keep', onPressed: () {})],
+            actions: [StudioButton(const Text('Keep'), onPressed: () {})],
           ),
         ),
       ),

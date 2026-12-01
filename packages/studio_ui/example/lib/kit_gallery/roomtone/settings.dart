@@ -23,31 +23,31 @@ class RoomtoneSettings extends StatelessWidget {
         context,
         [
           StudioListGroup(
-            header: 'Account',
+            header: Text('Account'),
             children: [
               if (!prefs.signedIn)
                 StudioListTile(
-                  title: 'Sign in',
-                  subtitle: 'Use the Roomtone demo account',
+                  title: Text('Sign in'),
+                  subtitle: Text('Use the Roomtone demo account'),
                   showChevron: false,
                   onTap: () => prefs.update((p) => p.signedIn = true),
                 )
               else ...[
                 StudioListTile(
                   leading: StudioAvatar(name: roomtoneListener.name, size: 32),
-                  title: roomtoneListener.name,
-                  subtitle: roomtoneBreakable(roomtoneListener.email),
+                  title: Text(roomtoneListener.name),
+                  subtitle: Text(roomtoneBreakable(roomtoneListener.email)),
                   onTap: () => showStudioDialog<void>(
                     context: context,
                     builder: (context) => StudioDialog(
-                      title: roomtoneListener.name,
+                      title: Text(roomtoneListener.name),
                       content: RoomtoneCopyable(
                         roomtoneListener.email,
                         label: 'Email',
                       ),
                       actions: [
                         StudioButton(
-                          'Done',
+                          Text('Done'),
                           onPressed: () => Navigator.pop(context),
                         ),
                       ],
@@ -55,7 +55,7 @@ class RoomtoneSettings extends StatelessWidget {
                   ),
                 ),
                 StudioListTile(
-                  title: 'Sign out',
+                  title: Text('Sign out'),
                   isDestructiveAction: true,
                   showChevron: false,
                   onTap: () {
@@ -67,7 +67,7 @@ class RoomtoneSettings extends StatelessWidget {
             ],
           ),
           roomtoneGroupGap,
-          const StudioSectionHeader('Downloads'),
+          const StudioSectionHeader(Text('Downloads')),
           StudioSelect<String>(
             labelText: 'Audio quality',
             value: prefs.quality,
@@ -83,18 +83,18 @@ class RoomtoneSettings extends StatelessWidget {
           StudioListGroup(
             children: [
               StudioListTile.toggle(
-                title: 'Download on mobile data',
+                title: Text('Download on mobile data'),
                 value: prefs.cellular,
                 onChanged: (v) => prefs.update((p) => p.cellular = v),
               ),
               StudioListTile.toggle(
-                title: 'Remove played episodes',
-                subtitle: 'A day after you finish them',
+                title: Text('Remove played episodes'),
+                subtitle: Text('A day after you finish them'),
                 value: prefs.autoDelete,
                 onChanged: (v) => prefs.update((p) => p.autoDelete = v),
               ),
               StudioListTile(
-                title: 'Remove all downloads',
+                title: Text('Remove all downloads'),
                 isDestructiveAction: true,
                 showChevron: false,
                 enabled: !prefs.downloadsRemoved,
@@ -108,33 +108,39 @@ class RoomtoneSettings extends StatelessWidget {
         ],
         [
           StudioListGroup(
-            header: 'Notifications',
+            header: Text('Notifications'),
             children: [
               StudioListTile.toggle(
-                title: 'New episodes',
+                title: Text('New episodes'),
                 value: prefs.newEpisodes,
                 onChanged: (v) => prefs.update((p) => p.newEpisodes = v),
               ),
               StudioListTile.toggle(
-                title: 'Weekly digest by email',
+                title: Text('Weekly digest by email'),
                 value: prefs.digest,
                 onChanged: (v) => prefs.update((p) => p.digest = v),
               ),
             ],
           ),
           roomtoneGroupGap,
-          const StudioSectionHeader('Appearance'),
+          const StudioSectionHeader(Text('Appearance')),
           _Labelled(
             label: 'Day or night',
             child: StudioSegmentedButton<RoomtoneAppearance>(
               semanticLabel: 'Day or night',
               expand: true,
               segments: const [
-                StudioSegment(value: RoomtoneAppearance.light, label: 'Day'),
-                StudioSegment(value: RoomtoneAppearance.dark, label: 'Night'),
+                StudioSegment(
+                  value: RoomtoneAppearance.light,
+                  label: Text('Day'),
+                ),
+                StudioSegment(
+                  value: RoomtoneAppearance.dark,
+                  label: Text('Night'),
+                ),
                 StudioSegment(
                   value: RoomtoneAppearance.system,
-                  label: 'System',
+                  label: Text('System'),
                 ),
               ],
               value: prefs.appearance,
@@ -148,8 +154,14 @@ class RoomtoneSettings extends StatelessWidget {
               semanticLabel: 'Reading direction',
               expand: true,
               segments: const [
-                StudioSegment(value: TextDirection.ltr, label: 'Left to right'),
-                StudioSegment(value: TextDirection.rtl, label: 'Right to left'),
+                StudioSegment(
+                  value: TextDirection.ltr,
+                  label: Text('Left to right'),
+                ),
+                StudioSegment(
+                  value: TextDirection.rtl,
+                  label: Text('Right to left'),
+                ),
               ],
               value: prefs.direction,
               onChanged: (v) => prefs.update((p) => p.direction = v),
@@ -162,9 +174,18 @@ class RoomtoneSettings extends StatelessWidget {
               semanticLabel: 'Density',
               expand: true,
               segments: const [
-                StudioSegment(value: StudioDensity.standard, label: 'Standard'),
-                StudioSegment(value: StudioDensity.comfortable, label: 'Snug'),
-                StudioSegment(value: StudioDensity.compact, label: 'Compact'),
+                StudioSegment(
+                  value: StudioDensity.standard,
+                  label: Text('Standard'),
+                ),
+                StudioSegment(
+                  value: StudioDensity.comfortable,
+                  label: Text('Snug'),
+                ),
+                StudioSegment(
+                  value: StudioDensity.compact,
+                  label: Text('Compact'),
+                ),
               ],
               value: prefs.density,
               onChanged: (v) => prefs.update((p) => p.density = v),
@@ -172,8 +193,13 @@ class RoomtoneSettings extends StatelessWidget {
           ),
           roomtoneGroupGap,
           const StudioListGroup(
-            header: 'About',
-            children: [StudioListTile(title: 'Version', trailingText: '0.1.1')],
+            header: Text('About'),
+            children: [
+              StudioListTile(
+                title: Text('Version'),
+                trailingText: Text('0.1.1'),
+              ),
+            ],
           ),
         ],
       ),

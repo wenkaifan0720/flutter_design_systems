@@ -31,8 +31,10 @@ import 'package:studio_ui/studio_ui.dart';
 void main() => runApp(
   const StudioApp(
     home: StudioScreen(
-      topBar: StudioAppBar(title: 'Episodes'),
-      body: StudioListGroup(children: [StudioListTile(title: 'Room tone')]),
+      topBar: StudioAppBar(title: Text('Episodes')),
+      body: StudioListGroup(
+        children: [StudioListTile(title: Text('Room tone'))],
+      ),
     ),
   ),
 );
@@ -82,16 +84,16 @@ void main() => runApp(
       brightness: Brightness.dark,
     ),
     home: const StudioScreen(
-      topBar: StudioAppBar(title: 'Episodes'),
-      body: StudioListGroup(children: [StudioListTile(title: 'Room tone')]),
+      topBar: StudioAppBar(title: Text('Episodes')),
+      body: StudioListGroup(children: [StudioListTile(title: Text('Room tone'))]),
     ),
   ),
 );
 ```
 
-Whatever the colours, the words on the metal, the lit words and the words on glass are walked until they read at
-4.5:1 on every metal, glass and key they land on, and the focus ring at 3:1; the light from the top and the depths of
-the metal stay Studio's. To check a finish of your own, run ui_core_test's `DesignContrastCheck` and
+The colours are drawn as given: no word is walked lighter or darker to reach a ratio, so the lamp and the metal you
+name are the ones on screen; the light from the top and the depths of the metal stay Studio's. To check a finish of
+your own, run ui_core_test's `DesignContrastCheck` and
 `DesignToneCheck` over a screen in it, by day and by night, in a widget test. To let a listener choose among
 finishes, describe each as a `RawNamedPalette` (its lamp first and its metal last as swatches) and show it with
 `StudioPaletteSwatch`, in a `StudioRadioGroup`'s `secondaryOf` as the example's settings do. The
@@ -100,27 +102,291 @@ copy.
 
 ## Make it yours
 
+Everything Studio draws is a setting with the look's own as its default: an app changes what it likes and keeps the
+rest. Nothing is held to a range; a radius, a colour, a depth or a glow given is drawn as given.
+
 - **Light and dark.** `StudioApp(brightness:)` left null follows the platform; `Brightness.light` or
   `Brightness.dark` pins it. A new theme or brightness eases in.
-- **Your own text.** It reads the theme's tokens (`context.studioTheme.textTheme` and `.colors`: `legend` for words
-  on the metal, `onDisplay` on glass, `litLegend` a lit word), so it follows the finish.
-- **Density.** `StudioApp(density:)` (`StudioDensity.compact` and its kin) sets how tight the controls stand, by day
-  and by night, at every window width.
-- **Corners.** The theme's `shapeScheme`, Studio's milled radii by default, held to bands that still read as milled
-  hardware (a key from 4 to 10, round only): `StudioThemeData.defaultShapeScheme.copyWith(corners: ...scaled(1.5))`
-  rounds them all. A style's `corners` (`RawCorners`) sets one part's corners by step, start and end as it reads; a
-  key row, a toggle bank, a segmented button and a split key take them on their outer corners. A style's `shape` wins
-  over its `corners`, each corner held to the band of the part's own step (a stadium asked of a key gives its roundest
-  corner, 10, never a pill). Lamps, knobs, switches, faders and tabs keep their own forms.
-- **Texture and contrast.** `textureStrength` brushes the metal from 0 (smooth anodised) to 1 (the default grain);
-  high-contrast mode takes the grain off.
-- **One part, or one subtree.** Set a component style such as `buttonStyle` or `textFieldStyle` on the theme for the
-  whole app, or pass a `StudioStyle` to one widget; its properties change with focus, selection or a press.
-  `StudioTheme(data:)` restyles a subtree, and `AnimatedStudioTheme` eases it from one theme to the next. `StudioSurface`, `StudioFace`, `StudioGroove`, `StudioPanel`, `StudioLamp`
-  and `StudioReadout` are public, for controls of your own in the same materials.
+- **Colours.** `StudioThemeData.from(indicator:, finish:)` lights the gear in your colour and anodises its metal in
+  the finish's hue; `StudioThemeData(colors:)` and `copyWith(colors:)` take a `StudioColors` as given, no colour
+  walked lighter or darker. Your own text reads the theme's tokens (`context.studioTheme.colors`: `legend` for words
+  on the metal, `onDisplay` on glass, `litLegend` a lit word).
+- **Signature options.** On the theme, each a value with `copyWith` and `lerp`:
+  - `panel`, the metal: `StudioPanelMaterial.brushed` (the default), `.anodised`, `.beadBlasted`, `.mattePlastic`
+    or `.powderCoat`, or your own grain, grain strength and sheen; `cheeks` puts wood (`walnut`, `teak` or any
+    colour) at a panel's two ends.
+  - `display`, the readout glass: `StudioDisplayTech.glass` (the default), `.lcd`, `.vfd`, `.ledSegment` or
+    `.oled`, or your own glass, ink and glow; `figures: StudioFigures.segments` draws a readout's figures as
+    seven-segment digits.
+  - `knob`: `StudioKnobForm.standard`, `.smooth`, `.knurled`, `.fluted`, `.chickenHead`, `.skirted` or `.encoder`,
+    or your own ridges, flutes, pointer, skirt and cap.
+  - `key`, how a key stands and travels: `StudioKeyForm.cap`, `.rubberPad`, `.membrane` or `.mechanical`.
+  - `legend`, how words sit on a key: `StudioLegendPrint.printed`, `.engraved` or `.backlit`.
+  - `lamp`: `StudioLampForm.round`, `.square`, `.bar`, `.ring` or `.jewel`, and how far its light spills.
+- **Corners.** The theme's `shapeScheme` sets every part's radius by step; a style's `corners` (`RawCorners`) sets
+  one part's corners by step, start and end as it reads, and its `shape` any outline, drawn as given (a stadium on a
+  key is a pill). `StudioThemeData.shapeLimits` suggests the radii that read as milled hardware, for an app that
+  wants to stay near the look; the parts do not hold to it. Lamps, knobs, switches, faders and tabs keep their forms.
+- **Texture.** `textureStrength` brushes the metal from 0 (smooth) through 1 (the default grain) and on; high-contrast
+  mode takes the grain off.
+- **Type and density.** A theme's `typeface` takes any `RawTypeface` (a family, its package, its cap height and
+  fallbacks; `RawTypeface.fromAsset` reads the cap height from the font file) for a brand or a script; `StudioApp(density:)` (`StudioDensity.compact` and its kin) sets how
+  tight the controls stand, never their touch targets.
+- **One part, or one subtree.** Every part has a theme in `StudioThemeData.components` (`StudioComponentThemes`:
+  `button`, `textField`, `knob`, `readout`, `lamp`, `menu`, `table` and the rest, set through
+  `copyWith(buttonStyle: ...)` or `components:`) and a `style:` of its own, both a `StudioStyle`: fill,
+  foreground, icon colour, edge, side, shape, border radius, corners, padding, minimum, maximum and fixed size,
+  alignment, text style, icon size, cursor, depth, shadows, tap target size, motion and the background and foreground
+  builders, each by state, the widget's winning. `StudioTheme(data:)` restyles a subtree and `AnimatedStudioTheme` eases it from one theme to the next.
+  `StudioSurface`, `StudioFace`, `StudioGroove`, `StudioPanel`, `StudioLamp` and `StudioReadout` are public,
+  for controls of your own in the same materials.
+- **Glyphs.** The theme's `glyphs` draw each role the parts share (back, close, search, the sort arrows and the rest):
+  `copyWith(glyphs: const RawGlyphs.icons({RawGlyph.close: LucideIcons.circleX}))` swaps one, or give builders
+  (`RawGlyphs({RawGlyph.close: (context) => ...})`) for glyphs of your own; `StudioGlyph(RawGlyph.close)` draws the
+  theme's in your own parts.
+- **Motion.** The theme's `motion` (`StudioMotion`) holds the springs: a key's press, a toggle's throw, a knob's
+  detent, a lit bar's move, a lamp and an overlay. A part's style can give its own `motion` (a spring, a timed
+  `RawMotion` or `RawMotion.none`); Reduce Motion and `RawMotionScope` still quiet them.
+- **Tap areas and tokens of your own.** `tapTargets` (`RawTapTargets`) sets the least tap area for a finger and a
+  pointer; `extensions` holds an app's own `RawThemeExtension`s on the theme, lerped with it and read with
+  `theme.extension<T>()`.
+- **Your own words and glyphs.** A label, title, message or note is a widget: a `Text` is drawn in Studio's
+  lettering (its own style merged over the part's), any other widget as given; the part's semantics read a `Text`'s
+  words. Fields take `label`, `hint`, `helper` and `error` widgets beside their strings; `StudioTabBar` takes
+  its tabs as widgets (a glyph and words in a `Row`); `StudioSelect`, `StudioCombobox` and `StudioTagInput` take
+  an `optionBuilder`, `StudioTree` a `labelBuilder` and `StudioTooltip` its `content`.
 - **Pages.** `StudioApp` opens its routes and named routes in Studio's way, the iOS back gesture included; push
   a page yourself with `StudioPageRoute`, and with a router such as go_router return a `StudioPage` from a route's
   `pageBuilder`.
+
+Six presets in `example/lib/presets/presets.dart` are written as an app writes its own: a name, a line on what it
+is, a style (the hardware, the density and how a chosen row shows, over any colours, naming none of its own) and the
+light and finish it comes in, by day and by night. Between them every option appears. The shape they share, and how a
+preset becomes a theme in its own colours or in any other:
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:studio_ui/studio_ui.dart';
+
+/// A preset: its name, a line on what it is, its style over any colours, and its own colours by day and by night.
+typedef StudioPreset = ({
+  String name,
+  String description,
+  StudioThemeData Function(StudioThemeData theme) style,
+  StudioColors Function(Brightness brightness) colors,
+});
+
+/// [preset]'s theme at [brightness]: its style over its own colours, or over [colors] (another palette, an app's own)
+/// when given.
+///
+/// `StudioApp(theme: presetTheme(valveAmp, Brightness.light), darkTheme: presetTheme(valveAmp, Brightness.dark))`
+StudioThemeData presetTheme(
+  StudioPreset preset,
+  Brightness brightness, {
+  StudioColors? colors,
+}) => preset.style(
+  StudioThemeData(colors: colors ?? preset.colors(brightness)),
+);
+
+/// [theme] with a chosen row's slot washed in its indicator, so the chosen row shows at a glance by day and by night.
+StudioThemeData chosenRows(StudioThemeData theme) {
+  final c = theme.colors;
+  final night = c.brightness == Brightness.dark;
+  final wash = Color.lerp(c.displayLow, c.indicator, night ? 0.16 : 0.22)!;
+  return theme.copyWith(
+    listTileStyle: StudioStyle(
+      fill: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? wash : null,
+      ),
+    ),
+  );
+}
+
+/// The colours [StudioThemeData.from] makes of an [indicator] and a [finish], with the lit legends by day in
+/// [dayInk], a deeper tone of the light that reads on a pale key.
+StudioColors litColors(
+  Brightness brightness, {
+  required Color indicator,
+  Color? finish,
+  required Color dayInk,
+}) {
+  final c = StudioThemeData.from(
+    indicator: indicator,
+    finish: finish,
+    brightness: brightness,
+  ).colors;
+  return brightness == Brightness.dark ? c : c.copyWith(litLegend: dayInk);
+}
+```
+
+**Broadcast desk.**
+
+```dart
+/// Broadcast desk: anodised metal, a vacuum-fluorescent display, encoders and mechanical keys.
+final StudioPreset broadcastDesk = (
+  name: 'Broadcast desk',
+  description:
+      'Anodised metal, a vacuum-fluorescent display, encoders, mechanical keys with engraved legends, square lamps, '
+      'compact; its own colours are slate metal under an amber light.',
+  style: (theme) => chosenRows(
+    theme.copyWith(
+      density: StudioDensity.compact,
+      panel: StudioPanelMaterial.anodised,
+      display: StudioDisplayTech.vfd.copyWith(ink: theme.colors.indicator),
+      knob: StudioKnobForm.encoder,
+      key: StudioKeyForm.mechanical,
+      legend: StudioLegendPrint.engraved,
+      lamp: StudioLampForm.square,
+    ),
+  ),
+  colors: (brightness) => litColors(
+    brightness,
+    indicator: const Color(0xFFFFB347),
+    finish: const Color(0xFF3A4A5E),
+    dayInk: const Color(0xFF8F5200),
+  ),
+);
+```
+
+**Valve amp.**
+
+```dart
+/// Valve amp: powder coat between walnut cheeks, chicken-head knobs and a jewel pilot lamp.
+final StudioPreset valveAmp = (
+  name: 'Valve amp',
+  description:
+      'Powder coat between walnut cheeks, chicken-head knobs, a jewel pilot lamp; its own colours are cream metal '
+      'under a warm red light.',
+  style: (theme) => chosenRows(
+    theme.copyWith(
+      panel: StudioPanelMaterial.powderCoat.copyWith(
+        cheeks: StudioPanelMaterial.walnut,
+      ),
+      knob: StudioKnobForm.chickenHead,
+      lamp: StudioLampForm.jewel,
+    ),
+  ),
+  colors: (brightness) => litColors(
+    brightness,
+    indicator: const Color(0xFFE4572E),
+    finish: const Color(0xFFD8C49A),
+    dayInk: const Color(0xFFA8361A),
+  ),
+);
+```
+
+**Synth.**
+
+```dart
+/// Synth: matte plastic, LED segment figures, knurled knobs and rubber pads lit from behind.
+final StudioPreset synth = (
+  name: 'Synth',
+  description:
+      'Matte plastic, LED segment figures, knurled knobs, rubber pads with legends lit from behind, bar lamps; its own '
+      'colours are dark plastic under a red light.',
+  style: (theme) => chosenRows(
+    theme.copyWith(
+      panel: StudioPanelMaterial.mattePlastic,
+      display: StudioDisplayTech.ledSegment,
+      knob: StudioKnobForm.knurled,
+      key: StudioKeyForm.rubberPad,
+      legend: StudioLegendPrint.backlit,
+      lamp: StudioLampForm.bar,
+    ),
+  ),
+  colors: (brightness) => litColors(
+    brightness,
+    indicator: const Color(0xFFFF4130),
+    finish: const Color(0xFF34302E),
+    dayInk: const Color(0xFFB81E10),
+  ),
+);
+```
+
+**Lab bench.**
+
+```dart
+/// Lab bench: bead-blasted metal, an LCD, skirted knobs and membrane keys.
+final StudioPreset labBench = (
+  name: 'Lab bench',
+  description:
+      'Bead-blasted metal, a grey-green LCD, skirted knobs with a scale, membrane keys, ring lamps, comfortable; its own '
+      'colours are beige metal under a green light.',
+  style: (theme) => chosenRows(
+    theme.copyWith(
+      density: StudioDensity.comfortable,
+      panel: StudioPanelMaterial.beadBlasted,
+      display: StudioDisplayTech.lcd,
+      knob: StudioKnobForm.skirted,
+      key: StudioKeyForm.membrane,
+      lamp: StudioLampForm.ring,
+    ),
+  ),
+  colors: (brightness) => litColors(
+    brightness,
+    indicator: const Color(0xFF2FBF71),
+    finish: const Color(0xFFC9BD9A),
+    dayInk: const Color(0xFF1B7444),
+  ),
+);
+```
+
+**Hi-fi.**
+
+```dart
+/// Hi-fi: brushed metal between teak cheeks, a vacuum-fluorescent display and fluted knobs.
+final StudioPreset hiFi = (
+  name: 'Hi-fi',
+  description:
+      'Brushed metal between teak cheeks, a vacuum-fluorescent display, fluted knobs, engraved legends; its own colours '
+      'are the silver under a cyan light.',
+  style: (theme) => chosenRows(
+    theme.copyWith(
+      panel: StudioPanelMaterial.brushed.copyWith(
+        cheeks: StudioPanelMaterial.teak,
+      ),
+      display: StudioDisplayTech.vfd,
+      knob: StudioKnobForm.fluted,
+      legend: StudioLegendPrint.engraved,
+    ),
+  ),
+  colors: (brightness) => litColors(
+    brightness,
+    indicator: const Color(0xFF4FD8E6),
+    dayInk: const Color(0xFF0B6F7A),
+  ),
+);
+```
+
+**Field recorder.**
+
+```dart
+/// Field recorder: anodised metal, an OLED panel, smooth knobs and backlit rubber pads.
+final StudioPreset fieldRecorder = (
+  name: 'Field recorder',
+  description:
+      'Anodised metal, an OLED panel, smooth knobs, rubber pads with backlit legends; its own colours are black metal '
+      'under a violet light.',
+  style: (theme) => chosenRows(
+    theme.copyWith(
+      panel: StudioPanelMaterial.anodised,
+      display: StudioDisplayTech.oled,
+      knob: StudioKnobForm.smooth,
+      key: StudioKeyForm.rubberPad,
+      legend: StudioLegendPrint.backlit,
+    ),
+  ),
+  colors: (brightness) => litColors(
+    brightness,
+    indicator: const Color(0xFFB38CFF),
+    finish: const Color(0xFF26262A),
+    dayInk: const Color(0xFF5E36B8),
+  ),
+);
+```
+
+Give one as `StudioApp(theme: presetTheme(valveAmp, Brightness.light), darkTheme: presetTheme(valveAmp,
+Brightness.dark))`, or wear its style in another light with `presetTheme(valveAmp, brightness, colors: myColors)`.
 
 ## Good to know
 

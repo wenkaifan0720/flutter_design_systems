@@ -9,47 +9,38 @@ import 'package:ui_core/ui_core.dart';
 import '../surface.dart';
 import '../theme.dart';
 
-/// The radii [shape] gives a part whose own corner is [own], or null for a
-/// border Studio doesn't draw: a rounded rectangle's, a stadium's or a
-/// circle's, each corner held to the band of the part's own step in
-/// [StudioThemeData.shapeLimits] (a key from 4 to 10, a panel from 8 to 18).
-/// A milled corner is never sharp, and a key is never a pill: a stadium or a
-/// circle asked of a key gives the band's roundest corner, a radius of 0 its
-/// tightest. A part drawn square edge to edge (own 0) may stay square.
-BorderRadiusGeometry? studioRadiiOf(ShapeBorder? shape, double own) {
-  final asked = switch (shape) {
-    StadiumBorder() || CircleBorder() => _full,
-    RawCornerBorder(full: true) => _full,
-    RawCornerBorder(:final borderRadius) => borderRadius,
-    RoundedRectangleBorder(:final borderRadius) => borderRadius,
-    ContinuousRectangleBorder(:final borderRadius) => borderRadius,
-    _ => null,
-  };
-  if (asked == null) return null;
-  final band = studioBandOf(own);
-  Radius hold(Radius r) => Radius.elliptical(band.clamp(r.x), band.clamp(r.y));
-  if (asked is BorderRadiusDirectional) {
-    return BorderRadiusDirectional.only(
-      topStart: hold(asked.topStart),
-      topEnd: hold(asked.topEnd),
-      bottomStart: hold(asked.bottomStart),
-      bottomEnd: hold(asked.bottomEnd),
-    );
-  }
-  final r = asked.resolve(TextDirection.ltr);
-  return BorderRadius.only(
-    topLeft: hold(r.topLeft),
-    topRight: hold(r.topRight),
-    bottomLeft: hold(r.bottomLeft),
-    bottomRight: hold(r.bottomRight),
-  );
-}
+/// The radii [shape] gives a part when round corners say it all, or null when they don't: a rounded rectangle's or a
+/// continuous rectangle's radii as given, a round [RawCornerBorder]'s, a stadium's or a circle's as full rounds (a
+/// corner past half the shorter side stands at the half, a pill). Any other border (a bevel, a notch, a star) is
+/// drawn as its own outline: [StudioStyleFace] puts it on the face as [StudioFace.shape]. [own] is the part's own
+/// corner, kept for a caller that compares.
+BorderRadiusGeometry? studioRadiiOf(ShapeBorder? shape, double own) =>
+    switch (shape) {
+      StadiumBorder() || CircleBorder() => _full,
+      RawCornerBorder(style: RawCornerStyle.round, full: true) => _full,
+      RawCornerBorder(style: RawCornerStyle.round, :final borderRadius) =>
+        borderRadius,
+      RoundedRectangleBorder(:final borderRadius) => borderRadius,
+      ContinuousRectangleBorder(:final borderRadius) => borderRadius,
+      _ => null,
+    };
+
+// The radii any border with corners gives (a bevel's, a corner border's of any style), for a part made of several
+// keys, whose joins stay Studio's: its outer corners take them, cut in the theme's corner style.
+BorderRadiusGeometry? _anyRadii(ShapeBorder? shape) =>
+    studioRadiiOf(shape, 0) ??
+    switch (shape) {
+      RawCornerBorder(full: true) => _full,
+      RawCornerBorder(:final borderRadius) => borderRadius,
+      BeveledRectangleBorder(:final borderRadius) => borderRadius,
+      _ => null,
+    };
 
 const _full = BorderRadius.all(Radius.circular(double.infinity));
 
-/// The band a part's style may move its corner in: that of the step of
-/// Studio's own scale nearest [own] (the larger on a tie), or, for a part
-/// drawn square edge to edge (own 0), up to the smallest step's band.
+/// The band of Studio's suggested corners ([StudioThemeData.shapeLimits]) for the step of its own scale nearest [own]
+/// (the larger on a tie), or, for a part drawn square edge to edge (own 0), up to the smallest step's band: a helper
+/// for an app that wants its corners kept near the look's. The parts never apply it.
 RawBand studioBandOf(double own) {
   const limits = StudioThemeData.shapeLimits;
   if (own <= 0) return RawBand(0, limits.extraSmall.max);
@@ -72,16 +63,15 @@ RawBand studioBandOf(double own) {
 /// corner is [radius], start and end as it reads in [direction], or null
 /// when it gives none and the part keeps its own.
 ///
-/// A `shape` wins, its radii held to the band of [radius]'s step
-/// ([studioRadiiOf]); else `corners` name a step per corner, held to
-/// [StudioThemeData.shapeLimits] and drawn in [theme]'s scale.
+/// A `shape` wins, its radii as given (a bevel's or a corner border's too, cut in the theme's corner style); else
+/// `corners` name a step per corner, drawn in [theme]'s scale.
 BorderRadiusDirectional? studioOuterCorners(
   StudioThemeData theme,
   RawStyleOf frame,
   double radius,
   TextDirection direction,
 ) {
-  final radii = studioRadiiOf(frame.shape, radius);
+  final radii = _anyRadii(frame.shape);
   if (radii != null) return _directional(radii, direction);
   final corners = frame.corners;
   if (corners == null) return null;

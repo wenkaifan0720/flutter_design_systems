@@ -23,9 +23,9 @@ void _size(WidgetTester tester, Size size) {
 }
 
 const _places = [
-  StudioDestination(icon: Icon(IconData(0x41)), label: 'Home'),
-  StudioDestination(icon: Icon(IconData(0x42)), label: 'Library'),
-  StudioDestination(icon: Icon(IconData(0x43)), label: 'Record'),
+  StudioDestination(icon: Icon(IconData(0x41)), label: Text('Home')),
+  StudioDestination(icon: Icon(IconData(0x42)), label: Text('Library')),
+  StudioDestination(icon: Icon(IconData(0x43)), label: Text('Record')),
 ];
 
 void main() {

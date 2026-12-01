@@ -6,10 +6,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'component_themes.dart';
 import 'parts/control_light.dart';
 
 import 'surface.dart';
 import 'theme.dart';
+import 'lettering.dart';
 
 enum _KeyKind { plain, lit, text }
 
@@ -32,13 +34,13 @@ enum _KeyKind { plain, lit, text }
 ///
 /// Reads [style]'s `fill`, `foreground`, `padding`, `minimumSize`,
 /// `textStyle` and `iconSize`, then its kind's theme slot
-/// ([StudioThemeData.buttonStyle], [StudioThemeData.litButtonStyle] or
-/// [StudioThemeData.textButtonStyle]), with
-/// [StudioThemeData.destructiveButtonStyle] between them for a destructive
+/// ([StudioComponentThemes.button], [StudioComponentThemes.litButton] or
+/// [StudioComponentThemes.textButton]), with
+/// [StudioComponentThemes.destructiveButton] between them for a destructive
 /// one. The light, the depth and the corners stay the look's.
 ///
 /// ```dart
-/// StudioButton.lit('Publish', onPressed: () => publish())
+/// StudioButton.lit(Text('Publish'), onPressed: () => publish())
 /// ```
 class StudioButton extends StatelessWidget {
   /// An ordinary key.
@@ -83,7 +85,7 @@ class StudioButton extends StatelessWidget {
 
   /// The legend: one line, sentence case, cut short with an ellipsis when
   /// the key is narrower.
-  final String label;
+  final Widget label;
 
   /// What a press does; null disables the key.
   final VoidCallback? onPressed;
@@ -100,6 +102,12 @@ class StudioButton extends StatelessWidget {
   final bool isDestructiveAction;
 
   /// This key's style, over its kind's theme slot.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final StudioStyle? style;
 
   /// {@macro design.focusNode}
@@ -119,7 +127,7 @@ class StudioButton extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       // One node named by its words, a glyph beside them or not.
-      semanticLabel: label,
+      semanticLabel: studioPlainText(label),
       excludeSemantics: true,
       builder: (context, states, _) {
         final layered = RawStyleOf(_layers(theme), states);
@@ -134,7 +142,6 @@ class StudioButton extends StatelessWidget {
                   (text ? StudioSpacing.small : StudioSpacing.regular + 2) +
                   theme.density.paddingDelta,
             );
-        final minimum = layered.minimumSize ?? Size(0, theme.controlHeight);
         final words = DefaultTextStyle.merge(
           style: theme.textTheme.label
               .copyWith(
@@ -149,24 +156,27 @@ class StudioButton extends StatelessWidget {
                           blurRadius: 6,
                         ),
                       ]
-                    : null,
+                    : theme.legend.shadows(
+                        theme.colors,
+                        face.foreground ?? theme.colors.onKey,
+                      ),
               )
               .merge(layered.textStyle),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           child: RawCapCenter(
             capHeightFactor: theme.capHeightFactor,
-            child: Text(label),
+            child: StudioWords(label),
           ),
         );
         return RawTapTargetPadding(
+          minSize: layered.tapTargetSize,
           child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: minimum.width,
-              minHeight: minimum.height,
-            ),
+            constraints: layered.box(Size(0, theme.controlHeight)),
             child: AnimatedStudioSurface(
               face: face,
+              style: layered,
+              states: states,
               child: Padding(
                 padding: padding,
                 child: Center(
@@ -190,7 +200,7 @@ class StudioButton extends StatelessWidget {
                         IconTheme.merge(
                           data: IconThemeData(
                             size: layered.iconSize ?? 20,
-                            color: face.foreground,
+                            color: face.iconColor ?? face.foreground,
                           ),
                           child: icon!,
                         ),
@@ -210,11 +220,11 @@ class StudioButton extends StatelessWidget {
 
   List<StudioStyle?> _layers(StudioThemeData theme) => [
     style,
-    if (isDestructiveAction) theme.destructiveButtonStyle,
+    if (isDestructiveAction) theme.components.destructiveButton,
     switch (_kind) {
-      _KeyKind.plain => theme.buttonStyle,
-      _KeyKind.lit => theme.litButtonStyle,
-      _KeyKind.text => theme.textButtonStyle,
+      _KeyKind.plain => theme.components.button,
+      _KeyKind.lit => theme.components.litButton,
+      _KeyKind.text => theme.components.textButton,
     },
   ];
 
@@ -255,16 +265,7 @@ class StudioButton extends StatelessWidget {
           foreground: disabled
               ? disabledInk
               : isDestructiveAction
-              ? Color.lerp(
-                  // Lifted until it reads down the whole cap.
-                  RawPalette.readableTone(
-                    c.dangerLegend,
-                    on: [c.key, c.keyLow],
-                    ratio: 4.5,
-                  ),
-                  c.litLegend,
-                  cue * 0.35,
-                )!
+              ? Color.lerp(c.keyDangerLegend, c.litLegend, cue * 0.35)!
               : legend(c.onKey),
           fill: disabled ? Color.lerp(c.key, c.panelLow, 0.5) : null,
           presence: disabled ? studioUnpowered : 1,
@@ -296,7 +297,7 @@ class StudioButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(EnumProperty<_KeyKind>('kind', _kind))
       ..add(
         FlagProperty('enabled', value: onPressed != null, ifFalse: 'disabled'),
@@ -321,7 +322,7 @@ class StudioButton extends StatelessWidget {
 /// A null [onPressed] disables it. [tooltip] names it to a screen reader.
 ///
 /// Reads [style]'s `fill`, `foreground`, `minimumSize` (its side) and
-/// `iconSize`, then [StudioThemeData.iconButtonStyle].
+/// `iconSize`, then [StudioComponentThemes.iconButton].
 ///
 /// ```dart
 /// StudioIconButton(icon: const Icon(LucideIcons.chevronLeft), tooltip: 'Back', onPressed: () => Navigator.pop(context))
@@ -351,7 +352,12 @@ class StudioIconButton extends StatelessWidget {
   /// Whether it is latched in; null for a key that does not latch.
   final bool? selected;
 
-  /// This key's style, over [StudioThemeData.iconButtonStyle].
+  /// This key's style, over [StudioComponentThemes.iconButton].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// {@macro design.focusNode}
@@ -372,7 +378,10 @@ class StudioIconButton extends StatelessWidget {
       semanticSelected: selected,
       semanticLabel: tooltip,
       builder: (context, states, _) {
-        final layered = RawStyleOf([style, theme.iconButtonStyle], states);
+        final layered = RawStyleOf([
+          style,
+          theme.components.iconButton,
+        ], states);
         final disabled = states.contains(WidgetState.disabled);
         final pressed = states.contains(WidgetState.pressed);
         final latched = selected ?? false;
@@ -400,10 +409,13 @@ class StudioIconButton extends StatelessWidget {
         );
         final side = layered.minimumSize?.height ?? theme.controlHeight;
         return RawTapTargetPadding(
-          child: SizedBox.square(
-            dimension: side,
+          minSize: layered.tapTargetSize,
+          child: SizedBox.fromSize(
+            size: layered.size(Size.square(side)),
             child: AnimatedStudioSurface(
               face: face,
+              style: layered,
+              states: states,
               child: Center(
                 // The glyph takes the surface's ink, eased with its face
                 // from state to state.
@@ -455,7 +467,16 @@ class StudioTransportKey extends StatelessWidget {
     this.size = 64,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.transportKey].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// Its glyph.
   final Widget icon;
@@ -482,7 +503,14 @@ class StudioTransportKey extends StatelessWidget {
   final bool autofocus;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.transportKey,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     return RawButton(
@@ -537,7 +565,10 @@ class StudioTransportKey extends StatelessWidget {
                                 blurRadius: 6,
                               ),
                             ]
-                          : null,
+                          : theme.legend.shadows(
+                              theme.colors,
+                              face.foreground ?? theme.colors.onKey,
+                            ),
                     ),
                     child: icon,
                   ),

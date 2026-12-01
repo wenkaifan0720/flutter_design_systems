@@ -23,7 +23,7 @@ void main() {
                 const Text('Overlays'),
                 StudioTooltip(
                   message: _tip,
-                  child: StudioButton('Save', onPressed: () {}),
+                  child: StudioButton(const Text('Save'), onPressed: () {}),
                 ),
               ],
             ),

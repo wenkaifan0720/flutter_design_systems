@@ -31,21 +31,14 @@ import 'package:studio_ui/studio_ui.dart';
 
 void main() {
   test('frequent controls\' springs settle within about 150 ms', () {
+    const m = StudioMotion.standard;
     final springs = {
-      'press': (StudioMotion.pressStiffness, StudioMotion.dampingRatio, true),
-      'throw': (StudioMotion.throwStiffness, StudioMotion.dampingRatio, true),
-      'move': (StudioMotion.moveStiffness, StudioMotion.dampingRatio, true),
-      'lamp': (StudioMotion.lampStiffness, StudioMotion.dampingRatio, true),
-      'detent': (
-        StudioMotion.detentStiffness,
-        StudioMotion.detentDampingRatio,
-        false,
-      ),
-      'overlay': (
-        StudioMotion.overlayStiffness,
-        StudioMotion.dampingRatio,
-        false,
-      ),
+      'press': (m.press.stiffness, m.press.dampingRatio, true),
+      'throw': (m.toggle.stiffness, m.toggle.dampingRatio, true),
+      'move': (m.move.stiffness, m.move.dampingRatio, true),
+      'lamp': (m.lamp.stiffness, m.lamp.dampingRatio, true),
+      'detent': (m.detent.stiffness, m.detent.dampingRatio, false),
+      'overlay': (m.overlay.stiffness, m.overlay.dampingRatio, false),
     };
     for (final MapEntry(key: name, value: (k, zeta, frequent))
         in springs.entries) {

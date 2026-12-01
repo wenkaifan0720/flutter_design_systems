@@ -80,10 +80,10 @@ List<_Part> _parts(
     build: (context) => StudioMenu(
       items: [
         for (var i = 0; i < 40; i++)
-          StudioMenuItem(label: 'action $i', onPressed: () {}),
+          StudioMenuItem(label: Text('action $i'), onPressed: () {}),
       ],
       builder: (context, toggle, open) =>
-          StudioButton('More', onPressed: toggle),
+          StudioButton(const Text('More'), onPressed: toggle),
     ),
     open: 'More',
   ),
@@ -112,11 +112,11 @@ List<_Part> _parts(
   (
     name: 'dialog',
     build: (context) => StudioButton(
-      'Log',
+      const Text('Log'),
       onPressed: () => showStudioDialog<void>(
         context: context,
         builder: (context) => StudioDialog(
-          title: 'Log',
+          title: const Text('Log'),
           content: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: _lines,
@@ -129,7 +129,7 @@ List<_Part> _parts(
   (
     name: 'sheet',
     build: (context) => StudioButton(
-      'Sheet',
+      const Text('Sheet'),
       onPressed: () => showStudioBottomSheet<void>(
         context: context,
         builder: (context) => SingleChildScrollView(
@@ -145,7 +145,7 @@ List<_Part> _parts(
   (
     name: 'side sheet',
     build: (context) => StudioButton(
-      'Side',
+      const Text('Side'),
       onPressed: () => showStudioSideSheet<void>(
         context: context,
         title: 'Side',
@@ -185,7 +185,7 @@ List<_Part> _parts(
   (
     name: 'command palette',
     build: (context) => StudioButton(
-      'Palette',
+      const Text('Palette'),
       onPressed: () => showStudioCommandPalette(
         context,
         commands: [

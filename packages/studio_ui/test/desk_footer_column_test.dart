@@ -26,7 +26,7 @@ Future<void> _at(
       ),
       home: StudioScreen(
         maxWidth: maxWidth ?? 1200,
-        topBar: const StudioAppBar(title: 'New book'),
+        topBar: const StudioAppBar(title: Text('New book')),
         body: const StudioForm(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -38,7 +38,11 @@ Future<void> _at(
         ),
         footer: Align(
           alignment: AlignmentDirectional.centerEnd,
-          child: StudioButton.lit('Save', key: _save, onPressed: () {}),
+          child: StudioButton.lit(
+            const Text('Save'),
+            key: _save,
+            onPressed: () {},
+          ),
         ),
       ),
     ),

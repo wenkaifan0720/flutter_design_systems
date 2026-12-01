@@ -64,7 +64,7 @@ class RoomtoneOverview extends StatelessWidget {
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: StudioButton.lit(
-                'Open Roomtone',
+                Text('Open Roomtone'),
                 icon: const Icon(LucideIcons.audioLines),
                 onPressed: () => frame.go(RoomtonePlace.home),
               ),
@@ -75,17 +75,20 @@ class RoomtoneOverview extends StatelessWidget {
     );
     final pitch = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [const StudioSectionHeader('A Flutter design system'), card],
+      children: [
+        const StudioSectionHeader(Text('A Flutter design system')),
+        card,
+      ],
     );
     final live = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const StudioSectionHeader('Live: the player'),
+        const StudioSectionHeader(Text('Live: the player')),
         RoomtonePlayer(episode: roomtoneNowPlaying, compact: true),
       ],
     );
     final screens = StudioListGroup(
-      header: 'The screens',
+      header: Text('The screens'),
       children: [
         for (final (place, icon, note) in const [
           (
@@ -111,48 +114,48 @@ class RoomtoneOverview extends StatelessWidget {
         ])
           StudioListTile(
             leading: Icon(icon),
-            title: switch (place) {
+            title: Text(switch (place) {
               RoomtonePlace.home => 'Home',
               RoomtonePlace.library => 'Library',
               RoomtonePlace.record => 'Record',
               _ => 'Settings',
-            },
-            subtitle: note,
+            }),
+            subtitle: Text(note),
             onTap: () => frame.go(place),
           ),
       ],
     );
     const holds = StudioListGroup(
-      header: 'In the package',
+      header: Text('In the package'),
       children: [
         StudioListTile(
           leading: Icon(LucideIcons.sunMoon),
-          title: 'Day and night',
-          subtitle: 'The same gear in a bright room and in low light',
+          title: Text('Day and night'),
+          subtitle: Text('The same gear in a bright room and in low light'),
         ),
         StudioListTile(
           leading: Icon(LucideIcons.monitorSmartphone),
-          title: 'Phone, tablet and desktop',
-          subtitle: 'A key bank, a rail, then a rack of modules',
+          title: Text('Phone, tablet and desktop'),
+          subtitle: Text('A key bank, a rail, then a rack of modules'),
         ),
         StudioListTile(
           leading: Icon(LucideIcons.accessibility),
-          title: 'For everyone',
-          subtitle: 'Screen reader, keyboard, 200% text, right to left',
+          title: Text('For everyone'),
+          subtitle: Text('Screen reader, keyboard, 200% text, right to left'),
         ),
         StudioListTile(
           leading: Icon(LucideIcons.palette),
-          title: 'Your light, your finish',
-          subtitle: 'Recolour the lamp and the anodising; the rest holds',
+          title: Text('Your light, your finish'),
+          subtitle: Text('Recolour the lamp and the anodising; the rest holds'),
         ),
       ],
     );
     final index = StudioListGroup(
-      header: 'Every part',
+      header: Text('Every part'),
       children: [
         for (final p in parts)
           StudioListTile(
-            title: p.title,
+            title: Text(p.title),
             onTap: () => frame.push(p.build(c.brightness)),
           ),
       ],

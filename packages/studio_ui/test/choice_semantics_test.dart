@@ -96,8 +96,8 @@ void main() {
       StudioSegmentedButton<String>(
         semanticLabel: 'Range',
         segments: const [
-          StudioSegment(value: 'Day', label: 'Day'),
-          StudioSegment(value: 'Week', label: 'Week'),
+          StudioSegment(value: 'Day', label: Text('Day')),
+          StudioSegment(value: 'Week', label: Text('Week')),
         ],
         value: 'Day',
         onChanged: (_) {},
@@ -148,8 +148,16 @@ void main() {
       Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          StudioChip(label: 'Day', selected: true, onSelected: (_) {}),
-          StudioChip(label: 'Week', selected: false, onSelected: (_) {}),
+          StudioChip(
+            label: const Text('Day'),
+            selected: true,
+            onSelected: (_) {},
+          ),
+          StudioChip(
+            label: const Text('Week'),
+            selected: false,
+            onSelected: (_) {},
+          ),
         ],
       ),
     );

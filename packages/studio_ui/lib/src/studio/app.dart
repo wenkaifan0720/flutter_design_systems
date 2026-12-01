@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/host.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'component_themes.dart';
 import 'actions.dart';
 import 'feedback.dart';
 import 'parts/page_measure.dart';
@@ -21,6 +22,7 @@ import 'surface.dart';
 import 'theme.dart';
 import 'transitions.dart';
 import 'words.dart';
+import 'lettering.dart';
 
 /// An app in Studio on Flutter's widgets layer, as `CupertinoApp` is an app
 /// in Cupertino: it installs everything an app needs from the look, so
@@ -45,7 +47,7 @@ import 'words.dart';
 /// pages change in Studio's way with [StudioPage].
 ///
 /// ```dart
-/// const StudioApp(home: StudioScreen(topBar: StudioAppBar(title: 'Episodes'), body: StudioListTile(title: 'Room tone')))
+/// const StudioApp(home: StudioScreen(topBar: StudioAppBar(title: Text('Episodes')), body: StudioListTile(title: Text('Room tone'))))
 /// ```
 class StudioApp extends StatefulWidget {
   /// An app whose navigator opens on [home], or on [initialRoute] among
@@ -584,7 +586,7 @@ class StudioHost extends StatelessWidget {
 /// as its content allows and stands on the sheet's own panel.
 ///
 /// ```dart
-/// StudioScreen(topBar: const StudioAppBar(title: 'Episode'), body: const Text('Recorded in one take.'))
+/// StudioScreen(topBar: const StudioAppBar(title: Text('Episode')), body: const Text('Recorded in one take.'))
 /// ```
 class StudioScreen extends StatelessWidget {
   /// A page of [body].
@@ -597,7 +599,16 @@ class StudioScreen extends StatelessWidget {
     this.fullBleed = false,
     this.scrollController,
     this.maxWidth = 1200,
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.screen].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// The page's content.
   final Widget body;
@@ -625,7 +636,14 @@ class StudioScreen extends StatelessWidget {
   final double maxWidth;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.screen,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final media = MediaQuery.of(context);
@@ -812,7 +830,7 @@ class StudioPage<T> extends Page<T> {
 /// router, and an app pushes one with `Navigator.push`.
 ///
 /// ```dart
-/// Navigator.of(context).push(StudioPageRoute<void>(builder: (context) => const StudioScreen(topBar: StudioAppBar(title: 'Episode'), body: Text('Recorded in one take.'))))
+/// Navigator.of(context).push(StudioPageRoute<void>(builder: (context) => const StudioScreen(topBar: StudioAppBar(title: Text('Episode')), body: Text('Recorded in one take.'))))
 /// ```
 class StudioPageRoute<T> extends PageRoute<T> {
   /// A route to the page [builder] builds.
@@ -884,7 +902,7 @@ class StudioPageRoute<T> extends PageRoute<T> {
 /// places.
 ///
 /// ```dart
-/// StudioAppShell(destinations: const [StudioDestination(icon: Icon(LucideIcons.house), label: 'Home'), StudioDestination(icon: Icon(LucideIcons.mic), label: 'Record')], selectedIndex: 0, onSelected: (i) {}, child: const HomePage())
+/// StudioAppShell(destinations: const [StudioDestination(icon: Icon(LucideIcons.house), label: Text('Home')), StudioDestination(icon: Icon(LucideIcons.mic), label: Text('Record'))], selectedIndex: 0, onSelected: (i) {}, child: const HomePage())
 /// ```
 class StudioAppShell extends StatelessWidget {
   /// [child] with the app's [destinations].
@@ -897,15 +915,24 @@ class StudioAppShell extends StatelessWidget {
     this.action,
     this.brand,
     this.showPlaces = true,
+    this.style,
   }) : branches = null,
        navigatorKeys = null,
        backBehavior = RawBranchBackBehavior.firstDestination;
+
+  /// Its style, over [StudioComponentThemes.screen].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// A shell whose places each keep a navigator of their own, starting on
   /// its [branches] page; the act stands over each place's first page.
   ///
   /// ```dart
-  /// StudioAppShell.branches(destinations: const [StudioDestination(icon: Icon(LucideIcons.house), label: 'Home'), StudioDestination(icon: Icon(LucideIcons.mic), label: 'Record')], selectedIndex: 0, onSelected: (i) {}, branches: [(context) => const HomePage(), (context) => const RecordPage()])
+  /// StudioAppShell.branches(destinations: const [StudioDestination(icon: Icon(LucideIcons.house), label: Text('Home')), StudioDestination(icon: Icon(LucideIcons.mic), label: Text('Record'))], selectedIndex: 0, onSelected: (i) {}, branches: [(context) => const HomePage(), (context) => const RecordPage()])
   /// ```
   const StudioAppShell.branches({
     super.key,
@@ -917,6 +944,7 @@ class StudioAppShell extends StatelessWidget {
     this.backBehavior = RawBranchBackBehavior.firstDestination,
     this.action,
     this.brand,
+    this.style,
   }) : child = null,
        showPlaces = true;
 
@@ -947,7 +975,7 @@ class StudioAppShell extends StatelessWidget {
   final StudioShellAction? action;
 
   /// The app's name, at the head of the rail or the side panel.
-  final String? brand;
+  final Widget? brand;
 
   /// Whether a phone's key bank stands: false while a page pushed over the
   /// root covers it (a rail or a side panel stays). The branches form steps
@@ -955,12 +983,19 @@ class StudioAppShell extends StatelessWidget {
   final bool showPlaces;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.screen,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final phone = width < StudioMetrics.tablet;
     final places = showPlaces || !phone;
     final name = brand;
-    final head = name == null || name.isEmpty ? null : _Brand(name);
+    final head = name == null ? null : _Brand(name);
     final branches = this.branches;
     if (branches != null) {
       return StudioScaffold.branches(
@@ -999,7 +1034,7 @@ class StudioAppShell extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('brand', brand, defaultValue: null))
+      ..add(StringProperty('brand', studioPlainText(brand), defaultValue: null))
       ..add(FlagProperty('showPlaces', value: showPlaces, ifTrue: 'showPlaces'))
       ..add(
         FlagProperty('branches', value: branches != null, ifTrue: 'branches'),
@@ -1012,7 +1047,7 @@ class StudioAppShell extends StatelessWidget {
 class _Brand extends StatelessWidget {
   const _Brand(this.name);
 
-  final String name;
+  final Widget name;
 
   @override
   Widget build(BuildContext context) {
@@ -1022,8 +1057,9 @@ class _Brand extends StatelessWidget {
         final narrow = constraints.maxWidth < 120;
         return Semantics(
           header: true,
-          label: name,
+          label: studioPlainText(name),
           child: ExcludeSemantics(
+            excluding: studioPlainText(name) != null,
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 vertical: StudioSpacing.small,
@@ -1033,7 +1069,7 @@ class _Brand extends StatelessWidget {
               child: narrow
                   ? FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(
+                      child: StudioWords(
                         name,
                         maxLines: 1,
                         textAlign: TextAlign.center,
@@ -1043,7 +1079,7 @@ class _Brand extends StatelessWidget {
                         ),
                       ),
                     )
-                  : Text(
+                  : StudioWords(
                       name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1174,21 +1210,39 @@ class StudioShellAction with Diagnosticable {
 /// ```
 class StudioLoadingState extends StatelessWidget {
   /// The page waiting.
-  const StudioLoadingState({super.key, this.label});
+  const StudioLoadingState({super.key, this.label, this.style});
+
+  /// Its style, over [StudioComponentThemes.loadingState].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// The word under the lamps, which a screen reader says too; null takes the
   /// design kit's ("Loading").
-  final String? label;
+  final Widget? label;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.loadingState,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
-    final words = label ?? RawWidgetsLocalizations.of(context).loadingLabel;
+    final words =
+        label ?? Text(RawWidgetsLocalizations.of(context).loadingLabel);
+    final said = studioPlainText(words);
     return Center(
       child: Semantics(
         liveRegion: true,
-        label: words,
+        label: said,
         child: ExcludeSemantics(
+          excluding: said != null,
           child: Padding(
             padding: const EdgeInsets.all(StudioSpacing.huge),
             child: Column(
@@ -1196,7 +1250,7 @@ class StudioLoadingState extends StatelessWidget {
               children: [
                 const StudioSpinner(size: 32),
                 const SizedBox(height: StudioSpacing.regular),
-                Text(
+                StudioWords(
                   words,
                   style: theme.textTheme.caption.copyWith(
                     color: theme.colors.legendMuted,
@@ -1213,7 +1267,9 @@ class StudioLoadingState extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('label', label, defaultValue: null));
+    properties.add(
+      StringProperty('label', studioPlainText(label), defaultValue: null),
+    );
   }
 }
 
@@ -1222,7 +1278,7 @@ class StudioLoadingState extends StatelessWidget {
 /// dish with its red lamp.
 ///
 /// ```dart
-/// StudioErrorState(title: 'Could not load', message: 'Check your connection.', onRetry: reload)
+/// StudioErrorState(title: Text('Could not load'), message: Text('Check your connection.'), onRetry: reload)
 /// ```
 class StudioErrorState extends StatelessWidget {
   /// The page that failed.
@@ -1233,25 +1289,41 @@ class StudioErrorState extends StatelessWidget {
     this.onRetry,
     this.retryLabel,
     this.action,
+    this.style,
   });
 
+  /// Its style, over [StudioComponentThemes.errorState].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
+
   /// What happened, in a few words.
-  final String title;
+  final Widget title;
 
   /// What to do about it.
-  final String? message;
+  final Widget? message;
 
   /// Tries again; null draws no retry.
   final VoidCallback? onRetry;
 
   /// The retry's words; null takes the design kit's ("Try again").
-  final String? retryLabel;
+  final Widget? retryLabel;
 
   /// An action of the app's in place of the retry.
   final Widget? action;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.errorState,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final retry = onRetry;
     final own = action;
     return Center(
@@ -1268,7 +1340,10 @@ class StudioErrorState extends StatelessWidget {
                 message: message,
                 actionLabel: own == null && retry != null
                     ? retryLabel ??
-                          RawWidgetsLocalizations.of(context).retryButtonLabel
+                          Text(
+                            RawWidgetsLocalizations.of(context)
+                                .retryButtonLabel,
+                          )
                     : null,
                 onAction: own == null ? retry : null,
               ),
@@ -1287,9 +1362,15 @@ class StudioErrorState extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('message', message, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('message', message, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onRetry', onRetry))
-      ..add(StringProperty('retryLabel', retryLabel, defaultValue: null));
+      ..add(
+        StringProperty(
+          'retryLabel',
+          studioPlainText(retryLabel),
+          defaultValue: null,
+        ),
+      );
   }
 }

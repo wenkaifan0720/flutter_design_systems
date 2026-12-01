@@ -1,0 +1,9 @@
+import 'package:studio_ui/studio_ui.dart';
+
+StudioSwipeAction delete(VoidCallback onPressed) => StudioSwipeAction(
+  label: const Text('Delete'),
+  isDestructiveAction: true,
+  onPressed: onPressed,
+);
+
+bool destroys(StudioSwipeAction action) => action.isDestructiveAction;

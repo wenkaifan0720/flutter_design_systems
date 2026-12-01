@@ -13,9 +13,12 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'component_themes.dart';
 import 'parts/corners.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'lettering.dart';
+import 'glyphs.dart';
 
 bool _still(BuildContext context) =>
     MediaQuery.maybeDisableAnimationsOf(context) ?? false;
@@ -25,7 +28,7 @@ bool _still(BuildContext context) =>
 /// Enter opens and closes it; a screen reader hears it expanded or not.
 ///
 /// ```dart
-/// StudioDisclosure(title: 'Show notes', child: Text(notes))
+/// StudioDisclosure(title: Text('Show notes'), child: Text(notes))
 /// ```
 class StudioDisclosure extends StatefulWidget {
   /// A disclosure titled [title].
@@ -35,10 +38,19 @@ class StudioDisclosure extends StatefulWidget {
     required this.child,
     this.initiallyExpanded = false,
     this.onExpansionChanged,
+    this.style,
   });
 
+  /// Its style, over [StudioComponentThemes.disclosure].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
+
   /// What it is about.
-  final String title;
+  final Widget title;
 
   /// What it shows open.
   final Widget child;
@@ -55,7 +67,9 @@ class StudioDisclosure extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('title', title));
+    properties.add(
+      DiagnosticsProperty<Widget>('title', title, defaultValue: null),
+    );
   }
 }
 
@@ -68,7 +82,14 @@ class _StudioDisclosureState extends State<StudioDisclosure> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: widget.style,
+    component: StudioTheme.of(context).components.disclosure,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final time = _still(context)
@@ -81,10 +102,10 @@ class _StudioDisclosureState extends State<StudioDisclosure> {
         RawButton(
           onPressed: _toggle,
           expanded: _open,
-          semanticLabel: widget.title,
+          semanticLabel: studioPlainText(widget.title),
           excludeSemantics: true,
           builder: (context, states, _) => AnimatedStudioSurface(
-            stiffness: StudioMotion.lampStiffness,
+            motion: StudioTheme.of(context).motion.lamp,
             face: c.recessFace.copyWith(
               radius: theme.radiusSmall,
               presence: states.contains(WidgetState.pressed) ? 1 : 0,
@@ -101,7 +122,7 @@ class _StudioDisclosureState extends State<StudioDisclosure> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(
+                      child: StudioWords(
                         widget.title,
                         style: theme.textTheme.body.copyWith(
                           color: c.legend,
@@ -112,8 +133,8 @@ class _StudioDisclosureState extends State<StudioDisclosure> {
                     AnimatedRotation(
                       turns: _open ? 0.5 : 0,
                       duration: time,
-                      child: Icon(
-                        LucideIcons.chevronDown,
+                      child: StudioGlyph(
+                        RawGlyph.expand,
                         size: StudioIconSizes.medium,
                         color: _open ? c.litLegend : c.legendMuted,
                       ),
@@ -162,7 +183,7 @@ class StudioTableColumn {
   const StudioTableColumn(this.label, {this.numeric = false, this.flex = 1});
 
   /// Its name, printed at its head.
-  final String label;
+  final Widget label;
 
   /// Whether it holds figures (set to the end, tabular).
   final bool numeric;
@@ -176,11 +197,24 @@ class StudioTableColumn {
 /// shows; [StudioDataTable] sorts and chooses.
 ///
 /// ```dart
-/// StudioTable(columns: const [StudioTableColumn('Episode'), StudioTableColumn('Plays', numeric: true)], rows: const [['Pilot', '1,204']])
+/// StudioTable(columns: const [StudioTableColumn(Text('Episode')), StudioTableColumn(Text('Plays'), numeric: true)], rows: const [['Pilot', '1,204']])
 /// ```
 class StudioTable extends StatelessWidget {
   /// A table of [rows] under [columns].
-  const StudioTable({super.key, required this.columns, required this.rows});
+  const StudioTable({
+    super.key,
+    required this.columns,
+    required this.rows,
+    this.style,
+  });
+
+  /// Its style, over [StudioComponentThemes.table].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// The columns.
   final List<StudioTableColumn> columns;
@@ -189,7 +223,14 @@ class StudioTable extends StatelessWidget {
   final List<List<String>> rows;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.table,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     const pad = EdgeInsets.symmetric(
@@ -221,7 +262,10 @@ class StudioTable extends StatelessWidget {
                       alignment: col.numeric
                           ? AlignmentDirectional.centerEnd
                           : AlignmentDirectional.centerStart,
-                      child: StudioLegend(col.label, color: c.onDisplayMuted),
+                      child: StudioLegend(
+                        StudioWords(col.label),
+                        color: c.onDisplayMuted,
+                      ),
                     ),
                   ),
               ]),
@@ -272,10 +316,10 @@ class StudioDescription {
   const StudioDescription(this.term, this.detail);
 
   /// What it is.
-  final String term;
+  final Widget term;
 
   /// Its value.
-  final String detail;
+  final Widget detail;
 }
 
 /// Terms and their values, as a spec plate: each term printed small as a
@@ -283,17 +327,32 @@ class StudioDescription {
 /// column), the pairs parted by fine grooves.
 ///
 /// ```dart
-/// StudioDescriptionList(entries: const [StudioDescription('Length', '42 min'), StudioDescription('Format', 'Stereo, 48 kHz')])
+/// StudioDescriptionList(entries: const [StudioDescription(Text('Length'), Text('42 min')), StudioDescription(Text('Format'), Text('Stereo, 48 kHz'))])
 /// ```
 class StudioDescriptionList extends StatelessWidget {
   /// A list of [entries].
-  const StudioDescriptionList({super.key, required this.entries});
+  const StudioDescriptionList({super.key, required this.entries, this.style});
+
+  /// Its style, over [StudioComponentThemes.descriptionList].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// The pairs, in order.
   final List<StudioDescription> entries;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.descriptionList,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     return LayoutBuilder(
@@ -322,13 +381,19 @@ class StudioDescriptionList extends StatelessWidget {
                             top: side ? 3 : 0,
                             bottom: side ? 0 : StudioSpacing.tight,
                           ),
-                          child: StudioLegend(e.term),
+                          child: StudioLegend(StudioWords(e.term)),
                         ),
                       ),
                       if (side)
-                        Expanded(child: _detail(theme, c, e.detail))
+                        Expanded(
+                          child: _detail(
+                            theme,
+                            c,
+                            (studioPlainText(e.detail) ?? ''),
+                          ),
+                        )
                       else
-                        _detail(theme, c, e.detail),
+                        _detail(theme, c, (studioPlainText(e.detail) ?? '')),
                     ],
                   ),
                 ),
@@ -362,13 +427,13 @@ class StudioTimelineEntry {
   });
 
   /// What happened.
-  final String title;
+  final Widget title;
 
   /// When, as it reads.
-  final String? time;
+  final Widget? time;
 
   /// More on it.
-  final String? detail;
+  final Widget? detail;
 
   /// Whether it has happened: its lamp lit.
   final bool done;
@@ -379,17 +444,32 @@ class StudioTimelineEntry {
 /// them.
 ///
 /// ```dart
-/// StudioTimeline(entries: const [StudioTimelineEntry(title: 'Recorded', time: 'Mon 14:00', done: true), StudioTimelineEntry(title: 'Published', time: 'Thu 09:00')])
+/// StudioTimeline(entries: const [StudioTimelineEntry(title: Text('Recorded'), time: Text('Mon 14:00'), done: true), StudioTimelineEntry(title: Text('Published'), time: Text('Thu 09:00'))])
 /// ```
 class StudioTimeline extends StatelessWidget {
   /// A timeline of [entries].
-  const StudioTimeline({super.key, required this.entries});
+  const StudioTimeline({super.key, required this.entries, this.style});
+
+  /// Its style, over [StudioComponentThemes.timeline].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// The events, first to last.
   final List<StudioTimelineEntry> entries;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.timeline,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     return Column(
@@ -453,7 +533,7 @@ class StudioTimeline extends StatelessWidget {
                             textBaseline: TextBaseline.alphabetic,
                             children: [
                               Expanded(
-                                child: Text(
+                                child: StudioWords(
                                   e.title,
                                   style: theme.textTheme.body.copyWith(
                                     color: c.legend,
@@ -462,7 +542,7 @@ class StudioTimeline extends StatelessWidget {
                                 ),
                               ),
                               if (e.time != null)
-                                Text(
+                                StudioWords(
                                   e.time!,
                                   style: theme.textTheme.caption.copyWith(
                                     color: c.legendMuted,
@@ -478,7 +558,7 @@ class StudioTimeline extends StatelessWidget {
                               padding: const EdgeInsets.only(
                                 top: StudioSpacing.tight,
                               ),
-                              child: Text(
+                              child: StudioWords(
                                 e.detail!,
                                 style: theme.textTheme.secondary.copyWith(
                                   color: c.legendMuted,
@@ -526,7 +606,16 @@ class StudioAvatar extends StatelessWidget {
     required this.name,
     this.image,
     this.size = 40,
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.avatar].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// Their name: the initials, and what a screen reader says.
   final String name;
@@ -539,7 +628,14 @@ class StudioAvatar extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.avatar,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final size = this.size < 40
@@ -615,7 +711,16 @@ class StudioAvatarGroup extends StatelessWidget {
     required this.names,
     this.max = 4,
     this.size = 36,
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.avatar].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// The people.
   final List<String> names;
@@ -627,7 +732,14 @@ class StudioAvatarGroup extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.avatar,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final shown = names.take(max).toList();
@@ -703,7 +815,16 @@ class StudioBadge extends StatelessWidget {
     this.count,
     this.show = true,
     this.semanticLabel,
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.badge].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// What it is on.
   final Widget child;
@@ -718,7 +839,14 @@ class StudioBadge extends StatelessWidget {
   final String? semanticLabel;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.badge,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     if (!show) return child;
@@ -734,7 +862,7 @@ class StudioBadge extends StatelessWidget {
       fontSize: 11,
       height: 1,
       color: c.readoutLit,
-      shadows: c.readoutGlow(c.readoutLit, alpha: 0.5, blur: 4),
+      shadows: theme.readoutGlow(c.readoutLit, alpha: 0.5, blur: 4),
     );
     final painter = TextPainter(
       text: TextSpan(text: label, style: style),
@@ -806,14 +934,14 @@ enum StudioTagTone {
 /// plain tag is unlit, its words neutral on the display's glass; a
 /// [StudioTagTone.lit] one glows, its lamp on and its words in the palette's
 /// lit legend on the readout's backlit glass; a [StudioTagTone.danger] one
-/// shows a red lamp and red words. Each reads at 4.5:1 on its glass. It is
+/// shows a red lamp and red words. Each reads on its glass. It is
 /// not a key.
 ///
 /// Reads [style]'s `fill`, `foreground` and `textStyle`, then
-/// [StudioThemeData.tagStyle].
+/// [StudioComponentThemes.tag].
 ///
 /// ```dart
-/// const StudioTag('On air', tone: StudioTagTone.lit)
+/// const StudioTag(Text('On air'), tone: StudioTagTone.lit)
 /// ```
 class StudioTag extends StatelessWidget {
   /// A tag reading [label].
@@ -825,30 +953,27 @@ class StudioTag extends StatelessWidget {
   });
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// How it reads.
   final StudioTagTone tone;
 
-  /// Its style, over [StudioThemeData.tagStyle].
+  /// Its style, over [StudioComponentThemes.tag].
+  ///
+  /// Reads only `fill`, `foreground`, `shape`, `corners` and `textStyle`.
   final StudioStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([style, theme.tagStyle], const {});
+    final layered = RawStyleOf([style, theme.components.tag], const {});
     final ink =
         layered.foreground ??
         switch (tone) {
           StudioTagTone.plain => c.onDisplay,
-          // The palette's lit legend, deepened on the backlit glass by day
-          // until it reads there.
-          StudioTagTone.lit => RawPalette.readableTone(
-            c.litLegend,
-            on: [c.readout, c.readoutLow],
-            ratio: 4.5,
-          ),
+          // The palette's lit legend.
+          StudioTagTone.lit => c.litLegend,
           // The failure's red: deepened on the lit glass, lifted until it
           // reads on the dark glass.
           StudioTagTone.danger =>
@@ -883,7 +1008,7 @@ class StudioTag extends StatelessWidget {
               const SizedBox(width: StudioSpacing.tight + 2),
             ],
             Flexible(
-              child: Text(
+              child: StudioWords(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -905,7 +1030,7 @@ class StudioTag extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(EnumProperty<StudioTagTone>('tone', tone));
   }
 }
@@ -925,7 +1050,16 @@ class StudioMedia extends StatelessWidget {
     required this.semanticLabel,
     this.aspectRatio = 16 / 9,
     this.fit = BoxFit.cover,
+    this.style,
   });
+
+  /// Its style, over [StudioComponentThemes.media].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final StudioStyle? style;
 
   /// The picture; null shows the stand-in.
   final ImageProvider? image;
@@ -940,7 +1074,14 @@ class StudioMedia extends StatelessWidget {
   final BoxFit fit;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => studioPartStyled(
+    context,
+    style: style,
+    component: StudioTheme.of(context).components.media,
+    child: _build(context),
+  );
+
+  Widget _build(BuildContext context) {
     final c = StudioTheme.of(context).colors;
     final standIn = Center(
       child: Icon(
