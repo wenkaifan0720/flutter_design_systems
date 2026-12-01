@@ -56,7 +56,8 @@ class CyberdeckLineChart extends StatelessWidget {
   /// `textStyle`.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding` and `textStyle`.
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -112,7 +113,8 @@ class CyberdeckBarChart extends StatelessWidget {
   /// `textStyle`.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding` and `textStyle`.
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -168,7 +170,8 @@ class CyberdeckAreaChart extends StatelessWidget {
   /// `textStyle`.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding` and `textStyle`.
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -225,7 +228,8 @@ class CyberdeckSparkline extends StatelessWidget {
   /// Overrides, over [CyberdeckThemeData.chartStyle]: `foreground` for the
   /// line (under [color]), `side` width for its stroke, `padding`.
   ///
-  /// Reads only `foreground`, `side` and `padding`.
+  /// Reads only `foreground`, `side`, `padding`, `minimumSize`, `maximumSize`
+  /// and `fixedSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -246,21 +250,24 @@ class CyberdeckSparkline extends StatelessWidget {
         ],
       ),
     ];
-    return SizedBox(
-      width: width,
-      height: height,
-      child: RawChart(
-        series: series,
-        semanticLabel: semanticLabel,
-        padding:
-            layered.padding(Directionality.of(context)) ??
-            const EdgeInsets.all(CyberdeckSpacing.tight),
-        builder: (context, details) => CustomPaint(
-          size: details.size,
-          painter: _SparklinePainter(
-            details: details,
-            color: ink,
-            stroke: layered.side?.width,
+    return cyberdeckSized(
+      layered,
+      SizedBox(
+        width: width,
+        height: height,
+        child: RawChart(
+          series: series,
+          semanticLabel: semanticLabel,
+          padding:
+              layered.padding(Directionality.of(context)) ??
+              const EdgeInsets.all(CyberdeckSpacing.tight),
+          builder: (context, details) => CustomPaint(
+            size: details.size,
+            painter: _SparklinePainter(
+              details: details,
+              color: ink,
+              stroke: layered.side?.width,
+            ),
           ),
         ),
       ),
@@ -318,7 +325,11 @@ class CyberdeckDonutChart extends StatelessWidget {
   /// donut's ground, `edge` for the slices' seams, `foreground` and
   /// `textStyle` for the read-outs, `padding`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `padding` and `textStyle`.
+  /// `side`, `shape`, `borderRadius` and `corners` don't apply: a donut is a
+  /// ring of arcs, its legend's keys the look's own.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -376,50 +387,53 @@ class CyberdeckDonutChart extends StatelessWidget {
       ),
     );
     if (!showLegend) return donut;
-    return Wrap(
-      spacing: CyberdeckSpacing.regular,
-      runSpacing: CyberdeckSpacing.small,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        donut,
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final (i, slice) in slices.indexed)
-              Padding(
-                padding: EdgeInsets.only(
-                  bottom: i + 1 < slices.length ? CyberdeckSpacing.tight : 0,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        color: inks[i % inks.length],
-                        border: Border.all(color: c.edge),
-                      ),
-                    ),
-                    const SizedBox(width: CyberdeckSpacing.small),
-                    Text(
-                      '${slice.label.toUpperCase()}  '
-                      '${slice.value == slice.value.roundToDouble() ? slice.value.round() : slice.value.toStringAsFixed(1)}',
-                      style: cyberdeckTextOf(
-                        theme.textTheme.mono.copyWith(
-                          fontSize: 12,
-                          color: layered.foreground ?? c.ink,
+    return cyberdeckSized(
+      layered,
+      Wrap(
+        spacing: CyberdeckSpacing.regular,
+        runSpacing: CyberdeckSpacing.small,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          donut,
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final (i, slice) in slices.indexed)
+                Padding(
+                  padding: EdgeInsets.only(
+                    bottom: i + 1 < slices.length ? CyberdeckSpacing.tight : 0,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: inks[i % inks.length],
+                          border: Border.all(color: c.edge),
                         ),
-                        layered.textStyle,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: CyberdeckSpacing.small),
+                      Text(
+                        '${slice.label.toUpperCase()}  '
+                        '${slice.value == slice.value.roundToDouble() ? slice.value.round() : slice.value.toStringAsFixed(1)}',
+                        style: cyberdeckTextOf(
+                          theme.textTheme.mono.copyWith(
+                            fontSize: 12,
+                            color: layered.foreground ?? c.ink,
+                          ),
+                          layered.textStyle,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-          ],
-        ),
-      ],
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -468,48 +482,53 @@ class _DeckCartesianChart extends StatelessWidget {
       borderRadius: layered.borderRadius,
     );
     final inks = _seriesPalette(c);
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: layered.fill ?? c.surface,
-        shape: border.copyWith(
-          side:
-              layered.side ??
-              BorderSide(color: layered.edge ?? c.rule, width: theme.stroke),
+    return cyberdeckSized(
+      layered,
+      DecoratedBox(
+        decoration: ShapeDecoration(
+          color: layered.fill ?? c.surface,
+          shape: border.copyWith(
+            side:
+                layered.side ??
+                BorderSide(color: layered.edge ?? c.rule, width: theme.stroke),
+          ),
         ),
-      ),
-      child: SizedBox(
-        height: height,
-        child: RawChart(
-          series: series,
-          semanticLabel: semanticLabel,
-          xAxis: categories != null ? RawChartXAxis.band : RawChartXAxis.linear,
-          categories: categories,
-          // The value axis stands at the reading start: on the right in a
-          // right-to-left app, where the x scale runs from the right too.
-          padding:
-              layered.padding(Directionality.of(context)) ??
-              const EdgeInsetsDirectional.fromSTEB(
-                44,
-                CyberdeckSpacing.regular,
-                CyberdeckSpacing.regular,
-                28,
-              ),
-          builder: (context, details) => CustomPaint(
-            size: details.size,
-            painter: _CartesianPainter(
-              details: details,
-              inks: inks,
-              ruleColor: c.rule,
-              axisColor: c.edge,
-              labelStyle: cyberdeckTextOf(
-                theme.textTheme.mono.copyWith(
-                  fontSize: 11,
-                  color: layered.foreground ?? c.inkMuted,
+        child: SizedBox(
+          height: height,
+          child: RawChart(
+            series: series,
+            semanticLabel: semanticLabel,
+            xAxis: categories != null
+                ? RawChartXAxis.band
+                : RawChartXAxis.linear,
+            categories: categories,
+            // The value axis stands at the reading start: on the right in a
+            // right-to-left app, where the x scale runs from the right too.
+            padding:
+                layered.padding(Directionality.of(context)) ??
+                const EdgeInsetsDirectional.fromSTEB(
+                  44,
+                  CyberdeckSpacing.regular,
+                  CyberdeckSpacing.regular,
+                  28,
                 ),
-                layered.textStyle,
+            builder: (context, details) => CustomPaint(
+              size: details.size,
+              painter: _CartesianPainter(
+                details: details,
+                inks: inks,
+                ruleColor: c.rule,
+                axisColor: c.edge,
+                labelStyle: cyberdeckTextOf(
+                  theme.textTheme.mono.copyWith(
+                    fontSize: 11,
+                    color: layered.foreground ?? c.inkMuted,
+                  ),
+                  layered.textStyle,
+                ),
+                categories: categories,
+                mode: mode,
               ),
-              categories: categories,
-              mode: mode,
             ),
           ),
         ),

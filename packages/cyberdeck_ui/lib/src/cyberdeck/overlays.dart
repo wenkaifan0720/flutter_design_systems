@@ -74,7 +74,8 @@ class CyberdeckDialog extends StatelessWidget {
   /// `textStyle` for the title, `iconSize`.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `textStyle` and `iconSize`.
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -107,10 +108,9 @@ class CyberdeckDialog extends StatelessWidget {
     final narrow = MediaQuery.sizeOf(context).width < 400;
     final least = layered.minimumSize;
     return ConstrainedBox(
-      constraints: BoxConstraints(
-        minWidth: least?.width ?? 0,
+      constraints: cyberdeckConstraints(
+        layered,
         maxWidth: math.max(480, least?.width ?? 0),
-        minHeight: least?.height ?? 0,
       ),
       child: Semantics(
         scopesRoute: true,
@@ -424,8 +424,9 @@ class CyberdeckSheet extends StatelessWidget {
 
   /// Overrides, over [CyberdeckThemeData.sheetStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `corners`, `padding`,
-  /// `minimumSize` and `textStyle`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -440,21 +441,25 @@ class CyberdeckSheet extends StatelessWidget {
     final media = MediaQuery.of(context);
     final least = layered.minimumSize;
     return ConstrainedBox(
-      constraints: BoxConstraints(
-        minWidth: least?.width ?? 0,
+      constraints: cyberdeckConstraints(
+        layered,
         maxWidth: math.max(640, least?.width ?? 0),
-        minHeight: least?.height ?? 0,
         maxHeight: media.size.height * 0.9,
       ),
       child: DecoratedBox(
         decoration: ShapeDecoration(
           color: layered.fill ?? c.raised,
-          shape: RawCornerBorder(
-            style: theme.shapeScheme.corners.style,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(cut)),
-            side: BorderSide(
-              color: layered.side?.color ?? layered.edge ?? c.fillEdge,
-              width: layered.side?.width ?? theme.stroke * 1.5,
+          shape: cyberdeckShapeOr(
+            layered.shape,
+            RawCornerBorder(
+              style: theme.shapeScheme.corners.style,
+              borderRadius:
+                  layered.borderRadius ??
+                  BorderRadius.vertical(top: Radius.circular(cut)),
+              side: BorderSide(
+                color: layered.side?.color ?? layered.edge ?? c.fillEdge,
+                width: layered.side?.width ?? theme.stroke * 1.5,
+              ),
             ),
           ),
         ),
@@ -527,8 +532,9 @@ class CyberdeckSheet extends StatelessWidget {
 /// Escape, back, or a tap on the barrier (including over the bottom bar) closes
 /// it unless [barrierDismissible] is false.
 ///
-/// [style] reads only `fill`, `foreground`, `edge`, `side`, `corners`,
-/// `padding`, `minimumSize` and `textStyle`.
+/// [style] reads only `fill`, `foreground`, `edge`, `side`, `shape`,
+/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+/// `fixedSize` and `textStyle`.
 ///
 /// ```dart
 /// showCyberdeckBottomSheet(context: context, title: const Text('Sort by'), builder: (context) => options)
@@ -617,21 +623,22 @@ class CyberdeckToaster extends StatelessWidget {
   /// toast stands at most).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `textStyle` and `iconSize`.
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final CyberdeckStyle? style;
 
   @override
   Widget build(BuildContext context) {
-    final least = RawStyleOf([
+    final toast = RawStyleOf([
       style,
       CyberdeckTheme.of(context).toastStyle,
-    ], const {}).minimumSize;
+    ], const {});
+    final least = toast.minimumSize;
     return RawToaster(
       stiffness: 1400,
-      constraints: BoxConstraints(
-        minWidth: least?.width ?? 0,
+      constraints: cyberdeckConstraints(
+        toast,
         maxWidth: math.max(440, least?.width ?? 0),
-        minHeight: least?.height ?? 0,
       ),
       toastBuilder: (context, details) => _Toast(details, style),
       child: child,
@@ -942,8 +949,11 @@ class CyberdeckSideSheet extends StatelessWidget {
 
   /// Overrides, over [CyberdeckThemeData.sheetStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding` and
-  /// `textStyle`.
+  /// `shape`, `borderRadius` and `corners` don't apply: a side sheet stands
+  /// flush to the window's side, square.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -953,73 +963,76 @@ class CyberdeckSideSheet extends StatelessWidget {
     final layered = RawStyleOf([style, theme.sheetStyle], const {});
     final words = RawWidgetsLocalizations.of(context);
     final media = MediaQuery.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: layered.fill ?? c.raised,
-        border: BorderDirectional(
-          start: BorderSide(
-            color: layered.side?.color ?? layered.edge ?? c.fillEdge,
-            width: layered.side?.width ?? theme.stroke * 1.5,
+    return cyberdeckSized(
+      layered,
+      DecoratedBox(
+        decoration: BoxDecoration(
+          color: layered.fill ?? c.raised,
+          border: BorderDirectional(
+            start: BorderSide(
+              color: layered.side?.color ?? layered.edge ?? c.fillEdge,
+              width: layered.side?.width ?? theme.stroke * 1.5,
+            ),
           ),
         ),
-      ),
-      child: Padding(
-        padding:
-            layered
-                .padding(Directionality.of(context))
-                ?.add(
-                  EdgeInsets.only(
-                    top: media.padding.top,
-                    bottom: media.padding.bottom,
-                  ),
-                ) ??
-            EdgeInsets.fromLTRB(
-              CyberdeckSpacing.large,
-              CyberdeckSpacing.regular + media.padding.top,
-              CyberdeckSpacing.large,
-              CyberdeckSpacing.regular + media.padding.bottom,
-            ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (title != null || onClose != null)
-              Row(
-                children: [
-                  Expanded(
-                    child: switch (title) {
-                      null => const SizedBox.shrink(),
-                      final words => Semantics(
-                        header: true,
-                        child: cyberdeckWords(
-                          context,
-                          words,
-                          caps: true,
-                          inherit: false,
-                          style: _overlayTitle(context, theme, layered),
-                        ),
-                      ),
-                    },
-                  ),
-                  if (onClose != null)
-                    CyberdeckIconButton(
-                      icon: cyberdeckGlyph(context, RawGlyph.close),
-                      semanticLabel: words.closeButtonLabel,
-                      onPressed: onClose,
+        child: Padding(
+          padding:
+              layered
+                  .padding(Directionality.of(context))
+                  ?.add(
+                    EdgeInsets.only(
+                      top: media.padding.top,
+                      bottom: media.padding.bottom,
                     ),
-                ],
+                  ) ??
+              EdgeInsets.fromLTRB(
+                CyberdeckSpacing.large,
+                CyberdeckSpacing.regular + media.padding.top,
+                CyberdeckSpacing.large,
+                CyberdeckSpacing.regular + media.padding.bottom,
               ),
-            const SizedBox(height: CyberdeckSpacing.small),
-            Expanded(child: child),
-            if (footer.isNotEmpty) ...[
-              const SizedBox(height: CyberdeckSpacing.regular),
-              Wrap(
-                alignment: WrapAlignment.end,
-                spacing: CyberdeckSpacing.small,
-                runSpacing: CyberdeckSpacing.small,
-                children: footer,
-              ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (title != null || onClose != null)
+                Row(
+                  children: [
+                    Expanded(
+                      child: switch (title) {
+                        null => const SizedBox.shrink(),
+                        final words => Semantics(
+                          header: true,
+                          child: cyberdeckWords(
+                            context,
+                            words,
+                            caps: true,
+                            inherit: false,
+                            style: _overlayTitle(context, theme, layered),
+                          ),
+                        ),
+                      },
+                    ),
+                    if (onClose != null)
+                      CyberdeckIconButton(
+                        icon: cyberdeckGlyph(context, RawGlyph.close),
+                        semanticLabel: words.closeButtonLabel,
+                        onPressed: onClose,
+                      ),
+                  ],
+                ),
+              const SizedBox(height: CyberdeckSpacing.small),
+              Expanded(child: child),
+              if (footer.isNotEmpty) ...[
+                const SizedBox(height: CyberdeckSpacing.regular),
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: CyberdeckSpacing.small,
+                  runSpacing: CyberdeckSpacing.small,
+                  children: footer,
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -1030,8 +1043,8 @@ class CyberdeckSideSheet extends StatelessWidget {
 /// running down to the shell's navigation bar only and covering any page footer
 /// below it.
 ///
-/// [style] reads only `fill`, `foreground`, `edge`, `side`, `padding` and
-/// `textStyle`.
+/// [style] reads only `fill`, `foreground`, `edge`, `side`, `padding`,
+/// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
 ///
 /// ```dart
 /// showCyberdeckSideSheet(context: context, title: const Text('Filters'), builder: (context) => const Text('Options'))
@@ -1213,7 +1226,7 @@ class CyberdeckPopover extends StatelessWidget {
   /// panel stands, 120 by default).
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding` and `minimumSize`.
+  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -1244,31 +1257,34 @@ class CyberdeckPopover extends StatelessWidget {
       ),
       overlayBuilder: (context, info) => CyberdeckTheme(
         data: theme,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: info.maxSize.width.clamp(
-              least,
-              math.max(least, placement.maxWidth),
+        child: cyberdeckSized(
+          layered,
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: info.maxSize.width.clamp(
+                least,
+                math.max(least, placement.maxWidth),
+              ),
+              maxHeight: info.maxSize.height,
             ),
-            maxHeight: info.maxSize.height,
-          ),
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              color: layered.fill ?? c.raised,
-              shape: border.copyWith(
-                side: BorderSide(
-                  color: layered.side?.color ?? layered.edge ?? c.fillEdge,
-                  width: layered.side?.width ?? theme.stroke * 1.5,
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: layered.fill ?? c.raised,
+                shape: border.copyWith(
+                  side: BorderSide(
+                    color: layered.side?.color ?? layered.edge ?? c.fillEdge,
+                    width: layered.side?.width ?? theme.stroke * 1.5,
+                  ),
                 ),
               ),
-            ),
-            child: ClipPath(
-              clipper: ShapeBorderClipper(shape: border, textDirection: dir),
-              child: Padding(
-                padding:
-                    layered.padding(dir) ??
-                    const EdgeInsets.all(CyberdeckSpacing.regular),
-                child: overlayBuilder(context, info),
+              child: ClipPath(
+                clipper: ShapeBorderClipper(shape: border, textDirection: dir),
+                child: Padding(
+                  padding:
+                      layered.padding(dir) ??
+                      const EdgeInsets.all(CyberdeckSpacing.regular),
+                  child: overlayBuilder(context, info),
+                ),
               ),
             ),
           ),
@@ -1310,7 +1326,7 @@ class CyberdeckHoverCard extends StatelessWidget {
   /// [CyberdeckThemeData.menuStyle], as [CyberdeckPopover.style].
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding` and `minimumSize`.
+  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -1338,31 +1354,34 @@ class CyberdeckHoverCard extends StatelessWidget {
       anchorBuilder: (context, _) => child,
       overlayBuilder: (context, info) => CyberdeckTheme(
         data: theme,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: info.maxSize.width.clamp(
-              least,
-              math.max(least, placement.maxWidth),
+        child: cyberdeckSized(
+          layered,
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: info.maxSize.width.clamp(
+                least,
+                math.max(least, placement.maxWidth),
+              ),
+              maxHeight: info.maxSize.height,
             ),
-            maxHeight: info.maxSize.height,
-          ),
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              color: layered.fill ?? c.raised,
-              shape: border.copyWith(
-                side: BorderSide(
-                  color: layered.side?.color ?? layered.edge ?? c.edge,
-                  width: layered.side?.width ?? theme.stroke * 1.5,
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: layered.fill ?? c.raised,
+                shape: border.copyWith(
+                  side: BorderSide(
+                    color: layered.side?.color ?? layered.edge ?? c.edge,
+                    width: layered.side?.width ?? theme.stroke * 1.5,
+                  ),
                 ),
               ),
-            ),
-            child: ClipPath(
-              clipper: ShapeBorderClipper(shape: border, textDirection: dir),
-              child: Padding(
-                padding:
-                    layered.padding(dir) ??
-                    const EdgeInsets.all(CyberdeckSpacing.medium),
-                child: content,
+              child: ClipPath(
+                clipper: ShapeBorderClipper(shape: border, textDirection: dir),
+                child: Padding(
+                  padding:
+                      layered.padding(dir) ??
+                      const EdgeInsets.all(CyberdeckSpacing.medium),
+                  child: content,
+                ),
               ),
             ),
           ),
@@ -1412,7 +1431,8 @@ class CyberdeckTooltip extends StatelessWidget {
   /// `minimumSize` (its width widens the 240 a tip stands at most).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize` and `textStyle`.
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -1443,10 +1463,9 @@ class CyberdeckTooltip extends StatelessWidget {
                       opacity: animation,
                       child: ExcludeSemantics(
                         child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minWidth: least?.width ?? 0,
+                          constraints: cyberdeckConstraints(
+                            layered,
                             maxWidth: math.max(240, least?.width ?? 0),
-                            minHeight: least?.height ?? 0,
                           ),
                           child: DecoratedBox(
                             decoration: ShapeDecoration(
@@ -1687,8 +1706,8 @@ class CyberdeckMenu extends StatelessWidget {
   /// state, `padding`, `foreground`, `textStyle` and `iconSize`.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`,
-  /// `iconSize` and `mouseCursor`.
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `mouseCursor`.
   final CyberdeckStyle? style;
 
   @override
@@ -1716,40 +1735,43 @@ class CyberdeckMenu extends StatelessWidget {
       ),
       overlayBuilder: (context, info) => CyberdeckTheme(
         data: theme,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: least,
-            maxWidth: info.maxSize.width.clamp(
-              least,
-              math.max(least, placement.maxWidth),
+        child: cyberdeckSized(
+          layered,
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: least,
+              maxWidth: info.maxSize.width.clamp(
+                least,
+                math.max(least, placement.maxWidth),
+              ),
+              maxHeight: info.maxSize.height,
             ),
-            maxHeight: info.maxSize.height,
-          ),
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              color: layered.fill ?? c.raised,
-              shape: border.copyWith(side: _menuSide(theme, layered)),
-            ),
-            child: ClipPath(
-              clipper: ShapeBorderClipper(shape: border, textDirection: dir),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  vertical: CyberdeckSpacing.tight,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final item in items)
-                      _DeckMenuRow(
-                        style: style,
-                        item: item,
-                        onSelected: () {
-                          info.close();
-                          item.onPressed?.call();
-                        },
-                      ),
-                  ],
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: layered.fill ?? c.raised,
+                shape: border.copyWith(side: _menuSide(theme, layered)),
+              ),
+              child: ClipPath(
+                clipper: ShapeBorderClipper(shape: border, textDirection: dir),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: CyberdeckSpacing.tight,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final item in items)
+                        _DeckMenuRow(
+                          style: style,
+                          item: item,
+                          onSelected: () {
+                            info.close();
+                            item.onPressed?.call();
+                          },
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -1914,7 +1936,8 @@ class CyberdeckContextMenu extends StatelessWidget {
   /// the panel stands 180 to 300 wide unless `minimumSize` widens it.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize` and `textStyle`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -1941,27 +1964,30 @@ class CyberdeckContextMenu extends StatelessWidget {
       ),
       surfaceBuilder: (context, info, items) => CyberdeckTheme(
         data: theme,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: least,
-            maxWidth: info.maxSize.width.clamp(least, math.max(least, 300)),
-            maxHeight: info.maxSize.height,
-          ),
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              color: layered.fill ?? c.raised,
-              shape: border.copyWith(side: _menuSide(theme, layered)),
+        child: cyberdeckSized(
+          layered,
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: least,
+              maxWidth: info.maxSize.width.clamp(least, math.max(least, 300)),
+              maxHeight: info.maxSize.height,
             ),
-            child: ClipPath(
-              clipper: ShapeBorderClipper(shape: border, textDirection: dir),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  vertical: CyberdeckSpacing.tight,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: items,
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: layered.fill ?? c.raised,
+                shape: border.copyWith(side: _menuSide(theme, layered)),
+              ),
+              child: ClipPath(
+                clipper: ShapeBorderClipper(shape: border, textDirection: dir),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: CyberdeckSpacing.tight,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: items,
+                  ),
                 ),
               ),
             ),

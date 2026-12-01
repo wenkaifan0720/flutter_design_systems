@@ -40,6 +40,130 @@ Future<void> _loadFonts() async {
   }
 }
 
+// A preset's parts side by side: choices checked and not, switches, tags, a
+// field with its label and an error, the buttons and a chip, tabs, a
+// segmented button and a notice.
+class _Parts extends StatelessWidget {
+  const _Parts();
+
+  @override
+  Widget build(BuildContext context) => CyberdeckScreen(
+    scroll: false,
+    maxWidth: 680,
+    body: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            CyberdeckCheckbox(
+              value: true,
+              onChanged: (_) {},
+              semanticLabel: 'Kept',
+            ),
+            const SizedBox(width: 8),
+            CyberdeckCheckbox(
+              value: false,
+              onChanged: (_) {},
+              semanticLabel: 'Lent',
+            ),
+            const SizedBox(width: 16),
+            CyberdeckRadio<int>(
+              value: 0,
+              groupValue: 0,
+              onChanged: (_) {},
+              semanticLabel: 'Shelf',
+            ),
+            const SizedBox(width: 8),
+            CyberdeckRadio<int>(
+              value: 1,
+              groupValue: 0,
+              onChanged: (_) {},
+              semanticLabel: 'Box',
+            ),
+            const SizedBox(width: 16),
+            CyberdeckSwitch(
+              value: true,
+              onChanged: (_) {},
+              semanticLabel: 'Lit',
+            ),
+            const SizedBox(width: 8),
+            CyberdeckSwitch(
+              value: false,
+              onChanged: (_) {},
+              semanticLabel: 'Dim',
+            ),
+            const SizedBox(width: 16),
+            const CyberdeckTag(label: Text('Lent')),
+            const SizedBox(width: 8),
+            const CyberdeckTag(
+              label: Text('Overdue'),
+              tone: CyberdeckTagTone.danger,
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        const Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: CyberdeckTextField(
+                labelText: 'Title',
+                errorText: 'A title is needed',
+              ),
+            ),
+            SizedBox(width: 16),
+            Expanded(
+              child: CyberdeckTextField(
+                labelText: 'Author',
+                hintText: 'Who wrote it',
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            CyberdeckButton.primary(
+              onPressed: () {},
+              child: const Text('Save'),
+            ),
+            const SizedBox(width: 12),
+            CyberdeckButton(onPressed: () {}, child: const Text('Cancel')),
+            const SizedBox(width: 12),
+            CyberdeckChip(
+              label: const Text('Fiction'),
+              selected: true,
+              onSelected: (_) {},
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        CyberdeckTabBar(
+          tabs: const [Text('Shelves'), Text('Notes'), Text('Lent')],
+          selectedIndex: 0,
+          onChanged: (_) {},
+        ),
+        const SizedBox(height: 16),
+        CyberdeckSegmentedButton<int>(
+          segments: const [
+            CyberdeckSegment(value: 0, label: Text('Day')),
+            CyberdeckSegment(value: 1, label: Text('Week')),
+            CyberdeckSegment(value: 2, label: Text('Year')),
+          ],
+          value: 1,
+          onChanged: (_) {},
+        ),
+        const SizedBox(height: 16),
+        const CyberdeckBanner(
+          title: Text('Returned'),
+          message: Text('Back on the shelf on time'),
+          tone: CyberdeckTagTone.success,
+        ),
+      ],
+    ),
+  );
+}
+
 void main() {
   setUpAll(_loadFonts);
 
@@ -164,6 +288,9 @@ void main() {
           t.primaryButtonStyle,
           t.chipStyle,
           t.tagStyle,
+          t.checkboxStyle,
+          t.radioStyle,
+          t.switchStyle,
         ])
           if (style?.shape?.resolve(const {}) case final OutlinedBorder shape)
             shape,
@@ -220,6 +347,56 @@ void main() {
       containsAll([true, false]),
     );
   });
+
+  // Each preset reads as its own style at a glance, not as a recolour: its
+  // control height, its choices' sizes and the switch's track move, and two
+  // of them give the checkbox a shape of their own (square, cut deep).
+  test('the presets reach past colour into sizes and shapes', () {
+    final themes = [
+      for (final preset in cyberdeckPresets) preset.theme(Brightness.dark),
+    ];
+    Size? fixed(CyberdeckStyle? style) => style?.fixedSize?.resolve(const {});
+    expect(
+      themes.map((t) => t.controlHeight).toSet(),
+      containsAll(<double>[40, 44, 48, 52]),
+    );
+    expect(
+      themes.map((t) => fixed(t.checkboxStyle)).toSet(),
+      hasLength(greaterThanOrEqualTo(5)),
+    );
+    expect(themes.map((t) => fixed(t.switchStyle)).toSet(), hasLength(6));
+    expect(themes.where((t) => t.checkboxStyle?.shape != null), hasLength(2));
+  });
+
+  // The parts strip per preset, by day and by night, at twice the pixels.
+  for (final preset in cyberdeckPresets) {
+    for (final brightness in Brightness.values) {
+      final name = '${preset.id}_parts_${brightness.name}';
+      testWidgets('$name draws', (tester) async {
+        tester.view.physicalSize = const Size(720, 540) * 2;
+        tester.view.devicePixelRatio = 2;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          CyberdeckApp(
+            debugShowCheckedModeBanner: false,
+            theme: preset.theme(Brightness.light),
+            darkTheme: preset.theme(Brightness.dark),
+            brightness: brightness,
+            home: const _Parts(),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(tester.takeException(), isNull);
+        if (_recorded) {
+          await expectLater(
+            find.byType(WidgetsApp).first,
+            matchesGoldenFile('goldens/presets/$name.png'),
+          );
+        }
+      });
+    }
+  }
 
   // A preset's chosen row and chip read at a glance: drawn chosen and at
   // rest, most of their pixels differ clearly, whichever selection the

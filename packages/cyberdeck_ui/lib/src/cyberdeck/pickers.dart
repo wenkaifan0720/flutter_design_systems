@@ -65,8 +65,9 @@ class CyberdeckCalendar extends StatefulWidget {
   /// marked as [CyberdeckThemeData.selection] says.
   ///
   /// Reads only `fill`, `edge`, `overlay`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `textStyle`, `depth`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth`, `shadows`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -232,7 +233,10 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
                   builder: (context, fg) => CustomPaint(
                     foregroundPainter: mark,
                     child: SizedBox(
-                      height: own.minimumSize?.height ?? 36,
+                      height: cyberdeckFaceSize(
+                        own,
+                        Size(0, own.minimumSize?.height ?? 36),
+                      ).height,
                       child: Center(
                         child: Text(
                           '${day.date.day}',
@@ -322,9 +326,9 @@ class CyberdeckDatePicker extends StatelessWidget {
   /// [CyberdeckSelect.style].
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`,
-  /// `iconSize`, `mouseCursor`, `depth`, `shadows`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   /// Overrides for the month it opens, as [CyberdeckCalendar.style].
@@ -407,38 +411,41 @@ class CyberdeckDatePicker extends StatelessWidget {
                         ? c.inkFaint
                         : layered.foreground ?? c.ink,
                     border: border,
-                    builder: (context, fg) => RawControlBox(
-                      minHeight:
-                          layered.minimumSize?.height ?? theme.controlHeight,
-                      child: Padding(
-                        padding:
-                            layered.padding(Directionality.of(context)) ??
-                            const EdgeInsets.symmetric(
-                              horizontal: CyberdeckSpacing.medium,
-                            ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: cyberdeckWords(
-                                context,
-                                formatted == null
-                                    ? hint ?? Text(hintWords)
-                                    : Text(formatted),
-                                overflow: TextOverflow.ellipsis,
-                                style: cyberdeckTextOf(
-                                  theme.textTheme.body.copyWith(color: fg),
-                                  layered.textStyle,
+                    builder: (context, fg) => cyberdeckSized(
+                      layered,
+                      RawControlBox(
+                        minHeight:
+                            layered.minimumSize?.height ?? theme.controlHeight,
+                        child: Padding(
+                          padding:
+                              layered.padding(Directionality.of(context)) ??
+                              const EdgeInsets.symmetric(
+                                horizontal: CyberdeckSpacing.medium,
+                              ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: cyberdeckWords(
+                                  context,
+                                  formatted == null
+                                      ? hint ?? Text(hintWords)
+                                      : Text(formatted),
+                                  overflow: TextOverflow.ellipsis,
+                                  style: cyberdeckTextOf(
+                                    theme.textTheme.body.copyWith(color: fg),
+                                    layered.textStyle,
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: CyberdeckSpacing.small),
-                            cyberdeckGlyph(
-                              context,
-                              RawGlyph.calendar,
-                              size: layered.iconSize ?? 16,
-                              color: enabled ? c.inkMuted : c.inkFaint,
-                            ),
-                          ],
+                              const SizedBox(width: CyberdeckSpacing.small),
+                              cyberdeckGlyph(
+                                context,
+                                RawGlyph.calendar,
+                                size: layered.iconSize ?? 16,
+                                color: enabled ? c.inkMuted : c.inkFaint,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -528,9 +535,9 @@ class CyberdeckDateRangePicker extends StatelessWidget {
   /// [CyberdeckSelect.style].
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`,
-  /// `iconSize`, `mouseCursor`, `depth`, `shadows`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   /// Overrides for the month it opens, as [CyberdeckCalendar.style].
@@ -609,38 +616,41 @@ class CyberdeckDateRangePicker extends StatelessWidget {
                         ? c.inkFaint
                         : layered.foreground ?? c.ink,
                     border: border,
-                    builder: (context, fg) => RawControlBox(
-                      minHeight:
-                          layered.minimumSize?.height ?? theme.controlHeight,
-                      child: Padding(
-                        padding:
-                            layered.padding(Directionality.of(context)) ??
-                            const EdgeInsets.symmetric(
-                              horizontal: CyberdeckSpacing.medium,
-                            ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: cyberdeckWords(
-                                context,
-                                formatted == null
-                                    ? shownHint ?? const Text('')
-                                    : Text(formatted),
-                                overflow: TextOverflow.ellipsis,
-                                style: cyberdeckTextOf(
-                                  theme.textTheme.body.copyWith(color: fg),
-                                  layered.textStyle,
+                    builder: (context, fg) => cyberdeckSized(
+                      layered,
+                      RawControlBox(
+                        minHeight:
+                            layered.minimumSize?.height ?? theme.controlHeight,
+                        child: Padding(
+                          padding:
+                              layered.padding(Directionality.of(context)) ??
+                              const EdgeInsets.symmetric(
+                                horizontal: CyberdeckSpacing.medium,
+                              ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: cyberdeckWords(
+                                  context,
+                                  formatted == null
+                                      ? shownHint ?? const Text('')
+                                      : Text(formatted),
+                                  overflow: TextOverflow.ellipsis,
+                                  style: cyberdeckTextOf(
+                                    theme.textTheme.body.copyWith(color: fg),
+                                    layered.textStyle,
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: CyberdeckSpacing.small),
-                            cyberdeckGlyph(
-                              context,
-                              CyberdeckGlyph.dateRange,
-                              size: layered.iconSize ?? 16,
-                              color: enabled ? c.inkMuted : c.inkFaint,
-                            ),
-                          ],
+                              const SizedBox(width: CyberdeckSpacing.small),
+                              cyberdeckGlyph(
+                                context,
+                                CyberdeckGlyph.dateRange,
+                                size: layered.iconSize ?? 16,
+                                color: enabled ? c.inkMuted : c.inkFaint,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -711,8 +721,9 @@ class CyberdeckTimePicker extends StatelessWidget {
   /// segments' `foreground` and `textStyle`.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `textStyle`, `iconSize`, `depth`, `shadows`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -816,14 +827,17 @@ class CyberdeckTimePicker extends StatelessWidget {
     );
     final shown = label ?? (labelText == null ? null : Text(labelText!));
     if (shown == null) return field;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // The field's group says the label; the drawn one is silent.
-        ExcludeSemantics(child: CyberdeckFieldLabel(shown, enabled: enabled)),
-        field,
-      ],
+    return cyberdeckSized(
+      layered,
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // The field's group says the label; the drawn one is silent.
+          ExcludeSemantics(child: CyberdeckFieldLabel(shown, enabled: enabled)),
+          field,
+        ],
+      ),
     );
   }
 }
@@ -863,7 +877,7 @@ class CyberdeckWheelPicker extends StatelessWidget {
   /// chosen row and `textStyle` for the rows.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize` and `textStyle`.
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -892,7 +906,10 @@ class CyberdeckWheelPicker extends StatelessWidget {
         ),
       ),
       child: SizedBox(
-        height: layered.minimumSize?.height ?? 168,
+        height: cyberdeckFaceSize(
+          layered,
+          Size(0, layered.minimumSize?.height ?? 168),
+        ).height,
         child: RawPicker(
           itemExtent: 36,
           visibleItemCount: 5,
@@ -979,8 +996,8 @@ class CyberdeckColorPicker extends StatefulWidget {
   /// `corners`, `padding`, `textStyle` for the hex read-out.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `textStyle`, `depth`, `shadows`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `depth`, `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -1029,154 +1046,160 @@ class _CyberdeckColorPickerState extends State<CyberdeckColorPicker> {
       shape: layered.shape,
       borderRadius: layered.borderRadius,
     );
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: layered.fill ?? c.surface,
-        shape: border.copyWith(
-          side:
-              layered.side ??
-              BorderSide(color: layered.edge ?? c.edge, width: theme.stroke),
+    return cyberdeckSized(
+      layered,
+      DecoratedBox(
+        decoration: ShapeDecoration(
+          color: layered.fill ?? c.surface,
+          shape: border.copyWith(
+            side:
+                layered.side ??
+                BorderSide(color: layered.edge ?? c.edge, width: theme.stroke),
+          ),
         ),
-      ),
-      child: Padding(
-        padding:
-            layered.padding(Directionality.of(context)) ??
-            const EdgeInsets.all(CyberdeckSpacing.regular),
-        child: ValueListenableBuilder<HSVColor>(
-          valueListenable: _controller,
-          builder: (context, hsv, _) {
-            final col = hsv.toColor();
-            final hex =
-                '#${col.toARGB32().toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}';
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                IgnorePointer(
-                  ignoring: widget.onChanged == null,
-                  child: ExcludeFocus(
-                    excluding: widget.onChanged == null,
-                    child: RawColorPicker(
-                      controller: _controller,
-                      showAlpha: widget.showAlpha,
-                      areaHeight: 140,
-                      layoutBuilder: (context, parts) => Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final (i, p) in parts.indexed) ...[
-                            if (i > 0)
-                              const SizedBox(height: CyberdeckSpacing.small),
-                            p,
+        child: Padding(
+          padding:
+              layered.padding(Directionality.of(context)) ??
+              const EdgeInsets.all(CyberdeckSpacing.regular),
+          child: ValueListenableBuilder<HSVColor>(
+            valueListenable: _controller,
+            builder: (context, hsv, _) {
+              final col = hsv.toColor();
+              final hex =
+                  '#${col.toARGB32().toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}';
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  IgnorePointer(
+                    ignoring: widget.onChanged == null,
+                    child: ExcludeFocus(
+                      excluding: widget.onChanged == null,
+                      child: RawColorPicker(
+                        controller: _controller,
+                        showAlpha: widget.showAlpha,
+                        areaHeight: 140,
+                        layoutBuilder: (context, parts) => Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final (i, p) in parts.indexed) ...[
+                              if (i > 0)
+                                const SizedBox(height: CyberdeckSpacing.small),
+                              p,
+                            ],
                           ],
-                        ],
-                      ),
-                      areaBuilder: (context, area) {
-                        final pure = HSVColor.fromAHSV(
-                          1,
-                          area.color.hue,
-                          1,
-                          1,
-                        ).toColor();
-                        return DecoratedBox(
-                          decoration: BoxDecoration(
-                            border: Border.all(color: c.edge),
-                            gradient: LinearGradient(
-                              colors: [const Color(0xFFFFFFFF), pure],
-                            ),
-                          ),
-                          child: const DecoratedBox(
+                        ),
+                        areaBuilder: (context, area) {
+                          final pure = HSVColor.fromAHSV(
+                            1,
+                            area.color.hue,
+                            1,
+                            1,
+                          ).toColor();
+                          return DecoratedBox(
                             decoration: BoxDecoration(
+                              border: Border.all(color: c.edge),
                               gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [Color(0x00000000), Color(0xFF000000)],
+                                colors: [const Color(0xFFFFFFFF), pure],
+                              ),
+                            ),
+                            child: const DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Color(0x00000000),
+                                    Color(0xFF000000),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                        areaThumbBuilder: (context, area) => SizedBox.square(
+                          dimension: 18,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: area.color.toColor(),
+                              border: Border.all(
+                                color: area.states.contains(WidgetState.focused)
+                                    ? c.focus
+                                    : const Color(0xFFFFFFFF),
+                                width: 2,
                               ),
                             ),
                           ),
-                        );
-                      },
-                      areaThumbBuilder: (context, area) => SizedBox.square(
-                        dimension: 18,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: area.color.toColor(),
-                            border: Border.all(
-                              color: area.states.contains(WidgetState.focused)
-                                  ? c.focus
-                                  : const Color(0xFFFFFFFF),
-                              width: 2,
+                        ),
+                        trackBuilder: (context, channel, color) => SizedBox(
+                          height: 16,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              border: Border.all(color: c.edge),
+                              gradient: channel == RawColorChannel.hue
+                                  ? const LinearGradient(
+                                      colors: [
+                                        Color(0xFFFF0000),
+                                        Color(0xFFFFFF00),
+                                        Color(0xFF00FF00),
+                                        Color(0xFF00FFFF),
+                                        Color(0xFF0000FF),
+                                        Color(0xFFFF00FF),
+                                        Color(0xFFFF0000),
+                                      ],
+                                    )
+                                  : LinearGradient(
+                                      colors: [
+                                        color.toColor().withValues(alpha: 0),
+                                        color.toColor().withValues(alpha: 1),
+                                      ],
+                                    ),
                             ),
                           ),
                         ),
-                      ),
-                      trackBuilder: (context, channel, color) => SizedBox(
-                        height: 16,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            border: Border.all(color: c.edge),
-                            gradient: channel == RawColorChannel.hue
-                                ? const LinearGradient(
-                                    colors: [
-                                      Color(0xFFFF0000),
-                                      Color(0xFFFFFF00),
-                                      Color(0xFF00FF00),
-                                      Color(0xFF00FFFF),
-                                      Color(0xFF0000FF),
-                                      Color(0xFFFF00FF),
-                                      Color(0xFFFF0000),
-                                    ],
-                                  )
-                                : LinearGradient(
-                                    colors: [
-                                      color.toColor().withValues(alpha: 0),
-                                      color.toColor().withValues(alpha: 1),
-                                    ],
-                                  ),
-                          ),
+                        thumbBuilder: (context, states) => CyberdeckFace(
+                          style: layered,
+                          fill: c.raised,
+                          edge: states.contains(WidgetState.focused)
+                              ? c.focus
+                              : c.fillEdge,
+                          width: 2,
+                          foreground: c.ink,
+                          border: cyberdeckBorder(theme, RawCorner.extraSmall),
+                          builder: (context, _) =>
+                              const SizedBox(width: 14, height: 22),
                         ),
-                      ),
-                      thumbBuilder: (context, states) => CyberdeckFace(
-                        style: layered,
-                        fill: c.raised,
-                        edge: states.contains(WidgetState.focused)
-                            ? c.focus
-                            : c.fillEdge,
-                        width: 2,
-                        foreground: c.ink,
-                        border: cyberdeckBorder(theme, RawCorner.extraSmall),
-                        builder: (context, _) =>
-                            const SizedBox(width: 14, height: 22),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: CyberdeckSpacing.medium),
-                Row(
-                  children: [
-                    Container(
-                      width: 24,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: col,
-                        border: Border.all(color: c.edge),
-                      ),
-                    ),
-                    const SizedBox(width: CyberdeckSpacing.small),
-                    Text(
-                      hex,
-                      style: cyberdeckTextOf(
-                        theme.textTheme.mono.copyWith(
-                          fontWeight: FontWeight.w700,
+                  const SizedBox(height: CyberdeckSpacing.medium),
+                  Row(
+                    children: [
+                      Container(
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          color: col,
+                          border: Border.all(color: c.edge),
                         ),
-                        layered.textStyle,
                       ),
-                    ),
-                  ],
-                ),
-              ],
-            );
-          },
+                      const SizedBox(width: CyberdeckSpacing.small),
+                      Text(
+                        hex,
+                        style: cyberdeckTextOf(
+                          theme.textTheme.mono.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                          layered.textStyle,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

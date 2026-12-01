@@ -1,3 +1,28 @@
+## 2.1.0
+
+- **Every part honours its style.** Each part reads every `CyberdeckStyle` slot it draws: its size (`fixedSize`,
+  `minimumSize`, `maximumSize`; a maximum under the part's own least caps it), its outline (`shape`, `borderRadius`,
+  `corners`), `side`, `padding`, `textStyle`, `iconSize` and `depth` or `shadows`, the constants it drew with
+  now its defaults. `style:` wins over the theme's slot, which wins over the look's own. A slot a part can't apply is
+  named in its documentation (an app bar spans the window's top, square; a donut is a ring of arcs). An app that sets
+  none of these draws exactly as on 2.0.0.
+- **Choices and controls at an app's size.** `checkboxStyle`, `radioStyle` and `switchStyle` take a `fixedSize`
+  (the switch's thumb grows with its track) and a `shape`; a control's height follows its style's `fixedSize` or
+  `minimumSize`; a face drawn small keeps a touch target of 40 round it (`tapTargetSize` may raise it, never lower
+  it).
+- **Nested fills run concentric.** Under a shape an app gives a frame, the fills inside it run concentric: a
+  segmented button's frame takes the shape and its chosen fill the frame's radius less its inset, a
+  `CyberdeckDataFrame`'s chosen row likewise (`CyberdeckNest`), and an input group's prefix and suffix wells stay
+  inside its rim (`cyberdeckInside`). A shape on the nested part's own `style:` still wins.
+- **Helpers for an app's own parts** (in `cyberdeck_parts.dart`): `cyberdeckConstraints`, `cyberdeckFaceSize`,
+  `cyberdeckSized`, `cyberdeckTarget`, `cyberdeckAround`, `cyberdeckShaped`, `cyberdeckShapeOr`, `CyberdeckNest`,
+  `cyberdeckInside` and `CyberdeckInsideClipper`, the ones the parts use.
+- **Presets with range** (example): each sets its own control height, checkbox, radio and switch sizes, and two give
+  the checkbox a shape (Blueprint square, Salvage cut deep): Quiet ops 40 high, an 18 checkbox, a 42 by 22 switch;
+  Blueprint square 20 checkboxes, a 48 by 24 switch; Salvage 52 high, a 28 checkbox, a 64 by 32 switch; Neon line 48
+  high, a 24 checkbox, a 58 by 30 switch; Clean room a 22 radio, a 50 by 22 switch. Cyberdeck's own is unchanged. The
+  README's "Sizes and shapes" shows the theme and one part.
+
 ## 2.0.0
 
 - **2.0: make Cyberdeck yours.** Every value Cyberdeck draws is open, and a widget goes wherever words did. An app

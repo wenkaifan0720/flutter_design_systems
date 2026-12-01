@@ -621,8 +621,8 @@ class CyberdeckLink extends StatelessWidget {
   /// [CyberdeckThemeData.textButtonStyle].
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `textStyle`, `iconSize` and
-  /// `mouseCursor`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize` and `mouseCursor`.
   final CyberdeckStyle? style;
 
   /// Optional focus node.
@@ -635,105 +635,108 @@ class CyberdeckLink extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
-    return RawButton(
-      mouseCursor: cyberdeckCursor([
-        style,
-        theme.linkStyle,
-        theme.textButtonStyle,
-      ]),
-      onPressed: onPressed,
-      focusNode: focusNode,
-      autofocus: autofocus,
-      link: true,
-      button: false,
-      semanticLabel: semanticLabel ?? cyberdeckWordsOf(label),
-      builder: (context, states, _) {
-        final off = states.contains(WidgetState.disabled);
-        final pressed = states.contains(WidgetState.pressed);
-        final hovered = states.contains(WidgetState.hovered);
-        final focused = states.contains(WidgetState.focused);
-        final layered = RawStyleOf([
+    return cyberdeckSized(
+      RawStyleOf([style, theme.linkStyle, theme.textButtonStyle], const {}),
+      RawButton(
+        mouseCursor: cyberdeckCursor([
           style,
           theme.linkStyle,
           theme.textButtonStyle,
-        ], states);
-        final border = cyberdeckBorder(
-          theme,
-          RawCorner.extraSmall,
-          corners: layered.corners,
-          shape: layered.shape,
-          borderRadius: layered.borderRadius,
-        );
-        final ink = off
-            ? c.inkFaint
-            : pressed
-            ? c.onFill
-            : (layered.foreground ?? c.lineInk);
-        final fill = pressed
-            ? c.fill
-            : hovered
-            ? c.ink.withValues(alpha: 0.08)
-            : c.ground.withValues(alpha: 0);
-        return RawTapTargetPadding(
-          child: CyberdeckPips(
-            shown: focused,
-            color: c.focus,
-            border: border,
-            spec: const CyberdeckPipSpec.cut(4),
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                color:
-                    layered.fill ??
-                    cyberdeckStateFill(
-                      layered,
-                      states,
-                      rest: c.ground.withValues(alpha: 0),
-                      stated: fill,
-                    ),
-                shape: layered.side == null
-                    ? border
-                    : border.copyWith(side: layered.side),
-              ),
-              child: Padding(
-                padding:
-                    layered.padding(Directionality.of(context)) ??
-                    const EdgeInsets.symmetric(
-                      horizontal: CyberdeckSpacing.tight,
-                      vertical: CyberdeckSpacing.tight,
-                    ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    cyberdeckWords(
-                      context,
-                      label,
-                      style: cyberdeckTextOf(
-                        theme.textTheme.body.copyWith(
-                          color: ink,
-                          fontWeight: FontWeight.w600,
-                          decoration: TextDecoration.underline,
-                          decorationColor: ink,
-                        ),
-                        layered.textStyle,
+        ]),
+        onPressed: onPressed,
+        focusNode: focusNode,
+        autofocus: autofocus,
+        link: true,
+        button: false,
+        semanticLabel: semanticLabel ?? cyberdeckWordsOf(label),
+        builder: (context, states, _) {
+          final off = states.contains(WidgetState.disabled);
+          final pressed = states.contains(WidgetState.pressed);
+          final hovered = states.contains(WidgetState.hovered);
+          final focused = states.contains(WidgetState.focused);
+          final layered = RawStyleOf([
+            style,
+            theme.linkStyle,
+            theme.textButtonStyle,
+          ], states);
+          final border = cyberdeckBorder(
+            theme,
+            RawCorner.extraSmall,
+            corners: layered.corners,
+            shape: layered.shape,
+            borderRadius: layered.borderRadius,
+          );
+          final ink = off
+              ? c.inkFaint
+              : pressed
+              ? c.onFill
+              : (layered.foreground ?? c.lineInk);
+          final fill = pressed
+              ? c.fill
+              : hovered
+              ? c.ink.withValues(alpha: 0.08)
+              : c.ground.withValues(alpha: 0);
+          return RawTapTargetPadding(
+            child: CyberdeckPips(
+              shown: focused,
+              color: c.focus,
+              border: border,
+              spec: const CyberdeckPipSpec.cut(4),
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  color:
+                      layered.fill ??
+                      cyberdeckStateFill(
+                        layered,
+                        states,
+                        rest: c.ground.withValues(alpha: 0),
+                        stated: fill,
                       ),
-                    ),
-                    if (icon case final glyph?) ...[
-                      const SizedBox(width: CyberdeckSpacing.tight),
-                      IconTheme.merge(
-                        data: IconThemeData(
-                          size: layered.iconSize ?? 15,
-                          color: layered.iconColor ?? ink,
-                        ),
-                        child: glyph,
+                  shape: layered.side == null
+                      ? border
+                      : border.copyWith(side: layered.side),
+                ),
+                child: Padding(
+                  padding:
+                      layered.padding(Directionality.of(context)) ??
+                      const EdgeInsets.symmetric(
+                        horizontal: CyberdeckSpacing.tight,
+                        vertical: CyberdeckSpacing.tight,
                       ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      cyberdeckWords(
+                        context,
+                        label,
+                        style: cyberdeckTextOf(
+                          theme.textTheme.body.copyWith(
+                            color: ink,
+                            fontWeight: FontWeight.w600,
+                            decoration: TextDecoration.underline,
+                            decorationColor: ink,
+                          ),
+                          layered.textStyle,
+                        ),
+                      ),
+                      if (icon case final glyph?) ...[
+                        const SizedBox(width: CyberdeckSpacing.tight),
+                        IconTheme.merge(
+                          data: IconThemeData(
+                            size: layered.iconSize ?? 15,
+                            color: layered.iconColor ?? ink,
+                          ),
+                          child: glyph,
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 

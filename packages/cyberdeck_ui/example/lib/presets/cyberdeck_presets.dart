@@ -1,7 +1,7 @@
 // Five ways to make Cyberdeck an app's own, written with the look's public
 // API only (README "Make it yours"). Each preset is a style and a palette: its
 // style sets everything but the colours (cuts, edges, HUD layers, lettering,
-// selection and focus) on whatever colours it is given, and its palette gives
+// selection, focus and the parts' sizes) on whatever colours it is given, and its palette gives
 // its own colours by day and by night, so a style can be worn in any palette.
 // Each keeps Cyberdeck's laws: square corners or straight 45° cuts on a
 // symmetric set of corners, single solid lines, HUD marks of straight lines.
@@ -107,6 +107,8 @@ CyberdeckColors cyberdeckPalette(Brightness brightness) =>
 /// Quiet ops: a calm operations desk. Small cuts on every corner, a faint dot
 /// grid and no brackets, traces, tape or ticks, words as written and barely
 /// condensed, an underline for the selection and an outline for the focus.
+/// Slender parts: 40 high controls, an 18 checkbox, a 20 radio and a 42 by
+/// 22 switch.
 CyberdeckThemeData quietOpsStyle(CyberdeckColors colors) => CyberdeckThemeData(
   colors: colors,
   textTheme: CyberdeckTextTheme.from(
@@ -136,6 +138,16 @@ CyberdeckThemeData quietOpsStyle(CyberdeckColors colors) => CyberdeckThemeData(
   ),
   focusIndicator: CyberdeckFocus.outline,
   selection: CyberdeckSelection.underline,
+  density: RawDensity.comfortable,
+  checkboxStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size.square(18)),
+  ),
+  radioStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size.square(20)),
+  ),
+  switchStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size(42, 22)),
+  ),
 );
 
 /// Quiet ops' sage and slate inks.
@@ -150,7 +162,8 @@ CyberdeckColors quietOpsPalette(Brightness brightness) {
 
 /// Blueprint: a drawing office. The top corners cut, a fine line grid,
 /// words as written at the face's normal width, brackets for the selection
-/// and the focus, open readouts.
+/// and the focus, open readouts. Square checkboxes of 20, a 22 radio and a
+/// 48 by 24 switch.
 CyberdeckThemeData blueprintStyle(CyberdeckColors colors) => CyberdeckThemeData(
   colors: colors,
   textTheme: CyberdeckTextTheme.from(
@@ -164,6 +177,16 @@ CyberdeckThemeData blueprintStyle(CyberdeckColors colors) => CyberdeckThemeData(
   ),
   focusIndicator: CyberdeckFocus.bracket,
   selection: CyberdeckSelection.bracket,
+  checkboxStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size.square(20)),
+    shape: WidgetStatePropertyAll(CyberdeckCutBorder()),
+  ),
+  radioStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size.square(22)),
+  ),
+  switchStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size(48, 24)),
+  ),
 );
 
 /// Blueprint's colours, part of what it is: white lines on blueprint blue by
@@ -191,7 +214,8 @@ CyberdeckColors blueprintPalette(Brightness brightness) {
 
 /// Salvage: gear pulled from a wreck. Deep cuts at the foot alone, heavy
 /// lines, hazard tape at 30 degrees in wide bands, a crosshair grid and
-/// capitals tracked wide.
+/// capitals tracked wide. Big gloved parts: 52 high controls, a 28 checkbox
+/// cut deep at every corner, a 30 radio and a 64 by 32 switch.
 CyberdeckThemeData salvageStyle(CyberdeckColors colors) => CyberdeckThemeData(
   colors: colors,
   textTheme: CyberdeckTextTheme.from(
@@ -207,6 +231,19 @@ CyberdeckThemeData salvageStyle(CyberdeckColors colors) => CyberdeckThemeData(
     grid: CyberdeckGrid(kind: CyberdeckGridKind.crosshairs),
     stripes: CyberdeckStripes(angle: 30, width: 10, gap: 6),
   ),
+  density: const RawDensity(vertical: 2),
+  checkboxStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size.square(28)),
+    shape: WidgetStatePropertyAll(
+      CyberdeckCutBorder(borderRadius: BorderRadius.all(Radius.circular(8))),
+    ),
+  ),
+  radioStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size.square(30)),
+  ),
+  switchStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size(64, 32)),
+  ),
 );
 
 /// Salvage's amber and rust inks.
@@ -221,7 +258,8 @@ CyberdeckColors salvagePalette(Brightness brightness) {
 
 /// Neon line: lit tubes after dark. Glowing edges, cards held by their
 /// corner brackets alone, a hex grid under scanlines and an underline for the
-/// selection.
+/// selection. 48 high controls, a 24 checkbox, a 26 radio and a 58 by 30
+/// switch.
 CyberdeckThemeData neonLineStyle(CyberdeckColors colors) => CyberdeckThemeData(
   colors: colors,
   lineStyle: CyberdeckLineStyle.glow,
@@ -243,6 +281,16 @@ CyberdeckThemeData neonLineStyle(CyberdeckColors colors) => CyberdeckThemeData(
       ),
     ),
   ),
+  density: const RawDensity(vertical: 1),
+  checkboxStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size.square(24)),
+  ),
+  radioStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size.square(26)),
+  ),
+  switchStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size(58, 30)),
+  ),
 );
 
 /// Neon line's magenta and violet inks, on a violet black by night.
@@ -263,7 +311,8 @@ CyberdeckColors neonLinePalette(Brightness brightness) {
 
 /// Clean room: a lab console. Square corners, a heavier line, no grid and
 /// no HUD layers, capitals half condensed and lightly tracked, an outline for
-/// the focus and brackets for the selection.
+/// the focus and brackets for the selection. A 22 radio and a slim 50 by 22
+/// switch.
 CyberdeckThemeData cleanRoomStyle(CyberdeckColors colors) => CyberdeckThemeData(
   colors: colors,
   textTheme: CyberdeckTextTheme.from(
@@ -283,6 +332,12 @@ CyberdeckThemeData cleanRoomStyle(CyberdeckColors colors) => CyberdeckThemeData(
   effects: CyberdeckEffects.plain,
   focusIndicator: CyberdeckFocus.outline,
   selection: CyberdeckSelection.bracket,
+  radioStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size.square(22)),
+  ),
+  switchStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size(50, 22)),
+  ),
 );
 
 /// Clean room's clear blue and steel inks.

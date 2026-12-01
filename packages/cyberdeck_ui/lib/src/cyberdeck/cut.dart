@@ -342,28 +342,194 @@ MouseCursor? cyberdeckCursor(List<RawStyle?> layers) =>
 
 /// [child] sized by [style]: its [RawStyle.fixedSize] in each direction it
 /// gives, else between its [RawStyle.minimumSize] and
-/// [RawStyle.maximumSize].
+/// [RawStyle.maximumSize]; untouched by [style], [child] itself.
 ///
 /// ```dart
 /// cyberdeckSized(RawStyleOf([style], states), face)
 /// ```
-Widget cyberdeckSized(RawStyleOf style, Widget child) {
+Widget cyberdeckSized(RawStyleOf style, Widget child) =>
+    style.fixedSize == null &&
+        style.minimumSize == null &&
+        style.maximumSize == null
+    ? child
+    : ConstrainedBox(constraints: cyberdeckConstraints(style), child: child);
+
+/// A part's box as [style] sizes it, as Material's `ButtonStyle` does: its
+/// `fixedSize` in each direction it gives (a side it leaves infinite keeps
+/// the part's), else at least its `minimumSize` (else [minWidth] and
+/// [minHeight], the part's own, which yield to a `maximumSize` under them)
+/// and at most its `maximumSize` (else [maxWidth] and [maxHeight]).
+///
+/// ```dart
+/// ConstrainedBox(constraints: cyberdeckConstraints(RawStyleOf([style], const {}), minHeight: 44), child: row)
+/// ```
+BoxConstraints cyberdeckConstraints(
+  RawStyleOf style, {
+  double minWidth = 0,
+  double minHeight = 0,
+  double maxWidth = double.infinity,
+  double maxHeight = double.infinity,
+}) {
   final fixed = style.fixedSize;
   final least = style.minimumSize;
   final most = style.maximumSize;
-  if (fixed == null && least == null && most == null) return child;
-  double pick(double? f, double? v, double fallback) =>
-      f != null && f.isFinite ? f : (v ?? fallback);
-  return ConstrainedBox(
-    constraints: BoxConstraints(
-      minWidth: pick(fixed?.width, least?.width, 0),
-      minHeight: pick(fixed?.height, least?.height, 0),
-      maxWidth: pick(fixed?.width, most?.width, double.infinity),
-      maxHeight: pick(fixed?.height, most?.height, double.infinity),
-    ),
-    child: child,
+  if (fixed == null && least == null && most == null) {
+    return BoxConstraints(
+      minWidth: minWidth,
+      minHeight: minHeight,
+      maxWidth: maxWidth,
+      maxHeight: maxHeight,
+    );
+  }
+  double low(double? f, double? lo, double? hi, double own) =>
+      f != null && f.isFinite
+      ? f
+      : (lo ?? (hi == null ? own : math.min(own, hi)));
+  double high(double? f, double? hi, double own) =>
+      f != null && f.isFinite ? f : (hi ?? own);
+  return BoxConstraints(
+    minWidth: low(fixed?.width, least?.width, most?.width, minWidth),
+    minHeight: low(fixed?.height, least?.height, most?.height, minHeight),
+    maxWidth: high(fixed?.width, most?.width, maxWidth),
+    maxHeight: high(fixed?.height, most?.height, maxHeight),
+  ).normalize();
+}
+
+/// A drawn face's size ([own]: a checkbox's block, a switch's track, a
+/// segmented row's height) as [style] gives it: its `fixedSize` in each
+/// direction it gives, else [own], at most its `maximumSize`. A face whose
+/// `minimumSize` is its size passes it as [own].
+///
+/// ```dart
+/// cyberdeckFaceSize(RawStyleOf([style], states), const Size.square(22))
+/// ```
+Size cyberdeckFaceSize(RawStyleOf style, Size own) {
+  final fixed = style.fixedSize;
+  final most = style.maximumSize;
+  double side(double own, double? f, double? hi) {
+    final v = f != null && f.isFinite ? f : own;
+    return hi == null ? v : math.min(v, hi);
+  }
+
+  return Size(
+    side(own.width, fixed?.width, most?.width),
+    side(own.height, fixed?.height, most?.height),
   );
 }
+
+/// [child], a control's face, kept at least the touch floor to a finger
+/// when [style] sizes it (its `fixedSize` or `maximumSize`): the face
+/// draws as small as given, its target never under the floor. Untouched by
+/// [style], [child] itself.
+///
+/// ```dart
+/// cyberdeckTarget(RawStyleOf([style], states), row)
+/// ```
+Widget cyberdeckTarget(RawStyleOf style, Widget child) =>
+    style.fixedSize == null && style.maximumSize == null
+    ? child
+    : RawTapTargetPadding(child: child);
+
+/// Whether [style] shapes its part: a shape, a radius or corners of its own.
+///
+/// ```dart
+/// cyberdeckShaped(RawStyleOf([style, theme.cardStyle], const {}))
+/// ```
+bool cyberdeckShaped(RawStyleOf style) =>
+    style.shape != null || style.borderRadius != null || style.corners != null;
+
+/// The outline a frame an app shapes gives the parts it holds: a fill
+/// nested in it runs concentric to it, the frame's radius less the fill's
+/// inset, never below 0. Only a shape on the nested part's own style
+/// overrides it.
+///
+/// ```dart
+/// CyberdeckNest(outline: cyberdeckInset(frame, padding), child: rows)
+/// ```
+class CyberdeckNest extends InheritedWidget {
+  /// [child] held in [outline].
+  const CyberdeckNest({super.key, required this.outline, required super.child});
+
+  /// The frame's outline, brought in to its content's edge.
+  final OutlinedBorder outline;
+
+  /// The outline of the frame an app shapes round [context], or null.
+  static OutlinedBorder? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<CyberdeckNest>()?.outline;
+
+  @override
+  bool updateShouldNotify(CyberdeckNest oldWidget) =>
+      oldWidget.outline != outline;
+}
+
+/// [child] clipped inside [outline]'s rim, [rim] wide, its corners
+/// concentric with the outline's, so the wells a frame holds stay inside it;
+/// null [outline]: [child] as it is.
+///
+/// ```dart
+/// cyberdeckInside(context, border, 1, row)
+/// ```
+Widget cyberdeckInside(
+  BuildContext context,
+  OutlinedBorder? outline,
+  double rim,
+  Widget child,
+) => outline == null
+    ? child
+    : ClipPath(
+        clipper: CyberdeckInsideClipper(
+          outline,
+          rim,
+          Directionality.of(context),
+        ),
+        child: child,
+      );
+
+/// Clips to the inside of an [outline]'s rim, [rim] wide: the outline
+/// brought in by the rim, concentric with it.
+class CyberdeckInsideClipper extends CustomClipper<Path> {
+  /// Inside [outline]'s [rim] in [direction].
+  const CyberdeckInsideClipper(this.outline, this.rim, this.direction);
+
+  /// The frame's outline.
+  final OutlinedBorder outline;
+
+  /// Its rim's width.
+  final double rim;
+
+  /// How start and end corners land.
+  final TextDirection direction;
+
+  @override
+  Path getClip(Size size) {
+    final by = EdgeInsets.all(rim);
+    return cyberdeckInset(outline, by).getOuterPath(
+      by.deflateRect(Offset.zero & size),
+      textDirection: direction,
+    );
+  }
+
+  @override
+  bool shouldReclip(CyberdeckInsideClipper oldClipper) =>
+      oldClipper.outline != outline ||
+      oldClipper.rim != rim ||
+      oldClipper.direction != direction;
+}
+
+/// The style's [given] outline in [own]'s edge; untouched, [own].
+///
+/// ```dart
+/// cyberdeckShapeOr(layered.shape, RawCornerBorder(borderRadius: BorderRadius.circular(4)))
+/// ```
+OutlinedBorder cyberdeckShapeOr(OutlinedBorder? given, OutlinedBorder own) =>
+    given == null ? own : given.copyWith(side: own.side);
+
+/// A small control's [face] (a checkbox's, a radio's) in a 40 dp target
+/// that grows with a face the app draws larger.
+Widget cyberdeckAround(Widget face) => ConstrainedBox(
+  constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+  child: Center(widthFactor: 1, heightFactor: 1, child: face),
+);
 
 /// [child] at least [minimum] in each direction when given
 /// ([RawStyle.minimumSize]).

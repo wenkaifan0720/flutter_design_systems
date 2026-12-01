@@ -49,8 +49,43 @@ typedef _Option = ({
 CyberdeckThemeData _lettering(CyberdeckThemeData t, CyberdeckLettering l) =>
     t.copyWith(textTheme: CyberdeckTextTheme.from(t.colors, lettering: l));
 
+// An app's whole style through the theme, off-law on purpose (a round
+// radius): one shape on every part, a side of 2 on the controls, 40 high
+// controls, 28 choices and a 56 by 28 switch. Fills nested in a frame run
+// concentric inside it.
+CyberdeckThemeData _appStyle(CyberdeckThemeData t) {
+  const shape = WidgetStatePropertyAll<OutlinedBorder?>(
+    RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+  );
+  final side = WidgetStatePropertyAll<BorderSide?>(
+    BorderSide(color: t.colors.edge, width: 2),
+  );
+  CyberdeckStyle control([Size? size]) => CyberdeckStyle(
+    shape: shape,
+    side: side,
+    fixedSize: size == null ? null : WidgetStatePropertyAll(size),
+  );
+  const frame = CyberdeckStyle(shape: shape);
+  return t.copyWith(
+    buttonStyle: control(const Size.fromHeight(40)),
+    primaryButtonStyle: control(const Size.fromHeight(40)),
+    textFieldStyle: control(const Size.fromHeight(40)),
+    segmentedButtonStyle: control(const Size.fromHeight(40)),
+    chipStyle: control(),
+    tagStyle: control(),
+    checkboxStyle: control(const Size.square(28)),
+    radioStyle: control(const Size.square(28)),
+    switchStyle: control(const Size(56, 28)),
+    tabBarStyle: frame,
+    cardStyle: frame,
+    dataFrameStyle: frame,
+    listTileStyle: frame,
+  );
+}
+
 final _options = <_Option>[
   (id: 'default', shown: _Shown.rest, apply: (t) => t),
+  (id: 'app_style', shown: _Shown.rest, apply: _appStyle),
   for (final style in RawCornerStyle.values)
     if (style != RawCornerStyle.bevel)
       (
@@ -198,9 +233,36 @@ class _Panel extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
+        Row(
+          children: [
+            CyberdeckCheckbox(value: true, onChanged: (_) {}),
+            const SizedBox(width: 8),
+            CyberdeckCheckbox(value: false, onChanged: (_) {}),
+            const SizedBox(width: 16),
+            CyberdeckRadio<int>(value: 0, groupValue: 0, onChanged: (_) {}),
+            const SizedBox(width: 8),
+            CyberdeckRadio<int>(value: 1, groupValue: 0, onChanged: (_) {}),
+            const SizedBox(width: 16),
+            CyberdeckSwitch(value: true, onChanged: (_) {}),
+            const SizedBox(width: 16),
+            const CyberdeckTag(label: Text('Armed')),
+          ],
+        ),
+        const SizedBox(height: 16),
         CyberdeckTabBar(
           tabs: const [Text('Logs'), Text('Nodes'), Text('Keys')],
           selectedIndex: 1,
+          onChanged: (_) {},
+        ),
+        const SizedBox(height: 16),
+        // A nested fill at its frame's corner: the chosen segment.
+        CyberdeckSegmentedButton<int>(
+          segments: const [
+            CyberdeckSegment(value: 0, label: Text('Scan')),
+            CyberdeckSegment(value: 1, label: Text('Trace')),
+            CyberdeckSegment(value: 2, label: Text('Purge')),
+          ],
+          value: 0,
           onChanged: (_) {},
         ),
         const SizedBox(height: 16),
@@ -211,11 +273,21 @@ class _Panel extends StatelessWidget {
         const SizedBox(height: 16),
         CyberdeckTextField(focusNode: field, labelText: 'Callsign'),
         const SizedBox(height: 16),
-        CyberdeckListTile(
-          index: const Text('07'),
-          title: const Text('Relay seven'),
-          selected: true,
-          onTap: () {},
+        // Rows nested in a frame: the chosen one at the frame's corner.
+        CyberdeckDataFrame(
+          children: [
+            CyberdeckListTile(
+              index: const Text('07'),
+              title: const Text('Relay seven'),
+              selected: true,
+              onTap: () {},
+            ),
+            CyberdeckListTile(
+              index: const Text('08'),
+              title: const Text('Relay eight'),
+              onTap: () {},
+            ),
+          ],
         ),
       ],
     ),
@@ -230,7 +302,7 @@ void main() {
       final name = '${option.id}_${brightness.name}';
       testWidgets('$name draws', (tester) async {
         // Shot at twice the pixels, for a sharp sheet on a Retina screen.
-        tester.view.physicalSize = const Size(1440, 1280);
+        tester.view.physicalSize = const Size(1440, 1560);
         tester.view.devicePixelRatio = 2;
         addTearDown(tester.view.reset);
         final button = FocusNode();

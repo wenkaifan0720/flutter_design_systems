@@ -152,22 +152,63 @@ nothing an app passes is held to a band or moved to meet a rule.
   pushed by name with `CyberdeckPageRoute`; push your own with `CyberdeckPageRoute(builder:)`, or `CyberdeckPage` in a
   router's page list.
 
+### Sizes and shapes
+
+A part reads every slot of its style it draws: `fixedSize`, `minimumSize` and `maximumSize` size its face (a
+checkbox, a radio, a switch's track, a control's height; a maximum under the part's own least caps it), `shape`,
+`borderRadius` and `corners` outline it, and `side`, `padding`, `textStyle`, `iconSize`, `depth` and `shadows`
+set the rest. `style:` wins over the theme's slot, which wins over the look's own. A face drawn small keeps a touch
+target of 40 round it (`tapTargetSize` may raise it, never lower it), and a part's documentation names any slot it
+can't apply. Under a shape an app gives a frame, the fills nested in it run concentric: a segmented button's chosen
+fill, a data frame's chosen row and an input group's wells take the frame's radius less their inset, unless the nested
+part's own `style:` gives a shape. `density:` moves every control's height at once (44 is Cyberdeck's; one step out
+is 48). Through the theme, for every part of a kind:
+
+```dart
+final theme = CyberdeckThemeData.night().copyWith(
+  density: const RawDensity(vertical: 1),
+  checkboxStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size.square(28)),
+    shape: WidgetStatePropertyAll(
+      CyberdeckCutBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+    ),
+  ),
+  switchStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size(64, 32)),
+  ),
+);
+```
+
+Or on one part, over the theme:
+
+```dart
+CyberdeckButton(
+  style: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size.fromHeight(56)),
+  ),
+  onPressed: launch,
+  child: const Text('Launch'),
+)
+```
+
 ### Five presets
 
 Five starting points, built with the API above alone. Each is a style and a palette: the style sets everything but the
-colours (cuts, edges, HUD layers, lettering, selection and focus) on the colours it is given, so it can be worn in any
+colours (cuts, edges, HUD layers, lettering, selection, focus and the parts' sizes) on the colours it is given, so it can be worn in any
 palette, as in `quietOpsStyle(CyberdeckColors.from(brightness: Brightness.dark, fill: myInk))`; the palette gives the
 preset's own colours by day and by night. Each keeps Cyberdeck's laws (square corners or straight 45° cuts on a
 symmetric set of corners, single solid lines, HUD marks of straight lines), and between them they show every cut, edge,
 grid, selection, focus and lettering option that keeps those laws; the example app carries them in
 `example/lib/presets/cyberdeck_presets.dart`. Copy the one nearest your brand and change what you like.
 
-**Quiet ops**: small cuts, a faint dot grid, words as written.
+**Quiet ops**: small cuts, a faint dot grid, words as written. Slender: 40 high controls, an 18 checkbox, a 42 by 22 switch.
 
 ```dart
 /// Quiet ops: a calm operations desk. Small cuts on every corner, a faint dot
 /// grid and no brackets, traces, tape or ticks, words as written and barely
 /// condensed, an underline for the selection and an outline for the focus.
+/// Slender parts: 40 high controls, an 18 checkbox, a 20 radio and a 42 by
+/// 22 switch.
 CyberdeckThemeData quietOpsStyle(CyberdeckColors colors) => CyberdeckThemeData(
   colors: colors,
   textTheme: CyberdeckTextTheme.from(
@@ -197,6 +238,16 @@ CyberdeckThemeData quietOpsStyle(CyberdeckColors colors) => CyberdeckThemeData(
   ),
   focusIndicator: CyberdeckFocus.outline,
   selection: CyberdeckSelection.underline,
+  density: RawDensity.comfortable,
+  checkboxStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size.square(18)),
+  ),
+  radioStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size.square(20)),
+  ),
+  switchStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size(42, 22)),
+  ),
 );
 
 /// Quiet ops' sage and slate inks.
@@ -210,12 +261,13 @@ CyberdeckColors quietOpsPalette(Brightness brightness) {
 }
 ```
 
-**Blueprint**: blueprint blue by night, a whiteprint by day, the top corners cut on a fine grid.
+**Blueprint**: blueprint blue by night, a whiteprint by day, the top corners cut on a fine grid. Square 20 checkboxes, a 48 by 24 switch.
 
 ```dart
 /// Blueprint: a drawing office. The top corners cut, a fine line grid,
 /// words as written at the face's normal width, brackets for the selection
-/// and the focus, open readouts.
+/// and the focus, open readouts. Square checkboxes of 20, a 22 radio and a
+/// 48 by 24 switch.
 CyberdeckThemeData blueprintStyle(CyberdeckColors colors) => CyberdeckThemeData(
   colors: colors,
   textTheme: CyberdeckTextTheme.from(
@@ -229,6 +281,16 @@ CyberdeckThemeData blueprintStyle(CyberdeckColors colors) => CyberdeckThemeData(
   ),
   focusIndicator: CyberdeckFocus.bracket,
   selection: CyberdeckSelection.bracket,
+  checkboxStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size.square(20)),
+    shape: WidgetStatePropertyAll(CyberdeckCutBorder()),
+  ),
+  radioStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size.square(22)),
+  ),
+  switchStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size(48, 24)),
+  ),
 );
 
 /// Blueprint's colours, part of what it is: white lines on blueprint blue by
@@ -255,12 +317,13 @@ CyberdeckColors blueprintPalette(Brightness brightness) {
 }
 ```
 
-**Salvage**: deep cuts at the foot, heavy lines, hazard tape, capitals tracked wide.
+**Salvage**: deep cuts at the foot, heavy lines, hazard tape, capitals tracked wide. Gloved: 52 high controls, a 28 checkbox cut deep, a 64 by 32 switch.
 
 ```dart
 /// Salvage: gear pulled from a wreck. Deep cuts at the foot alone, heavy
 /// lines, hazard tape at 30 degrees in wide bands, a crosshair grid and
-/// capitals tracked wide.
+/// capitals tracked wide. Big gloved parts: 52 high controls, a 28 checkbox
+/// cut deep at every corner, a 30 radio and a 64 by 32 switch.
 CyberdeckThemeData salvageStyle(CyberdeckColors colors) => CyberdeckThemeData(
   colors: colors,
   textTheme: CyberdeckTextTheme.from(
@@ -276,6 +339,19 @@ CyberdeckThemeData salvageStyle(CyberdeckColors colors) => CyberdeckThemeData(
     grid: CyberdeckGrid(kind: CyberdeckGridKind.crosshairs),
     stripes: CyberdeckStripes(angle: 30, width: 10, gap: 6),
   ),
+  density: const RawDensity(vertical: 2),
+  checkboxStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size.square(28)),
+    shape: WidgetStatePropertyAll(
+      CyberdeckCutBorder(borderRadius: BorderRadius.all(Radius.circular(8))),
+    ),
+  ),
+  radioStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size.square(30)),
+  ),
+  switchStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size(64, 32)),
+  ),
 );
 
 /// Salvage's amber and rust inks.
@@ -289,12 +365,13 @@ CyberdeckColors salvagePalette(Brightness brightness) {
 }
 ```
 
-**Neon line**: glowing edges, cards held by their corner brackets, a hex grid under scanlines.
+**Neon line**: glowing edges, cards held by their corner brackets, a hex grid under scanlines. 48 high controls, a 24 checkbox, a 58 by 30 switch.
 
 ```dart
 /// Neon line: lit tubes after dark. Glowing edges, cards held by their
 /// corner brackets alone, a hex grid under scanlines and an underline for the
-/// selection.
+/// selection. 48 high controls, a 24 checkbox, a 26 radio and a 58 by 30
+/// switch.
 CyberdeckThemeData neonLineStyle(CyberdeckColors colors) => CyberdeckThemeData(
   colors: colors,
   lineStyle: CyberdeckLineStyle.glow,
@@ -316,6 +393,16 @@ CyberdeckThemeData neonLineStyle(CyberdeckColors colors) => CyberdeckThemeData(
       ),
     ),
   ),
+  density: const RawDensity(vertical: 1),
+  checkboxStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size.square(24)),
+  ),
+  radioStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size.square(26)),
+  ),
+  switchStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size(58, 30)),
+  ),
 );
 
 /// Neon line's magenta and violet inks, on a violet black by night.
@@ -335,12 +422,13 @@ CyberdeckColors neonLinePalette(Brightness brightness) {
 }
 ```
 
-**Clean room**: square corners, a heavier line, no HUD layers.
+**Clean room**: square corners, a heavier line, no HUD layers. A 22 radio and a slim 50 by 22 switch.
 
 ```dart
 /// Clean room: a lab console. Square corners, a heavier line, no grid and
 /// no HUD layers, capitals half condensed and lightly tracked, an outline for
-/// the focus and brackets for the selection.
+/// the focus and brackets for the selection. A 22 radio and a slim 50 by 22
+/// switch.
 CyberdeckThemeData cleanRoomStyle(CyberdeckColors colors) => CyberdeckThemeData(
   colors: colors,
   textTheme: CyberdeckTextTheme.from(
@@ -360,6 +448,12 @@ CyberdeckThemeData cleanRoomStyle(CyberdeckColors colors) => CyberdeckThemeData(
   effects: CyberdeckEffects.plain,
   focusIndicator: CyberdeckFocus.outline,
   selection: CyberdeckSelection.bracket,
+  radioStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size.square(22)),
+  ),
+  switchStyle: const CyberdeckStyle(
+    fixedSize: WidgetStatePropertyAll(Size(50, 22)),
+  ),
 );
 
 /// Clean room's clear blue and steel inks.

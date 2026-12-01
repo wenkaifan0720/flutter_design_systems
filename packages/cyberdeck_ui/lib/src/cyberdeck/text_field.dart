@@ -312,9 +312,9 @@ class CyberdeckTextField extends StatefulWidget {
   /// margin, `iconSize` its glyphs.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`,
-  /// `iconSize`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   /// States to hold on (a hover, a focus), as a state sheet does; the
@@ -454,41 +454,46 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
     final hint =
         widget.hint ??
         (widget.hintText == null ? null : Text(widget.hintText!));
-    final Widget editable = RawTextEntryBox(
-      minHeight: height,
-      controller: _controller,
-      maxLines: widget.maxLines,
-      hint: hint == null
-          ? null
-          : DefaultTextStyle.merge(
-              maxLines: oneLine ? 1 : widget.maxLines,
-              overflow: widget.maxLines == null ? null : TextOverflow.ellipsis,
-              style: words.copyWith(color: c.inkFaint),
-              child: hint,
-            ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: TextField(
-          controller: _controller,
-          focusNode: _focus,
-          decoration: null,
-          style: words,
-          cursorColor: c.line,
-          cursorWidth: 2,
-          obscureText: widget.obscureText,
-          keyboardType: widget.keyboardType,
-          textInputAction: widget.textInputAction,
-          textCapitalization: widget.textCapitalization,
-          autofillHints: widget.autofillHints,
-          inputFormatters: widget.inputFormatters,
-          onChanged: onChanged,
-          onSubmitted: widget.onSubmitted,
-          onEditingComplete: widget.onEditingComplete,
-          enabled: widget.enabled,
-          readOnly: widget.readOnly,
-          autofocus: widget.autofocus,
-          maxLines: widget.maxLines,
-          minLines: widget.minLines,
+    final Widget editable = cyberdeckSized(
+      layered,
+      RawTextEntryBox(
+        minHeight: height,
+        controller: _controller,
+        maxLines: widget.maxLines,
+        hint: hint == null
+            ? null
+            : DefaultTextStyle.merge(
+                maxLines: oneLine ? 1 : widget.maxLines,
+                overflow: widget.maxLines == null
+                    ? null
+                    : TextOverflow.ellipsis,
+                style: words.copyWith(color: c.inkFaint),
+                child: hint,
+              ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: TextField(
+            controller: _controller,
+            focusNode: _focus,
+            decoration: null,
+            style: words,
+            cursorColor: c.line,
+            cursorWidth: 2,
+            obscureText: widget.obscureText,
+            keyboardType: widget.keyboardType,
+            textInputAction: widget.textInputAction,
+            textCapitalization: widget.textCapitalization,
+            autofillHints: widget.autofillHints,
+            inputFormatters: widget.inputFormatters,
+            onChanged: onChanged,
+            onSubmitted: widget.onSubmitted,
+            onEditingComplete: widget.onEditingComplete,
+            enabled: widget.enabled,
+            readOnly: widget.readOnly,
+            autofocus: widget.autofocus,
+            maxLines: widget.maxLines,
+            minLines: widget.minLines,
+          ),
         ),
       ),
     );
