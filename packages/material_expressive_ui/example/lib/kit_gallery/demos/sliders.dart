@@ -101,7 +101,7 @@ class _SizesState extends State<_Sizes> {
           ExpressiveSlider(
             value: _values[size]!,
             size: size,
-            icon: _labels[size]!.$2,
+            icon: _labels[size]!.$2 == null ? null : Icon(_labels[size]!.$2!),
             semanticLabel: _labels[size]!.$1,
             valueLabel: _percent,
             onChanged: (v) => setState(() => _values[size] = v),
@@ -460,7 +460,7 @@ class _CartState extends State<_Cart> {
 Widget kitSpecimenSliderVolume() => ExpressiveSlider(
   value: 0.6,
   size: ExpressiveSliderSize.medium,
-  icon: ExpressiveSymbols.volumeUp,
+  icon: Icon(ExpressiveSymbols.volumeUp),
   semanticLabel: 'Volume',
   onChanged: (_) {},
 );

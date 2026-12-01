@@ -179,9 +179,9 @@ class _RefreshState extends State<_Refresh> {
         Wrap(
           children: <Widget>[
             ExpressiveFilledButton.tonal(
-              'Refresh',
-              icon: ExpressiveSymbols.refresh,
+              icon: Icon(ExpressiveSymbols.refresh),
               onPressed: () => _pull.currentState?.show(),
+              child: Text('Refresh'),
             ),
           ],
         ),
@@ -197,7 +197,7 @@ class _State extends StatelessWidget {
   Widget build(BuildContext context) => kitSection(
     'Page loading state',
     children: const <Widget>[
-      ExpressiveLoadingState(message: 'Loading your garden'),
+      ExpressiveLoadingState(message: Text('Loading your garden')),
     ],
   );
 }

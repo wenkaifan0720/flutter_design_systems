@@ -16,6 +16,7 @@ import 'package:material_expressive_ui/material_expressive_host.dart';
 
 import 'support/page_stack.dart';
 import 'support/pressable.dart';
+import 'palette_fixtures.dart';
 
 // The pinned Compose values, restated.
 
@@ -62,13 +63,13 @@ int _vetoes = 0;
 
 /// The tinted sheet's colours (an artwork's scheme, as a player wears it).
 final ValueNotifier<ExpressiveColorScheme> _tint = ValueNotifier(
-  ExpressiveThemeData.preset('bloom', Brightness.light).colors,
+  testTheme('bloom', Brightness.light).colors,
 );
 
 /// A split button whose menu an app holds open over the sheet.
 Widget _saveButton() => Center(
   child: ExpressiveSplitButton(
-    'Save',
+    const Text('Save'),
     onPressed: () {},
     menu: (context, close) => const Text('Save with note'),
   ),
@@ -316,8 +317,8 @@ void main() {
 
   testWidgets("a sheet page's theme reaches the container and the handle, "
       'and a change repaints them', (tester) async {
-    final bloom = ExpressiveThemeData.preset('bloom', Brightness.light).colors;
-    final slate = ExpressiveThemeData.preset('slate', Brightness.light).colors;
+    final bloom = testTheme('bloom', Brightness.light).colors;
+    final slate = testTheme('slate', Brightness.light).colors;
     _tint.value = bloom;
     final router = await _mount(tester);
     router.go('/short');
@@ -858,7 +859,7 @@ void main() {
   testWidgets('a sheet raised from code keeps the theme it was raised in '
       '(InheritedTheme.capture)', (tester) async {
     await _mount(tester);
-    final bloom = ExpressiveThemeData.preset('bloom', Brightness.dark);
+    final bloom = testTheme('bloom', Brightness.dark);
     final rootTheme = tester.element(find.byKey(_rootKey)).expressiveTheme;
     expect(rootTheme.id, isNot(bloom.id));
 

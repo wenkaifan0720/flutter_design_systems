@@ -14,10 +14,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 
-final ExpressiveThemeData bloom = ExpressiveThemeData.preset(
-  'bloom',
-  Brightness.light,
-);
+import 'palette_fixtures.dart';
+
+final ExpressiveThemeData bloom = testTheme('bloom', Brightness.light);
 
 Widget host(WidgetBuilder builder, {bool nested = false}) {
   final app = MaterialApp(
@@ -47,17 +46,17 @@ void main() {
         host(
           (context) => Center(
             child: ExpressiveTextButton(
-              'Open',
+              child: const Text('Open'),
               onPressed: () async {
                 closed = await showExpressiveDialog<Object>(
                   context: context,
                   builder: (_) => const ExpressiveDialog(
-                    title: 'Empty trash?',
-                    text: '2 notes will be deleted forever.',
+                    title: Text('Empty trash?'),
+                    text: Text('2 notes will be deleted forever.'),
                     actions: [
-                      ExpressiveDialogAction('Cancel'),
+                      ExpressiveDialogAction(Text('Cancel')),
                       ExpressiveDialogAction(
-                        'Empty',
+                        Text('Empty'),
                         filled: true,
                         value: 'empty',
                       ),
@@ -107,12 +106,12 @@ void main() {
       await tester.pumpWidget(
         host(
           (context) => const ExpressiveDialog(
-            icon: ExpressiveSymbols.delete,
-            title: 'Delete this trip?',
-            text: 'Its notes and photos go with it.',
+            icon: Icon(ExpressiveSymbols.delete),
+            title: Text('Delete this trip?'),
+            text: Text('Its notes and photos go with it.'),
             actions: [
-              ExpressiveDialogAction('Cancel'),
-              ExpressiveDialogAction('Delete'),
+              ExpressiveDialogAction(Text('Cancel')),
+              ExpressiveDialogAction(Text('Delete')),
             ],
           ),
         ),
@@ -168,10 +167,10 @@ void main() {
       await tester.pumpWidget(
         host(
           (context) => const ExpressiveDialog(
-            title: 'Share your itinerary?',
+            title: Text('Share your itinerary?'),
             actions: [
-              ExpressiveDialogAction('Keep it to myself for now'),
-              ExpressiveDialogAction('Share with everyone on the trip'),
+              ExpressiveDialogAction(Text('Keep it to myself for now')),
+              ExpressiveDialogAction(Text('Share with everyone on the trip')),
             ],
           ),
         ),
@@ -199,12 +198,12 @@ void main() {
             onTap: () => result = showExpressiveDialog<Object?>(
               context: context,
               builder: (context) => ExpressiveDialog(
-                title: 'Leave the group?',
-                text: 'You can rejoin with a new invite.',
+                title: const Text('Leave the group?'),
+                text: const Text('You can rejoin with a new invite.'),
                 actions: [
-                  const ExpressiveDialogAction('Stay'),
+                  const ExpressiveDialogAction(Text('Stay')),
                   ExpressiveDialogAction(
-                    'Leave',
+                    const Text('Leave'),
                     value: 'left',
                     onPressed: () => confirmed++,
                   ),
@@ -262,7 +261,7 @@ void main() {
             onTap: () => showExpressiveDialog<void>(
               context: context,
               builder: (context) => ExpressiveDialog(
-                title: 'Move the trip',
+                title: const Text('Move the trip'),
                 content: ExpressiveCombobox<String>(
                   labelText: 'City',
                   options: const <ExpressiveSelectOption<String>>[
@@ -271,7 +270,7 @@ void main() {
                   ],
                   onSelected: (_) {},
                 ),
-                actions: const [ExpressiveDialogAction('Move')],
+                actions: const [ExpressiveDialogAction(Text('Move'))],
               ),
             ),
             child: const Text('Open'),
@@ -304,12 +303,11 @@ void main() {
             onTap: () => showExpressiveDialog<void>(
               context: context,
               builder: (context) => ExpressiveDialog(
-                title: 'Terms',
-                text: List.filled(
-                  80,
-                  'Every trip keeps its own notes.',
-                ).join(' '),
-                actions: const [ExpressiveDialogAction('Agree')],
+                title: const Text('Terms'),
+                text: Text(
+                  List.filled(80, 'Every trip keeps its own notes.').join(' '),
+                ),
+                actions: const [ExpressiveDialogAction(Text('Agree'))],
               ),
             ),
             child: const Text('Open'),
@@ -344,7 +342,9 @@ void main() {
             brightness: Brightness.light,
             child: const Directionality(
               textDirection: TextDirection.ltr,
-              child: Center(child: ExpressivePlainTooltip('Add to favourites')),
+              child: Center(
+                child: ExpressivePlainTooltip(Text('Add to favourites')),
+              ),
             ),
           ),
         );
@@ -371,7 +371,7 @@ void main() {
           (context) => const Padding(
             padding: EdgeInsets.only(top: 100),
             child: ExpressiveTooltip.plain(
-              message: 'Add to favourites',
+              message: Text('Add to favourites'),
               child: SizedBox(width: 48, height: 48),
             ),
           ),
@@ -407,7 +407,7 @@ void main() {
           (context) => const Padding(
             padding: EdgeInsets.only(top: 100),
             child: ExpressiveTooltip.plain(
-              message: 'Share',
+              message: Text('Share'),
               child: SizedBox(width: 48, height: 48),
             ),
           ),
@@ -436,9 +436,9 @@ void main() {
           (context) => Padding(
             padding: const EdgeInsets.only(top: 240),
             child: ExpressiveTooltip.rich(
-              title: 'Shared budgets',
-              text: 'Everyone on the trip sees what was spent.',
-              actionLabel: 'Learn more',
+              title: const Text('Shared budgets'),
+              text: const Text('Everyone on the trip sees what was spent.'),
+              actionLabel: const Text('Learn more'),
               onAction: () => learned++,
               child: const SizedBox(width: 48, height: 48),
             ),
@@ -485,9 +485,9 @@ void main() {
         (context) => StatefulBuilder(
           builder: (context, update) => ExpressiveCoachMark(
             visible: visible,
-            title: 'Split a bill',
-            text: 'Tap the receipt to split it between travellers.',
-            actionLabel: 'Try it',
+            title: const Text('Split a bill'),
+            text: const Text('Tap the receipt to split it between travellers.'),
+            actionLabel: const Text('Try it'),
             onAction: () => tried++,
             onDismissed: () => update(() => visible = false),
             child: const SizedBox(width: 56, height: 56),
@@ -531,8 +531,8 @@ void main() {
             child: const SizedBox(
               width: 280,
               child: ExpressiveRichTooltip(
-                title: 'New: filters',
-                text: 'Narrow the list to what matters today.',
+                title: Text('New: filters'),
+                text: Text('Narrow the list to what matters today.'),
                 caret: ExpressiveTooltipCaret.start(below: false, start: 24),
               ),
             ),
@@ -581,20 +581,20 @@ void main() {
                 valueListenable: coach.visible,
                 builder: (context, shown, _) => ExpressiveCoachMark(
                   visible: shown,
-                  text: 'Narrow the list to what matters today.',
+                  text: const Text('Narrow the list to what matters today.'),
                   action: ExpressiveTextButton(
-                    'Got it',
                     focusNode: coach.action,
                     onPressed: () => coach.visible.value = false,
+                    child: const Text('Got it'),
                   ),
                   onDismissed: () {
                     coach.dismissed++;
                     coach.visible.value = false;
                   },
                   child: ExpressiveFilledButton.tonal(
-                    'Filters',
                     focusNode: coach.anchor,
                     onPressed: () {},
+                    child: const Text('Filters'),
                   ),
                 ),
               ),
@@ -633,9 +633,11 @@ void main() {
       ),
       home: Center(
         child: ExpressiveRichTooltip(
-          title: 'Offline mode',
-          text: 'Saved pages stay readable when you lose your connection.',
-          actionLabel: actionLabel,
+          title: const Text('Offline mode'),
+          text: const Text(
+            'Saved pages stay readable when you lose your connection.',
+          ),
+          actionLabel: actionLabel == null ? null : Text(actionLabel),
           onAction: actionLabel == null ? null : () {},
           action: action,
         ),
@@ -698,8 +700,8 @@ void main() {
     test('a caller passes a widget action or a text action, never both', () {
       expect(
         () => ExpressiveRichTooltip(
-          text: 'Saved pages stay readable.',
-          actionLabel: 'Learn more',
+          text: const Text('Saved pages stay readable.'),
+          actionLabel: const Text('Learn more'),
           action: const SizedBox.shrink(),
         ),
         throwsAssertionError,
@@ -707,7 +709,7 @@ void main() {
       expect(
         () => ExpressiveCoachMark(
           visible: true,
-          text: 'Narrow the list.',
+          text: const Text('Narrow the list.'),
           onAction: () {},
           action: const SizedBox.shrink(),
           child: const SizedBox.shrink(),
@@ -729,7 +731,7 @@ void main() {
       await tester.pumpWidget(
         host(
           (context) => ExpressiveTextButton(
-            'Open',
+            child: const Text('Open'),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (context) => Align(
@@ -740,23 +742,23 @@ void main() {
                       valueListenable: coach.visible,
                       builder: (context, shown, _) => ExpressiveCoachMark(
                         visible: shown,
-                        title: 'Split a bill',
-                        text: 'Tap the receipt to split it.',
+                        title: const Text('Split a bill'),
+                        text: const Text('Tap the receipt to split it.'),
                         action: ExpressiveTextButton(
-                          'Try it',
                           key: actionKey,
                           focusNode: coach.action,
                           onPressed: () => coach.visible.value = false,
+                          child: const Text('Try it'),
                         ),
                         onDismissed: () {
                           coach.dismissed++;
                           coach.visible.value = false;
                         },
                         child: ExpressiveFilledButton.tonal(
-                          'Receipt',
                           key: anchorKey,
                           focusNode: coach.anchor,
                           onPressed: () {},
+                          child: const Text('Receipt'),
                         ),
                       ),
                     ),
@@ -889,15 +891,17 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         builder: (context, app) => ExpressiveHost(
-          theme: ExpressiveThemeData.preset('baseline', Brightness.light),
+          theme: ExpressiveThemeData.baseline(Brightness.light),
           brightness: Brightness.light,
           child: app!,
         ),
         home: const Center(
           child: ExpressiveRichTooltip(
-            title: 'Offline mode',
-            text: 'Saved pages stay readable when you lose your connection.',
-            actionLabel: 'Learn more',
+            title: Text('Offline mode'),
+            text: Text(
+              'Saved pages stay readable when you lose your connection.',
+            ),
+            actionLabel: Text('Learn more'),
           ),
         ),
       ),

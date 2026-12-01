@@ -203,10 +203,13 @@ class _ExpressiveShellScaffoldState extends State<ExpressiveShellScaffold> {
     final destinations = <ExpressiveNavItem>[
       for (final tab in widget.tabs)
         ExpressiveNavItem(
-          tab.icon,
-          tab.label,
+          Icon(tab.icon),
+          Text(tab.label),
           key: tab.key,
-          selectedIcon: tab.selectedIcon,
+          selectedIcon: switch (tab.selectedIcon) {
+            final IconData icon => Icon(icon),
+            null => null,
+          },
         ),
     ];
     final select = widget.onDestinationSelected;

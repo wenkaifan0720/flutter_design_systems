@@ -14,7 +14,7 @@ abstract final class ChipsTokens {
   static const ExpressiveShapeKey avatarShape = ExpressiveShapeKey.cornerFull;
 
   /// md.comp.chips.avatar.size
-  static const Dp avatarSize = Dp(24.0);
+  static const ExpressiveDp avatarSize = ExpressiveDp(24.0);
 
   /// md.comp.chips.container.elevation
   static const ExpressiveElevationLevel containerElevation =
@@ -41,13 +41,13 @@ abstract final class ChipsTokens {
       ExpressiveColorRole.secondary;
 
   /// md.comp.chips.height
-  static const Dp height = Dp(32.0);
+  static const ExpressiveDp height = ExpressiveDp(32.0);
 
   /// md.comp.chips.label-text
   static const ExpressiveTypeKey labelText = ExpressiveTypeKey.labelLarge;
 
   /// md.comp.chips.leading-icon.size
-  static const Dp leadingIconSize = Dp(18.0);
+  static const ExpressiveDp leadingIconSize = ExpressiveDp(18.0);
 
   /// md.comp.chips.pressed.shape
   static const ExpressiveShapeKey pressedShape = ExpressiveShapeKey.cornerSmall;
@@ -72,7 +72,7 @@ abstract final class ChipsTokens {
       ExpressiveColorRole.onSecondaryContainer;
 
   /// md.comp.chips.selected.outline.width
-  static const Dp selectedOutlineWidth = Dp(0.0);
+  static const ExpressiveDp selectedOutlineWidth = ExpressiveDp(0.0);
 
   /// md.comp.chips.selected.shape
   static const ExpressiveShapeKey selectedShape = ExpressiveShapeKey.cornerFull;
@@ -82,7 +82,7 @@ abstract final class ChipsTokens {
       ExpressiveColorRole.onSecondaryContainer;
 
   /// md.comp.chips.trailing-icon.size
-  static const Dp trailingIconSize = Dp(18.0);
+  static const ExpressiveDp trailingIconSize = ExpressiveDp(18.0);
 
   /// md.comp.chips.unselected.disabled.outline.color
   static const ExpressiveColorRole unselectedDisabledOutlineColor =
@@ -104,7 +104,7 @@ abstract final class ChipsTokens {
       ExpressiveColorRole.outlineVariant;
 
   /// md.comp.chips.unselected.outline.width
-  static const Dp unselectedOutlineWidth = Dp(1.0);
+  static const ExpressiveDp unselectedOutlineWidth = ExpressiveDp(1.0);
 
   /// md.comp.chips.unselected.shape
   static const ExpressiveShapeKey unselectedShape =

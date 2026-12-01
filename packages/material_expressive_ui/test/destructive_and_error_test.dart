@@ -10,10 +10,9 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
-final ExpressiveThemeData bloom = ExpressiveThemeData.preset(
-  'bloom',
-  Brightness.light,
-);
+import 'palette_fixtures.dart';
+
+final ExpressiveThemeData bloom = testTheme('bloom', Brightness.light);
 
 Widget host(Widget child) => MaterialApp(
   builder: (context, app) =>
@@ -43,14 +42,14 @@ void main() {
       host(
         Builder(
           builder: (context) => ExpressiveTextButton(
-            'Actions',
+            child: const Text('Actions'),
             onPressed: () => showExpressiveMenu(
               context,
               entries: [
-                ExpressiveMenuItem('Mark done', onPressed: () {}),
+                ExpressiveMenuItem(const Text('Mark done'), onPressed: () {}),
                 ExpressiveMenuItem(
-                  'Delete',
-                  icon: ExpressiveSymbols.delete,
+                  const Text('Delete'),
+                  icon: const Icon(ExpressiveSymbols.delete),
                   isDestructiveAction: true,
                   onPressed: () {},
                 ),
@@ -125,18 +124,21 @@ void main() {
           child: Column(
             children: [
               ExpressiveDialog(
-                title: 'Unsaved changes',
+                title: Text('Unsaved changes'),
                 actions: [
-                  ExpressiveDialogAction('Cancel'),
-                  ExpressiveDialogAction('Discard', isDestructiveAction: true),
+                  ExpressiveDialogAction(Text('Cancel')),
+                  ExpressiveDialogAction(
+                    Text('Discard'),
+                    isDestructiveAction: true,
+                  ),
                 ],
               ),
               ExpressiveDialog(
-                title: 'Delete this trip?',
+                title: Text('Delete this trip?'),
                 actions: [
-                  ExpressiveDialogAction('Keep'),
+                  ExpressiveDialogAction(Text('Keep')),
                   ExpressiveDialogAction(
-                    'Delete',
+                    Text('Delete'),
                     filled: true,
                     isDestructiveAction: true,
                   ),
@@ -179,15 +181,15 @@ void main() {
               SizedBox(
                 height: 250,
                 child: ExpressiveEmptyState(
-                  icon: ExpressiveSymbols.inbox,
-                  title: 'No tasks here',
+                  icon: Icon(ExpressiveSymbols.inbox),
+                  title: Text('No tasks here'),
                 ),
               ),
               SizedBox(
                 height: 290,
                 child: ExpressiveErrorState(
-                  title: 'Couldn’t load the workspace',
-                  message: 'Try again to load the team’s latest work.',
+                  title: Text('Couldn’t load the workspace'),
+                  message: Text('Try again to load the team’s latest work.'),
                 ),
               ),
             ],

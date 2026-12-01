@@ -17,8 +17,6 @@ void constructors() {
   ExpressiveMultiSelect<Object>(options: d, values: d, onChanged: d, label: d);
   ExpressiveSelect<Object>(options: d, value: d, onChanged: d, label: d);
   ExpressiveCombobox<Object>(options: d, label: d);
-  ExpressiveTextField(label: d);
-  ExpressiveTextArea(label: d);
   ExpressivePasswordField(label: d);
   ExpressiveNumberField(value: d, onChanged: d, label: d);
   ExpressiveInputOtp(obscure: d);
@@ -45,18 +43,16 @@ void fields(
   ExpressiveMultiSelect<Object> a11,
   ExpressiveSelect<Object> a12,
   ExpressiveCombobox<Object> a13,
-  ExpressiveTextField a14,
-  ExpressiveTextArea a15,
-  ExpressivePasswordField a16,
-  ExpressiveNumberField a17,
-  ExpressiveInputOtp a18,
-  ExpressivePageDots a19,
-  ExpressivePageDots a20,
-  ExpressivePagination a21,
-  ExpressiveSwipeAction a22,
-  ExpressiveMenuItem a23,
-  ExpressiveMenuBarEntry a24,
-  ExpressiveDialogAction a25,
+  ExpressivePasswordField a14,
+  ExpressiveNumberField a15,
+  ExpressiveInputOtp a16,
+  ExpressivePageDots a17,
+  ExpressivePageDots a18,
+  ExpressivePagination a19,
+  ExpressiveSwipeAction a20,
+  ExpressiveMenuItem a21,
+  ExpressiveMenuBarEntry a22,
+  ExpressiveDialogAction a23,
 ) {
   a0.light;
   a1.dark;
@@ -74,14 +70,12 @@ void fields(
   a13.label;
   a14.label;
   a15.label;
-  a16.label;
-  a17.label;
-  a18.obscure;
+  a16.obscure;
+  a17.count;
+  a18.selectedIndex;
   a19.count;
-  a20.selectedIndex;
-  a21.count;
+  a20.destructive;
+  a21.destructive;
   a22.destructive;
   a23.destructive;
-  a24.destructive;
-  a25.destructive;
 }

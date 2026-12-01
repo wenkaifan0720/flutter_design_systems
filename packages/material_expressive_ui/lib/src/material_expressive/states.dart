@@ -22,14 +22,15 @@ import 'package:ui_core/ui_core.dart';
 
 import 'component_themes.dart';
 import 'elevation.dart';
-import 'internal/focus_ring.dart';
-import 'internal/group_tap_target.dart';
-import 'internal/width_probe.dart';
-import 'internal/corners.dart';
+import 'parts/focus_ring.dart';
+import 'parts/group_tap_target.dart';
+import 'parts/width_probe.dart';
+import 'parts/corners.dart';
+import 'parts/part_style.dart';
 import 'motion.dart';
 import 'shape.dart';
 import 'theme.dart';
-import 'internal/style_layers.dart';
+import 'parts/style_layers.dart';
 
 /// A pressable's shapes (Compose's `ButtonShapes`, plus a toggle's
 /// `checkedShape`): at rest, while pressed, and while selected. Pressed
@@ -218,6 +219,12 @@ class ExpressivePressable extends StatefulWidget {
        );
 
   /// Per-widget visual overrides, ahead of [componentStyle].
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
+  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The containing component's theme.
@@ -643,7 +650,7 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
   @override
   Widget build(BuildContext context) {
     final theme = context.expressiveTheme;
-    final layers = theme.states;
+    final layers = theme.stateLayers;
     final states = _states;
     final enabled = _enabled;
     final resolved =
@@ -670,10 +677,65 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
         enabled &&
         states.contains(WidgetState.focused);
 
+    // A style's cursor over the part's own, state by state.
+    final styleCursor = resolved.mouseCursor;
+    final ownCursor = widget.mouseCursor;
+    final MouseCursor? cursor = styleCursor == null
+        ? ownCursor
+        : WidgetStateMouseCursor.resolveWith(
+            (cursorStates) =>
+                styleCursor.resolve(cursorStates) ??
+                WidgetStateProperty.resolveAs<MouseCursor>(
+                  ownCursor ?? WidgetStateMouseCursor.clickable,
+                  cursorStates,
+                ),
+          );
+    // The elevation and shadows a style gives, for the surface to draw.
+    final shadowStyle =
+        resolved.elevation == null &&
+            resolved.shadows == null &&
+            resolved.motion == null
+        ? null
+        : ExpressiveComponentThemeData(
+            elevation: resolved.elevation,
+            shadows: resolved.shadows,
+            motion: resolved.motion,
+          );
+    final glyphs = resolved.iconColor?.resolve(states);
+    final front = resolved.foregroundBuilder;
+    final behind = resolved.backgroundBuilder;
+    final sizing = expressiveSizeConstraints(
+      null,
+      resolved.maximumSize?.resolve(states),
+      resolved.fixedSize?.resolve(states),
+    );
+    final alignment =
+        resolved.alignment ?? (sizing == null ? null : Alignment.center);
+    Widget face(BuildContext context) {
+      Widget out = widget.child;
+      if (front != null) out = front(context, states, out);
+      if (glyphs != null) {
+        out = IconTheme.merge(
+          data: IconThemeData(color: glyphs),
+          child: out,
+        );
+      }
+      if (alignment != null) {
+        out = Align(
+          alignment: alignment,
+          widthFactor: 1,
+          heightFactor: 1,
+          child: out,
+        );
+      }
+      return out;
+    }
+
     Widget paint(Color color, Color content, double ringT) =>
         ExpressiveSpringShape(
           value: target,
           motion: widget.motion,
+          token: resolved.motion,
           builder: (context, shape, _) {
             final outlined = shape is OutlinedBorder ? shape : target;
             final ink = _ink(
@@ -682,6 +744,7 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
               outlined,
               enabled,
               resolved.overlayColor,
+              cursor,
             );
             final dragLayer = widget.dragged && enabled && widget.stateLayers
                 ? layers.layerOf(content, const <WidgetState>{
@@ -695,7 +758,7 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
                   color: outline,
                   style: outline == null ? null : BorderStyle.solid,
                 );
-            final surface = ExpressiveSurface(
+            Widget surface = ExpressiveSurface(
               shape: outlined,
               side: side,
               color: color,
@@ -703,20 +766,34 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
               tonalElevation: widget.tonalElevation,
               shadowElevation: widget.elevation.resolve(states),
               elevationMotion: widget.elevationMotion,
+              componentStyle: shadowStyle,
+              states: states,
               clipBehavior: widget.bounded ? Clip.antiAlias : Clip.none,
               child: _PressableLayers(
                 enabled: enabled,
                 children: <Widget>[
+                  if (behind != null)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: ClipPath(
+                          clipper: ShapeBorderClipper(
+                            shape: outlined,
+                            textDirection: Directionality.maybeOf(context),
+                          ),
+                          child: behind(context, states, null),
+                        ),
+                      ),
+                    ),
                   ExpressiveStyleScope(
                     style: resolved,
                     states: states,
                     inset:
-                        (resolved.shape?.resolve(states) != null ||
+                        (resolved.outlineIn(theme, states) != null ||
                             resolved.side?.resolve(states) != null ||
                             outline != null)
                         ? outlined.copyWith(side: side).dimensions
                         : EdgeInsets.zero,
-                    child: widget.child,
+                    child: Builder(builder: face),
                   ),
                   if (dragLayer != null)
                     Positioned.fill(
@@ -726,6 +803,9 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
                 ],
               ),
             );
+            if (sizing != null) {
+              surface = ConstrainedBox(constraints: sizing, child: surface);
+            }
             // Always the one CustomPaint, so the ring coming and going never
             // remounts the surface (and the focus node inside it).
             return CustomPaint(
@@ -766,11 +846,13 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
           : ExpressiveSpringColor(
               value: resolved.backgroundColor?.resolve(states) ?? widget.color,
               motion: widget.colorMotion!,
+              token: resolved.motion,
               builder: (context, color, _) => ExpressiveSpringColor(
                 value:
                     resolved.foregroundColor?.resolve(states) ??
                     widget.contentColor,
                 motion: widget.colorMotion!,
+                token: resolved.motion,
                 builder: (context, content, _) => paint(color, content, ringT),
               ),
             ),
@@ -779,6 +861,7 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
     if (widget.minimumInteractiveSize) {
       pressable = ExpressiveMinimumInteractiveSize._inGroup(
         alignment: widget.tapTargetAlignment,
+        target: resolved.tapTargetSize,
         child: pressable,
       );
     }
@@ -872,6 +955,7 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
     OutlinedBorder shape,
     bool enabled,
     WidgetStateProperty<Color?>? customOverlay,
+    MouseCursor? cursor,
   ) {
     if (!widget.stateLayers) {
       // No layer and no ripple: an explicit transparent overlay, since a
@@ -886,7 +970,7 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
           autofocus: widget.autofocus,
           canRequestFocus: enabled && widget.focusTarget == null,
           statesController: _controller,
-          mouseCursor: widget.mouseCursor,
+          mouseCursor: cursor,
           containedInkWell: true,
           splashColor: none,
           splashFactory: NoSplash.splashFactory,
@@ -899,16 +983,19 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
     final ripple =
         customOverlay?.resolve({..._states, WidgetState.pressed}) ??
         content.withValues(alpha: layers.pressedOpacity);
+    final splash = _splashFactory(Theme.of(context).platform);
+    // The pressed layer is the ripple itself, held while the press lasts
+    // (Compose's ripple draws no separate pressed state layer). Flutter's
+    // ripple holds; its sparkle (Android) fades on its own 617 ms in, so
+    // there the pressed layer stays under it while the finger is down.
+    final sparkles = identical(splash, InkSparkle.splashFactory);
     final overlay = WidgetStateProperty.resolveWith<Color?>(
-      // The pressed layer is the ripple itself (Compose's Android ripple
-      // draws no separate pressed state layer).
       (states) =>
           customOverlay?.resolve(states) ??
           (states.contains(WidgetState.pressed)
-              ? null
+              ? (sparkles ? layers.layerOf(content, states) : null)
               : layers.layerOf(content, states)),
     );
-    final splash = _splashFactory(Theme.of(context).platform);
     final overhang = _inkOverhang;
     final inkRect = widget.inkRect;
     final halo = _haloShape(shape);
@@ -930,7 +1017,7 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
           autofocus: widget.autofocus,
           canRequestFocus: enabled && widget.focusTarget == null,
           statesController: _controller,
-          mouseCursor: widget.mouseCursor,
+          mouseCursor: cursor,
           highlightShape: halo == null ? BoxShape.circle : BoxShape.rectangle,
           containedInkWell: halo != null,
           customBorder: halo,
@@ -952,7 +1039,7 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
         autofocus: widget.autofocus,
         canRequestFocus: enabled && widget.focusTarget == null,
         statesController: _controller,
-        mouseCursor: widget.mouseCursor,
+        mouseCursor: cursor,
         customBorder: widget.bounded ? shape : null,
         containedInkWell: widget.bounded,
         highlightShape: widget.bounded ? BoxShape.rectangle : BoxShape.circle,
@@ -1444,6 +1531,7 @@ class ExpressiveMinimumInteractiveSize extends StatelessWidget {
          size == null || size >= 0,
          'a tap target is never negative: $size',
        ),
+       _target = null,
        _node = true;
 
   /// An [ExpressivePressable]'s target: its [ExpressiveSemanticsGroup] is
@@ -1453,10 +1541,16 @@ class ExpressiveMinimumInteractiveSize extends StatelessWidget {
   const ExpressiveMinimumInteractiveSize._inGroup({
     required Widget this.child,
     required this.alignment,
+    Size? target,
   }) : size = null,
+       // ignore: prefer_initializing_formals, a private field's named argument.
+       _target = target,
        _node = false;
 
   final bool _node;
+
+  // A style's own target (`tapTargetSize`), drawn as given.
+  final Size? _target;
 
   /// The control the target stands round.
   final Widget? child;
@@ -1497,9 +1591,11 @@ class ExpressiveMinimumInteractiveSize extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = this.size;
-    final minSize = size == null
-        ? floorAt(context)
-        : Size.square(enforcedAt(context) ? size : 0);
+    final minSize =
+        _target ??
+        (size == null
+            ? floorAt(context)
+            : Size.square(enforcedAt(context) ? size : 0));
     final child = this.child ?? const SizedBox.shrink();
     if (_node) {
       return RawTapTargetPadding(

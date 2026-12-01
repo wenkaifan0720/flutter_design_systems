@@ -5,8 +5,7 @@ import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -204,8 +203,8 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('emphasized display and headline are hero moments; '
-        'emphasized title is not', (tester) async {
+    testWidgets('emphasized text draws with or without '
+        'an ExpressiveHeroMoment', (tester) async {
       await tester.pumpWidget(
         _kit(const ExpressiveText.title('Unread', emphasized: true)),
       );
@@ -219,10 +218,7 @@ void main() {
           ),
         ),
       );
-      expect(
-        '${tester.takeException()}',
-        contains('outside an ExpressiveHeroMoment'),
-      );
+      expect(tester.takeException(), isNull);
       await tester.pumpWidget(
         _kit(
           const ExpressiveHeroMoment(
@@ -271,9 +267,9 @@ void main() {
       await tester.pumpWidget(
         _kit(
           const ExpressiveStat(
-            label: 'Pages this week',
+            label: Text('Pages this week'),
             value: 42,
-            supporting: '+6 on last week',
+            supporting: Text('+6 on last week'),
             trend: ExpressiveTrend.up,
           ),
         ),
@@ -288,24 +284,23 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('an emphasized headline stat asserts a hero', (tester) async {
+    testWidgets('an emphasized stat draws outside an ExpressiveHeroMoment', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _kit(
           const SizedBox(
             width: 300,
             height: 200,
-            child: ExpressiveStat(label: 'x', value: 1, emphasized: true),
+            child: ExpressiveStat(label: Text('x'), value: 1, emphasized: true),
           ),
         ),
       );
-      expect(
-        '${tester.takeException()}',
-        contains('outside an ExpressiveHeroMoment'),
-      );
+      expect(tester.takeException(), isNull);
       await tester.pumpWidget(
         _kit(
           const ExpressiveStat(
-            label: 'x',
+            label: Text('x'),
             value: 1,
             emphasized: true,
             size: ExpressiveStatSize.small,
@@ -410,7 +405,7 @@ void main() {
           .topStart;
       final tight = _theme.shapes.corner(ExpressiveCorner.extraSmall).topStart;
       final out = const ExpressiveMessageBubble(
-        text: 'x',
+        text: Text('x'),
         side: ExpressiveMessageSide.outgoing,
         position: ExpressiveMessagePosition.middle,
       ).shapeIn(_theme.shapes);
@@ -419,7 +414,7 @@ void main() {
         [round, round, tight, tight],
       );
       final first = const ExpressiveMessageBubble(
-        text: 'x',
+        text: Text('x'),
         side: ExpressiveMessageSide.incoming,
         position: ExpressiveMessagePosition.first,
       ).shapeIn(_theme.shapes);
@@ -437,9 +432,9 @@ void main() {
           const SizedBox(
             width: 400,
             child: ExpressiveMessageBubble(
-              text: 'Boots, not sandals this time, the rocks are sharp',
+              text: Text('Boots, not sandals this time, the rocks are sharp'),
               side: ExpressiveMessageSide.outgoing,
-              timestamp: '6:04',
+              timestamp: Text('6:04'),
               status: ExpressiveMessageStatus.read,
             ),
           ),
@@ -471,17 +466,17 @@ void main() {
             child: Column(
               children: <Widget>[
                 ExpressiveMessageBubble(
-                  text: 'Tide pools?',
+                  text: Text('Tide pools?'),
                   side: ExpressiveMessageSide.incoming,
                   position: ExpressiveMessagePosition.first,
-                  author: 'Noor',
+                  author: Text('Noor'),
                 ),
                 ExpressiveMessageBubble(
-                  text: 'Low tide at 7:10',
+                  text: Text('Low tide at 7:10'),
                   side: ExpressiveMessageSide.incoming,
                   position: ExpressiveMessagePosition.last,
-                  author: 'Noor',
-                  timestamp: '6:02',
+                  author: Text('Noor'),
+                  timestamp: Text('6:02'),
                 ),
               ],
             ),

@@ -6,46 +6,46 @@ import 'dart:ui' show FontWeight;
 
 /// A length in density-independent pixels (Compose's `.dp`): a Flutter
 /// logical pixel.
-extension type const Dp(double value) implements double {}
+extension type const ExpressiveDp(double value) implements double {}
 
 /// A text length in scale-independent pixels (Compose's `.sp`): a logical
 /// pixel at text scale 1, scaled with the platform's text size.
-extension type const Sp(double value) implements double {}
+extension type const ExpressiveSp(double value) implements double {}
 
 /// A share of a whole, 0 to 100 (a corner's share of its shape's shorter
 /// side: Compose's `CornerSize(percent)`).
-extension type const Percent(double value) implements double {}
+extension type const ExpressivePercent(double value) implements double {}
 
 /// A duration in milliseconds.
-extension type const Ms(int value) implements int {}
+extension type const ExpressiveMs(int value) implements int {}
 
 /// One corner of a shape: a length, or a share of the shorter side.
-sealed class CornerToken {
-  const CornerToken();
+sealed class ExpressiveCornerToken {
+  const ExpressiveCornerToken();
 }
 
 /// A corner [dp] long.
-final class CornerDp extends CornerToken {
+final class ExpressiveCornerDp extends ExpressiveCornerToken {
   /// A corner [dp] long.
-  const CornerDp(this.dp);
+  const ExpressiveCornerDp(this.dp);
 
   /// The corner's length.
-  final Dp dp;
+  final ExpressiveDp dp;
 }
 
 /// A corner [percent] of the shape's shorter side (50: fully round).
-final class CornerPercent extends CornerToken {
+final class ExpressiveCornerPercent extends ExpressiveCornerToken {
   /// A corner [percent] of the shorter side.
-  const CornerPercent(this.percent);
+  const ExpressiveCornerPercent(this.percent);
 
   /// The corner's share of the shape's shorter side.
-  final Percent percent;
+  final ExpressivePercent percent;
 }
 
 /// A shape's four corners, start and end as the reading direction runs.
-final class CornersToken {
+final class ExpressiveCornersToken {
   /// Each corner its own.
-  const CornersToken({
+  const ExpressiveCornersToken({
     required this.topStart,
     required this.topEnd,
     required this.bottomEnd,
@@ -53,37 +53,37 @@ final class CornersToken {
   });
 
   /// Every corner [corner].
-  const CornersToken.all(CornerToken corner)
+  const ExpressiveCornersToken.all(ExpressiveCornerToken corner)
     : topStart = corner,
       topEnd = corner,
       bottomEnd = corner,
       bottomStart = corner;
 
   /// The top corner where lines start.
-  final CornerToken topStart;
+  final ExpressiveCornerToken topStart;
 
   /// The top corner where lines end.
-  final CornerToken topEnd;
+  final ExpressiveCornerToken topEnd;
 
   /// The bottom corner where lines end.
-  final CornerToken bottomEnd;
+  final ExpressiveCornerToken bottomEnd;
 
   /// The bottom corner where lines start.
-  final CornerToken bottomStart;
+  final ExpressiveCornerToken bottomStart;
 }
 
 /// A typeface the tokens name: the platform's (Compose's `FontFamily`;
 /// `sansSerif` is Roboto on Android). Expressive sets every style in
 /// Roboto Flex.
-enum FontFamilyToken {
+enum ExpressiveFontFamilyToken {
   /// Compose's `FontFamily.SansSerif`.
   sansSerif,
 }
 
 /// A type style, as Compose's `TextStyle` takes it from the type scale.
-final class TextStyleToken {
+final class ExpressiveTextStyleToken {
   /// A style of [fontFamily] at [fontWeight] and [fontSize] on [lineHeight].
-  const TextStyleToken({
+  const ExpressiveTextStyleToken({
     required this.fontFamily,
     required this.fontWeight,
     required this.fontSize,
@@ -92,25 +92,28 @@ final class TextStyleToken {
   });
 
   /// The typeface the token names.
-  final FontFamilyToken fontFamily;
+  final ExpressiveFontFamilyToken fontFamily;
 
   /// The weight.
   final FontWeight fontWeight;
 
   /// The size.
-  final Sp fontSize;
+  final ExpressiveSp fontSize;
 
   /// The line's height (Compose's `lineHeight`), not a multiple of the size.
-  final Sp lineHeight;
+  final ExpressiveSp lineHeight;
 
   /// The tracking, added between letters.
-  final Sp letterSpacing;
+  final ExpressiveSp letterSpacing;
 }
 
 /// A spring, as Compose's `spring(dampingRatio, stiffness)` takes it.
-final class SpringToken {
+final class ExpressiveSpringSpec {
   /// A spring of [dampingRatio] and [stiffness].
-  const SpringToken({required this.dampingRatio, required this.stiffness});
+  const ExpressiveSpringSpec({
+    required this.dampingRatio,
+    required this.stiffness,
+  });
 
   /// The damping ratio: 1 settles without overshoot, below 1 overshoots.
   final double dampingRatio;

@@ -20,7 +20,7 @@ Future<void> _show(
   tester.view.devicePixelRatio = 2;
   tester.view.physicalSize = Size(width * 2, 1800);
   addTearDown(tester.view.reset);
-  final theme = ExpressiveThemeData.preset('baseline', brightness);
+  final theme = ExpressiveThemeData.baseline(brightness);
   await tester.pumpWidget(
     MaterialApp(
       builder: (context, app) => ExpressiveHost(
@@ -66,7 +66,7 @@ void main() {
     await _show(
       tester,
       ExpressiveSplitButton(
-        'Save',
+        const Text('Save'),
         onPressed: () {},
         menuLabel: 'Save options',
         menu: (context, close) => const SizedBox(width: 120, height: 50),
@@ -261,7 +261,7 @@ void main() {
     ) async {
       await _show(
         tester,
-        const ExpressiveMeter(label: 'Files', value: 2, limit: 8),
+        const ExpressiveMeter(label: Text('Files'), value: 2, limit: 8),
         dir: dir,
         scale: 2,
       );
@@ -341,10 +341,13 @@ void main() {
           tester,
           const Column(
             children: [
-              ExpressiveStatusView.error(title: 'Service unavailable'),
+              ExpressiveStatusView.error(title: Text('Service unavailable')),
               ExpressiveTimeline(
                 entries: [
-                  ExpressiveTimelineEntry(title: 'Packed', time: '10 am'),
+                  ExpressiveTimelineEntry(
+                    title: Text('Packed'),
+                    time: Text('10 am'),
+                  ),
                 ],
               ),
             ],
@@ -380,8 +383,8 @@ void main() {
           ExpressiveSwipeActions(
             trailing: [
               ExpressiveSwipeAction(
-                label: 'Archive',
-                icon: ExpressiveSymbols.archive,
+                label: const Text('Archive'),
+                icon: const Icon(ExpressiveSymbols.archive),
                 onPressed: () => archives++,
               ),
             ],
@@ -419,14 +422,14 @@ void main() {
           Column(
             children: [
               ExpressiveTooltip.plain(
-                message: 'Keep in Saved files',
+                message: const Text('Keep in Saved files'),
                 child: ExpressiveIconButton(
-                  ExpressiveSymbols.bookmark,
+                  const Icon(ExpressiveSymbols.bookmark),
                   semanticLabel: 'Bookmark',
                   onPressed: () {},
                 ),
               ),
-              ExpressiveTextButton('Next', onPressed: () {}),
+              ExpressiveTextButton(child: const Text('Next'), onPressed: () {}),
             ],
           ),
           dir: dir,
@@ -449,10 +452,10 @@ void main() {
           selectedIndex: 0,
           onDestinationSelected: (_) {},
           destinations: const [
-            ExpressiveNavItem(ExpressiveSymbols.home, 'Home'),
+            ExpressiveNavItem(Icon(ExpressiveSymbols.home), Text('Home')),
             ExpressiveNavItem(
-              ExpressiveSymbols.inbox,
-              'Inbox',
+              Icon(ExpressiveSymbols.inbox),
+              Text('Inbox'),
               badge: ExpressiveBadge.count(8),
             ),
           ],

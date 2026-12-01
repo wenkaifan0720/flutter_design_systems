@@ -10,8 +10,7 @@ import 'package:material_expressive_ui/src/material_expressive/internal/tokens/l
 
 import 'support/pressable.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -233,7 +232,7 @@ void main() {
           ExpressiveListTile(
             title: const Text('Lisbon'),
             trailing: ExpressiveIconButton(
-              ExpressiveSymbols.star,
+              const Icon(ExpressiveSymbols.star),
               onPressed: () => stars++,
               semanticLabel: 'Star',
             ),
@@ -271,7 +270,7 @@ void main() {
           ExpressiveListTile(
             title: const Text('Morning run'),
             trailing: ExpressiveIconToggleButton(
-              ExpressiveSymbols.thumbUp,
+              const Icon(ExpressiveSymbols.thumbUp),
               value: false,
               onChanged: kudos.add,
               semanticLabel: 'Give kudos',
@@ -562,8 +561,8 @@ void main() {
         _app(
           const ExpressiveListSection(
             key: Key('group'),
-            header: 'Network',
-            footer: 'Only you can see this.',
+            header: Text('Network'),
+            footer: Text('Only you can see this.'),
             children: <Widget>[ExpressiveListTile(title: Text('Wi-Fi'))],
           ),
         ),
@@ -641,14 +640,14 @@ void main() {
           ExpressiveSwipeActions(
             trailing: <ExpressiveSwipeAction>[
               ExpressiveSwipeAction(
-                label: 'Delete',
-                icon: ExpressiveSymbols.delete,
+                label: const Text('Delete'),
+                icon: const Icon(ExpressiveSymbols.delete),
                 isDestructiveAction: true,
                 onPressed: () => deletes++,
               ),
               ExpressiveSwipeAction(
-                label: 'Archive',
-                icon: ExpressiveSymbols.archive,
+                label: const Text('Archive'),
+                icon: const Icon(ExpressiveSymbols.archive),
                 onPressed: () => archives++,
               ),
             ],
@@ -677,8 +676,8 @@ void main() {
             allowsFullSwipe: true,
             leading: <ExpressiveSwipeAction>[
               ExpressiveSwipeAction(
-                label: 'Flag',
-                icon: ExpressiveSymbols.flag,
+                label: const Text('Flag'),
+                icon: const Icon(ExpressiveSymbols.flag),
                 onPressed: () => calls++,
               ),
             ],

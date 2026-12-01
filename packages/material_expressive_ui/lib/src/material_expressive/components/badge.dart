@@ -8,16 +8,16 @@ import 'package:flutter/widgets.dart';
 
 import '../component_themes.dart';
 import '../elevation.dart';
-import '../icons.dart';
-import '../internal/badge_anchor.dart';
-import '../internal/cap_label.dart';
+import '../parts/badge_anchor.dart';
+import '../parts/cap_label.dart';
 import '../internal/tokens/badge_tokens.g.dart';
 import '../internal/tokens/behavior.g.dart';
 import '../internal/tokens/chips_tokens.g.dart';
 import '../spacing.dart';
 import '../theme.dart';
-import '../internal/style_layers.dart';
+import '../parts/style_layers.dart';
 import 'feedback.dart' show ExpressiveTone;
+import '../parts/slots.dart';
 
 /// A badge (Compose `Badge`): a 6dp error-coloured dot, or with a [label]
 /// a 16dp-tall pill of `labelSmall` text in `onError` — a count, "999+",
@@ -34,7 +34,7 @@ class ExpressiveBadge extends StatelessWidget {
     this.style,
     this.child,
     super.key,
-  });
+  }) : countLabel = null;
 
   /// A count badge: [count], or `"$max+"` above [max] (Material's guidance:
   /// up to four characters, "999+").
@@ -46,9 +46,20 @@ class ExpressiveBadge extends StatelessWidget {
     this.child,
     super.key,
   }) : assert(count >= 0, 'a badge counts from 0'),
-       label = count > max ? '$max+' : '$count';
+       label = null,
+       countLabel = count > max ? '$max+' : '$count';
+
+  /// A count badge's words: the count, or `"$max+"` above its max. Null for
+  /// a dot or a [label] badge.
+  final String? countLabel;
 
   /// Stateful visual overrides before the badge theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `tapTargetSize`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// What the badge stands on (Compose's `BadgedBox` anchor): the box is
@@ -63,7 +74,7 @@ class ExpressiveBadge extends StatelessWidget {
   static const int defaultMax = 999;
 
   /// The count or short label; null draws the dot.
-  final String? label;
+  final Widget? label;
 
   /// What a screen reader says for the badge ("3 new messages"); the label
   /// alone when null. Compose's samples set it on the badge's semantics.
@@ -80,7 +91,8 @@ class ExpressiveBadge extends StatelessWidget {
 
   Widget _face(BuildContext context) {
     final t = context.expressiveTheme;
-    final label = this.label;
+    final count = countLabel;
+    final label = this.label ?? (count == null ? null : Text(count));
     final resolved = t.badgeTheme.layeredUnder(style);
     const states = <WidgetState>{};
     if (label == null) {
@@ -131,7 +143,7 @@ class ExpressiveBadge extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               expressiveFaceLabel(
-                Text(
+                expressiveTextSlot(
                   label,
                   maxLines: 1,
                   textAlign: TextAlign.center,
@@ -163,7 +175,8 @@ class ExpressiveBadge extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
+      ..add(StringProperty('countLabel', countLabel, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }
@@ -175,7 +188,7 @@ class ExpressiveBadge extends StatelessWidget {
 /// Long words stay on one line with an ellipsis; their full label is spoken.
 ///
 /// ```dart
-/// ExpressiveTag('New', tone: ExpressiveTone.primary)
+/// ExpressiveTag(Text('New'), tone: ExpressiveTone.primary)
 /// ```
 class ExpressiveTag extends StatelessWidget {
   /// A tag saying [label].
@@ -188,16 +201,22 @@ class ExpressiveTag extends StatelessWidget {
   });
 
   /// Stateful visual overrides before the badge theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The words.
-  final String label;
+  final Widget label;
 
   /// The roles it is drawn in.
   final ExpressiveTone tone;
 
   /// A glyph before the words (one of `ExpressiveSymbols`); none when null.
-  final IconData? icon;
+  final Widget? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -248,7 +267,7 @@ class ExpressiveTag extends StatelessWidget {
           children: [
             if (glyph != null) ...[
               ExcludeSemantics(
-                child: ExpressiveIcon(
+                child: expressiveIconSlot(
                   glyph,
                   size:
                       resolved.iconSize?.resolve(states) ??
@@ -259,7 +278,7 @@ class ExpressiveTag extends StatelessWidget {
               const SizedBox(width: ExpressiveSpacing.s8),
             ],
             Flexible(
-              child: Text(
+              child: expressiveTextSlot(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -286,7 +305,7 @@ class ExpressiveTag extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(
         EnumProperty<ExpressiveTone>(
           'tone',
@@ -294,6 +313,6 @@ class ExpressiveTag extends StatelessWidget {
           defaultValue: ExpressiveTone.neutral,
         ),
       )
-      ..add(DiagnosticsProperty<IconData?>('icon', icon, defaultValue: null));
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null));
   }
 }

@@ -130,7 +130,7 @@ void main() {
         tester.view.devicePixelRatio = _ratio;
         tester.view.physicalSize = const Size(780, 1688);
         addTearDown(tester.view.reset);
-        final theme = ExpressiveThemeData.preset('baseline', appearance);
+        final theme = ExpressiveThemeData.baseline(appearance);
         await tester.pumpWidget(
           _host(
             theme,
@@ -220,7 +220,7 @@ void main() {
           tester.view.devicePixelRatio = _ratio;
           tester.view.physicalSize = Size(width * _ratio, 1800);
           addTearDown(tester.view.reset);
-          final t = ExpressiveThemeData.preset('baseline', Brightness.light);
+          final t = ExpressiveThemeData.baseline(Brightness.light);
           const selected = Color(0xffd5388c);
           await tester.pumpWidget(
             _host(
@@ -230,8 +230,8 @@ void main() {
                 width: 300,
                 child: ExpressiveSegmentedButton<int>(
                   segments: const [
-                    ExpressiveButtonSegment(0, 'Day'),
-                    ExpressiveButtonSegment(1, 'Week'),
+                    ExpressiveButtonSegment(0, Text('Day')),
+                    ExpressiveButtonSegment(1, Text('Week')),
                   ],
                   value: 0,
                   onChanged: (_) {},
@@ -275,10 +275,17 @@ void main() {
                 width: 300,
                 child: ExpressiveListSection(
                   children: [
-                    ExpressiveListTile(title: Text('First'), tileColor: _track),
+                    ExpressiveListTile(
+                      title: Text('First'),
+                      style: ExpressiveComponentThemeData(
+                        backgroundColor: WidgetStatePropertyAll(_track),
+                      ),
+                    ),
                     ExpressiveListTile(
                       title: Text('Last'),
-                      tileColor: selected,
+                      style: ExpressiveComponentThemeData(
+                        backgroundColor: WidgetStatePropertyAll(selected),
+                      ),
                     ),
                   ],
                 ),
@@ -306,7 +313,7 @@ void main() {
           tester.view.devicePixelRatio = _ratio;
           tester.view.physicalSize = Size(width * _ratio, 1800);
           addTearDown(tester.view.reset);
-          final t = ExpressiveThemeData.preset('baseline', Brightness.light);
+          final t = ExpressiveThemeData.baseline(Brightness.light);
           const thumb = Color(0xffec56aa);
           await tester.pumpWidget(
             _host(
@@ -347,7 +354,7 @@ void main() {
           const barStyle = ExpressiveComponentThemeData(
             backgroundColor: WidgetStatePropertyAll(_track),
           );
-          final t = ExpressiveThemeData.preset('baseline', Brightness.light);
+          final t = ExpressiveThemeData.baseline(Brightness.light);
           await tester.pumpWidget(
             _host(
               t,
@@ -358,13 +365,16 @@ void main() {
                   style: barStyle,
                   destinations: const [
                     ExpressiveNavItem(
-                      ExpressiveSymbols.home,
-                      'Home',
+                      Icon(ExpressiveSymbols.home),
+                      Text('Home'),
                       style: ExpressiveComponentThemeData(
                         backgroundColor: WidgetStatePropertyAll(plate),
                       ),
                     ),
-                    ExpressiveNavItem(ExpressiveSymbols.inbox, 'Inbox'),
+                    ExpressiveNavItem(
+                      Icon(ExpressiveSymbols.inbox),
+                      Text('Inbox'),
+                    ),
                   ],
                   selectedIndex: 0,
                   onDestinationSelected: (_) {},
@@ -378,8 +388,8 @@ void main() {
           expect(nav.cornerRadius(bar, _track), lessThan(2));
           expect(nav.cornerRadius(pill, plate), closeTo(pill.height / 2, 3));
           const tabs = [
-            ExpressiveTab(label: 'Day'),
-            ExpressiveTab(label: 'Week'),
+            ExpressiveTab(label: Text('Day')),
+            ExpressiveTab(label: Text('Week')),
           ];
           await tester.pumpWidget(
             _host(
@@ -422,7 +432,7 @@ void main() {
         addTearDown(tester.view.reset);
         const dot = Color(0xffe7729c);
         for (final brightness in Brightness.values) {
-          final theme = ExpressiveThemeData.preset('baseline', brightness);
+          final theme = ExpressiveThemeData.baseline(brightness);
           await tester.pumpWidget(
             _host(
               theme,
@@ -460,11 +470,8 @@ void main() {
             ExpressiveDensity.compact,
           ]) {
             for (final scale in [1.0, 2.0]) {
-              final theme =
-                  ExpressiveThemeData.preset(
-                    'baseline',
-                    Brightness.light,
-                  ).copyWith(
+              final theme = ExpressiveThemeData.baseline(Brightness.light)
+                  .copyWith(
                     density: density,
                     chipTheme: const ExpressiveComponentThemeData(
                       backgroundColor: WidgetStatePropertyAll(chip),
@@ -533,7 +540,7 @@ void main() {
           const badgeColor = Color(0xffe02e58);
           const ink = Color(0xff30ee83);
           for (final appearance in Brightness.values) {
-            final theme = ExpressiveThemeData.preset('baseline', appearance);
+            final theme = ExpressiveThemeData.baseline(appearance);
             for (final scale in [1.0, 2.0]) {
               await tester.pumpWidget(
                 _host(
@@ -549,10 +556,13 @@ void main() {
                           selectedIndex: 0,
                           onDestinationSelected: (_) {},
                           destinations: const [
-                            ExpressiveNavItem(ExpressiveSymbols.home, 'Home'),
                             ExpressiveNavItem(
-                              ExpressiveSymbols.inbox,
-                              'Inbox',
+                              Icon(ExpressiveSymbols.home),
+                              Text('Home'),
+                            ),
+                            ExpressiveNavItem(
+                              Icon(ExpressiveSymbols.inbox),
+                              Text('Inbox'),
                               badge: ExpressiveBadge.count(
                                 8,
                                 style: ExpressiveComponentThemeData(
@@ -600,13 +610,12 @@ void main() {
             ExpressiveDensity.standard,
             ExpressiveDensity.compact,
           ]) {
-            final t = ExpressiveThemeData.preset('baseline', Brightness.light)
-                .copyWith(
-                  density: density,
-                  menuTheme: const ExpressiveComponentThemeData(
-                    backgroundColor: WidgetStatePropertyAll(_track),
-                  ),
-                );
+            final t = ExpressiveThemeData.baseline(Brightness.light).copyWith(
+              density: density,
+              menuTheme: const ExpressiveComponentThemeData(
+                backgroundColor: WidgetStatePropertyAll(_track),
+              ),
+            );
             await tester.pumpWidget(
               _host(
                 t,
@@ -615,7 +624,7 @@ void main() {
                   groups: [
                     ExpressiveMenuGroup([
                       ExpressiveMenuRadioItem(
-                        'First',
+                        const Text('First'),
                         selected: true,
                         onSelected: () {},
                         style: const ExpressiveComponentThemeData(
@@ -679,28 +688,30 @@ void main() {
             ExpressiveDensity.standard,
             ExpressiveDensity.compact,
           ]) {
-            final t = ExpressiveThemeData.preset('baseline', Brightness.light)
-                .copyWith(
-                  density: density,
-                  buttonTheme: button,
-                  bannerTheme: const ExpressiveComponentThemeData(
-                    backgroundColor: WidgetStatePropertyAll(_track),
-                  ),
-                  snackBarTheme: const ExpressiveComponentThemeData(
-                    backgroundColor: WidgetStatePropertyAll(_track),
-                  ),
-                );
+            final t = ExpressiveThemeData.baseline(Brightness.light).copyWith(
+              density: density,
+              buttonTheme: button,
+              bannerTheme: const ExpressiveComponentThemeData(
+                backgroundColor: WidgetStatePropertyAll(_track),
+              ),
+              snackBarTheme: const ExpressiveComponentThemeData(
+                backgroundColor: WidgetStatePropertyAll(_track),
+              ),
+            );
             for (final isBanner in [true, false]) {
               final action = isBanner
                   ? ExpressiveBanner(
-                      message: 'Draft saved',
+                      message: const Text('Draft saved'),
                       actions: [
-                        ExpressiveBannerAction('Undo', onPressed: () {}),
+                        ExpressiveBannerAction(
+                          const Text('Undo'),
+                          onPressed: () {},
+                        ),
                       ],
                     )
                   : ExpressiveSnackBar(
-                      'Draft saved',
-                      actionLabel: 'Undo',
+                      const Text('Draft saved'),
+                      actionLabel: const Text('Undo'),
                       onAction: () {},
                     );
               await tester.pumpWidget(
@@ -779,10 +790,8 @@ void main() {
             final focus = FocusNode();
             addTearDown(focus.dispose);
             for (final brightness in Brightness.values) {
-              final theme = ExpressiveThemeData.preset(
-                'baseline',
-                brightness,
-              ).copyWith(density: density);
+              final theme = ExpressiveThemeData.baseline(brightness)
+                  .copyWith(density: density);
               final colors = theme.colors;
               for (final checked in [false, true]) {
                 Future<void> pump({

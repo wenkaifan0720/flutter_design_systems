@@ -9,6 +9,8 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
+import 'palette_fixtures.dart';
+
 /// The keys as a browser maps them.
 final Map<ShortcutActivator, Intent> _webShortcuts = {
   ...WidgetsApp.defaultShortcuts,
@@ -21,7 +23,7 @@ Widget _page(Widget child) => MaterialApp(
   debugShowCheckedModeBanner: false,
   shortcuts: _webShortcuts,
   builder: (context, app) => ExpressiveHost(
-    theme: ExpressiveThemeData.preset('bloom', Brightness.light),
+    theme: testTheme('bloom', Brightness.light),
     brightness: Brightness.light,
     child: app!,
   ),
@@ -50,8 +52,14 @@ void main() {
           ExpressiveMenu(
             label: 'More',
             entries: [
-              ExpressiveMenuItem('Rename', onPressed: () => pressed.add('r')),
-              ExpressiveMenuItem('Delete', onPressed: () => pressed.add('d')),
+              ExpressiveMenuItem(
+                const Text('Rename'),
+                onPressed: () => pressed.add('r'),
+              ),
+              ExpressiveMenuItem(
+                const Text('Delete'),
+                onPressed: () => pressed.add('d'),
+              ),
             ],
             child: const SizedBox(width: 48, height: 48),
           ),

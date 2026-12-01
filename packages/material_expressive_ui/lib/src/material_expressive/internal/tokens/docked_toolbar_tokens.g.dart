@@ -17,21 +17,21 @@ abstract final class DockedToolbarTokens {
       ExpressiveColorRole.surfaceContainer;
 
   /// md.comp.toolbar.docked.container.height
-  static const Dp containerHeight = Dp(64.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(64.0);
 
   /// md.comp.toolbar.docked.container.leading-space
-  static const Dp containerLeadingSpace = Dp(16.0);
+  static const ExpressiveDp containerLeadingSpace = ExpressiveDp(16.0);
 
   /// md.comp.toolbar.docked.container.max-spacing
-  static const Dp containerMaxSpacing = Dp(32.0);
+  static const ExpressiveDp containerMaxSpacing = ExpressiveDp(32.0);
 
   /// md.comp.toolbar.docked.container.min-spacing
-  static const Dp containerMinSpacing = Dp(4.0);
+  static const ExpressiveDp containerMinSpacing = ExpressiveDp(4.0);
 
   /// md.comp.toolbar.docked.container.shape
   static const ExpressiveShapeKey containerShape =
       ExpressiveShapeKey.cornerNone;
 
   /// md.comp.toolbar.docked.container.trailing-space
-  static const Dp containerTrailingSpace = Dp(16.0);
+  static const ExpressiveDp containerTrailingSpace = ExpressiveDp(16.0);
 }

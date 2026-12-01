@@ -12,7 +12,7 @@ import 'token_types.g.dart';
 /// Compose's `AppBarLargeTokens`.
 abstract final class AppBarLargeTokens {
   /// md.comp.app-bar.large.container.height
-  static const Dp containerHeight = Dp(152.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(152.0);
 
   /// md.comp.app-bar.large.title.font
   static const ExpressiveTypeKey titleFont = ExpressiveTypeKey.headlineMedium;

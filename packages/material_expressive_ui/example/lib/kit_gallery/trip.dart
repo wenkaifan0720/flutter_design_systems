@@ -7,11 +7,11 @@
 /// room.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/material_expressive_host.dart';
 
 import 'trip_words.dart';
+import 'kit_format.dart';
 
 export 'trip_words.dart' show TripWords, tripArabicDelegates;
 
@@ -389,7 +389,7 @@ Widget _thing(BuildContext context, String name, IconData icon, String group) {
   return ExcludeSemantics(
     child: ExpressiveAvatar(
       name: name,
-      icon: icon,
+      icon: Icon(icon),
       tone: switch (group) {
         'Bookings' => ExpressiveMediaTone.tertiary,
         'Guides' => ExpressiveMediaTone.primary,
@@ -455,27 +455,29 @@ class _Screen extends StatelessWidget {
     // 16dp the title already stands in).
     final inset = leading == null ? margin - 16 : 0.0;
     final bar = ExpressiveAppBar(
-      title: title,
-      subtitle: subtitle,
+      title: Text(title),
+      subtitle: subtitle == null ? null : Text(subtitle!),
       leading: leading,
       actions: actions,
       overflow: [
         if (gallery != null) ...[
           ExpressiveMenuItem(
-            w.backToGallery,
-            icon: ExpressiveSymbols.apps,
+            Text(w.backToGallery),
+            icon: Icon(ExpressiveSymbols.apps),
             onPressed: gallery.exit,
           ),
           ExpressiveMenuItem(
-            gallery.dark ? w.lightTheme : w.darkTheme,
-            icon: gallery.dark
-                ? ExpressiveSymbols.lightMode
-                : ExpressiveSymbols.darkMode,
+            Text(gallery.dark ? w.lightTheme : w.darkTheme),
+            icon: Icon(
+              gallery.dark
+                  ? ExpressiveSymbols.lightMode
+                  : ExpressiveSymbols.darkMode,
+            ),
             onPressed: gallery.toggleBrightness,
           ),
           ExpressiveMenuItem(
-            w.customize,
-            icon: ExpressiveSymbols.tune,
+            Text(w.customize),
+            icon: Icon(ExpressiveSymbols.tune),
             onPressed: gallery.customize,
           ),
         ],
@@ -504,7 +506,7 @@ class _Screen extends StatelessWidget {
     final floating = this.floating;
     final overShell = floating != null && shell > 0;
     final page = ExpressiveScaffold(
-      title: title,
+      title: Text(title),
       topBar: inset <= 0
           ? bar
           : MediaQuery(
@@ -552,7 +554,7 @@ class _Headed extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     mainAxisSize: MainAxisSize.min,
-    children: [ExpressiveSectionHeader(title), child],
+    children: [ExpressiveSectionHeader(Text(title)), child],
   );
 }
 
@@ -607,7 +609,7 @@ Future<void> _add(
   final added = await showExpressiveDialog<bool>(
     context: context,
     builder: (context) => ExpressiveDialog(
-      title: w.newKind(group),
+      title: Text(w.newKind(group)),
       content: ExpressiveTextField(
         key: const ValueKey('trip-add-name'),
         controller: name,
@@ -615,8 +617,8 @@ Future<void> _add(
         autofocus: true,
       ),
       actions: [
-        ExpressiveDialogAction(w.cancel, value: false),
-        ExpressiveDialogAction(w.add, value: true, filled: true),
+        ExpressiveDialogAction(Text(w.cancel), value: false),
+        ExpressiveDialogAction(Text(w.add), value: true, filled: true),
       ],
     ),
   );
@@ -657,8 +659,8 @@ Future<void> _addMenu(
   entries: [
     for (final k in _addKinds)
       ExpressiveMenuItem(
-        TripWords.read(context).kind(k.group),
-        icon: k.icon,
+        Text(TripWords.read(context).kind(k.group)),
+        icon: Icon(k.icon),
         onPressed: () => _add(context, trip, go, k.group, k.icon),
       ),
   ],
@@ -685,14 +687,14 @@ class _HomeScreen extends StatelessWidget {
         title: TripScreens.titleIn(w, TripScreens.home),
         actions: [
           ExpressiveAppBarAction(
-            ExpressiveSymbols.edit,
+            Icon(ExpressiveSymbols.edit),
             label: w.planTitle,
             onPressed: () => scope.go(TripScreens.plan),
           ),
         ],
         floating: phone
             ? ExpressiveFabMenu(
-                icon: ExpressiveSymbols.add,
+                icon: Icon(ExpressiveSymbols.add),
                 semanticLabel: w.addToTrip,
                 // The screen's floating slot already stands it 16dp in,
                 // where the other screens' FAB stands.
@@ -700,8 +702,8 @@ class _HomeScreen extends StatelessWidget {
                 items: [
                   for (final k in _addKinds)
                     ExpressiveFabMenuItem(
-                      icon: k.icon,
-                      label: w.kind(k.group),
+                      icon: Icon(k.icon),
+                      label: Text(w.kind(k.group)),
                       onPressed: (context) =>
                           _add(context, trip, scope.go, k.group, k.icon),
                     ),
@@ -874,7 +876,7 @@ class _StillToDo extends StatelessWidget {
     final left = trip.packing.length - trip.packed;
     return ExpressiveListSection(
       key: const ValueKey('trip-todo'),
-      header: w.stillToDo,
+      header: Text(w.stillToDo),
       children: [
         ExpressiveListTile(
           key: const ValueKey('trip-todo-kit'),
@@ -889,7 +891,7 @@ class _StillToDo extends StatelessWidget {
             trip.ordered
                 ? w.kitArrives(w.day(_arrival(trip)))
                 : '${w.things(trip.things)} · '
-                      '${ExpressiveFormat.money(trip.total)}',
+                      '${KitFormat.money(trip.total)}',
           ),
           onTap: () => go(TripScreens.kit),
         ),
@@ -936,7 +938,7 @@ class _Lately extends StatelessWidget {
     final w = TripWords.of(context);
     final items = trip.itemsIn(w).where((i) => i.group != 'Lists').take(2);
     return ExpressiveListSection(
-      header: w.sharedLately,
+      header: Text(w.sharedLately),
       children: [
         for (final item in items)
           ExpressiveListTile(
@@ -1003,10 +1005,14 @@ class _PlanScreenState extends State<_PlanScreen> {
       return await showExpressiveDialog<bool>(
             context: context,
             builder: (context) => ExpressiveDialog(
-              title: w.discardTitle,
+              title: Text(w.discardTitle),
               actions: [
-                ExpressiveDialogAction(w.keepEditing, value: false),
-                ExpressiveDialogAction(w.discard, value: true, filled: true),
+                ExpressiveDialogAction(Text(w.keepEditing), value: false),
+                ExpressiveDialogAction(
+                  Text(w.discard),
+                  value: true,
+                  filled: true,
+                ),
               ],
             ),
           ) ==
@@ -1116,9 +1122,9 @@ class _PlanScreenState extends State<_PlanScreen> {
         ExpressiveCheckboxRow(
           key: const ValueKey('plan-remind'),
           contentPadding: EdgeInsets.zero,
-          label: w.remindEveryone,
-          supportingText: w.remindLine(
-            w.day(_leave.subtract(const Duration(days: 7))),
+          label: Text(w.remindEveryone),
+          supportingText: Text(
+            w.remindLine(w.day(_leave.subtract(const Duration(days: 7)))),
           ),
           value: _remind,
           onChanged: (v) => setState(() => _remind = v),
@@ -1126,11 +1132,11 @@ class _PlanScreenState extends State<_PlanScreen> {
         Align(
           alignment: AlignmentDirectional.centerEnd,
           child: ExpressiveFilledButton(
-            w.saveTrip,
             key: const ValueKey('plan-save'),
             size: ExpressiveButtonSize.medium,
             expand: phone,
             onPressed: _save,
+            child: Text(w.saveTrip),
           ),
         ),
       ],
@@ -1144,7 +1150,7 @@ class _PlanScreenState extends State<_PlanScreen> {
         title: TripScreens.titleIn(w, TripScreens.plan),
         subtitle: _trip.nameIn(w),
         leading: ExpressiveIconButton(
-          ExpressiveSymbols.close,
+          Icon(ExpressiveSymbols.close),
           semanticLabel: w.discard,
           onPressed: _close,
         ),
@@ -1285,7 +1291,7 @@ class _SharedScreen extends StatelessWidget {
             floating: phone
                 ? Builder(
                     builder: (fab) => ExpressiveFloatingActionButton(
-                      icon: ExpressiveSymbols.add,
+                      icon: Icon(ExpressiveSymbols.add),
                       semanticLabel: w.addToTrip,
                       onPressed: () => _addMenu(fab, trip, scope.go),
                     ),
@@ -1413,8 +1419,8 @@ class _SharedListState extends State<_SharedList> {
                           ),
                           const SizedBox(height: 12),
                           ExpressiveTextButton(
-                            w.clearSearch,
                             onPressed: _query.clear,
+                            child: Text(w.clearSearch),
                           ),
                         ],
                       ),
@@ -1430,7 +1436,7 @@ class _SharedListState extends State<_SharedList> {
           if (items.any((i) => i.group == group))
             ExpressiveListSection(
               key: ValueKey('shared-group-$group'),
-              header: w.group(group),
+              header: Text(w.group(group)),
               children: [
                 for (final i in items)
                   if (i.group == group) row(i),
@@ -1458,7 +1464,7 @@ class _ItemScreen extends StatelessWidget {
   Widget build(BuildContext context) => _Screen(
     title: item.name,
     leading: ExpressiveIconButton(
-      ExpressiveSymbols.arrowBack,
+      Icon(ExpressiveSymbols.arrowBack),
       semanticLabel: TripWords.of(context).backToShared,
       onPressed: back,
     ),
@@ -1511,7 +1517,7 @@ class _ItemDetail extends StatelessWidget {
         ),
         if (item.id == 'packing')
           ExpressiveListSection(
-            header: w.packing,
+            header: Text(w.packing),
             children: [
               for (final MapEntry(key: thing, value: packed)
                   in trip.packing.entries)
@@ -1526,7 +1532,7 @@ class _ItemDetail extends StatelessWidget {
           )
         else
           ExpressiveListSection(
-            header: w.details,
+            header: Text(w.details),
             children: [
               for (final (label, value) in item.facts)
                 ExpressiveListTile(overline: Text(label), title: Text(value)),
@@ -1622,7 +1628,7 @@ class _BasketState extends State<_Basket> {
     final saved = await showExpressiveDialog<bool>(
       context: context,
       builder: (context) => ExpressiveDialog(
-        title: w.changeCard,
+        title: Text(w.changeCard),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1662,8 +1668,8 @@ class _BasketState extends State<_Basket> {
           ],
         ),
         actions: [
-          ExpressiveDialogAction(w.cancel, value: false),
-          ExpressiveDialogAction(w.useCard, value: true, filled: true),
+          ExpressiveDialogAction(Text(w.cancel), value: false),
+          ExpressiveDialogAction(Text(w.useCard), value: true, filled: true),
         ],
       ),
     );
@@ -1691,11 +1697,11 @@ class _BasketState extends State<_Basket> {
       spacing: 24,
       children: [
         ExpressiveListSection(
-          header: w.basket,
+          header: Text(w.basket),
           children: [for (final p in _products) _basketRow(context, trip, p)],
         ),
         ExpressiveListSection(
-          header: w.delivery,
+          header: Text(w.delivery),
           children: [
             for (final (id, name, line, price) in [
               (
@@ -1741,7 +1747,7 @@ class _BasketState extends State<_Basket> {
                 title: Text(name),
                 subtitle: Text(line),
                 trailing: Text(
-                  price == 0 ? w.free : ExpressiveFormat.money(price),
+                  price == 0 ? w.free : KitFormat.money(price),
                   style: context.expressiveTheme.type.bodyMedium,
                 ),
                 onTap: () => trip.update(() => trip.delivery = id),
@@ -1749,7 +1755,7 @@ class _BasketState extends State<_Basket> {
           ],
         ),
         ExpressiveListSection(
-          header: w.payment,
+          header: Text(w.payment),
           children: [
             ExpressiveListTile(
               key: const ValueKey('checkout-card'),
@@ -1800,10 +1806,10 @@ class _BasketState extends State<_Basket> {
                     ),
                   ),
                   ExpressiveFilledButton.tonal(
-                    w.apply,
                     key: const ValueKey('checkout-apply'),
                     size: ExpressiveButtonSize.medium,
                     onPressed: _apply,
+                    child: Text(w.apply),
                   ),
                 ],
               ),
@@ -1818,15 +1824,15 @@ class _BasketState extends State<_Basket> {
 Future<void> _placeOrder(BuildContext context, _Trip trip) async {
   final w = TripWords.read(context);
   final arrives = w.day(_arrival(trip));
-  final total = ExpressiveFormat.money(trip.total);
+  final total = KitFormat.money(trip.total);
   trip.update(() => trip.ordered = true);
   await showExpressiveDialog<void>(
     context: context,
     builder: (context) => ExpressiveDialog(
-      icon: ExpressiveSymbols.checkCircle,
-      title: w.orderPlaced,
-      text: w.orderText(total, trip.card.last4, arrives, trip.nameIn(w)),
-      actions: [ExpressiveDialogAction(w.done, filled: true)],
+      icon: Icon(ExpressiveSymbols.checkCircle),
+      title: Text(w.orderPlaced),
+      text: Text(w.orderText(total, trip.card.last4, arrives, trip.nameIn(w))),
+      actions: [ExpressiveDialogAction(Text(w.done), filled: true)],
     ),
   );
 }
@@ -1854,7 +1860,7 @@ class _Summary extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            ExpressiveFormat.money(trip.total),
+            KitFormat.money(trip.total),
             key: const ValueKey('checkout-total'),
             style: t.type.displaySmall.copyWith(
               color: t.colors.onSurface,
@@ -1862,15 +1868,15 @@ class _Summary extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-          _Line(w.basket, ExpressiveFormat.money(trip.subtotal)),
+          _Line(w.basket, KitFormat.money(trip.subtotal)),
           const SizedBox(height: 8),
           _Line(
             w.delivery,
-            trip.shipping == 0 ? w.free : ExpressiveFormat.money(trip.shipping),
+            trip.shipping == 0 ? w.free : KitFormat.money(trip.shipping),
           ),
           if (trip.promo) ...[
             const SizedBox(height: 8),
-            _Line(w.promoLine, ExpressiveFormat.money(-trip.saving)),
+            _Line(w.promoLine, KitFormat.money(-trip.saving)),
           ],
           const SizedBox(height: 24),
           // Beside a rail the order is its label's width, at the card's end
@@ -1878,12 +1884,12 @@ class _Summary extends StatelessWidget {
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: ExpressiveFilledButton(
-              trip.ordered ? w.ordered : w.placeOrder,
               key: const ValueKey('checkout-place'),
               size: ExpressiveButtonSize.medium,
               onPressed: trip.subtotal == 0 || trip.ordered
                   ? null
                   : () => _placeOrder(context, trip),
+              child: Text(trip.ordered ? w.ordered : w.placeOrder),
             ),
           ),
         ],
@@ -1910,7 +1916,7 @@ Widget _basketRow(BuildContext context, _Trip trip, _Product p) {
       onChanged: (v) => trip.update(() => trip.quantities[p.id] = v),
     ),
   );
-  final price = Text(w.each(ExpressiveFormat.money(p.price)));
+  final price = Text(w.each(KitFormat.money(p.price)));
   final large = _largeText(context);
   return ExpressiveListTile(
     key: ValueKey('checkout-${p.id}'),
@@ -1981,7 +1987,7 @@ class _CheckoutBar extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  ExpressiveFormat.money(trip.total),
+                  KitFormat.money(trip.total),
                   key: const ValueKey('checkout-total'),
                   style: t.type.headlineSmall.copyWith(
                     color: t.colors.onSurface,
@@ -1992,13 +1998,13 @@ class _CheckoutBar extends StatelessWidget {
             ),
           ),
           ExpressiveFilledButton(
-            trip.ordered ? w.ordered : w.placeOrder,
             key: const ValueKey('checkout-place'),
             size: ExpressiveButtonSize.medium,
             expand: large,
             onPressed: trip.subtotal == 0 || trip.ordered
                 ? null
                 : () => _placeOrder(context, trip),
+            child: Text(trip.ordered ? w.ordered : w.placeOrder),
           ),
         ],
       ),
@@ -2017,11 +2023,11 @@ class _PreferencesScreen extends StatelessWidget {
     final reset = await showExpressiveDialog<bool>(
       context: context,
       builder: (context) => ExpressiveDialog(
-        title: w.resetTitle,
-        text: w.resetText,
+        title: Text(w.resetTitle),
+        text: Text(w.resetText),
         actions: [
-          ExpressiveDialogAction(w.cancel, value: false),
-          ExpressiveDialogAction(w.reset, value: true, filled: true),
+          ExpressiveDialogAction(Text(w.cancel), value: false),
+          ExpressiveDialogAction(Text(w.reset), value: true, filled: true),
         ],
       ),
     );
@@ -2089,7 +2095,7 @@ class _PreferencesScreen extends StatelessWidget {
         spacing: 24,
         children: [
           ExpressiveListSection(
-            header: w.notifications,
+            header: Text(w.notifications),
             children: [
               toggle(
                 'prefs-reminders',
@@ -2113,8 +2119,8 @@ class _PreferencesScreen extends StatelessWidget {
                     kind: ExpressiveToggleButtonKind.tonal,
                     expand: phone,
                     segments: [
-                      ExpressiveButtonSegment('daily', w.daily),
-                      ExpressiveButtonSegment('weekly', w.weekly),
+                      ExpressiveButtonSegment('daily', Text(w.daily)),
+                      ExpressiveButtonSegment('weekly', Text(w.weekly)),
                     ],
                     value: trip.frequency,
                     onChanged: (v) => trip.update(() => trip.frequency = v),
@@ -2123,7 +2129,7 @@ class _PreferencesScreen extends StatelessWidget {
             ],
           ),
           ExpressiveListSection(
-            header: w.display,
+            header: Text(w.display),
             children: [
               choice(
                 w.rowDetail,
@@ -2132,8 +2138,8 @@ class _PreferencesScreen extends StatelessWidget {
                   kind: ExpressiveToggleButtonKind.tonal,
                   expand: phone,
                   segments: [
-                    ExpressiveButtonSegment('compact', w.compact),
-                    ExpressiveButtonSegment('comfortable', w.comfortable),
+                    ExpressiveButtonSegment('compact', Text(w.compact)),
+                    ExpressiveButtonSegment('comfortable', Text(w.comfortable)),
                   ],
                   value: trip.density,
                   onChanged: (v) => trip.update(() => trip.density = v),
@@ -2142,7 +2148,7 @@ class _PreferencesScreen extends StatelessWidget {
             ],
           ),
           ExpressiveListSection(
-            header: w.sound,
+            header: Text(w.sound),
             children: [
               toggle(
                 'prefs-sounds',

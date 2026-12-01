@@ -9,7 +9,6 @@ library;
 
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
-import 'package:material_expressive_ui/src/material_expressive/internal/tokens/keys.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/large_icon_button_tokens.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/medium_icon_button_tokens.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/small_icon_button_tokens.g.dart';
@@ -122,28 +121,28 @@ Widget _icon(
   bool enabled = true,
 }) => switch (style) {
   ExpressiveIconButtonKind.standard => ExpressiveIconButton(
-    _blank,
+    const Icon(_blank),
     size: size,
     width: width,
     shape: shape,
     onPressed: enabled ? _noop : null,
   ),
   ExpressiveIconButtonKind.filled => ExpressiveIconButton.filled(
-    _blank,
+    const Icon(_blank),
     size: size,
     width: width,
     shape: shape,
     onPressed: enabled ? _noop : null,
   ),
   ExpressiveIconButtonKind.filledTonal => ExpressiveIconButton.filledTonal(
-    _blank,
+    const Icon(_blank),
     size: size,
     width: width,
     shape: shape,
     onPressed: enabled ? _noop : null,
   ),
   ExpressiveIconButtonKind.outlined => ExpressiveIconButton.outlined(
-    _blank,
+    const Icon(_blank),
     size: size,
     width: width,
     shape: shape,
@@ -330,25 +329,25 @@ final OracleGroup iconButtonsScenes = OracleGroup(
               ),
               child: switch (style) {
                 ExpressiveIconButtonKind.standard => ExpressiveIconToggleButton(
-                  _blank,
+                  const Icon(_blank),
                   value: checked,
                   onChanged: (_) {},
                 ),
                 ExpressiveIconButtonKind.filled =>
                   ExpressiveIconToggleButton.filled(
-                    _blank,
+                    const Icon(_blank),
                     value: checked,
                     onChanged: (_) {},
                   ),
                 ExpressiveIconButtonKind.filledTonal =>
                   ExpressiveIconToggleButton.filledTonal(
-                    _blank,
+                    const Icon(_blank),
                     value: checked,
                     onChanged: (_) {},
                   ),
                 ExpressiveIconButtonKind.outlined =>
                   ExpressiveIconToggleButton.outlined(
-                    _blank,
+                    const Icon(_blank),
                     value: checked,
                     onChanged: (_) {},
                   ),

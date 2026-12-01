@@ -37,7 +37,7 @@ void main() {
           home: Builder(
             builder: (context) => Center(
               child: ExpressiveFilledButton(
-                'Open',
+                child: const Text('Open'),
                 onPressed: () => showExpressiveDatePicker(
                   context: context,
                   initialDate: DateTime(2026, 9, 5),

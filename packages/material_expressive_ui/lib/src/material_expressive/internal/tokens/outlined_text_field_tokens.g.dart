@@ -16,7 +16,7 @@ abstract final class OutlinedTextFieldTokens {
 
   /// OutlinedTextFieldTokens.kt line 27:
   /// `OutlinedTextFieldTokens.ContainerHeight`, which no DB token names.
-  static const Dp containerHeight = Dp(56.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(56.0);
 
   /// md.comp.outlined-text-field.container.shape
   static const ExpressiveShapeKey containerShape =
@@ -51,7 +51,7 @@ abstract final class OutlinedTextFieldTokens {
   static const double disabledOutlineOpacity = 0.12;
 
   /// md.comp.outlined-text-field.disabled.outline.width
-  static const Dp disabledOutlineWidth = Dp(1.0);
+  static const ExpressiveDp disabledOutlineWidth = ExpressiveDp(1.0);
 
   /// md.comp.outlined-text-field.disabled.supporting-text.color
   static const ExpressiveColorRole disabledSupportingColor =
@@ -160,7 +160,7 @@ abstract final class OutlinedTextFieldTokens {
 
   /// md.comp.outlined-text-field.focus.outline.width — the jar's value, over
   /// the DB's n:3 (overrides.yaml unread-by-compose).
-  static const Dp focusOutlineWidth = Dp(2.0);
+  static const ExpressiveDp focusOutlineWidth = ExpressiveDp(2.0);
 
   /// md.comp.outlined-text-field.focus.supporting-text.color
   static const ExpressiveColorRole focusSupportingColor =
@@ -187,7 +187,7 @@ abstract final class OutlinedTextFieldTokens {
       ExpressiveColorRole.onSurface;
 
   /// md.comp.outlined-text-field.hover.outline.width
-  static const Dp hoverOutlineWidth = Dp(1.0);
+  static const ExpressiveDp hoverOutlineWidth = ExpressiveDp(1.0);
 
   /// md.comp.outlined-text-field.hover.supporting-text.color
   static const ExpressiveColorRole hoverSupportingColor =
@@ -227,13 +227,13 @@ abstract final class OutlinedTextFieldTokens {
       ExpressiveColorRole.onSurfaceVariant;
 
   /// md.comp.outlined-text-field.leading-icon.size
-  static const Dp leadingIconSize = Dp(24.0);
+  static const ExpressiveDp leadingIconSize = ExpressiveDp(24.0);
 
   /// md.comp.outlined-text-field.outline.color
   static const ExpressiveColorRole outlineColor = ExpressiveColorRole.outline;
 
   /// md.comp.outlined-text-field.outline.width
-  static const Dp outlineWidth = Dp(1.0);
+  static const ExpressiveDp outlineWidth = ExpressiveDp(1.0);
 
   /// md.comp.outlined-text-field.supporting-text.color
   static const ExpressiveColorRole supportingColor =
@@ -247,5 +247,5 @@ abstract final class OutlinedTextFieldTokens {
       ExpressiveColorRole.onSurfaceVariant;
 
   /// md.comp.outlined-text-field.trailing-icon.size
-  static const Dp trailingIconSize = Dp(24.0);
+  static const ExpressiveDp trailingIconSize = ExpressiveDp(24.0);
 }

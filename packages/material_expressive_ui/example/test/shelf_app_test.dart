@@ -150,16 +150,14 @@ void main() {
     await _open(tester);
     await tester.tap(find.byIcon(ExpressiveSymbols.settings));
     await tester.pumpAndSettle();
-    final ember = ExpressiveThemeData.palettes.firstWhere(
-      (p) => p.id == 'ember',
-    );
+    final teal = shelfPalettes.firstWhere((p) => p.id == 'teal');
     ExpressiveThemeData theme() =>
-        tester.element(find.text(ember.label)).expressiveTheme;
+        tester.element(find.text(teal.label)).expressiveTheme;
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
     expect(theme().brightness, Brightness.dark);
-    await _press(tester, find.text(ember.label));
-    expect(theme().colors.primary, ember.swatchesFor(Brightness.dark).first);
+    await _press(tester, find.text(teal.label));
+    expect(theme().colors.primary, teal.swatchesFor(Brightness.dark).first);
     await _press(tester, find.text('Light'));
     expect(theme().brightness, Brightness.light);
   });
@@ -170,19 +168,21 @@ void main() {
       await _open(tester, width: width);
       await tester.tap(find.byIcon(ExpressiveSymbols.settings).first);
       await tester.pumpAndSettle();
-      // A round of [colour] between the radio's ring and [name], on its line.
-      void swatchBefore(String name, Color colour) {
+      // [palette]'s swatch, drawn in the page's [brightness], between the
+      // radio's ring and its name, on its line.
+      void swatchBefore(RawNamedPalette palette, Brightness brightness) {
+        final name = palette.label;
         final swatch = find.descendant(
           of: find.byType(ExpressiveRadioGroup<String>),
           matching: find.byWidgetPredicate(
             (widget) =>
-                widget is DecoratedBox &&
-                widget.decoration is BoxDecoration &&
-                (widget.decoration as BoxDecoration).shape == BoxShape.circle &&
-                (widget.decoration as BoxDecoration).color == colour,
+                widget is ExpressivePaletteSwatch &&
+                widget.palette == palette &&
+                widget.brightness == null,
           ),
         );
-        expect(swatch, findsOneWidget, reason: '$name shows $colour');
+        expect(swatch, findsOneWidget, reason: '$name shows its swatch');
+        expect(tester.element(swatch).expressiveTheme.brightness, brightness);
         final words = tester.getRect(find.text(name));
         final round = tester.getRect(swatch);
         // The label's capitals centre on the row, as the round does; its
@@ -192,19 +192,16 @@ void main() {
         expect(gap, inInclusiveRange(8, 24), reason: '$name beside its colour');
       }
 
-      for (final palette in ExpressiveThemeData.palettes) {
-        swatchBefore(
-          palette.label,
-          palette.swatchesFor(Brightness.light).first,
-        );
+      for (final palette in shelfPalettes) {
+        swatchBefore(palette, Brightness.light);
       }
       await tester.tap(find.text('Dark'));
       await tester.pumpAndSettle();
-      for (final palette in ExpressiveThemeData.palettes) {
-        swatchBefore(palette.label, palette.swatchesFor(Brightness.dark).first);
+      for (final palette in shelfPalettes) {
+        swatchBefore(palette, Brightness.dark);
       }
       final handle = tester.ensureSemantics();
-      expect(find.bySemanticsLabel(RegExp('^Ember')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('^Teal')), findsOneWidget);
       handle.dispose();
     });
   }

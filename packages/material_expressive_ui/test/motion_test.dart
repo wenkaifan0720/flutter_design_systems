@@ -38,9 +38,17 @@ contract = {
   final token = switch (scheme) {
     ExpressiveMotionScheme.expressive => ExpressiveMotionTokens.of(key),
     ExpressiveMotionScheme.standard => StandardMotionTokens.of(key),
+    ExpressiveMotionScheme.none => throw ArgumentError.value(scheme),
   };
   return (dampingRatio: token.dampingRatio, stiffness: token.stiffness);
 }
+
+/// The schemes Compose states as tokens; [ExpressiveMotionScheme.none] is
+/// the look's own.
+const _composeSchemes = [
+  ExpressiveMotionScheme.expressive,
+  ExpressiveMotionScheme.standard,
+];
 
 void expectSpring(SpringDescription spring, double ratio, double stiffness) {
   expect(spring.mass, 1);
@@ -75,10 +83,11 @@ void main() {
     const a = ExpressiveMotion(scheme: ExpressiveMotionScheme.expressive);
     final b = a.copyWith(
       scheme: ExpressiveMotionScheme.standard,
-      reduceMotion: true,
+      mode: RawMotionMode.reduced,
     );
     expect(b.scheme, ExpressiveMotionScheme.standard);
     expect(b.reduceMotion, isTrue);
+    expect(a.copyWith(mode: RawMotionMode.off).reduceMotion, isTrue);
     expect(a.copyWith(), a);
     expect(ExpressiveMotion.lerp(a, b, .4), a);
     expect(ExpressiveMotion.lerp(a, b, .6), b);
@@ -86,14 +95,14 @@ void main() {
 
   test('baseline runs the expressive scheme in both brightnesses', () {
     for (final brightness in Brightness.values) {
-      final t = ExpressiveThemeData.preset('baseline', brightness);
+      final t = ExpressiveThemeData.baseline(brightness);
       expect(t.motion.scheme, ExpressiveMotionScheme.expressive);
       expect(t.motion.reduceMotion, isFalse);
     }
   });
 
   group('every spring comes from the generated tokens', () {
-    for (final scheme in ExpressiveMotionScheme.values) {
+    for (final scheme in _composeSchemes) {
       for (final key in keys) {
         test('${scheme.name} ${key.name}', () {
           final motion = ExpressiveMotion(scheme: scheme);
@@ -101,7 +110,10 @@ void main() {
           final (ratio, stiffness) = contract[scheme]![key]!;
           expect(token.dampingRatio, ratio);
           expect(token.stiffness, stiffness);
-          expect(motion.tokenOf(key), token);
+          expect(
+            motion.tokenOf(key),
+            RawSpringMotion(dampingRatio: ratio, stiffness: stiffness),
+          );
           expectSpring(motion.spring(key), ratio, stiffness);
         });
       }
@@ -156,7 +168,7 @@ void main() {
   }
 
   test('spatial(), effects() and the named springs are the keyed ones', () {
-    for (final scheme in ExpressiveMotionScheme.values) {
+    for (final scheme in _composeSchemes) {
       final m = ExpressiveMotion(scheme: scheme);
       void same(SpringDescription a, ExpressiveMotionKey key) {
         final b = m.spring(key);
@@ -246,7 +258,7 @@ void main() {
       bool reduce = false,
     }) async {
       final seen = <ExpressiveMotion>[];
-      final data = ExpressiveThemeData.preset('baseline', Brightness.light);
+      final data = ExpressiveThemeData.baseline(Brightness.light);
       Widget probe = Builder(
         builder: (context) {
           seen
@@ -277,14 +289,14 @@ void main() {
     }
 
     testWidgets('the theme\'s scheme when unpinned', (tester) async {
-      for (final scheme in ExpressiveMotionScheme.values) {
+      for (final scheme in _composeSchemes) {
         final seen = await read(tester, theme: scheme, pinned: false);
         expect(seen.map((m) => m.scheme).toSet(), {scheme});
       }
     });
 
     testWidgets('Standard when pinned, whatever the theme', (tester) async {
-      for (final scheme in ExpressiveMotionScheme.values) {
+      for (final scheme in _composeSchemes) {
         final seen = await read(tester, theme: scheme, pinned: true);
         expect(seen.map((m) => m.scheme).toSet(), {
           ExpressiveMotionScheme.standard,
@@ -323,10 +335,13 @@ void main() {
   });
 
   group('Reduce Motion', () {
-    for (final scheme in ExpressiveMotionScheme.values) {
+    for (final scheme in _composeSchemes) {
       test('${scheme.name}: spatial springs critically damped at the token '
           'stiffness, effects a short fade', () {
-        final reduced = ExpressiveMotion(scheme: scheme, reduceMotion: true);
+        final reduced = ExpressiveMotion(
+          scheme: scheme,
+          mode: RawMotionMode.reduced,
+        );
         final full = ExpressiveMotion(scheme: scheme);
         for (final key in keys) {
           final token = generated(scheme, key);
@@ -364,10 +379,36 @@ void main() {
       expect(motion.scheme, ExpressiveMotionScheme.standard);
       expectSpring(motion.fastSpatial, 1, 1400);
     });
+
+    testWidgets("an app's RawMotionScope turns every spring off", (
+      tester,
+    ) async {
+      late ExpressiveMotion motion;
+      await tester.pumpWidget(
+        RawMotionScope(
+          mode: RawMotionMode.off,
+          child: Builder(
+            builder: (context) {
+              motion = ExpressiveMotion.of(context);
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+      expect(motion.mode, RawMotionMode.off);
+      for (final key in keys) {
+        // The spring of no motion lands within a frame.
+        expect(
+          step(motion.spring(key)).settled,
+          lessThan(1 / 60),
+          reason: '$key',
+        );
+      }
+    });
   });
 
   group('settling', () {
-    for (final scheme in ExpressiveMotionScheme.values) {
+    for (final scheme in _composeSchemes) {
       test('${scheme.name}: every spring lands exactly on its target, '
           'fast before default before slow', () {
         final m = ExpressiveMotion(scheme: scheme);
@@ -512,4 +553,16 @@ void main() {
       expect(tester.hasRunningAnimations, isFalse);
     });
   });
+
+  test(
+    'no motion: every spring settles within a frame, never past its end',
+    () {
+      const motion = ExpressiveMotion(scheme: ExpressiveMotionScheme.none);
+      for (final key in ExpressiveMotionKey.values) {
+        final response = step(motion.spring(key));
+        expect(response.settled, lessThan(1 / 60), reason: key.name);
+        expect(response.peak, lessThanOrEqualTo(1), reason: key.name);
+      }
+    },
+  );
 }

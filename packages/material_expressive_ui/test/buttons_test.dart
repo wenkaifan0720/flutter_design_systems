@@ -13,8 +13,7 @@ import 'support/brand_shapes.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/connected_button_group_small_tokens.g.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -84,10 +83,10 @@ void main() {
                     child: SizedBox(
                       width: width,
                       child: ExpressiveFilledButton(
-                        'Continue',
                         expand: true,
                         style: shapedStyle(shapes.wide),
                         onPressed: () {},
+                        child: const Text('Continue'),
                       ),
                     ),
                   ),
@@ -141,7 +140,6 @@ void main() {
               ),
             ),
             child: ExpressiveFilledButton(
-              'Styled',
               onPressed: () {},
               style: ExpressiveComponentThemeData(
                 backgroundColor: WidgetStateProperty.resolveWith(
@@ -152,6 +150,7 @@ void main() {
                 shape: const WidgetStatePropertyAll(RoundedRectangleBorder()),
                 overlayColor: const WidgetStatePropertyAll(Color(0x00000000)),
               ),
+              child: const Text('Styled'),
             ),
           ),
         ),
@@ -177,7 +176,11 @@ void main() {
         await tester.pumpWidget(
           _app(
             ExpressiveHeroMoment(
-              child: ExpressiveFilledButton('Go', onPressed: () {}, size: size),
+              child: ExpressiveFilledButton(
+                onPressed: () {},
+                size: size,
+                child: const Text('Go'),
+              ),
             ),
           ),
         );
@@ -207,9 +210,9 @@ void main() {
           _app(
             ExpressiveHeroMoment(
               child: ExpressiveFilledButton(
-                'Book the table',
                 onPressed: () {},
                 size: size,
+                child: const Text('Book the table'),
               ),
             ),
           ),
@@ -224,38 +227,41 @@ void main() {
     testWidgets('paints each style in its roles', (tester) async {
       final cases = <(Widget, Color, Color)>[
         (
-          ExpressiveFilledButton('A', onPressed: () {}),
+          ExpressiveFilledButton(child: const Text('A'), onPressed: () {}),
           _c.primary,
           _c.onPrimary,
         ),
         (
-          ExpressiveFilledButton.tonal('A', onPressed: () {}),
+          ExpressiveFilledButton.tonal(
+            child: const Text('A'),
+            onPressed: () {},
+          ),
           _c.secondaryContainer,
           _c.onSecondaryContainer,
         ),
         (
-          ExpressiveElevatedButton('A', onPressed: () {}),
+          ExpressiveElevatedButton(child: const Text('A'), onPressed: () {}),
           _c.surfaceContainerLow,
           _c.primary,
         ),
         (
-          ExpressiveOutlinedButton('A', onPressed: () {}),
+          ExpressiveOutlinedButton(child: const Text('A'), onPressed: () {}),
           const Color(0x00000000),
           _c.onSurfaceVariant,
         ),
         (
-          ExpressiveTextButton('A', onPressed: () {}),
+          ExpressiveTextButton(child: const Text('A'), onPressed: () {}),
           const Color(0x00000000),
           _c.primary,
         ),
         (
           ExpressiveFilledButton(
-            'A',
             onPressed: () {},
             style: ExpressiveFilledButton.styleFrom(
               backgroundColor: _c.error,
               foregroundColor: _c.onError,
             ),
+            child: const Text('A'),
           ),
           _c.error,
           _c.onError,
@@ -272,7 +278,9 @@ void main() {
         expect(surface.contentColor, content, reason: '$button');
       }
       await tester.pumpWidget(
-        _app(ExpressiveOutlinedButton('A', onPressed: () {})),
+        _app(
+          ExpressiveOutlinedButton(child: const Text('A'), onPressed: () {}),
+        ),
       );
       final pressable = tester.widget<ExpressivePressable>(
         find.byType(ExpressivePressable),
@@ -282,7 +290,9 @@ void main() {
     });
 
     testWidgets('disabled: no action, the disabled colours', (tester) async {
-      await tester.pumpWidget(_app(const ExpressiveFilledButton('Save')));
+      await tester.pumpWidget(
+        _app(const ExpressiveFilledButton(child: Text('Save'))),
+      );
       final surface = _surface(tester);
       expect(surface.color, _c.onSurface.withValues(alpha: 0.1));
       expect(surface.contentColor, _c.onSurfaceVariant.withValues(alpha: 0.38));
@@ -297,7 +307,12 @@ void main() {
     testWidgets('springs to the pressed shape and back', (tester) async {
       var taps = 0;
       await tester.pumpWidget(
-        _app(ExpressiveFilledButton('Save', onPressed: () => taps++)),
+        _app(
+          ExpressiveFilledButton(
+            child: const Text('Save'),
+            onPressed: () => taps++,
+          ),
+        ),
       );
       final button = find.bySubtype<ExpressiveButton>();
       expect(_radii(tester, button).topLeft.x, 20);
@@ -315,10 +330,10 @@ void main() {
       await tester.pumpWidget(
         _app(
           ExpressiveFilledButton(
-            'Save',
             onPressed: () {},
             shape: ExpressiveButtonShape.square,
             size: ExpressiveButtonSize.medium,
+            child: const Text('Save'),
           ),
         ),
       );
@@ -336,16 +351,19 @@ void main() {
 
       // SmallContentPadding: 16dp either side, as the filled button's.
       var (start, end) = await measure(
-        ExpressiveTextButton('Book the table', onPressed: () {}),
+        ExpressiveTextButton(
+          child: const Text('Book the table'),
+          onPressed: () {},
+        ),
       );
       expect(start, closeTo(16, 0.01));
       expect(end, closeTo(16, 0.01));
       // M keeps the ladder's 24dp.
       (start, end) = await measure(
         ExpressiveTextButton(
-          'Book the table',
           size: ExpressiveButtonSize.medium,
           onPressed: () {},
+          child: const Text('Book the table'),
         ),
       );
       expect(start, closeTo(24, 0.01));
@@ -357,54 +375,57 @@ void main() {
       expect(ExpressiveButtonSize.small, ExpressiveButtonSize.small);
       expect(ExpressiveButtonSize.medium, ExpressiveButtonSize.medium);
       expect(
-        const ExpressiveFilledButton('A').kind,
+        const ExpressiveFilledButton(child: Text('A')).kind,
         ExpressiveButtonKind.filled,
       );
       expect(
-        const ExpressiveFilledButton('A').size,
+        const ExpressiveFilledButton(child: Text('A')).size,
         ExpressiveButtonSize.small,
       );
       expect(
-        const ExpressiveFilledButton.tonal('A').kind,
+        const ExpressiveFilledButton.tonal(child: Text('A')).kind,
         ExpressiveButtonKind.tonal,
       );
-      expect(const ExpressiveTextButton('A').kind, ExpressiveButtonKind.text);
+      expect(
+        const ExpressiveTextButton(child: Text('A')).kind,
+        ExpressiveButtonKind.text,
+      );
       await tester.pumpWidget(
         _app(
           ExpressiveFilledButton(
-            'Save',
             onPressed: () {},
             size: ExpressiveButtonSize.medium,
-            icon: ExpressiveSymbols.check,
+            icon: const Icon(ExpressiveSymbols.check),
+            child: const Text('Save'),
           ),
         ),
       );
       expect(_surfaceSize(tester).height, 56);
     });
 
-    testWidgets('L and XL are heroes: they assert ExpressiveHeroMoment', (
+    testWidgets('L and XL draw outside an ExpressiveHeroMoment', (
       tester,
     ) async {
       await tester.pumpWidget(
         _app(
           ExpressiveFilledButton(
-            'Go',
             onPressed: () {},
             size: ExpressiveButtonSize.extraLarge,
+            child: const Text('Go'),
           ),
         ),
       );
-      expect(tester.takeException(), isA<FlutterError>());
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('icons take the size ladder and the gap', (tester) async {
       await tester.pumpWidget(
         _app(
           ExpressiveFilledButton(
-            'Add',
             onPressed: () {},
             size: ExpressiveButtonSize.medium,
-            icon: ExpressiveSymbols.add,
+            icon: const Icon(ExpressiveSymbols.add),
+            child: const Text('Add'),
           ),
         ),
       );
@@ -426,10 +447,10 @@ void main() {
           Padding(
             padding: const EdgeInsets.all(16),
             child: ExpressiveFilledButton(
-              'Confirm the booking for three nights',
               onPressed: () {},
-              icon: ExpressiveSymbols.check,
+              icon: const Icon(ExpressiveSymbols.check),
               expand: true,
+              child: const Text('Confirm the booking for three nights'),
             ),
           ),
           scale: 2,
@@ -455,8 +476,14 @@ void main() {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              ExpressiveTextButton('Cancel', onPressed: () {}),
-              ExpressiveFilledButton('Save', onPressed: () {}),
+              ExpressiveTextButton(
+                child: const Text('Cancel'),
+                onPressed: () {},
+              ),
+              ExpressiveFilledButton(
+                child: const Text('Save'),
+                onPressed: () {},
+              ),
             ],
           ),
         ),
@@ -474,8 +501,8 @@ void main() {
             builder: (context, update) => ExpressiveToggleButton(
               value: checked,
               onChanged: (v) => update(() => checked = v),
-              label: 'Mute',
-              icon: ExpressiveSymbols.volumeOff,
+              label: const Text('Mute'),
+              icon: const Icon(ExpressiveSymbols.volumeOff),
             ),
           ),
         ),
@@ -512,14 +539,14 @@ void main() {
             builder: (context, update) => ExpressiveToggleButton(
               value: checked,
               onChanged: (v) => update(() => checked = v),
-              label: 'Play',
+              label: ExpressiveIcon(
+                checked ? ExpressiveSymbols.pause : ExpressiveSymbols.playArrow,
+              ),
+              semanticLabel: 'Play',
               size: ExpressiveButtonSize.medium,
               colors: ExpressiveToggleButtonColors(
                 container: _c.primary,
                 content: _c.onPrimary,
-              ),
-              child: ExpressiveIcon(
-                checked ? ExpressiveSymbols.pause : ExpressiveSymbols.playArrow,
               ),
             ),
           ),
@@ -561,7 +588,7 @@ void main() {
           ExpressiveToggleButton(
             value: true,
             onChanged: (_) {},
-            label: 'Bold',
+            label: const Text('Bold'),
             shape: ExpressiveButtonShape.square,
             kind: ExpressiveToggleButtonKind.outlined,
           ),
@@ -598,15 +625,18 @@ void main() {
                   expand: expand,
                   children: <Widget>[
                     ExpressiveFilledButton.tonal(
-                      'Reply',
-                      icon: ExpressiveSymbols.reply,
+                      icon: const Icon(ExpressiveSymbols.reply),
+                      onPressed: () {},
+                      child: const Text('Reply'),
+                    ),
+                    ExpressiveFilledButton.tonal(
+                      child: const Text('Forward'),
                       onPressed: () {},
                     ),
-                    ExpressiveFilledButton.tonal('Forward', onPressed: () {}),
                     ExpressiveFilledButton.tonal(
-                      'Archive',
-                      icon: ExpressiveSymbols.archive,
+                      icon: const Icon(ExpressiveSymbols.archive),
                       onPressed: () {},
+                      child: const Text('Archive'),
                     ),
                   ],
                 ),
@@ -644,9 +674,18 @@ void main() {
             child: ExpressiveButtonGroup(
               expand: true,
               children: <Widget>[
-                ExpressiveFilledButton.tonal('Day', onPressed: () {}),
-                ExpressiveFilledButton.tonal('Week', onPressed: () {}),
-                ExpressiveFilledButton.tonal('Month', onPressed: () {}),
+                ExpressiveFilledButton.tonal(
+                  child: const Text('Day'),
+                  onPressed: () {},
+                ),
+                ExpressiveFilledButton.tonal(
+                  child: const Text('Week'),
+                  onPressed: () {},
+                ),
+                ExpressiveFilledButton.tonal(
+                  child: const Text('Month'),
+                  onPressed: () {},
+                ),
               ],
             ),
           ),
@@ -691,9 +730,9 @@ void main() {
           ExpressiveSegmentedButton<int>(
             expand: false,
             segments: const [
-              ExpressiveButtonSegment(0, 'Day'),
-              ExpressiveButtonSegment(1, 'Week'),
-              ExpressiveButtonSegment(2, 'Month'),
+              ExpressiveButtonSegment(0, Text('Day')),
+              ExpressiveButtonSegment(1, Text('Week')),
+              ExpressiveButtonSegment(2, Text('Month')),
             ],
             value: 1,
             onChanged: (_) {},
@@ -736,8 +775,8 @@ void main() {
           ExpressiveSegmentedButton<int>(
             expand: false,
             segments: const [
-              ExpressiveButtonSegment(0, 'Day'),
-              ExpressiveButtonSegment(1, 'Week'),
+              ExpressiveButtonSegment(0, Text('Day')),
+              ExpressiveButtonSegment(1, Text('Week')),
             ],
             value: 1,
             onChanged: (_) {},
@@ -767,9 +806,9 @@ void main() {
       TextDirection direction = TextDirection.ltr,
     }) {
       const segments = <ExpressiveButtonSegment<int>>[
-        ExpressiveButtonSegment(0, 'Upcoming'),
-        ExpressiveButtonSegment(1, 'Past'),
-        ExpressiveButtonSegment(2, 'Saved'),
+        ExpressiveButtonSegment(0, Text('Upcoming')),
+        ExpressiveButtonSegment(1, Text('Past')),
+        ExpressiveButtonSegment(2, Text('Saved')),
       ];
       return _app(
         SizedBox(
@@ -978,7 +1017,10 @@ void main() {
         _app(
           SizedBox(
             width: 300,
-            child: ExpressiveFilledButton('Continue', onPressed: () {}),
+            child: ExpressiveFilledButton(
+              child: const Text('Continue'),
+              onPressed: () {},
+            ),
           ),
         ),
       );
@@ -994,9 +1036,18 @@ void main() {
             child: ExpressiveButtonGroup(
               expand: true,
               children: <Widget>[
-                ExpressiveFilledButton.tonal('Day', onPressed: () {}),
-                ExpressiveFilledButton.tonal('Week', onPressed: () {}),
-                ExpressiveFilledButton.tonal('Month', onPressed: () {}),
+                ExpressiveFilledButton.tonal(
+                  child: const Text('Day'),
+                  onPressed: () {},
+                ),
+                ExpressiveFilledButton.tonal(
+                  child: const Text('Week'),
+                  onPressed: () {},
+                ),
+                ExpressiveFilledButton.tonal(
+                  child: const Text('Month'),
+                  onPressed: () {},
+                ),
               ],
             ),
           ),
@@ -1019,7 +1070,7 @@ void main() {
 
     testWidgets('an unconstrained button keeps its own width', (tester) async {
       await tester.pumpWidget(
-        _app(ExpressiveFilledButton('Go', onPressed: () {})),
+        _app(ExpressiveFilledButton(child: const Text('Go'), onPressed: () {})),
       );
       expect(_surfaceSize(tester).width, lessThan(100));
       expectCentred(tester, 'Go');

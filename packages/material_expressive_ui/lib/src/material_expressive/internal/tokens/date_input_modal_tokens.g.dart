@@ -20,7 +20,7 @@ abstract final class DateInputModalTokens {
       ExpressiveElevationLevel.level3;
 
   /// md.comp.date-input.modal.container.height
-  static const Dp containerHeight = Dp(512.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(512.0);
 
   /// md.comp.date-input.modal.container.shape
   static const ExpressiveShapeKey containerShape =
@@ -33,13 +33,13 @@ abstract final class DateInputModalTokens {
       ExpressiveColorRole.surfaceTint;
 
   /// md.comp.date-input.modal.container.width
-  static const Dp containerWidth = Dp(328.0);
+  static const ExpressiveDp containerWidth = ExpressiveDp(328.0);
 
   /// md.comp.date-input.modal.header.container.height
-  static const Dp headerContainerHeight = Dp(120.0);
+  static const ExpressiveDp headerContainerHeight = ExpressiveDp(120.0);
 
   /// md.comp.date-input.modal.header.container.width
-  static const Dp headerContainerWidth = Dp(328.0);
+  static const ExpressiveDp headerContainerWidth = ExpressiveDp(328.0);
 
   /// md.comp.date-input.modal.header.headline.color
   static const ExpressiveColorRole headerHeadlineColor =

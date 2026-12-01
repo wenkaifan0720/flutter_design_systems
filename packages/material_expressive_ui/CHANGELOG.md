@@ -1,3 +1,188 @@
+## 2.0.0
+
+- **Widgets in every slot.** Titles, labels, content and glyphs take Widgets, as Flutter's parts do: 114 String
+  fields and 44 `IconData` fields across the parts become `Widget`s. A `Text` keeps the part's label metrics and any
+  other widget is drawn under the label style; `ExpressiveIcon(ExpressiveSymbols.add)` keeps the glyph's fill spring,
+  a plain `Icon`, an SVG or a picture is drawn as given. Text stays a String where a part measures, searches or speaks
+  it: a select option's `label` (`labelWidget` now draws the row), a menu bar entry's label and shortcut, a chart's
+  ticks, series and bands, and the labels only a screen reader hears. A button's label is its `child`, as Flutter's
+  `ButtonStyleButton`'s; `ExpressiveToggleButton` takes one content slot, `label`; a count badge's words are
+  `countLabel`.
+- **Fields as Flutter's.** A text field takes `label`, `helper` and `error` widgets beside `labelText`,
+  `helperText` and `errorText`, `prefix` and `suffix` widgets, a `textStyle`, and `validator`, `onSaved` and
+  `autovalidateMode` for a `Form` around it; `ExpressiveStepProgress` takes a `labelBuilder`.
+- **A theme for every part, a style on every part.** Each button kind has its own theme (`filledButtonTheme`,
+  `tonalButtonTheme`, `outlinedButtonTheme`, `elevatedButtonTheme`, `textButtonTheme`, `iconButtonTheme`) over
+  `buttonTheme`, and 18 more parts have one. Every visual part takes a `style`. A part theme or a style sets
+  `backgroundColor`, `foregroundColor`, `outline` and `overlayColor` per state, the `side`, the `shape` or
+  `corners`, `padding`, `minimumSize`, `textStyle` and `iconSize`; a widget's style wins over its kind's theme,
+  that over `buttonTheme`, that over the theme. Each part's `style` doc ends with the slots it reads (`Reads only
+  ...`, or `Reads every slot.`), and so does each `showExpressive...` function that takes one.
+- **Material's colour options.** `ExpressiveThemeData.from(seed:)` takes Material's nine scheme variants
+  (`ExpressiveSchemeVariant`), any contrast level from -1 to 1, and `harmonizeStatus`, which pulls the success and
+  warning colours toward the seed. `ExpressiveThemeSpec.variant` is an `ExpressiveSchemeVariant`.
+- **The theme's dials are drawn.** The shape scheme's corner `style` (round, continuous, bevel, notch, step,
+  concave), `fullMaxRadius`, `stroke` and `depth` reach every part; they were ignored. A style goes to the
+  containers: pills and circles (indicators, switches, avatars, chips set to full) stay round in every style, and the
+  inward cuts (notch, step, concave) cut at most a third of a part's shorter side. State-layer opacities
+  are a theme field (`stateLayers: ExpressiveStateLayers(...)`, where 0.10's `states` getter always gave Material's),
+  and the text theme lays `overrides` over a role (weight, tracking, size, line height), the variable axes following.
+- **No limits on the look.** Corners, density and contrast levels are drawn as given; nothing holds them to a band.
+  A dialog with more than three actions, a card inside a card, a hero part outside a moment and a FAB menu of one
+  item or of six no longer throw: Material's guidance for each is in the docs. `ExpressiveHeroMoment.debugCheck`
+  and `ExpressiveFabMenu.debugCheckNoMenuBeside`, which threw, go with them.
+- **Chart colours on the theme.** `ExpressiveChartColors` (`theme.chartColors`: band, series and the series on the
+  band) holds the colours a chart draws. Baseline's are the ones 1.0 drew; a theme from a seed takes Material's roles
+  as they are (the band in `primaryContainer`, the series in `primary` and `tertiary`), where 1.0 nudged them.
+  Our Bloom and Ember palettes set their band by night in `secondaryContainer`: their vibrant primary containers are
+  too bright for the series to read on.
+- **A held press keeps its layer on Android.** Flutter's sparkle fades on its own 617 ms into a press, so a part held
+  longer showed no pressed layer there; the pressed layer now holds under the sparkle while the finger is down (the
+  ripple holds on the other platforms, as Compose's does).
+- **Presets to copy.** The example carries five presets written with the public API (Ledger, Playground, Reader,
+  Monochrome and Vivid), each a style and its own colours apart, so a style lays over any palette's theme; each
+  within the look's laws (round corners in range, Material's outlines, elevation and state layers, springs). The
+  README's "Make it yours" holds each as one block to copy.
+- **Breaking:** `ExpressiveThemeData.shapeLimits` is `shapeRanges`, advice an app may keep to; nothing applies it
+  (`dart fix` renames it). `contrastShortfalls` takes the `content` and `boundary` levels an app asks; it names
+  none of its own.
+- **Breaking:** `ExpressiveTextTheme` takes `display` and `text` faces (`RawTypeface`) where it took
+  `displayFamily`, `textFamily`, `fontPackage` and `fontFamilyFallback`; `ExpressiveMotion` takes a `mode` where it
+  took `reduceMotion`; `ExpressiveSpringToken` is ui_core's `RawSpringMotion` (`dart fix` renames it);
+  `ExpressiveListTile`'s `tileColor` and `contentPadding` leave for its `style`'s `backgroundColor` and `padding`.
+- **2.0.** Expressive's API is stable: from 2.0.0 a change that breaks an app comes only in a major release. It
+  needs ui_core 2.0.0 (and ui_core_test 2.0.0 in tests).
+- **ui_core 2.0's shared types.** The theme's `glyphs` (ui_core's `RawGlyphs`; `ExpressiveGlyphs.symbols` by default)
+  hold the glyphs the parts draw of their own, by `RawGlyph` role: the back arrow, close, the chevrons, check,
+  search, the sort marks, info to error. `merge` an app's own over them and every part draws it;
+  `ExpressiveGlyph(role)` draws the theme's in a part an app builds. `extensions` (`RawThemeExtensions`) carries an
+  app's own tokens on the theme, copied and lerped with it (`theme.extension<T>()`). The text theme's faces are
+  `RawTypeface`s (`display`, `text`: family, package, fallback and cap height; `ExpressiveTextTheme.robotoFlex` and
+  `ExpressiveTextTheme.jost` come with the package), and the theme puts them in a `RawTypefaceScope`, so a label
+  centres on its own face's capitals. `ExpressiveMotion.mode` (`RawMotionMode`: `full`, `reduced`, `off`) follows
+  the app's `RawMotionScope`, and `tokenOf` gives a `RawSpringMotion`.
+- **Flutter's style slots.** A part theme or a style also sets `iconColor`, `borderRadius`, `maximumSize`,
+  `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`, `tapTargetSize`, `motion` (a `RawMotion`:
+  a spring, a timed curve, none, or `RawMotion.fromAnimationStyle`) and a `backgroundBuilder` and `foregroundBuilder`,
+  as Flutter's `ButtonStyle` does. `ExpressivePressable` and `ExpressiveSurface` draw every one, so a part built on
+  them takes them too.
+- **An app's shape draws as given.** The theme's corner scale keeps a part's body (pills and circles stay round in
+  every style, and an inward cut goes at most a third of the shorter side: `ExpressiveCornerBorder.keepsBody`). A shape, a
+  `borderRadius` or a cut an app passes to a part theme or a style draws as given, deeper than a third too, even where
+  it splits a switch's thumb.
+- **Joined shapes keep the theme's corner style.** A style's `corners`, a list's and an accordion's segments, a menu's
+  groups and the rows lit inside them, and a message's bubbles drew round under a bevelled or notched scheme; they now
+  take the scheme's style, so a fill inside a framed group follows the group's outer corners.
+- **ExpressiveApp.** `ExpressiveApp` (and `ExpressiveApp.router`) is a `WidgetsApp` with Expressive installed, as
+  `CupertinoApp` is Cupertino's: one import draws an app, with no Material app around it. It mounts an
+  `ExpressiveHost` over its navigator, pushes every page on an `ExpressivePageRoute` (fade-forwards, and the slide with
+  the edge swipe on iOS), scrolls as Material does, and gives every part its words: ui_core's
+  `RawWidgetsLocalizations`, `ExpressiveLocalizations` and Material's for the pickers and fields, in each of
+  Material's languages. It takes `WidgetsApp`'s parameters and Expressive's `theme`, `darkTheme`,
+  `highContrastTheme`, `highContrastDarkTheme`, `brightness` and `density`. The example, the gallery and the README
+  build on it, and the example no longer depends on material_ui.
+- **Baseline in the package, and yours.** The package carries Material's baseline scheme
+  (`ExpressiveThemeData.baseline(brightness)`), `ExpressiveThemeData.from(seed:)` for an app's own colours, and
+  `ExpressiveThemeData.fromBaked(ExpressiveThemeSpec)` for a palette baked in another variant or with its own motion.
+  The other five palettes (Slate, Bloom, Grove, Ember, Tide) are on the docs site's Colour page as `ExpressiveThemeSpec`
+  records to copy; the package's tests run every part in all six, the five built with `fromBaked` as an app builds
+  its own.
+- **Breaking:** `ExpressiveThemeData.palettes`, `presets`, `defaultPreset`, `preset` and `fromPalette`, the
+  `slate`, `bloom`, `grove`, `ember` and `tide` factories, `ExpressiveHost.palette`, and the parts library's
+  `expressiveBakedThemes` and `expressiveDefaultThemeId` leave the package.
+- **A snackbar with an action stays until it is answered.** `showExpressiveSnackBar` with an `actionLabel` and no
+  `duration` stays up until its action or close button is tapped, as Compose's `showSnackbar` and Flutter's
+  `SnackBar.persist` do (it left after 4 s); one asked to be `short` stays 10 s, long enough to read it and reach the
+  action. A plain one stays 4 s, as before.
+- **A scroll area shows one bar.** `ExpressiveScrollArea`'s track and thumb are its view's only bar: on a desktop the
+  app's scroll behaviour no longer draws a second, default bar over the same view.
+- **The parts library's widgets and `ExpressiveApp` describe every field** in the inspector and in a failing test's
+  tree, a field at its default hidden.
+- **The helpers Expressive's parts are built from are in the parts library.** A component copied out of the package
+  compiles on public API alone: `material_expressive_parts.dart` now exports what the parts reach for, under the look's
+  prefix: the gesture focus and ownership helpers (`ExpressiveGestureFocus`, `ExpressiveOwned`), the state faces,
+  layers and styled content, the corner, density and width helpers, the snackbar host, the baked theme records
+  (`ExpressiveBakedTheme` and its parts), the shape library and its graphics-shapes port, and Material's token value
+  types (`ExpressiveDp`, `ExpressiveSp`, `ExpressivePercent`, `ExpressiveMs`, `ExpressiveCornerToken`,
+  `ExpressiveCornersToken`, `ExpressiveTextStyleToken`, `ExpressiveSpringSpec` and the rest). Material's generated
+  token tables stay inside the package as data; a copied component takes a copy of a table it reads.
+- **A palette swatch.** `ExpressivePaletteSwatch(palette)` draws a palette (a `RawNamedPalette`) beside its name in
+  a settings choice: the palette's primary as a disc in a ring of its surface, as they show by day or by night,
+  edged in the theme's `outline` role so it keeps its edge on every ground. It takes an
+  icon's size where it stands (the ambient `IconTheme`), so it goes in a row's `leading` (an `ExpressiveRadioOption`'s
+  or an `ExpressiveListTile`'s), and a screen reader hears the name beside it. The example's settings use it.
+- **The text input types come with the main library.** It re-exports `SmartDashesType`, `SmartQuotesType`,
+  `TextCapitalization`, `TextInputAction` and `TextInputType` from `package:flutter/services.dart`, as material_ui's
+  and cupertino_ui's text fields do: a field's `textCapitalization` or `textInputAction` no longer needs a services
+  import. A file that imported services for these alone may drop that import (`dart fix --apply` does:
+  `unnecessary_import`).
+- **The type and shape keys come with the main library.** `ExpressiveTypeKey` and `ExpressiveShapeKey`, which
+  `ExpressiveTextTheme.of`, `ExpressiveShapes.of`, `ExpressiveText.typeKey` and `ExpressiveAvatarSize.label` take or
+  hold, were exported by the parts library alone, so an app on the main library could not name them. They now stand
+  beside `ExpressiveColorRole`, `ExpressiveMotionKey` and `ExpressiveElevationLevel`.
+- **Breaking:** four helpers the parts are built from leave the main library for the parts library
+  (`material_expressive_parts.dart`), where a copied component finds them: `expressiveComponentStates`,
+  `expressiveSettleTime`, `expressiveSparseTicks` and `expressiveLibraryShapeCubics`.
+- **Breaking:** `ExpressiveFormat` and `DisplayFormat` leave the main library: their formats (`money`, `count`,
+  `date`, `dayMonth`, `month`, `weekday`, `time`, `clock`, `relative`) write English words and Western digits only,
+  which a 1.0 that reads in 30 languages cannot offer an app. `DisplayFormat` stays in the parts library, where the
+  docked date picker prints its English date through it (another language gets its own short date, as before);
+  `ExpressiveFormat`, its other name, is gone. The example writes its dates through
+  `RawWidgetsLocalizations.formatMediumDate`, and the gallery's Foundations page no longer lists the formats.
+- A carousel's next and previous pages are read in the app's words (`ExpressiveLocalizations.carouselPage`), as its
+  current page was; they were English.
+
+### Moving from 0.10
+
+An app on 0.9 or older moves to 0.10 first: ui_core 2.0's `dart fix` no longer carries ui_core 0.9.0's renames (the
+five classes, `RawForm.onSubmitted` and `RawFocusShown.onFocusChange` of "Moving from 0.9").
+
+1. Raise the constraint to `material_expressive_ui: ^2.0.0` (and `ui_core: ^2.0.0` where the app names
+   ui_core itself).
+2. Build the app on `ExpressiveApp`: `ExpressiveApp(theme:, darkTheme:, brightness:, home:)` in place of
+   `MaterialApp(builder: (context, child) => ExpressiveHost(...), ...)`; drop the material_ui import and
+   `GlobalMaterialLocalizations` (give `supportedLocales: RawWidgetsLocalizations.supportedLocales` for ui_core's 30
+   languages). An app that keeps its `MaterialApp` keeps `ExpressiveHost` in its `builder:`.
+3. A palette other than Baseline: grow it with `ExpressiveThemeData.from(seed:)`, or copy its `ExpressiveThemeSpec`
+   from the docs site's Colour page and build it with `ExpressiveThemeData.fromBaked(spec, brightness)`; hand the two
+   themes to `ExpressiveApp(theme:, darkTheme:)` (or `ExpressiveHost(theme:, darkTheme:)`) where
+   `ExpressiveHost(palette:)` took one. A stored palette id is the app's to map to its themes.
+4. A snackbar with an action that should leave by itself passes `duration: ExpressiveSnackBarDuration.long`.
+5. A file that calls `expressiveComponentStates`, `expressiveSettleTime`, `expressiveSparseTicks` or
+   `expressiveLibraryShapeCubics` imports `package:material_expressive_ui/material_expressive_parts.dart` (it carries
+   the main library too). `dart fix` cannot move an import; `dart analyze` names each call.
+6. Code that called `ExpressiveFormat` or `DisplayFormat` formats through `RawWidgetsLocalizations.of(context)`:
+   `formatMediumDate(day)`, `formatShortMonthDay`, `formatFullDate`, `formatMonthYear`, `formatShortWeekday`,
+   `formatTimeOfDay`, `formatDecimal` and `formatPercent`; or imports the parts library for `DisplayFormat`'s
+   English.
+7. Wrap each String that went into a title, label or content slot in `Text('…')`, and each glyph in
+   `ExpressiveIcon(…)` (or an `Icon`): `ExpressiveFilledButton('Save', onPressed: save)` becomes
+   `ExpressiveFilledButton(child: Text('Save'), onPressed: save)`, `ExpressiveDialogAction(label: 'OK')` becomes
+   `ExpressiveDialogAction(label: Text('OK'))`. `dart analyze` names each one.
+8. A style meant for one button kind moves from `buttonTheme` to that kind's theme (`filledButtonTheme` and the
+   rest): `buttonTheme` still reaches every kind that leaves its own unset.
+9. An `ExpressiveThemeSpec` written by hand gives `variant: ExpressiveSchemeVariant.tonalSpot` where it gave
+   `variant: 'tonalSpot'`.
+10. `ExpressiveThemeData.shapeLimits` is `shapeRanges` and a theme's `states` is its `stateLayers` field
+    (`dart fix --apply` renames both); a call of `contrastShortfalls()` passes its levels (`content:`,
+    `boundary:`).
+11. Corners, density or a contrast level outside the 0.10 bands are now drawn as given: keep them inside
+    `ExpressiveThemeData.shapeRanges` to draw what 0.10 drew.
+12. A text theme's families are faces: `ExpressiveTextTheme(displayFamily: 'Brand', textFamily: 'Brand',
+    fontPackage: 'brand_fonts', fontFamilyFallback: fallback)` becomes `ExpressiveTextTheme(display: brand, text:
+    brand)` with `const brand = RawTypeface(family: 'Brand', package: 'brand_fonts', fallback: fallback, capHeight:
+    0.7)` (the face's cap height over its size); `copyWith(displayFamily:, textFamily:)` takes `display:` and `text:`
+    the same way. `dart analyze` names each.
+13. `ExpressiveMotion(reduceMotion: true)` becomes `ExpressiveMotion(mode: RawMotionMode.reduced)`, and
+    `copyWith(reduceMotion:)` takes `mode:`; the `reduceMotion` getter stays. Reduce motion for a subtree with
+    ui_core's `RawMotionScope(mode:)`.
+14. `ExpressiveSpringToken` is `RawSpringMotion` (`dart fix --apply` renames the type): `tokenOf` gives one, read
+    as before (`dampingRatio`, `stiffness`); a record `(dampingRatio: d, stiffness: k)` written by hand becomes
+    `RawSpringMotion(dampingRatio: d, stiffness: k)`.
+15. `ExpressiveListTile(tileColor: c, contentPadding: p)` becomes `ExpressiveListTile(style:
+    ExpressiveComponentThemeData(backgroundColor: WidgetStatePropertyAll(c), padding: WidgetStatePropertyAll(p)))`,
+    as every other part sets its own colours and padding.
+
 ## 0.10.0
 
 - Needs ui_core 0.9.0 (and ui_core_test 0.7.0 in tests), the release that fixes ui_core's API for 1.0.

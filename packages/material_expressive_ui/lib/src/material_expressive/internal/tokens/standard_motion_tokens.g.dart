@@ -54,28 +54,28 @@ abstract final class StandardMotionTokens {
   static const double springSlowEffectsStiffness = 800.0;
 
   /// The spring of [key] in this motion scheme.
-  static SpringToken of(ExpressiveMotionKey key) => switch (key) {
-    ExpressiveMotionKey.defaultSpatial => SpringToken(
+  static ExpressiveSpringSpec of(ExpressiveMotionKey key) => switch (key) {
+    ExpressiveMotionKey.defaultSpatial => ExpressiveSpringSpec(
       dampingRatio: springDefaultSpatialDamping,
       stiffness: springDefaultSpatialStiffness,
     ),
-    ExpressiveMotionKey.fastSpatial => SpringToken(
+    ExpressiveMotionKey.fastSpatial => ExpressiveSpringSpec(
       dampingRatio: springFastSpatialDamping,
       stiffness: springFastSpatialStiffness,
     ),
-    ExpressiveMotionKey.slowSpatial => SpringToken(
+    ExpressiveMotionKey.slowSpatial => ExpressiveSpringSpec(
       dampingRatio: springSlowSpatialDamping,
       stiffness: springSlowSpatialStiffness,
     ),
-    ExpressiveMotionKey.defaultEffects => SpringToken(
+    ExpressiveMotionKey.defaultEffects => ExpressiveSpringSpec(
       dampingRatio: springDefaultEffectsDamping,
       stiffness: springDefaultEffectsStiffness,
     ),
-    ExpressiveMotionKey.fastEffects => SpringToken(
+    ExpressiveMotionKey.fastEffects => ExpressiveSpringSpec(
       dampingRatio: springFastEffectsDamping,
       stiffness: springFastEffectsStiffness,
     ),
-    ExpressiveMotionKey.slowEffects => SpringToken(
+    ExpressiveMotionKey.slowEffects => ExpressiveSpringSpec(
       dampingRatio: springSlowEffectsDamping,
       stiffness: springSlowEffectsStiffness,
     ),

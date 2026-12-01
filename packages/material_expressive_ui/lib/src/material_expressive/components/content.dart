@@ -5,7 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../icons.dart';
-import '../internal/styled_content.dart';
+import '../parts/styled_content.dart';
+import '../parts/part_style.dart';
 import '../component_themes.dart';
 import '../elevation.dart';
 import '../internal/tokens/keys.g.dart';
@@ -20,7 +21,8 @@ import '../states.dart';
 import '../strings.dart';
 import '../theme.dart';
 import 'hero.dart';
-import '../internal/style_layers.dart';
+import '../parts/style_layers.dart';
+import '../parts/slots.dart';
 
 // ---------------------------------------------------------------------------
 // Text
@@ -70,19 +72,13 @@ ExpressiveTypeKey expressiveTypeKeyOf(
   return ExpressiveTypeKey.values.byName(key);
 }
 
-/// Whether the emphasized [role] is a hero moment: emphasized display and
-/// headline are; emphasized title, body and label are
-/// Expressive's default emphasis on selected, unread and primary labels.
-bool _emphasisIsHero(ExpressiveTextRole role) =>
-    role == ExpressiveTextRole.display || role == ExpressiveTextRole.headline;
-
 /// Text in one of Material's 30 type styles: [role] at [size], [emphasized]
 /// or not, in [color] (the ambient content colour when null, as Compose's
 /// `Text` takes `LocalContentColor`). Display, headline and title text is
 /// announced as a heading.
 ///
-/// Emphasized display and headline text is a hero moment and asserts an
-/// [ExpressiveHeroMoment] ancestor.
+/// Emphasized display and headline text is a hero moment by Material's
+/// guidance (one per page, in an [ExpressiveHeroMoment]).
 ///
 /// ```dart
 /// ExpressiveText.headline('Morning pages', size: ExpressiveTextSize.small)
@@ -209,14 +205,6 @@ class ExpressiveText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (emphasized && _emphasisIsHero(role)) {
-      assert(
-        ExpressiveHeroMoment.debugCheck(
-          context,
-          'Emphasized ${role.name} text',
-        ),
-      );
-    }
     final theme = context.expressiveTheme;
     final ink =
         color ??
@@ -433,12 +421,13 @@ enum ExpressiveStatSize {
 /// then an optional [supporting] line coloured and marked by [trend].
 ///
 /// [emphasized] sets the value in the emphasized style; on the headline
-/// (m) and display (l) sizes that is a hero moment and asserts an
-/// [ExpressiveHeroMoment] ancestor. Announced as one node: the label, the value,
+/// (m) and display (l) sizes that is a hero moment by Material's guidance
+/// (one per page, in an [ExpressiveHeroMoment]). Announced as one node: the
+/// label, the value,
 /// the supporting line.
 ///
 /// ```dart
-/// ExpressiveStat(label: 'Pages this week', value: 42, supporting: '+6 from last week', trend: ExpressiveTrend.up)
+/// ExpressiveStat(label: Text('Pages this week'), value: 42, supporting: Text('+6 from last week'), trend: ExpressiveTrend.up)
 /// ```
 class ExpressiveStat extends StatelessWidget {
   /// A stat showing [value] under [label].
@@ -453,11 +442,21 @@ class ExpressiveStat extends StatelessWidget {
     this.size = ExpressiveStatSize.medium,
     this.emphasized = false,
     this.crossAxisAlignment = CrossAxisAlignment.start,
+    this.style,
     super.key,
   });
 
+  /// Stateful visual overrides before the stat theme: the number's words
+  /// (textStyle, foregroundColor), padding and ground.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`, `side`,
+  /// `shape`, `corners`, `padding`, `minimumSize`, `textStyle`, `iconColor`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `shadows`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
+  final ExpressiveComponentThemeData? style;
+
   /// What the number counts.
-  final String label;
+  final Widget label;
 
   /// The number.
   final num value;
@@ -469,13 +468,13 @@ class ExpressiveStat extends StatelessWidget {
   final int fractionDigits;
 
   /// A line under the number: a change, a target, a period.
-  final String? supporting;
+  final Widget? supporting;
 
   /// Which way the number moved: colours and marks [supporting].
   final ExpressiveTrend? trend;
 
   /// A glyph before [label].
-  final IconData? icon;
+  final Widget? icon;
 
   /// The number's size.
   final ExpressiveStatSize size;
@@ -488,14 +487,6 @@ class ExpressiveStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (emphasized && _emphasisIsHero(size.role)) {
-      assert(
-        ExpressiveHeroMoment.debugCheck(
-          context,
-          'An emphasized ExpressiveStat',
-        ),
-      );
-    }
     final theme = context.expressiveTheme;
     final colors = theme.colors;
     final quiet = colors.onSurfaceVariant;
@@ -514,73 +505,91 @@ class ExpressiveStat extends StatelessWidget {
     final rendered =
         format?.call(value) ?? value.toStringAsFixed(fractionDigits);
     final labelStyle = theme.type.labelLarge.copyWith(color: quiet);
+    final own = ExpressivePartStyle(theme.statTheme, style);
+    Widget framed(Widget child) {
+      final padding = own.padding;
+      return own.paint(
+        theme,
+        padding == null ? child : Padding(padding: padding, child: child),
+      );
+    }
+
     return Semantics(
       container: true,
-      label: '$label, $rendered${line == null ? '' : ', $line'}',
+      label: <String>[
+        ?expressiveSlotText(label),
+        rendered,
+        ?expressiveSlotText(line),
+      ].join(', '),
       child: ExcludeSemantics(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: crossAxisAlignment,
-          spacing: ExpressiveSpacing.s4,
-          children: <Widget>[
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: ExpressiveSpacing.s6,
-              children: <Widget>[
-                if (glyph != null)
-                  ExpressiveIcon(
-                    glyph,
-                    size: ExpressiveIconSize.small.dimension,
-                    opticalSize: ExpressiveIconSize.small.dimension,
-                    color: quiet,
-                  ),
-                Flexible(
-                  child: Text(
-                    label,
-                    style: labelStyle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-            ExpressiveCounter(
-              value,
-              style: theme.type
-                  .of(
-                    expressiveTypeKeyOf(
-                      size.role,
-                      size.size,
-                      emphasized: emphasized,
-                    ),
-                  )
-                  .copyWith(color: colors.onSurface),
-              format: format,
-              fractionDigits: fractionDigits,
-            ),
-            if (line != null)
+        child: framed(
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: crossAxisAlignment,
+            spacing: ExpressiveSpacing.s4,
+            children: <Widget>[
               Row(
                 mainAxisSize: MainAxisSize.min,
-                spacing: ExpressiveSpacing.s4,
+                spacing: ExpressiveSpacing.s6,
                 children: <Widget>[
-                  if (trendGlyph != null)
-                    ExpressiveIcon(
-                      trendGlyph,
+                  if (glyph != null)
+                    expressiveIconSlot(
+                      glyph,
                       size: ExpressiveIconSize.small.dimension,
                       opticalSize: ExpressiveIconSize.small.dimension,
-                      color: trendColor,
+                      color: quiet,
                     ),
                   Flexible(
-                    child: Text(
-                      line,
-                      style: theme.type.bodyMedium.copyWith(color: trendColor),
+                    child: expressiveTextSlot(
+                      label,
+                      style: labelStyle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],
               ),
-          ],
+              ExpressiveCounter(
+                value,
+                style: own.text(
+                  theme.type.of(
+                    expressiveTypeKeyOf(
+                      size.role,
+                      size.size,
+                      emphasized: emphasized,
+                    ),
+                  ),
+                  color: colors.onSurface,
+                ),
+                format: format,
+                fractionDigits: fractionDigits,
+              ),
+              if (line != null)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: ExpressiveSpacing.s4,
+                  children: <Widget>[
+                    if (trendGlyph != null)
+                      ExpressiveIcon(
+                        trendGlyph,
+                        size: ExpressiveIconSize.small.dimension,
+                        opticalSize: ExpressiveIconSize.small.dimension,
+                        color: trendColor,
+                      ),
+                    Flexible(
+                      child: expressiveTextSlot(
+                        line,
+                        style: theme.type.bodyMedium.copyWith(
+                          color: trendColor,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -590,15 +599,21 @@ class ExpressiveStat extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(DiagnosticsProperty<num>('value', value))
       ..add(
         ObjectFlagProperty<String Function(num value)?>.has('format', format),
       )
       ..add(IntProperty('fractionDigits', fractionDigits, defaultValue: 0))
-      ..add(StringProperty('supporting', supporting, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'supporting',
+          supporting,
+          defaultValue: null,
+        ),
+      )
       ..add(EnumProperty<ExpressiveTrend>('trend', trend, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData?>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
         EnumProperty<ExpressiveStatSize>(
           'size',
@@ -612,6 +627,13 @@ class ExpressiveStat extends StatelessWidget {
           'crossAxisAlignment',
           crossAxisAlignment,
           defaultValue: CrossAxisAlignment.start,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<ExpressiveComponentThemeData?>(
+          'style',
+          style,
+          defaultValue: null,
         ),
       );
   }
@@ -648,8 +670,14 @@ class ExpressiveAmount extends StatelessWidget {
     this.color,
     this.was,
     this.semanticLabel,
+    this.style,
     super.key,
   });
+
+  /// Visual overrides: the figures' words (textStyle, over each part's type) and ink (foregroundColor, under [color]).
+  ///
+  /// Reads only `foregroundColor` and `textStyle`.
+  final ExpressiveComponentThemeData? style;
 
   /// The formatted amount (`$1,299.00`, `-€3.50`, `12,50 kr`).
   final String text;
@@ -671,7 +699,11 @@ class ExpressiveAmount extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.expressiveTheme;
-    final ink = color ?? t.colors.onSurface;
+    final own = ExpressivePartStyle(
+      const ExpressiveComponentThemeData(),
+      style,
+    );
+    final ink = color ?? own.foreground ?? t.colors.onSurface;
     const figures = <FontFeature>[FontFeature.tabularFigures()];
     final (wholeKey, decimalKey) = switch (size) {
       ExpressiveAmountSize.inline => (
@@ -689,13 +721,15 @@ class ExpressiveAmount extends StatelessWidget {
     };
     final whole = t.type
         .of(wholeKey)
+        .merge(own.textStyle)
         .copyWith(color: ink, fontFeatures: figures);
     final quiet = size != ExpressiveAmountSize.inline;
     final decimals = quiet
         ? t.type
               .of(decimalKey)
+              .merge(own.textStyle)
               .copyWith(
-                color: color ?? t.colors.onSurfaceVariant,
+                color: color ?? own.foreground ?? t.colors.onSurfaceVariant,
                 fontFeatures: figures,
               )
         : whole;
@@ -745,7 +779,7 @@ class ExpressiveAmount extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('text', text))
+      ..add(DiagnosticsProperty<Widget>('text', Text(text)))
       ..add(
         EnumProperty<ExpressiveAmountSize>(
           'size',
@@ -755,7 +789,14 @@ class ExpressiveAmount extends StatelessWidget {
       )
       ..add(ColorProperty('color', color, defaultValue: null))
       ..add(StringProperty('was', was, defaultValue: null))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<ExpressiveComponentThemeData?>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -807,6 +848,8 @@ class ExpressiveRating extends StatelessWidget {
        assert(value >= 0 && value <= max);
 
   /// Stateful visual slots for each star target.
+  ///
+  /// Reads every slot.
   final ExpressiveComponentThemeData? style;
 
   /// The rating, 0 to [max], in halves.
@@ -1024,7 +1067,7 @@ enum ExpressiveMessageStatus {
 /// time and the status.
 ///
 /// ```dart
-/// ExpressiveMessageBubble(text: 'See you at the trailhead', side: ExpressiveMessageSide.outgoing, timestamp: '9:41', status: ExpressiveMessageStatus.read)
+/// ExpressiveMessageBubble(text: Text('See you at the trailhead'), side: ExpressiveMessageSide.outgoing, timestamp: Text('9:41'), status: ExpressiveMessageStatus.read)
 /// ```
 class ExpressiveMessageBubble extends StatelessWidget {
   /// A message bubble showing [text] on the given [side].
@@ -1040,10 +1083,16 @@ class ExpressiveMessageBubble extends StatelessWidget {
   });
 
   /// Stateful visual overrides before the message-bubble theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The message.
-  final String text;
+  final Widget text;
 
   /// Who sent it.
   final ExpressiveMessageSide side;
@@ -1052,10 +1101,10 @@ class ExpressiveMessageBubble extends StatelessWidget {
   final ExpressiveMessagePosition position;
 
   /// The sender's name, shown over the first of an incoming run.
-  final String? author;
+  final Widget? author;
 
   /// When it was sent, shown under the last of a run.
-  final String? timestamp;
+  final Widget? timestamp;
 
   /// What became of an outgoing message, shown under the last of a run.
   final ExpressiveMessageStatus? status;
@@ -1072,7 +1121,8 @@ class ExpressiveMessageBubble extends StatelessWidget {
 
   /// The bubble's shape in [shapes]: round, tight where it meets its run.
   ExpressiveCornerBorder shapeIn(ExpressiveShapes shapes) {
-    final round = shapes.corner(ExpressiveCorner.largeIncreased).topStart;
+    final step = shapes.corner(ExpressiveCorner.largeIncreased);
+    final round = step.topStart;
     final tight = shapes.corner(ExpressiveCorner.extraSmall).topStart;
     final tightTop =
         position == ExpressiveMessagePosition.middle ||
@@ -1085,6 +1135,8 @@ class ExpressiveMessageBubble extends StatelessWidget {
       bottomStart: !_outgoing && tightBottom ? tight : round,
       topEnd: _outgoing && tightTop ? tight : round,
       bottomEnd: _outgoing && tightBottom ? tight : round,
+      style: step.style,
+      keepsBody: step.keepsBody,
     );
   }
 
@@ -1132,7 +1184,7 @@ class ExpressiveMessageBubble extends StatelessWidget {
         horizontal: ExpressiveSpacing.s16,
         vertical: ExpressiveSpacing.s10,
       ),
-      child: Text(
+      child: expressiveTextSlot(
         text,
         style: theme.type.bodyLarge
             .merge(resolved.textStyle?.resolve(states))
@@ -1152,7 +1204,7 @@ class ExpressiveMessageBubble extends StatelessWidget {
               start: ExpressiveSpacing.s16,
               bottom: ExpressiveSpacing.s4,
             ),
-            child: Text(
+            child: expressiveTextSlot(
               name,
               style: theme.type.labelMedium.copyWith(color: quiet),
             ),
@@ -1169,7 +1221,7 @@ class ExpressiveMessageBubble extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: ExpressiveSpacing.s4,
               children: <Widget>[
-                if (time != null) Text(time, style: metaStyle),
+                if (time != null) expressiveTextSlot(time, style: metaStyle),
                 if (statusGlyph != null)
                   ExpressiveIcon(
                     statusGlyph,
@@ -1188,9 +1240,9 @@ class ExpressiveMessageBubble extends StatelessWidget {
     );
 
     final spoken = <String>[
-      if (_outgoing) strings.messageFromYou else ?name,
-      text,
-      ?time,
+      if (_outgoing) strings.messageFromYou else ?expressiveSlotText(name),
+      ?expressiveSlotText(text),
+      ?expressiveSlotText(time),
       if (state != null) _statusText(strings),
     ].join(', ');
 
@@ -1233,7 +1285,7 @@ class ExpressiveMessageBubble extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('text', text))
+      ..add(DiagnosticsProperty<Widget>('text', text))
       ..add(EnumProperty<ExpressiveMessageSide>('side', side))
       ..add(
         EnumProperty<ExpressiveMessagePosition>(
@@ -1242,8 +1294,10 @@ class ExpressiveMessageBubble extends StatelessWidget {
           defaultValue: ExpressiveMessagePosition.single,
         ),
       )
-      ..add(StringProperty('author', author, defaultValue: null))
-      ..add(StringProperty('timestamp', timestamp, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('author', author, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>('timestamp', timestamp, defaultValue: null),
+      )
       ..add(
         EnumProperty<ExpressiveMessageStatus>(
           'status',

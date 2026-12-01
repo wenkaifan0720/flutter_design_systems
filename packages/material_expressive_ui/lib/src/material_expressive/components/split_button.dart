@@ -9,9 +9,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../component_themes.dart';
-import '../internal/cap_label.dart';
-import '../internal/corners.dart';
-import '../internal/styled_content.dart';
+import '../parts/cap_label.dart';
+import '../parts/corners.dart';
+import '../parts/styled_content.dart';
 import '../color.dart';
 import '../elevation.dart';
 import '../icons.dart';
@@ -38,6 +38,7 @@ import '../strings.dart';
 import '../theme.dart';
 import 'hero.dart';
 import 'overlays.dart' show ExpressiveBackHandle;
+import '../parts/slots.dart';
 
 /// The four split-button styles (`SplitButtonDefaults.LeadingButton` and
 /// its `Tonal…`, `Outlined…`, `Elevated…` forms).
@@ -73,8 +74,8 @@ enum ExpressiveSplitButtonSize {
   /// 136dp: a hero size.
   extraLarge;
 
-  /// Whether the size is a hero moment (L, XL): it asserts an
-  /// [ExpressiveHeroMoment] above it.
+  /// Whether the size is a hero moment (L, XL) by Material's guidance:
+  /// one per page, in an [ExpressiveHeroMoment]. Nothing checks it.
   bool get isHero =>
       this == ExpressiveSplitButtonSize.large ||
       this == ExpressiveSplitButtonSize.extraLarge;
@@ -705,6 +706,12 @@ class ExpressiveSplitLeadingButton extends StatelessWidget {
   final ExpressiveSplitButtonKind kind;
 
   /// Stateful visual overrides for this half or both halves.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
+  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The size.
@@ -838,6 +845,12 @@ class ExpressiveSplitTrailingButton extends StatefulWidget {
   final ExpressiveSplitButtonKind kind;
 
   /// Stateful visual overrides for this half or both halves.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
+  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The size.
@@ -976,7 +989,7 @@ class _ExpressiveSplitTrailingButtonState
               child: IgnorePointer(
                 child: ColoredBox(
                   color: paint.content.withValues(
-                    alpha: theme.states.pressedOpacity,
+                    alpha: theme.stateLayers.pressedOpacity,
                   ),
                 ),
               ),
@@ -1150,23 +1163,25 @@ class ExpressiveSplitButton extends StatefulWidget {
     this.menuOpen,
     this.onMenuOpenChanged,
     this.menuLabel,
-    this.trailingIcon = ExpressiveSymbols.keyboardArrowDown,
+    this.trailingIcon = const Icon(ExpressiveSymbols.keyboardArrowDown),
     super.key,
   });
 
   /// The leading button's label.
-  final String label;
+  final Widget label;
 
   /// The leading button's action.
   final VoidCallback? onPressed;
 
   /// The leading button's icon, before the label.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The kind of both halves.
   final ExpressiveSplitButtonKind kind;
 
   /// Stateful visual overrides for this half or both halves.
+  ///
+  /// Reads every slot.
   final ExpressiveComponentThemeData? style;
 
   /// The size of both halves.
@@ -1186,7 +1201,7 @@ class ExpressiveSplitButton extends StatefulWidget {
   final String? menuLabel;
 
   /// The trailing glyph: the chevron, turning a half turn when open.
-  final IconData trailingIcon;
+  final Widget trailingIcon;
 
   /// Whether it takes input: false when onPressed is null, as in Flutter.
   bool get enabled => onPressed != null;
@@ -1225,9 +1240,9 @@ class ExpressiveSplitButton extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onPressed', onPressed))
-      ..add(DiagnosticsProperty<IconData?>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
         EnumProperty<ExpressiveSplitButtonKind>(
           'kind',
@@ -1265,7 +1280,7 @@ class ExpressiveSplitButton extends StatefulWidget {
       )
       ..add(StringProperty('menuLabel', menuLabel, defaultValue: null))
       ..add(
-        DiagnosticsProperty<IconData>(
+        DiagnosticsProperty<Widget>(
           'trailingIcon',
           trailingIcon,
           defaultValue: ExpressiveSymbols.keyboardArrowDown,
@@ -1355,14 +1370,6 @@ class _ExpressiveSplitButtonState extends State<ExpressiveSplitButton> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.size.isHero) {
-      assert(
-        ExpressiveHeroMoment.debugCheck(
-          context,
-          'ExpressiveSplitButton (${widget.size.name.toUpperCase()})',
-        ),
-      );
-    }
     final metrics = _SplitMetrics.of(widget.size);
     final open = _open && widget.enabled;
     _back.sync(context, open: open && widget.menu != null);
@@ -1370,12 +1377,16 @@ class _ExpressiveSplitButtonState extends State<ExpressiveSplitButton> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         if (widget.icon != null) ...<Widget>[
-          ExpressiveIcon(widget.icon!),
+          expressiveIconSlot(widget.icon!),
           SizedBox(width: metrics.iconSpacing),
         ],
         Flexible(
           child: expressiveFaceLabel(
-            Text(widget.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+            expressiveTextSlot(
+              widget.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ),
       ],
@@ -1406,7 +1417,7 @@ class _ExpressiveSplitButtonState extends State<ExpressiveSplitButton> {
             turns: AlwaysStoppedAnimation(turns),
             child: child,
           ),
-          child: ExpressiveIcon(widget.trailingIcon),
+          child: expressiveIconSlot(widget.trailingIcon),
         ),
       ),
     );

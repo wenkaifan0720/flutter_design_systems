@@ -64,27 +64,30 @@ class _Styles extends StatelessWidget {
     'Five styles, highest emphasis first',
     children: <Widget>[
       _wrap(const <Widget>[
-        ExpressiveFilledButton('Book table', onPressed: _noop),
-        ExpressiveFilledButton.tonal('Save for later', onPressed: _noop),
-        ExpressiveElevatedButton('Add guest', onPressed: _noop),
-        ExpressiveOutlinedButton('Share', onPressed: _noop),
-        ExpressiveTextButton('Not now', onPressed: _noop),
+        ExpressiveFilledButton(onPressed: _noop, child: Text('Book table')),
+        ExpressiveFilledButton.tonal(
+          onPressed: _noop,
+          child: Text('Save for later'),
+        ),
+        ExpressiveElevatedButton(onPressed: _noop, child: Text('Add guest')),
+        ExpressiveOutlinedButton(onPressed: _noop, child: Text('Share')),
+        ExpressiveTextButton(onPressed: _noop, child: Text('Not now')),
       ]),
       _wrap(const <Widget>[
         ExpressiveFilledButton(
-          'Check in',
-          icon: ExpressiveSymbols.login,
+          icon: Icon(ExpressiveSymbols.login),
           onPressed: _noop,
+          child: Text('Check in'),
         ),
         ExpressiveFilledButton.tonal(
-          'Directions',
-          icon: ExpressiveSymbols.map,
+          icon: Icon(ExpressiveSymbols.map),
           onPressed: _noop,
+          child: Text('Directions'),
         ),
         ExpressiveOutlinedButton(
-          'Next stop',
-          trailingIcon: ExpressiveSymbols.arrowForward,
+          trailingIcon: Icon(ExpressiveSymbols.arrowForward),
           onPressed: _noop,
+          child: Text('Next stop'),
         ),
       ]),
       const _Caption('Press and hold: the corners tighten on a spring.'),
@@ -101,34 +104,34 @@ class _Sizes extends StatelessWidget {
     children: <Widget>[
       _wrap(const <Widget>[
         ExpressiveFilledButton(
-          'Reply',
           size: ExpressiveButtonSize.extraSmall,
-          icon: ExpressiveSymbols.reply,
+          icon: Icon(ExpressiveSymbols.reply),
           onPressed: _noop,
+          child: Text('Reply'),
         ),
         ExpressiveFilledButton(
-          'Reply',
-          icon: ExpressiveSymbols.reply,
+          icon: Icon(ExpressiveSymbols.reply),
           onPressed: _noop,
+          child: Text('Reply'),
         ),
         ExpressiveFilledButton(
-          'Reply',
           size: ExpressiveButtonSize.medium,
-          icon: ExpressiveSymbols.reply,
+          icon: Icon(ExpressiveSymbols.reply),
           onPressed: _noop,
+          child: Text('Reply'),
         ),
       ]),
       _wrap(const <Widget>[
         ExpressiveFilledButton.tonal(
-          'Filters',
           size: ExpressiveButtonSize.extraSmall,
           onPressed: _noop,
+          child: Text('Filters'),
         ),
-        ExpressiveFilledButton.tonal('Filters', onPressed: _noop),
+        ExpressiveFilledButton.tonal(onPressed: _noop, child: Text('Filters')),
         ExpressiveFilledButton.tonal(
-          'Filters',
           size: ExpressiveButtonSize.medium,
           onPressed: _noop,
+          child: Text('Filters'),
         ),
       ]),
     ],
@@ -153,10 +156,10 @@ class _HeroState extends State<_Hero> {
     children: <Widget>[
       ExpressiveSegmentedButton<ExpressiveButtonSize>(
         segments: const <ExpressiveButtonSegment<ExpressiveButtonSize>>[
-          ExpressiveButtonSegment(ExpressiveButtonSize.large, 'Large'),
+          ExpressiveButtonSegment(ExpressiveButtonSize.large, Text('Large')),
           ExpressiveButtonSegment(
             ExpressiveButtonSize.extraLarge,
-            'Extra large',
+            Text('Extra large'),
           ),
         ],
         value: _size,
@@ -168,10 +171,10 @@ class _HeroState extends State<_Hero> {
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           child: ExpressiveFilledButton(
-            'Start',
             size: _size,
-            icon: ExpressiveSymbols.playArrow,
+            icon: Icon(ExpressiveSymbols.playArrow),
             onPressed: _noop,
+            child: Text('Start'),
           ),
         ),
       ),
@@ -191,23 +194,23 @@ class _Shapes extends StatelessWidget {
     'Round and square',
     children: <Widget>[
       _wrap(const <Widget>[
-        ExpressiveFilledButton('Round', onPressed: _noop),
+        ExpressiveFilledButton(onPressed: _noop, child: Text('Round')),
         ExpressiveFilledButton(
-          'Square',
           shape: ExpressiveButtonShape.square,
           onPressed: _noop,
+          child: Text('Square'),
         ),
         ExpressiveFilledButton.tonal(
-          'Square',
           size: ExpressiveButtonSize.medium,
           shape: ExpressiveButtonShape.square,
           onPressed: _noop,
+          child: Text('Square'),
         ),
         ExpressiveOutlinedButton(
-          'Square',
           size: ExpressiveButtonSize.extraSmall,
           shape: ExpressiveButtonShape.square,
           onPressed: _noop,
+          child: Text('Square'),
         ),
       ]),
     ],
@@ -222,11 +225,11 @@ class _States extends StatelessWidget {
     'Disabled',
     children: <Widget>[
       _wrap(const <Widget>[
-        ExpressiveFilledButton('Pay now'),
-        ExpressiveFilledButton.tonal('Pay now'),
-        ExpressiveElevatedButton('Pay now'),
-        ExpressiveOutlinedButton('Pay now'),
-        ExpressiveTextButton('Pay now'),
+        ExpressiveFilledButton(child: Text('Pay now')),
+        ExpressiveFilledButton.tonal(child: Text('Pay now')),
+        ExpressiveElevatedButton(child: Text('Pay now')),
+        ExpressiveOutlinedButton(child: Text('Pay now')),
+        ExpressiveTextButton(child: Text('Pay now')),
       ]),
     ],
   );
@@ -240,17 +243,20 @@ class _Variants extends StatelessWidget {
     'By emphasis · filled · tonal · text · in the error colour',
     children: <Widget>[
       _wrap(<Widget>[
-        const ExpressiveFilledButton('Continue', onPressed: _noop),
-        const ExpressiveFilledButton.tonal('Edit', onPressed: _noop),
-        const ExpressiveTextButton('Skip', onPressed: _noop),
+        const ExpressiveFilledButton(onPressed: _noop, child: Text('Continue')),
+        const ExpressiveFilledButton.tonal(
+          onPressed: _noop,
+          child: Text('Edit'),
+        ),
+        const ExpressiveTextButton(onPressed: _noop, child: Text('Skip')),
         ExpressiveFilledButton(
-          'Delete',
           style: ExpressiveFilledButton.styleFrom(
             backgroundColor: context.expressiveTheme.colors.error,
             foregroundColor: context.expressiveTheme.colors.onError,
           ),
-          icon: ExpressiveSymbols.delete,
+          icon: Icon(ExpressiveSymbols.delete),
           onPressed: _noop,
+          child: Text('Delete'),
         ),
       ]),
       // Expanded, a form's one act fills its column: here a form's 640.
@@ -259,10 +265,10 @@ class _Variants extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
           child: const ExpressiveFilledButton(
-            'Confirm booking',
             size: ExpressiveButtonSize.medium,
             expand: true,
             onPressed: _noop,
+            child: Text('Confirm booking'),
           ),
         ),
       ),
@@ -312,8 +318,8 @@ class _TogglesState extends State<_Toggles> {
           ExpressiveToggleButton(
             value: _on.contains(i),
             onChanged: (on) => _set(i, on),
-            label: _items[i].$2,
-            icon: _items[i].$3,
+            label: Text(_items[i].$2),
+            icon: Icon(_items[i].$3),
             kind: _items[i].$1,
           ),
       ]),
@@ -321,16 +327,16 @@ class _TogglesState extends State<_Toggles> {
         ExpressiveToggleButton(
           value: _on.contains(4),
           onChanged: (on) => _set(4, on),
-          label: 'Mute',
-          icon: ExpressiveSymbols.volumeOff,
+          label: Text('Mute'),
+          icon: Icon(ExpressiveSymbols.volumeOff),
           shape: ExpressiveButtonShape.square,
           kind: ExpressiveToggleButtonKind.tonal,
         ),
         const ExpressiveToggleButton(
           value: true,
           onChanged: null,
-          label: 'Locked',
-          icon: ExpressiveSymbols.lock,
+          label: Text('Locked'),
+          icon: Icon(ExpressiveSymbols.lock),
         ),
       ]),
     ],
@@ -371,7 +377,7 @@ class _TransportState extends State<_Transport> {
                 size: ExpressiveButtonSize.medium,
                 children: <Widget>[
                   ExpressiveIconButton.filledTonal(
-                    ExpressiveSymbols.replay10,
+                    Icon(ExpressiveSymbols.replay10),
                     size: ExpressiveIconButtonSize.medium,
                     width: ExpressiveIconButtonWidth.narrow,
                     semanticLabel: 'Back 10 seconds',
@@ -380,20 +386,20 @@ class _TransportState extends State<_Transport> {
                   ExpressiveToggleButton(
                     value: _playing,
                     onChanged: (on) => setState(() => _playing = on),
-                    label: _playing ? 'Pause' : 'Play',
+                    label: ExpressiveIcon(
+                      _playing
+                          ? ExpressiveSymbols.pause
+                          : ExpressiveSymbols.playArrow,
+                    ),
+                    semanticLabel: _playing ? 'Pause' : 'Play',
                     size: ExpressiveButtonSize.medium,
                     colors: ExpressiveToggleButtonColors(
                       container: c.primary,
                       content: c.onPrimary,
                     ),
-                    child: ExpressiveIcon(
-                      _playing
-                          ? ExpressiveSymbols.pause
-                          : ExpressiveSymbols.playArrow,
-                    ),
                   ),
                   ExpressiveIconButton.filledTonal(
-                    ExpressiveSymbols.forward30,
+                    Icon(ExpressiveSymbols.forward30),
                     size: ExpressiveIconButtonSize.medium,
                     width: ExpressiveIconButtonWidth.narrow,
                     semanticLabel: 'Forward 30 seconds',
@@ -425,19 +431,19 @@ class _Groups extends StatelessWidget {
         expand: true,
         children: <Widget>[
           ExpressiveFilledButton.tonal(
-            'Reply',
-            icon: ExpressiveSymbols.reply,
+            icon: Icon(ExpressiveSymbols.reply),
             onPressed: _noop,
+            child: Text('Reply'),
           ),
           ExpressiveFilledButton.tonal(
-            'Forward',
-            icon: ExpressiveSymbols.send,
+            icon: Icon(ExpressiveSymbols.send),
             onPressed: _noop,
+            child: Text('Forward'),
           ),
           ExpressiveFilledButton.tonal(
-            'Archive',
-            icon: ExpressiveSymbols.archive,
+            icon: Icon(ExpressiveSymbols.archive),
             onPressed: _noop,
+            child: Text('Archive'),
           ),
         ],
       ),
@@ -445,19 +451,19 @@ class _Groups extends StatelessWidget {
         size: ExpressiveButtonSize.extraSmall,
         children: <Widget>[
           ExpressiveFilledButton(
-            'Play',
             size: ExpressiveButtonSize.extraSmall,
             onPressed: _noop,
+            child: Text('Play'),
           ),
           ExpressiveOutlinedButton(
-            'Queue',
             size: ExpressiveButtonSize.extraSmall,
             onPressed: _noop,
+            child: Text('Queue'),
           ),
           ExpressiveTextButton(
-            'Lyrics',
             size: ExpressiveButtonSize.extraSmall,
             onPressed: _noop,
+            child: Text('Lyrics'),
           ),
         ],
       ),
@@ -483,9 +489,9 @@ class _SegmentedState extends State<_Segmented> {
     children: <Widget>[
       ExpressiveSegmentedButton<String>(
         segments: const <ExpressiveButtonSegment<String>>[
-          ExpressiveButtonSegment('day', 'Day'),
-          ExpressiveButtonSegment('week', 'Week'),
-          ExpressiveButtonSegment('month', 'Month'),
+          ExpressiveButtonSegment('day', Text('Day')),
+          ExpressiveButtonSegment('week', Text('Week')),
+          ExpressiveButtonSegment('month', Text('Month')),
         ],
         value: _range,
         onChanged: (next) => setState(() => _range = next),
@@ -496,14 +502,18 @@ class _SegmentedState extends State<_Segmented> {
         segments: const <ExpressiveButtonSegment<String>>[
           ExpressiveButtonSegment(
             'wifi',
-            'Wi-Fi',
-            icon: ExpressiveSymbols.wifi,
+            Text('Wi-Fi'),
+            icon: Icon(ExpressiveSymbols.wifi),
           ),
-          ExpressiveButtonSegment('pets', 'Pets', icon: ExpressiveSymbols.pets),
+          ExpressiveButtonSegment(
+            'pets',
+            Text('Pets'),
+            icon: Icon(ExpressiveSymbols.pets),
+          ),
           ExpressiveButtonSegment(
             'breakfast',
-            'Breakfast',
-            icon: ExpressiveSymbols.localCafe,
+            Text('Breakfast'),
+            icon: Icon(ExpressiveSymbols.localCafe),
           ),
         ],
         value: _amenities,
@@ -514,10 +524,10 @@ class _SegmentedState extends State<_Segmented> {
         size: ExpressiveButtonSize.extraSmall,
         expand: false,
         segments: const <ExpressiveButtonSegment<int>>[
-          ExpressiveButtonSegment(1, '1'),
-          ExpressiveButtonSegment(2, '2'),
-          ExpressiveButtonSegment(3, '3'),
-          ExpressiveButtonSegment(4, '4+'),
+          ExpressiveButtonSegment(1, Text('1')),
+          ExpressiveButtonSegment(2, Text('2')),
+          ExpressiveButtonSegment(3, Text('3')),
+          ExpressiveButtonSegment(4, Text('4+')),
         ],
         value: _party,
         onChanged: (next) => setState(() => _party = next),
@@ -525,8 +535,8 @@ class _SegmentedState extends State<_Segmented> {
       const ExpressiveSegmentedButton<String>(
         size: ExpressiveButtonSize.medium,
         segments: <ExpressiveButtonSegment<String>>[
-          ExpressiveButtonSegment('list', 'List'),
-          ExpressiveButtonSegment('map', 'Map'),
+          ExpressiveButtonSegment('list', Text('List')),
+          ExpressiveButtonSegment('map', Text('Map')),
         ],
         value: 'list',
         onChanged: null,
@@ -567,9 +577,9 @@ class _Links extends StatelessWidget {
 /// The primary button with its glyph.
 Widget kitSpecimenButtonPrimary() => const Center(
   child: ExpressiveFilledButton(
-    'Check in',
-    icon: ExpressiveSymbols.login,
+    icon: Icon(ExpressiveSymbols.login),
     onPressed: _noop,
+    child: Text('Check in'),
   ),
 );
 
@@ -580,13 +590,13 @@ Widget kitSpecimenButtonDanger() => Center(
     builder: (context) {
       final c = context.expressiveTheme.colors;
       return ExpressiveFilledButton(
-        'Delete trip',
         style: ExpressiveFilledButton.styleFrom(
           backgroundColor: c.error,
           foregroundColor: c.onError,
         ),
-        icon: ExpressiveSymbols.delete,
+        icon: Icon(ExpressiveSymbols.delete),
         onPressed: _noop,
+        child: Text('Delete trip'),
       );
     },
   ),
@@ -597,8 +607,8 @@ Widget kitSpecimenToggleButtonOn() => Center(
   child: ExpressiveToggleButton(
     value: true,
     onChanged: (_) {},
-    label: 'Mute',
-    icon: ExpressiveSymbols.volumeOff,
+    label: Text('Mute'),
+    icon: Icon(ExpressiveSymbols.volumeOff),
     kind: ExpressiveToggleButtonKind.tonal,
   ),
 );
@@ -610,19 +620,19 @@ Widget kitSpecimenButtonGroupReply({bool icons = true}) =>
       expand: true,
       children: <Widget>[
         ExpressiveFilledButton.tonal(
-          'Reply',
-          icon: icons ? ExpressiveSymbols.reply : null,
+          icon: icons ? Icon(ExpressiveSymbols.reply) : null,
           onPressed: _noop,
+          child: Text('Reply'),
         ),
         ExpressiveFilledButton.tonal(
-          'Forward',
-          icon: icons ? ExpressiveSymbols.send : null,
+          icon: icons ? Icon(ExpressiveSymbols.send) : null,
           onPressed: _noop,
+          child: Text('Forward'),
         ),
         ExpressiveFilledButton.tonal(
-          'Archive',
-          icon: icons ? ExpressiveSymbols.archive : null,
+          icon: icons ? Icon(ExpressiveSymbols.archive) : null,
           onPressed: _noop,
+          child: Text('Archive'),
         ),
       ],
     );
@@ -630,9 +640,9 @@ Widget kitSpecimenButtonGroupReply({bool icons = true}) =>
 /// Day, week or month: the connected group, week chosen.
 Widget kitSpecimenSegmentedRange() => ExpressiveSegmentedButton<String>(
   segments: const <ExpressiveButtonSegment<String>>[
-    ExpressiveButtonSegment('day', 'Day'),
-    ExpressiveButtonSegment('week', 'Week'),
-    ExpressiveButtonSegment('month', 'Month'),
+    ExpressiveButtonSegment('day', Text('Day')),
+    ExpressiveButtonSegment('week', Text('Week')),
+    ExpressiveButtonSegment('month', Text('Month')),
   ],
   value: 'week',
   onChanged: (_) {},
@@ -645,12 +655,20 @@ Widget kitSpecimenSegmentedAmenities() =>
       emptySelectionAllowed: true,
       kind: ExpressiveToggleButtonKind.tonal,
       segments: const <ExpressiveButtonSegment<String>>[
-        ExpressiveButtonSegment('wifi', 'Wi-Fi', icon: ExpressiveSymbols.wifi),
-        ExpressiveButtonSegment('pets', 'Pets', icon: ExpressiveSymbols.pets),
+        ExpressiveButtonSegment(
+          'wifi',
+          Text('Wi-Fi'),
+          icon: Icon(ExpressiveSymbols.wifi),
+        ),
+        ExpressiveButtonSegment(
+          'pets',
+          Text('Pets'),
+          icon: Icon(ExpressiveSymbols.pets),
+        ),
         ExpressiveButtonSegment(
           'breakfast',
-          'Breakfast',
-          icon: ExpressiveSymbols.localCafe,
+          Text('Breakfast'),
+          icon: Icon(ExpressiveSymbols.localCafe),
         ),
       ],
       value: const <String>{'wifi', 'breakfast'},
@@ -659,7 +677,7 @@ Widget kitSpecimenSegmentedAmenities() =>
 
 /// A link on its own line.
 Widget kitSpecimenLinkRules() =>
-    const ExpressiveLink('Read the house rules', onPressed: _noop);
+    const ExpressiveLink(Text('Read the house rules'), onPressed: _noop);
 
 class _Busy extends StatelessWidget {
   const _Busy();
@@ -676,9 +694,13 @@ Widget kitSpecimenButtonBusy() => Wrap(
   runSpacing: kitGap,
   crossAxisAlignment: WrapCrossAlignment.center,
   children: <Widget>[
-    ExpressiveFilledButton('Pay', onPressed: () {}, busy: true),
-    ExpressiveFilledButton.tonal('Sync', onPressed: () {}, busy: true),
-    ExpressiveFilledButton('Pay', onPressed: () {}),
+    ExpressiveFilledButton(onPressed: () {}, busy: true, child: Text('Pay')),
+    ExpressiveFilledButton.tonal(
+      onPressed: () {},
+      busy: true,
+      child: Text('Sync'),
+    ),
+    ExpressiveFilledButton(child: Text('Pay'), onPressed: () {}),
   ],
 );
 
@@ -702,9 +724,9 @@ class _ToggleGroupsState extends State<_ToggleGroups> {
         value: _align,
         onChanged: (v) => setState(() => _align = v),
         segments: const <ExpressiveButtonSegment<String>>[
-          ExpressiveButtonSegment('start', 'Start'),
-          ExpressiveButtonSegment('center', 'Centre'),
-          ExpressiveButtonSegment('end', 'End'),
+          ExpressiveButtonSegment('start', Text('Start')),
+          ExpressiveButtonSegment('center', Text('Centre')),
+          ExpressiveButtonSegment('end', Text('End')),
         ],
       ),
       const SizedBox(height: ExpressiveSpacing.s16),
@@ -714,9 +736,9 @@ class _ToggleGroupsState extends State<_ToggleGroups> {
         values: _marks,
         onChanged: (v) => setState(() => _marks = v),
         segments: const <ExpressiveButtonSegment<String>>[
-          ExpressiveButtonSegment('bold', 'Bold'),
-          ExpressiveButtonSegment('italic', 'Italic'),
-          ExpressiveButtonSegment('underline', 'Underline'),
+          ExpressiveButtonSegment('bold', Text('Bold')),
+          ExpressiveButtonSegment('italic', Text('Italic')),
+          ExpressiveButtonSegment('underline', Text('Underline')),
         ],
       ),
     ],
@@ -742,9 +764,9 @@ class _AlignmentSampleState extends State<_AlignmentSample> {
     value: _value,
     onChanged: (value) => setState(() => _value = value),
     segments: const [
-      ExpressiveButtonSegment('start', 'Start'),
-      ExpressiveButtonSegment('center', 'Centre'),
-      ExpressiveButtonSegment('end', 'End'),
+      ExpressiveButtonSegment('start', Text('Start')),
+      ExpressiveButtonSegment('center', Text('Centre')),
+      ExpressiveButtonSegment('end', Text('End')),
     ],
   );
 }
@@ -759,7 +781,6 @@ Widget kitSpecimenOwnCorners(String act) => Row(
   spacing: ExpressiveSpacing.s16,
   children: [
     ExpressiveFilledButton(
-      act,
       size: ExpressiveButtonSize.medium,
       style: const ExpressiveComponentThemeData(
         corners: WidgetStatePropertyAll(
@@ -772,6 +793,7 @@ Widget kitSpecimenOwnCorners(String act) => Row(
         ),
       ),
       onPressed: () {},
+      child: Text(act),
     ),
     const SizedBox.square(
       dimension: 72,

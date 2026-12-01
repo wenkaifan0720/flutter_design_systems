@@ -25,7 +25,7 @@ import 'splash.dart' show ExpressiveSplashScreenAnchor;
 ///   wearing its [mark] in the icon's place when it has one, and
 ///   collapsing to its icon while a branch scrolls down when it says
 ///   [collapseOnScroll];
-/// - an [ExpressiveShellAction] with a [menu] (2–5 items): the FAB menu, the
+/// - an [ExpressiveShellAction] with a [menu]: the FAB menu, the
 ///   shell's hero moment (drawn inside its own [ExpressiveHeroMoment]); [onPressed],
 ///   when given, runs as the menu opens. A menu never opens from an
 ///   extended FAB: [label] and [menu] are exclusive. The items open in the
@@ -71,10 +71,6 @@ class ExpressiveShellAction extends StatelessWidget implements ShellAction {
          'A FAB menu never opens from an extended FAB: give '
          'the action a label or a menu, not both.',
        ),
-       assert(
-         menu == null || (menu.length >= 2 && menu.length <= 5),
-         'A FAB menu holds 2–5 items.',
-       ),
        assert(!scrim || menu != null, 'Only a FAB menu dims the screen.'),
        assert(
          expanded == null || menu != null,
@@ -111,8 +107,8 @@ class ExpressiveShellAction extends StatelessWidget implements ShellAction {
   @override
   final bool accent;
 
-  /// The FAB menu's acts, top to bottom: 2–5. Null for a plain or extended
-  /// FAB.
+  /// The FAB menu's acts, top to bottom (Material's guidance: 2–5). Null
+  /// for a plain or extended FAB.
   final List<ExpressiveFabMenuItem>? menu;
 
   /// Whether the open menu dims the screen behind it
@@ -205,7 +201,7 @@ class ExpressiveShellAction extends StatelessWidget implements ShellAction {
         label: ExpressiveLocalizations.of(context).fabMenu,
         child: ExpressiveFabMenu(
           buttonKey: hitKey,
-          icon: spec.icon,
+          icon: Icon(spec.icon),
           semanticLabel: announced,
           items: menu,
           color: spec.accent
@@ -228,9 +224,9 @@ class ExpressiveShellAction extends StatelessWidget implements ShellAction {
     if (expressive != null && label != null) {
       return ExpressiveFloatingActionButton.extended(
         key: hitKey,
-        icon: spec.icon,
+        icon: Icon(spec.icon),
         mark: expressive.mark,
-        label: label,
+        label: Text(label),
         expanded: labelShown,
         color: color,
         onPressed: () => spec.onPressed(context),
@@ -238,7 +234,7 @@ class ExpressiveShellAction extends StatelessWidget implements ShellAction {
     }
     return ExpressiveFloatingActionButton(
       key: hitKey,
-      icon: spec.icon,
+      icon: Icon(spec.icon),
       color: color,
       semanticLabel: announced,
       onPressed: () => spec.onPressed(context),

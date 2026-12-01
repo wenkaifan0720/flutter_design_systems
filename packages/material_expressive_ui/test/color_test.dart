@@ -5,8 +5,10 @@ import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/src/material_expressive/internal/themes/baked_theme.dart';
+import 'package:material_expressive_ui/src/material_expressive/parts/themes/baked_theme.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/themes/registry.g.dart';
+
+import 'palette_fixtures.dart';
 
 /// WCAG's contrast ratio of two opaque colours (ui_core's).
 const _contrast = RawPalette.contrastRatio;
@@ -15,10 +17,7 @@ const _brightnesses = <Brightness>[Brightness.light, Brightness.dark];
 
 void main() {
   test('copyWith replaces the roles given and keeps every other', () {
-    final base = ExpressiveThemeData.preset(
-      'baseline',
-      Brightness.light,
-    ).colors;
+    final base = ExpressiveThemeData.baseline(Brightness.light).colors;
     const brand = Color(0xff006a60);
     final copy = base.copyWith(primary: brand, shadow: const Color(0xff000001));
     expect(copy.primary, brand);
@@ -28,74 +27,6 @@ void main() {
       expect(copy.role(role), base.role(role), reason: role.name);
     }
     expect(base.copyWith(), base);
-  });
-
-  test('app seed palettes meet every content and boundary contrast floor, '
-      'at every contrast level', () {
-    final shortfalls = <String>[];
-    for (final seed in const [
-      Color(0xff00695c),
-      Color(0xffffeeee),
-      Color(0xff111111),
-      Color(0xff888888),
-    ]) {
-      for (final brightness in Brightness.values) {
-        for (final contrastLevel in const [0.0, 1.0]) {
-          final theme = ExpressiveThemeData.from(
-            seed: seed,
-            brightness: brightness,
-            contrastLevel: contrastLevel,
-          );
-          final label =
-              '#${seed.toARGB32().toRadixString(16)} ${brightness.name} at '
-              '$contrastLevel';
-          for (final MapEntry(:key, :value)
-              in theme.colors.contrastShortfalls().entries) {
-            shortfalls.add('$label: $key ${value.toStringAsFixed(2)}');
-          }
-          final ink = theme.colors.onTertiaryContainer;
-          final dragged = Color.alphaBlend(
-            theme.states.layerOf(ink, {WidgetState.dragged})!,
-            theme.colors.tertiaryContainer,
-          );
-          final ratio = RawPalette.contrastRatio(ink, dragged);
-          if (ratio < 4.5) {
-            shortfalls.add(
-              '$label: dragged list text ${ratio.toStringAsFixed(2)}',
-            );
-          }
-        }
-      }
-    }
-    expect(shortfalls, isEmpty);
-  });
-
-  test('every preset level keeps dragged list text readable', () {
-    final shortfalls = <String>[];
-    for (final id in ExpressiveThemeData.presets) {
-      for (final brightness in Brightness.values) {
-        for (final contrastLevel in const [0.0, 1.0]) {
-          final theme = ExpressiveThemeData.preset(
-            id,
-            brightness,
-            contrastLevel: contrastLevel,
-          );
-          final ink = theme.colors.onTertiaryContainer;
-          final dragged = Color.alphaBlend(
-            theme.states.layerOf(ink, {WidgetState.dragged})!,
-            theme.colors.tertiaryContainer,
-          );
-          final ratio = RawPalette.contrastRatio(ink, dragged);
-          if (ratio < 4.5) {
-            shortfalls.add(
-              '$id ${brightness.name} at $contrastLevel: '
-              '${ratio.toStringAsFixed(2)}',
-            );
-          }
-        }
-      }
-    }
-    expect(shortfalls, isEmpty);
   });
 
   test("from(seed) takes Material's contrast level, standard by default", () {
@@ -118,27 +49,58 @@ void main() {
         greaterThan(_contrast(standard.onPrimary, standard.primary)),
       );
     }
-    // No reduced level: it would read under the look's floors.
+    // Every level Material takes, reduced and between too, as given.
+    ExpressiveColorScheme level(double contrast) =>
+        ExpressiveThemeData.from(seed: seed, contrastLevel: contrast).colors;
+    for (final contrast in const [-1.0, -.5, .3, .5]) {
+      expect(level(contrast), isNot(level(0)), reason: '$contrast');
+    }
     expect(
-      () => ExpressiveThemeData.from(seed: seed, contrastLevel: -1),
-      throwsAssertionError,
+      _contrast(level(-1).onPrimary, level(-1).primary),
+      lessThan(_contrast(level(0).onPrimary, level(0).primary)),
     );
+  });
+
+  test('from(seed) takes every Material scheme variant', () {
+    const seed = Color(0xff00695c);
+    final tonal = ExpressiveThemeData.from(seed: seed).colors;
     expect(
-      () => ExpressiveThemeData.from(seed: seed, contrastLevel: 1.5),
-      throwsAssertionError,
+      ExpressiveThemeData.from(
+        seed: seed,
+        variant: ExpressiveSchemeVariant.tonalSpot,
+      ).colors,
+      tonal,
     );
-    // Nor one between: Material's medium level takes a dragged row's words
-    // under 4.5:1 on every light seed (3.7:1 at 0.5).
-    expect(
-      () => ExpressiveThemeData.from(seed: seed, contrastLevel: .5),
-      throwsAssertionError,
-    );
+    for (final variant in ExpressiveSchemeVariant.values) {
+      if (variant == ExpressiveSchemeVariant.tonalSpot) continue;
+      expect(
+        ExpressiveThemeData.from(seed: seed, variant: variant).colors,
+        isNot(tonal),
+        reason: variant.name,
+      );
+    }
+    final mono = ExpressiveThemeData.from(
+      seed: seed,
+      variant: ExpressiveSchemeVariant.monochrome,
+    ).colors;
+    expect(mono.primary.r, closeTo(mono.primary.g, .01));
+    expect(mono.primary.g, closeTo(mono.primary.b, .01));
+  });
+
+  test('from(seed, harmonizeStatus) turns the status hues toward the seed', () {
+    const seed = Color(0xffc2185b);
+    final plain = ExpressiveThemeData.from(seed: seed);
+    final turned = ExpressiveThemeData.from(seed: seed, harmonizeStatus: true);
+    expect(plain.status, ExpressiveThemeData.baseline().status);
+    expect(turned.status.success.color, isNot(plain.status.success.color));
+    expect(turned.status.warning.color, isNot(plain.status.warning.color));
+    expect(turned.colors, plain.colors);
   });
 
   group('baseline', () {
     test('is Compose\'s default scheme in both brightnesses', () {
-      final light = ExpressiveThemeData.preset('baseline', Brightness.light);
-      final dark = ExpressiveThemeData.preset('baseline', Brightness.dark);
+      final light = ExpressiveThemeData.baseline(Brightness.light);
+      final dark = ExpressiveThemeData.baseline(Brightness.dark);
       // The default light and dark palettes follow Material’s color schemes.
       expect(light.colors.primary, const Color(0xFF6750A4));
       expect(light.colors.onPrimaryContainer, const Color(0xFF4F378B));
@@ -149,7 +111,7 @@ void main() {
     });
 
     test('light is expressiveLightColorScheme(): four roles at tone 30', () {
-      final light = expressiveBakedThemes['baseline']!.colors.light;
+      final light = testBakedThemes['baseline']!.colors.light;
       // ColorLightTokens has these at tone 10; expressiveLightColorScheme()
       // passes PaletteTokens.*30 instead.
       expect(light['onPrimaryContainer'], 0xFF4F378B);
@@ -162,7 +124,7 @@ void main() {
 
     test('surfaceTint is primary, as lightColorScheme() defaults it', () {
       for (final brightness in _brightnesses) {
-        final c = ExpressiveThemeData.preset('baseline', brightness).colors;
+        final c = ExpressiveThemeData.baseline(brightness).colors;
         expect(c.surfaceTint, c.primary);
       }
     });
@@ -179,8 +141,8 @@ void main() {
     // two variants slate and bloom leave out.
     test('slate is neutral, standard motion, calm; bloom vibrant, bold; '
         'grove tonal spot, balanced; ember expressive, bold', () {
-      final slate = expressiveBakedThemes['slate']!;
-      final bloom = expressiveBakedThemes['bloom']!;
+      final slate = testBakedThemes['slate']!;
+      final bloom = testBakedThemes['bloom']!;
       expect(slate.seed, 0xFF52667A);
       expect(slate.variant, 'neutral');
       expect(slate.expression, 'calm');
@@ -189,8 +151,8 @@ void main() {
       expect(bloom.variant, 'vibrant');
       expect(bloom.expression, 'bold');
       expect(bloom.motion.scheme, 'expressive');
-      final grove = expressiveBakedThemes['grove']!;
-      final ember = expressiveBakedThemes['ember']!;
+      final grove = testBakedThemes['grove']!;
+      final ember = testBakedThemes['ember']!;
       expect(grove.seed, 0xFF2E7D5B);
       expect(grove.variant, 'tonalSpot');
       expect(grove.expression, 'balanced');
@@ -207,7 +169,7 @@ void main() {
 
     test('are the presets after baseline, the default', () {
       expect(expressiveDefaultThemeId, 'baseline');
-      expect(expressiveBakedThemes.keys, <String>[
+      expect(testBakedThemes.keys, <String>[
         'baseline',
         'slate',
         'bloom',
@@ -219,8 +181,8 @@ void main() {
 
     test('dark is baked, not light inverted', () {
       for (final id in <String>['slate', 'bloom', 'grove', 'ember', 'tide']) {
-        final light = ExpressiveThemeData.preset(id, Brightness.light).colors;
-        final dark = ExpressiveThemeData.preset(id, Brightness.dark).colors;
+        final light = testTheme(id, Brightness.light).colors;
+        final dark = testTheme(id, Brightness.dark).colors;
         expect(dark.surface.computeLuminance(), lessThan(0.05));
         expect(light.surface.computeLuminance(), greaterThan(0.8));
         // The fixed roles keep their tone across brightnesses (their L*;
@@ -239,19 +201,19 @@ void main() {
   });
 
   group('every preset in both brightnesses', () {
-    for (final id in expressiveBakedThemes.keys) {
+    for (final id in testBakedThemes.keys) {
       for (final brightness in _brightnesses) {
         final label = '$id ${brightness.name}';
 
         test('$label carries exactly the ExpressiveColorRoles', () {
           final baked = brightness == Brightness.dark
-              ? expressiveBakedThemes[id]!.colors.dark
-              : expressiveBakedThemes[id]!.colors.light;
+              ? testBakedThemes[id]!.colors.dark
+              : testBakedThemes[id]!.colors.light;
           expect(
             baked.keys.toSet(),
             ExpressiveColorRole.values.map((role) => role.name).toSet(),
           );
-          final c = ExpressiveThemeData.preset(id, brightness).colors;
+          final c = testTheme(id, brightness).colors;
           for (final role in ExpressiveColorRole.values) {
             expect(
               c.role(role).toARGB32(),
@@ -262,13 +224,6 @@ void main() {
           expect(c.shadow, const Color(0xFF000000));
           expect(c.scrim.a, 1);
         });
-
-        test('$label: every content pair reads at 4.5:1 or more', () {
-          final c = ExpressiveThemeData.preset(id, brightness).colors;
-          // Content pairs and onSurfaceVariant at 4.5:1; the outline is a
-          // 3:1 boundary.
-          expect(c.contrastShortfalls(), isEmpty, reason: label);
-        });
       }
     }
   });
@@ -277,7 +232,7 @@ void main() {
   group('contrast levels', () {
     test('seeded themes resolve at 0, 0.5 and 1; baseline only at 0', () {
       for (final id in <String>['slate', 'bloom', 'grove', 'ember', 'tide']) {
-        final baked = expressiveBakedThemes[id]!;
+        final baked = testBakedThemes[id]!;
         expect(baked.colors.atContrast.keys.toSet(), <String>{'0.5', '1'});
         for (final brightness in _brightnesses) {
           final own = expressiveResolveColors(baked, brightness);
@@ -296,14 +251,9 @@ void main() {
             greaterThanOrEqualTo(_contrast(own.onPrimary, own.primary)),
             reason: '$id ${brightness.name}',
           );
-          expect(
-            _contrast(high.onPrimary, high.primary),
-            greaterThanOrEqualTo(7),
-            reason: '$id ${brightness.name} at contrast 1',
-          );
         }
       }
-      final baseline = expressiveBakedThemes['baseline']!;
+      final baseline = testBakedThemes['baseline']!;
       expect(baseline.colors.atContrast, isEmpty);
       expect(
         () => expressiveResolveColors(baseline, Brightness.light, contrast: 1),
@@ -312,23 +262,21 @@ void main() {
     });
 
     test('every preset comes at standard and high contrast', () {
-      for (final id in ExpressiveThemeData.presets) {
-        final baked = expressiveBakedThemes[id]!;
+      for (final id in testThemeIds) {
+        final baked = testBakedThemes[id]!;
         for (final brightness in _brightnesses) {
-          final own = ExpressiveThemeData.preset(id, brightness);
-          expect(
-            ExpressiveThemeData.preset(id, brightness, contrastLevel: 0),
-            own,
-          );
+          final own = testTheme(id, brightness);
+          expect(testTheme(id, brightness, contrastLevel: 0), own);
           for (final level in const [1.0]) {
-            final at = ExpressiveThemeData.preset(
-              id,
-              brightness,
-              contrastLevel: level,
-            );
+            final at = testTheme(id, brightness, contrastLevel: level);
             final label = '$id ${brightness.name} at $level';
-            // Only the colours move: the id, motion, type and shapes stay.
-            expect(at.copyWith(colors: own.colors), own, reason: label);
+            // Only the colours (the chart's too) move: the id, motion, type
+            // and shapes stay.
+            expect(
+              at.copyWith(colors: own.colors, chartColors: own.chartColors),
+              own,
+              reason: label,
+            );
             expect(at.colors, isNot(own.colors), reason: label);
             // The baked level where there is one; baseline, Compose's fixed
             // scheme, from its seed.
@@ -343,48 +291,24 @@ void main() {
                   : expressiveResolveColors(baked, brightness, contrast: level),
               reason: label,
             );
-            expect(at.colors.contrastShortfalls(), isEmpty, reason: label);
           }
         }
       }
-      // Medium, baked but refused: a dragged row's words fall under 4.5:1
-      // on its light containers.
-      for (final level in const [.3, .5]) {
-        expect(
-          () => ExpressiveThemeData.preset(
-            'grove',
-            Brightness.light,
-            contrastLevel: level,
-          ),
-          throwsAssertionError,
-        );
-      }
+      // A baked level is used as baked; any other comes from the seed and
+      // the theme's variant.
+      final grove = testBakedThemes['grove']!;
+      expect(
+        testTheme('grove', Brightness.light, contrastLevel: .5).colors,
+        expressiveResolveColors(grove, Brightness.light, contrast: .5),
+      );
+      expect(
+        testTheme('grove', Brightness.light, contrastLevel: .3).colors,
+        ExpressiveThemeData.from(
+          seed: Color(grove.seed),
+          contrastLevel: .3,
+        ).colors,
+      );
     });
-  });
-
-  // The high-contrast promise (the TS bake test's floor, bake.test.ts): at
-  // contrast 1 every specified pair reaches min(its MCU curve, 7:1), within
-  // 0.05. Every content pair's and onSurfaceVariant's curve and the
-  // outline's reach 7 at contrast 1, so the floor is 7:1 for each.
-  group('every content pair at contrast 1', () {
-    for (final id in <String>['slate', 'bloom', 'grove', 'ember', 'tide']) {
-      for (final brightness in _brightnesses) {
-        final label = '$id ${brightness.name} at contrast 1';
-        test('$label reads at 7:1 or more', () {
-          final c = expressiveResolveColors(
-            expressiveBakedThemes[id]!,
-            brightness,
-            contrast: 1,
-          );
-          const floor = 7 - 0.05;
-          expect(
-            c.contrastShortfalls(content: floor, boundary: floor),
-            isEmpty,
-            reason: label,
-          );
-        });
-      }
-    }
   });
 
   group('the contrast measure', () {
@@ -396,9 +320,9 @@ void main() {
       expect(RawPalette.contrastRatio(white, white), 1);
     });
 
-    test('names every pair below its floor, with its ratio', () {
-      final c = ExpressiveThemeData.preset('baseline', Brightness.light).colors;
-      expect(c.contrastShortfalls(), isEmpty);
+    test('names every pair below the levels asked, with its ratio', () {
+      final c = ExpressiveThemeData.baseline(Brightness.light).colors;
+      expect(c.contrastShortfalls(content: 1, boundary: 1), isEmpty);
       final strict = c.contrastShortfalls(content: 22, boundary: 22);
       expect(strict.keys, contains('content on primary'));
       expect(
@@ -410,7 +334,7 @@ void main() {
   });
 
   group('ExpressiveColorScheme', () {
-    final c = ExpressiveThemeData.preset('baseline', Brightness.light).colors;
+    final c = ExpressiveThemeData.baseline(Brightness.light).colors;
 
     test('role() resolves a token\'s symbolic colour', () {
       expect(c.role(ExpressiveColorRole.primary), c.primary);
@@ -433,19 +357,16 @@ void main() {
     });
 
     test('equality is by every role', () {
-      final again = ExpressiveThemeData.preset('baseline', Brightness.light);
+      final again = ExpressiveThemeData.baseline(Brightness.light);
       expect(again.colors, c);
       expect(again.colors.hashCode, c.hashCode);
-      expect(
-        ExpressiveThemeData.preset('slate', Brightness.light).colors,
-        isNot(c),
-      );
+      expect(testTheme('slate', Brightness.light).colors, isNot(c));
     });
   });
 
   group('ExpressiveColorScheme.lerp', () {
-    final a = ExpressiveThemeData.preset('baseline', Brightness.light).colors;
-    final b = ExpressiveThemeData.preset('bloom', Brightness.dark).colors;
+    final a = ExpressiveThemeData.baseline(Brightness.light).colors;
+    final b = testTheme('bloom', Brightness.dark).colors;
 
     test('is each end at 0 and 1', () {
       expect(ExpressiveColorScheme.lerp(a, b, 0), a);

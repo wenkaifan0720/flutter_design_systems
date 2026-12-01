@@ -9,8 +9,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -44,10 +43,10 @@ void main() {
               children: <Widget>[
                 ExpressiveLoadingState(),
                 ExpressiveEmptyState(
-                  icon: ExpressiveSymbols.inbox,
-                  title: 'Nothing here',
+                  icon: Icon(ExpressiveSymbols.inbox),
+                  title: Text('Nothing here'),
                 ),
-                ExpressiveErrorState(title: 'Could not load'),
+                ExpressiveErrorState(title: Text('Could not load')),
               ],
             ),
           ),
@@ -88,17 +87,17 @@ void main() {
             children: <Widget>[
               Expanded(
                 child: ExpressiveErrorState(
-                  title: 'Could not load',
-                  message: 'Check your connection',
+                  title: const Text('Could not load'),
+                  message: const Text('Check your connection'),
                   onRetry: () => retried += 1,
                 ),
               ),
               Expanded(
                 child: ExpressiveEmptyState(
-                  icon: ExpressiveSymbols.inbox,
-                  title: 'Nothing here yet',
-                  body: 'Add your first plant',
-                  actionLabel: 'Add one',
+                  icon: const Icon(ExpressiveSymbols.inbox),
+                  title: const Text('Nothing here yet'),
+                  body: const Text('Add your first plant'),
+                  actionLabel: const Text('Add one'),
                   onAction: () => acted += 1,
                 ),
               ),
@@ -137,9 +136,9 @@ void main() {
             child: SizedBox(
               width: 320,
               child: ExpressiveEmptyState(
-                icon: ExpressiveSymbols.favorite,
-                title: 'No readings yet',
-                body: body,
+                icon: Icon(ExpressiveSymbols.favorite),
+                title: Text('No readings yet'),
+                body: Text(body),
               ),
             ),
           ),
@@ -160,7 +159,9 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        _app(const ExpressiveErrorState(title: 'Could not load', icon: null)),
+        _app(
+          const ExpressiveErrorState(title: Text('Could not load'), icon: null),
+        ),
       );
       await _frames(tester, 10);
       expect(find.text('Could not load'), findsOneWidget);
@@ -174,12 +175,12 @@ void main() {
           Column(
             children: <Widget>[
               const Expanded(
-                child: ExpressiveLoadingState(message: 'Loading plants'),
+                child: ExpressiveLoadingState(message: Text('Loading plants')),
               ),
               Expanded(
                 child: ExpressiveErrorState(
-                  title: 'Offline',
-                  retryLabel: 'Reconnect',
+                  title: const Text('Offline'),
+                  retryLabel: const Text('Reconnect'),
                   onRetry: () {},
                 ),
               ),
@@ -215,13 +216,13 @@ void main() {
               child: SizedBox(
                 width: 360,
                 child: ExpressiveBanner(
-                  icon: ExpressiveSymbols.wifi,
-                  title: 'You are offline',
-                  message: 'Changes sync when you reconnect.',
+                  icon: const Icon(ExpressiveSymbols.wifi),
+                  title: const Text('You are offline'),
+                  message: const Text('Changes sync when you reconnect.'),
                   tone: tones[i],
                   actions: <ExpressiveBannerAction>[
                     ExpressiveBannerAction(
-                      'Retry',
+                      const Text('Retry'),
                       onPressed: () => tapped += 1,
                     ),
                   ],

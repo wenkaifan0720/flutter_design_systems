@@ -89,25 +89,25 @@ void _noTap() {}
 
 const List<ExpressiveBreadcrumbItem> _shortTrail = <ExpressiveBreadcrumbItem>[
   ExpressiveBreadcrumbItem(
-    'Home',
-    icon: ExpressiveSymbols.home,
+    Text('Home'),
+    icon: Icon(ExpressiveSymbols.home),
     onPressed: _noTap,
   ),
-  ExpressiveBreadcrumbItem('Orders', onPressed: _noTap),
-  ExpressiveBreadcrumbItem('#1042'),
+  ExpressiveBreadcrumbItem(Text('Orders'), onPressed: _noTap),
+  ExpressiveBreadcrumbItem(Text('#1042')),
 ];
 
 const List<ExpressiveBreadcrumbItem> _longTrail = <ExpressiveBreadcrumbItem>[
   ExpressiveBreadcrumbItem(
-    'Home',
-    icon: ExpressiveSymbols.home,
+    Text('Home'),
+    icon: Icon(ExpressiveSymbols.home),
     onPressed: _noTap,
   ),
-  ExpressiveBreadcrumbItem('Library', onPressed: _noTap),
-  ExpressiveBreadcrumbItem('Music', onPressed: _noTap),
-  ExpressiveBreadcrumbItem('Albums', onPressed: _noTap),
-  ExpressiveBreadcrumbItem('Blue Train', onPressed: _noTap),
-  ExpressiveBreadcrumbItem('Moment’s Notice'),
+  ExpressiveBreadcrumbItem(Text('Library'), onPressed: _noTap),
+  ExpressiveBreadcrumbItem(Text('Music'), onPressed: _noTap),
+  ExpressiveBreadcrumbItem(Text('Albums'), onPressed: _noTap),
+  ExpressiveBreadcrumbItem(Text('Blue Train'), onPressed: _noTap),
+  ExpressiveBreadcrumbItem(Text('Moment’s Notice')),
 ];
 
 /// Two breadcrumb trails: a short one, and a long one whose middle folds
@@ -232,81 +232,88 @@ class _BarVariantsState extends State<_BarVariants> {
 }
 
 const List<ExpressiveNavItem> _three = <ExpressiveNavItem>[
-  ExpressiveNavItem(ExpressiveSymbols.today, 'Trips'),
-  ExpressiveNavItem(ExpressiveSymbols.bookmark, 'Saved'),
-  ExpressiveNavItem(ExpressiveSymbols.inbox, 'Inbox'),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.today), Text('Trips')),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.bookmark), Text('Saved')),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.inbox), Text('Inbox')),
 ];
 
 const List<ExpressiveNavItem> _fourBadged = <ExpressiveNavItem>[
-  ExpressiveNavItem(ExpressiveSymbols.home, 'Home'),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.home), Text('Home')),
   ExpressiveNavItem(
-    ExpressiveSymbols.chat,
-    'Chats',
-    badge: ExpressiveBadge(label: '3', semanticLabel: '3 unread chats'),
+    Icon(ExpressiveSymbols.chat),
+    Text('Chats'),
+    badge: ExpressiveBadge(label: Text('3'), semanticLabel: '3 unread chats'),
   ),
   ExpressiveNavItem(
-    ExpressiveSymbols.notifications,
-    'Updates',
+    Icon(ExpressiveSymbols.notifications),
+    Text('Updates'),
     badge: ExpressiveBadge(semanticLabel: 'New updates'),
   ),
-  ExpressiveNavItem(ExpressiveSymbols.person, 'You'),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.person), Text('You')),
 ];
 
 const List<ExpressiveNavItem> _five = <ExpressiveNavItem>[
-  ExpressiveNavItem(ExpressiveSymbols.home, 'Home'),
-  ExpressiveNavItem(ExpressiveSymbols.explore, 'Explore'),
-  ExpressiveNavItem(ExpressiveSymbols.map, 'Map'),
-  ExpressiveNavItem(ExpressiveSymbols.favorite, 'Liked'),
-  ExpressiveNavItem(ExpressiveSymbols.person, 'You'),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.home), Text('Home')),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.explore), Text('Explore')),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.map), Text('Map')),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.favorite), Text('Liked')),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.person), Text('You')),
 ];
 
 const List<ExpressiveNavItem> _withDisabled = <ExpressiveNavItem>[
-  ExpressiveNavItem(ExpressiveSymbols.home, 'Home'),
-  ExpressiveNavItem(ExpressiveSymbols.shoppingBag, 'Orders'),
-  ExpressiveNavItem(ExpressiveSymbols.payments, 'Pay', enabled: false),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.home), Text('Home')),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.shoppingBag), Text('Orders')),
+  ExpressiveNavItem(
+    Icon(ExpressiveSymbols.payments),
+    Text('Pay'),
+    enabled: false,
+  ),
 ];
 
 const List<ExpressiveNavItem> _railItems = <ExpressiveNavItem>[
-  ExpressiveNavItem(ExpressiveSymbols.inbox, 'Inbox'),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.inbox), Text('Inbox')),
   ExpressiveNavItem(
-    ExpressiveSymbols.chat,
-    'Chats',
-    badge: ExpressiveBadge(label: '12', semanticLabel: '12 unread chats'),
+    Icon(ExpressiveSymbols.chat),
+    Text('Chats'),
+    badge: ExpressiveBadge(label: Text('12'), semanticLabel: '12 unread chats'),
   ),
-  ExpressiveNavItem(ExpressiveSymbols.group, 'Rooms'),
-  ExpressiveNavItem(ExpressiveSymbols.videocam, 'Calls'),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.group), Text('Rooms')),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.videocam), Text('Calls')),
 ];
 
 const List<ExpressiveTab> _travel = <ExpressiveTab>[
-  ExpressiveTab(label: 'Flights'),
-  ExpressiveTab(label: 'Hotels'),
-  ExpressiveTab(label: 'Cars'),
+  ExpressiveTab(label: Text('Flights')),
+  ExpressiveTab(label: Text('Hotels')),
+  ExpressiveTab(label: Text('Cars')),
 ];
 
 const List<ExpressiveTab> _travelIcons = <ExpressiveTab>[
-  ExpressiveTab(label: 'Flights', icon: ExpressiveSymbols.flight),
-  ExpressiveTab(label: 'Hotels', icon: ExpressiveSymbols.hotel),
-  ExpressiveTab(label: 'Cars', icon: ExpressiveSymbols.directionsCar),
+  ExpressiveTab(label: Text('Flights'), icon: Icon(ExpressiveSymbols.flight)),
+  ExpressiveTab(label: Text('Hotels'), icon: Icon(ExpressiveSymbols.hotel)),
+  ExpressiveTab(
+    label: Text('Cars'),
+    icon: Icon(ExpressiveSymbols.directionsCar),
+  ),
 ];
 
 const List<ExpressiveTab> _inbox = <ExpressiveTab>[
-  ExpressiveTab(label: 'Overview'),
+  ExpressiveTab(label: Text('Overview')),
   ExpressiveTab(
-    label: 'Mentions',
-    badge: ExpressiveBadge(label: '2', semanticLabel: '2 new mentions'),
+    label: Text('Mentions'),
+    badge: ExpressiveBadge(label: Text('2'), semanticLabel: '2 new mentions'),
   ),
-  ExpressiveTab(label: 'Archive'),
+  ExpressiveTab(label: Text('Archive')),
 ];
 
 const List<ExpressiveTab> _menu = <ExpressiveTab>[
-  ExpressiveTab(label: 'All'),
-  ExpressiveTab(label: 'Breakfast'),
-  ExpressiveTab(label: 'Lunch'),
-  ExpressiveTab(label: 'Dinner'),
-  ExpressiveTab(label: 'Desserts'),
-  ExpressiveTab(label: 'Drinks'),
-  ExpressiveTab(label: 'Snacks'),
-  ExpressiveTab(label: 'Vegan'),
+  ExpressiveTab(label: Text('All')),
+  ExpressiveTab(label: Text('Breakfast')),
+  ExpressiveTab(label: Text('Lunch')),
+  ExpressiveTab(label: Text('Dinner')),
+  ExpressiveTab(label: Text('Desserts')),
+  ExpressiveTab(label: Text('Drinks')),
+  ExpressiveTab(label: Text('Snacks')),
+  ExpressiveTab(label: Text('Vegan')),
 ];
 
 /// A bar that keeps its own selection, clear of the preview's insets (a
@@ -335,7 +342,7 @@ class _LiveBarState extends State<_LiveBar> {
   // A compact-width part: at a phone's width from 600.
   @override
   Widget build(BuildContext context) => kitPhoneWidth(
-    title: widget.items[_selected].label,
+    title: (widget.items[_selected].label as Text).data!,
     child: MediaQuery.removePadding(
       context: context,
       removeLeft: true,
@@ -391,7 +398,7 @@ class _LiveRailState extends State<_LiveRail> {
                 color: t.colors.surfaceContainerLow,
                 child: Center(
                   child: Text(
-                    item.label,
+                    (item.label as Text).data!,
                     style: t.type.titleLarge.copyWith(
                       color: t.colors.onSurface,
                     ),
@@ -455,7 +462,7 @@ class _LiveDrawerState extends State<_LiveDrawer> {
                     color: t.colors.surfaceContainerLow,
                     child: Center(
                       child: Text(
-                        _railItems[_selected].label,
+                        (_railItems[_selected].label as Text).data!,
                         style: t.type.titleLarge.copyWith(
                           color: t.colors.onSurface,
                         ),
@@ -532,9 +539,9 @@ Widget kitSpecimenNavRailInbox() => Builder(
 /// Three primary tabs fitting the width, the first selected.
 Widget kitSpecimenTabsTravel() => ExpressiveTabBar(
   tabs: const <ExpressiveTab>[
-    ExpressiveTab(label: 'Flights'),
-    ExpressiveTab(label: 'Hotels'),
-    ExpressiveTab(label: 'Cars'),
+    ExpressiveTab(label: Text('Flights')),
+    ExpressiveTab(label: Text('Hotels')),
+    ExpressiveTab(label: Text('Cars')),
   ],
   selectedIndex: 0,
   onChanged: (_) {},

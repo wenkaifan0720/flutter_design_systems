@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 import '../icons.dart';
 import '../component_themes.dart';
 import '../elevation.dart';
-import '../internal/corners.dart';
+import '../parts/corners.dart';
 import '../internal/tokens/behavior.g.dart';
 import '../internal/tokens/filled_card_tokens.g.dart';
 import '../motion.dart';
@@ -17,7 +17,12 @@ import '../strings.dart';
 import '../theme.dart';
 import 'buttons.dart';
 import 'loading.dart';
-import '../internal/style_layers.dart';
+import '../parts/style_layers.dart';
+import '../parts/slots.dart';
+
+import 'package:ui_core/ui_core.dart';
+
+import '../glyphs.dart';
 
 // ---------------------------------------------------------------------------
 // Banner
@@ -54,7 +59,7 @@ class ExpressiveBannerAction {
   const ExpressiveBannerAction(this.label, {required this.onPressed});
 
   /// The button's label.
-  final String label;
+  final Widget label;
 
   /// What a tap does.
   final VoidCallback? onPressed;
@@ -65,7 +70,7 @@ class ExpressiveBannerAction {
 /// a pending verification, an update).
 ///
 /// ```dart
-/// ExpressiveBanner(icon: ExpressiveSymbols.wifi, title: 'You are offline', message: 'Changes will sync when you reconnect.', actions: [ExpressiveBannerAction('Retry', onPressed: retry)])
+/// ExpressiveBanner(icon: const Icon(ExpressiveSymbols.wifi), title: const Text('You are offline'), message: const Text('Changes will sync when you reconnect.'), actions: [ExpressiveBannerAction(const Text('Retry'), onPressed: retry)])
 /// ```
 class ExpressiveBanner extends StatelessWidget {
   /// A banner showing [message] with the given [actions].
@@ -80,16 +85,18 @@ class ExpressiveBanner extends StatelessWidget {
   });
 
   /// Stateful visual overrides before the banner theme.
+  ///
+  /// Reads every slot.
   final ExpressiveComponentThemeData? style;
 
   /// The message.
-  final String message;
+  final Widget message;
 
   /// A title over the message, or none.
-  final String? title;
+  final Widget? title;
 
   /// A leading glyph (one of [ExpressiveSymbols]), or none.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Its actions, as text buttons along the bottom edge: `primary` on a
   /// neutral banner, the tone's content colour on a toned one.
@@ -146,7 +153,7 @@ class ExpressiveBanner extends StatelessWidget {
           HostBehavior.minimumInteractiveComponentSize,
         ),
       ),
-    ).layeredUnder(t.buttonTheme);
+    ).layeredUnder(t.buttonTheme.layeredUnder(t.textButtonTheme));
     return Semantics(
       container: true,
       child: ExpressiveSurface(
@@ -176,7 +183,7 @@ class ExpressiveBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   if (glyph != null) ...<Widget>[
-                    ExpressiveIcon(
+                    expressiveIconSlot(
                       glyph,
                       size:
                           resolved.iconSize?.resolve(states) ??
@@ -191,7 +198,7 @@ class ExpressiveBanner extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
                         if (heading != null) ...<Widget>[
-                          Text(
+                          expressiveTextSlot(
                             heading,
                             style: t.type.titleMedium
                                 .merge(textStyle)
@@ -199,7 +206,7 @@ class ExpressiveBanner extends StatelessWidget {
                           ),
                           const SizedBox(height: ExpressiveSpacing.s4),
                         ],
-                        Text(
+                        expressiveTextSlot(
                           message,
                           style: t.type.bodyMedium
                               .merge(textStyle)
@@ -231,12 +238,14 @@ class ExpressiveBanner extends StatelessWidget {
                     // container.
                     for (final action in actions)
                       ExpressiveTextButton(
-                        action.label,
                         style: actionStyle,
                         onPressed: action.onPressed,
                         child: tone == ExpressiveTone.neutral
-                            ? null
-                            : Text(action.label, style: TextStyle(color: ink)),
+                            ? action.label
+                            : DefaultTextStyle.merge(
+                                style: TextStyle(color: ink),
+                                child: action.label,
+                              ),
                       ),
                   ],
                 ),
@@ -258,9 +267,9 @@ class ExpressiveBanner extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('message', message))
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData?>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('message', message))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
         IterableProperty<ExpressiveBannerAction>(
           'actions',
@@ -345,6 +354,12 @@ class ExpressiveSkeleton extends StatelessWidget {
   final TextStyle? textStyle;
 
   /// Stateful visual overrides for each placeholder shape.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -521,8 +536,8 @@ class _CentredState extends StatelessWidget {
 
   /// The glyph or indicator over the title; none when null.
   final Widget? lead;
-  final String title;
-  final String? message;
+  final Widget title;
+  final Widget? message;
   final Widget? action;
   final bool announce;
   final ExpressiveComponentThemeData? style;
@@ -543,7 +558,7 @@ class _CentredState extends StatelessWidget {
         child: ExpressiveSurface(
           componentStyle: visual,
           states: states,
-          clipBehavior: visual.shape?.resolve(states) == null
+          clipBehavior: visual.outlineIn(t, states) == null
               ? Clip.none
               : Clip.antiAlias,
           shape: t.shapes.none,
@@ -586,55 +601,75 @@ class _CentredState extends StatelessWidget {
 /// Centred text whose lines are balanced (CSS `text-wrap: balance`): set at
 /// the narrowest width that keeps the line count the full width gives, so a
 /// wrapped title or message never leaves one word alone on its last line.
+///
+/// A [Text] is balanced by its words; any other widget is centred as given.
 class _BalancedText extends StatelessWidget {
   const _BalancedText(this.text, {required this.style});
 
-  final String text;
+  final Widget text;
   final TextStyle style;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final plain = Text(text, textAlign: TextAlign.center, style: style);
-      final full = constraints.maxWidth;
-      if (!full.isFinite) return plain;
-      final painter = TextPainter(
-        text: TextSpan(
-          text: text,
-          style: DefaultTextStyle.of(context).style.merge(style),
-        ),
-        textAlign: TextAlign.center,
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-      );
-      int lines(double width) {
-        painter.layout(maxWidth: width);
-        return painter.computeLineMetrics().length;
-      }
+  Widget build(BuildContext context) {
+    final plain = expressiveTextSlot(
+      text,
+      textAlign: TextAlign.center,
+      style: style,
+    );
+    final words = text;
+    if (words is! Text) return plain;
+    return LayoutBuilder(
+      builder: (context, constraints) =>
+          _balanced(context, constraints, words, plain),
+    );
+  }
 
-      final count = lines(full);
-      if (count < 2) {
-        painter.dispose();
-        return plain;
-      }
-      // Bisect for the narrowest width that still sets [count] lines.
-      var narrow = painter.minIntrinsicWidth.clamp(0.0, full).toDouble();
-      var wide = full;
-      while (wide - narrow > 1) {
-        final mid = (narrow + wide) / 2;
-        if (lines(mid) > count) {
-          narrow = mid;
-        } else {
-          wide = mid;
-        }
-      }
+  Widget _balanced(
+    BuildContext context,
+    BoxConstraints constraints,
+    Text words,
+    Widget plain,
+  ) {
+    final full = constraints.maxWidth;
+    if (!full.isFinite) return plain;
+    final painter = TextPainter(
+      text: TextSpan(
+        style: DefaultTextStyle.of(context).style
+            .merge(style)
+            .merge(words.style),
+        children: [words.textSpan ?? TextSpan(text: words.data)],
+      ),
+      textAlign: TextAlign.center,
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    );
+    int lines(double width) {
+      painter.layout(maxWidth: width);
+      return painter.computeLineMetrics().length;
+    }
+
+    final count = lines(full);
+    if (count < 2) {
       painter.dispose();
-      return ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: wide.ceilToDouble()),
-        child: plain,
-      );
-    },
-  );
+      return plain;
+    }
+    // Bisect for the narrowest width that still sets [count] lines.
+    var narrow = painter.minIntrinsicWidth.clamp(0.0, full).toDouble();
+    var wide = full;
+    while (wide - narrow > 1) {
+      final mid = (narrow + wide) / 2;
+      if (lines(mid) > count) {
+        narrow = mid;
+      } else {
+        wide = mid;
+      }
+    }
+    painter.dispose();
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: wide.ceilToDouble()),
+      child: plain,
+    );
+  }
 }
 
 /// The page's loading state: the contained loading indicator over what is
@@ -642,17 +677,23 @@ class _BalancedText extends StatelessWidget {
 /// waits.
 ///
 /// ```dart
-/// ExpressiveScaffold(body: ExpressiveLoadingState(message: 'Loading plants'))
+/// ExpressiveScaffold(body: ExpressiveLoadingState(message: Text('Loading plants')))
 /// ```
 class ExpressiveLoadingState extends StatelessWidget {
   /// A loading state showing [message] under the indicator, if given.
   const ExpressiveLoadingState({this.message, this.style, super.key});
 
   /// Stateful visual overrides for the screen-state panel.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// What is loading (the strings' `loading` when null).
-  final String? message;
+  final Widget? message;
 
   @override
   Widget build(BuildContext context) {
@@ -666,7 +707,7 @@ class ExpressiveLoadingState extends StatelessWidget {
           iconSize: visual.iconSize,
         ),
       ),
-      title: message ?? ExpressiveLocalizations.of(context).loading,
+      title: message ?? Text(ExpressiveLocalizations.of(context).loading),
       announce: true,
     );
   }
@@ -682,7 +723,9 @@ class ExpressiveLoadingState extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('message', message, defaultValue: null));
+      ..add(
+        DiagnosticsProperty<Widget>('message', message, defaultValue: null),
+      );
   }
 }
 
@@ -694,7 +737,7 @@ class ExpressiveLoadingState extends StatelessWidget {
 /// the page keeps one focal shape.
 ///
 /// ```dart
-/// ExpressiveErrorState(title: 'Could not load', message: 'Check your connection', onRetry: reload)
+/// ExpressiveErrorState(title: const Text('Could not load'), message: const Text('Check your connection'), onRetry: reload)
 /// ```
 class ExpressiveErrorState extends StatelessWidget {
   /// An error state titled [title], with a retry button when [onRetry] is given.
@@ -703,28 +746,34 @@ class ExpressiveErrorState extends StatelessWidget {
     this.message,
     this.onRetry,
     this.retryLabel,
-    this.icon = ExpressiveSymbols.error,
+    this.icon = const ExpressiveGlyph(RawGlyph.error),
     this.style,
     super.key,
   });
 
   /// Stateful visual overrides for the screen-state panel.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// What failed.
-  final String title;
+  final Widget title;
 
   /// Why, or what to do; none when null.
-  final String? message;
+  final Widget? message;
 
   /// Retries; no button when null.
   final VoidCallback? onRetry;
 
   /// The retry button's label.
-  final String? retryLabel;
+  final Widget? retryLabel;
 
   /// The glyph (one of [ExpressiveSymbols]); none when null.
-  final IconData? icon;
+  final Widget? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -743,7 +792,7 @@ class ExpressiveErrorState extends StatelessWidget {
                 color: t.colors.errorContainer,
                 shape: t.shapes.full,
                 child: Center(
-                  child: ExpressiveIcon(
+                  child: expressiveIconSlot(
                     glyph,
                     size:
                         t.statusViewTheme.layeredUnder(style).iconSize?.resolve(
@@ -768,13 +817,15 @@ class ExpressiveErrorState extends StatelessWidget {
           : LayoutBuilder(
               builder: (context, constraints) => Center(
                 child: ExpressiveFilledButton.tonal(
-                  retryLabel ?? ExpressiveLocalizations.of(context).tryAgain,
                   icon:
                       constraints.maxWidth >=
                           ExpressiveSpacing.s72 + ExpressiveSpacing.s48
-                      ? ExpressiveSymbols.refresh
+                      ? const Icon(ExpressiveSymbols.refresh)
                       : null,
                   onPressed: retry,
+                  child:
+                      retryLabel ??
+                      Text(ExpressiveLocalizations.of(context).tryAgain),
                 ),
               ),
             ),
@@ -792,15 +843,21 @@ class ExpressiveErrorState extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('message', message, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('message', message, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onRetry', onRetry))
-      ..add(StringProperty('retryLabel', retryLabel, defaultValue: null))
       ..add(
-        DiagnosticsProperty<IconData?>(
+        DiagnosticsProperty<Widget>(
+          'retryLabel',
+          retryLabel,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Widget>(
           'icon',
           icon,
-          defaultValue: ExpressiveSymbols.error,
+          defaultValue: const ExpressiveGlyph(RawGlyph.error),
         ),
       );
   }
@@ -811,7 +868,7 @@ class ExpressiveErrorState extends StatelessWidget {
 /// state of any page that lists things.
 ///
 /// ```dart
-/// ExpressiveEmptyState(icon: ExpressiveSymbols.inbox, title: 'Nothing here yet', actionLabel: 'Add one', onAction: add)
+/// ExpressiveEmptyState(icon: const Icon(ExpressiveSymbols.inbox), title: const Text('Nothing here yet'), actionLabel: const Text('Add one'), onAction: add)
 /// ```
 class ExpressiveEmptyState extends StatelessWidget {
   /// An empty state showing [icon] and [title], with a call to action when [actionLabel] and [onAction] are given.
@@ -826,19 +883,25 @@ class ExpressiveEmptyState extends StatelessWidget {
   });
 
   /// Stateful visual overrides for the screen-state panel.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The glyph (one of [ExpressiveSymbols]).
-  final IconData icon;
+  final Widget icon;
 
   /// What is missing.
-  final String title;
+  final Widget title;
 
   /// What to do about it; none when null.
-  final String? body;
+  final Widget? body;
 
   /// The call to action's label; no button when null.
-  final String? actionLabel;
+  final Widget? actionLabel;
 
   /// What the call to action does.
   final VoidCallback? onAction;
@@ -856,7 +919,7 @@ class ExpressiveEmptyState extends StatelessWidget {
           color: t.colors.surfaceContainerHighest,
           shape: t.shapes.full,
           child: Center(
-            child: ExpressiveIcon(
+            child: expressiveIconSlot(
               icon,
               size:
                   t.statusViewTheme
@@ -878,7 +941,7 @@ class ExpressiveEmptyState extends StatelessWidget {
       message: body,
       action: label == null
           ? null
-          : ExpressiveFilledButton.tonal(label, onPressed: onAction),
+          : ExpressiveFilledButton.tonal(onPressed: onAction, child: label),
     );
   }
 
@@ -893,10 +956,16 @@ class ExpressiveEmptyState extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('body', body, defaultValue: null))
-      ..add(StringProperty('actionLabel', actionLabel, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('body', body, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'actionLabel',
+          actionLabel,
+          defaultValue: null,
+        ),
+      )
       ..add(ObjectFlagProperty<VoidCallback?>.has('onAction', onAction));
   }
 }
@@ -908,7 +977,7 @@ class ExpressiveEmptyState extends StatelessWidget {
 /// success colour.
 ///
 /// ```dart
-/// ExpressiveSuccessState(title: 'Table booked', message: 'We sent the details to your inbox.', actionLabel: 'Done', onAction: close)
+/// ExpressiveSuccessState(title: const Text('Table booked'), message: const Text('We sent the details to your inbox.'), actionLabel: const Text('Done'), onAction: close)
 /// ```
 class ExpressiveSuccessState extends StatelessWidget {
   /// A success state saying [title].
@@ -917,28 +986,34 @@ class ExpressiveSuccessState extends StatelessWidget {
     this.message,
     this.actionLabel,
     this.onAction,
-    this.icon = ExpressiveSymbols.check,
+    this.icon = const ExpressiveGlyph(RawGlyph.check),
     this.style,
     super.key,
   });
 
   /// Stateful visual overrides for the screen-state panel.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// What is done.
-  final String title;
+  final Widget title;
 
   /// What follows from it; none when null.
-  final String? message;
+  final Widget? message;
 
   /// The next step's label; no button when null.
-  final String? actionLabel;
+  final Widget? actionLabel;
 
   /// What the next step does.
   final VoidCallback? onAction;
 
   /// The glyph (one of [ExpressiveSymbols]).
-  final IconData icon;
+  final Widget icon;
 
   @override
   Widget build(BuildContext context) {
@@ -953,7 +1028,7 @@ class ExpressiveSuccessState extends StatelessWidget {
           color: t.colors.primaryContainer,
           shape: t.shapes.full,
           child: Center(
-            child: ExpressiveIcon(
+            child: expressiveIconSlot(
               icon,
               size:
                   t.statusViewTheme
@@ -976,7 +1051,7 @@ class ExpressiveSuccessState extends StatelessWidget {
       announce: true,
       action: label == null
           ? null
-          : ExpressiveFilledButton.tonal(label, onPressed: onAction),
+          : ExpressiveFilledButton.tonal(onPressed: onAction, child: label),
     );
   }
 
@@ -991,15 +1066,21 @@ class ExpressiveSuccessState extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('message', message, defaultValue: null))
-      ..add(StringProperty('actionLabel', actionLabel, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('message', message, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'actionLabel',
+          actionLabel,
+          defaultValue: null,
+        ),
+      )
       ..add(ObjectFlagProperty<VoidCallback?>.has('onAction', onAction))
       ..add(
-        DiagnosticsProperty<IconData>(
+        DiagnosticsProperty<Widget>(
           'icon',
           icon,
-          defaultValue: ExpressiveSymbols.check,
+          defaultValue: const ExpressiveGlyph(RawGlyph.check),
         ),
       );
   }
@@ -1027,7 +1108,7 @@ enum ExpressiveStatus {
 /// ground, what is done and a tonal next step, as [ExpressiveSuccessState]).
 ///
 /// ```dart
-/// ExpressiveStatusView.error(title: 'Could not load', message: 'Check your connection', onRetry: reload)
+/// ExpressiveStatusView.error(title: const Text('Could not load'), message: const Text('Check your connection'), onRetry: reload)
 /// ```
 class ExpressiveStatusView extends StatelessWidget {
   /// Loading: the indicator over [message] (the localized "Loading" when
@@ -1044,11 +1125,11 @@ class ExpressiveStatusView extends StatelessWidget {
   /// Failed: [title], why in [message], and a retry when [onRetry] is set.
   /// [icon] null leaves the glyph out (a page whose hero stays mounted).
   const ExpressiveStatusView.error({
-    required String this.title,
+    required Widget this.title,
     this.message,
     this.onRetry,
     this.retryLabel,
-    this.icon = ExpressiveSymbols.error,
+    this.icon = const ExpressiveGlyph(RawGlyph.error),
     this.style,
     super.key,
   }) : status = ExpressiveStatus.error,
@@ -1058,11 +1139,11 @@ class ExpressiveStatusView extends StatelessWidget {
   /// Done: [title], what follows in [message], and the next step when
   /// [actionLabel] and [onAction] are set.
   const ExpressiveStatusView.success({
-    required String this.title,
+    required Widget this.title,
     this.message,
     this.actionLabel,
     this.onAction,
-    IconData this.icon = ExpressiveSymbols.check,
+    Widget this.icon = const ExpressiveGlyph(RawGlyph.check),
     this.style,
     super.key,
   }) : status = ExpressiveStatus.success,
@@ -1073,27 +1154,33 @@ class ExpressiveStatusView extends StatelessWidget {
   final ExpressiveStatus status;
 
   /// What failed or what is done (error and success).
-  final String? title;
+  final Widget? title;
 
   /// One sentence under the title; for loading, what is loading.
-  final String? message;
+  final Widget? message;
 
   /// Retries (error).
   final VoidCallback? onRetry;
 
   /// The retry's label; the localized "Try again" when null (error).
-  final String? retryLabel;
+  final Widget? retryLabel;
 
   /// The next step's label (success).
-  final String? actionLabel;
+  final Widget? actionLabel;
 
   /// Takes the next step (success).
   final VoidCallback? onAction;
 
   /// The glyph (error and success).
-  final IconData? icon;
+  final Widget? icon;
 
   /// Overrides of the screen states' theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -1125,17 +1212,29 @@ class ExpressiveStatusView extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(EnumProperty<ExpressiveStatus>('status', status))
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('message', message, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('message', message, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onRetry', onRetry))
-      ..add(StringProperty('retryLabel', retryLabel, defaultValue: null))
-      ..add(StringProperty('actionLabel', actionLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'retryLabel',
+          retryLabel,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'actionLabel',
+          actionLabel,
+          defaultValue: null,
+        ),
+      )
       ..add(ObjectFlagProperty<VoidCallback?>.has('onAction', onAction))
       ..add(
-        DiagnosticsProperty<IconData?>(
+        DiagnosticsProperty<Widget>(
           'icon',
           icon,
-          defaultValue: ExpressiveSymbols.error,
+          defaultValue: const ExpressiveGlyph(RawGlyph.error),
         ),
       )
       ..add(

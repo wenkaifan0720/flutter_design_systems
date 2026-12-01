@@ -8,6 +8,7 @@ import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 import 'flutter_test_config.dart' show pageWalkLeakTesting;
 import 'gallery_support.dart';
 import 'support/tiers.dart';
+import 'palette_fixtures.dart';
 
 /// Runs [pump] and expects no error reported while it runs, each error
 /// given whole (an overflow's widget and its source line) on failure.
@@ -27,7 +28,7 @@ void main() {
   LeakTesting.settings = pageWalkLeakTesting;
   setUpAll(loadExpressiveFonts);
 
-  final preset = ExpressiveThemeData.presets.first;
+  final preset = testThemeIds.first;
   // Every page right to left and at 2.0 text, by day and night; the everyday
   // tier reads each of the four once, each on another page (support/tiers).
   for (final (row, page) in galleryPages.indexed) {

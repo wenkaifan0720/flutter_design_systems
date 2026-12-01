@@ -14,7 +14,7 @@ abstract final class DragHandleTokens {
   static const ExpressiveColorRole color = ExpressiveColorRole.outline;
 
   /// md.comp.drag-handle.container.width
-  static const Dp containerWidth = Dp(24.0);
+  static const ExpressiveDp containerWidth = ExpressiveDp(24.0);
 
   /// DragHandleTokens.kt line 30: `DragHandleTokens.DraggedColor`, which no DB
   /// token names.
@@ -27,7 +27,7 @@ abstract final class DragHandleTokens {
 
   /// DragHandleTokens.kt line 36: `DragHandleTokens.DraggedHeight`, which no DB
   /// token names.
-  static const Dp draggedHeight = Dp(52.0);
+  static const ExpressiveDp draggedHeight = ExpressiveDp(52.0);
 
   /// DragHandleTokens.kt line 39: `DragHandleTokens.DraggedShape`, which no DB
   /// token names.
@@ -36,14 +36,14 @@ abstract final class DragHandleTokens {
 
   /// DragHandleTokens.kt line 42: `DragHandleTokens.DraggedWidth`, which no DB
   /// token names.
-  static const Dp draggedWidth = Dp(12.0);
+  static const ExpressiveDp draggedWidth = ExpressiveDp(12.0);
 
   /// md.comp.drag-handle.elevation
   static const ExpressiveElevationLevel elevation =
       ExpressiveElevationLevel.level0;
 
   /// md.comp.drag-handle.height
-  static const Dp height = Dp(48.0);
+  static const ExpressiveDp height = ExpressiveDp(48.0);
 
   /// md.comp.drag-handle.pressed.color
   static const ExpressiveColorRole pressedColor = ExpressiveColorRole.onSurface;
@@ -53,18 +53,18 @@ abstract final class DragHandleTokens {
       ExpressiveElevationLevel.level0;
 
   /// md.comp.drag-handle.pressed.height
-  static const Dp pressedHeight = Dp(52.0);
+  static const ExpressiveDp pressedHeight = ExpressiveDp(52.0);
 
   /// md.comp.drag-handle.pressed.shape
   static const ExpressiveShapeKey pressedShape =
       ExpressiveShapeKey.cornerMedium;
 
   /// md.comp.drag-handle.pressed.width
-  static const Dp pressedWidth = Dp(12.0);
+  static const ExpressiveDp pressedWidth = ExpressiveDp(12.0);
 
   /// md.comp.drag-handle.shape
   static const ExpressiveShapeKey shape = ExpressiveShapeKey.cornerFull;
 
   /// md.comp.drag-handle.width
-  static const Dp width = Dp(4.0);
+  static const ExpressiveDp width = ExpressiveDp(4.0);
 }

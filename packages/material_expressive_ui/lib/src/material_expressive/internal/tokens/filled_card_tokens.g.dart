@@ -55,7 +55,7 @@ abstract final class FilledCardTokens {
   static const ExpressiveColorRole iconColor = ExpressiveColorRole.primary;
 
   /// md.comp.filled-card.icon.size
-  static const Dp iconSize = Dp(24.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(24.0);
 
   /// md.comp.filled-card.pressed.container.elevation
   static const ExpressiveElevationLevel pressedContainerElevation =

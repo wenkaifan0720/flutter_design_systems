@@ -15,8 +15,8 @@ Widget _kit(
   TextDirection direction = TextDirection.ltr,
 }) => MaterialApp(
   home: ExpressiveHost(
-    theme: ExpressiveThemeData.preset('baseline', Brightness.light),
-    darkTheme: ExpressiveThemeData.preset('baseline', Brightness.dark),
+    theme: ExpressiveThemeData.baseline(Brightness.light),
+    darkTheme: ExpressiveThemeData.baseline(Brightness.dark),
     brightness: Brightness.light,
     child: Directionality(
       textDirection: direction,
@@ -42,14 +42,14 @@ void main() {
           ExpressiveBreadcrumb(
             items: <ExpressiveBreadcrumbItem>[
               ExpressiveBreadcrumbItem(
-                'Home',
+                const Text('Home'),
                 onPressed: () => went.add('Home'),
               ),
               ExpressiveBreadcrumbItem(
-                'Orders',
+                const Text('Orders'),
                 onPressed: () => went.add('Orders'),
               ),
-              const ExpressiveBreadcrumbItem('#1042'),
+              const ExpressiveBreadcrumbItem(Text('#1042')),
             ],
           ),
         ),
@@ -78,8 +78,8 @@ void main() {
       final went = <String>[];
       final items = <ExpressiveBreadcrumbItem>[
         for (final name in ['Home', 'Library', 'Music', 'Albums', 'Blue'])
-          ExpressiveBreadcrumbItem(name, onPressed: () => went.add(name)),
-        const ExpressiveBreadcrumbItem('Track'),
+          ExpressiveBreadcrumbItem(Text(name), onPressed: () => went.add(name)),
+        const ExpressiveBreadcrumbItem(Text('Track')),
       ];
       await tester.pumpWidget(
         _kit(ExpressiveBreadcrumb(items: items, maxShown: 4), width: 1000),
@@ -103,8 +103,8 @@ void main() {
     testWidgets('a trail too wide for its room folds further', (tester) async {
       final items = <ExpressiveBreadcrumbItem>[
         for (final name in ['Home', 'Library', 'Music', 'Albums'])
-          ExpressiveBreadcrumbItem(name, onPressed: () {}),
-        const ExpressiveBreadcrumbItem('Track'),
+          ExpressiveBreadcrumbItem(Text(name), onPressed: () {}),
+        const ExpressiveBreadcrumbItem(Text('Track')),
       ];
       await tester.pumpWidget(
         _kit(ExpressiveBreadcrumb(items: items, maxShown: 5), width: 1000),
@@ -127,8 +127,8 @@ void main() {
         _kit(
           ExpressiveBreadcrumb(
             items: <ExpressiveBreadcrumbItem>[
-              ExpressiveBreadcrumbItem('Home', onPressed: () {}),
-              const ExpressiveBreadcrumbItem('Here'),
+              ExpressiveBreadcrumbItem(const Text('Home'), onPressed: () {}),
+              const ExpressiveBreadcrumbItem(Text('Here')),
             ],
           ),
           direction: TextDirection.rtl,
@@ -260,7 +260,7 @@ void main() {
             helperText: 'PDF or JPG',
             onBrowse: () => browsed++,
             files: const <ExpressiveChosenFile>[
-              ExpressiveChosenFile('a.pdf', detail: '1 KB'),
+              ExpressiveChosenFile('a.pdf', detail: Text('1 KB')),
               ExpressiveChosenFile('b.jpg'),
             ],
             onRemove: removed.add,

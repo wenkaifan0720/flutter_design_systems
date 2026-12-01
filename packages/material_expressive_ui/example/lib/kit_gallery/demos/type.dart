@@ -44,7 +44,7 @@ class _ScriptsSection extends StatelessWidget {
         runSpacing: ExpressiveSpacing.s8,
         children: <Widget>[
           for (final (_, words) in _samples)
-            ExpressiveFilledButton(words, onPressed: () {}),
+            ExpressiveFilledButton(child: Text(words), onPressed: () {}),
         ],
       ),
       for (final (script, words) in _samples)

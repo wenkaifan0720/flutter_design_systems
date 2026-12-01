@@ -15,7 +15,7 @@ Widget _app() => MaterialApp(
   home: Builder(
     builder: (context) => Center(
       child: ExpressiveFilledButton(
-        'Open',
+        child: const Text('Open'),
         onPressed: () =>
             Navigator.of(context)
                 .push(MaterialPageRoute<void>(builder: (_) => const _Detail())),
@@ -38,16 +38,18 @@ class _Detail extends StatelessWidget {
           const Text('Detail'),
           ExpressiveMenu(
             label: 'More',
-            entries: [ExpressiveMenuItem('Rename', onPressed: () {})],
+            entries: [
+              ExpressiveMenuItem(const Text('Rename'), onPressed: () {}),
+            ],
             child: const SizedBox(width: 48, height: 48),
           ),
           Builder(
             builder: (context) => ExpressiveTextButton(
-              'Delete',
+              child: const Text('Delete'),
               onPressed: () => showExpressiveDialog<void>(
                 context: context,
                 builder: (_) =>
-                    const ExpressiveDialog(title: 'Delete the trip?'),
+                    const ExpressiveDialog(title: Text('Delete the trip?')),
               ),
             ),
           ),

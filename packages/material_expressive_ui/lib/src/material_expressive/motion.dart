@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'internal/motion/baked_motion.dart';
+import 'parts/motion/baked_motion.dart';
 import 'internal/tokens/keys.g.dart';
 import 'theme.dart';
 
@@ -30,45 +30,55 @@ enum ExpressiveMotionSpeed {
   slow,
 }
 
-/// A spring token as the scheme states it, before Reduce Motion: damping
-/// ratio ζ and stiffness k (unit mass).
-typedef ExpressiveSpringToken = ({double dampingRatio, double stiffness});
-
 /// The motion of one theme, or of one place in the tree ([of]).
 @immutable
 class ExpressiveMotion with Diagnosticable {
-  /// A motion of the given [scheme], reduced when [reduceMotion].
-  const ExpressiveMotion({required this.scheme, this.reduceMotion = false});
+  /// A motion of the given [scheme], in [mode]: full, reduced or off.
+  const ExpressiveMotion({
+    required this.scheme,
+    this.mode = RawMotionMode.full,
+  });
 
   /// The motion in force at [context]: the theme's scheme, Standard inside
-  /// an [ExpressiveStandardMotion], and Reduce Motion when the platform asks
-  /// animations to be disabled. What every component reads.
-  factory ExpressiveMotion.of(BuildContext context) => ExpressiveMotion(
-    scheme: ExpressiveStandardMotion.pinnedAt(context)
-        ? ExpressiveMotionScheme.standard
-        : context.expressiveTheme.motion.scheme,
-    reduceMotion: RawMotionPolicy.of(context).reduceMotion,
-  );
+  /// an [ExpressiveStandardMotion], reduced when the platform asks
+  /// animations to be disabled, and as an app's `RawMotionScope` asks
+  /// (`RawMotionMode.off`: every spring lands at once). What every
+  /// component reads.
+  factory ExpressiveMotion.of(BuildContext context) {
+    final scheme = context.expressiveTheme.motion.scheme;
+    return ExpressiveMotion(
+      // A theme with no motion keeps none inside a Standard subtree.
+      scheme:
+          scheme != ExpressiveMotionScheme.none &&
+              ExpressiveStandardMotion.pinnedAt(context)
+          ? ExpressiveMotionScheme.standard
+          : scheme,
+      mode: RawMotionScope.of(context),
+    );
+  }
 
   /// The scheme the springs come from.
   final ExpressiveMotionScheme scheme;
 
-  /// Whether springs are calmed (Reduce Motion): spatial ones critically
-  /// damped, effects ones a short fade.
-  final bool reduceMotion;
+  /// How much the springs move: in full; reduced (Reduce Motion: spatial
+  /// ones critically damped, effects ones a short fade); or off, every
+  /// spring landing at once.
+  final RawMotionMode mode;
 
-  /// This motion with [scheme] or [reduceMotion] replaced.
+  /// Whether motion is reduced or off: parts that hold still under Reduce
+  /// Motion (a carousel's autoplay, a splash) hold still.
+  bool get reduceMotion => mode != RawMotionMode.full;
+
+  /// This motion with [scheme] or [mode] replaced.
   ///
   /// ```dart
   /// context.expressiveTheme.motion.copyWith(scheme: ExpressiveMotionScheme.standard)
   /// ```
   ExpressiveMotion copyWith({
     ExpressiveMotionScheme? scheme,
-    bool? reduceMotion,
-  }) => ExpressiveMotion(
-    scheme: scheme ?? this.scheme,
-    reduceMotion: reduceMotion ?? this.reduceMotion,
-  );
+    RawMotionMode? mode,
+  }) =>
+      ExpressiveMotion(scheme: scheme ?? this.scheme, mode: mode ?? this.mode);
 
   /// [a] until halfway, then [b]: a scheme is a set of springs, not a
   /// value between two others, so a theme's lerp switches it.
@@ -79,12 +89,16 @@ class ExpressiveMotion with Diagnosticable {
   ) => t < .5 ? a : b;
 
   /// The kit's policy this motion runs under.
-  RawMotionPolicy get policy => RawMotionPolicy(reduceMotion: reduceMotion);
+  RawMotionPolicy get policy => RawMotionPolicy(mode: mode);
 
-  /// The scheme's token for [key], as generated, before Reduce Motion.
-  ExpressiveSpringToken tokenOf(ExpressiveMotionKey key) {
+  /// The scheme's token for [key], as generated, before Reduce Motion: a
+  /// spring of damping ratio ζ and stiffness k (unit mass).
+  RawSpringMotion tokenOf(ExpressiveMotionKey key) {
     final token = expressiveSpringTokenOf(scheme, key);
-    return (dampingRatio: token.dampingRatio, stiffness: token.stiffness);
+    return RawSpringMotion(
+      dampingRatio: token.dampingRatio,
+      stiffness: token.stiffness,
+    );
   }
 
   /// Whether [key] moves, resizes or reshapes (spatial) rather than fades or
@@ -147,12 +161,10 @@ class ExpressiveMotion with Diagnosticable {
 
   @override
   bool operator ==(Object other) =>
-      other is ExpressiveMotion &&
-      other.scheme == scheme &&
-      other.reduceMotion == reduceMotion;
+      other is ExpressiveMotion && other.scheme == scheme && other.mode == mode;
 
   @override
-  int get hashCode => Object.hash(scheme, reduceMotion);
+  int get hashCode => Object.hash(scheme, mode);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -160,10 +172,10 @@ class ExpressiveMotion with Diagnosticable {
     properties
       ..add(EnumProperty<ExpressiveMotionScheme>('scheme', scheme))
       ..add(
-        FlagProperty(
-          'reduceMotion',
-          value: reduceMotion,
-          ifTrue: 'reduce motion',
+        EnumProperty<RawMotionMode>(
+          'mode',
+          mode,
+          defaultValue: RawMotionMode.full,
         ),
       );
   }
@@ -209,6 +221,7 @@ class ExpressiveSpringValue extends StatefulWidget {
     required this.value,
     required this.motion,
     required this.builder,
+    this.token,
     this.child,
     super.key,
   });
@@ -218,6 +231,12 @@ class ExpressiveSpringValue extends StatefulWidget {
 
   /// The spring, read at [ExpressiveMotion.of] when [value] changes.
   final ExpressiveMotionKey motion;
+
+  /// The motion that runs in place of [motion]'s spring, when given: a
+  /// part's style `motion` (a spring, a duration on a curve, or
+  /// `RawMotion.none`). The mode in force (`RawMotionScope.of`) still
+  /// holds, [motion] saying whether it is an effect or a move.
+  final RawMotion? token;
 
   /// Builds the subtree at the current value.
   final ValueWidgetBuilder<double> builder;
@@ -234,6 +253,7 @@ class ExpressiveSpringValue extends StatefulWidget {
     properties
       ..add(DoubleProperty('value', value))
       ..add(EnumProperty<ExpressiveMotionKey>('motion', motion))
+      ..add(DiagnosticsProperty<RawMotion>('token', token, defaultValue: null))
       ..add(
         ObjectFlagProperty<ValueWidgetBuilder<double>>.has('builder', builder),
       );
@@ -256,10 +276,20 @@ class _ExpressiveSpringValueState extends State<ExpressiveSpringValue>
         vsync: this,
         value: oldWidget.value,
       )..addListener(_tick);
-      controller.springTo(
-        widget.value,
-        ExpressiveMotion.of(context).spring(widget.motion),
-      );
+      final token = widget.token;
+      if (token != null) {
+        token.drive(
+          controller,
+          widget.value,
+          mode: RawMotionScope.of(context),
+          effects: !ExpressiveMotion.isSpatial(widget.motion),
+        );
+      } else {
+        controller.springTo(
+          widget.value,
+          ExpressiveMotion.of(context).spring(widget.motion),
+        );
+      }
     }
   }
 
@@ -286,6 +316,7 @@ class ExpressiveSpringTween<T> extends StatefulWidget {
     required this.motion,
     required this.lerp,
     required this.builder,
+    this.token,
     this.child,
     super.key,
   });
@@ -295,6 +326,12 @@ class ExpressiveSpringTween<T> extends StatefulWidget {
 
   /// The spring, read at [ExpressiveMotion.of] when [value] changes.
   final ExpressiveMotionKey motion;
+
+  /// The motion that runs in place of [motion]'s spring, when given: a
+  /// part's style `motion` (a spring, a duration on a curve, or
+  /// `RawMotion.none`). The mode in force (`RawMotionScope.of`) still
+  /// holds, [motion] saying whether it is an effect or a move.
+  final RawMotion? token;
 
   /// How [T] interpolates.
   final ExpressiveLerp<T> lerp;
@@ -315,6 +352,7 @@ class ExpressiveSpringTween<T> extends StatefulWidget {
     properties
       ..add(DiagnosticsProperty<T>('value', value))
       ..add(EnumProperty<ExpressiveMotionKey>('motion', motion))
+      ..add(DiagnosticsProperty<RawMotion>('token', token, defaultValue: null))
       ..add(ObjectFlagProperty<ExpressiveLerp<T>>.has('lerp', lerp))
       ..add(ObjectFlagProperty<ValueWidgetBuilder<T>>.has('builder', builder));
   }
@@ -342,11 +380,21 @@ class _ExpressiveSpringTweenState<T> extends State<ExpressiveSpringTween<T>>
         value: 1,
       )..addListener(_tick);
       progress.value = 0;
-      progress.springTo(
-        1,
-        ExpressiveMotion.of(context).spring(widget.motion),
-        velocity: 0,
-      );
+      final token = widget.token;
+      if (token != null) {
+        token.drive(
+          progress,
+          1,
+          mode: RawMotionScope.of(context),
+          effects: !ExpressiveMotion.isSpatial(widget.motion),
+        );
+      } else {
+        progress.springTo(
+          1,
+          ExpressiveMotion.of(context).spring(widget.motion),
+          velocity: 0,
+        );
+      }
     }
   }
 
@@ -375,6 +423,7 @@ class ExpressiveSpringColor extends ExpressiveSpringTween<Color> {
     required super.value,
     required super.motion,
     required super.builder,
+    super.token,
     super.child,
     super.key,
   }) : super(lerp: _lerpColor);
@@ -387,6 +436,7 @@ class ExpressiveSpringSize extends ExpressiveSpringTween<Size> {
     required super.value,
     required super.motion,
     required super.builder,
+    super.token,
     super.child,
     super.key,
   }) : super(lerp: _lerpSize);
@@ -401,6 +451,7 @@ class ExpressiveSpringShape extends ExpressiveSpringTween<ShapeBorder> {
     required super.value,
     required super.motion,
     required super.builder,
+    super.token,
     super.child,
     super.key,
   }) : super(lerp: _lerpShape);

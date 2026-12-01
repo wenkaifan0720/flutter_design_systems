@@ -214,7 +214,7 @@ class _AvatarKinds extends StatelessWidget {
           ),
           ExpressiveAvatar(
             name: 'Book club',
-            icon: ExpressiveSymbols.group,
+            icon: Icon(ExpressiveSymbols.group),
             tone: ExpressiveMediaTone.secondary,
           ),
           ExpressiveAvatar(name: ''),

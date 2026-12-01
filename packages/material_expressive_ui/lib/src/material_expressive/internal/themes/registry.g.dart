@@ -2,13 +2,8 @@
 // themes/*/theme.json and module.yaml's preview.presets.
 // Do not edit; run `bun run --filter expressive-tokens generate`.
 
-import 'baked_theme.dart';
+import '../../parts/themes/baked_theme.dart';
 import 'baseline.g.dart';
-import 'slate.g.dart';
-import 'bloom.g.dart';
-import 'grove.g.dart';
-import 'ember.g.dart';
-import 'tide.g.dart';
 
 /// The theme a host wears when it is handed none: module.yaml's first
 /// preset, the gallery default. A generated app names its own.
@@ -16,11 +11,4 @@ const String expressiveDefaultThemeId = 'baseline';
 
 /// Every baked theme, by id, in module.yaml's preset order.
 const Map<String, ExpressiveBakedTheme> expressiveBakedThemes =
-    <String, ExpressiveBakedTheme>{
-      'baseline': expressiveBaselineTheme,
-      'slate': expressiveSlateTheme,
-      'bloom': expressiveBloomTheme,
-      'grove': expressiveGroveTheme,
-      'ember': expressiveEmberTheme,
-      'tide': expressiveTideTheme,
-    };
+    <String, ExpressiveBakedTheme>{'baseline': expressiveBaselineTheme};

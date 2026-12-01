@@ -12,8 +12,7 @@ import 'package:material_expressive_ui/src/material_expressive/internal/tokens/b
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/circular_progress_indicator_tokens.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/linear_progress_indicator_tokens.g.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -158,22 +157,26 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('a wavy indicator outside an ExpressiveHeroMoment is refused', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _app(const ExpressiveLinearProgressIndicator(value: 0.5, wavy: true)),
-      );
-      expect(tester.takeException(), isA<FlutterError>());
-      await tester.pumpWidget(
-        _app(const ExpressiveCircularProgressIndicator(wavy: true)),
-      );
-      expect(tester.takeException(), isA<FlutterError>());
-      await tester.pumpWidget(
-        _app(const ExpressiveCircularProgressIndicator(wavy: true), hero: true),
-      );
-      expect(tester.takeException(), isNull);
-    });
+    testWidgets(
+      'a wavy indicator draws with or without an ExpressiveHeroMoment',
+      (tester) async {
+        await tester.pumpWidget(
+          _app(const ExpressiveLinearProgressIndicator(value: 0.5, wavy: true)),
+        );
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(
+          _app(const ExpressiveCircularProgressIndicator(wavy: true)),
+        );
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(
+          _app(
+            const ExpressiveCircularProgressIndicator(wavy: true),
+            hero: true,
+          ),
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 
   group('motion', () {

@@ -48,9 +48,9 @@ Widget _watering(RawWindowSizeClass stackBelow) => ExpressiveTable(
 );
 
 const List<ExpressiveTableColumn> _columns = <ExpressiveTableColumn>[
-  ExpressiveTableColumn('Plant', flex: 2),
-  ExpressiveTableColumn('Light'),
-  ExpressiveTableColumn('Water', numeric: true),
+  ExpressiveTableColumn(Text('Plant'), flex: 2),
+  ExpressiveTableColumn(Text('Light')),
+  ExpressiveTableColumn(Text('Water'), numeric: true),
 ];
 
 List<ExpressiveTableRow> _rows() => <ExpressiveTableRow>[

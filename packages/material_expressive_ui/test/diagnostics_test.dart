@@ -71,11 +71,12 @@ void main() {
   });
 
   test('a button says what it is and hides its defaults', () {
-    expect(_description(ExpressiveFilledButton('Save', onPressed: () {})), [
-      'kind: filled',
-      'label: "Save"',
-      'has onPressed',
-    ]);
+    expect(
+      _description(
+        ExpressiveFilledButton(child: const Text('Save'), onPressed: () {}),
+      ),
+      ['kind: filled', 'child: Text', 'has onPressed'],
+    );
   });
 
   test('a slider says each field set off its default', () {

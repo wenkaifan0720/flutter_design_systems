@@ -13,22 +13,25 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../component_themes.dart';
-import '../icons.dart';
-import '../internal/field_node.dart';
-import '../internal/cap_label.dart';
-import '../internal/corners.dart';
+import '../parts/field_node.dart';
+import '../parts/cap_label.dart';
+import '../parts/corners.dart';
 import '../internal/tokens/behavior.g.dart';
 import '../internal/tokens/filled_text_field_tokens.g.dart';
 import '../internal/tokens/keys.g.dart';
 import '../internal/tokens/outlined_text_field_tokens.g.dart';
 import '../internal/tokens/small_icon_button_tokens.g.dart';
-import '../internal/word_scope.dart';
+import '../parts/word_scope.dart';
 import '../motion.dart';
 import '../spacing.dart';
 import '../states.dart';
 import '../strings.dart';
 import '../theme.dart';
-import '../internal/style_layers.dart';
+import '../parts/style_layers.dart';
+import '../parts/part_style.dart';
+import '../parts/slots.dart';
+
+import '../glyphs.dart';
 
 /// A text field's container: Compose's two text fields.
 enum ExpressiveTextFieldKind {
@@ -83,6 +86,7 @@ class ExpressiveTextField extends StatefulWidget {
     this.rounded = false,
     this.tonal = false,
     this.labelText,
+    this.label,
     this.labelPosition,
     this.alwaysMinimizeLabel = false,
     this.hintText,
@@ -92,7 +96,9 @@ class ExpressiveTextField extends StatefulWidget {
     this.prefix,
     this.suffix,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.maxLength,
     this.obscureText = false,
     this.revealable = true,
@@ -110,12 +116,12 @@ class ExpressiveTextField extends StatefulWidget {
     this.onTap,
     this.semanticLabel,
     this.decorate,
+    this.textStyle,
+    this.validator,
+    this.onSaved,
+    this.autovalidateMode,
     super.key,
-  }) : assert(
-         hint == null || hintText == null,
-         'Give the field a hint or a hintText, not both.',
-       ),
-       _singleLine = true,
+  }) : _singleLine = true,
        _minLines = null,
        _maxLines = 1;
 
@@ -129,6 +135,7 @@ class ExpressiveTextField extends StatefulWidget {
     required this.rounded,
     required this.tonal,
     required this.labelText,
+    required this.label,
     required this.labelPosition,
     required this.alwaysMinimizeLabel,
     required this.hintText,
@@ -136,7 +143,9 @@ class ExpressiveTextField extends StatefulWidget {
     required this.leading,
     required this.trailing,
     required this.helperText,
+    required this.helper,
     required this.errorText,
+    required this.error,
     required this.maxLength,
     required this.enabled,
     required this.readOnly,
@@ -150,6 +159,10 @@ class ExpressiveTextField extends StatefulWidget {
     required this.onTap,
     required this.semanticLabel,
     required this.decorate,
+    required this.textStyle,
+    required this.validator,
+    required this.onSaved,
+    required this.autovalidateMode,
   }) : _singleLine = false,
        prefix = null,
        suffix = null,
@@ -168,6 +181,10 @@ class ExpressiveTextField extends StatefulWidget {
   final ExpressiveTextFieldKind kind;
 
   /// Stateful visual overrides before the component theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize` and `borderRadius`.
   final ExpressiveComponentThemeData? style;
 
   /// Expressive's rounded container (`TextFieldDefaults.roundedShape`)
@@ -182,6 +199,11 @@ class ExpressiveTextField extends StatefulWidget {
   /// The label: inside the field when it is empty and unfocused, minimized
   /// otherwise.
   final String? labelText;
+
+  /// The label as a widget, drawn in the label's type and colour as it
+  /// springs between its places; over [labelText] when both are given. A
+  /// [Text]'s words name the field.
+  final Widget? label;
 
   /// Where the label rests once minimized; null is the style's own —
   /// inside a filled or tonal field, in an outlined field's cutout.
@@ -207,19 +229,31 @@ class ExpressiveTextField extends StatefulWidget {
   /// that is [revealable] puts its visibility toggle here when this is null.
   final Widget? trailing;
 
-  /// Text before the input (`$`, `+1`), shown with the input.
-  final String? prefix;
+  /// Before the input (`Text('$')`, `Text('+1')`), shown with the input,
+  /// in the input's type and the prefix colour.
+  final Widget? prefix;
 
-  /// Text after the input (`kg`, `.com`), shown with the input.
-  final String? suffix;
+  /// After the input (`Text('kg')`, `Text('.com')`), shown with the
+  /// input, in the input's type and the suffix colour.
+  final Widget? suffix;
 
   /// The line under the field: help, a format, a hint of what goes here.
   final String? helperText;
+
+  /// The helper line as a widget, in the supporting type and colour; over
+  /// [helperText] when both are given. A [Text]'s words are read with the
+  /// field.
+  final Widget? helper;
 
   /// What is wrong with the input, as `InputDecoration.errorText`: shown
   /// instead of [helperText] in the error colours, and puts the field in
   /// error. An empty one puts it in error and keeps [helperText]'s line.
   final String? errorText;
+
+  /// The error as a widget, in the supporting type and the error colour,
+  /// putting the field in its error state; [errorText] wins when both are
+  /// given. A [Text]'s words are read with the field.
+  final Widget? error;
 
   /// The most characters the field takes; shows the counter.
   final int? maxLength;
@@ -279,6 +313,23 @@ class ExpressiveTextField extends StatefulWidget {
   /// here, with an empty [semanticLabel] so the name is read once.
   final Widget Function(Widget editable)? decorate;
 
+  /// The typed text's style over the field's `bodyLarge` (its colour
+  /// over the field's text colour).
+  final TextStyle? textStyle;
+
+  /// Checks the text when an enclosing [Form] validates (or as
+  /// [autovalidateMode] says): the message it returns shows as the error,
+  /// after [errorText] and [error]. Given this, [onSaved] or
+  /// [autovalidateMode], the field is one of the [Form]'s fields.
+  final FormFieldValidator<String>? validator;
+
+  /// Told the text when an enclosing [Form] saves.
+  final FormFieldSetter<String>? onSaved;
+
+  /// When [validator] runs on its own; on the [Form]'s word only when
+  /// null.
+  final AutovalidateMode? autovalidateMode;
+
   final bool _singleLine;
   final int? _minLines;
   final int? _maxLines;
@@ -321,6 +372,7 @@ class ExpressiveTextField extends StatefulWidget {
       ..add(FlagProperty('rounded', value: rounded, ifTrue: 'rounded'))
       ..add(FlagProperty('tonal', value: tonal, ifTrue: 'tonal'))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(
         EnumProperty<ExpressiveLabelPosition>(
           'labelPosition',
@@ -337,10 +389,35 @@ class ExpressiveTextField extends StatefulWidget {
       )
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
-      ..add(StringProperty('prefix', prefix, defaultValue: null))
-      ..add(StringProperty('suffix', suffix, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('prefix', prefix, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('suffix', suffix, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<TextStyle>(
+          'textStyle',
+          textStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<FormFieldValidator<String>?>.has(
+          'validator',
+          validator,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<FormFieldSetter<String>?>.has('onSaved', onSaved),
+      )
+      ..add(
+        EnumProperty<AutovalidateMode>(
+          'autovalidateMode',
+          autovalidateMode,
+          defaultValue: null,
+        ),
+      )
       ..add(IntProperty('maxLength', maxLength, defaultValue: null))
       ..add(
         FlagProperty('obscureText', value: obscureText, ifTrue: 'obscureText'),
@@ -423,6 +500,7 @@ class ExpressiveTextArea extends StatelessWidget {
     this.rounded = false,
     this.tonal = false,
     this.labelText,
+    this.label,
     this.labelPosition,
     this.alwaysMinimizeLabel = false,
     this.hintText,
@@ -430,7 +508,9 @@ class ExpressiveTextArea extends StatelessWidget {
     this.leading,
     this.trailing,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.maxLength,
     this.minLines = 3,
     this.maxLines,
@@ -446,11 +526,12 @@ class ExpressiveTextArea extends StatelessWidget {
     this.onTap,
     this.semanticLabel,
     this.decorate,
+    this.textStyle,
+    this.validator,
+    this.onSaved,
+    this.autovalidateMode,
     super.key,
-  }) : assert(
-         hint == null || hintText == null,
-         'Give the area a hint or a hintText, not both.',
-       );
+  });
 
   /// See [ExpressiveTextField.controller].
   final TextEditingController? controller;
@@ -462,6 +543,10 @@ class ExpressiveTextArea extends StatelessWidget {
   final ExpressiveTextFieldKind kind;
 
   /// Stateful visual overrides before the component theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize` and `borderRadius`.
   final ExpressiveComponentThemeData? style;
 
   /// See [ExpressiveTextField.rounded].
@@ -472,6 +557,9 @@ class ExpressiveTextArea extends StatelessWidget {
 
   /// See [ExpressiveTextField.labelText].
   final String? labelText;
+
+  /// See [ExpressiveTextField.label].
+  final Widget? label;
 
   /// See [ExpressiveTextField.labelPosition].
   final ExpressiveLabelPosition? labelPosition;
@@ -494,8 +582,14 @@ class ExpressiveTextArea extends StatelessWidget {
   /// See [ExpressiveTextField.helperText].
   final String? helperText;
 
+  /// See [ExpressiveTextField.helper].
+  final Widget? helper;
+
   /// See [ExpressiveTextField.errorText].
   final String? errorText;
+
+  /// See [ExpressiveTextField.error].
+  final Widget? error;
 
   /// See [ExpressiveTextField.maxLength].
   final int? maxLength;
@@ -546,6 +640,18 @@ class ExpressiveTextArea extends StatelessWidget {
   /// See [ExpressiveTextField.decorate].
   final Widget Function(Widget editable)? decorate;
 
+  /// See [ExpressiveTextField.textStyle].
+  final TextStyle? textStyle;
+
+  /// See [ExpressiveTextField.validator].
+  final FormFieldValidator<String>? validator;
+
+  /// See [ExpressiveTextField.onSaved].
+  final FormFieldSetter<String>? onSaved;
+
+  /// See [ExpressiveTextField.autovalidateMode].
+  final AutovalidateMode? autovalidateMode;
+
   @override
   Widget build(BuildContext context) => ExpressiveTextField._multiline(
     minLines: minLines,
@@ -557,6 +663,7 @@ class ExpressiveTextArea extends StatelessWidget {
     rounded: rounded,
     tonal: tonal,
     labelText: labelText,
+    label: label,
     labelPosition: labelPosition,
     alwaysMinimizeLabel: alwaysMinimizeLabel,
     hintText: hintText,
@@ -564,7 +671,9 @@ class ExpressiveTextArea extends StatelessWidget {
     leading: leading,
     trailing: trailing,
     helperText: helperText,
+    helper: helper,
     errorText: errorText,
+    error: error,
     maxLength: maxLength,
     enabled: enabled,
     readOnly: readOnly,
@@ -578,6 +687,10 @@ class ExpressiveTextArea extends StatelessWidget {
     onTap: onTap,
     semanticLabel: semanticLabel,
     decorate: decorate,
+    textStyle: textStyle,
+    validator: validator,
+    onSaved: onSaved,
+    autovalidateMode: autovalidateMode,
   );
 
   @override
@@ -615,6 +728,7 @@ class ExpressiveTextArea extends StatelessWidget {
       ..add(FlagProperty('rounded', value: rounded, ifTrue: 'rounded'))
       ..add(FlagProperty('tonal', value: tonal, ifTrue: 'tonal'))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(
         EnumProperty<ExpressiveLabelPosition>(
           'labelPosition',
@@ -632,7 +746,32 @@ class ExpressiveTextArea extends StatelessWidget {
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<TextStyle>(
+          'textStyle',
+          textStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<FormFieldValidator<String>?>.has(
+          'validator',
+          validator,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<FormFieldSetter<String>?>.has('onSaved', onSaved),
+      )
+      ..add(
+        EnumProperty<AutovalidateMode>(
+          'autovalidateMode',
+          autovalidateMode,
+          defaultValue: null,
+        ),
+      )
       ..add(IntProperty('maxLength', maxLength, defaultValue: null))
       ..add(IntProperty('minLines', minLines, defaultValue: 3))
       ..add(IntProperty('maxLines', maxLines, defaultValue: null))
@@ -690,10 +829,20 @@ class ExpressiveTextArea extends StatelessWidget {
 /// for a control that has none (a code input, a group of choices).
 class ExpressiveFieldError extends StatelessWidget {
   /// An error showing [message].
-  const ExpressiveFieldError(this.message, {this.inset = true, super.key});
+  const ExpressiveFieldError(
+    this.message, {
+    this.inset = true,
+    this.style,
+    super.key,
+  });
+
+  /// Visual overrides: the words (textStyle, foregroundColor) and the inset (padding).
+  ///
+  /// Reads only `foregroundColor`, `padding` and `textStyle`.
+  final ExpressiveComponentThemeData? style;
 
   /// What is wrong, and how to fix it.
-  final String message;
+  final Widget message;
 
   /// Whether the line is inset like a field's supporting text (16dp at the
   /// sides, 4dp above); flush when false.
@@ -702,23 +851,28 @@ class ExpressiveFieldError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.expressiveTheme;
-    final text = Text(
+    final own = ExpressivePartStyle(
+      const ExpressiveComponentThemeData(),
+      style,
+    );
+    final text = expressiveTextSlot(
       message,
-      style: t.type
-          .of(FilledTextFieldTokens.supportingFont)
-          .copyWith(
-            color: t.colors.role(FilledTextFieldTokens.errorSupportingColor),
-          ),
+      style: own.text(
+        t.type.of(FilledTextFieldTokens.supportingFont),
+        color: t.colors.role(FilledTextFieldTokens.errorSupportingColor),
+      ),
     );
     return Semantics(
       liveRegion: true,
       child: inset
           ? Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: TextFieldBehavior.padding,
-                top: TextFieldBehavior.supportingTopPadding,
-                end: TextFieldBehavior.padding,
-              ),
+              padding:
+                  own.padding ??
+                  const EdgeInsetsDirectional.only(
+                    start: TextFieldBehavior.padding,
+                    top: TextFieldBehavior.supportingTopPadding,
+                    end: TextFieldBehavior.padding,
+                  ),
               child: text,
             )
           : text,
@@ -729,8 +883,15 @@ class ExpressiveFieldError extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('message', message))
-      ..add(DiagnosticsProperty<bool>('inset', inset, defaultValue: true));
+      ..add(DiagnosticsProperty<Widget>('message', message))
+      ..add(DiagnosticsProperty<bool>('inset', inset, defaultValue: true))
+      ..add(
+        DiagnosticsProperty<ExpressiveComponentThemeData?>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -786,6 +947,11 @@ class ExpressiveInputOtp extends StatefulWidget {
   final ExpressiveTextFieldKind kind;
 
   /// Stateful visual overrides before the component theme.
+  ///
+  /// Reads only `backgroundColor`, `outline`, `overlayColor`, `side`, `shape`,
+  /// `corners`, `padding`, `minimumSize`, `textStyle`, `borderRadius`,
+  /// `alignment`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// Expressive's rounded cells.
@@ -1301,17 +1467,21 @@ OutlinedBorder _shapeOf(
 );
 
 /// The indicator's (filled) or the outline's (outlined) thickness.
-double _indicatorWidthOf(ExpressiveTextFieldKind style, {required bool on}) =>
-    switch (style) {
-      ExpressiveTextFieldKind.filled =>
-        on
-            ? FilledTextFieldTokens.focusActiveIndicatorHeight
-            : FilledTextFieldTokens.activeIndicatorHeight,
-      ExpressiveTextFieldKind.outlined =>
-        on
-            ? OutlinedTextFieldTokens.focusOutlineWidth
-            : OutlinedTextFieldTokens.outlineWidth,
-    };
+/// In [theme]'s stroke ([ExpressiveThemeData.lineWidth]).
+double _indicatorWidthOf(
+  ExpressiveThemeData theme,
+  ExpressiveTextFieldKind style, {
+  required bool on,
+}) => theme.lineWidth(switch (style) {
+  ExpressiveTextFieldKind.filled =>
+    on
+        ? FilledTextFieldTokens.focusActiveIndicatorHeight
+        : FilledTextFieldTokens.activeIndicatorHeight,
+  ExpressiveTextFieldKind.outlined =>
+    on
+        ? OutlinedTextFieldTokens.focusOutlineWidth
+        : OutlinedTextFieldTokens.outlineWidth,
+});
 
 /// Half the minimized label's line height (Compose's
 /// `minimizedLabelHalfHeight`: `bodySmall`'s line height, which scales as
@@ -1354,7 +1524,8 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
   bool get _owning => _focusNode.hasFocus || _expanded;
 
   bool get _showExpandedLabel =>
-      widget.labelText != null && !widget.alwaysMinimizeLabel;
+      (widget.labelText != null || widget.label != null) &&
+      !widget.alwaysMinimizeLabel;
 
   _Phase get _phaseNow {
     if (_owning) return _Phase.focused;
@@ -1429,6 +1600,7 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
       _focusNode.addListener(_update);
     }
     if (oldWidget.labelText != widget.labelText ||
+        (oldWidget.label == null) != (widget.label == null) ||
         oldWidget.alwaysMinimizeLabel != widget.alwaysMinimizeLabel) {
       _phase = _phaseNow;
       _label.value = _labelTarget(_phase);
@@ -1441,8 +1613,18 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
 
   void _update() {
     if (!mounted) return;
+    // A Form's field follows the text.
+    final form = _form;
+    if (form != null && form.mounted && form.value != _controller.text) {
+      form.didChange(_controller.text);
+    }
     setState(_settle);
   }
+
+  /// The enclosing Form's hold on the field, while it has a validator,
+  /// onSaved or autovalidateMode.
+  FormFieldState<String>? _form;
+  String? _formInitial;
 
   /// Moves to the phase focus and text now say, springing the label, the
   /// placeholder and the affixes (Compose's `updateTransition` legs).
@@ -1518,10 +1700,45 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
 
   @override
   Widget build(BuildContext context) {
+    final validator = widget.validator;
+    final onSaved = widget.onSaved;
+    if (validator == null &&
+        onSaved == null &&
+        widget.autovalidateMode == null) {
+      _form = null;
+      return _field(context, null);
+    }
+    // A Form's reset puts back the text the Form first saw.
+    final initial = _formInitial ??= _controller.text;
+    return FormField<String>(
+      initialValue: initial,
+      validator: validator == null ? null : (_) => validator(_controller.text),
+      onSaved: onSaved == null ? null : (_) => onSaved(_controller.text),
+      autovalidateMode: widget.autovalidateMode,
+      enabled: widget.enabled,
+      onReset: () => _controller.text = initial,
+      builder: (field) {
+        _form = field;
+        return _field(context, field.errorText);
+      },
+    );
+  }
+
+  /// The field, showing [formError] (its validator's) when the app gives
+  /// no error of its own.
+  Widget _field(BuildContext context, String? formError) {
     final theme = context.expressiveTheme;
     final type = theme.type;
     final enabled = widget.enabled;
-    final isError = widget.errorText != null;
+    // The error shown: the app's words, else its widget, else the
+    // validator's words.
+    final errorWidget = widget.errorText == null ? widget.error : null;
+    final errorWords =
+        widget.errorText ??
+        (errorWidget == null ? formError : expressiveSlotText(errorWidget));
+    final helperWidget = widget.helperText == null ? widget.helper : null;
+    final helperWords = widget.helperText ?? expressiveSlotText(helperWidget);
+    final isError = errorWords != null || errorWidget != null;
     final focused = _owning;
     final states = <WidgetState>{
       if (!enabled) WidgetState.disabled,
@@ -1535,7 +1752,7 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
       widget.kind,
       tonal: widget.tonal,
     );
-    final customShape = styled.shape?.resolve(states);
+    final customShape = styled.outlineIn(theme, states);
     final shape =
         customShape ??
         expressiveCornersOver(
@@ -1545,7 +1762,12 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
         );
     final side = styled.side?.resolve(states);
     final width =
-        side?.width ?? _indicatorWidthOf(widget.kind, on: focused && enabled);
+        side?.width ??
+        _indicatorWidthOf(
+          context.expressiveTheme,
+          widget.kind,
+          on: focused && enabled,
+        );
     final inset = customShape != null || side != null
         ? shape
               .copyWith(side: BorderSide(width: width))
@@ -1582,11 +1804,11 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
             !outlined &&
             colors.container.slot == null &&
             styled.overlayColor?.resolve(states) == null
-        ? theme.states.layerOf(theme.colors.onSurface, const <WidgetState>{
+        ? theme.stateLayers.layerOf(theme.colors.onSurface, const <WidgetState>{
             WidgetState.hovered,
           })
         : null;
-    final hasLabel = widget.labelText != null;
+    final hasLabel = widget.labelText != null || widget.label != null;
     // Compose's defaults: Inside for TextField, Cutout for OutlinedTextField;
     // tonal colours are meant for Inside (`tonalColors()`'s doc).
     final position =
@@ -1674,6 +1896,7 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
       ),
     );
     final textStart = widget.prefix == null ? startPadding : 0.0;
+    final inputStyle = bodyLarge.merge(widget.textStyle);
     final textEnd = widget.suffix == null ? endPadding : 0.0;
 
     // Read-only choices keep their full value visible: one line while it
@@ -1700,7 +1923,9 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
         focusNode: _focusNode,
         contextMenuBuilder: expressiveContextMenu,
         decoration: null,
-        style: bodyLarge.copyWith(color: textColour),
+        style: inputStyle.copyWith(
+          color: widget.textStyle?.color ?? textColour,
+        ),
         cursorColor: isError ? colors.errorCursor : colors.cursor,
         keyboardType:
             widget.keyboardType ??
@@ -1747,7 +1972,7 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
                     wraps: _wraps(
                       text,
                       constraints.maxWidth,
-                      style: bodyLarge,
+                      style: inputStyle,
                       scaler: valueScaler,
                       direction: valueDirection,
                     ),
@@ -1788,12 +2013,15 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
       );
     }
 
-    Widget? affix(String? value, _StateColor color, {required bool isPrefix}) {
+    Widget? affix(Widget? value, _StateColor color, {required bool isPrefix}) {
       if (value == null) return null;
       return _Faded(
         opacity: _affix,
         child: line(
-          Text(value, style: bodyLarge.copyWith(color: resolve(color))),
+          DefaultTextStyle.merge(
+            style: bodyLarge.copyWith(color: resolve(color)),
+            child: value,
+          ),
           start: isPrefix ? startPadding : TextFieldBehavior.affixPadding,
           end: isPrefix ? TextFieldBehavior.affixPadding : endPadding,
         ),
@@ -1811,17 +2039,26 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
               animation: _label,
               builder: (context, _) {
                 final p = _label.value;
+                final style = TextStyle.lerp(
+                  labelLarge,
+                  bodySmall,
+                  p,
+                )!.copyWith(color: color);
+                final given = widget.label;
                 return line(
-                  Text(
-                    widget.labelText!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle.lerp(
-                      labelLarge,
-                      bodySmall,
-                      p,
-                    )!.copyWith(color: color),
-                  ),
+                  given != null
+                      ? DefaultTextStyle.merge(
+                          style: style,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          child: given,
+                        )
+                      : Text(
+                          widget.labelText!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: style,
+                        ),
                   start: labelInside ? startPadding : 0,
                   end: labelInside ? endPadding : 0,
                   minHeight: lerpDouble(
@@ -1837,13 +2074,15 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
       );
     }
 
-    final error = widget.errorText;
-    final supportingLine = error == null || error.isEmpty
-        ? widget.helperText
-        : error;
+    final error = errorWords;
+    final supportingLine = error == null || error.isEmpty ? helperWords : error;
     final shownError = error == null || error.isEmpty ? null : error;
+    // A widget given for the line it shows draws itself; the decorator
+    // reads its words.
+    final drawn =
+        errorWidget ?? (error == null || error.isEmpty ? helperWidget : null);
     Widget? supporting;
-    if (supportingLine != null || widget.maxLength != null) {
+    if (supportingLine != null || drawn != null || widget.maxLength != null) {
       final style = bodySmall.copyWith(color: resolve(colors.supporting));
       supporting = Padding(
         padding: const EdgeInsetsDirectional.only(
@@ -1859,7 +2098,9 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Expanded(
-                child: supportingLine == null
+                child: drawn != null
+                    ? _drawnLine(drawn, style)
+                    : supportingLine == null
                     ? const SizedBox.shrink()
                     // A disabled field's supporting line is the field's
                     // (Compose's decoration box, in its disabled node).
@@ -1911,7 +2152,11 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
           key: ValueKey<bool>(enabled),
           value:
               side?.width ??
-              _indicatorWidthOf(widget.kind, on: focused && enabled),
+              _indicatorWidthOf(
+                context.expressiveTheme,
+                widget.kind,
+                on: focused && enabled,
+              ),
           motion: TextFieldBehavior.indicatorWidthMotion,
           builder: (context, width, _) => AnimatedBuilder(
             animation: _label,
@@ -1985,10 +2230,14 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
     // ui_core's decorator reads the field: its help and error are the
     // input's hint, and the supporting line draws its words.
     field = RawInputDecorator(
-      labelText: widget.semanticLabel ?? widget.labelText ?? widget.hintText,
-      helperText: widget.helperText,
+      labelText:
+          widget.semanticLabel ??
+          widget.labelText ??
+          expressiveSlotText(widget.label) ??
+          widget.hintText,
+      helperText: helperWords,
       errorText: shownError,
-      invalid: isError,
+      isError: isError,
       enabled: enabled,
       focusNode: _focusNode,
       builder: (context, parts) =>
@@ -2152,10 +2401,8 @@ class _RevealToggle extends StatelessWidget {
       child: SizedBox.square(
         dimension: SmallIconButtonTokens.containerHeight,
         child: Center(
-          child: Icon(
-            revealed
-                ? ExpressiveSymbols.visibilityOff
-                : ExpressiveSymbols.visibility,
+          child: ExpressiveGlyph(
+            revealed ? RawGlyph.conceal : RawGlyph.reveal,
             size: SmallIconButtonTokens.iconSize,
             color: color,
           ),
@@ -2796,7 +3043,7 @@ class _ExpressiveCodeInputState extends State<ExpressiveInputOtp> {
         if (isError) WidgetState.error,
         if (on) WidgetState.focused,
       };
-      final customShape = styled.shape?.resolve(states);
+      final customShape = styled.outlineIn(theme, states);
       final shape =
           customShape ??
           expressiveCornersOver(
@@ -2816,7 +3063,11 @@ class _ExpressiveCodeInputState extends State<ExpressiveInputOtp> {
                       side: BorderSide(
                         width:
                             side?.width ??
-                            _indicatorWidthOf(widget.kind, on: on && enabled),
+                            _indicatorWidthOf(
+                              context.expressiveTheme,
+                              widget.kind,
+                              on: on && enabled,
+                            ),
                       ),
                     )
                     .dimensions
@@ -2835,7 +3086,12 @@ class _ExpressiveCodeInputState extends State<ExpressiveInputOtp> {
         motion: TextFieldBehavior.fadeMotion,
         builder: (context, indicatorColor, _) => ExpressiveSpringValue(
           value:
-              side?.width ?? _indicatorWidthOf(widget.kind, on: on && enabled),
+              side?.width ??
+              _indicatorWidthOf(
+                context.expressiveTheme,
+                widget.kind,
+                on: on && enabled,
+              ),
           motion: TextFieldBehavior.indicatorWidthMotion,
           builder: (context, width, _) => CustomPaint(
             painter: _CellPainter(
@@ -2926,7 +3182,8 @@ class _ExpressiveCodeInputState extends State<ExpressiveInputOtp> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         field,
-        if (widget.errorText != null) ExpressiveFieldError(widget.errorText!),
+        if (widget.errorText != null)
+          ExpressiveFieldError(Text(widget.errorText!)),
       ],
     );
   }
@@ -3018,6 +3275,7 @@ class ExpressivePasswordField extends StatelessWidget {
     this.controller,
     this.focusNode,
     this.kind = ExpressiveTextFieldKind.filled,
+    this.style,
     this.labelText,
     this.hintText,
     this.helperText,
@@ -3029,6 +3287,9 @@ class ExpressivePasswordField extends StatelessWidget {
     this.textInputAction,
     this.onChanged,
     this.onSubmitted,
+    this.validator,
+    this.onSaved,
+    this.autovalidateMode,
     super.key,
   });
 
@@ -3044,6 +3305,13 @@ class ExpressivePasswordField extends StatelessWidget {
   /// The label.
   final String? labelText;
 
+  /// Stateful visual overrides before the text field theme, as [ExpressiveTextField.style].
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize` and `borderRadius`.
+  final ExpressiveComponentThemeData? style;
+
   /// Shown while it is empty.
   final String? hintText;
 
@@ -3052,6 +3320,19 @@ class ExpressivePasswordField extends StatelessWidget {
 
   /// What is wrong, under the field in `error`.
   final String? errorText;
+
+  /// Checks the password when an enclosing [Form] validates (or as
+  /// [autovalidateMode] says): the message it returns shows as the error,
+  /// after [errorText]. Given this, [onSaved] or [autovalidateMode], the
+  /// field is one of the [Form]'s fields.
+  final FormFieldValidator<String>? validator;
+
+  /// Told the password when an enclosing [Form] saves.
+  final FormFieldSetter<String>? onSaved;
+
+  /// When [validator] runs on its own; on the [Form]'s word only when
+  /// null.
+  final AutovalidateMode? autovalidateMode;
 
   /// Whether it takes input.
   final bool enabled;
@@ -3088,6 +3369,7 @@ class ExpressivePasswordField extends StatelessWidget {
         controller: controller,
         focusNode: focusNode,
         kind: kind,
+        style: style,
         labelText: labelText,
         hintText: hintText,
         helperText: helperText,
@@ -3101,6 +3383,9 @@ class ExpressivePasswordField extends StatelessWidget {
         textInputAction: textInputAction,
         onChanged: onChanged,
         onSubmitted: onSubmitted,
+        validator: validator,
+        onSaved: onSaved,
+        autovalidateMode: autovalidateMode,
         trailing: _RevealToggle(
           revealed: !password.obscured,
           enabled: enabled,
@@ -3141,9 +3426,32 @@ class ExpressivePasswordField extends StatelessWidget {
         ),
       )
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<ExpressiveComponentThemeData?>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      )
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<FormFieldValidator<String>?>.has(
+          'validator',
+          validator,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<FormFieldSetter<String>?>.has('onSaved', onSaved),
+      )
+      ..add(
+        EnumProperty<AutovalidateMode>(
+          'autovalidateMode',
+          autovalidateMode,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<bool>('enabled', enabled, defaultValue: true))
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
       ..add(FlagProperty('hideOnBlur', value: hideOnBlur, ifTrue: 'hideOnBlur'))
@@ -3198,4 +3506,13 @@ class _RenderValueLines extends RenderProxyBox
     runLayoutCallback();
     super.performLayout();
   }
+}
+
+/// A supporting line given as a widget, in the line's [style]: its words
+/// left to the decorator to read when they are plain text.
+Widget _drawnLine(Widget line, TextStyle style) {
+  final drawn = DefaultTextStyle.merge(style: style, child: line);
+  return expressiveSlotText(line) == null
+      ? drawn
+      : ExcludeSemantics(child: drawn);
 }

@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_host.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
+import 'palette_fixtures.dart';
+
 const _pageKey = ValueKey<String>('page');
 
 /// A previewed page: its title, a field, the register it reads and its own
@@ -210,10 +212,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        final theme = ExpressiveThemeData.preset(
-          ExpressiveThemeData.defaultPreset,
-          brightness,
-        );
+        final theme = ExpressiveThemeData.baseline(brightness);
         final time = tester.widget<Text>(find.text('12:30'));
         expect(time.style?.color, theme.colors.onSurface);
       }
@@ -223,10 +222,7 @@ void main() {
       testWidgets('on ${platform.name} the bars follow the overlay style the '
           'page annotates under them', (tester) async {
         await _phone(tester, platform);
-        final theme = ExpressiveThemeData.preset(
-          ExpressiveThemeData.defaultPreset,
-          Brightness.light,
-        );
+        final theme = ExpressiveThemeData.baseline(Brightness.light);
         final light = _glyphs(theme).light;
         final cover = ValueNotifier<bool>(true);
         addTearDown(cover.dispose);
@@ -282,10 +278,7 @@ void main() {
       await _phone(tester, PreviewPlatform.android);
       // A page wearing another scheme than the preview's (a show's cover
       // colours): the dark preset inside a light preview.
-      final page = ExpressiveThemeData.preset(
-        ExpressiveThemeData.defaultPreset,
-        Brightness.dark,
-      );
+      final page = ExpressiveThemeData.baseline(Brightness.dark);
       await tester.pumpWidget(
         ExpressivePreview(
           child: ExpressiveTheme(data: page, child: const SizedBox.expand()),
@@ -308,10 +301,7 @@ void main() {
       tester,
     ) async {
       await _phone(tester, PreviewPlatform.android);
-      final theme = ExpressiveThemeData.preset(
-        ExpressiveThemeData.defaultPreset,
-        Brightness.dark,
-      );
+      final theme = ExpressiveThemeData.baseline(Brightness.dark);
       await tester.pumpWidget(
         const ExpressivePreview(
           brightness: Brightness.dark,
@@ -502,7 +492,7 @@ void main() {
     testWidgets('a preview nested in another app keeps its theme in routes '
         'raised over the page', (tester) async {
       await _phone(tester, PreviewPlatform.android);
-      final bloom = ExpressiveThemeData.preset('bloom', Brightness.dark);
+      final bloom = testTheme('bloom', Brightness.dark);
       final raised = <String, ExpressiveThemeData>{};
       Widget opener(String label, {required bool root}) => Builder(
         builder: (context) => GestureDetector(
@@ -624,7 +614,10 @@ void main() {
         localizationsDelegates: [_FrenchWords()],
         home: ExpressivePreview(
           platform: PreviewPlatform.android,
-          child: ExpressiveErrorState(title: 'Hors ligne', onRetry: _noop),
+          child: ExpressiveErrorState(
+            title: Text('Hors ligne'),
+            onRetry: _noop,
+          ),
         ),
       ),
     );

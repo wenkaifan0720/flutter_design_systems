@@ -11,6 +11,8 @@ library;
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
+import 'kit_format.dart';
+
 /// One shared thing's words: its name, its line in a list, and its facts.
 typedef TripItemWords = ({
   String name,
@@ -93,8 +95,7 @@ class TripWords {
 
   // Dates and counts.
   /// "Fri 11 Dec".
-  String day(DateTime d) =>
-      '${ExpressiveFormat.weekday(d)} ${ExpressiveFormat.dayMonth(d)}';
+  String day(DateTime d) => '${KitFormat.weekday(d)} ${KitFormat.dayMonth(d)}';
 
   /// A date in a field half a phone wide: [day], or shorter where the
   /// language's names are long.
@@ -103,7 +104,7 @@ class TripWords {
   /// "Fri 11 – Sun 13 Dec": a range inside the season of use.
   String range(DateTime a, DateTime b) {
     final start = a.month == b.month
-        ? '${ExpressiveFormat.weekday(a)} ${a.day}'
+        ? '${KitFormat.weekday(a)} ${a.day}'
         : day(a);
     return '$start – ${day(b)}';
   }

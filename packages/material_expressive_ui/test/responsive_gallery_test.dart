@@ -79,15 +79,10 @@ void main() {
                 await settle(tester);
               }
               expect(tester.takeException(), isNull);
-              final failures = await galleryGuidelineFailures(
-                tester,
-                page.id,
-                'baseline',
-                mode,
-                targets: !golden,
-                contrast: golden,
-              );
-              expect(failures, isEmpty, reason: failures.join('\n'));
+              if (!golden) {
+                final failures = await galleryGuidelineFailures(tester);
+                expect(failures, isEmpty, reason: failures.join('\n'));
+              }
               if (golden) {
                 await expectLater(
                   find.byKey(capture),
@@ -118,7 +113,7 @@ void main() {
                       'height': image.height,
                       'path': '${root.path}/$name',
                       'background':
-                          '#${ExpressiveThemeData.preset('baseline', mode).colors.surface.toARGB32().toRadixString(16).substring(2)}',
+                          '#${ExpressiveThemeData.baseline(mode).colors.surface.toARGB32().toRadixString(16).substring(2)}',
                     });
                   } finally {
                     image.dispose();

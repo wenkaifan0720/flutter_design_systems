@@ -9,13 +9,14 @@ import 'package:flutter/widgets.dart';
 
 import 'color.dart';
 import 'component_themes.dart';
-import 'internal/corners.dart';
+import 'parts/corners.dart';
+import 'parts/part_style.dart';
 import 'internal/tokens/behavior.g.dart';
 import 'internal/tokens/keys.g.dart';
 import 'motion.dart';
 import 'shape.dart';
 import 'theme.dart';
-import 'internal/style_layers.dart';
+import 'parts/style_layers.dart';
 
 export 'internal/tokens/keys.g.dart' show ExpressiveElevationLevel;
 
@@ -23,10 +24,15 @@ export 'internal/tokens/keys.g.dart' show ExpressiveElevationLevel;
 @immutable
 class ExpressiveElevation {
   /// An elevation drawn with the roles of [colors].
-  const ExpressiveElevation(this.colors);
+  const ExpressiveElevation(this.colors, {this.depth = 1});
 
   /// The colour roles the tint and the shadow come from.
   final ExpressiveColorScheme colors;
+
+  /// The shadows' height as a multiple of Material's: 1 casts each level
+  /// as designed, 0 casts none (tonal elevation alone), 2 twice as high.
+  /// A theme's `shapeScheme.depth`.
+  final double depth;
 
   /// [level]'s height in dp.
   static double dpOf(ExpressiveElevationLevel level) => level.dp;
@@ -89,7 +95,7 @@ class ExpressiveElevation {
     ExpressiveShadowLight? light,
     bool clipUnder = false,
   }) {
-    if (elevationDp <= 0) return;
+    if (elevationDp * depth <= 0) return;
     final bounds = path.getBounds();
     if (bounds.isEmpty) return;
     if (clipUnder) {
@@ -106,7 +112,7 @@ class ExpressiveElevation {
       return;
     }
     final lit = light ?? ExpressiveShadowLight._fromCanvas(canvas, bounds);
-    final z = elevationDp;
+    final z = elevationDp * depth;
     final alpha = shadowColor.a * ExpressiveAndroidShadowModel.falloffPeak;
 
     // Ambient: SkDrawShadowMetrics::AmbientBlurRadius / AmbientRecipAlpha.
@@ -503,6 +509,12 @@ class ExpressiveSurface extends StatelessWidget {
   });
 
   /// Stateful overrides before the component's own defaults.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The enclosing component's visual defaults.
@@ -561,7 +573,7 @@ class ExpressiveSurface extends StatelessWidget {
     final theme = context.expressiveTheme;
     final styled = (componentStyle ?? const ExpressiveComponentThemeData())
         .layeredUnder(style);
-    final supplied = styled.shape?.resolve(states);
+    final supplied = styled.outlineIn(theme, states);
     final own = this.shape;
     final shape = supplied == null
         ? (own is OutlinedBorder
@@ -577,6 +589,9 @@ class ExpressiveSurface extends StatelessWidget {
     final side =
         styled.side?.resolve(states) ??
         this.side.copyWith(
+          // The part's own outline in the theme's stroke; a side the app
+          // gives is drawn as given.
+          width: theme.lineWidth(this.side.width),
           color: outline,
           style: outline == null ? null : BorderStyle.solid,
         );
@@ -586,7 +601,10 @@ class ExpressiveSurface extends StatelessWidget {
     );
     final contentColor =
         styled.foregroundColor?.resolve(states) ?? this.contentColor;
-    final elevation = ExpressiveElevation(_colorsOf(context));
+    final elevation = ExpressiveElevation(
+      _colorsOf(context),
+      depth: theme.shapeScheme.depth ?? 1,
+    );
     final absolute = absoluteTonalElevationOf(context) + tonalElevation.dp;
     final fill = elevation.tonal(color, absolute);
     Widget content = child;
@@ -621,34 +639,77 @@ class ExpressiveSurface extends StatelessWidget {
         child: content,
       );
     }
-    final minimum = styled.minimumSize?.resolve(states);
-    if (minimum != null) {
-      content = ConstrainedBox(
-        constraints: BoxConstraints(
-          minWidth: minimum.width,
-          minHeight: minimum.height,
-        ),
+    final front = styled.foregroundBuilder;
+    if (front != null) {
+      final inner = content;
+      content = Builder(builder: (context) => front(context, states, inner));
+    }
+    final sizing = expressiveSizeConstraints(
+      styled.minimumSize?.resolve(states),
+      styled.maximumSize?.resolve(states),
+      styled.fixedSize?.resolve(states),
+    );
+    final alignment = styled.alignment;
+    if (alignment != null ||
+        styled.fixedSize != null ||
+        styled.maximumSize != null) {
+      content = Align(
+        alignment: alignment ?? Alignment.center,
+        widthFactor: 1,
+        heightFactor: 1,
+        child: content,
+      );
+    }
+    if (sizing != null) {
+      content = ConstrainedBox(constraints: sizing, child: content);
+    }
+    final glyphs = styled.iconColor?.resolve(states) ?? contentColor;
+    if (glyphs != null) {
+      content = IconTheme.merge(
+        data: IconThemeData(color: glyphs),
         child: content,
       );
     }
     if (contentColor != null) {
-      content = IconTheme.merge(
-        data: IconThemeData(color: contentColor),
-        child: DefaultTextStyle.merge(
-          style: TextStyle(color: contentColor),
-          child: content,
-        ),
+      content = DefaultTextStyle.merge(
+        style: TextStyle(color: contentColor),
+        child: content,
       );
     }
+    final behind = styled.backgroundBuilder;
+    if (behind != null) {
+      final inner = content;
+      content = Stack(
+        children: [
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Builder(
+                builder: (context) => ClipPath(
+                  clipper: ShapeBorderClipper(
+                    shape: shape,
+                    textDirection: Directionality.maybeOf(context),
+                  ),
+                  child: behind(context, states, null),
+                ),
+              ),
+            ),
+          ),
+          inner,
+        ],
+      );
+    }
+    final shadows = styled.shadows?.resolve(states);
     return ExpressiveSpringValue(
-      value: shadowElevation.dp,
+      value: styled.elevation?.resolve(states) ?? shadowElevation.dp,
       motion: elevationMotion,
+      token: styled.motion,
       builder: (context, shadow, child) => _SurfacePaint(
         shape: shape,
         side: side,
         fill: fill,
         elevation: elevation,
         shadowDp: math.max(0, shadow),
+        shadows: shadows,
         textDirection: Directionality.maybeOf(context),
         child: child,
       ),
@@ -776,6 +837,7 @@ class _SurfacePaint extends SingleChildRenderObjectWidget {
     required this.fill,
     required this.elevation,
     required this.shadowDp,
+    required this.shadows,
     required this.textDirection,
     super.child,
   });
@@ -785,6 +847,7 @@ class _SurfacePaint extends SingleChildRenderObjectWidget {
   final Color fill;
   final ExpressiveElevation elevation;
   final double shadowDp;
+  final List<BoxShadow>? shadows;
   final TextDirection? textDirection;
 
   @override
@@ -794,6 +857,7 @@ class _SurfacePaint extends SingleChildRenderObjectWidget {
     fill: fill,
     elevation: elevation,
     shadowDp: shadowDp,
+    shadows: shadows,
     textDirection: textDirection,
   );
 
@@ -805,6 +869,7 @@ class _SurfacePaint extends SingleChildRenderObjectWidget {
       ..fill = fill
       ..elevation = elevation
       ..shadowDp = shadowDp
+      ..shadows = shadows
       ..textDirection = textDirection;
   }
 }
@@ -816,8 +881,16 @@ class _RenderSurface extends RenderProxyBox {
     required this._fill,
     required this._elevation,
     required this._shadowDp,
+    required this._shadows,
     required this._textDirection,
   });
+
+  List<BoxShadow>? _shadows;
+  set shadows(List<BoxShadow>? value) {
+    if (listEquals(value, _shadows)) return;
+    _shadows = value;
+    markNeedsPaint();
+  }
 
   ShapeBorder _shape;
   set shape(ShapeBorder value) {
@@ -885,7 +958,19 @@ class _RenderSurface extends RenderProxyBox {
     final canvas = context.canvas;
     final rect = offset & size;
     final path = _shape.getOuterPath(rect, textDirection: _textDirection);
-    if (_shadowDp > 0) {
+    final shadows = _shadows;
+    if (shadows != null) {
+      // A style's own shadows, drawn as given, as ShapeDecoration draws them.
+      for (final shadow in shadows) {
+        canvas.drawPath(
+          _shape.getOuterPath(
+            rect.shift(shadow.offset).inflate(shadow.spreadRadius),
+            textDirection: _textDirection,
+          ),
+          shadow.toPaint(),
+        );
+      }
+    } else if (_shadowDp > 0) {
       _elevation.paintShadow(
         canvas,
         path,

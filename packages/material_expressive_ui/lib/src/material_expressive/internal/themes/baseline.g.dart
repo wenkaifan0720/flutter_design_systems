@@ -15,7 +15,7 @@
 // ShapeTokens corner.
 // Do not edit; run `bun run --filter expressive-tokens generate`.
 
-import 'baked_theme.dart';
+import '../../parts/themes/baked_theme.dart';
 
 /// The `baseline` theme, baked: its record and each foundation's part.
 const ExpressiveBakedTheme expressiveBaselineTheme = ExpressiveBakedTheme(

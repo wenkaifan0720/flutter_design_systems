@@ -11,19 +11,18 @@ import 'token_types.g.dart';
 /// Compose's `CheckboxTokens`.
 abstract final class CheckboxTokens {
   /// md.comp.checkbox.container.shape
-  static const CornersToken containerShape = CornersToken.all(
-    CornerDp(Dp(2.0)),
-  );
+  static const ExpressiveCornersToken containerShape =
+      ExpressiveCornersToken.all(ExpressiveCornerDp(ExpressiveDp(2.0)));
 
   /// md.comp.checkbox.container.size
-  static const Dp containerSize = Dp(18.0);
+  static const ExpressiveDp containerSize = ExpressiveDp(18.0);
 
   /// md.comp.checkbox.focus.indicator.color
   static const ExpressiveColorRole focusIndicatorColor =
       ExpressiveColorRole.secondary;
 
   /// md.comp.checkbox.icon.size
-  static const Dp iconSize = Dp(18.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(18.0);
 
   /// md.comp.checkbox.selected.container.color
   static const ExpressiveColorRole selectedContainerColor =
@@ -37,7 +36,8 @@ abstract final class CheckboxTokens {
   static const double selectedDisabledContainerOpacity = 0.38;
 
   /// md.comp.checkbox.selected.disabled.container.outline.width
-  static const Dp selectedDisabledContainerOutlineWidth = Dp(0.0);
+  static const ExpressiveDp selectedDisabledContainerOutlineWidth =
+      ExpressiveDp(0.0);
 
   /// md.comp.checkbox.selected.disabled.icon.color
   static const ExpressiveColorRole selectedDisabledIconColor =
@@ -84,7 +84,7 @@ abstract final class CheckboxTokens {
       ExpressiveColorRole.onPrimary;
 
   /// md.comp.checkbox.selected.focus.outline.width
-  static const Dp selectedFocusOutlineWidth = Dp(0.0);
+  static const ExpressiveDp selectedFocusOutlineWidth = ExpressiveDp(0.0);
 
   /// md.comp.checkbox.selected.hover.container.color
   static const ExpressiveColorRole selectedHoverContainerColor =
@@ -95,14 +95,14 @@ abstract final class CheckboxTokens {
       ExpressiveColorRole.onPrimary;
 
   /// md.comp.checkbox.selected.hover.outline.width
-  static const Dp selectedHoverOutlineWidth = Dp(0.0);
+  static const ExpressiveDp selectedHoverOutlineWidth = ExpressiveDp(0.0);
 
   /// md.comp.checkbox.selected.icon.color
   static const ExpressiveColorRole selectedIconColor =
       ExpressiveColorRole.onPrimary;
 
   /// md.comp.checkbox.selected.outline.width
-  static const Dp selectedOutlineWidth = Dp(0.0);
+  static const ExpressiveDp selectedOutlineWidth = ExpressiveDp(0.0);
 
   /// md.comp.checkbox.selected.pressed.container.color
   static const ExpressiveColorRole selectedPressedContainerColor =
@@ -113,14 +113,14 @@ abstract final class CheckboxTokens {
       ExpressiveColorRole.onPrimary;
 
   /// md.comp.checkbox.selected.pressed.outline.width
-  static const Dp selectedPressedOutlineWidth = Dp(0.0);
+  static const ExpressiveDp selectedPressedOutlineWidth = ExpressiveDp(0.0);
 
   /// md.comp.checkbox.state-layer.shape
   static const ExpressiveShapeKey stateLayerShape =
       ExpressiveShapeKey.cornerFull;
 
   /// md.comp.checkbox.state-layer.size
-  static const Dp stateLayerSize = Dp(40.0);
+  static const ExpressiveDp stateLayerSize = ExpressiveDp(40.0);
 
   /// md.comp.checkbox.unselected.disabled.container.opacity
   static const double unselectedDisabledContainerOpacity = 0.38;
@@ -130,7 +130,7 @@ abstract final class CheckboxTokens {
       ExpressiveColorRole.onSurface;
 
   /// md.comp.checkbox.unselected.disabled.outline.width
-  static const Dp unselectedDisabledOutlineWidth = Dp(2.0);
+  static const ExpressiveDp unselectedDisabledOutlineWidth = ExpressiveDp(2.0);
 
   /// md.comp.checkbox.unselected.error.focus.outline.color
   static const ExpressiveColorRole unselectedErrorFocusOutlineColor =
@@ -153,26 +153,26 @@ abstract final class CheckboxTokens {
       ExpressiveColorRole.onSurface;
 
   /// md.comp.checkbox.unselected.focus.outline.width
-  static const Dp unselectedFocusOutlineWidth = Dp(2.0);
+  static const ExpressiveDp unselectedFocusOutlineWidth = ExpressiveDp(2.0);
 
   /// md.comp.checkbox.unselected.hover.outline.color
   static const ExpressiveColorRole unselectedHoverOutlineColor =
       ExpressiveColorRole.onSurface;
 
   /// md.comp.checkbox.unselected.hover.outline.width
-  static const Dp unselectedHoverOutlineWidth = Dp(2.0);
+  static const ExpressiveDp unselectedHoverOutlineWidth = ExpressiveDp(2.0);
 
   /// md.comp.checkbox.unselected.outline.color
   static const ExpressiveColorRole unselectedOutlineColor =
       ExpressiveColorRole.onSurfaceVariant;
 
   /// md.comp.checkbox.unselected.outline.width
-  static const Dp unselectedOutlineWidth = Dp(2.0);
+  static const ExpressiveDp unselectedOutlineWidth = ExpressiveDp(2.0);
 
   /// md.comp.checkbox.unselected.pressed.outline.color
   static const ExpressiveColorRole unselectedPressedOutlineColor =
       ExpressiveColorRole.onSurface;
 
   /// md.comp.checkbox.unselected.pressed.outline.width
-  static const Dp unselectedPressedOutlineWidth = Dp(2.0);
+  static const ExpressiveDp unselectedPressedOutlineWidth = ExpressiveDp(2.0);
 }

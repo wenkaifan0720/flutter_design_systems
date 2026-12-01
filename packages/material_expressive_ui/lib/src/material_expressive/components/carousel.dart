@@ -7,9 +7,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-import '../internal/corners.dart';
+import '../parts/corners.dart';
 import '../internal/tokens/behavior.g.dart';
-import '../internal/styled_content.dart';
+import '../parts/styled_content.dart';
 import '../component_themes.dart';
 import '../elevation.dart';
 import '../motion.dart';
@@ -18,7 +18,7 @@ import '../spacing.dart';
 import '../states.dart';
 import '../strings.dart';
 import '../theme.dart';
-import '../internal/style_layers.dart';
+import '../parts/style_layers.dart';
 
 // ---------------------------------------------------------------------------
 // Keylines (KeylineList.kt)
@@ -1828,6 +1828,12 @@ class ExpressiveCarouselView extends StatefulWidget {
 
   /// Stateful item frames and content. Padding insets each item's content;
   /// [ExpressiveCarouselItemInfo.contentRect] reserves its visible caption area.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `tapTargetSize`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The layout.
@@ -2048,8 +2054,10 @@ class _ExpressiveCarouselState extends State<ExpressiveCarouselView> {
       ..devicePixelRatio = dpr
       ..snaps = widget.variant != ExpressiveCarouselVariant.uncontained
       ..spring = ExpressiveMotion(
-        scheme: ExpressiveMotionScheme.standard,
-        reduceMotion: context.expressiveMotion.reduceMotion,
+        scheme: context.expressiveMotion.scheme == ExpressiveMotionScheme.none
+            ? ExpressiveMotionScheme.none
+            : ExpressiveMotionScheme.standard,
+        mode: context.expressiveMotion.mode,
       ).spring(ExpressiveMotionKey.defaultSpatial);
 
     return LayoutBuilder(
@@ -2249,7 +2257,7 @@ class _ExpressiveCarouselState extends State<ExpressiveCarouselView> {
       ),
     );
     Widget content(BuildContext context, Set<WidgetState> states) {
-      final outline = visual.shape?.resolve(states);
+      final outline = visual.outlineIn(theme, states);
       final side =
           visual.side?.resolve(states) ??
           BorderSide.none.copyWith(
@@ -2524,9 +2532,8 @@ class _RenderCarouselViewport extends RenderProxyBox {
 /// A page indicator: a dot per page, the current one stretched into a pill
 /// (M3 has no page indicator; this one is drawn from the foundations: the
 /// spacing scale's 8dp dot, its 24dp pill, `corner.full`, `primary` for the
-/// current page and `outline` for the rest — a control's 3:1 against the
-/// page, where `outlineVariant` is decoration and reads too faint —
-/// springing between pages on the fast spatial and effects springs).
+/// current page and `outline` for the rest, a control's role, where
+/// `outlineVariant` is decoration and reads too faint, springing between pages on the fast spatial and effects springs).
 ///
 /// A tap on a dot, or an increase or decrease from a screen reader, calls
 /// [onChanged] with that page; the indicator is display-only when it is
@@ -2551,6 +2558,10 @@ class ExpressivePageDots extends StatelessWidget {
 
   /// Stateful mark fill, outline and shape. Padding and minimumSize apply
   /// to the indicator; iconSize sets the dot diameter and three-dot pill length.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `padding`, `minimumSize`, `iconSize` and
+  /// `borderRadius`.
   final ExpressiveComponentThemeData? style;
 
   /// How many pages there are.
@@ -2590,7 +2601,7 @@ class ExpressivePageDots extends StatelessWidget {
     final shape = theme.shapes.corner(ExpressiveCorner.full);
     OutlinedBorder outline(int i) {
       final states = <WidgetState>{if (i == page) WidgetState.selected};
-      final border = visual.shape?.resolve(states) ?? shape;
+      final border = visual.outlineIn(theme, states) ?? shape;
       final ink = visual.outline?.resolve(states);
       return border.copyWith(
         side:
@@ -2697,10 +2708,11 @@ class ExpressivePageDots extends StatelessWidget {
       label: label,
       value: value,
       increasedValue: select != null && page + 1 < pageCount
-          ? 'Page ${page + 2} of $pageCount'
+          ? ExpressiveLocalizations.of(context)
+                .carouselPage(page + 2, pageCount)
           : null,
       decreasedValue: select != null && page > 0
-          ? 'Page $page of $pageCount'
+          ? ExpressiveLocalizations.of(context).carouselPage(page, pageCount)
           : null,
       onIncrease: select != null && page + 1 < pageCount
           ? () => select(page + 1)

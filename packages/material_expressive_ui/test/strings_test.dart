@@ -12,8 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -118,9 +117,9 @@ void main() {
     await tester.pumpWidget(
       _app(
         const ExpressiveMessageBubble(
-          text: 'On arrive',
+          text: Text('On arrive'),
           side: ExpressiveMessageSide.outgoing,
-          timestamp: '6:04',
+          timestamp: Text('6:04'),
           status: ExpressiveMessageStatus.failed,
         ),
         scoped: _frenchOwn,

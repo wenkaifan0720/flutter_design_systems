@@ -59,22 +59,22 @@ class _Styles extends StatelessWidget {
     children: <Widget>[
       _wrap(const <Widget>[
         ExpressiveIconButton(
-          ExpressiveSymbols.skipPrevious,
+          Icon(ExpressiveSymbols.skipPrevious),
           semanticLabel: 'Previous track',
           onPressed: _noop,
         ),
         ExpressiveIconButton.outlined(
-          ExpressiveSymbols.shuffle,
+          Icon(ExpressiveSymbols.shuffle),
           semanticLabel: 'Shuffle',
           onPressed: _noop,
         ),
         ExpressiveIconButton.filledTonal(
-          ExpressiveSymbols.playlistAdd,
+          Icon(ExpressiveSymbols.playlistAdd),
           semanticLabel: 'Add to playlist',
           onPressed: _noop,
         ),
         ExpressiveIconButton.filled(
-          ExpressiveSymbols.playArrow,
+          Icon(ExpressiveSymbols.playArrow),
           semanticLabel: 'Play',
           onPressed: _noop,
         ),
@@ -96,18 +96,18 @@ class _Sizes extends StatelessWidget {
     children: <Widget>[
       _wrap(const <Widget>[
         ExpressiveIconButton.filled(
-          ExpressiveSymbols.edit,
+          Icon(ExpressiveSymbols.edit),
           size: ExpressiveIconButtonSize.extraSmall,
           semanticLabel: 'Edit',
           onPressed: _noop,
         ),
         ExpressiveIconButton.filled(
-          ExpressiveSymbols.edit,
+          Icon(ExpressiveSymbols.edit),
           semanticLabel: 'Edit',
           onPressed: _noop,
         ),
         ExpressiveIconButton.filled(
-          ExpressiveSymbols.edit,
+          Icon(ExpressiveSymbols.edit),
           size: ExpressiveIconButtonSize.medium,
           semanticLabel: 'Edit',
           onPressed: _noop,
@@ -115,18 +115,18 @@ class _Sizes extends StatelessWidget {
       ]),
       _wrap(const <Widget>[
         ExpressiveIconButton.filledTonal(
-          ExpressiveSymbols.share,
+          Icon(ExpressiveSymbols.share),
           size: ExpressiveIconButtonSize.extraSmall,
           semanticLabel: 'Share',
           onPressed: _noop,
         ),
         ExpressiveIconButton.filledTonal(
-          ExpressiveSymbols.share,
+          Icon(ExpressiveSymbols.share),
           semanticLabel: 'Share',
           onPressed: _noop,
         ),
         ExpressiveIconButton.filledTonal(
-          ExpressiveSymbols.share,
+          Icon(ExpressiveSymbols.share),
           size: ExpressiveIconButtonSize.medium,
           semanticLabel: 'Share',
           onPressed: _noop,
@@ -148,13 +148,13 @@ class _Hero extends StatelessWidget {
         label: 'record',
         child: _wrap(const <Widget>[
           ExpressiveIconButton.filledTonal(
-            ExpressiveSymbols.pause,
+            Icon(ExpressiveSymbols.pause),
             size: ExpressiveIconButtonSize.large,
             semanticLabel: 'Pause',
             onPressed: _noop,
           ),
           ExpressiveIconButton.filled(
-            ExpressiveSymbols.mic,
+            Icon(ExpressiveSymbols.mic),
             size: ExpressiveIconButtonSize.extraLarge,
             shape: ExpressiveIconButtonShape.square,
             semanticLabel: 'Record',
@@ -176,18 +176,18 @@ class _Widths extends StatelessWidget {
     children: <Widget>[
       _wrap(const <Widget>[
         ExpressiveIconButton.filledTonal(
-          ExpressiveSymbols.zoomOut,
+          Icon(ExpressiveSymbols.zoomOut),
           width: ExpressiveIconButtonWidth.narrow,
           semanticLabel: 'Zoom out',
           onPressed: _noop,
         ),
         ExpressiveIconButton.filledTonal(
-          ExpressiveSymbols.fullscreen,
+          Icon(ExpressiveSymbols.fullscreen),
           semanticLabel: 'Fit to screen',
           onPressed: _noop,
         ),
         ExpressiveIconButton.filledTonal(
-          ExpressiveSymbols.zoomIn,
+          Icon(ExpressiveSymbols.zoomIn),
           width: ExpressiveIconButtonWidth.wide,
           semanticLabel: 'Zoom in',
           onPressed: _noop,
@@ -195,14 +195,14 @@ class _Widths extends StatelessWidget {
       ]),
       _wrap(const <Widget>[
         ExpressiveIconButton.filled(
-          ExpressiveSymbols.remove,
+          Icon(ExpressiveSymbols.remove),
           size: ExpressiveIconButtonSize.medium,
           width: ExpressiveIconButtonWidth.narrow,
           semanticLabel: 'Fewer guests',
           onPressed: _noop,
         ),
         ExpressiveIconButton.filled(
-          ExpressiveSymbols.add,
+          Icon(ExpressiveSymbols.add),
           size: ExpressiveIconButtonSize.medium,
           width: ExpressiveIconButtonWidth.wide,
           semanticLabel: 'More guests',
@@ -222,26 +222,26 @@ class _Shapes extends StatelessWidget {
     children: <Widget>[
       _wrap(const <Widget>[
         ExpressiveIconButton.filled(
-          ExpressiveSymbols.photoCamera,
+          Icon(ExpressiveSymbols.photoCamera),
           size: ExpressiveIconButtonSize.medium,
           semanticLabel: 'Take photo',
           onPressed: _noop,
         ),
         ExpressiveIconButton.filled(
-          ExpressiveSymbols.photoCamera,
+          Icon(ExpressiveSymbols.photoCamera),
           size: ExpressiveIconButtonSize.medium,
           shape: ExpressiveIconButtonShape.square,
           semanticLabel: 'Take photo',
           onPressed: _noop,
         ),
         ExpressiveIconButton.outlined(
-          ExpressiveSymbols.image,
+          Icon(ExpressiveSymbols.image),
           size: ExpressiveIconButtonSize.medium,
           semanticLabel: 'Gallery',
           onPressed: _noop,
         ),
         ExpressiveIconButton.outlined(
-          ExpressiveSymbols.image,
+          Icon(ExpressiveSymbols.image),
           size: ExpressiveIconButtonSize.medium,
           shape: ExpressiveIconButtonShape.square,
           semanticLabel: 'Gallery',
@@ -280,7 +280,7 @@ class _TogglesState extends State<_Toggles> {
     ExpressiveIconButtonSize size = ExpressiveIconButtonSize.small,
   }) => switch (style) {
     ExpressiveIconButtonKind.standard => ExpressiveIconToggleButton(
-      icon,
+      Icon(icon),
       value: _on[id]!,
       shape: shape,
       size: size,
@@ -288,7 +288,7 @@ class _TogglesState extends State<_Toggles> {
       onChanged: (value) => setState(() => _on[id] = value),
     ),
     ExpressiveIconButtonKind.filled => ExpressiveIconToggleButton.filled(
-      icon,
+      Icon(icon),
       value: _on[id]!,
       shape: shape,
       size: size,
@@ -297,7 +297,7 @@ class _TogglesState extends State<_Toggles> {
     ),
     ExpressiveIconButtonKind.filledTonal =>
       ExpressiveIconToggleButton.filledTonal(
-        icon,
+        Icon(icon),
         value: _on[id]!,
         shape: shape,
         size: size,
@@ -305,7 +305,7 @@ class _TogglesState extends State<_Toggles> {
         onChanged: (value) => setState(() => _on[id] = value),
       ),
     ExpressiveIconButtonKind.outlined => ExpressiveIconToggleButton.outlined(
-      icon,
+      Icon(icon),
       value: _on[id]!,
       shape: shape,
       size: size,
@@ -381,23 +381,23 @@ class _Colours extends StatelessWidget {
       children: <Widget>[
         _wrap(<Widget>[
           const ExpressiveIconButton(
-            ExpressiveSymbols.moreVert,
+            Icon(ExpressiveSymbols.moreVert),
             semanticLabel: 'More',
             onPressed: _noop,
           ),
           const ExpressiveIconButton(
-            ExpressiveSymbols.moreVert,
+            Icon(ExpressiveSymbols.moreVert),
             vibrant: true,
             semanticLabel: 'More',
             onPressed: _noop,
           ),
           const ExpressiveIconButton.outlined(
-            ExpressiveSymbols.tune,
+            Icon(ExpressiveSymbols.tune),
             semanticLabel: 'Filters',
             onPressed: _noop,
           ),
           const ExpressiveIconButton.outlined(
-            ExpressiveSymbols.tune,
+            Icon(ExpressiveSymbols.tune),
             vibrant: true,
             semanticLabel: 'Filters',
             onPressed: _noop,
@@ -405,7 +405,7 @@ class _Colours extends StatelessWidget {
           IconTheme.merge(
             data: IconThemeData(color: t.colors.tertiary),
             child: const ExpressiveIconButton(
-              ExpressiveSymbols.eco,
+              Icon(ExpressiveSymbols.eco),
               semanticLabel: 'Eco mode',
               onPressed: _noop,
             ),
@@ -429,27 +429,27 @@ class _Disabled extends StatelessWidget {
     children: <Widget>[
       _wrap(const <Widget>[
         ExpressiveIconButton(
-          ExpressiveSymbols.delete,
+          Icon(ExpressiveSymbols.delete),
           semanticLabel: 'Delete',
           onPressed: null,
         ),
         ExpressiveIconButton.outlined(
-          ExpressiveSymbols.delete,
+          Icon(ExpressiveSymbols.delete),
           semanticLabel: 'Delete',
           onPressed: null,
         ),
         ExpressiveIconButton.filledTonal(
-          ExpressiveSymbols.delete,
+          Icon(ExpressiveSymbols.delete),
           semanticLabel: 'Delete',
           onPressed: null,
         ),
         ExpressiveIconButton.filled(
-          ExpressiveSymbols.delete,
+          Icon(ExpressiveSymbols.delete),
           semanticLabel: 'Delete',
           onPressed: null,
         ),
         ExpressiveIconToggleButton.filled(
-          ExpressiveSymbols.favorite,
+          Icon(ExpressiveSymbols.favorite),
           value: true,
           semanticLabel: 'Favourite',
           onChanged: null,
@@ -462,7 +462,7 @@ class _Disabled extends StatelessWidget {
 /// A tonal icon button.
 Widget kitSpecimenIconButtonTonal() => const Center(
   child: ExpressiveIconButton.filledTonal(
-    ExpressiveSymbols.edit,
+    Icon(ExpressiveSymbols.edit),
     semanticLabel: 'Edit',
     onPressed: _noop,
   ),
@@ -471,7 +471,7 @@ Widget kitSpecimenIconButtonTonal() => const Center(
 /// A favourite toggled on.
 Widget kitSpecimenIconToggleOn() => Center(
   child: ExpressiveIconToggleButton(
-    ExpressiveSymbols.favorite,
+    Icon(ExpressiveSymbols.favorite),
     value: true,
     onChanged: (_) {},
     semanticLabel: 'Favourite',

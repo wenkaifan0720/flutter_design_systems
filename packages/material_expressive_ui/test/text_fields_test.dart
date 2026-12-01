@@ -14,8 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -162,7 +161,7 @@ void main() {
       final filled = kind == ExpressiveTextFieldKind.filled;
       final hoveredContainer = filled
           ? Color.alphaBlend(
-              c.onSurface.withValues(alpha: _theme.states.hoverOpacity),
+              c.onSurface.withValues(alpha: _theme.stateLayers.hoverOpacity),
               idleContainer,
             )
           : idleContainer;
@@ -226,8 +225,8 @@ void main() {
             ExpressiveTextField(
               kind: ExpressiveTextFieldKind.outlined,
               labelText: 'Nightly budget',
-              prefix: r'$',
-              suffix: 'USD',
+              prefix: Text(r'$'),
+              suffix: Text('USD'),
               maxLength: 6,
             ),
             ExpressiveTextField(obscureText: true, labelText: 'Password'),
@@ -409,8 +408,8 @@ void main() {
       _app(
         const ExpressiveTextField(
           labelText: 'Budget',
-          prefix: r'$',
-          suffix: 'USD',
+          prefix: Text(r'$'),
+          suffix: Text('USD'),
         ),
       ),
     );
@@ -771,7 +770,7 @@ void main() {
                       labelText: 'Label',
                       helperText: 'Supporting',
                     ),
-              const ExpressiveFieldError('Something is wrong'),
+              const ExpressiveFieldError(Text('Something is wrong')),
             ],
           ),
           scale: 1.3,

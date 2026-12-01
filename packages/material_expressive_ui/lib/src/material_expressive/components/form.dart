@@ -9,8 +9,9 @@ import 'package:flutter/services.dart' show TextInputAction, TextInputType;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../internal/state_face.dart';
+import '../parts/state_face.dart';
 import '../spacing.dart';
+import '../component_themes.dart';
 import '../theme.dart';
 import 'lists.dart' show ExpressiveDivider;
 import 'select.dart' show ExpressiveSelect;
@@ -44,8 +45,18 @@ class ExpressiveInputGroup extends StatefulWidget {
     this.textInputAction,
     this.onChanged,
     this.onSubmitted,
+    this.style,
     super.key,
   });
+
+  /// Stateful visual overrides for the frame, as a text field's: ground (backgroundColor), ink (foregroundColor), edge (side, outline) and outline (shape), per state.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final ExpressiveComponentThemeData? style;
 
   /// Words as an add-on, in `bodyLarge` `onSurfaceVariant`: a scheme, a
   /// unit, a currency.
@@ -94,6 +105,13 @@ class ExpressiveInputGroup extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        DiagnosticsProperty<ExpressiveComponentThemeData?>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      )
       ..add(
         DiagnosticsProperty<TextEditingController?>(
           'controller',
@@ -166,8 +184,11 @@ class _ExpressiveInputGroupState extends State<ExpressiveInputGroup> {
       focusNode: _node,
       enabled: widget.enabled,
       isError: widget.isError,
-      builder: (context, states, child) =>
-          ExpressiveFieldFrame(states: states, child: child),
+      builder: (context, states, child) => ExpressiveFieldFrame(
+        states: states,
+        style: widget.style,
+        child: child,
+      ),
       child: Row(
         children: <Widget>[
           for (final addon in widget.leading) ...<Widget>[addon, divider],

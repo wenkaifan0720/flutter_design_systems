@@ -140,18 +140,18 @@ void main() {
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ExpressiveChip.assist('Share', onPressed: () {}),
+              ExpressiveChip.assist(const Text('Share'), onPressed: () {}),
               ExpressiveCheckbox(value: true, onChanged: (_) {}),
               ExpressiveIconButton(
-                ExpressiveSymbols.edit,
+                const Icon(ExpressiveSymbols.edit),
                 semanticLabel: 'Edit',
                 onPressed: () {},
               ),
               ExpressiveSegmentedButton<int>(
                 expand: false,
                 segments: const [
-                  ExpressiveButtonSegment(0, 'Day'),
-                  ExpressiveButtonSegment(1, 'Week'),
+                  ExpressiveButtonSegment(0, Text('Day')),
+                  ExpressiveButtonSegment(1, Text('Week')),
                 ],
                 value: 0,
                 onChanged: (_) {},
@@ -191,7 +191,11 @@ void main() {
       ExpressiveChipRow(
         children: [
           for (final w in words)
-            ExpressiveChip.filter(w, selected: w == 'Lunch', onPressed: () {}),
+            ExpressiveChip.filter(
+              Text(w),
+              selected: w == 'Lunch',
+              onPressed: () {},
+            ),
         ],
       ),
     );
@@ -206,7 +210,8 @@ void main() {
       tester,
       ExpressiveChipRow(
         children: [
-          for (final w in words) ExpressiveChip.input(w, onDeleted: () {}),
+          for (final w in words)
+            ExpressiveChip.input(Text(w), onDeleted: () {}),
         ],
       ),
     );

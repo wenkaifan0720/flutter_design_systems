@@ -24,10 +24,10 @@ abstract final class SheetBottomTokens {
       ExpressiveColorRole.onSurfaceVariant;
 
   /// md.comp.sheet.bottom.docked.drag-handle.height
-  static const Dp dockedDragHandleHeight = Dp(4.0);
+  static const ExpressiveDp dockedDragHandleHeight = ExpressiveDp(4.0);
 
   /// md.comp.sheet.bottom.docked.drag-handle.width
-  static const Dp dockedDragHandleWidth = Dp(32.0);
+  static const ExpressiveDp dockedDragHandleWidth = ExpressiveDp(32.0);
 
   /// md.comp.sheet.bottom.docked.minimized.container.shape
   static const ExpressiveShapeKey dockedMinimizedContainerShape =

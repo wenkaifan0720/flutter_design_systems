@@ -24,7 +24,7 @@ Future<void> _page(
         child: ExpressiveHost(child: child!),
       ),
       home: ExpressiveScaffold(
-        title: 'Add a book',
+        title: const Text('Add a book'),
         body: Align(
           alignment: AlignmentDirectional.topStart,
           child: ConstrainedBox(
@@ -36,9 +36,9 @@ Future<void> _page(
           ),
         ),
         footer: ExpressiveFilledButton(
-          'Save book',
           expand: expand,
           onPressed: () {},
+          child: const Text('Save book'),
         ),
       ),
     ),

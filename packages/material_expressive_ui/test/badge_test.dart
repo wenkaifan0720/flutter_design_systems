@@ -7,10 +7,9 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/src/material_expressive/internal/badge_anchor.dart';
+import 'package:material_expressive_ui/src/material_expressive/parts/badge_anchor.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -49,7 +48,10 @@ void main() {
             data: MediaQueryData(textScaler: TextScaler.linear(1.3)),
             child: SizedBox(
               width: 120,
-              child: ExpressiveTag(label, icon: ExpressiveSymbols.star),
+              child: ExpressiveTag(
+                Text(label),
+                icon: Icon(ExpressiveSymbols.star),
+              ),
             ),
           ),
         ),
@@ -116,8 +118,8 @@ void main() {
     final label = tester.getRect(find.text('999+'));
     final badge = tester.getRect(find.byKey(_badge));
     expect(badge.width, label.width + 8);
-    expect(const ExpressiveBadge.count(999).label, '999');
-    expect(const ExpressiveBadge.count(42, max: 9).label, '9+');
+    expect(const ExpressiveBadge.count(999).countLabel, '999');
+    expect(const ExpressiveBadge.count(42, max: 9).countLabel, '9+');
   });
 
   testWidgets('right to left, the badge stands on the start corner', (

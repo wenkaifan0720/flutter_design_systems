@@ -11,7 +11,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 
-final _theme = ExpressiveThemeData.preset('baseline', Brightness.light);
+import 'palette_fixtures.dart';
+
+final _theme = ExpressiveThemeData.baseline(Brightness.light);
 
 Widget _app(Widget child, {TextDirection direction = TextDirection.ltr}) =>
     MaterialApp(
@@ -179,14 +181,18 @@ void main() {
                 ExpressiveSegmentedButton<int>(
                   expand: true,
                   segments: const [
-                    ExpressiveButtonSegment(0, 'Want'),
-                    ExpressiveButtonSegment(1, 'Reading'),
-                    ExpressiveButtonSegment(2, 'Read'),
+                    ExpressiveButtonSegment(0, Text('Want')),
+                    ExpressiveButtonSegment(1, Text('Reading')),
+                    ExpressiveButtonSegment(2, Text('Read')),
                   ],
                   value: 0,
                   onChanged: (_) {},
                 ),
-                ExpressiveFilledButton('Save', expand: true, onPressed: () {}),
+                ExpressiveFilledButton(
+                  expand: true,
+                  onPressed: () {},
+                  child: const Text('Save'),
+                ),
               ],
             ),
           ),
@@ -221,9 +227,9 @@ void main() {
   test("every palette keeps its secondary roles in its seed's family", () {
     double hue(Color c) => HSVColor.fromColor(c).hue;
     double saturation(Color c) => HSVColor.fromColor(c).saturation;
-    for (final id in ExpressiveThemeData.palettes.map((p) => p.id)) {
+    for (final id in testPalettes.map((p) => p.id)) {
       for (final brightness in Brightness.values) {
-        final c = ExpressiveThemeData.preset(id, brightness).colors;
+        final c = testTheme(id, brightness).colors;
         for (final role in [c.secondary, c.secondaryContainer]) {
           if (saturation(role) < .12 || saturation(c.primary) < .12) continue;
           final apart = (hue(role) - hue(c.primary)).abs() % 360;
@@ -247,7 +253,7 @@ void main() {
             key: const Key('column'),
             width: 640,
             child: ExpressiveRadioRow(
-              label: 'Grove',
+              label: const Text('Grove'),
               selected: false,
               contentPadding: EdgeInsets.zero,
               onPressed: () {},

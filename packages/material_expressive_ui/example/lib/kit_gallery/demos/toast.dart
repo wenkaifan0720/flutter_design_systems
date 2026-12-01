@@ -33,21 +33,21 @@ class _OneLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _bars('Single line', const <Widget>[
-    ExpressiveSnackBar('Draft saved'),
+    ExpressiveSnackBar(Text('Draft saved')),
     ExpressiveSnackBar(
-      'Photo moved to the archive',
-      actionLabel: 'Undo',
+      Text('Photo moved to the archive'),
+      actionLabel: Text('Undo'),
       onAction: _none,
     ),
     ExpressiveSnackBar(
-      'Back online',
-      actionLabel: 'Refresh',
+      Text('Back online'),
+      actionLabel: Text('Refresh'),
       onAction: _none,
       withDismissAction: true,
       onDismiss: _none,
     ),
     ExpressiveSnackBar(
-      'Offline mode is on',
+      Text('Offline mode is on'),
       withDismissAction: true,
       onDismiss: _none,
     ),
@@ -60,14 +60,18 @@ class _TwoLines extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _bars('Two lines', const <Widget>[
     ExpressiveSnackBar(
-      'Evening Run was shared with Priya, Tomás and two others from the '
-      'Thursday running club',
-      actionLabel: 'View',
+      Text(
+        'Evening Run was shared with Priya, Tomás and two others from the '
+        'Thursday running club',
+      ),
+      actionLabel: Text('View'),
       onAction: _none,
     ),
     ExpressiveSnackBar(
-      'Your weekly summary is ready. It covers seven days of sleep, steps '
-      'and movement, and how they compare with last week.',
+      Text(
+        'Your weekly summary is ready. It covers seven days of sleep, steps '
+        'and movement, and how they compare with last week.',
+      ),
       withDismissAction: true,
       onDismiss: _none,
     ),
@@ -78,23 +82,27 @@ class _NewLine extends StatelessWidget {
   const _NewLine();
 
   @override
-  Widget build(BuildContext context) =>
-      _bars('Action on its own line', const <Widget>[
-        ExpressiveSnackBar(
+  Widget build(BuildContext context) => _bars(
+    'Action on its own line',
+    const <Widget>[
+      ExpressiveSnackBar(
+        Text(
           'Two of your notes changed on another device while you were editing',
-          actionLabel: 'Review changes',
-          onAction: _none,
-          actionOnNewLine: true,
         ),
-        ExpressiveSnackBar(
-          'Storage is almost full: 14.6 of 15 GB used',
-          actionLabel: 'Free up space',
-          onAction: _none,
-          withDismissAction: true,
-          onDismiss: _none,
-          actionOnNewLine: true,
-        ),
-      ]);
+        actionLabel: Text('Review changes'),
+        onAction: _none,
+        actionOnNewLine: true,
+      ),
+      ExpressiveSnackBar(
+        Text('Storage is almost full: 14.6 of 15 GB used'),
+        actionLabel: Text('Free up space'),
+        onAction: _none,
+        withDismissAction: true,
+        onDismiss: _none,
+        actionOnNewLine: true,
+      ),
+    ],
+  );
 }
 
 class _Live extends StatelessWidget {
@@ -109,11 +117,11 @@ class _Live extends StatelessWidget {
         runSpacing: kitGap,
         children: <Widget>[
           ExpressiveFilledButton.tonal(
-            'Save draft',
+            child: Text('Save draft'),
             onPressed: () => showExpressiveSnackBar(context, 'Draft saved'),
           ),
           ExpressiveFilledButton.tonal(
-            'Archive',
+            child: Text('Archive'),
             onPressed: () => showExpressiveSnackBar(
               context,
               'Photo moved to the archive',
@@ -122,7 +130,7 @@ class _Live extends StatelessWidget {
             ),
           ),
           ExpressiveFilledButton.tonal(
-            'Queue three',
+            child: Text('Queue three'),
             onPressed: () {
               for (final message in const <String>[
                 'Uploading 3 photos',
@@ -134,7 +142,7 @@ class _Live extends StatelessWidget {
             },
           ),
           ExpressiveFilledButton.tonal(
-            'Until closed',
+            child: Text('Until closed'),
             onPressed: () => showExpressiveSnackBar(
               context,
               'Sync paused while on mobile data',
@@ -152,7 +160,7 @@ class _Live extends StatelessWidget {
 
 /// A confirmation with its undo, as the toast shows it.
 Widget kitSpecimenToastUndo() => const ExpressiveSnackBar(
-  'Photo moved to the archive',
-  actionLabel: 'Undo',
+  Text('Photo moved to the archive'),
+  actionLabel: Text('Undo'),
   onAction: _none,
 );

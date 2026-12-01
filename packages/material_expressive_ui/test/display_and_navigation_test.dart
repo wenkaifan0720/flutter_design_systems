@@ -6,8 +6,7 @@ import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -47,13 +46,13 @@ Finder _destination(String label) => find
 void main() {
   group('ExpressiveTimeline', () {
     const entries = <ExpressiveTimelineEntry>[
-      ExpressiveTimelineEntry(title: 'Placed', time: '09:12'),
+      ExpressiveTimelineEntry(title: Text('Placed'), time: Text('09:12')),
       ExpressiveTimelineEntry(
-        title: 'Shipped',
-        time: '14:05',
-        description: 'Tracking 4821',
+        title: Text('Shipped'),
+        time: Text('14:05'),
+        description: Text('Tracking 4821'),
       ),
-      ExpressiveTimelineEntry(title: 'Delivered'),
+      ExpressiveTimelineEntry(title: Text('Delivered')),
     ];
 
     testWidgets('the current step marked in primary, the rest in '
@@ -106,8 +105,8 @@ void main() {
 
   group('ExpressiveDescriptionList', () {
     const items = <ExpressiveDescriptionItem>[
-      ExpressiveDescriptionItem('Order', '#4821'),
-      ExpressiveDescriptionItem('Placed', '14 March'),
+      ExpressiveDescriptionItem(Text('Order'), Text('#4821')),
+      ExpressiveDescriptionItem(Text('Placed'), Text('14 March')),
     ];
 
     testWidgets('narrow, the term stands over its value', (tester) async {
@@ -155,7 +154,7 @@ void main() {
         _kit(
           const SizedBox(
             height: 300,
-            child: ExpressiveStatusView.loading(message: 'Loading trips'),
+            child: ExpressiveStatusView.loading(message: Text('Loading trips')),
           ),
         ),
       );
@@ -168,7 +167,7 @@ void main() {
           SizedBox(
             height: 300,
             child: ExpressiveStatusView.error(
-              title: 'Could not load',
+              title: const Text('Could not load'),
               onRetry: () => retried++,
             ),
           ),
@@ -184,8 +183,8 @@ void main() {
           SizedBox(
             height: 300,
             child: ExpressiveStatusView.success(
-              title: 'Booked',
-              actionLabel: 'Done',
+              title: const Text('Booked'),
+              actionLabel: const Text('Done'),
               onAction: () => done++,
             ),
           ),
@@ -252,9 +251,9 @@ void main() {
 
   group('ExpressiveNavigationDrawer', () {
     const items = <ExpressiveNavItem>[
-      ExpressiveNavItem(ExpressiveSymbols.inbox, 'Inbox'),
-      ExpressiveNavItem(ExpressiveSymbols.chat, 'Chats'),
-      ExpressiveNavItem(ExpressiveSymbols.group, 'Rooms'),
+      ExpressiveNavItem(Icon(ExpressiveSymbols.inbox), Text('Inbox')),
+      ExpressiveNavItem(Icon(ExpressiveSymbols.chat), Text('Chats')),
+      ExpressiveNavItem(Icon(ExpressiveSymbols.group), Text('Rooms')),
     ];
 
     testWidgets('standing, it is the expanded rail', (tester) async {
@@ -296,7 +295,7 @@ void main() {
         _kit(
           Builder(
             builder: (context) => ExpressiveFilledButton(
-              'Menu',
+              child: const Text('Menu'),
               onPressed: () async {
                 picked = await ExpressiveNavigationDrawer.show(
                   context,

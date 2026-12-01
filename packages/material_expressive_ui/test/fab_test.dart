@@ -19,8 +19,7 @@ import 'package:material_expressive_ui/src/material_expressive/internal/tokens/f
 
 import 'support/pressable.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -64,8 +63,8 @@ List<ExpressiveFabMenuItem> _items(int n, {List<String>? tapped}) => [
   for (var i = 0; i < n; i++)
     ExpressiveFabMenuItem(
       key: ValueKey<String>('item$i'),
-      icon: ExpressiveSymbols.edit,
-      label: 'Act $i',
+      icon: const Icon(ExpressiveSymbols.edit),
+      label: Text('Act $i'),
       onPressed: (_) => tapped?.add('Act $i'),
     ),
 ];
@@ -90,7 +89,7 @@ void main() {
           _app(
             ExpressiveFloatingActionButton(
               key: const ValueKey<String>('fab'),
-              icon: ExpressiveSymbols.add,
+              icon: const Icon(ExpressiveSymbols.add),
               size: size,
               semanticLabel: 'New',
               onPressed: () {},
@@ -133,7 +132,7 @@ void main() {
         await tester.pumpWidget(
           _app(
             ExpressiveFloatingActionButton(
-              icon: ExpressiveSymbols.add,
+              icon: const Icon(ExpressiveSymbols.add),
               color: style,
               onPressed: () {},
             ),
@@ -163,7 +162,7 @@ void main() {
       await tester.pumpWidget(
         _app(
           ExpressiveFloatingActionButton(
-            icon: ExpressiveSymbols.add,
+            icon: const Icon(ExpressiveSymbols.add),
             lowered: true,
             semanticLabel: 'New list',
             onPressed: () => taps++,
@@ -189,8 +188,8 @@ void main() {
       await tester.pumpWidget(
         _app(
           ExpressiveFloatingActionButton.extended(
-            icon: ExpressiveSymbols.edit,
-            label: 'Compose',
+            icon: const Icon(ExpressiveSymbols.edit),
+            label: const Text('Compose'),
             onPressed: () {},
           ),
         ),
@@ -221,8 +220,8 @@ void main() {
       await tester.pumpWidget(
         _app(
           ExpressiveFloatingActionButton.extended(
-            icon: ExpressiveSymbols.edit,
-            label: 'Compose',
+            icon: const Icon(ExpressiveSymbols.edit),
+            label: const Text('Compose'),
             size: ExpressiveFabSize.large,
             onPressed: () {},
           ),
@@ -247,8 +246,8 @@ void main() {
     testWidgets('collapses to the square on a spring and back', (tester) async {
       Widget fab(bool expanded) => _app(
         ExpressiveFloatingActionButton.extended(
-          icon: ExpressiveSymbols.edit,
-          label: 'Compose',
+          icon: const Icon(ExpressiveSymbols.edit),
+          label: const Text('Compose'),
           expanded: expanded,
           onPressed: () {},
         ),
@@ -301,8 +300,8 @@ void main() {
                     right: 0,
                     bottom: 0,
                     child: ExpressiveFloatingActionButton.extended(
-                      icon: ExpressiveSymbols.edit,
-                      label: 'Compose',
+                      icon: const Icon(ExpressiveSymbols.edit),
+                      label: const Text('Compose'),
                       expanded: expanded,
                       onPressed: () {},
                     ),
@@ -328,24 +327,32 @@ void main() {
   });
 
   group('ExpressiveFabMenu', () {
-    testWidgets('asserts an ExpressiveHeroMoment above it', (tester) async {
+    testWidgets('draws without an ExpressiveHeroMoment above it', (
+      tester,
+    ) async {
       await tester.pumpWidget(
-        _app(ExpressiveFabMenu(icon: ExpressiveSymbols.add, items: _items(3))),
+        _app(
+          ExpressiveFabMenu(
+            icon: const Icon(ExpressiveSymbols.add),
+            items: _items(3),
+          ),
+        ),
       );
-      expect(tester.takeException(), isA<FlutterError>());
+      expect(tester.takeException(), isNull);
     });
 
-    testWidgets('asserts 2–5 items', (tester) async {
+    testWidgets('takes any number of items', (tester) async {
       for (final n in <int>[1, 6]) {
         await tester.pumpWidget(
           _app(
-            ExpressiveFabMenu(icon: ExpressiveSymbols.add, items: _items(n)),
+            ExpressiveFabMenu(
+              icon: const Icon(ExpressiveSymbols.add),
+              items: _items(n),
+            ),
             hero: true,
           ),
         );
-        final error = tester.takeException();
-        expect(error, isA<FlutterError>(), reason: '$n items');
-        expect('$error', contains('2–5 items'));
+        expect(tester.takeException(), isNull, reason: '$n items');
       }
     });
 
@@ -356,7 +363,7 @@ void main() {
       await tester.pumpWidget(
         _app(
           ExpressiveFabMenu(
-            icon: ExpressiveSymbols.add,
+            icon: const Icon(ExpressiveSymbols.add),
             semanticLabel: 'Create',
             size: ExpressiveFabSize.medium,
             items: _items(3, tapped: tapped),
@@ -434,7 +441,7 @@ void main() {
         await tester.pumpWidget(
           _app(
             ExpressiveFabMenu(
-              icon: ExpressiveSymbols.add,
+              icon: const Icon(ExpressiveSymbols.add),
               items: _items(2),
               padded: padded,
               buttonKey: const ValueKey<String>('toggle'),
@@ -458,34 +465,37 @@ void main() {
       expect(bare.bottomRight, const Offset(800, 600));
     });
 
-    testWidgets('countOn and debugCheckNoMenuBeside', (tester) async {
+    testWidgets('countOn counts the menus mounted', (tester) async {
       await tester.pumpWidget(
         _app(
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Builder(
-                builder: (context) {
-                  assert(
-                    ExpressiveFabMenu.debugCheckNoMenuBeside(
-                      context,
-                      'A toolbar',
-                    ),
-                  );
-                  return const SizedBox.shrink();
-                },
-              ),
-              ExpressiveFabMenu(icon: ExpressiveSymbols.add, items: _items(2)),
-            ],
+          ExpressiveFabMenu(
+            icon: const Icon(ExpressiveSymbols.add),
+            items: _items(2),
           ),
           hero: true,
         ),
       );
       expect(ExpressiveFabMenu.countOn(null), 1);
-      final error = tester.takeException();
-      expect('$error', contains('A toolbar sits beside an ExpressiveFabMenu'));
       await tester.pumpWidget(_app(const SizedBox.shrink()));
       expect(ExpressiveFabMenu.countOn(null), 0);
+    });
+
+    testWidgets('lays out any number of items, outside a hero moment too', (
+      tester,
+    ) async {
+      for (final n in const [1, 7]) {
+        await tester.pumpWidget(
+          _app(
+            ExpressiveFabMenu(
+              icon: const Icon(ExpressiveSymbols.add),
+              items: _items(n),
+              initiallyExpanded: true,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: '$n items');
+      }
     });
 
     group('the system back', () {
@@ -536,7 +546,7 @@ void main() {
           await pushPage(
             tester,
             ExpressiveFabMenu(
-              icon: ExpressiveSymbols.add,
+              icon: const Icon(ExpressiveSymbols.add),
               items: _items(3),
               overlayItems: overlay,
               onExpandedChanged: changes.add,
@@ -571,7 +581,7 @@ void main() {
           tester,
           StatefulBuilder(
             builder: (context, update) => ExpressiveFabMenu(
-              icon: ExpressiveSymbols.add,
+              icon: const Icon(ExpressiveSymbols.add),
               items: _items(2),
               expanded: expanded,
               onExpandedChanged: (value) => update(() => expanded = value),
@@ -674,7 +684,7 @@ void main() {
       );
     });
 
-    test('a menu never opens from an extended FAB', () {
+    test('a single item may make a menu; an extended FAB opens none', () {
       expect(
         () => ExpressiveShellAction(
           icon: ExpressiveSymbols.add,
@@ -686,7 +696,7 @@ void main() {
       expect(
         () =>
             ExpressiveShellAction(icon: ExpressiveSymbols.add, menu: _items(1)),
-        throwsAssertionError,
+        returnsNormally,
       );
     });
   });

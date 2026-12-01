@@ -20,13 +20,13 @@ abstract final class NavigationRailCollapsedTokens {
       ExpressiveShapeKey.cornerNone;
 
   /// md.comp.nav-rail.collapsed.container.width
-  static const Dp containerWidth = Dp(96.0);
+  static const ExpressiveDp containerWidth = ExpressiveDp(96.0);
 
   /// md.comp.nav-rail.collapsed.item.vertical-space
-  static const Dp itemVerticalSpace = Dp(4.0);
+  static const ExpressiveDp itemVerticalSpace = ExpressiveDp(4.0);
 
   /// md.comp.nav-rail.collapsed.top-space
-  static const Dp topSpace = Dp(44.0);
+  static const ExpressiveDp topSpace = ExpressiveDp(44.0);
 
   /// md.comp.nav-rail.collapsed.container.color — hand-added upstream, after
   /// the generated tokens.
@@ -34,5 +34,5 @@ abstract final class NavigationRailCollapsedTokens {
 
   /// md.comp.nav-rail.collapsed.narrow.container.width — hand-added upstream,
   /// after the generated tokens.
-  static const Dp narrowContainerWidth = Dp(80.0);
+  static const ExpressiveDp narrowContainerWidth = ExpressiveDp(80.0);
 }

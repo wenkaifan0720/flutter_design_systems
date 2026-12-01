@@ -7,10 +7,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import '../internal/choice_width.dart';
+import '../parts/choice_width.dart';
 import '../component_themes.dart';
-import '../icons.dart';
-import '../internal/field_node.dart';
+import '../parts/field_node.dart';
 import '../internal/tokens/behavior.g.dart';
 import '../states.dart';
 import '../strings.dart';
@@ -18,16 +17,23 @@ import '../theme.dart';
 import '../chrome_metrics.dart';
 import 'menus.dart';
 import 'text_fields.dart';
-import '../internal/style_layers.dart';
+import '../parts/part_style.dart';
+import '../parts/style_layers.dart';
+
+import 'package:ui_core/ui_core.dart';
+
+import '../glyphs.dart';
 
 /// One choice of an [ExpressiveSelect] or an [ExpressiveCombobox]: the
-/// [value] the app keeps and the [label] the field and the menu show.
+/// [value] the app keeps and the [label] the field and the menu show, as
+/// Material's `DropdownMenuEntry`.
 @immutable
 class ExpressiveSelectOption<T> {
   /// An option standing for [value], labelled [label].
   const ExpressiveSelectOption(
     this.value,
     this.label, {
+    this.labelWidget,
     this.icon,
     this.supportingText,
     this.enabled = true,
@@ -36,14 +42,20 @@ class ExpressiveSelectOption<T> {
   /// What choosing the option reports.
   final T value;
 
-  /// What the menu shows, and the field once chosen.
+  /// The option's words: the field's text once chosen, what typing matches,
+  /// and the menu's row unless [labelWidget] is given.
   final String label;
 
+  /// The menu's row in place of [label]'s words (Material's
+  /// `DropdownMenuEntry.labelWidget`); a [Text] is drawn in the menu's
+  /// lettering, any other widget as given.
+  final Widget? labelWidget;
+
   /// A leading glyph in the menu.
-  final IconData? icon;
+  final Widget? icon;
 
   /// A second line under the label in the menu.
-  final String? supportingText;
+  final Widget? supportingText;
 
   /// Whether the option can be chosen.
   final bool enabled;
@@ -53,21 +65,48 @@ class ExpressiveSelectOption<T> {
 /// up while [expanded]. Size and colour come from the field's icon slot.
 class ExpressiveSelectTrailingIcon extends StatelessWidget {
   /// A trailing icon, pointing up while [expanded].
-  const ExpressiveSelectTrailingIcon({required this.expanded, super.key});
+  const ExpressiveSelectTrailingIcon({
+    required this.expanded,
+    this.style,
+    super.key,
+  });
+
+  /// Visual overrides: the arrow's ink (foregroundColor) and size (iconSize).
+  ///
+  /// Reads only `foregroundColor` and `iconSize`.
+  final ExpressiveComponentThemeData? style;
 
   /// Whether the menu is open.
   final bool expanded;
 
   @override
-  Widget build(BuildContext context) => Transform.rotate(
-    angle: expanded ? math.pi : 0,
-    child: const Icon(ExpressiveSymbols.arrowDropDown),
-  );
+  Widget build(BuildContext context) {
+    final own = ExpressivePartStyle(
+      const ExpressiveComponentThemeData(),
+      style,
+    );
+    return Transform.rotate(
+      angle: expanded ? math.pi : 0,
+      child: ExpressiveGlyph(
+        RawGlyph.dropdown,
+        color: own.foreground,
+        size: own.iconSize,
+      ),
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DiagnosticsProperty<bool>('expanded', expanded));
+    properties
+      ..add(DiagnosticsProperty<bool>('expanded', expanded))
+      ..add(
+        DiagnosticsProperty<ExpressiveComponentThemeData?>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -103,6 +142,9 @@ class ExpressiveSelect<T> extends StatefulWidget {
     this.controller,
     this.menuMaxHeight,
     this.semanticLabel,
+    this.validator,
+    this.onSaved,
+    this.autovalidateMode,
     super.key,
   });
 
@@ -121,6 +163,11 @@ class ExpressiveSelect<T> extends StatefulWidget {
   final ExpressiveTextFieldKind kind;
 
   /// Stateful visual overrides before the component theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `borderRadius`, `alignment`, `tapTargetSize`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// Expressive's rounded field shape.
@@ -143,6 +190,19 @@ class ExpressiveSelect<T> extends StatefulWidget {
 
   /// An error line under the field, in the error colours.
   final String? errorText;
+
+  /// Checks the chosen value when an enclosing [Form] validates (or as
+  /// [autovalidateMode] says): the message it returns shows as the error,
+  /// after [errorText]. Given this, [onSaved] or [autovalidateMode], the
+  /// field is one of the [Form]'s fields.
+  final FormFieldValidator<T>? validator;
+
+  /// Told the chosen value when an enclosing [Form] saves.
+  final FormFieldSetter<T>? onSaved;
+
+  /// When [validator] runs on its own; on the [Form]'s word only when
+  /// null.
+  final AutovalidateMode? autovalidateMode;
 
   /// Whether the select can be used (a null [onChanged] disables it too).
   final bool enabled;
@@ -195,6 +255,17 @@ class ExpressiveSelect<T> extends StatefulWidget {
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<FormFieldValidator<T>?>.has('validator', validator),
+      )
+      ..add(ObjectFlagProperty<FormFieldSetter<T>?>.has('onSaved', onSaved))
+      ..add(
+        EnumProperty<AutovalidateMode>(
+          'autovalidateMode',
+          autovalidateMode,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<bool>('enabled', enabled, defaultValue: true))
       ..add(
         DiagnosticsProperty<FocusNode?>(
@@ -231,7 +302,7 @@ class _ExpressiveSelectState<T> extends State<ExpressiveSelect<T>>
   /// The chosen option's icon, for a select with none of its own whose
   /// options carry icons: its list's icons then sit under it.
   Widget? get _chosenIcon => switch (_chosen?.icon) {
-    final IconData icon => Icon(icon),
+    final Widget icon => icon,
     null => null,
   };
 
@@ -325,7 +396,7 @@ class _ExpressiveSelectState<T> extends State<ExpressiveSelect<T>>
           // The row's fill marks the choice; no check, so every option's
           // words start where the field's value does.
           ExpressiveMenuRadioItem(
-            option.label,
+            option.labelWidget ?? Text(option.label),
             selected: option.value == widget.value,
             check: false,
             icon: option.icon,
@@ -362,6 +433,13 @@ class _ExpressiveSelectState<T> extends State<ExpressiveSelect<T>>
               trailing: ExpressiveSelectTrailingIcon(expanded: open),
               helperText: widget.helperText,
               errorText: widget.errorText,
+              validator: widget.validator == null
+                  ? null
+                  : (_) => widget.validator!(widget.value),
+              onSaved: widget.onSaved == null
+                  ? null
+                  : (_) => widget.onSaved!(widget.value),
+              autovalidateMode: widget.autovalidateMode,
               enabled: _enabled,
               readOnly: true,
               onTap: _toggle,
@@ -423,6 +501,9 @@ class ExpressiveCombobox<T> extends StatefulWidget {
     this.textCapitalization = TextCapitalization.none,
     this.menuMaxHeight,
     this.semanticLabel,
+    this.validator,
+    this.onSaved,
+    this.autovalidateMode,
     this.emptyBuilder,
     super.key,
   });
@@ -457,6 +538,11 @@ class ExpressiveCombobox<T> extends StatefulWidget {
   final ExpressiveTextFieldKind kind;
 
   /// Stateful visual overrides before the component theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `borderRadius`, `alignment`, `tapTargetSize`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// Expressive's rounded field shape.
@@ -479,6 +565,19 @@ class ExpressiveCombobox<T> extends StatefulWidget {
 
   /// An error line under the field, in the error colours.
   final String? errorText;
+
+  /// Checks the typed text when an enclosing [Form] validates (or as
+  /// [autovalidateMode] says): the message it returns shows as the error,
+  /// after [errorText]. Given this, [onSaved] or [autovalidateMode], the
+  /// field is one of the [Form]'s fields.
+  final FormFieldValidator<String>? validator;
+
+  /// Told the typed text when an enclosing [Form] saves.
+  final FormFieldSetter<String>? onSaved;
+
+  /// When [validator] runs on its own; on the [Form]'s word only when
+  /// null.
+  final AutovalidateMode? autovalidateMode;
 
   /// Whether the combobox can be used.
   final bool enabled;
@@ -582,6 +681,22 @@ class ExpressiveCombobox<T> extends StatefulWidget {
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<FormFieldValidator<String>?>.has(
+          'validator',
+          validator,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<FormFieldSetter<String>?>.has('onSaved', onSaved),
+      )
+      ..add(
+        EnumProperty<AutovalidateMode>(
+          'autovalidateMode',
+          autovalidateMode,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<bool>('enabled', enabled, defaultValue: true))
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
       ..add(
@@ -805,7 +920,7 @@ class _ExpressiveComboboxState<T> extends State<ExpressiveCombobox<T>>
           // As a select's: the row's fill marks the choice, no check, so
           // every option's words start where the field's do.
           ExpressiveMenuRadioItem(
-            option.label,
+            option.labelWidget ?? Text(option.label),
             selected: identical(option, chosen),
             check: false,
             icon: option.icon,
@@ -841,6 +956,9 @@ class _ExpressiveComboboxState<T> extends State<ExpressiveCombobox<T>>
             ),
             helperText: widget.helperText,
             errorText: widget.errorText,
+            validator: widget.validator,
+            onSaved: widget.onSaved,
+            autovalidateMode: widget.autovalidateMode,
             enabled: widget.enabled,
             autofocus: widget.autofocus,
             keyboardType: widget.keyboardType,

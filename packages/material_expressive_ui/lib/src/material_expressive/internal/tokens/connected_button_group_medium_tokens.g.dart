@@ -12,22 +12,24 @@ import 'token_types.g.dart';
 /// the token DB).
 abstract final class ConnectedButtonGroupMediumTokens {
   /// md.comp.button-group.connected.medium.between-space
-  static const Dp betweenSpace = Dp(2.0);
+  static const ExpressiveDp betweenSpace = ExpressiveDp(2.0);
 
   /// md.comp.button-group.connected.medium.container.height
-  static const Dp containerHeight = Dp(56.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(56.0);
 
   /// md.comp.button-group.connected.medium.container.shape
   static const ExpressiveShapeKey containerShape =
       ExpressiveShapeKey.cornerFull;
 
   /// md.comp.button-group.connected.medium.inner-corner.corner-size
-  static const Dp innerCornerCornerSize = ShapeTokens.cornerValueSmall;
+  static const ExpressiveDp innerCornerCornerSize =
+      ShapeTokens.cornerValueSmall;
 
   /// md.comp.button-group.connected.medium.pressed.inner-corner.corner-size
-  static const Dp pressedInnerCornerCornerSize =
+  static const ExpressiveDp pressedInnerCornerCornerSize =
       ShapeTokens.cornerValueExtraSmall;
 
   /// md.comp.button-group.connected.medium.selected.inner-corner.corner-size
-  static const Percent selectedInnerCornerCornerSizePercent = Percent(50.0);
+  static const ExpressivePercent selectedInnerCornerCornerSizePercent =
+      ExpressivePercent(50.0);
 }

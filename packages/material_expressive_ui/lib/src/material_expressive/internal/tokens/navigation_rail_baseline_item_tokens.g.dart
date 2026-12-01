@@ -12,31 +12,31 @@ import 'token_types.g.dart';
 /// Compose's `NavigationRailBaselineItemTokens`.
 abstract final class NavigationRailBaselineItemTokens {
   /// md.comp.nav-rail.item.active-indicator.icon-label-space
-  static const Dp activeIndicatorIconLabelSpace = Dp(8.0);
+  static const ExpressiveDp activeIndicatorIconLabelSpace = ExpressiveDp(8.0);
 
   /// md.comp.nav-rail.item.active-indicator.leading-space
-  static const Dp activeIndicatorLeadingSpace = Dp(16.0);
+  static const ExpressiveDp activeIndicatorLeadingSpace = ExpressiveDp(16.0);
 
   /// md.comp.nav-rail.item.active-indicator.shape
   static const ExpressiveShapeKey activeIndicatorShape =
       ExpressiveShapeKey.cornerFull;
 
   /// md.comp.nav-rail.item.active-indicator.trailing-space
-  static const Dp activeIndicatorTrailingSpace = Dp(16.0);
+  static const ExpressiveDp activeIndicatorTrailingSpace = ExpressiveDp(16.0);
 
   /// md.comp.nav-rail.item.container.height
-  static const Dp containerHeight = Dp(64.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(64.0);
 
   /// md.comp.nav-rail.item.container.shape
   static const ExpressiveShapeKey containerShape =
       ExpressiveShapeKey.cornerNone;
 
   /// md.comp.nav-rail.item.container.vertical-space
-  static const Dp containerVerticalSpace = Dp(6.0);
+  static const ExpressiveDp containerVerticalSpace = ExpressiveDp(6.0);
 
   /// md.comp.nav-rail.item.header-space-minimum
-  static const Dp headerSpaceMinimum = Dp(40.0);
+  static const ExpressiveDp headerSpaceMinimum = ExpressiveDp(40.0);
 
   /// md.comp.nav-rail.item.icon.size
-  static const Dp iconSize = Dp(24.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(24.0);
 }

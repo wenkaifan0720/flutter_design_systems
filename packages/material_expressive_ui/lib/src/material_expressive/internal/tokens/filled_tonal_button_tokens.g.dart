@@ -24,7 +24,7 @@ abstract final class FilledTonalButtonTokens {
 
   /// FilledTonalButtonTokens.kt line 30:
   /// `FilledTonalButtonTokens.ContainerHeight`, which no DB token names.
-  static const Dp containerHeight = Dp(40.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(40.0);
 
   /// FilledTonalButtonTokens.kt line 33:
   /// `FilledTonalButtonTokens.ContainerShape`, which no DB token names.
@@ -125,7 +125,7 @@ abstract final class FilledTonalButtonTokens {
 
   /// FilledTonalButtonTokens.kt line 84: `FilledTonalButtonTokens.IconSize`,
   /// which no DB token names.
-  static const Dp iconSize = Dp(18.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(18.0);
 
   /// FilledTonalButtonTokens.kt line 87:
   /// `FilledTonalButtonTokens.PressedIconColor`, which no DB token names.

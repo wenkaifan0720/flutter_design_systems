@@ -13,18 +13,18 @@ final overlayRoutes = <String, OverlayOpener>{
   'dialog': (context) => showExpressiveDialog<void>(
     context: context,
     builder: (_) => const ExpressiveDialog(
-      title: 'Discard draft?',
-      text: 'Your changes will be lost.',
+      title: Text('Discard draft?'),
+      text: Text('Your changes will be lost.'),
       actions: [
-        ExpressiveDialogAction('Cancel'),
-        ExpressiveDialogAction('Discard', filled: true),
+        ExpressiveDialogAction(Text('Cancel')),
+        ExpressiveDialogAction(Text('Discard'), filled: true),
       ],
     ),
   ),
   'dialog with plain content': (context) => showExpressiveDialog<void>(
     context: context,
     builder: (_) => const ExpressiveDialog(
-      title: 'Plain',
+      title: Text('Plain'),
       content: Text('Content a caller wrote without a style'),
     ),
   ),
@@ -39,8 +39,11 @@ final overlayRoutes = <String, OverlayOpener>{
     context,
     anchor: const Rect.fromLTWH(20, 40, 120, 40),
     entries: const [
-      ExpressiveMenuItem('Rename', supportingText: 'Change the name'),
-      ExpressiveMenuItem('Duplicate', trailingText: 'Ctrl+D'),
+      ExpressiveMenuItem(
+        Text('Rename'),
+        supportingText: Text('Change the name'),
+      ),
+      ExpressiveMenuItem(Text('Duplicate'), trailingText: Text('Ctrl+D')),
     ],
   ),
   'popover': (context) => showExpressivePopover(
@@ -101,15 +104,15 @@ final raisedOverlays = <String, (Widget, Future<void> Function(WidgetTester))>{
   ),
   'plain tooltip': (
     const ExpressiveTooltip.plain(
-      message: 'Add to favourites',
+      message: Text('Add to favourites'),
       child: SizedBox.square(dimension: 48),
     ),
     (tester) => tester.longPress(find.byType(ExpressiveTooltip)),
   ),
   'rich tooltip': (
     const ExpressiveTooltip.rich(
-      title: 'Favourites',
-      text: 'Saved places appear here',
+      title: Text('Favourites'),
+      text: Text('Saved places appear here'),
       child: SizedBox.square(dimension: 48),
     ),
     (tester) => tester.longPress(find.byType(ExpressiveTooltip)),
@@ -132,7 +135,7 @@ final raisedOverlays = <String, (Widget, Future<void> Function(WidgetTester))>{
   ),
   'split button menu': (
     ExpressiveSplitButton(
-      'Save',
+      const Text('Save'),
       onPressed: () {},
       menu: (context, close) => const Text('Save with a note'),
     ),
@@ -147,13 +150,13 @@ final raisedOverlays = <String, (Widget, Future<void> Function(WidgetTester))>{
   'fab menu': (
     ExpressiveHeroMoment(
       child: ExpressiveFabMenu(
-        icon: ExpressiveSymbols.add,
+        icon: const Icon(ExpressiveSymbols.add),
         buttonKey: const ValueKey<String>('fab'),
         items: [
           for (final label in ['Note', 'Photo', 'List'])
             ExpressiveFabMenuItem(
-              icon: ExpressiveSymbols.edit,
-              label: label,
+              icon: const Icon(ExpressiveSymbols.edit),
+              label: Text(label),
               onPressed: (_) {},
             ),
         ],

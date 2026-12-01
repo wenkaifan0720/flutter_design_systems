@@ -97,7 +97,11 @@ class _StepState extends State<_Step> with SingleTickerProviderStateMixin {
 final OracleGroup motionScenes = OracleGroup(
   id: 'motion',
   scenes: [
-    for (final scheme in ExpressiveMotionScheme.values)
+    // Compose's two schemes; no motion has no Compose recording.
+    for (final scheme in const [
+      ExpressiveMotionScheme.expressive,
+      ExpressiveMotionScheme.standard,
+    ])
       for (final spring in motionKeys)
         OracleScene(
           key: 'motion/${scheme.name}/${motionSegment(spring)}',

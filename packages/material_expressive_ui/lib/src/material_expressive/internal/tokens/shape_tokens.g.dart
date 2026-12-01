@@ -11,116 +11,121 @@ import 'token_types.g.dart';
 /// Compose's `ShapeTokens`.
 abstract final class ShapeTokens {
   /// md.sys.shape.corner.extra-extra-large
-  static const CornersToken cornerExtraExtraLarge = CornersToken.all(
-    CornerDp(Dp(48.0)),
-  );
+  static const ExpressiveCornersToken cornerExtraExtraLarge =
+      ExpressiveCornersToken.all(ExpressiveCornerDp(ExpressiveDp(48.0)));
 
   /// md.sys.shape.corner.extra-large
-  static const CornersToken cornerExtraLarge = CornersToken.all(
-    CornerDp(Dp(28.0)),
-  );
+  static const ExpressiveCornersToken cornerExtraLarge =
+      ExpressiveCornersToken.all(ExpressiveCornerDp(ExpressiveDp(28.0)));
 
   /// md.sys.shape.corner.extra-large-increased
-  static const CornersToken cornerExtraLargeIncreased = CornersToken.all(
-    CornerDp(Dp(32.0)),
-  );
+  static const ExpressiveCornersToken cornerExtraLargeIncreased =
+      ExpressiveCornersToken.all(ExpressiveCornerDp(ExpressiveDp(32.0)));
 
   /// md.sys.shape.corner.extra-large.top
-  static const CornersToken cornerExtraLargeTop = CornersToken(
-    topStart: CornerDp(Dp(28.0)),
-    topEnd: CornerDp(Dp(28.0)),
-    bottomEnd: CornerDp(Dp(0.0)),
-    bottomStart: CornerDp(Dp(0.0)),
-  );
+  static const ExpressiveCornersToken cornerExtraLargeTop =
+      ExpressiveCornersToken(
+        topStart: ExpressiveCornerDp(ExpressiveDp(28.0)),
+        topEnd: ExpressiveCornerDp(ExpressiveDp(28.0)),
+        bottomEnd: ExpressiveCornerDp(ExpressiveDp(0.0)),
+        bottomStart: ExpressiveCornerDp(ExpressiveDp(0.0)),
+      );
 
   /// md.sys.shape.corner.extra-small
-  static const CornersToken cornerExtraSmall = CornersToken.all(
-    CornerDp(Dp(4.0)),
-  );
+  static const ExpressiveCornersToken cornerExtraSmall =
+      ExpressiveCornersToken.all(ExpressiveCornerDp(ExpressiveDp(4.0)));
 
   /// md.sys.shape.corner.extra-small.top
-  static const CornersToken cornerExtraSmallTop = CornersToken(
-    topStart: CornerDp(Dp(4.0)),
-    topEnd: CornerDp(Dp(4.0)),
-    bottomEnd: CornerDp(Dp(0.0)),
-    bottomStart: CornerDp(Dp(0.0)),
-  );
+  static const ExpressiveCornersToken cornerExtraSmallTop =
+      ExpressiveCornersToken(
+        topStart: ExpressiveCornerDp(ExpressiveDp(4.0)),
+        topEnd: ExpressiveCornerDp(ExpressiveDp(4.0)),
+        bottomEnd: ExpressiveCornerDp(ExpressiveDp(0.0)),
+        bottomStart: ExpressiveCornerDp(ExpressiveDp(0.0)),
+      );
 
   /// md.sys.shape.corner.full
-  static const CornersToken cornerFull = CornersToken.all(
-    CornerPercent(Percent(50.0)),
+  static const ExpressiveCornersToken cornerFull = ExpressiveCornersToken.all(
+    ExpressiveCornerPercent(ExpressivePercent(50.0)),
   );
 
   /// md.sys.shape.corner.large
-  static const CornersToken cornerLarge = CornersToken.all(CornerDp(Dp(16.0)));
+  static const ExpressiveCornersToken cornerLarge = ExpressiveCornersToken.all(
+    ExpressiveCornerDp(ExpressiveDp(16.0)),
+  );
 
   /// md.sys.shape.corner.large.end
-  static const CornersToken cornerLargeEnd = CornersToken(
-    topStart: CornerDp(Dp(0.0)),
-    topEnd: CornerDp(Dp(16.0)),
-    bottomEnd: CornerDp(Dp(16.0)),
-    bottomStart: CornerDp(Dp(0.0)),
+  static const ExpressiveCornersToken cornerLargeEnd = ExpressiveCornersToken(
+    topStart: ExpressiveCornerDp(ExpressiveDp(0.0)),
+    topEnd: ExpressiveCornerDp(ExpressiveDp(16.0)),
+    bottomEnd: ExpressiveCornerDp(ExpressiveDp(16.0)),
+    bottomStart: ExpressiveCornerDp(ExpressiveDp(0.0)),
   );
 
   /// md.sys.shape.corner.large-increased
-  static const CornersToken cornerLargeIncreased = CornersToken.all(
-    CornerDp(Dp(20.0)),
-  );
+  static const ExpressiveCornersToken cornerLargeIncreased =
+      ExpressiveCornersToken.all(ExpressiveCornerDp(ExpressiveDp(20.0)));
 
   /// md.sys.shape.corner.large.start
-  static const CornersToken cornerLargeStart = CornersToken(
-    topStart: CornerDp(Dp(16.0)),
-    topEnd: CornerDp(Dp(0.0)),
-    bottomEnd: CornerDp(Dp(0.0)),
-    bottomStart: CornerDp(Dp(16.0)),
+  static const ExpressiveCornersToken cornerLargeStart = ExpressiveCornersToken(
+    topStart: ExpressiveCornerDp(ExpressiveDp(16.0)),
+    topEnd: ExpressiveCornerDp(ExpressiveDp(0.0)),
+    bottomEnd: ExpressiveCornerDp(ExpressiveDp(0.0)),
+    bottomStart: ExpressiveCornerDp(ExpressiveDp(16.0)),
   );
 
   /// md.sys.shape.corner.large.top
-  static const CornersToken cornerLargeTop = CornersToken(
-    topStart: CornerDp(Dp(16.0)),
-    topEnd: CornerDp(Dp(16.0)),
-    bottomEnd: CornerDp(Dp(0.0)),
-    bottomStart: CornerDp(Dp(0.0)),
+  static const ExpressiveCornersToken cornerLargeTop = ExpressiveCornersToken(
+    topStart: ExpressiveCornerDp(ExpressiveDp(16.0)),
+    topEnd: ExpressiveCornerDp(ExpressiveDp(16.0)),
+    bottomEnd: ExpressiveCornerDp(ExpressiveDp(0.0)),
+    bottomStart: ExpressiveCornerDp(ExpressiveDp(0.0)),
   );
 
   /// md.sys.shape.corner.medium
-  static const CornersToken cornerMedium = CornersToken.all(CornerDp(Dp(12.0)));
+  static const ExpressiveCornersToken cornerMedium = ExpressiveCornersToken.all(
+    ExpressiveCornerDp(ExpressiveDp(12.0)),
+  );
 
   /// md.sys.shape.corner.none
-  static const CornersToken cornerNone = CornersToken.all(CornerDp(Dp(0.0)));
+  static const ExpressiveCornersToken cornerNone = ExpressiveCornersToken.all(
+    ExpressiveCornerDp(ExpressiveDp(0.0)),
+  );
 
   /// md.sys.shape.corner.small
-  static const CornersToken cornerSmall = CornersToken.all(CornerDp(Dp(8.0)));
+  static const ExpressiveCornersToken cornerSmall = ExpressiveCornersToken.all(
+    ExpressiveCornerDp(ExpressiveDp(8.0)),
+  );
 
   /// md.sys.shape.corner-value.extra-extra-large
-  static const Dp cornerValueExtraExtraLarge = Dp(48.0);
+  static const ExpressiveDp cornerValueExtraExtraLarge = ExpressiveDp(48.0);
 
   /// md.sys.shape.corner-value.extra-large
-  static const Dp cornerValueExtraLarge = Dp(28.0);
+  static const ExpressiveDp cornerValueExtraLarge = ExpressiveDp(28.0);
 
   /// md.sys.shape.corner-value.extra-large-increased
-  static const Dp cornerValueExtraLargeIncreased = Dp(32.0);
+  static const ExpressiveDp cornerValueExtraLargeIncreased = ExpressiveDp(32.0);
 
   /// md.sys.shape.corner-value.extra-small
-  static const Dp cornerValueExtraSmall = Dp(4.0);
+  static const ExpressiveDp cornerValueExtraSmall = ExpressiveDp(4.0);
 
   /// md.sys.shape.corner-value.large
-  static const Dp cornerValueLarge = Dp(16.0);
+  static const ExpressiveDp cornerValueLarge = ExpressiveDp(16.0);
 
   /// md.sys.shape.corner-value.large-increased
-  static const Dp cornerValueLargeIncreased = Dp(20.0);
+  static const ExpressiveDp cornerValueLargeIncreased = ExpressiveDp(20.0);
 
   /// md.sys.shape.corner-value.medium
-  static const Dp cornerValueMedium = Dp(12.0);
+  static const ExpressiveDp cornerValueMedium = ExpressiveDp(12.0);
 
   /// md.sys.shape.corner-value.none
-  static const Dp cornerValueNone = Dp(0.0);
+  static const ExpressiveDp cornerValueNone = ExpressiveDp(0.0);
 
   /// md.sys.shape.corner-value.small
-  static const Dp cornerValueSmall = Dp(8.0);
+  static const ExpressiveDp cornerValueSmall = ExpressiveDp(8.0);
 
   /// The corners of [key] on the baseline corner scale.
-  static CornersToken of(ExpressiveShapeKey key) => switch (key) {
+  static ExpressiveCornersToken of(ExpressiveShapeKey key) => switch (key) {
     ExpressiveShapeKey.cornerExtraExtraLarge => cornerExtraExtraLarge,
     ExpressiveShapeKey.cornerExtraLarge => cornerExtraLarge,
     ExpressiveShapeKey.cornerExtraLargeIncreased => cornerExtraLargeIncreased,

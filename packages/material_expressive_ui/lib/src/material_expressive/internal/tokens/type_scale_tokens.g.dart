@@ -14,243 +14,249 @@ import 'typeface_tokens.g.dart';
 abstract final class TypeScaleTokens {
   /// md.sys.typescale.body-large (fontFamily) — the jar's value, over the DB's
   /// str:Roboto (overrides.yaml platform-font-family).
-  static const FontFamilyToken bodyLargeFont = TypefaceTokens.plain;
+  static const ExpressiveFontFamilyToken bodyLargeFont = TypefaceTokens.plain;
 
   /// md.sys.typescale.body-large (lineHeight)
-  static const Sp bodyLargeLineHeight = Sp(24.0);
+  static const ExpressiveSp bodyLargeLineHeight = ExpressiveSp(24.0);
 
   /// md.sys.typescale.body-large (fontSize)
-  static const Sp bodyLargeSize = Sp(16.0);
+  static const ExpressiveSp bodyLargeSize = ExpressiveSp(16.0);
 
   /// md.sys.typescale.body-large (letterSpacing)
-  static const Sp bodyLargeTracking = Sp(0.5);
+  static const ExpressiveSp bodyLargeTracking = ExpressiveSp(0.5);
 
   /// md.sys.typescale.body-large (fontWeight)
   static const FontWeight bodyLargeWeight = TypefaceTokens.weightRegular;
 
   /// md.sys.typescale.body-medium (fontFamily) — the jar's value, over the DB's
   /// str:Roboto (overrides.yaml platform-font-family).
-  static const FontFamilyToken bodyMediumFont = TypefaceTokens.plain;
+  static const ExpressiveFontFamilyToken bodyMediumFont = TypefaceTokens.plain;
 
   /// md.sys.typescale.body-medium (lineHeight)
-  static const Sp bodyMediumLineHeight = Sp(20.0);
+  static const ExpressiveSp bodyMediumLineHeight = ExpressiveSp(20.0);
 
   /// md.sys.typescale.body-medium (fontSize)
-  static const Sp bodyMediumSize = Sp(14.0);
+  static const ExpressiveSp bodyMediumSize = ExpressiveSp(14.0);
 
   /// md.sys.typescale.body-medium (letterSpacing) — the jar's value, over the
   /// DB's n:0.25 (overrides.yaml typescale-tracking).
-  static const Sp bodyMediumTracking = Sp(0.2);
+  static const ExpressiveSp bodyMediumTracking = ExpressiveSp(0.2);
 
   /// md.sys.typescale.body-medium (fontWeight)
   static const FontWeight bodyMediumWeight = TypefaceTokens.weightRegular;
 
   /// md.sys.typescale.body-small (fontFamily) — the jar's value, over the DB's
   /// str:Roboto (overrides.yaml platform-font-family).
-  static const FontFamilyToken bodySmallFont = TypefaceTokens.plain;
+  static const ExpressiveFontFamilyToken bodySmallFont = TypefaceTokens.plain;
 
   /// md.sys.typescale.body-small (lineHeight)
-  static const Sp bodySmallLineHeight = Sp(16.0);
+  static const ExpressiveSp bodySmallLineHeight = ExpressiveSp(16.0);
 
   /// md.sys.typescale.body-small (fontSize)
-  static const Sp bodySmallSize = Sp(12.0);
+  static const ExpressiveSp bodySmallSize = ExpressiveSp(12.0);
 
   /// md.sys.typescale.body-small (letterSpacing)
-  static const Sp bodySmallTracking = Sp(0.4);
+  static const ExpressiveSp bodySmallTracking = ExpressiveSp(0.4);
 
   /// md.sys.typescale.body-small (fontWeight)
   static const FontWeight bodySmallWeight = TypefaceTokens.weightRegular;
 
   /// md.sys.typescale.display-large (fontFamily) — the jar's value, over the
   /// DB's str:Roboto (overrides.yaml platform-font-family).
-  static const FontFamilyToken displayLargeFont = TypefaceTokens.brand;
+  static const ExpressiveFontFamilyToken displayLargeFont =
+      TypefaceTokens.brand;
 
   /// md.sys.typescale.display-large (lineHeight)
-  static const Sp displayLargeLineHeight = Sp(64.0);
+  static const ExpressiveSp displayLargeLineHeight = ExpressiveSp(64.0);
 
   /// md.sys.typescale.display-large (fontSize)
-  static const Sp displayLargeSize = Sp(57.0);
+  static const ExpressiveSp displayLargeSize = ExpressiveSp(57.0);
 
   /// md.sys.typescale.display-large (letterSpacing) — the jar's value, over the
   /// DB's n:-0.25 (overrides.yaml typescale-tracking).
-  static const Sp displayLargeTracking = Sp(-0.2);
+  static const ExpressiveSp displayLargeTracking = ExpressiveSp(-0.2);
 
   /// md.sys.typescale.display-large (fontWeight)
   static const FontWeight displayLargeWeight = TypefaceTokens.weightRegular;
 
   /// md.sys.typescale.display-medium (fontFamily) — the jar's value, over the
   /// DB's str:Roboto (overrides.yaml platform-font-family).
-  static const FontFamilyToken displayMediumFont = TypefaceTokens.brand;
+  static const ExpressiveFontFamilyToken displayMediumFont =
+      TypefaceTokens.brand;
 
   /// md.sys.typescale.display-medium (lineHeight)
-  static const Sp displayMediumLineHeight = Sp(52.0);
+  static const ExpressiveSp displayMediumLineHeight = ExpressiveSp(52.0);
 
   /// md.sys.typescale.display-medium (fontSize)
-  static const Sp displayMediumSize = Sp(45.0);
+  static const ExpressiveSp displayMediumSize = ExpressiveSp(45.0);
 
   /// md.sys.typescale.display-medium (letterSpacing)
-  static const Sp displayMediumTracking = Sp(0.0);
+  static const ExpressiveSp displayMediumTracking = ExpressiveSp(0.0);
 
   /// md.sys.typescale.display-medium (fontWeight)
   static const FontWeight displayMediumWeight = TypefaceTokens.weightRegular;
 
   /// md.sys.typescale.display-small (fontFamily) — the jar's value, over the
   /// DB's str:Roboto (overrides.yaml platform-font-family).
-  static const FontFamilyToken displaySmallFont = TypefaceTokens.brand;
+  static const ExpressiveFontFamilyToken displaySmallFont =
+      TypefaceTokens.brand;
 
   /// md.sys.typescale.display-small (lineHeight)
-  static const Sp displaySmallLineHeight = Sp(44.0);
+  static const ExpressiveSp displaySmallLineHeight = ExpressiveSp(44.0);
 
   /// md.sys.typescale.display-small (fontSize)
-  static const Sp displaySmallSize = Sp(36.0);
+  static const ExpressiveSp displaySmallSize = ExpressiveSp(36.0);
 
   /// md.sys.typescale.display-small (letterSpacing)
-  static const Sp displaySmallTracking = Sp(0.0);
+  static const ExpressiveSp displaySmallTracking = ExpressiveSp(0.0);
 
   /// md.sys.typescale.display-small (fontWeight)
   static const FontWeight displaySmallWeight = TypefaceTokens.weightRegular;
 
   /// md.sys.typescale.headline-large (fontFamily) — the jar's value, over the
   /// DB's str:Roboto (overrides.yaml platform-font-family).
-  static const FontFamilyToken headlineLargeFont = TypefaceTokens.brand;
+  static const ExpressiveFontFamilyToken headlineLargeFont =
+      TypefaceTokens.brand;
 
   /// md.sys.typescale.headline-large (lineHeight)
-  static const Sp headlineLargeLineHeight = Sp(40.0);
+  static const ExpressiveSp headlineLargeLineHeight = ExpressiveSp(40.0);
 
   /// md.sys.typescale.headline-large (fontSize)
-  static const Sp headlineLargeSize = Sp(32.0);
+  static const ExpressiveSp headlineLargeSize = ExpressiveSp(32.0);
 
   /// md.sys.typescale.headline-large (letterSpacing)
-  static const Sp headlineLargeTracking = Sp(0.0);
+  static const ExpressiveSp headlineLargeTracking = ExpressiveSp(0.0);
 
   /// md.sys.typescale.headline-large (fontWeight)
   static const FontWeight headlineLargeWeight = TypefaceTokens.weightRegular;
 
   /// md.sys.typescale.headline-medium (fontFamily) — the jar's value, over the
   /// DB's str:Roboto (overrides.yaml platform-font-family).
-  static const FontFamilyToken headlineMediumFont = TypefaceTokens.brand;
+  static const ExpressiveFontFamilyToken headlineMediumFont =
+      TypefaceTokens.brand;
 
   /// md.sys.typescale.headline-medium (lineHeight)
-  static const Sp headlineMediumLineHeight = Sp(36.0);
+  static const ExpressiveSp headlineMediumLineHeight = ExpressiveSp(36.0);
 
   /// md.sys.typescale.headline-medium (fontSize)
-  static const Sp headlineMediumSize = Sp(28.0);
+  static const ExpressiveSp headlineMediumSize = ExpressiveSp(28.0);
 
   /// md.sys.typescale.headline-medium (letterSpacing)
-  static const Sp headlineMediumTracking = Sp(0.0);
+  static const ExpressiveSp headlineMediumTracking = ExpressiveSp(0.0);
 
   /// md.sys.typescale.headline-medium (fontWeight)
   static const FontWeight headlineMediumWeight = TypefaceTokens.weightRegular;
 
   /// md.sys.typescale.headline-small (fontFamily) — the jar's value, over the
   /// DB's str:Roboto (overrides.yaml platform-font-family).
-  static const FontFamilyToken headlineSmallFont = TypefaceTokens.brand;
+  static const ExpressiveFontFamilyToken headlineSmallFont =
+      TypefaceTokens.brand;
 
   /// md.sys.typescale.headline-small (lineHeight)
-  static const Sp headlineSmallLineHeight = Sp(32.0);
+  static const ExpressiveSp headlineSmallLineHeight = ExpressiveSp(32.0);
 
   /// md.sys.typescale.headline-small (fontSize)
-  static const Sp headlineSmallSize = Sp(24.0);
+  static const ExpressiveSp headlineSmallSize = ExpressiveSp(24.0);
 
   /// md.sys.typescale.headline-small (letterSpacing)
-  static const Sp headlineSmallTracking = Sp(0.0);
+  static const ExpressiveSp headlineSmallTracking = ExpressiveSp(0.0);
 
   /// md.sys.typescale.headline-small (fontWeight)
   static const FontWeight headlineSmallWeight = TypefaceTokens.weightRegular;
 
   /// md.sys.typescale.label-large (fontFamily) — the jar's value, over the DB's
   /// str:Roboto (overrides.yaml platform-font-family).
-  static const FontFamilyToken labelLargeFont = TypefaceTokens.plain;
+  static const ExpressiveFontFamilyToken labelLargeFont = TypefaceTokens.plain;
 
   /// md.sys.typescale.label-large (lineHeight)
-  static const Sp labelLargeLineHeight = Sp(20.0);
+  static const ExpressiveSp labelLargeLineHeight = ExpressiveSp(20.0);
 
   /// md.sys.typescale.label-large (fontSize)
-  static const Sp labelLargeSize = Sp(14.0);
+  static const ExpressiveSp labelLargeSize = ExpressiveSp(14.0);
 
   /// md.sys.typescale.label-large (letterSpacing)
-  static const Sp labelLargeTracking = Sp(0.1);
+  static const ExpressiveSp labelLargeTracking = ExpressiveSp(0.1);
 
   /// md.sys.typescale.label-large (fontWeight)
   static const FontWeight labelLargeWeight = TypefaceTokens.weightMedium;
 
   /// md.sys.typescale.label-medium (fontFamily) — the jar's value, over the
   /// DB's str:Roboto (overrides.yaml platform-font-family).
-  static const FontFamilyToken labelMediumFont = TypefaceTokens.plain;
+  static const ExpressiveFontFamilyToken labelMediumFont = TypefaceTokens.plain;
 
   /// md.sys.typescale.label-medium (lineHeight)
-  static const Sp labelMediumLineHeight = Sp(16.0);
+  static const ExpressiveSp labelMediumLineHeight = ExpressiveSp(16.0);
 
   /// md.sys.typescale.label-medium (fontSize)
-  static const Sp labelMediumSize = Sp(12.0);
+  static const ExpressiveSp labelMediumSize = ExpressiveSp(12.0);
 
   /// md.sys.typescale.label-medium (letterSpacing)
-  static const Sp labelMediumTracking = Sp(0.5);
+  static const ExpressiveSp labelMediumTracking = ExpressiveSp(0.5);
 
   /// md.sys.typescale.label-medium (fontWeight)
   static const FontWeight labelMediumWeight = TypefaceTokens.weightMedium;
 
   /// md.sys.typescale.label-small (fontFamily) — the jar's value, over the DB's
   /// str:Roboto (overrides.yaml platform-font-family).
-  static const FontFamilyToken labelSmallFont = TypefaceTokens.plain;
+  static const ExpressiveFontFamilyToken labelSmallFont = TypefaceTokens.plain;
 
   /// md.sys.typescale.label-small (lineHeight)
-  static const Sp labelSmallLineHeight = Sp(16.0);
+  static const ExpressiveSp labelSmallLineHeight = ExpressiveSp(16.0);
 
   /// md.sys.typescale.label-small (fontSize)
-  static const Sp labelSmallSize = Sp(11.0);
+  static const ExpressiveSp labelSmallSize = ExpressiveSp(11.0);
 
   /// md.sys.typescale.label-small (letterSpacing)
-  static const Sp labelSmallTracking = Sp(0.5);
+  static const ExpressiveSp labelSmallTracking = ExpressiveSp(0.5);
 
   /// md.sys.typescale.label-small (fontWeight)
   static const FontWeight labelSmallWeight = TypefaceTokens.weightMedium;
 
   /// md.sys.typescale.title-large (fontFamily) — the jar's value, over the DB's
   /// str:Roboto (overrides.yaml platform-font-family).
-  static const FontFamilyToken titleLargeFont = TypefaceTokens.brand;
+  static const ExpressiveFontFamilyToken titleLargeFont = TypefaceTokens.brand;
 
   /// md.sys.typescale.title-large (lineHeight)
-  static const Sp titleLargeLineHeight = Sp(28.0);
+  static const ExpressiveSp titleLargeLineHeight = ExpressiveSp(28.0);
 
   /// md.sys.typescale.title-large (fontSize)
-  static const Sp titleLargeSize = Sp(22.0);
+  static const ExpressiveSp titleLargeSize = ExpressiveSp(22.0);
 
   /// md.sys.typescale.title-large (letterSpacing)
-  static const Sp titleLargeTracking = Sp(0.0);
+  static const ExpressiveSp titleLargeTracking = ExpressiveSp(0.0);
 
   /// md.sys.typescale.title-large (fontWeight)
   static const FontWeight titleLargeWeight = TypefaceTokens.weightRegular;
 
   /// md.sys.typescale.title-medium (fontFamily) — the jar's value, over the
   /// DB's str:Roboto (overrides.yaml platform-font-family).
-  static const FontFamilyToken titleMediumFont = TypefaceTokens.plain;
+  static const ExpressiveFontFamilyToken titleMediumFont = TypefaceTokens.plain;
 
   /// md.sys.typescale.title-medium (lineHeight)
-  static const Sp titleMediumLineHeight = Sp(24.0);
+  static const ExpressiveSp titleMediumLineHeight = ExpressiveSp(24.0);
 
   /// md.sys.typescale.title-medium (fontSize)
-  static const Sp titleMediumSize = Sp(16.0);
+  static const ExpressiveSp titleMediumSize = ExpressiveSp(16.0);
 
   /// md.sys.typescale.title-medium (letterSpacing) — the jar's value, over the
   /// DB's n:0.15 (overrides.yaml typescale-tracking).
-  static const Sp titleMediumTracking = Sp(0.2);
+  static const ExpressiveSp titleMediumTracking = ExpressiveSp(0.2);
 
   /// md.sys.typescale.title-medium (fontWeight)
   static const FontWeight titleMediumWeight = TypefaceTokens.weightMedium;
 
   /// md.sys.typescale.title-small (fontFamily) — the jar's value, over the DB's
   /// str:Roboto (overrides.yaml platform-font-family).
-  static const FontFamilyToken titleSmallFont = TypefaceTokens.plain;
+  static const ExpressiveFontFamilyToken titleSmallFont = TypefaceTokens.plain;
 
   /// md.sys.typescale.title-small (lineHeight)
-  static const Sp titleSmallLineHeight = Sp(20.0);
+  static const ExpressiveSp titleSmallLineHeight = ExpressiveSp(20.0);
 
   /// md.sys.typescale.title-small (fontSize)
-  static const Sp titleSmallSize = Sp(14.0);
+  static const ExpressiveSp titleSmallSize = ExpressiveSp(14.0);
 
   /// md.sys.typescale.title-small (letterSpacing)
-  static const Sp titleSmallTracking = Sp(0.1);
+  static const ExpressiveSp titleSmallTracking = ExpressiveSp(0.1);
 
   /// md.sys.typescale.title-small (fontWeight)
   static const FontWeight titleSmallWeight = TypefaceTokens.weightMedium;
@@ -258,20 +264,21 @@ abstract final class TypeScaleTokens {
   /// md.sys.typescale.emphasized.body-large (fontFamily) — the jar's value,
   /// over the DB's str:Roboto (overrides.yaml platform-font-family). hand-added
   /// upstream, after the generated tokens.
-  static const FontFamilyToken bodyLargeEmphasizedFont = TypefaceTokens.plain;
+  static const ExpressiveFontFamilyToken bodyLargeEmphasizedFont =
+      TypefaceTokens.plain;
 
   /// md.sys.typescale.emphasized.body-large (lineHeight) — hand-added upstream,
   /// after the generated tokens.
-  static const Sp bodyLargeEmphasizedLineHeight = Sp(24.0);
+  static const ExpressiveSp bodyLargeEmphasizedLineHeight = ExpressiveSp(24.0);
 
   /// md.sys.typescale.emphasized.body-large (fontSize) — hand-added upstream,
   /// after the generated tokens.
-  static const Sp bodyLargeEmphasizedSize = Sp(16.0);
+  static const ExpressiveSp bodyLargeEmphasizedSize = ExpressiveSp(16.0);
 
   /// md.sys.typescale.emphasized.body-large (letterSpacing) — the jar's value,
   /// over the DB's n:0.5 (overrides.yaml typescale-tracking). hand-added
   /// upstream, after the generated tokens.
-  static const Sp bodyLargeEmphasizedTracking = Sp(0.15);
+  static const ExpressiveSp bodyLargeEmphasizedTracking = ExpressiveSp(0.15);
 
   /// md.sys.typescale.emphasized.body-large (fontWeight) — hand-added upstream,
   /// after the generated tokens.
@@ -281,19 +288,20 @@ abstract final class TypeScaleTokens {
   /// md.sys.typescale.emphasized.body-medium (fontFamily) — the jar's value,
   /// over the DB's str:Roboto (overrides.yaml platform-font-family). hand-added
   /// upstream, after the generated tokens.
-  static const FontFamilyToken bodyMediumEmphasizedFont = TypefaceTokens.plain;
+  static const ExpressiveFontFamilyToken bodyMediumEmphasizedFont =
+      TypefaceTokens.plain;
 
   /// md.sys.typescale.emphasized.body-medium (lineHeight) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp bodyMediumEmphasizedLineHeight = Sp(20.0);
+  static const ExpressiveSp bodyMediumEmphasizedLineHeight = ExpressiveSp(20.0);
 
   /// md.sys.typescale.emphasized.body-medium (fontSize) — hand-added upstream,
   /// after the generated tokens.
-  static const Sp bodyMediumEmphasizedSize = Sp(14.0);
+  static const ExpressiveSp bodyMediumEmphasizedSize = ExpressiveSp(14.0);
 
   /// md.sys.typescale.emphasized.body-medium (letterSpacing) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp bodyMediumEmphasizedTracking = Sp(0.25);
+  static const ExpressiveSp bodyMediumEmphasizedTracking = ExpressiveSp(0.25);
 
   /// md.sys.typescale.emphasized.body-medium (fontWeight) — hand-added
   /// upstream, after the generated tokens.
@@ -303,19 +311,20 @@ abstract final class TypeScaleTokens {
   /// md.sys.typescale.emphasized.body-small (fontFamily) — the jar's value,
   /// over the DB's str:Roboto (overrides.yaml platform-font-family). hand-added
   /// upstream, after the generated tokens.
-  static const FontFamilyToken bodySmallEmphasizedFont = TypefaceTokens.plain;
+  static const ExpressiveFontFamilyToken bodySmallEmphasizedFont =
+      TypefaceTokens.plain;
 
   /// md.sys.typescale.emphasized.body-small (lineHeight) — hand-added upstream,
   /// after the generated tokens.
-  static const Sp bodySmallEmphasizedLineHeight = Sp(16.0);
+  static const ExpressiveSp bodySmallEmphasizedLineHeight = ExpressiveSp(16.0);
 
   /// md.sys.typescale.emphasized.body-small (fontSize) — hand-added upstream,
   /// after the generated tokens.
-  static const Sp bodySmallEmphasizedSize = Sp(12.0);
+  static const ExpressiveSp bodySmallEmphasizedSize = ExpressiveSp(12.0);
 
   /// md.sys.typescale.emphasized.body-small (letterSpacing) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp bodySmallEmphasizedTracking = Sp(0.4);
+  static const ExpressiveSp bodySmallEmphasizedTracking = ExpressiveSp(0.4);
 
   /// md.sys.typescale.emphasized.body-small (fontWeight) — hand-added upstream,
   /// after the generated tokens.
@@ -325,21 +334,23 @@ abstract final class TypeScaleTokens {
   /// md.sys.typescale.emphasized.display-large (fontFamily) — the jar's value,
   /// over the DB's str:Roboto (overrides.yaml platform-font-family). hand-added
   /// upstream, after the generated tokens.
-  static const FontFamilyToken displayLargeEmphasizedFont =
+  static const ExpressiveFontFamilyToken displayLargeEmphasizedFont =
       TypefaceTokens.brand;
 
   /// md.sys.typescale.emphasized.display-large (lineHeight) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp displayLargeEmphasizedLineHeight = Sp(64.0);
+  static const ExpressiveSp displayLargeEmphasizedLineHeight = ExpressiveSp(
+    64.0,
+  );
 
   /// md.sys.typescale.emphasized.display-large (fontSize) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp displayLargeEmphasizedSize = Sp(57.0);
+  static const ExpressiveSp displayLargeEmphasizedSize = ExpressiveSp(57.0);
 
   /// md.sys.typescale.emphasized.display-large (letterSpacing) — the jar's
   /// value, over the DB's n:-0.25 (overrides.yaml typescale-tracking).
   /// hand-added upstream, after the generated tokens.
-  static const Sp displayLargeEmphasizedTracking = Sp(0.0);
+  static const ExpressiveSp displayLargeEmphasizedTracking = ExpressiveSp(0.0);
 
   /// md.sys.typescale.emphasized.display-large (fontWeight) — hand-added
   /// upstream, after the generated tokens.
@@ -349,20 +360,22 @@ abstract final class TypeScaleTokens {
   /// md.sys.typescale.emphasized.display-medium (fontFamily) — the jar's value,
   /// over the DB's str:Roboto (overrides.yaml platform-font-family). hand-added
   /// upstream, after the generated tokens.
-  static const FontFamilyToken displayMediumEmphasizedFont =
+  static const ExpressiveFontFamilyToken displayMediumEmphasizedFont =
       TypefaceTokens.brand;
 
   /// md.sys.typescale.emphasized.display-medium (lineHeight) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp displayMediumEmphasizedLineHeight = Sp(52.0);
+  static const ExpressiveSp displayMediumEmphasizedLineHeight = ExpressiveSp(
+    52.0,
+  );
 
   /// md.sys.typescale.emphasized.display-medium (fontSize) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp displayMediumEmphasizedSize = Sp(45.0);
+  static const ExpressiveSp displayMediumEmphasizedSize = ExpressiveSp(45.0);
 
   /// md.sys.typescale.emphasized.display-medium (letterSpacing) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp displayMediumEmphasizedTracking = Sp(0.0);
+  static const ExpressiveSp displayMediumEmphasizedTracking = ExpressiveSp(0.0);
 
   /// md.sys.typescale.emphasized.display-medium (fontWeight) — hand-added
   /// upstream, after the generated tokens.
@@ -372,20 +385,22 @@ abstract final class TypeScaleTokens {
   /// md.sys.typescale.emphasized.display-small (fontFamily) — the jar's value,
   /// over the DB's str:Roboto (overrides.yaml platform-font-family). hand-added
   /// upstream, after the generated tokens.
-  static const FontFamilyToken displaySmallEmphasizedFont =
+  static const ExpressiveFontFamilyToken displaySmallEmphasizedFont =
       TypefaceTokens.brand;
 
   /// md.sys.typescale.emphasized.display-small (lineHeight) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp displaySmallEmphasizedLineHeight = Sp(44.0);
+  static const ExpressiveSp displaySmallEmphasizedLineHeight = ExpressiveSp(
+    44.0,
+  );
 
   /// md.sys.typescale.emphasized.display-small (fontSize) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp displaySmallEmphasizedSize = Sp(36.0);
+  static const ExpressiveSp displaySmallEmphasizedSize = ExpressiveSp(36.0);
 
   /// md.sys.typescale.emphasized.display-small (letterSpacing) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp displaySmallEmphasizedTracking = Sp(0.0);
+  static const ExpressiveSp displaySmallEmphasizedTracking = ExpressiveSp(0.0);
 
   /// md.sys.typescale.emphasized.display-small (fontWeight) — hand-added
   /// upstream, after the generated tokens.
@@ -395,20 +410,22 @@ abstract final class TypeScaleTokens {
   /// md.sys.typescale.emphasized.headline-large (fontFamily) — the jar's value,
   /// over the DB's str:Roboto (overrides.yaml platform-font-family). hand-added
   /// upstream, after the generated tokens.
-  static const FontFamilyToken headlineLargeEmphasizedFont =
+  static const ExpressiveFontFamilyToken headlineLargeEmphasizedFont =
       TypefaceTokens.brand;
 
   /// md.sys.typescale.emphasized.headline-large (lineHeight) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp headlineLargeEmphasizedLineHeight = Sp(40.0);
+  static const ExpressiveSp headlineLargeEmphasizedLineHeight = ExpressiveSp(
+    40.0,
+  );
 
   /// md.sys.typescale.emphasized.headline-large (fontSize) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp headlineLargeEmphasizedSize = Sp(32.0);
+  static const ExpressiveSp headlineLargeEmphasizedSize = ExpressiveSp(32.0);
 
   /// md.sys.typescale.emphasized.headline-large (letterSpacing) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp headlineLargeEmphasizedTracking = Sp(0.0);
+  static const ExpressiveSp headlineLargeEmphasizedTracking = ExpressiveSp(0.0);
 
   /// md.sys.typescale.emphasized.headline-large (fontWeight) — hand-added
   /// upstream, after the generated tokens.
@@ -418,20 +435,24 @@ abstract final class TypeScaleTokens {
   /// md.sys.typescale.emphasized.headline-medium (fontFamily) — the jar's
   /// value, over the DB's str:Roboto (overrides.yaml platform-font-family).
   /// hand-added upstream, after the generated tokens.
-  static const FontFamilyToken headlineMediumEmphasizedFont =
+  static const ExpressiveFontFamilyToken headlineMediumEmphasizedFont =
       TypefaceTokens.brand;
 
   /// md.sys.typescale.emphasized.headline-medium (lineHeight) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp headlineMediumEmphasizedLineHeight = Sp(36.0);
+  static const ExpressiveSp headlineMediumEmphasizedLineHeight = ExpressiveSp(
+    36.0,
+  );
 
   /// md.sys.typescale.emphasized.headline-medium (fontSize) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp headlineMediumEmphasizedSize = Sp(28.0);
+  static const ExpressiveSp headlineMediumEmphasizedSize = ExpressiveSp(28.0);
 
   /// md.sys.typescale.emphasized.headline-medium (letterSpacing) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp headlineMediumEmphasizedTracking = Sp(0.0);
+  static const ExpressiveSp headlineMediumEmphasizedTracking = ExpressiveSp(
+    0.0,
+  );
 
   /// md.sys.typescale.emphasized.headline-medium (fontWeight) — hand-added
   /// upstream, after the generated tokens.
@@ -441,20 +462,22 @@ abstract final class TypeScaleTokens {
   /// md.sys.typescale.emphasized.headline-small (fontFamily) — the jar's value,
   /// over the DB's str:Roboto (overrides.yaml platform-font-family). hand-added
   /// upstream, after the generated tokens.
-  static const FontFamilyToken headlineSmallEmphasizedFont =
+  static const ExpressiveFontFamilyToken headlineSmallEmphasizedFont =
       TypefaceTokens.brand;
 
   /// md.sys.typescale.emphasized.headline-small (lineHeight) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp headlineSmallEmphasizedLineHeight = Sp(32.0);
+  static const ExpressiveSp headlineSmallEmphasizedLineHeight = ExpressiveSp(
+    32.0,
+  );
 
   /// md.sys.typescale.emphasized.headline-small (fontSize) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp headlineSmallEmphasizedSize = Sp(24.0);
+  static const ExpressiveSp headlineSmallEmphasizedSize = ExpressiveSp(24.0);
 
   /// md.sys.typescale.emphasized.headline-small (letterSpacing) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp headlineSmallEmphasizedTracking = Sp(0.0);
+  static const ExpressiveSp headlineSmallEmphasizedTracking = ExpressiveSp(0.0);
 
   /// md.sys.typescale.emphasized.headline-small (fontWeight) — hand-added
   /// upstream, after the generated tokens.
@@ -464,19 +487,20 @@ abstract final class TypeScaleTokens {
   /// md.sys.typescale.emphasized.label-large (fontFamily) — the jar's value,
   /// over the DB's str:Roboto (overrides.yaml platform-font-family). hand-added
   /// upstream, after the generated tokens.
-  static const FontFamilyToken labelLargeEmphasizedFont = TypefaceTokens.plain;
+  static const ExpressiveFontFamilyToken labelLargeEmphasizedFont =
+      TypefaceTokens.plain;
 
   /// md.sys.typescale.emphasized.label-large (lineHeight) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp labelLargeEmphasizedLineHeight = Sp(20.0);
+  static const ExpressiveSp labelLargeEmphasizedLineHeight = ExpressiveSp(20.0);
 
   /// md.sys.typescale.emphasized.label-large (fontSize) — hand-added upstream,
   /// after the generated tokens.
-  static const Sp labelLargeEmphasizedSize = Sp(14.0);
+  static const ExpressiveSp labelLargeEmphasizedSize = ExpressiveSp(14.0);
 
   /// md.sys.typescale.emphasized.label-large (letterSpacing) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp labelLargeEmphasizedTracking = Sp(0.1);
+  static const ExpressiveSp labelLargeEmphasizedTracking = ExpressiveSp(0.1);
 
   /// md.sys.typescale.emphasized.label-large (fontWeight) — hand-added
   /// upstream, after the generated tokens.
@@ -486,19 +510,22 @@ abstract final class TypeScaleTokens {
   /// md.sys.typescale.emphasized.label-medium (fontFamily) — the jar's value,
   /// over the DB's str:Roboto (overrides.yaml platform-font-family). hand-added
   /// upstream, after the generated tokens.
-  static const FontFamilyToken labelMediumEmphasizedFont = TypefaceTokens.plain;
+  static const ExpressiveFontFamilyToken labelMediumEmphasizedFont =
+      TypefaceTokens.plain;
 
   /// md.sys.typescale.emphasized.label-medium (lineHeight) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp labelMediumEmphasizedLineHeight = Sp(16.0);
+  static const ExpressiveSp labelMediumEmphasizedLineHeight = ExpressiveSp(
+    16.0,
+  );
 
   /// md.sys.typescale.emphasized.label-medium (fontSize) — hand-added upstream,
   /// after the generated tokens.
-  static const Sp labelMediumEmphasizedSize = Sp(12.0);
+  static const ExpressiveSp labelMediumEmphasizedSize = ExpressiveSp(12.0);
 
   /// md.sys.typescale.emphasized.label-medium (letterSpacing) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp labelMediumEmphasizedTracking = Sp(0.5);
+  static const ExpressiveSp labelMediumEmphasizedTracking = ExpressiveSp(0.5);
 
   /// md.sys.typescale.emphasized.label-medium (fontWeight) — hand-added
   /// upstream, after the generated tokens.
@@ -508,19 +535,20 @@ abstract final class TypeScaleTokens {
   /// md.sys.typescale.emphasized.label-small (fontFamily) — the jar's value,
   /// over the DB's str:Roboto (overrides.yaml platform-font-family). hand-added
   /// upstream, after the generated tokens.
-  static const FontFamilyToken labelSmallEmphasizedFont = TypefaceTokens.plain;
+  static const ExpressiveFontFamilyToken labelSmallEmphasizedFont =
+      TypefaceTokens.plain;
 
   /// md.sys.typescale.emphasized.label-small (lineHeight) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp labelSmallEmphasizedLineHeight = Sp(16.0);
+  static const ExpressiveSp labelSmallEmphasizedLineHeight = ExpressiveSp(16.0);
 
   /// md.sys.typescale.emphasized.label-small (fontSize) — hand-added upstream,
   /// after the generated tokens.
-  static const Sp labelSmallEmphasizedSize = Sp(11.0);
+  static const ExpressiveSp labelSmallEmphasizedSize = ExpressiveSp(11.0);
 
   /// md.sys.typescale.emphasized.label-small (letterSpacing) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp labelSmallEmphasizedTracking = Sp(0.5);
+  static const ExpressiveSp labelSmallEmphasizedTracking = ExpressiveSp(0.5);
 
   /// md.sys.typescale.emphasized.label-small (fontWeight) — hand-added
   /// upstream, after the generated tokens.
@@ -530,19 +558,20 @@ abstract final class TypeScaleTokens {
   /// md.sys.typescale.emphasized.title-large (fontFamily) — the jar's value,
   /// over the DB's str:Roboto (overrides.yaml platform-font-family). hand-added
   /// upstream, after the generated tokens.
-  static const FontFamilyToken titleLargeEmphasizedFont = TypefaceTokens.brand;
+  static const ExpressiveFontFamilyToken titleLargeEmphasizedFont =
+      TypefaceTokens.brand;
 
   /// md.sys.typescale.emphasized.title-large (lineHeight) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp titleLargeEmphasizedLineHeight = Sp(28.0);
+  static const ExpressiveSp titleLargeEmphasizedLineHeight = ExpressiveSp(28.0);
 
   /// md.sys.typescale.emphasized.title-large (fontSize) — hand-added upstream,
   /// after the generated tokens.
-  static const Sp titleLargeEmphasizedSize = Sp(22.0);
+  static const ExpressiveSp titleLargeEmphasizedSize = ExpressiveSp(22.0);
 
   /// md.sys.typescale.emphasized.title-large (letterSpacing) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp titleLargeEmphasizedTracking = Sp(0.0);
+  static const ExpressiveSp titleLargeEmphasizedTracking = ExpressiveSp(0.0);
 
   /// md.sys.typescale.emphasized.title-large (fontWeight) — hand-added
   /// upstream, after the generated tokens.
@@ -552,19 +581,22 @@ abstract final class TypeScaleTokens {
   /// md.sys.typescale.emphasized.title-medium (fontFamily) — the jar's value,
   /// over the DB's str:Roboto (overrides.yaml platform-font-family). hand-added
   /// upstream, after the generated tokens.
-  static const FontFamilyToken titleMediumEmphasizedFont = TypefaceTokens.plain;
+  static const ExpressiveFontFamilyToken titleMediumEmphasizedFont =
+      TypefaceTokens.plain;
 
   /// md.sys.typescale.emphasized.title-medium (lineHeight) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp titleMediumEmphasizedLineHeight = Sp(24.0);
+  static const ExpressiveSp titleMediumEmphasizedLineHeight = ExpressiveSp(
+    24.0,
+  );
 
   /// md.sys.typescale.emphasized.title-medium (fontSize) — hand-added upstream,
   /// after the generated tokens.
-  static const Sp titleMediumEmphasizedSize = Sp(16.0);
+  static const ExpressiveSp titleMediumEmphasizedSize = ExpressiveSp(16.0);
 
   /// md.sys.typescale.emphasized.title-medium (letterSpacing) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp titleMediumEmphasizedTracking = Sp(0.15);
+  static const ExpressiveSp titleMediumEmphasizedTracking = ExpressiveSp(0.15);
 
   /// md.sys.typescale.emphasized.title-medium (fontWeight) — hand-added
   /// upstream, after the generated tokens.
@@ -574,19 +606,20 @@ abstract final class TypeScaleTokens {
   /// md.sys.typescale.emphasized.title-small (fontFamily) — the jar's value,
   /// over the DB's str:Roboto (overrides.yaml platform-font-family). hand-added
   /// upstream, after the generated tokens.
-  static const FontFamilyToken titleSmallEmphasizedFont = TypefaceTokens.plain;
+  static const ExpressiveFontFamilyToken titleSmallEmphasizedFont =
+      TypefaceTokens.plain;
 
   /// md.sys.typescale.emphasized.title-small (lineHeight) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp titleSmallEmphasizedLineHeight = Sp(20.0);
+  static const ExpressiveSp titleSmallEmphasizedLineHeight = ExpressiveSp(20.0);
 
   /// md.sys.typescale.emphasized.title-small (fontSize) — hand-added upstream,
   /// after the generated tokens.
-  static const Sp titleSmallEmphasizedSize = Sp(14.0);
+  static const ExpressiveSp titleSmallEmphasizedSize = ExpressiveSp(14.0);
 
   /// md.sys.typescale.emphasized.title-small (letterSpacing) — hand-added
   /// upstream, after the generated tokens.
-  static const Sp titleSmallEmphasizedTracking = Sp(0.1);
+  static const ExpressiveSp titleSmallEmphasizedTracking = ExpressiveSp(0.1);
 
   /// md.sys.typescale.emphasized.title-small (fontWeight) — hand-added
   /// upstream, after the generated tokens.

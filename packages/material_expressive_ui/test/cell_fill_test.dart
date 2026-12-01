@@ -19,10 +19,8 @@ const _paper = Color(0xFFFFFFFF);
 Widget _host(Widget child, ExpressiveDensity density) => MaterialApp(
   debugShowCheckedModeBanner: false,
   home: ExpressiveHost(
-    theme: ExpressiveThemeData.preset(
-      'baseline',
-      Brightness.light,
-    ).copyWith(density: density),
+    theme: ExpressiveThemeData.baseline(Brightness.light)
+        .copyWith(density: density),
     brightness: Brightness.light,
     child: Align(
       alignment: Alignment.topLeft,
@@ -95,9 +93,9 @@ final _cases = <_Case>[
     'segmented button segment',
     ExpressiveSegmentedButton<int>(
       segments: const [
-        ExpressiveButtonSegment(0, 'Day'),
-        ExpressiveButtonSegment(1, 'Week'),
-        ExpressiveButtonSegment(2, 'Month'),
+        ExpressiveButtonSegment(0, Text('Day')),
+        ExpressiveButtonSegment(1, Text('Week')),
+        ExpressiveButtonSegment(2, Text('Month')),
       ],
       value: 0,
       onChanged: (_) {},
@@ -110,8 +108,8 @@ final _cases = <_Case>[
     ExpressiveToggleGroup<String>(
       label: 'View',
       segments: const [
-        ExpressiveButtonSegment('list', 'List'),
-        ExpressiveButtonSegment('grid', 'Grid'),
+        ExpressiveButtonSegment('list', Text('List')),
+        ExpressiveButtonSegment('grid', Text('Grid')),
       ],
       value: 'list',
       onChanged: (_) {},
@@ -122,8 +120,8 @@ final _cases = <_Case>[
   (
     "split button's leading half",
     ExpressiveSplitButton(
-      'Send',
-      icon: ExpressiveSymbols.send,
+      const Text('Send'),
+      icon: const Icon(ExpressiveSymbols.send),
       onPressed: () {},
       menu: (context, close) => const SizedBox(width: 120, height: 48),
       menuLabel: 'Send options',
@@ -134,8 +132,8 @@ final _cases = <_Case>[
   (
     "split button's trailing half",
     ExpressiveSplitButton(
-      'Send',
-      icon: ExpressiveSymbols.send,
+      const Text('Send'),
+      icon: const Icon(ExpressiveSymbols.send),
       onPressed: () {},
       menu: (context, close) => const SizedBox(width: 120, height: 48),
       menuLabel: 'Send options',
@@ -149,9 +147,9 @@ final _cases = <_Case>[
       width: 352,
       child: ExpressiveTabBar(
         tabs: const [
-          ExpressiveTab(label: 'Cards'),
-          ExpressiveTab(label: 'Grid'),
-          ExpressiveTab(label: 'Media'),
+          ExpressiveTab(label: Text('Cards')),
+          ExpressiveTab(label: Text('Grid')),
+          ExpressiveTab(label: Text('Media')),
         ],
         selectedIndex: 0,
         onChanged: (_) {},

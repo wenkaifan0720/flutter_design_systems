@@ -50,23 +50,25 @@ class _LiveBarState extends State<_LiveBar> {
     children: <Widget>[
       ExpressiveSegmentedButton<ExpressiveAppBarSize>(
         segments: const <ExpressiveButtonSegment<ExpressiveAppBarSize>>[
-          ExpressiveButtonSegment(ExpressiveAppBarSize.small, 'Small'),
-          ExpressiveButtonSegment(ExpressiveAppBarSize.medium, 'Medium'),
-          ExpressiveButtonSegment(ExpressiveAppBarSize.large, 'Large'),
+          ExpressiveButtonSegment(ExpressiveAppBarSize.small, Text('Small')),
+          ExpressiveButtonSegment(ExpressiveAppBarSize.medium, Text('Medium')),
+          ExpressiveButtonSegment(ExpressiveAppBarSize.large, Text('Large')),
         ],
         value: _size,
         onChanged: (value) => setState(() => _size = value),
       ),
       _Frame(
         ExpressiveAppBar(
-          title: 'Field notes',
-          subtitle: 'Week 21',
+          title: Text('Field notes'),
+          subtitle: Text('Week 21'),
           size: _size,
           actions: <ExpressiveAppBarAction>[
             ExpressiveAppBarAction(
-              _saved
-                  ? ExpressiveSymbols.bookmark
-                  : ExpressiveSymbols.bookmarkBorder,
+              Icon(
+                _saved
+                    ? ExpressiveSymbols.bookmark
+                    : ExpressiveSymbols.bookmarkBorder,
+              ),
               label: _saved ? 'Unsave notes' : 'Save notes',
               onPressed: () => setState(() => _saved = !_saved),
             ),
@@ -126,7 +128,7 @@ class _Caption extends StatelessWidget {
 
 /// A navigation icon for a root: the drawer's.
 Widget _menu() => const ExpressiveIconButton(
-  ExpressiveSymbols.menu,
+  Icon(ExpressiveSymbols.menu),
   onPressed: _noop,
   semanticLabel: 'Open navigation',
 );
@@ -138,19 +140,19 @@ class _Small extends StatelessWidget {
   Widget build(BuildContext context) => kitSection(
     'Small: title, navigation, actions',
     children: <Widget>[
-      const _Frame(ExpressiveAppBar(title: 'Inbox')),
+      const _Frame(ExpressiveAppBar(title: Text('Inbox'))),
       _Frame(
         ExpressiveAppBar(
-          title: 'Field notes',
+          title: Text('Field notes'),
           leading: _menu(),
           actions: const <Widget>[
             ExpressiveAppBarAction(
-              ExpressiveSymbols.search,
+              Icon(ExpressiveSymbols.search),
               label: 'Search notes',
               onPressed: _noop,
             ),
             ExpressiveAppBarAction(
-              ExpressiveSymbols.bookmarkBorder,
+              Icon(ExpressiveSymbols.bookmarkBorder),
               label: 'Saved',
               onPressed: _noop,
             ),
@@ -159,17 +161,17 @@ class _Small extends StatelessWidget {
       ),
       const _Frame(
         ExpressiveAppBar(
-          title: 'Lisbon in May',
-          subtitle: '12 photos · 3 shared',
+          title: Text('Lisbon in May'),
+          subtitle: Text('12 photos · 3 shared'),
           centered: true,
           leading: ExpressiveIconButton(
-            ExpressiveSymbols.arrowBack,
+            Icon(ExpressiveSymbols.arrowBack),
             onPressed: _noop,
             semanticLabel: 'Back',
           ),
           actions: <Widget>[
             ExpressiveAppBarAction(
-              ExpressiveSymbols.share,
+              Icon(ExpressiveSymbols.share),
               label: 'Share album',
               onPressed: _noop,
             ),
@@ -179,26 +181,26 @@ class _Small extends StatelessWidget {
       const _Caption('Centred, with a subtitle.'),
       _Frame(
         ExpressiveAppBar(
-          title: 'Quarterly review',
+          title: Text('Quarterly review'),
           leading: _menu(),
           actions: const <Widget>[
             ExpressiveAppBarAction(
-              ExpressiveSymbols.edit,
+              Icon(ExpressiveSymbols.edit),
               label: 'Edit',
               onPressed: _noop,
             ),
             ExpressiveAppBarAction(
-              ExpressiveSymbols.share,
+              Icon(ExpressiveSymbols.share),
               label: 'Share',
               onPressed: _noop,
             ),
             ExpressiveAppBarAction(
-              ExpressiveSymbols.print,
+              Icon(ExpressiveSymbols.print),
               label: 'Print',
               onPressed: _noop,
             ),
             ExpressiveAppBarAction(
-              ExpressiveSymbols.archive,
+              Icon(ExpressiveSymbols.archive),
               label: 'Archive',
               onPressed: _noop,
             ),
@@ -206,8 +208,8 @@ class _Small extends StatelessWidget {
           overflow: const <ExpressiveMenuEntry>[
             ExpressiveMenuDivider(),
             ExpressiveMenuItem(
-              'Version history',
-              icon: ExpressiveSymbols.history,
+              Text('Version history'),
+              icon: Icon(ExpressiveSymbols.history),
               onPressed: _noop,
             ),
           ],
@@ -218,7 +220,7 @@ class _Small extends StatelessWidget {
       ),
       const _Frame(
         ExpressiveAppBar(
-          title: 'Inbox',
+          title: Text('Inbox'),
           scroll: ExpressiveAppBarScroll(contentOffset: -ExpressiveSpacing.s64),
         ),
       ),
@@ -240,20 +242,20 @@ class _Flexible extends StatelessWidget {
     }) => Builder(
       builder: (context) {
         final range = ExpressiveAppBar(
-          title: 'Journal',
-          subtitle: subtitle,
+          title: Text('Journal'),
+          subtitle: subtitle == null ? null : Text(subtitle),
           size: size,
         ).collapseRangeOf(context);
         return _Frame(
           ExpressiveAppBar(
-            title: 'Journal',
-            subtitle: subtitle,
+            title: Text('Journal'),
+            subtitle: subtitle == null ? null : Text(subtitle),
             size: size,
             centered: centered,
             leading: _menu(),
             actions: const <Widget>[
               ExpressiveAppBarAction(
-                ExpressiveSymbols.calendarMonth,
+                Icon(ExpressiveSymbols.calendarMonth),
                 label: 'Calendar',
                 onPressed: _noop,
               ),
@@ -295,13 +297,13 @@ class _Collapsing extends StatelessWidget {
           height: ExpressiveSpacing.s72 * 5,
           child: ExpressiveScaffold(
             topBar: const ExpressiveAppBar(
-              title: 'Reading list',
-              subtitle: '9 saved',
+              title: Text('Reading list'),
+              subtitle: Text('9 saved'),
               large: true,
               collapsing: true,
               actions: <Widget>[
                 ExpressiveAppBarAction(
-                  ExpressiveSymbols.sort,
+                  Icon(ExpressiveSymbols.sort),
                   label: 'Sort',
                   onPressed: _noop,
                 ),
@@ -464,12 +466,12 @@ class _SearchViewsState extends State<_SearchViews> {
 
   List<Widget> _filters() => <Widget>[
     ExpressiveChip.filter(
-      'Open now',
+      Text('Open now'),
       selected: _open,
       onPressed: () => setState(() => _open = !_open),
     ),
     ExpressiveChip.filter(
-      'Free entry',
+      Text('Free entry'),
       selected: _free,
       onPressed: () => setState(() => _free = !_free),
     ),
@@ -483,7 +485,7 @@ class _SearchViewsState extends State<_SearchViews> {
         hintText: 'Search Lisbon',
         trailing: const <Widget>[
           ExpressiveIconButton(
-            ExpressiveSymbols.mic,
+            Icon(ExpressiveSymbols.mic),
             onPressed: _noop,
             semanticLabel: 'Search by voice',
           ),
@@ -525,16 +527,16 @@ class _InlineField extends StatelessWidget {
 
 /// A root's small bar: the drawer, the title and two actions.
 Widget kitSpecimenTopBarSmall() => ExpressiveAppBar(
-  title: 'Field notes',
+  title: Text('Field notes'),
   leading: _menu(),
   actions: const <Widget>[
     ExpressiveAppBarAction(
-      ExpressiveSymbols.search,
+      Icon(ExpressiveSymbols.search),
       label: 'Search notes',
       onPressed: _noop,
     ),
     ExpressiveAppBarAction(
-      ExpressiveSymbols.bookmarkBorder,
+      Icon(ExpressiveSymbols.bookmarkBorder),
       label: 'Saved',
       onPressed: _noop,
     ),
@@ -543,13 +545,13 @@ Widget kitSpecimenTopBarSmall() => ExpressiveAppBar(
 
 /// The large flexible bar expanded, with its subtitle.
 Widget kitSpecimenTopBarLarge() => ExpressiveAppBar(
-  title: 'Journal',
-  subtitle: 'Week 21',
+  title: Text('Journal'),
+  subtitle: Text('Week 21'),
   size: ExpressiveAppBarSize.large,
   leading: _menu(),
   actions: const <Widget>[
     ExpressiveAppBarAction(
-      ExpressiveSymbols.calendarMonth,
+      Icon(ExpressiveSymbols.calendarMonth),
       label: 'Calendar',
       onPressed: _noop,
     ),

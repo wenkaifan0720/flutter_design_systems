@@ -17,8 +17,8 @@ Widget _host(
   double width = 390,
 }) => MaterialApp(
   home: ExpressiveHost(
-    theme: ExpressiveThemeData.preset('baseline', Brightness.light),
-    darkTheme: ExpressiveThemeData.preset('baseline', Brightness.dark),
+    theme: ExpressiveThemeData.baseline(Brightness.light),
+    darkTheme: ExpressiveThemeData.baseline(Brightness.dark),
     brightness: brightness,
     child: Align(
       alignment: AlignmentDirectional.topStart,
@@ -72,12 +72,12 @@ void main() {
       reason: '$row: $name',
     );
     // A specimen that makes its own controller (a time picker's, a data
-    // table's, a scroll area's) stands in an Owned that disposes it; the row's class is the
+    // table's, a scroll area's) stands in an ExpressiveOwned that disposes it; the row's class is the
     // first widget it builds.
     final present = expressiveInventory.entries.where((e) => e.isPresent);
     final owning = [
       for (final entry in present)
-        if (stem(entry.builder!(context)) == 'Owned') entry,
+        if (stem(entry.builder!(context)) == 'ExpressiveOwned') entry,
     ];
     for (final entry in present.where((e) => !owning.contains(e))) {
       isRow(entry.row, stem(entry.builder!(context)));
@@ -87,7 +87,7 @@ void main() {
       await tester.pumpWidget(_host(entry.builder!));
       final built = find
           .descendant(
-            of: find.byWidgetPredicate((w) => stem(w) == 'Owned'),
+            of: find.byWidgetPredicate((w) => stem(w) == 'ExpressiveOwned'),
             matching: find.byWidgetPredicate(
               (w) => stem(w).startsWith('Expressive'),
             ),
@@ -132,7 +132,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: ExpressiveHost(
-          theme: ExpressiveThemeData.preset('baseline', Brightness.light),
+          theme: ExpressiveThemeData.baseline(Brightness.light),
           brightness: Brightness.light,
           child: const ExpressiveInventoryGallery(),
         ),

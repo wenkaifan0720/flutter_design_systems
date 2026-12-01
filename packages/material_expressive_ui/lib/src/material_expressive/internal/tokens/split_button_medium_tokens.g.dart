@@ -13,48 +13,50 @@ import 'token_types.g.dart';
 /// Compose's `SplitButtonMediumTokens`.
 abstract final class SplitButtonMediumTokens {
   /// md.comp.split-button.medium.between-space
-  static const Dp betweenSpace = Dp(2.0);
+  static const ExpressiveDp betweenSpace = ExpressiveDp(2.0);
 
   /// md.comp.split-button.medium.container.height
-  static const Dp containerHeight = Dp(56.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(56.0);
 
   /// md.comp.split-button.medium.container.shape
   static const ExpressiveShapeKey containerShape =
       ExpressiveShapeKey.cornerFull;
 
   /// md.comp.split-button.medium.inner-corner.corner-size
-  static const Dp innerCornerCornerSize = ShapeTokens.cornerValueExtraSmall;
+  static const ExpressiveDp innerCornerCornerSize =
+      ShapeTokens.cornerValueExtraSmall;
 
   /// SplitButtonMediumTokens.kt line 35:
   /// `SplitButtonMediumTokens.InnerHoveredCornerCornerSize`, which no DB token
   /// names.
-  static const Dp innerHoveredCornerCornerSize = ShapeTokens.cornerValueMedium;
+  static const ExpressiveDp innerHoveredCornerCornerSize =
+      ShapeTokens.cornerValueMedium;
 
   /// SplitButtonMediumTokens.kt line 36:
   /// `SplitButtonMediumTokens.InnerPressedCornerCornerSize`, which no DB token
   /// names.
-  static const Dp innerPressedCornerCornerSize = ShapeTokens.cornerValueMedium;
+  static const ExpressiveDp innerPressedCornerCornerSize =
+      ShapeTokens.cornerValueMedium;
 
   /// md.comp.split-button.medium.leading-button.leading-space
-  static const Dp leadingButtonLeadingSpace = Dp(24.0);
+  static const ExpressiveDp leadingButtonLeadingSpace = ExpressiveDp(24.0);
 
   /// md.comp.split-button.medium.leading-button.trailing-space
-  static const Dp leadingButtonTrailingSpace = Dp(24.0);
+  static const ExpressiveDp leadingButtonTrailingSpace = ExpressiveDp(24.0);
 
   /// SplitButtonMediumTokens.kt line 43:
   /// `SplitButtonMediumTokens.TrailingIconSize`, which no DB token names.
-  static const Dp trailingIconSize = Dp(26.0);
+  static const ExpressiveDp trailingIconSize = ExpressiveDp(26.0);
 
   /// SplitButtonMediumTokens.kt line 46:
   /// `SplitButtonMediumTokens.TrailingInnerSelectedCornerCornerSizePercent`,
   /// which no DB token names.
-  static const Percent trailingInnerSelectedCornerCornerSizePercent = Percent(
-    50.0,
-  );
+  static const ExpressivePercent trailingInnerSelectedCornerCornerSizePercent =
+      ExpressivePercent(50.0);
 
   /// md.comp.split-button.medium.trailing-button.leading-space
-  static const Dp trailingButtonLeadingSpace = Dp(15.0);
+  static const ExpressiveDp trailingButtonLeadingSpace = ExpressiveDp(15.0);
 
   /// md.comp.split-button.medium.trailing-button.trailing-space
-  static const Dp trailingButtonTrailingSpace = Dp(15.0);
+  static const ExpressiveDp trailingButtonTrailingSpace = ExpressiveDp(15.0);
 }

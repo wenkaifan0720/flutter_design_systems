@@ -201,7 +201,7 @@ void main() {
         if (everyday) {
           await forEachOverlay(
             tester,
-            ExpressiveThemeData.preset('baseline', Brightness.light),
+            ExpressiveThemeData.baseline(Brightness.light),
             (name) async {
               FocusManager.instance.highlightStrategy =
                   FocusHighlightStrategy.alwaysTraditional;

@@ -15,6 +15,9 @@ import '../shape.dart';
 import '../spacing.dart';
 import '../theme.dart';
 import 'lists.dart';
+import '../parts/slots.dart';
+import '../parts/part_style.dart';
+import '../component_themes.dart';
 
 /// One thing that happened, on an [ExpressiveTimeline].
 class ExpressiveTimelineEntry {
@@ -27,16 +30,16 @@ class ExpressiveTimelineEntry {
   });
 
   /// What happened, in `titleSmall`.
-  final String title;
+  final Widget title;
 
   /// When, in `labelMedium` `onSurfaceVariant` beside the title.
-  final String? time;
+  final Widget? time;
 
   /// More about it, in `bodyMedium` `onSurfaceVariant`.
-  final String? description;
+  final Widget? description;
 
   /// A glyph in the marker (one of `ExpressiveSymbols`); a dot when null.
-  final IconData? icon;
+  final Widget? icon;
 }
 
 /// What happened, in order: each entry a marker on a hairline that joins it
@@ -48,15 +51,19 @@ class ExpressiveTimelineEntry {
 /// in order, each as one node.
 ///
 /// ```dart
-/// ExpressiveTimeline(currentStep: 1, entries: const [ExpressiveTimelineEntry(title: 'Order placed', time: '09:12'), ExpressiveTimelineEntry(title: 'Shipped', time: '14:40')])
+/// ExpressiveTimeline(currentStep: 1, entries: [ExpressiveTimelineEntry(title: Text('Order placed'), time: Text('09:12')), ExpressiveTimelineEntry(title: Text('Shipped'), time: Text('14:40'))])
 /// ```
 class ExpressiveTimeline extends StatelessWidget {
   /// A timeline of [entries], oldest first.
-  const ExpressiveTimeline({required this.entries, this.currentStep, super.key})
-    : assert(
-        currentStep == null || currentStep >= 0,
-        'currentStep counts from 0',
-      );
+  const ExpressiveTimeline({
+    required this.entries,
+    this.currentStep,
+    this.style,
+    super.key,
+  }) : assert(
+         currentStep == null || currentStep >= 0,
+         'currentStep counts from 0',
+       );
 
   /// What happened, in the order it is read.
   final List<ExpressiveTimelineEntry> entries;
@@ -64,10 +71,19 @@ class ExpressiveTimeline extends StatelessWidget {
   /// The index of the entry where things stand now, if any.
   final int? currentStep;
 
+  /// Stateful visual overrides before the timeline theme: titles
+  /// (textStyle, foregroundColor), the line and resting marks (outline) and
+  /// the current mark (backgroundColor).
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline` and
+  /// `textStyle`.
+  final ExpressiveComponentThemeData? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.expressiveTheme;
     final c = t.colors;
+    final own = ExpressivePartStyle(t.timelineTheme, style);
     const line = 1.0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -90,6 +106,7 @@ class ExpressiveTimeline extends StatelessWidget {
                               context,
                               entries[i],
                               current: i == currentStep,
+                              own: own,
                             ),
                           ),
                         ),
@@ -98,7 +115,9 @@ class ExpressiveTimeline extends StatelessWidget {
                             child: Center(
                               child: SizedBox(
                                 width: line,
-                                child: ColoredBox(color: c.outlineVariant),
+                                child: ColoredBox(
+                                  color: own.outline ?? c.outlineVariant,
+                                ),
                               ),
                             ),
                           ),
@@ -113,7 +132,7 @@ class ExpressiveTimeline extends StatelessWidget {
                             ? ExpressiveSpacing.s20
                             : 0,
                       ),
-                      child: _text(context, entries[i]),
+                      child: _text(context, entries[i], own),
                     ),
                   ),
                 ],
@@ -128,16 +147,18 @@ class ExpressiveTimeline extends StatelessWidget {
     BuildContext context,
     ExpressiveTimelineEntry entry, {
     required bool current,
+    required ExpressivePartStyle own,
   }) {
     final t = context.expressiveTheme;
     final c = t.colors;
     final glyph = entry.icon;
+    final currentMark = own.background ?? c.primary;
     if (glyph == null) {
       return SizedBox.square(
         dimension: ExpressiveSpacing.s8,
         child: DecoratedBox(
           decoration: ShapeDecoration(
-            color: current ? c.primary : c.outlineVariant,
+            color: current ? currentMark : own.outline ?? c.outlineVariant,
             shape: t.shapes.corner(ExpressiveCorner.full),
           ),
         ),
@@ -147,12 +168,12 @@ class ExpressiveTimeline extends StatelessWidget {
       dimension: ExpressiveSpacing.s24,
       child: DecoratedBox(
         decoration: ShapeDecoration(
-          color: current ? c.primary : c.secondaryContainer,
+          color: current ? currentMark : c.secondaryContainer,
           shape: t.shapes.corner(ExpressiveCorner.full),
         ),
         child: Center(
           child: ExcludeSemantics(
-            child: Icon(
+            child: expressivePlainIconSlot(
               glyph,
               size: ExpressiveSpacing.s16,
               color: current ? c.onPrimary : c.onSecondaryContainer,
@@ -163,7 +184,11 @@ class ExpressiveTimeline extends StatelessWidget {
     );
   }
 
-  Widget _text(BuildContext context, ExpressiveTimelineEntry entry) {
+  Widget _text(
+    BuildContext context,
+    ExpressiveTimelineEntry entry,
+    ExpressivePartStyle own,
+  ) {
     final t = context.expressiveTheme;
     final c = t.colors;
     final time = entry.time;
@@ -181,12 +206,12 @@ class ExpressiveTimeline extends StatelessWidget {
               overflowAlignment: OverflowBarAlignment.start,
               spacing: ExpressiveSpacing.s8,
               children: [
-                Text(
+                expressiveTextSlot(
                   entry.title,
-                  style: t.type.titleSmall.copyWith(color: c.onSurface),
+                  style: own.text(t.type.titleSmall, color: c.onSurface),
                 ),
                 if (time != null)
-                  Text(
+                  expressiveTextSlot(
                     time,
                     style: t.type.labelMedium.copyWith(
                       color: c.onSurfaceVariant,
@@ -197,7 +222,7 @@ class ExpressiveTimeline extends StatelessWidget {
           ),
         ),
         if (description != null)
-          Text(
+          expressiveTextSlot(
             description,
             style: t.type.bodyMedium.copyWith(color: c.onSurfaceVariant),
           ),
@@ -210,7 +235,14 @@ class ExpressiveTimeline extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IterableProperty<ExpressiveTimelineEntry>('entries', entries))
-      ..add(IntProperty('currentStep', currentStep, defaultValue: null));
+      ..add(IntProperty('currentStep', currentStep, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<ExpressiveComponentThemeData?>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -220,10 +252,10 @@ class ExpressiveDescriptionItem {
   const ExpressiveDescriptionItem(this.term, this.value);
 
   /// What is described, in `labelLarge` `onSurfaceVariant`.
-  final String term;
+  final Widget term;
 
   /// What it is, in `bodyLarge` `onSurface`.
-  final String value;
+  final Widget value;
 }
 
 /// Terms and their values, a row each between hairline dividers: an
@@ -234,15 +266,22 @@ class ExpressiveDescriptionItem {
 /// read as one node, "term, value".
 ///
 /// ```dart
-/// ExpressiveDescriptionList(items: const [ExpressiveDescriptionItem('Order', '#4821'), ExpressiveDescriptionItem('Placed', '14 March')])
+/// ExpressiveDescriptionList(items: [ExpressiveDescriptionItem(Text('Order'), Text('#4821')), ExpressiveDescriptionItem(Text('Placed'), Text('14 March'))])
 /// ```
 class ExpressiveDescriptionList extends StatelessWidget {
   /// A list of [items].
   const ExpressiveDescriptionList({
     required this.items,
     this.dividers = true,
+    this.style,
     super.key,
   });
+
+  /// Stateful visual overrides before the description list theme: the
+  /// values' words (textStyle, foregroundColor) and each row's padding.
+  ///
+  /// Reads only `foregroundColor`, `padding` and `textStyle`.
+  final ExpressiveComponentThemeData? style;
 
   /// The terms and values, in order.
   final List<ExpressiveDescriptionItem> items;
@@ -254,16 +293,17 @@ class ExpressiveDescriptionList extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.expressiveTheme;
     final c = t.colors;
+    final own = ExpressivePartStyle(t.descriptionListTheme, style);
     final termStyle = t.type.labelLarge.copyWith(color: c.onSurfaceVariant);
-    final valueStyle = t.type.bodyLarge.copyWith(color: c.onSurface);
+    final valueStyle = own.text(t.type.bodyLarge, color: c.onSurface);
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= 600;
         Widget row(ExpressiveDescriptionItem item) => MergeSemantics(
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: ExpressiveSpacing.s12,
-            ),
+            padding:
+                own.padding ??
+                const EdgeInsets.symmetric(vertical: ExpressiveSpacing.s12),
             child: wide
                 // The term on the value's first baseline, as a label
                 // and its text share a line.
@@ -271,20 +311,25 @@ class ExpressiveDescriptionList extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
                     children: <Widget>[
-                      Expanded(child: Text(item.term, style: termStyle)),
+                      Expanded(
+                        child: expressiveTextSlot(item.term, style: termStyle),
+                      ),
                       const SizedBox(width: ExpressiveSpacing.s16),
                       Expanded(
                         flex: 2,
-                        child: Text(item.value, style: valueStyle),
+                        child: expressiveTextSlot(
+                          item.value,
+                          style: valueStyle,
+                        ),
                       ),
                     ],
                   )
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(item.term, style: termStyle),
+                      expressiveTextSlot(item.term, style: termStyle),
                       const SizedBox(height: ExpressiveSpacing.s2),
-                      Text(item.value, style: valueStyle),
+                      expressiveTextSlot(item.value, style: valueStyle),
                     ],
                   ),
           ),
@@ -308,8 +353,13 @@ class ExpressiveDescriptionList extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IterableProperty<ExpressiveDescriptionItem>('items', items))
+      ..add(DiagnosticsProperty<bool>('dividers', dividers, defaultValue: true))
       ..add(
-        DiagnosticsProperty<bool>('dividers', dividers, defaultValue: true),
+        DiagnosticsProperty<ExpressiveComponentThemeData?>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
       );
   }
 }

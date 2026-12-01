@@ -10,8 +10,10 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../elevation.dart';
-import '../icons.dart';
-import '../internal/focus_ring.dart';
+import '../parts/focus_ring.dart';
+import '../parts/part_style.dart';
+import '../component_themes.dart';
+import '../parts/corners.dart';
 import '../internal/tokens/keys.g.dart';
 import '../internal/tokens/scrim_tokens.g.dart';
 import '../motion.dart';
@@ -22,6 +24,9 @@ import '../internal/tokens/drag_handle_tokens.g.dart';
 import '../states.dart';
 import 'icon_buttons.dart';
 import 'lists.dart' show ExpressiveDivider;
+import '../parts/slots.dart';
+
+import '../glyphs.dart';
 
 // --- The scroll area ---------------------------------------------------------
 
@@ -54,8 +59,16 @@ class ExpressiveScrollArea extends StatelessWidget {
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
+
+  /// Stateful visual overrides before the scroll area theme: the thumb
+  /// (foregroundColor and shape, resolved for hovered and pressed), the
+  /// track (backgroundColor) and its edge (side).
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `side` and `shape`.
+  final ExpressiveComponentThemeData? style;
 
   /// The controller [child] scrolls on.
   final ScrollController controller;
@@ -99,30 +112,30 @@ class ExpressiveScrollArea extends StatelessWidget {
       visibility: alwaysShown
           ? RawScrollbarVisibility.always
           : RawScrollbarVisibility.auto,
-      trackBuilder: (context, thumb) => ExpressiveSpringValue(
-        value: thumb.states.isEmpty ? 0 : 1,
-        motion: ExpressiveMotionKey.fastEffects,
-        builder: (context, shown, _) => Opacity(
-          opacity: shown.clamp(0, 1),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: c.onSurface.withValues(alpha: dark ? 0.05 : 0.03),
-              border: BorderDirectional(
-                start: vertical
-                    ? BorderSide(
-                        color: c.onSurface.withValues(alpha: dark ? 0.25 : 0.1),
-                      )
-                    : BorderSide.none,
-                top: vertical
-                    ? BorderSide.none
-                    : BorderSide(
-                        color: c.onSurface.withValues(alpha: dark ? 0.25 : 0.1),
-                      ),
+      trackBuilder: (context, thumb) {
+        final own = ExpressivePartStyle(t.scrollAreaTheme, style, thumb.states);
+        final edge =
+            own.side ??
+            BorderSide(color: c.onSurface.withValues(alpha: dark ? 0.25 : 0.1));
+        return ExpressiveSpringValue(
+          value: thumb.states.isEmpty ? 0 : 1,
+          motion: ExpressiveMotionKey.fastEffects,
+          builder: (context, shown, _) => Opacity(
+            opacity: shown.clamp(0, 1),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color:
+                    own.background ??
+                    c.onSurface.withValues(alpha: dark ? 0.05 : 0.03),
+                border: BorderDirectional(
+                  start: vertical ? edge : BorderSide.none,
+                  top: vertical ? BorderSide.none : edge,
+                ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
       thumbBuilder: (context, thumb) {
         final dragged = thumb.states.contains(WidgetState.pressed);
         final hovered = thumb.states.contains(WidgetState.hovered);
@@ -131,6 +144,7 @@ class ExpressiveScrollArea extends StatelessWidget {
             : hovered
             ? (dark ? 0.65 : 0.5)
             : (dark ? 0.3 : 0.1);
+        final own = ExpressivePartStyle(t.scrollAreaTheme, style, thumb.states);
         return ExpressiveSpringValue(
           value: thumb.visible ? 1 : 0,
           motion: ExpressiveMotionKey.fastEffects,
@@ -152,8 +166,10 @@ class ExpressiveScrollArea extends StatelessWidget {
                     height: vertical ? double.infinity : extent,
                     child: DecoratedBox(
                       decoration: ShapeDecoration(
-                        color: c.onSurface.withValues(alpha: alpha),
-                        shape: t.shapes.full,
+                        color:
+                            own.foreground ??
+                            c.onSurface.withValues(alpha: alpha),
+                        shape: own.shape ?? t.shapes.full,
                       ),
                     ),
                   ),
@@ -178,7 +194,12 @@ class ExpressiveScrollArea extends StatelessWidget {
           child: area,
         );
       },
-      child: child,
+      // Its track and thumb are the view's one bar: the app's scroll
+      // behaviour draws none of its own over it on a desktop.
+      child: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+        child: child,
+      ),
     );
   }
 
@@ -204,7 +225,14 @@ class ExpressiveScrollArea extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<ExpressiveComponentThemeData?>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -281,6 +309,7 @@ class ExpressiveResizable extends StatelessWidget {
     this.minSecond = 0,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   }) : assert(
          minFirst >= 0 && minSecond >= 0,
@@ -325,6 +354,11 @@ class ExpressiveResizable extends StatelessWidget {
   /// Whether the drag handle takes focus when first built.
   final bool autofocus;
 
+  /// Stateful visual overrides for the grip: its ink (foregroundColor, per state: hovered, focused and pressed light it), its outline (shape) and the focus ring (outline, focused).
+  ///
+  /// Reads only `foregroundColor`, `outline` and `shape`.
+  final ExpressiveComponentThemeData? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.expressiveTheme;
@@ -352,6 +386,12 @@ class ExpressiveResizable extends StatelessWidget {
         final focused =
             states.contains(WidgetState.focused) &&
             !states.contains(WidgetState.disabled);
+        final own = ExpressivePartStyle(
+          const ExpressiveComponentThemeData(),
+          style,
+          states,
+        );
+        final grip = own.shape ?? t.shapes.full;
         final size = dragged ? _handlePressed : _handle;
         final across = axis == Axis.horizontal;
         return Center(
@@ -363,16 +403,16 @@ class ExpressiveResizable extends StatelessWidget {
                 size: value,
                 child: DecoratedBox(
                   decoration: ShapeDecoration(
-                    color: lit ? c.onSurface : c.outline,
-                    shape: t.shapes.full,
+                    color: own.foreground ?? (lit ? c.onSurface : c.outline),
+                    shape: grip,
                   ),
                 ),
               );
               if (!focused) return pill;
               return CustomPaint(
                 foregroundPainter: _FrameRing(
-                  shape: t.shapes.full,
-                  color: c.secondary,
+                  shape: grip,
+                  color: own.outline ?? c.secondary,
                   thickness: ExpressiveFocusRing.thickness,
                   textDirection: Directionality.of(context),
                   inward: false,
@@ -390,6 +430,13 @@ class ExpressiveResizable extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        DiagnosticsProperty<ExpressiveComponentThemeData?>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      )
       ..add(
         DiagnosticsProperty<Axis>('axis', axis, defaultValue: Axis.horizontal),
       )
@@ -435,8 +482,17 @@ class ExpressiveSheet extends StatelessWidget {
     this.actions = const <Widget>[],
     this.onClose,
     this.edge = RawSheetEdge.end,
+    this.style,
     super.key,
   });
+
+  /// Stateful visual overrides before the sheet theme: its ground and ink
+  /// (backgroundColor, foregroundColor), its outline (shape, corners), the
+  /// title's words (textStyle) and the body's padding.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `shape`, `corners`,
+  /// `padding` and `textStyle`.
+  final ExpressiveComponentThemeData? style;
 
   /// Opens a side sheet holding [builder]'s content, headed [title], from
   /// [edge]; completes with the value it closes with.
@@ -463,7 +519,7 @@ class ExpressiveSheet extends StatelessWidget {
             .withValues(alpha: ScrimTokens.containerOpacity),
         builder: (context, sheet) => themes.wrap(
           ExpressiveSheet(
-            title: title,
+            title: title == null ? null : Text(title),
             actions: actions,
             edge: edge,
             onClose: sheet.close,
@@ -478,7 +534,7 @@ class ExpressiveSheet extends StatelessWidget {
   final Widget child;
 
   /// The headline.
-  final String? title;
+  final Widget? title;
 
   /// Buttons at the foot: a filled one and an outlined one, usually.
   final List<Widget> actions;
@@ -495,14 +551,22 @@ class ExpressiveSheet extends StatelessWidget {
     final c = t.colors;
     final close = onClose;
     final title = this.title;
+    final own = ExpressivePartStyle(t.sheetTheme, style);
+    final ink = own.foreground ?? c.onSurfaceVariant;
+    final outline =
+        own.shape ??
+        t.shapes.of(
+          edge == RawSheetEdge.end
+              ? ExpressiveShapeKey.cornerLargeStart
+              : ExpressiveShapeKey.cornerLargeEnd,
+        );
+    final corners = own.corners;
     return ExpressiveSurface(
-      shape: t.shapes.of(
-        edge == RawSheetEdge.end
-            ? ExpressiveShapeKey.cornerLargeStart
-            : ExpressiveShapeKey.cornerLargeEnd,
-      ),
-      color: c.surfaceContainerLow,
-      contentColor: c.onSurfaceVariant,
+      shape: corners == null
+          ? outline
+          : expressiveCornersOver(t, corners, outline),
+      color: own.background ?? c.surfaceContainerLow,
+      contentColor: ink,
       tonalElevation: ExpressiveElevationLevel.level1,
       shadowElevation: ExpressiveElevationLevel.level1,
       // The safe area on the sheet's own edge: the start edge is the right
@@ -540,19 +604,20 @@ class ExpressiveSheet extends StatelessWidget {
                             ? const SizedBox.shrink()
                             : Semantics(
                                 header: true,
-                                child: Text(
+                                child: expressiveTextSlot(
                                   title,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: t.type.titleLarge.copyWith(
-                                    color: c.onSurfaceVariant,
+                                  style: own.text(
+                                    t.type.titleLarge,
+                                    color: ink,
                                   ),
                                 ),
                               ),
                       ),
                       if (close != null)
                         ExpressiveIconButton(
-                          ExpressiveSymbols.close,
+                          const ExpressiveGlyph(RawGlyph.close),
                           onPressed: close,
                           semanticLabel: ExpressiveLocalizations.of(context)
                               .close,
@@ -563,10 +628,12 @@ class ExpressiveSheet extends StatelessWidget {
               ),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: ExpressiveSpacing.s24,
-                  vertical: ExpressiveSpacing.s8,
-                ),
+                padding:
+                    own.padding ??
+                    const EdgeInsets.symmetric(
+                      horizontal: ExpressiveSpacing.s24,
+                      vertical: ExpressiveSpacing.s8,
+                    ),
                 child: child,
               ),
             ),
@@ -596,13 +663,20 @@ class ExpressiveSheet extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onClose', onClose))
       ..add(
         DiagnosticsProperty<RawSheetEdge>(
           'edge',
           edge,
           defaultValue: RawSheetEdge.end,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<ExpressiveComponentThemeData?>(
+          'style',
+          style,
+          defaultValue: null,
         ),
       );
   }

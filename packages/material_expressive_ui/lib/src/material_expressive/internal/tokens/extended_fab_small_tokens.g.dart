@@ -12,21 +12,21 @@ import 'token_types.g.dart';
 /// Compose's `ExtendedFabSmallTokens`.
 abstract final class ExtendedFabSmallTokens {
   /// md.comp.extended-fab.small.container.height
-  static const Dp containerHeight = Dp(56.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(56.0);
 
   /// md.comp.extended-fab.small.container.shape
   static const ExpressiveShapeKey containerShape =
       ExpressiveShapeKey.cornerLarge;
 
   /// md.comp.extended-fab.small.icon-label-space
-  static const Dp iconLabelSpace = Dp(8.0);
+  static const ExpressiveDp iconLabelSpace = ExpressiveDp(8.0);
 
   /// md.comp.extended-fab.small.icon.size
-  static const Dp iconSize = Dp(24.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(24.0);
 
   /// md.comp.extended-fab.small.leading-space
-  static const Dp leadingSpace = Dp(16.0);
+  static const ExpressiveDp leadingSpace = ExpressiveDp(16.0);
 
   /// md.comp.extended-fab.small.trailing-space
-  static const Dp trailingSpace = Dp(16.0);
+  static const ExpressiveDp trailingSpace = ExpressiveDp(16.0);
 }

@@ -140,12 +140,20 @@ Widget _filters(BuildContext context) {
       ),
       const SizedBox(height: ExpressiveSpacing.s8),
       ExpressiveCheckboxRow(
-        label: 'Open orders',
+        label: Text('Open orders'),
         value: true,
         onChanged: (_) {},
       ),
-      ExpressiveCheckboxRow(label: 'Shipped', value: false, onChanged: (_) {}),
-      ExpressiveCheckboxRow(label: 'Refunded', value: false, onChanged: (_) {}),
+      ExpressiveCheckboxRow(
+        label: Text('Shipped'),
+        value: false,
+        onChanged: (_) {},
+      ),
+      ExpressiveCheckboxRow(
+        label: Text('Refunded'),
+        value: false,
+        onChanged: (_) {},
+      ),
     ],
   );
 }
@@ -160,7 +168,7 @@ class _SideSheet extends StatelessWidget {
       Align(
         alignment: AlignmentDirectional.centerStart,
         child: ExpressiveFilledButton.tonal(
-          'Filters',
+          child: Text('Filters'),
           onPressed: () => ExpressiveSheet.show<void>(
             context,
             title: 'Filters',
@@ -168,13 +176,13 @@ class _SideSheet extends StatelessWidget {
             actions: <Widget>[
               Builder(
                 builder: (context) => ExpressiveFilledButton(
-                  'Apply',
+                  child: Text('Apply'),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ),
               Builder(
                 builder: (context) => ExpressiveOutlinedButton(
-                  'Cancel',
+                  child: Text('Cancel'),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ),
@@ -193,11 +201,11 @@ Widget kitSpecimenSideSheetFilters() => SizedBox(
   width: 360,
   height: 420,
   child: ExpressiveSheet(
-    title: 'Filters',
+    title: Text('Filters'),
     onClose: () {},
     actions: <Widget>[
-      ExpressiveFilledButton('Apply', onPressed: () {}),
-      ExpressiveOutlinedButton('Cancel', onPressed: () {}),
+      ExpressiveFilledButton(child: Text('Apply'), onPressed: () {}),
+      ExpressiveOutlinedButton(child: Text('Cancel'), onPressed: () {}),
     ],
     child: Builder(builder: _filters),
   ),

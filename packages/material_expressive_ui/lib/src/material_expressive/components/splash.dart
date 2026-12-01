@@ -7,8 +7,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-import '../internal/shape/graphics/graphics.dart';
-import '../internal/shape/library.dart';
+import '../parts/shape/graphics/graphics.dart';
+import '../parts/shape/library.dart';
 import '../internal/tokens/fab_large_tokens.g.dart';
 import '../internal/tokens/loading_indicator_tokens.g.dart';
 import '../motion.dart';
@@ -17,6 +17,9 @@ import '../spacing.dart';
 import '../strings.dart';
 import '../theme.dart';
 import 'loading.dart';
+import '../parts/part_style.dart';
+import '../component_themes.dart';
+import '../parts/slots.dart';
 
 /// What the splash stands on.
 enum ExpressiveSplashScreenGround {
@@ -57,7 +60,7 @@ const double _markShape =
 /// its [ground] full-bleed and runs its indicator when [restoring].
 ///
 /// ```dart
-/// ExpressiveSplashScreenMark(wordmark: 'Steady', ground: ExpressiveSplashScreenGround.primary)
+/// ExpressiveSplashScreenMark(wordmark: Text('Steady'), ground: ExpressiveSplashScreenGround.primary)
 /// ```
 class ExpressiveSplashScreenMark extends StatelessWidget {
   /// A library shape: the loading indicator's sequence while restoring.
@@ -66,6 +69,7 @@ class ExpressiveSplashScreenMark extends StatelessWidget {
     this.wordmark,
     this.ground = ExpressiveSplashScreenGround.surface,
     this.restoring = false,
+    this.style,
     super.key,
   }) : builder = null;
 
@@ -77,6 +81,7 @@ class ExpressiveSplashScreenMark extends StatelessWidget {
     this.wordmark,
     this.ground = ExpressiveSplashScreenGround.surface,
     this.restoring = false,
+    this.style,
     super.key,
   }) : shape = null;
 
@@ -87,7 +92,7 @@ class ExpressiveSplashScreenMark extends StatelessWidget {
   final ExpressiveSplashScreenMarkBuilder? builder;
 
   /// The app's name under the mark.
-  final String? wordmark;
+  final Widget? wordmark;
 
   /// What the splash stands on.
   final ExpressiveSplashScreenGround ground;
@@ -95,6 +100,11 @@ class ExpressiveSplashScreenMark extends StatelessWidget {
   /// On its own: whether the mark runs its indicator. Inside an
   /// [ExpressiveSplashScreen] the host decides.
   final bool restoring;
+
+  /// Visual overrides: the ground (backgroundColor), the mark's ink (foregroundColor) and the wordmark's words (textStyle).
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor` and `textStyle`.
+  final ExpressiveComponentThemeData? style;
 
   /// The ground's colour in [theme].
   Color groundColor(ExpressiveThemeData theme) => switch (ground) {
@@ -111,9 +121,13 @@ class ExpressiveSplashScreenMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.expressiveTheme;
+    final own = ExpressivePartStyle(
+      const ExpressiveComponentThemeData(),
+      style,
+    );
     final frame = _SplashFrame.maybeOf(context);
     final running = frame?.restoring ?? restoring;
-    final ink = markColor(t);
+    final ink = own.foreground ?? markColor(t);
     final shape = this.shape;
     final mark = shape == null
         ? builder!(context, running)
@@ -133,17 +147,22 @@ class ExpressiveSplashScreenMark extends StatelessWidget {
           mark,
           if (wordmark != null) ...<Widget>[
             const SizedBox(height: ExpressiveSpacing.s24),
-            Text(
+            expressiveTextSlot(
               wordmark!,
               textAlign: TextAlign.center,
-              style: t.type.headlineMedium.copyWith(color: onGround),
+              style: t.type.headlineMedium
+                  .merge(own.textStyle)
+                  .copyWith(color: own.textStyle?.color ?? onGround),
             ),
           ],
         ],
       ),
     );
     if (frame == null) {
-      content = ColoredBox(color: groundColor(t), child: content);
+      content = ColoredBox(
+        color: own.background ?? groundColor(t),
+        child: content,
+      );
     }
     return content;
   }
@@ -165,7 +184,9 @@ class ExpressiveSplashScreenMark extends StatelessWidget {
           builder,
         ),
       )
-      ..add(StringProperty('wordmark', wordmark, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>('wordmark', wordmark, defaultValue: null),
+      )
       ..add(
         EnumProperty<ExpressiveSplashScreenGround>(
           'ground',
@@ -173,7 +194,14 @@ class ExpressiveSplashScreenMark extends StatelessWidget {
           defaultValue: ExpressiveSplashScreenGround.surface,
         ),
       )
-      ..add(FlagProperty('restoring', value: restoring, ifTrue: 'restoring'));
+      ..add(FlagProperty('restoring', value: restoring, ifTrue: 'restoring'))
+      ..add(
+        DiagnosticsProperty<ExpressiveComponentThemeData?>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -311,7 +339,7 @@ class _SplashSourceState extends State<ExpressiveSplashScreenSource> {
 /// Outside an [ExpressiveSplashScreen], or once it is gone, it is only [child].
 ///
 /// ```dart
-/// ExpressiveSplashScreenAnchor(corner: ExpressiveCorner.full, color: t.colors.primary, child: ExpressiveFilledButton('Measure now', onPressed: measure))
+/// ExpressiveSplashScreenAnchor(corner: ExpressiveCorner.full, color: t.colors.primary, child: ExpressiveFilledButton(onPressed: measure, child: const Text('Measure now')))
 /// ```
 class ExpressiveSplashScreenAnchor extends StatefulWidget {
   /// A splash anchor wrapping [child].
@@ -408,7 +436,7 @@ class _SplashAnchorState extends State<ExpressiveSplashScreenAnchor> {
 /// while restoring (the strings' `loading` when null); nothing is, after.
 ///
 /// ```dart
-/// ExpressiveSplashScreen(restoring: session.isRestoring, restoringLabel: 'Restoring your session', mark: const ExpressiveSplashScreenMark(wordmark: 'Steady'), child: child!)
+/// ExpressiveSplashScreen(restoring: session.isRestoring, restoringLabel: 'Restoring your session', mark: const ExpressiveSplashScreenMark(wordmark: Text('Steady')), child: child!)
 /// ```
 class ExpressiveSplashScreen extends StatefulWidget {
   /// A splash showing [mark] while [restoring], over [child].

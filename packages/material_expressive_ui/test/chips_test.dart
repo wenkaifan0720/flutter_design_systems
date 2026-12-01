@@ -14,8 +14,7 @@ import 'package:material_expressive_ui/src/material_expressive/internal/tokens/f
 
 import 'support/pressable.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -40,7 +39,7 @@ void main() {
   testWidgets('32dp container in its touch target; label-only padding is '
       'content padding plus the arrangement', (tester) async {
     await tester.pumpWidget(
-      _app(const ExpressiveChip.assist('Share', onPressed: _noop)),
+      _app(const ExpressiveChip.assist(Text('Share'), onPressed: _noop)),
     );
     final chip = find.byType(ExpressiveChip);
     expect(tester.getSize(chip).height, 40); // ui_core's touch floor
@@ -61,15 +60,15 @@ void main() {
         '(${scrolling ? 'scrolling chip row' : 'row'}) chips with slot '
         'content keep their 32dp container', (tester) async {
       const chips = <Widget>[
-        ExpressiveChip.filter('Soul', selected: true, onPressed: _noop),
+        ExpressiveChip.filter(Text('Soul'), selected: true, onPressed: _noop),
         ExpressiveChip.filter(
-          'Folk',
+          Text('Folk'),
           selected: true,
           elevated: true,
           onPressed: _noop,
         ),
         ExpressiveChip.input(
-          'Lisbon',
+          Text('Lisbon'),
           avatar: SizedBox.expand(),
           onPressed: _noop,
           onDeleted: _noop,
@@ -107,12 +106,12 @@ void main() {
             padding: EdgeInsets.symmetric(horizontal: 16),
             children: <Widget>[
               ExpressiveChip.filter(
-                'Morning',
+                Text('Morning'),
                 selected: false,
                 onPressed: _noop,
               ),
               ExpressiveChip.filter(
-                'Evening',
+                Text('Evening'),
                 selected: false,
                 onPressed: _noop,
               ),
@@ -133,7 +132,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         const ExpressiveChip.input(
-          'Lisbon',
+          Text('Lisbon'),
           avatar: SizedBox.expand(),
           onPressed: _noop,
           onDeleted: _noop,
@@ -171,7 +170,7 @@ void main() {
               data: MediaQueryData(),
               child: Center(
                 child: ExpressiveChip.input(
-                  'Lisbon',
+                  Text('Lisbon'),
                   avatar: SizedBox.expand(key: Key('avatar')),
                   onPressed: _noop,
                   onDeleted: _noop,
@@ -198,7 +197,7 @@ void main() {
       _app(
         StatefulBuilder(
           builder: (context, update) => ExpressiveChip.filter(
-            'Open now',
+            const Text('Open now'),
             selected: selected,
             onPressed: () => update(() => selected = !selected),
           ),
@@ -240,7 +239,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         const ExpressiveChip.filter(
-          'Patio',
+          Text('Patio'),
           selected: true,
           morph: true,
           onPressed: _noop,
@@ -260,7 +259,11 @@ void main() {
 
     await tester.pumpWidget(
       _app(
-        const ExpressiveChip.filter('Patio', selected: true, onPressed: _noop),
+        const ExpressiveChip.filter(
+          Text('Patio'),
+          selected: true,
+          onPressed: _noop,
+        ),
       ),
     );
     final plain = tester.widget<ExpressivePressable>(
@@ -280,7 +283,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         ExpressiveChip.input(
-          'Mara Quist',
+          const Text('Mara Quist'),
           onPressed: () => pressed++,
           onDeleted: () => deleted++,
         ),
@@ -333,18 +336,18 @@ void main() {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             ExpressiveChip.assist(
-              'Offline',
+              const Text('Offline'),
               enabled: false,
               onPressed: () => taps++,
             ),
             ExpressiveChip.filter(
-              'Closed',
+              const Text('Closed'),
               selected: false,
               enabled: false,
               onPressed: () => taps++,
             ),
             ExpressiveChip.input(
-              'Archived',
+              const Text('Archived'),
               enabled: false,
               onPressed: () => taps++,
               onDeleted: () => taps++,
@@ -368,8 +371,12 @@ void main() {
         const Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            ExpressiveChip.assist('Flat', onPressed: _noop),
-            ExpressiveChip.assist('Raised', elevated: true, onPressed: _noop),
+            ExpressiveChip.assist(Text('Flat'), onPressed: _noop),
+            ExpressiveChip.assist(
+              Text('Raised'),
+              elevated: true,
+              onPressed: _noop,
+            ),
           ],
         ),
       ),
@@ -400,25 +407,25 @@ void main() {
                 children: <Widget>[
                   for (var index = 0; index < 12; index += 1)
                     ExpressiveChip.filter(
-                      'Filter $index',
+                      Text('Filter $index'),
                       selected: index.isEven,
                       onPressed: _noop,
                     ),
                 ],
               ),
               ExpressiveChip.assist(
-                'An unreasonably verbose suggestion that cannot fit ' * 3,
-                icon: ExpressiveSymbols.map,
+                Text('An unreasonably verbose suggestion that cannot fit ' * 3),
+                icon: const Icon(ExpressiveSymbols.map),
                 onPressed: _noop,
               ),
               const ExpressiveChipRow(
                 scrollable: true,
                 children: <Widget>[
-                  ExpressiveChip.suggestion('One', onPressed: _noop),
-                  ExpressiveChip.suggestion('Two', onPressed: _noop),
-                  ExpressiveChip.suggestion('Three', onPressed: _noop),
-                  ExpressiveChip.suggestion('Four', onPressed: _noop),
-                  ExpressiveChip.suggestion('Five', onPressed: _noop),
+                  ExpressiveChip.suggestion(Text('One'), onPressed: _noop),
+                  ExpressiveChip.suggestion(Text('Two'), onPressed: _noop),
+                  ExpressiveChip.suggestion(Text('Three'), onPressed: _noop),
+                  ExpressiveChip.suggestion(Text('Four'), onPressed: _noop),
+                  ExpressiveChip.suggestion(Text('Five'), onPressed: _noop),
                 ],
               ),
             ],

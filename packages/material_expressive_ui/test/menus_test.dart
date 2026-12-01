@@ -10,10 +10,9 @@ import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/segmented_menu_tokens.g.dart';
 
-final ExpressiveThemeData bloom = ExpressiveThemeData.preset(
-  'bloom',
-  Brightness.light,
-);
+import 'palette_fixtures.dart';
+
+final ExpressiveThemeData bloom = testTheme('bloom', Brightness.light);
 
 /// An app the way a generated app runs: Expressive's host around the
 /// router's navigator, a scrolling page.
@@ -72,18 +71,18 @@ void main() {
               groups: [
                 ExpressiveMenuGroup([
                   ExpressiveMenuItem(
-                    'First destination',
-                    supportingText: 'A longer supporting line',
+                    const Text('First destination'),
+                    supportingText: const Text('A longer supporting line'),
                     onPressed: () {},
                   ),
                   ExpressiveMenuItem(
-                    'Second destination',
-                    supportingText: 'A longer supporting line',
+                    const Text('Second destination'),
+                    supportingText: const Text('A longer supporting line'),
                     onPressed: () {},
                   ),
                   ExpressiveMenuItem(
-                    'Last destination',
-                    supportingText: 'A longer supporting line',
+                    const Text('Last destination'),
+                    supportingText: const Text('A longer supporting line'),
                     onPressed: () => selected = true,
                   ),
                 ]),
@@ -113,9 +112,9 @@ void main() {
         host(
           (context) => ExpressiveMenu(
             entries: [
-              const ExpressiveMenuItem('Unavailable'),
+              const ExpressiveMenuItem(Text('Unavailable')),
               ExpressiveMenuItem(
-                'Rename',
+                const Text('Rename'),
                 onPressed: () {
                   selected = 'rename';
                   // The menu is already on its way out: the page is current.
@@ -153,7 +152,9 @@ void main() {
       host(
         (context) => ExpressiveMenu(
           trigger: ExpressiveMenuTrigger.longPress,
-          entries: [ExpressiveMenuItem('Archive', onPressed: () {})],
+          entries: [
+            ExpressiveMenuItem(const Text('Archive'), onPressed: () {}),
+          ],
           child: GestureDetector(
             onTap: () => taps++,
             child: const Text('Trip'),
@@ -175,7 +176,7 @@ void main() {
       host(
         (context) => ExpressivePopover(
           content: (context) => ExpressiveSplitButton(
-            'Share',
+            const Text('Share'),
             onPressed: () {},
             menu: (context, close) => const Text('Share a copy'),
           ),
@@ -225,7 +226,10 @@ void main() {
               ExpressiveMenu(
                 trigger: ExpressiveMenuTrigger.longPress,
                 entries: [
-                  ExpressiveMenuItem('Archive', onPressed: () => archived++),
+                  ExpressiveMenuItem(
+                    const Text('Archive'),
+                    onPressed: () => archived++,
+                  ),
                 ],
                 child: const Text('Trip'),
               ),
@@ -270,7 +274,9 @@ void main() {
     await tester.pumpWidget(
       host(
         (context) => ExpressiveMenu(
-          entries: [ExpressiveMenuItem('Archive', onPressed: () {})],
+          entries: [
+            ExpressiveMenuItem(const Text('Archive'), onPressed: () {}),
+          ],
           child: const Text('Trip'),
         ),
       ),
@@ -321,7 +327,9 @@ void main() {
           host(
             media: MediaQueryData(disableAnimations: reduce),
             (context) => ExpressiveMenu(
-              entries: [ExpressiveMenuItem('Archive', onPressed: () {})],
+              entries: [
+                ExpressiveMenuItem(const Text('Archive'), onPressed: () {}),
+              ],
               child: const Text('Trip'),
             ),
           ),
@@ -356,18 +364,18 @@ void main() {
       host(
         (context) => ExpressiveMenuSurface(
           groups: [
-            ExpressiveMenuGroup(label: 'Trip', [
+            ExpressiveMenuGroup(label: const Text('Trip'), [
               ExpressiveMenuItem(
-                'Edit',
-                icon: ExpressiveSymbols.edit,
-                trailingText: 'Ctrl+E',
+                const Text('Edit'),
+                icon: const Icon(ExpressiveSymbols.edit),
+                trailingText: const Text('Ctrl+E'),
                 onPressed: () {},
               ),
-              ExpressiveMenuItem('Duplicate', onPressed: () {}),
-              ExpressiveMenuItem('Share', onPressed: () {}),
+              ExpressiveMenuItem(const Text('Duplicate'), onPressed: () {}),
+              ExpressiveMenuItem(const Text('Share'), onPressed: () {}),
             ]),
             ExpressiveMenuGroup([
-              ExpressiveMenuItem('Delete', onPressed: () {}),
+              ExpressiveMenuItem(const Text('Delete'), onPressed: () {}),
             ]),
           ],
         ),
@@ -443,7 +451,7 @@ void main() {
           entries: [
             for (final size in ['Small', 'Medium', 'Large', 'Extra large'])
               ExpressiveMenuRadioItem(
-                size,
+                Text(size),
                 selected: size == 'Medium',
                 check: false,
                 onSelected: () {},
@@ -539,10 +547,10 @@ void main() {
         (context) => StatefulBuilder(
           builder: (context, update) => ExpressiveMenuSurface(
             groups: [
-              ExpressiveMenuGroup(label: 'Sort by', [
+              ExpressiveMenuGroup(label: const Text('Sort by'), [
                 for (final option in ['Date', 'Name', 'Size'])
                   ExpressiveMenuRadioItem(
-                    option,
+                    Text(option),
                     selected: sort == option,
                     onSelected: () => update(() => sort = option),
                   ),
@@ -584,7 +592,7 @@ void main() {
         (context) => ExpressiveMenu(
           entries: [
             ExpressiveMenuCheckItem(
-              'Wrap lines',
+              const Text('Wrap lines'),
               value: wrap,
               onChanged: (value) => wrap = value,
             ),
@@ -627,16 +635,22 @@ void main() {
         (context) => ExpressiveMenu(
           entries: [
             ExpressiveMenuSubmenu(
-              'Move to',
-              icon: ExpressiveSymbols.folder,
+              const Text('Move to'),
+              icon: const Icon(ExpressiveSymbols.folder),
               groups: [
                 ExpressiveMenuGroup([
-                  ExpressiveMenuItem('Archive', onPressed: () => moved = 'a'),
-                  ExpressiveMenuItem('Trips', onPressed: () => moved = 't'),
+                  ExpressiveMenuItem(
+                    const Text('Archive'),
+                    onPressed: () => moved = 'a',
+                  ),
+                  ExpressiveMenuItem(
+                    const Text('Trips'),
+                    onPressed: () => moved = 't',
+                  ),
                 ]),
               ],
             ),
-            ExpressiveMenuItem('Delete', onPressed: () {}),
+            ExpressiveMenuItem(const Text('Delete'), onPressed: () {}),
           ],
           child: const Text('Trip'),
         ),
@@ -664,7 +678,9 @@ void main() {
         host(
           direction: direction,
           (context) => ExpressiveMenu(
-            entries: [ExpressiveMenuItem('Archive', onPressed: () {})],
+            entries: [
+              ExpressiveMenuItem(const Text('Archive'), onPressed: () {}),
+            ],
             child: const SizedBox(width: 160, height: 40),
           ),
         ),
@@ -691,7 +707,9 @@ void main() {
       host(
         (context) => ExpressiveMenu(
           label: 'More options',
-          entries: [ExpressiveMenuItem('Archive', onPressed: () {})],
+          entries: [
+            ExpressiveMenuItem(const Text('Archive'), onPressed: () {}),
+          ],
           builder: (context, menu) => GestureDetector(
             onTap: menu.toggle,
             child: Text(menu.isOpen ? 'Open' : 'Closed'),
@@ -709,16 +727,18 @@ void main() {
     expect(find.text('Closed'), findsOneWidget);
   });
 
-  testWidgets('a vibrant menu is a hero: it needs an ExpressiveHeroMoment', (
+  testWidgets('a vibrant menu draws with or without an ExpressiveHeroMoment', (
     tester,
   ) async {
     final groups = [
-      ExpressiveMenuGroup([ExpressiveMenuItem('Archive', onPressed: () {})]),
+      ExpressiveMenuGroup([
+        ExpressiveMenuItem(const Text('Archive'), onPressed: () {}),
+      ]),
     ];
     await tester.pumpWidget(
       host((context) => ExpressiveMenuSurface(vibrant: true, groups: groups)),
     );
-    expect(tester.takeException(), isFlutterError);
+    expect(tester.takeException(), isNull);
     await tester.pumpWidget(
       host(
         (context) => ExpressiveHeroMoment(
@@ -741,17 +761,17 @@ void main() {
           direction: direction,
           (context) => ExpressiveMenuSurface(
             groups: [
-              ExpressiveMenuGroup(label: 'Arrange', [
+              ExpressiveMenuGroup(label: const Text('Arrange'), [
                 ExpressiveMenuItem(
-                  'Move to another collection',
-                  icon: ExpressiveSymbols.folder,
-                  supportingText: 'Keeps its notes and photos',
-                  trailingText: 'Ctrl+M',
+                  const Text('Move to another collection'),
+                  icon: const Icon(ExpressiveSymbols.folder),
+                  supportingText: const Text('Keeps its notes and photos'),
+                  trailingText: const Text('Ctrl+M'),
                   onPressed: () {},
                 ),
                 const ExpressiveMenuDivider(),
                 ExpressiveMenuCheckItem(
-                  'Pinned',
+                  const Text('Pinned'),
                   value: true,
                   onChanged: (_) {},
                 ),
@@ -776,7 +796,7 @@ void main() {
           maxHeight: 150,
           entries: [
             for (var i = 0; i < 8; i++)
-              ExpressiveMenuItem('Option $i', onPressed: () {}),
+              ExpressiveMenuItem(Text('Option $i'), onPressed: () {}),
           ],
           child: const SizedBox(width: 300, height: 56),
         ),
@@ -814,10 +834,13 @@ void main() {
               controller: menuController,
               entries: [
                 ExpressiveMenuItem(
-                  'Lisbon',
+                  const Text('Lisbon'),
                   onPressed: () => chosen = 'Lisbon',
                 ),
-                ExpressiveMenuItem('Oslo', onPressed: () => chosen = 'Oslo'),
+                ExpressiveMenuItem(
+                  const Text('Oslo'),
+                  onPressed: () => chosen = 'Oslo',
+                ),
               ],
               builder: (context, menu) => SizedBox(
                 width: 280,

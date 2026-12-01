@@ -40,7 +40,7 @@ Widget _sizes(BuildContext context) {
         'fab-standard',
         shape: shapes.large,
         child: const ExpressiveFloatingActionButton(
-          icon: _blank,
+          icon: Icon(_blank),
           onPressed: _none,
         ),
       ),
@@ -48,7 +48,7 @@ Widget _sizes(BuildContext context) {
         'fab-medium',
         shape: shapes.largeIncreased,
         child: const ExpressiveFloatingActionButton(
-          icon: _blank,
+          icon: Icon(_blank),
           size: ExpressiveFabSize.medium,
           onPressed: _none,
         ),
@@ -57,7 +57,7 @@ Widget _sizes(BuildContext context) {
         'fab-large',
         shape: shapes.extraLarge,
         child: const ExpressiveFloatingActionButton(
-          icon: _blank,
+          icon: Icon(_blank),
           size: ExpressiveFabSize.large,
           onPressed: _none,
         ),
@@ -90,7 +90,7 @@ Widget _colors(BuildContext context) => Column(
             OracleTag(
               'fab-$name',
               child: ExpressiveFloatingActionButton(
-                icon: _blank,
+                icon: const Icon(_blank),
                 color: color,
                 onPressed: _none,
               ),
@@ -110,8 +110,8 @@ Widget _extended({required bool expanded}) {
       OracleTag(
         tag,
         child: ExpressiveFloatingActionButton.extended(
-          icon: _blank,
-          label: 'Compose',
+          icon: const Icon(_blank),
+          label: const Text('Compose'),
           size: size,
           expanded: expanded,
           onPressed: _none,
@@ -140,14 +140,18 @@ Widget _menu(
   ExpressiveFabSize size = ExpressiveFabSize.standard,
 }) => ExpressiveHeroMoment(
   child: ExpressiveFabMenu(
-    icon: _blank,
-    closeIcon: _blank,
+    icon: const Icon(_blank),
+    closeIcon: const Icon(_blank),
     size: size,
     expanded: expanded,
     initiallyExpanded: initiallyExpanded,
     items: [
       for (final label in _labels.take(count))
-        ExpressiveFabMenuItem(icon: _blank, label: label, onPressed: (_) {}),
+        ExpressiveFabMenuItem(
+          icon: const Icon(_blank),
+          label: Text(label),
+          onPressed: (_) {},
+        ),
     ],
   ),
 );
@@ -252,8 +256,8 @@ final OracleGroup fabScenes = OracleGroup(
         builder: (expanded) => OracleTag(
           'container',
           child: ExpressiveFloatingActionButton.extended(
-            icon: _blank,
-            label: 'Compose',
+            icon: const Icon(_blank),
+            label: const Text('Compose'),
             expanded: expanded,
             onPressed: _none,
           ),

@@ -6,20 +6,25 @@ import 'package:ui_core/ui_core.dart';
 
 import 'color.dart';
 
-/// The pairs a scheme is held to, read together.
+/// A scheme's content and boundary pairs, measured together.
 extension ExpressiveContrast on ExpressiveColorScheme {
-  /// Every pair that reads below its floor, by name (`content on primary`,
+  /// Every pair that measures below the level asked, by name (`content on primary`,
   /// `onSurfaceVariant on surfaceContainerHighest`, `outline on surface`)
   /// with its ratio; empty when every pair holds.
   ///
   /// The pairs: each role's content colour as Compose pairs them
   /// ([ExpressiveColorScheme.contentColorFor]) and `onSurfaceVariant` on
-  /// `surfaceContainerHighest`, held to [content]; `outline` on `surface`,
-  /// a boundary, held to [boundary]. The defaults are the 2025 spec's at
-  /// contrast 0 (4.5:1 and 3:1); at contrast 1 every pair reaches 7:1.
+  /// `surfaceContainerHighest`, measured against [content]; `outline` on
+  /// `surface`, a boundary, against [boundary]. An opt-in report for an app
+  /// that must meet a standard (WCAG's AA asks words and boundaries of its
+  /// own levels): Expressive applies none to an app's colours.
+  ///
+  /// ```dart
+  /// theme.colors.contrastShortfalls(content: textLevel, boundary: edgeLevel)
+  /// ```
   Map<String, double> contrastShortfalls({
-    double content = 4.5,
-    double boundary = 3,
+    required double content,
+    required double boundary,
   }) {
     final shortfalls = <String, double>{};
     void hold(String name, Color foreground, Color background, double floor) {

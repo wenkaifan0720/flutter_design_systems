@@ -11,8 +11,8 @@ import 'token_types.g.dart';
 /// Compose's `ButtonGroupSmallTokens`.
 abstract final class ButtonGroupSmallTokens {
   /// md.comp.button-group.standard.small.between-space
-  static const Dp betweenSpace = Dp(12.0);
+  static const ExpressiveDp betweenSpace = ExpressiveDp(12.0);
 
   /// md.comp.button-group.standard.small.container.height
-  static const Dp containerHeight = Dp(40.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(40.0);
 }

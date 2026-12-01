@@ -16,13 +16,13 @@ import 'package:ui_core/ui_core.dart';
 import '../component_themes.dart';
 import '../elevation.dart';
 import '../icons.dart';
-import '../internal/cap_label.dart';
-import '../internal/group_tap_target.dart';
+import '../parts/cap_label.dart';
+import '../parts/part_style.dart';
+import '../parts/group_tap_target.dart';
 import '../internal/tokens/behavior.g.dart';
 import '../internal/tokens/chips_tokens.g.dart';
 import '../internal/tokens/divider_tokens.g.dart';
 import '../internal/tokens/input_chip_tokens.g.dart';
-import '../internal/tokens/keys.g.dart';
 import '../internal/tokens/list_tokens.g.dart';
 import '../internal/tokens/menu_tokens.g.dart';
 import '../internal/tokens/segmented_menu_tokens.g.dart';
@@ -33,15 +33,18 @@ import '../shape.dart';
 import '../spacing.dart';
 import '../states.dart';
 import '../strings.dart';
-import '../internal/styled_content.dart';
-import '../internal/state_face.dart';
+import '../parts/styled_content.dart';
+import '../parts/state_face.dart';
 import '../theme.dart';
 import 'hero.dart';
 import 'overlays.dart';
-import '../internal/style_layers.dart';
+import '../parts/style_layers.dart';
 import 'chips.dart' show ExpressiveChip;
 import 'progress.dart' show ExpressiveCircularProgressIndicator;
 import 'select.dart' show ExpressiveSelectOption;
+import '../parts/slots.dart';
+
+import '../glyphs.dart';
 
 // ---------------------------------------------------------------------------
 // Entries.
@@ -54,6 +57,12 @@ sealed class ExpressiveMenuEntry {
   const ExpressiveMenuEntry({this.style});
 
   /// Stateful visual overrides for this menu row.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
+  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 }
 
@@ -73,7 +82,7 @@ class ExpressiveMenuItem extends ExpressiveMenuEntry {
   });
 
   /// The label.
-  final String label;
+  final Widget label;
 
   /// What a tap does, after the menu closes.
   final VoidCallback? onPressed;
@@ -85,17 +94,17 @@ class ExpressiveMenuItem extends ExpressiveMenuEntry {
   final bool isDestructiveAction;
 
   /// A leading glyph.
-  final IconData? icon;
+  final Widget? icon;
 
   /// A second line under the label.
-  final String? supportingText;
+  final Widget? supportingText;
 
   /// Trailing text: a keyboard shortcut (`MenuDefaults
   /// .DropdownMenuItemTrailingLabel`).
-  final String? trailingText;
+  final Widget? trailingText;
 
   /// A trailing glyph (ignored when [trailingText] is set).
-  final IconData? trailingIcon;
+  final Widget? trailingIcon;
 
   /// Whether it takes input: false when onPressed is null, as in Flutter.
   bool get enabled => onPressed != null;
@@ -121,7 +130,7 @@ class ExpressiveMenuCheckItem extends ExpressiveMenuEntry {
   });
 
   /// The item's label.
-  final String label;
+  final Widget label;
 
   /// Whether the setting is on.
   final bool value;
@@ -131,17 +140,17 @@ class ExpressiveMenuCheckItem extends ExpressiveMenuEntry {
 
   /// The leading glyph when unchecked (and, filled, when checked unless
   /// [checkedIcon] is set).
-  final IconData? icon;
+  final Widget? icon;
 
   /// The leading glyph when checked; the check when neither it nor [icon]
   /// is set.
-  final IconData? checkedIcon;
+  final Widget? checkedIcon;
 
   /// A second line under the label.
-  final String? supportingText;
+  final Widget? supportingText;
 
   /// Text at the end of the item, such as a shortcut.
-  final String? trailingText;
+  final Widget? trailingText;
 
   /// Whether a tap closes the menu.
   final bool closesMenu;
@@ -169,7 +178,7 @@ class ExpressiveMenuRadioItem extends ExpressiveMenuEntry {
   });
 
   /// The item's label.
-  final String label;
+  final Widget label;
 
   /// Whether this is the chosen one.
   final bool selected;
@@ -184,17 +193,17 @@ class ExpressiveMenuRadioItem extends ExpressiveMenuEntry {
   final VoidCallback? onSelected;
 
   /// The leading glyph (filled when selected unless [selectedIcon] is set).
-  final IconData? icon;
+  final Widget? icon;
 
   /// The leading glyph when selected; the check when neither it nor [icon]
   /// is set.
-  final IconData? selectedIcon;
+  final Widget? selectedIcon;
 
   /// A second line under the label.
-  final String? supportingText;
+  final Widget? supportingText;
 
   /// Text at the end of the item, such as a shortcut.
-  final String? trailingText;
+  final Widget? trailingText;
 
   /// Whether a tap closes the menu.
   final bool closesMenu;
@@ -217,16 +226,16 @@ class ExpressiveMenuSubmenu extends ExpressiveMenuEntry {
   });
 
   /// The item's label.
-  final String label;
+  final Widget label;
 
   /// The cascading menu's groups.
   final List<ExpressiveMenuGroup> groups;
 
   /// The glyph before the label.
-  final IconData? icon;
+  final Widget? icon;
 
   /// A second line under the label.
-  final String? supportingText;
+  final Widget? supportingText;
 
   /// Whether it takes input: false when groups is null, as in Flutter.
   bool get enabled => groups.isNotEmpty;
@@ -262,7 +271,7 @@ class ExpressiveMenuGroup {
   final List<ExpressiveMenuEntry> entries;
 
   /// The group's label.
-  final String? label;
+  final Widget? label;
 }
 
 // ---------------------------------------------------------------------------
@@ -274,7 +283,8 @@ class ExpressiveMenuGroup {
 /// A bounded height scrolls the entries instead of clipping the last action.
 ///
 /// [vibrant] menus (`MenuDefaults.groupVibrantContainerColor`) are a hero
-/// moment: they need an [ExpressiveHeroMoment] ancestor.
+/// moment by Material's guidance (one per page, in an
+/// [ExpressiveHeroMoment]); nothing checks it.
 class ExpressiveMenuSurface extends StatelessWidget {
   /// A menu surface laying out [groups].
   const ExpressiveMenuSurface({
@@ -282,17 +292,18 @@ class ExpressiveMenuSurface extends StatelessWidget {
     this.style,
     this.vibrant = false,
     super.key,
-  }) : _inPopup = false,
-       _exposed = false;
+  }) : _exposed = false;
 
   const ExpressiveMenuSurface._popup({
     required this.groups,
     this.style,
     required this.vibrant,
     this._exposed = false,
-  }) : _inPopup = true;
+  });
 
   /// Stateful visual overrides for the menu.
+  ///
+  /// Reads every slot.
   final ExpressiveComponentThemeData? style;
 
   /// The groups, top to bottom.
@@ -303,7 +314,6 @@ class ExpressiveMenuSurface extends StatelessWidget {
 
   /// Whether it is in a menu's popup, which checked the hero at its anchor
   /// (the popup is on the root overlay, outside the page's hero).
-  final bool _inPopup;
 
   /// Whether it is a field's list (`ExposedDropdownMenu`, as wide as its
   /// field): one group takes the menu's own shape, `MenuDefaults.shape`,
@@ -313,11 +323,6 @@ class ExpressiveMenuSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (vibrant && !_inPopup) {
-      assert(
-        ExpressiveHeroMoment.debugCheck(context, 'ExpressiveMenu (vibrant)'),
-      );
-    }
     final visible = <ExpressiveMenuGroup>[
       for (final group in groups)
         if (group.entries.isNotEmpty || group.label != null) group,
@@ -409,12 +414,15 @@ class ExpressiveMenuSurface extends StatelessWidget {
   }
   final outer = shapes.large.topStart;
   final inner = shapes.small.topStart;
+  final style = shapes.large.style;
   final rest = index == 0
       ? ExpressiveCornerBorder(
           topStart: outer,
           topEnd: outer,
           bottomEnd: inner,
           bottomStart: inner,
+          style: style,
+          keepsBody: true,
         )
       : index == count - 1
       ? ExpressiveCornerBorder(
@@ -422,6 +430,8 @@ class ExpressiveMenuSurface extends StatelessWidget {
           topEnd: inner,
           bottomEnd: outer,
           bottomStart: outer,
+          style: style,
+          keepsBody: true,
         )
       : shapes.of(SegmentedMenuTokens.groupShape);
   return (rest: rest, inactive: inactive);
@@ -457,6 +467,8 @@ _MenuRowGeometry _itemGeometry(
       topEnd: first ? inset(panel.topEnd) : inner.topEnd,
       bottomStart: last ? inset(panel.bottomStart) : inner.bottomStart,
       bottomEnd: last ? inset(panel.bottomEnd) : inner.bottomEnd,
+      style: panel.style,
+      keepsBody: panel.keepsBody,
     );
   }
 
@@ -665,7 +677,7 @@ class _GroupLabel extends StatelessWidget {
     this.states = const {},
   });
 
-  final String label;
+  final Widget label;
   final bool vibrant;
   final Set<WidgetState> states;
 
@@ -688,8 +700,8 @@ class _GroupLabel extends StatelessWidget {
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             widthFactor: 1,
-            child: Text(
-              label,
+            child: expressiveTextSlot(
+              expressiveTextSlot(label),
               style: t.type.labelLarge
                   .merge(t.menuTheme.textStyle?.resolve(states))
                   .copyWith(
@@ -1124,7 +1136,7 @@ class _MenuEntryTileState extends State<_MenuEntryTile> {
       context,
       anchor: null,
       position: ExpressiveMenuPosition.end,
-      label: submenu.label,
+      label: expressiveSlotText(submenu.label),
       listKeys: true,
       focusItem: _openKeyHeld(),
       content: (context) => ExpressiveMenuSurface._popup(
@@ -1184,7 +1196,9 @@ class _MenuEntryTileState extends State<_MenuEntryTile> {
           icon: entry.icon,
           selectedIcon:
               entry.checkedIcon ??
-              (entry.icon == null ? ExpressiveSymbols.check : null),
+              (entry.icon == null
+                  ? const ExpressiveGlyph(RawGlyph.check)
+                  : null),
           selected: checked,
           trailing: _trailing(entry.trailingText, null),
           geometry: widget.geometry,
@@ -1215,7 +1229,7 @@ class _MenuEntryTileState extends State<_MenuEntryTile> {
           selectedIcon:
               entry.selectedIcon ??
               (entry.icon == null && entry.check
-                  ? ExpressiveSymbols.check
+                  ? const ExpressiveGlyph(RawGlyph.check)
                   : null),
           selected: entry.selected,
           // A select's list marks its choice at the row's end, where it
@@ -1223,7 +1237,7 @@ class _MenuEntryTileState extends State<_MenuEntryTile> {
           trailing:
               _trailing(entry.trailingText, null) ??
               (!entry.check && entry.selected && entry.icon == null
-                  ? const Icon(ExpressiveSymbols.check)
+                  ? const ExpressiveGlyph(RawGlyph.check)
                   : null),
           geometry: widget.geometry,
           colors: _itemColors(
@@ -1286,14 +1300,14 @@ class _MenuEntryTileState extends State<_MenuEntryTile> {
         selected: false,
       );
 
-  Widget? _trailing(String? text, IconData? icon) {
+  Widget? _trailing(Widget? text, Widget? icon) {
     if (text != null) {
       // A shortcut's keys on the item's middle, by their capitals, as its
       // label is.
-      return expressiveFaceLabel(Text(text));
+      return expressiveFaceLabel(text);
     }
     if (icon != null) {
-      return Icon(icon);
+      return expressivePlainIconSlot(icon);
     }
     return null;
   }
@@ -1318,11 +1332,11 @@ class _MenuItemTile extends StatelessWidget {
     this.trailing,
   }) : restColors = restColors ?? colors;
 
-  final String label;
+  final Widget label;
   final ExpressiveComponentThemeData? style;
-  final String? supportingText;
-  final IconData? icon;
-  final IconData? selectedIcon;
+  final Widget? supportingText;
+  final Widget? icon;
+  final Widget? selectedIcon;
   final bool selected;
   final Widget? trailing;
   final _MenuRowGeometry geometry;
@@ -1353,7 +1367,7 @@ class _MenuItemTile extends StatelessWidget {
           final colors = yielded ? restColors : this.colors;
           final hover =
               t.menuTheme.overlayColor?.resolve(const {WidgetState.hovered}) ??
-              t.states.layerOf(colors.text, const {WidgetState.hovered});
+              t.stateLayers.layerOf(colors.text, const {WidgetState.hovered});
           // The pointer's light is the container's own colour, springing
           // from row to row; the hover and focus layers stay off, so a
           // pointer resting where the menu opened, or a row the keys left,
@@ -1457,14 +1471,14 @@ class _MenuItemTile extends StatelessWidget {
           scoped.textStyle?.resolve(states),
         );
         final Widget text = supportingText == null
-            ? expressiveFaceLabel(Text(label, style: textStyle))
+            ? expressiveFaceLabel(expressiveTextSlot(label, style: textStyle))
             : Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(label, style: textStyle),
-                  Text(
-                    supportingText!,
+                  expressiveTextSlot(label, style: textStyle),
+                  expressiveTextSlot(
+                    expressiveTextSlot(supportingText!),
                     style: t.type.bodyMedium.merge(
                       scoped.textStyle?.resolve(states),
                     ),
@@ -1492,6 +1506,7 @@ class _MenuItemTile extends StatelessWidget {
                   IconTheme.merge(
                     data: IconThemeData(
                       color:
+                          scoped.iconColor?.resolve(states) ??
                           scoped.foregroundColor?.resolve(states) ??
                           colors.leading,
                       size:
@@ -1673,8 +1688,8 @@ class _Leading extends StatelessWidget {
     required this.selected,
   });
 
-  final IconData? icon;
-  final IconData? selectedIcon;
+  final Widget? icon;
+  final Widget? selectedIcon;
   final bool selected;
 
   @override
@@ -1692,8 +1707,8 @@ class _Leading extends StatelessWidget {
     if (icon != null) {
       return wrapped(
         selected && selectedIcon != null
-            ? Icon(selectedIcon)
-            : ExpressiveIcon(icon, selected: selected),
+            ? expressivePlainIconSlot(selectedIcon)
+            : expressiveIconSlot(icon, selected: selected),
       );
     }
     final target = selected ? 1.0 : 0.0;
@@ -1711,7 +1726,7 @@ class _Leading extends StatelessWidget {
           ),
         ),
       ),
-      child: wrapped(Icon(selectedIcon)),
+      child: wrapped(expressivePlainIconSlot(selectedIcon ?? const Icon(null))),
     );
   }
 }
@@ -2157,7 +2172,8 @@ class _MenuPopupState extends State<_MenuPopup>
     int? find(String query, int start) {
       for (var i = 0; i < items.length; i++) {
         final j = (start + i) % items.length;
-        final label = _tileOf(items[j])?.label.toLowerCase() ?? '';
+        final label =
+            expressiveSlotText(_tileOf(items[j])?.label)?.toLowerCase() ?? '';
         if (label.startsWith(query)) return j;
       }
       return null;
@@ -2642,8 +2658,8 @@ class _RenderMenuPlacement extends RenderBox
 /// button's trailing half, a select's field); [controller] opens it from
 /// anywhere.
 ///
-/// [vibrant] menus are a hero moment: they need an [ExpressiveHeroMoment]
-/// ancestor.
+/// [vibrant] menus are a hero moment by Material's guidance (one per page,
+/// in an [ExpressiveHeroMoment]); nothing checks it.
 class ExpressiveMenu extends StatefulWidget {
   /// A menu of [groups] or [entries], anchored to [child] or to what [builder] builds.
   const ExpressiveMenu({
@@ -2672,6 +2688,8 @@ class ExpressiveMenu extends StatefulWidget {
        );
 
   /// Stateful visual overrides for the menu.
+  ///
+  /// Reads every slot.
   final ExpressiveComponentThemeData? style;
 
   /// The menu's groups.
@@ -2919,11 +2937,6 @@ abstract class _MenuAnchorState<W extends StatefulWidget> extends State<W>
     if (_isOpen || !canOpen || !mounted) return;
     if (listKeys && _openKeyHeld()) _wantsItem = true;
     _opener = FocusManager.instance.primaryFocus;
-    if (vibrant) {
-      assert(
-        ExpressiveHeroMoment.debugCheck(context, 'ExpressiveMenu (vibrant)'),
-      );
-    }
     if (!modal) {
       _portalOpen = true;
       _closing.value = false;
@@ -3241,6 +3254,12 @@ class ExpressivePopoverSurface extends StatelessWidget {
   });
 
   /// Stateful visual overrides before the popover theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The content.
@@ -3309,6 +3328,12 @@ class ExpressivePopover extends StatefulWidget {
        );
 
   /// Stateful visual overrides for the popover.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// Builds the popover's content.
@@ -3395,6 +3420,12 @@ class ExpressivePopover extends StatefulWidget {
 /// ```dart
 /// showExpressivePopover(context, builder: (context) => const Text('Saved to your library'))
 /// ```
+///
+/// [style] reads only `backgroundColor`, `foregroundColor`, `outline`,
+/// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+/// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+/// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+/// `backgroundBuilder` and `foregroundBuilder`.
 Future<void> showExpressivePopover(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -3461,8 +3492,10 @@ class _ExpressivePopoverState extends _MenuAnchorState<ExpressivePopover> {
 /// the pointer pressed, so Enter opens it again.
 ///
 /// ```dart
-/// showExpressiveMenu(context, entries: [ExpressiveMenuItem('Rename', onPressed: rename)])
+/// showExpressiveMenu(context, entries: [ExpressiveMenuItem(const Text('Rename'), onPressed: rename)])
 /// ```
+///
+/// [style] reads every slot.
 Future<void> showExpressiveMenu(
   BuildContext context, {
   Rect? anchor,
@@ -3476,11 +3509,6 @@ Future<void> showExpressiveMenu(
   double? maxHeight,
 }) async {
   assert((groups == null) != (entries == null));
-  if (vibrant) {
-    assert(
-      ExpressiveHeroMoment.debugCheck(context, 'ExpressiveMenu (vibrant)'),
-    );
-  }
   final resolved =
       groups ?? <ExpressiveMenuGroup>[ExpressiveMenuGroup(entries!)];
   final opener = _openerUnder(context);
@@ -3607,8 +3635,8 @@ Widget _optionFace(
   ).shapes.shape;
   final glyph =
       icon ?? (selectable && selected ? ExpressiveSymbols.check : null);
-  final text = Text(
-    label,
+  final text = expressiveTextSlot(
+    Text(label),
     style: t.type.labelLarge.copyWith(color: colors.text),
   );
   // A 48dp row, its face [_rowGap] in from either end ([_menuInset]
@@ -3747,11 +3775,18 @@ class ExpressiveMultiSelect<T extends Object> extends StatefulWidget {
     this.autofocus = false,
     this.search,
     this.debounceDuration,
+    this.style,
     super.key,
   }) : assert(
          maxValues == null || maxValues > 0,
          'maxValues allows at least one value',
        );
+
+  /// Stateful visual overrides before the multi-select theme: the field's
+  /// edge (side), ground, ink and outline, state by state.
+  ///
+  /// Reads every slot.
+  final ExpressiveComponentThemeData? style;
 
   /// What can be chosen (with [search], what names the chosen values).
   final List<ExpressiveSelectOption<T>> options;
@@ -3829,6 +3864,13 @@ class ExpressiveMultiSelect<T extends Object> extends StatefulWidget {
         DiagnosticsProperty<Duration?>(
           'debounceDuration',
           debounceDuration,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<ExpressiveComponentThemeData?>(
+          'style',
+          style,
           defaultValue: null,
         ),
       );
@@ -3979,6 +4021,7 @@ class _ExpressiveMultiSelectState<T extends Object>
         states: states,
         shape: shape,
         padding: EdgeInsets.zero,
+        style: ExpressivePartStyle(t.multiSelectTheme, widget.style).forParts,
         child: child,
       ),
       child: RawTagInput<T>(
@@ -4081,7 +4124,7 @@ class _ExpressiveMultiSelectState<T extends Object>
           // A disabled chip keeps its remove glyph, dimmed and inert (M3's
           // disabled input chip): the field keeps its size.
           child: ExpressiveChip(
-            _label(value),
+            Text(_label(value)),
             onDeleted: tag.onDeleted,
             enabled: enabled,
           ),
@@ -4190,23 +4233,33 @@ class ExpressiveMenuBarEntry {
 /// ```
 class ExpressiveMenuBar extends StatelessWidget {
   /// A menu bar of [menus].
-  const ExpressiveMenuBar({required this.menus, super.key});
+  const ExpressiveMenuBar({required this.menus, this.style, super.key});
 
   /// The menus, start to end.
   final List<ExpressiveMenuBarEntry> menus;
 
+  /// Stateful visual overrides before the menu bar theme: the bar's ground
+  /// (backgroundColor at rest), outline and padding; the titles' words and
+  /// ink (textStyle, foregroundColor) and an open title's ground
+  /// (backgroundColor in the selected state).
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `shape`, `padding` and
+  /// `textStyle`.
+  final ExpressiveComponentThemeData? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.expressiveTheme;
+    final bar = ExpressivePartStyle(t.menuBarTheme, style);
     return RawMenuBar(
       menus: <RawMenuEntry>[for (final menu in menus) menu._design()],
       semanticLabel: RawWidgetsLocalizations.of(context).menuBarLabel,
       // The titles stand on a bar of their own: the menus' container tone
       // on the full corner, so the row reads as one control.
       barBuilder: (context, items) => ExpressiveSurface(
-        color: t.colors.role(MenuTokens.containerColor),
-        shape: t.shapes.full,
-        padding: const EdgeInsets.all(ExpressiveSpacing.s4),
+        color: bar.background ?? t.colors.role(MenuTokens.containerColor),
+        shape: bar.shape ?? t.shapes.full,
+        padding: bar.padding ?? const EdgeInsets.all(ExpressiveSpacing.s4),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           spacing: ExpressiveSpacing.s4,
@@ -4243,19 +4296,27 @@ class ExpressiveMenuBar extends StatelessWidget {
         if (level == RawMenuLevel.bar) {
           final open = states.contains(WidgetState.selected);
           final enabled = !states.contains(WidgetState.disabled);
-          final content = !enabled
-              ? t.colors.onSurfaceVariant
-              : open
-              ? t.colors.onSecondaryContainer
-              : t.colors.onSurfaceVariant;
+          final title = ExpressivePartStyle(t.menuBarTheme, style, states);
+          final words = title.text(
+            t.type.labelLarge,
+            color: !enabled
+                ? t.colors.onSurfaceVariant
+                : open
+                ? t.colors.onSecondaryContainer
+                : t.colors.onSurfaceVariant,
+          );
+          final content = words.color ?? t.colors.onSurfaceVariant;
+          final openGround = open ? title.background : null;
           // A text button's 40dp in its touch target.
           return ExpressiveMinimumInteractiveSize(
             child: ExpressiveStateFace(
               states: states,
               shape: t.shapes.full,
-              color: open
-                  ? t.colors.secondaryContainer
-                  : t.colors.secondaryContainer.withValues(alpha: 0),
+              color:
+                  openGround ??
+                  (open
+                      ? t.colors.secondaryContainer
+                      : t.colors.secondaryContainer.withValues(alpha: 0)),
               contentColor: content,
               child: SizedBox(
                 height: ExpressiveSpacing.s40,
@@ -4265,10 +4326,7 @@ class ExpressiveMenuBar extends StatelessWidget {
                   ),
                   child: Center(
                     widthFactor: 1,
-                    child: Text(
-                      entry.label,
-                      style: t.type.labelLarge.copyWith(color: content),
-                    ),
+                    child: expressiveTextSlot(Text(entry.label), style: words),
                   ),
                 ),
               ),
@@ -4294,10 +4352,8 @@ class ExpressiveMenuBar extends StatelessWidget {
               ? ExpressiveSymbols.check
               : null,
           trailing: entry.isSubmenu
-              ? Icon(
-                  Directionality.of(context) == TextDirection.ltr
-                      ? ExpressiveSymbols.chevronRight
-                      : ExpressiveSymbols.chevronLeft,
+              ? const ExpressiveGlyph(
+                  RawGlyph.chevronEnd,
                   size: ExpressiveSpacing.s20,
                 )
               : shortcut == null
@@ -4306,8 +4362,8 @@ class ExpressiveMenuBar extends StatelessWidget {
                   // Its keys on the row's middle, by their capitals, in the
                   // order they are pressed in either direction: right to
                   // left, "⌘ N" would otherwise read "N ⌘".
-                  Text(
-                    shortcut,
+                  expressiveTextSlot(
+                    Text(shortcut),
                     style: t.type.labelMedium,
                     textDirection: TextDirection.ltr,
                   ),
@@ -4320,7 +4376,15 @@ class ExpressiveMenuBar extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(IterableProperty<ExpressiveMenuBarEntry>('menus', menus));
+    properties
+      ..add(IterableProperty<ExpressiveMenuBarEntry>('menus', menus))
+      ..add(
+        DiagnosticsProperty<ExpressiveComponentThemeData?>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      );
   }
 }
 

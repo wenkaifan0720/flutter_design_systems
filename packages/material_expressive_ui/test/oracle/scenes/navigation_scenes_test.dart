@@ -9,7 +9,7 @@
 library;
 
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/src/material_expressive/internal/badge_anchor.dart';
+import 'package:material_expressive_ui/src/material_expressive/parts/badge_anchor.dart';
 
 import '../harness/oracle.dart';
 
@@ -42,8 +42,8 @@ void _select(int _) {}
 List<ExpressiveNavItem> _items(int count, {bool badges = false}) => [
   for (var i = 0; i < count; i++)
     ExpressiveNavItem(
-      _blank,
-      _labels[i],
+      const Icon(_blank),
+      Text(_labels[i]),
       badge: !badges
           ? null
           : i == 1
@@ -92,11 +92,11 @@ Widget _tabs(
 
 List<ExpressiveTab> _fixed({bool icons = false}) => [
   for (final label in const ['Flights', 'Trips', 'Explore'])
-    ExpressiveTab(label: label, icon: icons ? _blank : null),
+    ExpressiveTab(label: Text(label), icon: icons ? const Icon(_blank) : null),
 ];
 
 List<ExpressiveTab> _scrolling() => [
-  for (final label in _menu) ExpressiveTab(label: label),
+  for (final label in _menu) ExpressiveTab(label: Text(label)),
 ];
 
 Widget _badges() => const Row(

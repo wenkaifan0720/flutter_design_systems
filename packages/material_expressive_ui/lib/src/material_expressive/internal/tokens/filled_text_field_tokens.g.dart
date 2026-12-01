@@ -16,7 +16,7 @@ abstract final class FilledTextFieldTokens {
       ExpressiveColorRole.onSurfaceVariant;
 
   /// md.comp.filled-text-field.active-indicator.height
-  static const Dp activeIndicatorHeight = Dp(1.0);
+  static const ExpressiveDp activeIndicatorHeight = ExpressiveDp(1.0);
 
   /// md.comp.filled-text-field.caret.color
   static const ExpressiveColorRole caretColor = ExpressiveColorRole.primary;
@@ -34,7 +34,7 @@ abstract final class FilledTextFieldTokens {
       ExpressiveColorRole.onSurface;
 
   /// md.comp.filled-text-field.disabled.active-indicator.height
-  static const Dp disabledActiveIndicatorHeight = Dp(1.0);
+  static const ExpressiveDp disabledActiveIndicatorHeight = ExpressiveDp(1.0);
 
   /// md.comp.filled-text-field.disabled.active-indicator.opacity
   static const double disabledActiveIndicatorOpacity = 0.38;
@@ -161,7 +161,7 @@ abstract final class FilledTextFieldTokens {
       ExpressiveColorRole.primary;
 
   /// md.comp.filled-text-field.focus.active-indicator.height
-  static const Dp focusActiveIndicatorHeight = Dp(2.0);
+  static const ExpressiveDp focusActiveIndicatorHeight = ExpressiveDp(2.0);
 
   /// md.comp.filled-text-field.focus.input-text.color
   static const ExpressiveColorRole focusInputColor =
@@ -188,7 +188,7 @@ abstract final class FilledTextFieldTokens {
       ExpressiveColorRole.onSurface;
 
   /// md.comp.filled-text-field.hover.active-indicator.height
-  static const Dp hoverActiveIndicatorHeight = Dp(1.0);
+  static const ExpressiveDp hoverActiveIndicatorHeight = ExpressiveDp(1.0);
 
   /// md.comp.filled-text-field.hover.input-text.color
   static const ExpressiveColorRole hoverInputColor =
@@ -240,7 +240,7 @@ abstract final class FilledTextFieldTokens {
       ExpressiveColorRole.onSurfaceVariant;
 
   /// md.comp.filled-text-field.leading-icon.size
-  static const Dp leadingIconSize = Dp(24.0);
+  static const ExpressiveDp leadingIconSize = ExpressiveDp(24.0);
 
   /// md.comp.filled-text-field.supporting-text.color
   static const ExpressiveColorRole supportingColor =
@@ -254,5 +254,5 @@ abstract final class FilledTextFieldTokens {
       ExpressiveColorRole.onSurfaceVariant;
 
   /// md.comp.filled-text-field.trailing-icon.size
-  static const Dp trailingIconSize = Dp(24.0);
+  static const ExpressiveDp trailingIconSize = ExpressiveDp(24.0);
 }

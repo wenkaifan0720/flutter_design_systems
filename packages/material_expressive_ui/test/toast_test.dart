@@ -13,10 +13,9 @@ import 'package:material_expressive_ui/material_expressive_host.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/snackbar_tokens.g.dart';
 
-final ExpressiveThemeData bloom = ExpressiveThemeData.preset(
-  'bloom',
-  Brightness.light,
-);
+import 'palette_fixtures.dart';
+
+final ExpressiveThemeData bloom = testTheme('bloom', Brightness.light);
 
 Widget host(
   WidgetBuilder builder, {
@@ -87,8 +86,8 @@ void main() {
       await tester.pumpWidget(
         host(
           (context) => ExpressiveSnackBar(
-            'Draft saved',
-            actionLabel: 'Undo',
+            const Text('Draft saved'),
+            actionLabel: const Text('Undo'),
             onAction: () {},
           ),
         ),
@@ -133,8 +132,8 @@ void main() {
       await tester.pumpWidget(
         host(
           (context) => ExpressiveSnackBar(
-            'Your reading list is up to date',
-            actionLabel: 'Open reading list',
+            const Text('Your reading list is up to date'),
+            actionLabel: const Text('Open reading list'),
             onAction: () {},
           ),
         ),
@@ -147,8 +146,11 @@ void main() {
       expect(action.right - text.right, closeTo(12, 0.01));
       await tester.pumpWidget(
         host(
-          (context) =>
-              ExpressiveSnackBar('Saved', actionLabel: 'OK', onAction: () {}),
+          (context) => ExpressiveSnackBar(
+            const Text('Saved'),
+            actionLabel: const Text('OK'),
+            onAction: () {},
+          ),
         ),
       );
       expect(tester.getRect(button('OK')).width, ButtonBehavior.minWidth);
@@ -160,8 +162,8 @@ void main() {
       await tester.pumpWidget(
         host(
           (context) => ExpressiveSnackBar(
-            'Back online',
-            actionLabel: 'Refresh',
+            const Text('Back online'),
+            actionLabel: const Text('Refresh'),
             onAction: () {},
             withDismissAction: true,
             onDismiss: () {},
@@ -191,8 +193,11 @@ void main() {
           'can now add their own runs';
       await tester.pumpWidget(
         host(
-          (context) =>
-              ExpressiveSnackBar(message, actionLabel: 'View', onAction: () {}),
+          (context) => ExpressiveSnackBar(
+            const Text(message),
+            actionLabel: const Text('View'),
+            onAction: () {},
+          ),
         ),
       );
       final box = rectOf(tester, surface);
@@ -216,8 +221,8 @@ void main() {
       await tester.pumpWidget(
         host(
           (context) => ExpressiveSnackBar(
-            'Two of your notes changed on another device',
-            actionLabel: 'Review changes',
+            const Text('Two of your notes changed on another device'),
+            actionLabel: const Text('Review changes'),
             onAction: () {},
             actionOnNewLine: true,
           ),
@@ -252,7 +257,7 @@ void main() {
             brightness: Brightness.light,
             child: app!,
           ),
-          home: const Center(child: ExpressiveSnackBar('Draft saved')),
+          home: const Center(child: ExpressiveSnackBar(Text('Draft saved'))),
         ),
       );
       expect(
@@ -267,8 +272,8 @@ void main() {
       await tester.pumpWidget(
         host(
           (context) => ExpressiveSnackBar(
-            'Draft saved',
-            actionLabel: 'Undo',
+            const Text('Draft saved'),
+            actionLabel: const Text('Undo'),
             onAction: () {},
           ),
           direction: TextDirection.rtl,
@@ -288,8 +293,8 @@ void main() {
       await tester.pumpWidget(
         host(
           (context) => ExpressiveSnackBar(
-            'Your weekly summary is ready to read',
-            actionLabel: 'Open',
+            const Text('Your weekly summary is ready to read'),
+            actionLabel: const Text('Open'),
             onAction: () {},
             withDismissAction: true,
             onDismiss: () {},
@@ -309,7 +314,7 @@ void main() {
     testWidgets('one line of large text keeps its padding', (tester) async {
       await tester.pumpWidget(
         host(
-          (context) => const ExpressiveSnackBar('Draft saved'),
+          (context) => const ExpressiveSnackBar(Text('Draft saved')),
           textScale: 2,
         ),
       );
@@ -334,8 +339,8 @@ void main() {
                   child: SizedBox(
                     width: 760,
                     child: ExpressiveSnackBar(
-                      'Photo moved to the archive',
-                      actionLabel: 'Undo',
+                      const Text('Photo moved to the archive'),
+                      actionLabel: const Text('Undo'),
                       onAction: () {},
                     ),
                   ),
@@ -444,7 +449,7 @@ void main() {
             pageBuilder: (context, _, _) {
               page = context;
               return ExpressiveScaffold(
-                title: 'Show',
+                title: const Text('Show'),
                 body: const SizedBox(),
                 footer: SizedBox(key: footer, height: 64),
               );
@@ -527,9 +532,7 @@ void main() {
 
     // Allow two bounded pumps for an action toast to finish its timer and
     // exit animation.
-    testWidgets('an action toast is gone within the walkthrough drain', (
-      tester,
-    ) async {
+    testWidgets('an action toast stays until it is answered', (tester) async {
       late BuildContext page;
       await tester.pumpWidget(
         host((context) {
@@ -545,11 +548,35 @@ void main() {
       );
       await tester.pump();
       expect(find.text('List deleted'), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 2500));
-      await tester.pump(const Duration(milliseconds: 2500));
+      await tester.pump(ExpressiveSnackBarDuration.long.timeout! * 2);
+      await tester.pumpAndSettle();
+      expect(find.byType(ExpressiveSnackBar), findsOneWidget);
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ExpressiveSnackBar), findsNothing);
+    });
+
+    testWidgets('a short action toast is held to long (10 s)', (tester) async {
+      late BuildContext page;
+      await tester.pumpWidget(
+        host((context) {
+          page = context;
+          return const SizedBox.shrink();
+        }),
+      );
+      showExpressiveSnackBar(
+        page,
+        'List deleted',
+        actionLabel: 'Undo',
+        onAction: () {},
+        duration: ExpressiveSnackBarDuration.short,
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 9900));
+      expect(find.byType(ExpressiveSnackBar), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 200));
       // The timeout has fired: the toast is leaving on its springs, and
       // teardown finds no Timer pending.
-      expect(find.byType(ExpressiveSnackBar), findsOneWidget);
       await tester.pumpAndSettle();
       expect(find.byType(ExpressiveSnackBar), findsNothing);
     });
@@ -770,8 +797,9 @@ void main() {
             'message',
             allOf(
               contains('found no ExpressiveHost'),
+              contains('Build the app on ExpressiveApp'),
               contains(
-                'MaterialApp(builder: (context, child) => '
+                'WidgetsApp(builder: (context, child) => '
                 'ExpressiveHost(child: child!))',
               ),
             ),
@@ -792,7 +820,7 @@ void main() {
             child: app!,
           ),
           home: const ExpressiveScaffold(
-            title: 'Library',
+            title: Text('Library'),
             body: SizedBox(),
             footer: SizedBox(height: 64),
           ),
@@ -805,7 +833,7 @@ void main() {
             pageBuilder: (context, _, _) {
               page = context;
               return const ExpressiveScaffold(
-                title: 'Details',
+                title: Text('Details'),
                 body: SizedBox(),
               );
             },

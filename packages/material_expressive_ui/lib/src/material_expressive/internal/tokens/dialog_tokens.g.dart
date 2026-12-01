@@ -61,5 +61,5 @@ abstract final class DialogTokens {
   static const ExpressiveColorRole iconColor = ExpressiveColorRole.secondary;
 
   /// md.comp.dialog.with-icon.icon.size
-  static const Dp iconSize = Dp(24.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(24.0);
 }

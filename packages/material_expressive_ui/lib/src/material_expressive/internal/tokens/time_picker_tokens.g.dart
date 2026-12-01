@@ -16,7 +16,7 @@ abstract final class TimePickerTokens {
       ExpressiveColorRole.surfaceContainerHighest;
 
   /// md.comp.time-picker.clock-dial.container.size
-  static const Dp clockDialContainerSize = Dp(256.0);
+  static const ExpressiveDp clockDialContainerSize = ExpressiveDp(256.0);
 
   /// md.comp.time-picker.clock-dial.label-text.type
   static const ExpressiveTypeKey clockDialLabelTextFont =
@@ -35,7 +35,9 @@ abstract final class TimePickerTokens {
       ExpressiveShapeKey.cornerFull;
 
   /// md.comp.time-picker.clock-dial.selector.center.container.size
-  static const Dp clockDialSelectorCenterContainerSize = Dp(8.0);
+  static const ExpressiveDp clockDialSelectorCenterContainerSize = ExpressiveDp(
+    8.0,
+  );
 
   /// md.comp.time-picker.clock-dial.selector.handle.container.color
   static const ExpressiveColorRole clockDialSelectorHandleContainerColor =
@@ -46,14 +48,18 @@ abstract final class TimePickerTokens {
       ExpressiveShapeKey.cornerFull;
 
   /// md.comp.time-picker.clock-dial.selector.handle.container.size
-  static const Dp clockDialSelectorHandleContainerSize = Dp(48.0);
+  static const ExpressiveDp clockDialSelectorHandleContainerSize = ExpressiveDp(
+    48.0,
+  );
 
   /// md.comp.time-picker.clock-dial.selector.track.container.color
   static const ExpressiveColorRole clockDialSelectorTrackContainerColor =
       ExpressiveColorRole.primary;
 
   /// md.comp.time-picker.clock-dial.selector.track.container.width
-  static const Dp clockDialSelectorTrackContainerWidth = Dp(2.0);
+  static const ExpressiveDp clockDialSelectorTrackContainerWidth = ExpressiveDp(
+    2.0,
+  );
 
   /// md.comp.time-picker.clock-dial.shape
   static const ExpressiveShapeKey clockDialShape =
@@ -87,10 +93,12 @@ abstract final class TimePickerTokens {
       ExpressiveShapeKey.cornerSmall;
 
   /// md.comp.time-picker.period-selector.horizontal.container.height
-  static const Dp periodSelectorHorizontalContainerHeight = Dp(38.0);
+  static const ExpressiveDp periodSelectorHorizontalContainerHeight =
+      ExpressiveDp(38.0);
 
   /// md.comp.time-picker.period-selector.horizontal.container.width
-  static const Dp periodSelectorHorizontalContainerWidth = Dp(216.0);
+  static const ExpressiveDp periodSelectorHorizontalContainerWidth =
+      ExpressiveDp(216.0);
 
   /// md.comp.time-picker.period-selector.label-text.type
   static const ExpressiveTypeKey periodSelectorLabelTextFont =
@@ -101,7 +109,7 @@ abstract final class TimePickerTokens {
       ExpressiveColorRole.outline;
 
   /// md.comp.time-picker.period-selector.outline.width
-  static const Dp periodSelectorOutlineWidth = Dp(1.0);
+  static const ExpressiveDp periodSelectorOutlineWidth = ExpressiveDp(1.0);
 
   /// md.comp.time-picker.period-selector.selected.container.color
   static const ExpressiveColorRole periodSelectorSelectedContainerColor =
@@ -141,23 +149,27 @@ abstract final class TimePickerTokens {
       ExpressiveColorRole.onSurfaceVariant;
 
   /// md.comp.time-picker.period-selector.vertical.container.height
-  static const Dp periodSelectorVerticalContainerHeight = Dp(80.0);
+  static const ExpressiveDp periodSelectorVerticalContainerHeight =
+      ExpressiveDp(80.0);
 
   /// md.comp.time-picker.period-selector.vertical.container.width
-  static const Dp periodSelectorVerticalContainerWidth = Dp(52.0);
+  static const ExpressiveDp periodSelectorVerticalContainerWidth = ExpressiveDp(
+    52.0,
+  );
 
   /// md.comp.time-picker.time-selector.24h-vertical.container.width
-  static const Dp timeSelector24HVerticalContainerWidth = Dp(114.0);
+  static const ExpressiveDp timeSelector24HVerticalContainerWidth =
+      ExpressiveDp(114.0);
 
   /// md.comp.time-picker.time-selector.container.height
-  static const Dp timeSelectorContainerHeight = Dp(80.0);
+  static const ExpressiveDp timeSelectorContainerHeight = ExpressiveDp(80.0);
 
   /// md.comp.time-picker.time-selector.container.shape
   static const ExpressiveShapeKey timeSelectorContainerShape =
       ExpressiveShapeKey.cornerSmall;
 
   /// md.comp.time-picker.time-selector.container.width
-  static const Dp timeSelectorContainerWidth = Dp(96.0);
+  static const ExpressiveDp timeSelectorContainerWidth = ExpressiveDp(96.0);
 
   /// md.comp.time-picker.time-selector.label-text.type
   static const ExpressiveTypeKey timeSelectorLabelTextFont =

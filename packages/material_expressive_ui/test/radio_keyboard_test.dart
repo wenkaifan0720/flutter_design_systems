@@ -8,8 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/ui_core_test.dart' show DesignRadioGroupCheck;
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -58,7 +57,7 @@ class _Harness {
                       for (final v in const ['A', 'B', 'C'])
                         ExpressiveRadioOption<String>(
                           value: v,
-                          label: v,
+                          label: Text(v),
                           enabled: !disabled.contains(v),
                         ),
                     ],
@@ -86,7 +85,7 @@ class _Harness {
     String? row;
     focus?.context?.visitAncestorElements((e) {
       final widget = e.widget;
-      if (widget is ExpressiveRadioRow) row = widget.label;
+      if (widget is ExpressiveRadioRow) row = (widget.label as Text).data;
       return row == null;
     });
     return row ?? 'elsewhere';
@@ -111,10 +110,10 @@ enum _Choices { rows, segments, toggles }
 
 Widget _choices(_Choices kind, String? value, ValueChanged<String> changed) {
   const options = [
-    ExpressiveButtonSegment('A', 'A'),
-    ExpressiveButtonSegment('B', 'B', enabled: false),
-    ExpressiveButtonSegment('C', 'C'),
-    ExpressiveButtonSegment('D', 'D'),
+    ExpressiveButtonSegment('A', Text('A')),
+    ExpressiveButtonSegment('B', Text('B'), enabled: false),
+    ExpressiveButtonSegment('C', Text('C')),
+    ExpressiveButtonSegment('D', Text('D')),
   ];
   return switch (kind) {
     _Choices.rows => ExpressiveRadioGroup<String>(
@@ -336,14 +335,14 @@ void main() {
               child: Column(
                 children: [
                   ExpressiveSwitchRow(
-                    label: 'Background sync',
+                    label: const Text('Background sync'),
                     value: true,
                     onChanged: (_) {},
                   ),
                   ExpressiveMultiChoiceSegmentedButton<String>(
                     segments: const [
-                      ExpressiveButtonSegment('B', 'Bold'),
-                      ExpressiveButtonSegment('I', 'Italic'),
+                      ExpressiveButtonSegment('B', Text('Bold')),
+                      ExpressiveButtonSegment('I', Text('Italic')),
                     ],
                     value: const {'B'},
                     onChanged: (_) {},
@@ -422,7 +421,7 @@ void main() {
                       if (node != null)
                         row
                             ? ExpressiveRadioRow(
-                                label: 'B',
+                                label: const Text('B'),
                                 selected: selected,
                                 focusNode: node,
                                 onPressed: () => update(() => selected = true),
@@ -587,8 +586,8 @@ void main() {
             value: 'B',
             onChanged: reported.add,
             options: const [
-              ExpressiveRadioOption(value: 'A', label: 'A'),
-              ExpressiveRadioOption(value: 'B', label: 'B'),
+              ExpressiveRadioOption(value: 'A', label: Text('A')),
+              ExpressiveRadioOption(value: 'B', label: Text('B')),
             ],
           ),
         ),
@@ -630,9 +629,9 @@ void main() {
                 child: ExpressiveRadioGroup<String>(
                   value: 'A',
                   options: [
-                    ExpressiveRadioOption(value: 'A', label: 'A'),
-                    ExpressiveRadioOption(value: 'B', label: 'B'),
-                    ExpressiveRadioOption(value: 'C', label: 'C'),
+                    ExpressiveRadioOption(value: 'A', label: Text('A')),
+                    ExpressiveRadioOption(value: 'B', label: Text('B')),
+                    ExpressiveRadioOption(value: 'C', label: Text('C')),
                   ],
                 ),
               ),

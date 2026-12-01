@@ -9,8 +9,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -36,19 +35,19 @@ const List<ExpressiveChoiceOption<String>> _options =
     <ExpressiveChoiceOption<String>>[
       ExpressiveChoiceOption<String>(
         value: 'cuff',
-        title: 'Bluetooth arm cuff',
-        supportingText: 'Readings arrive on their own',
-        icon: ExpressiveSymbols.sync,
+        title: Text('Bluetooth arm cuff'),
+        supportingText: Text('Readings arrive on their own'),
+        icon: Icon(ExpressiveSymbols.sync),
       ),
       ExpressiveChoiceOption<String>(
         value: 'hand',
-        title: 'Enter by hand',
-        supportingText: 'Type each reading after you measure',
-        icon: ExpressiveSymbols.edit,
+        title: Text('Enter by hand'),
+        supportingText: Text('Type each reading after you measure'),
+        icon: Icon(ExpressiveSymbols.edit),
       ),
       ExpressiveChoiceOption<String>(
         value: 'later',
-        title: 'Decide later',
+        title: Text('Decide later'),
         enabled: false,
       ),
     ];
@@ -275,7 +274,7 @@ void main() {
     expect(tester.takeException(), isNull);
     for (final option in _options) {
       expect(
-        tester.getSize(_tile(option.title)).height,
+        tester.getSize(_tile((option.title as Text).data!)).height,
         greaterThanOrEqualTo(72),
       );
     }

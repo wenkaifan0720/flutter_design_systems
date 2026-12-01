@@ -13,14 +13,15 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../component_themes.dart';
-import '../internal/cap_label.dart';
-import '../internal/corners.dart';
-import '../internal/field_node.dart';
-import '../internal/focus_ring.dart';
-import '../internal/styled_content.dart';
-import '../internal/state_face.dart';
+import '../parts/cap_label.dart';
+import '../parts/part_style.dart';
+import '../parts/corners.dart';
+import '../parts/field_node.dart';
+import '../parts/focus_ring.dart';
+import '../parts/styled_content.dart';
+import '../parts/state_face.dart';
 import '../elevation.dart';
-import '../format.dart';
+import '../display_format.dart';
 import '../icons.dart';
 import '../internal/tokens/behavior.g.dart';
 import '../internal/tokens/button_small_tokens.g.dart';
@@ -31,7 +32,7 @@ import '../internal/tokens/keys.g.dart';
 import '../internal/tokens/outlined_text_field_tokens.g.dart';
 import '../internal/tokens/time_input_tokens.g.dart';
 import '../internal/tokens/time_picker_tokens.g.dart';
-import '../internal/word_scope.dart';
+import '../parts/word_scope.dart';
 import '../motion.dart';
 import '../shape.dart';
 import '../spacing.dart';
@@ -43,7 +44,10 @@ import 'icon_buttons.dart';
 import 'menus.dart';
 import 'overlays.dart';
 import 'text_fields.dart';
-import '../internal/style_layers.dart';
+import '../parts/style_layers.dart';
+import '../parts/slots.dart';
+
+import '../glyphs.dart';
 
 // ---------------------------------------------------------------------------
 // The calendar.
@@ -90,7 +94,7 @@ String _inputText(DateTime d) =>
     '${_two(d.month)}/${_two(d.day)}/${d.year.toString().padLeft(4, '0')}';
 
 /// [d] as a docked field prints it: the look's medium date with the year
-/// ([ExpressiveFormat.date]: 3 Oct 2026), which reads as one day to every
+/// (the look's own English date: 3 Oct 2026), which reads as one day to every
 /// reader, where the app's language writes a short date as English does
 /// (month, day, year, in Western digits), else that language's short date
 /// ([RawWidgetsLocalizations.dateFieldPattern]) in its digits, as Material's
@@ -101,7 +105,7 @@ String _fieldDate(BuildContext context, DateTime d) {
   if (words.dateFieldPattern ==
           const DefaultRawWidgetsLocalizations().dateFieldPattern &&
       words.formatDecimal(0) == '0') {
-    return ExpressiveFormat.date(d);
+    return DisplayFormat.date(d);
   }
   String digits(int n, int width) {
     final said = words.formatDecimal(n);
@@ -454,11 +458,11 @@ class ExpressiveDatePicker extends StatefulWidget {
   final ValueChanged<ExpressiveDatePickerMode>? onModeChanged;
 
   /// The header's title; "Select date" ("Enter date" typing) when null.
-  final String? title;
+  final Widget? title;
 
   /// The header's headline; the selected date (or "Selected date") when
   /// null.
-  final String? headline;
+  final Widget? headline;
 
   /// Whether the header (title, headline, toggle, divider) shows.
   final bool showHeader;
@@ -475,6 +479,12 @@ class ExpressiveDatePicker extends StatefulWidget {
   final int? firstDayOfWeek;
 
   /// Stateful visual overrides for the date picker.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -536,8 +546,10 @@ class ExpressiveDatePicker extends StatefulWidget {
           onModeChanged,
         ),
       )
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('headline', headline, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>('headline', headline, defaultValue: null),
+      )
       ..add(
         DiagnosticsProperty<bool>('showHeader', showHeader, defaultValue: true),
       )
@@ -615,15 +627,17 @@ class _ExpressiveDatePickerState extends State<ExpressiveDatePicker> {
     final selected = widget.selected;
     final headline =
         widget.headline ??
-        (selected != null
-            ? _headlineDay(context, selected)
-            : typing
-            ? ExpressiveLocalizations.of(context).enteredDate
-            : ExpressiveLocalizations.of(context).selectedDate);
+        Text(
+          selected != null
+              ? _headlineDay(context, selected)
+              : typing
+              ? ExpressiveLocalizations.of(context).enteredDate
+              : ExpressiveLocalizations.of(context).selectedDate,
+        );
     final spoken = selected != null
         ? '${typing ? ExpressiveLocalizations.of(context).enteredDate : ExpressiveLocalizations.of(context).selectedDate}: '
               '${_spokenDay(context, selected)}'
-        : headline;
+        : expressiveSlotText(headline) ?? '';
     return _DateEntryContainer(
       colors: colors,
       title: widget.showHeader
@@ -631,7 +645,8 @@ class _ExpressiveDatePickerState extends State<ExpressiveDatePicker> {
               maxScaleFactor: headerScale,
               child: _HeaderTitle(
                 // Android's `m3c_date_input_title` reads as the picker's title.
-                widget.title ?? ExpressiveLocalizations.of(context).selectDate,
+                widget.title ??
+                    Text(ExpressiveLocalizations.of(context).selectDate),
                 colors: colors,
                 range: false,
               ),
@@ -645,7 +660,7 @@ class _ExpressiveDatePickerState extends State<ExpressiveDatePicker> {
                 colors: colors,
                 style: t.type.of(DatePickerModalTokens.headerHeadlineFont),
                 range: false,
-                child: Text(headline),
+                child: expressiveTextSlot(headline),
               ),
             )
           : null,
@@ -805,7 +820,7 @@ class _Divider extends StatelessWidget {
 class _HeaderTitle extends StatelessWidget {
   const _HeaderTitle(this.text, {required this.colors, required this.range});
 
-  final String text;
+  final Widget text;
   final _DateColors colors;
   final bool range;
 
@@ -820,7 +835,7 @@ class _HeaderTitle extends StatelessWidget {
         end: DatePickerBehavior.titlePaddingEnd,
         top: range ? 0 : DatePickerBehavior.titlePaddingTop,
       ),
-      child: Text(
+      child: expressiveTextSlot(
         text,
         style: t.type
             .of(DatePickerModalTokens.headerSupportingTextFont)
@@ -945,7 +960,9 @@ class _ModeToggle extends StatelessWidget {
         bottom: DatePickerBehavior.modeTogglePaddingBottom,
       ),
       child: ExpressiveIconButton(
-        toInput ? ExpressiveSymbols.edit : ExpressiveSymbols.calendarMonth,
+        toInput
+            ? const Icon(ExpressiveSymbols.edit)
+            : const ExpressiveGlyph(RawGlyph.calendar),
         semanticLabel: label,
         tooltip: label,
         onPressed: () => onChanged(
@@ -1374,7 +1391,7 @@ class _MonthArrows extends StatelessWidget {
           width: slot,
           child: Center(
             child: ExpressiveIconButton(
-              _monthBack(context),
+              Icon(_monthBack(context)),
               onPressed: previous,
               semanticLabel: strings.previousMonth,
               tooltip: strings.previousMonth,
@@ -1385,7 +1402,7 @@ class _MonthArrows extends StatelessWidget {
           width: slot,
           child: Center(
             child: ExpressiveIconButton(
-              _monthOn(context),
+              Icon(_monthOn(context)),
               onPressed: next,
               semanticLabel: strings.nextMonth,
               tooltip: strings.nextMonth,
@@ -1495,7 +1512,7 @@ class _YearMenuButton extends StatelessWidget {
             const SizedBox(width: ButtonSmallTokens.iconLabelSpace),
             Transform.rotate(
               angle: expanded ? math.pi : 0,
-              child: const Icon(ExpressiveSymbols.arrowDropDown),
+              child: const ExpressiveGlyph(RawGlyph.dropdown),
             ),
           ],
         ),
@@ -1559,7 +1576,7 @@ class _WeekDays extends StatelessWidget {
                   );
                   // The letter in the app's words; the name read aloud is
                   // the kit's (the shared words name a weekday only short).
-                  final name = ExpressiveFormat.weekday(day, short: false);
+                  final name = DisplayFormat.weekday(day, short: false);
                   final letter = _weekdayLetter(context, day.weekday);
                   return Expanded(
                     child: Semantics(
@@ -2287,7 +2304,7 @@ class ExpressiveDateRangePicker extends StatefulWidget {
   final ExpressiveDatePickerMode initialMode;
 
   /// The header's title; "Select dates" ("Enter dates" typing) when null.
-  final String? title;
+  final Widget? title;
 
   /// Whether the header's mode toggle shows.
   final bool showModeToggle;
@@ -2299,6 +2316,12 @@ class ExpressiveDateRangePicker extends StatefulWidget {
   final int? firstDayOfWeek;
 
   /// Stateful visual overrides for the date picker.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -2353,7 +2376,7 @@ class ExpressiveDateRangePicker extends StatefulWidget {
           defaultValue: ExpressiveDatePickerMode.picker,
         ),
       )
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
       ..add(
         DiagnosticsProperty<bool>(
           'showModeToggle',
@@ -2428,9 +2451,11 @@ class _ExpressiveDateRangePickerState extends State<ExpressiveDateRangePicker> {
       colors: colors,
       title: _HeaderTitle(
         widget.title ??
-            (typing
-                ? ExpressiveLocalizations.of(context).enterDates
-                : ExpressiveLocalizations.of(context).selectDates),
+            Text(
+              typing
+                  ? ExpressiveLocalizations.of(context).enterDates
+                  : ExpressiveLocalizations.of(context).selectDates,
+            ),
         colors: colors,
         range: true,
       ),
@@ -2677,7 +2702,7 @@ class _RangeCalendarState extends State<_RangeCalendar> {
 /// The docked date picker (Compose's docked sample): a read-only text field
 /// of [kind] (filled, as [ExpressiveTextField] is, so a date sits among a
 /// form's fields; Compose's sample draws it outlined) showing [value] as
-/// the look's medium date with the year in English ([ExpressiveFormat.date]:
+/// the look's medium date with the year in English (the look's own English date:
 /// 3 Oct 2026, never read as another day), the locale's short date in
 /// another language (or as [format] prints it), whose tap (or calendar button)
 /// raises the calendar in a popover beside it — below where it fits, else
@@ -2706,7 +2731,7 @@ class ExpressiveDockedDatePicker extends StatefulWidget {
   final DateTime? value;
 
   /// How the read-only field prints [value]. When null, the look's medium
-  /// date with the year in English ([ExpressiveFormat.date]: "3 Oct 2026",
+  /// date with the year in English (the look's own English date: "3 Oct 2026",
   /// which no reader takes for another day), and in another language the
   /// locale's short date ([RawWidgetsLocalizations.dateFieldPattern]) in its
   /// digits, as Material's date field.
@@ -2741,6 +2766,12 @@ class ExpressiveDockedDatePicker extends StatefulWidget {
   final ExpressiveTextFieldKind kind;
 
   /// Stateful visual overrides for the date picker.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -2899,7 +2930,7 @@ class _ExpressiveDockedDatePickerState
       enabled: widget.onChanged != null,
       onTap: _show,
       trailing: ExpressiveIconButton(
-        ExpressiveSymbols.calendarMonth,
+        const ExpressiveGlyph(RawGlyph.calendar),
         onPressed: widget.onChanged == null ? null : _show,
         semanticLabel: ExpressiveLocalizations.of(context).selectDate,
       ),
@@ -2935,6 +2966,12 @@ class ExpressiveDatePickerDialog extends StatelessWidget {
   final Widget? dismiss;
 
   /// Stateful visual overrides for the date picker.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -3017,6 +3054,12 @@ double _dateDialogMargin(double width) =>
 /// Raises an [ExpressiveDatePicker] in an [ExpressiveDatePickerDialog] and
 /// resolves to the day confirmed with OK, or null when cancelled. The
 /// choice is a draft until OK, which waits for one.
+///
+/// [style] reads only `backgroundColor`, `foregroundColor`, `outline`,
+/// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+/// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+/// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+/// `backgroundBuilder` and `foregroundBuilder`.
 Future<DateTime?> showExpressiveDatePicker({
   required BuildContext context,
   ExpressiveComponentThemeData? style,
@@ -3039,14 +3082,14 @@ Future<DateTime?> showExpressiveDatePicker({
       builder: (context, update) => ExpressiveDatePickerDialog(
         style: style,
         dismiss: ExpressiveTextButton(
-          dismissLabel ?? strings.cancel,
+          child: Text(dismissLabel ?? strings.cancel),
           onPressed: () => Navigator.of(context).pop(),
         ),
         confirm: ExpressiveTextButton(
-          confirmLabel ?? strings.ok,
           onPressed: draft == null
               ? null
               : () => Navigator.of(context).pop(draft),
+          child: Text(confirmLabel ?? strings.ok),
         ),
         child: ExpressiveDatePicker(
           style: style,
@@ -3056,7 +3099,7 @@ Future<DateTime?> showExpressiveDatePicker({
           lastDate: lastDate,
           selectableDayPredicate: selectableDay,
           initialMode: initialMode,
-          title: title,
+          title: title == null ? null : Text(title),
           currentDate: currentDate,
           firstDayOfWeek: firstDayOfWeek,
         ),
@@ -3094,14 +3137,14 @@ Future<({DateTime start, DateTime end})?> showExpressiveDateRangePicker({
         return ExpressiveDatePickerDialog(
           style: style,
           dismiss: ExpressiveTextButton(
-            dismissLabel ?? strings.cancel,
+            child: Text(dismissLabel ?? strings.cancel),
             onPressed: () => Navigator.of(context).pop(),
           ),
           confirm: ExpressiveTextButton(
-            confirmLabel ?? strings.ok,
             onPressed: s == null || e == null
                 ? null
                 : () => Navigator.of(context).pop((start: s, end: e)),
+            child: Text(confirmLabel ?? strings.ok),
           ),
           child: ExpressiveDateRangePicker(
             style: style,
@@ -3114,7 +3157,7 @@ Future<({DateTime start, DateTime end})?> showExpressiveDateRangePicker({
             firstDate: firstDate,
             lastDate: lastDate,
             selectableDayPredicate: selectableDay,
-            title: title,
+            title: title == null ? null : Text(title),
             currentDate: currentDate,
             firstDayOfWeek: firstDayOfWeek,
           ),
@@ -3344,6 +3387,12 @@ class ExpressiveTimePicker extends StatelessWidget {
   });
 
   /// Stateful paint, geometry and type overrides.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The time it edits.
@@ -4507,6 +4556,12 @@ class ExpressiveTimeInput extends StatelessWidget {
   });
 
   /// Stateful paint, geometry and type overrides.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The time it edits.
@@ -5043,6 +5098,12 @@ class ExpressiveScrollField extends StatefulWidget {
   final bool _words;
 
   /// Stateful paint, geometry and type overrides.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The wheel's focus node; one is made when null.
@@ -5239,7 +5300,11 @@ class _ExpressiveScrollFieldState extends State<ExpressiveScrollField> {
         ? _DateColors.faded(c.surfaceContainerLowest)
         : visual.overlayColor != null
         ? c.surfaceContainerLowest
-        : t.states.composite(c.surfaceContainerLowest, c.onSurface, states);
+        : t.stateLayers.composite(
+            c.surfaceContainerLowest,
+            c.onSurface,
+            states,
+          );
     final ring =
         states.contains(WidgetState.focused) &&
         !states.contains(WidgetState.disabled);
@@ -5452,6 +5517,12 @@ class ExpressiveTimeScroll extends StatelessWidget {
   const ExpressiveTimeScroll({required this.controller, this.style, super.key});
 
   /// Stateful paint, geometry and type overrides.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The time it edits.
@@ -5622,6 +5693,12 @@ class ExpressiveTimePickerModeToggle extends StatelessWidget {
   final bool scroll;
 
   /// Visual overrides for the icon button.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
+  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -5636,9 +5713,13 @@ class ExpressiveTimePickerModeToggle extends StatelessWidget {
               : ExpressiveLocalizations.of(context).toDial)
         : ExpressiveLocalizations.of(context).toKeyboard;
     return ExpressiveIconButton(
-      typing
-          ? (scroll ? ExpressiveSymbols.unfoldMore : ExpressiveSymbols.schedule)
-          : ExpressiveSymbols.keyboard,
+      Icon(
+        typing
+            ? (scroll
+                  ? ExpressiveSymbols.unfoldMore
+                  : ExpressiveSymbols.schedule)
+            : ExpressiveSymbols.keyboard,
+      ),
       style: style,
       semanticLabel: label,
       tooltip: label,
@@ -5699,6 +5780,12 @@ class ExpressiveTimePickerDialog extends StatelessWidget {
   });
 
   /// Stateful paint, geometry and type overrides.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The time picker.
@@ -5711,7 +5798,7 @@ class ExpressiveTimePickerDialog extends StatelessWidget {
   final Widget? dismiss;
 
   /// The title ("Select time"); none on the vibrant dialog.
-  final String? title;
+  final Widget? title;
 
   /// The mode toggle at the action row's start.
   final Widget? modeToggle;
@@ -5755,7 +5842,7 @@ class ExpressiveTimePickerDialog extends StatelessWidget {
                   padding: const EdgeInsets.only(
                     bottom: TimePickerDialogBehavior.titleBottomPadding,
                   ),
-                  child: Text(
+                  child: expressiveTextSlot(
                     title!,
                     style: t.type
                         .of(TimePickerTokens.headlineFont)
@@ -5800,7 +5887,7 @@ class ExpressiveTimePickerDialog extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
       ..add(FlagProperty('vibrant', value: vibrant, ifTrue: 'vibrant'));
   }
 }
@@ -5938,20 +6025,22 @@ Future<({int hour, int minute})?> showExpressiveTimePicker({
       builder: (context, update) => ExpressiveTimePickerDialog(
         style: style,
         vibrant: isVibrant,
-        title: mode == ExpressiveTimePickerMode.input
-            ? ExpressiveLocalizations.of(context).enterTime
-            : ExpressiveLocalizations.of(context).selectTime,
+        title: Text(
+          mode == ExpressiveTimePickerMode.input
+              ? ExpressiveLocalizations.of(context).enterTime
+              : ExpressiveLocalizations.of(context).selectTime,
+        ),
         modeToggle: ExpressiveTimePickerModeToggle(
           mode: mode,
           scroll: scroll,
           onChanged: (m) => update(() => mode = m),
         ),
         dismiss: ExpressiveTextButton(
-          dismissLabel ?? strings.cancel,
+          child: Text(dismissLabel ?? strings.cancel),
           onPressed: () => Navigator.of(context).pop(),
         ),
         confirm: ExpressiveTextButton(
-          confirmLabel ?? strings.ok,
+          child: Text(confirmLabel ?? strings.ok),
           onPressed: () =>
               Navigator.of(context)
                   .pop((hour: controller.hour, minute: controller.minute)),
@@ -5997,7 +6086,7 @@ ExpressiveComponentThemeData _pickerControlStyle(
 Clip _pickerPlateClip(
   BuildContext context,
   ExpressiveComponentThemeData style,
-) => style.shape?.resolve(const <WidgetState>{}) != null
+) => style.outlineIn(context.expressiveTheme, const <WidgetState>{}) != null
     ? Clip.antiAlias
     : Clip.none;
 
@@ -6402,6 +6491,7 @@ class ExpressiveCalendar extends StatefulWidget {
     this.firstDayOfWeek,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   }) : start = null,
        end = null,
@@ -6421,6 +6511,7 @@ class ExpressiveCalendar extends StatefulWidget {
     this.firstDayOfWeek,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   }) : _onRange = onChanged,
        _value = null,
@@ -6457,6 +6548,15 @@ class ExpressiveCalendar extends StatefulWidget {
 
   /// Whether the days' grid takes focus when first built.
   final bool autofocus;
+
+  /// Stateful visual overrides before the calendar theme: each day's
+  /// ground, ink, outline and words (textStyle), resolved selected for a
+  /// chosen day and disabled for one that can't be chosen; today's ring
+  /// (side) and the range band (outline).
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`, `side`,
+  /// `shape` and `textStyle`.
+  final ExpressiveComponentThemeData? style;
 
   final DateTime? _value;
   final ValueChanged<DateTime>? _onChanged;
@@ -6496,7 +6596,14 @@ class ExpressiveCalendar extends StatefulWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<ExpressiveComponentThemeData?>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -6623,21 +6730,35 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
             (DatePickerBehavior.cellSize -
                 DatePickerModalTokens.dateContainerWidth) /
             2;
+        final own = ExpressivePartStyle(t.calendarTheme, widget.style, {
+          ...states,
+          if (chosen) WidgetState.selected,
+          if (!day.enabled) WidgetState.disabled,
+        });
+        final rangeColor = own.outline ?? colors.rangeContainer;
         final face = ExpressiveStateFace(
           states: states,
-          shape: t.shapes.of(DatePickerModalTokens.dateContainerShape),
-          color: colors.dayContainer(selected: chosen, enabled: day.enabled),
-          contentColor: colors.dayContent(
-            today: day.isToday,
-            selected: chosen,
-            inRange: day.inRange,
-            enabled: day.enabled,
-          ),
+          shape:
+              own.shape ??
+              t.shapes.of(DatePickerModalTokens.dateContainerShape),
+          color:
+              own.background ??
+              colors.dayContainer(selected: chosen, enabled: day.enabled),
+          contentColor:
+              own.foreground ??
+              colors.dayContent(
+                today: day.isToday,
+                selected: chosen,
+                inRange: day.inRange,
+                enabled: day.enabled,
+              ),
           side: day.isToday && !chosen
-              ? BorderSide(
-                  color: colors.todayBorder,
-                  width: DatePickerModalTokens.dateTodayContainerOutlineWidth,
-                )
+              ? own.side ??
+                    BorderSide(
+                      color: colors.todayBorder,
+                      width:
+                          DatePickerModalTokens.dateTodayContainerOutlineWidth,
+                    )
               : BorderSide.none,
           child: SizedBox.square(
             dimension: DatePickerModalTokens.dateContainerWidth,
@@ -6646,7 +6767,9 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
               child: expressiveFaceLabel(
                 Text(
                   day.label,
-                  style: t.type.of(DatePickerModalTokens.dateLabelTextFont),
+                  style: t.type
+                      .of(DatePickerModalTokens.dateLabelTextFont)
+                      .merge(own.textStyle),
                 ),
               ),
             ),
@@ -6661,7 +6784,7 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
                 Positioned.fill(
                   child: CustomPaint(
                     painter: _PreviewEndPainter(
-                      color: colors.rangeContainer.withValues(alpha: 0.5),
+                      color: rangeColor.withValues(alpha: 0.5),
                       diameter: DatePickerModalTokens.dateContainerWidth,
                       ltr: ltr,
                     ),
@@ -6677,8 +6800,8 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
                   right: (ltr ? day.isRangeEnd : day.isRangeStart) ? half : 0,
                   child: ColoredBox(
                     color: day.inRange
-                        ? colors.rangeContainer
-                        : colors.rangeContainer.withValues(alpha: 0.5),
+                        ? rangeColor
+                        : rangeColor.withValues(alpha: 0.5),
                   ),
                 ),
               face,

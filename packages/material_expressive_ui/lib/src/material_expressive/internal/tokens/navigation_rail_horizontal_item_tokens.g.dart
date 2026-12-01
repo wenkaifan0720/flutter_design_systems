@@ -12,21 +12,21 @@ import 'token_types.g.dart';
 /// Compose's `NavigationRailHorizontalItemTokens`.
 abstract final class NavigationRailHorizontalItemTokens {
   /// md.comp.nav-rail.item.horizontal.active-indicator.height
-  static const Dp activeIndicatorHeight = Dp(56.0);
+  static const ExpressiveDp activeIndicatorHeight = ExpressiveDp(56.0);
 
   /// md.comp.nav-rail.item.horizontal.full-width.leading-space
-  static const Dp fullWidthLeadingSpace = Dp(16.0);
+  static const ExpressiveDp fullWidthLeadingSpace = ExpressiveDp(16.0);
 
   /// md.comp.nav-rail.item.horizontal.full-width.trailing-space
-  static const Dp fullWidthTrailingSpace = Dp(16.0);
+  static const ExpressiveDp fullWidthTrailingSpace = ExpressiveDp(16.0);
 
   /// md.comp.nav-rail.item.horizontal.icon-label-space
-  static const Dp iconLabelSpace = Dp(8.0);
+  static const ExpressiveDp iconLabelSpace = ExpressiveDp(8.0);
 
   /// NavigationRailHorizontalItemTokens.kt line 36:
   /// `NavigationRailHorizontalItemTokens.LeadingSpace`, which no DB token
   /// names.
-  static const Dp leadingSpace = Dp(16.0);
+  static const ExpressiveDp leadingSpace = ExpressiveDp(16.0);
 
   /// md.comp.nav-rail.item.horizontal.label-text.font — hand-added upstream,
   /// after the generated tokens.

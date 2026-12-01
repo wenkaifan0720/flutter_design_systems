@@ -61,10 +61,10 @@ abstract final class SwitchTokens {
   static const ExpressiveShapeKey handleShape = ExpressiveShapeKey.cornerFull;
 
   /// md.comp.switch.pressed.handle.height
-  static const Dp pressedHandleHeight = Dp(28.0);
+  static const ExpressiveDp pressedHandleHeight = ExpressiveDp(28.0);
 
   /// md.comp.switch.pressed.handle.width
-  static const Dp pressedHandleWidth = Dp(28.0);
+  static const ExpressiveDp pressedHandleWidth = ExpressiveDp(28.0);
 
   /// md.comp.switch.selected.focus.handle.color
   static const ExpressiveColorRole selectedFocusHandleColor =
@@ -84,10 +84,10 @@ abstract final class SwitchTokens {
       ExpressiveColorRole.onPrimary;
 
   /// md.comp.switch.selected.handle.height
-  static const Dp selectedHandleHeight = Dp(24.0);
+  static const ExpressiveDp selectedHandleHeight = ExpressiveDp(24.0);
 
   /// md.comp.switch.selected.handle.width
-  static const Dp selectedHandleWidth = Dp(24.0);
+  static const ExpressiveDp selectedHandleWidth = ExpressiveDp(24.0);
 
   /// md.comp.switch.selected.hover.handle.color
   static const ExpressiveColorRole selectedHoverHandleColor =
@@ -108,7 +108,7 @@ abstract final class SwitchTokens {
       ExpressiveColorRole.onPrimaryContainer;
 
   /// md.comp.switch.selected.icon.size
-  static const Dp selectedIconSize = Dp(16.0);
+  static const ExpressiveDp selectedIconSize = ExpressiveDp(16.0);
 
   /// md.comp.switch.selected.pressed.handle.color
   static const ExpressiveColorRole selectedPressedHandleColor =
@@ -132,19 +132,19 @@ abstract final class SwitchTokens {
       ExpressiveShapeKey.cornerFull;
 
   /// md.comp.switch.state-layer.size
-  static const Dp stateLayerSize = Dp(40.0);
+  static const ExpressiveDp stateLayerSize = ExpressiveDp(40.0);
 
   /// md.comp.switch.track.height
-  static const Dp trackHeight = Dp(32.0);
+  static const ExpressiveDp trackHeight = ExpressiveDp(32.0);
 
   /// md.comp.switch.track.outline.width
-  static const Dp trackOutlineWidth = Dp(2.0);
+  static const ExpressiveDp trackOutlineWidth = ExpressiveDp(2.0);
 
   /// md.comp.switch.track.shape
   static const ExpressiveShapeKey trackShape = ExpressiveShapeKey.cornerFull;
 
   /// md.comp.switch.track.width
-  static const Dp trackWidth = Dp(52.0);
+  static const ExpressiveDp trackWidth = ExpressiveDp(52.0);
 
   /// md.comp.switch.unselected.focus.handle.color
   static const ExpressiveColorRole unselectedFocusHandleColor =
@@ -167,10 +167,10 @@ abstract final class SwitchTokens {
       ExpressiveColorRole.outline;
 
   /// md.comp.switch.unselected.handle.height
-  static const Dp unselectedHandleHeight = Dp(16.0);
+  static const ExpressiveDp unselectedHandleHeight = ExpressiveDp(16.0);
 
   /// md.comp.switch.unselected.handle.width
-  static const Dp unselectedHandleWidth = Dp(16.0);
+  static const ExpressiveDp unselectedHandleWidth = ExpressiveDp(16.0);
 
   /// md.comp.switch.unselected.hover.handle.color
   static const ExpressiveColorRole unselectedHoverHandleColor =
@@ -193,7 +193,7 @@ abstract final class SwitchTokens {
       ExpressiveColorRole.surfaceContainerHighest;
 
   /// md.comp.switch.unselected.icon.size
-  static const Dp unselectedIconSize = Dp(16.0);
+  static const ExpressiveDp unselectedIconSize = ExpressiveDp(16.0);
 
   /// md.comp.switch.unselected.pressed.handle.color
   static const ExpressiveColorRole unselectedPressedHandleColor =
@@ -220,8 +220,8 @@ abstract final class SwitchTokens {
       ExpressiveColorRole.outline;
 
   /// md.comp.switch.with-icon.handle.height
-  static const Dp iconHandleHeight = Dp(24.0);
+  static const ExpressiveDp iconHandleHeight = ExpressiveDp(24.0);
 
   /// md.comp.switch.with-icon.handle.width
-  static const Dp iconHandleWidth = Dp(24.0);
+  static const ExpressiveDp iconHandleWidth = ExpressiveDp(24.0);
 }

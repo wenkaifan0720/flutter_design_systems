@@ -17,9 +17,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/material_expressive_host.dart';
-import 'package:material_expressive_ui/src/material_expressive/internal/corners.dart';
+import 'package:material_expressive_ui/src/material_expressive/parts/corners.dart';
 
 import 'doc_examples.dart';
+import 'palette_fixtures.dart';
 
 /// What the caller made for an example, disposed once its tree is gone.
 final List<VoidCallback> _disposers = [];
@@ -41,8 +42,8 @@ Object? _later(BuildContext context, VoidCallback show) {
 void _nothing() {}
 
 const _destinations = [
-  ExpressiveNavItem(ExpressiveSymbols.home, 'Home'),
-  ExpressiveNavItem(ExpressiveSymbols.search, 'Search'),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.home), Text('Home')),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.search), Text('Search')),
 ];
 
 const _week = [
@@ -56,6 +57,63 @@ const _week = [
 ];
 
 final Map<String, DocExample> _examples = {
+  'ExpressiveTextTheme.new': (context) => const ExpressiveTextTheme(
+    display: ExpressiveTextTheme.jost,
+    text: RawTypeface(family: 'Inter', package: 'brand_fonts'),
+  ),
+  'ExpressiveGlyphs': (context) => ExpressiveThemeData.baseline().copyWith(
+    glyphs: ExpressiveGlyphs.symbols.merge(
+      RawGlyphs({RawGlyph.close: (context) => const Text('×')}),
+    ),
+  ),
+  'ExpressiveGlyph': (context) =>
+      const ExpressiveGlyph(RawGlyph.close, size: 18),
+  'expressiveRadiusOutline': (context) => expressiveRadiusOutline(
+    context.expressiveTheme,
+    const BorderRadius.all(Radius.circular(12)),
+  ),
+  'ExpressiveStyleOutline.outlineIn': (context) =>
+      const ExpressiveComponentThemeData().outlineIn(
+        context.expressiveTheme,
+        const {},
+      ),
+  'ExpressiveThemeData.glyphs': (context) =>
+      ExpressiveThemeData.baseline().copyWith(
+        glyphs: ExpressiveGlyphs.symbols.merge(
+          const RawGlyphs.icons({RawGlyph.close: ExpressiveSymbols.cancel}),
+        ),
+      ),
+  'ExpressiveThemeData.extensions': (context) {
+    const brandTokens = BrandTokens(radius: 6);
+    return ExpressiveThemeData.baseline().copyWith(
+      extensions: RawThemeExtensions([brandTokens]),
+    );
+  },
+  'ExpressiveThemeData.extension': (context) =>
+      context.expressiveTheme.extension<BrandTokens>(),
+  'ExpressiveChartColors': (context) => ExpressiveThemeData.baseline().copyWith(
+    chartColors: const ExpressiveChartColors(band: Color(0xFFE8DEF8)),
+  ),
+  'ExpressiveContrast.contrastShortfalls': (context) {
+    final theme = context.expressiveTheme;
+    // The app's own standard: the levels it was asked to meet.
+    const textLevel = 7.0;
+    const edgeLevel = 3.0;
+    return theme.colors.contrastShortfalls(
+      content: textLevel,
+      boundary: edgeLevel,
+    );
+  },
+  'ExpressiveThemeData.stateLayers': (context) =>
+      ExpressiveThemeData.baseline().copyWith(
+        stateLayers: ExpressiveStateLayers.tokens.copyWith(hoverOpacity: .04),
+      ),
+  'ExpressivePageRoute': (context) => _later(
+    context,
+    () => Navigator.of(
+      context,
+    ).push(ExpressivePageRoute<void>(builder: (context) => const BookPage())),
+  ),
   'ExpressiveThemeData.shapeScheme': (context) =>
       ExpressiveThemeData.baseline().copyWith(
         shapeScheme: ExpressiveThemeData.defaultShapeScheme.copyWith(
@@ -78,20 +136,19 @@ final Map<String, DocExample> _examples = {
   'ExpressiveColorScheme.copyWith': (context) =>
       context.expressiveTheme.colors.copyWith(primary: const Color(0xFF006A60)),
   'ExpressiveComponentThemeData on a theme': (context) {
-    final data = ExpressiveThemeData.preset('baseline', Brightness.light)
-        .copyWith(
-          chipTheme: ExpressiveComponentThemeData(
-            backgroundColor: WidgetStateProperty.resolveWith(
-              (states) => states.contains(WidgetState.selected)
-                  ? const Color(0xFFFFD8E4)
-                  : null,
-            ),
-          ),
-        );
+    final data = ExpressiveThemeData.baseline().copyWith(
+      chipTheme: ExpressiveComponentThemeData(
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? const Color(0xFFFFD8E4)
+              : null,
+        ),
+      ),
+    );
     return ExpressiveTheme(
       data: data,
       child: const ExpressiveChip(
-        'Vegetarian',
+        Text('Vegetarian'),
         selected: true,
         onPressed: _nothing,
       ),
@@ -103,20 +160,20 @@ final Map<String, DocExample> _examples = {
       shape: WidgetStatePropertyAll(RoundedRectangleBorder()),
     );
     return const ExpressiveFilledButton(
-      'Save',
       style: style,
       onPressed: _nothing,
+      child: Text('Save'),
     );
   },
   'ExpressiveAppBarScroll': (context) => const ExpressiveAppBar(
-    title: 'Trips',
+    title: Text('Trips'),
     large: true,
     scroll: ExpressiveAppBarScroll(heightOffset: -28),
   ),
   'ExpressiveAppBarAction': (context) {
     void share() {}
     return ExpressiveAppBarAction(
-      ExpressiveSymbols.share,
+      const Icon(ExpressiveSymbols.share),
       label: 'Share',
       onPressed: share,
     );
@@ -124,13 +181,13 @@ final Map<String, DocExample> _examples = {
   'ExpressiveAppBar': (context) {
     void search() {}
     return ExpressiveAppBar(
-      title: 'Trips',
-      subtitle: '3 upcoming',
+      title: const Text('Trips'),
+      subtitle: const Text('3 upcoming'),
       large: true,
       collapsing: true,
       actions: [
         ExpressiveAppBarAction(
-          ExpressiveSymbols.search,
+          const Icon(ExpressiveSymbols.search),
           label: 'Search',
           onPressed: search,
         ),
@@ -145,7 +202,11 @@ final Map<String, DocExample> _examples = {
       hintText: 'Search recipes',
       avatar: const ExpressiveAvatar(name: 'Ana Ruiz'),
       filters: [
-        ExpressiveChip('Vegetarian', selected: veg, onPressed: toggleVeg),
+        ExpressiveChip(
+          const Text('Vegetarian'),
+          selected: veg,
+          onPressed: toggleVeg,
+        ),
       ],
       results: (context, query) => recipeResults(query),
     );
@@ -160,15 +221,15 @@ final Map<String, DocExample> _examples = {
     );
   },
   'ExpressiveTag': (context) =>
-      const ExpressiveTag('New', tone: ExpressiveTone.primary),
+      const ExpressiveTag(Text('New'), tone: ExpressiveTone.primary),
   'ExpressiveButton': (context) {
     void save() {}
     void share() {}
-    ExpressiveFilledButton('Save', onPressed: save);
+    ExpressiveFilledButton(onPressed: save, child: const Text('Save'));
     ExpressiveFilledButton.tonal(
-      'Share',
       size: ExpressiveButtonSize.large,
       onPressed: share,
+      child: const Text('Share'),
     );
     return null;
   },
@@ -176,12 +237,12 @@ final Map<String, DocExample> _examples = {
     void delete() {}
     final c = context.expressiveTheme.colors;
     ExpressiveFilledButton(
-      'Delete',
       style: ExpressiveFilledButton.styleFrom(
         backgroundColor: c.error,
         foregroundColor: c.onError,
       ),
       onPressed: delete,
+      child: const Text('Delete'),
     );
     return null;
   },
@@ -190,8 +251,8 @@ final Map<String, DocExample> _examples = {
     void setRange(int value) {}
     return ExpressiveSegmentedButton<int>(
       segments: [
-        const ExpressiveButtonSegment(0, 'Day'),
-        const ExpressiveButtonSegment(1, 'Week'),
+        const ExpressiveButtonSegment(0, Text('Day')),
+        const ExpressiveButtonSegment(1, Text('Week')),
       ],
       value: range,
       onChanged: setRange,
@@ -202,8 +263,8 @@ final Map<String, DocExample> _examples = {
     void setAmenities(Set<String> value) {}
     return ExpressiveMultiChoiceSegmentedButton<String>(
       segments: [
-        const ExpressiveButtonSegment('wifi', 'Wi-Fi'),
-        const ExpressiveButtonSegment('pool', 'Pool'),
+        const ExpressiveButtonSegment('wifi', Text('Wi-Fi')),
+        const ExpressiveButtonSegment('pool', Text('Pool')),
       ],
       value: amenities,
       onChanged: setAmenities,
@@ -215,11 +276,15 @@ final Map<String, DocExample> _examples = {
     return ExpressiveToggleGroup<String>(
       label: 'View',
       segments: const [
-        ExpressiveButtonSegment('list', 'List', icon: ExpressiveSymbols.list),
+        ExpressiveButtonSegment(
+          'list',
+          Text('List'),
+          icon: Icon(ExpressiveSymbols.list),
+        ),
         ExpressiveButtonSegment(
           'grid',
-          'Grid',
-          icon: ExpressiveSymbols.gridView,
+          Text('Grid'),
+          icon: Icon(ExpressiveSymbols.gridView),
         ),
       ],
       value: view,
@@ -316,7 +381,7 @@ final Map<String, DocExample> _examples = {
     var veg = false;
     return StatefulBuilder(
       builder: (context, setState) => ExpressiveChip(
-        'Vegetarian',
+        const Text('Vegetarian'),
         selected: veg,
         onPressed: () => setState(() => veg = !veg),
       ),
@@ -328,7 +393,7 @@ final Map<String, DocExample> _examples = {
       builder: (context, setState) => ExpressiveChipRow(
         children: [
           ExpressiveChip(
-            'Open now',
+            const Text('Open now'),
             selected: open,
             onPressed: () => setState(() => open = !open),
           ),
@@ -340,9 +405,9 @@ final Map<String, DocExample> _examples = {
     var source = 'hand';
     return StatefulBuilder(
       builder: (context, setState) => ExpressiveChoiceTile(
-        icon: ExpressiveSymbols.sync,
-        title: 'Bluetooth arm cuff',
-        supportingText: 'Readings arrive on their own',
+        icon: const Icon(ExpressiveSymbols.sync),
+        title: const Text('Bluetooth arm cuff'),
+        supportingText: const Text('Readings arrive on their own'),
         selected: source == 'cuff',
         onPressed: () => setState(() => source = 'cuff'),
       ),
@@ -358,13 +423,13 @@ final Map<String, DocExample> _examples = {
         options: const [
           ExpressiveChoiceOption(
             value: 'cuff',
-            title: 'Bluetooth arm cuff',
-            icon: ExpressiveSymbols.sync,
+            title: Text('Bluetooth arm cuff'),
+            icon: Icon(ExpressiveSymbols.sync),
           ),
           ExpressiveChoiceOption(
             value: 'hand',
-            title: 'Enter by hand',
-            icon: ExpressiveSymbols.edit,
+            title: Text('Enter by hand'),
+            icon: Icon(ExpressiveSymbols.edit),
           ),
         ],
       ),
@@ -387,9 +452,9 @@ final Map<String, DocExample> _examples = {
     );
   },
   'ExpressiveStat': (context) => const ExpressiveStat(
-    label: 'Pages this week',
+    label: Text('Pages this week'),
     value: 42,
-    supporting: '+6 from last week',
+    supporting: Text('+6 from last week'),
     trend: ExpressiveTrend.up,
   ),
   'ExpressiveAmount': (context) => const ExpressiveAmount(
@@ -400,9 +465,9 @@ final Map<String, DocExample> _examples = {
   'ExpressiveRating': (context) =>
       const ExpressiveRating(value: 4.5, size: ExpressiveRatingSize.small),
   'ExpressiveMessageBubble': (context) => const ExpressiveMessageBubble(
-    text: 'See you at the trailhead',
+    text: Text('See you at the trailhead'),
     side: ExpressiveMessageSide.outgoing,
-    timestamp: '9:41',
+    timestamp: Text('9:41'),
     status: ExpressiveMessageStatus.read,
   ),
   'ExpressiveDataTable': (context) {
@@ -420,67 +485,67 @@ final Map<String, DocExample> _examples = {
   'ExpressiveTimeline': (context) => const ExpressiveTimeline(
     currentStep: 1,
     entries: [
-      ExpressiveTimelineEntry(title: 'Order placed', time: '09:12'),
-      ExpressiveTimelineEntry(title: 'Shipped', time: '14:40'),
+      ExpressiveTimelineEntry(title: Text('Order placed'), time: Text('09:12')),
+      ExpressiveTimelineEntry(title: Text('Shipped'), time: Text('14:40')),
     ],
   ),
   'ExpressiveDescriptionList': (context) => const ExpressiveDescriptionList(
     items: [
-      ExpressiveDescriptionItem('Order', '#4821'),
-      ExpressiveDescriptionItem('Placed', '14 March'),
+      ExpressiveDescriptionItem(Text('Order'), Text('#4821')),
+      ExpressiveDescriptionItem(Text('Placed'), Text('14 March')),
     ],
   ),
   'ExpressiveBanner': (context) {
     void retry() {}
     return ExpressiveBanner(
-      icon: ExpressiveSymbols.wifi,
-      title: 'You are offline',
-      message: 'Changes will sync when you reconnect.',
-      actions: [ExpressiveBannerAction('Retry', onPressed: retry)],
+      icon: const Icon(ExpressiveSymbols.wifi),
+      title: const Text('You are offline'),
+      message: const Text('Changes will sync when you reconnect.'),
+      actions: [ExpressiveBannerAction(const Text('Retry'), onPressed: retry)],
     );
   },
   'ExpressiveSkeleton': (context) => const ExpressiveSkeleton.text(lines: 2),
   'ExpressiveLoadingState': (context) => const ExpressiveScaffold(
-    body: ExpressiveLoadingState(message: 'Loading plants'),
+    body: ExpressiveLoadingState(message: Text('Loading plants')),
   ),
   'ExpressiveErrorState': (context) {
     void reload() {}
     return ExpressiveErrorState(
-      title: 'Could not load',
-      message: 'Check your connection',
+      title: const Text('Could not load'),
+      message: const Text('Check your connection'),
       onRetry: reload,
     );
   },
   'ExpressiveEmptyState': (context) {
     void add() {}
     return ExpressiveEmptyState(
-      icon: ExpressiveSymbols.inbox,
-      title: 'Nothing here yet',
-      actionLabel: 'Add one',
+      icon: const Icon(ExpressiveSymbols.inbox),
+      title: const Text('Nothing here yet'),
+      actionLabel: const Text('Add one'),
       onAction: add,
     );
   },
   'ExpressiveSuccessState': (context) {
     void close() {}
     return ExpressiveSuccessState(
-      title: 'Table booked',
-      message: 'We sent the details to your inbox.',
-      actionLabel: 'Done',
+      title: const Text('Table booked'),
+      message: const Text('We sent the details to your inbox.'),
+      actionLabel: const Text('Done'),
       onAction: close,
     );
   },
   'ExpressiveStatusView': (context) {
     void reload() {}
     return ExpressiveStatusView.error(
-      title: 'Could not load',
-      message: 'Check your connection',
+      title: const Text('Could not load'),
+      message: const Text('Check your connection'),
       onRetry: reload,
     );
   },
   'ExpressiveFileUpload': (context) {
     void pickFiles() {}
     void remove(int index) {}
-    const chosen = [ExpressiveChosenFile('receipt.pdf', detail: '84 KB')];
+    const chosen = [ExpressiveChosenFile('receipt.pdf', detail: Text('84 KB'))];
     return ExpressiveFileUpload(
       labelText: 'Drop a receipt here',
       helperText: 'PDF or JPG, up to 10 MB',
@@ -515,7 +580,7 @@ final Map<String, DocExample> _examples = {
     void openWifi() {}
     void openBluetooth() {}
     return ExpressiveListSection(
-      header: 'Network',
+      header: const Text('Network'),
       children: [
         ExpressiveListTile(title: const Text('Wi-Fi'), onTap: openWifi),
         ExpressiveListTile(
@@ -526,7 +591,7 @@ final Map<String, DocExample> _examples = {
     );
   },
   'ExpressiveSectionHeader': (context) =>
-      const ExpressiveSectionHeader('Recent'),
+      const ExpressiveSectionHeader(Text('Recent')),
   'ExpressiveDivider': (context) =>
       const ExpressiveDivider(inset: ExpressiveDividerInset.start),
   'ExpressiveReorderableListView': (context) {
@@ -557,14 +622,14 @@ final Map<String, DocExample> _examples = {
     return ExpressiveSwipeActions(
       trailing: [
         ExpressiveSwipeAction(
-          label: 'Delete',
-          icon: ExpressiveSymbols.delete,
+          label: const Text('Delete'),
+          icon: const Icon(ExpressiveSymbols.delete),
           isDestructiveAction: true,
           onPressed: delete,
         ),
         ExpressiveSwipeAction(
-          label: 'Archive',
-          icon: ExpressiveSymbols.archive,
+          label: const Text('Archive'),
+          icon: const Icon(ExpressiveSymbols.archive),
           onPressed: archive,
         ),
       ],
@@ -627,7 +692,7 @@ final Map<String, DocExample> _examples = {
       context,
       () => showExpressiveMenu(
         context,
-        entries: [ExpressiveMenuItem('Rename', onPressed: rename)],
+        entries: [ExpressiveMenuItem(const Text('Rename'), onPressed: rename)],
       ),
     );
   },
@@ -735,10 +800,10 @@ final Map<String, DocExample> _examples = {
         semanticLabel: 'Upload',
       ),
   'ExpressiveMeter': (context) => const ExpressiveMeter(
-    label: 'Storage',
+    label: Text('Storage'),
     value: 148,
     limit: 200,
-    note: '52 GB left',
+    note: Text('52 GB left'),
   ),
   'ExpressiveCircularProgressIndicator': (context) =>
       const ExpressiveCircularProgressIndicator(semanticLabel: 'Syncing'),
@@ -750,7 +815,7 @@ final Map<String, DocExample> _examples = {
   'ExpressiveScaffold': (context) {
     const sections = <Widget>[Text('Upcoming'), Text('Past')];
     return const ExpressiveScaffold(
-      title: 'Trips',
+      title: Text('Trips'),
       body: Column(children: sections),
     );
   },
@@ -779,9 +844,28 @@ final Map<String, DocExample> _examples = {
         value: plan,
         onChanged: (v) => setState(() => plan = v),
         options: const [
-          ExpressiveRadioOption(value: 'monthly', label: 'Monthly'),
-          ExpressiveRadioOption(value: 'yearly', label: 'Yearly'),
+          ExpressiveRadioOption(value: 'monthly', label: Text('Monthly')),
+          ExpressiveRadioOption(value: 'yearly', label: Text('Yearly')),
         ],
+      ),
+    );
+  },
+  'ExpressivePaletteSwatch': (context) {
+    final palettes = testPalettes;
+    var paletteId = 'baseline';
+    return StatefulBuilder(
+      builder: (context, setState) => ExpressiveRadioGroup<String>(
+        semanticLabel: 'Colour',
+        value: paletteId,
+        options: [
+          for (final palette in palettes) // the app's, Baseline first
+            ExpressiveRadioOption(
+              value: palette.id,
+              label: Text(palette.label),
+              leading: ExpressivePaletteSwatch(palette),
+            ),
+        ],
+        onChanged: (id) => setState(() => paletteId = id),
       ),
     );
   },
@@ -799,7 +883,7 @@ final Map<String, DocExample> _examples = {
     var receipts = true;
     return StatefulBuilder(
       builder: (context, setState) => ExpressiveCheckboxRow(
-        label: 'Email me receipts',
+        label: const Text('Email me receipts'),
         value: receipts,
         onChanged: (v) => setState(() => receipts = v),
       ),
@@ -809,7 +893,7 @@ final Map<String, DocExample> _examples = {
     var plan = 'yearly';
     return StatefulBuilder(
       builder: (context, setState) => ExpressiveRadioRow(
-        label: 'Monthly',
+        label: const Text('Monthly'),
         selected: plan == 'monthly',
         onPressed: () => setState(() => plan = 'monthly'),
       ),
@@ -819,7 +903,7 @@ final Map<String, DocExample> _examples = {
     var calling = false;
     return StatefulBuilder(
       builder: (context, setState) => ExpressiveSwitchRow(
-        label: 'Wi-Fi calling',
+        label: const Text('Wi-Fi calling'),
         value: calling,
         onChanged: (v) => setState(() => calling = v),
       ),
@@ -899,7 +983,7 @@ final Map<String, DocExample> _examples = {
     );
   },
   'ExpressiveSplashScreenMark': (context) => const ExpressiveSplashScreenMark(
-    wordmark: 'Steady',
+    wordmark: Text('Steady'),
     ground: ExpressiveSplashScreenGround.primary,
   ),
   'ExpressiveSplashScreenSource': (context) {
@@ -917,7 +1001,10 @@ final Map<String, DocExample> _examples = {
     return ExpressiveSplashScreenAnchor(
       corner: ExpressiveCorner.full,
       color: t.colors.primary,
-      child: ExpressiveFilledButton('Measure now', onPressed: measure),
+      child: ExpressiveFilledButton(
+        onPressed: measure,
+        child: const Text('Measure now'),
+      ),
     );
   },
   'ExpressiveSplashScreen': (context) {
@@ -928,14 +1015,14 @@ final Map<String, DocExample> _examples = {
     return ExpressiveSplashScreen(
       restoring: session.isRestoring,
       restoringLabel: 'Restoring your session',
-      mark: const ExpressiveSplashScreenMark(wordmark: 'Steady'),
+      mark: const ExpressiveSplashScreenMark(wordmark: Text('Steady')),
       child: child!,
     );
   },
   'ExpressiveTable': (context) => const ExpressiveTable(
     columns: [
-      ExpressiveTableColumn('Plant', flex: 2),
-      ExpressiveTableColumn('Water', numeric: true),
+      ExpressiveTableColumn(Text('Plant'), flex: 2),
+      ExpressiveTableColumn(Text('Water'), numeric: true),
     ],
     rows: [
       ExpressiveTableRow(['Fern', '200 ml']),
@@ -962,9 +1049,9 @@ final Map<String, DocExample> _examples = {
     void goOrders() {}
     return ExpressiveBreadcrumb(
       items: [
-        ExpressiveBreadcrumbItem('Home', onPressed: goHome),
-        ExpressiveBreadcrumbItem('Orders', onPressed: goOrders),
-        const ExpressiveBreadcrumbItem('#1042'),
+        ExpressiveBreadcrumbItem(const Text('Home'), onPressed: goHome),
+        ExpressiveBreadcrumbItem(const Text('Orders'), onPressed: goOrders),
+        const ExpressiveBreadcrumbItem(Text('#1042')),
       ],
     );
   },
@@ -986,10 +1073,9 @@ final Map<String, DocExample> _examples = {
       semanticLabel: 'Liked',
     );
   },
-  'ExpressiveDensity': (context) => ExpressiveThemeData.preset(
-    'baseline',
-    Brightness.light,
-  ).copyWith(density: ExpressiveDensity.compact),
+  'ExpressiveDensity': (context) => ExpressiveThemeData.baseline().copyWith(
+    density: ExpressiveDensity.compact,
+  ),
   'expressiveInventory': (context) {
     expressiveInventory.verify();
     return null;
@@ -1019,24 +1105,24 @@ final Map<String, DocExample> _examples = {
       data: theme,
       child: ExpressiveTheme(
         data: high,
-        child: const ExpressiveFilledButton('Save'),
+        child: const ExpressiveFilledButton(child: Text('Save')),
       ),
     );
   },
-  'ExpressiveThemeData.preset': (context) {
-    final high = ExpressiveThemeData.preset(
-      'grove',
-      Brightness.dark,
-      contrastLevel: 1,
-    );
+  'ExpressiveThemeData.baseline': (context) {
+    final day = ExpressiveThemeData.baseline();
+    final highNight = ExpressiveThemeData.baseline(Brightness.dark, 1);
     return ExpressiveTheme(
-      data: high,
-      child: const ExpressiveFilledButton('Save'),
+      data: highNight,
+      child: ExpressiveTheme(
+        data: day,
+        child: const ExpressiveFilledButton(child: Text('Save')),
+      ),
     );
   },
   'ExpressiveHost.highContrastLight': (context) {
     const brand = Color(0xff00695c);
-    const child = ExpressiveFilledButton('Save');
+    const child = ExpressiveFilledButton(child: Text('Save'));
     return ExpressiveHost(
       theme: ExpressiveThemeData.from(seed: brand),
       highContrastTheme: ExpressiveThemeData.from(
@@ -1048,26 +1134,18 @@ final Map<String, DocExample> _examples = {
   },
   'ExpressiveHost.density': (context) {
     // The app builder's child.
-    Widget app() => const ExpressiveFilledButton('Save');
+    Widget app() => const ExpressiveFilledButton(child: Text('Save'));
     final child = app();
     return ExpressiveHost(density: ExpressiveDensity.compact, child: child);
-  },
-  'ExpressiveThemeData.palettes': (context) {
-    const id = 'grove';
-    const app = ExpressiveFilledButton('Save');
-    return ExpressiveHost(
-      palette: ExpressiveThemeData.palettes.firstWhere((p) => p.id == id),
-      child: app,
-    );
   },
   'ExpressiveAppShell.branches': (context) {
     var index = 0;
     return StatefulBuilder(
       builder: (context, setState) => ExpressiveAppShell.branches(
         destinations: const [
-          ExpressiveNavItem(ExpressiveSymbols.home, 'Home'),
-          ExpressiveNavItem(ExpressiveSymbols.search, 'Search'),
-          ExpressiveNavItem(ExpressiveSymbols.settings, 'Settings'),
+          ExpressiveNavItem(Icon(ExpressiveSymbols.home), Text('Home')),
+          ExpressiveNavItem(Icon(ExpressiveSymbols.search), Text('Search')),
+          ExpressiveNavItem(Icon(ExpressiveSymbols.settings), Text('Settings')),
         ],
         selectedIndex: index,
         onDestinationSelected: (i) => setState(() => index = i),
@@ -1080,15 +1158,21 @@ final Map<String, DocExample> _examples = {
     );
   },
   'ExpressiveTextTheme': (context) {
-    final type = const ExpressiveTextTheme().copyWith(textFamily: 'Inter');
+    final type = const ExpressiveTextTheme().copyWith(
+      text: const RawTypeface(family: 'Inter'),
+    );
     const world = ExpressiveTextTheme(
-      fontFamilyFallback: ['NotoSansJP', 'NotoSansArabic'],
+      text: RawTypeface(
+        family: ExpressiveTextTheme.family,
+        fallback: ['NotoSansJP', 'NotoSansArabic'],
+        capHeight: 0.711,
+      ),
     );
     return ExpressiveTheme(
       data: ExpressiveThemeData.baseline().copyWith(type: type),
       child: ExpressiveTheme(
         data: ExpressiveThemeData.baseline().copyWith(type: world),
-        child: const ExpressiveFilledButton('Save'),
+        child: const ExpressiveFilledButton(child: Text('Save')),
       ),
     );
   },
@@ -1106,17 +1190,21 @@ final Map<String, DocExample> _examples = {
         backgroundColor: WidgetStatePropertyAll(Color(0xff6750a4)),
       ),
     ]);
-    return ExpressiveFilledButton('Save', onPressed: () {}, style: style);
+    return ExpressiveFilledButton(
+      onPressed: () {},
+      style: style,
+      child: const Text('Save'),
+    );
   },
   'ExpressiveTheme': (context) => ExpressiveTheme(
-    data: ExpressiveThemeData.bloom(Brightness.dark),
-    child: const ExpressiveFilledButton('Save'),
+    data: ExpressiveThemeData.baseline(Brightness.dark),
+    child: const ExpressiveFilledButton(child: Text('Save')),
   ),
   'AnimatedExpressiveTheme': (context) {
-    const id = 'ember';
+    const seed = Color(0xFFC25A1F);
     return AnimatedExpressiveTheme(
-      data: ExpressiveThemeData.preset(id, Brightness.light),
-      child: const ExpressiveFilledButton('Save'),
+      data: ExpressiveThemeData.from(seed: seed),
+      child: const ExpressiveFilledButton(child: Text('Save')),
     );
   },
 };
@@ -1128,8 +1216,7 @@ final Map<String, DocExample> _examples = {
 Widget themedApp() => WidgetsApp(
   color: const Color(0xFF6750A4),
   builder: (context, child) => ExpressiveTheme(
-    data: ExpressiveThemeData.preset(
-      'baseline',
+    data: ExpressiveThemeData.baseline(
       MediaQuery.platformBrightnessOf(context),
     ),
     child: child!,
@@ -1144,16 +1231,26 @@ Widget pagedApp() => MaterialApp(
       builders: expressivePageTransitions,
     ),
   ),
-  builder: (context, child) => ExpressiveTheme(
-    data: ExpressiveThemeData.grove(Brightness.light),
-    child: child!,
-  ),
+  builder: (context, child) =>
+      ExpressiveTheme(data: ExpressiveThemeData.baseline(), child: child!),
 );
 
 /// expressiveFontFamily's: Roboto Flex loaded from the app's own bytes.
 Future<void> loadOwnFont(Future<ByteData> bytes) async {
   final loader = FontLoader(expressiveFontFamily('RobotoFlex'))..addFont(bytes);
   await loader.load();
+}
+
+/// ExpressiveApp's: the smallest app.
+void booksMain() {
+  runApp(
+    const ExpressiveApp(
+      home: ExpressiveScaffold(
+        topBar: ExpressiveAppBar(title: Text('Books')),
+        body: ExpressiveListTile(title: Text('Stoner')),
+      ),
+    ),
+  );
 }
 
 /// expressiveLoadFonts's: the fonts loaded before the app runs.
@@ -1179,7 +1276,7 @@ class TripPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const ExpressiveScaffold(
-    title: 'Lisbon',
+    title: Text('Lisbon'),
     body: Text('Three days in May'),
   );
 }
@@ -1262,6 +1359,30 @@ void main() {
       'lib/src/material_expressive',
     ].firstWhere((path) => Directory(path).existsSync()),
   );
+}
+
+/// An app's own token on the theme, for the extensions' examples.
+class BrandTokens extends RawThemeExtension<BrandTokens> {
+  const BrandTokens({required this.radius});
+
+  final double radius;
+
+  @override
+  BrandTokens copyWith({double? radius}) =>
+      BrandTokens(radius: radius ?? this.radius);
+
+  @override
+  BrandTokens lerp(BrandTokens? other, double t) => other == null
+      ? this
+      : BrandTokens(radius: radius + (other.radius - radius) * t);
+}
+
+/// A page pushed on a route, for the route's example.
+class BookPage extends StatelessWidget {
+  const BookPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Text('Stoner');
 }
 
 /// A place's first page, for the shell's example.

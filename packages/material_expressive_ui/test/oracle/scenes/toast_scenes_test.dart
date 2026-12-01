@@ -36,9 +36,9 @@ Widget _snackbar(
     'container',
     shape: context.expressiveTheme.shapes.of(SnackbarTokens.containerShape),
     child: ExpressiveSnackBar(
-      message,
+      Text(message),
       content: OracleTag('message', child: Text(message)),
-      actionLabel: actionLabel,
+      actionLabel: actionLabel == null ? null : Text(actionLabel),
       onAction: actionLabel == null ? null : _none,
       withDismissAction: withDismissAction,
       onDismiss: _none,

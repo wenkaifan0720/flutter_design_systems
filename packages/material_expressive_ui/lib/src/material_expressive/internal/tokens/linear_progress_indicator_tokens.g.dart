@@ -11,35 +11,37 @@ import 'token_types.g.dart';
 /// Compose's `LinearProgressIndicatorTokens`.
 abstract final class LinearProgressIndicatorTokens {
   /// md.comp.progress-indicator.linear.active-indicator.thickness
-  static const Dp activeThickness = Dp(4.0);
+  static const ExpressiveDp activeThickness = ExpressiveDp(4.0);
 
   /// md.comp.progress-indicator.linear.active-indicator.wave.amplitude
-  static const Dp activeWaveAmplitude = Dp(3.0);
+  static const ExpressiveDp activeWaveAmplitude = ExpressiveDp(3.0);
 
   /// md.comp.progress-indicator.linear.active-indicator.wave.wavelength
-  static const Dp activeWaveWavelength = Dp(40.0);
+  static const ExpressiveDp activeWaveWavelength = ExpressiveDp(40.0);
 
   /// md.comp.progress-indicator.linear.height
-  static const Dp height = Dp(4.0);
+  static const ExpressiveDp height = ExpressiveDp(4.0);
 
   /// md.comp.progress-indicator.linear.indeterminate.active-indicator.wave.wavelength
-  static const Dp indeterminateActiveWaveWavelength = Dp(20.0);
+  static const ExpressiveDp indeterminateActiveWaveWavelength = ExpressiveDp(
+    20.0,
+  );
 
   /// LinearProgressIndicatorTokens.kt line 39:
   /// `LinearProgressIndicatorTokens.StopSize`, which no DB token names.
-  static const Dp stopSize = Dp(4.0);
+  static const ExpressiveDp stopSize = ExpressiveDp(4.0);
 
   /// LinearProgressIndicatorTokens.kt line 42:
   /// `LinearProgressIndicatorTokens.StopTrailingSpace`, which no DB token
   /// names.
-  static const Dp stopTrailingSpace = Dp(0.0);
+  static const ExpressiveDp stopTrailingSpace = ExpressiveDp(0.0);
 
   /// md.comp.progress-indicator.linear.track-active-indicator-space
-  static const Dp trackActiveSpace = Dp(4.0);
+  static const ExpressiveDp trackActiveSpace = ExpressiveDp(4.0);
 
   /// md.comp.progress-indicator.linear.track.thickness
-  static const Dp trackThickness = Dp(4.0);
+  static const ExpressiveDp trackThickness = ExpressiveDp(4.0);
 
   /// md.comp.progress-indicator.linear.with-wave.height
-  static const Dp waveHeight = Dp(10.0);
+  static const ExpressiveDp waveHeight = ExpressiveDp(10.0);
 }

@@ -76,12 +76,14 @@ class _UploadState extends State<_Upload> {
         runSpacing: kitGap,
         children: <Widget>[
           ExpressiveFilledButton.tonal(
-            _sent == _photos ? 'Start over' : 'Send a photo',
-            icon: _sent == _photos
-                ? ExpressiveSymbols.refresh
-                : ExpressiveSymbols.upload,
+            icon: Icon(
+              _sent == _photos
+                  ? ExpressiveSymbols.refresh
+                  : ExpressiveSymbols.upload,
+            ),
             onPressed: () =>
                 setState(() => _sent = _sent == _photos ? 0 : _sent + 1),
+            child: Text(_sent == _photos ? 'Start over' : 'Send a photo'),
           ),
         ],
       ),
@@ -281,11 +283,11 @@ class _StepsState extends State<_Steps> {
         runSpacing: kitGap,
         children: <Widget>[
           ExpressiveTextButton(
-            'Back',
             onPressed: _step == 0 ? null : () => setState(() => _step -= 1),
+            child: Text('Back'),
           ),
           ExpressiveFilledButton(
-            _step >= _labels.length ? 'Start over' : 'Continue',
+            child: Text(_step >= _labels.length ? 'Start over' : 'Continue'),
             onPressed: () =>
                 setState(() => _step = _step >= _labels.length ? 0 : _step + 1),
           ),
@@ -346,17 +348,17 @@ Widget kitSpecimenMeter() => const Column(
   crossAxisAlignment: CrossAxisAlignment.stretch,
   children: <Widget>[
     ExpressiveMeter(
-      label: 'Storage',
+      label: Text('Storage'),
       value: 148,
       limit: 200,
-      note: '52 GB left',
+      note: Text('52 GB left'),
     ),
     SizedBox(height: ExpressiveSpacing.s24),
     ExpressiveMeter(
-      label: 'Data this month',
+      label: Text('Data this month'),
       value: 23,
       limit: 20,
-      note: '3 GB over, at the slower speed',
+      note: Text('3 GB over, at the slower speed'),
     ),
   ],
 );

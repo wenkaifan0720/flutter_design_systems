@@ -12,19 +12,19 @@ import 'token_types.g.dart';
 /// Compose's `NavigationRailVerticalItemTokens`.
 abstract final class NavigationRailVerticalItemTokens {
   /// md.comp.nav-rail.item.vertical.active-indicator.height
-  static const Dp activeIndicatorHeight = Dp(32.0);
+  static const ExpressiveDp activeIndicatorHeight = ExpressiveDp(32.0);
 
   /// md.comp.nav-rail.item.vertical.active-indicator.width
-  static const Dp activeIndicatorWidth = Dp(56.0);
+  static const ExpressiveDp activeIndicatorWidth = ExpressiveDp(56.0);
 
   /// md.comp.nav-rail.item.vertical.icon-label-space
-  static const Dp iconLabelSpace = Dp(4.0);
+  static const ExpressiveDp iconLabelSpace = ExpressiveDp(4.0);
 
   /// md.comp.nav-rail.item.vertical.leading-space
-  static const Dp leadingSpace = Dp(16.0);
+  static const ExpressiveDp leadingSpace = ExpressiveDp(16.0);
 
   /// md.comp.nav-rail.item.vertical.trailing-space
-  static const Dp trailingSpace = Dp(16.0);
+  static const ExpressiveDp trailingSpace = ExpressiveDp(16.0);
 
   /// md.comp.nav-rail.item.vertical.label-text.font — hand-added upstream,
   /// after the generated tokens.

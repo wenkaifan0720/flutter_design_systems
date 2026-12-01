@@ -17,7 +17,7 @@ abstract final class LoadingIndicatorTokens {
 
   /// LoadingIndicatorTokens.kt line 27: `LoadingIndicatorTokens.ActiveSize`,
   /// which no DB token names.
-  static const Dp activeSize = Dp(38.0);
+  static const ExpressiveDp activeSize = ExpressiveDp(38.0);
 
   /// LoadingIndicatorTokens.kt line 30:
   /// `LoadingIndicatorTokens.ContainedActiveColor`, which no DB token names.
@@ -29,12 +29,12 @@ abstract final class LoadingIndicatorTokens {
       ExpressiveColorRole.primaryContainer;
 
   /// md.comp.loading-indicator.container.height
-  static const Dp containerHeight = Dp(48.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(48.0);
 
   /// md.comp.loading-indicator.container.shape
   static const ExpressiveShapeKey containerShape =
       ExpressiveShapeKey.cornerFull;
 
   /// md.comp.loading-indicator.container.width
-  static const Dp containerWidth = Dp(48.0);
+  static const ExpressiveDp containerWidth = ExpressiveDp(48.0);
 }

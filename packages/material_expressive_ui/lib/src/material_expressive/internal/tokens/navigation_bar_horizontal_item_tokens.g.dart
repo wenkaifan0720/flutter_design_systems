@@ -11,15 +11,15 @@ import 'token_types.g.dart';
 /// Compose's `NavigationBarHorizontalItemTokens`.
 abstract final class NavigationBarHorizontalItemTokens {
   /// md.comp.nav-bar.item.horizontal.active-indicator.height
-  static const Dp activeIndicatorHeight = Dp(40.0);
+  static const ExpressiveDp activeIndicatorHeight = ExpressiveDp(40.0);
 
   /// md.comp.nav-bar.item.horizontal.active-indicator.leading-space
-  static const Dp activeIndicatorLeadingSpace = Dp(16.0);
+  static const ExpressiveDp activeIndicatorLeadingSpace = ExpressiveDp(16.0);
 
   /// md.comp.nav-bar.item.horizontal.active-indicator.trailing-space
-  static const Dp activeIndicatorTrailingSpace = Dp(16.0);
+  static const ExpressiveDp activeIndicatorTrailingSpace = ExpressiveDp(16.0);
 
   /// NavigationBarHorizontalItemTokens.kt line 33:
   /// `NavigationBarHorizontalItemTokens.IconSize`, which no DB token names.
-  static const Dp iconSize = Dp(24.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(24.0);
 }

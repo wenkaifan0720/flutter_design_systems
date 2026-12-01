@@ -8,15 +8,14 @@ import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/src/material_expressive/internal/focus_ring.dart'
+import 'package:material_expressive_ui/src/material_expressive/parts/focus_ring.dart'
     show expressivePaintFocusRing;
-import 'package:material_expressive_ui/src/material_expressive/internal/state_face.dart'
+import 'package:material_expressive_ui/src/material_expressive/parts/state_face.dart'
     show ExpressiveStateFace;
 
 import 'world_checks.dart' show floorTapTargetGuideline;
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -50,9 +49,9 @@ Widget _screen(Widget child) => MaterialApp(
 
 const List<ExpressiveButtonSegment<String>> _aligns =
     <ExpressiveButtonSegment<String>>[
-      ExpressiveButtonSegment('start', 'Start'),
-      ExpressiveButtonSegment('center', 'Centre'),
-      ExpressiveButtonSegment('end', 'End'),
+      ExpressiveButtonSegment('start', Text('Start')),
+      ExpressiveButtonSegment('center', Text('Centre')),
+      ExpressiveButtonSegment('end', Text('End')),
     ];
 
 typedef _Row = ({String name, int amount});
@@ -751,7 +750,7 @@ void main() {
           Builder(
             builder: (context) => Center(
               child: ExpressiveFilledButton.tonal(
-                'Filters',
+                child: const Text('Filters'),
                 onPressed: () => ExpressiveSheet.show<void>(
                   context,
                   title: 'Sort and filter',

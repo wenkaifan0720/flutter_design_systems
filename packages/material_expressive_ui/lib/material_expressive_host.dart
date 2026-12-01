@@ -13,6 +13,7 @@
 /// {@canonicalFor host.ExpressiveMediaGround}
 /// {@canonicalFor page}
 /// {@canonicalFor page.ExpressivePage}
+/// {@canonicalFor page.ExpressivePageRoute}
 /// {@canonicalFor page.ExpressivePageTransitionsBuilder}
 /// {@canonicalFor page.ExpressivePredictiveBackRoute}
 /// {@canonicalFor page.ExpressivePredictiveBackTransition}

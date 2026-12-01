@@ -11,16 +11,16 @@ import 'token_types.g.dart';
 /// Compose's `FabLargeTokens`.
 abstract final class FabLargeTokens {
   /// md.comp.fab.large.container.height
-  static const Dp containerHeight = Dp(96.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(96.0);
 
   /// md.comp.fab.large.container.shape
   static const ExpressiveShapeKey containerShape =
       ExpressiveShapeKey.cornerExtraLarge;
 
   /// md.comp.fab.large.container.width
-  static const Dp containerWidth = Dp(96.0);
+  static const ExpressiveDp containerWidth = ExpressiveDp(96.0);
 
   /// md.comp.fab.large.icon.size — the DB's value, over the jar's n:32
   /// (overrides.yaml fab-large-icon-size).
-  static const Dp iconSize = Dp(36.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(36.0);
 }

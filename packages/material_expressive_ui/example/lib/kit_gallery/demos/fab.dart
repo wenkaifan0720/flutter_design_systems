@@ -60,7 +60,7 @@ class _Sizes extends StatelessWidget {
             context,
             'FAB',
             const ExpressiveFloatingActionButton(
-              icon: ExpressiveSymbols.edit,
+              icon: Icon(ExpressiveSymbols.edit),
               semanticLabel: 'Write',
               onPressed: _none,
             ),
@@ -69,7 +69,7 @@ class _Sizes extends StatelessWidget {
             context,
             'Medium',
             const ExpressiveFloatingActionButton(
-              icon: ExpressiveSymbols.add,
+              icon: Icon(ExpressiveSymbols.add),
               semanticLabel: 'Add a habit',
               size: ExpressiveFabSize.medium,
               onPressed: _none,
@@ -79,7 +79,7 @@ class _Sizes extends StatelessWidget {
             context,
             'Large',
             const ExpressiveFloatingActionButton(
-              icon: ExpressiveSymbols.photoCamera,
+              icon: Icon(ExpressiveSymbols.photoCamera),
               semanticLabel: 'Take a photo',
               size: ExpressiveFabSize.large,
               onPressed: _none,
@@ -118,7 +118,7 @@ class _Colors extends StatelessWidget {
           context,
           name,
           ExpressiveFloatingActionButton(
-            icon: icon,
+            icon: Icon(icon),
             color: color,
             semanticLabel: name,
             onPressed: _none,
@@ -139,7 +139,7 @@ class _Colors extends StatelessWidget {
           context,
           'Lowered',
           const ExpressiveFloatingActionButton(
-            icon: ExpressiveSymbols.navigation,
+            icon: Icon(ExpressiveSymbols.navigation),
             semanticLabel: 'Directions',
             lowered: true,
             onPressed: _none,
@@ -167,8 +167,8 @@ class _ExtendedState extends State<_Extended> {
       Align(
         alignment: AlignmentDirectional.centerStart,
         child: ExpressiveFloatingActionButton.extended(
-          icon: ExpressiveSymbols.edit,
-          label: 'New entry',
+          icon: Icon(ExpressiveSymbols.edit),
+          label: Text('New entry'),
           expanded: _expanded,
           onPressed: () => setState(() => _expanded = !_expanded),
         ),
@@ -176,8 +176,8 @@ class _ExtendedState extends State<_Extended> {
       const Align(
         alignment: AlignmentDirectional.centerStart,
         child: ExpressiveFloatingActionButton.extended(
-          icon: ExpressiveSymbols.taskAlt,
-          label: 'Check in',
+          icon: Icon(ExpressiveSymbols.taskAlt),
+          label: Text('Check in'),
           size: ExpressiveFabSize.medium,
           color: ExpressiveFabColor.secondaryContainer,
           onPressed: _none,
@@ -186,8 +186,8 @@ class _ExtendedState extends State<_Extended> {
       const Align(
         alignment: AlignmentDirectional.centerStart,
         child: ExpressiveFloatingActionButton.extended(
-          icon: ExpressiveSymbols.send,
-          label: 'Send',
+          icon: Icon(ExpressiveSymbols.send),
+          label: Text('Send'),
           size: ExpressiveFabSize.large,
           color: ExpressiveFabColor.tertiary,
           onPressed: _none,
@@ -267,8 +267,8 @@ class _Scroll extends StatelessWidget {
                     end: ExpressiveSpacing.s16,
                     bottom: ExpressiveSpacing.s16,
                     child: ExpressiveFloatingActionButton.extended(
-                      icon: ExpressiveSymbols.add,
-                      label: 'New habit',
+                      icon: Icon(ExpressiveSymbols.add),
+                      label: Text('New habit'),
                       expanded: expanded,
                       onPressed: _none,
                     ),
@@ -321,14 +321,16 @@ class _MenuState extends State<_Menu> {
             ])
               ExpressiveButtonSegment<ExpressiveFabMenuColor>(
                 color,
-                '${color.name[0].toUpperCase()}${color.name.substring(1)}',
+                Text(
+                  '${color.name[0].toUpperCase()}${color.name.substring(1)}',
+                ),
               ),
           ],
           value: _color,
           onChanged: (next) => setState(() => _color = next),
         ),
         ExpressiveSwitchRow(
-          label: 'Dim the page while open',
+          label: Text('Dim the page while open'),
           value: _scrim,
           onChanged: (value) => setState(() {
             _scrim = value;
@@ -336,8 +338,8 @@ class _MenuState extends State<_Menu> {
           }),
         ),
         ExpressiveTextButton(
-          'Show it from the page',
           onPressed: _open ? null : () => setState(() => _open = true),
+          child: Text('Show it from the page'),
         ),
         ExpressiveSurface(
           shape: t.shapes.large,
@@ -352,7 +354,7 @@ class _MenuState extends State<_Menu> {
                 label: 'FAB menu',
                 child: ExpressiveFabMenu(
                   key: ValueKey<Object>((_color, _scrim)),
-                  icon: ExpressiveSymbols.add,
+                  icon: Icon(ExpressiveSymbols.add),
                   semanticLabel: 'Create',
                   color: _color,
                   scrim: _scrim,
@@ -361,23 +363,23 @@ class _MenuState extends State<_Menu> {
                   onExpandedChanged: (open) => setState(() => _open = open),
                   items: <ExpressiveFabMenuItem>[
                     ExpressiveFabMenuItem(
-                      icon: ExpressiveSymbols.photoCamera,
-                      label: 'Photo',
+                      icon: Icon(ExpressiveSymbols.photoCamera),
+                      label: Text('Photo'),
                       onPressed: (_) {},
                     ),
                     ExpressiveFabMenuItem(
-                      icon: ExpressiveSymbols.mic,
-                      label: 'Voice note',
+                      icon: Icon(ExpressiveSymbols.mic),
+                      label: Text('Voice note'),
                       onPressed: (_) {},
                     ),
                     ExpressiveFabMenuItem(
-                      icon: ExpressiveSymbols.checklist,
-                      label: 'Checklist',
+                      icon: Icon(ExpressiveSymbols.checklist),
+                      label: Text('Checklist'),
                       onPressed: (_) {},
                     ),
                     ExpressiveFabMenuItem(
-                      icon: ExpressiveSymbols.description,
-                      label: 'Note',
+                      icon: Icon(ExpressiveSymbols.description),
+                      label: Text('Note'),
                       onPressed: (_) {},
                     ),
                   ],
@@ -446,7 +448,7 @@ class _ShellAction extends StatelessWidget {
 /// The standard FAB on primary container.
 Widget kitSpecimenFabStandard() => const Center(
   child: ExpressiveFloatingActionButton(
-    icon: ExpressiveSymbols.edit,
+    icon: Icon(ExpressiveSymbols.edit),
     semanticLabel: 'Write a note',
     onPressed: _none,
   ),
@@ -455,8 +457,8 @@ Widget kitSpecimenFabStandard() => const Center(
 /// The extended FAB: the glyph and its label.
 Widget kitSpecimenExtendedFabCompose() => const Center(
   child: ExpressiveFloatingActionButton.extended(
-    icon: ExpressiveSymbols.edit,
-    label: 'Compose',
+    icon: Icon(ExpressiveSymbols.edit),
+    label: Text('Compose'),
     onPressed: _none,
   ),
 );
@@ -468,23 +470,23 @@ Widget kitSpecimenFabMenuOpen() => SafeArea(
     alignment: AlignmentDirectional.bottomEnd,
     child: ExpressiveHeroMoment(
       child: ExpressiveFabMenu(
-        icon: ExpressiveSymbols.add,
+        icon: Icon(ExpressiveSymbols.add),
         semanticLabel: 'New',
         initiallyExpanded: true,
         items: <ExpressiveFabMenuItem>[
           ExpressiveFabMenuItem(
-            icon: ExpressiveSymbols.mic,
-            label: 'Voice note',
+            icon: Icon(ExpressiveSymbols.mic),
+            label: Text('Voice note'),
             onPressed: (_) {},
           ),
           ExpressiveFabMenuItem(
-            icon: ExpressiveSymbols.photoCamera,
-            label: 'Photo',
+            icon: Icon(ExpressiveSymbols.photoCamera),
+            label: Text('Photo'),
             onPressed: (_) {},
           ),
           ExpressiveFabMenuItem(
-            icon: ExpressiveSymbols.checklist,
-            label: 'Checklist',
+            icon: Icon(ExpressiveSymbols.checklist),
+            label: Text('Checklist'),
             onPressed: (_) {},
           ),
         ],

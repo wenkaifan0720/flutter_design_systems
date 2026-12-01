@@ -12,7 +12,7 @@ import 'token_types.g.dart';
 /// Compose's `AppBarLargeFlexibleTokens`.
 abstract final class AppBarLargeFlexibleTokens {
   /// md.comp.app-bar.large-flexible.container.height
-  static const Dp containerHeight = Dp(120.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(120.0);
 
   /// md.comp.app-bar.large-flexible.subtitle.font
   static const ExpressiveTypeKey subtitleFont = ExpressiveTypeKey.titleMedium;
@@ -22,5 +22,5 @@ abstract final class AppBarLargeFlexibleTokens {
 
   /// AppBarLargeFlexibleTokens.kt line 34:
   /// `AppBarLargeFlexibleTokens.LargeContainerHeight`, which no DB token names.
-  static const Dp largeContainerHeight = Dp(152.0);
+  static const ExpressiveDp largeContainerHeight = ExpressiveDp(152.0);
 }

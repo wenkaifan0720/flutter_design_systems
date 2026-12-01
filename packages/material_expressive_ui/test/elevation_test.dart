@@ -13,6 +13,8 @@ import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/behavior.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/elevated_button_tokens.g.dart';
 
+import 'palette_fixtures.dart';
+
 void main() {
   test('the six levels are ElevationTokens', () {
     expect(
@@ -22,9 +24,9 @@ void main() {
   });
 
   test('tonal elevation tints surface as Compose does', () {
-    for (final id in ExpressiveThemeData.presets) {
+    for (final id in testThemeIds) {
       for (final b in Brightness.values) {
-        final t = ExpressiveThemeData.preset(id, b);
+        final t = testTheme(id, b);
         final e = t.elevation;
         expect(e, ExpressiveElevation(t.colors));
         expect(e.surfaceAt(0), t.colors.surface);
@@ -70,7 +72,7 @@ void main() {
   });
 
   test('paintShadow draws an ambient and a projected spot layer', () {
-    final t = ExpressiveThemeData.preset('baseline', Brightness.light);
+    final t = ExpressiveThemeData.baseline(Brightness.light);
     const window = Size(400, 800);
     final light = ExpressiveShadowLight.overWindow(window);
     final caster = Path()..addRect(const Rect.fromLTWH(20, 400, 100, 40));
@@ -101,7 +103,7 @@ void main() {
   testWidgets('a surface lights its shadow from its place in the window', (
     tester,
   ) async {
-    final t = ExpressiveThemeData.preset('baseline', Brightness.light);
+    final t = ExpressiveThemeData.baseline(Brightness.light);
     tester.view
       ..devicePixelRatio = 1
       ..physicalSize = const Size(400, 800);
@@ -167,7 +169,7 @@ void main() {
 
   testWidgets('a transparent surface casts its shadow only outside its '
       'outline, as Android does', (tester) async {
-    final t = ExpressiveThemeData.preset('baseline', Brightness.light);
+    final t = ExpressiveThemeData.baseline(Brightness.light);
     tester.view
       ..devicePixelRatio = 1
       ..physicalSize = const Size(400, 800);
@@ -254,7 +256,7 @@ void main() {
   });
 
   testWidgets('nested surfaces accumulate tonal elevation', (tester) async {
-    final t = ExpressiveThemeData.preset('baseline', Brightness.light);
+    final t = ExpressiveThemeData.baseline(Brightness.light);
     late double inner;
     await tester.pumpWidget(
       ExpressiveTheme(
@@ -286,7 +288,7 @@ void main() {
   testWidgets('a shadow level change springs, then settles on the level', (
     tester,
   ) async {
-    final t = ExpressiveThemeData.preset('baseline', Brightness.light);
+    final t = ExpressiveThemeData.baseline(Brightness.light);
     Widget surface(ExpressiveElevationLevel level) => ExpressiveTheme(
       data: t,
       child: Directionality(
@@ -312,7 +314,7 @@ void main() {
   testWidgets('a tap on a surface\'s empty area stays on the surface', (
     tester,
   ) async {
-    final t = ExpressiveThemeData.preset('baseline', Brightness.light);
+    final t = ExpressiveThemeData.baseline(Brightness.light);
     var under = 0;
     await tester.pumpWidget(
       ExpressiveTheme(

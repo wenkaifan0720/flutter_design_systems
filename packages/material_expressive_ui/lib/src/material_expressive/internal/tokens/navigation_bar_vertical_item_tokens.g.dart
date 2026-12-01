@@ -11,15 +11,15 @@ import 'token_types.g.dart';
 /// Compose's `NavigationBarVerticalItemTokens`.
 abstract final class NavigationBarVerticalItemTokens {
   /// md.comp.nav-bar.item.vertical.active-indicator.height
-  static const Dp activeIndicatorHeight = Dp(32.0);
+  static const ExpressiveDp activeIndicatorHeight = ExpressiveDp(32.0);
 
   /// md.comp.nav-bar.item.vertical.active-indicator.width
-  static const Dp activeIndicatorWidth = Dp(56.0);
+  static const ExpressiveDp activeIndicatorWidth = ExpressiveDp(56.0);
 
   /// md.comp.nav-bar.item.vertical.container.between-space
-  static const Dp containerBetweenSpace = Dp(6.0);
+  static const ExpressiveDp containerBetweenSpace = ExpressiveDp(6.0);
 
   /// NavigationBarVerticalItemTokens.kt line 33:
   /// `NavigationBarVerticalItemTokens.IconSize`, which no DB token names.
-  static const Dp iconSize = Dp(24.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(24.0);
 }

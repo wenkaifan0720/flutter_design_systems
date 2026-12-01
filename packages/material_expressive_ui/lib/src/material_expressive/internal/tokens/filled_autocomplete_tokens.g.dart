@@ -36,7 +36,7 @@ abstract final class FilledAutocompleteTokens {
   /// FilledAutocompleteTokens.kt line 36:
   /// `FilledAutocompleteTokens.TextFieldActiveIndicatorHeight`, which no DB
   /// token names.
-  static const Dp textFieldActiveIndicatorHeight = Dp(1.0);
+  static const ExpressiveDp textFieldActiveIndicatorHeight = ExpressiveDp(1.0);
 
   /// FilledAutocompleteTokens.kt line 39:
   /// `FilledAutocompleteTokens.TextFieldCaretColor`, which no DB token names.
@@ -64,7 +64,8 @@ abstract final class FilledAutocompleteTokens {
   /// FilledAutocompleteTokens.kt line 51:
   /// `FilledAutocompleteTokens.TextFieldDisabledActiveIndicatorHeight`, which
   /// no DB token names.
-  static const Dp textFieldDisabledActiveIndicatorHeight = Dp(1.0);
+  static const ExpressiveDp textFieldDisabledActiveIndicatorHeight =
+      ExpressiveDp(1.0);
 
   /// FilledAutocompleteTokens.kt line 54:
   /// `FilledAutocompleteTokens.TextFieldDisabledActiveIndicatorOpacity`, which
@@ -260,7 +261,9 @@ abstract final class FilledAutocompleteTokens {
   /// FilledAutocompleteTokens.kt line 139:
   /// `FilledAutocompleteTokens.TextFieldFocusActiveIndicatorHeight`, which no
   /// DB token names.
-  static const Dp textFieldFocusActiveIndicatorHeight = Dp(2.0);
+  static const ExpressiveDp textFieldFocusActiveIndicatorHeight = ExpressiveDp(
+    2.0,
+  );
 
   /// FilledAutocompleteTokens.kt line 142:
   /// `FilledAutocompleteTokens.FieldFocusInputTextColor`, which no DB token
@@ -301,7 +304,9 @@ abstract final class FilledAutocompleteTokens {
   /// FilledAutocompleteTokens.kt line 160:
   /// `FilledAutocompleteTokens.TextFieldHoverActiveIndicatorHeight`, which no
   /// DB token names.
-  static const Dp textFieldHoverActiveIndicatorHeight = Dp(1.0);
+  static const ExpressiveDp textFieldHoverActiveIndicatorHeight = ExpressiveDp(
+    1.0,
+  );
 
   /// FilledAutocompleteTokens.kt line 163:
   /// `FilledAutocompleteTokens.FieldHoverInputTextColor`, which no DB token
@@ -362,7 +367,7 @@ abstract final class FilledAutocompleteTokens {
   /// FilledAutocompleteTokens.kt line 193:
   /// `FilledAutocompleteTokens.TextFieldLeadingIconSize`, which no DB token
   /// names.
-  static const Dp textFieldLeadingIconSize = Dp(20.0);
+  static const ExpressiveDp textFieldLeadingIconSize = ExpressiveDp(20.0);
 
   /// FilledAutocompleteTokens.kt line 196:
   /// `FilledAutocompleteTokens.FieldSupportingTextColor`, which no DB token
@@ -385,5 +390,5 @@ abstract final class FilledAutocompleteTokens {
   /// FilledAutocompleteTokens.kt line 205:
   /// `FilledAutocompleteTokens.TextFieldTrailingIconSize`, which no DB token
   /// names.
-  static const Dp textFieldTrailingIconSize = Dp(24.0);
+  static const ExpressiveDp textFieldTrailingIconSize = ExpressiveDp(24.0);
 }

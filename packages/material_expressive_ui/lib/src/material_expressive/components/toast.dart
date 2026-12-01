@@ -11,19 +11,21 @@ import 'package:ui_core/ui_core.dart';
 
 import '../component_themes.dart';
 import '../elevation.dart';
-import '../icons.dart';
 import '../internal/tokens/behavior.g.dart';
 import '../internal/tokens/button_small_tokens.g.dart';
 import '../internal/tokens/keys.g.dart';
 import '../internal/tokens/snackbar_tokens.g.dart';
 import '../motion.dart';
 import '../states.dart';
-import '../internal/styled_content.dart';
+import '../parts/styled_content.dart';
 import '../strings.dart';
 import '../theme.dart';
 import 'icon_buttons.dart';
-import '../internal/snack_host.dart';
-import '../internal/style_layers.dart';
+import '../parts/snack_host.dart';
+import '../parts/style_layers.dart';
+import '../parts/slots.dart';
+
+import '../glyphs.dart';
 
 /// How long a snackbar stays up (Compose's `SnackbarDuration`).
 enum ExpressiveSnackBarDuration {
@@ -52,18 +54,28 @@ enum ExpressiveSnackBarDuration {
 /// shows at a time, in order. [actionLabel] + [onAction] add ONE inline
 /// action — the undo pattern; tapping it runs [onAction] and dismisses the
 /// snackbar. [withDismissAction] adds the close button; [actionOnNewLine]
-/// puts the action under a long message. [duration] defaults to short, with
-/// or without an action. A snackbar with an action stays up while a screen
+/// puts the action under a long message. [duration] defaults to short (4 s),
+/// and with an action to indefinite, as Compose's and Flutter's do: it stays
+/// until its action or close button is tapped. One with an action stays
+/// 10 s at least, so a short one is held to long. A snackbar with an action
+/// stays up while a screen
 /// reader drives the device (`MediaQueryData.accessibleNavigation`), as
 /// Material's does; a pointer over it or the focus in it (F6 takes the
 /// focus there) holds its time.
 ///
-/// It shows in the [ExpressiveHost] inside the app, above its navigator:
-/// `MaterialApp(builder: (context, child) => ExpressiveHost(child: child!))`.
+/// It shows in the [ExpressiveHost] inside the app, above its navigator,
+/// which [ExpressiveApp] mounts (in another app:
+/// `WidgetsApp(builder: (context, child) => ExpressiveHost(child: child!))`).
 ///
 /// ```dart
 /// showExpressiveSnackBar(context, 'Message archived', actionLabel: 'Undo', onAction: undo);
 /// ```
+///
+/// [style] reads only `backgroundColor`, `foregroundColor`, `outline`,
+/// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+/// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+/// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+/// `backgroundBuilder` and `foregroundBuilder`.
 void showExpressiveSnackBar(
   BuildContext context,
   String message, {
@@ -86,8 +98,8 @@ void showExpressiveSnackBar(
         'them.',
       ),
       ErrorHint(
-        "Mount it in the app's builder: "
-        'MaterialApp(builder: (context, child) => '
+        'Build the app on ExpressiveApp, which mounts it, or mount it in '
+        "the app's builder: WidgetsApp(builder: (context, child) => "
         'ExpressiveHost(child: child!)).',
       ),
       context.describeElement('The context that showed the snackbar was'),
@@ -99,7 +111,7 @@ void showExpressiveSnackBar(
       actionLabel: actionLabel,
       // An action with nothing to run still takes the snackbar down.
       onAction: actionLabel == null ? null : onAction ?? _noAction,
-      duration: (duration ?? ExpressiveSnackBarDuration.short).timeout,
+      duration: _held(duration, action: actionLabel != null),
       data: ExpressiveSnackData(
         style: style,
         withDismissAction: withDismissAction,
@@ -114,6 +126,21 @@ void showExpressiveSnackBar(
 }
 
 void _noAction() {}
+
+/// How long a snackbar stays: [asked], else Compose's `showSnackbar` default
+/// (short, and indefinite with an action, as Flutter's `SnackBar.persist`).
+/// One with an action stays 10 s at least, long enough to read it and reach
+/// the action, so a short one is held to [ExpressiveSnackBarDuration.long].
+Duration? _held(ExpressiveSnackBarDuration? asked, {required bool action}) {
+  final held =
+      asked ??
+      (action
+          ? ExpressiveSnackBarDuration.indefinite
+          : ExpressiveSnackBarDuration.short);
+  return action && held == ExpressiveSnackBarDuration.short
+      ? ExpressiveSnackBarDuration.long.timeout
+      : held.timeout;
+}
 
 /// Dismisses the snackbar showing (or, while one leaves, the next in line);
 /// the next queued one follows (Material's
@@ -144,10 +171,16 @@ class ExpressiveSnackBar extends StatelessWidget {
   });
 
   /// Stateful visual overrides before the snackbar theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The message: one line, or several.
-  final String message;
+  final Widget message;
 
   /// The message as a widget, in place of [message]'s text (Compose's
   /// content slot): it inherits `bodyMedium` in the content colour, and
@@ -155,7 +188,7 @@ class ExpressiveSnackBar extends StatelessWidget {
   final Widget? content;
 
   /// The action's label; no action when null.
-  final String? actionLabel;
+  final Widget? actionLabel;
 
   /// What the action does.
   final VoidCallback? onAction;
@@ -205,7 +238,7 @@ class ExpressiveSnackBar extends StatelessWidget {
               color: inked(colors.role(SnackbarTokens.iconColor)),
             ),
             child: ExpressiveIconButton(
-              ExpressiveSymbols.close,
+              const ExpressiveGlyph(RawGlyph.close),
               style: ExpressiveComponentThemeData(
                 shape: WidgetStatePropertyAll(theme.shapes.none),
               ).layeredUnder(theme.iconButtonTheme),
@@ -230,7 +263,7 @@ class ExpressiveSnackBar extends StatelessWidget {
           customPadding: resolved.padding?.resolve(states) != null,
           lineHeight: _lineHeight(context, textStyle),
           textDirection: Directionality.of(context),
-          text: content ?? Text(message, style: textStyle),
+          text: content ?? expressiveTextSlot(message, style: textStyle),
           action: action,
           dismiss: dismiss,
         ),
@@ -263,8 +296,14 @@ class ExpressiveSnackBar extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('message', message))
-      ..add(StringProperty('actionLabel', actionLabel, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('message', message))
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'actionLabel',
+          actionLabel,
+          defaultValue: null,
+        ),
+      )
       ..add(ObjectFlagProperty<VoidCallback?>.has('onAction', onAction))
       ..add(
         FlagProperty(
@@ -297,7 +336,7 @@ class _SnackbarAction extends StatelessWidget {
     required this.onTap,
   });
 
-  final String label;
+  final Widget label;
   final Color color;
   final VoidCallback? onTap;
 
@@ -305,7 +344,7 @@ class _SnackbarAction extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.expressiveTheme;
     return ExpressivePressable(
-      componentStyle: theme.buttonTheme,
+      componentStyle: theme.buttonTheme.layeredUnder(theme.textButtonTheme),
       // The snackbar has a 4 dp corner. The inset action has square corners.
       shapes: ExpressivePressShapes.all(theme.shapes.none),
       motion: ButtonBehavior.pressMotion,
@@ -322,7 +361,7 @@ class _SnackbarAction extends StatelessWidget {
           vertical: ButtonBehavior.verticalPadding,
         ),
         textStyle: theme.type.of(ExpressiveTypeKey.labelLarge),
-        child: Text(label),
+        child: expressiveTextSlot(label),
       ),
     );
   }

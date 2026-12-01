@@ -141,8 +141,8 @@ class _SegmentedState extends State<_Segmented> {
     'Segmented · single selection',
     children: <Widget>[
       ExpressiveListSection(
-        header: 'Delivery',
-        footer: 'You can change this until the order ships.',
+        header: Text('Delivery'),
+        footer: Text('You can change this until the order ships.'),
         containerColor: _group(context),
         children: <Widget>[
           for (var i = 0; i < _plans.length; i++)
@@ -252,7 +252,7 @@ class _Plain extends StatelessWidget {
     children: <Widget>[
       ExpressiveListSection(
         segmented: false,
-        header: 'Today',
+        header: Text('Today'),
         divider: ExpressiveDividerInset.start,
         children: <Widget>[
           ExpressiveListTile(
@@ -271,7 +271,7 @@ class _Plain extends StatelessWidget {
       ),
       ExpressiveListSection(
         segmented: false,
-        header: 'Tomorrow',
+        header: Text('Tomorrow'),
         divider: ExpressiveDividerInset.none,
         children: <Widget>[
           ExpressiveListTile(
@@ -385,26 +385,26 @@ class _SwipeState extends State<_Swipe> {
       ),
       ExpressiveListSection(
         containerColor: _group(context),
-        footer: _last,
+        footer: Text(_last),
         children: <Widget>[
           ExpressiveSwipeActions(
             trailing: <ExpressiveSwipeAction>[
               ExpressiveSwipeAction(
-                label: 'Delete',
-                icon: ExpressiveSymbols.delete,
+                label: Text('Delete'),
+                icon: Icon(ExpressiveSymbols.delete),
                 isDestructiveAction: true,
                 onPressed: () => setState(() => _last = 'Deleted the trip'),
               ),
               ExpressiveSwipeAction(
-                label: 'Archive',
-                icon: ExpressiveSymbols.archive,
+                label: Text('Archive'),
+                icon: Icon(ExpressiveSymbols.archive),
                 onPressed: () => setState(() => _last = 'Archived the trip'),
               ),
             ],
             leading: <ExpressiveSwipeAction>[
               ExpressiveSwipeAction(
-                label: 'Pin',
-                icon: ExpressiveSymbols.pushPin,
+                label: Text('Pin'),
+                icon: Icon(ExpressiveSymbols.pushPin),
                 emphasized: true,
                 onPressed: () => setState(() => _last = 'Pinned the trip'),
               ),
@@ -480,7 +480,7 @@ class _Grid extends StatelessWidget {
       'Grid · adaptive columns',
       children: <Widget>[
         ExpressiveSectionHeader(
-          'Your apps',
+          Text('Your apps'),
           trailing: Text(
             '${_tiles.length}',
             style: t.type.labelLarge.copyWith(color: t.colors.onSurfaceVariant),
@@ -572,7 +572,7 @@ Widget kitSpecimenListItemTwoLine() => ExpressiveListTile(
 
 /// A segmented section of three settings under its header.
 Widget kitSpecimenListSectionSettings() => ExpressiveListSection(
-  header: 'Notifications',
+  header: Text('Notifications'),
   children: <Widget>[
     ExpressiveListTile.toggleable(
       title: const Text('Trip reminders'),
@@ -599,7 +599,7 @@ Widget kitSpecimenSectionHeaderTitle() => Column(
   crossAxisAlignment: CrossAxisAlignment.stretch,
   mainAxisSize: MainAxisSize.min,
   children: <Widget>[
-    const ExpressiveSectionHeader('Upcoming'),
+    const ExpressiveSectionHeader(Text('Upcoming')),
     ExpressiveListTile(
       title: const Text('Porto weekend'),
       subtitle: const Text('Fri 2 Oct'),

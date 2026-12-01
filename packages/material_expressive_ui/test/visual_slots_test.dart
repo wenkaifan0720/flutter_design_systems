@@ -8,7 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
-final _theme = ExpressiveThemeData.preset('baseline', Brightness.light);
+final _theme = ExpressiveThemeData.baseline(Brightness.light);
 
 Widget _app(Widget child, {ExpressiveThemeData? theme}) => MaterialApp(
   home: ExpressiveHost(
@@ -27,21 +27,25 @@ void main() {
       foregroundColor: WidgetStatePropertyAll(ink),
     );
     for (final widget in [
-      ExpressiveTextButton('Styled action', style: style, onPressed: () {}),
+      ExpressiveTextButton(
+        style: style,
+        onPressed: () {},
+        child: const Text('Styled action'),
+      ),
       ExpressiveHeroMoment(
         child: ExpressiveFabMenu(
-          icon: ExpressiveSymbols.add,
+          icon: const Icon(ExpressiveSymbols.add),
           expanded: true,
           itemStyle: style,
           items: [
             ExpressiveFabMenuItem(
-              icon: ExpressiveSymbols.add,
-              label: 'Styled action',
+              icon: const Icon(ExpressiveSymbols.add),
+              label: const Text('Styled action'),
               onPressed: (_) {},
             ),
             ExpressiveFabMenuItem(
-              icon: ExpressiveSymbols.edit,
-              label: 'Another action',
+              icon: const Icon(ExpressiveSymbols.edit),
+              label: const Text('Another action'),
               onPressed: (_) {},
             ),
           ],
@@ -69,7 +73,7 @@ void main() {
       _app(
         const ExpressiveCoachMark(
           visible: true,
-          text: 'A styled coach',
+          text: Text('A styled coach'),
           style: ExpressiveComponentThemeData(
             foregroundColor: WidgetStatePropertyAll(ink),
           ),
@@ -158,7 +162,11 @@ void main() {
         await tester.pumpWidget(
           _app(
             interactive
-                ? ExpressiveFilledButton('Save', style: style, onPressed: () {})
+                ? ExpressiveFilledButton(
+                    style: style,
+                    onPressed: () {},
+                    child: const Text('Save'),
+                  )
                 : ExpressiveSurface(
                     style: style,
                     shape: const RoundedRectangleBorder(),
@@ -193,7 +201,7 @@ void main() {
       await tester.pumpWidget(
         _app(
           ExpressiveErrorState(
-            title: 'Unavailable',
+            title: const Text('Unavailable'),
             style: ExpressiveComponentThemeData(
               foregroundColor: WidgetStateProperty.resolveWith(
                 (states) => null,
@@ -219,7 +227,16 @@ void main() {
         ink,
       );
       expect(
-        tester.widget<ExpressiveIcon>(find.byType(ExpressiveIcon)).color,
+        tester
+            .widget<RichText>(
+              find.descendant(
+                of: find.byType(ExpressiveGlyph),
+                matching: find.byType(RichText),
+              ),
+            )
+            .text
+            .style!
+            .color,
         ink,
       );
     },

@@ -15,7 +15,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../component_themes.dart';
 import '../elevation.dart';
-import '../internal/styled_content.dart';
+import '../parts/styled_content.dart';
 import '../internal/tokens/behavior.g.dart';
 import '../internal/tokens/button_small_tokens.g.dart';
 import '../internal/tokens/dialog_tokens.g.dart';
@@ -24,13 +24,14 @@ import '../internal/tokens/plain_tooltip_tokens.g.dart';
 import '../internal/tokens/rich_tooltip_tokens.g.dart';
 import '../internal/tokens/scrim_tokens.g.dart';
 import '../internal/tokens/text_button_tokens.g.dart';
-import '../internal/width_probe.dart';
+import '../parts/width_probe.dart';
 import '../motion.dart';
 import '../shape.dart';
 import '../states.dart';
 import '../theme.dart';
 import 'buttons.dart';
-import '../internal/style_layers.dart';
+import '../parts/style_layers.dart';
+import '../parts/slots.dart';
 
 // ---------------------------------------------------------------------------
 // The popup route.
@@ -392,7 +393,7 @@ class ExpressiveDialogAction {
   });
 
   /// The button's text.
-  final String label;
+  final Widget label;
 
   /// Whether the action is a filled button (Compose's `confirmButton = {
   /// Button(…) }`) rather than a text button: the dialog's one emphatic
@@ -445,20 +446,26 @@ class ExpressiveDialog extends StatelessWidget {
   }) : assert(text == null || content == null, 'text or content, not both');
 
   /// Stateful visual overrides before the dialog theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The headline.
-  final String? title;
+  final Widget? title;
 
   /// The supporting text.
-  final String? text;
+  final Widget? text;
 
   /// Custom content in place of [text], in the supporting text's style.
   final Widget? content;
 
   /// A glyph over the headline (the "with icon" variant): the headline
   /// then centres under it.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The actions in reading order, as Flutter's `AlertDialog` takes them:
   /// the confirm action last, at the row's trailing end; when they don't
@@ -467,10 +474,9 @@ class ExpressiveDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    assert(actions.length <= 3, 'a dialog has at most three actions');
     final t = context.expressiveTheme;
     final c = t.colors;
-    final body = text != null ? Text(text!) : content;
+    final body = text != null ? expressiveTextSlot(text!) : content;
     final theme = t.dialogTheme.layeredUnder(style);
     Color on(ExpressiveColorRole role) => ExpressiveComponentThemeData.resolve(
       theme.foregroundColor,
@@ -518,8 +524,8 @@ class ExpressiveDialog extends StatelessWidget {
                           bottom: AlertDialogBehavior.iconPaddingBottom,
                         ),
                         child: Center(
-                          child: Icon(
-                            icon,
+                          child: expressivePlainIconSlot(
+                            icon!,
                             size:
                                 theme.iconSize?.resolve(const {}) ??
                                 DialogTokens.iconSize,
@@ -535,7 +541,7 @@ class ExpressiveDialog extends StatelessWidget {
                         child: Semantics(
                           header: true,
                           namesRoute: true,
-                          child: Text(
+                          child: expressiveTextSlot(
                             title!,
                             textAlign: icon == null
                                 ? TextAlign.start
@@ -594,9 +600,9 @@ class ExpressiveDialog extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('text', text, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData?>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('text', text, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
         IterableProperty<ExpressiveDialogAction>(
           'actions',
@@ -651,7 +657,6 @@ class _DialogActions extends StatelessWidget {
     final c = context.expressiveTheme.colors;
     return action.filled
         ? ExpressiveFilledButton(
-            action.label,
             onPressed: press,
             style: action.isDestructiveAction
                 ? ExpressiveFilledButton.styleFrom(
@@ -659,6 +664,7 @@ class _DialogActions extends StatelessWidget {
                     foregroundColor: c.onError,
                   )
                 : null,
+            child: action.label,
           )
         : _TextAction(
             label: action.label,
@@ -681,7 +687,7 @@ class _TextAction extends StatelessWidget {
   });
 
   /// The label.
-  final String label;
+  final Widget label;
 
   /// Whether its words are set in `error`.
   final bool destructive;
@@ -700,7 +706,7 @@ class _TextAction extends StatelessWidget {
               .role(TextButtonTokens.disabledLabelColor)
               .withValues(alpha: TextButtonTokens.disabledLabelOpacity);
     return ExpressivePressable(
-      componentStyle: t.buttonTheme,
+      componentStyle: t.buttonTheme.layeredUnder(t.textButtonTheme),
       shapes: ExpressivePressShapes.all(
         t.shapes.of(ButtonSmallTokens.containerShapeRound),
       ),
@@ -731,7 +737,7 @@ class _TextAction extends StatelessWidget {
             // Compose's TextButton text wraps: a label wider than the
             // dialog (large text) breaks between its words rather than
             // losing its end.
-            child: Text(label, textAlign: TextAlign.center),
+            child: expressiveTextSlot(label, textAlign: TextAlign.center),
           ),
         ),
       ),
@@ -890,12 +896,18 @@ class ExpressivePlainTooltip extends StatelessWidget {
   });
 
   /// The text.
-  final String message;
+  final Widget message;
 
   /// A caret pointing at the anchor; none when null (Compose's default).
   final ExpressiveTooltipCaret? caret;
 
   /// Stateful visual overrides before the tooltip theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -928,7 +940,7 @@ class ExpressivePlainTooltip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(
             vertical: TooltipBehavior.plainVerticalPadding,
           ),
-          child: Text(
+          child: expressiveTextSlot(
             message,
             style: t.type
                 .of(PlainTooltipTokens.supportingTextFont)
@@ -948,7 +960,7 @@ class ExpressivePlainTooltip extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('message', message))
+      ..add(DiagnosticsProperty<Widget>('message', message))
       ..add(
         DiagnosticsProperty<ExpressiveTooltipCaret?>(
           'caret',
@@ -992,16 +1004,22 @@ class ExpressiveRichTooltip extends StatelessWidget {
        );
 
   /// Stateful visual overrides before the tooltip theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The supporting text.
-  final String text;
+  final Widget text;
 
   /// The subhead.
-  final String? title;
+  final Widget? title;
 
   /// The text action's label; no text action when null.
-  final String? actionLabel;
+  final Widget? actionLabel;
 
   /// What the text action does.
   final VoidCallback? onAction;
@@ -1040,14 +1058,14 @@ class ExpressiveRichTooltip extends StatelessWidget {
             ),
             child: _FromBaseline(
               TooltipBehavior.textBaseline,
-              child: Text(text, style: textStyle),
+              child: expressiveTextSlot(text, style: textStyle),
             ),
           )
         : Padding(
             padding: const EdgeInsets.symmetric(
               vertical: TooltipBehavior.plainVerticalPadding,
             ),
-            child: Text(text, style: textStyle),
+            child: expressiveTextSlot(text, style: textStyle),
           );
     return ConstrainedBox(
       constraints: const BoxConstraints(
@@ -1073,7 +1091,7 @@ class ExpressiveRichTooltip extends StatelessWidget {
             if (hasTitle)
               _FromBaseline(
                 TooltipBehavior.titleBaseline,
-                child: Text(
+                child: expressiveTextSlot(
                   title!,
                   style: t.type
                       .of(RichTooltipTokens.subheadFont)
@@ -1113,9 +1131,15 @@ class ExpressiveRichTooltip extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('text', text))
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('actionLabel', actionLabel, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('text', text))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'actionLabel',
+          actionLabel,
+          defaultValue: null,
+        ),
+      )
       ..add(ObjectFlagProperty<VoidCallback?>.has('onAction', onAction))
       ..add(
         DiagnosticsProperty<ExpressiveTooltipCaret?>(
@@ -1330,7 +1354,7 @@ class ExpressiveTooltipController extends ChangeNotifier {
 class ExpressiveTooltip extends StatefulWidget {
   /// A plain tooltip reading [message].
   const ExpressiveTooltip.plain({
-    required String this.message,
+    required Widget this.message,
     required this.child,
     this.style,
     this.position = ExpressiveTooltipPosition.above,
@@ -1346,7 +1370,7 @@ class ExpressiveTooltip extends StatefulWidget {
   /// A rich tooltip: [text] under an optional [title], with an optional
   /// action; persistent, unless told otherwise, when it has an action.
   const ExpressiveTooltip.rich({
-    required String this.text,
+    required Widget this.text,
     required this.child,
     this.style,
     this.title,
@@ -1361,19 +1385,25 @@ class ExpressiveTooltip extends StatefulWidget {
        persistent = persistent ?? actionLabel != null;
 
   /// Stateful visual overrides for the tooltip's surface and content.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The plain tooltip's text.
-  final String? message;
+  final Widget? message;
 
   /// The rich tooltip's subhead.
-  final String? title;
+  final Widget? title;
 
   /// The rich tooltip's supporting text.
-  final String? text;
+  final Widget? text;
 
   /// The rich tooltip's action label.
-  final String? actionLabel;
+  final Widget? actionLabel;
 
   /// What the rich tooltip's action does (the tooltip closes first).
   final VoidCallback? onAction;
@@ -1408,10 +1438,16 @@ class ExpressiveTooltip extends StatefulWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('message', message, defaultValue: null))
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('text', text, defaultValue: null))
-      ..add(StringProperty('actionLabel', actionLabel, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('message', message, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('text', text, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'actionLabel',
+          actionLabel,
+          defaultValue: null,
+        ),
+      )
       ..add(ObjectFlagProperty<VoidCallback?>.has('onAction', onAction))
       ..add(
         EnumProperty<ExpressiveTooltipPosition>(
@@ -1519,7 +1555,7 @@ class _ExpressiveTooltipState extends State<ExpressiveTooltip> {
   @override
   Widget build(BuildContext context) => MergeSemantics(
     child: Semantics(
-      tooltip: widget.message ?? widget.text,
+      tooltip: expressiveSlotText(widget.message ?? widget.text),
       onLongPress: _showByUser,
       child: Focus(
         canRequestFocus: false,
@@ -1615,19 +1651,25 @@ class ExpressiveCoachMark extends StatefulWidget {
        );
 
   /// Visual overrides for the rich tooltip.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// Whether the coach mark is up.
   final bool visible;
 
   /// The subhead: the feature's name.
-  final String? title;
+  final Widget? title;
 
   /// What the feature does.
-  final String text;
+  final Widget text;
 
   /// The text action's label ("Got it", "Try it").
-  final String? actionLabel;
+  final Widget? actionLabel;
 
   /// What the text action does (the coach mark closes first).
   final VoidCallback? onAction;
@@ -1662,9 +1704,15 @@ class ExpressiveCoachMark extends StatefulWidget {
         ),
       )
       ..add(DiagnosticsProperty<bool>('visible', visible))
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('text', text))
-      ..add(StringProperty('actionLabel', actionLabel, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('text', text))
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'actionLabel',
+          actionLabel,
+          defaultValue: null,
+        ),
+      )
       ..add(ObjectFlagProperty<VoidCallback?>.has('onAction', onAction))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onDismissed', onDismissed))
       ..add(

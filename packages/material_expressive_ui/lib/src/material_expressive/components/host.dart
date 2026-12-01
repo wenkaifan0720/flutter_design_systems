@@ -4,11 +4,10 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:ui_core/ui_core.dart';
 import 'package:ui_core/host.dart';
 
 import '../color.dart';
-import '../internal/snack_host.dart';
+import '../parts/snack_host.dart';
 import '../internal/tokens/behavior.g.dart';
 import '../motion.dart';
 import '../theme.dart';
@@ -32,10 +31,9 @@ import 'page_transitions.dart' show expressivePageTransitions;
 /// day or night. By day it wears [theme], by night [darkTheme]; while the
 /// platform asks for high contrast, [highContrastTheme] and
 /// [highContrastDarkTheme] come first. Where the theme for that brightness
-/// is null, it wears [palette]'s (or Baseline's when [palette] is null too),
-/// at high contrast when the platform asks for it; a theme given wins over
-/// [palette]. [density], when set, is the density of whichever theme it
-/// wears, the app's own or a palette's; null leaves each theme's own. The
+/// is null, it wears Baseline's ([ExpressiveThemeData.baseline]), at high
+/// contrast when the platform asks for it. [density], when set, is the
+/// density of whichever theme it wears; null leaves each theme's own. The
 /// window's width plays no part: the shell and the pages adapt to it.
 class ExpressiveHost extends StatefulWidget {
   /// A host mounting the Expressive theme over [child].
@@ -46,7 +44,6 @@ class ExpressiveHost extends StatefulWidget {
     this.highContrastTheme,
     this.highContrastDarkTheme,
     this.brightness,
-    this.palette,
     this.density,
     super.key,
   });
@@ -54,16 +51,16 @@ class ExpressiveHost extends StatefulWidget {
   /// What the host stands the theme over: the app.
   final Widget child;
 
-  /// The light theme; null wears the default preset's.
+  /// The light theme; null wears Baseline's.
   final ExpressiveThemeData? theme;
 
-  /// The dark theme; null wears the default preset's.
+  /// The dark theme; null wears Baseline's.
   final ExpressiveThemeData? darkTheme;
 
   /// The light theme while the platform asks for high contrast
   /// (`MediaQuery.highContrastOf`), as `MaterialApp.highContrastTheme`:
-  /// null wears [theme], or the default preset at high contrast when
-  /// [theme] is null too.
+  /// null wears [theme], or Baseline at high contrast when [theme] is null
+  /// too.
   ///
   /// ```dart
   /// ExpressiveHost(
@@ -78,24 +75,18 @@ class ExpressiveHost extends StatefulWidget {
   final ExpressiveThemeData? highContrastTheme;
 
   /// The dark theme while the platform asks for high contrast, as
-  /// `MaterialApp.highContrastDarkTheme`: null wears [darkTheme], or the default
-  /// preset at high contrast when [darkTheme] is null too.
+  /// `MaterialApp.highContrastDarkTheme`: null wears [darkTheme], or Baseline
+  /// at high contrast when [darkTheme] is null too.
   final ExpressiveThemeData? highContrastDarkTheme;
 
   /// The brightness to wear; null follows the platform's.
   final Brightness? brightness;
 
-  /// The palette by day and by night where [theme] or [darkTheme] is null:
-  /// one of [ExpressiveThemeData.palettes] (the app's stored choice) or the
-  /// app's own ([ExpressiveThemeData.fromPalette]); null is Baseline. A
-  /// change of palette springs across, as a change of brightness does.
-  final RawNamedPalette? palette;
-
   /// How tight the controls stand, by day and by night, in whichever theme
   /// the host wears ([ExpressiveDensity.standard], `comfortable` or
   /// `compact`); null leaves each theme's own, which adapts to the platform
   /// when the theme sets none. A reader's choice of density goes here, next
-  /// to [palette] and [brightness].
+  /// to [brightness].
   ///
   /// ```dart
   /// ExpressiveHost(density: ExpressiveDensity.compact, child: child)
@@ -230,13 +221,10 @@ class ExpressiveHost extends StatefulWidget {
 
   /// The theme a media ground wears under the nearest host (design_kit's
   /// `ChromeGround.media`): the host's dark theme, whatever brightness the
-  /// app is in; the default preset's dark theme outside any host.
+  /// app is in; Baseline's dark theme outside any host.
   static ExpressiveThemeData mediaThemeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_ExpressiveHostDark>()?.dark ??
-      ExpressiveThemeData.preset(
-        ExpressiveThemeData.defaultPreset,
-        Brightness.dark,
-      );
+      ExpressiveThemeData.baseline(Brightness.dark);
 
   @override
   State<ExpressiveHost> createState() => _ExpressiveHostState();
@@ -277,13 +265,6 @@ class ExpressiveHost extends StatefulWidget {
         DiagnosticsProperty<Brightness?>(
           'brightness',
           brightness,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<RawNamedPalette?>(
-          'palette',
-          palette,
           defaultValue: null,
         ),
       )
@@ -363,20 +344,10 @@ class _ExpressiveHostState extends State<ExpressiveHost> {
         MediaQuery.maybePlatformBrightnessOf(context) ??
         Brightness.light;
     // The platform's high contrast picks the high-contrast pair, as
-    // MaterialApp does; the default preset has its own, baked.
+    // MaterialApp does; Baseline has its own, baked.
     final high = MediaQuery.maybeHighContrastOf(context) ?? false;
-    final palette = widget.palette;
-    ExpressiveThemeData preset(Brightness brightness) => palette == null
-        ? ExpressiveThemeData.preset(
-            ExpressiveThemeData.defaultPreset,
-            brightness,
-            contrastLevel: high ? 1 : 0,
-          )
-        : ExpressiveThemeData.fromPalette(
-            palette,
-            brightness,
-            contrastLevel: high ? 1 : 0,
-          );
+    ExpressiveThemeData fallback(Brightness brightness) =>
+        ExpressiveThemeData.baseline(brightness, high ? 1 : 0);
     final density = widget.density;
     // The host's density over whichever theme it wears.
     ExpressiveThemeData dense(ExpressiveThemeData t) =>
@@ -384,19 +355,19 @@ class _ExpressiveHostState extends State<ExpressiveHost> {
     final dark = dense(
       (high ? widget.highContrastDarkTheme : null) ??
           widget.darkTheme ??
-          preset(Brightness.dark),
+          fallback(Brightness.dark),
     );
     final theme = wanted == Brightness.dark
         ? dark
         : dense(
             (high ? widget.highContrastTheme : null) ??
                 widget.theme ??
-                preset(Brightness.light),
+                fallback(Brightness.light),
           );
     // Behaviour follows the platform: never pinned, and a
     // preview frame's register inside one.
     final platform = PreviewFrame.targetPlatformOf(context);
-    // Day to night (or a new preset) springs: the whole theme lerps on the
+    // Day to night (or a new palette) springs: the whole theme lerps on the
     // default effects spring, as AnimatedExpressiveTheme does, so every
     // colour cross-fades from where it is.
     return _ExpressiveHostDark(

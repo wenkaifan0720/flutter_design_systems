@@ -11,15 +11,15 @@ import 'token_types.g.dart';
 /// Compose's `FabSmallTokens`.
 abstract final class FabSmallTokens {
   /// md.comp.fab.small.container.height
-  static const Dp containerHeight = Dp(40.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(40.0);
 
   /// md.comp.fab.small.container.shape
   static const ExpressiveShapeKey containerShape =
       ExpressiveShapeKey.cornerMedium;
 
   /// md.comp.fab.small.container.width
-  static const Dp containerWidth = Dp(40.0);
+  static const ExpressiveDp containerWidth = ExpressiveDp(40.0);
 
   /// md.comp.fab.small.icon.size
-  static const Dp iconSize = Dp(24.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(24.0);
 }

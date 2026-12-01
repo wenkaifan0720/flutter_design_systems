@@ -25,7 +25,7 @@ void _noop() {}
 
 /// A standard icon button, tagged [tag] when given.
 Widget _action([String? tag]) {
-  const button = ExpressiveIconButton(_blank, onPressed: _noop);
+  const button = ExpressiveIconButton(Icon(_blank), onPressed: _noop);
   return tag == null ? button : OracleTag(tag, drawn: true, child: button);
 }
 
@@ -43,7 +43,7 @@ Widget _fab(
   'fab',
   shape: context.expressiveTheme.shapes.of(FabBaselineTokens.containerShape),
   child: ExpressiveToolbarFab(
-    icon: _blank,
+    icon: const Icon(_blank),
     semanticLabel: 'New',
     kind: kind,
     onPressed: _noop,

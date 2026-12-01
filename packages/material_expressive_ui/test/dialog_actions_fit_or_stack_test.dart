@@ -9,10 +9,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
-final ExpressiveThemeData bloom = ExpressiveThemeData.preset(
-  'bloom',
-  Brightness.light,
-);
+import 'palette_fixtures.dart';
+
+final ExpressiveThemeData bloom = testTheme('bloom', Brightness.light);
 
 void _size(WidgetTester tester, Size size) {
   tester.view.physicalSize = size;
@@ -42,12 +41,12 @@ Rect action(WidgetTester tester, String label) => tester.getRect(
 );
 
 ExpressiveDialog _unsaved(String text) => ExpressiveDialog(
-  title: 'Unsaved changes',
-  text: text,
+  title: const Text('Unsaved changes'),
+  text: Text(text),
   actions: const [
-    ExpressiveDialogAction('Cancel'),
-    ExpressiveDialogAction('Discard'),
-    ExpressiveDialogAction('Save changes'),
+    ExpressiveDialogAction(Text('Cancel')),
+    ExpressiveDialogAction(Text('Discard')),
+    ExpressiveDialogAction(Text('Save changes')),
   ],
 );
 

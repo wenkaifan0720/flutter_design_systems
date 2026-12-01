@@ -16,9 +16,9 @@ void _noop() {}
 void _drop(Object? _) {}
 
 const _segments = <ExpressiveButtonSegment<String>>[
-  ExpressiveButtonSegment('start', 'Start'),
-  ExpressiveButtonSegment('center', 'Centre'),
-  ExpressiveButtonSegment('end', 'End'),
+  ExpressiveButtonSegment('start', Text('Start')),
+  ExpressiveButtonSegment('center', Text('Centre')),
+  ExpressiveButtonSegment('end', Text('End')),
 ];
 
 const _sizes = <ExpressiveSelectOption<String>>[
@@ -28,9 +28,9 @@ const _sizes = <ExpressiveSelectOption<String>>[
 ];
 
 const _destinations = <ExpressiveNavItem>[
-  ExpressiveNavItem(ExpressiveSymbols.home, 'Home'),
-  ExpressiveNavItem(ExpressiveSymbols.search, 'Search'),
-  ExpressiveNavItem(ExpressiveSymbols.person, 'Profile'),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.home), Text('Home')),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.search), Text('Search')),
+  ExpressiveNavItem(Icon(ExpressiveSymbols.person), Text('Profile')),
 ];
 
 typedef _Part = ({
@@ -67,20 +67,34 @@ final _parts = <_Part>[
       in <(String, ExpressiveButton Function(VoidCallback?))>[
         (
           'Button · filled',
-          (on) => ExpressiveFilledButton('Book', onPressed: on),
+          (on) =>
+              ExpressiveFilledButton(onPressed: on, child: const Text('Book')),
         ),
         (
           'Button · tonal',
-          (on) => ExpressiveFilledButton.tonal('Book', onPressed: on),
+          (on) => ExpressiveFilledButton.tonal(
+            onPressed: on,
+            child: const Text('Book'),
+          ),
         ),
         (
           'Button · outlined',
-          (on) => ExpressiveOutlinedButton('Book', onPressed: on),
+          (on) => ExpressiveOutlinedButton(
+            onPressed: on,
+            child: const Text('Book'),
+          ),
         ),
-        ('Button · text', (on) => ExpressiveTextButton('Book', onPressed: on)),
+        (
+          'Button · text',
+          (on) =>
+              ExpressiveTextButton(onPressed: on, child: const Text('Book')),
+        ),
         (
           'Button · elevated',
-          (on) => ExpressiveElevatedButton('Book', onPressed: on),
+          (on) => ExpressiveElevatedButton(
+            onPressed: on,
+            child: const Text('Book'),
+          ),
         ),
       ])
     _p(name, (enabled, error) => make(enabled ? _noop : null)),
@@ -89,14 +103,14 @@ final _parts = <_Part>[
     (enabled, error) => ExpressiveToggleButton(
       value: false,
       onChanged: enabled ? _drop : null,
-      label: 'Pin',
-      icon: ExpressiveSymbols.pushPin,
+      label: const Text('Pin'),
+      icon: const Icon(ExpressiveSymbols.pushPin),
     ),
   ),
   _p(
     'Icon button',
     (enabled, error) => ExpressiveIconButton(
-      ExpressiveSymbols.edit,
+      const Icon(ExpressiveSymbols.edit),
       semanticLabel: 'Edit',
       onPressed: enabled ? _noop : null,
     ),
@@ -104,7 +118,7 @@ final _parts = <_Part>[
   _p(
     'Icon button · filled',
     (enabled, error) => ExpressiveIconButton.filled(
-      ExpressiveSymbols.edit,
+      const Icon(ExpressiveSymbols.edit),
       semanticLabel: 'Edit',
       onPressed: enabled ? _noop : null,
     ),
@@ -112,7 +126,7 @@ final _parts = <_Part>[
   _p(
     'Icon toggle',
     (enabled, error) => ExpressiveIconToggleButton(
-      ExpressiveSymbols.favorite,
+      const Icon(ExpressiveSymbols.favorite),
       value: false,
       onChanged: enabled ? _drop : null,
       semanticLabel: 'Favourite',
@@ -121,7 +135,7 @@ final _parts = <_Part>[
   _p(
     'FAB',
     (enabled, error) => ExpressiveFloatingActionButton(
-      icon: ExpressiveSymbols.add,
+      icon: const Icon(ExpressiveSymbols.add),
       semanticLabel: 'Add',
       onPressed: enabled ? _noop : null,
     ),
@@ -129,23 +143,23 @@ final _parts = <_Part>[
   _p(
     'Extended FAB',
     (enabled, error) => ExpressiveFloatingActionButton.extended(
-      icon: ExpressiveSymbols.add,
-      label: 'New trip',
+      icon: const Icon(ExpressiveSymbols.add),
+      label: const Text('New trip'),
       onPressed: enabled ? _noop : null,
     ),
   ),
   _p(
     'Split button',
     (enabled, error) => ExpressiveSplitButton(
-      'Send',
-      icon: ExpressiveSymbols.send,
+      const Text('Send'),
+      icon: const Icon(ExpressiveSymbols.send),
       onPressed: enabled ? _noop : null,
     ),
   ),
   _p(
     'Chip · filter',
     (enabled, error) => ExpressiveChip.filter(
-      'Vegan',
+      const Text('Vegan'),
       selected: false,
       onPressed: _noop,
       enabled: enabled,
@@ -193,7 +207,7 @@ final _parts = <_Part>[
     (enabled, error) => SizedBox(
       width: 320,
       child: ExpressiveCheckboxRow(
-        label: 'Send reminders',
+        label: const Text('Send reminders'),
         value: true,
         onChanged: _drop,
         enabled: enabled,
@@ -207,7 +221,7 @@ final _parts = <_Part>[
     (enabled, error) => SizedBox(
       width: 320,
       child: ExpressiveSwitchRow(
-        label: 'Trip reminders',
+        label: const Text('Trip reminders'),
         value: true,
         onChanged: _drop,
         enabled: enabled,
@@ -286,8 +300,8 @@ final _parts = <_Part>[
         groups: <ExpressiveMenuGroup>[
           ExpressiveMenuGroup(<ExpressiveMenuEntry>[
             ExpressiveMenuItem(
-              'Copy',
-              icon: ExpressiveSymbols.contentCopy,
+              const Text('Copy'),
+              icon: const Icon(ExpressiveSymbols.contentCopy),
               onPressed: enabled ? _noop : null,
             ),
           ]),
@@ -297,8 +311,10 @@ final _parts = <_Part>[
   ),
   _p(
     'Link',
-    (enabled, error) =>
-        ExpressiveLink('house rules', onPressed: enabled ? _noop : null),
+    (enabled, error) => ExpressiveLink(
+      const Text('house rules'),
+      onPressed: enabled ? _noop : null,
+    ),
   ),
   _p(
     'Rating',
@@ -413,7 +429,7 @@ final _parts = <_Part>[
 const _capture = ValueKey('state-cell');
 
 Widget _stage(Brightness brightness, Widget part) {
-  final theme = ExpressiveThemeData.preset('baseline', brightness);
+  final theme = ExpressiveThemeData.baseline(brightness);
   return MaterialApp(
     home: ExpressiveHost(
       theme: theme,

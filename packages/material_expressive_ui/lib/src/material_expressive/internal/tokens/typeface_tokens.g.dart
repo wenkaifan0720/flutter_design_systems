@@ -13,11 +13,13 @@ import 'token_types.g.dart';
 abstract final class TypefaceTokens {
   /// md.ref.typeface.brand — the jar's value, over the DB's str:Roboto
   /// (overrides.yaml platform-font-family).
-  static const FontFamilyToken brand = FontFamilyToken.sansSerif;
+  static const ExpressiveFontFamilyToken brand =
+      ExpressiveFontFamilyToken.sansSerif;
 
   /// md.ref.typeface.plain — the jar's value, over the DB's str:Roboto
   /// (overrides.yaml platform-font-family).
-  static const FontFamilyToken plain = FontFamilyToken.sansSerif;
+  static const ExpressiveFontFamilyToken plain =
+      ExpressiveFontFamilyToken.sansSerif;
 
   /// TypefaceTokens.kt line 31: `TypefaceTokens.WeightBold`, which no DB token
   /// names.

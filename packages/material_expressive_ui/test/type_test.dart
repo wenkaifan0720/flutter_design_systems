@@ -9,6 +9,8 @@ import 'package:material_expressive_ui/src/material_expressive/internal/tokens/t
 import 'package:material_expressive_ui/src/material_expressive/internal/type/font_metrics.g.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/type/text_height.dart';
 
+import 'palette_fixtures.dart';
+
 /// [style]'s value on the variation axis [axis].
 double? _axis(TextStyle style, String axis) {
   final values = <double>[
@@ -59,9 +61,8 @@ void main() {
     'custom families survive locale changes without contaminating defaults',
     () {
       const custom = ExpressiveTextTheme(
-        displayFamily: 'AppDisplay',
-        textFamily: 'AppText',
-        fontPackage: null,
+        display: RawTypeface(family: 'AppDisplay'),
+        text: RawTypeface(family: 'AppText'),
       );
       const original = ExpressiveTextTheme();
       expect(custom.displayLarge.fontFamily, 'AppDisplay');
@@ -70,16 +71,15 @@ void main() {
       expect(custom.bodyLarge.height, original.bodyLarge.height);
       expect(original.bodyLarge.fontFamily, expressiveFontFamily('RobotoFlex'));
       final localized = custom.forLocale(const Locale('ja'));
-      expect(localized.displayFamily, 'AppDisplay');
-      expect(localized.textFamily, 'AppText');
-      expect(localized.fontPackage, isNull);
+      expect(localized.display, const RawTypeface(family: 'AppDisplay'));
+      expect(localized.text, const RawTypeface(family: 'AppText'));
       expect(custom.copyWith(), custom);
     },
   );
 
   test('type interpolation does not change its family early', () {
-    const a = ExpressiveTextTheme(textFamily: 'Start', fontPackage: null);
-    const b = ExpressiveTextTheme(textFamily: 'End', fontPackage: null);
+    const a = ExpressiveTextTheme(text: RawTypeface(family: 'Start'));
+    const b = ExpressiveTextTheme(text: RawTypeface(family: 'End'));
     final quarter = ExpressiveTextTheme.lerp(a, b, .25);
     expect(quarter.bodyLarge.fontFamily, 'Start');
     final middle = ExpressiveTextTheme.lerp(a, b, .5);
@@ -90,9 +90,9 @@ void main() {
   const scale = ExpressiveTextTheme();
 
   test('every theme wears the one scale, English-like', () {
-    for (final id in ExpressiveThemeData.presets) {
+    for (final id in testThemeIds) {
       for (final brightness in Brightness.values) {
-        final t = ExpressiveThemeData.preset(id, brightness);
+        final t = testTheme(id, brightness);
         expect(t.type, scale);
         expect(t.type.languageHeight, ExpressiveLanguageHeight.englishLike);
       }
@@ -105,7 +105,11 @@ void main() {
       final token = TypographyTokens.of(key);
       final style = scale.of(key);
       final reason = key.name;
-      expect(token.fontFamily, FontFamilyToken.sansSerif, reason: reason);
+      expect(
+        token.fontFamily,
+        ExpressiveFontFamilyToken.sansSerif,
+        reason: reason,
+      );
       expect(
         style.fontFamily,
         expressiveFontFamily('RobotoFlex'),

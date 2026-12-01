@@ -438,7 +438,7 @@ void main() {
         }
         await forEachOverlay(
           tester,
-          ExpressiveThemeData.preset('baseline', Brightness.light),
+          ExpressiveThemeData.baseline(Brightness.light),
           (name) => failures.addAll(checkAlignment(tester, 'overlay $name')),
         );
         expect(failures.toSet().toList(), isEmpty);

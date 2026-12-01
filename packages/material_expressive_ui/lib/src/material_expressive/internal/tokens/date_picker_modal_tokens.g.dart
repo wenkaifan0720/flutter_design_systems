@@ -21,24 +21,24 @@ abstract final class DatePickerModalTokens {
 
   /// md.comp.date-picker.modal.container.height — the jar's value, over the
   /// DB's n:524 (overrides.yaml compose-renders-jar).
-  static const Dp containerHeight = Dp(568.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(568.0);
 
   /// md.comp.date-picker.modal.container.shape
   static const ExpressiveShapeKey containerShape =
       ExpressiveShapeKey.cornerExtraLarge;
 
   /// md.comp.date-picker.modal.container.width
-  static const Dp containerWidth = Dp(360.0);
+  static const ExpressiveDp containerWidth = ExpressiveDp(360.0);
 
   /// md.comp.date-picker.modal.date.container.height
-  static const Dp dateContainerHeight = Dp(40.0);
+  static const ExpressiveDp dateContainerHeight = ExpressiveDp(40.0);
 
   /// md.comp.date-picker.modal.date.container.shape
   static const ExpressiveShapeKey dateContainerShape =
       ExpressiveShapeKey.cornerFull;
 
   /// md.comp.date-picker.modal.date.container.width
-  static const Dp dateContainerWidth = Dp(40.0);
+  static const ExpressiveDp dateContainerWidth = ExpressiveDp(40.0);
 
   /// md.comp.date-picker.modal.date.label-text.type
   static const ExpressiveTypeKey dateLabelTextFont =
@@ -53,21 +53,21 @@ abstract final class DatePickerModalTokens {
       ExpressiveColorRole.onPrimary;
 
   /// md.comp.date-picker.modal.date.state-layer.height
-  static const Dp dateStateLayerHeight = Dp(40.0);
+  static const ExpressiveDp dateStateLayerHeight = ExpressiveDp(40.0);
 
   /// md.comp.date-picker.modal.date.state-layer.shape
   static const ExpressiveShapeKey dateStateLayerShape =
       ExpressiveShapeKey.cornerFull;
 
   /// md.comp.date-picker.modal.date.state-layer.width
-  static const Dp dateStateLayerWidth = Dp(40.0);
+  static const ExpressiveDp dateStateLayerWidth = ExpressiveDp(40.0);
 
   /// md.comp.date-picker.modal.date.today.container.outline.color
   static const ExpressiveColorRole dateTodayContainerOutlineColor =
       ExpressiveColorRole.primary;
 
   /// md.comp.date-picker.modal.date.today.container.outline.width
-  static const Dp dateTodayContainerOutlineWidth = Dp(1.0);
+  static const ExpressiveDp dateTodayContainerOutlineWidth = ExpressiveDp(1.0);
 
   /// md.comp.date-picker.modal.date.today.label-text.color
   static const ExpressiveColorRole dateTodayLabelTextColor =
@@ -78,10 +78,10 @@ abstract final class DatePickerModalTokens {
       ExpressiveColorRole.onSurface;
 
   /// md.comp.date-picker.modal.header.container.height
-  static const Dp headerContainerHeight = Dp(120.0);
+  static const ExpressiveDp headerContainerHeight = ExpressiveDp(120.0);
 
   /// md.comp.date-picker.modal.header.container.width
-  static const Dp headerContainerWidth = Dp(360.0);
+  static const ExpressiveDp headerContainerWidth = ExpressiveDp(360.0);
 
   /// md.comp.date-picker.modal.header.headline.color
   static const ExpressiveColorRole headerHeadlineColor =
@@ -104,7 +104,8 @@ abstract final class DatePickerModalTokens {
       ExpressiveColorRole.secondaryContainer;
 
   /// md.comp.date-picker.modal.range-selection.active-indicator.container.height
-  static const Dp rangeSelectionActiveIndicatorContainerHeight = Dp(40.0);
+  static const ExpressiveDp rangeSelectionActiveIndicatorContainerHeight =
+      ExpressiveDp(40.0);
 
   /// md.comp.date-picker.modal.range-selection.active-indicator.container.shape
   static const ExpressiveShapeKey rangeSelectionActiveIndicatorContainerShape =
@@ -125,7 +126,9 @@ abstract final class DatePickerModalTokens {
       ExpressiveColorRole.onSecondaryContainer;
 
   /// md.comp.date-picker.modal.range-selection.header.container.height
-  static const Dp rangeSelectionHeaderContainerHeight = Dp(128.0);
+  static const ExpressiveDp rangeSelectionHeaderContainerHeight = ExpressiveDp(
+    128.0,
+  );
 
   /// md.comp.date-picker.modal.range-selection.header.headline.type
   static const ExpressiveTypeKey rangeSelectionHeaderHeadlineFont =
@@ -150,12 +153,12 @@ abstract final class DatePickerModalTokens {
   /// DatePickerModalTokens.kt line 132:
   /// `DatePickerModalTokens.SelectionYearContainerHeight`, which no DB token
   /// names.
-  static const Dp selectionYearContainerHeight = Dp(36.0);
+  static const ExpressiveDp selectionYearContainerHeight = ExpressiveDp(36.0);
 
   /// DatePickerModalTokens.kt line 135:
   /// `DatePickerModalTokens.SelectionYearContainerWidth`, which no DB token
   /// names.
-  static const Dp selectionYearContainerWidth = Dp(72.0);
+  static const ExpressiveDp selectionYearContainerWidth = ExpressiveDp(72.0);
 
   /// DatePickerModalTokens.kt line 138:
   /// `DatePickerModalTokens.SelectionYearLabelTextFont`, which no DB token
@@ -178,7 +181,7 @@ abstract final class DatePickerModalTokens {
   /// DatePickerModalTokens.kt line 147:
   /// `DatePickerModalTokens.SelectionYearStateLayerHeight`, which no DB token
   /// names.
-  static const Dp selectionYearStateLayerHeight = Dp(36.0);
+  static const ExpressiveDp selectionYearStateLayerHeight = ExpressiveDp(36.0);
 
   /// DatePickerModalTokens.kt line 150:
   /// `DatePickerModalTokens.SelectionYearStateLayerShape`, which no DB token
@@ -189,7 +192,7 @@ abstract final class DatePickerModalTokens {
   /// DatePickerModalTokens.kt line 153:
   /// `DatePickerModalTokens.SelectionYearStateLayerWidth`, which no DB token
   /// names.
-  static const Dp selectionYearStateLayerWidth = Dp(72.0);
+  static const ExpressiveDp selectionYearStateLayerWidth = ExpressiveDp(72.0);
 
   /// DatePickerModalTokens.kt line 156:
   /// `DatePickerModalTokens.SelectionYearUnselectedLabelTextColor`, which no DB

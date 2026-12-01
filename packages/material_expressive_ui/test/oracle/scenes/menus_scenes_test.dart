@@ -29,16 +29,16 @@ final OracleGroup menusScenes = OracleGroup(
           groups: <ExpressiveMenuGroup>[
             ExpressiveMenuGroup(<ExpressiveMenuEntry>[
               ExpressiveMenuItem(
-                'Copy',
-                trailingText: 'Ctrl+C',
+                Text('Copy'),
+                trailingText: Text('Ctrl+C'),
                 onPressed: _none,
               ),
-              ExpressiveMenuItem('Paste', trailingText: 'Ctrl+V'),
-            ], label: 'Edit'),
+              ExpressiveMenuItem(Text('Paste'), trailingText: Text('Ctrl+V')),
+            ], label: Text('Edit')),
             ExpressiveMenuGroup(<ExpressiveMenuEntry>[
               ExpressiveMenuItem(
-                'Share',
-                supportingText: 'Send a link',
+                Text('Share'),
+                supportingText: Text('Send a link'),
                 onPressed: _none,
               ),
             ]),
@@ -56,7 +56,7 @@ final OracleGroup menusScenes = OracleGroup(
             ExpressiveMenuGroup(<ExpressiveMenuEntry>[
               for (final name in <String>['Date', 'Name', 'Size'])
                 ExpressiveMenuRadioItem(
-                  name,
+                  Text(name),
                   selected: name == 'Date',
                   onSelected: _none,
                 ),
@@ -76,10 +76,10 @@ final OracleGroup menusScenes = OracleGroup(
             vibrant: true,
             groups: <ExpressiveMenuGroup>[
               ExpressiveMenuGroup(<ExpressiveMenuEntry>[
-                ExpressiveMenuItem('Favourite', onPressed: _none),
+                ExpressiveMenuItem(Text('Favourite'), onPressed: _none),
               ]),
               ExpressiveMenuGroup(<ExpressiveMenuEntry>[
-                ExpressiveMenuItem('Delete', onPressed: _none),
+                ExpressiveMenuItem(Text('Delete'), onPressed: _none),
               ]),
             ],
           ),
@@ -92,11 +92,11 @@ final OracleGroup menusScenes = OracleGroup(
       build: (context) => const OracleTag(
         'dialog',
         child: ExpressiveDialog(
-          title: 'Discard draft?',
-          text: 'Your changes to this message will be lost for good.',
+          title: Text('Discard draft?'),
+          text: Text('Your changes to this message will be lost for good.'),
           actions: <ExpressiveDialogAction>[
-            ExpressiveDialogAction('Cancel'),
-            ExpressiveDialogAction('Discard'),
+            ExpressiveDialogAction(Text('Cancel')),
+            ExpressiveDialogAction(Text('Discard')),
           ],
         ),
       ),
@@ -106,7 +106,7 @@ final OracleGroup menusScenes = OracleGroup(
       size: const Size(136, 40),
       build: (context) => const OracleTag(
         'tooltip',
-        child: ExpressivePlainTooltip('Add to favourites'),
+        child: ExpressivePlainTooltip(Text('Add to favourites')),
       ),
     ),
     OracleScene(
@@ -115,9 +115,11 @@ final OracleGroup menusScenes = OracleGroup(
       build: (context) => const OracleTag(
         'tooltip',
         child: ExpressiveRichTooltip(
-          title: 'Offline mode',
-          text: 'Saved pages stay readable when you lose your connection.',
-          actionLabel: 'Learn more',
+          title: Text('Offline mode'),
+          text: Text(
+            'Saved pages stay readable when you lose your connection.',
+          ),
+          actionLabel: Text('Learn more'),
           onAction: _none,
         ),
       ),

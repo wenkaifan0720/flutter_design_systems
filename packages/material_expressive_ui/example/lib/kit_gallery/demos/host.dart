@@ -4,7 +4,7 @@
 /// a subtree that mounts its own [ExpressiveHost] in the other brightness.
 library;
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/material_expressive_host.dart';
 
@@ -23,7 +23,7 @@ class _Page extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.expressiveTheme;
-    final platform = Theme.of(context).platform;
+    final platform = defaultTargetPlatform;
     final scale = MediaQuery.textScalerOf(context).scale(1);
     return kitSection(
       'The page',

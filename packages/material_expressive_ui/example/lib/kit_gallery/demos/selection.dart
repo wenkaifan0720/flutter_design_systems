@@ -171,8 +171,8 @@ class _ChecklistState extends State<_Checklist> {
     'Checkbox rows',
     children: <Widget>[
       ExpressiveCheckboxRow(
-        label: 'Pack everything',
-        supportingText: 'Weekend hike, 3 items',
+        label: Text('Pack everything'),
+        supportingText: Text('Weekend hike, 3 items'),
         value: _all,
         tristate: true,
         onChanged: (v) => setState(() {
@@ -183,19 +183,19 @@ class _ChecklistState extends State<_Checklist> {
       ),
       for (final entry in _items.entries)
         ExpressiveCheckboxRow(
-          label: entry.key,
+          label: Text(entry.key),
           value: entry.value,
           onChanged: (v) => setState(() => _items[entry.key] = v),
         ),
       ExpressiveCheckboxRow(
-        label: 'Accept the trail rules',
-        supportingText: 'Required before you book',
+        label: Text('Accept the trail rules'),
+        supportingText: Text('Required before you book'),
         value: _accepted,
         isError: true,
         onChanged: (value) => setState(() => _accepted = value),
       ),
       const ExpressiveCheckboxRow(
-        label: 'Bear canister (sold out)',
+        label: Text('Bear canister (sold out)'),
         value: false,
         enabled: false,
         onChanged: _ignore,
@@ -256,7 +256,7 @@ class _RadioStatesState extends State<_RadioStates> {
         'Ship to me',
       ].indexed)
         ExpressiveRadioRow(
-          label: label,
+          label: Text(label),
           selected: _pick == i,
           onPressed: () => setState(() => _pick = i),
         ),
@@ -285,18 +285,18 @@ class _DeliveryState extends State<_Delivery> {
         options: const <ExpressiveRadioOption<String>>[
           ExpressiveRadioOption<String>(
             value: 'standard',
-            label: 'Standard',
-            supportingText: 'Free · 3 to 5 days',
+            label: Text('Standard'),
+            supportingText: Text('Free · 3 to 5 days'),
           ),
           ExpressiveRadioOption<String>(
             value: 'express',
-            label: 'Express',
-            supportingText: '\$6 · tomorrow',
+            label: Text('Express'),
+            supportingText: Text('\$6 · tomorrow'),
           ),
           ExpressiveRadioOption<String>(
             value: 'courier',
-            label: 'Same-day courier',
-            supportingText: 'Not available at your address',
+            label: Text('Same-day courier'),
+            supportingText: Text('Not available at your address'),
             enabled: false,
           ),
         ],
@@ -380,26 +380,26 @@ class _SettingsState extends State<_Settings> {
     'Switch rows',
     children: <Widget>[
       ExpressiveSwitchRow(
-        label: 'Quiet hours',
-        supportingText: '10 pm to 7 am, calls from favourites ring',
+        label: Text('Quiet hours'),
+        supportingText: Text('10 pm to 7 am, calls from favourites ring'),
         value: _quiet,
         checkedIcon: Icon(ExpressiveSymbols.bedtime),
         onChanged: (v) => setState(() => _quiet = v),
       ),
       ExpressiveSwitchRow(
-        label: 'Weekly digest',
+        label: Text('Weekly digest'),
         value: _digest,
         onChanged: (v) => setState(() => _digest = v),
       ),
       ExpressiveSwitchRow(
-        label: 'Share trip location',
+        label: Text('Share trip location'),
         value: _location,
         checkedIcon: Icon(ExpressiveSymbols.check),
         uncheckedIcon: Icon(ExpressiveSymbols.close),
         onChanged: (v) => setState(() => _location = v),
       ),
       const ExpressiveSwitchRow(
-        label: 'Managed by your workspace',
+        label: Text('Managed by your workspace'),
         value: true,
         enabled: false,
         onChanged: _ignore,
@@ -419,8 +419,8 @@ Widget kitSpecimenCheckboxPair() => Row(
 
 /// A checked row with its supporting line.
 Widget kitSpecimenCheckboxRowChecked() => const ExpressiveCheckboxRow(
-  label: 'Pack the rain shell',
-  supportingText: 'Showers after noon',
+  label: Text('Pack the rain shell'),
+  supportingText: Text('Showers after noon'),
   value: true,
   onChanged: _ignore,
 );
@@ -433,18 +433,18 @@ Widget kitSpecimenRadioGroupDelivery() => ExpressiveRadioGroup<String>(
   options: const <ExpressiveRadioOption<String>>[
     ExpressiveRadioOption<String>(
       value: 'standard',
-      label: 'Standard',
-      supportingText: 'Free · 3 to 5 days',
+      label: Text('Standard'),
+      supportingText: Text('Free · 3 to 5 days'),
     ),
     ExpressiveRadioOption<String>(
       value: 'express',
-      label: 'Express',
-      supportingText: '\$6 · tomorrow',
+      label: Text('Express'),
+      supportingText: Text('\$6 · tomorrow'),
     ),
     ExpressiveRadioOption<String>(
       value: 'courier',
-      label: 'Same-day courier',
-      supportingText: 'Not available at your address',
+      label: Text('Same-day courier'),
+      supportingText: Text('Not available at your address'),
       enabled: false,
     ),
   ],
@@ -466,8 +466,8 @@ Widget kitSpecimenSwitchPair() => Row(
 
 /// A settings row, on.
 Widget kitSpecimenSwitchRowOn() => const ExpressiveSwitchRow(
-  label: 'Trip reminders',
-  supportingText: 'A day before you leave',
+  label: Text('Trip reminders'),
+  supportingText: Text('A day before you leave'),
   value: true,
   onChanged: _ignore,
 );

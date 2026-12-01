@@ -11,7 +11,7 @@ import 'token_types.g.dart';
 /// Compose's `AppBarTokens`.
 abstract final class AppBarTokens {
   /// md.comp.app-bar.avatar.size
-  static const Dp avatarSize = Dp(32.0);
+  static const ExpressiveDp avatarSize = ExpressiveDp(32.0);
 
   /// md.comp.app-bar.container.color
   static const ExpressiveColorRole containerColor = ExpressiveColorRole.surface;
@@ -25,17 +25,17 @@ abstract final class AppBarTokens {
       ExpressiveShapeKey.cornerNone;
 
   /// md.comp.app-bar.icon-button-space
-  static const Dp iconButtonSpace = Dp(0.0);
+  static const ExpressiveDp iconButtonSpace = ExpressiveDp(0.0);
 
   /// md.comp.app-bar.icon.size
-  static const Dp iconSize = Dp(24.0);
+  static const ExpressiveDp iconSize = ExpressiveDp(24.0);
 
   /// md.comp.app-bar.leading-icon.color
   static const ExpressiveColorRole leadingIconColor =
       ExpressiveColorRole.onSurface;
 
   /// md.comp.app-bar.leading-space
-  static const Dp leadingSpace = Dp(4.0);
+  static const ExpressiveDp leadingSpace = ExpressiveDp(4.0);
 
   /// md.comp.app-bar.on-scroll.container.color
   static const ExpressiveColorRole onScrollContainerColor =
@@ -57,5 +57,5 @@ abstract final class AppBarTokens {
       ExpressiveColorRole.onSurfaceVariant;
 
   /// md.comp.app-bar.trailing-space
-  static const Dp trailingSpace = Dp(4.0);
+  static const ExpressiveDp trailingSpace = ExpressiveDp(4.0);
 }

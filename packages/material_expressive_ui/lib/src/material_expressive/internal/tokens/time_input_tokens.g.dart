@@ -34,14 +34,14 @@ abstract final class TimeInputTokens {
   static const ExpressiveTypeKey headlineFont = ExpressiveTypeKey.labelMedium;
 
   /// md.comp.time-input.period-selector.container.height
-  static const Dp periodSelectorContainerHeight = Dp(72.0);
+  static const ExpressiveDp periodSelectorContainerHeight = ExpressiveDp(72.0);
 
   /// md.comp.time-input.period-selector.container.shape
   static const ExpressiveShapeKey periodSelectorContainerShape =
       ExpressiveShapeKey.cornerSmall;
 
   /// md.comp.time-input.period-selector.container.width
-  static const Dp periodSelectorContainerWidth = Dp(52.0);
+  static const ExpressiveDp periodSelectorContainerWidth = ExpressiveDp(52.0);
 
   /// md.comp.time-input.period-selector.label-text.type
   static const ExpressiveTypeKey periodSelectorLabelTextFont =
@@ -52,7 +52,7 @@ abstract final class TimeInputTokens {
       ExpressiveColorRole.outline;
 
   /// md.comp.time-input.period-selector.outline.width
-  static const Dp periodSelectorOutlineWidth = Dp(1.0);
+  static const ExpressiveDp periodSelectorOutlineWidth = ExpressiveDp(1.0);
 
   /// md.comp.time-input.period-selector.selected.container.color
   static const ExpressiveColorRole periodSelectorSelectedContainerColor =
@@ -96,14 +96,14 @@ abstract final class TimeInputTokens {
       ExpressiveColorRole.surfaceContainerHighest;
 
   /// md.comp.time-input.time-input-field.container.height
-  static const Dp timeFieldContainerHeight = Dp(72.0);
+  static const ExpressiveDp timeFieldContainerHeight = ExpressiveDp(72.0);
 
   /// md.comp.time-input.time-input-field.container.shape
   static const ExpressiveShapeKey timeFieldContainerShape =
       ExpressiveShapeKey.cornerSmall;
 
   /// md.comp.time-input.time-input-field.container.width
-  static const Dp timeFieldContainerWidth = Dp(96.0);
+  static const ExpressiveDp timeFieldContainerWidth = ExpressiveDp(96.0);
 
   /// md.comp.time-input.time-input-field.focus.container.color
   static const ExpressiveColorRole timeFieldFocusContainerColor =
@@ -118,7 +118,7 @@ abstract final class TimeInputTokens {
       ExpressiveColorRole.primary;
 
   /// md.comp.time-input.time-input-field.focus.outline.width
-  static const Dp timeFieldFocusOutlineWidth = Dp(2.0);
+  static const ExpressiveDp timeFieldFocusOutlineWidth = ExpressiveDp(2.0);
 
   /// md.comp.time-input.time-input-field.hover.label-text.color
   static const ExpressiveColorRole timeFieldHoverLabelTextColor =

@@ -9,11 +9,11 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:ui_core/ui_core.dart';
 
 import '../component_themes.dart';
-import '../internal/cap_label.dart';
-import '../internal/group_radio.dart';
-import '../internal/list_item_shapes.dart';
-import '../internal/reach.dart';
-import '../internal/styled_content.dart';
+import '../parts/cap_label.dart';
+import '../parts/group_radio.dart';
+import '../parts/list_item_shapes.dart';
+import '../parts/reach.dart';
+import '../parts/styled_content.dart';
 import '../styling.dart';
 import '../internal/tokens/behavior.g.dart';
 import '../internal/tokens/checkbox_tokens.g.dart';
@@ -25,7 +25,9 @@ import '../motion.dart';
 import '../spacing.dart';
 import '../states.dart';
 import '../theme.dart';
-import '../internal/style_layers.dart';
+import '../parts/style_layers.dart';
+import '../parts/slots.dart';
+import '../parts/corners.dart';
 
 /// Nothing: the fill of a container Compose leaves `Color.Transparent`.
 const Color _clear = expressiveTransparent;
@@ -125,6 +127,10 @@ class ExpressiveCheckbox extends StatefulWidget {
   final bool _markEnabled;
 
   /// Stateful visual overrides for this control or labelled row.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `padding`, `minimumSize`, `iconSize` and
+  /// `borderRadius`.
   final ExpressiveComponentThemeData? style;
 
   /// Checked (true), unchecked (false) or indeterminate (null, [tristate]).
@@ -290,7 +296,7 @@ class _ExpressiveCheckboxState extends State<ExpressiveCheckbox>
         style.side?.resolve(states)?.color ??
         style.outline?.resolve(states) ??
         border;
-    final shape = style.shape?.resolve(states);
+    final shape = style.outlineIn(t, states);
     final inset =
         shape
             ?.copyWith(
@@ -540,6 +546,9 @@ class ExpressiveRadio extends StatelessWidget {
   final bool _isMark;
 
   /// Stateful visual overrides for this control or labelled row.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`, `side`,
+  /// `shape`, `padding`, `minimumSize`, `iconSize` and `borderRadius`.
   final ExpressiveComponentThemeData? style;
 
   /// Whether this option is the group's selection.
@@ -575,7 +584,7 @@ class ExpressiveRadio extends StatelessWidget {
       if (selected) WidgetState.selected,
     };
     final resolved = t.radioTheme.layeredUnder(style);
-    final shape = resolved.shape?.resolve(states);
+    final shape = resolved.outlineIn(t, states);
     final inset =
         shape
             ?.copyWith(
@@ -797,10 +806,10 @@ class ExpressiveRadioOption<T> {
   final T value;
 
   /// The option's label.
-  final String label;
+  final Widget label;
 
   /// A second line under the label.
-  final String? supportingText;
+  final Widget? supportingText;
 
   /// A part between the radio and the label: a palette's swatch beside its
   /// name, say. It is not read out (the label names the option), and it
@@ -824,7 +833,7 @@ class ExpressiveRadioOption<T> {
 /// right-to-left layout. Space chooses the focused option.
 ///
 /// ```dart
-/// ExpressiveRadioGroup<String>(value: plan, onChanged: (v) => setState(() => plan = v), options: const [ExpressiveRadioOption(value: 'monthly', label: 'Monthly'), ExpressiveRadioOption(value: 'yearly', label: 'Yearly')])
+/// ExpressiveRadioGroup<String>(value: plan, onChanged: (v) => setState(() => plan = v), options: const [ExpressiveRadioOption(value: 'monthly', label: Text('Monthly')), ExpressiveRadioOption(value: 'yearly', label: Text('Yearly'))])
 /// ```
 class ExpressiveRadioGroup<T> extends StatelessWidget {
   /// A radio group of [options] with [value] chosen.
@@ -839,6 +848,8 @@ class ExpressiveRadioGroup<T> extends StatelessWidget {
   });
 
   /// Stateful visual overrides for this control or labelled row.
+  ///
+  /// Reads every slot.
   final ExpressiveComponentThemeData? style;
 
   /// Each row's [ExpressiveRadioRow.contentPadding]: [EdgeInsets.zero]
@@ -1005,6 +1016,10 @@ class ExpressiveSwitch extends StatefulWidget {
   final bool _markEnabled;
 
   /// Stateful visual overrides for this control or labelled row.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `padding`, `minimumSize`, `iconSize` and
+  /// `borderRadius`.
   final ExpressiveComponentThemeData? style;
 
   /// Whether the switch is on.
@@ -1332,7 +1347,7 @@ class _ExpressiveSwitchState extends State<ExpressiveSwitch>
     final side =
         style.side?.resolve(states) ??
         BorderSide(color: border, width: _Thumb.outline);
-    final customShape = style.shape?.resolve(states);
+    final customShape = style.outlineIn(t, states);
     final trackShape = customShape ?? t.shapes.of(SwitchTokens.trackShape);
     final inset =
         customShape
@@ -1575,8 +1590,8 @@ class _ControlRow extends StatelessWidget {
     this.focusTarget,
   });
 
-  final String label;
-  final String? supportingText;
+  final Widget label;
+  final Widget? supportingText;
   final Widget control;
 
   /// Between the control and the words ([ExpressiveRadioRow.leading]).
@@ -1642,8 +1657,8 @@ class _ControlRow extends StatelessWidget {
         : c.onSurface.withValues(
             alpha: CheckboxTokens.unselectedDisabledContainerOpacity,
           );
-    Widget headline(ExpressiveStyleScope scope) => Text(
-      label,
+    Widget headline(ExpressiveStyleScope scope) => expressiveTextSlot(
+      expressiveTextSlot(label),
       style: t.type
           .of(ExpressiveTypeKey.bodyLarge)
           .merge(scope.style.textStyle?.resolve(scope.states))
@@ -1661,8 +1676,8 @@ class _ControlRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Text(
-                label,
+              expressiveTextSlot(
+                expressiveTextSlot(label),
                 style: t.type
                     .of(ExpressiveTypeKey.bodyLarge)
                     .merge(scope.style.textStyle?.resolve(scope.states))
@@ -1673,8 +1688,8 @@ class _ControlRow extends StatelessWidget {
                     ),
               ),
               if (supportingText != null)
-                Text(
-                  supportingText!,
+                expressiveTextSlot(
+                  expressiveTextSlot(supportingText!),
                   style: t.type
                       .of(ExpressiveTypeKey.bodyMedium)
                       .merge(scope.style.textStyle?.resolve(scope.states))
@@ -1754,7 +1769,7 @@ class _ControlRow extends StatelessWidget {
 /// A checkbox with its label, the whole row the touch target.
 ///
 /// ```dart
-/// ExpressiveCheckboxRow(label: 'Email me receipts', value: receipts, onChanged: (v) => setState(() => receipts = v))
+/// ExpressiveCheckboxRow(label: const Text('Email me receipts'), value: receipts, onChanged: (v) => setState(() => receipts = v))
 /// ```
 class ExpressiveCheckboxRow extends StatelessWidget {
   /// A checkbox row labelled [label].
@@ -1774,6 +1789,12 @@ class ExpressiveCheckboxRow extends StatelessWidget {
   });
 
   /// Stateful visual overrides for this control or labelled row.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
+  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The row's start and end space around its control and words, as
@@ -1787,10 +1808,10 @@ class ExpressiveCheckboxRow extends StatelessWidget {
   final EdgeInsetsGeometry? contentPadding;
 
   /// The row's label.
-  final String label;
+  final Widget label;
 
   /// A second line under the label.
-  final String? supportingText;
+  final Widget? supportingText;
 
   /// Checked, unchecked or (with [tristate]) indeterminate (null).
   final bool? value;
@@ -1855,9 +1876,13 @@ class ExpressiveCheckboxRow extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(
-        StringProperty('supportingText', supportingText, defaultValue: null),
+        DiagnosticsProperty<Widget>(
+          'supportingText',
+          supportingText,
+          defaultValue: null,
+        ),
       )
       ..add(DiagnosticsProperty<bool?>('value', value, defaultValue: null))
       ..add(ObjectFlagProperty<ValueChanged<bool>?>.has('onChanged', onChanged))
@@ -1879,7 +1904,7 @@ class ExpressiveCheckboxRow extends StatelessWidget {
 /// of an [ExpressiveRadioGroup].
 ///
 /// ```dart
-/// ExpressiveRadioRow(label: 'Monthly', selected: plan == 'monthly', onPressed: () => setState(() => plan = 'monthly'))
+/// ExpressiveRadioRow(label: const Text('Monthly'), selected: plan == 'monthly', onPressed: () => setState(() => plan = 'monthly'))
 /// ```
 class ExpressiveRadioRow extends StatelessWidget {
   /// A radio row labelled [label], on when [selected].
@@ -1915,6 +1940,12 @@ class ExpressiveRadioRow extends StatelessWidget {
   final Widget? _focusTarget;
 
   /// Stateful visual overrides for this control or labelled row.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
+  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The row's start and end space around its control and words, as
@@ -1928,10 +1959,10 @@ class ExpressiveRadioRow extends StatelessWidget {
   final EdgeInsetsGeometry? contentPadding;
 
   /// The row's label.
-  final String label;
+  final Widget label;
 
   /// A second line under the label.
-  final String? supportingText;
+  final Widget? supportingText;
 
   /// Whether this option is selected.
   final bool selected;
@@ -1995,9 +2026,13 @@ class ExpressiveRadioRow extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(
-        StringProperty('supportingText', supportingText, defaultValue: null),
+        DiagnosticsProperty<Widget>(
+          'supportingText',
+          supportingText,
+          defaultValue: null,
+        ),
       )
       ..add(DiagnosticsProperty<bool>('selected', selected))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onPressed', onPressed))
@@ -2017,7 +2052,7 @@ class ExpressiveRadioRow extends StatelessWidget {
 /// settings-row pattern: label at the start, switch at the end).
 ///
 /// ```dart
-/// ExpressiveSwitchRow(label: 'Wi-Fi calling', value: calling, onChanged: (v) => setState(() => calling = v))
+/// ExpressiveSwitchRow(label: const Text('Wi-Fi calling'), value: calling, onChanged: (v) => setState(() => calling = v))
 /// ```
 class ExpressiveSwitchRow extends StatelessWidget {
   /// A switch row labelled [label].
@@ -2037,6 +2072,12 @@ class ExpressiveSwitchRow extends StatelessWidget {
   });
 
   /// Stateful visual overrides for this control or labelled row.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
+  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The row's start and end space around its control and words, as
@@ -2050,10 +2091,10 @@ class ExpressiveSwitchRow extends StatelessWidget {
   final EdgeInsetsGeometry? contentPadding;
 
   /// The row's label.
-  final String label;
+  final Widget label;
 
   /// A second line under the label.
-  final String? supportingText;
+  final Widget? supportingText;
 
   /// Whether the switch is on.
   final bool value;
@@ -2122,9 +2163,13 @@ class ExpressiveSwitchRow extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(
-        StringProperty('supportingText', supportingText, defaultValue: null),
+        DiagnosticsProperty<Widget>(
+          'supportingText',
+          supportingText,
+          defaultValue: null,
+        ),
       )
       ..add(DiagnosticsProperty<bool>('value', value))
       ..add(ObjectFlagProperty<ValueChanged<bool>?>.has('onChanged', onChanged))

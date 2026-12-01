@@ -9,6 +9,8 @@ import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
+import 'palette_fixtures.dart';
+
 // CIE Lab (D65) and CIEDE2000, so a pair is told apart as a reader tells it: by the difference, and by the hue.
 List<double> _lab(Color c) {
   double lin(double v) =>
@@ -90,12 +92,12 @@ String _say(Color p, Color q) =>
     'ΔE ${_deltaE(p, q).toStringAsFixed(1)}, hues ${_hueGap(p, q).toStringAsFixed(0)}° apart';
 
 void main() {
-  for (final palette in ExpressiveThemeData.palettes) {
+  for (final palette in testPalettes) {
     for (final b in Brightness.values) {
       final where = '${palette.id} ${b.name}';
 
       test('$where: the error stays apart from the primary', () {
-        final colors = ExpressiveThemeData.preset(palette.id, b).colors;
+        final colors = testTheme(palette.id, b).colors;
         expect(
           _apart(colors.primary, colors.error),
           isTrue,
@@ -108,14 +110,18 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             debugShowCheckedModeBanner: false,
-            builder: (context, child) =>
-                ExpressiveHost(brightness: b, palette: palette, child: child!),
+            builder: (context, child) => ExpressiveHost(
+              brightness: b,
+              theme: testPaletteTheme(palette, Brightness.light),
+              darkTheme: testPaletteTheme(palette, Brightness.dark),
+              child: child!,
+            ),
             home: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 for (final tone in ExpressiveTone.values)
                   ExpressiveTag(
-                    tone.name,
+                    Text(tone.name),
                     tone: tone,
                     key: ValueKey<Object>(tone),
                   ),

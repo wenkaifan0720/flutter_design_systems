@@ -14,7 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 Widget _app(Widget child) => ExpressiveHost(
-  theme: ExpressiveThemeData.preset('baseline', Brightness.light),
+  theme: ExpressiveThemeData.baseline(Brightness.light),
   brightness: Brightness.light,
   child: Directionality(
     textDirection: TextDirection.ltr,

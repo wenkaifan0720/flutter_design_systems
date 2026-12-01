@@ -19,6 +19,13 @@ import '../theme.dart';
 import 'buttons.dart';
 import 'icon_buttons.dart';
 import 'menus.dart';
+import '../parts/slots.dart';
+import '../parts/part_style.dart';
+import '../component_themes.dart';
+
+import 'package:ui_core/ui_core.dart';
+
+import '../glyphs.dart';
 
 /// One step of a breadcrumb trail: its [label], what a tap does
 /// ([onPressed]; the current page's step takes none) and an optional
@@ -29,26 +36,28 @@ class ExpressiveBreadcrumbItem {
   const ExpressiveBreadcrumbItem(this.label, {this.onPressed, this.icon});
 
   /// The step's name: `Orders`.
-  final String label;
+  final Widget label;
 
   /// Goes to the step's page.
   final VoidCallback? onPressed;
 
   /// A glyph before the label (a home glyph on the root), or none.
-  final IconData? icon;
+  final Widget? icon;
 }
 
 /// The direction-aware chevron between steps (the glyph mirrors itself
 /// right to left).
 class _Chevron extends StatelessWidget {
-  const _Chevron();
+  const _Chevron({this.color});
+
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: Icon(
-      ExpressiveSymbols.chevronRight,
+    child: ExpressiveGlyph(
+      RawGlyph.chevronEnd,
       size: ExpressiveSpacing.s20,
-      color: context.expressiveTheme.colors.onSurfaceVariant,
+      color: color ?? context.expressiveTheme.colors.onSurfaceVariant,
     ),
   );
 }
@@ -66,7 +75,7 @@ class _Chevron extends StatelessWidget {
 /// has no breadcrumbs (web-first); this is drawn from its buttons.
 ///
 /// ```dart
-/// ExpressiveBreadcrumb(items: [ExpressiveBreadcrumbItem('Home', onPressed: goHome), ExpressiveBreadcrumbItem('Orders', onPressed: goOrders), ExpressiveBreadcrumbItem('#1042')])
+/// ExpressiveBreadcrumb(items: [ExpressiveBreadcrumbItem(const Text('Home'), onPressed: goHome), ExpressiveBreadcrumbItem(const Text('Orders'), onPressed: goOrders), const ExpressiveBreadcrumbItem(Text('#1042'))])
 /// ```
 class ExpressiveBreadcrumb extends StatelessWidget {
   /// A trail of [items], root first, the current page last.
@@ -74,6 +83,7 @@ class ExpressiveBreadcrumb extends StatelessWidget {
     required this.items,
     this.maxShown = 4,
     this.semanticLabel,
+    this.style,
     super.key,
   }) : assert(maxShown >= 3);
 
@@ -87,16 +97,31 @@ class ExpressiveBreadcrumb extends StatelessWidget {
   /// What a screen reader calls the trail; `Breadcrumbs` when null.
   final String? semanticLabel;
 
+  /// Stateful visual overrides before the breadcrumb theme: the ancestors
+  /// take it as their buttons' style, the current step resolves its words
+  /// (textStyle, foregroundColor) in the selected state, and the chevrons
+  /// draw in its outline.
+  ///
+  /// Reads every slot.
+  final ExpressiveComponentThemeData? style;
+
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
     final t = context.expressiveTheme;
     final strings = ExpressiveLocalizations.of(context);
+    final own = ExpressivePartStyle(
+      t.breadcrumbTheme,
+      style,
+      const <WidgetState>{WidgetState.selected},
+    );
+    final steps = own.forParts;
+    final chevron = own.outline;
     final last = items.length - 1;
     final scaler = MediaQuery.textScalerOf(context);
     double textWidth(String text) {
       final painter = TextPainter(
-        text: TextSpan(text: text, style: t.type.labelLarge),
+        text: TextSpan(text: text, style: own.text(t.type.labelLarge)),
         textDirection: TextDirection.ltr,
         textScaler: scaler,
         maxLines: 1,
@@ -110,7 +135,7 @@ class ExpressiveBreadcrumb extends StatelessWidget {
     // button's sides (an ancestor never under a button's least width).
     double stepWidth(ExpressiveBreadcrumbItem item, {required bool current}) {
       final content =
-          textWidth(item.label) +
+          textWidth(expressiveSlotText(item.label) ?? '') +
           (item.icon == null
               ? 0
               : ExpressiveSpacing.s20 + ExpressiveSpacing.s8) +
@@ -154,15 +179,17 @@ class ExpressiveBreadcrumb extends StatelessWidget {
     Widget step(ExpressiveBreadcrumbItem item, {required bool current}) {
       if (!current) {
         return ExpressiveTextButton(
-          item.label,
           icon: item.icon,
           size: ExpressiveButtonSize.extraSmall,
           onPressed: item.onPressed,
+          style: steps,
+          child: item.label,
         );
       }
-      final color = t.colors.onSurface;
+      final words = own.text(t.type.labelLarge, color: t.colors.onSurface);
+      final color = words.color ?? t.colors.onSurface;
       return Semantics(
-        label: item.label,
+        label: expressiveSlotText(item.label),
         selected: true,
         excludeSemantics: true,
         child: ConstrainedBox(
@@ -176,12 +203,12 @@ class ExpressiveBreadcrumb extends StatelessWidget {
               spacing: ExpressiveSpacing.s8,
               children: <Widget>[
                 if (item.icon case final icon?)
-                  Icon(icon, size: ExpressiveSpacing.s20, color: color),
-                Text(
-                  item.label,
-                  maxLines: 1,
-                  style: t.type.labelLarge.copyWith(color: color),
-                ),
+                  expressivePlainIconSlot(
+                    icon,
+                    size: ExpressiveSpacing.s20,
+                    color: color,
+                  ),
+                expressiveTextSlot(item.label, maxLines: 1, style: words),
               ],
             ),
           ),
@@ -191,7 +218,7 @@ class ExpressiveBreadcrumb extends StatelessWidget {
 
     Widget more(List<ExpressiveBreadcrumbItem> folded) => Builder(
       builder: (context) => ExpressiveIconButton(
-        ExpressiveSymbols.moreHoriz,
+        const Icon(ExpressiveSymbols.moreHoriz),
         size: ExpressiveIconButtonSize.extraSmall,
         semanticLabel: strings.moreBreadcrumbs,
         onPressed: () {
@@ -219,11 +246,11 @@ class ExpressiveBreadcrumb extends StatelessWidget {
         children: <Widget>[
           step(items.first, current: last == 0),
           if (f.folded.isNotEmpty) ...<Widget>[
-            const _Chevron(),
+            _Chevron(color: chevron),
             more(f.folded),
           ],
           for (final item in f.tail) ...<Widget>[
-            const _Chevron(),
+            _Chevron(color: chevron),
             step(item, current: identical(item, items[last])),
           ],
         ],
@@ -257,7 +284,14 @@ class ExpressiveBreadcrumb extends StatelessWidget {
     properties
       ..add(IterableProperty<ExpressiveBreadcrumbItem>('items', items))
       ..add(IntProperty('maxShown', maxShown, defaultValue: 4))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<ExpressiveComponentThemeData?>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -281,6 +315,7 @@ class ExpressivePagination extends StatelessWidget {
     required this.onChanged,
     this.siblings = 1,
     this.semanticLabel,
+    this.style,
     super.key,
   }) : assert(pageCount >= 1),
        assert(page >= 1 && page <= pageCount),
@@ -301,6 +336,14 @@ class ExpressivePagination extends StatelessWidget {
 
   /// What a screen reader calls the control; `Pagination` when null.
   final String? semanticLabel;
+
+  /// Stateful visual overrides before the pagination theme: the page and
+  /// arrow buttons take it as their style, the current page as it
+  /// resolves in the selected state; the page count its words (textStyle,
+  /// foregroundColor).
+  ///
+  /// Reads every slot.
+  final ExpressiveComponentThemeData? style;
 
   /// The pages shown, in order; null where a run is folded.
   List<int?> get pages {
@@ -331,25 +374,24 @@ class ExpressivePagination extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.expressiveTheme;
     final strings = ExpressiveLocalizations.of(context);
+    final own = ExpressivePartStyle(t.paginationTheme, style);
+    final buttons = own.forParts;
     // The pages' 32dp height, so the row shows one height on hover and
     // press (its target stays the floor). The chevrons mirror themselves right to
     // left.
-    Widget arrow(IconData icon, String label, int to) => ExpressiveIconButton(
-      icon,
+    Widget arrow(RawGlyph glyph, String label, int to) => ExpressiveIconButton(
+      ExpressiveGlyph(glyph),
       size: ExpressiveIconButtonSize.extraSmall,
       semanticLabel: label,
       onPressed: to < 1 || to > pageCount ? null : () => onChanged(to),
+      style: buttons,
     );
     final previous = arrow(
-      ExpressiveSymbols.chevronLeft,
+      RawGlyph.chevronStart,
       strings.previousPage,
       page - 1,
     );
-    final next = arrow(
-      ExpressiveSymbols.chevronRight,
-      strings.nextPage,
-      page + 1,
-    );
+    final next = arrow(RawGlyph.chevronEnd, strings.nextPage, page + 1);
     final shown = pages;
     final ellipsis = ExcludeSemantics(
       child: SizedBox(
@@ -369,16 +411,18 @@ class ExpressivePagination extends StatelessWidget {
       // name the page they go to.
       return current
           ? ExpressiveFilledButton.tonal(
-              label,
               size: ExpressiveButtonSize.extraSmall,
               semanticLabel: strings.pageOf(p, pageCount),
               onPressed: () {},
+              style: own.forPartsIn(const <WidgetState>{WidgetState.selected}),
+              child: Text(label),
             )
           : ExpressiveTextButton(
-              label,
               size: ExpressiveButtonSize.extraSmall,
               semanticLabel: strings.goToPage(p),
               onPressed: () => onChanged(p),
+              style: buttons,
+              child: Text(label),
             );
     }
 
@@ -406,7 +450,7 @@ class ExpressivePagination extends StatelessWidget {
               strings.pageOf(page, pageCount),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: t.type.bodyMedium.copyWith(color: t.colors.onSurface),
+              style: own.text(t.type.bodyMedium, color: t.colors.onSurface),
             ),
           ),
         ),
@@ -417,7 +461,7 @@ class ExpressivePagination extends StatelessWidget {
     // extra-small button's sides, never under a button's 58dp least width;
     // each arrow its touch target, each ellipsis 24dp, the gaps, a margin for the
     // type's rounding); the page count otherwise.
-    final labelStyle = t.type.labelLarge;
+    final labelStyle = own.text(t.type.labelLarge);
     final scaler = MediaQuery.textScalerOf(context);
     double labelWidth(String text) {
       final painter = TextPainter(
@@ -465,6 +509,13 @@ class ExpressivePagination extends StatelessWidget {
       ..add(IntProperty('pageCount', pageCount))
       ..add(ObjectFlagProperty<ValueChanged<int>>.has('onChanged', onChanged))
       ..add(IntProperty('siblings', siblings, defaultValue: 1))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<ExpressiveComponentThemeData?>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      );
   }
 }

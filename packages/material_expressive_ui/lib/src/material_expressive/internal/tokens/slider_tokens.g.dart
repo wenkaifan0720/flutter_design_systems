@@ -15,30 +15,30 @@ abstract final class SliderTokens {
   static const double activeContainerOpacity = 1.0;
 
   /// md.comp.slider.active.handle.height
-  static const Dp activeHandleHeight = Dp(44.0);
+  static const ExpressiveDp activeHandleHeight = ExpressiveDp(44.0);
 
   /// md.comp.slider.active.handle.leading-space
-  static const Dp activeHandleLeadingSpace = Dp(6.0);
+  static const ExpressiveDp activeHandleLeadingSpace = ExpressiveDp(6.0);
 
   /// md.comp.slider.active.handle.padding
-  static const Dp activeHandlePadding = Dp(6.0);
+  static const ExpressiveDp activeHandlePadding = ExpressiveDp(6.0);
 
   /// md.comp.slider.active.handle.shape
   static const ExpressiveShapeKey activeHandleShape =
       ExpressiveShapeKey.cornerFull;
 
   /// md.comp.slider.active.handle.trailing-space
-  static const Dp activeHandleTrailingSpace = Dp(6.0);
+  static const ExpressiveDp activeHandleTrailingSpace = ExpressiveDp(6.0);
 
   /// md.comp.slider.active.handle.width
-  static const Dp activeHandleWidth = Dp(4.0);
+  static const ExpressiveDp activeHandleWidth = ExpressiveDp(4.0);
 
   /// md.comp.slider.active.track.color
   static const ExpressiveColorRole activeTrackColor =
       ExpressiveColorRole.primary;
 
   /// md.comp.slider.active.track.height
-  static const Dp activeTrackHeight = Dp(16.0);
+  static const ExpressiveDp activeTrackHeight = ExpressiveDp(16.0);
 
   /// md.comp.slider.active.track.shape
   static const ExpressiveShapeKey activeTrackShape =
@@ -64,7 +64,7 @@ abstract final class SliderTokens {
   static const double disabledHandleOpacity = 0.38;
 
   /// md.comp.slider.disabled.handle.width
-  static const Dp disabledHandleWidth = Dp(4.0);
+  static const ExpressiveDp disabledHandleWidth = ExpressiveDp(4.0);
 
   /// md.comp.slider.disabled.inactive.track.color
   static const ExpressiveColorRole disabledInactiveTrackColor =
@@ -83,7 +83,7 @@ abstract final class SliderTokens {
       ExpressiveColorRole.primary;
 
   /// md.comp.slider.focus.handle.width
-  static const Dp focusHandleWidth = Dp(2.0);
+  static const ExpressiveDp focusHandleWidth = ExpressiveDp(2.0);
 
   /// md.comp.slider.focus.inactive.track.color
   static const ExpressiveColorRole focusInactiveTrackColor =
@@ -97,13 +97,13 @@ abstract final class SliderTokens {
   static const ExpressiveColorRole handleColor = ExpressiveColorRole.primary;
 
   /// md.comp.slider.handle.height
-  static const Dp handleHeight = Dp(44.0);
+  static const ExpressiveDp handleHeight = ExpressiveDp(44.0);
 
   /// md.comp.slider.handle.shape
   static const ExpressiveShapeKey handleShape = ExpressiveShapeKey.cornerFull;
 
   /// md.comp.slider.handle.width
-  static const Dp handleWidth = Dp(4.0);
+  static const ExpressiveDp handleWidth = ExpressiveDp(4.0);
 
   /// SliderTokens.kt line 97: `SliderTokens.HoverHandleColor`, which no DB
   /// token names.
@@ -111,7 +111,7 @@ abstract final class SliderTokens {
       ExpressiveColorRole.primary;
 
   /// md.comp.slider.hover.handle.width
-  static const Dp hoverHandleWidth = Dp(4.0);
+  static const ExpressiveDp hoverHandleWidth = ExpressiveDp(4.0);
 
   /// SliderTokens.kt line 103: `SliderTokens.HoverStopColor`, which no DB token
   /// names.
@@ -126,7 +126,7 @@ abstract final class SliderTokens {
       ExpressiveColorRole.secondaryContainer;
 
   /// md.comp.slider.inactive.track.height
-  static const Dp inactiveTrackHeight = Dp(16.0);
+  static const ExpressiveDp inactiveTrackHeight = ExpressiveDp(16.0);
 
   /// md.comp.slider.inactive.track.shape
   static const ExpressiveShapeKey inactiveTrackShape =
@@ -151,7 +151,7 @@ abstract final class SliderTokens {
       ExpressiveColorRole.primary;
 
   /// md.comp.slider.pressed.handle.width
-  static const Dp pressedHandleWidth = Dp(2.0);
+  static const ExpressiveDp pressedHandleWidth = ExpressiveDp(2.0);
 
   /// md.comp.slider.pressed.inactive.track.color
   static const ExpressiveColorRole pressedInactiveTrackColor =
@@ -182,14 +182,16 @@ abstract final class SliderTokens {
       ExpressiveShapeKey.cornerFull;
 
   /// md.comp.slider.stop-indicator.size
-  static const Dp stopIndicatorSize = Dp(4.0);
+  static const ExpressiveDp stopIndicatorSize = ExpressiveDp(4.0);
 
   /// md.comp.slider.stop-indicator.trailing-space — the jar's value, over the
   /// DB's n:4 (overrides.yaml unread-by-compose).
-  static const Dp stopIndicatorTrailingSpace = Dp(6.0);
+  static const ExpressiveDp stopIndicatorTrailingSpace = ExpressiveDp(6.0);
 
   /// md.comp.slider.value-indicator.active.bottom-space
-  static const Dp valueIndicatorActiveBottomSpace = Dp(12.0);
+  static const ExpressiveDp valueIndicatorActiveBottomSpace = ExpressiveDp(
+    12.0,
+  );
 
   /// md.comp.slider.value-indicator.container.color
   static const ExpressiveColorRole valueIndicatorContainerColor =

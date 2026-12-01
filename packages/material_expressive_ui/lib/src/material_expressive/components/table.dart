@@ -5,17 +5,18 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../internal/cap_label.dart';
+import '../parts/cap_label.dart';
 import '../internal/tokens/behavior.g.dart';
 import '../internal/tokens/keys.g.dart';
 import '../internal/tokens/list_tokens.g.dart';
 import '../states.dart';
 import '../component_themes.dart';
 import '../elevation.dart';
-import '../internal/styled_content.dart';
+import '../parts/styled_content.dart';
 import '../theme.dart';
 import 'lists.dart';
-import '../internal/style_layers.dart';
+import '../parts/style_layers.dart';
+import '../parts/slots.dart';
 
 /// A column of an [ExpressiveTable].
 @immutable
@@ -25,7 +26,7 @@ class ExpressiveTableColumn {
     : assert(flex > 0, 'a column takes a share of the width');
 
   /// The column's head.
-  final String label;
+  final Widget label;
 
   /// Figures: set to the column's end in tabular numerals, so they line up.
   final bool numeric;
@@ -33,6 +34,11 @@ class ExpressiveTableColumn {
   /// Its share of the width, beside the other columns' shares.
   final int flex;
 }
+
+/// [column]'s label as words, for a stacked row's lines and a screen reader:
+/// a [Text]'s words, or empty for a label with none.
+String _words(ExpressiveTableColumn column) =>
+    expressiveSlotText(column.label) ?? '';
 
 /// A row of an [ExpressiveTable]: its cells in column order, each a
 /// `String` or a `Widget`. The first cell is what the row is called.
@@ -48,6 +54,12 @@ class ExpressiveTableRow {
   });
 
   /// Stateful overrides for this row.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The cells, in column order: each a `String` or a `Widget`.
@@ -76,7 +88,7 @@ class ExpressiveTableRow {
 /// column's name.
 ///
 /// ```dart
-/// ExpressiveTable(columns: const [ExpressiveTableColumn('Plant', flex: 2), ExpressiveTableColumn('Water', numeric: true)], rows: const [ExpressiveTableRow(['Fern', '200 ml']), ExpressiveTableRow(['Cactus', '50 ml'])])
+/// ExpressiveTable(columns: [ExpressiveTableColumn(Text('Plant'), flex: 2), ExpressiveTableColumn(Text('Water'), numeric: true)], rows: [ExpressiveTableRow(['Fern', '200 ml']), ExpressiveTableRow(['Cactus', '50 ml'])])
 /// ```
 class ExpressiveTable extends StatelessWidget {
   /// A table of [rows] under [columns].
@@ -90,6 +102,11 @@ class ExpressiveTable extends StatelessWidget {
   });
 
   /// Stateful visual slots for the table rows and header.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `borderRadius`, `alignment`, `tapTargetSize`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The columns, in order.
@@ -107,7 +124,7 @@ class ExpressiveTable extends StatelessWidget {
 
   String _spoken(ExpressiveTableRow row) => <String>[
     for (var i = 0; i < row.cells.length && i < columns.length; i++)
-      if (row.cells[i] is String) '${columns[i].label}: ${row.cells[i]}',
+      if (row.cells[i] is String) '${_words(columns[i])}: ${row.cells[i]}',
   ].join(', ');
 
   @override
@@ -152,7 +169,9 @@ class ExpressiveTable extends StatelessWidget {
 
       for (var i = 0; i < columns.length; i++) {
         final column = room * columns[i].flex / flex;
-        if (!fits(columns[i].label, head, column)) return false;
+        if (!fits(expressiveSlotText(columns[i].label) ?? '', head, column)) {
+          return false;
+        }
         for (final row in rows) {
           final cell = i < row.cells.length ? row.cells[i] : null;
           if (cell is String && !fits(cell, body, column)) return false;
@@ -211,7 +230,6 @@ class ExpressiveTable extends StatelessWidget {
                     : null,
               ),
               trailing: _trailingWidget(row),
-              tileColor: null,
               semanticLabel: _spoken(row),
               onTap: row.onPressed,
             ),
@@ -238,7 +256,7 @@ class ExpressiveTable extends StatelessWidget {
   Widget? _supporting(ExpressiveTableRow row, [TextStyle? style]) {
     final lines = <String>[
       for (var i = 1; i < row.cells.length && i < columns.length; i++)
-        if (row.cells[i] is String) '${columns[i].label}: ${row.cells[i]}',
+        if (row.cells[i] is String) '${_words(columns[i])}: ${row.cells[i]}',
     ];
     return lines.isEmpty
         ? null
@@ -277,6 +295,7 @@ class ExpressiveTable extends StatelessWidget {
           child: _Cells(
             columns: columns,
             cells: <Object>[for (final c in columns) c.label],
+            labels: true,
             style: head,
             numericStyle: head,
             visual: t.tableTheme.layeredUnder(style),
@@ -411,10 +430,15 @@ class _Cells extends StatelessWidget {
     this.visual = const ExpressiveComponentThemeData(),
     this.selected = false,
     this.inheritState = false,
+    this.labels = false,
   });
 
   final List<ExpressiveTableColumn> columns;
   final List<Object> cells;
+
+  /// Whether the cells are the columns' labels: a widget cell is then a label
+  /// slot, drawn in [style] (a [Text] keeps its own settings over it).
+  final bool labels;
   final TextStyle style;
   final TextStyle numericStyle;
   final ExpressiveComponentThemeData visual;
@@ -468,6 +492,15 @@ class _Cells extends StatelessWidget {
   }
 
   Widget _cell(Object cell, bool numeric, TextStyle resolved) {
+    if (labels && cell is Widget) {
+      return expressiveFaceLabel(
+        expressiveTextSlot(
+          cell,
+          style: resolved,
+          textAlign: numeric ? TextAlign.end : TextAlign.start,
+        ),
+      );
+    }
     if (cell is Widget) {
       return Align(
         alignment: numeric

@@ -200,10 +200,8 @@ void main() {
         "the box's centre, the same on macOS as on Android",
         tags: sweepUnless(everydayTurn(row, column, 3)),
         (tester) async {
-          final theme = ExpressiveThemeData.preset(
-            'baseline',
-            Brightness.light,
-          ).copyWith(density: density);
+          final theme = ExpressiveThemeData.baseline(Brightness.light)
+              .copyWith(density: density);
           final measured = <TargetPlatform, List<_Measure>>{};
           try {
             for (final platform in [

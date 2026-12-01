@@ -15,12 +15,11 @@ import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:material_expressive_ui/src/material_expressive/internal/state_face.dart';
+import 'package:material_expressive_ui/src/material_expressive/parts/state_face.dart';
 
-final ExpressiveThemeData bloom = ExpressiveThemeData.preset(
-  'bloom',
-  Brightness.light,
-);
+import 'palette_fixtures.dart';
+
+final ExpressiveThemeData bloom = testTheme('bloom', Brightness.light);
 
 /// Expressive's host round a page holding [child] at its start.
 Widget host(Widget child, {ExpressiveThemeData? theme}) => MaterialApp(
@@ -266,9 +265,9 @@ void main() {
         ExpressiveMenu(
           label: 'More',
           entries: [
-            ExpressiveMenuItem('Rename', onPressed: () {}),
-            ExpressiveMenuItem('Archive', onPressed: () {}),
-            ExpressiveMenuItem('Delete', onPressed: () {}),
+            ExpressiveMenuItem(const Text('Rename'), onPressed: () {}),
+            ExpressiveMenuItem(const Text('Archive'), onPressed: () {}),
+            ExpressiveMenuItem(const Text('Delete'), onPressed: () {}),
           ],
           child: const SizedBox(width: 48, height: 48),
         ),
@@ -689,7 +688,7 @@ void main() {
     Widget overflow() => ExpressiveMenu(
       label: 'More',
       entries: [
-        for (final row in rows) ExpressiveMenuItem(row, onPressed: () {}),
+        for (final row in rows) ExpressiveMenuItem(Text(row), onPressed: () {}),
       ],
       child: const SizedBox(width: 48, height: 48),
     );
@@ -772,13 +771,14 @@ void main() {
     });
 
     Widget split() => ExpressiveSplitButton(
-      'Send',
+      const Text('Send'),
       onPressed: () {},
       menuLabel: 'Send options',
       menu: (context, close) => ExpressiveMenuSurface(
         groups: [
           ExpressiveMenuGroup([
-            for (final row in rows) ExpressiveMenuItem(row, onPressed: close),
+            for (final row in rows)
+              ExpressiveMenuItem(Text(row), onPressed: close),
           ]),
         ],
       ),
@@ -834,12 +834,12 @@ void main() {
         host(
           Builder(
             builder: (context) => ExpressiveFilledButton(
-              'Add',
+              child: const Text('Add'),
               onPressed: () => showExpressiveMenu(
                 context,
                 entries: [
                   for (final row in rows)
-                    ExpressiveMenuItem(row, onPressed: () {}),
+                    ExpressiveMenuItem(Text(row), onPressed: () {}),
                 ],
               ),
             ),
@@ -896,14 +896,14 @@ void main() {
         host(
           ExpressiveHeroMoment(
             child: ExpressiveFabMenu(
-              icon: ExpressiveSymbols.add,
+              icon: const Icon(ExpressiveSymbols.add),
               semanticLabel: 'Add',
               onExpandedChanged: changes.add,
               items: [
                 for (final item in items)
                   ExpressiveFabMenuItem(
-                    icon: ExpressiveSymbols.edit,
-                    label: item,
+                    icon: const Icon(ExpressiveSymbols.edit),
+                    label: Text(item),
                     onPressed: (_) {},
                   ),
               ],
@@ -948,7 +948,8 @@ void main() {
       Widget surface() => ExpressiveMenuSurface(
         groups: [
           ExpressiveMenuGroup([
-            for (final row in rows) ExpressiveMenuItem(row, onPressed: () {}),
+            for (final row in rows)
+              ExpressiveMenuItem(Text(row), onPressed: () {}),
           ]),
         ],
       );

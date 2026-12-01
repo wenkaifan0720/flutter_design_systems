@@ -14,7 +14,7 @@ abstract final class SearchBarTokens {
   static const ExpressiveShapeKey avatarShape = ExpressiveShapeKey.cornerFull;
 
   /// md.comp.search-bar.avatar.size
-  static const Dp avatarSize = Dp(30.0);
+  static const ExpressiveDp avatarSize = ExpressiveDp(30.0);
 
   /// md.comp.search-bar.container.color
   static const ExpressiveColorRole containerColor =
@@ -25,7 +25,7 @@ abstract final class SearchBarTokens {
       ExpressiveElevationLevel.level3;
 
   /// md.comp.search-bar.container.height
-  static const Dp containerHeight = Dp(56.0);
+  static const ExpressiveDp containerHeight = ExpressiveDp(56.0);
 
   /// md.comp.search-bar.container.shape
   static const ExpressiveShapeKey containerShape =

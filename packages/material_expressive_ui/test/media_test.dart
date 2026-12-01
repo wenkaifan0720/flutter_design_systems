@@ -12,8 +12,7 @@ import 'package:material_expressive_ui/material_expressive_host.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/tokens/list_tokens.g.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -368,7 +367,9 @@ void main() {
       expect(border, _theme.shapes.corner(ExpressiveCorner.extraLarge));
     });
 
-    _imageTest('a shaped image is a hero moment', (tester) async {
+    _imageTest('a shaped image draws with or without an ExpressiveHeroMoment', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _themed(
           const Center(
@@ -382,10 +383,7 @@ void main() {
           ),
         ),
       );
-      expect(
-        '${tester.takeException()}',
-        contains('outside an ExpressiveHeroMoment'),
-      );
+      expect(tester.takeException(), isNull);
 
       await tester.pumpWidget(
         _themed(
@@ -486,7 +484,7 @@ void main() {
                   ),
                 const ExpressiveAvatar(
                   name: 'Book club',
-                  icon: ExpressiveSymbols.group,
+                  icon: Icon(ExpressiveSymbols.group),
                 ),
                 const ExpressiveAvatar(name: ''),
                 const ExpressiveAvatar(name: 'Theo Park', slotId: 'face-theo'),
@@ -552,7 +550,9 @@ void main() {
       expect(heights[2], moreOrLessEquals(heights[0], epsilon: 0.01));
     });
 
-    _imageTest('a shaped avatar is a hero moment', (tester) async {
+    _imageTest('a shaped avatar draws outside an ExpressiveHeroMoment', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _themed(
           const Center(
@@ -563,10 +563,7 @@ void main() {
           ),
         ),
       );
-      expect(
-        '${tester.takeException()}',
-        contains('outside an ExpressiveHeroMoment'),
-      );
+      expect(tester.takeException(), isNull);
     });
   });
 }

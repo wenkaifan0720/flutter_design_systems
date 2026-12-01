@@ -9,8 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
-final ExpressiveThemeData baseline = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData baseline = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 

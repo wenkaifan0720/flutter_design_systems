@@ -27,14 +27,16 @@ abstract final class SearchViewTokens {
       ExpressiveShapeKey.cornerExtraLarge;
 
   /// md.comp.search-view.docked.header.container.height
-  static const Dp dockedHeaderContainerHeight = Dp(56.0);
+  static const ExpressiveDp dockedHeaderContainerHeight = ExpressiveDp(56.0);
 
   /// md.comp.search-view.full-screen.container.shape
   static const ExpressiveShapeKey fullScreenContainerShape =
       ExpressiveShapeKey.cornerNone;
 
   /// md.comp.search-view.full-screen.header.container.height
-  static const Dp fullScreenHeaderContainerHeight = Dp(72.0);
+  static const ExpressiveDp fullScreenHeaderContainerHeight = ExpressiveDp(
+    72.0,
+  );
 
   /// md.comp.search-view.header.input-text.color
   static const ExpressiveColorRole headerInputTextColor =

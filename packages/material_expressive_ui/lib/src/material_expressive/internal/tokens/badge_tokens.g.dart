@@ -28,11 +28,11 @@ abstract final class BadgeTokens {
   static const ExpressiveShapeKey largeShape = ExpressiveShapeKey.cornerFull;
 
   /// md.comp.badge.large.size
-  static const Dp largeSize = Dp(16.0);
+  static const ExpressiveDp largeSize = ExpressiveDp(16.0);
 
   /// md.comp.badge.shape
   static const ExpressiveShapeKey shape = ExpressiveShapeKey.cornerFull;
 
   /// md.comp.badge.size
-  static const Dp size = Dp(6.0);
+  static const ExpressiveDp size = ExpressiveDp(6.0);
 }

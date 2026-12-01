@@ -11,15 +11,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 const _places = [
-  ExpressiveNavItem(ExpressiveSymbols.book, 'Books', key: ValueKey('books')),
   ExpressiveNavItem(
-    ExpressiveSymbols.search,
-    'Search',
+    Icon(ExpressiveSymbols.book),
+    Text('Books'),
+    key: ValueKey('books'),
+  ),
+  ExpressiveNavItem(
+    Icon(ExpressiveSymbols.search),
+    Text('Search'),
     key: ValueKey('search'),
   ),
   ExpressiveNavItem(
-    ExpressiveSymbols.settings,
-    'Settings',
+    Icon(ExpressiveSymbols.settings),
+    Text('Settings'),
     key: ValueKey('settings'),
   ),
 ];
@@ -41,14 +45,14 @@ class _ShellState extends State<_Shell> {
     onDestinationSelected: (i) => setState(() => _index = i),
     action: ExpressiveFloatingActionButton(
       key: const ValueKey('fab'),
-      icon: ExpressiveSymbols.add,
+      icon: const Icon(ExpressiveSymbols.add),
       semanticLabel: 'Add a book',
       onPressed: () {},
     ),
     branches: [
       (context) => Center(
         child: ExpressiveFilledButton(
-          'Open Dune',
+          child: const Text('Open Dune'),
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (context) => const Center(child: Text('Dune')),

@@ -9,10 +9,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-import '../icons.dart';
 import '../component_themes.dart';
 import '../elevation.dart';
-import '../internal/shape/graphics/graphics.dart';
+import '../parts/shape/graphics/graphics.dart';
 import '../internal/tokens/behavior.g.dart';
 import '../internal/tokens/circular_progress_indicator_tokens.g.dart';
 import '../internal/tokens/linear_progress_indicator_tokens.g.dart';
@@ -22,7 +21,13 @@ import '../spacing.dart';
 import '../strings.dart';
 import '../theme.dart';
 import 'hero.dart';
-import '../internal/style_layers.dart';
+import '../parts/style_layers.dart';
+import '../parts/slots.dart';
+
+import 'package:ui_core/ui_core.dart';
+
+import '../glyphs.dart';
+import '../parts/corners.dart';
 
 // ---------------------------------------------------------------------------
 // The indeterminate timelines (ProgressIndicator.kt's keyframes)
@@ -371,13 +376,19 @@ class ExpressiveLinearProgressIndicator extends StatefulWidget {
   });
 
   /// Stateful slots for the frame; foreground colours its data ink.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The progress 0–1, or null while indeterminate.
   final double? value;
 
-  /// Whether the active indicator displays a travelling wave. Requires an
-  /// [ExpressiveHeroMoment] ancestor when enabled.
+  /// Whether the active indicator displays a travelling wave: a hero moment
+  /// by Material's guidance (one per page, in an [ExpressiveHeroMoment]).
   final bool wavy;
 
   /// Whether the indicator fills the width available instead of its 240dp.
@@ -424,7 +435,7 @@ class ExpressiveLinearProgressIndicator extends StatefulWidget {
 /// the label, the figure of the limit, the note.
 ///
 /// ```dart
-/// ExpressiveMeter(label: 'Storage', value: 148, limit: 200, note: '52 GB left')
+/// ExpressiveMeter(label: Text('Storage'), value: 148, limit: 200, note: Text('52 GB left'))
 /// ```
 class ExpressiveMeter extends StatelessWidget {
   /// A meter of [value] against [limit].
@@ -440,10 +451,16 @@ class ExpressiveMeter extends StatelessWidget {
   }) : assert(limit > 0, 'a meter measures against a positive limit');
 
   /// Stateful slots for the frame; foreground colours its data ink.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// What is measured.
-  final String label;
+  final Widget label;
 
   /// How much there is.
   final double value;
@@ -453,7 +470,7 @@ class ExpressiveMeter extends StatelessWidget {
 
   /// A line under the indicator (what is left, when it resets); none when
   /// null.
-  final String? note;
+  final Widget? note;
 
   /// Writes a figure; whole numbers when null.
   final String Function(double value)? format;
@@ -481,8 +498,8 @@ class ExpressiveMeter extends StatelessWidget {
       padding: EdgeInsets.zero,
       child: Semantics(
         container: true,
-        label: label,
-        value: <String>[figure, ?note].join(', '),
+        label: expressiveSlotText(label),
+        value: <String>[figure, ?expressiveSlotText(note)].join(', '),
         child: ExcludeSemantics(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -503,7 +520,7 @@ class ExpressiveMeter extends StatelessWidget {
                           FontFeature.tabularFigures(),
                         ],
                       );
-                  final title = Text(label, style: titleStyle);
+                  final title = expressiveTextSlot(label, style: titleStyle);
                   final amount = Text(
                     figure,
                     style: valueStyle,
@@ -519,7 +536,7 @@ class ExpressiveMeter extends StatelessWidget {
                     textScaler: MediaQuery.textScalerOf(context),
                   )..layout();
                   final titleSize = measure(
-                    label,
+                    expressiveSlotText(label) ?? ' ',
                     titleStyle,
                     Directionality.of(context),
                   );
@@ -561,7 +578,7 @@ class ExpressiveMeter extends StatelessWidget {
               ),
               if (note != null) ...<Widget>[
                 const SizedBox(height: ExpressiveSpacing.s4),
-                Text(
+                expressiveTextSlot(
                   note,
                   style: t.type.bodySmall
                       .merge(typography)
@@ -586,10 +603,10 @@ class ExpressiveMeter extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(DoubleProperty('value', value))
       ..add(DoubleProperty('limit', limit))
-      ..add(StringProperty('note', note, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('note', note, defaultValue: null))
       ..add(
         ObjectFlagProperty<String Function(double value)?>.has(
           'format',
@@ -613,14 +630,6 @@ class _ExpressiveLinearProgressState
   @override
   Widget build(BuildContext context) {
     _followReduceMotion();
-    if (widget.wavy) {
-      assert(
-        ExpressiveHeroMoment.debugCheck(
-          context,
-          'ExpressiveLinearProgressIndicator (wavy)',
-        ),
-      );
-    }
     final t = context.expressiveTheme;
     final visual = t.progressIndicatorTheme.layeredUnder(widget.style);
     const states = <WidgetState>{};
@@ -987,6 +996,12 @@ class ExpressiveCircularProgressIndicator extends StatefulWidget {
   });
 
   /// Stateful slots for the frame; foreground colours its data ink.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The progress 0–1, or null while indeterminate.
@@ -1041,14 +1056,6 @@ class _ExpressiveCircularProgressState
   @override
   Widget build(BuildContext context) {
     _followReduceMotion();
-    if (widget.wavy) {
-      assert(
-        ExpressiveHeroMoment.debugCheck(
-          context,
-          'ExpressiveCircularProgressIndicator (wavy)',
-        ),
-      );
-    }
     final t = context.expressiveTheme;
     final visual = t.progressIndicatorTheme.layeredUnder(widget.style);
     const states = <WidgetState>{};
@@ -1068,7 +1075,7 @@ class _ExpressiveCircularProgressState
             : CircularProgressIndicatorTokens.size);
     return ExpressiveSurface(
       componentStyle: visual,
-      clipBehavior: visual.shape?.resolve(states) == null
+      clipBehavior: visual.outlineIn(t, states) == null
           ? Clip.none
           : Clip.antiAlias,
       shape: t.shapes.none,
@@ -1414,11 +1421,11 @@ class ExpressiveStepProgress extends StatelessWidget {
     required this.count,
     required this.currentStep,
     this.labels,
+    this.labelBuilder,
     this.kind = ExpressiveStepProgressKind.numbered,
     this.style,
     super.key,
-  }) : assert(count > 0),
-       assert(currentStep >= 0 && currentStep <= count);
+  }) : assert(currentStep >= 0 && currentStep <= count);
 
   /// How many steps there are.
   final int count;
@@ -1426,19 +1433,39 @@ class ExpressiveStepProgress extends StatelessWidget {
   /// The active step, from 0 (`count` when every step is done).
   final int currentStep;
 
-  /// A label per step, or none.
+  /// A label per step, or none; a step past the list's end has none.
   final List<String>? labels;
+
+  /// Builds step `step`'s label (from 0), drawn in the label's type and
+  /// colour; over [labels] when both are given. A [Text]'s words are read
+  /// with the current step.
+  final Widget Function(BuildContext context, int step)? labelBuilder;
 
   /// Numbered markers or flat segments.
   final ExpressiveStepProgressKind kind;
 
   /// Stateful visual slots for step markers and their labels.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
+  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   @override
   Widget build(BuildContext context) {
-    assert(labels == null || labels!.length == count, 'a label per step');
+    // No steps draw nothing.
+    if (count <= 0) return const SizedBox.shrink();
     final t = context.expressiveTheme;
+    final builder = labelBuilder;
+    final named = labels != null || builder != null;
+    Widget? given(int i) => builder?.call(context, i);
+    String? words(int i) => builder != null
+        ? expressiveSlotText(given(i))
+        : i < (labels?.length ?? 0)
+        ? labels![i]
+        : null;
     final visual = t.stepProgressTheme.layeredUnder(style);
     Set<WidgetState> states(int i) => <WidgetState>{
       if (i <= currentStep) WidgetState.selected,
@@ -1449,7 +1476,10 @@ class ExpressiveStepProgress extends StatelessWidget {
     final strings = ExpressiveLocalizations.of(context);
     final label = currentStep < count
         ? strings.stepOf(currentStep + 1, count) +
-              (labels == null ? '' : ': ${labels![currentStep]}')
+              switch (words(currentStep)) {
+                final name? => ': $name',
+                null => '',
+              }
         : strings.allStepsDone(count);
     Widget bar(bool reached) => ExpressiveSpringColor(
       value:
@@ -1468,12 +1498,8 @@ class ExpressiveStepProgress extends StatelessWidget {
         ),
       ),
     );
-    Widget name(int i, TextAlign align) => Text(
-      labels![i],
-      textAlign: align,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style:
+    Widget name(int i, TextAlign align) {
+      final style =
           (i == currentStep ? t.type.labelMediumEmphasized : t.type.labelMedium)
               .merge(visual.textStyle?.resolve(states(i)))
               .copyWith(
@@ -1482,8 +1508,26 @@ class ExpressiveStepProgress extends StatelessWidget {
                     (i <= currentStep
                         ? t.colors.onSurface
                         : t.colors.onSurfaceVariant),
-              ),
-    );
+              );
+      final widget = given(i);
+      if (widget != null) {
+        return DefaultTextStyle.merge(
+          style: style,
+          textAlign: align,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          child: widget,
+        );
+      }
+      return Text(
+        words(i) ?? '',
+        textAlign: align,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: style,
+      );
+    }
+
     if (kind == ExpressiveStepProgressKind.segmented) {
       // Each label starts under its own segment, as the segment it names.
       return Semantics(
@@ -1496,7 +1540,7 @@ class ExpressiveStepProgress extends StatelessWidget {
             children: <Widget>[
               for (var i = 0; i < count; i++)
                 Expanded(
-                  child: labels == null
+                  child: !named
                       ? bar(i <= currentStep)
                       : Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1528,12 +1572,11 @@ class ExpressiveStepProgress extends StatelessWidget {
       }
       markers.add(_StepMarker(index: i, current: currentStep, style: visual));
     }
-    final names = labels;
     var minimumWidth =
         (count - 1) * LinearProgressIndicatorTokens.trackActiveSpace * 2;
     for (var i = 0; i < count; i++) {
       final state = states(i);
-      final border = visual.shape?.resolve(state);
+      final border = visual.outlineIn(t, state);
       final inset =
           border
               ?.copyWith(
@@ -1576,7 +1619,7 @@ class ExpressiveStepProgress extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   Row(children: markers),
-                  if (names != null) ...<Widget>[
+                  if (named) ...<Widget>[
                     const SizedBox(height: ExpressiveSpacing.s8),
                     // Each label centred under its marker, the first and
                     // last kept to the ends; never cut.
@@ -1605,6 +1648,12 @@ class ExpressiveStepProgress extends StatelessWidget {
       ..add(IntProperty('count', count))
       ..add(IntProperty('currentStep', currentStep))
       ..add(IterableProperty<String>('labels', labels, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<Widget Function(BuildContext, int)?>.has(
+          'labelBuilder',
+          labelBuilder,
+        ),
+      )
       ..add(
         EnumProperty<ExpressiveStepProgressKind>(
           'kind',
@@ -1864,8 +1913,8 @@ class _StepMarker extends StatelessWidget {
           dimension: _stepExtent(t, style, states),
           child: Center(
             child: index < current
-                ? ExpressiveIcon(
-                    ExpressiveSymbols.check,
+                ? ExpressiveGlyph(
+                    RawGlyph.check,
                     size:
                         style.iconSize?.resolve(states) ??
                         ExpressiveSpacing.s16,

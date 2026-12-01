@@ -5,7 +5,8 @@
 /// fade-forwards push (and on Android predictive back).
 library;
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/widgets.dart';
 
 import '../kit.dart';
 import '../kit_stack.dart';
@@ -80,7 +81,7 @@ class _Journal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final behaviour = _behaviourOf(Theme.of(context).platform);
+    final behaviour = _behaviourOf(defaultTargetPlatform);
     return KitPage(
       title: 'Journal',
       children: <Widget>[
@@ -121,7 +122,7 @@ class _Entry extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (_, title, line) = _entryOf(id);
-    final behaviour = _behaviourOf(Theme.of(context).platform);
+    final behaviour = _behaviourOf(defaultTargetPlatform);
     return KitPage(
       title: title,
       children: <Widget>[

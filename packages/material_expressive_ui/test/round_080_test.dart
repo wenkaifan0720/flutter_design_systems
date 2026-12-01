@@ -44,7 +44,7 @@ void main() {
       ExpressiveListTile(
         title: const Text('Dune'),
         subtitle: const Text('Frank Herbert'),
-        trailing: const ExpressiveTag('Reading'),
+        trailing: const ExpressiveTag(Text('Reading')),
         onTap: () {},
       ),
     );
@@ -64,14 +64,14 @@ void main() {
           mainAxisSize: MainAxisSize.min,
           children: [
             ExpressiveIconButton(
-              ExpressiveSymbols.delete,
+              const Icon(ExpressiveSymbols.delete),
               key: const ValueKey('labelled'),
               tooltip: 'Delete',
               semanticLabel: 'Delete Dune',
               onPressed: () {},
             ),
             ExpressiveIconButton(
-              ExpressiveSymbols.delete,
+              const Icon(ExpressiveSymbols.delete),
               key: const ValueKey('tip'),
               tooltip: 'Delete',
               onPressed: () {},
@@ -103,10 +103,6 @@ void main() {
           onChanged: (_) {},
         ),
       ),
-    );
-    expect(
-      find.text(ExpressiveFormat.date(DateTime(2026, 10, 3))),
-      findsOneWidget,
     );
     expect(find.text('3 Oct 2026'), findsOneWidget);
     expect(find.text('10/03/2026'), findsNothing);
@@ -172,7 +168,7 @@ void main() {
               options: const [
                 ExpressiveRadioOption(
                   value: 'tide',
-                  label: 'Tide',
+                  label: Text('Tide'),
                   leading: Text('Swatch', key: ValueKey('swatch')),
                 ),
               ],
@@ -212,11 +208,16 @@ void main() {
               width: 640,
               child: ExpressiveDescriptionList(
                 items: [
-                  ExpressiveDescriptionItem('Author', 'George Eliot'),
                   ExpressiveDescriptionItem(
-                    'Note',
-                    'A long value that wraps onto a second line of its own '
-                        'in the wider column, and then onto a third one',
+                    Text('Author'),
+                    Text('George Eliot'),
+                  ),
+                  ExpressiveDescriptionItem(
+                    Text('Note'),
+                    Text(
+                      'A long value that wraps onto a second line of its own '
+                      'in the wider column, and then onto a third one',
+                    ),
                   ),
                 ],
               ),

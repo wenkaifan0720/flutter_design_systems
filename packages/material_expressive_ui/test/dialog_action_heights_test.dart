@@ -29,18 +29,18 @@ void main() {
             data: MediaQuery.of(context)
                 .copyWith(textScaler: TextScaler.linear(scale)),
             child: ExpressiveHost(
-              theme: ExpressiveThemeData.preset('baseline', Brightness.light),
+              theme: ExpressiveThemeData.baseline(Brightness.light),
               brightness: Brightness.light,
               child: app!,
             ),
           ),
           home: const Center(
             child: ExpressiveDialog(
-              title: 'Empty the bin?',
-              text: 'Items in the bin are deleted for good.',
+              title: Text('Empty the bin?'),
+              text: Text('Items in the bin are deleted for good.'),
               actions: [
-                ExpressiveDialogAction('Cancel'),
-                ExpressiveDialogAction('Empty', filled: true),
+                ExpressiveDialogAction(Text('Cancel')),
+                ExpressiveDialogAction(Text('Empty'), filled: true),
               ],
             ),
           ),

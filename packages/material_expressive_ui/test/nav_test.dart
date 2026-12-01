@@ -14,8 +14,7 @@ import 'package:flutter/services.dart' show ByteData;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
-final ExpressiveThemeData _theme = ExpressiveThemeData.preset(
-  'baseline',
+final ExpressiveThemeData _theme = ExpressiveThemeData.baseline(
   Brightness.light,
 );
 
@@ -48,13 +47,21 @@ Widget _app(
 );
 
 const List<ExpressiveNavItem> _items = <ExpressiveNavItem>[
-  ExpressiveNavItem(ExpressiveSymbols.home, 'Home', key: ValueKey('home')),
   ExpressiveNavItem(
-    ExpressiveSymbols.explore,
-    'Explore',
+    Icon(ExpressiveSymbols.home),
+    Text('Home'),
+    key: ValueKey('home'),
+  ),
+  ExpressiveNavItem(
+    Icon(ExpressiveSymbols.explore),
+    Text('Explore'),
     key: ValueKey('explore'),
   ),
-  ExpressiveNavItem(ExpressiveSymbols.person, 'You', key: ValueKey('you')),
+  ExpressiveNavItem(
+    Icon(ExpressiveSymbols.person),
+    Text('You'),
+    key: ValueKey('you'),
+  ),
 ];
 
 /// A bar [width] wide keeping its own selection.
@@ -188,8 +195,8 @@ void main() {
                     child: ExpressiveNavigationBar(
                       destinations: [
                         ExpressiveNavItem(
-                          ExpressiveSymbols.home,
-                          'Home',
+                          const Icon(ExpressiveSymbols.home),
+                          const Text('Home'),
                           key: const ValueKey('styled'),
                           enabled: enabled,
                           style: ExpressiveComponentThemeData(
@@ -394,10 +401,10 @@ void main() {
         _app(
           const _Bar(
             items: <ExpressiveNavItem>[
-              ExpressiveNavItem(ExpressiveSymbols.home, 'Home'),
+              ExpressiveNavItem(Icon(ExpressiveSymbols.home), Text('Home')),
               ExpressiveNavItem(
-                ExpressiveSymbols.payments,
-                'Pay',
+                Icon(ExpressiveSymbols.payments),
+                Text('Pay'),
                 enabled: false,
               ),
             ],
@@ -440,10 +447,16 @@ void main() {
             width: 390,
             child: ExpressiveNavigationBar(
               destinations: const <ExpressiveNavItem>[
-                ExpressiveNavItem(ExpressiveSymbols.home, 'Home'),
-                ExpressiveNavItem(ExpressiveSymbols.group, 'Shared'),
-                ExpressiveNavItem(ExpressiveSymbols.hiking, 'Kit'),
-                ExpressiveNavItem(ExpressiveSymbols.settings, 'Preferences'),
+                ExpressiveNavItem(Icon(ExpressiveSymbols.home), Text('Home')),
+                ExpressiveNavItem(
+                  Icon(ExpressiveSymbols.group),
+                  Text('Shared'),
+                ),
+                ExpressiveNavItem(Icon(ExpressiveSymbols.hiking), Text('Kit')),
+                ExpressiveNavItem(
+                  Icon(ExpressiveSymbols.settings),
+                  Text('Preferences'),
+                ),
               ],
               selectedIndex: 0,
               onDestinationSelected: (_) {},
@@ -524,8 +537,8 @@ void main() {
       final long = await pump(<ExpressiveNavItem>[
         ..._items,
         const ExpressiveNavItem(
-          ExpressiveSymbols.settings,
-          'Notifications and privacy settings for every trip',
+          Icon(ExpressiveSymbols.settings),
+          Text('Notifications and privacy settings for every trip'),
         ),
       ]);
       expect(long.width, 360);
@@ -735,14 +748,14 @@ void main() {
               child: ExpressiveNavigationDrawer(
                 destinations: const <ExpressiveNavItem>[
                   ExpressiveNavItem(
-                    ExpressiveSymbols.home,
-                    'Chats',
+                    Icon(ExpressiveSymbols.home),
+                    Text('Chats'),
                     key: ValueKey('chats'),
-                    badge: ExpressiveBadge(label: '12'),
+                    badge: ExpressiveBadge(label: Text('12')),
                   ),
                   ExpressiveNavItem(
-                    ExpressiveSymbols.person,
-                    'People',
+                    Icon(ExpressiveSymbols.person),
+                    Text('People'),
                     key: ValueKey('people'),
                   ),
                 ],
@@ -846,9 +859,9 @@ void main() {
         tabs:
             items ??
             const <ExpressiveTab>[
-              ExpressiveTab(label: 'Flights', key: ValueKey('t0')),
-              ExpressiveTab(label: 'Hotels', key: ValueKey('t1')),
-              ExpressiveTab(label: 'Cars', key: ValueKey('t2')),
+              ExpressiveTab(label: Text('Flights'), key: ValueKey('t0')),
+              ExpressiveTab(label: Text('Hotels'), key: ValueKey('t1')),
+              ExpressiveTab(label: Text('Cars'), key: ValueKey('t2')),
             ],
         selectedIndex: selected,
         onChanged: onSelected ?? (_) {},
@@ -879,10 +892,10 @@ void main() {
         _app(
           tabs(
             items: const <ExpressiveTab>[
-              ExpressiveTab(label: 'Upcoming'),
-              ExpressiveTab(label: 'Saved'),
-              ExpressiveTab(label: 'Past'),
-              ExpressiveTab(label: 'Wishlist'),
+              ExpressiveTab(label: Text('Upcoming')),
+              ExpressiveTab(label: Text('Saved')),
+              ExpressiveTab(label: Text('Past')),
+              ExpressiveTab(label: Text('Wishlist')),
             ],
           ),
           textScale: 2,
@@ -915,12 +928,12 @@ void main() {
             tabs(
               variant: variant,
               items: const <ExpressiveTab>[
-                ExpressiveTab(label: 'Overview'),
+                ExpressiveTab(label: Text('Overview')),
                 ExpressiveTab(
-                  label: 'Mentions',
-                  badge: ExpressiveBadge(label: '2'),
+                  label: Text('Mentions'),
+                  badge: ExpressiveBadge(label: Text('2')),
                 ),
-                ExpressiveTab(label: 'Done', badge: ExpressiveBadge()),
+                ExpressiveTab(label: Text('Done'), badge: ExpressiveBadge()),
               ],
             ),
           ),
@@ -999,8 +1012,14 @@ void main() {
         _app(
           tabs(
             items: const <ExpressiveTab>[
-              ExpressiveTab(label: 'Flights', icon: ExpressiveSymbols.flight),
-              ExpressiveTab(label: 'Hotels', icon: ExpressiveSymbols.hotel),
+              ExpressiveTab(
+                label: Text('Flights'),
+                icon: Icon(ExpressiveSymbols.flight),
+              ),
+              ExpressiveTab(
+                label: Text('Hotels'),
+                icon: Icon(ExpressiveSymbols.hotel),
+              ),
             ],
           ),
         ),
@@ -1071,7 +1090,7 @@ void main() {
               onSelected: (index) => setState(() => selected = index),
               items: <ExpressiveTab>[
                 for (final label in labels)
-                  ExpressiveTab(label: label, key: ValueKey(label)),
+                  ExpressiveTab(label: Text(label), key: ValueKey(label)),
               ],
             ),
           ),
@@ -1115,9 +1134,15 @@ void main() {
                     width: 928,
                     child: ExpressiveTabBar(
                       tabs: const <ExpressiveTab>[
-                        ExpressiveTab(label: 'Flights', key: ValueKey('t0')),
-                        ExpressiveTab(label: 'Hotels', key: ValueKey('t1')),
-                        ExpressiveTab(label: 'Cars', key: ValueKey('t2')),
+                        ExpressiveTab(
+                          label: Text('Flights'),
+                          key: ValueKey('t0'),
+                        ),
+                        ExpressiveTab(
+                          label: Text('Hotels'),
+                          key: ValueKey('t1'),
+                        ),
+                        ExpressiveTab(label: Text('Cars'), key: ValueKey('t2')),
                       ],
                       selectedIndex: 0,
                       onChanged: (_) {},
@@ -1167,6 +1192,6 @@ void main() {
 }
 
 const ExpressiveNavItem _extra = ExpressiveNavItem(
-  ExpressiveSymbols.settings,
-  'Settings',
+  Icon(ExpressiveSymbols.settings),
+  Text('Settings'),
 );

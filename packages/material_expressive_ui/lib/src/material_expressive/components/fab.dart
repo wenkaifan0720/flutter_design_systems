@@ -12,8 +12,8 @@ import 'package:flutter/widgets.dart';
 import '../color.dart';
 import '../component_themes.dart';
 import '../elevation.dart';
-import '../internal/cap_label.dart';
-import '../internal/styled_content.dart';
+import '../parts/cap_label.dart';
+import '../parts/styled_content.dart';
 import '../icons.dart';
 import '../motion.dart';
 import '../shape.dart';
@@ -34,8 +34,14 @@ import '../internal/tokens/filled_button_tokens.g.dart';
 import '../internal/tokens/keys.g.dart';
 import '../internal/tokens/scrim_tokens.g.dart';
 import 'hero.dart';
-import '../internal/style_layers.dart';
+import '../parts/style_layers.dart';
 import 'overlays.dart' show ExpressiveBackHandle;
+import '../parts/slots.dart';
+
+import 'package:ui_core/ui_core.dart';
+
+import '../glyphs.dart';
+import '../parts/corners.dart';
 
 // ---------------------------------------------------------------------------
 // Styles and sizes
@@ -239,7 +245,7 @@ class ExpressiveFloatingActionButton extends StatelessWidget {
   /// drives it from a scroll.
   const ExpressiveFloatingActionButton.extended({
     required this.icon,
-    required String this.label,
+    required Widget this.label,
     required this.onPressed,
     this.style,
     this.expanded = true,
@@ -254,7 +260,7 @@ class ExpressiveFloatingActionButton extends StatelessWidget {
   }) : semanticLabel = null;
 
   /// The glyph: one of [ExpressiveSymbols].
-  final IconData icon;
+  final Widget icon;
 
   /// What a tap does; null disables it: the filled button's disabled ink
   /// (Compose's FAB has no disabled look of its own), at the same size.
@@ -262,7 +268,7 @@ class ExpressiveFloatingActionButton extends StatelessWidget {
 
   /// An extended FAB's act, printed beside the icon and always announced
   /// (collapsed too); null for a plain FAB.
-  final String? label;
+  final Widget? label;
 
   /// Whether an extended FAB's label shows; false springs it down to the
   /// plain FAB's square.
@@ -275,6 +281,8 @@ class ExpressiveFloatingActionButton extends StatelessWidget {
   final Widget? mark;
 
   /// Stateful visual overrides before the FAB theme.
+  ///
+  /// Reads every slot.
   final ExpressiveComponentThemeData? style;
 
   /// What a screen reader says: the act (`New message`).
@@ -327,7 +335,7 @@ class ExpressiveFloatingActionButton extends StatelessWidget {
       child: ExpressiveStyledContent(
         minimumSize: Size.square(g.side),
         iconSize: g.icon,
-        child: Icon(icon),
+        child: expressivePlainIconSlot(icon),
       ),
     );
   }
@@ -348,7 +356,7 @@ class ExpressiveFloatingActionButton extends StatelessWidget {
       color: container,
       contentColor: content,
       onPressed: onPressed,
-      semanticLabel: label,
+      semanticLabel: expressiveSlotText(label),
       tooltip: tooltip,
       elevation: _elevation(lowered: lowered),
       elevationMotion: _elevationMotion,
@@ -380,7 +388,7 @@ class ExpressiveFloatingActionButton extends StatelessWidget {
                       child: SizedBox.square(dimension: g.icon, child: mark),
                     )
                   else
-                    Icon(icon),
+                    expressivePlainIconSlot(icon),
                   if (!collapsed)
                     Flexible(
                       child: ExcludeSemantics(
@@ -389,7 +397,7 @@ class ExpressiveFloatingActionButton extends StatelessWidget {
                           child: Padding(
                             padding: EdgeInsetsDirectional.only(start: g.gap),
                             child: expressiveFaceLabel(
-                              Text(
+                              expressiveTextSlot(
                                 label!,
                                 maxLines: 1,
                                 softWrap: false,
@@ -413,9 +421,9 @@ class ExpressiveFloatingActionButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onPressed', onPressed))
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(DiagnosticsProperty<bool>('expanded', expanded, defaultValue: true))
       ..add(
         DiagnosticsProperty<ExpressiveComponentThemeData?>(
@@ -751,13 +759,19 @@ class ExpressiveFabMenuItem {
   });
 
   /// Visual overrides before the menu's item style and FAB theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
+  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The glyph: one of [ExpressiveSymbols].
-  final IconData icon;
+  final Widget icon;
 
   /// The act (`Photo`, `Voice note`).
-  final String label;
+  final Widget label;
 
   /// What a tap does, run with the menu's context; the menu then closes.
   final void Function(BuildContext context) onPressed;
@@ -827,18 +841,18 @@ enum ExpressiveFabMenuColor {
   final ExpressiveColorRole onOpen;
 }
 
-/// The FAB menu: a FAB that opens into 2–5 related acts stacked above it
+/// The FAB menu: a FAB that opens into related acts stacked above it
 /// (Compose's `FloatingActionButtonMenu` + `ToggleFloatingActionButton`).
 /// Opening morphs the FAB into the round close button (size, corner, colour
 /// and glyph on `FloatingActionButtonMenuBehavior.toggleMotion`) and the
 /// items stagger in from the one nearest the button (`staggerMotion`; each
 /// item's width and opacity on `itemWidthMotion`, `itemAlphaMotion`).
 ///
-/// A hero moment: it must sit inside an [ExpressiveHeroMoment], holds
-/// 2–5 items (Material allows 6; §3 caps it at 5), never opens from an
-/// extended FAB (its button is always the toggle FAB), and never sits beside
-/// a toolbar or rail. Debug builds assert the first two; the toolbar and the
-/// rail check the last with [debugCheckNoMenuBeside].
+/// A hero moment by Material's guidance: one per page, inside an
+/// [ExpressiveHeroMoment], two to five items (Material allows six), and
+/// not beside a toolbar or rail. Those are the look's advice, not checks:
+/// any count is laid out, and it opens wherever it is built. Its button is
+/// always the toggle FAB.
 ///
 /// Uncontrolled by default (starts closed, or [initiallyExpanded]); pass
 /// [expanded] with [onExpandedChanged] to control it. An item's tap closes
@@ -851,7 +865,7 @@ class ExpressiveFabMenu extends StatefulWidget {
     required this.icon,
     required this.items,
     this.semanticLabel,
-    this.closeIcon = ExpressiveSymbols.close,
+    this.closeIcon = const ExpressiveGlyph(RawGlyph.close),
     this.expanded,
     this.initiallyExpanded = false,
     this.onExpandedChanged,
@@ -878,22 +892,28 @@ class ExpressiveFabMenu extends StatefulWidget {
        );
 
   /// Visual overrides for the toggle before the FAB theme.
+  ///
+  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
+  /// `overlayColor`, `side`, `shape`, `padding`, `minimumSize`, `iconSize`,
+  /// `iconColor`, `borderRadius`, `maximumSize`, `fixedSize`, `alignment`,
+  /// `mouseCursor`, `elevation`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// Visual overrides shared by the menu's text pills.
   final ExpressiveComponentThemeData? itemStyle;
 
   /// The closed toggle's glyph (`add`, `edit`).
-  final IconData icon;
+  final Widget icon;
 
-  /// The acts, top to bottom: 2–5.
+  /// The acts, top to bottom (Material's guidance: 2–5).
   final List<ExpressiveFabMenuItem> items;
 
   /// What a screen reader says for the toggle (`Create`).
   final String? semanticLabel;
 
   /// The open toggle's glyph.
-  final IconData closeIcon;
+  final Widget closeIcon;
 
   /// Whether the menu is open, when controlled.
   final bool? expanded;
@@ -953,55 +973,6 @@ class ExpressiveFabMenu extends StatefulWidget {
   static int countOn(Route<Object?>? route) =>
       route == null ? _unrouted : (_menusByRoute[route] ?? 0);
 
-  /// Asserts, in debug builds, that no FAB menu shares a screen with
-  /// [widget] (a toolbar or rail's name): none on [context]'s route, and,
-  /// while that route is its navigator's first page, none on the route that
-  /// holds the navigator (the shell's action stands on the shell's route,
-  /// over every branch root; a page pushed in a branch covers the shell's
-  /// chrome, so it stops there). Checked after the frame, so the order the
-  /// two are built in does not matter; a violation is reported through
-  /// [FlutterError.reportError]. Call it from the toolbar's or rail's
-  /// `build`: `assert(ExpressiveFabMenu.debugCheckNoMenuBeside(context,
-  /// 'ExpressiveFloatingToolbar'));`. Always true in release.
-  static bool debugCheckNoMenuBeside(BuildContext context, String widget) {
-    assert(() {
-      bool menuBeside() {
-        var scope = context;
-        while (scope.mounted) {
-          final route = ModalRoute.of(scope);
-          if (countOn(route) > 0) return true;
-          if (route == null || !route.isFirst) return false;
-          final navigator = scope.findAncestorStateOfType<NavigatorState>();
-          if (navigator == null) return false;
-          scope = navigator.context;
-        }
-        return false;
-      }
-
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!context.mounted || !menuBeside()) return;
-        FlutterError.reportError(
-          FlutterErrorDetails(
-            exception: FlutterError.fromParts(<DiagnosticsNode>[
-              ErrorSummary('$widget sits beside an ExpressiveFabMenu.'),
-              ErrorDescription(
-                'A FAB menu never shares a screen with a toolbar or a '
-                'navigation rail.',
-              ),
-              ErrorHint(
-                'Use a plain ExpressiveFloatingActionButton, or move the acts into the '
-                'toolbar.',
-              ),
-            ]),
-            library: 'expressive',
-          ),
-        );
-      });
-      return true;
-    }());
-    return true;
-  }
-
   @override
   State<ExpressiveFabMenu> createState() => _ExpressiveFabMenuState();
 
@@ -1023,14 +994,14 @@ class ExpressiveFabMenu extends StatefulWidget {
           defaultValue: null,
         ),
       )
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(IterableProperty<ExpressiveFabMenuItem>('items', items))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
-        DiagnosticsProperty<IconData>(
+        DiagnosticsProperty<Widget>(
           'closeIcon',
           closeIcon,
-          defaultValue: ExpressiveSymbols.close,
+          defaultValue: const ExpressiveGlyph(RawGlyph.close),
         ),
       )
       ..add(
@@ -1339,21 +1310,7 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
 
   @override
   Widget build(BuildContext context) {
-    assert(ExpressiveHeroMoment.debugCheck(context, 'ExpressiveFabMenu'));
     _back.sync(context, open: _expanded);
-    assert(() {
-      final n = widget.items.length;
-      if (n < 2 || n > 5) {
-        throw FlutterError.fromParts(<DiagnosticsNode>[
-          ErrorSummary('An ExpressiveFabMenu holds 2–5 items, not $n.'),
-          ErrorDescription(
-            'A floating action button menu takes two to five items. '
-            'Use a single floating action button for one action.',
-          ),
-        ]);
-      }
-      return true;
-    }());
     final t = context.expressiveTheme;
     final horizontal = widget.padded
         ? FloatingActionButtonMenuBehavior.paddingHorizontal
@@ -1533,7 +1490,7 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
     final visual = t.floatingActionButtonTheme.layeredUnder(widget.style);
     final states = <WidgetState>{if (_expanded) WidgetState.selected};
     final geometry = _fabGeometry(widget.size);
-    final shape = visual.shape?.resolve(states);
+    final shape = visual.outlineIn(t, states);
     final outline = visual.outline?.resolve(states);
     final side =
         visual.side?.resolve(states) ??
@@ -1601,7 +1558,7 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
     final label = _debugWrap(
       'item-$i-label',
       expressiveFaceLabel(
-        Text(
+        expressiveTextSlot(
           item.label,
           maxLines: 1,
           softWrap: false,
@@ -1626,7 +1583,7 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
         ? own.overlayColor?.resolve({
                 ring ? WidgetState.focused : WidgetState.hovered,
               }) ??
-              t.states.layerOf(content, {
+              t.stateLayers.layerOf(content, {
                 ring ? WidgetState.focused : WidgetState.hovered,
               })
         : null;
@@ -1658,7 +1615,7 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
       // Compose's items provide LocalMinimumInteractiveComponentSize 0.
       minimumInteractiveSize: false,
       focusNode: _itemFocus[i],
-      semanticLabel: item.label,
+      semanticLabel: expressiveSlotText(item.label),
       onPressed: visible
           ? () {
               item.onPressed(context);
@@ -1699,7 +1656,7 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
-                    Icon(item.icon),
+                    expressivePlainIconSlot(item.icon),
                     const SizedBox(
                       width: FabMenuBaselineTokens.listItemIconLabelSpace,
                     ),
@@ -1817,7 +1774,9 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
           return ExpressiveStyledContent(
             minimumSize: Size.square(s),
             iconSize: i,
-            child: Icon(p > 0.5 ? widget.closeIcon : widget.icon),
+            child: expressivePlainIconSlot(
+              p > 0.5 ? widget.closeIcon : widget.icon,
+            ),
           );
         },
       ),
