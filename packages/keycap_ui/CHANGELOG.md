@@ -1,3 +1,11 @@
+## 2.1.1
+
+- **Fields and tooltips take their size.** `KeycapTextField`, `KeycapPasswordField` and `KeycapSearchField` draw
+  their well at their style's `fixedSize` and under its `maximumSize` (beside `minimumSize`, as before), at the
+  start of a form that stretches its fields; a well drawn under 40 keeps a touch target of 40 round it.
+  `KeycapTooltip` takes `fixedSize`, `minimumSize` and `maximumSize`, its width cap yielding to them. An app that
+  sets none of these draws exactly as on 2.1.0.
+
 ## 2.1.0
 
 - **Every part honours its style.** Each part reads every `KeycapStyle` slot it draws: its size (`fixedSize`,

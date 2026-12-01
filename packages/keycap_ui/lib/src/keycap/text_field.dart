@@ -2,6 +2,8 @@
 /// floor. Focus lights a band inside the well's edge; the well stays a well.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart'
     show Material, MaterialType, TextField;
@@ -288,11 +290,13 @@ class KeycapTextField extends StatefulWidget {
 
   /// Overrides for the well, over [KeycapThemeData.textFieldStyle]:
   /// [RawStyle.fill] its floor, [RawStyle.foreground] its words,
-  /// [RawStyle.textStyle] their style, [RawStyle.minimumSize] its
-  /// height.
+  /// [RawStyle.textStyle] their style; [RawStyle.fixedSize], else
+  /// [RawStyle.minimumSize] (its height the theme's control height) under
+  /// [RawStyle.maximumSize], its size, a well drawn under 40 keeping a
+  /// target of 40 round it.
   ///
-  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final KeycapStyle? style;
 
   @override
@@ -393,7 +397,14 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
           color: layered.foreground ?? (widget.enabled ? c.ink : c.inkDisabled),
         );
     final oneLine = widget.maxLines == 1;
-    final height = layered.minimumSize?.height ?? theme.controlHeight;
+    // The entry's height: the style's fixedSize, else its minimumSize (else
+    // the theme's control height) under its maximumSize.
+    final fixed = layered.fixedSize?.height;
+    final least = layered.minimumSize?.height ?? theme.controlHeight;
+    final most = layered.maximumSize?.height;
+    final height = fixed != null && fixed.isFinite
+        ? fixed
+        : (most == null ? least : math.min(least, most));
     final Widget editable = RawTextEntryBox(
       minHeight: height,
       controller: _controller,
@@ -529,7 +540,22 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
       error: widget.error,
       enabled: widget.enabled,
       focusNode: _focus,
-      child: well,
+      // A well the style sizes takes that box, and keeps the touch floor
+      // round it when it is drawn under it.
+      child:
+          layered.fixedSize == null &&
+              layered.minimumSize == null &&
+              layered.maximumSize == null
+          ? well
+          : RawTapTargetPadding(
+              // Start-aligned, so a width the style gives holds in a form
+              // that stretches its fields.
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                heightFactor: 1,
+                child: keycapSized(layered, well),
+              ),
+            ),
     );
   }
 }

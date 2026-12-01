@@ -76,8 +76,8 @@ class KeycapSearchField extends StatefulWidget {
 
   /// Overrides, over [KeycapThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final KeycapStyle? style;
 
   @override
@@ -232,8 +232,8 @@ class KeycapPasswordField extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final KeycapStyle? style;
 
   @override

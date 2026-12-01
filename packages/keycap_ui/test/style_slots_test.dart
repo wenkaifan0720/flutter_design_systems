@@ -9,6 +9,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_parts.dart';
 
@@ -452,6 +453,110 @@ void main() {
           _corner(shape, box),
       ];
       expect(radii, contains(closeTo(12 - KeycapSpacing.hairline, 0.05)));
+    });
+  });
+
+  // 2.1.1: the shared audit's size rule counts a field's entry height and
+  // a tooltip's box; each takes its style's size.
+  group('fields and the tooltip take their size (2.1.1)', () {
+    Size well(WidgetTester tester) =>
+        tester.getSize(find.byType(KeycapWell).first);
+    final fields = <String, Widget>{
+      'text field': const KeycapTextField(labelText: 'Title'),
+      'password field': const KeycapPasswordField(labelText: 'Password'),
+      'search field': const KeycapSearchField(),
+    };
+    for (final MapEntry(key: name, value: field) in fields.entries) {
+      testWidgets('a $name draws at the theme fixedSize', (tester) async {
+        await _show(
+          tester,
+          _night.copyWith(
+            textFieldStyle: KeycapStyle(fixedSize: _all(const Size(240, 56))),
+          ),
+          field,
+        );
+        expect(well(tester), const Size(240, 56));
+      });
+
+      testWidgets('a $name keeps under its maximumSize, its target 40', (
+        tester,
+      ) async {
+        await _show(
+          tester,
+          _night.copyWith(
+            textFieldStyle: KeycapStyle(maximumSize: _all(const Size(200, 32))),
+          ),
+          field,
+        );
+        expect(well(tester), const Size(200, 32));
+        final target = tester.getSize(
+          find.ancestor(
+            of: find.byType(KeycapWell).first,
+            matching: find.byType(RawTapTargetPadding),
+          ),
+        );
+        expect(target.height, greaterThanOrEqualTo(40));
+      });
+    }
+
+    Future<Size> tip(
+      WidgetTester tester,
+      String words,
+      KeycapStyle style,
+    ) async {
+      await _show(
+        tester,
+        _night,
+        KeycapTooltip(
+          message: words,
+          style: style,
+          child: Builder(
+            builder: (context) => KeycapIconButton(
+              icon: keycapGlyph(context, RawGlyph.more),
+              semanticLabel: 'More',
+              onPressed: () {},
+            ),
+          ),
+        ),
+      );
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(tester.getCenter(find.byType(KeycapIconButton)));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      return tester.getSize(
+        find
+            .ancestor(of: find.text(words), matching: find.byType(Container))
+            .first,
+      );
+    }
+
+    testWidgets('a tooltip draws at its fixedSize', (tester) async {
+      final box = await tip(
+        tester,
+        'Tip',
+        KeycapStyle(fixedSize: _all(const Size(120, 40))),
+      );
+      expect(box, const Size(120, 40));
+    });
+
+    testWidgets('a tooltip grows to its minimumSize', (tester) async {
+      final box = await tip(
+        tester,
+        'Tip',
+        KeycapStyle(minimumSize: _all(const Size(150, 44))),
+      );
+      expect(box, const Size(150, 44));
+    });
+
+    testWidgets('a tooltip keeps under its maximumSize', (tester) async {
+      final box = await tip(
+        tester,
+        'A tip longer than eighty pixels across',
+        KeycapStyle(maximumSize: _all(const Size(80, 200))),
+      );
+      expect(box.width, lessThanOrEqualTo(80));
     });
   });
 }

@@ -7,6 +7,8 @@
 /// [KeycapMenuRow]s, the one lit row on a plate inset in it.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart'
     show Material, MaterialType, TextField;
@@ -844,12 +846,14 @@ class KeycapTooltip extends StatelessWidget {
   final Widget child;
 
   /// Overrides, over [KeycapThemeData.tooltipStyle]: [RawStyle.fill] the
-  /// tab, [RawStyle.foreground] its words.
+  /// tab, [RawStyle.foreground] its words, [RawStyle.fixedSize],
+  /// [RawStyle.minimumSize] and [RawStyle.maximumSize] its box.
   ///
   /// `depth` doesn't apply: the tab is flat, with no walls to raise.
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `textStyle` and `shadows`.
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -926,6 +930,17 @@ class _KeycapTooltipState extends State<_KeycapTooltipBody> {
     final c = theme.colors;
     final layered = RawStyleOf([widget.style, theme.tooltipStyle], const {});
     final outline = keycapStyledOutline(theme, layered, RawCorner.extraSmall);
+    // A tip the style sizes takes that box; the placement's width yields to
+    // it.
+    final sized =
+        layered.fixedSize != null ||
+        layered.minimumSize != null ||
+        layered.maximumSize != null;
+    final fixedWidth = layered.fixedSize?.width;
+    final widest = fixedWidth != null && fixedWidth.isFinite
+        ? fixedWidth
+        : layered.maximumSize?.width ??
+              math.max(260.0, layered.minimumSize?.width ?? 0);
     final cast =
         layered.shadows ??
         [
@@ -959,12 +974,12 @@ class _KeycapTooltipState extends State<_KeycapTooltipBody> {
     // One node, the tooltip on its control, as the published look read.
     return MergeSemantics(
       child: RawTooltipPlacement(
-        placement: const RawPopoverPlacement(
+        placement: RawPopoverPlacement(
           side: RawPopoverSide.above,
           align: RawPopoverAlign.center,
           gap: KeycapSpacing.tight + 2,
           matchAnchorWidth: false,
-          maxWidth: 260,
+          maxWidth: widest,
           preferredExtent: 48,
         ),
         builder: (context, positionDelegate) => RawTooltip(
@@ -974,6 +989,7 @@ class _KeycapTooltipState extends State<_KeycapTooltipBody> {
           tooltipBuilder: (context, animation) => FadeTransition(
             opacity: animation,
             child: Container(
+              constraints: sized ? keycapConstraints(layered) : null,
               padding:
                   layered.padding(Directionality.of(context)) ??
                   const EdgeInsets.symmetric(
