@@ -109,20 +109,24 @@ class _Well extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final layered = RawStyleOf([style, theme.chartStyle], const {});
-    return SizedBox(
-      height: height,
-      child: KeycapWell(
-        floor: layered.fill,
-        rim: focused ? theme.colors.focus : null,
-        padding:
-            layered.padding(Directionality.of(context)) ??
-            const EdgeInsets.fromLTRB(
-              KeycapSpacing.medium,
-              KeycapSpacing.medium,
-              KeycapSpacing.medium,
-              KeycapSpacing.small,
-            ),
-        child: child,
+    return keycapSized(
+      layered,
+      SizedBox(
+        height: keycapFaceSize(layered, Size(0, height)).height,
+        child: KeycapWell(
+          floor: layered.fill,
+          style: keycapWellStyle(layered),
+          rim: focused ? theme.colors.focus : null,
+          padding:
+              layered.padding(Directionality.of(context)) ??
+              const EdgeInsets.fromLTRB(
+                KeycapSpacing.medium,
+                KeycapSpacing.medium,
+                KeycapSpacing.medium,
+                KeycapSpacing.small,
+              ),
+          child: child,
+        ),
       ),
     );
   }
@@ -264,7 +268,10 @@ class _SeriesChartState extends State<_SeriesChart> {
       );
     }
     final scaler = MediaQuery.textScalerOf(context);
-    final axis = _scaleStyle(theme);
+    // The scale's figures in the style's type.
+    final axis = _scaleStyle(
+      theme,
+    ).merge(RawStyleOf([widget.style, theme.chartStyle], const {}).textStyle);
     final line = _measure(context, '0', axis).height;
     final factor = scaler.scale(axis.fontSize!) / axis.fontSize!;
     final foot = math.max(20.0, line + 4);
@@ -666,7 +673,8 @@ class KeycapLineChart extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.chartStyle]: fill (the well's floor)
   /// and padding.
   ///
-  /// Reads only `fill` and `padding`.
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -736,7 +744,8 @@ class KeycapAreaChart extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.chartStyle].
   ///
-  /// Reads only `fill` and `padding`.
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -806,7 +815,8 @@ class KeycapBarChart extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.chartStyle].
   ///
-  /// Reads only `fill` and `padding`.
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -876,7 +886,8 @@ class KeycapDonutChart extends StatefulWidget {
 
   /// Overrides, over [KeycapThemeData.chartStyle].
   ///
-  /// Reads only `fill` and `padding`.
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -916,6 +927,8 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
     final c = theme.colors;
     final t = theme.textTheme;
     final inks = _inks(c);
+    final look = RawStyleOf([widget.style, theme.chartStyle], const {});
+    final type = look.textStyle;
     final empty = widget.slices.isEmpty || _total <= 0;
     final at = empty ? null : _at;
     final nothing =
@@ -986,7 +999,7 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
                         under,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: _scaleStyle(theme),
+                        style: _scaleStyle(theme).merge(type),
                       ),
                   ],
                 ),
@@ -1002,7 +1015,7 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         SizedBox(
-          width: widget.size,
+          width: keycapFaceSize(look, Size.square(widget.size)).width,
           child: ListenableBuilder(
             listenable: _focus,
             builder: (context, child) => _Well(
@@ -1054,12 +1067,14 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
                               children: [
                                 TextSpan(
                                   text: label,
-                                  style: t.body.copyWith(
-                                    color: c.ink,
-                                    fontWeight: at == i
-                                        ? FontWeight.w600
-                                        : null,
-                                  ),
+                                  style: t.body
+                                      .merge(type)
+                                      .copyWith(
+                                        color: type?.color ?? c.ink,
+                                        fontWeight: at == i
+                                            ? FontWeight.w600
+                                            : type?.fontWeight,
+                                      ),
                                 ),
                                 const WidgetSpan(
                                   child: SizedBox(width: KeycapSpacing.small),
@@ -1165,7 +1180,7 @@ class KeycapSparkline extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.chartStyle]: foreground (the line).
   ///
-  /// Reads only `foreground`.
+  /// Reads only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
   final KeycapStyle? style;
 
   @override
@@ -1175,9 +1190,8 @@ class KeycapSparkline extends StatelessWidget {
     return Semantics(
       label: semanticLabel,
       child: ExcludeSemantics(
-        child: SizedBox(
-          width: width,
-          height: height,
+        child: SizedBox.fromSize(
+          size: keycapFaceSize(look, Size(width, height)),
           child: CustomPaint(
             painter: _SparkPainter(
               values: values,

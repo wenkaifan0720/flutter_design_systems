@@ -1,7 +1,8 @@
 // Keycap's six style presets (example/lib/presets): each builds, by night
-// and by day, differs from Keycap's own, and is drawn on Jotter's overview
-// and home at a phone's width and a desk's (goldens/presets), the presets
-// sheet.
+// and by day, differs from Keycap's own, reaches past colour into the parts'
+// sizes and shapes, and is drawn on Jotter's overview and home at a phone's
+// width and a desk's and as a strip of its parts (goldens/presets), the
+// presets sheet.
 // ignore_for_file: avoid_relative_lib_imports
 library;
 
@@ -17,6 +18,120 @@ import '../example/lib/presets/keycap_presets.dart';
 
 final bool _recorded =
     autoUpdateGoldenFiles || Directory('test/goldens').existsSync();
+
+// A preset's parts side by side: choices on and off, switches, tags, a field
+// with its label and an error, the keys and a chip, tabs, a segmented row
+// and a notice.
+class _Parts extends StatelessWidget {
+  const _Parts();
+
+  @override
+  Widget build(BuildContext context) => KeycapScreen(
+    scroll: false,
+    maxWidth: 680,
+    body: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            KeycapCheckbox(
+              value: true,
+              onChanged: (_) {},
+              semanticLabel: 'Kept',
+            ),
+            const SizedBox(width: 8),
+            KeycapCheckbox(
+              value: false,
+              onChanged: (_) {},
+              semanticLabel: 'Lent',
+            ),
+            const SizedBox(width: 16),
+            KeycapRadio<int>(
+              value: 0,
+              groupValue: 0,
+              onChanged: (_) {},
+              semanticLabel: 'Shelf',
+            ),
+            const SizedBox(width: 8),
+            KeycapRadio<int>(
+              value: 1,
+              groupValue: 0,
+              onChanged: (_) {},
+              semanticLabel: 'Box',
+            ),
+            const SizedBox(width: 16),
+            KeycapSwitch(value: true, onChanged: (_) {}, semanticLabel: 'Lit'),
+            const SizedBox(width: 8),
+            KeycapSwitch(value: false, onChanged: (_) {}, semanticLabel: 'Dim'),
+            const SizedBox(width: 16),
+            const KeycapTag(Text('Lent')),
+            const SizedBox(width: 8),
+            const KeycapTag(Text('Overdue'), tone: KeycapTone.danger),
+          ],
+        ),
+        const SizedBox(height: 16),
+        const Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: KeycapTextField(
+                labelText: 'Title',
+                errorText: 'A title is needed',
+              ),
+            ),
+            SizedBox(width: 16),
+            Expanded(
+              child: KeycapTextField(
+                labelText: 'Author',
+                hintText: 'Who wrote it',
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            KeycapButton.accent(onPressed: () {}, child: const Text('Save')),
+            const SizedBox(width: 12),
+            KeycapButton(onPressed: () {}, child: const Text('Cancel')),
+            const SizedBox(width: 12),
+            KeycapChip(
+              const Text('Fiction'),
+              selected: true,
+              onSelected: (_) {},
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        KeycapTabBar<int>(
+          tabs: const [
+            KeycapSegment(value: 0, label: Text('Shelves')),
+            KeycapSegment(value: 1, label: Text('Notes')),
+            KeycapSegment(value: 2, label: Text('Lent')),
+          ],
+          value: 0,
+          onChanged: (_) {},
+        ),
+        const SizedBox(height: 16),
+        KeycapSegmentedButton<int>(
+          segments: const [
+            KeycapSegment(value: 0, label: Text('Day')),
+            KeycapSegment(value: 1, label: Text('Week')),
+            KeycapSegment(value: 2, label: Text('Year')),
+          ],
+          selected: const {1},
+          onSelectionChanged: (_) {},
+        ),
+        const SizedBox(height: 16),
+        const KeycapBanner(
+          title: Text('Returned'),
+          message: Text('Back on the shelf on time'),
+          tone: KeycapTone.success,
+        ),
+      ],
+    ),
+  );
+}
 
 void main() {
   setUpAll(keycapLoadFonts);
@@ -47,6 +162,9 @@ void main() {
           t.modifierButtonStyle,
           t.accentButtonStyle,
           t.toggleStyle,
+          t.checkboxStyle,
+          t.radioStyle,
+          t.switchStyle,
         ]) {
           final shape =
               style?.shape?.resolve(const {}) ??
@@ -180,6 +298,57 @@ void main() {
       containsAll([RawDensity.compact, RawDensity.comfortable]),
     );
   });
+
+  // Each preset reads as its own style at a glance, not as a recolour: its
+  // key height, its choices' sizes and the switch's track move, and two of
+  // them give the checkbox a shape of its own (an arcade button's round
+  // square, a laptop key's squircle).
+  test('the presets reach past colour into sizes and shapes', () {
+    final themes = [
+      for (final preset in keycapPresets) preset.theme(Brightness.dark),
+    ];
+    Size? fixed(KeycapStyle? style) => style?.fixedSize?.resolve(const {});
+    expect(
+      themes.map((t) => t.controlHeight).toSet(),
+      containsAll(<double>[40, 44, 48, 52]),
+    );
+    expect(
+      themes.map((t) => fixed(t.checkboxStyle)).toSet(),
+      hasLength(greaterThanOrEqualTo(5)),
+    );
+    expect(themes.map((t) => fixed(t.switchStyle)).toSet(), hasLength(6));
+    expect(themes.where((t) => t.checkboxStyle?.shape != null), hasLength(2));
+  });
+
+  // The parts strip per preset, by day and by night, at twice the pixels.
+  for (final preset in keycapPresets) {
+    for (final brightness in Brightness.values) {
+      final name = '${preset.id}_parts_${brightness.name}';
+      testWidgets('$name draws', (tester) async {
+        tester.view.physicalSize = const Size(720, 540) * 2;
+        tester.view.devicePixelRatio = 2;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          KeycapApp(
+            debugShowCheckedModeBanner: false,
+            theme: preset.theme(Brightness.light),
+            darkTheme: preset.theme(Brightness.dark),
+            brightness: brightness,
+            home: const _Parts(),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(tester.takeException(), isNull);
+        if (_recorded) {
+          await expectLater(
+            find.byType(WidgetsApp).first,
+            matchesGoldenFile('goldens/presets/$name.png'),
+          );
+        }
+      });
+    }
+  }
 
   // A preset's chosen row and chip read at a glance: drawn chosen and not,
   // a good share of the part's pixels differ.

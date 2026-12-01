@@ -154,9 +154,18 @@ Widget _day(
   final previewEnd = day.inPreview && day.isPreviewEnd;
   final end = day.selected || day.isRangeStart || day.isRangeEnd || previewEnd;
   final band = day.inMonth && (day.inRange || day.inPreview);
-  final height = _dayHeightOf(context);
-  final side = height - 2;
-  final radius = theme.radius(RawCorner.extraSmall);
+  final own = _dayHeightOf(context);
+  // A day's mark at the style's size; the row grows to hold a larger one.
+  final cap = keycapFaceSize(layered, Size.square(own - 2));
+  final height = math.max(own, cap.height + 2);
+  final side = cap.height;
+  // The style's outline (its edge, depth and shadows on a chosen day's
+  // key), the range band's ends rounded to match it.
+  final outline = keycapStyledOutline(theme, layered, RawCorner.extraSmall);
+  final direction = Directionality.of(context);
+  final radius = outline == null
+      ? theme.radius(RawCorner.extraSmall)
+      : keycapRadii(outline, direction).topLeft.x;
   final ink = !day.enabled
       ? c.inkDisabled
       // A neighbouring month's day takes a tap: its figure stands in a quiet
@@ -170,7 +179,9 @@ Widget _day(
   // where a month is narrow a day's touch target overhangs its seventh, and
   // the figures still keep apart, so a row's days never run together.
   Widget figure(Color color) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 6),
+    padding:
+        layered.padding(Directionality.of(context)) ??
+        const EdgeInsets.symmetric(horizontal: 6),
     child: FittedBox(
       fit: BoxFit.scaleDown,
       child: RawCapCenter(
@@ -179,25 +190,37 @@ Widget _day(
           day.label,
           maxLines: 1,
           softWrap: false,
-          style: theme.textTheme.body.copyWith(
-            color: color,
-            fontWeight: day.isToday || end ? FontWeight.w600 : FontWeight.w400,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
+          style: theme.textTheme.body
+              .merge(layered.textStyle)
+              .copyWith(
+                color: color,
+                fontWeight: day.isToday || end
+                    ? FontWeight.w600
+                    : layered.textStyle?.fontWeight ?? FontWeight.w400,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
         ),
       ),
     ),
   );
   final Widget mark;
   if (end && day.enabled) {
-    final face = keycapKeyFace(
+    var face = keycapKeyFace(
       theme,
       previewEnd && !day.selected ? KeycapKind.alpha : KeycapKind.accent,
       states,
       radius: radius,
     );
+    final keyOutline = keycapWellStyle(layered);
+    if (keyOutline != null) {
+      face = RawStyleOf([
+        keyOutline,
+      ], states).on(face, theme.shapeScheme.corners, RawCorner.extraSmall);
+    }
+    if (layered.depth case final deep?) face = face.copyWith(depth: deep);
+    if (layered.shadows case final cast?) face = face.copyWith(shadows: cast);
     mark = SizedBox(
-      width: side,
+      width: cap.width,
       height: side,
       child: AnimatedKeycapCap(
         motion: layered.motion,
@@ -207,17 +230,23 @@ Widget _day(
       ),
     );
   } else {
+    final ring = BorderSide(
+      color: focused ? c.focus : c.focus.withValues(alpha: 0),
+      width: KeycapMetrics.focusWidth,
+    );
     mark = SizedBox(
-      width: side,
+      width: cap.width,
       height: side,
       child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(radius),
-          border: Border.all(
-            color: focused ? c.focus : c.focus.withValues(alpha: 0),
-            width: KeycapMetrics.focusWidth,
-          ),
-        ),
+        decoration: outline == null
+            ? BoxDecoration(
+                borderRadius: BorderRadius.circular(radius),
+                border: Border.all(
+                  color: ring.color,
+                  width: KeycapMetrics.focusWidth,
+                ),
+              )
+            : ShapeDecoration(shape: outline.copyWith(side: ring)),
         child: Stack(
           alignment: Alignment.center,
           children: [
@@ -310,7 +339,9 @@ class KeycapCalendar extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.calendarStyle].
   ///
-  /// Reads only `foreground` and `motion`.
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `motion`.
   final KeycapStyle? style;
 
   @override
@@ -462,7 +493,7 @@ class _PickerKeyState extends State<_PickerKey> {
           return RawTapTargetPadding(
             minSize: layered.tapTargetSize,
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: h),
+              constraints: keycapConstraints(layered, minHeight: h),
               child: AnimatedKeycapCap(
                 motion: layered.motion,
                 face: face,
@@ -655,8 +686,9 @@ class KeycapDatePicker extends StatelessWidget {
   /// Overrides for the key, over [KeycapThemeData.selectStyle].
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `textStyle`, `mouseCursor`, `depth`,
-  /// `shadows`, `tapTargetSize` and `motion`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `mouseCursor`, `depth`, `shadows`,
+  /// `tapTargetSize` and `motion`.
   final KeycapStyle? style;
 
   @override
@@ -785,8 +817,9 @@ class KeycapDateRangePicker extends StatelessWidget {
   /// Overrides for the key, over [KeycapThemeData.selectStyle].
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `textStyle`, `mouseCursor`, `depth`,
-  /// `shadows`, `tapTargetSize` and `motion`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `mouseCursor`, `depth`, `shadows`,
+  /// `tapTargetSize` and `motion`.
   final KeycapStyle? style;
 
   @override
@@ -922,8 +955,9 @@ class KeycapTimePicker extends StatelessWidget {
   /// Overrides for the key, over [KeycapThemeData.selectStyle].
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `textStyle`, `mouseCursor`, `depth`,
-  /// `shadows`, `tapTargetSize` and `motion`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `mouseCursor`, `depth`, `shadows`,
+  /// `tapTargetSize` and `motion`.
   final KeycapStyle? style;
 
   @override

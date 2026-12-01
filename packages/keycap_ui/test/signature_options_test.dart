@@ -1,6 +1,7 @@
 // Each signature option of Keycap's on a handful of parts, by night and by
 // day: the options sheet (goldens/options). An untouched theme is the first,
-// so each option reads against the look as it ships. Every case builds in
+// so each option reads against the look as it ships; then an app's own style
+// on every part, through the theme's slots. Every case builds in
 // the suite; the goldens are compared where they are recorded.
 library;
 
@@ -29,8 +30,39 @@ RawShapeScheme _corners(RawCornerStyle style, double key) => RawShapeScheme(
   ),
 );
 
+// An app's whole style through the theme, off-law on purpose (one round
+// radius on every part, a side of 2 on the keys): 40 high keys, 28 choices
+// and a 56 by 28 switch. Fills nested in a well run concentric inside it.
+KeycapThemeData _appStyle(KeycapThemeData t) {
+  const shape = WidgetStatePropertyAll<OutlinedBorder?>(
+    RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+  );
+  final side = WidgetStatePropertyAll<BorderSide?>(
+    BorderSide(color: t.colors.edge, width: 2),
+  );
+  KeycapStyle key([Size? size]) => KeycapStyle(
+    shape: shape,
+    side: side,
+    fixedSize: size == null ? null : WidgetStatePropertyAll(size),
+  );
+  const well = KeycapStyle(shape: shape);
+  return t.copyWith(
+    buttonStyle: key(const Size.fromHeight(40)),
+    modifierButtonStyle: key(const Size.fromHeight(40)),
+    accentButtonStyle: key(const Size.fromHeight(40)),
+    textFieldStyle: key(const Size.fromHeight(40)),
+    keyRowStyle: key(const Size.fromHeight(40)),
+    tagStyle: key(),
+    checkboxStyle: key(const Size.square(28)),
+    radioStyle: key(const Size.square(28)),
+    switchStyle: key(const Size(56, 28)),
+    wellStyle: well,
+  );
+}
+
 final _options = <_Option>[
   (id: 'default', apply: (t) => t),
+  (id: 'app_style', apply: _appStyle),
   for (final (name, profile) in const [
     ('low_sculpted', KeycapProfile.lowSculpted),
     ('oem', KeycapProfile.oem),
@@ -165,6 +197,40 @@ class _Panel extends StatelessWidget {
           onSelectionChanged: (_) {},
         ),
         const SizedBox(height: 16),
+        Row(
+          children: [
+            KeycapCheckbox(
+              value: true,
+              onChanged: (_) {},
+              semanticLabel: 'Kept',
+            ),
+            const SizedBox(width: 8),
+            KeycapCheckbox(
+              value: false,
+              onChanged: (_) {},
+              semanticLabel: 'Lent',
+            ),
+            const SizedBox(width: 16),
+            KeycapRadio<int>(
+              value: 0,
+              groupValue: 0,
+              onChanged: (_) {},
+              semanticLabel: 'Shelf',
+            ),
+            const SizedBox(width: 8),
+            KeycapRadio<int>(
+              value: 1,
+              groupValue: 0,
+              onChanged: (_) {},
+              semanticLabel: 'Box',
+            ),
+            const SizedBox(width: 16),
+            KeycapSwitch(value: true, onChanged: (_) {}, semanticLabel: 'Lit'),
+            const SizedBox(width: 16),
+            const KeycapTag(Text('Draft')),
+          ],
+        ),
+        const SizedBox(height: 16),
         const KeycapCard(child: Text('Seed list for the spring beds')),
         const SizedBox(height: 16),
         const KeycapTextField(labelText: 'Title'),
@@ -192,7 +258,7 @@ void main() {
       final name = '${option.id}_${brightness.name}';
       testWidgets('$name draws', (tester) async {
         // Shot at twice the pixels, for a sharp sheet on a Retina screen.
-        tester.view.physicalSize = const Size(1440, 1360);
+        tester.view.physicalSize = const Size(1440, 1480);
         tester.view.devicePixelRatio = 2;
         addTearDown(tester.view.reset);
         await tester.pumpWidget(

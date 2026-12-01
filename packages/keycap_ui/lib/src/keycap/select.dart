@@ -122,8 +122,9 @@ class KeycapSelect<T> extends StatefulWidget {
   /// Overrides for the key, over [KeycapThemeData.selectStyle].
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize` and `motion`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `tapTargetSize` and `motion`.
   final KeycapStyle? style;
 
   @override
@@ -175,12 +176,18 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
     final c = theme.colors;
     final enabled = onChanged != null;
     final chosen = items.where((i) => i.value == value).firstOrNull;
-    final height = KeycapMetrics.grown(
-      context,
-      RawStyleOf([style, theme.selectStyle], const {}).minimumSize?.height ??
-          theme.controlHeight,
-      theme.textTheme.body,
-    );
+    final sized = RawStyleOf([style, theme.selectStyle], const {});
+    final height = keycapFaceSize(
+      sized,
+      Size(
+        0,
+        KeycapMetrics.grown(
+          context,
+          sized.minimumSize?.height ?? theme.controlHeight,
+          theme.textTheme.body,
+        ),
+      ),
+    ).height;
     final walls = theme.profile.walls(theme.controlHeight);
 
     Widget key(RawOverlayAnchor? anchor) {
@@ -253,45 +260,48 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
                 : face.legend;
             return RawTapTargetPadding(
               minSize: layered.tapTargetSize,
-              child: SizedBox(
-                height: height,
-                child: AnimatedKeycapCap(
-                  motion: layered.motion,
-                  face: face,
-                  walls: walls,
-                  child: Padding(
-                    padding:
-                        layered.padding(Directionality.of(context)) ??
-                        EdgeInsetsDirectional.only(
-                          start:
-                              KeycapSpacing.medium +
-                              theme.density.paddingDelta / 2,
-                          end: KeycapSpacing.small + 2,
-                        ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: RawCapCenter(
-                            child: keycapWords(
-                              chosen?.label ??
-                                  widget.hint ??
-                                  Text(hintText ?? ''),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.body
-                                  .merge(layered.textStyle)
-                                  .copyWith(color: words),
+              child: keycapSized(
+                layered,
+                SizedBox(
+                  height: height,
+                  child: AnimatedKeycapCap(
+                    motion: layered.motion,
+                    face: face,
+                    walls: walls,
+                    child: Padding(
+                      padding:
+                          layered.padding(Directionality.of(context)) ??
+                          EdgeInsetsDirectional.only(
+                            start:
+                                KeycapSpacing.medium +
+                                theme.density.paddingDelta / 2,
+                            end: KeycapSpacing.small + 2,
+                          ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: RawCapCenter(
+                              child: keycapWords(
+                                chosen?.label ??
+                                    widget.hint ??
+                                    Text(hintText ?? ''),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.body
+                                    .merge(layered.textStyle)
+                                    .copyWith(color: words),
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: KeycapSpacing.small),
-                        keycapGlyph(
-                          context,
-                          RawGlyph.dropdown,
-                          size: 18,
-                          color: enabled ? c.inkMuted : c.inkDisabled,
-                        ),
-                      ],
+                          const SizedBox(width: KeycapSpacing.small),
+                          keycapGlyph(
+                            context,
+                            RawGlyph.dropdown,
+                            size: layered.iconSize ?? 18,
+                            color: enabled ? c.inkMuted : c.inkDisabled,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

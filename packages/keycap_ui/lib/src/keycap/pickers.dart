@@ -41,6 +41,7 @@ Widget _fieldWell(
   final off = states.contains(WidgetState.disabled);
   return KeycapWell(
     radius: BorderRadius.circular(theme.radius(RawCorner.small)),
+    style: keycapWellStyle(layered),
     floor: layered.fill ?? (off ? Color.lerp(c.well, c.ground, 0.6) : null),
     rim: focused
         ? (wrong ? c.dangerInk : c.focus)
@@ -65,6 +66,7 @@ class _BareField extends StatelessWidget {
     this.hint,
     this.semanticLabel,
     this.ownNode = true,
+    this.textStyle,
   });
 
   final TextEditingController controller;
@@ -79,13 +81,16 @@ class _BareField extends StatelessWidget {
   /// one (a tag input's entry, which carries the field's words).
   final bool ownNode;
 
+  // The field's words over the body style ([RawStyle.textStyle]).
+  final TextStyle? textStyle;
+
   @override
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
-    final words = theme.textTheme.body.copyWith(
-      color: enabled ? c.ink : c.inkDisabled,
-    );
+    final words = theme.textTheme.body
+        .merge(textStyle)
+        .copyWith(color: enabled ? c.ink : c.inkDisabled);
     return Semantics(
       container: ownNode,
       label: semanticLabel,
@@ -334,7 +339,8 @@ class KeycapCombobox<T extends Object> extends StatefulWidget {
 
   /// Overrides for the well, over [KeycapThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`.
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -388,6 +394,11 @@ class _KeycapComboboxState<T extends Object> extends State<KeycapCombobox<T>> {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final pad = KeycapSpacing.medium + theme.density.paddingDelta / 2;
+    final sized = RawStyleOf([widget.style, theme.textFieldStyle], const {});
+    final tall = keycapFaceSize(
+      sized,
+      Size(0, sized.minimumSize?.height ?? theme.controlHeight),
+    ).height;
     return KeycapField(
       labelText: widget.labelText,
       helperText: widget.helperText,
@@ -430,63 +441,69 @@ class _KeycapComboboxState<T extends Object> extends State<KeycapCombobox<T>> {
           cursor: widget.enabled
               ? SystemMouseCursors.text
               : SystemMouseCursors.basic,
-          child: _fieldWell(
-            theme,
-            {
-              if (!widget.enabled) WidgetState.disabled,
-              if (field.focusNode.hasFocus) WidgetState.focused,
-              if (widget.errorText != null) WidgetState.error,
-            },
-            widget.style,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsetsDirectional.only(start: pad),
-                    child: RawCapCenter(
-                      // Whether the options show under it.
-                      child: Semantics(
-                        expanded: field.isOpen,
-                        child: _BareField(
-                          controller: field.controller,
-                          focusNode: field.focusNode,
-                          minHeight: theme.controlHeight,
-                          hint:
-                              widget.hint ??
-                              (widget.hintText == null
-                                  ? null
-                                  : Text(widget.hintText!)),
-                          semanticLabel:
-                              widget.semanticLabel ??
-                              widget.labelText ??
-                              keycapWordsOf(widget.label),
-                          enabled: widget.enabled,
-                          onEditingComplete: field.submit,
+          child: keycapSized(
+            sized,
+            _fieldWell(
+              theme,
+              {
+                if (!widget.enabled) WidgetState.disabled,
+                if (field.focusNode.hasFocus) WidgetState.focused,
+                if (widget.errorText != null) WidgetState.error,
+              },
+              widget.style,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding:
+                          sized.padding(Directionality.of(context)) ??
+                          EdgeInsetsDirectional.only(start: pad),
+                      child: RawCapCenter(
+                        // Whether the options show under it.
+                        child: Semantics(
+                          expanded: field.isOpen,
+                          child: _BareField(
+                            controller: field.controller,
+                            focusNode: field.focusNode,
+                            minHeight: tall,
+                            textStyle: sized.textStyle,
+                            hint:
+                                widget.hint ??
+                                (widget.hintText == null
+                                    ? null
+                                    : Text(widget.hintText!)),
+                            semanticLabel:
+                                widget.semanticLabel ??
+                                widget.labelText ??
+                                keycapWordsOf(widget.label),
+                            enabled: widget.enabled,
+                            onEditingComplete: field.submit,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                // The select's sign: a field that opens a list ends in it,
-                // turned up while the list shows.
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: pad),
-                  child: KeycapSpringValue(
-                    value: field.isOpen ? 0.5 : 0,
-                    spring: KeycapTheme.of(context).motion.panel,
-                    builder: (context, turns, chevron) => Transform.rotate(
-                      angle: turns * 2 * math.pi,
-                      child: chevron,
-                    ),
-                    child: keycapGlyph(
-                      context,
-                      RawGlyph.dropdown,
-                      size: 18,
-                      color: widget.enabled ? c.inkMuted : c.inkDisabled,
+                  // The select's sign: a field that opens a list ends in it,
+                  // turned up while the list shows.
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: pad),
+                    child: KeycapSpringValue(
+                      value: field.isOpen ? 0.5 : 0,
+                      spring: KeycapTheme.of(context).motion.panel,
+                      builder: (context, turns, chevron) => Transform.rotate(
+                        angle: turns * 2 * math.pi,
+                        child: chevron,
+                      ),
+                      child: keycapGlyph(
+                        context,
+                        RawGlyph.dropdown,
+                        size: 18,
+                        color: widget.enabled ? c.inkMuted : c.inkDisabled,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -589,7 +606,9 @@ class KeycapTagInput<T extends Object> extends StatefulWidget {
 
   /// Overrides for the well, over [KeycapThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`.
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
+  /// and `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -632,9 +651,14 @@ class _KeycapTagInputState<T extends Object> extends State<KeycapTagInput<T>> {
     // floor, so with the rest of the field's height above and below it a
     // run of tags alone sits as far in from the well's top as from its
     // start; the entry takes the field's height less the inset.
+    final sized = RawStyleOf([widget.style, theme.textFieldStyle], const {});
+    final tall = keycapFaceSize(
+      sized,
+      Size(0, sized.minimumSize?.height ?? theme.controlHeight),
+    ).height;
     final inset = math.max(
       KeycapSpacing.hairline,
-      (theme.controlHeight - RawTapTargets.of(context).touch.height) / 2,
+      (tall - RawTapTargets.of(context).touch.height) / 2,
     );
     return KeycapField(
       labelText: widget.labelText,
@@ -682,32 +706,35 @@ class _KeycapTagInputState<T extends Object> extends State<KeycapTagInput<T>> {
               cursor: widget.enabled
                   ? SystemMouseCursors.text
                   : SystemMouseCursors.basic,
-              child: _fieldWell(
-                theme,
-                states,
-                widget.style,
-                padding: EdgeInsets.symmetric(
-                  horizontal: KeycapSpacing.small,
-                  vertical: inset,
-                ),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: theme.controlHeight - 2 * inset,
-                  ),
-                  child: RawChipGroup(
-                    spacing: KeycapMetrics.keyGap,
-                    runSpacing: KeycapMetrics.keyGap,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      ...tags,
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          minWidth: 96,
-                          maxWidth: 240,
-                        ),
-                        child: IntrinsicWidth(child: field),
+              child: keycapSized(
+                sized,
+                _fieldWell(
+                  theme,
+                  states,
+                  widget.style,
+                  padding:
+                      sized.padding(Directionality.of(context)) ??
+                      EdgeInsets.symmetric(
+                        horizontal: KeycapSpacing.small,
+                        vertical: inset,
                       ),
-                    ],
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: tall - 2 * inset),
+                    child: RawChipGroup(
+                      spacing: KeycapMetrics.keyGap,
+                      runSpacing: KeycapMetrics.keyGap,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        ...tags,
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minWidth: 96,
+                            maxWidth: 240,
+                          ),
+                          child: IntrinsicWidth(child: field),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -719,6 +746,8 @@ class _KeycapTagInputState<T extends Object> extends State<KeycapTagInput<T>> {
             enabled: widget.enabled,
             removeLabel: '$remove ${_words(value)}',
             onRemove: widget.enabled ? tag.onDeleted : null,
+            depth: sized.depth,
+            shadows: sized.shadows,
           ),
           fieldBuilder: (context, field) => Padding(
             padding: const EdgeInsets.symmetric(
@@ -730,7 +759,8 @@ class _KeycapTagInputState<T extends Object> extends State<KeycapTagInput<T>> {
               child: _BareField(
                 controller: field.controller,
                 focusNode: field.focusNode,
-                minHeight: theme.controlHeight - 2 * inset,
+                minHeight: tall - 2 * inset,
+                textStyle: sized.textStyle,
                 hint: widget.values.isNotEmpty
                     ? null
                     : widget.hint ??
@@ -761,6 +791,8 @@ class _TagCap extends StatelessWidget {
     required this.enabled,
     required this.removeLabel,
     required this.onRemove,
+    this.depth,
+    this.shadows,
   });
 
   final String label;
@@ -768,6 +800,9 @@ class _TagCap extends StatelessWidget {
   final bool enabled;
   final String removeLabel;
   final VoidCallback? onRemove;
+  // The field style's [RawStyle.depth] and [RawStyle.shadows] for its tags.
+  final double? depth;
+  final List<BoxShadow>? shadows;
 
   @override
   Widget build(BuildContext context) {
@@ -778,11 +813,13 @@ class _TagCap extends StatelessWidget {
       semanticLabel: removeLabel,
       excludeSemantics: true,
       builder: (context, states, _) {
-        final face = keycapKeyFace(theme, KeycapKind.alpha, {
+        var face = keycapKeyFace(theme, KeycapKind.alpha, {
           ...states,
           if (focused) WidgetState.focused,
           if (!enabled) WidgetState.disabled,
         }, radius: theme.radius(RawCorner.extraSmall));
+        if (depth case final deep?) face = face.copyWith(depth: deep);
+        if (shadows case final cast?) face = face.copyWith(shadows: cast);
         return RawTapTargetPadding(
           child: SizedBox(
             height: h,
@@ -879,8 +916,9 @@ class KeycapChip extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.tagStyle].
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `textStyle`, `mouseCursor`,
-  /// `depth`, `shadows` and `motion`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`
+  /// and `motion`.
   final KeycapStyle? style;
 
   /// A chip's height.
@@ -900,65 +938,79 @@ class KeycapChip extends StatelessWidget {
         radius: theme.radius(RawCorner.extraSmall),
       );
       face = layered.on(face, theme.shapeScheme.corners);
-      final h = KeycapMetrics.grown(
-        context,
-        layered.minimumSize?.height ?? height,
-        theme.textTheme.secondary,
-      );
-      return SizedBox(
-        height: h,
-        child: AnimatedKeycapCap(
-          motion: layered.motion,
-          face: face,
-          walls: theme.profile.walls(h),
-          child: Padding(
-            padding: EdgeInsetsDirectional.only(
-              start: KeycapSpacing.medium,
-              end: onDeleted != null
-                  ? KeycapSpacing.small
-                  : KeycapSpacing.medium,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (latched || icon != null) ...[
-                  IconTheme.merge(
-                    data: IconThemeData(size: 16, color: face.legend),
-                    child: latched && icon == null
-                        ? keycapGlyph(context, RawGlyph.check)
-                        : icon!,
+      final h = keycapFaceSize(
+        layered,
+        Size(
+          0,
+          KeycapMetrics.grown(
+            context,
+            layered.minimumSize?.height ?? height,
+            theme.textTheme.secondary,
+          ),
+        ),
+      ).height;
+      return keycapSized(
+        layered,
+        SizedBox(
+          height: h,
+          child: AnimatedKeycapCap(
+            motion: layered.motion,
+            face: face,
+            walls: theme.profile.walls(h),
+            child: Padding(
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  EdgeInsetsDirectional.only(
+                    start: KeycapSpacing.medium,
+                    end: onDeleted != null
+                        ? KeycapSpacing.small
+                        : KeycapSpacing.medium,
                   ),
-                  const SizedBox(width: KeycapSpacing.tight + 2),
-                ],
-                Flexible(
-                  child: RawCapCenter(
-                    child: keycapWords(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.secondary
-                          .merge(layered.textStyle)
-                          .copyWith(
-                            color: face.legend,
-                            fontWeight: latched
-                                ? FontWeight.w600
-                                : FontWeight.w500,
-                          ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (latched || icon != null) ...[
+                    IconTheme.merge(
+                      data: IconThemeData(
+                        size: layered.iconSize ?? 16,
+                        color: face.legend,
+                      ),
+                      child: latched && icon == null
+                          ? keycapGlyph(context, RawGlyph.check)
+                          : icon!,
+                    ),
+                    const SizedBox(width: KeycapSpacing.tight + 2),
+                  ],
+                  Flexible(
+                    child: RawCapCenter(
+                      child: keycapWords(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.secondary
+                            .merge(layered.textStyle)
+                            .copyWith(
+                              color: face.legend,
+                              fontWeight: latched
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                            ),
+                      ),
                     ),
                   ),
-                ),
-                if (onDeleted != null) ...[
-                  const SizedBox(width: KeycapSpacing.tight),
-                  ExcludeSemantics(
-                    child: keycapGlyph(
-                      context,
-                      RawGlyph.close,
-                      size: 14,
-                      color: face.legend,
+                  if (onDeleted != null) ...[
+                    const SizedBox(width: KeycapSpacing.tight),
+                    ExcludeSemantics(
+                      child: keycapGlyph(
+                        context,
+                        RawGlyph.close,
+                        size: 14,
+                        color: face.legend,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -1049,7 +1101,8 @@ class KeycapDropZone extends StatelessWidget {
   /// [RawStyle.edge] its rim, [RawStyle.foreground] the glyph's ink,
   /// [RawStyle.textStyle] the words, [RawStyle.padding] the room inside.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `padding` and `textStyle`.
+  /// Reads only `fill`, `foreground`, `edge`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
   final KeycapStyle? style;
 
   /// What goes in it.
@@ -1080,55 +1133,59 @@ class KeycapDropZone extends StatelessWidget {
       [style, theme.dropZoneStyle],
       {if (active) WidgetState.hovered, if (!enabled) WidgetState.disabled},
     );
-    return KeycapWell(
-      floor: layered.fill ?? (active ? c.wellPressed : null),
-      rim: layered.edge ?? (active ? c.focus : null),
-      padding:
-          layered.padding(Directionality.of(context)) ??
-          const EdgeInsets.symmetric(
-            horizontal: KeycapSpacing.large,
-            vertical: KeycapSpacing.large,
-          ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ExcludeSemantics(
-            child: IconTheme.merge(
-              data: IconThemeData(
-                size: 28,
-                color:
-                    layered.foreground ??
-                    (enabled ? c.inkMuted : c.inkDisabled),
-              ),
-              child: icon ?? keycapGlyph(context, RawGlyph.upload),
+    return keycapSized(
+      layered,
+      KeycapWell(
+        floor: layered.fill ?? (active ? c.wellPressed : null),
+        rim: layered.edge ?? (active ? c.focus : null),
+        padding:
+            layered.padding(Directionality.of(context)) ??
+            const EdgeInsets.symmetric(
+              horizontal: KeycapSpacing.large,
+              vertical: KeycapSpacing.large,
             ),
-          ),
-          const SizedBox(height: KeycapSpacing.medium),
-          keycapWords(
-            label,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.body
-                .merge(layered.textStyle)
-                .copyWith(
-                  color: enabled ? c.ink : c.inkDisabled,
-                  fontWeight: layered.textStyle?.fontWeight ?? FontWeight.w500,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ExcludeSemantics(
+              child: IconTheme.merge(
+                data: IconThemeData(
+                  size: layered.iconSize ?? 28,
+                  color:
+                      layered.foreground ??
+                      (enabled ? c.inkMuted : c.inkDisabled),
                 ),
-          ),
-          if (hint != null)
-            Padding(
-              padding: const EdgeInsets.only(top: KeycapSpacing.tight),
-              child: keycapWords(
-                hint!,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.secondary,
+                child: icon ?? keycapGlyph(context, RawGlyph.upload),
               ),
             ),
-          const SizedBox(height: KeycapSpacing.regular),
-          KeycapButton(
-            onPressed: onPressed,
-            child: buttonLabel ?? const Text('Choose a file'),
-          ),
-        ],
+            const SizedBox(height: KeycapSpacing.medium),
+            keycapWords(
+              label,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.body
+                  .merge(layered.textStyle)
+                  .copyWith(
+                    color: enabled ? c.ink : c.inkDisabled,
+                    fontWeight:
+                        layered.textStyle?.fontWeight ?? FontWeight.w500,
+                  ),
+            ),
+            if (hint != null)
+              Padding(
+                padding: const EdgeInsets.only(top: KeycapSpacing.tight),
+                child: keycapWords(
+                  hint!,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.secondary,
+                ),
+              ),
+            const SizedBox(height: KeycapSpacing.regular),
+            KeycapButton(
+              onPressed: onPressed,
+              child: buttonLabel ?? const Text('Choose a file'),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1164,7 +1221,8 @@ class KeycapColorPicker extends StatelessWidget {
   /// top), foreground (its mark), edge, side, shape.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `depth`, `shadows` and `motion`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `depth`, `shadows` and `motion`.
   final KeycapStyle? style;
 
   /// The colour.
@@ -1182,6 +1240,10 @@ class KeycapColorPicker extends StatelessWidget {
     final c = theme.colors;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     const inset = KeycapSpacing.tight;
+    final sized = RawStyleOf([style, theme.colorPickerStyle], const {});
+    final pad =
+        sized.padding(Directionality.of(context)) ??
+        const EdgeInsets.all(inset);
     return RawColorPicker(
       controller: controller,
       showAlpha: showAlpha,
@@ -1198,10 +1260,11 @@ class KeycapColorPicker extends StatelessWidget {
       ),
       areaBuilder: (context, area) => KeycapWell(
         rim: area.states.contains(WidgetState.focused) ? c.focus : null,
-        padding: const EdgeInsets.all(inset),
+        padding: pad,
+        // The hues sit concentric in the well: its radius less the inset.
         child: ClipRRect(
           borderRadius: BorderRadius.circular(
-            theme.radius(RawCorner.medium) - inset,
+            math.max(0, theme.radius(RawCorner.medium) - pad.top),
           ),
           child: CustomPaint(
             painter: _AreaPainter(area.color.hue),
@@ -1242,13 +1305,16 @@ class KeycapColorPicker extends StatelessWidget {
           theme.shapeScheme.corners,
           RawCorner.extraSmall,
         );
-        return SizedBox(
-          width: 20,
-          height: 30,
+        final thumb = keycapFaceSize(
+          RawStyleOf([style, theme.colorPickerStyle], states),
+          const Size(20, 30),
+        );
+        return SizedBox.fromSize(
+          size: thumb,
           child: AnimatedKeycapCap(
             motion: RawStyleOf([style, theme.colorPickerStyle], states).motion,
             face: face,
-            walls: theme.profile.walls(30),
+            walls: theme.profile.walls(thumb.height),
             child: Center(
               child: SizedBox(
                 width: 2,

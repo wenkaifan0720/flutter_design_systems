@@ -45,7 +45,8 @@ class KeycapDialog extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.dialogStyle]: [RawStyle.fill] the
   /// panel, [RawStyle.padding] the room inside it.
   ///
-  /// Reads only `fill`, `padding` and `textStyle`.
+  /// Reads only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
+  /// and `textStyle`.
   final KeycapStyle? style;
 
   /// The widest a dialog stands.
@@ -68,7 +69,7 @@ class KeycapDialog extends StatelessWidget {
             child: content!,
           );
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: maxWidth),
+      constraints: keycapConstraints(layered, maxWidth: maxWidth),
       child: Semantics(
         container: true,
         explicitChildNodes: true,
@@ -289,7 +290,8 @@ class KeycapSheet extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.dialogStyle].
   ///
-  /// Reads only `fill`, `padding` and `textStyle`.
+  /// Reads only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
+  /// and `textStyle`.
   final KeycapStyle? style;
 
   /// The widest a sheet stands.
@@ -304,7 +306,8 @@ class KeycapSheet extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final top = Radius.circular(theme.radius(RawCorner.large));
     return ConstrainedBox(
-      constraints: BoxConstraints(
+      constraints: keycapConstraints(
+        layered,
         maxWidth: maxWidth,
         maxHeight: media.size.height * 0.9,
       ),
@@ -536,14 +539,19 @@ class KeycapToaster extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.toastStyle]: [RawStyle.fill] the
   /// panel, [RawStyle.foreground] its words.
   ///
-  /// Reads only `fill`, `foreground` and `textStyle`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final KeycapStyle? style;
 
   @override
   Widget build(BuildContext context) => RawToaster(
     dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
     stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
-    constraints: const BoxConstraints(maxWidth: 440),
+    constraints: keycapConstraints(
+      RawStyleOf([style, KeycapTheme.of(context).toastStyle], const {}),
+      maxWidth: 440,
+    ),
     toastBuilder: (context, details) => _Toast(details, style),
     child: child,
   );
@@ -578,6 +586,9 @@ class _Toast extends StatelessWidget {
     };
     final layered = RawStyleOf([style, theme.toastStyle], const {});
     final panel = layered.fill ?? c.toast;
+    // The style's outline on the toast, its focus band and edge in it.
+    final outline = keycapStyledOutline(theme, layered);
+    final edge = layered.side;
     final ink = layered.foreground ?? c.onToast;
     final words = RawWidgetsLocalizations.of(context);
     // The action in the accent's toast tone ([KeycapColors.toastAction]).
@@ -635,23 +646,48 @@ class _Toast extends StatelessWidget {
         child: KeycapPanel(
           color: panel,
           radius: BorderRadius.circular(theme.radius(RawCorner.medium)),
+          shape: outline,
           child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(
-                theme.radius(RawCorner.medium),
-              ),
-              border: Border.all(
-                color: details.focused ? c.focus : c.focus.withValues(alpha: 0),
-                width: KeycapMetrics.focusWidth,
-              ),
-            ),
+            decoration: outline == null && edge == null
+                ? BoxDecoration(
+                    borderRadius: BorderRadius.circular(
+                      theme.radius(RawCorner.medium),
+                    ),
+                    border: Border.all(
+                      color: details.focused
+                          ? c.focus
+                          : c.focus.withValues(alpha: 0),
+                      width: KeycapMetrics.focusWidth,
+                    ),
+                  )
+                : ShapeDecoration(
+                    shape:
+                        (outline ??
+                                RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    theme.radius(RawCorner.medium),
+                                  ),
+                                ))
+                            .copyWith(
+                              side: details.focused || edge == null
+                                  ? BorderSide(
+                                      color: details.focused
+                                          ? c.focus
+                                          : c.focus.withValues(alpha: 0),
+                                      width: KeycapMetrics.focusWidth,
+                                    )
+                                  : edge,
+                            ),
+                  ),
             child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(
-                KeycapSpacing.regular,
-                KeycapSpacing.tight,
-                KeycapSpacing.tight,
-                KeycapSpacing.tight,
-              ),
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  const EdgeInsetsDirectional.fromSTEB(
+                    KeycapSpacing.regular,
+                    KeycapSpacing.tight,
+                    KeycapSpacing.tight,
+                    KeycapSpacing.tight,
+                  ),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
                 child: Row(

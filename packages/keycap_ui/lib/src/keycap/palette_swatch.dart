@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'cap.dart';
 import 'theme.dart';
 
 /// A colourway (a [RawNamedPalette]: its keys as swatches, by day and by
@@ -49,7 +50,8 @@ class KeycapPaletteSwatch extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.paletteSwatchStyle]: [RawStyle.edge]
   /// the rim's colour, [RawStyle.side] its width.
   ///
-  /// Reads only `edge` and `side`.
+  /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`.
   final KeycapStyle? style;
 
   /// The colourway it draws.
@@ -71,30 +73,44 @@ class KeycapPaletteSwatch extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.paletteSwatchStyle], const {});
-    final side = size ?? IconTheme.of(context).size ?? 24;
+    final face = keycapFaceSize(
+      layered,
+      Size.square(size ?? layered.iconSize ?? IconTheme.of(context).size ?? 24),
+    );
+    final side = face.shortestSide;
     final corner = BorderRadius.circular(side / 4);
     final colours = palette.swatchesFor(brightness ?? c.brightness);
-    final swatch = SizedBox.square(
-      dimension: side,
+    final rim = BorderSide(
+      color: layered.edge ?? layered.side?.color ?? c.inkMuted,
+      width: layered.side?.width ?? 1,
+    );
+    final outline = keycapStyledOutline(theme, layered, RawCorner.small);
+    final strips = Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final colour in colours)
+          Expanded(child: ColoredBox(color: colour)),
+      ],
+    );
+    final swatch = SizedBox.fromSize(
+      size: face,
       child: DecoratedBox(
         position: DecorationPosition.foreground,
-        decoration: BoxDecoration(
-          borderRadius: corner,
-          border: Border.all(
-            color: layered.edge ?? layered.side?.color ?? c.inkMuted,
-            width: layered.side?.width ?? 1,
-          ),
-        ),
-        child: ClipRRect(
-          borderRadius: corner,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final colour in colours)
-                Expanded(child: ColoredBox(color: colour)),
-            ],
-          ),
-        ),
+        decoration: outline == null
+            ? BoxDecoration(
+                borderRadius: corner,
+                border: Border.all(color: rim.color, width: rim.width),
+              )
+            : ShapeDecoration(shape: outline.copyWith(side: rim)),
+        child: outline == null
+            ? ClipRRect(borderRadius: corner, child: strips)
+            : ClipPath(
+                clipper: ShapeBorderClipper(
+                  shape: outline,
+                  textDirection: Directionality.of(context),
+                ),
+                child: strips,
+              ),
       ),
     );
     final label = semanticLabel;

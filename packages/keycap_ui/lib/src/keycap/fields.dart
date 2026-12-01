@@ -76,7 +76,8 @@ class KeycapSearchField extends StatefulWidget {
 
   /// Overrides, over [KeycapThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `foreground`, `minimumSize` and `textStyle`.
+  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `textStyle` and
+  /// `iconSize`.
   final KeycapStyle? style;
 
   @override
@@ -231,7 +232,8 @@ class KeycapPasswordField extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `foreground`, `minimumSize` and `textStyle`.
+  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `textStyle` and
+  /// `iconSize`.
   final KeycapStyle? style;
 
   @override
@@ -366,7 +368,8 @@ class KeycapInputGroup extends StatefulWidget {
 
   /// Overrides, over [KeycapThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`.
+  /// Reads only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
+  /// and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -405,9 +408,14 @@ class _KeycapInputGroupState extends State<KeycapInputGroup> {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final wrong = widget.errorText != null;
+    final sized = RawStyleOf([widget.style, theme.textFieldStyle], const {});
     final pad = KeycapSpacing.medium + theme.density.paddingDelta / 2;
+    final entryPad =
+        sized.padding(Directionality.of(context)) ??
+        EdgeInsets.symmetric(horizontal: pad);
     final ink = widget.enabled ? c.ink : c.inkDisabled;
-    final printed = theme.textTheme.body.copyWith(
+    final words = theme.textTheme.body.merge(sized.textStyle);
+    final printed = words.copyWith(
       color: widget.enabled ? c.inkMuted : c.inkDisabled,
     );
     // The add-ons keep their words whole: they take their own width and
@@ -502,82 +510,88 @@ class _KeycapInputGroupState extends State<KeycapInputGroup> {
             child: child,
           );
         },
-        child: SizedBox(
-          height: KeycapMetrics.grown(
-            context,
-            theme.controlHeight,
-            theme.textTheme.body,
-          ),
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final scaler = addOnScaler(box.maxWidth);
-              final most = box.maxWidth * 2 / 3;
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (widget.prefixText != null)
-                    addOn(
-                      widget.prefixText!,
-                      start: true,
-                      most: most,
-                      scaler: scaler,
-                    ),
-                  Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: pad),
-                      child: RawCapCenter(
-                        child: Semantics(
-                          container: true,
-                          label:
-                              widget.semanticLabel ??
-                              widget.labelText ??
-                              keycapWordsOf(widget.label),
-                          child: RawTextEntryBox(
-                            minHeight: theme.controlHeight,
-                            controller: _controller,
-                            hint: widget.hint == null && widget.hintText == null
-                                ? null
-                                : keycapWords(
-                                    widget.hint ?? Text(widget.hintText!),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.body.copyWith(
-                                      color: c.inkMuted,
+        child: keycapSized(
+          sized,
+          SizedBox(
+            height: keycapFaceSize(
+              sized,
+              Size(
+                0,
+                KeycapMetrics.grown(
+                  context,
+                  sized.minimumSize?.height ?? theme.controlHeight,
+                  theme.textTheme.body,
+                ),
+              ),
+            ).height,
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final scaler = addOnScaler(box.maxWidth);
+                final most = box.maxWidth * 2 / 3;
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (widget.prefixText != null)
+                      addOn(
+                        widget.prefixText!,
+                        start: true,
+                        most: most,
+                        scaler: scaler,
+                      ),
+                    Expanded(
+                      child: Padding(
+                        padding: entryPad,
+                        child: RawCapCenter(
+                          child: Semantics(
+                            container: true,
+                            label:
+                                widget.semanticLabel ??
+                                widget.labelText ??
+                                keycapWordsOf(widget.label),
+                            child: RawTextEntryBox(
+                              minHeight: theme.controlHeight,
+                              controller: _controller,
+                              hint:
+                                  widget.hint == null && widget.hintText == null
+                                  ? null
+                                  : keycapWords(
+                                      widget.hint ?? Text(widget.hintText!),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: words.copyWith(color: c.inkMuted),
                                     ),
-                                  ),
-                            child: Material(
-                              type: MaterialType.transparency,
-                              child: TextField(
-                                controller: _controller,
-                                focusNode: _focus,
-                                decoration: null,
-                                style: theme.textTheme.body.copyWith(
-                                  color: ink,
+                              child: Material(
+                                type: MaterialType.transparency,
+                                child: TextField(
+                                  controller: _controller,
+                                  focusNode: _focus,
+                                  decoration: null,
+                                  style: words.copyWith(color: ink),
+                                  cursorColor: c.accent.top,
+                                  cursorWidth: 2,
+                                  keyboardType: widget.keyboardType,
+                                  inputFormatters: widget.inputFormatters,
+                                  onChanged: widget.onChanged,
+                                  onSubmitted: widget.onSubmitted,
+                                  enabled: widget.enabled,
                                 ),
-                                cursorColor: c.accent.top,
-                                cursorWidth: 2,
-                                keyboardType: widget.keyboardType,
-                                inputFormatters: widget.inputFormatters,
-                                onChanged: widget.onChanged,
-                                onSubmitted: widget.onSubmitted,
-                                enabled: widget.enabled,
                               ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  if (widget.suffixText != null)
-                    addOn(
-                      widget.suffixText!,
-                      start: false,
-                      most: most,
-                      scaler: scaler,
-                    ),
-                ],
-              );
-            },
+                    if (widget.suffixText != null)
+                      addOn(
+                        widget.suffixText!,
+                        start: false,
+                        most: most,
+                        scaler: scaler,
+                      ),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -656,7 +670,8 @@ class KeycapOtpField extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`.
+  /// Reads only `fill`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -705,9 +720,8 @@ class KeycapOtpField extends StatelessWidget {
           if (slot.isError) WidgetState.error,
         };
         final layered = RawStyleOf([style, theme.textFieldStyle], states);
-        return SizedBox(
-          width: w,
-          height: h,
+        return SizedBox.fromSize(
+          size: keycapFaceSize(layered, Size(w, h)),
           child: KeycapWell(
             radius: BorderRadius.circular(theme.radius(RawCorner.small)),
             floor:
@@ -724,10 +738,10 @@ class KeycapOtpField extends StatelessWidget {
               children: [
                 Text(
                   slot.obscured && slot.filled ? '•' : slot.character,
-                  style: theme.textTheme.figure.copyWith(
-                    fontSize: 20,
-                    color: slot.enabled ? c.ink : c.inkDisabled,
-                  ),
+                  style: theme.textTheme.figure
+                      .copyWith(fontSize: 20)
+                      .merge(layered.textStyle)
+                      .copyWith(color: slot.enabled ? c.ink : c.inkDisabled),
                 ),
                 if (here && !slot.filled)
                   Positioned(
@@ -809,14 +823,21 @@ class KeycapStepper extends StatelessWidget {
 
   /// Overrides for the well, over [KeycapThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`.
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
-    final h = theme.controlHeight;
+    final sized = RawStyleOf([style, theme.textFieldStyle], const {});
+    final box = keycapFaceSize(
+      sized,
+      Size(unit == null ? 72 : 104, theme.controlHeight),
+    );
+    final h = box.height;
     return RawNumberField(
       value: value,
       onChanged: onChanged,
@@ -843,7 +864,7 @@ class KeycapStepper extends StatelessWidget {
         // The whole well takes a tap into the number, as a text field's
         // does: the words alone are a sliver of a finger's reach.
         return SizedBox(
-          width: unit == null ? 72 : 104,
+          width: box.width,
           height: h,
           child: MouseRegion(
             cursor: enabled ? SystemMouseCursors.text : MouseCursor.defer,
@@ -853,14 +874,15 @@ class KeycapStepper extends StatelessWidget {
               onTap: enabled ? d.focusNode.requestFocus : null,
               child: KeycapWell(
                 radius: BorderRadius.circular(theme.radius(RawCorner.small)),
+                style: keycapWellStyle(layered),
                 floor:
                     layered.fill ??
                     (enabled ? null : Color.lerp(c.well, c.ground, 0.6)),
                 rim: focused ? c.focus : null,
                 rimWidth: KeycapMetrics.focusWidth,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: KeycapSpacing.small,
-                ),
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    const EdgeInsets.symmetric(horizontal: KeycapSpacing.small),
                 child: Row(
                   children: [
                     Expanded(
@@ -885,10 +907,12 @@ class KeycapStepper extends StatelessWidget {
                               textAlign: TextAlign.center,
                               cursorColor: c.accent.top,
                               cursorWidth: 2,
-                              style: theme.textTheme.figure.copyWith(
-                                fontSize: 16,
-                                color: enabled ? c.ink : c.inkDisabled,
-                              ),
+                              style: theme.textTheme.figure
+                                  .copyWith(fontSize: 16)
+                                  .merge(layered.textStyle)
+                                  .copyWith(
+                                    color: enabled ? c.ink : c.inkDisabled,
+                                  ),
                             ),
                           ),
                         ),
@@ -914,7 +938,20 @@ class KeycapStepper extends StatelessWidget {
         );
       },
       buttonBuilder: (context, d) {
-        final face = keycapKeyFace(theme, KeycapKind.alpha, d.states);
+        // The keys take the style's outline, edge, depth and shadows (its
+        // fill and words are the field's).
+        final keys = RawStyleOf([style, theme.textFieldStyle], d.states);
+        final outline = keycapWellStyle(keys);
+        var face = keycapKeyFace(theme, KeycapKind.alpha, d.states);
+        if (outline != null) {
+          face = RawStyleOf([
+            outline,
+          ], d.states).on(face, theme.shapeScheme.corners);
+        }
+        if (keys.depth case final depth?) face = face.copyWith(depth: depth);
+        if (keys.shadows case final cast?) {
+          face = face.copyWith(shadows: cast);
+        }
         return RawTapTargetPadding(
           child: SizedBox.square(
             dimension: h,

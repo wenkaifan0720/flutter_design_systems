@@ -68,27 +68,35 @@ Widget _divider(BuildContext context) {
 }
 
 /// The panel a menu's rows stand on, revealed as [info] runs.
-Widget _panel(RawPopoverInfo info, List<Widget> items, {KeycapStyle? style}) =>
-    KeycapMenuLayer(
-      style: style,
-      child: KeycapMenuReveal(
-        animation: info.animation,
-        below: info.side != RawPopoverSide.above,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 200),
-          child: KeycapMenuPanel(
-            maxHeight: info.maxSize.height,
-            child: IntrinsicWidth(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: items,
-              ),
-            ),
+Widget _panel(
+  RawPopoverInfo info,
+  List<Widget> items, {
+  KeycapStyle? style,
+  KeycapStyle? family,
+}) => KeycapMenuLayer(
+  style: style,
+  child: KeycapMenuReveal(
+    animation: info.animation,
+    below: info.side != RawPopoverSide.above,
+    child: ConstrainedBox(
+      // The panel's size from the menu's style.
+      constraints: keycapConstraints(
+        RawStyleOf([style, family], const {}),
+        minWidth: 200,
+      ),
+      child: KeycapMenuPanel(
+        maxHeight: info.maxSize.height,
+        child: IntrinsicWidth(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: items,
           ),
         ),
       ),
-    );
+    ),
+  ),
+);
 
 KeycapStyle? _over(KeycapStyle? style, KeycapStyle? family) =>
     style?.merge(family) ?? family;
@@ -127,7 +135,8 @@ class KeycapMenu extends StatelessWidget {
   /// and [RawStyle.textStyle] the rows' words, [RawStyle.padding] the
   /// panel's inset.
   ///
-  /// Reads only `fill`, `foreground`, `overlay`, `padding` and `textStyle`.
+  /// Reads only `fill`, `foreground`, `overlay`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -146,32 +155,37 @@ class KeycapMenu extends StatelessWidget {
     // While it is open the key's tooltip stays away: the menu is in sight.
     anchorBuilder: (context, anchor) =>
         _TooltipsHeld(held: anchor.isOpen, child: builder(context, anchor)),
-    overlayBuilder: (context, info) => _panel(style: style, info, [
-      for (final entry in entries)
-        if (entry.divider)
-          _divider(context)
-        else
-          RawButton(
-            onPressed: entry.onPressed == null
-                ? null
-                : () {
-                    info.close();
-                    entry.onPressed!();
-                  },
-            checked: entry.checked,
-            semanticLabel: entry.label,
-            excludeSemantics: true,
-            builder: (context, states, _) => KeycapMenuRow(
-              label: keycapEntryLabel(entry.label, entry.labelWidget),
-              height: _rowHeight(context),
-              enabled: entry.onPressed != null,
-              chosen: entry.checked ?? false,
-              isDestructiveAction: entry.isDestructiveAction,
-              lit: entry.onPressed != null && _lit(states),
-              trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
+    overlayBuilder: (context, info) => _panel(
+      style: style,
+      family: KeycapTheme.of(context).menuStyle,
+      info,
+      [
+        for (final entry in entries)
+          if (entry.divider)
+            _divider(context)
+          else
+            RawButton(
+              onPressed: entry.onPressed == null
+                  ? null
+                  : () {
+                      info.close();
+                      entry.onPressed!();
+                    },
+              checked: entry.checked,
+              semanticLabel: entry.label,
+              excludeSemantics: true,
+              builder: (context, states, _) => KeycapMenuRow(
+                label: keycapEntryLabel(entry.label, entry.labelWidget),
+                height: _rowHeight(context),
+                enabled: entry.onPressed != null,
+                chosen: entry.checked ?? false,
+                isDestructiveAction: entry.isDestructiveAction,
+                lit: entry.onPressed != null && _lit(states),
+                trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
+              ),
             ),
-          ),
-    ]),
+      ],
+    ),
   );
 
   @override
@@ -202,7 +216,8 @@ class KeycapContextMenu extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.contextMenuStyle] and
   /// [KeycapThemeData.menuStyle]: as [KeycapMenu.style].
   ///
-  /// Reads only `fill`, `foreground`, `overlay`, `padding` and `textStyle`.
+  /// Reads only `fill`, `foreground`, `overlay`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   /// The rows.
@@ -264,7 +279,8 @@ class KeycapMenuBar extends StatelessWidget {
   /// shape. Its menus take [KeycapThemeData.menuStyle].
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `depth`, `shadows` and `motion`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `motion`.
   final KeycapStyle? style;
 
   /// The menus, each with its rows as children.
@@ -312,32 +328,47 @@ class KeycapMenuBar extends StatelessWidget {
         if (open && !states.contains(WidgetState.pressed)) {
           face = face.copyWith(travel: keycapLatchTravel);
         }
-        final tall = KeycapMetrics.grown(
-          context,
-          height,
-          theme.textTheme.secondary,
-        );
+        final sized = RawStyleOf([style, theme.menuBarStyle], keyStates);
+        final tall = keycapFaceSize(
+          sized,
+          Size(
+            0,
+            KeycapMetrics.grown(context, height, theme.textTheme.secondary),
+          ),
+        ).height;
         return RawTapTargetPadding(
-          child: SizedBox(
-            height: tall,
-            child: AnimatedKeycapCap(
-              motion: RawStyleOf([style, theme.menuBarStyle], keyStates).motion,
-              face: face,
-              walls: theme.profile.walls(tall),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: KeycapSpacing.medium,
-                ),
-                child: Center(
-                  widthFactor: 1,
-                  child: RawCapCenter(
-                    child: keycapEntryLabel(
-                      entry.label,
-                      entry.labelWidget,
-                      maxLines: 1,
-                      style: theme.textTheme.secondary.copyWith(
-                        color: face.legend,
-                        fontWeight: FontWeight.w500,
+          child: keycapSized(
+            sized,
+            SizedBox(
+              height: tall,
+              child: AnimatedKeycapCap(
+                motion: RawStyleOf([
+                  style,
+                  theme.menuBarStyle,
+                ], keyStates).motion,
+                face: face,
+                walls: theme.profile.walls(tall),
+                child: Padding(
+                  padding:
+                      sized.padding(Directionality.of(context)) ??
+                      const EdgeInsets.symmetric(
+                        horizontal: KeycapSpacing.medium,
+                      ),
+                  child: Center(
+                    widthFactor: 1,
+                    child: RawCapCenter(
+                      child: keycapEntryLabel(
+                        entry.label,
+                        entry.labelWidget,
+                        maxLines: 1,
+                        style: theme.textTheme.secondary
+                            .merge(sized.textStyle)
+                            .copyWith(
+                              color: face.legend,
+                              fontWeight:
+                                  sized.textStyle?.fontWeight ??
+                                  FontWeight.w500,
+                            ),
                       ),
                     ),
                   ),
@@ -502,7 +533,8 @@ class KeycapCommandPalette extends StatelessWidget {
   /// [KeycapThemeData.menuStyle]: [RawStyle.overlay] the lit row's plate,
   /// [RawStyle.foreground] and [RawStyle.textStyle] the rows' words.
   ///
-  /// Reads only `fill`, `foreground`, `overlay`, `padding` and `textStyle`.
+  /// Reads only `fill`, `foreground`, `overlay`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   /// What can be run.
@@ -527,13 +559,20 @@ class KeycapCommandPalette extends StatelessWidget {
   @override
   Widget build(BuildContext context) => KeycapMenuLayer(
     style: _over(style, KeycapTheme.of(context).commandPaletteStyle),
-    child: _palette(
-      commands: commands,
-      onSelected: onSelected,
-      hint: hintText ?? RawWidgetsLocalizations.of(context).searchFieldLabel,
-      empty: empty ?? Text(RawWidgetsLocalizations.of(context).noResultsLabel),
-      autofocus: autofocus,
-      maxHeight: maxHeight,
+    child: keycapSized(
+      RawStyleOf([
+        style,
+        KeycapTheme.of(context).commandPaletteStyle,
+      ], const {}),
+      _palette(
+        commands: commands,
+        onSelected: onSelected,
+        hint: hintText ?? RawWidgetsLocalizations.of(context).searchFieldLabel,
+        empty:
+            empty ?? Text(RawWidgetsLocalizations.of(context).noResultsLabel),
+        autofocus: autofocus,
+        maxHeight: maxHeight,
+      ),
     ),
   );
 
@@ -620,7 +659,8 @@ class KeycapPopover extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.tooltipStyle]: [RawStyle.fill] its
   /// plastic.
   ///
-  /// Reads only `fill`.
+  /// Reads only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
+  /// and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -641,13 +681,11 @@ class KeycapPopover extends StatelessWidget {
     overlayBuilder: (context, info) => KeycapMenuReveal(
       animation: info.animation,
       below: info.side != RawPopoverSide.above,
-      child: SizedBox(
+      child: _Card(
         width: width,
-        child: _Card(
-          style: style,
-          maxHeight: info.maxSize.height,
-          child: content(context, info.close),
-        ),
+        style: style,
+        maxHeight: info.maxSize.height,
+        child: content(context, info.close),
       ),
     ),
   );
@@ -660,9 +698,15 @@ class KeycapPopover extends StatelessWidget {
 }
 
 class _Card extends StatelessWidget {
-  const _Card({required this.child, this.style, this.maxHeight});
+  const _Card({
+    required this.child,
+    required this.width,
+    this.style,
+    this.maxHeight,
+  });
 
   final Widget child;
+  final double width;
   final KeycapStyle? style;
   final double? maxHeight;
 
@@ -670,18 +714,30 @@ class _Card extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final layered = RawStyleOf([style, theme.tooltipStyle], const {});
-    return Padding(
-      padding: const EdgeInsets.only(bottom: KeycapSpacing.small),
-      child: KeycapPanel(
-        radius: BorderRadius.circular(KeycapMenuPanel.radius),
-        color: layered.fill,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: maxHeight ?? double.infinity),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(KeycapSpacing.regular),
-            child: DefaultTextStyle.merge(
-              style: theme.textTheme.body.copyWith(color: theme.colors.ink),
-              child: child,
+    return SizedBox(
+      width: keycapFaceSize(layered, Size(width, 0)).width,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: KeycapSpacing.small),
+        child: KeycapPanel(
+          radius: BorderRadius.circular(KeycapMenuPanel.radius),
+          color: layered.fill,
+          child: ConstrainedBox(
+            constraints: keycapConstraints(
+              layered,
+              maxHeight: maxHeight ?? double.infinity,
+            ),
+            child: SingleChildScrollView(
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  const EdgeInsets.all(KeycapSpacing.regular),
+              child: DefaultTextStyle.merge(
+                style: theme.textTheme.body
+                    .merge(layered.textStyle)
+                    .copyWith(
+                      color: layered.textStyle?.color ?? theme.colors.ink,
+                    ),
+                child: child,
+              ),
             ),
           ),
         ),
@@ -718,7 +774,8 @@ class KeycapHoverCard extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.tooltipStyle].
   ///
-  /// Reads only `fill`.
+  /// Reads only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
+  /// and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -737,12 +794,10 @@ class KeycapHoverCard extends StatelessWidget {
     overlayBuilder: (context, info) => KeycapMenuReveal(
       animation: info.animation,
       below: info.side != RawPopoverSide.above,
-      child: SizedBox(
+      child: _Card(
         width: width,
-        child: _Card(
-          style: style,
-          child: Builder(builder: card),
-        ),
+        style: style,
+        child: Builder(builder: card),
       ),
     ),
   );
@@ -791,7 +846,10 @@ class KeycapTooltip extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.tooltipStyle]: [RawStyle.fill] the
   /// tab, [RawStyle.foreground] its words.
   ///
-  /// Reads only `fill` and `foreground`.
+  /// `depth` doesn't apply: the tab is flat, with no walls to raise.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `textStyle` and `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -867,6 +925,16 @@ class _KeycapTooltipState extends State<_KeycapTooltipBody> {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([widget.style, theme.tooltipStyle], const {});
+    final outline = keycapStyledOutline(theme, layered, RawCorner.extraSmall);
+    final cast =
+        layered.shadows ??
+        [
+          BoxShadow(
+            color: c.shadow.withValues(alpha: 0.2),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ];
     // It shows on the keyboard's focus as well.
     final control = KeyedSubtree(
       key: _control,
@@ -906,28 +974,42 @@ class _KeycapTooltipState extends State<_KeycapTooltipBody> {
           tooltipBuilder: (context, animation) => FadeTransition(
             opacity: animation,
             child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: KeycapSpacing.small + 2,
-                vertical: KeycapSpacing.tight + 2,
-              ),
-              decoration: BoxDecoration(
-                color: layered.fill ?? c.toast,
-                borderRadius: BorderRadius.circular(
-                  theme.radius(RawCorner.extraSmall),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: c.shadow.withValues(alpha: 0.2),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  const EdgeInsets.symmetric(
+                    horizontal: KeycapSpacing.small + 2,
+                    vertical: KeycapSpacing.tight + 2,
                   ),
-                ],
-              ),
+              decoration: outline == null && layered.side == null
+                  ? BoxDecoration(
+                      color: layered.fill ?? c.toast,
+                      borderRadius: BorderRadius.circular(
+                        theme.radius(RawCorner.extraSmall),
+                      ),
+                      boxShadow: cast,
+                    )
+                  : ShapeDecoration(
+                      color: layered.fill ?? c.toast,
+                      shape:
+                          (outline ??
+                                  RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      theme.radius(RawCorner.extraSmall),
+                                    ),
+                                  ))
+                              .copyWith(side: layered.side ?? BorderSide.none),
+                      shadows: cast,
+                    ),
               child: keycapWords(
                 widget.shown,
-                style: theme.textTheme.secondary.copyWith(
-                  color: layered.foreground ?? c.onToast,
-                ),
+                style: theme.textTheme.secondary
+                    .merge(layered.textStyle)
+                    .copyWith(
+                      color:
+                          layered.foreground ??
+                          layered.textStyle?.color ??
+                          c.onToast,
+                    ),
               ),
             ),
           ),

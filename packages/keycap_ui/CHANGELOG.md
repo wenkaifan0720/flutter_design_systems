@@ -1,3 +1,25 @@
+## 2.1.0
+
+- **Every part honours its style.** Each part reads every `KeycapStyle` slot it draws: its size (`fixedSize`,
+  `minimumSize`, `maximumSize`), its outline (`shape`, `borderRadius`, `corners`), `side`, `padding`, `textStyle`,
+  `iconSize` and `depth` or `shadows`, the constants it drew with now its defaults. `style:` wins over the theme's
+  slot, which wins over the look's own. A slot a part can't apply is named in its documentation. An app that sets none
+  of these draws exactly as on 2.0.0.
+- **Choices at an app's size.** New theme slots `checkboxStyle`, `radioStyle` and `switchStyle`, each over
+  `toggleStyle`, take a `fixedSize` (the switch's key grows with its slot) and a `shape`; a face drawn small keeps a
+  touch target of 40 round it (`tapTargetSize` may raise it, never lower it).
+- **Nested fills run concentric.** Under a shape an app gives a well, the fills inside it run concentric: a
+  `KeycapListGroup`'s chosen row and its focus band (`KeycapNest`), a `KeycapMedia` picture, a `KeycapDisclosure`'s
+  head and a switch's slot round its key take the well's radius less the inset, never below 0. A shape on the nested
+  part's own `style:` still wins.
+- **Helpers for an app's own parts** (in `keycap_parts.dart`): `keycapConstraints`, `keycapFaceSize`,
+  `keycapShaped`, `keycapStyledOutline`, `keycapWellStyle`, `keycapInset`, `keycapOutset`, `keycapRadii` and
+  `KeycapNest`, the ones the parts use.
+- **Presets with range** (example): Studio 44 high keys, 22 choices, a 48 by 24 switch; Arcade a 28 checkbox rounded
+  as an arcade button is, a 28 radio, a 64 by 32 switch; Console 40 high, 20 choices, a 44 by 22 switch; Retro 52
+  high, 26 choices, a 60 by 30 switch; Low profile a 22 checkbox in a laptop key's squircle, a 22 radio, a 50 by 26
+  switch. Keycap's own and Typewriter are unchanged. The README's "Sizes and shapes" shows the theme and one part.
+
 ## 2.0.0
 
 - **2.0: make Keycap yours.** Every value Keycap draws is open, and a widget goes wherever words did. An app that sets

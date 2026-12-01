@@ -931,10 +931,12 @@ class KeycapWell extends StatelessWidget {
   final EdgeInsetsGeometry padding;
 
   /// Overrides for the well: [RawStyle.fill] its floor, [RawStyle.edge]
-  /// and [RawStyle.side] its edge, [RawStyle.shape] its outline and
+  /// and [RawStyle.side] its edge, [RawStyle.shape] its outline, else
+  /// [RawStyle.borderRadius] its corners' radii (over [radius]), else
   /// [RawStyle.corners] its corners (steps of the theme's scale).
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape` and `corners`.
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners` and
+  /// `padding`.
   final KeycapStyle? style;
 
   /// Whether [child] is clipped to the well's corners.
@@ -946,8 +948,9 @@ class KeycapWell extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.wellStyle], const {});
     final direction = Directionality.of(context);
+    final given = layered.borderRadius ?? radius;
     final corners =
-        radius ?? BorderRadius.circular(theme.radius(RawCorner.medium));
+        given ?? BorderRadius.circular(theme.radius(RawCorner.medium));
     final resolved = corners.resolve(direction);
     final steps = layered.corners;
     final shape =
@@ -956,7 +959,7 @@ class KeycapWell extends StatelessWidget {
             ? theme.shapeScheme.corners.borderOf(
                 steps.over(const RawCorners.all(RawCorner.medium)),
               )
-            : radius == null
+            : given == null
             ? theme.shapeOf(RawCorner.medium)
             : theme.shapeFor(resolved));
     final side = layered.side;
@@ -967,9 +970,12 @@ class KeycapWell extends StatelessWidget {
       edge: layered.edge ?? side?.color ?? c.edge,
       rim: rim ?? c.focus.withValues(alpha: 0),
     );
+    // The well's own style sets its room over [padding]; the theme's well
+    // style leaves each part's room as the part sets it.
+    final room = RawStyleOf([style], const {}).padding(direction) ?? padding;
     Widget inner = _PageScope(
       page: page,
-      child: Padding(padding: padding, child: child),
+      child: Padding(padding: room, child: child),
     );
     if (clip) {
       inner = shape == null
@@ -1544,28 +1550,240 @@ MouseCursor? keycapCursor(List<RawStyle?> layers) =>
     : null;
 
 /// [child] sized by [style]: its [RawStyle.fixedSize] in each direction it
-/// gives, else no more than its [RawStyle.maximumSize]; [child] keeps its own
-/// least size.
+/// gives, else at least its [RawStyle.minimumSize] and no more than its
+/// [RawStyle.maximumSize]; untouched by [style], [child] itself.
 ///
 /// ```dart
 /// keycapSized(RawStyleOf([style], states), cap)
 /// ```
-Widget keycapSized(RawStyleOf style, Widget child) {
+Widget keycapSized(RawStyleOf style, Widget child) =>
+    style.fixedSize == null &&
+        style.minimumSize == null &&
+        style.maximumSize == null
+    ? child
+    : ConstrainedBox(constraints: keycapConstraints(style), child: child);
+
+/// A part's box as [style] sizes it, as Material's `ButtonStyle` does: its
+/// `fixedSize` in each direction it gives (a side it leaves infinite keeps
+/// the part's), else at least its `minimumSize` (else [minWidth] and
+/// [minHeight], the part's own, which yield to a `maximumSize` under them)
+/// and at most its `maximumSize` (else [maxWidth] and [maxHeight]).
+///
+/// ```dart
+/// ConstrainedBox(constraints: keycapConstraints(RawStyleOf([style], const {}), minHeight: 44), child: row)
+/// ```
+BoxConstraints keycapConstraints(
+  RawStyleOf style, {
+  double minWidth = 0,
+  double minHeight = 0,
+  double maxWidth = double.infinity,
+  double maxHeight = double.infinity,
+}) {
   final fixed = style.fixedSize;
+  final least = style.minimumSize;
   final most = style.maximumSize;
-  if (fixed == null && most == null) return child;
-  double? exact(double? v) => v != null && v.isFinite ? v : null;
-  final w = exact(fixed?.width);
-  final h = exact(fixed?.height);
-  return ConstrainedBox(
-    constraints: BoxConstraints(
-      minWidth: w ?? 0,
-      minHeight: h ?? 0,
-      maxWidth: w ?? most?.width ?? double.infinity,
-      maxHeight: h ?? most?.height ?? double.infinity,
-    ),
-    child: child,
+  if (fixed == null && least == null && most == null) {
+    return BoxConstraints(
+      minWidth: minWidth,
+      minHeight: minHeight,
+      maxWidth: maxWidth,
+      maxHeight: maxHeight,
+    );
+  }
+  double low(double? f, double? lo, double? hi, double own) =>
+      f != null && f.isFinite
+      ? f
+      : (lo ?? (hi == null ? own : math.min(own, hi)));
+  double high(double? f, double? hi, double own) =>
+      f != null && f.isFinite ? f : (hi ?? own);
+  return BoxConstraints(
+    minWidth: low(fixed?.width, least?.width, most?.width, minWidth),
+    minHeight: low(fixed?.height, least?.height, most?.height, minHeight),
+    maxWidth: high(fixed?.width, most?.width, maxWidth),
+    maxHeight: high(fixed?.height, most?.height, maxHeight),
+  ).normalize();
+}
+
+/// A drawn face's size ([own]: a checkbox's key, a switch's slot, a row
+/// key's height) as [style] gives it: its `fixedSize` in each direction it
+/// gives, else [own] grown to its `minimumSize`, at most its
+/// `maximumSize`.
+///
+/// ```dart
+/// keycapFaceSize(RawStyleOf([style], states), const Size.square(24))
+/// ```
+Size keycapFaceSize(RawStyleOf style, Size own) {
+  final fixed = style.fixedSize;
+  final least = style.minimumSize;
+  final most = style.maximumSize;
+  double side(double own, double? f, double? lo, double? hi) {
+    var v = f != null && f.isFinite ? f : own;
+    if (f == null && lo != null) v = math.max(v, lo);
+    return hi == null ? v : math.min(v, hi);
+  }
+
+  return Size(
+    side(own.width, fixed?.width, least?.width, most?.width),
+    side(own.height, fixed?.height, least?.height, most?.height),
   );
+}
+
+/// Whether [style] shapes its part: a shape, a radius or corners of its own.
+///
+/// ```dart
+/// keycapShaped(RawStyleOf([style, theme.cardStyle], const {}))
+/// ```
+bool keycapShaped(RawStyleOf style) =>
+    style.shape != null || style.borderRadius != null || style.corners != null;
+
+/// [border] [by] further in, for a fill nested in it: concentric (each
+/// radius less the inset, never below 0) for a corner border and the
+/// Flutter borders one stands in for, the same shape on the smaller box for
+/// any other.
+///
+/// ```dart
+/// keycapInset(slot, const EdgeInsets.all(2))
+/// ```
+OutlinedBorder keycapInset(OutlinedBorder border, EdgeInsetsGeometry by) =>
+    switch (border) {
+      final RawCornerBorder corner => corner.inset(by),
+      BeveledRectangleBorder(:final side, :final borderRadius) =>
+        RawCornerBorder(
+          side: side,
+          style: RawCornerStyle.bevel,
+          borderRadius: borderRadius,
+        ).inset(by),
+      RoundedRectangleBorder(:final side, :final borderRadius) =>
+        RawCornerBorder(side: side, borderRadius: borderRadius).inset(by),
+      RoundedSuperellipseBorder(:final side, :final borderRadius) =>
+        RawCornerBorder(
+          side: side,
+          style: RawCornerStyle.continuous,
+          borderRadius: borderRadius,
+        ).inset(by),
+      StadiumBorder(:final side) => RawCornerBorder(
+        side: side,
+        full: true,
+      ).inset(by),
+      _ => border,
+    };
+
+/// The outline [by] round [border], for the slot a key sits in: concentric
+/// (each radius plus [by]) for a corner border and the Flutter borders one
+/// stands in for, so the key inside runs at the slot's radius less the
+/// inset; null for any other shape (the slot keeps its own).
+///
+/// ```dart
+/// keycapOutset(key.shape!, 2)
+/// ```
+OutlinedBorder? keycapOutset(OutlinedBorder border, double by) {
+  final grow = BorderRadius.all(Radius.circular(by));
+  return switch (border) {
+    RawCornerBorder(full: true) || StadiumBorder() => const StadiumBorder(),
+    final RawCornerBorder corner => corner.copyWith(
+      borderRadius: corner.borderRadius.add(grow),
+    ),
+    RoundedRectangleBorder(:final borderRadius) => RoundedRectangleBorder(
+      borderRadius: borderRadius.add(grow),
+    ),
+    BeveledRectangleBorder(:final borderRadius) => BeveledRectangleBorder(
+      borderRadius: borderRadius.add(grow),
+    ),
+    RoundedSuperellipseBorder(:final borderRadius) => RoundedSuperellipseBorder(
+      borderRadius: borderRadius.add(grow),
+    ),
+    _ => null,
+  };
+}
+
+/// The outline [style] gives a part, or null when it gives none: its
+/// [RawStyle.shape], else its [RawStyle.corners] (steps of [theme]'s scale
+/// over [step]), else its [RawStyle.borderRadius] in the theme's corner
+/// style.
+///
+/// ```dart
+/// keycapStyledOutline(theme, RawStyleOf([style], const {}))
+/// ```
+OutlinedBorder? keycapStyledOutline(
+  KeycapThemeData theme,
+  RawStyleOf style, [
+  RawCorner step = RawCorner.medium,
+]) {
+  final steps = style.corners;
+  final radii = style.borderRadius;
+  return style.shape ??
+      (steps != null
+          ? theme.shapeScheme.corners.borderOf(steps.over(RawCorners.all(step)))
+          : radii != null
+          ? theme.shapeFor(radii) ?? RoundedRectangleBorder(borderRadius: radii)
+          : null);
+}
+
+/// [border]'s corner radii, resolved in [direction]: a corner border's or
+/// a rounded border's own (before any inset it carries, which it keeps
+/// through copyWith), a stadium's as round as a box allows, none for a
+/// shape with no radii to read.
+///
+/// ```dart
+/// keycapRadii(outline, Directionality.of(context)).topLeft
+/// ```
+BorderRadius keycapRadii(OutlinedBorder border, TextDirection direction) =>
+    switch (border) {
+      RawCornerBorder(full: true) ||
+      StadiumBorder() => const BorderRadius.all(Radius.circular(1e4)),
+      RawCornerBorder(:final borderRadius) => borderRadius.resolve(direction),
+      RoundedRectangleBorder(:final borderRadius) ||
+      BeveledRectangleBorder(:final borderRadius) ||
+      RoundedSuperellipseBorder(
+        :final borderRadius,
+      ) => borderRadius.resolve(direction),
+      _ => BorderRadius.zero,
+    };
+
+/// A [KeycapWell]'s style from a part's resolved [style]: its
+/// [RawStyle.shape], [RawStyle.borderRadius], [RawStyle.corners] and
+/// [RawStyle.side], for the well the part draws; null when it gives none.
+///
+/// ```dart
+/// KeycapWell(style: keycapWellStyle(layered), child: entry)
+/// ```
+KeycapStyle? keycapWellStyle(RawStyleOf style) {
+  final shape = style.shape;
+  final radius = style.borderRadius;
+  final corners = style.corners;
+  final side = style.side;
+  if (shape == null && radius == null && corners == null && side == null) {
+    return null;
+  }
+  return KeycapStyle(
+    shape: shape == null ? null : WidgetStatePropertyAll(shape),
+    borderRadius: radius == null ? null : WidgetStatePropertyAll(radius),
+    corners: corners == null ? null : WidgetStatePropertyAll(corners),
+    side: side == null ? null : WidgetStatePropertyAll(side),
+  );
+}
+
+/// The outline a well an app shapes gives the parts it holds: a fill nested
+/// in it (a chosen row's floor) runs concentric to it, the well's radius
+/// less the fill's inset, never below 0. Only a shape on the nested part's
+/// own style overrides it.
+///
+/// ```dart
+/// KeycapNest(outline: keycapInset(well, padding), child: rows)
+/// ```
+class KeycapNest extends InheritedWidget {
+  /// [child] held in [outline].
+  const KeycapNest({super.key, required this.outline, required super.child});
+
+  /// The well's outline, brought in to its content's edge.
+  final OutlinedBorder outline;
+
+  /// The outline of the well an app shapes round [context], or null.
+  static OutlinedBorder? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<KeycapNest>()?.outline;
+
+  @override
+  bool updateShouldNotify(KeycapNest oldWidget) => oldWidget.outline != outline;
 }
 
 /// A cap's legend as [style] dresses it: its glyphs in [RawStyle.iconColor]

@@ -291,7 +291,8 @@ class KeycapTextField extends StatefulWidget {
   /// [RawStyle.textStyle] their style, [RawStyle.minimumSize] its
   /// height.
   ///
-  /// Reads only `fill`, `foreground`, `minimumSize` and `textStyle`.
+  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `textStyle` and
+  /// `iconSize`.
   final KeycapStyle? style;
 
   @override
@@ -478,7 +479,7 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
                   ),
                   child: IconTheme.merge(
                     data: IconThemeData(
-                      size: 20,
+                      size: layered.iconSize ?? 20,
                       color: widget.enabled ? c.inkMuted : c.inkDisabled,
                     ),
                     child: widget.leading!,
@@ -486,7 +487,9 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
                 ),
               Expanded(
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: pad),
+                  padding:
+                      layered.padding(Directionality.of(context)) ??
+                      EdgeInsets.symmetric(horizontal: pad),
                   child: oneLine ? RawCapCenter(child: named) : named,
                 ),
               ),
@@ -504,7 +507,10 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
                   child: DefaultTextStyle(
                     style: theme.textTheme.secondary,
                     child: IconTheme.merge(
-                      data: IconThemeData(size: 20, color: c.inkMuted),
+                      data: IconThemeData(
+                        size: layered.iconSize ?? 20,
+                        color: c.inkMuted,
+                      ),
                       child: widget.trailing!,
                     ),
                   ),

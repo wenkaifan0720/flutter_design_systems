@@ -7,9 +7,18 @@ export 'keycap/app.dart';
 export 'keycap/button.dart';
 export 'keycap/cap.dart'
     hide
+        KeycapNest,
         KeycapStyleFace,
         keycapCaps,
+        keycapConstraints,
+        keycapFaceSize,
+        keycapInset,
         keycapLatchTravel,
+        keycapOutset,
+        keycapRadii,
+        keycapShaped,
+        keycapStyledOutline,
+        keycapWellStyle,
         keycapWords,
         keycapWordsOf;
 export 'keycap/choices.dart' hide KeycapRowKey, KeycapToggleKey;

@@ -670,8 +670,9 @@ class KeycapLegendKey extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.buttonStyle].
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `tapTargetSize` and `motion`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `tapTargetSize` and `motion`.
   final KeycapStyle? style;
 
   /// The key's focus node.
@@ -715,22 +716,25 @@ class KeycapLegendKey extends StatelessWidget {
             MediaQuery.textScalerOf(context).scale(label.fontSize!) *
             (label.height ?? 1);
         // The glyph grows with the legend's words beside it.
-        final glyph = MediaQuery.textScalerOf(context).scale(18);
+        final glyph = MediaQuery.textScalerOf(context)
+            .scale(layered.iconSize ?? 18);
         return RawTapTargetPadding(
           minSize: layered.tapTargetSize,
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: h),
+            constraints: keycapConstraints(layered, minHeight: h),
             child: AnimatedKeycapCap(
               motion: layered.motion,
               face: face,
               walls: theme.profile.walls(theme.controlHeight),
               child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(
-                  KeycapSpacing.medium,
-                  KeycapSpacing.small,
-                  KeycapSpacing.medium,
-                  KeycapSpacing.small,
-                ),
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    const EdgeInsetsDirectional.fromSTEB(
+                      KeycapSpacing.medium,
+                      KeycapSpacing.small,
+                      KeycapSpacing.medium,
+                      KeycapSpacing.small,
+                    ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -761,9 +765,9 @@ class KeycapLegendKey extends StatelessWidget {
                             legend,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.label.copyWith(
-                              color: face.legend,
-                            ),
+                            style: theme.textTheme.label
+                                .merge(layered.textStyle)
+                                .copyWith(color: face.legend),
                           ),
                         ),
                       ],
@@ -824,7 +828,8 @@ class KeycapShortcut extends StatelessWidget {
   /// [RawStyle.textStyle] the legends' style.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `textStyle`, `depth` and `shadows`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   /// Each key's legend, in the order they are pressed: a [Text], or any
@@ -846,7 +851,9 @@ class KeycapShortcut extends StatelessWidget {
       theme.shapeScheme.corners,
       RawCorner.extraSmall,
     );
-    final tall = KeycapMetrics.grown(context, height, theme.textTheme.legend);
+    final own = KeycapMetrics.grown(context, height, theme.textTheme.legend);
+    final key = keycapFaceSize(layered, Size(own, own));
+    final tall = key.height;
     final walls = theme.profile.walls(tall);
     return Semantics(
       label: semanticLabel,
@@ -857,16 +864,18 @@ class KeycapShortcut extends StatelessWidget {
           for (final (i, k) in keys.indexed) ...[
             if (i > 0) const SizedBox(width: KeycapMetrics.keyGap),
             ConstrainedBox(
-              constraints: BoxConstraints(minWidth: tall),
+              constraints: keycapConstraints(layered, minWidth: key.width),
               child: SizedBox(
                 height: tall,
                 child: KeycapCap(
                   face: face,
                   walls: walls,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: KeycapSpacing.small,
-                    ),
+                    padding:
+                        layered.padding(Directionality.of(context)) ??
+                        const EdgeInsets.symmetric(
+                          horizontal: KeycapSpacing.small,
+                        ),
                     child: Center(
                       widthFactor: 1,
                       child: keycapWords(
@@ -925,7 +934,8 @@ class KeycapLink extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.linkStyle].
   ///
-  /// Reads only `foreground`, `textStyle`, `mouseCursor` and `tapTargetSize`.
+  /// Reads only `foreground`, `padding`, `textStyle`, `iconSize`, `mouseCursor`
+  /// and `tapTargetSize`.
   final KeycapStyle? style;
 
   /// The link's focus node.
@@ -968,10 +978,12 @@ class KeycapLink extends StatelessWidget {
               child: child,
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: KeycapSpacing.tight,
-                vertical: KeycapSpacing.tight / 2,
-              ),
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  const EdgeInsets.symmetric(
+                    horizontal: KeycapSpacing.tight,
+                    vertical: KeycapSpacing.tight / 2,
+                  ),
               child: KeycapSpringValue(
                 value: pressed && !disabled ? 1 : 0,
                 spring: KeycapTheme.of(context).motion.colour,
@@ -993,7 +1005,8 @@ class KeycapLink extends StatelessWidget {
                     child: IconTheme.merge(
                       data: IconThemeData(
                         color: color,
-                        size: MediaQuery.textScalerOf(context).scale(16),
+                        size: MediaQuery.textScalerOf(context)
+                            .scale(layered.iconSize ?? 16),
                       ),
                       child: child,
                     ),
@@ -1044,7 +1057,8 @@ class KeycapKbd extends StatelessWidget {
   /// Overrides for its keys, as [KeycapShortcut.style].
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `textStyle`, `depth` and `shadows`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   /// The one key's legend.

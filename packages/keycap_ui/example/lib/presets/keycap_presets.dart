@@ -1,9 +1,9 @@
 // Six ways to make Keycap an app's own, written with the look's public API
 // only (README "Make it yours"). Each preset is a style and a palette: its
 // style sets everything but the colours (the caps' profile, legends, finish,
-// backlight, corners and density) on whatever colours it is given, by day or
-// by night, and its palette gives its own colours, its case and its light
-// among them, so a style can be worn in any palette. Between them every
+// backlight, corners, density and the parts' sizes) on whatever colours it
+// is given, by day or by night, and its palette gives its own colours, its
+// case and its light among them, so a style can be worn in any palette. Between them every
 // profile's dish, legend placement, finish and backlight shows. Copy the one
 // nearest your brand and change what you like; none is part of the
 // package's API.
@@ -116,13 +116,24 @@ KeycapColors keycapPalette(Brightness brightness) =>
     KeycapThemeData.of(brightness).colors;
 
 /// Studio: a quiet desk. Wide, low caps with a shallow bowl, a fine matte
-/// grain, smooth continuous corners and no backlight.
+/// grain, smooth continuous corners and no backlight. Slender parts: 44 high
+/// keys, a 22 checkbox and radio and a 48 by 24 switch.
 KeycapThemeData studioStyle(KeycapColors colors, Brightness brightness) =>
     KeycapThemeData(
       colors: colors,
+      density: RawDensity.comfortable,
       profile: KeycapProfile.xda,
       finish: KeycapFinish.pbt,
       backlight: KeycapBacklight.off,
+      checkboxStyle: const KeycapStyle(
+        fixedSize: WidgetStatePropertyAll(Size.square(22)),
+      ),
+      radioStyle: const KeycapStyle(
+        fixedSize: WidgetStatePropertyAll(Size.square(22)),
+      ),
+      switchStyle: const KeycapStyle(
+        fixedSize: WidgetStatePropertyAll(Size(48, 24)),
+      ),
       shapeScheme: const RawShapeScheme(
         corners: RawCornerScale(
           style: RawCornerStyle.continuous,
@@ -149,7 +160,8 @@ KeycapColors studioPalette(Brightness brightness) {
 
 /// Arcade: a gaming board. Round-topped caps alike on every side, a gloss,
 /// roomy controls; the light through every legend, and by night in the seam
-/// under every key, the accent key brightest.
+/// under every key, the accent key brightest. Big buttons: a 28 checkbox
+/// rounded as an arcade button is, a 28 radio and a 64 by 32 switch.
 KeycapThemeData arcadeStyle(KeycapColors colors, Brightness brightness) {
   final night = brightness == Brightness.dark;
   return KeycapThemeData(
@@ -161,6 +173,20 @@ KeycapThemeData arcadeStyle(KeycapColors colors, Brightness brightness) {
       mode: night ? KeycapBacklightMode.full : KeycapBacklightMode.legends,
       strength: night ? 0.85 : 0.6,
       glow: KeycapGlow.seam,
+    ),
+    checkboxStyle: const KeycapStyle(
+      fixedSize: WidgetStatePropertyAll(Size.square(28)),
+      shape: WidgetStatePropertyAll(
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(10)),
+        ),
+      ),
+    ),
+    radioStyle: const KeycapStyle(
+      fixedSize: WidgetStatePropertyAll(Size.square(28)),
+    ),
+    switchStyle: const KeycapStyle(
+      fixedSize: WidgetStatePropertyAll(Size(64, 32)),
     ),
     shapeScheme: const RawShapeScheme(
       corners: RawCornerScale(
@@ -205,7 +231,8 @@ KeycapColors arcadePalette(Brightness brightness) =>
 
 /// Console: tight controls, low sculpted caps with their words at the
 /// foot's start as a keyboard's modifiers, bevelled corners and, by night,
-/// the accent key lit round its foot.
+/// the accent key lit round its foot. 40 high keys, a 20 checkbox and radio
+/// and a 44 by 22 switch.
 KeycapThemeData consoleStyle(KeycapColors colors, Brightness brightness) =>
     KeycapThemeData(
       colors: colors,
@@ -216,6 +243,15 @@ KeycapThemeData consoleStyle(KeycapColors colors, Brightness brightness) =>
       backlight: brightness == Brightness.dark
           ? const KeycapBacklight(strength: 0.8)
           : KeycapBacklight.off,
+      checkboxStyle: const KeycapStyle(
+        fixedSize: WidgetStatePropertyAll(Size.square(20)),
+      ),
+      radioStyle: const KeycapStyle(
+        fixedSize: WidgetStatePropertyAll(Size.square(20)),
+      ),
+      switchStyle: const KeycapStyle(
+        fixedSize: WidgetStatePropertyAll(Size(44, 22)),
+      ),
       shapeScheme: const RawShapeScheme(
         corners: RawCornerScale(
           style: RawCornerStyle.bevel,
@@ -242,14 +278,25 @@ KeycapColors consolePalette(Brightness brightness) {
 }
 
 /// Retro: tall round-topped caps with their words at the top's start, a
-/// matte grain, small corners and no backlight.
+/// matte grain, small corners and no backlight. Tall parts: 52 high keys, a
+/// 26 checkbox and radio and a 60 by 30 switch.
 KeycapThemeData retroStyle(KeycapColors colors, Brightness brightness) =>
     KeycapThemeData(
       colors: colors,
+      density: const RawDensity(vertical: 1),
       profile: KeycapProfile.sa,
       legend: KeycapLegendPlacement.topStart,
       finish: KeycapFinish.pbt,
       backlight: KeycapBacklight.off,
+      checkboxStyle: const KeycapStyle(
+        fixedSize: WidgetStatePropertyAll(Size.square(26)),
+      ),
+      radioStyle: const KeycapStyle(
+        fixedSize: WidgetStatePropertyAll(Size.square(26)),
+      ),
+      switchStyle: const KeycapStyle(
+        fixedSize: WidgetStatePropertyAll(Size(60, 30)),
+      ),
       shapeScheme: const RawShapeScheme(
         corners: RawCornerScale(
           extraSmall: 3,
@@ -275,7 +322,8 @@ KeycapColors retroPalette(Brightness brightness) {
 }
 
 /// Low profile: a laptop's flat keys, a gloss, rounder corners and every
-/// legend lit through.
+/// legend lit through. A 22 checkbox in a laptop key's smooth squircle, a 22
+/// radio and a 50 by 26 switch.
 KeycapThemeData lowProfileStyle(KeycapColors colors, Brightness brightness) =>
     KeycapThemeData(
       colors: colors,
@@ -284,6 +332,20 @@ KeycapThemeData lowProfileStyle(KeycapColors colors, Brightness brightness) =>
       backlight: const KeycapBacklight(
         mode: KeycapBacklightMode.legends,
         strength: 0.9,
+      ),
+      checkboxStyle: const KeycapStyle(
+        fixedSize: WidgetStatePropertyAll(Size.square(22)),
+        shape: WidgetStatePropertyAll(
+          RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.all(Radius.circular(7)),
+          ),
+        ),
+      ),
+      radioStyle: const KeycapStyle(
+        fixedSize: WidgetStatePropertyAll(Size.square(22)),
+      ),
+      switchStyle: const KeycapStyle(
+        fixedSize: WidgetStatePropertyAll(Size(50, 26)),
       ),
       shapeScheme: const RawShapeScheme(
         corners: RawCornerScale(

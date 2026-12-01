@@ -1812,6 +1812,9 @@ class KeycapThemeData with Diagnosticable {
     this.dropZoneStyle,
     this.colorPickerStyle,
     this.wheelPickerStyle,
+    this.checkboxStyle,
+    this.radioStyle,
+    this.switchStyle,
   }) : textTheme = textTheme ?? KeycapTextTheme.from(colors),
        density = density ?? RawDensity.adaptivePlatformDensity;
 
@@ -2000,7 +2003,8 @@ class KeycapThemeData with Diagnosticable {
   /// Every open list: a select's, a menu's.
   final KeycapStyle? menuStyle;
 
-  /// [KeycapCheckbox], [KeycapRadio] and [KeycapSwitch].
+  /// [KeycapCheckbox], [KeycapRadio] and [KeycapSwitch], under each one's
+  /// own ([checkboxStyle], [radioStyle], [switchStyle]).
   final KeycapStyle? toggleStyle;
 
   /// [KeycapSegmentedButton] and [KeycapTabBar]: a row of keys.
@@ -2157,6 +2161,16 @@ class KeycapThemeData with Diagnosticable {
   /// `KeycapWheelPicker`.
   final KeycapStyle? wheelPickerStyle;
 
+  /// [KeycapCheckbox] alone, over [toggleStyle]: its own size and shape.
+  final KeycapStyle? checkboxStyle;
+
+  /// [KeycapRadio] and [KeycapRadioGroup]'s keys alone, over [toggleStyle].
+  final KeycapStyle? radioStyle;
+
+  /// [KeycapSwitch] alone, over [toggleStyle]: its track's own size and
+  /// shape.
+  final KeycapStyle? switchStyle;
+
   /// Day or night.
   Brightness get brightness => colors.brightness;
 
@@ -2236,6 +2250,9 @@ class KeycapThemeData with Diagnosticable {
     KeycapStyle? dropZoneStyle,
     KeycapStyle? colorPickerStyle,
     KeycapStyle? wheelPickerStyle,
+    KeycapStyle? checkboxStyle,
+    KeycapStyle? radioStyle,
+    KeycapStyle? switchStyle,
   }) => KeycapThemeData(
     colors: colors ?? this.colors,
     textTheme:
@@ -2312,6 +2329,9 @@ class KeycapThemeData with Diagnosticable {
     dropZoneStyle: dropZoneStyle ?? this.dropZoneStyle,
     colorPickerStyle: colorPickerStyle ?? this.colorPickerStyle,
     wheelPickerStyle: wheelPickerStyle ?? this.wheelPickerStyle,
+    checkboxStyle: checkboxStyle ?? this.checkboxStyle,
+    radioStyle: radioStyle ?? this.radioStyle,
+    switchStyle: switchStyle ?? this.switchStyle,
   );
 
   List<KeycapStyle?> get _styles => [
@@ -2374,6 +2394,9 @@ class KeycapThemeData with Diagnosticable {
     dropZoneStyle,
     colorPickerStyle,
     wheelPickerStyle,
+    checkboxStyle,
+    radioStyle,
+    switchStyle,
   ];
 
   /// Between [a] and [b] by [t], as `ThemeData.lerp`.
@@ -2454,6 +2477,9 @@ class KeycapThemeData with Diagnosticable {
       dropZoneStyle: at(56),
       colorPickerStyle: at(57),
       wheelPickerStyle: at(58),
+      checkboxStyle: at(59),
+      radioStyle: at(60),
+      switchStyle: at(61),
     );
   }
 
