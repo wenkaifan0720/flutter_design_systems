@@ -2,6 +2,7 @@
 // itself is Flutter's, and so are its gestures, autofill, IME and semantics.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawCorner;
 import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 
 import 'parts/geometry.dart';
@@ -11,6 +12,7 @@ import 'theme.dart';
 import 'knobs.dart' show ComicSpace;
 import 'component_themes.dart';
 import 'parts/style_guard.dart';
+import 'parts/corners.dart';
 
 /// Whether [platform] edits by touch: handles and a menu over the selection, rather than a pointer's right-click menu.
 bool comicTouchEditing(TargetPlatform platform) => switch (platform) {
@@ -105,7 +107,9 @@ class ComicTextContextMenu extends StatelessWidget {
 
   /// This text context menu's style, over [ComicComponentThemes.menuStyle]: fill (the bar and its overflow), side or edge (their rims).
   ///
-  /// Reads only `fill`, `edge` and `side`.
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
+  /// `tapTargetSize`.
   final ComicStyle? style;
 
   /// Where the selection is: the menu stands above it, or below when there is no room.
@@ -196,7 +200,9 @@ class ComicTextContextMenu extends StatelessWidget {
               minWidth: comicTargetOf(context),
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: ComicSpace.gap),
+              padding:
+                  look.padding(Directionality.of(context)) ??
+                  const EdgeInsets.symmetric(horizontal: ComicSpace.gap),
               child: Align(
                 alignment: touch
                     ? Alignment.center
@@ -207,12 +213,14 @@ class ComicTextContextMenu extends StatelessWidget {
                   child: Text(
                     labelOf(context, item),
                     maxLines: 1,
-                    style: t.type.text(
-                      13,
-                      1,
-                      weight: FontWeight.w500,
-                      color: touch ? c.onPaper : c.text,
-                    ),
+                    style: t.type
+                        .text(
+                          13,
+                          1,
+                          weight: FontWeight.w500,
+                          color: touch ? c.onPaper : c.text,
+                        )
+                        .merge(look.textStyle),
                   ),
                 ),
               ),
@@ -238,11 +246,17 @@ class ComicTextContextMenu extends StatelessWidget {
           child: ComicStateDecoration(
             decoration: ShapeDecoration(
               color: look.fill ?? (c.dark ? c.card : c.control),
-              shape: ComicTheme.of(context).shapes.medium.copyWith(
-                side: BorderSide(
-                  color: look.edge ?? look.side?.color ?? c.nightLine,
-                ),
-              ),
+              shape:
+                  comicShapeOr(
+                    look,
+                    ComicTheme.of(context).shapes.medium,
+                    ComicTheme.of(context),
+                    RawCorner.medium,
+                  ).copyWith(
+                    side: BorderSide(
+                      color: look.edge ?? look.side?.color ?? c.nightLine,
+                    ),
+                  ),
             ),
             child: Wrap(children: items),
           ),
@@ -250,26 +264,35 @@ class ComicTextContextMenu extends StatelessWidget {
       );
     }
     final shift = Offset(padding.left, padding.top);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(padding.left, padding.top, 0, 0),
-      child: CustomSingleChildLayout(
-        delegate: DesktopTextSelectionToolbarLayoutDelegate(
-          anchor: anchors.primaryAnchor - shift,
-        ),
-        child: ComicStateDecoration(
-          decoration: ShapeDecoration(
-            color: look.fill ?? c.card,
-            shape: ComicTheme.of(context).shapes.medium.copyWith(
-              side: BorderSide(
-                color: look.edge ?? look.side?.color ?? c.nightLine,
-              ),
-            ),
+    return comicSized(
+      look,
+      Padding(
+        padding: EdgeInsets.fromLTRB(padding.left, padding.top, 0, 0),
+        child: CustomSingleChildLayout(
+          delegate: DesktopTextSelectionToolbarLayoutDelegate(
+            anchor: anchors.primaryAnchor - shift,
           ),
-          child: IntrinsicWidth(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: items,
+          child: ComicStateDecoration(
+            decoration: ShapeDecoration(
+              color: look.fill ?? c.card,
+              shape:
+                  comicShapeOr(
+                    look,
+                    ComicTheme.of(context).shapes.medium,
+                    ComicTheme.of(context),
+                    RawCorner.medium,
+                  ).copyWith(
+                    side: BorderSide(
+                      color: look.edge ?? look.side?.color ?? c.nightLine,
+                    ),
+                  ),
+            ),
+            child: IntrinsicWidth(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: items,
+              ),
             ),
           ),
         ),

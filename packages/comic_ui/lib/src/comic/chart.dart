@@ -106,8 +106,9 @@ class ComicChart extends StatefulWidget {
 
   /// This chart's style, over [ComicComponentThemes.chartStyle]: fill, side or edge and shape (the reading's panel), foreground and textStyle (the axis words).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`
-  /// and `textStyle`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final ComicStyle? style;
 
   /// The chart's accessible name.
@@ -209,8 +210,9 @@ class ComicLineChart extends StatelessWidget {
 
   /// This line chart's style, over [ComicComponentThemes.chartStyle]: handed to its [ComicChart], which reads it over its part theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`
-  /// and `textStyle`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final ComicStyle? style;
 
   /// See [ComicChart.semanticLabel].
@@ -539,7 +541,9 @@ class _ComicChartState extends State<ComicChart> {
                 Positioned.fill(
                   child: Center(
                     child: Padding(
-                      padding: const EdgeInsets.all(ComicSpace.gap),
+                      padding:
+                          look.padding(Directionality.of(context)) ??
+                          const EdgeInsets.all(ComicSpace.gap),
                       child: Text(
                         widget.empty ?? words.noData,
                         textAlign: TextAlign.center,
@@ -558,14 +562,20 @@ class _ComicChartState extends State<ComicChart> {
                     child: DecoratedBox(
                       decoration: ShapeDecoration(
                         color: look.fill ?? c.card,
-                        shape: (comicShapeOr(look, t.shapes.medium)).copyWith(
-                          side:
-                              look.side ??
-                              BorderSide(
-                                color: look.edge ?? c.nightLine,
-                                width: t.rim(2),
-                              ),
-                        ),
+                        shape:
+                            (comicShapeOr(
+                              look,
+                              t.shapes.medium,
+                              t,
+                              RawCorner.medium,
+                            )).copyWith(
+                              side:
+                                  look.side ??
+                                  BorderSide(
+                                    color: look.edge ?? c.nightLine,
+                                    width: t.rim(2),
+                                  ),
+                            ),
                       ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
@@ -615,46 +625,49 @@ class _ComicChartState extends State<ComicChart> {
     // A chart is a stop in the tab order (the arrows read its points), so it pops as every stop does, the whole chart
     // at the control step. Its words are its one node's, ui_core's chart's (its label, its summary, a step
     // per point): the labels and the key under the plot are not read again.
-    return ComicHighlight(
-      states: _focused ? const {WidgetState.focused} : const <WidgetState>{},
-      shape: t.shapes.small,
-      wash: false,
-      // In a box of fixed height the plot gives up what its labels and key need; unbounded, it keeps its own height.
-      child: LayoutBuilder(
-        builder: (context, room) => Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (room.maxHeight.isFinite) Flexible(child: plot) else plot,
-            if (labelled)
-              ExcludeSemantics(
-                child: Padding(
-                  padding: EdgeInsetsDirectional.only(start: start, end: end),
-                  child: _XLabels(
-                    labels: widget.labels,
-                    bars: widget._bars,
-                    count: math.max(_count, widget.labels.length),
-                    style: xStyle,
+    return comicSized(
+      look,
+      ComicHighlight(
+        states: _focused ? const {WidgetState.focused} : const <WidgetState>{},
+        shape: t.shapes.small,
+        wash: false,
+        // In a box of fixed height the plot gives up what its labels and key need; unbounded, it keeps its own height.
+        child: LayoutBuilder(
+          builder: (context, room) => Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (room.maxHeight.isFinite) Flexible(child: plot) else plot,
+              if (labelled)
+                ExcludeSemantics(
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.only(start: start, end: end),
+                    child: _XLabels(
+                      labels: widget.labels,
+                      bars: widget._bars,
+                      count: math.max(_count, widget.labels.length),
+                      style: xStyle,
+                    ),
                   ),
                 ),
-              ),
-            if (!widget.loading && !nothing) ...[
-              const SizedBox(height: ComicSpace.close),
-              ExcludeSemantics(
-                child: Wrap(
-                  spacing: ComicSpace.near,
-                  runSpacing: ComicSpace.close,
-                  children: [
-                    for (final (i, s) in widget.series.indexed)
-                      entry(c.series[i % c.series.length], s.label),
-                    // The band keys its own fill, as a series keys its ink.
-                    if (widget.band?.label != null)
-                      entry(c.currentUserTint, widget.band!.label!),
-                  ],
+              if (!widget.loading && !nothing) ...[
+                const SizedBox(height: ComicSpace.close),
+                ExcludeSemantics(
+                  child: Wrap(
+                    spacing: ComicSpace.near,
+                    runSpacing: ComicSpace.close,
+                    children: [
+                      for (final (i, s) in widget.series.indexed)
+                        entry(c.series[i % c.series.length], s.label),
+                      // The band keys its own fill, as a series keys its ink.
+                      if (widget.band?.label != null)
+                        entry(c.currentUserTint, widget.band!.label!),
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

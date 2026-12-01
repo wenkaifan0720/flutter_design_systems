@@ -97,7 +97,8 @@ class ComicTextArea extends StatelessWidget {
   /// {@macro comic.style}
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `textStyle` and `iconSize`.
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final ComicStyle? style;
   @override
   Widget build(BuildContext context) => ComicTextField(
@@ -225,7 +226,8 @@ class ComicSearchField extends StatefulWidget {
   /// {@macro comic.style}
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `textStyle` and `iconSize`.
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final ComicStyle? style;
   @override
   State<ComicSearchField> createState() => _ComicSearchFieldState();
@@ -431,8 +433,8 @@ class ComicSelect<T> extends StatelessWidget {
   /// {@macro comic.style}
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`,
-  /// `iconSize`, `mouseCursor` and `tapTargetSize`.
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// {@macro comic.focusNode}
@@ -559,64 +561,71 @@ class ComicCheckRow extends StatelessWidget {
 
   /// {@macro comic.style}
   ///
-  /// Reads only `overlay`.
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// {@macro comic.autofocus}
   final bool autofocus;
 
   @override
-  Widget build(BuildContext context) => ComicPressable(
-    autofocus: autofocus,
-    semanticLabel: comicWordsOf(label),
-    checked: value,
-    hint: comicWordsOf(note),
-    focusNode: focusNode,
-    error: isError,
-    button: false,
-    onPressed: onChanged == null ? null : () => onChanged!(!value),
-    overlay: comicStyleOf([
+  Widget build(BuildContext context) {
+    final look = comicStyleOf([
       style,
       ComicTheme.of(context).components.checkboxStyle,
-    ], const {}).overlay,
-    builder: (context, states) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: ComicSpace.close),
-      child: Row(
-        children: [
-          ExcludeFocus(
-            child: IgnorePointer(
-              child: ExcludeSemantics(
-                child: ComicRowMark(
-                  child: ComicCheckbox(
-                    semanticLabel: (comicWordsOf(label) ?? ''),
-                    isError: isError,
-                    style: comicStyleOf([
-                      style,
-                      ComicTheme.of(context).components.checkboxStyle,
-                    ], states).freeze(),
-                    value: value,
-                    onChanged: onChanged == null ? null : (_) {},
+    ], const {});
+    return ComicPressable(
+      autofocus: autofocus,
+      semanticLabel: comicWordsOf(label),
+      checked: value,
+      hint: comicWordsOf(note),
+      focusNode: focusNode,
+      error: isError,
+      button: false,
+      onPressed: onChanged == null ? null : () => onChanged!(!value),
+      overlay: look.overlay,
+      builder: (context, states) => Padding(
+        padding:
+            look.padding(Directionality.of(context)) ??
+            const EdgeInsets.symmetric(vertical: ComicSpace.close),
+        child: Row(
+          children: [
+            ExcludeFocus(
+              child: IgnorePointer(
+                child: ExcludeSemantics(
+                  child: ComicRowMark(
+                    child: ComicCheckbox(
+                      semanticLabel: (comicWordsOf(label) ?? ''),
+                      isError: isError,
+                      style: comicStyleOf([
+                        style,
+                        ComicTheme.of(context).components.checkboxStyle,
+                      ], states).freeze(),
+                      value: value,
+                      onChanged: onChanged == null ? null : (_) {},
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(width: ComicSpace.near),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                comicText(label, ComicTheme.of(context).type.title),
-                if (note != null)
-                  comicText(note!, ComicTheme.of(context).type.small),
-              ],
+            const SizedBox(width: ComicSpace.near),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  comicText(label, ComicTheme.of(context).type.title),
+                  if (note != null)
+                    comicText(note!, ComicTheme.of(context).type.small),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -736,8 +745,11 @@ class ComicRadioGroup<T> extends StatefulWidget {
 
   /// {@macro comic.style}
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius` and `textStyle`.
+  /// Its size slots size each option's ring, not the group.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `tapTargetSize`.
   final ComicStyle? style;
   @override
   State<ComicRadioGroup<T>> createState() => _ComicRadioGroupState<T>();
@@ -816,6 +828,7 @@ class _ComicRadioGroupState<T> extends State<ComicRadioGroup<T>> {
       widget.style,
       t.components.radioStyle,
     ], const {}).overlay;
+    // Its size slots size each ring, not the group.
     return RadioGroup<T>(
       groupValue: widget.groupValue,
       // RadioGroup takes no null: a group that takes no choice gives a no-op and turns each option off.
@@ -903,23 +916,30 @@ class _ComicRadioGroupState<T> extends State<ComicRadioGroup<T>> {
                       t.components.radioStyle,
                     ], states);
                     return Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 10,
-                        horizontal: 4,
-                      ),
+                      padding:
+                          look.padding(Directionality.of(context)) ??
+                          const EdgeInsets.symmetric(
+                            vertical: 10,
+                            horizontal: 4,
+                          ),
                       child: Row(
                         children: [
                           // An empty ring on the ground; chosen, the same ring holds a dot in the ring's own ink, so
                           // the chosen one is the one with something in it, by day and by night.
                           AnimatedComicShape(
-                            shape: comicShapeOr(look, const CircleBorder()),
+                            shape: comicShapeOr(
+                              look,
+                              const CircleBorder(),
+                              t,
+                              RawCorner.full,
+                            ),
                             builder: (context, shape) {
                               final rim = comicRim(t, look, t.colors.nightLine);
                               final outline =
                                   shape ?? const RoundedRectangleBorder();
                               return Container(
-                                width: 24,
-                                height: 24,
+                                width: comicSideOf(look, 24, vertical: false),
+                                height: comicSideOf(look, 24, vertical: true),
                                 decoration: ShapeDecoration(
                                   color: look.fill ?? const Color(0x00000000),
                                   shape: outline.copyWith(side: rim),
@@ -1104,7 +1124,8 @@ class ComicSegmentedButton<T> extends StatefulWidget {
   /// {@macro comic.style}
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `textStyle` and `iconSize`.
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
   final ComicStyle? style;
   @override
   State<ComicSegmentedButton<T>> createState() => _ComicSegmentedState<T>();
@@ -1241,12 +1262,19 @@ class _ComicSegmentedState<T> extends State<ComicSegmentedButton<T>> {
       ),
     );
     if (expanded != null) trough = Padding(padding: expanded, child: trough);
-    return Semantics(
-      label: ComicFieldLabel.unsaid(context, widget.semanticLabel, group: true),
-      container: true,
-      explicitChildNodes: true,
-      role: SemanticsRole.radioGroup,
-      child: trough,
+    return comicSized(
+      track,
+      Semantics(
+        label: ComicFieldLabel.unsaid(
+          context,
+          widget.semanticLabel,
+          group: true,
+        ),
+        container: true,
+        explicitChildNodes: true,
+        role: SemanticsRole.radioGroup,
+        child: trough,
+      ),
     );
   }
 
@@ -1295,6 +1323,9 @@ class _ComicSegmentedState<T> extends State<ComicSegmentedButton<T>> {
           wrap: true,
           leastPadding: ComicSpace.close,
           overlay: look.overlay?.resolve(states),
+          padding:
+              look.padding(Directionality.of(context)) ??
+              const EdgeInsets.symmetric(horizontal: ComicSpace.gap),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1371,8 +1402,9 @@ class ComicFileUpload extends StatefulWidget {
 
   /// This file upload's style, over [ComicComponentThemes.fileUploadStyle]: fill (the drop zone; at hovered, a file held over it), edge (its rim), shape, padding, foreground and textStyle (its title).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `shape`, `borderRadius`,
-  /// `padding` and `textStyle`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final ComicStyle? style;
 
   /// What the files are for.
@@ -1432,12 +1464,14 @@ class _ComicFileDropState extends State<ComicFileUpload> {
     ], const {});
     final c = t.colors;
     final words = ComicLocalizations.of(context);
-    final rim = BorderSide(
-      color: widget.errorText != null || comicFieldInError(context)
-          ? c.tones.danger
-          : look.edge ?? c.nightLine,
-      width: t.rim(2.5),
-    );
+    final rim =
+        look.side ??
+        BorderSide(
+          color: widget.errorText != null || comicFieldInError(context)
+              ? c.tones.danger
+              : look.edge ?? c.nightLine,
+          width: t.rim(2.5),
+        );
     final corner = comicCornerInset(t.shapes.small, Directionality.of(context));
     final well = DragTarget<Object>(
       onWillAcceptWithDetails: (_) {
@@ -1455,7 +1489,12 @@ class _ComicFileDropState extends State<ComicFileUpload> {
           color: _over
               ? look.at({WidgetState.hovered}).fill ?? c.currentUserTint
               : look.fill ?? c.inset,
-          shape: (comicShapeOr(look, t.shapes.medium)).copyWith(side: rim),
+          shape: (comicShapeOr(
+            look,
+            t.shapes.medium,
+            t,
+            RawCorner.medium,
+          )).copyWith(side: rim),
         ),
         child: Padding(
           padding:
@@ -1494,101 +1533,106 @@ class _ComicFileDropState extends State<ComicFileUpload> {
         ),
       ),
     );
-    return Semantics(
-      label: widget.labelText,
-      container: true,
-      explicitChildNodes: true,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // The field label's face, as a text field's and a select's: the
-          // look's small capitals are a section's, not a field's.
-          ExcludeSemantics(child: Text(widget.labelText, style: t.type.title)),
-          const SizedBox(height: ComicSpace.close),
-          well,
-          if (widget.errorText != null) ...[
-            const SizedBox(height: ComicSpace.close),
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                widget.errorText!,
-                style: t.type.small.copyWith(color: c.tones.danger),
-              ),
+    return comicSized(
+      look,
+      Semantics(
+        label: widget.labelText,
+        container: true,
+        explicitChildNodes: true,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // The field label's face, as a text field's and a select's: the
+            // look's small capitals are a section's, not a field's.
+            ExcludeSemantics(
+              child: Text(widget.labelText, style: t.type.title),
             ),
-          ],
-          for (final (i, file) in widget.files.indexed) ...[
             const SizedBox(height: ComicSpace.close),
-            DecoratedBox(
-              decoration: ShapeDecoration(
-                color: c.card,
-                shape: t.shapes.small.copyWith(
-                  // An inked contour, as every box on the page has (a hairline read as a web page's).
-                  side: BorderSide(
-                    color: file.error != null ? c.tones.danger : c.nightLine,
-                    width: t.rim(2),
+            well,
+            if (widget.errorText != null) ...[
+              const SizedBox(height: ComicSpace.close),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  widget.errorText!,
+                  style: t.type.small.copyWith(color: c.tones.danger),
+                ),
+              ),
+            ],
+            for (final (i, file) in widget.files.indexed) ...[
+              const SizedBox(height: ComicSpace.close),
+              DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: c.card,
+                  shape: t.shapes.small.copyWith(
+                    // An inked contour, as every box on the page has (a hairline read as a web page's).
+                    side: BorderSide(
+                      color: file.error != null ? c.tones.danger : c.nightLine,
+                      width: t.rim(2),
+                    ),
+                  ),
+                ),
+                child: Padding(
+                  // The row's corner takes its bite out of the leading padding.
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    12 + corner,
+                    6 + corner,
+                    4,
+                    6 + corner,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              file.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.type.body.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            if (file.error != null)
+                              Text(
+                                file.error!,
+                                style: t.type.small.copyWith(
+                                  color: c.tones.danger,
+                                ),
+                              )
+                            else if (file.size != null)
+                              Text(file.size!, style: t.type.small),
+                            if (file.progress != null) ...[
+                              const SizedBox(height: ComicSpace.tight),
+                              ComicLinearProgressIndicator(
+                                value: file.progress,
+                                semanticLabel: file.name,
+                                height: 8,
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      // The remove stands bare in the row's frame, clear of the progress bar beside it.
+                      if (widget.onRemove != null) ...[
+                        const SizedBox(width: ComicSpace.close),
+                        ComicIconButton(
+                          const ComicGlyph(RawGlyph.clear),
+                          style: comicInFieldIcon,
+                          semanticLabel: words.removeFile(file.name),
+                          onPressed: () => widget.onRemove!(i),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
               ),
-              child: Padding(
-                // The row's corner takes its bite out of the leading padding.
-                padding: EdgeInsetsDirectional.fromSTEB(
-                  12 + corner,
-                  6 + corner,
-                  4,
-                  6 + corner,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            file.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: t.type.body.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          if (file.error != null)
-                            Text(
-                              file.error!,
-                              style: t.type.small.copyWith(
-                                color: c.tones.danger,
-                              ),
-                            )
-                          else if (file.size != null)
-                            Text(file.size!, style: t.type.small),
-                          if (file.progress != null) ...[
-                            const SizedBox(height: ComicSpace.tight),
-                            ComicLinearProgressIndicator(
-                              value: file.progress,
-                              semanticLabel: file.name,
-                              height: 8,
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    // The remove stands bare in the row's frame, clear of the progress bar beside it.
-                    if (widget.onRemove != null) ...[
-                      const SizedBox(width: ComicSpace.close),
-                      ComicIconButton(
-                        const ComicGlyph(RawGlyph.clear),
-                        style: comicInFieldIcon,
-                        semanticLabel: words.removeFile(file.name),
-                        onPressed: () => widget.onRemove!(i),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

@@ -50,7 +50,8 @@ class ComicArtBand extends StatelessWidget {
   /// This art band's style, over [ComicComponentThemes.captionStyle]: handed to its [ComicCaption], which reads it over its part theme.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `textStyle` and `iconSize`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final ComicStyle? style;
 
   /// The background treatment behind this content.
@@ -189,7 +190,8 @@ class ComicEventPanel extends StatelessWidget {
   /// This event panel's style, over [ComicComponentThemes.panelStyle]: handed to its [ComicPanel], which reads it over its part theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding` and `textStyle`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// The date or time label of the event.
@@ -501,7 +503,8 @@ class ComicMarkPanel extends StatelessWidget {
   /// This mark panel's style, over [ComicComponentThemes.panelStyle]: handed to its [ComicPanel], which reads it over its part theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding` and `textStyle`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// The primary heading.
@@ -666,7 +669,8 @@ class ComicStepPanel extends StatelessWidget {
   /// This step panel's style, over [ComicComponentThemes.panelStyle]: handed to its [ComicPanel], which reads it over its part theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding` and `textStyle`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// The number printed in the figure.
@@ -844,7 +848,8 @@ class ComicVoicePanel extends StatelessWidget {
   /// This voice panel's style, over [ComicComponentThemes.panelStyle]: handed to its [ComicPanel], which reads it over its part theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding` and `textStyle`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// The words displayed in this composition.
@@ -977,7 +982,8 @@ class ComicChapterPanel extends StatelessWidget {
   /// This chapter panel's style, over [ComicComponentThemes.panelStyle]: handed to its [ComicPanel], which reads it over its part theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding` and `textStyle`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// The primary heading.
@@ -1083,8 +1089,8 @@ class ComicSpeech extends StatelessWidget {
 
   /// This speech's style, over [ComicComponentThemes.balloonStyle]: handed to its [ComicBalloon], which reads it over its part theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `padding` and
-  /// `textStyle`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// Stars out of five, for a review: [author], the stars and [when] then stand over the words.
@@ -1112,34 +1118,40 @@ class ComicSpeech extends StatelessWidget {
     final inside = rating == null ? child : _review(ComicTheme.of(context));
     final who = rating == null ? author : null;
     final said = rating == null ? text : null;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        person,
-        const SizedBox(width: ComicSpace.near),
-        fill
-            ? Expanded(
-                child: ComicBalloon(
-                  style: style,
-                  said == null ? null : Text(said),
-                  by: who == null ? null : Text(who),
-                  tail: ComicTail.side,
-                  room: false,
-                  fill: true,
-                  child: inside,
+    return comicSized(
+      comicStyleOf([
+        style,
+        ComicTheme.of(context).components.balloonStyle,
+      ], const {}),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          person,
+          const SizedBox(width: ComicSpace.near),
+          fill
+              ? Expanded(
+                  child: ComicBalloon(
+                    style: style,
+                    said == null ? null : Text(said),
+                    by: who == null ? null : Text(who),
+                    tail: ComicTail.side,
+                    room: false,
+                    fill: true,
+                    child: inside,
+                  ),
+                )
+              : Flexible(
+                  child: ComicBalloon(
+                    style: style,
+                    said == null ? null : Text(said),
+                    by: who == null ? null : Text(who),
+                    tail: ComicTail.side,
+                    room: false,
+                    child: inside,
+                  ),
                 ),
-              )
-            : Flexible(
-                child: ComicBalloon(
-                  style: style,
-                  said == null ? null : Text(said),
-                  by: who == null ? null : Text(who),
-                  tail: ComicTail.side,
-                  room: false,
-                  child: inside,
-                ),
-              ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -1215,7 +1227,8 @@ class ComicReply extends StatelessWidget {
   /// This reply's style, over [ComicComponentThemes.textFieldStyle]: handed to its [ComicTextField], which reads it over its part theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `textStyle` and `iconSize`.
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final ComicStyle? style;
 
   /// The person associated with this content.
@@ -1434,7 +1447,8 @@ class ComicFigures extends StatelessWidget {
 
   /// This figures's style, over [ComicComponentThemes.chartStyle]: text style and foreground (each figure and its name).
   ///
-  /// Reads only `foreground` and `textStyle`.
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// Items displayed in their supplied order.
@@ -1445,67 +1459,76 @@ class ComicFigures extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
-    return ComicEqualRow(
-      flex: List.filled(items.length, 1),
-      gap: 8,
-      children: [
-        for (var i = 0; i < items.length; i++)
-          ComicWell(
-            lamp: highlightLast && i == items.length - 1,
-            padding: const EdgeInsets.fromLTRB(
-              ComicSpace.close,
-              ComicSpace.close,
-              ComicSpace.close,
-              ComicSpace.near,
-            ),
-            child: Builder(
-              builder: (context) {
-                final t = ComicTheme.of(context);
-                final look = comicStyleOf([
-                  style,
-                  t.components.chartStyle,
-                ], const {});
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Text(
-                        items[i].$1.toUpperCase(),
-                        maxLines: 1,
-                        style: comicWordsStyle(
-                          t.type.letter(24, lineHeight: 1, tracking: .03),
-                          look,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: ComicSpace.tight),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Text(
-                        items[i].$2.toUpperCase(),
-                        maxLines: 1,
-                        style: comicWordsStyle(
-                          t.type.text(
-                            12,
-                            1.25,
-                            weight: FontWeight.w800,
-                            color: t.colors.textSecondary,
-                            tracking: .05,
+    final look = comicStyleOf([
+      style,
+      ComicTheme.of(context).components.chartStyle,
+    ], const {});
+    return comicSized(
+      look,
+      ComicEqualRow(
+        flex: List.filled(items.length, 1),
+        gap: 8,
+        children: [
+          for (var i = 0; i < items.length; i++)
+            ComicWell(
+              lamp: highlightLast && i == items.length - 1,
+              padding:
+                  look.padding(Directionality.of(context)) ??
+                  const EdgeInsets.fromLTRB(
+                    ComicSpace.close,
+                    ComicSpace.close,
+                    ComicSpace.close,
+                    ComicSpace.near,
+                  ),
+              child: Builder(
+                builder: (context) {
+                  final t = ComicTheme.of(context);
+                  final look = comicStyleOf([
+                    style,
+                    t.components.chartStyle,
+                  ], const {});
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          items[i].$1.toUpperCase(),
+                          maxLines: 1,
+                          style: comicWordsStyle(
+                            t.type.letter(24, lineHeight: 1, tracking: .03),
+                            look,
                           ),
-                          look,
                         ),
                       ),
-                    ),
-                  ],
-                );
-              },
+                      const SizedBox(height: ComicSpace.tight),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          items[i].$2.toUpperCase(),
+                          maxLines: 1,
+                          style: comicWordsStyle(
+                            t.type.text(
+                              12,
+                              1.25,
+                              weight: FontWeight.w800,
+                              color: t.colors.textSecondary,
+                              tracking: .05,
+                            ),
+                            look,
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -1544,7 +1567,10 @@ class ComicAmountRow extends StatelessWidget {
 
   /// This amount row's style, over [ComicComponentThemes.listTileStyle]: side or edge (the rule above), text style and foreground (its words).
   ///
-  /// Reads only `foreground`, `edge`, `side` and `textStyle`.
+  /// `shape`, `borderRadius` and `corners` don't apply: its rows stand between rules, with no outline.
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// The amount represented by this entry.
@@ -1563,52 +1589,60 @@ class ComicAmountRow extends StatelessWidget {
     final t = ComicTheme.of(context);
     final look = comicStyleOf([style, t.components.listTileStyle], const {});
     final c = t.colors;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: isFirst
-            ? null
-            : Border(
-                top:
-                    look.side ??
-                    BorderSide(color: look.edge ?? c.divider, width: t.rule(2)),
-              ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: ComicSpace.close),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            SizedBox(
-              width: 84,
-              child: Text(
-                amount,
-                style: comicWordsStyle(
-                  t.type.text(16, 1.4, weight: FontWeight.w800).tabular,
-                  look,
+    return comicSized(
+      look,
+      DecoratedBox(
+        decoration: BoxDecoration(
+          border: isFirst
+              ? null
+              : Border(
+                  top:
+                      look.side ??
+                      BorderSide(
+                        color: look.edge ?? c.divider,
+                        width: t.rule(2),
+                      ),
                 ),
-              ),
-            ),
-            const SizedBox(width: ComicSpace.close),
-            Expanded(
-              child: Text.rich(
-                TextSpan(
+        ),
+        child: Padding(
+          padding:
+              look.padding(Directionality.of(context)) ??
+              const EdgeInsets.symmetric(vertical: ComicSpace.close),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              SizedBox(
+                width: 84,
+                child: Text(
+                  amount,
                   style: comicWordsStyle(
-                    t.type.text(16, 1.4, weight: FontWeight.w600),
+                    t.type.text(16, 1.4, weight: FontWeight.w800).tabular,
                     look,
                   ),
-                  children: [
-                    TextSpan(text: name),
-                    if (note != null)
-                      TextSpan(
-                        text: ' $note',
-                        style: comicWordsStyle(t.type.small, look),
-                      ),
-                  ],
                 ),
               ),
-            ),
-          ],
+              const SizedBox(width: ComicSpace.close),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    style: comicWordsStyle(
+                      t.type.text(16, 1.4, weight: FontWeight.w600),
+                      look,
+                    ),
+                    children: [
+                      TextSpan(text: name),
+                      if (note != null)
+                        TextSpan(
+                          text: ' $note',
+                          style: comicWordsStyle(t.type.small, look),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1653,7 +1687,10 @@ class ComicLedgerRow extends StatelessWidget {
 
   /// This ledger row's style, over [ComicComponentThemes.listTileStyle]: side or edge (the rule above), text style and foreground (its words).
   ///
-  /// Reads only `foreground`, `edge`, `side` and `textStyle`.
+  /// `shape`, `borderRadius` and `corners` don't apply: its rows stand between rules, with no outline.
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// The primary heading.
@@ -1678,70 +1715,78 @@ class ComicLedgerRow extends StatelessWidget {
     final t = ComicTheme.of(context);
     final look = comicStyleOf([style, t.components.listTileStyle], const {});
     final c = t.colors;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: isFirst
-            ? null
-            : Border(
-                top:
-                    look.side ??
-                    BorderSide(color: look.edge ?? c.divider, width: t.rule(2)),
-              ),
-      ),
-      child: Padding(
-        padding: EdgeInsets.only(
-          top: isFirst ? ComicSpace.nib : ComicSpace.near,
-          bottom: ComicSpace.near,
+    return comicSized(
+      look,
+      DecoratedBox(
+        decoration: BoxDecoration(
+          border: isFirst
+              ? null
+              : Border(
+                  top:
+                      look.side ??
+                      BorderSide(
+                        color: look.edge ?? c.divider,
+                        width: t.rule(2),
+                      ),
+                ),
         ),
-        child: Row(
-          children: [
-            if (date != null) ...[
-              SizedBox(
-                width: 62,
-                child: Text(
-                  date!.toUpperCase(),
-                  style: comicWordsStyle(
-                    t.type.text(
-                      12,
-                      1.25,
-                      weight: FontWeight.w800,
-                      color: c.textSecondary,
-                      tracking: .04,
+        child: Padding(
+          padding:
+              look.padding(Directionality.of(context)) ??
+              EdgeInsets.only(
+                top: isFirst ? ComicSpace.nib : ComicSpace.near,
+                bottom: ComicSpace.near,
+              ),
+          child: Row(
+            children: [
+              if (date != null) ...[
+                SizedBox(
+                  width: 62,
+                  child: Text(
+                    date!.toUpperCase(),
+                    style: comicWordsStyle(
+                      t.type.text(
+                        12,
+                        1.25,
+                        weight: FontWeight.w800,
+                        color: c.textSecondary,
+                        tracking: .04,
+                      ),
+                      look,
                     ),
-                    look,
                   ),
+                ),
+                const SizedBox(width: ComicSpace.close),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(title, style: comicWordsStyle(t.type.title, look)),
+                    if (subtitle != null)
+                      Text(
+                        subtitle!,
+                        style: comicWordsStyle(
+                          t.type.meta.copyWith(
+                            color: isCurrentUser ? c.primaryText : null,
+                          ),
+                          look,
+                        ),
+                      ),
+                  ],
                 ),
               ),
               const SizedBox(width: ComicSpace.close),
+              Text(
+                value.toUpperCase(),
+                style: comicWordsStyle(
+                  t.type.letter(24, lineHeight: .95, tracking: .03),
+                  look,
+                ),
+              ),
             ],
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(title, style: comicWordsStyle(t.type.title, look)),
-                  if (subtitle != null)
-                    Text(
-                      subtitle!,
-                      style: comicWordsStyle(
-                        t.type.meta.copyWith(
-                          color: isCurrentUser ? c.primaryText : null,
-                        ),
-                        look,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(width: ComicSpace.close),
-            Text(
-              value.toUpperCase(),
-              style: comicWordsStyle(
-                t.type.letter(24, lineHeight: .95, tracking: .03),
-                look,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

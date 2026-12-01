@@ -137,7 +137,8 @@ class ComicCover extends StatelessWidget {
   /// This cover's style, over [ComicComponentThemes.panelStyle]: handed to its [ComicPanel], which reads it over its part theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding` and `textStyle`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// The publication or application name at the top of the cover.
@@ -603,7 +604,8 @@ class ComicSplash extends StatelessWidget {
   /// This splash's style, over [ComicComponentThemes.panelStyle]: handed to its [ComicPanel], which reads it over its part theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding` and `textStyle`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// The primary heading.

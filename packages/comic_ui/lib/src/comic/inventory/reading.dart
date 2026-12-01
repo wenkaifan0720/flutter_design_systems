@@ -37,7 +37,8 @@ class ComicDivider extends StatelessWidget {
 
   /// This divider's style, over [ComicComponentThemes.dividerStyle]: side (the rule: colour and width), padding (the room around it), foreground and textStyle (its label).
   ///
-  /// Reads only `foreground`, `edge`, `side`, `padding` and `textStyle`.
+  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// Across the page, or down a row.
@@ -68,34 +69,37 @@ class ComicDivider extends StatelessWidget {
         child: rule,
       );
     }
-    return Padding(
-      padding: room ?? EdgeInsets.symmetric(vertical: space / 2),
-      child: label == null
-          ? Semantics(container: true, child: rule)
-          : Row(
-              children: [
-                Expanded(child: rule),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: ComicSpace.near,
-                  ),
-                  child: comicText(
-                    label!,
-                    comicWordsStyle(
-                      t.type.letter(
-                        13,
-                        lineHeight: 1.1,
-                        color: c.textSecondary,
-                        tracking: .08,
-                      ),
-                      look,
+    return comicSized(
+      look,
+      Padding(
+        padding: room ?? EdgeInsets.symmetric(vertical: space / 2),
+        child: label == null
+            ? Semantics(container: true, child: rule)
+            : Row(
+                children: [
+                  Expanded(child: rule),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: ComicSpace.near,
                     ),
-                    transform: _upper,
+                    child: comicText(
+                      label!,
+                      comicWordsStyle(
+                        t.type.letter(
+                          13,
+                          lineHeight: 1.1,
+                          color: c.textSecondary,
+                          tracking: .08,
+                        ),
+                        look,
+                      ),
+                      transform: _upper,
+                    ),
                   ),
-                ),
-                Expanded(child: rule),
-              ],
-            ),
+                  Expanded(child: rule),
+                ],
+              ),
+      ),
     );
   }
 
@@ -158,7 +162,8 @@ class ComicTimeline extends StatelessWidget {
 
   /// This timeline's style, over [ComicComponentThemes.timelineStyle]: foreground and textStyle (the titles), edge (the rail), fill (the current step's dot).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side` and `textStyle`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// The events, oldest first.
@@ -169,74 +174,80 @@ class ComicTimeline extends StatelessWidget {
     final t = ComicTheme.of(context), c = t.colors;
     final look = comicStyleOf([style, t.components.timelineStyle], const {});
     final words = ComicLocalizations.of(context);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (i, entry) in entries.indexed)
-          MergeSemantics(
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(
-                    width: _RailInk.width,
-                    child: CustomPaint(
-                      painter: _RailInk(
-                        step: entry.step,
-                        first: i == 0,
-                        last: i == entries.length - 1,
-                        broken: entry.step == ComicTimelineStatus.upcoming,
-                        ink: look.edge ?? look.side?.color ?? c.nightLine,
-                        caption: look.fill ?? c.caption,
-                        ground: c.dark ? c.card : c.paper,
+    return comicSized(
+      look,
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, entry) in entries.indexed)
+            MergeSemantics(
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      width: _RailInk.width,
+                      child: CustomPaint(
+                        painter: _RailInk(
+                          step: entry.step,
+                          first: i == 0,
+                          last: i == entries.length - 1,
+                          broken: entry.step == ComicTimelineStatus.upcoming,
+                          ink: look.edge ?? look.side?.color ?? c.nightLine,
+                          caption: look.fill ?? c.caption,
+                          ground: c.dark ? c.card : c.paper,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: ComicSpace.gap),
-                  Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.only(
-                        bottom: i == entries.length - 1 ? 0 : 20,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Semantics(
-                            value: switch (entry.step) {
-                              ComicTimelineStatus.done => words.stepDone,
-                              ComicTimelineStatus.current => words.stepNow,
-                              ComicTimelineStatus.upcoming =>
-                                words.stepUpcoming,
-                            },
-                            child: comicText(
-                              entry.title,
-                              comicWordsStyle(
-                                t.type.title.copyWith(
-                                  color:
-                                      entry.step == ComicTimelineStatus.upcoming
-                                      ? c.textSecondary
-                                      : c.text,
+                    const SizedBox(width: ComicSpace.gap),
+                    Expanded(
+                      child: Padding(
+                        padding:
+                            look.padding(Directionality.of(context)) ??
+                            EdgeInsets.only(
+                              bottom: i == entries.length - 1 ? 0 : 20,
+                            ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Semantics(
+                              value: switch (entry.step) {
+                                ComicTimelineStatus.done => words.stepDone,
+                                ComicTimelineStatus.current => words.stepNow,
+                                ComicTimelineStatus.upcoming =>
+                                  words.stepUpcoming,
+                              },
+                              child: comicText(
+                                entry.title,
+                                comicWordsStyle(
+                                  t.type.title.copyWith(
+                                    color:
+                                        entry.step ==
+                                            ComicTimelineStatus.upcoming
+                                        ? c.textSecondary
+                                        : c.text,
+                                  ),
+                                  look,
                                 ),
-                                look,
                               ),
                             ),
-                          ),
-                          if (entry.time != null)
-                            comicText(entry.time!, t.type.small),
-                          if (entry.body != null) ...[
-                            const SizedBox(height: ComicSpace.tight),
-                            comicText(entry.body!, t.type.body),
+                            if (entry.time != null)
+                              comicText(entry.time!, t.type.small),
+                            if (entry.body != null) ...[
+                              const SizedBox(height: ComicSpace.tight),
+                              comicText(entry.body!, t.type.body),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -353,7 +364,8 @@ class ComicDescriptionList extends StatelessWidget {
 
   /// This description list's style, over [ComicComponentThemes.tableStyle]: foreground and textStyle (the details), edge (the rules between entries), padding (each entry).
   ///
-  /// Reads only `foreground`, `edge`, `side`, `padding` and `textStyle`.
+  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// The pairs, in reading order.
@@ -373,56 +385,63 @@ class ComicDescriptionList extends StatelessWidget {
       color: c.textSecondary,
       tracking: .06,
     );
-    return LayoutBuilder(
-      builder: (context, box) {
-        final beside = box.maxWidth >= besideFrom;
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (i, entry) in entries.indexed) ...[
-              if (i > 0)
-                ColoredBox(
-                  color: look.edge ?? look.side?.color ?? c.divider,
-                  child: const SizedBox(height: ComicSpace.hair),
-                ),
-              MergeSemantics(
-                child: Padding(
-                  padding:
-                      look.padding(Directionality.of(context)) ??
-                      const EdgeInsets.symmetric(vertical: ComicSpace.close),
-                  child: beside
-                      // The term's capitals and its detail stand on one line of print, though their sizes differ.
-                      ? Row(
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            SizedBox(
-                              width: box.maxWidth * .34,
-                              child: comicText(
+    return comicSized(
+      look,
+      LayoutBuilder(
+        builder: (context, box) {
+          final beside = box.maxWidth >= besideFrom;
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, entry) in entries.indexed) ...[
+                if (i > 0)
+                  ColoredBox(
+                    color: look.edge ?? look.side?.color ?? c.divider,
+                    child: const SizedBox(height: ComicSpace.hair),
+                  ),
+                MergeSemantics(
+                  child: Padding(
+                    padding:
+                        look.padding(Directionality.of(context)) ??
+                        const EdgeInsets.symmetric(vertical: ComicSpace.close),
+                    child: beside
+                        // The term's capitals and its detail stand on one line of print, though their sizes differ.
+                        ? Row(
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              SizedBox(
+                                width: box.maxWidth * .34,
+                                child: comicText(
+                                  entry.term,
+                                  term,
+                                  transform: comicUpper,
+                                ),
+                              ),
+                              const SizedBox(width: ComicSpace.gap),
+                              Expanded(child: comicText(entry.detail, detail)),
+                            ],
+                          )
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              comicText(
                                 entry.term,
                                 term,
                                 transform: comicUpper,
                               ),
-                            ),
-                            const SizedBox(width: ComicSpace.gap),
-                            Expanded(child: comicText(entry.detail, detail)),
-                          ],
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            comicText(entry.term, term, transform: comicUpper),
-                            const SizedBox(height: ComicSpace.tight),
-                            comicText(entry.detail, detail),
-                          ],
-                        ),
+                              const SizedBox(height: ComicSpace.tight),
+                              comicText(entry.detail, detail),
+                            ],
+                          ),
+                  ),
                 ),
-              ),
+              ],
             ],
-          ],
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
@@ -488,8 +507,8 @@ class ComicStatusView extends StatelessWidget {
 
   /// This status view's style, over [ComicComponentThemes.emptyStateStyle]: handed to the state it shows.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding` and `textStyle`.
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// What is loading, for a screen reader.
@@ -601,7 +620,8 @@ class ComicActionSheet<T> extends StatelessWidget {
 
   /// This action sheet's style, over [ComicComponentThemes.sheetStyle]: handed to its [ComicBottomSheet], which reads it over its part theme.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius` and `corners`.
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// The choices, in order.
@@ -625,6 +645,7 @@ class ComicActionSheet<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), c = t.colors;
+    final look = comicStyleOf([style, t.components.sheetStyle], const {});
     return ComicBottomSheet(
       style: style,
       title: title,
@@ -634,7 +655,12 @@ class ComicActionSheet<T> extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (message != null) ...[
-            comicText(message!, t.type.body.copyWith(color: c.textSecondary)),
+            comicText(
+              message!,
+              t.type.body
+                  .merge(look.textStyle)
+                  .copyWith(color: c.textSecondary),
+            ),
             const SizedBox(height: ComicSpace.near),
           ],
           for (final action in actions)

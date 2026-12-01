@@ -1,5 +1,7 @@
 // Where a part reads its style: its own `style:` over its part theme, resolved for its states. Every colour is drawn
-// as given: Comic's own inks are flat and opaque, an app's may be anything.
+// as given: Comic's own inks are flat and opaque, an app's may be anything. Every slot that applies to what a part
+// draws resolves as Material's do: the part's `style:`, then its theme style, then Comic's own; with none given each
+// helper hands back the part as Comic draws it.
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
@@ -48,4 +50,86 @@ OutlinedBorder comicShapeWith(OutlinedBorder shape, RawStyleOf look) {
     return shape.copyWith(side: shape.side.copyWith(color: edge));
   }
   return shape;
+}
+
+/// Whether [look] asks for a size: a `fixedSize`, a `minimumSize` or a `maximumSize`.
+bool comicAsksSize(RawStyleOf look) =>
+    look.fixedSize != null ||
+    look.minimumSize != null ||
+    look.maximumSize != null;
+
+/// [child] in the box [look]'s size slots ask ([comicSizeBox] from its `minimumSize`); [child] as it is when none is
+/// given.
+Widget comicSized(RawStyleOf look, Widget child) => comicAsksSize(look)
+    ? ConstrainedBox(
+        constraints: comicSizeBox(look, look.minimumSize ?? Size.zero),
+        child: child,
+      )
+    : child;
+
+/// [child] at the width [look]'s size slots ask (the widths of its `fixedSize`, `minimumSize` and `maximumSize`), its
+/// height its own: for a part whose height is its words and its track (a slider). [child] as it is when none is given.
+Widget comicWidthSized(RawStyleOf look, Widget child) {
+  if (!comicAsksSize(look)) return child;
+  final widths = comicWidthsOf(look);
+  return ConstrainedBox(
+    constraints: BoxConstraints(minWidth: widths.min, maxWidth: widths.max),
+    child: child,
+  );
+}
+
+/// A body's size: [own] (Comic's) unless [look] asks for one, then its `fixedSize` within its `minimumSize` and
+/// `maximumSize`.
+Size comicSizeOf(RawStyleOf look, Size own) => comicAsksSize(look)
+    ? comicSizeBox(
+        look,
+        look.minimumSize ?? (look.fixedSize == null ? own : Size.zero),
+      ).constrain(look.fixedSize ?? own)
+    : own;
+
+/// Whether [look] gives an outline: a `shape`, a `borderRadius` or `corners`.
+bool comicGivesOutline(RawStyleOf look) =>
+    look.shape != null || look.borderRadius != null || look.corners != null;
+
+/// [child] with [look]'s `textStyle` over its words; [child] as it is when none is given.
+Widget comicTextStyled(RawStyleOf look, Widget child) =>
+    switch (look.textStyle) {
+      final style? => DefaultTextStyle.merge(style: style, child: child),
+      null => child,
+    };
+
+/// [child] with [look]'s `iconSize` over its glyphs; [child] as it is when none is given.
+Widget comicIconSized(RawStyleOf look, Widget child) => switch (look.iconSize) {
+  final size? => IconTheme.merge(
+    data: IconThemeData(size: size),
+    child: child,
+  ),
+  null => child,
+};
+
+/// [child] in [look]'s `padding` when it gives one; [child] as it is otherwise.
+Widget comicPadded(BuildContext context, RawStyleOf look, Widget child) =>
+    switch (look.padding(Directionality.of(context))) {
+      final room? => Padding(padding: room, child: child),
+      null => child,
+    };
+
+/// One side of a part's box: [look]'s finite `fixedSize` side, else its `minimumSize` side, else [own] (Comic's); at
+/// most its `maximumSize` side.
+double comicSideOf(RawStyleOf look, double own, {required bool vertical}) {
+  double? side(Size? size) =>
+      size == null ? null : (vertical ? size.height : size.width);
+  final asked =
+      comicFixedSide(side(look.fixedSize)) ?? side(look.minimumSize) ?? own;
+  final most = side(look.maximumSize);
+  return most != null && most.isFinite ? math.min(asked, most) : asked;
+}
+
+/// The widths [look] asks of a part's box: its finite `fixedSize` width, else its `minimumSize` width (or [least])
+/// up to its `maximumSize` width.
+({double min, double max}) comicWidthsOf(RawStyleOf look, {double least = 0}) {
+  final fixed = comicFixedSide(look.fixedSize?.width);
+  final lo = fixed ?? look.minimumSize?.width ?? least;
+  final hi = fixed ?? look.maximumSize?.width ?? double.infinity;
+  return (min: lo, max: math.max(lo, hi));
 }

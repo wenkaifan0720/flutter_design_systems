@@ -103,9 +103,9 @@ class ComicDatePicker extends StatefulWidget {
 
   /// Appearance above the picker component theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `textStyle`, `mouseCursor` and
-  /// `tapTargetSize`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// A day's cell, wide and tall, above the tap floor. Every month Comic draws ([ComicCalendar], the range picker)
@@ -490,23 +490,26 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
         child: Text(heading, style: t.type.title, textAlign: TextAlign.center),
       ),
     );
-    return Align(
-      alignment: AlignmentDirectional.topStart,
-      widthFactor: 1,
-      heightFactor: 1,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 7 * minimumDayWidth),
-        child: _grid(
-          previous,
-          next,
-          month,
-          count,
-          lead,
-          cell,
-          minimumDayWidth,
-          math.max(narrowestDay, _narrowestDay),
-          rule,
-          comicPartShape(t, rest, RawCorner.small),
+    return comicSized(
+      rest,
+      Align(
+        alignment: AlignmentDirectional.topStart,
+        widthFactor: 1,
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: 7 * minimumDayWidth),
+          child: _grid(
+            previous,
+            next,
+            month,
+            count,
+            lead,
+            cell,
+            minimumDayWidth,
+            math.max(narrowestDay, _narrowestDay),
+            rule,
+            comicPartShape(t, rest, RawCorner.small),
+          ),
         ),
       ),
     );
@@ -712,9 +715,9 @@ class ComicTimePicker extends StatelessWidget {
 
   /// Appearance above the picker component theme.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `overlay`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
 
   @override
@@ -926,9 +929,9 @@ class ComicDateField extends StatefulWidget {
 
   /// Per-state field appearance.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `overlay`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// The day shown; null: none yet, and [hintText] stands in the box.

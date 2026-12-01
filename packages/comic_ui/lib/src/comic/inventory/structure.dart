@@ -59,8 +59,9 @@ class ComicMenuBar extends StatelessWidget {
 
   /// This menu bar's style, over [ComicComponentThemes.menuStyle]: fill (the bar or the palette), side or edge (its rim), padding.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners` and
-  /// `padding`.
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
+  /// `iconSize`.
   final ComicStyle? style;
 
   /// The menus, in order; each one's `children` are its commands.
@@ -83,94 +84,97 @@ class ComicMenuBar extends StatelessWidget {
       comicPartShape(t, look, RawCorner.medium),
       rim.width + 4,
     );
-    return RawMenuBar(
-      menus: menus,
-      semanticLabel:
-          semanticLabel ?? RawWidgetsLocalizations.of(context).menuBarLabel,
-      barBuilder: (context, items) => DecoratedBox(
-        decoration: ShapeDecoration(color: look.fill ?? c.card, shape: shape),
-        child: Padding(
-          padding:
-              (look.padding(Directionality.of(context)) ??
-                      EdgeInsets.all(rim.width + 4))
-                  .add(shape.dimensions),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final (i, item) in items.indexed) ...[
-                  if (i > 0) const SizedBox(width: ComicSpace.fine),
-                  item,
+    return comicSized(
+      look,
+      RawMenuBar(
+        menus: menus,
+        semanticLabel:
+            semanticLabel ?? RawWidgetsLocalizations.of(context).menuBarLabel,
+        barBuilder: (context, items) => DecoratedBox(
+          decoration: ShapeDecoration(color: look.fill ?? c.card, shape: shape),
+          child: Padding(
+            padding:
+                (look.padding(Directionality.of(context)) ??
+                        EdgeInsets.all(rim.width + 4))
+                    .add(shape.dimensions),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final (i, item) in items.indexed) ...[
+                    if (i > 0) const SizedBox(width: ComicSpace.fine),
+                    item,
+                  ],
                 ],
-              ],
-            ),
-          ),
-        ),
-      ),
-      itemBuilder: (context, entry, level, states) {
-        if (level == RawMenuLevel.menu) {
-          return comicMenuRow(
-            states,
-            (states) => ComicMenuRowFace(
-              states: states,
-              label: Text(entry.label),
-              icon: _glyphOf(entry.data),
-              checked: entry.checked == true,
-              danger: entry.isDestructiveAction,
-              trailing: entry.isSubmenu
-                  ? const ComicGlyph(RawGlyph.chevronEnd, size: 18)
-                  : entry.shortcut == null
-                  ? null
-                  : Text(entry.shortcut!),
-            ),
-          );
-        }
-        final lit = _lit(states), off = states.contains(WidgetState.disabled);
-        final ink = lit
-            ? c.onCaption
-            : off
-            ? c.textSecondary
-            : c.text;
-        return ConstrainedBox(
-          constraints: BoxConstraints(minHeight: comicTargetOf(context)),
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              shape: itemShape,
-              color: lit ? c.caption : const Color(0x00000000),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: ComicSpace.gap),
-              // Its own height: under a parent that hands a tall loose height the bar stays a bar, and its menus
-              // open under it.
-              child: Center(
-                widthFactor: 1,
-                heightFactor: 1,
-                child: Text(
-                  entry.label,
-                  style: comicDisplayFor(
-                    entry.label,
-                    t.type.button,
-                  ).copyWith(color: ink),
-                ),
               ),
             ),
           ),
-        );
-      },
-      dividerBuilder: (context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: ComicSpace.tight),
-        child: SizedBox(
-          height: t.rule(),
-          child: ColoredBox(color: c.divider),
         ),
-      ),
-      surfaceBuilder: (context, info, items) => comicRaisedSurface(
-        context,
-        info.animation,
-        info.maxSize,
-        items,
-        width: 280,
+        itemBuilder: (context, entry, level, states) {
+          if (level == RawMenuLevel.menu) {
+            return comicMenuRow(
+              states,
+              (states) => ComicMenuRowFace(
+                states: states,
+                label: Text(entry.label),
+                icon: _glyphOf(entry.data),
+                checked: entry.checked == true,
+                danger: entry.isDestructiveAction,
+                trailing: entry.isSubmenu
+                    ? ComicGlyph(RawGlyph.chevronEnd, size: look.iconSize ?? 18)
+                    : entry.shortcut == null
+                    ? null
+                    : Text(entry.shortcut!),
+              ),
+            );
+          }
+          final lit = _lit(states), off = states.contains(WidgetState.disabled);
+          final ink = lit
+              ? c.onCaption
+              : off
+              ? c.textSecondary
+              : c.text;
+          return ConstrainedBox(
+            constraints: BoxConstraints(minHeight: comicTargetOf(context)),
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                shape: itemShape,
+                color: lit ? c.caption : const Color(0x00000000),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: ComicSpace.gap),
+                // Its own height: under a parent that hands a tall loose height the bar stays a bar, and its menus
+                // open under it.
+                child: Center(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: Text(
+                    entry.label,
+                    style: comicDisplayFor(
+                      entry.label,
+                      t.type.button.merge(look.textStyle),
+                    ).copyWith(color: ink),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+        dividerBuilder: (context) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: ComicSpace.tight),
+          child: SizedBox(
+            height: t.rule(),
+            child: ColoredBox(color: c.divider),
+          ),
+        ),
+        surfaceBuilder: (context, info, items) => comicRaisedSurface(
+          context,
+          info.animation,
+          info.maxSize,
+          items,
+          width: 280,
+        ),
       ),
     );
   }
@@ -195,6 +199,7 @@ RawCommandPalette _palette(
   ValueChanged<RawCommand>? onRun,
   TextEditingController? controller,
   FocusNode? focusNode,
+  double? iconSize,
 }) => RawCommandPalette(
   commands: commands,
   focusNode: focusNode,
@@ -219,7 +224,7 @@ RawCommandPalette _palette(
           children: [
             ComicGlyph(
               RawGlyph.search,
-              size: 20,
+              size: iconSize ?? 20,
               color: ComicTheme.of(context).colors.text,
             ),
             const SizedBox(width: ComicSpace.close),
@@ -243,7 +248,7 @@ RawCommandPalette _palette(
   itemBuilder: (context, command, states) => ComicMenuRowFace(
     states: states.difference(const {WidgetState.hovered}),
     label: Text(command.label),
-    icon: _glyphOf(command.data),
+    icon: _glyphAt(_glyphOf(command.data), iconSize),
     trailing: command.shortcut == null ? null : Text(command.shortcut!),
   ),
   groupBuilder: (context, group) {
@@ -333,10 +338,11 @@ class ComicCommand extends StatelessWidget {
     this.maxHeight = 320,
   });
 
-  /// This command's style, over [ComicComponentThemes.menuStyle]: fill (the bar or the palette), side or edge (its rim), padding.
+  /// This command's style, over [ComicComponentThemes.menuStyle]: fill (the bar or the palette), side or edge (its rim), padding, iconSize (the search glyph and each command's).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding` and `textStyle`.
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final ComicStyle? style;
 
   /// The commands, in the order they list with no query.
@@ -366,25 +372,31 @@ class ComicCommand extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
-    return _FocusWithin(
-      shape: comicPartShape(
-        t,
-        comicStyleOf([style, t.components.menuStyle], _none),
-        RawCorner.medium,
-      ),
-      // A palette standing in the page: no plate, which is for one floating over it.
-      child: ComicRaisedFrame(
-        plate: false,
-        child: _palette(
-          context,
-          commands: commands,
-          focusNode: focusNode,
-          autofocus: autofocus,
-          maxHeight: maxHeight,
-          hint: hintText,
-          label: semanticLabel,
-          onRun: onRun,
-          controller: controller,
+    final look = comicStyleOf([style, t.components.menuStyle], const {});
+    return comicSized(
+      look,
+      _FocusWithin(
+        shape: comicPartShape(
+          t,
+          comicStyleOf([style, t.components.menuStyle], _none),
+          RawCorner.medium,
+        ),
+        // A palette standing in the page: no plate, which is for one floating over it.
+        child: ComicRaisedFrame(
+          style: style,
+          plate: false,
+          child: _palette(
+            context,
+            commands: commands,
+            focusNode: focusNode,
+            autofocus: autofocus,
+            maxHeight: maxHeight,
+            hint: hintText,
+            label: semanticLabel,
+            onRun: onRun,
+            controller: controller,
+            iconSize: look.iconSize,
+          ),
         ),
       ),
     );
@@ -494,8 +506,9 @@ class ComicDataTable<R> extends StatelessWidget {
 
   /// This data table's style, over [ComicComponentThemes.tableStyle]: fill (a row; at selected, a chosen row), side or edge (the rule under the head), shape (a row's focus), foreground and textStyle (the words).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`
-  /// and `textStyle`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final ComicStyle? style;
 
   /// The rows, columns, sort, page and selection.
@@ -512,13 +525,20 @@ class ComicDataTable<R> extends StatelessWidget {
   final ValueChanged<R>? onActivate;
 
   // At least the touch target tall: a heading sorts, a row picks.
-  Widget _cell(double floor, bool numeric, Widget child) => ConstrainedBox(
+  Widget _cell(
+    double floor,
+    bool numeric,
+    Widget child, [
+    EdgeInsetsGeometry? room,
+  ]) => ConstrainedBox(
     constraints: BoxConstraints(minHeight: floor),
     child: Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: ComicSpace.near,
-        vertical: ComicSpace.close,
-      ),
+      padding:
+          room ??
+          const EdgeInsets.symmetric(
+            horizontal: ComicSpace.near,
+            vertical: ComicSpace.close,
+          ),
       child: Align(
         alignment: numeric
             ? AlignmentDirectional.centerEnd
@@ -533,7 +553,7 @@ class ComicDataTable<R> extends StatelessWidget {
     final t = ComicTheme.of(context), c = t.colors;
     final words = ComicLocalizations.of(context);
     final look = comicStyleOf([style, t.components.tableStyle], const {});
-    final rowShape = comicShapeOr(look, t.shapes.small);
+    final rowShape = comicShapeOr(look, t.shapes.small, t, RawCorner.small);
     final floor = comicTargetOf(context);
     final table = RawDataTable<R>(
       controller: controller,
@@ -575,6 +595,7 @@ class ComicDataTable<R> extends StatelessWidget {
               ],
             ],
           ),
+          look.padding(Directionality.of(context)),
         ),
       ),
       headerRowBuilder: (context, cells) => DecoratedBox(
@@ -617,6 +638,7 @@ class ComicDataTable<R> extends StatelessWidget {
           ),
           child: cellBuilder(context, row, column),
         ),
+        look.padding(Directionality.of(context)),
       ),
       rowBuilder: (context, row, cells) => ComicHighlight(
         states: row.states,
@@ -661,31 +683,34 @@ class ComicDataTable<R> extends StatelessWidget {
     final need =
         controller.columns.length * _columnFloor +
         (selectable ? _checkCell : 0);
-    return ListenableBuilder(
-      listenable: controller,
-      builder: (context, _) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          LayoutBuilder(
-            builder: (context, box) => box.maxWidth >= need
-                ? table
-                : SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: SizedBox(width: need, child: table),
-                  ),
-          ),
-          if (controller.pageCount > 1) ...[
-            const SizedBox(height: ComicSpace.near),
-            Center(
-              child: ComicPagination(
-                pageCount: controller.pageCount,
-                page: controller.page,
-                onPageChanged: controller.goToPage,
-              ),
+    return comicSized(
+      look,
+      ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            LayoutBuilder(
+              builder: (context, box) => box.maxWidth >= need
+                  ? table
+                  : SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: SizedBox(width: need, child: table),
+                    ),
             ),
+            if (controller.pageCount > 1) ...[
+              const SizedBox(height: ComicSpace.near),
+              Center(
+                child: ComicPagination(
+                  pageCount: controller.pageCount,
+                  page: controller.page,
+                  onPageChanged: controller.goToPage,
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -735,7 +760,9 @@ class ComicScrollArea extends StatelessWidget {
 
   /// This scroll area's style, over [ComicComponentThemes.scrollAreaStyle]: fill (the thumb; at pressed, the thumb held), shape.
   ///
-  /// Reads only `fill`, `shape` and `borderRadius`.
+  /// `side` doesn't apply: the thumb is a solid bar, with no rim.
+  ///
+  /// Reads only `shape`, `borderRadius`, `corners` and `padding`.
   final ComicStyle? style;
 
   /// The scroll view's controller.
@@ -774,7 +801,9 @@ class ComicScrollArea extends StatelessWidget {
       thumbBuilder: (context, thumb) => Visibility.maintain(
         visible: thumb.visible,
         child: Padding(
-          padding: const EdgeInsets.all(ComicSpace.nib),
+          padding:
+              look.padding(Directionality.of(context)) ??
+              const EdgeInsets.all(ComicSpace.nib),
           child: DecoratedBox(
             decoration: ShapeDecoration(
               color:
@@ -782,7 +811,12 @@ class ComicScrollArea extends StatelessWidget {
                   (thumb.states.contains(WidgetState.pressed)
                       ? c.caption
                       : c.nightLine),
-              shape: comicShapeOr(look, t.shapes.capsule),
+              shape: comicShapeOr(
+                look,
+                t.shapes.capsule,
+                t,
+                RawCorner.extraSmall,
+              ),
             ),
           ),
         ),
@@ -858,7 +892,9 @@ class ComicResizable extends StatelessWidget {
 
   /// This resizable's style, over [ComicComponentThemes.dividerStyle]: side or edge (the rule between the panes), fill (the grip at rest).
   ///
-  /// Reads only `fill`, `edge` and `side`.
+  /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: its panes take the room its parent gives, and the rule between them is the theme's stroke.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius` and `corners`.
   final ComicStyle? style;
 
   /// The pane before the rule.
@@ -928,14 +964,20 @@ class ComicResizable extends StatelessWidget {
               child: DecoratedBox(
                 decoration: ShapeDecoration(
                   color: lit ? c.caption : (look.fill ?? c.card),
-                  shape: t.shapes.capsule.copyWith(
-                    side: BorderSide(
-                      color: states.contains(WidgetState.focused)
-                          ? t.focus.color
-                          : c.nightLine,
-                      width: thickness,
-                    ),
-                  ),
+                  shape:
+                      comicShapeOr(
+                        look,
+                        t.shapes.capsule,
+                        t,
+                        RawCorner.extraSmall,
+                      ).copyWith(
+                        side: BorderSide(
+                          color: states.contains(WidgetState.focused)
+                              ? t.focus.color
+                              : c.nightLine,
+                          width: thickness,
+                        ),
+                      ),
                 ),
               ),
             ),
@@ -1022,7 +1064,8 @@ class ComicReorderableListView<T extends Object> extends StatelessWidget {
 
   /// This reorderable list view's style, over [ComicComponentThemes.listTileStyle]: fill (the rows' ground), side or edge (the rim and the rules).
   ///
-  /// Reads only `fill`, `edge` and `side`.
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// The rows, in their order.
@@ -1053,66 +1096,73 @@ class ComicReorderableListView<T extends Object> extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), c = t.colors;
     final look = comicStyleOf([style, t.components.listTileStyle], const {});
-    final shape = t.shapes.small.copyWith(
-      side:
-          look.side ??
-          BorderSide(color: look.edge ?? c.nightLine, width: t.rim(3)),
-    );
-    return RawReorderableList<T>(
-      items: items,
-      onReorder: onReorder,
-      labelOf: labelOf,
-      keyOf: keyOf,
-      shrinkWrap: shrinkWrap,
-      controller: controller,
-      padding: padding,
-      movedMessage: RawWidgetsLocalizations.of(context)
-          .reorderableListMovedMessage,
-      // The carried row is lifted off the page: it stands on its print (law 4) until it is put down.
-      proxyDecorator: (child, index, animation) => ComicPlated(
-        down: false,
-        shape: t.shapes.small,
-        child: DecoratedBox(
-          decoration: ShapeDecoration(color: look.fill ?? c.card, shape: shape),
-          child: child,
+    final shape = comicShapeOr(look, t.shapes.small, t, RawCorner.small)
+        .copyWith(
+          side:
+              look.side ??
+              BorderSide(color: look.edge ?? c.nightLine, width: t.rim(3)),
+        );
+    return comicSized(
+      look,
+      RawReorderableList<T>(
+        items: items,
+        onReorder: onReorder,
+        labelOf: labelOf,
+        keyOf: keyOf,
+        shrinkWrap: shrinkWrap,
+        controller: controller,
+        padding: look.padding(Directionality.of(context)) ?? padding,
+        movedMessage: RawWidgetsLocalizations.of(context)
+            .reorderableListMovedMessage,
+        // The carried row is lifted off the page: it stands on its print (law 4) until it is put down.
+        proxyDecorator: (child, index, animation) => ComicPlated(
+          down: false,
+          shape: comicShapeOr(look, t.shapes.small, t, RawCorner.small),
+          child: DecoratedBox(
+            decoration: ShapeDecoration(
+              color: look.fill ?? c.card,
+              shape: shape,
+            ),
+            child: child,
+          ),
         ),
-      ),
-      itemBuilder: (context, item, reorder) => DecoratedBox(
-        decoration: BoxDecoration(
-          border: reorder.index == reorder.count - 1
-              ? null
-              : Border(
-                  bottom: BorderSide(
-                    color: look.edge ?? c.divider,
-                    width: t.rule(),
+        itemBuilder: (context, item, reorder) => DecoratedBox(
+          decoration: BoxDecoration(
+            border: reorder.index == reorder.count - 1
+                ? null
+                : Border(
+                    bottom: BorderSide(
+                      color: look.edge ?? c.divider,
+                      width: t.rule(),
+                    ),
+                  ),
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: comicTargetOf(context)),
+            child: Row(
+              children: [
+                reorder.handle(
+                  comicOwnSize(
+                    width: 40,
+                    height: comicTargetOf(context),
+                    child: CustomPaint(painter: _GripPainter(c.textSecondary)),
                   ),
                 ),
-        ),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: comicTargetOf(context)),
-          child: Row(
-            children: [
-              reorder.handle(
-                comicOwnSize(
-                  width: 40,
-                  height: comicTargetOf(context),
-                  child: CustomPaint(painter: _GripPainter(c.textSecondary)),
-                ),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    end: 12,
-                    top: 8,
-                    bottom: 8,
-                  ),
-                  child: DefaultTextStyle.merge(
-                    style: t.type.body,
-                    child: itemBuilder(context, item),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      end: 12,
+                      top: 8,
+                      bottom: 8,
+                    ),
+                    child: DefaultTextStyle.merge(
+                      style: t.type.body.merge(look.textStyle),
+                      child: itemBuilder(context, item),
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -1188,7 +1238,11 @@ class ComicSwipeActions extends StatefulWidget {
 
   /// This swipe actions's style, over [ComicComponentThemes.listTileStyle]: fill and foreground (each action behind the row but a destructive one).
   ///
-  /// Reads only `fill`, `foreground`, `padding` and `textStyle`.
+  /// `padding` doesn't apply: each action fills its share of the row, its glyph and words on its middle.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
+  /// `iconSize`.
   final ComicStyle? style;
 
   /// The row.
@@ -1325,14 +1379,24 @@ class _ComicSwipeActionsState extends State<ComicSwipeActions> {
                 : (look.foreground ?? c.onCaption);
             // A plate runs the row's full height and takes the control step, as
             // every framed part does; its wash and its pop take that same plate.
-            final plate = t.shapes.small;
+            final plate = comicShapeOr(
+              look,
+              t.shapes.small,
+              t,
+              RawCorner.small,
+            );
             final face = ComicHighlight(
               states: state.states,
               shape: plate,
               washColor: ink,
               ring: false,
               child: DecoratedBox(
-                decoration: ShapeDecoration(color: fill, shape: plate),
+                decoration: ShapeDecoration(
+                  color: fill,
+                  shape: look.side == null
+                      ? plate
+                      : plate.copyWith(side: look.side),
+                ),
                 child: ClipRect(
                   child: OverflowBox(
                     maxWidth: double.infinity,
@@ -1341,14 +1405,22 @@ class _ComicSwipeActionsState extends State<ComicSwipeActions> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (_glyphOf(action.data) case final glyph?)
-                            ComicGlyphSlot(glyph, size: 20, color: ink),
+                            ComicGlyphSlot(
+                              glyph,
+                              size: look.iconSize ?? 20,
+                              color: ink,
+                            ),
                           Text(
                             action.label,
                             softWrap: false,
-                            style: t.type.small.copyWith(
-                              color: ink,
-                              fontWeight: state.armed ? FontWeight.w700 : null,
-                            ),
+                            style: t.type.small
+                                .merge(look.textStyle)
+                                .copyWith(
+                                  color: ink,
+                                  fontWeight: state.armed
+                                      ? FontWeight.w700
+                                      : null,
+                                ),
                           ),
                         ],
                       ),
@@ -1387,16 +1459,19 @@ class _ComicSwipeActionsState extends State<ComicSwipeActions> {
       return ClipRect(clipper: _SwipeClip(EdgeInsets.all(ring)), child: strip);
     }
     // Cut at the rim at either side, above the first row and below the last; between rows at the row's own edge.
-    return ComicRowReach(
-      reach: rim.edges,
-      child: ClipRect(
-        clipper: _SwipeClip(
-          EdgeInsets.only(
-            top: rim.first ? 0 : ring,
-            bottom: rim.last ? 0 : ring,
+    return comicSized(
+      look,
+      ComicRowReach(
+        reach: rim.edges,
+        child: ClipRect(
+          clipper: _SwipeClip(
+            EdgeInsets.only(
+              top: rim.first ? 0 : ring,
+              bottom: rim.last ? 0 : ring,
+            ),
           ),
+          child: strip,
         ),
-        child: strip,
       ),
     );
   }
@@ -1542,7 +1617,10 @@ class ComicTreeView<T extends Object> extends StatelessWidget {
 
   /// This tree view's style, over [ComicComponentThemes.treeStyle]: shape (a row's face), foreground and textStyle (the rows' words).
   ///
-  /// Reads only `foreground`, `shape`, `borderRadius` and `textStyle`.
+  /// `side` doesn't apply: a row is a flat band under a pointer or a choice, with no rim.
+  ///
+  /// Reads only `foreground`, `shape`, `borderRadius`, `corners` and
+  /// `textStyle`.
   final ComicStyle? style;
 
   /// The nodes, what is open and what is picked.
@@ -1597,7 +1675,7 @@ class ComicTreeView<T extends Object> extends StatelessWidget {
               child: ComicPopInside(
                 child: ComicHighlight(
                   states: _focused,
-                  shape: comicShapeOr(look, comicMenuRowShape(t)),
+                  shape: comicShapeOr(look, comicMenuRowShape(t), t),
                   wash: false,
                   // On a picked row the print stands on the fill: a band of the card's colour keeps it apart.
                   ringGap: t.colors.card,
@@ -1630,6 +1708,14 @@ class ComicTreeView<T extends Object> extends StatelessWidget {
 
 /// The mark an entry's `data` carries: a widget as it is (an [Icon], an image, a mark of the app's own), an
 /// [IconData] as an [Icon], anything else none.
+// [glyph] at [size] where an app's style gives one, else at its row's own size.
+Widget? _glyphAt(Widget? glyph, double? size) => glyph == null || size == null
+    ? glyph
+    : IconTheme.merge(
+        data: IconThemeData(size: size),
+        child: glyph,
+      );
+
 Widget? _glyphOf(Object? data) => switch (data) {
   final Widget widget => widget,
   final IconData glyph => Icon(glyph),

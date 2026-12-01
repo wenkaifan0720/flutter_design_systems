@@ -27,7 +27,8 @@ class ComicEmptyState extends StatelessWidget {
 
   /// This empty state's style, over [ComicComponentThemes.emptyStateStyle]: padding, foreground and textStyle (the title and the body).
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// The primary heading.
@@ -47,51 +48,57 @@ class ComicEmptyState extends StatelessWidget {
     final t = ComicTheme.of(context);
     final look = comicStyleOf([style, t.components.emptyStateStyle], const {});
     final said = comicWordsOf(title);
-    return Padding(
-      padding:
-          look.padding(Directionality.of(context)) ??
-          const EdgeInsets.symmetric(
-            vertical: ComicSpace.gap,
-            horizontal: ComicSpace.near,
-          ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (art != null) ...[art!, const SizedBox(height: ComicSpace.close)],
-          // A Text title is lettered in Comic's display face; any other widget stands as given.
-          if (said == null)
-            DefaultTextStyle.merge(
-              style: comicWordsStyle(t.type.title, look),
-              textAlign: TextAlign.center,
-              child: title,
-            )
-          else
-            Semantics(
-              label: said,
-              excludeSemantics: true,
-              child: ComicLetters(
-                said,
-                style:
-                    look.textStyle?.copyWith(color: look.foreground) ??
-                    (look.foreground == null
-                        ? null
-                        : TextStyle(color: look.foreground)),
+    return comicSized(
+      look,
+      Padding(
+        padding:
+            look.padding(Directionality.of(context)) ??
+            const EdgeInsets.symmetric(
+              vertical: ComicSpace.gap,
+              horizontal: ComicSpace.near,
+            ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (art != null) ...[
+              art!,
+              const SizedBox(height: ComicSpace.close),
+            ],
+            // A Text title is lettered in Comic's display face; any other widget stands as given.
+            if (said == null)
+              DefaultTextStyle.merge(
+                style: comicWordsStyle(t.type.title, look),
+                textAlign: TextAlign.center,
+                child: title,
+              )
+            else
+              Semantics(
+                label: said,
+                excludeSemantics: true,
+                child: ComicLetters(
+                  said,
+                  style:
+                      look.textStyle?.copyWith(color: look.foreground) ??
+                      (look.foreground == null
+                          ? null
+                          : TextStyle(color: look.foreground)),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            if (body != null) ...[
+              const SizedBox(height: ComicSpace.close),
+              comicText(
+                body!,
+                comicWordsStyle(t.type.small, look),
                 textAlign: TextAlign.center,
               ),
-            ),
-          if (body != null) ...[
-            const SizedBox(height: ComicSpace.close),
-            comicText(
-              body!,
-              comicWordsStyle(t.type.small, look),
-              textAlign: TextAlign.center,
-            ),
+            ],
+            if (action != null) ...[
+              const SizedBox(height: ComicSpace.gap),
+              action!,
+            ],
           ],
-          if (action != null) ...[
-            const SizedBox(height: ComicSpace.gap),
-            action!,
-          ],
-        ],
+        ),
       ),
     );
   }

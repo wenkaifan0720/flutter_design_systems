@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
+import 'style_guard.dart';
 
 /// The outline Comic draws at [step] of its scale for [t]: capsule for the extra small step, then small, medium and
 /// large.
@@ -73,12 +74,22 @@ OutlinedBorder comicRadiusShape(
         .copyWith(borderRadius: radius, full: false),
 };
 
-/// [look]'s outline over [own]: its shape as given, else [own] with its `borderRadius`, else [own].
-OutlinedBorder comicShapeOr(RawStyleOf look, OutlinedBorder own) {
+/// [look]'s outline over [own]: its shape as given, else [own] with its `borderRadius`, else, given a theme [t], its
+/// `corners` over [own]'s, which stands at [step] of [t]'s scale ([comicPartShape]), else [own].
+OutlinedBorder comicShapeOr(
+  RawStyleOf look,
+  OutlinedBorder own, [
+  ComicThemeData? t,
+  RawCorner step = RawCorner.none,
+]) {
   final given = look.shape;
   if (given != null) return given;
   final radius = look.borderRadius;
-  return radius == null ? own : comicRadiusShape(own, radius);
+  if (radius != null) return comicRadiusShape(own, radius);
+  final corners = look.corners;
+  return t == null || corners == null || corners.isEmpty
+      ? own
+      : comicPartShape(t, look, step, own: own);
 }
 
 /// [shape] with its start and end corners placed for [direction], the page's: for a part drawn in a box that reads
@@ -100,3 +111,21 @@ WidgetStateProperty<OutlinedBorder?> comicPartShapes(
 ) => WidgetStateProperty.resolveWith(
   (states) => comicPartShape(t, look.at(states), step),
 );
+
+/// A bar's decoration: Comic's own [own] (a rule along one edge) unless [look] gives an outline, then that outline
+/// filled as [own] is, its rim [look]'s side where it gives one; [look]'s `shadows` under either.
+Decoration comicBarDecoration(
+  RawStyleOf look,
+  ComicThemeData t,
+  BoxDecoration own,
+) {
+  if (!comicGivesOutline(look)) {
+    return look.shadows == null ? own : own.copyWith(boxShadow: look.shadows);
+  }
+  final shape = comicShapeOr(look, const RoundedRectangleBorder(), t);
+  return ShapeDecoration(
+    color: own.color,
+    shape: look.side == null ? shape : shape.copyWith(side: look.side),
+    shadows: look.shadows,
+  );
+}

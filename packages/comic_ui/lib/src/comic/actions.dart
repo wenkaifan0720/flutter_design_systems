@@ -35,7 +35,7 @@ class ComicLink extends StatelessWidget {
   ///
   /// Reads only `fill`, `foreground`, `overlay`, `side`, `shape`,
   /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `mouseCursor` and `tapTargetSize`.
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// Destination name.

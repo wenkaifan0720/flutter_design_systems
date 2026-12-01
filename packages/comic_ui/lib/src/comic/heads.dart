@@ -95,7 +95,8 @@ class ComicSectionHeader extends StatelessWidget {
   /// The header's style over [ComicComponentThemes.sectionHeaderStyle]: its text style and foreground letter the
   /// title, its padding is the room around the header.
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final ComicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -122,57 +123,60 @@ class ComicSectionHeader extends StatelessWidget {
             t.type.label.copyWith(color: t.colors.textSecondary),
             transform: _upper,
           );
-    return Padding(
-      padding:
-          look.padding(Directionality.of(context)) ??
-          EdgeInsets.fromLTRB(
-            ComicSpace.fine,
-            t.desk ? ComicSpace.room : ComicSpace.gap,
-            ComicSpace.fine,
-            0,
-          ),
-      child: small == null
-          ? heading
-          : LayoutBuilder(
-              builder: (context, box) {
-                // Words other than a Text are not measured: the note goes under.
-                double wide(Widget x) {
-                  if (x is! Text || x.data == null) return double.infinity;
-                  final tp = TextPainter(
-                    text: TextSpan(text: x.data, style: x.style),
-                    textDirection: Directionality.of(context),
-                    maxLines: 1,
-                    textScaler: MediaQuery.textScalerOf(context),
-                  )..layout();
-                  final w = tp.width;
-                  tp.dispose();
-                  return w;
-                }
-
-                final fits =
-                    !box.hasBoundedWidth ||
-                    wide(head) + 12 + wide(small) <= box.maxWidth;
-                return fits
-                    ? Row(
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          heading,
-                          const SizedBox(width: ComicSpace.near),
-                          Flexible(child: small),
-                        ],
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          heading,
-                          const SizedBox(height: ComicSpace.tight),
-                          small,
-                        ],
-                      );
-              },
+    return comicSized(
+      look,
+      Padding(
+        padding:
+            look.padding(Directionality.of(context)) ??
+            EdgeInsets.fromLTRB(
+              ComicSpace.fine,
+              t.desk ? ComicSpace.room : ComicSpace.gap,
+              ComicSpace.fine,
+              0,
             ),
+        child: small == null
+            ? heading
+            : LayoutBuilder(
+                builder: (context, box) {
+                  // Words other than a Text are not measured: the note goes under.
+                  double wide(Widget x) {
+                    if (x is! Text || x.data == null) return double.infinity;
+                    final tp = TextPainter(
+                      text: TextSpan(text: x.data, style: x.style),
+                      textDirection: Directionality.of(context),
+                      maxLines: 1,
+                      textScaler: MediaQuery.textScalerOf(context),
+                    )..layout();
+                    final w = tp.width;
+                    tp.dispose();
+                    return w;
+                  }
+
+                  final fits =
+                      !box.hasBoundedWidth ||
+                      wide(head) + 12 + wide(small) <= box.maxWidth;
+                  return fits
+                      ? Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            heading,
+                            const SizedBox(width: ComicSpace.near),
+                            Flexible(child: small),
+                          ],
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            heading,
+                            const SizedBox(height: ComicSpace.tight),
+                            small,
+                          ],
+                        );
+                },
+              ),
+      ),
     );
   }
 
@@ -226,7 +230,8 @@ class ComicPanelHead extends StatelessWidget {
   /// The head's style over [ComicComponentThemes.sectionHeaderStyle]: its text style and foreground letter the title,
   /// its padding replaces the room below.
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// Space after the heading in logical pixels.
@@ -264,33 +269,36 @@ class ComicPanelHead extends StatelessWidget {
         child: title,
       );
     }
-    return Padding(
-      padding:
-          look.padding(Directionality.of(context)) ??
-          EdgeInsets.only(bottom: gapBelow),
-      // The title keeps most of the row: a long note beside it wraps, it doesn't crush it.
-      child: ComicFitRow(
-        fill: 0,
-        fillShare: .58,
-        gap: 10,
-        align: ComicFitAlign.bottom,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              head,
-              if (sub != null) ...[
-                const SizedBox(height: ComicSpace.tight),
-                comicText(sub!, t.type.small),
+    return comicSized(
+      look,
+      Padding(
+        padding:
+            look.padding(Directionality.of(context)) ??
+            EdgeInsets.only(bottom: gapBelow),
+        // The title keeps most of the row: a long note beside it wraps, it doesn't crush it.
+        child: ComicFitRow(
+          fill: 0,
+          fillShare: .58,
+          gap: 10,
+          align: ComicFitAlign.bottom,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                head,
+                if (sub != null) ...[
+                  const SizedBox(height: ComicSpace.tight),
+                  comicText(sub!, t.type.small),
+                ],
               ],
-            ],
-          ),
-          if (trailing != null)
-            trailing!
-          else if (more != null)
-            ComicMoreLink(more!, onPressed: onMore),
-        ],
+            ),
+            if (trailing != null)
+              trailing!
+            else if (more != null)
+              ComicMoreLink(more!, onPressed: onMore),
+          ],
+        ),
       ),
     );
   }
@@ -438,7 +446,8 @@ class ComicMoreLink extends StatelessWidget {
   /// This more link's own style (it has no part theme): `foreground` inks its word and its arrow, and `textStyle`
   /// merges over its word's.
   ///
-  /// Reads only `foreground` and `textStyle`.
+  /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final ComicStyle? style;
 
   /// {@macro comic.label}
@@ -458,27 +467,30 @@ class ComicMoreLink extends StatelessWidget {
     final t = ComicTheme.of(context);
     final look = comicStyleOf([style], const {});
     final ink = look.foreground ?? t.colors.shadeText;
-    return ComicPressable(
-      focusNode: focusNode,
-      autofocus: autofocus,
-      onPressed: onPressed,
-      semanticLabel: comicWordsOf(label),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(
-            child: comicText(
-              label,
-              t.type
-                  .text(14, 1.3, weight: FontWeight.w700, color: ink)
-                  .merge(look.textStyle),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+    return comicSized(
+      look,
+      ComicPressable(
+        focusNode: focusNode,
+        autofocus: autofocus,
+        onPressed: onPressed,
+        semanticLabel: comicWordsOf(label),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: comicText(
+                label,
+                t.type
+                    .text(14, 1.3, weight: FontWeight.w700, color: ink)
+                    .merge(look.textStyle),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-          ),
-          const SizedBox(width: ComicSpace.fine),
-          ComicGlyph(RawGlyph.chevronEnd, size: 16, color: ink),
-        ],
+            const SizedBox(width: ComicSpace.fine),
+            ComicGlyph(RawGlyph.chevronEnd, size: 16, color: ink),
+          ],
+        ),
       ),
     );
   }
@@ -605,8 +617,8 @@ class ComicTag extends StatelessWidget {
   /// style and icon size.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `iconSize`.
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final ComicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -642,6 +654,8 @@ class ComicTag extends StatelessWidget {
           shape: (comicShapeOr(
             look,
             t.shapes.capsule,
+            t,
+            RawCorner.extraSmall,
           )).copyWith(side: comicRim(t, look, c.nightLine, 2)),
         ),
         // Read as written: the capitals are only its lettering.
@@ -726,7 +740,7 @@ class ComicIndicia extends StatelessWidget {
 
   /// This indicia's own style (it has no part theme): `foreground` inks the small print and `textStyle` merges over it.
   ///
-  /// Reads only `foreground` and `textStyle`.
+  /// Reads only `foreground`, `padding` and `textStyle`.
   final ComicStyle? style;
 
   /// The small print: a Text runs on after [lead]; any other widget is laid out as given.
@@ -747,12 +761,14 @@ class ComicIndicia extends StatelessWidget {
         )
         .merge(look.textStyle);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        ComicSpace.fine,
-        ComicSpace.close,
-        ComicSpace.fine,
-        ComicSpace.near,
-      ),
+      padding:
+          look.padding(Directionality.of(context)) ??
+          const EdgeInsets.fromLTRB(
+            ComicSpace.fine,
+            ComicSpace.close,
+            ComicSpace.fine,
+            ComicSpace.near,
+          ),
       child: Text.rich(
         TextSpan(
           style: style,
@@ -822,8 +838,8 @@ class ComicRating extends StatelessWidget {
   /// The rating's style over [ComicComponentThemes.ratingStyle]: the fill of a lit star, the edge of every star and
   /// the overlay of a press.
   ///
-  /// Reads only `fill`, `edge`, `overlay`, `side`, `mouseCursor` and
-  /// `tapTargetSize`.
+  /// Reads only `fill`, `edge`, `overlay`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// The question, as a screen reader names the group. Null names it with
@@ -862,36 +878,41 @@ class ComicRating extends StatelessWidget {
     // Each star's press stands at its floor (the design kit's tap target), the star itself on its slot's start, so the
     // first inks on the column's keyline as the read-only stars do; the stars sit a floor apart. The marks of a press
     // (the dots under the pointer, the chosen disc) fill the star's own round face, which pops under the keyboard.
-    return Semantics(
-      label: ComicFieldLabel.unsaid(context, name),
-      value: words.rating(value, of),
-      container: true,
-      explicitChildNodes: true,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < of; i++)
-            ComicPressable(
-              look: look,
-              semanticLabel: words.rate(i + 1, of),
-              selected: i + 1 == value,
-              targetAlignment: AlignmentDirectional.centerStart,
-              outline: WidgetStatePropertyAll(t.shapes.full),
-              overlay: look.overlay,
-              onPressed: onChanged == null
-                  ? null
-                  : () => onChanged!(clearable && i + 1 == value ? 0 : i + 1),
-              child: SizedBox.square(
-                dimension: size,
-                child: CustomPaint(
-                  painter: _StarPainter(
-                    i < value ? look.fill ?? c.caption : c.card,
-                    look.edge ?? look.side?.color ?? c.text,
+    return comicSized(
+      look,
+      Semantics(
+        label: ComicFieldLabel.unsaid(context, name),
+        value: words.rating(value, of),
+        container: true,
+        explicitChildNodes: true,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < of; i++)
+              ComicPressable(
+                look: look,
+                semanticLabel: words.rate(i + 1, of),
+                selected: i + 1 == value,
+                targetAlignment: AlignmentDirectional.centerStart,
+                outline: WidgetStatePropertyAll(
+                  comicShapeOr(look, t.shapes.full, t, RawCorner.full),
+                ),
+                overlay: look.overlay,
+                onPressed: onChanged == null
+                    ? null
+                    : () => onChanged!(clearable && i + 1 == value ? 0 : i + 1),
+                child: SizedBox.square(
+                  dimension: size,
+                  child: CustomPaint(
+                    painter: _StarPainter(
+                      i < value ? look.fill ?? c.caption : c.card,
+                      look.edge ?? look.side?.color ?? c.text,
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

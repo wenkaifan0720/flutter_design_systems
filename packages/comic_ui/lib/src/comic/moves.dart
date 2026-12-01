@@ -48,7 +48,10 @@ class ComicNavigationDrawer extends StatelessWidget {
 
   /// This navigation drawer's style, over [ComicComponentThemes.navigationDrawerStyle]: fill (the drawer), side or edge (its end rule), padding.
   ///
-  /// Reads only `fill`, `edge`, `side`, `padding`, `mouseCursor` and
+  /// `depth` doesn't apply: a bar stands flat in the page, with no plate to scale.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `shadows` and
   /// `tapTargetSize`.
   final ComicStyle? style;
 
@@ -80,77 +83,84 @@ class ComicNavigationDrawer extends StatelessWidget {
       style,
       t.components.navigationDrawerStyle,
     ], const {});
-    return Semantics(
-      label: semanticLabel ?? ComicLocalizations.of(context).mainNavigation,
-      child: LimitedBox(
-        maxWidth: width,
-        child: ComicStateDecoration(
-          decoration: BoxDecoration(
-            color: look.fill ?? t.colors.card,
-            // The app bar's rule, so the two meet as one line at the corner.
-            border: BorderDirectional(
-              end:
-                  look.side ??
-                  BorderSide(
-                    color: look.edge ?? t.colors.nightLine,
-                    width: t.rim(3),
-                  ),
+    return comicSized(
+      look,
+      Semantics(
+        label: semanticLabel ?? ComicLocalizations.of(context).mainNavigation,
+        child: LimitedBox(
+          maxWidth: width,
+          child: ComicStateDecoration(
+            decoration: comicBarDecoration(
+              look,
+              t,
+              BoxDecoration(
+                color: look.fill ?? t.colors.card,
+                // The app bar's rule, so the two meet as one line at the corner.
+                border: BorderDirectional(
+                  end:
+                      look.side ??
+                      BorderSide(
+                        color: look.edge ?? t.colors.nightLine,
+                        width: t.rim(3),
+                      ),
+                ),
+              ),
             ),
-          ),
-          child: SingleChildScrollView(
-            child: Padding(
-              padding:
-                  look.padding(Directionality.of(context)) ??
-                  const EdgeInsets.all(ComicSpace.near),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (header != null) ...[
-                    header!,
-                    const SizedBox(height: ComicSpace.gap),
-                  ],
-                  // The destinations are a list: a screen reader counts them, and they read as a list's rows.
-                  Semantics(
-                    container: true,
-                    role: SemanticsRole.list,
-                    explicitChildNodes: true,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // Rows stand apart by more than a print's depth, so the print of the row the keyboard pops
-                        // never reaches the next row.
-                        for (var i = 0; i < destinations.length; i++) ...[
-                          if (i > 0)
-                            SizedBox(height: t.focus.gap + t.focus.width),
-                          Semantics(
-                            container: true,
-                            role: SemanticsRole.listItem,
-                            child: ComicPressable(
-                              look: look,
-                              key: destinations[i].key,
-                              semanticLabel: destinations[i].label,
-                              selected: i == selectedIndex,
-                              onPressed: onDestinationSelected == null
-                                  ? destinations[i].onPressed
-                                  : () => onDestinationSelected!(i),
-                              outline: WidgetStatePropertyAll(t.shapes.small),
-                              child: comicDrawerFace(
-                                context,
-                                destinations[i],
-                                on: i == selectedIndex,
+            child: SingleChildScrollView(
+              child: Padding(
+                padding:
+                    look.padding(Directionality.of(context)) ??
+                    const EdgeInsets.all(ComicSpace.near),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (header != null) ...[
+                      header!,
+                      const SizedBox(height: ComicSpace.gap),
+                    ],
+                    // The destinations are a list: a screen reader counts them, and they read as a list's rows.
+                    Semantics(
+                      container: true,
+                      role: SemanticsRole.list,
+                      explicitChildNodes: true,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // Rows stand apart by more than a print's depth, so the print of the row the keyboard pops
+                          // never reaches the next row.
+                          for (var i = 0; i < destinations.length; i++) ...[
+                            if (i > 0)
+                              SizedBox(height: t.focus.gap + t.focus.width),
+                            Semantics(
+                              container: true,
+                              role: SemanticsRole.listItem,
+                              child: ComicPressable(
+                                look: look,
+                                key: destinations[i].key,
+                                semanticLabel: destinations[i].label,
+                                selected: i == selectedIndex,
+                                onPressed: onDestinationSelected == null
+                                    ? destinations[i].onPressed
+                                    : () => onDestinationSelected!(i),
+                                outline: WidgetStatePropertyAll(t.shapes.small),
+                                child: comicDrawerFace(
+                                  context,
+                                  destinations[i],
+                                  on: i == selectedIndex,
+                                ),
                               ),
                             ),
-                          ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
-                  ),
-                  if (footer != null) ...[
-                    const SizedBox(height: ComicSpace.gap),
-                    footer!,
+                    if (footer != null) ...[
+                      const SizedBox(height: ComicSpace.gap),
+                      footer!,
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
@@ -200,10 +210,11 @@ class ComicTabBar extends StatefulWidget {
   /// The tabs as widgets, one for each of [tabs], drawn in their place: a [Text] is lettered as the string is; any other widget is laid out as given. The strings stay what a screen reader reads and what sizes a tab.
   final List<Widget>? tabWidgets;
 
-  /// This tab bar's style, over [ComicComponentThemes.tabBarStyle]: fill (the trough; at selected, the thumb), side or edge (its rim), shape, foreground and textStyle (the tabs' words).
+  /// This tab bar's style, over [ComicComponentThemes.tabBarStyle]: fill (the trough; at selected, the thumb), side or edge (its rim), shape, foreground and textStyle (the tabs' words); its size slots set the tabs' height, never under the tap floor.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`
-  /// and `textStyle`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final ComicStyle? style;
 
   /// Tab labels in reading order.
@@ -336,9 +347,14 @@ class _ComicTabBarState extends State<ComicTabBar>
     final rim =
         look.side ??
         BorderSide(color: look.edge ?? c.nightLine, width: t.rim(2.5));
-    final outer = comicShapeOr(look, t.shapes.small);
+    final outer = comicShapeOr(look, t.shapes.small, t, RawCorner.small);
     final inner = ComicTrack.cellShape(outer, rim);
-    final height = ComicTrack.fieldHeight(context);
+    // An app's size slots set the tabs' height, the trough's with them, never under the tap floor.
+    final height = comicSideOf(
+      look,
+      ComicTrack.fieldHeight(context),
+      vertical: true,
+    ).clamp(comicTargetOf(context), double.infinity);
     // On a phone, across the width it is given, tabs of one width; from 600 up each tab keeps to its words, as a tab
     // bar on a wide screen does (the design kit's checks holds a tab bar to what its tabs take). It scrolls sideways only
     // when they need more.
@@ -358,85 +374,95 @@ class _ComicTabBarState extends State<ComicTabBar>
       if (own > widest) widest = own;
     }
     final enabled = widget.onTap != null;
-    return LayoutBuilder(
-      builder: (context, box) {
-        // Tabs that need more than the row (large text on a phone): the trough's rim holds still at the row's ends and
-        // the tabs scroll inside it, each at its own width, so the one past the end shows cut by the rim. From 600 up
-        // the trough hugs its tabs at the start.
-        final scrolls =
-            wide ||
-            (box.hasBoundedWidth &&
-                widest * widget.tabs.length + 2 * rim.width > box.maxWidth);
-        return Align(
-          alignment: AlignmentDirectional.centerStart,
-          heightFactor: 1,
-          child: ComicTrough(
-            shape: outer,
-            rim: rim,
-            fill: look.fill ?? (c.dark ? c.card : c.control),
-            thumb: thumbInk,
-            clip: scrolls,
-            child: RawTabBar(
-              controller: _controller!,
-              isScrollable: scrolls,
-              semanticLabel:
-                  widget.semanticLabel ?? ComicLocalizations.of(context).tabs,
-              tabs: [
-                for (final tab in widget.tabs)
-                  RawTab(label: tab, enabled: enabled),
-              ],
-              tabBuilder: (context, tab, at) {
-                // A fixed strip has no viewport of its own to reveal a tab in.
-                if (at.index == _chosen) _chosenTab = scrolls ? context : null;
-                // A disabled face is screened back toward its paper, as every Comic press is; the thumb stays.
-                return ComicScreened(
-                  on: at.states.contains(WidgetState.disabled),
-                  child: SizedBox(
-                    height: height,
-                    child: ComicTrackFace(
-                      states: at.states,
-                      shape: inner,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: ComicSpace.gap,
-                      ),
-                      child: ComicCapLabel(
-                        child: comicText(
-                          widget.tabWidgets?[at.index] ?? Text(tab.label),
-                          t.type.title
-                              .merge(look.textStyle)
-                              .copyWith(
-                                color:
-                                    look.foreground ??
-                                    (at.selection > .5
-                                        ? c.onCaption
-                                        : c.dark
-                                        ? c.text
-                                        : c.onPaper),
-                              ),
-                          maxLines: 1,
+    // Its box: the width an app's size slots ask, its height never under the tabs'.
+    return ConstrainedBox(
+      constraints: comicAsksSize(look)
+          ? comicSizeBox(look, Size(look.minimumSize?.width ?? 0, height))
+          : const BoxConstraints(),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // Tabs that need more than the row (large text on a phone): the trough's rim holds still at the row's ends and
+          // the tabs scroll inside it, each at its own width, so the one past the end shows cut by the rim. From 600 up
+          // the trough hugs its tabs at the start.
+          final scrolls =
+              wide ||
+              (box.hasBoundedWidth &&
+                  widest * widget.tabs.length + 2 * rim.width > box.maxWidth);
+          return Align(
+            alignment: AlignmentDirectional.centerStart,
+            heightFactor: 1,
+            child: ComicTrough(
+              shape: outer,
+              rim: rim,
+              fill: look.fill ?? (c.dark ? c.card : c.control),
+              thumb: thumbInk,
+              clip: scrolls,
+              child: RawTabBar(
+                controller: _controller!,
+                isScrollable: scrolls,
+                semanticLabel:
+                    widget.semanticLabel ?? ComicLocalizations.of(context).tabs,
+                tabs: [
+                  for (final tab in widget.tabs)
+                    RawTab(label: tab, enabled: enabled),
+                ],
+                tabBuilder: (context, tab, at) {
+                  // A fixed strip has no viewport of its own to reveal a tab in.
+                  if (at.index == _chosen) {
+                    _chosenTab = scrolls ? context : null;
+                  }
+                  // A disabled face is screened back toward its paper, as every Comic press is; the thumb stays.
+                  return ComicScreened(
+                    on: at.states.contains(WidgetState.disabled),
+                    child: SizedBox(
+                      height: height,
+                      child: ComicTrackFace(
+                        states: at.states,
+                        shape: inner,
+                        padding:
+                            look.padding(Directionality.of(context)) ??
+                            const EdgeInsets.symmetric(
+                              horizontal: ComicSpace.gap,
+                            ),
+                        child: ComicCapLabel(
+                          child: comicText(
+                            widget.tabWidgets?[at.index] ?? Text(tab.label),
+                            t.type.title
+                                .merge(look.textStyle)
+                                .copyWith(
+                                  color:
+                                      look.foreground ??
+                                      (at.selection > .5
+                                          ? c.onCaption
+                                          : c.dark
+                                          ? c.text
+                                          : c.onPaper),
+                                ),
+                            maxLines: 1,
+                          ),
                         ),
                       ),
                     ),
+                  );
+                },
+                // The thumb: the trough's outline moved in by its rim and 2 px, under the chosen tab, painted as the
+                // trough's own thumb is.
+                indicatorBuilder: (context, thumb) => CustomPaint(
+                  painter: _Thumb(
+                    inner,
+                    thumbInk,
+                    EdgeInsets.symmetric(
+                      horizontal: ComicTrack.inset,
+                      vertical: ComicTrack.inset + rim.width,
+                    ),
+                    Directionality.of(context),
                   ),
-                );
-              },
-              // The thumb: the trough's outline moved in by its rim and 2 px, under the chosen tab, painted as the
-              // trough's own thumb is.
-              indicatorBuilder: (context, thumb) => CustomPaint(
-                painter: _Thumb(
-                  inner,
-                  thumbInk,
-                  EdgeInsets.symmetric(
-                    horizontal: ComicTrack.inset,
-                    vertical: ComicTrack.inset + rim.width,
-                  ),
-                  Directionality.of(context),
                 ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
@@ -462,7 +488,9 @@ class ComicPageDots extends StatelessWidget {
 
   /// This page dots's style, over [ComicComponentThemes.paginationStyle]: fill (a dot; at selected, the current one), side or edge (their rims).
   ///
-  /// Reads only `fill`, `edge` and `side`.
+  /// `padding` doesn't apply: the dots stand on a fixed pitch, each in its own target.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius` and `corners`.
   final ComicStyle? style;
 
   /// Number of pages.
@@ -494,7 +522,7 @@ class ComicPageDots extends StatelessWidget {
         color: i == selectedIndex
             ? current.fill ?? c.caption
             : look.fill ?? (c.dark ? c.card : c.control),
-        shape: t.shapes.full.copyWith(
+        shape: comicShapeOr(look, t.shapes.full, t, RawCorner.full).copyWith(
           side:
               look.side ??
               BorderSide(color: look.edge ?? c.nightLine, width: t.rim(3)),
@@ -525,7 +553,7 @@ class ComicPageDots extends StatelessWidget {
           padding: slot(i),
           child: ComicHighlight(
             states: states,
-            shape: t.shapes.full,
+            shape: comicShapeOr(look, t.shapes.full, t, RawCorner.full),
             ring: false,
             child: mark(i),
           ),
@@ -751,7 +779,8 @@ class ComicStepProgress extends StatelessWidget {
   /// This step progress's style, over [ComicComponentThemes.stepProgressStyle]: fill (a step; at selected, the steps done), foreground and textStyle (the name), side or edge, shape and padding (each step).
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `padding` and `textStyle`.
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final ComicStyle? style;
 
   /// Total steps.
@@ -773,67 +802,76 @@ class ComicStepProgress extends StatelessWidget {
       t.components.stepProgressStyle,
     ], const {});
     final done = look.at({WidgetState.selected});
-    return Semantics(
-      label: comicWordsOf(name),
-      value: [
-        ?comicWordsOf(phase),
-        RawWidgetsLocalizations.of(context)
-            .positionLabel(currentStep + 1, count),
-      ].join(RawWidgetsLocalizations.of(context).listSeparator),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ExcludeSemantics(
-            child: comicText(
-              phase ?? name,
-              comicWordsStyle(t.type.title, look),
+    return comicSized(
+      look,
+      Semantics(
+        label: comicWordsOf(name),
+        value: [
+          ?comicWordsOf(phase),
+          RawWidgetsLocalizations.of(context)
+              .positionLabel(currentStep + 1, count),
+        ].join(RawWidgetsLocalizations.of(context).listSeparator),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ExcludeSemantics(
+              child: comicText(
+                phase ?? name,
+                comicWordsStyle(t.type.title, look),
+              ),
             ),
-          ),
-          const SizedBox(height: ComicSpace.close),
-          ExcludeSemantics(
-            child: Wrap(
-              spacing: ComicSpace.close,
-              runSpacing: ComicSpace.close,
-              children: [
-                for (var i = 0; i < count; i++)
-                  Container(
-                    padding:
-                        look.padding(Directionality.of(context)) ??
-                        const EdgeInsets.all(ComicSpace.close),
-                    decoration: ShapeDecoration(
-                      color: i <= currentStep
-                          ? done.fill ?? t.colors.caption
-                          : look.fill ??
-                                (t.colors.dark
-                                    ? t.colors.card
-                                    : t.colors.control),
-                      shape: (comicShapeOr(look, t.shapes.small)).copyWith(
-                        side:
-                            look.side ??
-                            BorderSide(
-                              color: look.edge ?? t.colors.nightLine,
-                              width: t.rim(2),
+            const SizedBox(height: ComicSpace.close),
+            ExcludeSemantics(
+              child: Wrap(
+                spacing: ComicSpace.close,
+                runSpacing: ComicSpace.close,
+                children: [
+                  for (var i = 0; i < count; i++)
+                    Container(
+                      padding:
+                          look.padding(Directionality.of(context)) ??
+                          const EdgeInsets.all(ComicSpace.close),
+                      decoration: ShapeDecoration(
+                        color: i <= currentStep
+                            ? done.fill ?? t.colors.caption
+                            : look.fill ??
+                                  (t.colors.dark
+                                      ? t.colors.card
+                                      : t.colors.control),
+                        shape:
+                            (comicShapeOr(
+                              look,
+                              t.shapes.small,
+                              t,
+                              RawCorner.small,
+                            )).copyWith(
+                              side:
+                                  look.side ??
+                                  BorderSide(
+                                    color: look.edge ?? t.colors.nightLine,
+                                    width: t.rim(2),
+                                  ),
                             ),
                       ),
-                    ),
-                    child: ComicCapLabel(
-                      child: Text(
-                        '${i + 1}',
-                        style: t.type.body.copyWith(
-                          color: i <= currentStep
-                              ? t.colors.onCaption
-                              : t.colors.dark
-                              ? t.colors.text
-                              : t.colors.onPaper,
+                      child: ComicCapLabel(
+                        child: Text(
+                          '${i + 1}',
+                          style: t.type.body.copyWith(
+                            color: i <= currentStep
+                                ? t.colors.onCaption
+                                : t.colors.dark
+                                ? t.colors.text
+                                : t.colors.onPaper,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -872,7 +910,10 @@ class ComicNavigationRail extends StatelessWidget {
 
   /// This navigation rail's style, over [ComicComponentThemes.navigationRailStyle]: fill (the rail), side or edge (its end rule), padding.
   ///
-  /// Reads only `fill`, `edge`, `side`, `padding`, `mouseCursor` and
+  /// `depth` doesn't apply: a bar stands flat in the page, with no plate to scale.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `shadows` and
   /// `tapTargetSize`.
   final ComicStyle? style;
 
@@ -921,39 +962,49 @@ class ComicNavigationRail extends StatelessWidget {
       );
     }
 
-    return Semantics(
-      label: semanticLabel ?? ComicLocalizations.of(context).mainNavigation,
-      container: true,
-      explicitChildNodes: true,
-      child: ComicStateDecoration(
-        decoration: BoxDecoration(
-          color: look.fill ?? c.card,
-          // The app bar's rule, as the drawer's edge.
-          border: BorderDirectional(
-            end:
-                look.side ??
-                BorderSide(color: look.edge ?? c.nightLine, width: t.rim(3)),
+    return comicSized(
+      look,
+      Semantics(
+        label: semanticLabel ?? ComicLocalizations.of(context).mainNavigation,
+        container: true,
+        explicitChildNodes: true,
+        child: ComicStateDecoration(
+          decoration: comicBarDecoration(
+            look,
+            t,
+            BoxDecoration(
+              color: look.fill ?? c.card,
+              // The app bar's rule, as the drawer's edge.
+              border: BorderDirectional(
+                end:
+                    look.side ??
+                    BorderSide(
+                      color: look.edge ?? c.nightLine,
+                      width: t.rim(3),
+                    ),
+              ),
+            ),
           ),
-        ),
-        child: SizedBox(
-          width: 88,
-          child: SingleChildScrollView(
-            padding:
-                look.padding(Directionality.of(context)) ??
-                const EdgeInsets.symmetric(vertical: ComicSpace.near),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (leading != null) ...[
-                  leading!,
-                  const SizedBox(height: ComicSpace.gap),
+          child: SizedBox(
+            width: 88,
+            child: SingleChildScrollView(
+              padding:
+                  look.padding(Directionality.of(context)) ??
+                  const EdgeInsets.symmetric(vertical: ComicSpace.near),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (leading != null) ...[
+                    leading!,
+                    const SizedBox(height: ComicSpace.gap),
+                  ],
+                  for (var i = 0; i < destinations.length; i++) destination(i),
+                  if (trailing != null) ...[
+                    const SizedBox(height: ComicSpace.gap),
+                    trailing!,
+                  ],
                 ],
-                for (var i = 0; i < destinations.length; i++) destination(i),
-                if (trailing != null) ...[
-                  const SizedBox(height: ComicSpace.gap),
-                  trailing!,
-                ],
-              ],
+              ),
             ),
           ),
         ),
@@ -1010,7 +1061,11 @@ class ComicBreadcrumb extends StatelessWidget {
 
   /// This breadcrumb's style, over [ComicComponentThemes.breadcrumbStyle]: foreground and textStyle (the steps; links keep the group ink).
   ///
-  /// Reads only `foreground`, `textStyle`, `mouseCursor` and `tapTargetSize`.
+  /// `side` doesn't apply: a crumb is a link, with no rim.
+  ///
+  /// Reads only `foreground`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
+  /// `tapTargetSize`.
   final ComicStyle? style;
 
   /// The steps, the root first and the current page last.
@@ -1039,7 +1094,9 @@ class ComicBreadcrumb extends StatelessWidget {
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: comicTargetOf(context)),
               child: Padding(
-                padding: i == 0 ? lead : side,
+                padding:
+                    look.padding(Directionality.of(context)) ??
+                    (i == 0 ? lead : side),
                 child: Center(
                   widthFactor: 1,
                   child: comicText(
@@ -1054,7 +1111,9 @@ class ComicBreadcrumb extends StatelessWidget {
             look: look,
             link: true,
             semanticLabel: items[i].label,
-            outline: WidgetStatePropertyAll(t.shapes.small),
+            outline: WidgetStatePropertyAll(
+              comicShapeOr(look, t.shapes.small, t, RawCorner.small),
+            ),
             onPressed: items[i].onPressed,
             child: ConstrainedBox(
               constraints: BoxConstraints(
@@ -1063,7 +1122,9 @@ class ComicBreadcrumb extends StatelessWidget {
                 minWidth: i == 0 ? comicTargetOf(context) : 0,
               ),
               child: Padding(
-                padding: i == 0 ? lead : side,
+                padding:
+                    look.padding(Directionality.of(context)) ??
+                    (i == 0 ? lead : side),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   widthFactor: 1,
@@ -1079,35 +1140,38 @@ class ComicBreadcrumb extends StatelessWidget {
               ),
             ),
           );
-    return Semantics(
-      label: semanticLabel ?? ComicLocalizations.of(context).breadcrumbs,
-      container: true,
-      explicitChildNodes: true,
-      // Each step stands at its floor with its side room inside: a tap and a screen reader reach the same box. The steps
-      // stand face to face, a target reaching into the room between (ui_core's RawChipGroup). A step after the first
-      // leads with its separator, so a run that wraps starts with the chevron on the trail's keyline and none ends on one.
-      child: RawChipGroup(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        runSpacing: 0,
-        children: [
-          for (var i = 0; i < items.length; i++)
-            if (i == 0)
-              step(i)
-            else
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ExcludeSemantics(
-                    child: ComicGlyph(
-                      RawGlyph.chevronEnd,
-                      size: 16,
-                      color: c.textSecondary,
+    return comicSized(
+      look,
+      Semantics(
+        label: semanticLabel ?? ComicLocalizations.of(context).breadcrumbs,
+        container: true,
+        explicitChildNodes: true,
+        // Each step stands at its floor with its side room inside: a tap and a screen reader reach the same box. The steps
+        // stand face to face, a target reaching into the room between (ui_core's RawChipGroup). A step after the first
+        // leads with its separator, so a run that wraps starts with the chevron on the trail's keyline and none ends on one.
+        child: RawChipGroup(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          runSpacing: 0,
+          children: [
+            for (var i = 0; i < items.length; i++)
+              if (i == 0)
+                step(i)
+              else
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ExcludeSemantics(
+                      child: ComicGlyph(
+                        RawGlyph.chevronEnd,
+                        size: 16,
+                        color: c.textSecondary,
+                      ),
                     ),
-                  ),
-                  step(i),
-                ],
-              ),
-        ],
+                    step(i),
+                  ],
+                ),
+          ],
+        ),
       ),
     );
   }
@@ -1145,7 +1209,8 @@ class ComicPagination extends StatelessWidget {
   /// This pagination's style, over [ComicComponentThemes.paginationStyle]: fill (the steps), foreground (their numbers), side or edge (their rims), shape.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `mouseCursor` and `tapTargetSize`.
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// How many pages there are.
@@ -1174,7 +1239,7 @@ class ComicPagination extends StatelessWidget {
     final rim =
         look.side ??
         BorderSide(color: look.edge ?? c.nightLine, width: t.rim(2.5));
-    final outer = comicShapeOr(look, t.shapes.small);
+    final outer = comicShapeOr(look, t.shapes.small, t, RawCorner.small);
     final inner = ComicTrack.cellShape(outer, rim);
     final ink = look.foreground ?? (c.dark ? c.text : c.onPaper);
     final target = comicTargetOf(context);
@@ -1194,7 +1259,9 @@ class ComicPagination extends StatelessWidget {
       builder: (context, states) => ComicTrackFace(
         states: states,
         shape: inner,
-        padding: const EdgeInsets.symmetric(horizontal: ComicSpace.tight),
+        padding:
+            look.padding(Directionality.of(context)) ??
+            const EdgeInsets.symmetric(horizontal: ComicSpace.tight),
         // Every cell is at least the floor wide (comicTargetOf).
         child: ConstrainedBox(
           constraints: BoxConstraints(
@@ -1217,12 +1284,14 @@ class ComicPagination extends StatelessWidget {
         child: ComicCapLabel(
           child: Text(
             '${i + 1}',
-            style: t.type.text(
-              15,
-              1.2,
-              weight: FontWeight.w700,
-              color: on ? c.onCaption : ink,
-            ),
+            style: t.type
+                .text(
+                  15,
+                  1.2,
+                  weight: FontWeight.w700,
+                  color: on ? c.onCaption : ink,
+                )
+                .merge(look.textStyle),
           ),
         ),
       );
@@ -1247,86 +1316,88 @@ class ComicPagination extends StatelessWidget {
         child: Text(
           '…',
           textAlign: TextAlign.center,
-          style: t.type.body.copyWith(
-            color: c.dark ? c.textSecondary : c.onPaperSecondary,
-          ),
+          style: t.type.body
+              .merge(look.textStyle)
+              .copyWith(color: c.dark ? c.textSecondary : c.onPaperSecondary),
         ),
       ),
     );
-    return Semantics(
-      label: semanticLabel,
-      container: true,
-      explicitChildNodes: true,
-      child: LayoutBuilder(
-        builder: (context, box) {
-          // The first and last pages, the current one and [window] either side of it; where that row is too wide,
-          // fewer neighbours (down to none: 1 … 4 … 8) before the numbers give way to words.
-          (List<Widget>, int?) row(int window) {
-            final shown = <int>{
-              0,
-              pageCount - 1,
-              for (var i = page - window; i <= page + window; i++)
-                if (i >= 0 && i < pageCount) i,
-            }.toList()..sort();
-            final cells = <Widget>[step(true)];
-            int? lit;
-            for (var k = 0; k < shown.length; k++) {
-              if (k > 0 && shown[k] - shown[k - 1] > 1) cells.add(gap());
-              if (shown[k] == page) lit = cells.length;
-              cells.add(number(shown[k]));
+    return comicSized(
+      look,
+      Semantics(
+        label: semanticLabel,
+        container: true,
+        explicitChildNodes: true,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            // The first and last pages, the current one and [window] either side of it; where that row is too wide,
+            // fewer neighbours (down to none: 1 … 4 … 8) before the numbers give way to words.
+            (List<Widget>, int?) row(int window) {
+              final shown = <int>{
+                0,
+                pageCount - 1,
+                for (var i = page - window; i <= page + window; i++)
+                  if (i >= 0 && i < pageCount) i,
+              }.toList()..sort();
+              final cells = <Widget>[step(true)];
+              int? lit;
+              for (var k = 0; k < shown.length; k++) {
+                if (k > 0 && shown[k] - shown[k - 1] > 1) cells.add(gap());
+                if (shown[k] == page) lit = cells.length;
+                cells.add(number(shown[k]));
+              }
+              cells.add(step(false));
+              return (cells, lit);
             }
-            cells.add(step(false));
-            return (cells, lit);
-          }
 
-          for (var w = window; w >= 0; w--) {
-            final (cells, lit) = row(w);
-            if (box.maxWidth < cells.length * target + 2 * rim.width) continue;
-            return Align(
-              alignment: AlignmentDirectional.centerStart,
-              widthFactor: 1,
-              heightFactor: 1,
-              child: ComicTrack(
-                shape: outer,
-                rim: rim,
-                fill: look.fill ?? (c.dark ? c.card : c.control),
-                thumb: c.caption,
-                lit: lit,
-                cellWidth: target,
-                cells: cells,
-              ),
-            );
-          }
-          // Too narrow for the numbers: the arrows either side of "Page x of y", which takes what they leave.
-          return ComicTrack(
-            shape: outer,
-            rim: rim,
-            fill: look.fill ?? (c.dark ? c.card : c.control),
-            equal: false,
-            grow: const {1},
-            cells: [
-              step(true),
-              Semantics(
-                liveRegion: true,
-                child: Center(
-                  child: ComicCapLabel(
-                    child: Text(
-                      words.page(page + 1, pageCount),
-                      textAlign: TextAlign.center,
-                      style: t.type.text(
-                        15,
-                        1.2,
-                        weight: FontWeight.w700,
-                        color: ink,
+            for (var w = window; w >= 0; w--) {
+              final (cells, lit) = row(w);
+              if (box.maxWidth < cells.length * target + 2 * rim.width) {
+                continue;
+              }
+              return Align(
+                alignment: AlignmentDirectional.centerStart,
+                widthFactor: 1,
+                heightFactor: 1,
+                child: ComicTrack(
+                  shape: outer,
+                  rim: rim,
+                  fill: look.fill ?? (c.dark ? c.card : c.control),
+                  thumb: c.caption,
+                  lit: lit,
+                  cellWidth: target,
+                  cells: cells,
+                ),
+              );
+            }
+            // Too narrow for the numbers: the arrows either side of "Page x of y", which takes what they leave.
+            return ComicTrack(
+              shape: outer,
+              rim: rim,
+              fill: look.fill ?? (c.dark ? c.card : c.control),
+              equal: false,
+              grow: const {1},
+              cells: [
+                step(true),
+                Semantics(
+                  liveRegion: true,
+                  child: Center(
+                    child: ComicCapLabel(
+                      child: Text(
+                        words.page(page + 1, pageCount),
+                        textAlign: TextAlign.center,
+                        style: t.type
+                            .text(15, 1.2, weight: FontWeight.w700, color: ink)
+                            .merge(look.textStyle),
                       ),
                     ),
                   ),
                 ),
-              ),
-              step(false),
-            ],
-          );
-        },
+                step(false),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

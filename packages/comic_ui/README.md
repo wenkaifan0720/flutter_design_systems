@@ -124,13 +124,50 @@ which the [docs site](https://wenkaifan0720.github.io/flutter_design_systems/doc
   `motion: ComicMotion.none` (or an app's `RawMotionScope`) cuts every move; `extensions` carries your own
   `RawThemeExtension`s, lerped with the theme.
 - **One part, or one subtree.** Every part takes a `ComicStyle`, each property resolved per `WidgetState`: fill,
-  foreground, edge or side, shape, corners or border radius, padding, minimum size, text style, icon size and colour,
-  mouse cursor, the print's depth or shadows and the tap target, where the part draws one; the buttons take a fixed
-  and a maximum size and an alignment too. A part's `style:` wins over its part theme in `ComicThemeData.components` (`filledButtonStyle`,
-  `listTileStyle`, `tabBarStyle`, `panelStyle`, `balloonStyle`...). `ComicButton.styleFrom(fill: ...)` builds
-  one from plain values, `ComicStyle.from(fill: ...)` its state tones from one colour. Colours are drawn as given. `ComicTheme(data: ComicThemeData.offset(Brightness.dark))`
-  restyles one subtree, `AnimatedComicTheme` eases between themes, and `ComicTheme.of(context)` reads the theme in
-  scope.
+  foreground, edge or side, shape, corners or border radius, padding, text style, icon size and colour, mouse cursor,
+  the print's depth or shadows, the tap target, and fixed, minimum and maximum sizes, wherever the part draws one: a
+  part's `style` doc names what it reads and what doesn't apply to it. `tapTargetSize` raises a part's tap area and
+  never takes it under the floor. A part's `style:` wins over its part theme in `ComicThemeData.components`
+  (`filledButtonStyle`, `listTileStyle`, `tabBarStyle`, `panelStyle`, `balloonStyle`...). What stands in a frame
+  keeps the frame's corners, concentric (each its frame's radius less what it stands inside of), whatever the outline:
+  a segment in its band, a tab in its trough, a row in a menu or a command palette, a split button's halves.
+  `ComicButton.styleFrom(fill: ...)` builds one from plain values, `ComicStyle.from(fill: ...)` its state tones from
+  one colour. Colours are drawn as given. `ComicTheme(data: ComicThemeData.offset(Brightness.dark))` restyles one
+  subtree, `AnimatedComicTheme` eases between themes, and `ComicTheme.of(context)` reads the theme in scope.
+
+  One app style through the theme, on every part at once:
+
+  ```dart
+  final base = ComicThemeData.offset();
+  final theme = base.copyWith(
+    components: base.components.copyWith(
+      checkboxStyle: ComicStyle.from(fixedSize: const Size.square(28)),
+      radioStyle: ComicStyle.from(fixedSize: const Size.square(28)),
+      switchStyle: ComicStyle.from(fixedSize: const Size(56, 30)),
+      textFieldStyle: ComicStyle.from(
+        shape: const BeveledRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(10)),
+        ),
+      ),
+    ),
+  );
+  ```
+
+  And one part, through its own `style:`:
+
+  ```dart
+  ComicCheckbox(
+    value: true,
+    onChanged: (_) {},
+    semanticLabel: 'Email me',
+    style: ComicStyle.from(fixedSize: const Size.square(24)),
+  )
+  ```
+
+- **Checks, radios and switches.** `checkboxStyle`, `radioStyle` and `switchStyle` on the theme (or a part's
+  `style:`): `fixedSize` sets the box, each option's ring and the switch, `shape` or `corners` the box's outline. In a
+  check row, a switch row or a radio group they size the control, not the row, and the tap target stays at least the
+  tap floor: a box of 24 keeps a target of 40.
 - **Your own content.** Titles, labels, messages and cells are widgets: a `Text` is lettered in Comic's faces, any
   other widget is laid out as given. Item classes (menu items, crumbs, options) take a `labelWidget` beside their
   words.

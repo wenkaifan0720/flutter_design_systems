@@ -706,7 +706,8 @@ class ComicThought extends StatelessWidget {
   /// This thought's style, over [ComicComponentThemes.balloonStyle]: fill (the cloud), side or edge (its outline), text
   /// style and foreground (its words: three dots in the lettering face, say).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side` and `textStyle`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -724,70 +725,78 @@ class ComicThought extends StatelessWidget {
       ),
       look,
     );
-    return LayoutBuilder(
-      builder: (context, box) {
-        const bump = 8.6 + 2.5 + 1;
-        final most = box.hasBoundedWidth ? box.maxWidth : 320.0;
-        final room = math.max(
-          40.0,
-          math.min((most - 2 * bump - 28) / 1.35, 260.0),
-        );
-        // Any widget but a Text is laid out as given, the cloud round it.
-        if (said == null || words is! Text) {
-          return _ThoughtFit(
-            room: room,
-            paper: look.fill ?? c.paper,
-            outline: look.edge ?? look.side?.color ?? c.outline,
-            trail: trail ? (trailEnd ? 1 : -1) : 0,
-            rtl: Directionality.of(context) == TextDirection.rtl,
-            child: DefaultTextStyle.merge(
-              style: text,
-              textAlign: TextAlign.center,
-              child: words,
-            ),
+    return comicSized(
+      look,
+      LayoutBuilder(
+        builder: (context, box) {
+          const bump = 8.6 + 2.5 + 1;
+          final most = box.hasBoundedWidth ? box.maxWidth : 320.0;
+          final room = math.max(
+            40.0,
+            math.min((most - 2 * bump - 28) / 1.35, 260.0),
           );
-        }
-        final words0 = style == null ? said.toUpperCase() : said;
-        final tp = TextPainter(
-          text: TextSpan(text: words0, style: text),
-          textDirection: Directionality.of(context),
-          textAlign: TextAlign.center,
-          textScaler: MediaQuery.textScalerOf(context),
-        )..layout(maxWidth: room);
-        final w = tp.width, h = tp.height;
-        tp.dispose();
-        final rx = w / 2 * 1.35 + 14, ry = h / 2 * 1.35 + 12;
-        final tall = 2 * ry + 2 * bump + (trail ? 26 : 0);
-        return comicOwnSize(
-          width: 2 * (rx + bump),
-          height: tall,
-          child: CustomPaint(
-            painter: _CloudPainter(
-              look.fill ?? c.paper,
-              look.edge ?? look.side?.color ?? c.outline,
-              rx,
+          // Any widget but a Text is laid out as given, the cloud round it.
+          if (said == null || words is! Text) {
+            return _ThoughtFit(
+              room: room,
+              paper: look.fill ?? c.paper,
+              outline: look.edge ?? look.side?.color ?? c.outline,
+              trail: trail ? (trailEnd ? 1 : -1) : 0,
+              rtl: Directionality.of(context) == TextDirection.rtl,
+              child: DefaultTextStyle.merge(
+                style: text,
+                textAlign: TextAlign.center,
+                child: words,
+              ),
+            );
+          }
+          final words0 = style == null ? said.toUpperCase() : said;
+          final tp = TextPainter(
+            text: TextSpan(text: words0, style: text),
+            textDirection: Directionality.of(context),
+            textAlign: TextAlign.center,
+            textScaler: MediaQuery.textScalerOf(context),
+          )..layout(maxWidth: room);
+          final w = tp.width, h = tp.height;
+          tp.dispose();
+          // An app's padding is the cloud's room round its words; Comic's is 14 across and 12 down.
+          final pad = look
+              .padding(Directionality.of(context))
+              ?.resolve(Directionality.of(context));
+          final rx = w / 2 * 1.35 + (pad == null ? 14 : pad.horizontal / 2),
+              ry = h / 2 * 1.35 + (pad == null ? 12 : pad.vertical / 2);
+          final tall = 2 * ry + 2 * bump + (trail ? 26 : 0);
+          return comicOwnSize(
+            width: 2 * (rx + bump),
+            height: tall,
+            child: CustomPaint(
+              painter: _CloudPainter(
+                look.fill ?? c.paper,
+                look.edge ?? look.side?.color ?? c.outline,
+                rx,
 
-              ry,
-              trail ? (trailEnd ? 1 : -1) : 0,
-              Directionality.of(context) == TextDirection.rtl,
-            ),
-            child: Padding(
-              padding: EdgeInsets.only(bottom: trail ? ComicSpace.room : 0),
-              child: Center(
-                child: SizedBox(
-                  width: w + 1,
-                  child: comicText(
-                    words,
-                    text,
-                    transform: style == null ? _upper : null,
-                    textAlign: TextAlign.center,
+                ry,
+                trail ? (trailEnd ? 1 : -1) : 0,
+                Directionality.of(context) == TextDirection.rtl,
+              ),
+              child: Padding(
+                padding: EdgeInsets.only(bottom: trail ? ComicSpace.room : 0),
+                child: Center(
+                  child: SizedBox(
+                    width: w + 1,
+                    child: comicText(
+                      words,
+                      text,
+                      transform: style == null ? _upper : null,
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
@@ -1375,8 +1384,8 @@ class ComicStamp extends StatelessWidget {
 
   /// This stamp's style, over [ComicComponentThemes.burstStyle]: fill, shape, side or edge, foreground (its words).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape` and
-  /// `borderRadius`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding` and `textStyle`.
   final ComicStyle? style;
 
   /// The word printed by this label.
@@ -1401,37 +1410,42 @@ class ComicStamp extends StatelessWidget {
         child: DecoratedBox(
           decoration: ShapeDecoration(
             color: look.fill ?? c.paper,
-            shape: (comicShapeOr(look, t.shapes.small)).copyWith(
-              side:
-                  look.side ??
-                  BorderSide(
-                    color: look.edge ?? c.outline,
-                    width: tight ? 2 : 2.5,
-                  ),
-            ),
+            shape: (comicShapeOr(look, t.shapes.small, t, RawCorner.small))
+                .copyWith(
+                  side:
+                      look.side ??
+                      BorderSide(
+                        color: look.edge ?? c.outline,
+                        width: tight ? 2 : 2.5,
+                      ),
+                ),
           ),
           child: Padding(
-            padding: tight
-                ? const EdgeInsets.fromLTRB(
-                    ComicSpace.close,
-                    ComicSpace.tight,
-                    ComicSpace.close,
-                    ComicSpace.nib,
-                  )
-                : const EdgeInsets.fromLTRB(
-                    _soundRim + ComicSpace.close,
-                    _soundRim + ComicSpace.nib,
-                    _soundRim + ComicSpace.close,
-                    _soundRim + ComicSpace.fine,
-                  ),
+            padding:
+                look.padding(Directionality.of(context)) ??
+                (tight
+                    ? const EdgeInsets.fromLTRB(
+                        ComicSpace.close,
+                        ComicSpace.tight,
+                        ComicSpace.close,
+                        ComicSpace.nib,
+                      )
+                    : const EdgeInsets.fromLTRB(
+                        _soundRim + ComicSpace.close,
+                        _soundRim + ComicSpace.nib,
+                        _soundRim + ComicSpace.close,
+                        _soundRim + ComicSpace.fine,
+                      )),
             child: Text(
               word.toUpperCase(),
-              style: t.type.letter(
-                16,
-                lineHeight: 1,
-                color: look.foreground ?? c.onPaper,
-                tracking: .08,
-              ),
+              style: t.type
+                  .letter(
+                    16,
+                    lineHeight: 1,
+                    color: look.foreground ?? c.onPaper,
+                    tracking: .08,
+                  )
+                  .merge(look.textStyle),
             ),
           ),
         ),

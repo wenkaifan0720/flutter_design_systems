@@ -43,7 +43,8 @@ class ComicCard extends StatelessWidget {
   /// Frame style above the card component theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding` and `textStyle`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// The card's heading.
@@ -97,8 +98,8 @@ class ComicListSection extends StatelessWidget {
 
   /// This list section's style, over [ComicComponentThemes.listSectionStyle]: fill, side, shape and padding (the group around the rows), over the card style.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding` and `textStyle`.
+  /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners` and
+  /// `padding`.
   final ComicStyle? style;
 
   /// Rows in reading order.
@@ -182,8 +183,10 @@ class ComicDisclosure extends StatefulWidget {
 
   /// This disclosure's style, over [ComicComponentThemes.disclosureStyle]: padding (the head), foreground and textStyle (the title).
   ///
-  /// Reads only `foreground`, `padding`, `textStyle`, `mouseCursor` and
-  /// `tapTargetSize`.
+  /// `side`, `shape`, `borderRadius` and `corners` don't apply: it stands between rules, with no outline.
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// The header and accessible name.
@@ -266,49 +269,52 @@ class _ComicDisclosureState extends State<ComicDisclosure> {
             child: widget.child,
           )
         : const SizedBox.shrink();
-    return ComicRuled(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ComicPressable(
-            look: look,
-            focusNode: widget.focusNode,
-            autofocus: widget.autofocus,
-            semanticLabel: comicWordsOf(widget.title),
-            expanded: _open,
-            onPressed: () {
-              final next = !_open;
-              if (widget.expanded == null) setState(() => _expanded = next);
-              widget.onExpansionChanged?.call(next);
-            },
-            child: Padding(
-              padding:
-                  look.padding(Directionality.of(context)) ??
-                  const EdgeInsets.symmetric(vertical: ComicSpace.near),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: comicText(
-                      widget.title,
-                      comicWordsStyle(t.type.title, look),
+    return comicSized(
+      look,
+      ComicRuled(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ComicPressable(
+              look: look,
+              focusNode: widget.focusNode,
+              autofocus: widget.autofocus,
+              semanticLabel: comicWordsOf(widget.title),
+              expanded: _open,
+              onPressed: () {
+                final next = !_open;
+                if (widget.expanded == null) setState(() => _expanded = next);
+                widget.onExpansionChanged?.call(next);
+              },
+              child: Padding(
+                padding:
+                    look.padding(Directionality.of(context)) ??
+                    const EdgeInsets.symmetric(vertical: ComicSpace.near),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: comicText(
+                        widget.title,
+                        comicWordsStyle(t.type.title, look),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: ComicSpace.close),
-                  ComicGlyph(_open ? RawGlyph.collapse : RawGlyph.expand),
-                ],
+                    const SizedBox(width: ComicSpace.close),
+                    ComicGlyph(_open ? RawGlyph.collapse : RawGlyph.expand),
+                  ],
+                ),
               ),
             ),
-          ),
-          if (duration == Duration.zero)
-            content
-          else
-            AnimatedSize(
-              duration: duration,
-              alignment: AlignmentDirectional.topStart,
-              child: content,
-            ),
-        ],
+            if (duration == Duration.zero)
+              content
+            else
+              AnimatedSize(
+                duration: duration,
+                alignment: AlignmentDirectional.topStart,
+                child: content,
+              ),
+          ],
+        ),
       ),
     );
   }

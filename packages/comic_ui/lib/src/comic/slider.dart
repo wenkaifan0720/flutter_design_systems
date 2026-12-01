@@ -44,10 +44,11 @@ class ComicSlider extends StatefulWidget {
        assert(value >= min && value <= max),
        assert(divisions == null || divisions > 0);
 
-  /// Per-state track and handle appearance.
+  /// Per-state track and handle appearance: its size slots set the slider's length; its height stays its words' and
+  /// track's.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`
-  /// and `corners`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// Accessible and visible name.
@@ -344,26 +345,35 @@ class _ComicSliderState extends State<ComicSlider> {
       onDecrease: live ? () => _stepBy(-_step) : null,
       child: ExcludeSemantics(child: track),
     );
-    return LimitedBox(
-      maxWidth: widget.rowWidth,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (!widget.quiet)
-            ExcludeSemantics(
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                spacing: ComicSpace.near,
-                runSpacing: ComicSpace.tight,
-                children: [
-                  Text(widget.label, style: t.type.title),
-                  Text(_words(widget.value), style: t.type.body),
-                ],
+    return comicWidthSized(
+      look,
+      LimitedBox(
+        maxWidth: widget.rowWidth,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (!widget.quiet)
+              ExcludeSemantics(
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: ComicSpace.near,
+                  runSpacing: ComicSpace.tight,
+                  children: [
+                    Text(
+                      widget.label,
+                      style: t.type.title.merge(look.textStyle),
+                    ),
+                    Text(
+                      _words(widget.value),
+                      style: t.type.body.merge(look.textStyle),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          node,
-        ],
+            node,
+          ],
+        ),
       ),
     );
   }

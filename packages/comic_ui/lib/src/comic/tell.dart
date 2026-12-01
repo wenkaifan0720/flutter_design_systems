@@ -81,8 +81,8 @@ class ComicBanner extends StatelessWidget {
 
   /// This banner's style, over [ComicComponentThemes.bannerStyle]: the panel (fill, side, shape, padding) and the words (foreground, textStyle).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding` and `textStyle`.
+  /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final ComicStyle? style;
 
   /// Message text.
@@ -112,41 +112,44 @@ class ComicBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
     final look = comicStyleOf([style, t.components.bannerStyle], const {});
-    return Semantics(
-      container: true,
-      liveRegion: live,
-      child: ComicPanel(
-        style: ComicStyle.layered([style, t.components.bannerStyle]),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ExcludeSemantics(child: leading ?? ComicToneMark(tone)),
-            const SizedBox(width: ComicSpace.near),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (title != null) ...[
-                    comicText(title!, comicWordsStyle(t.type.title, look)),
-                    const SizedBox(height: ComicSpace.tight),
+    return comicSized(
+      look,
+      Semantics(
+        container: true,
+        liveRegion: live,
+        child: ComicPanel(
+          style: ComicStyle.layered([style, t.components.bannerStyle]),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ExcludeSemantics(child: leading ?? ComicToneMark(tone)),
+              const SizedBox(width: ComicSpace.near),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (title != null) ...[
+                      comicText(title!, comicWordsStyle(t.type.title, look)),
+                      const SizedBox(height: ComicSpace.tight),
+                    ],
+                    comicText(message, comicWordsStyle(t.type.body, look)),
+                    if (action != null) ...[
+                      const SizedBox(height: ComicSpace.close),
+                      action!,
+                    ],
                   ],
-                  comicText(message, comicWordsStyle(t.type.body, look)),
-                  if (action != null) ...[
-                    const SizedBox(height: ComicSpace.close),
-                    action!,
-                  ],
-                ],
+                ),
               ),
-            ),
-            if (onDismiss != null)
-              ComicIconButton(
-                const ComicGlyph(RawGlyph.close),
-                semanticLabel:
-                    dismissLabel ?? ComicLocalizations.of(context).dismiss,
-                onPressed: onDismiss,
-              ),
-          ],
+              if (onDismiss != null)
+                ComicIconButton(
+                  const ComicGlyph(RawGlyph.close),
+                  semanticLabel:
+                      dismissLabel ?? ComicLocalizations.of(context).dismiss,
+                  onPressed: onDismiss,
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -381,8 +384,8 @@ class ComicLinearProgressIndicator extends StatefulWidget {
 
   /// This linear progress indicator's style, over [ComicComponentThemes.progressStyle]: foreground (the bar), fill (the track), side or edge (its rim), shape.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape` and
-  /// `borderRadius`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`
+  /// and `corners`.
   final ComicStyle? style;
 
   /// Completed fraction, or null while unknown.
@@ -458,19 +461,25 @@ class _ComicLinearProgressIndicatorState
             height: widget.height,
             decoration: ShapeDecoration(
               color: look.fill ?? c.track,
-              shape: (comicShapeOr(look, t.shapes.capsule)).copyWith(
-                side:
-                    look.side ??
-                    BorderSide(
-                      color: look.edge ?? c.nightLine,
-                      width: t.rim(2),
-                    ),
-              ),
+              shape:
+                  (comicShapeOr(
+                    look,
+                    t.shapes.capsule,
+                    t,
+                    RawCorner.extraSmall,
+                  )).copyWith(
+                    side:
+                        look.side ??
+                        BorderSide(
+                          color: look.edge ?? c.nightLine,
+                          width: t.rim(2),
+                        ),
+                  ),
             ),
             child: ClipPath(
               clipper: ShapeBorderClipper(
                 shape: comicInsetShape(
-                  comicShapeOr(look, t.shapes.capsule),
+                  comicShapeOr(look, t.shapes.capsule, t, RawCorner.extraSmall),
                   look.side?.width ?? t.rim(2),
                 ),
               ),
@@ -486,7 +495,12 @@ class _ComicLinearProgressIndicatorState
                     decoration: ShapeDecoration(
                       color: look.foreground ?? c.primaryText,
                       shape: comicInsetShape(
-                        comicShapeOr(look, t.shapes.capsule),
+                        comicShapeOr(
+                          look,
+                          t.shapes.capsule,
+                          t,
+                          RawCorner.extraSmall,
+                        ),
                         look.side?.width ?? t.rim(2),
                       ),
                     ),
@@ -518,7 +532,10 @@ class ComicSkeleton extends StatefulWidget {
 
   /// This skeleton's style, over [ComicComponentThemes.progressStyle]: fill (the blocks), foreground (their dots), shape.
   ///
-  /// Reads only `fill`, `foreground`, `shape` and `borderRadius`.
+  /// `side` doesn't apply: a placeholder is a flat block, with no rim.
+  ///
+  /// Reads only `fill`, `foreground`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize` and `fixedSize`.
   final ComicStyle? style;
 
   /// Width, or the available width.
@@ -575,34 +592,44 @@ class _ComicSkeletonState extends State<ComicSkeleton>
       ComicTheme.of(context).components.progressStyle,
     ], const {});
     _sync();
-    return Semantics(
-      label: widget.semanticLabel,
-      child: ExcludeSemantics(
-        child: RepaintBoundary(
-          child: SizedBox(
-            width: widget.width,
-            height: widget.height,
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                color: look.fill ?? ComicTheme.of(context).colors.track,
-                shape: comicShapeOr(look, ComicTheme.of(context).shapes.small),
-              ),
-              child: ClipPath(
-                clipper: ShapeBorderClipper(
+    return comicSized(
+      look,
+      Semantics(
+        label: widget.semanticLabel,
+        child: ExcludeSemantics(
+          child: RepaintBoundary(
+            child: SizedBox(
+              width: widget.width,
+              height: widget.height,
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: look.fill ?? ComicTheme.of(context).colors.track,
                   shape: comicShapeOr(
                     look,
                     ComicTheme.of(context).shapes.small,
+                    ComicTheme.of(context),
+                    RawCorner.small,
                   ),
-                  textDirection: Directionality.of(context),
                 ),
-                child: CustomPaint(
-                  painter: _PulsePainter(
-                    _motion,
-                    look.foreground ?? ComicTheme.of(context).colors.text,
-                    MediaQuery.devicePixelRatioOf(context),
-                    ComicTheme.of(context).screen,
+                child: ClipPath(
+                  clipper: ShapeBorderClipper(
+                    shape: comicShapeOr(
+                      look,
+                      ComicTheme.of(context).shapes.small,
+                      ComicTheme.of(context),
+                      RawCorner.small,
+                    ),
+                    textDirection: Directionality.of(context),
                   ),
-                  child: const SizedBox.expand(),
+                  child: CustomPaint(
+                    painter: _PulsePainter(
+                      _motion,
+                      look.foreground ?? ComicTheme.of(context).colors.text,
+                      MediaQuery.devicePixelRatioOf(context),
+                      ComicTheme.of(context).screen,
+                    ),
+                    child: const SizedBox.expand(),
+                  ),
                 ),
               ),
             ),

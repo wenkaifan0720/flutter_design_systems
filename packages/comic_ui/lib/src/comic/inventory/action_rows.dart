@@ -72,7 +72,8 @@ class ComicButtonGroup extends StatelessWidget {
   /// This button group's style, over [ComicComponentThemes.segmentedButtonStyle]: fill (the track), side or edge (its rim), and for each item its face.
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `mouseCursor` and `tapTargetSize`.
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
+  /// `tapTargetSize`.
   final ComicStyle? style;
 
   /// The actions, in reading order.
@@ -91,42 +92,46 @@ class ComicButtonGroup extends StatelessWidget {
     final rim = comicRim(t, look, c.nightLine);
     final outer = comicPartShape(t, look, RawCorner.extraSmall);
     final inner = ComicTrack.cellShape(outer, rim);
-    return Semantics(
-      label: semanticLabel,
-      container: semanticLabel != null,
-      explicitChildNodes: true,
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        widthFactor: 1,
-        heightFactor: 1,
-        child: ComicTrack(
-          shape: outer,
-          rim: rim,
-          fill: look.fill ?? (c.dark ? c.card : c.control),
-          equal: false,
-          cells: [
-            for (final item in items)
-              ComicPressable(
-                look: look,
-                semanticLabel: item.label,
-                onPressed: item.onPressed,
-                wash: false,
-                ring: false,
-                sink: false,
-                builder: (context, states) => ComicTrackFace(
-                  states: states,
-                  shape: inner,
-                  child: _words(
-                    t,
-                    item.label,
-                    item.icon,
-                    item.iconOnly,
-                    c.dark ? c.text : c.onPaper,
-                    shown: item.labelWidget,
+    return comicSized(
+      look,
+      Semantics(
+        label: semanticLabel,
+        container: semanticLabel != null,
+        explicitChildNodes: true,
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          widthFactor: 1,
+          heightFactor: 1,
+          child: ComicTrack(
+            shape: outer,
+            rim: rim,
+            fill: look.fill ?? (c.dark ? c.card : c.control),
+            equal: false,
+            cells: [
+              for (final item in items)
+                ComicPressable(
+                  look: look,
+                  semanticLabel: item.label,
+                  onPressed: item.onPressed,
+                  wash: false,
+                  ring: false,
+                  sink: false,
+                  builder: (context, states) => ComicTrackFace(
+                    states: states,
+                    shape: inner,
+                    child: _words(
+                      t,
+                      item.label,
+                      item.icon,
+                      item.iconOnly,
+                      c.dark ? c.text : c.onPaper,
+                      shown: item.labelWidget,
+                      textStyle: look.textStyle,
+                    ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -149,8 +154,12 @@ Widget _words(
   bool iconOnly,
   Color ink, {
   Widget? shown,
+  TextStyle? textStyle,
 }) {
-  final text = comicDisplayFor(label, t.type.button).copyWith(color: ink);
+  final text = comicDisplayFor(
+    label,
+    t.type.button,
+  ).merge(textStyle).copyWith(color: ink);
   return Row(
     mainAxisSize: MainAxisSize.min,
     children: [
@@ -196,7 +205,8 @@ class ComicToggleGroup<T> extends StatelessWidget {
 
   /// This toggle group's style, over [ComicComponentThemes.segmentedButtonStyle]: fill (the track), side or edge (its rim), and for each item its face.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius` and `corners`.
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// Draws a button's words as a widget in place of [labelOf]'s string, which stays what a screen reader reads.
@@ -246,50 +256,54 @@ class ComicToggleGroup<T> extends StatelessWidget {
       [style, t.components.segmentedButtonStyle],
       const {WidgetState.selected},
     );
-    return RawSegmentedButton<T>(
-      options: values,
-      selected: selected,
-      onSelectionChanged: onSelectionChanged,
-      multiSelectionEnabled: multiSelectionEnabled,
-      emptySelectionAllowed: emptySelectionAllowed,
-      isEnabled: isEnabled,
-      labelOf: labelOf,
-      semanticLabel: semanticLabel,
-      // The trough sizes each cell (a field's height, its words' width) and the face fills it: the kit's own least
-      // size would centre the face loose in the cell, its chosen fill a marker behind the word.
-      minimumSize: Size.zero,
-      layoutBuilder: (context, items) => Align(
-        alignment: AlignmentDirectional.centerStart,
-        widthFactor: 1,
-        heightFactor: 1,
-        child: ComicTrack(
-          shape: outer,
-          rim: rim,
-          fill: look.fill ?? (c.dark ? c.card : c.control),
-          cells: items,
-        ),
-      ),
-      itemBuilder: (context, value, states) {
-        final on = states.contains(WidgetState.selected);
-        final ink = on ? c.onCaption : (c.dark ? c.text : c.onPaper);
-        final face = ComicTrackFace(
-          states: states.difference({WidgetState.selected}),
-          shape: inner,
-          fill: on ? (lit.fill ?? c.caption) : null,
-          child: _words(
-            t,
-            labelOf(value),
-            iconOf?.call(value),
-            iconOnly,
-            ink,
-            shown: labelBuilder?.call(context, value),
+    return comicSized(
+      look,
+      RawSegmentedButton<T>(
+        options: values,
+        selected: selected,
+        onSelectionChanged: onSelectionChanged,
+        multiSelectionEnabled: multiSelectionEnabled,
+        emptySelectionAllowed: emptySelectionAllowed,
+        isEnabled: isEnabled,
+        labelOf: labelOf,
+        semanticLabel: semanticLabel,
+        // The trough sizes each cell (a field's height, its words' width) and the face fills it: the kit's own least
+        // size would centre the face loose in the cell, its chosen fill a marker behind the word.
+        minimumSize: Size.zero,
+        layoutBuilder: (context, items) => Align(
+          alignment: AlignmentDirectional.centerStart,
+          widthFactor: 1,
+          heightFactor: 1,
+          child: ComicTrack(
+            shape: outer,
+            rim: rim,
+            fill: look.fill ?? (c.dark ? c.card : c.control),
+            cells: items,
           ),
-        );
-        return ComicScreened(
-          on: states.contains(WidgetState.disabled),
-          child: face,
-        );
-      },
+        ),
+        itemBuilder: (context, value, states) {
+          final on = states.contains(WidgetState.selected);
+          final ink = on ? c.onCaption : (c.dark ? c.text : c.onPaper);
+          final face = ComicTrackFace(
+            states: states.difference({WidgetState.selected}),
+            shape: inner,
+            fill: on ? (lit.fill ?? c.caption) : null,
+            child: _words(
+              t,
+              labelOf(value),
+              iconOf?.call(value),
+              iconOnly,
+              ink,
+              shown: labelBuilder?.call(context, value),
+              textStyle: look.textStyle,
+            ),
+          );
+          return ComicScreened(
+            on: states.contains(WidgetState.disabled),
+            child: face,
+          );
+        },
+      ),
     );
   }
 
@@ -391,8 +405,9 @@ class ComicSplitButton extends StatelessWidget {
 
   /// This split button's style, over [ComicComponentThemes.splitButtonStyle]: as a filled button reads it, over the filled button style.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`
-  /// and `corners`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final ComicStyle? style;
 
   /// The main action's words.
@@ -419,99 +434,107 @@ class ComicSplitButton extends StatelessWidget {
     final rim = comicRim(t, look, c.nightLine);
     final inner = comicInsetShape(outer, rim.width + 3);
     final height = t.density.height(48);
-    return RawSplitButton(
-      label: (comicWordsOf(label) ?? ''),
-      onPressed: onPressed,
-      menuLabel:
-          menuLabel ?? RawWidgetsLocalizations.of(context).splitButtonMenuLabel,
-      actions: [
-        if (actions.any((a) => a.onPressed != null))
-          for (final a in actions)
-            RawSplitAction(
-              label: a.label,
-              labelWidget: a.labelWidget,
-              leading: a.leading,
-              onPressed: a.onPressed,
+    return comicSized(
+      look,
+      RawSplitButton(
+        label: (comicWordsOf(label) ?? ''),
+        onPressed: onPressed,
+        menuLabel:
+            menuLabel ??
+            RawWidgetsLocalizations.of(context).splitButtonMenuLabel,
+        actions: [
+          if (actions.any((a) => a.onPressed != null))
+            for (final a in actions)
+              RawSplitAction(
+                label: a.label,
+                labelWidget: a.labelWidget,
+                leading: a.leading,
+                onPressed: a.onPressed,
+              ),
+        ],
+        // The act's two halves stand on one print (law 4), as the act does.
+        layoutBuilder: (context, main, toggle) => ComicPlated(
+          down: false,
+          shape: outer,
+          child: DecoratedBox(
+            decoration: ShapeDecoration(
+              color: look.fill ?? c.primary,
+              shape: outer.copyWith(side: rim),
             ),
-      ],
-      // The act's two halves stand on one print (law 4), as the act does.
-      layoutBuilder: (context, main, toggle) => ComicPlated(
-        down: false,
-        shape: outer,
-        child: DecoratedBox(
-          decoration: ShapeDecoration(
-            color: look.fill ?? c.primary,
-            shape: outer.copyWith(side: rim),
-          ),
-          child: IntrinsicHeight(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                main,
-                Container(width: rim.width, color: rim.color),
-                toggle,
-              ],
-            ),
-          ),
-        ),
-      ),
-      buttonBuilder: (context, details) {
-        final RawSplitButtonDetails(:part, :states, :isOpen) = details;
-        final ink = look.foreground ?? c.onPrimary;
-        final face = ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: math.max(height, comicTargetOf(context)),
-            minWidth: math.max(height - 4, comicTargetOf(context)),
-          ),
-          child: Padding(
-            padding: EdgeInsets.all(rim.width + 3),
-            child: ComicHighlight(
-              states: states,
-              shape: inner,
-              washColor: ink,
-              // A half pops on the act face, where its words were written.
-              ringGap: look.fill ?? c.primary,
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: part == RawSplitPart.main ? 13 : 6,
-                ),
-                child: Center(
-                  widthFactor: 1,
-                  child: part == RawSplitPart.main
-                      ? ComicCapLabel(
-                          child: comicText(
-                            label,
-                            t.type.button.copyWith(color: ink),
-                            maxLines: 1,
-                            softWrap: false,
-                          ),
-                        )
-                      : ComicGlyph(
-                          isOpen ? RawGlyph.collapse : RawGlyph.expand,
-                          size: 20,
-                          color: ink,
-                        ),
-                ),
+            child: IntrinsicHeight(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  main,
+                  Container(width: rim.width, color: rim.color),
+                  toggle,
+                ],
               ),
             ),
           ),
-        );
-        return ComicScreened(
-          on: states.contains(WidgetState.disabled),
-          child: face,
-        );
-      },
-      itemBuilder: (context, action, states) => comicMenuRow(
-        states,
-        (states) => ComicMenuRowFace(
-          states: states,
-          label: action.labelWidget ?? Text(action.label),
-          icon: action.leading,
         ),
+        buttonBuilder: (context, details) {
+          final RawSplitButtonDetails(:part, :states, :isOpen) = details;
+          final ink = look.foreground ?? c.onPrimary;
+          final face = ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: math.max(height, comicTargetOf(context)),
+              minWidth: math.max(height - 4, comicTargetOf(context)),
+            ),
+            child: Padding(
+              padding: EdgeInsets.all(rim.width + 3),
+              child: ComicHighlight(
+                states: states,
+                shape: inner,
+                washColor: ink,
+                // A half pops on the act face, where its words were written.
+                ringGap: look.fill ?? c.primary,
+                child: Padding(
+                  padding:
+                      look.padding(Directionality.of(context)) ??
+                      EdgeInsets.symmetric(
+                        horizontal: part == RawSplitPart.main ? 13 : 6,
+                      ),
+                  child: Center(
+                    widthFactor: 1,
+                    child: part == RawSplitPart.main
+                        ? ComicCapLabel(
+                            child: comicText(
+                              label,
+                              t.type.button
+                                  .merge(look.textStyle)
+                                  .copyWith(color: ink),
+                              maxLines: 1,
+                              softWrap: false,
+                            ),
+                          )
+                        : ComicGlyph(
+                            isOpen ? RawGlyph.collapse : RawGlyph.expand,
+                            size: 20,
+                            color: ink,
+                          ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          return ComicScreened(
+            on: states.contains(WidgetState.disabled),
+            child: face,
+          );
+        },
+        itemBuilder: (context, action, states) => comicMenuRow(
+          states,
+          (states) => ComicMenuRowFace(
+            states: states,
+            label: action.labelWidget ?? Text(action.label),
+            icon: action.leading,
+          ),
+        ),
+        surfaceBuilder: (context, info, items) =>
+            comicRaisedSurface(context, info.animation, info.maxSize, items),
       ),
-      surfaceBuilder: (context, info, items) =>
-          comicRaisedSurface(context, info.animation, info.maxSize, items),
     );
   }
 
@@ -576,7 +599,9 @@ class ComicKbd extends StatelessWidget {
 
   /// This part's style, over [ComicComponentThemes.tagStyle]: fill (the key), side or edge (its rim), text style and foreground (its words).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side` and `textStyle`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final ComicStyle? style;
 
   /// Creates a [ComicKbd] for the keys of [shortcut]: ui_core's `rawShortcutKeys`, spelled in words on every
@@ -635,26 +660,35 @@ class ComicKbd extends StatelessWidget {
     // no shadow). The line is the night issue's cream at night, as a field's contour is, so a cap reads on the black
     // ground.
     Widget cap(String key) => DecoratedBox(
-      decoration: ShapeDecoration(color: c.nightLine, shape: t.shapes.small),
+      decoration: ShapeDecoration(
+        color: c.nightLine,
+        shape: comicShapeOr(look, t.shapes.small, t, RawCorner.small),
+      ),
       child: Padding(
         padding: const EdgeInsets.only(bottom: ComicSpace.fine),
         child: DecoratedBox(
           decoration: ShapeDecoration(
             color: look.fill ?? c.card,
             // The contour every part is drawn with: a 1.5 cap would read thinner than its neighbours.
-            shape: t.shapes.small.copyWith(
-              side:
-                  look.side ??
-                  BorderSide(color: look.edge ?? c.nightLine, width: t.rim(2)),
-            ),
+            shape: comicShapeOr(look, t.shapes.small, t, RawCorner.small)
+                .copyWith(
+                  side:
+                      look.side ??
+                      BorderSide(
+                        color: look.edge ?? c.nightLine,
+                        width: t.rim(2),
+                      ),
+                ),
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: ComicSpace.close,
-                vertical: ComicSpace.nib,
-              ),
+              padding:
+                  look.padding(Directionality.of(context)) ??
+                  const EdgeInsets.symmetric(
+                    horizontal: ComicSpace.close,
+                    vertical: ComicSpace.nib,
+                  ),
               child: Center(
                 widthFactor: 1,
                 heightFactor: 1,
@@ -667,27 +701,30 @@ class ComicKbd extends StatelessWidget {
         ),
       ),
     );
-    return Semantics(
-      label: keys.join(' plus '),
-      excludeSemantics: true,
-      // A shortcut keeps the order its keys are held in a right-to-left app too: Ctrl + K, never K + Ctrl.
-      child: Directionality(
-        textDirection: TextDirection.ltr,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var i = 0; i < keys.length; i++) ...[
-              if (i > 0)
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: ComicSpace.tight,
+    return comicSized(
+      look,
+      Semantics(
+        label: keys.join(' plus '),
+        excludeSemantics: true,
+        // A shortcut keeps the order its keys are held in a right-to-left app too: Ctrl + K, never K + Ctrl.
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < keys.length; i++) ...[
+                if (i > 0)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: ComicSpace.tight,
+                    ),
+                    // In ink, as the caps' letters are.
+                    child: Text('+', style: words),
                   ),
-                  // In ink, as the caps' letters are.
-                  child: Text('+', style: words),
-                ),
-              cap(keys[i]),
+                cap(keys[i]),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

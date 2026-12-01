@@ -76,7 +76,8 @@ class ComicCaption extends StatelessWidget {
   /// Surface appearance above the badge theme.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `textStyle` and `iconSize`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final ComicStyle? style;
 
   /// The words displayed in this composition.
@@ -104,84 +105,87 @@ class ComicCaption extends StatelessWidget {
     ], const {});
     final line = comicRim(t, look, t.colors.nightLine);
     final size = tight ? 11.0 : 12.0;
-    return Align(
-      alignment: AlignmentDirectional.topStart,
-      widthFactor: 1,
-      heightFactor: 1,
-      child: AnimatedComicShape(
-        shape: comicPartShape(t, look, RawCorner.small),
-        builder: (context, shape) => DecoratedBox(
-          decoration: shape != null
-              ? ShapeDecoration(
-                  color: look.fill ?? fill,
-                  shape: shape.copyWith(side: line),
-                )
-              : BoxDecoration(
-                  color: look.fill ?? fill,
-                  border: free
-                      ? Border.fromBorderSide(line)
-                      : BorderDirectional(end: line, bottom: line),
-                ),
-          child: Padding(
-            padding:
-                (look.padding(Directionality.of(context)) ??
-                        t.density.padding(
-                          (tight
-                                  ? const EdgeInsetsDirectional.fromSTEB(
-                                      7,
-                                      4,
-                                      7,
-                                      3,
-                                    )
-                                  : free
-                                  ? const EdgeInsetsDirectional.fromSTEB(
-                                      10,
-                                      6,
-                                      10,
-                                      5,
-                                    )
-                                  : const EdgeInsetsDirectional.fromSTEB(
-                                      10,
-                                      5,
-                                      10,
-                                      4,
-                                    ))
-                              .resolve(Directionality.of(context)),
-                        ))
-                    .add(shape?.dimensions ?? EdgeInsets.zero)
-                    .add(
-                      shape == null
-                          ? EdgeInsets.zero
-                          : const EdgeInsets.all(ComicSpace.close),
-                    )
-                    .resolve(Directionality.of(context))
-                    .startAt(wordsAt, Directionality.of(context)),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (icon != null) ...[
-                  ComicGlyphSlot(
-                    icon!,
-                    size: look.iconSize ?? 15,
-                    color: look.iconColor ?? look.foreground ?? letters,
+    return comicSized(
+      look,
+      Align(
+        alignment: AlignmentDirectional.topStart,
+        widthFactor: 1,
+        heightFactor: 1,
+        child: AnimatedComicShape(
+          shape: comicPartShape(t, look, RawCorner.small),
+          builder: (context, shape) => DecoratedBox(
+            decoration: shape != null
+                ? ShapeDecoration(
+                    color: look.fill ?? fill,
+                    shape: shape.copyWith(side: line),
+                  )
+                : BoxDecoration(
+                    color: look.fill ?? fill,
+                    border: free
+                        ? Border.fromBorderSide(line)
+                        : BorderDirectional(end: line, bottom: line),
                   ),
-                  const SizedBox(width: ComicSpace.close),
+            child: Padding(
+              padding:
+                  (look.padding(Directionality.of(context)) ??
+                          t.density.padding(
+                            (tight
+                                    ? const EdgeInsetsDirectional.fromSTEB(
+                                        7,
+                                        4,
+                                        7,
+                                        3,
+                                      )
+                                    : free
+                                    ? const EdgeInsetsDirectional.fromSTEB(
+                                        10,
+                                        6,
+                                        10,
+                                        5,
+                                      )
+                                    : const EdgeInsetsDirectional.fromSTEB(
+                                        10,
+                                        5,
+                                        10,
+                                        4,
+                                      ))
+                                .resolve(Directionality.of(context)),
+                          ))
+                      .add(shape?.dimensions ?? EdgeInsets.zero)
+                      .add(
+                        shape == null
+                            ? EdgeInsets.zero
+                            : const EdgeInsets.all(ComicSpace.close),
+                      )
+                      .resolve(Directionality.of(context))
+                      .startAt(wordsAt, Directionality.of(context)),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    ComicGlyphSlot(
+                      icon!,
+                      size: look.iconSize ?? 15,
+                      color: look.iconColor ?? look.foreground ?? letters,
+                    ),
+                    const SizedBox(width: ComicSpace.close),
+                  ],
+                  Flexible(
+                    child: comicText(
+                      words,
+                      look.textStyle ??
+                          t.type.text(
+                            size,
+                            free ? 1.3 : 1.2,
+                            weight: FontWeight.w800,
+                            color: look.foreground ?? letters,
+                            tracking: free ? .05 : .06,
+                          ),
+                      transform: _upper,
+                    ),
+                  ),
                 ],
-                Flexible(
-                  child: comicText(
-                    words,
-                    look.textStyle ??
-                        t.type.text(
-                          size,
-                          free ? 1.3 : 1.2,
-                          weight: FontWeight.w800,
-                          color: look.foreground ?? letters,
-                          tracking: free ? .05 : .06,
-                        ),
-                    transform: _upper,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -343,7 +347,8 @@ class ComicPanel extends StatelessWidget {
   /// Per-state frame and content style, above cardTheme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding` and `textStyle`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// Content placed inside this widget.
@@ -409,16 +414,19 @@ class ComicPanel extends StatelessWidget {
               child: face,
             );
     }
-    return ComicPressable(
-      look: look,
-      focusNode: focusNode,
-      autofocus: autofocus,
-      onPressed: onPressed,
-      semanticLabel: semanticLabel ?? comicWordsOf(caption),
-      selected: selected,
-      outline: comicPartShapes(t, look, RawCorner.medium),
-      overlay: look.overlay,
-      builder: _build,
+    return comicSized(
+      look,
+      ComicPressable(
+        look: look,
+        focusNode: focusNode,
+        autofocus: autofocus,
+        onPressed: onPressed,
+        semanticLabel: semanticLabel ?? comicWordsOf(caption),
+        selected: selected,
+        outline: comicPartShapes(t, look, RawCorner.medium),
+        overlay: look.overlay,
+        builder: _build,
+      ),
     );
   }
 

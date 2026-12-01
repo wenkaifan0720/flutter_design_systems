@@ -5,6 +5,7 @@
 // moves on Comic's motion tokens.
 import 'package:flutter/foundation.dart';
 
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -51,6 +52,16 @@ const RawTapTargets comicTapTargets = RawTapTargets(pointer: Size.square(40));
 double comicTargetOf(BuildContext context) => ComicRowMark.inRow(context)
     ? 0
     : RawTapTargets.of(context).floorOn().shortestSide;
+
+/// The least target [look] asks at [context]: its `tapTargetSize`, never under the floor in force there
+/// ([comicTargetOf]): an app's size can raise the floor, not lower it.
+Size comicTargetSizeOf(BuildContext context, RawStyleOf? look) {
+  final floor = comicTargetOf(context);
+  final asked = look?.tapTargetSize;
+  return asked == null
+      ? Size.square(floor)
+      : Size(math.max(asked.width, floor), math.max(asked.height, floor));
+}
 
 /// The curve every change of a face's state moves on: a quick cut that lands without a drift.
 const Curve comicStateCurve = Curves.easeOutCubic;
@@ -770,7 +781,7 @@ class ComicPressFace extends StatelessWidget {
       );
     }
     return RawTapTargetPadding(
-      minSize: given?.tapTargetSize ?? Size.square(comicTargetOf(context)),
+      minSize: comicTargetSizeOf(context, look),
       alignment: targetAlignment,
       child: face,
     );

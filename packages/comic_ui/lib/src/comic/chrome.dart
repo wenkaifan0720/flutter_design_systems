@@ -30,7 +30,7 @@ import 'parts/content.dart';
 import 'knobs.dart' show ComicSpace;
 import 'parts/glyph.dart';
 
-import 'parts/corners.dart' show comicPartShape;
+import 'parts/corners.dart';
 
 class _NavTap extends StatelessWidget {
   const _NavTap({
@@ -72,7 +72,7 @@ class ComicLogo extends StatelessWidget {
 
   /// This part's style, over [ComicComponentThemes.captionStyle]: fill (the plate the name is lettered on).
   ///
-  /// Reads only `fill`.
+  /// Reads only `fill` and `padding`.
   final ComicStyle? style;
 
   /// The displayed name of this record or person.
@@ -82,12 +82,14 @@ class ComicLogo extends StatelessWidget {
     final t = ComicTheme.of(context);
     final look = comicStyleOf([style, t.components.captionStyle], const {});
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        ComicSpace.fine,
-        ComicSpace.fine,
-        ComicSpace.close,
-        ComicSpace.tight,
-      ),
+      padding:
+          look.padding(Directionality.of(context)) ??
+          const EdgeInsetsDirectional.fromSTEB(
+            ComicSpace.fine,
+            ComicSpace.fine,
+            ComicSpace.close,
+            ComicSpace.tight,
+          ),
       child: ComicLettering(
         name,
         size: t.desk ? 46 : 34,
@@ -128,7 +130,11 @@ class ComicGroupChip extends StatelessWidget {
 
   /// This group chip's style, over [ComicComponentThemes.chipStyle]: text style and foreground (its name and mark).
   ///
-  /// Reads only `foreground` and `textStyle`.
+  /// `side` doesn't apply: the chip has no rim; its press and focus take its shape.
+  ///
+  /// Reads only `foreground`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
+  /// `tapTargetSize`.
   final ComicStyle? style;
 
   /// The displayed name of this record or person.
@@ -154,42 +160,55 @@ class ComicGroupChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
     final look = comicStyleOf([style, t.components.chipStyle], const {});
-    return ComicPressable(
-      look: look,
-      focusNode: focusNode,
-      autofocus: autofocus,
-      onPressed: onPressed,
-      semanticLabel: name,
-      button: onPressed != null,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (people.isNotEmpty) ...[
-            ComicPeople(people, overlap: true, max: 3),
-            const SizedBox(width: ComicSpace.close),
-          ],
-          Flexible(
-            child: ComicCapLabel(
-              child: Text(
-                name.toUpperCase(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: comicWordsStyle(
-                  t.type.letter(t.desk ? 24 : 20, lineHeight: 1, tracking: .05),
-                  look,
+    return comicSized(
+      look,
+      ComicPressable(
+        look: look,
+        // An app's outline shapes the chip's press and focus; Comic's own otherwise.
+        outline: comicGivesOutline(look)
+            ? WidgetStatePropertyAll(
+                comicShapeOr(look, t.shapes.small, t, RawCorner.small),
+              )
+            : null,
+        focusNode: focusNode,
+        autofocus: autofocus,
+        onPressed: onPressed,
+        semanticLabel: name,
+        button: onPressed != null,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (people.isNotEmpty) ...[
+              ComicPeople(people, overlap: true, max: 3),
+              const SizedBox(width: ComicSpace.close),
+            ],
+            Flexible(
+              child: ComicCapLabel(
+                child: Text(
+                  name.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: comicWordsStyle(
+                    t.type.letter(
+                      t.desk ? 24 : 20,
+                      lineHeight: 1,
+                      tracking: .05,
+                    ),
+                    look,
+                  ),
                 ),
               ),
             ),
-          ),
-          if (onPressed != null) ...[
-            const SizedBox(width: ComicSpace.close),
-            ComicGlyph(
-              RawGlyph.dropdown,
-              size: 18,
-              color: look.foreground ?? t.colors.text,
-            ),
+            if (onPressed != null) ...[
+              const SizedBox(width: ComicSpace.close),
+              ComicGlyph(
+                RawGlyph.dropdown,
+                size: 18,
+                color: look.foreground ?? t.colors.text,
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -254,7 +273,10 @@ class ComicNavigationBar extends StatelessWidget {
 
   /// This navigation bar's style, over [ComicComponentThemes.navigationBarStyle]: fill (the bar), side or edge (its top rule), padding.
   ///
-  /// Reads only `fill`, `edge`, `side` and `padding`.
+  /// `depth` doesn't apply: a bar stands flat in the page, with no plate to scale.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `shadows`.
   final ComicStyle? style;
 
   /// Items displayed in their supplied order.
@@ -294,39 +316,46 @@ class ComicNavigationBar extends StatelessWidget {
       );
     }
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: look.fill ?? c.card,
-        border: Border(
-          top:
-              look.side ??
-              BorderSide(color: look.edge ?? c.nightLine, width: t.rim(3)),
-        ),
-      ),
-      child: Padding(
-        padding:
-            look
-                .padding(Directionality.of(context))
-                ?.add(EdgeInsets.only(bottom: bottom)) ??
-            EdgeInsets.fromLTRB(
-              ComicSpace.close,
-              ComicSpace.close,
-              ComicSpace.close,
-              10 + bottom,
+    return comicSized(
+      look,
+      DecoratedBox(
+        decoration: comicBarDecoration(
+          look,
+          t,
+          BoxDecoration(
+            color: look.fill ?? c.card,
+            border: Border(
+              top:
+                  look.side ??
+                  BorderSide(color: look.edge ?? c.nightLine, width: t.rim(3)),
             ),
-        child: Row(
-          crossAxisAlignment: action == null
-              ? CrossAxisAlignment.start
-              : CrossAxisAlignment.end,
-          children: [
-            for (var i = 0; i <= destinations.length; i++) ...[
-              if (action != null && i == (destinations.length + 1) ~/ 2)
-                Expanded(
-                  child: _TabAct(action: action!, word: word),
-                ),
-              if (i < destinations.length) tab(i),
+          ),
+        ),
+        child: Padding(
+          padding:
+              look
+                  .padding(Directionality.of(context))
+                  ?.add(EdgeInsets.only(bottom: bottom)) ??
+              EdgeInsets.fromLTRB(
+                ComicSpace.close,
+                ComicSpace.close,
+                ComicSpace.close,
+                10 + bottom,
+              ),
+          child: Row(
+            crossAxisAlignment: action == null
+                ? CrossAxisAlignment.start
+                : CrossAxisAlignment.end,
+            children: [
+              for (var i = 0; i <= destinations.length; i++) ...[
+                if (action != null && i == (destinations.length + 1) ~/ 2)
+                  Expanded(
+                    child: _TabAct(action: action!, word: word),
+                  ),
+                if (i < destinations.length) tab(i),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -1000,7 +1029,10 @@ class ComicScaffold extends StatelessWidget {
 
   /// This scaffold's style, over [ComicComponentThemes.scaffoldStyle]: fill (the page's ground), padding (the page's inset), side or edge (the footer's rule).
   ///
-  /// Reads only `fill`, `edge`, `side` and `padding`.
+  /// `depth` doesn't apply: its footer band stands flat in the page, with no plate to scale.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `shadows`.
   final ComicStyle? style;
 
   /// The widest a page's content stands on a desktop: [maxWidth]'s default, a column that reads, from a list to a
@@ -1135,68 +1167,75 @@ class ComicScaffold extends StatelessWidget {
     // ground so its fields, status and focus are the visual hierarchy.
     final page = ColoredBox(color: ground, child: content);
     // A snack bar raised from the page stands above its footer.
-    return _FooterHost(
-      builder: (footerKey) => ComicBurstLedger(
-        child: ColoredBox(
-          color: ground,
-          child: Column(
-            mainAxisSize: sheet ? MainAxisSize.min : MainAxisSize.max,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (bar != null && head == null)
-                _PageMeasure(measure: measure, child: bar),
-              sheet ? Flexible(child: page) : Expanded(child: page),
-              // The tab bar draws its own rule and keeps clear of the home indicator: it stands bare. The app's toasts
-              // stand above the footer.
-              if (footer is ComicNavigationBar)
-                RawToasterKeepClear(
-                  child: KeyedSubtree(key: footerKey, child: footer!),
-                )
-              else if (footer != null)
-                RawToasterKeepClear(
-                  child: DecoratedBox(
-                    key: footerKey,
-                    decoration: BoxDecoration(
-                      color: c.card,
-                      border: Border(
-                        top:
-                            look.side ??
-                            BorderSide(
-                              color: look.edge ?? c.nightLine,
-                              width: t.rim(3),
-                            ),
-                      ),
-                    ),
-                    child: SafeArea(
-                      top: false,
-                      // On a desktop the act ends where the page's column ends.
-                      child: _OnMeasure(
-                        measure: sheet ? double.infinity : measure,
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: t.desk && !sheet
-                                ? ComicSpace.tier
-                                : ComicSpace.near,
-                            vertical: ComicSpace.near,
+    return comicSized(
+      look,
+      _FooterHost(
+        builder: (footerKey) => ComicBurstLedger(
+          child: ColoredBox(
+            color: ground,
+            child: Column(
+              mainAxisSize: sheet ? MainAxisSize.min : MainAxisSize.max,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (bar != null && head == null)
+                  _PageMeasure(measure: measure, child: bar),
+                sheet ? Flexible(child: page) : Expanded(child: page),
+                // The tab bar draws its own rule and keeps clear of the home indicator: it stands bare. The app's toasts
+                // stand above the footer.
+                if (footer is ComicNavigationBar)
+                  RawToasterKeepClear(
+                    child: KeyedSubtree(key: footerKey, child: footer!),
+                  )
+                else if (footer != null)
+                  RawToasterKeepClear(
+                    child: DecoratedBox(
+                      key: footerKey,
+                      decoration: comicBarDecoration(
+                        look,
+                        t,
+                        BoxDecoration(
+                          color: c.card,
+                          border: Border(
+                            top:
+                                look.side ??
+                                BorderSide(
+                                  color: look.edge ?? c.nightLine,
+                                  width: t.rim(3),
+                                ),
                           ),
-                          child: t.desk && !sheet
-                              ? Align(
-                                  alignment: AlignmentDirectional.centerEnd,
-                                  heightFactor: 1,
-                                  child: ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      maxWidth: 360,
+                        ),
+                      ),
+                      child: SafeArea(
+                        top: false,
+                        // On a desktop the act ends where the page's column ends.
+                        child: _OnMeasure(
+                          measure: sheet ? double.infinity : measure,
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: t.desk && !sheet
+                                  ? ComicSpace.tier
+                                  : ComicSpace.near,
+                              vertical: ComicSpace.near,
+                            ),
+                            child: t.desk && !sheet
+                                ? Align(
+                                    alignment: AlignmentDirectional.centerEnd,
+                                    heightFactor: 1,
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        maxWidth: 360,
+                                      ),
+                                      child: footer!,
                                     ),
-                                    child: footer!,
-                                  ),
-                                )
-                              : footer!,
+                                  )
+                                : footer!,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -1272,9 +1311,11 @@ class ComicBackButton extends StatelessWidget {
 
   /// This back button's style, over [ComicComponentThemes.iconButtonStyle]: handed to its [ComicIconButton], which reads it over its part theme.
   ///
+  /// `padding` doesn't apply: it is an icon button, its glyph on the middle of its square.
+  ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `minimumSize`, `fixedSize` and
-  /// `iconSize`.
+  /// `shape`, `borderRadius`, `corners`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// Overrides the localized back or close label.
@@ -1366,8 +1407,13 @@ class ComicAppBar extends StatelessWidget {
 
   /// This app bar's style, over [ComicComponentThemes.appBarStyle]: fill (the bar), side or edge (its foot rule), foreground and textStyle (the title), padding (the room at its ends).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding` and
-  /// `textStyle`.
+  /// `depth` doesn't apply: a bar stands flat in the page, with no plate to scale.
+  ///
+  /// `iconSize` doesn't apply: its actions are icon buttons, each sized by its own style (`iconButtonStyle`).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `shadows`.
   final ComicStyle? style;
 
   /// The primary heading.
@@ -1447,76 +1493,89 @@ class ComicAppBar extends StatelessWidget {
             key: shellAction.key,
             onPressed: () => shellAction.onPressed(context),
           );
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: look.fill ?? c.card,
-        border: Border(
-          bottom:
-              look.side ??
-              BorderSide(color: look.edge ?? c.nightLine, width: t.rim(3)),
+    return comicSized(
+      look,
+      DecoratedBox(
+        decoration: comicBarDecoration(
+          look,
+          t,
+          BoxDecoration(
+            color: look.fill ?? c.card,
+            border: Border(
+              bottom:
+                  look.side ??
+                  BorderSide(color: look.edge ?? c.nightLine, width: t.rim(3)),
+            ),
+          ),
         ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: ComicSpace.nib),
-          child: SizedBox(
-            height: t.desk && !underMasthead ? 75 : 57,
-            // On a desktop the bar's words keep to the page's column, as the title at its head does.
-            // A bar that carries the app's name is the app's masthead: it spans the desktop's frame, as the shell's does.
-            child: _OnMeasure(
-              measure: !t.desk
-                  ? double.infinity
-                  : logo != null
-                  ? _pageMeasure
-                  : _PageMeasure.of(context),
-              child: Padding(
-                padding:
-                    look.padding(Directionality.of(context)) ??
-                    EdgeInsets.symmetric(
-                      horizontal: t.desk ? ComicSpace.tier : ComicSpace.near,
-                    ),
-                child: Row(
-                  children: [
-                    if (exit != null) ...[exit, SizedBox(width: gap)],
-                    if (who != null)
-                      masthead || logo == null && !showTitle
-                          ? Flexible(flex: 0, child: who)
-                          : Expanded(
-                              child: Align(
-                                alignment: AlignmentDirectional.centerStart,
-                                child: who,
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: ComicSpace.nib),
+            child: SizedBox(
+              height: t.desk && !underMasthead ? 75 : 57,
+              // On a desktop the bar's words keep to the page's column, as the title at its head does.
+              // A bar that carries the app's name is the app's masthead: it spans the desktop's frame, as the shell's does.
+              child: _OnMeasure(
+                measure: !t.desk
+                    ? double.infinity
+                    : logo != null
+                    ? _pageMeasure
+                    : _PageMeasure.of(context),
+                child: Padding(
+                  padding:
+                      look.padding(Directionality.of(context)) ??
+                      EdgeInsets.symmetric(
+                        horizontal: t.desk ? ComicSpace.tier : ComicSpace.near,
+                      ),
+                  child: Row(
+                    children: [
+                      if (exit != null) ...[exit, SizedBox(width: gap)],
+                      if (who != null)
+                        masthead || logo == null && !showTitle
+                            ? Flexible(flex: 0, child: who)
+                            : Expanded(
+                                child: Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: who,
+                                ),
                               ),
-                            ),
-                    if (masthead) ...[
-                      const SizedBox(width: ComicSpace.tier + ComicSpace.tight),
-                      Expanded(
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
+                      if (masthead) ...[
+                        const SizedBox(
+                          width: ComicSpace.tier + ComicSpace.tight,
+                        ),
+                        Expanded(
+                          child: Align(
                             alignment: AlignmentDirectional.centerStart,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                for (var i = 0; i < chrome.nav.length; i++) ...[
-                                  if (i > 0)
-                                    const SizedBox(width: ComicSpace.close),
-                                  _NavLink(chrome.nav[i], i == chrome.active),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  for (
+                                    var i = 0;
+                                    i < chrome.nav.length;
+                                    i++
+                                  ) ...[
+                                    if (i > 0)
+                                      const SizedBox(width: ComicSpace.close),
+                                    _NavLink(chrome.nav[i], i == chrome.active),
+                                  ],
                                 ],
-                              ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ] else if (who == null || (logo == null && !showTitle))
-                      const Spacer(),
-                    if (action != null) ...[
-                      SizedBox(width: gap),
-                      _ShellAct(action: action),
+                      ] else if (who == null || (logo == null && !showTitle))
+                        const Spacer(),
+                      if (action != null) ...[
+                        SizedBox(width: gap),
+                        _ShellAct(action: action),
+                      ],
+                      for (final a in actions) ...[SizedBox(width: gap), a],
                     ],
-                    for (final a in actions) ...[SizedBox(width: gap), a],
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -1615,7 +1674,8 @@ class ComicMedia extends StatelessWidget {
   /// This media's own style (it has no part theme): `fill` is the ground shown until the picture loads, `side` the
   /// contour's line, and `shape`, `borderRadius` or `corners` its outline (the medium step unless given).
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius` and `corners`.
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize` and `fixedSize`.
   final ComicStyle? style;
 
   /// The host image slot supplying this picture.
@@ -1690,9 +1750,12 @@ class ComicMedia extends StatelessWidget {
         ),
       ),
     );
-    return width == null
-        ? ComicFill(maxWidth: 1200, child: picture)
-        : comicOwnSize(width: width, child: picture);
+    return comicSized(
+      look,
+      width == null
+          ? ComicFill(maxWidth: 1200, child: picture)
+          : comicOwnSize(width: width, child: picture),
+    );
   }
 
   @override
@@ -1743,7 +1806,8 @@ class ComicPictureCard extends StatelessWidget {
   /// Appearance above the shared card component theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding` and `textStyle`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// The primary heading.
@@ -1935,7 +1999,8 @@ class ComicErrorState extends StatelessWidget {
 
   /// This error state's style, over [ComicComponentThemes.emptyStateStyle]: as [ComicEmptyState] reads it.
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// The primary heading.

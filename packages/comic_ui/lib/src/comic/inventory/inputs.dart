@@ -55,9 +55,11 @@ Widget _fieldFrame(
   Widget child, {
   EdgeInsetsGeometry? padding,
   bool bleed = false,
+  RawStyle? style,
 }) {
   final t = ComicTheme.of(context), c = t.colors;
-  final look = comicStyleOf([t.components.textFieldStyle], states);
+  // The part's own style over the text field's slot, as a text field's.
+  final look = comicStyleOf([style, t.components.textFieldStyle], states);
   final error =
           states.contains(WidgetState.error) || comicFieldInError(context),
       focused = states.contains(WidgetState.focused);
@@ -173,6 +175,7 @@ class ComicBareEditor extends StatelessWidget {
     this.keyboardType,
     this.inputFormatters,
     this.autofocus = false,
+    this.textStyle,
   });
 
   /// The editor's focus.
@@ -212,10 +215,13 @@ class ComicBareEditor extends StatelessWidget {
   /// {@macro comic.autofocus}
   final bool autofocus;
 
+  /// The words' style over the look's field words, such as the text style a field's style gives.
+  final TextStyle? textStyle;
+
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), c = t.colors;
-    final style = _inputText(t);
+    final style = _inputText(t).merge(textStyle);
     final words =
         MediaQuery.textScalerOf(context).scale(style.fontSize ?? 16) *
         (style.height ?? 1.3);
@@ -328,6 +334,13 @@ class ComicBareEditor extends StatelessWidget {
           ifTrue: 'autofocus',
           defaultValue: false,
         ),
+      )
+      ..add(
+        DiagnosticsProperty<TextStyle>(
+          'textStyle',
+          textStyle,
+          defaultValue: null,
+        ),
       );
   }
 }
@@ -378,7 +391,8 @@ class ComicPasswordField extends StatefulWidget {
   /// This password field's style, over [ComicComponentThemes.textFieldStyle]: handed to its [ComicTextField], which reads it over its part theme.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `textStyle` and `iconSize`.
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final ComicStyle? style;
 
   /// The caller-owned text.
@@ -586,10 +600,11 @@ class ComicInputGroup extends StatefulWidget {
     this.autofocus = false,
   });
 
-  /// This input group's style, over [ComicComponentThemes.textFieldStyle]: text style and foreground (its words beside the entry).
+  /// This input group's style, over [ComicComponentThemes.textFieldStyle]: text style and foreground (its words beside the entry); its size slots size the entry's frame, not its label.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners` and `textStyle`.
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final ComicStyle? style;
 
   /// The caller-owned text.
@@ -720,60 +735,69 @@ class _ComicInputGroupState extends State<ComicInputGroup>
       widget.style,
       t.components.textFieldStyle,
     ], const {});
-    Widget addOn(Widget part) => DefaultTextStyle.merge(
-      style: comicWordsStyle(
-        t.type.body.copyWith(
-          color: c.dark ? c.textSecondary : c.onPaper,
-          fontWeight: FontWeight.w800,
+    Widget addOn(Widget part) => comicIconSized(
+      look,
+      DefaultTextStyle.merge(
+        style: comicWordsStyle(
+          t.type.body.copyWith(
+            color: c.dark ? c.textSecondary : c.onPaper,
+            fontWeight: FontWeight.w800,
+          ),
+          look,
         ),
-        look,
+        child: part,
       ),
-      child: part,
     );
     return _fieldColumn(
       t,
       label: widget.labelText,
       helper: widget.helperText,
       error: widget.errorText,
-      child: RawInputGroup(
-        focusNode: focus,
-        enabled: widget.enabled,
-        isError: widget.errorText != null,
-        builder: (context, states, child) => _fieldFrame(
-          context,
-          states,
-          child,
-          padding: EdgeInsetsDirectional.only(
-            start: widget.leading.isEmpty ? 18.5 : 12,
-            end: widget.trailing.isEmpty ? 18.5 : 6,
+      child: comicSized(
+        look,
+        RawInputGroup(
+          focusNode: focus,
+          enabled: widget.enabled,
+          isError: widget.errorText != null,
+          builder: (context, states, child) => _fieldFrame(
+            context,
+            states,
+            child,
+            style: widget.style,
+            padding:
+                look.padding(Directionality.of(context)) ??
+                EdgeInsetsDirectional.only(
+                  start: widget.leading.isEmpty ? 18.5 : 12,
+                  end: widget.trailing.isEmpty ? 18.5 : 6,
+                ),
           ),
-        ),
-        child: Row(
-          children: [
-            for (final part in widget.leading) ...[
-              addOn(part),
-              const SizedBox(width: ComicSpace.close),
-            ],
-            Expanded(
-              child: ComicBareEditor(
-                autofocus: widget.autofocus,
-                focusNode: focus,
-                controller: widget.controller,
-                semanticLabel: widget.labelText,
-                hint: widget.hintText,
-                semanticHint: widget.errorText ?? widget.helperText,
-                enabled: widget.enabled,
-                onChanged: widget.onChanged,
-                onSubmitted: widget.onSubmitted,
-                keyboardType: widget.keyboardType,
-                inputFormatters: widget.inputFormatters,
+          child: Row(
+            children: [
+              for (final part in widget.leading) ...[
+                addOn(part),
+                const SizedBox(width: ComicSpace.close),
+              ],
+              Expanded(
+                child: ComicBareEditor(
+                  autofocus: widget.autofocus,
+                  focusNode: focus,
+                  controller: widget.controller,
+                  semanticLabel: widget.labelText,
+                  hint: widget.hintText,
+                  semanticHint: widget.errorText ?? widget.helperText,
+                  enabled: widget.enabled,
+                  onChanged: widget.onChanged,
+                  onSubmitted: widget.onSubmitted,
+                  keyboardType: widget.keyboardType,
+                  inputFormatters: widget.inputFormatters,
+                ),
               ),
-            ),
-            for (final part in widget.trailing) ...[
-              const SizedBox(width: ComicSpace.close),
-              addOn(part),
+              for (final part in widget.trailing) ...[
+                const SizedBox(width: ComicSpace.close),
+                addOn(part),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -812,9 +836,11 @@ class ComicMultiSelect<T extends Object> extends StatefulWidget {
     this.autofocus = false,
   });
 
-  /// This multi select's style, over [ComicComponentThemes.textFieldStyle]: its field's fill, rim and words, as a text field reads them.
+  /// This multi select's style, over [ComicComponentThemes.textFieldStyle]: its field's fill, rim and words, as a text field reads them; textStyle sets the typed and the chosen words, iconSize each chosen value's cross; its size slots set its width, and a height is the frame's least, its chosen running onto more lines under it.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius` and `corners`.
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
+  /// `iconSize`.
   final ComicStyle? style;
 
   /// The chosen values, in order.
@@ -1010,11 +1036,15 @@ class _ComicMultiSelectState<T extends Object>
             label: _words(value),
             focused: tag.focused,
             onRemove: widget.enabled ? tag.onDeleted : null,
+            textStyle: style.textStyle,
+            iconSize: style.iconSize,
           ),
           // The editor spans the face, its words on the field's keyline, so the suggestions open from the face's leading
           // edge at its width (the list stands under the editor).
           fieldBuilder: (context, field) => Padding(
-            padding: EdgeInsets.symmetric(horizontal: comicFieldWordsAt(t)),
+            padding:
+                style.padding(Directionality.of(context)) ??
+                EdgeInsets.symmetric(horizontal: comicFieldWordsAt(t)),
             child: ComicListOpen(
               open: field.isOpen,
               child: ComicBareEditor(
@@ -1034,36 +1064,47 @@ class _ComicMultiSelectState<T extends Object>
                 // no onSubmitted: a field told of a submit that keeps its focus has its text input restarted, and in a
                 // browser the restarted input takes no typing.
                 onEditingComplete: field.submit,
+                textStyle: style.textStyle,
               ),
             ),
           ),
-          layoutBuilder: (context, tags, field) => _fieldFrame(
-            context,
-            states,
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (tags.isNotEmpty)
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      tagInset,
-                      ComicSpace.close,
-                      tagInset,
-                      0,
-                    ),
-                    // The chosen stand close apart face to face, run under run too, their targets reaching into
-                    // the room between (ui_core's RawChipGroup): in a Wrap each target's slack stood between.
-                    child: RawChipGroup(
-                      spacing: ComicSpace.close,
-                      runSpacing: ComicSpace.close,
-                      children: tags,
-                    ),
-                  ),
-                field,
-              ],
+          layoutBuilder: (context, tags, field) => comicWidthSized(
+            style,
+            // Its chosen run onto more lines under the asked height: an app's height is the frame's least, never a cap.
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: comicSideOf(style, 0, vertical: true),
+              ),
+              child: _fieldFrame(
+                context,
+                states,
+                style: widget.style,
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (tags.isNotEmpty)
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          tagInset,
+                          ComicSpace.close,
+                          tagInset,
+                          0,
+                        ),
+                        // The chosen stand close apart face to face, run under run too, their targets reaching into
+                        // the room between (ui_core's RawChipGroup): in a Wrap each target's slack stood between.
+                        child: RawChipGroup(
+                          spacing: ComicSpace.close,
+                          runSpacing: ComicSpace.close,
+                          children: tags,
+                        ),
+                      ),
+                    field,
+                  ],
+                ),
+                bleed: true,
+              ),
             ),
-            bleed: true,
           ),
         );
       },
@@ -1091,6 +1132,8 @@ class _ComicTag extends StatelessWidget {
     required this.shape,
     required this.label,
     required this.focused,
+    this.textStyle,
+    this.iconSize,
     this.onRemove,
   });
 
@@ -1098,11 +1141,14 @@ class _ComicTag extends StatelessWidget {
 
   final String label;
   final bool focused;
+  final TextStyle? textStyle;
+  final double? iconSize;
   final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), c = t.colors;
+    final glyph = iconSize ?? 14;
     return ComicHighlight(
       states: {if (focused) WidgetState.focused},
       shape: shape,
@@ -1115,8 +1161,8 @@ class _ComicTag extends StatelessWidget {
         child: Padding(
           // The words stand as far in from the start as the cross's ink from the end: the cross is a 14 glyph in a
           // 32 key, fine in from the rim.
-          padding: const EdgeInsetsDirectional.only(
-            start: ComicSpace.fine + (32 - 14) / 2,
+          padding: EdgeInsetsDirectional.only(
+            start: ComicSpace.fine + (32 - glyph) / 2,
             end: ComicSpace.fine,
           ),
           child: Row(
@@ -1129,12 +1175,14 @@ class _ComicTag extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: t.type.text(
-                    14,
-                    1.2,
-                    weight: FontWeight.w800,
-                    color: c.onCaption,
-                  ),
+                  style: t.type
+                      .text(
+                        14,
+                        1.2,
+                        weight: FontWeight.w800,
+                        color: c.onCaption,
+                      )
+                      .merge(textStyle),
                 ),
               ),
               ExcludeSemantics(
@@ -1150,7 +1198,7 @@ class _ComicTag extends StatelessWidget {
                       height: 32,
                       child: ComicGlyph(
                         RawGlyph.clear,
-                        size: 14,
+                        size: glyph,
                         color: c.onCaption,
                       ),
                     ),
@@ -1195,10 +1243,10 @@ class ComicRangeSlider extends StatelessWidget {
          'a range slider has at least one division',
        );
 
-  /// This range slider's style, over [ComicComponentThemes.sliderStyle]: fill (the run between the thumbs), side or edge (the rims), text style (its words).
+  /// This range slider's style, over [ComicComponentThemes.sliderStyle]: fill (the run between the thumbs), side or edge (the rims), text style (its words); its size slots set its length, its height staying its words' and track's.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners` and
-  /// `textStyle`.
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// Its name, above the rail.
@@ -1277,38 +1325,41 @@ class ComicRangeSlider extends StatelessWidget {
       // from the target.
       thumbSize: Size(2 * ComicSlider.inset, comicTargetOf(context)),
     );
-    return LimitedBox(
-      maxWidth: rowWidth,
-      child: Semantics(
-        container: true,
-        explicitChildNodes: true,
-        label: quiet ? label : null,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (!quiet)
-              Semantics(
-                container: true,
-                child: Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  spacing: ComicSpace.near,
-                  runSpacing: ComicSpace.tight,
-                  children: [
-                    Text(label, style: t.type.title.merge(look.textStyle)),
-                    ExcludeSemantics(
-                      child: Text(
-                        '${_words(values.start)} – ${_words(values.end)}',
-                        // A numeric interval reads from its lower to its upper endpoint.
-                        textDirection: TextDirection.ltr,
-                        style: t.type.body.merge(look.textStyle),
+    return comicWidthSized(
+      look,
+      LimitedBox(
+        maxWidth: rowWidth,
+        child: Semantics(
+          container: true,
+          explicitChildNodes: true,
+          label: quiet ? label : null,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (!quiet)
+                Semantics(
+                  container: true,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: ComicSpace.near,
+                    runSpacing: ComicSpace.tight,
+                    children: [
+                      Text(label, style: t.type.title.merge(look.textStyle)),
+                      ExcludeSemantics(
+                        child: Text(
+                          '${_words(values.start)} – ${_words(values.end)}',
+                          // A numeric interval reads from its lower to its upper endpoint.
+                          textDirection: TextDirection.ltr,
+                          style: t.type.body.merge(look.textStyle),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            slider,
-          ],
+              slider,
+            ],
+          ),
         ),
       ),
     );
@@ -1480,7 +1531,10 @@ class ComicCalendar extends StatelessWidget {
 
   /// This calendar's style, over [ComicComponentThemes.datePickerStyle]: text style and foreground (the month and the weekdays).
   ///
-  /// Reads only `foreground` and `textStyle`.
+  /// `padding` doesn't apply: the month's grid stands edge to edge in its room, its days on the target's pitch.
+  ///
+  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// The calendar's month, focus and choice.
@@ -1589,15 +1643,19 @@ class ComicCalendar extends StatelessWidget {
           day: day,
           states: states,
           firstWeekday: firstWeekday,
+          look: look,
         ),
       ),
     );
-    return onChanged != null
-        ? calendar
-        : ComicScreened(
-            on: true,
-            child: IgnorePointer(child: ExcludeFocus(child: calendar)),
-          );
+    return comicSized(
+      look,
+      onChanged != null
+          ? calendar
+          : ComicScreened(
+              on: true,
+              child: IgnorePointer(child: ExcludeFocus(child: calendar)),
+            ),
+    );
   }
 
   @override
@@ -1639,7 +1697,11 @@ class _CalendarDay extends StatelessWidget {
     required this.day,
     required this.states,
     required this.firstWeekday,
+    required this.look,
   });
+
+  /// The calendar's style: its side rims a chosen day and its shape outlines every day, as Material's dayShape.
+  final RawStyleOf look;
 
   /// The day's facts.
   final RawCalendarDayDetails day;
@@ -1658,9 +1720,9 @@ class _CalendarDay extends StatelessWidget {
     // A lit day's contour is the ink on its lamp: the night line's cream all but vanished on the yellow. At night the
     // night line is laid over its outer edge, where the ink was lost on the page (comicLampNightLine).
     final rim = end
-        ? BorderSide(color: c.onCaption, width: 2.5)
+        ? look.side ?? BorderSide(color: c.onCaption, width: 2.5)
         : BorderSide.none;
-    final shape = t.shapes.small;
+    final shape = comicShapeOr(look, t.shapes.small, t, RawCorner.small);
     // A resting day draws its share of the month's rules (_DayRule): two days side by side, or one over another, meet
     // on one rule. Each drew its whole outline, two rules deep where days met.
     final last = DateTime(day.date.year, day.date.month + 1, 0).day;
@@ -1841,7 +1903,10 @@ class ComicDateRangePicker extends StatefulWidget {
 
   /// This date range picker's style, over [ComicComponentThemes.datePickerStyle]: handed to its [ComicCalendar], which reads it over its part theme.
   ///
-  /// Reads only `foreground` and `textStyle`.
+  /// `padding` doesn't apply: its months stand edge to edge, as the calendar's do.
+  ///
+  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// The earliest day it takes.
@@ -2055,7 +2120,9 @@ class ComicWheelPicker<T> extends StatefulWidget {
 
   /// This wheel picker's style, over [ComicComponentThemes.timePickerStyle]: fill (the wheel), side or edge (its rim), text style and foreground (the rows at rest).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side` and `textStyle`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final ComicStyle? style;
 
   /// What it picks, for a screen reader.
@@ -2149,8 +2216,11 @@ class _ComicWheelPickerState<T> extends State<ComicWheelPicker<T>>
       t.components.timePickerStyle,
     ], const {});
     final live = widget.onChanged != null;
-    final frame = t.shapes.medium;
-    final band = t.shapes.small;
+    final frame = comicShapeOr(look, t.shapes.medium, t, RawCorner.medium);
+    // Under an app's outline the band keeps the frame's corners, less its inset.
+    final band = comicGivesOutline(look)
+        ? comicInsetShape(frame, ComicSpace.close)
+        : t.shapes.small;
     final picker = RawPicker(
       columns: (_) => [
         RawPickerColumn(
@@ -2220,9 +2290,11 @@ class _ComicWheelPickerState<T> extends State<ComicWheelPicker<T>>
                 alignment: Alignment.center,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: ComicSpace.close,
-                    ),
+                    padding:
+                        look.padding(Directionality.of(context)) ??
+                        const EdgeInsets.symmetric(
+                          horizontal: ComicSpace.close,
+                        ),
                     child: SizedBox(
                       height: widget.itemExtent,
                       width: double.infinity,
@@ -2254,20 +2326,23 @@ class _ComicWheelPickerState<T> extends State<ComicWheelPicker<T>>
     );
     // A picker's width at the start of a wider column, as the date picker's: its chosen band never spans a desktop
     // column.
-    return Align(
-      alignment: AlignmentDirectional.topStart,
-      widthFactor: 1,
-      heightFactor: 1,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: ComicDatePicker.maxWidth),
-        child: Focus(
-          focusNode: focus,
-          skipTraversal: true,
-          includeSemantics: false,
-          onFocusChange: _handIn,
-          child: LimitedBox(
-            maxWidth: 200,
-            child: ComicScreened(on: !live, child: picker),
+    return comicSized(
+      look,
+      Align(
+        alignment: AlignmentDirectional.topStart,
+        widthFactor: 1,
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: ComicDatePicker.maxWidth),
+          child: Focus(
+            focusNode: focus,
+            skipTraversal: true,
+            includeSemantics: false,
+            onFocusChange: _handIn,
+            child: LimitedBox(
+              maxWidth: 200,
+              child: ComicScreened(on: !live, child: picker),
+            ),
           ),
         ),
       ),
@@ -2354,7 +2429,10 @@ class ComicInputOtp extends StatefulWidget {
 
   /// {@macro comic.style}
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius` and `corners`.
+  /// Its size slots size the row of boxes, each box as tall as asked; the label and the error line stand outside it.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   @override
@@ -2515,10 +2593,18 @@ class _ComicInputOtpState extends State<ComicInputOtp> {
             shape: shape.copyWith(side: rim),
           ),
           child: SizedBox(
-            height: math.max(comicTargetOf(context), t.density.height(52)),
+            // An app's size slots set each box's height.
+            height: comicSideOf(
+              look,
+              math.max(comicTargetOf(context), t.density.height(52)),
+              vertical: true,
+            ),
             child: Center(
               child: slot.filled
-                  ? Text(slot.character, style: _inputText(t))
+                  ? Text(
+                      slot.character,
+                      style: _inputText(t).merge(look.textStyle),
+                    )
                   : live
                   ? SizedBox(
                       width: 2,
@@ -2574,7 +2660,11 @@ class _ComicInputOtpState extends State<ComicInputOtp> {
         alignment: AlignmentDirectional.centerStart,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: widget.length * 60.0),
-          child: widget.decorate?.call(field) ?? field,
+          // The boxes' row in the box its size slots ask; the label and the error stand outside it.
+          child: comicSized(
+            comicStyleOf([widget.style, t.components.textFieldStyle], const {}),
+            widget.decorate?.call(field) ?? field,
+          ),
         ),
       ),
     );

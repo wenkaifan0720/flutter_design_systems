@@ -9,34 +9,48 @@ import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 
-/// The concentric shape inside [shape], with each corner reduced by [inset].
-/// Circles and capsules remain circles and capsules in their smaller bounds.
+/// The concentric shape inside [shape], with each corner reduced by [inset]: a rounded, bevelled, continuous or
+/// superellipse rectangle keeps its kind with each radius less [inset] (never below square), so what stands nested in a
+/// frame follows an app's outline. Circles and capsules remain circles and capsules in their smaller bounds.
 ///
 /// ```dart
 /// comicInsetShape(theme.shapes.medium, 3)
 /// ```
 OutlinedBorder comicInsetShape(OutlinedBorder shape, double inset) {
-  if (shape is RoundedRectangleBorder) {
+  BorderRadiusGeometry less(BorderRadiusGeometry given) {
     Radius corner(Radius r) =>
         Radius.elliptical(math.max(0, r.x - inset), math.max(0, r.y - inset));
-    final radius = shape.borderRadius.resolve(TextDirection.ltr);
-    return shape.copyWith(
-      borderRadius: shape.borderRadius is BorderRadiusDirectional
-          ? BorderRadiusDirectional.only(
-              topStart: corner(radius.topLeft),
-              topEnd: corner(radius.topRight),
-              bottomStart: corner(radius.bottomLeft),
-              bottomEnd: corner(radius.bottomRight),
-            )
-          : BorderRadius.only(
-              topLeft: corner(radius.topLeft),
-              topRight: corner(radius.topRight),
-              bottomLeft: corner(radius.bottomLeft),
-              bottomRight: corner(radius.bottomRight),
-            ),
-    );
+    final radius = given.resolve(TextDirection.ltr);
+    return given is BorderRadiusDirectional
+        ? BorderRadiusDirectional.only(
+            topStart: corner(radius.topLeft),
+            topEnd: corner(radius.topRight),
+            bottomStart: corner(radius.bottomLeft),
+            bottomEnd: corner(radius.bottomRight),
+          )
+        : BorderRadius.only(
+            topLeft: corner(radius.topLeft),
+            topRight: corner(radius.topRight),
+            bottomLeft: corner(radius.bottomLeft),
+            bottomRight: corner(radius.bottomRight),
+          );
   }
-  return shape;
+
+  return switch (shape) {
+    RoundedRectangleBorder(:final borderRadius) => shape.copyWith(
+      borderRadius: less(borderRadius),
+    ),
+    BeveledRectangleBorder(:final borderRadius) => shape.copyWith(
+      borderRadius: less(borderRadius),
+    ),
+    ContinuousRectangleBorder(:final borderRadius) => shape.copyWith(
+      borderRadius: less(borderRadius),
+    ),
+    RoundedSuperellipseBorder(:final borderRadius) => shape.copyWith(
+      borderRadius: less(borderRadius),
+    ),
+    _ => shape,
+  };
 }
 
 /// [shape] with no corner above [most]: a rounded rectangle's corners are

@@ -2,7 +2,8 @@
 // day and by night: each builds, differs from Comic's own and keeps to Comic's laws; between them they show every
 // option within those laws; each style leaves a palette's colours as they are and reads in Comic's own palette and in
 // another (its chosen row, chip and tab apart); and each is drawn in its own colours on the preset page at a phone's
-// width and a desk's in the presets sheet (test/goldens/presets), at twice the pixels.
+// width and a desk's in the presets sheet (test/goldens/presets), at twice the pixels. The parts strip shows Comic's own
+// and one app style set on the theme, by day and by night.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -125,6 +126,33 @@ void main() {
     }
   }
 
+  // The parts strip at a desk's width, by day and by night: in Comic's own style, then with one app style set once on
+  // the theme (_appStyle) that every part reads, frames and what stands nested in them included.
+  for (final (name, theme) in [
+    ('parts_own', (Brightness b) => ComicThemeData(brightness: b)),
+    ('app_style', _appStyle),
+  ]) {
+    for (final b in Brightness.values) {
+      testWidgets(
+        '${name.replaceAll('_', ' ')} on every part, by ${b.name}',
+        (tester) async {
+          tester.view.devicePixelRatio = 2;
+          tester.view.physicalSize = const Size(2080, 1560);
+          addTearDown(tester.view.reset);
+          await tester.pumpWidget(_parts(theme, b));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          await expectLater(
+            find.byType(WidgetsApp).first,
+            matchesGoldenFile('goldens/presets/${name}_${b.name}.png'),
+          );
+        },
+        tags: const ['goldens'],
+        skip: _noGoldens,
+      );
+    }
+  }
+
   // The chosen row, chip and tab in each preset, by day and by night: in its own colours, then its style in Comic's
   // own palette and in another preset's; each stands apart from the rest at a glance.
   for (final (i, p) in comicStylePresets.indexed) {
@@ -231,6 +259,172 @@ Widget _chosen(ComicThemeData Function(Brightness) preset, Brightness b) =>
                     onPressed: () {},
                   ),
               ],
+            ),
+          ],
+        ),
+      ),
+    );
+
+// An app's style set once on the theme: a bevelled outline with a 3-point side on the faces and frames, boxes of 28,
+// controls at least 48 high. What stands nested in a frame (a segment, a tab, a row, a command) keeps the frame's
+// corners, concentric.
+ComicThemeData _appStyle(Brightness b) {
+  final base = ComicThemeData(brightness: b);
+  final side = BorderSide(color: base.colors.text, width: 3);
+  const bevel = BeveledRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(10)),
+  );
+  final face = ComicStyle.from(shape: bevel, side: side);
+  final tall = ComicStyle.from(
+    shape: bevel,
+    side: side,
+    minimumSize: const Size(0, 48),
+  );
+  return base.copyWith(
+    components: base.components.copyWith(
+      checkboxStyle: ComicStyle.from(
+        fixedSize: const Size.square(28),
+        shape: const BeveledRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(6)),
+        ),
+        side: side,
+      ),
+      radioStyle: ComicStyle.from(fixedSize: const Size.square(28), side: side),
+      switchStyle: ComicStyle.from(
+        fixedSize: const Size(56, 30),
+        shape: bevel,
+        side: side,
+      ),
+      textFieldStyle: tall,
+      buttonStyle: tall,
+      filledButtonStyle: tall,
+      chipStyle: face,
+      segmentedButtonStyle: tall,
+      tabBarStyle: tall,
+      bannerStyle: face,
+      listSectionStyle: face,
+      menuStyle: face,
+    ),
+  );
+}
+
+// The parts an app's style reaches, in three columns: choices and fields, actions and bands, rows and a palette.
+Widget _parts(ComicThemeData Function(Brightness) theme, Brightness b) =>
+    ComicApp(
+      debugShowCheckedModeBanner: false,
+      theme: theme(Brightness.light),
+      darkTheme: theme(Brightness.dark),
+      brightness: b,
+      home: ComicScaffold(
+        scroll: false,
+        body: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 24,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 16,
+                children: [
+                  ComicCheckRow(
+                    label: const Text('Email me'),
+                    value: true,
+                    onChanged: (_) {},
+                  ),
+                  ComicSwitchRow(
+                    label: const Text('Reminders'),
+                    value: true,
+                    onChanged: (_) {},
+                  ),
+                  ComicRadioGroup<String>(
+                    labelText: 'Format',
+                    groupValue: 'print',
+                    options: const [
+                      ComicRadio('print', 'Print'),
+                      ComicRadio('digital', 'Digital'),
+                    ],
+                    onChanged: (_) {},
+                  ),
+                  const ComicTextField(labelText: 'Name'),
+                  const ComicSelectField(value: 'Thursday', labelText: 'Day'),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 16,
+                children: [
+                  ComicButton(onPressed: () {}, child: const Text('Details')),
+                  ComicButton.filled(
+                    onPressed: () {},
+                    child: const Text('Subscribe'),
+                  ),
+                  ComicSegmentedButton<String>(
+                    semanticLabel: 'View',
+                    segments: const [
+                      ComicButtonSegment('all', 'All'),
+                      ComicButtonSegment('saved', 'Saved'),
+                    ],
+                    value: 'all',
+                    onChanged: (_) {},
+                  ),
+                  ComicTabBar(
+                    tabs: const ['All', 'Saved', 'Done'],
+                    selectedIndex: 1,
+                    onTap: (_) {},
+                  ),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      ComicChip.filter(
+                        const Text('Ink'),
+                        selected: true,
+                        onSelected: (_) {},
+                      ),
+                      ComicChip.filter(
+                        const Text('Colour'),
+                        selected: false,
+                        onSelected: (_) {},
+                      ),
+                    ],
+                  ),
+                  const ComicBanner(Text('Your issue ships Friday')),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 16,
+                children: [
+                  ComicListSection(
+                    children: [
+                      ComicListTile(
+                        title: const Text('Issue one'),
+                        isFirst: true,
+                        onPressed: () {},
+                      ),
+                      ComicListTile(
+                        title: const Text('Issue two'),
+                        selected: true,
+                        onPressed: () {},
+                      ),
+                      ComicListTile(
+                        title: const Text('Issue three'),
+                        onPressed: () {},
+                      ),
+                    ],
+                  ),
+                  ComicCommand(
+                    maxHeight: 200,
+                    commands: [
+                      RawCommand(label: 'New issue', onPressed: () {}),
+                      RawCommand(label: 'Open', onPressed: () {}),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ],
         ),

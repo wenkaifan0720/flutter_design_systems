@@ -168,8 +168,8 @@ class ComicButton extends StatelessWidget {
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows` and `tapTargetSize`.
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize` and
+  /// `tapTargetSize`.
   final ComicStyle? style;
 
   /// A [ComicStyle] from plain values, each the same in every state: one button's own [fill], [foreground] (its words
@@ -675,9 +675,11 @@ class ComicIconButton extends StatelessWidget {
 
   /// Per-state face style, above the component theme and the look.
   ///
+  /// `padding` doesn't apply: the icon stands on the middle of its square, which `fixedSize` or `minimumSize` sizes.
+  ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `minimumSize`, `fixedSize`,
-  /// `iconSize`, `mouseCursor` and `tapTargetSize`.
+  /// `shape`, `borderRadius`, `corners`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// {@macro comic.autofocus}
@@ -713,9 +715,7 @@ class ComicIconButton extends StatelessWidget {
             shape: comicPartShape(t, look, RawCorner.small),
             builder: (context, shape) => comicOwnSize(
               width: _markExtent(
-                comicFixedSide(look.fixedSize?.width) ??
-                    look.minimumSize?.width ??
-                    t.density.height(size),
+                comicSideOf(look, t.density.height(size), vertical: false),
                 look.iconSize ?? 20,
                 shape,
                 rim,
@@ -723,9 +723,7 @@ class ComicIconButton extends StatelessWidget {
                 vertical: false,
               ),
               height: _markExtent(
-                comicFixedSide(look.fixedSize?.height) ??
-                    look.minimumSize?.height ??
-                    t.density.height(size),
+                comicSideOf(look, t.density.height(size), vertical: true),
                 look.iconSize ?? 20,
                 shape,
                 rim,
@@ -802,6 +800,7 @@ class ComicIconButton extends StatelessWidget {
                                   : Text(
                                       badge! > 99 ? '99+' : '$badge',
                                       style: ComicTheme.of(context).type.label
+                                          .merge(look.textStyle)
                                           .copyWith(color: c.onCaption),
                                     ),
                             ),
@@ -1031,7 +1030,8 @@ class ComicTextField extends StatelessWidget {
   /// Per-state field frame, text and metrics.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `textStyle` and `iconSize`.
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final ComicStyle? style;
 
   /// Checks the text in the `RawForm` (or Flutter's `Form`) above, as `TextFormField`'s validator does: the words
@@ -1143,7 +1143,7 @@ class ComicTextField extends StatelessWidget {
     final tall = math.max(
       math.max(
         comicTargetOf(context),
-        look.minimumSize?.height ?? t.density.height(48),
+        comicSideOf(look, t.density.height(48), vertical: true),
       ),
       maxLines > 1
           ? 0.0
@@ -1276,11 +1276,12 @@ class ComicTextField extends StatelessWidget {
           ),
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minWidth: look.minimumSize?.width ?? 0,
+              minWidth: comicWidthsOf(look).min,
+              maxWidth: comicWidthsOf(look).max,
               minHeight: maxLines > 1
                   ? math.max(
                       comicTargetOf(context),
-                      look.minimumSize?.height ?? t.density.height(92),
+                      comicSideOf(look, t.density.height(92), vertical: true),
                     )
                   : tall,
             ),
@@ -1781,9 +1782,9 @@ class ComicSelectField extends StatelessWidget {
 
   /// Per-state field appearance.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `overlay`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// The current value represented by the control or record.
@@ -1857,10 +1858,14 @@ class ComicSelectField extends StatelessWidget {
             shape: comicPartShape(t, look, RawCorner.small),
             builder: (context, shape) => ComicStateDecoration.box(
               constraints: BoxConstraints(
-                minWidth: look.minimumSize?.width ?? 0,
+                minWidth: comicWidthsOf(look).min,
+                maxWidth: comicWidthsOf(look).max,
                 // A select stands as tall as a text field beside it (and as a trough of choices).
-                minHeight:
-                    look.minimumSize?.height ?? ComicTrack.fieldHeight(context),
+                minHeight: comicSideOf(
+                  look,
+                  ComicTrack.fieldHeight(context),
+                  vertical: true,
+                ),
               ),
               decoration: ShapeDecoration(
                 color: look.fill ?? (c.dark ? c.card : c.control),
@@ -2025,8 +2030,7 @@ class ComicChip extends StatelessWidget {
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
   /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor` and
-  /// `tapTargetSize`.
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -2406,8 +2410,10 @@ class ComicCheckbox extends StatelessWidget {
 
   /// Per-state face style, above the component theme and the look.
   ///
+  /// `padding` doesn't apply: the box is a mark, with no room inside it.
+  ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `mouseCursor` and
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize` and
   /// `tapTargetSize`.
   final ComicStyle? style;
 
@@ -2464,7 +2470,7 @@ class ComicCheckbox extends StatelessWidget {
                 comicCappedShape(comicPartShape(t, look, RawCorner.small), 7),
             builder: (context, shape) => comicOwnSize(
               width: _markExtent(
-                look.minimumSize?.width ?? 26,
+                comicSideOf(look, 26, vertical: false),
                 18,
                 shape,
                 rim,
@@ -2472,7 +2478,7 @@ class ComicCheckbox extends StatelessWidget {
                 vertical: false,
               ),
               height: _markExtent(
-                look.minimumSize?.height ?? 26,
+                comicSideOf(look, 26, vertical: true),
                 18,
                 shape,
                 rim,
@@ -2623,8 +2629,9 @@ class ComicChoiceBox extends StatelessWidget {
 
   /// Per-state face style, above the component theme and the look.
   ///
-  /// Reads only `fill`, `foreground`, `overlay`, `shape`, `borderRadius`,
-  /// `corners`, `padding` and `textStyle`.
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
   final ComicStyle? style;
   // The room inside the box: [wordsAt] on either side when set, the vertical room as computed.
   EdgeInsets _inset(EdgeInsets room) =>
@@ -2638,62 +2645,65 @@ class ComicChoiceBox extends StatelessWidget {
     final t = ComicTheme.of(context), c = t.colors;
     final layers = [style, t.components.optionStyle],
         look = comicStyleOf([style, t.components.optionStyle], const {});
-    return ComicPressable(
-      look: look,
-      autofocus: autofocus,
-      onPressed: onPressed,
-      semanticLabel: semanticLabel,
-      selected: many || inGroup ? null : selected,
-      checked: many || inGroup ? selected : null,
-      inGroup: inGroup,
-      hint: hint,
-      button: !many && !inGroup,
-      focusNode: focusNode,
-      keys: onKeyEvent,
-      outline: comicPartShapes(t, look, RawCorner.small),
-      overlay: look.overlay,
-      builder: (context, states) {
-        final look = comicStyleOf(layers, states),
-            rim = comicRim(t, comicStyleOf(layers, states), c.nightLine);
-        return AnimatedComicShape(
-          shape: comicPartShape(t, look, RawCorner.small),
-          builder: (context, shape) => ComicStateDecoration(
-            decoration: ShapeDecoration(
-              color:
-                  look.fill ??
-                  (selected
-                      ? c.caption
-                      : c.dark
-                      ? c.card
-                      : c.control),
-              shape: (shape ?? const RoundedRectangleBorder()).copyWith(
-                side: rim,
-              ),
-            ),
-            child: Padding(
-              padding: _inset(
-                (look.padding(Directionality.of(context)) ??
-                        padding.resolve(Directionality.of(context))) +
-                    EdgeInsets.all(rim.width + (shape == null ? 0 : 8)) +
-                    (shape?.dimensions.resolve(Directionality.of(context)) ??
-                        EdgeInsets.zero),
-              ),
-              child: ComicLetteringScope(
-                look.foreground ??
+    return comicSized(
+      look,
+      ComicPressable(
+        look: look,
+        autofocus: autofocus,
+        onPressed: onPressed,
+        semanticLabel: semanticLabel,
+        selected: many || inGroup ? null : selected,
+        checked: many || inGroup ? selected : null,
+        inGroup: inGroup,
+        hint: hint,
+        button: !many && !inGroup,
+        focusNode: focusNode,
+        keys: onKeyEvent,
+        outline: comicPartShapes(t, look, RawCorner.small),
+        overlay: look.overlay,
+        builder: (context, states) {
+          final look = comicStyleOf(layers, states),
+              rim = comicRim(t, comicStyleOf(layers, states), c.nightLine);
+          return AnimatedComicShape(
+            shape: comicPartShape(t, look, RawCorner.small),
+            builder: (context, shape) => ComicStateDecoration(
+              decoration: ShapeDecoration(
+                color:
+                    look.fill ??
                     (selected
-                        ? c.onCaption
+                        ? c.caption
                         : c.dark
-                        ? c.text
-                        : c.onPaper),
-                child: DefaultTextStyle.merge(
-                  style: look.textStyle ?? const TextStyle(),
-                  child: child,
+                        ? c.card
+                        : c.control),
+                shape: (shape ?? const RoundedRectangleBorder()).copyWith(
+                  side: rim,
+                ),
+              ),
+              child: Padding(
+                padding: _inset(
+                  (look.padding(Directionality.of(context)) ??
+                          padding.resolve(Directionality.of(context))) +
+                      EdgeInsets.all(rim.width + (shape == null ? 0 : 8)) +
+                      (shape?.dimensions.resolve(Directionality.of(context)) ??
+                          EdgeInsets.zero),
+                ),
+                child: ComicLetteringScope(
+                  look.foreground ??
+                      (selected
+                          ? c.onCaption
+                          : c.dark
+                          ? c.text
+                          : c.onPaper),
+                  child: DefaultTextStyle.merge(
+                    style: look.textStyle ?? const TextStyle(),
+                    child: child,
+                  ),
                 ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
@@ -2811,8 +2821,9 @@ class ComicChoices extends StatelessWidget {
 
   /// Per-state appearance forwarded to the public control.
   ///
-  /// Reads only `fill`, `foreground`, `overlay`, `shape`, `borderRadius`,
-  /// `corners`, `padding` and `textStyle`.
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `tapTargetSize`.
   final ComicStyle? style;
 
   @override
@@ -3058,8 +3069,8 @@ class ComicNumberField extends StatelessWidget {
   /// Appearance above the stepper component theme.
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `textStyle`, `iconSize`, `mouseCursor`
-  /// and `tapTargetSize`.
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
 
   VoidCallback? _step(int by) {
@@ -3137,10 +3148,9 @@ class ComicNumberField extends StatelessWidget {
         ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 64, maxWidth: 140),
           child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: 8,
-              vertical: rim.width + 2,
-            ),
+            padding:
+                look.padding(Directionality.of(context)) ??
+                EdgeInsets.symmetric(horizontal: 8, vertical: rim.width + 2),
             child: Center(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -3177,19 +3187,22 @@ class ComicNumberField extends StatelessWidget {
         end(true),
       ],
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // From 600 up a stepper keeps to its count (no stepper stretches to its column); on a phone it
-        // takes its column, as a field does.
-        if (t.width >= 600) IntrinsicWidth(child: track) else track,
-        if (helperText != null)
-          Padding(
-            padding: const EdgeInsets.only(top: ComicSpace.close),
-            child: Text(helperText!, style: t.type.small),
-          ),
-      ],
+    return comicSized(
+      look,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // From 600 up a stepper keeps to its count (no stepper stretches to its column); on a phone it
+          // takes its column, as a field does.
+          if (t.width >= 600) IntrinsicWidth(child: track) else track,
+          if (helperText != null)
+            Padding(
+              padding: const EdgeInsets.only(top: ComicSpace.close),
+              child: Text(helperText!, style: t.type.small),
+            ),
+        ],
+      ),
     );
   }
 
@@ -3312,7 +3325,8 @@ class ComicSwitch extends StatelessWidget {
   /// Per-state track and lever appearance.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `mouseCursor` and `tapTargetSize`.
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `tapTargetSize`.
   final ComicStyle? style;
 
   /// The current value represented by the control or record.
@@ -3335,9 +3349,14 @@ class ComicSwitch extends StatelessWidget {
     final t = ComicTheme.of(context), c = t.colors;
     final base = comicStyleOf([style, t.components.switchStyle], const {});
     final target = comicTargetOf(context);
+    // An app's size slots size the track; its target stays at least the floor tall.
+    final track = Size(
+      comicSideOf(base, 48, vertical: false),
+      comicSideOf(base, 26, vertical: true),
+    );
     return comicOwnSize(
-      width: 48,
-      height: target,
+      width: track.width,
+      height: math.max(target, track.height),
       child: ComicPressable(
         look: base,
         focusNode: focusNode,
@@ -3354,8 +3373,8 @@ class ComicSwitch extends StatelessWidget {
             shape: comicPartShape(t, look, RawCorner.extraSmall),
             builder: (context, shape) => Center(
               child: comicOwnSize(
-                width: 48,
-                height: 26,
+                width: track.width,
+                height: track.height,
                 child: ComicHighlight(
                   states: states,
                   shape: shape ?? t.shapes.capsule,

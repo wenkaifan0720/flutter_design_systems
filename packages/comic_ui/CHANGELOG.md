@@ -1,3 +1,34 @@
+## 2.1.0
+
+- **2.1: every style slot.** Additive: untouched, every part draws exactly as in 2.0 (the published goldens move by
+  nothing).
+- **Every part reads every slot that applies.** Each part draws the `ComicStyle` slots it has a place for, from its
+  `style:`, then its part theme in `ComicThemeData.components`, then Comic's own: fixed, minimum and maximum size,
+  shape, border radius and corners, side, depth and shadows, padding, text style, icon size and the tap target. A slot
+  that can't apply to a part is named in its `style` doc ("`x` doesn't apply: ..."). `tapTargetSize` raises a
+  part's tap area and never takes it under the tap floor of 40.
+- **A control's size sizes the control.** `checkboxStyle`, `radioStyle` and `switchStyle` (or a part's `style:`) set
+  the box, each option's ring and the switch with `fixedSize`; in `ComicCheckRow`, `ComicSwitchRow` and
+  `ComicRadioGroup` they size the control, not the row, and a box of 24 keeps a target of 40. A field's size slots
+  size its frame, its label and its error line outside it: `ComicInputOtp`'s boxes stand as tall as asked,
+  `ComicInputGroup`'s entry takes the size, and `ComicMultiSelect` takes the width with a height as its least, its
+  chosen running onto more lines. A slider's and a range slider's size slots set its length, its height staying its
+  words' and track's; each of `ComicAvatarGroup`'s faces takes the size, overlapping by a quarter of it.
+  `ComicTabBar`'s size slots set the tabs' height, the trough's with it, never under the tap floor.
+- **`ComicFormField` and `ComicResizable` take no size.** `minimumSize`, `maximumSize` and `fixedSize` don't apply:
+  the control a form field labels reads them, and a resizable's panes take the room its parent gives.
+- **Icon sizes and words.** `ComicCommand` reads `iconSize` (the search glyph and each command's);
+  `ComicMultiSelect` reads `textStyle` (the typed and the chosen words) and `iconSize` (each chosen value's cross);
+  `ComicBareEditor.textStyle` sets an editor's words over the look's field words.
+- **The parts library.** `comic_parts.dart` adds the helpers the parts read their slots with (`comicSized`,
+  `comicWidthSized`, `comicSideOf`, `comicWidthsOf`, `comicAsksSize`, `comicSizeOf`, `comicTargetSizeOf`,
+  `comicPadded`, `comicTextStyled`, `comicIconSized`, `comicGivesOutline` and `comicBarDecoration`), so a copied part
+  reads them as Comic's own do; `comicShapeOr` takes an optional theme and corner step, for a style's `corners`.
+- **Nested corners stay concentric.** Under an app's outline, what stands in a frame keeps the frame's corners, each
+  its radius less the inset, for a rounded, a beveled, a continuous and a superellipse outline alike: a segment in its
+  band, a tab in its trough, a row in a menu, a list section or a command palette, a chosen value in a multi select, a
+  split button's halves, a progress bar's run in its track.
+
 ## 2.0.0
 
 - **2.0: make it yours.** Every part takes a `style:` and has a part theme in `ComicThemeData.components`, and the
