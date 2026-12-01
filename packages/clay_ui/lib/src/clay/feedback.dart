@@ -14,6 +14,7 @@ import 'shared/spring.dart';
 import 'shared/volume.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/corners.dart';
 
 /// A Clay progress bar: a groove pressed into the ground, filled from its
 /// start by a coral volume as [value] grows (0 to 1). The fill slides to a
@@ -48,7 +49,8 @@ class ClayProgressBar extends StatelessWidget {
   /// This bar's own style, over [ClayThemeData.progressStyle]: `fill` the
   /// volume.
   ///
-  /// Reads only `fill`.
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -58,21 +60,28 @@ class ClayProgressBar extends StatelessWidget {
     final layered = RawStyleOf([style, theme.progressStyle], const {});
     final fill = color ?? layered.fill ?? c.accent;
     final v = value.clamp(0.0, 1.0);
+    final size = layered.sizeOf(Size(double.infinity, height));
+    // The groove halfway to an off control's: its length reads by day and
+    // by night.
+    final groove = clayStyledFace(
+      ClayFace.well(
+        c,
+        color: Color.lerp(c.well, c.track, 0.45),
+        radius: size.height / 2,
+      ),
+      theme,
+      layered,
+      RawCorner.full,
+    );
     return Semantics(
       label: semanticLabel,
       value: RawWidgetsLocalizations.of(context).formatPercent(v),
       // It spans its parent's width, as a bar does: never shrink-wrapped.
       child: SizedBox(
-        height: height,
-        width: double.infinity,
+        height: size.height,
+        width: size.width,
         child: ClaySurface(
-          // The groove halfway to an off control's: its length reads by day
-          // and by night.
-          face: ClayFace.well(
-            c,
-            color: Color.lerp(c.well, c.track, 0.45),
-            radius: height / 2,
-          ),
+          face: groove,
           child: ClaySpring(
             target: v,
             damping: ClayTheme.of(context).motion.liftSpring.dampingRatio,
@@ -82,12 +91,16 @@ class ClayProgressBar extends StatelessWidget {
               widthFactor: t.clamp(0.0, 1.0),
               child: t <= 0.001
                   ? const SizedBox.shrink()
+                  // The fill keeps to the groove's corners (family rule 8).
                   : ClaySurface(
-                      face: ClayFace.raised(
-                        c,
-                        color: fill,
-                        radius: height / 2,
-                      ).copyWith(shadowOpacity: 0),
+                      face: clayNestedIn(
+                        ClayFace.raised(
+                          c,
+                          color: fill,
+                        ).copyWith(shadowOpacity: 0),
+                        groove,
+                        EdgeInsets.zero,
+                      ),
                     ),
             ),
           ),
@@ -146,7 +159,7 @@ class ClayProgressRing extends StatelessWidget {
 
   /// This ring's own style, over [ClayThemeData.progressStyle].
   ///
-  /// Reads only `fill`.
+  /// Reads only `fill`, `minimumSize`, `maximumSize` and `fixedSize`.
   final ClayStyle? style;
 
   @override
@@ -156,6 +169,7 @@ class ClayProgressRing extends StatelessWidget {
     final layered = RawStyleOf([style, theme.progressStyle], const {});
     final fill = color ?? layered.fill ?? c.accent;
     final v = value.clamp(0.0, 1.0);
+    final size = layered.squareOf(this.size);
     return Semantics(
       label: semanticLabel,
       value: RawWidgetsLocalizations.of(context).formatPercent(v),
@@ -329,7 +343,8 @@ class ClaySpinner extends StatefulWidget {
   /// Its own style, over [ClayThemeData.spinnerStyle]: `fill` the ball,
   /// `edge` the well it rolls round.
   ///
-  /// Reads only `fill` and `edge`.
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -361,7 +376,7 @@ class _ClaySpinnerState extends State<ClaySpinner>
     final c = theme.colors;
     final layered = RawStyleOf([widget.style, theme.spinnerStyle], const {});
     final still = rawReduceMotionOf(context);
-    final s = widget.size;
+    final s = layered.squareOf(widget.size);
     final ball = s * 0.32;
     return Semantics(
       label: widget.semanticLabel,
@@ -373,7 +388,12 @@ class _ClaySpinnerState extends State<ClaySpinner>
         child: SizedBox.square(
           dimension: s,
           child: ClaySurface(
-            face: ClayFace.well(c, color: layered.edge, radius: s / 2),
+            face: clayStyledFace(
+              ClayFace.well(c, color: layered.edge, radius: s / 2),
+              theme,
+              layered,
+              RawCorner.full,
+            ),
             child: AnimatedBuilder(
               animation: _turn,
               builder: (context, _) {

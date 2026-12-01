@@ -98,9 +98,10 @@ class ClayButton extends StatelessWidget {
 
   /// This key's own style, over [ClayThemeData]'s part theme for its kind.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `alignment`, `textStyle`,
-  /// `iconSize`, `mouseCursor`, `depth`, `shadows` and `tapTargetSize`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`
+  /// and `tapTargetSize`.
   final ClayStyle? style;
 
   /// {@macro design.focusNode}
@@ -254,9 +255,10 @@ class ClayButtonFace extends StatelessWidget {
 
   /// The key's own style, over [ClayThemeData]'s part theme for its kind.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `alignment`, `textStyle`,
-  /// `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment`, `textStyle`, `iconSize`, `depth`, `shadows` and
+  /// `tapTargetSize`.
   final ClayStyle? style;
 
   @override
@@ -317,8 +319,9 @@ class ClayButtonFace extends StatelessWidget {
           ),
           least: 4,
         );
-    return RawTapTargetPadding(
-      minSize: layered.tapTargetSize,
+    return clayTapTarget(
+      context,
+      layered,
       child: ConstrainedBox(
         constraints: clayBox(
           layered,
@@ -352,8 +355,9 @@ class ClayButtonFace extends StatelessWidget {
             : c.accentInk);
     final padding =
         layered.padding(Directionality.of(context)) ?? EdgeInsets.zero;
-    return RawTapTargetPadding(
-      minSize: layered.tapTargetSize,
+    return clayTapTarget(
+      context,
+      layered,
       child: ConstrainedBox(
         constraints: clayBox(
           layered,
@@ -619,9 +623,9 @@ class ClayIconButton extends StatelessWidget {
 
   /// This ball's own style, over [ClayThemeData.iconButtonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `corners`,
-  /// `minimumSize`, `fixedSize`, `iconSize`, `mouseCursor`, `depth`, `shadows`
-  /// and `tapTargetSize`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows` and `tapTargetSize`.
   final ClayStyle? style;
 
   /// {@macro design.focusNode}
@@ -650,12 +654,9 @@ class ClayIconButton extends StatelessWidget {
         mouseCursor: clayCursor([style, theme.iconButtonStyle]),
         builder: (context, states, _) {
           final layered = RawStyleOf([style, theme.iconButtonStyle], states);
-          // A style's fixed size on each axis it gives; else the ball.
-          final fixed = layered.fixedSize;
-          Size box(double side) => Size(
-            fixed != null && fixed.width.isFinite ? fixed.width : side,
-            fixed != null && fixed.height.isFinite ? fixed.height : side,
-          );
+          // The ball's side (a style's `minimumSize` names it, as Clay's
+          // always has), then the style's sizes on each axis they give.
+          Size box(double side) => layered.sizeOf(Size.square(side));
           final disabled = states.contains(WidgetState.disabled);
           final pressed = states.contains(WidgetState.pressed);
           final focused = states.contains(WidgetState.focused);
@@ -670,8 +671,9 @@ class ClayIconButton extends StatelessWidget {
                     : on
                     ? c.accentInk
                     : c.ink);
-            return RawTapTargetPadding(
-              minSize: layered.tapTargetSize,
+            return clayTapTarget(
+              context,
+              layered,
               child: SizedBox.fromSize(
                 size: box(side),
                 child: AnimatedClaySurface(
@@ -735,8 +737,9 @@ class ClayIconButton extends StatelessWidget {
                   : filled
                   ? c.onColor(fill)
                   : c.ink);
-          return RawTapTargetPadding(
-            minSize: layered.tapTargetSize,
+          return clayTapTarget(
+            context,
+            layered,
             child: SizedBox.fromSize(
               size: box(side),
               child: AnimatedClaySurface(

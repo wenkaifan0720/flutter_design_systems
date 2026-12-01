@@ -3,8 +3,6 @@
 /// key, the link and the keycap that names a key.
 library;
 
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -71,8 +69,9 @@ class ClayButtonGroup extends StatelessWidget {
   /// This group's own style, over [ClayThemeData.buttonGroupStyle]: `fill`
   /// the slab, `foreground` the words.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `corners`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
   final ClayStyle? style;
 
   @override
@@ -81,18 +80,26 @@ class ClayButtonGroup extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.buttonGroupStyle], const {});
     final radius = clayCornerRadius(theme, layered, RawCorner.medium);
+    final slab = clayStyledFace(
+      ClayFace.raised(c, color: layered.fill, radius: radius),
+      theme,
+      layered,
+      RawCorner.medium,
+    );
+    final dent = clayNestedIn(
+      ClayFace.well(c),
+      slab,
+      const EdgeInsets.all(_inset),
+    );
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      child: SizedBox(
-        height: theme.controlHeight,
+      child: ConstrainedBox(
+        constraints: layered.boxOf(
+          BoxConstraints.tightFor(height: theme.controlHeight),
+        ),
         child: ClaySurface(
-          face: clayStyledFace(
-            ClayFace.raised(c, color: layered.fill, radius: radius),
-            theme,
-            layered,
-            RawCorner.medium,
-          ),
+          face: slab,
           child: Padding(
             // Inset at the ends only: each key takes a tap over the slab's
             // whole height and draws its dent inset from it.
@@ -111,7 +118,8 @@ class ClayButtonGroup extends StatelessWidget {
                       icon: item.icon,
                       onPressed: item.onPressed,
                       iconOnly: iconsOnly && item.icon != null,
-                      radius: math.max(0, radius - _inset),
+                      radius: dent.radius,
+                      shape: dent.shape,
                       style: style,
                       themeStyle: theme.buttonGroupStyle,
                     ),
@@ -163,8 +171,9 @@ ClayFace _dent(
   ClayColors c,
   Set<WidgetState> states,
   double radius,
-  Color? on,
-) {
+  Color? on, {
+  OutlinedBorder? shape,
+}) {
   final well = ClayFace.well(
     c,
     color: on == null ? null : Color.lerp(on, c.shadeOf(on), 0.12),
@@ -174,6 +183,7 @@ ClayFace _dent(
   final hovered = states.contains(WidgetState.hovered);
   final show = pressed ? 1.0 : (hovered ? 0.45 : 0.0);
   return well.copyWith(
+    shape: shape,
     color: well.color.withValues(alpha: well.color.a * show),
     lightOpacity: well.lightOpacity * show,
     shadeOpacity: well.shadeOpacity * show * (pressed ? 1.3 : 1),
@@ -189,6 +199,7 @@ class _DentKey extends StatelessWidget {
     required this.onPressed,
     required this.iconOnly,
     required this.radius,
+    required this.shape,
     required this.style,
     required this.themeStyle,
   });
@@ -197,7 +208,10 @@ class _DentKey extends StatelessWidget {
   final Widget? icon;
   final VoidCallback? onPressed;
   final bool iconOnly;
+
+  // The dent's corners: the slab's less its inset (family rule 8).
   final double radius;
+  final OutlinedBorder? shape;
   final ClayStyle? style;
   final ClayStyle? themeStyle;
 
@@ -212,10 +226,12 @@ class _DentKey extends StatelessWidget {
         final layered = RawStyleOf([style, themeStyle], states);
         final disabled = states.contains(WidgetState.disabled);
         final words = layered.foreground ?? (disabled ? c.inkDisabled : c.ink);
-        return RawTapTargetPadding(
+        return clayTapTarget(
+          context,
+          layered,
           child: _inSlab(
             AnimatedClaySurface(
-              face: _dent(c, states, radius, layered.fill),
+              face: _dent(c, states, radius, layered.fill, shape: shape),
               child: ClayPressDepth(
                 pressed: states.contains(WidgetState.pressed),
                 builder: (depth) => Transform.translate(
@@ -271,9 +287,11 @@ class _KeyLabel extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(minWidth: iconOnly ? side : 0),
         child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: iconOnly ? 0 : ClaySpacing.regular,
-          ),
+          padding:
+              layered.padding(Directionality.of(context)) ??
+              EdgeInsets.symmetric(
+                horizontal: iconOnly ? 0 : ClaySpacing.regular,
+              ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
@@ -383,14 +401,33 @@ class ClayToggleGroup<T> extends StatelessWidget {
   /// This group's own style, over [ClayThemeData.toggleGroupStyle]: `fill`
   /// what is on.
   ///
-  /// Reads only `fill`, `foreground`, `textStyle` and `iconSize`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
-    final radius = theme.shapeScheme.corners.medium;
+    // The groove: the style's outline, line, depth and shadows, its sizes.
+    final frame = RawStyleOf(
+      [style, theme.toggleGroupStyle],
+      {if (onSelectionChanged == null) WidgetState.disabled},
+    );
+    final groove = clayStyledFace(
+      ClayFace.well(c, radius: theme.shapeScheme.corners.medium),
+      theme,
+      frame,
+      RawCorner.medium,
+    );
+    // A toggle's fill keeps to the groove's corners less the inset (family
+    // rule 8).
+    final nested = clayNestedIn(
+      ClayFace.raised(c),
+      groove,
+      const EdgeInsets.all(_inset),
+    );
     final byValue = {for (final t in toggles) t.value: t};
     final values = [for (final t in toggles) t.value];
     bool enabled(T v) =>
@@ -414,7 +451,7 @@ class ClayToggleGroup<T> extends StatelessWidget {
       final layered = RawStyleOf([style, theme.toggleGroupStyle], states);
       final on = states.contains(WidgetState.selected);
       final disabled = states.contains(WidgetState.disabled);
-      final inner = math.max(0.0, radius - _inset);
+      final inner = nested.radius;
       final rest = ClayFace.raised(
         c,
         color: c.risen.withValues(alpha: 0),
@@ -431,6 +468,7 @@ class ClayToggleGroup<T> extends StatelessWidget {
                           ))
                   : rest)
               .copyWith(
+                shape: nested.shape,
                 press: states.contains(WidgetState.pressed) ? 1 : 0,
                 focus: states.contains(WidgetState.focused) ? 1 : 0,
               );
@@ -443,7 +481,7 @@ class ClayToggleGroup<T> extends StatelessWidget {
               : c.inkSecondary);
       return _inSlab(
         AnimatedClaySurface(
-          face: face,
+          face: on ? clayReliefOf(face, layered) : face,
           child: _KeyLabel(
             label: toggle.label,
             icon: toggle.icon,
@@ -499,10 +537,12 @@ class ClayToggleGroup<T> extends StatelessWidget {
         ),
       );
     }
-    return SizedBox(
-      height: theme.controlHeight,
+    return ConstrainedBox(
+      constraints: frame.boxOf(
+        BoxConstraints.tightFor(height: theme.controlHeight),
+      ),
       child: ClaySurface(
-        face: ClayFace.well(c, radius: radius),
+        face: groove,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: _inset),
           child: group,
@@ -576,8 +616,9 @@ class ClaySplitButton extends StatelessWidget {
   /// This key's own style, over [ClayThemeData.splitButtonStyle]: `fill`
   /// the slab, `foreground` the words.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `corners`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
   final ClayStyle? style;
 
   @override
@@ -589,15 +630,21 @@ class ClaySplitButton extends StatelessWidget {
     final fill = layered.fill ?? (filled ? c.accent : c.clay);
     final radius = clayCornerRadius(theme, layered, RawCorner.medium);
     final words = layered.foreground ?? (filled ? c.onColor(fill) : c.ink);
-    return SizedBox(
-      height: height,
+    final slab = clayStyledFace(
+      ClayFace.raised(c, color: fill, radius: radius),
+      theme,
+      layered,
+      RawCorner.medium,
+    );
+    final dent = clayNestedIn(
+      ClayFace.well(c),
+      slab,
+      const EdgeInsets.all(_inset),
+    );
+    return ConstrainedBox(
+      constraints: layered.boxOf(BoxConstraints.tightFor(height: height)),
       child: ClaySurface(
-        face: clayStyledFace(
-          ClayFace.raised(c, color: fill, radius: radius),
-          theme,
-          layered,
-          RawCorner.medium,
-        ),
+        face: slab,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: _inset),
           child: RawSplitButton(
@@ -619,14 +666,17 @@ class ClaySplitButton extends StatelessWidget {
                 ...states,
                 if (!main && isOpen) WidgetState.pressed,
               };
-              return RawTapTargetPadding(
+              return clayTapTarget(
+                context,
+                layered,
                 child: _inSlab(
                   AnimatedClaySurface(
                     face: _dent(
                       c,
                       shown,
-                      math.max(0, radius - _inset),
+                      dent.radius,
                       filled ? fill : null,
+                      shape: dent.shape,
                     ),
                     child: main
                         ? _KeyLabel(
@@ -705,7 +755,8 @@ class ClayLink extends StatelessWidget {
 
   /// This link's own style, over [ClayThemeData.linkStyle].
   ///
-  /// Reads only `foreground` and `textStyle`.
+  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
   final ClayStyle? style;
 
   @override
@@ -729,10 +780,17 @@ class ClayLink extends StatelessWidget {
                 : pressed
                 ? Color.lerp(c.accentInk, c.ink, 0.35)!
                 : c.accentInk);
-        return RawTapTargetPadding(
+        return clayTapTarget(
+          context,
+          layered,
           child: AnimatedClaySurface(
-            face: ClayFace.well(c, radius: clayCornerBetween(theme, 8))
-                .copyWith(
+            face:
+                clayStyledFace(
+                  ClayFace.well(c, radius: clayCornerBetween(theme, 8)),
+                  theme,
+                  layered,
+                  RawCorner.small,
+                ).copyWith(
                   color: c.well.withValues(alpha: 0),
                   lightOpacity: 0,
                   shadeOpacity: 0,
@@ -743,10 +801,12 @@ class ClayLink extends StatelessWidget {
               builder: (depth) => Transform.translate(
                 offset: Offset(0, depth),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: ClaySpacing.tight,
-                    vertical: 2,
-                  ),
+                  padding:
+                      layered.padding(Directionality.of(context)) ??
+                      const EdgeInsets.symmetric(
+                        horizontal: ClaySpacing.tight,
+                        vertical: 2,
+                      ),
                   child: claySlot(
                     label,
                     theme.textTheme.body
@@ -801,7 +861,9 @@ class ClayKbd extends StatelessWidget {
 
   /// This cap's own style, over [ClayThemeData.kbdStyle].
   ///
-  /// Reads only `fill`, `foreground` and `textStyle`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -814,18 +876,27 @@ class ClayKbd extends StatelessWidget {
       label: semanticLabel ?? label,
       excludeSemantics: true,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
+        constraints: layered.boxOf(
+          const BoxConstraints(minWidth: 26, minHeight: 26),
+        ),
         child: ClaySurface(
-          face: ClayFace.raised(
-            c,
-            color: layered.fill,
-            radius: clayCornerBetween(theme, 7),
-          ).copyWith(elevation: 0.6),
+          face: clayStyledFace(
+            ClayFace.raised(
+              c,
+              color: layered.fill,
+              radius: clayCornerBetween(theme, 7),
+            ).copyWith(elevation: 0.6),
+            theme,
+            layered,
+            RawCorner.small,
+          ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: ClaySpacing.small,
-              vertical: 3,
-            ),
+            padding:
+                layered.padding(Directionality.of(context)) ??
+                const EdgeInsets.symmetric(
+                  horizontal: ClaySpacing.small,
+                  vertical: 3,
+                ),
             child: Center(
               widthFactor: 1,
               heightFactor: 1,

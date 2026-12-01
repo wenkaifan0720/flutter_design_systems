@@ -73,7 +73,9 @@ class ClayDialog extends StatelessWidget {
   /// This dialog's own style, over [ClayThemeData.dialogStyle]: `fill` the
   /// slab.
   ///
-  /// Reads only `fill`, `side`, `shape`, `corners`, `depth` and `shadows`.
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`,
+  /// `depth` and `shadows`.
   final ClayStyle? style;
 
   /// The widest a dialog stands.
@@ -108,17 +110,17 @@ class ClayDialog extends StatelessWidget {
       insetPadding: routed
           ? const EdgeInsets.all(ClaySpacing.large)
           : EdgeInsets.zero,
-      constraints: const BoxConstraints.tightFor(width: maxWidth),
+      constraints: layered.boxOf(
+        const BoxConstraints.tightFor(width: maxWidth),
+      ),
       actionSpacing: ClaySpacing.medium,
       stackedActionSpacing: ClaySpacing.medium,
       titleBuilder: (context, _) {
         final words = claySlot(
           title,
-          theme.textTheme.headline.copyWith(
-            fontSize: 22,
-            height: 28 / 22,
-            color: c.ink,
-          ),
+          theme.textTheme.headline
+              .copyWith(fontSize: 22, height: 28 / 22, color: c.ink)
+              .merge(layered.textStyle),
           (w, s) => Text(w, style: s),
         );
         final glyph = icon;
@@ -128,7 +130,11 @@ class ClayDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             ExcludeSemantics(
-              child: ClayGlyphSlot(glyph, size: 24, color: c.accentInk),
+              child: ClayGlyphSlot(
+                glyph,
+                size: layered.iconSize ?? 24,
+                color: c.accentInk,
+              ),
             ),
             const SizedBox(height: ClaySpacing.medium),
             words,
@@ -153,7 +159,9 @@ class ClayDialog extends StatelessWidget {
         child: RawKeylineRegion(
           label: 'Dialog',
           child: Padding(
-            padding: const EdgeInsets.all(ClaySpacing.large),
+            padding:
+                layered.padding(Directionality.of(context)) ??
+                const EdgeInsets.all(ClaySpacing.large),
             child: child,
           ),
         ),
@@ -178,7 +186,7 @@ class ClayDialog extends StatelessWidget {
       widthFactor: 1,
       heightFactor: 1,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: maxWidth),
+        constraints: layered.boxOf(const BoxConstraints(maxWidth: maxWidth)),
         child: dialog,
       ),
     );
@@ -296,7 +304,9 @@ Future<T?> showClayDialog<T>({
 /// too.
 ///
 /// [style] is this sheet's own, over [ClayThemeData.sheetStyle]: `fill` the
-/// slab. Reads only `fill`.
+/// slab.
+///
+/// [style] reads only `fill`.
 ///
 /// ```dart
 /// showClayBottomSheet<void>(context: context, title: 'Reminder time', builder: (context) => const Text('8:00'))
@@ -702,7 +712,9 @@ class _PageSheet extends StatelessWidget {
 /// close it.
 ///
 /// [style] is this sheet's own, over [ClayThemeData.sheetStyle]: `fill` the
-/// slab. Reads only `fill`.
+/// slab.
+///
+/// [style] reads only `fill`.
 ///
 /// ```dart
 /// showClaySideSheet<void>(context: context, title: 'Filters', builder: (context) => const Text('Every habit'))
@@ -1061,7 +1073,9 @@ class ClayToaster extends StatelessWidget {
   /// The toasts' own style, over [ClayThemeData.toastStyle]: `fill` the
   /// slab.
   ///
-  /// Reads only `fill`.
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth` and
+  /// `shadows`.
   final ClayStyle? style;
 
   @override
@@ -1099,10 +1113,15 @@ class _Toast extends StatelessWidget {
     final t = details.toast;
     final words = RawWidgetsLocalizations.of(context);
     final layered = RawStyleOf([style, theme.toastStyle], const {});
-    final face = ClayFace.floating(
-      c,
-      color: layered.fill,
-      radius: theme.shapeScheme.corners.large,
+    final face = clayStyledFace(
+      ClayFace.floating(
+        c,
+        color: layered.fill,
+        radius: theme.shapeScheme.corners.large,
+      ),
+      theme,
+      layered,
+      RawCorner.large,
     ).copyWith(focus: details.focused ? 1 : 0);
     return _Inflate(
       animation: details.animation,
@@ -1115,12 +1134,14 @@ class _Toast extends StatelessWidget {
         child: ClaySurface(
           face: face,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 56),
+            constraints: layered.boxOf(const BoxConstraints(minHeight: 56)),
             child: Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: ClaySpacing.roomy,
-                end: ClaySpacing.small,
-              ),
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  const EdgeInsetsDirectional.only(
+                    start: ClaySpacing.roomy,
+                    end: ClaySpacing.small,
+                  ),
               child: Row(
                 children: [
                   Expanded(
@@ -1141,11 +1162,13 @@ class _Toast extends StatelessWidget {
                             ),
                           Text(
                             t.message,
-                            style: theme.textTheme.body.copyWith(
-                              fontSize: 15,
-                              height: 20 / 15,
-                              color: c.ink,
-                            ),
+                            style: theme.textTheme.body
+                                .copyWith(
+                                  fontSize: 15,
+                                  height: 20 / 15,
+                                  color: c.ink,
+                                )
+                                .merge(layered.textStyle),
                           ),
                         ],
                       ),

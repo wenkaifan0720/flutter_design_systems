@@ -1,3 +1,19 @@
+## 2.1.0
+
+- **Every part honours its style, as Material's do.** Each part reads its `style:`, then its theme slot, then
+  Clay's own, for every slot it draws: `fixedSize`, `minimumSize` and `maximumSize`; `shape`, `borderRadius`
+  and `corners`; `side`, `depth` and `shadows`; `padding`, `textStyle` and `iconSize`. A `fixedSize` is held
+  within the style's own `minimumSize` and `maximumSize`, so a key, a field or a choice may draw smaller than a
+  finger while its target stays 40 by 40; `tapTargetSize` raises it. A slot a part can't draw is named in its
+  `style` doc. Charts, the rating's stars and the progress parts take `depth` and `shadows` as the clay does.
+  Left alone, every part draws as before.
+- **Nested fills follow their group's corners.** Under an outline a group's style gives it, a fill inside the group
+  keeps the group's corners less its inset: a segmented button's thumb, a switch's ball, a button or toggle group's
+  cells, a progress bar's fill, a slider's fill, a list group's, a menu's and a command palette's rows, a data table's
+  rows, a pagination's keys, a menu bar's items, the dock's destinations and a disclosure's header in a group. Only a
+  shape on the nested part's own `style:` overrides it. Under a shaped theme a list group's chosen row now follows the
+  group's corners; Clay's own look is unchanged.
+
 ## 2.0.0
 
 - **2.0: make Clay yours.** Every value Clay draws is open, and a widget goes wherever words did. An app that sets

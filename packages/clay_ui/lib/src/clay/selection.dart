@@ -36,26 +36,39 @@ class _Groove extends StatelessWidget {
     required this.end,
     required this.fill,
     required this.enabled,
+    required this.height,
+    required this.layered,
   });
 
   final double start;
   final double end;
   final Color fill;
   final bool enabled;
+  final double height;
+
+  // The slider's style: the groove's outline, line, depth and shadows.
+  final RawStyleOf layered;
 
   @override
   Widget build(BuildContext context) {
-    final c = ClayTheme.of(context).colors;
+    final theme = ClayTheme.of(context);
+    final c = theme.colors;
+    // Halfway to an off control's groove, as the progress bar's: its length
+    // reads by day and by night.
+    final groove = clayStyledFace(
+      ClayFace.well(
+        c,
+        color: Color.lerp(c.well, c.track, enabled ? 0.45 : 0.2),
+        radius: height / 2,
+      ),
+      theme,
+      layered,
+      RawCorner.full,
+    );
     return SizedBox(
-      height: _groove,
+      height: height,
       child: ClaySurface(
-        // Halfway to an off control's groove, as the progress bar's: its
-        // length reads by day and by night.
-        face: ClayFace.well(
-          c,
-          color: Color.lerp(c.well, c.track, enabled ? 0.45 : 0.2),
-          radius: _groove / 2,
-        ),
+        face: groove,
         child: LayoutBuilder(
           builder: (context, box) {
             final w = box.maxWidth;
@@ -69,12 +82,16 @@ class _Groove extends StatelessWidget {
                   width: b - a,
                   top: 0,
                   bottom: 0,
+                  // The fill keeps to the groove's corners (family rule 8).
                   child: ClaySurface(
-                    face: ClayFace.raised(
-                      c,
-                      color: enabled ? fill : c.inkDisabled,
-                      radius: _groove / 2,
-                    ).copyWith(shadowOpacity: 0),
+                    face: clayNestedIn(
+                      ClayFace.raised(
+                        c,
+                        color: enabled ? fill : c.inkDisabled,
+                      ).copyWith(shadowOpacity: 0),
+                      groove,
+                      EdgeInsets.zero,
+                    ),
                   ),
                 ),
               ],
@@ -171,7 +188,9 @@ class ClaySlider extends StatefulWidget {
   /// This slider's own style, over [ClayThemeData.sliderStyle]: `fill` the
   /// run, `foreground` the ball.
   ///
-  /// Reads only `fill` and `foreground`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
+  /// `shadows`.
   final ClayStyle? style;
 
   @override
@@ -219,8 +238,13 @@ class _ClaySliderState extends State<ClaySlider> {
         .clamp(0.0, 1.0);
     return LayoutBuilder(
       builder: (context, box) {
-        // A slider spans what holds it, as a bar does.
-        final width = box.hasBoundedWidth ? box.maxWidth : 240.0;
+        // A slider spans what holds it, as a bar does; the style's sizes
+        // give its length and its groove's height.
+        final size = layered.sizeOf(
+          Size(box.hasBoundedWidth ? box.maxWidth : 240.0, _groove),
+        );
+        final width = size.width;
+        final g = size.height;
         final usable = width - _ball;
         void start(Offset at) {
           setState(() => _dragging = true);
@@ -263,14 +287,16 @@ class _ClaySliderState extends State<ClaySlider> {
                 clipBehavior: Clip.none,
                 children: [
                   PositionedDirectional(
-                    start: _ball / 2 - _groove / 2,
-                    end: _ball / 2 - _groove / 2,
-                    top: (_slot(context) - _groove) / 2,
+                    start: _ball / 2 - g / 2,
+                    end: _ball / 2 - g / 2,
+                    top: (_slot(context) - g) / 2,
                     child: _Groove(
                       start: 0,
-                      end: (fraction * usable + _groove) / (usable + _groove),
+                      end: (fraction * usable + g) / (usable + g),
                       fill: fill,
                       enabled: enabled,
+                      height: g,
+                      layered: layered,
                     ),
                   ),
                   PositionedDirectional(
@@ -382,7 +408,9 @@ class ClayRangeSlider extends StatelessWidget {
 
   /// This slider's own style, over [ClayThemeData.sliderStyle].
   ///
-  /// Reads only `fill` and `foreground`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
+  /// `shadows`.
   final ClayStyle? style;
 
   @override
@@ -395,6 +423,7 @@ class ClayRangeSlider extends StatelessWidget {
       {if (!enabled) WidgetState.disabled},
     );
     final fill = layered.fill ?? c.accent;
+    final g = layered.sizeOf(const Size(double.infinity, _groove)).height;
     return RawRangeSlider(
       values: values,
       onChanged: onChanged,
@@ -415,13 +444,13 @@ class ClayRangeSlider extends StatelessWidget {
       // reaches half its own height past each, so a ball at an end rests
       // on its rounded end, as the single slider's does.
       trackBuilder: (context, track) => SizedBox(
-        height: _groove,
+        height: g,
         child: Stack(
           clipBehavior: Clip.none,
           children: [
             Positioned(
-              left: -_groove / 2,
-              right: -_groove / 2,
+              left: -g / 2,
+              right: -g / 2,
               top: 0,
               bottom: 0,
               child: _Groove(
@@ -429,6 +458,8 @@ class ClayRangeSlider extends StatelessWidget {
                 end: track.end,
                 fill: fill,
                 enabled: track.enabled,
+                height: g,
+                layered: layered,
               ),
             ),
           ],
@@ -503,7 +534,8 @@ class ClayRating extends StatefulWidget {
   /// This rating's own style, over [ClayThemeData.ratingStyle]: `fill` the
   /// stars given.
   ///
-  /// Reads only `fill`.
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -533,9 +565,11 @@ class _ClayRatingState extends State<ClayRating> {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final enabled = widget.onChanged != null || widget.readOnly;
+    final row = RawStyleOf([widget.style, theme.ratingStyle], const {});
+    final size = row.squareOf(widget.size);
     // Each star stands in a finger's tap at least (the touch floor).
     final floor = RawTapTargets.of(context).touch.height;
-    final slot = widget.size < floor ? floor : widget.size;
+    final slot = size < floor ? floor : size;
     return RawRating(
       value: widget.value,
       onChanged: widget.onChanged,
@@ -549,15 +583,22 @@ class _ClayRatingState extends State<ClayRating> {
       layoutBuilder: (context, items) => ClayOnFocus(
         focusNode: _focus,
         // The focus rims the whole row, as one control.
+        // The rim in the style's outline and line.
         builder: (context, focused) => AnimatedClaySurface(
-          face: ClayFace.flat(c, radius: slot / 2).copyWith(
-            color: c.ground.withValues(alpha: 0),
-            shadowOpacity: 0,
-            lightOpacity: 0,
-            shadeOpacity: 0,
-            focus: focused && !widget.readOnly ? 1 : 0,
-            focusColor: c.focus,
-          ),
+          face:
+              clayStyledFace(
+                ClayFace.flat(c, radius: slot / 2),
+                theme,
+                row,
+                RawCorner.full,
+              ).copyWith(
+                color: c.ground.withValues(alpha: 0),
+                shadowOpacity: 0,
+                lightOpacity: 0,
+                shadeOpacity: 0,
+                focus: focused && !widget.readOnly ? 1 : 0,
+                focusColor: c.focus,
+              ),
           child: Row(mainAxisSize: MainAxisSize.min, children: items),
         ),
       ),
@@ -568,12 +609,14 @@ class _ClayRatingState extends State<ClayRating> {
         ], item.states);
         final fill = enabled ? (layered.fill ?? c.accent) : c.inkDisabled;
         return SizedBox(
-          width: widget.readOnly ? widget.size + 4 : slot,
-          height: widget.readOnly ? widget.size + 4 : slot,
+          width: widget.readOnly ? size + 4 : slot,
+          height: widget.readOnly ? size + 4 : slot,
           child: Center(
             child: CustomPaint(
-              size: Size.square(widget.size),
+              size: Size.square(size),
               painter: _StarPainter(
+                relief: layered.depth ?? 1,
+                shadows: layered.shadows,
                 fill: item.fill,
                 color: item.isPreview ? Color.lerp(fill, c.clay, 0.35)! : fill,
                 shade: c.shadeOf(fill),
@@ -600,6 +643,8 @@ class _StarPainter extends CustomPainter {
     required this.cup,
     required this.light,
     required this.rtl,
+    this.relief = 1,
+    this.shadows,
   });
 
   final double fill;
@@ -608,6 +653,11 @@ class _StarPainter extends CustomPainter {
   final Color cup;
   final Color light;
   final bool rtl;
+
+  // The style's depth (how strongly the star is lit and shaded) and its
+  // shadows in place of the star's own.
+  final double relief;
+  final List<BoxShadow>? shadows;
 
   Path _star(Size size) {
     final r = size.shortestSide / 2;
@@ -648,7 +698,7 @@ class _StarPainter extends CustomPainter {
     canvas.drawPath(
       star.shift(const Offset(0, 1.5)),
       Paint()
-        ..color = shade.withValues(alpha: 0.18)
+        ..color = shade.withValues(alpha: math.min(1.0, 0.18 * relief))
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2,
     );
@@ -663,12 +713,24 @@ class _StarPainter extends CustomPainter {
           : Rect.fromLTWH(0, 0, w, size.height),
     );
     // The raised star: its shadow under it, then its clay lit from above.
-    canvas.drawPath(
-      star.shift(const Offset(0, 1.5)),
-      Paint()
-        ..color = shade.withValues(alpha: 0.35)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.5),
-    );
+    final drops = shadows;
+    if (drops == null) {
+      canvas.drawPath(
+        star.shift(const Offset(0, 1.5)),
+        Paint()
+          ..color = shade.withValues(alpha: math.min(1.0, 0.35 * relief))
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.5),
+      );
+    } else {
+      for (final s in drops) {
+        canvas.drawPath(
+          star.shift(s.offset),
+          Paint()
+            ..color = s.color
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, s.blurSigma),
+        );
+      }
+    }
     final bounds = star.getBounds();
     canvas.drawPath(
       star,
@@ -676,7 +738,10 @@ class _StarPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color.lerp(color, light, 0.22)!, color],
+          colors: [
+            Color.lerp(color, light, math.min(1.0, 0.22 * relief))!,
+            color,
+          ],
         ).createShader(bounds),
     );
     canvas.restore();
@@ -688,7 +753,9 @@ class _StarPainter extends CustomPainter {
       old.color != color ||
       old.cup != cup ||
       old.shade != shade ||
-      old.rtl != rtl;
+      old.rtl != rtl ||
+      old.relief != relief ||
+      !listEquals(old.shadows, shadows);
 }
 
 /// One file in a [ClayFileDrop]: its name, its size and, while it goes up,
@@ -756,7 +823,9 @@ class ClayFileDrop extends StatelessWidget {
 
   /// This tray's own style, over [ClayThemeData.fileDropStyle].
   ///
-  /// Reads only `fill`, `side`, `shape`, `corners`, `depth` and `shadows`.
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`,
+  /// `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -785,46 +854,50 @@ class ClayFileDrop extends StatelessWidget {
               ),
             ),
           ),
-        ClaySurface(
-          face: clayStyledFace(
-            ClayFace.well(
-              c,
-              color: layered.fill,
-              radius: clayCornerRadius(theme, layered, RawCorner.large),
+        layered.constrain(
+          ClaySurface(
+            face: clayStyledFace(
+              ClayFace.well(
+                c,
+                color: layered.fill,
+                radius: clayCornerRadius(theme, layered, RawCorner.large),
+              ),
+              theme,
+              layered,
+              RawCorner.large,
             ),
-            theme,
-            layered,
-            RawCorner.large,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(ClaySpacing.large),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                clayGlyph(
-                  context,
-                  RawGlyph.upload,
-                  size: 28,
-                  color: enabled ? c.inkSecondary : c.inkDisabled,
-                ),
-                if (hintText != null) ...[
-                  const SizedBox(height: ClaySpacing.small),
-                  Text(
-                    hintText!,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.secondary,
+            child: Padding(
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  const EdgeInsets.all(ClaySpacing.large),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  clayGlyph(
+                    context,
+                    RawGlyph.upload,
+                    size: layered.iconSize ?? 28,
+                    color: enabled ? c.inkSecondary : c.inkDisabled,
+                  ),
+                  if (hintText != null) ...[
+                    const SizedBox(height: ClaySpacing.small),
+                    Text(
+                      hintText!,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.secondary.merge(layered.textStyle),
+                    ),
+                  ],
+                  const SizedBox(height: ClaySpacing.regular),
+                  ClayButton(
+                    onPressed: onChoose,
+                    icon: clayGlyph(context, ClayGlyph.attach),
+                    child: Text(
+                      chooseLabel ??
+                          ClayLocalizations.of(context).chooseFilesLabel,
+                    ),
                   ),
                 ],
-                const SizedBox(height: ClaySpacing.regular),
-                ClayButton(
-                  onPressed: onChoose,
-                  icon: clayGlyph(context, ClayGlyph.attach),
-                  child: Text(
-                    chooseLabel ??
-                        ClayLocalizations.of(context).chooseFilesLabel,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),

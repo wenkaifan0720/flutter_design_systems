@@ -51,7 +51,8 @@ double clayInnerFor(double side) => (side * 0.09).clamp(2.0, 8.0);
 
 /// The one soft shadow [shape], raised in [color], casts straight down, in
 /// its own hue, at Clay's raised level ([lift] 0 to 1 raises it toward the
-/// pointer: softer and further). [side] is its thickness.
+/// pointer: softer and further). [side] is its thickness. A style's [depth]
+/// scales its strength; its [shadows] are cast in its place.
 void clayPaintDrop(
   Canvas canvas,
   Path shape, {
@@ -59,7 +60,20 @@ void clayPaintDrop(
   required Color color,
   required double side,
   double lift = 0,
+  double depth = 1,
+  List<BoxShadow>? shadows,
 }) {
+  if (shadows != null) {
+    for (final s in shadows) {
+      canvas.drawPath(
+        shape.shift(s.offset),
+        Paint()
+          ..color = s.color
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, s.blurSigma),
+      );
+    }
+    return;
+  }
   final c = colors;
   final night = c.brightness == Brightness.dark;
   final shade = c.shadeOf(color);
@@ -70,7 +84,9 @@ void clayPaintDrop(
   canvas.drawPath(
     shape.shift(Offset(0, blur / 2)),
     Paint()
-      ..color = shade.withValues(alpha: shade.a * opacity)
+      ..color = shade.withValues(
+        alpha: math.min(1.0, shade.a * opacity * depth),
+      )
       ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur),
   );
 }
@@ -78,7 +94,8 @@ void clayPaintDrop(
 /// [shape] as a raised volume of [color]: its body, the light inside its
 /// top-leading edge and the shade inside its bottom-trailing edge, both in
 /// its own hue's light and shade. [side] is its thickness. Its shadow is
-/// [clayPaintDrop]'s, painted first.
+/// [clayPaintDrop]'s, painted first. A style's [depth] scales its light and
+/// shade.
 void clayPaintVolume(
   Canvas canvas,
   Path shape, {
@@ -86,6 +103,7 @@ void clayPaintVolume(
   required Color color,
   required double side,
   bool mirrored = false,
+  double depth = 1,
 }) {
   final c = colors;
   final night = c.brightness == Brightness.dark;
@@ -98,7 +116,9 @@ void clayPaintVolume(
     start: true,
     offset: inner,
     blur: inner * 1.1,
-    color: c.light.withValues(alpha: c.light.a * (night ? 0.16 : 0.85)),
+    color: c.light.withValues(
+      alpha: math.min(1.0, c.light.a * (night ? 0.16 : 0.85) * depth),
+    ),
     mirrored: mirrored,
   );
   clayPaintInset(
@@ -108,7 +128,10 @@ void clayPaintVolume(
     offset: inner * 1.1,
     blur: inner * 1.25,
     color: shade.withValues(
-      alpha: shade.a * (night ? 0.55 : (color == c.clay ? 0.20 : 0.32)),
+      alpha: math.min(
+        1.0,
+        shade.a * (night ? 0.55 : (color == c.clay ? 0.20 : 0.32)) * depth,
+      ),
     ),
     mirrored: mirrored,
   );

@@ -106,9 +106,11 @@ class ClaySelect<T> extends StatelessWidget {
 
   /// This select's own style, over [ClayThemeData.selectStyle].
   ///
-  /// Its open list takes [ClayThemeData.menuStyle]. Reads only `fill`,
-  /// `foreground`, `side`, `shape`, `corners`, `textStyle`, `depth` and
-  /// `shadows`.
+  /// Its open list takes [ClayThemeData.menuStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -155,15 +157,18 @@ class ClaySelect<T> extends StatelessWidget {
             : chosen == null
             ? c.inkSecondary
             : (layered.foreground ?? c.ink);
-        return SizedBox(
-          height: height,
+        final glyph = layered.iconSize ?? 20;
+        return ConstrainedBox(
+          constraints: layered.boxOf(BoxConstraints.tightFor(height: height)),
           child: AnimatedClaySurface(
             face: face,
             child: Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: ClaySpacing.regular,
-                end: ClaySpacing.medium,
-              ),
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  const EdgeInsetsDirectional.only(
+                    start: ClaySpacing.regular,
+                    end: ClaySpacing.medium,
+                  ),
               child: Row(
                 children: [
                   // Where its options carry glyphs, the value keeps the
@@ -172,7 +177,7 @@ class ClaySelect<T> extends StatelessWidget {
                   // the place, never a bare indent.
                   if (glyphs) ...[
                     SizedBox.square(
-                      dimension: 20,
+                      dimension: glyph,
                       child: chosen == null
                           ? Center(
                               child: SizedBox.square(
@@ -185,7 +190,7 @@ class ClaySelect<T> extends StatelessWidget {
                           : chosen.leading == null
                           ? null
                           : IconTheme.merge(
-                              data: IconThemeData(size: 20, color: ink),
+                              data: IconThemeData(size: glyph, color: ink),
                               child: chosen.leading!,
                             ),
                     ),

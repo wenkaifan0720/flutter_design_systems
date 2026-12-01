@@ -18,6 +18,7 @@ import 'shared/spring.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
+import 'shared/corners.dart';
 
 /// A Clay checkbox: a small square well pressed into the ground; checked, it
 /// puffs up into a coral volume with a dark check drawn across it. Mixed
@@ -58,7 +59,9 @@ class ClayCheckbox extends StatelessWidget {
   /// This checkbox's own style, over [ClayThemeData.checkboxStyle]: `fill`
   /// the checked clay, `foreground` the check, `minimumSize` its side.
   ///
-  /// Reads only `fill`, `foreground` and `minimumSize`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final ClayStyle? style;
 
   /// {@macro design.focusNode}
@@ -87,14 +90,19 @@ class ClayCheckbox extends StatelessWidget {
       mixed: value == null,
       isError: isError,
       semanticLabel: semanticLabel,
-      builder: (context, states, _) => RawTapTargetPadding(
-        child: ClayCheckMark(
-          value: value,
-          states: states,
-          isError: isError,
-          style: RawStyleOf([style, theme.checkboxStyle], states),
-        ),
-      ),
+      builder: (context, states, _) {
+        final layered = RawStyleOf([style, theme.checkboxStyle], states);
+        return clayTapTarget(
+          context,
+          layered,
+          child: ClayCheckMark(
+            value: value,
+            states: states,
+            isError: isError,
+            style: layered,
+          ),
+        );
+      },
     );
   }
 
@@ -145,9 +153,15 @@ class ClayCheckMark extends StatelessWidget {
     final c = theme.colors;
     final disabled = states.contains(WidgetState.disabled);
     final on = value != false;
-    final side = style?.minimumSize?.width ?? 24;
-    final fill = style?.fill ?? c.accent;
-    final radius = math.min(theme.shapeScheme.corners.small - 1, side / 3);
+    final layered = style ?? const RawStyleOf(<RawStyle?>[], <WidgetState>{});
+    final side = layered.squareOf(24);
+    final fill = layered.fill ?? c.accent;
+    final radius = clayCornerRadius(
+      theme,
+      layered,
+      RawCorner.small,
+      own: math.min(theme.shapeScheme.corners.small - 1, side / 3),
+    );
     var face = on
         ? (disabled
               ? ClayFace.flat(c, color: c.well, radius: radius)
@@ -157,6 +171,7 @@ class ClayCheckMark extends StatelessWidget {
             color: disabled ? c.trackOff : c.track,
             radius: radius,
           );
+    face = clayStyledFace(face, theme, layered, RawCorner.small, own: radius);
     face = face.copyWith(
       press: states.contains(WidgetState.pressed) ? 1 : 0,
       focus: states.contains(WidgetState.focused) || isError ? 1 : 0,
@@ -164,7 +179,7 @@ class ClayCheckMark extends StatelessWidget {
       shadeOpacity: !on && disabled ? face.shadeOpacity * 0.4 : null,
     );
     final mark =
-        style?.foreground ?? (disabled ? c.inkDisabled : c.onColor(fill));
+        layered.foreground ?? (disabled ? c.inkDisabled : c.onColor(fill));
     return SizedBox.square(
       dimension: side,
       child: AnimatedClaySurface(
@@ -175,8 +190,10 @@ class ClayCheckMark extends StatelessWidget {
           stiffness: ClayTheme.of(context).motion.colorSpring.stiffness,
           builder: (context, t) => _Cup(
             show: disabled ? 0 : 1 - t,
-            rim: side * 0.13,
-            radius: radius,
+            inset:
+                layered.padding(Directionality.of(context)) ??
+                EdgeInsets.all(side * 0.13),
+            outer: face,
             child: CustomPaint(
               painter: value == null
                   ? _DashPainter(mark.withValues(alpha: t.clamp(0.0, 1.0)))
@@ -207,14 +224,17 @@ class ClayCheckMark extends StatelessWidget {
 class _Cup extends StatelessWidget {
   const _Cup({
     required this.show,
-    required this.rim,
-    required this.radius,
+    required this.inset,
+    required this.outer,
     required this.child,
   });
 
   final double show;
-  final double rim;
-  final double radius;
+
+  // How far in from the mark's edge the cup sits, and the mark it sits in:
+  // its corners are the mark's less the inset (family rule 8).
+  final EdgeInsets inset;
+  final ClayFace outer;
   final Widget child;
 
   @override
@@ -226,11 +246,11 @@ class _Cup extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         Padding(
-          padding: EdgeInsets.all(rim),
+          padding: inset,
           child: Opacity(
             opacity: opacity,
             child: ClaySurface(
-              face: ClayFace.well(c, radius: math.max(0, radius - rim)),
+              face: clayNestedIn(ClayFace.well(c), outer, inset),
             ),
           ),
         ),
@@ -309,7 +329,9 @@ class ClayRadio<T> extends StatefulWidget {
   /// This radio's own style, over [ClayThemeData.radioStyle]: `fill` the
   /// ball, `minimumSize` the cup.
   ///
-  /// Reads only `fill` and `minimumSize`.
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows` and
+  /// `tapTargetSize`.
   final ClayStyle? style;
 
   /// {@macro design.focusNode}
@@ -366,7 +388,12 @@ class _ClayRadioState<T> extends State<ClayRadio<T>> {
           child: ExcludeSemantics(
             child: Listener(
               behavior: HitTestBehavior.opaque,
-              child: RawTapTargetPadding(
+              child: clayTapTarget(
+                context,
+                RawStyleOf([
+                  widget.style,
+                  ClayTheme.of(context).radioStyle,
+                ], radio.states),
                 child: ClayRadioMark(
                   chosen: radio.value ?? false,
                   states: {
@@ -426,7 +453,8 @@ class ClayRadioMark extends StatelessWidget {
 
   /// The radio's own style, over [ClayThemeData.radioStyle].
   ///
-  /// Reads only `fill` and `minimumSize`.
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -434,49 +462,65 @@ class ClayRadioMark extends StatelessWidget {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.radioStyle], states);
-    final side = layered.minimumSize?.width ?? 24;
+    final side = layered.squareOf(24);
     final disabled = states.contains(WidgetState.disabled);
     final fill = layered.fill ?? c.accent;
+    final pad = layered.padding(Directionality.of(context));
+    final well =
+        clayStyledFace(
+          ClayFace.well(
+            c,
+            color: chosen
+                ? null
+                : disabled
+                ? c.trackOff
+                : c.track,
+            radius: side / 2,
+          ),
+          theme,
+          layered,
+          RawCorner.full,
+          own: side / 2,
+        ).copyWith(
+          focus: states.contains(WidgetState.focused) ? 1 : 0,
+          shadeOpacity: disabled ? 0.1 : null,
+        );
+    // The ball fills the well but for its padding, when the style gives one.
+    final most = pad == null
+        ? side * 0.58
+        : math.max(0.0, side - math.max(pad.horizontal, pad.vertical));
     return SizedBox.square(
       dimension: side,
       child: AnimatedClaySurface(
-        face:
-            ClayFace.well(
-              c,
-              color: chosen
-                  ? null
-                  : disabled
-                  ? c.trackOff
-                  : c.track,
-              radius: side / 2,
-            ).copyWith(
-              focus: states.contains(WidgetState.focused) ? 1 : 0,
-              shadeOpacity: disabled ? 0.1 : null,
-            ),
+        face: well,
         child: ClaySpring(
           target: chosen ? 1 : 0,
           damping: ClayTheme.of(context).motion.colorSpring.dampingRatio,
           stiffness: ClayTheme.of(context).motion.colorSpring.stiffness,
           builder: (context, t) {
-            final ball = side * 0.58 * t.clamp(0.0, 1.0);
+            final ball = most * t.clamp(0.0, 1.0);
             if (ball < 1) {
               return _Cup(
                 show: disabled ? 0 : 1 - t,
-                rim: side * 0.13,
-                radius: side / 2,
+                inset: pad ?? EdgeInsets.all(side * 0.13),
+                outer: well,
                 child: const SizedBox.expand(),
               );
             }
+            // Concentric with the well (family rule 8).
+            final nested = clayNestedIn(
+              disabled
+                  ? ClayFace.flat(c, color: c.inkDisabled)
+                  : ClayFace.raised(c, color: fill).copyWith(
+                      press: states.contains(WidgetState.pressed) ? 1 : 0,
+                    ),
+              well,
+              EdgeInsets.all((side - ball) / 2),
+            );
             return Center(
               child: SizedBox.square(
                 dimension: ball,
-                child: ClaySurface(
-                  face: disabled
-                      ? ClayFace.flat(c, color: c.inkDisabled, radius: ball)
-                      : ClayFace.raised(c, color: fill, radius: ball).copyWith(
-                          press: states.contains(WidgetState.pressed) ? 1 : 0,
-                        ),
-                ),
+                child: ClaySurface(face: nested),
               ),
             );
           },
@@ -555,7 +599,9 @@ class ClayRadioGroup<T> extends StatelessWidget {
 
   /// The cups' style, over [ClayThemeData.radioStyle].
   ///
-  /// Reads only `fill` and `minimumSize`.
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`,
+  /// `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -573,6 +619,7 @@ class ClayRadioGroup<T> extends StatelessWidget {
           builder: (context, states) {
             final off = states.contains(WidgetState.disabled);
             final leading = leadingOf?.call(option);
+            final layered = RawStyleOf([style, theme.radioStyle], states);
             return ConstrainedBox(
               constraints: BoxConstraints(minHeight: theme.controlHeight),
               child: Row(
@@ -591,7 +638,7 @@ class ClayRadioGroup<T> extends StatelessWidget {
                     ExcludeSemantics(
                       child: IconTheme.merge(
                         data: IconThemeData(
-                          size: 20,
+                          size: layered.iconSize ?? 20,
                           color: off ? c.inkDisabled : c.inkSecondary,
                         ),
                         child: leading,
@@ -602,9 +649,9 @@ class ClayRadioGroup<T> extends StatelessWidget {
                   Flexible(
                     child: Text(
                       labelOf(option),
-                      style: theme.textTheme.body.copyWith(
-                        color: off ? c.inkDisabled : c.ink,
-                      ),
+                      style: theme.textTheme.body
+                          .copyWith(color: off ? c.inkDisabled : c.ink)
+                          .merge(layered.textStyle),
                     ),
                   ),
                 ],
@@ -676,7 +723,9 @@ class ClaySwitch extends StatefulWidget {
   /// This switch's own style, over [ClayThemeData.switchStyle]: `fill` the
   /// groove when on, `foreground` the ball.
   ///
-  /// Reads only `fill` and `foreground`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final ClayStyle? style;
 
   /// {@macro design.focusNode}
@@ -707,6 +756,9 @@ class _ClaySwitchState extends State<ClaySwitch>
   static const double _ball = _height - 2 * _inset;
   static const double _travel = _width - _ball - 2 * _inset;
 
+  // How far the ball rolls in the track the style sizes; [_travel] untouched.
+  double _rolls = _travel;
+
   late final AnimationController _position = AnimationController.unbounded(
     vsync: this,
     value: widget.value ? 1 : 0,
@@ -733,7 +785,7 @@ class _ClaySwitchState extends State<ClaySwitch>
 
   void _dragUpdate(DragUpdateDetails details) {
     final dx = details.primaryDelta ?? 0;
-    _position.value = (_position.value + (_rtl ? -dx : dx) / _travel).clamp(
+    _position.value = (_position.value + (_rtl ? -dx : dx) / _rolls).clamp(
       0.0,
       1.0,
     );
@@ -770,7 +822,15 @@ class _ClaySwitchState extends State<ClaySwitch>
         final pressed = states.contains(WidgetState.pressed) || _dragging;
         final focused = states.contains(WidgetState.focused);
         final onFill = layered.fill ?? c.accent;
-        return RawTapTargetPadding(
+        final size = layered.sizeOf(const Size(_width, _height));
+        final pad =
+            layered.padding(Directionality.of(context)) ??
+            const EdgeInsets.all(_inset);
+        final across = math.max(0.0, size.height - pad.vertical);
+        _rolls = math.max(1.0, size.width - across - pad.horizontal);
+        return clayTapTarget(
+          context,
+          layered,
           child: GestureDetector(
             excludeFromSemantics: true,
             onHorizontalDragStart: enabled
@@ -785,8 +845,8 @@ class _ClaySwitchState extends State<ClaySwitch>
                         : SystemMouseCursors.click)
                   : SystemMouseCursors.basic,
               child: SizedBox(
-                width: _width,
-                height: _height,
+                width: size.width,
+                height: size.height,
                 child: AnimatedBuilder(
                   animation: _position,
                   builder: (context, _) {
@@ -794,20 +854,27 @@ class _ClaySwitchState extends State<ClaySwitch>
                     final off = ClayFace.well(
                       c,
                       color: disabled ? c.trackOff : c.track,
-                      radius: _height / 2,
+                      radius: size.height / 2,
                     );
                     final on = ClayFace.well(
                       c,
                       color: disabled ? c.well : onFill,
-                      radius: _height / 2,
+                      radius: size.height / 2,
                     );
-                    final groove = ClayFace.lerp(off, on, t).copyWith(
-                      focus: focused ? 1 : 0,
-                      focusColor: t > 0.5 ? c.onColor(onFill) : c.focus,
-                      shadeOpacity: disabled ? 0.1 : null,
-                    );
+                    final groove =
+                        clayStyledFace(
+                          ClayFace.lerp(off, on, t),
+                          theme,
+                          layered,
+                          RawCorner.full,
+                          own: size.height / 2,
+                        ).copyWith(
+                          focus: focused ? 1 : 0,
+                          focusColor: t > 0.5 ? c.onColor(onFill) : c.focus,
+                          shadeOpacity: disabled ? 0.1 : null,
+                        );
                     final ballFill = layered.foreground ?? c.knob;
-                    final ball = disabled
+                    final rolled = disabled
                         ? ClayFace.flat(c, color: c.knobDisabled, radius: _ball)
                         : ClayFace.raised(
                             c,
@@ -823,16 +890,18 @@ class _ClaySwitchState extends State<ClaySwitch>
                               t,
                             ),
                           );
-                    final x = _inset + _travel * (_rtl ? 1 - t : t);
+                    // Concentric with the track (family rule 8).
+                    final ball = clayNestedIn(rolled, groove, pad);
+                    final x = pad.left + _rolls * (_rtl ? 1 - t : t);
                     return Stack(
                       clipBehavior: Clip.none,
                       children: [
                         Positioned.fill(child: ClaySurface(face: groove)),
                         Positioned(
                           left: x,
-                          top: _inset,
-                          width: _ball,
-                          height: _ball,
+                          top: pad.top,
+                          width: across,
+                          height: across,
                           child: AnimatedClaySurface(face: ball),
                         ),
                       ],
@@ -910,7 +979,9 @@ class ClaySegmentedButton<T> extends StatelessWidget {
   /// This button's own style, over [ClayThemeData.segmentedButtonStyle]:
   /// `fill` the thumb, `foreground` the chosen words.
   ///
-  /// Reads only `fill` and `foreground`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
   final ClayStyle? style;
 
   @override
@@ -918,7 +989,13 @@ class ClaySegmentedButton<T> extends StatelessWidget {
     assert(segments.length >= 2, 'A segmented button has two segments.');
     final theme = ClayTheme.of(context);
     final c = theme.colors;
-    final height = theme.controlHeight;
+    final enabled = onChanged != null;
+    // The groove: the style's outline, line, depth and shadows, its sizes.
+    final frame = RawStyleOf(
+      [style, theme.segmentedButtonStyle],
+      {if (!enabled) WidgetState.disabled},
+    );
+    final height = frame.sizeOf(Size(0, theme.controlHeight)).height;
     final fill = expanded ?? MediaQuery.sizeOf(context).width < 600;
     final index = math.max(0, segments.indexWhere((s) => s.value == selected));
     final label = theme.textTheme.label;
@@ -928,28 +1005,39 @@ class ClaySegmentedButton<T> extends StatelessWidget {
     for (final s in segments) {
       painter.text = TextSpan(
         text: clayWordsOf(s.label) ?? '',
-        style: label.copyWith(
-          fontWeight: FontWeight.w600,
-          fontVariations: clayWeight(FontWeight.w600),
-        ),
+        style: label
+            .copyWith(
+              fontWeight: FontWeight.w600,
+              fontVariations: clayWeight(FontWeight.w600),
+            )
+            .merge(frame.textStyle),
       );
       painter.layout();
-      final glyph = s.icon != null && glyphs ? 28 : 0;
+      final glyph = s.icon != null && glyphs ? (frame.iconSize ?? 18) + 10 : 0;
       widest = math.max(widest, painter.width + glyph);
     }
     painter.dispose();
     final scale = MediaQuery.textScalerOf(context).scale(1);
     final slot = widest * scale + 2 * ClaySpacing.roomy;
     const inset = 4.0;
-    final enabled = onChanged != null;
+    final groove = clayStyledFace(
+      ClayFace.well(
+        c,
+        radius: theme.shapeScheme.corners.medium,
+      ).copyWith(shadeOpacity: enabled ? null : 0.1),
+      theme,
+      frame,
+      RawCorner.medium,
+    );
     final body = LayoutBuilder(
       builder: (context, box) {
-        final width = fill && box.hasBoundedWidth
+        final natural = fill && box.hasBoundedWidth
             ? box.maxWidth
             : math.min(
                 slot * segments.length + 2 * inset,
                 box.hasBoundedWidth ? box.maxWidth : double.infinity,
               );
+        final width = frame.sizeOf(Size(natural, height)).width;
         final each = (width - 2 * inset) / segments.length;
         // Where side by side the widest segment's words would be cut (large
         // text, a narrow column), the segments stand one under another, the
@@ -983,14 +1071,7 @@ class ClaySegmentedButton<T> extends StatelessWidget {
             height: stacked ? row * segments.length + inset * 2 : height,
             child: Stack(
               children: [
-                Positioned.fill(
-                  child: ClaySurface(
-                    face: ClayFace.well(
-                      c,
-                      radius: theme.shapeScheme.corners.medium,
-                    ).copyWith(shadeOpacity: enabled ? null : 0.1),
-                  ),
-                ),
+                Positioned.fill(child: ClaySurface(face: groove)),
                 ClaySpring(
                   target: index.toDouble(),
                   builder: (context, t) {
@@ -1001,23 +1082,21 @@ class ClaySegmentedButton<T> extends StatelessWidget {
                       top: stacked ? inset + t * row : inset,
                       width: stacked ? null : each,
                       height: row,
+                      // Concentric with the groove (family rule 8).
                       child: ClaySurface(
-                        face: enabled
-                            ? ClayFace.raised(
-                                c,
-                                color: layered.fill ?? c.risen,
-                                radius: math.max(
-                                  0,
-                                  theme.shapeScheme.corners.medium - inset,
-                                ),
-                              )
-                            : ClayFace.flat(
-                                c,
-                                radius: math.max(
-                                  0,
-                                  theme.shapeScheme.corners.medium - inset,
-                                ),
-                              ),
+                        face: clayNestedIn(
+                          clayReliefOf(
+                            enabled
+                                ? ClayFace.raised(
+                                    c,
+                                    color: layered.fill ?? c.risen,
+                                  )
+                                : ClayFace.flat(c),
+                            layered,
+                          ),
+                          groove,
+                          const EdgeInsets.all(inset),
+                        ),
                       ),
                     );
                   },
@@ -1051,6 +1130,7 @@ class ClaySegmentedButton<T> extends StatelessWidget {
                                   chosen: i == index,
                                   states: states,
                                   style: style,
+                                  groove: groove,
                                 ),
                               ),
                             ),
@@ -1093,12 +1173,17 @@ class _Segment<T> extends StatelessWidget {
     required this.chosen,
     required this.states,
     required this.style,
+    required this.groove,
   });
 
   final ClaySegment<T> segment;
   final bool chosen;
   final Set<WidgetState> states;
   final ClayStyle? style;
+
+  // The groove the segment sits in; its focus rim keeps to the thumb's
+  // corners, the groove's less the inset.
+  final ClayFace groove;
 
   @override
   Widget build(BuildContext context) {
@@ -1113,7 +1198,14 @@ class _Segment<T> extends StatelessWidget {
         : c.inkSecondary;
     final weight = chosen ? FontWeight.w600 : FontWeight.w500;
     final focused = states.contains(WidgetState.focused);
-    return RawTapTargetPadding(
+    final thumb = clayNestedIn(
+      ClayFace.well(c),
+      groove,
+      const EdgeInsets.all(4),
+    );
+    return clayTapTarget(
+      context,
+      layered,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: ClaySpacing.tight),
         child: ClayPressDepth(
@@ -1122,24 +1214,28 @@ class _Segment<T> extends StatelessWidget {
             foregroundPainter: focused
                 ? _SegmentRim(
                     c.focus,
-                    theme.shapeScheme.corners.medium - 4,
+                    thumb.radius,
                     theme.shapeScheme.corners.style,
+                    thumb.shape,
                   )
                 : null,
             child: Transform.translate(
               offset: Offset(0, depth),
               child: Center(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: ClaySpacing.small,
-                  ),
+                  padding:
+                      layered.padding(Directionality.of(context)) ??
+                      const EdgeInsets.symmetric(horizontal: ClaySpacing.small),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (segment.icon != null &&
                           _glyphsBesideWords(context)) ...[
                         IconTheme.merge(
-                          data: IconThemeData(size: 18, color: words),
+                          data: IconThemeData(
+                            size: layered.iconSize ?? 18,
+                            color: words,
+                          ),
                           child: segment.icon!,
                         ),
                         const SizedBox(width: ClaySpacing.small),
@@ -1147,11 +1243,13 @@ class _Segment<T> extends StatelessWidget {
                       Flexible(
                         child: claySlot(
                           segment.label,
-                          theme.textTheme.label.copyWith(
-                            color: words,
-                            fontWeight: weight,
-                            fontVariations: clayWeight(weight),
-                          ),
+                          theme.textTheme.label
+                              .copyWith(
+                                color: words,
+                                fontWeight: weight,
+                                fontVariations: clayWeight(weight),
+                              )
+                              .merge(layered.textStyle),
                           (w, s) => RawCapCenter(
                             capHeightFactor: ClayTheme.of(context)
                                 .capHeightFactor,
@@ -1180,11 +1278,12 @@ class _Segment<T> extends StatelessWidget {
 
 // A focused segment's 2 px rim, inside its slot, concentric with the thumb.
 class _SegmentRim extends CustomPainter {
-  _SegmentRim(this.color, this.radius, this.corners);
+  _SegmentRim(this.color, this.radius, this.corners, this.shape);
 
   final Color color;
   final double radius;
   final RawCornerStyle corners;
+  final OutlinedBorder? shape;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1194,6 +1293,13 @@ class _SegmentRim extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2
       ..color = color;
+    final own = shape;
+    if (own != null) {
+      final cut = RawCornerBorder.maybeFrom(own)
+          ?.inset(const EdgeInsets.all(1));
+      canvas.drawPath((cut ?? own).getOuterPath(rect.inflate(1)), rim);
+      return;
+    }
     if (clayStyleOutline(corners, r, rect.size) case final outline?) {
       canvas.drawPath(outline.getOuterPath(rect), rim);
       return;
@@ -1206,7 +1312,10 @@ class _SegmentRim extends CustomPainter {
 
   @override
   bool shouldRepaint(_SegmentRim old) =>
-      old.color != color || old.radius != radius || old.corners != corners;
+      old.color != color ||
+      old.radius != radius ||
+      old.corners != corners ||
+      old.shape != shape;
 }
 
 /// A Clay chip: a small pill of white clay; on, it warms toward the accent
@@ -1253,7 +1362,9 @@ class ClayChip extends StatelessWidget {
 
   /// This chip's own style, over [ClayThemeData.chipStyle].
   ///
-  /// Reads only `fill`, `foreground` and `minimumSize`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
   final ClayStyle? style;
 
   /// {@macro design.focusNode}
@@ -1278,42 +1389,59 @@ class ClayChip extends StatelessWidget {
         final disabled = states.contains(WidgetState.disabled);
         final on = filter && selected;
         final fill = layered.fill ?? (on ? clayChosenFill(c) : c.clay);
-        var face = disabled
-            ? ClayFace.flat(c, color: fill, radius: height / 2)
-            : ClayFace.raised(c, color: fill, radius: height / 2);
-        face = face.copyWith(
-          press: states.contains(WidgetState.pressed) ? 1 : 0,
-          lift: states.contains(WidgetState.hovered) ? 0.6 : 0,
-          focus: states.contains(WidgetState.focused) ? 1 : 0,
+        // A tight height (36, or the style's sizes), the width the content's.
+        final box = layered.boxOf(
+          const BoxConstraints.tightFor(height: height),
         );
+        final round = (box.maxHeight.isFinite ? box.maxHeight : height) / 2;
+        final radius = clayCornerRadius(
+          theme,
+          layered,
+          RawCorner.full,
+          own: round,
+        );
+        var face = disabled
+            ? ClayFace.flat(c, color: fill, radius: radius)
+            : ClayFace.raised(c, color: fill, radius: radius);
+        face = clayStyledFace(face, theme, layered, RawCorner.full, own: round)
+            .copyWith(
+              press: states.contains(WidgetState.pressed) ? 1 : 0,
+              lift: states.contains(WidgetState.hovered) ? 0.6 : 0,
+              focus: states.contains(WidgetState.focused) ? 1 : 0,
+            );
         final words = layered.foreground ?? (disabled ? c.inkDisabled : c.ink);
         final weight = on ? FontWeight.w600 : FontWeight.w500;
+        final glyph = layered.iconSize ?? 16;
         final lead = on
             ? SizedBox.square(
-                dimension: 16,
+                dimension: glyph,
                 child: CustomPaint(painter: ClayCheckPainter(words)),
               )
             : icon;
-        return RawTapTargetPadding(
-          child: SizedBox(
-            height: layered.minimumSize?.height ?? height,
+        return clayTapTarget(
+          context,
+          layered,
+          child: ConstrainedBox(
+            constraints: box,
             child: AnimatedClaySurface(
               face: face,
               child: Padding(
-                padding: EdgeInsetsDirectional.only(
-                  start: lead == null
-                      ? ClaySpacing.regular
-                      : ClaySpacing.medium,
-                  end: onDeleted == null
-                      ? ClaySpacing.regular
-                      : ClaySpacing.tight,
-                ),
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    EdgeInsetsDirectional.only(
+                      start: lead == null
+                          ? ClaySpacing.regular
+                          : ClaySpacing.medium,
+                      end: onDeleted == null
+                          ? ClaySpacing.regular
+                          : ClaySpacing.tight,
+                    ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (lead != null) ...[
                       IconTheme.merge(
-                        data: IconThemeData(size: 16, color: words),
+                        data: IconThemeData(size: glyph, color: words),
                         child: lead,
                       ),
                       const SizedBox(width: ClaySpacing.small),
@@ -1321,11 +1449,13 @@ class ClayChip extends StatelessWidget {
                     Flexible(
                       child: claySlot(
                         label,
-                        theme.textTheme.secondary.copyWith(
-                          color: words,
-                          fontWeight: weight,
-                          fontVariations: clayWeight(weight),
-                        ),
+                        theme.textTheme.secondary
+                            .copyWith(
+                              color: words,
+                              fontWeight: weight,
+                              fontVariations: clayWeight(weight),
+                            )
+                            .merge(layered.textStyle),
                         (w, s) => RawCapCenter(
                           capHeightFactor: ClayTheme.of(context)
                               .capHeightFactor,

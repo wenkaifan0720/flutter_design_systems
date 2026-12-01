@@ -121,7 +121,8 @@ class ClayGroup extends StatelessWidget {
   /// outline, so a row with a fill of its own, or an open [ClaySwipeRow],
   /// keeps to its corners.
   ///
-  /// Reads only `fill`, `side`, `shape`, `corners`, `depth` and `shadows`.
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `textStyle`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -136,6 +137,18 @@ class ClayGroup extends StatelessWidget {
             ? ClayListTile.leadingExtent
             : ClayListTile.inset);
     final radius = clayCornerRadius(theme, layered, RawCorner.large);
+    final slab = clayStyledFace(
+      ClayFace.raised(c, color: layered.fill, radius: radius),
+      theme,
+      layered,
+      RawCorner.large,
+    );
+    // Room round the rows, when the style gives it: the rows then keep to
+    // the slab's corners less it (family rule 8).
+    final pad = layered.padding(Directionality.of(context));
+    final inner = pad == null
+        ? slab
+        : clayNestedIn(ClayFace.raised(c), slab, pad);
     return RawKeylineRegion(
       label: clayWordsOf(header) ?? 'Group',
       indents: [indent],
@@ -146,34 +159,33 @@ class ClayGroup extends StatelessWidget {
           if (header != null)
             ClaySectionHeader(header!, trailing: headerTrailing),
           ClaySurface(
-            face: clayStyledFace(
-              ClayFace.raised(c, color: layered.fill, radius: radius),
-              theme,
-              layered,
-              RawCorner.large,
-            ),
+            face: slab,
             // The rows stand to the slab's edge and are clipped at its round
             // outline: an open swipe row's words and actions stay on it.
-            child: ClaySlabCorner(
-              radius: radius,
-              child: ClayCornerClip(
-                radius: radius,
-                shape: clayCornerShape(theme, layered, RawCorner.large),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final (i, row) in children.indexed) ...[
-                      // Inset at both ends, so no groove runs into the slab's
-                      // rounded edge.
-                      if (i > 0)
-                        ClayGroove(
-                          indent: indent,
-                          endIndent: ClayListTile.inset,
-                        ),
-                      row,
+            child: Padding(
+              padding: pad ?? EdgeInsets.zero,
+              child: ClaySlabCorner(
+                radius: inner.radius,
+                shape: inner.shape,
+                child: ClayCornerClip(
+                  radius: inner.radius,
+                  shape: inner.shape,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (i, row) in children.indexed) ...[
+                        // Inset at both ends, so no groove runs into the slab's
+                        // rounded edge.
+                        if (i > 0)
+                          ClayGroove(
+                            indent: indent,
+                            endIndent: ClayListTile.inset,
+                          ),
+                        row,
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -187,7 +199,7 @@ class ClayGroup extends StatelessWidget {
               ),
               child: claySlot(
                 footer!,
-                theme.textTheme.secondary,
+                theme.textTheme.secondary.merge(layered.textStyle),
                 (w, s) => Text(w, style: s),
               ),
             ),
@@ -231,9 +243,12 @@ class ClayGroove extends StatelessWidget {
   final double endIndent;
 
   /// Its own style, over [ClayThemeData.grooveStyle]: `side` its colour
-  /// and thickness (or `edge` its colour alone).
+  /// and thickness (or `edge` its colour alone), `padding` its indents,
+  /// `depth` its lit lip (none at 0) and `shadows` in place of the lip.
+  /// `shape`, `borderRadius` and `corners` don't apply: a groove is a
+  /// line, with no corners.
   ///
-  /// Reads only `edge` and `side`.
+  /// Reads only `edge`, `side`, `padding`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -246,8 +261,12 @@ class ClayGroove extends StatelessWidget {
     // A cut whose lower lip catches the light: by day as a well's lit edge,
     // by night faintly, where a dark line alone would sink into the ground.
     final lip = side == null && layered.edge == null;
+    // The lip as deep as the style's depth (none at 0), or its own shadows.
+    final depth = layered.depth ?? 1;
     return Padding(
-      padding: EdgeInsetsDirectional.only(start: indent, end: endIndent),
+      padding:
+          layered.padding(Directionality.of(context)) ??
+          EdgeInsetsDirectional.only(start: indent, end: endIndent),
       child: Container(
         height: side?.width ?? 1,
         decoration: BoxDecoration(
@@ -255,14 +274,18 @@ class ClayGroove extends StatelessWidget {
               side?.color ??
               layered.edge ??
               (night ? c.well.withValues(alpha: 0.7) : c.well),
-          boxShadow: lip
-              ? [
-                  BoxShadow(
-                    color: c.light.withValues(alpha: night ? 0.08 : 0.75),
-                    offset: const Offset(0, 1),
-                  ),
-                ]
-              : null,
+          boxShadow:
+              layered.shadows ??
+              (lip && depth > 0
+                  ? [
+                      BoxShadow(
+                        color: c.light.withValues(
+                          alpha: math.min(1.0, (night ? 0.08 : 0.75) * depth),
+                        ),
+                        offset: const Offset(0, 1),
+                      ),
+                    ]
+                  : null),
         ),
       ),
     );
@@ -359,7 +382,9 @@ class ClayListTile extends StatelessWidget {
 
   /// This row's own style, over [ClayThemeData.listTileStyle].
   ///
-  /// Reads only `foreground` and `textStyle`.
+  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth` and `shadows`.
   final ClayStyle? style;
 
   /// Where a row's contents start and end inside it: what else shares a
@@ -405,11 +430,17 @@ class ClayListTile extends StatelessWidget {
           ? theme.rowHeight
           : theme.rowHeight + 12;
       final largeText = MediaQuery.textScalerOf(context).scale(10) >= 15;
-      final plateRadius = math.max(
-        0.0,
-        (ClaySlabCorner.of(context) ?? theme.shapeScheme.corners.large) -
-            plateInset,
+      // The plate keeps to the slab's corners less its inset (family rule
+      // 8), unless the row's own style gives it an outline.
+      final nested = clayNestedIn(
+        ClayFace.well(c),
+        ClayFace.well(
+          c,
+          radius: ClaySlabCorner.of(context) ?? theme.shapeScheme.corners.large,
+        ).copyWith(shape: ClaySlabCorner.shapeOf(context)),
+        const EdgeInsets.all(plateInset),
       );
+      final plateRadius = nested.radius;
       final well = ClayFace.well(c, radius: plateRadius);
       final ClayFace plate;
       if (pressed) {
@@ -434,7 +465,12 @@ class ClayListTile extends StatelessWidget {
           shadeOpacity: 0,
         );
       }
-      final shown = plate.copyWith(focus: focused ? 1 : 0, focusColor: c.focus);
+      final shown = clayStyledFace(
+        plate.copyWith(shape: nested.shape),
+        theme,
+        layered,
+        RawCorner.large,
+      ).copyWith(focus: focused ? 1 : 0, focusColor: c.focus);
       return Stack(
         children: [
           Positioned.fill(
@@ -444,12 +480,14 @@ class ClayListTile extends StatelessWidget {
             ),
           ),
           ConstrainedBox(
-            constraints: BoxConstraints(minHeight: rowHeight),
+            constraints: layered.boxOf(BoxConstraints(minHeight: rowHeight)),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: inset,
-                vertical: ClaySpacing.small + 2,
-              ),
+              padding:
+                  layered.padding(Directionality.of(context)) ??
+                  const EdgeInsets.symmetric(
+                    horizontal: inset,
+                    vertical: ClaySpacing.small + 2,
+                  ),
               child: LayoutBuilder(
                 builder: (context, box) {
                   final titleStyle = theme.textTheme.body
@@ -464,7 +502,10 @@ class ClayListTile extends StatelessWidget {
                     children: [
                       if (leading != null) ...[
                         IconTheme.merge(
-                          data: IconThemeData(size: 20, color: muted),
+                          data: IconThemeData(
+                            size: layered.iconSize ?? 20,
+                            color: muted,
+                          ),
                           // Decoration: it stays out of the row's name.
                           child: ExcludeSemantics(
                             child: SizedBox(
@@ -775,7 +816,9 @@ class ClayIconTile extends StatelessWidget {
   /// This tile's own style, over [ClayThemeData.iconTileStyle]: `fill` the
   /// ball (over [tint] and [color]), `foreground` the glyph.
   ///
-  /// Reads only `fill` and `foreground`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `iconSize`, `depth`
+  /// and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -784,14 +827,20 @@ class ClayIconTile extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.iconTileStyle], const {});
     final fill = layered.fill ?? color ?? c.tint(_tint ?? c.paletteTint);
+    final side = layered.squareOf(size);
     return SizedBox.square(
-      dimension: size,
+      dimension: side,
       child: ClaySurface(
-        face: ClayFace.raised(c, color: fill, radius: size * 0.36),
+        face: clayStyledFace(
+          ClayFace.raised(c, color: fill, radius: side * 0.36),
+          theme,
+          layered,
+          RawCorner.medium,
+        ),
         child: Center(
           child: IconTheme.merge(
             data: IconThemeData(
-              size: size * 0.5,
+              size: layered.iconSize ?? side * 0.5,
               color: layered.foreground ?? c.onColor(fill),
             ),
             child: child,
@@ -845,8 +894,8 @@ class ClayCard extends StatelessWidget {
 
   /// This card's own style, over [ClayThemeData.cardStyle].
   ///
-  /// Reads only `fill`, `side`, `shape`, `corners`, `padding`, `depth` and
-  /// `shadows`.
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `textStyle`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -872,7 +921,7 @@ class ClayCard extends StatelessWidget {
         child: Padding(
           padding: layered.padding(Directionality.of(context)) ?? padding,
           child: DefaultTextStyle.merge(
-            style: TextStyle(color: c.onColor(fill)),
+            style: TextStyle(color: c.onColor(fill)).merge(layered.textStyle),
             child: child,
           ),
         ),

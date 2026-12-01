@@ -86,7 +86,9 @@ class ClayMenu extends StatelessWidget {
   /// This menu's own style, over [ClayThemeData.menuStyle]: `fill` the slab
   /// its rows float on.
   ///
-  /// Reads only `fill`.
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`,
+  /// `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -126,9 +128,11 @@ class ClayMenu extends StatelessWidget {
         // As wide as its widest row, within a menu's measures: a key's menu
         // is not as wide as the window.
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minWidth: _menuMinWidth,
-            maxWidth: _menuMaxWidth,
+          constraints: RawStyleOf([style, theme.menuStyle], const {}).boxOf(
+            const BoxConstraints(
+              minWidth: _menuMinWidth,
+              maxWidth: _menuMaxWidth,
+            ),
           ),
           child: IntrinsicWidth(
             child: ClayMenuList<int>(
@@ -193,48 +197,55 @@ class ClayContextMenu extends StatelessWidget {
   /// This menu's own style, over [ClayThemeData.contextMenuStyle]: `fill`
   /// the slab its rows float on.
   ///
-  /// Reads only `fill`.
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`,
+  /// `depth` and `shadows`.
   final ClayStyle? style;
 
+  RawStyleOf _layers(BuildContext context) =>
+      RawStyleOf([style, ClayTheme.of(context).contextMenuStyle], const {});
+
   @override
-  Widget build(BuildContext context) => RawContextMenu(
-    semanticLabel: semanticLabel,
-    dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
-    stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
-    menuChildren: [
-      for (final item in items)
-        RawMenuEntry(
-          label: clayWordsOf(item.label) ?? '',
-          onPressed: item.onPressed,
-          shortcut: item.shortcut,
-          isDestructiveAction: item.isDestructiveAction,
-          data: item,
+  Widget build(BuildContext context) {
+    final layered = _layers(context);
+    return RawContextMenu(
+      semanticLabel: semanticLabel,
+      dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
+      stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
+      menuChildren: [
+        for (final item in items)
+          RawMenuEntry(
+            label: clayWordsOf(item.label) ?? '',
+            onPressed: item.onPressed,
+            shortcut: item.shortcut,
+            isDestructiveAction: item.isDestructiveAction,
+            data: item,
+          ),
+      ],
+      itemBuilder: (context, entry, level, states) {
+        final item = entry.data as ClayMenuItem?;
+        return ClayMenuRow(
+          label: item?.label ?? Text(entry.label),
+          leading: item?.icon,
+          isDestructiveAction: entry.isDestructiveAction,
+          states: states,
+          trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
+          style: layered,
+        );
+      },
+      surfaceBuilder: (context, info, rows) => ClayMenuReveal(
+        info: info,
+        child: clayMenuPanel(
+          context,
+          rows,
+          maxHeight: info.maxSize.height.clamp(120.0, 420.0),
+          fill: layered.fill,
+          style: layered,
         ),
-    ],
-    itemBuilder: (context, entry, level, states) {
-      final item = entry.data as ClayMenuItem?;
-      return ClayMenuRow(
-        label: item?.label ?? Text(entry.label),
-        leading: item?.icon,
-        isDestructiveAction: entry.isDestructiveAction,
-        states: states,
-        trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
-      );
-    },
-    surfaceBuilder: (context, info, rows) => ClayMenuReveal(
-      info: info,
-      child: clayMenuPanel(
-        context,
-        rows,
-        maxHeight: info.maxSize.height.clamp(120.0, 420.0),
-        fill: RawStyleOf([
-          style,
-          ClayTheme.of(context).contextMenuStyle,
-        ], const {}).fill,
       ),
-    ),
-    child: child,
-  );
+      child: child,
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -256,8 +267,8 @@ class _Card extends StatelessWidget {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.popoverStyle], const {});
-    return SizedBox(
-      width: width,
+    return ConstrainedBox(
+      constraints: layered.boxOf(BoxConstraints.tightFor(width: width)),
       child: ClaySurface(
         face: clayStyledFace(
           clayMenuFace(theme).copyWith(
@@ -321,7 +332,8 @@ class ClayPopover extends StatelessWidget {
 
   /// This popover's own style, over [ClayThemeData.popoverStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `corners`, `padding`,
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
   /// `textStyle`, `depth` and `shadows`.
   final ClayStyle? style;
 
@@ -390,7 +402,8 @@ class ClayHoverCard extends StatelessWidget {
 
   /// This card's own style, over [ClayThemeData.popoverStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `corners`, `padding`,
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
   /// `textStyle`, `depth` and `shadows`.
   final ClayStyle? style;
 
@@ -451,7 +464,9 @@ class ClayTooltip extends StatelessWidget {
 
   /// This tooltip's own style, over [ClayThemeData.tooltipStyle].
   ///
-  /// Reads only `fill`, `foreground` and `textStyle`.
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -640,18 +655,25 @@ class _Tip extends StatelessWidget {
     final layered = RawStyleOf([style, theme.tooltipStyle], const {});
     final fill = layered.fill ?? c.inverse;
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 260),
+      constraints: layered.boxOf(const BoxConstraints(maxWidth: 260)),
       child: ClaySurface(
-        face: ClayFace.raised(
-          c,
-          color: fill,
-          radius: theme.shapeScheme.corners.small + 3,
-        ).copyWith(elevation: 0.8),
+        face: clayStyledFace(
+          ClayFace.raised(
+            c,
+            color: fill,
+            radius: theme.shapeScheme.corners.small + 3,
+          ).copyWith(elevation: 0.8),
+          theme,
+          layered,
+          RawCorner.small,
+        ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: ClaySpacing.medium,
-            vertical: ClaySpacing.small - 2,
-          ),
+          padding:
+              layered.padding(Directionality.of(context)) ??
+              const EdgeInsets.symmetric(
+                horizontal: ClaySpacing.medium,
+                vertical: ClaySpacing.small - 2,
+              ),
           child: Text(
             message,
             style: theme.textTheme.caption

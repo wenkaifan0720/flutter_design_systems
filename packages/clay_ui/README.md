@@ -156,14 +156,58 @@ the rest, and a widget goes wherever words do. Left alone, Clay draws as it alwa
 - **Tap targets.** `ClayThemeData(tapTargets:)`, 40 by 40 for a finger and 24 by 24 for a pointer by default.
 - **One part, or one subtree.** Every part takes a `style:` (`ClayStyle`) over its part theme in `ClayThemeData`;
   `ClayTheme.of(context)` reads the theme in scope. A part's style reaches its clay: `shape`, `corners`, `side`, `depth`
-  (0 lies flat, 1 as drawn, below 0 a well) and `shadows` (cast in place of the clay's own); the keys and the icon
-  button read `mouseCursor`, `minimumSize`, `maximumSize`, `fixedSize`, `alignment` and `tapTargetSize` too.
+  (0 lies flat, 1 as drawn, below 0 a well) and `shadows` (cast in place of the clay's own). Every part reads the
+  `minimumSize`, `maximumSize`, `fixedSize`, `padding`, `textStyle` and `iconSize` it draws, a control's
+  `tapTargetSize` raises its target (never under 40), and the keys read `mouseCursor` and `alignment` too.
   `ClayButton.styleFrom(fill:, foreground:, depth:, shadows:, shape:, ...)` makes a style from single values; its
   colours hold in every state, as Clay answers a press with its relief. `ClaySurface` with `ClayFace` (and
   `AnimatedClaySurface`, `ClayWell`) draws parts of your own in the same clay, under the theme's signature.
 - **Pages.** Under `ClayApp` every route takes Clay's page change, each platform's (the iOS swipe back included);
   push a page of your own with `ClayPageRoute(builder:)`. Under a `MaterialApp`, give it `theme:
   ThemeData(pageTransitionsTheme: PageTransitionsTheme(builders: clayPageTransitions))`.
+
+### Your style on every part
+
+One style through the theme: keys, fields and chips 40 high, switches 28 (their targets stay 40), every face cornered
+12 with a 2 px side. A fill inside a group, such as a segmented button's thumb, a switch's ball or a group's chosen
+row, keeps the group's corners less its inset.
+
+```dart
+ClayThemeData ours(ClayThemeData base) {
+  ClayStyle style({double? height}) => ClayStyle(
+    shape: const WidgetStatePropertyAll(
+      RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+    ),
+    side: WidgetStatePropertyAll(BorderSide(color: base.colors.inkSecondary, width: 2)),
+    fixedSize: height == null ? null : WidgetStatePropertyAll(Size.fromHeight(height)),
+  );
+  return base.copyWith(
+    buttonStyle: style(height: 40),
+    filledButtonStyle: style(height: 40),
+    textFieldStyle: style(height: 40),
+    chipStyle: style(height: 40),
+    switchStyle: style(height: 28),
+    groupStyle: style(),
+  );
+}
+
+// ClayApp(theme: ours(ClayThemeData.light()), darkTheme: ours(ClayThemeData.dark()), home: ...)
+```
+
+One part, over its theme slot:
+
+```dart
+ClayButton(
+  onPressed: () {},
+  style: const ClayStyle(
+    fixedSize: WidgetStatePropertyAll(Size(160, 32)),
+    shape: WidgetStatePropertyAll(StadiumBorder()),
+  ),
+  child: const Text('Save'),
+)
+```
+
+It draws 32 high; its target stays 40.
 
 ### Five presets
 

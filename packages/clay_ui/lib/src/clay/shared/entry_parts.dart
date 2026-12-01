@@ -11,6 +11,7 @@ import '../surface.dart';
 import '../text_field.dart' show ClayFieldLabel;
 import '../theme.dart';
 import 'slot.dart';
+import 'corners.dart';
 
 /// The well a field is typed in, for its [states] (focused, disabled,
 /// error): the text field's own, coloured by [fill] and rimmed by [edge]
@@ -243,6 +244,7 @@ class ClayEntryWell extends StatelessWidget {
     this.leading,
     this.trailing,
     this.height,
+    this.style,
   });
 
   /// How the well is painted ([clayEntryFace]).
@@ -266,18 +268,24 @@ class ClayEntryWell extends StatelessWidget {
   /// Its height; null: a control's.
   final double? height;
 
+  /// The part's style: the well's sizes, the padding round its words and its
+  /// leading icon's size.
+  final RawStyleOf? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
+    final layered = style;
+    final box = BoxConstraints.tightFor(height: height ?? theme.controlHeight);
     return MouseRegion(
       cursor: enabled ? SystemMouseCursors.text : SystemMouseCursors.basic,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         excludeFromSemantics: true,
         onTap: enabled ? focusNode?.requestFocus : null,
-        child: SizedBox(
-          height: height ?? theme.controlHeight,
+        child: ConstrainedBox(
+          constraints: layered?.boxOf(box) ?? box,
           child: AnimatedClaySurface(
             face: face,
             child: Row(
@@ -289,7 +297,7 @@ class ClayEntryWell extends StatelessWidget {
                     ),
                     child: IconTheme.merge(
                       data: IconThemeData(
-                        size: 20,
+                        size: layered?.iconSize ?? 20,
                         color: enabled ? c.inkSecondary : c.inkDisabled,
                       ),
                       child: leading!,
@@ -297,14 +305,16 @@ class ClayEntryWell extends StatelessWidget {
                   ),
                 Expanded(
                   child: Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: leading == null
-                          ? ClaySpacing.regular
-                          : ClaySpacing.medium,
-                      end: trailing == null
-                          ? ClaySpacing.regular
-                          : ClaySpacing.tight,
-                    ),
+                    padding:
+                        layered?.padding(Directionality.of(context)) ??
+                        EdgeInsetsDirectional.only(
+                          start: leading == null
+                              ? ClaySpacing.regular
+                              : ClaySpacing.medium,
+                          end: trailing == null
+                              ? ClaySpacing.regular
+                              : ClaySpacing.tight,
+                        ),
                     child: child,
                   ),
                 ),
@@ -409,7 +419,7 @@ class ClayFieldDecorator extends StatelessWidget {
   /// [ClayThemeData.fieldMessageStyle]: `foreground` the help (an error keeps
   /// the danger ink), `textStyle` their face.
   ///
-  /// Reads only `foreground` and `textStyle`.
+  /// Reads only `foreground`, `padding` and `textStyle`.
   final ClayStyle? style;
 
   @override
@@ -440,11 +450,13 @@ class ClayFieldDecorator extends StatelessWidget {
           );
           final face = theme.textTheme.secondary.merge(layered.textStyle);
           message = Padding(
-            padding: const EdgeInsetsDirectional.only(
-              top: ClaySpacing.small,
-              start: ClayMetrics.fieldInset,
-              end: ClayMetrics.fieldInset,
-            ),
+            padding:
+                layered.padding(Directionality.of(context)) ??
+                const EdgeInsetsDirectional.only(
+                  top: ClaySpacing.small,
+                  start: ClayMetrics.fieldInset,
+                  end: ClayMetrics.fieldInset,
+                ),
             child: DefaultTextStyle(
               style: error
                   ? face.copyWith(color: c.dangerInk)
