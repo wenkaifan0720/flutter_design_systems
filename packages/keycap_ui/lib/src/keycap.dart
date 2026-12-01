@@ -5,7 +5,13 @@ export 'keycap/actions.dart';
 export 'keycap/charts.dart';
 export 'keycap/app.dart';
 export 'keycap/button.dart';
-export 'keycap/cap.dart' hide KeycapStyleFace, keycapLatchTravel;
+export 'keycap/cap.dart'
+    hide
+        KeycapStyleFace,
+        keycapCaps,
+        keycapLatchTravel,
+        keycapWords,
+        keycapWordsOf;
 export 'keycap/choices.dart' hide KeycapRowKey, KeycapToggleKey;
 export 'keycap/containers.dart';
 export 'keycap/dates.dart';
@@ -22,9 +28,9 @@ export 'keycap/page_transitions.dart';
 export 'keycap/palette_swatch.dart';
 export 'keycap/pickers.dart';
 export 'keycap/select.dart'
-    hide KeycapMenuPanel, KeycapMenuReveal, KeycapMenuRow;
+    hide KeycapMenuLayer, KeycapMenuPanel, KeycapMenuReveal, KeycapMenuRow;
 export 'keycap/sheets.dart';
 export 'keycap/sliders.dart';
 export 'keycap/text_field.dart';
-export 'keycap/theme.dart';
+export 'keycap/theme.dart' hide keycapGivenBack;
 export 'keycap/wayfinding.dart';

@@ -27,7 +27,7 @@ Future<RenderParagraph> _show(
         textDirection: direction,
         child: const Padding(
           padding: EdgeInsets.all(24),
-          child: Column(children: [KeycapSectionHeader(_title)]),
+          child: Column(children: [KeycapSectionHeader(Text(_title))]),
         ),
       ),
     ),

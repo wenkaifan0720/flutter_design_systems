@@ -8,10 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-
 import 'cap.dart';
-import 'fonts.dart' show keycapCapHeightFactor;
 import 'parts/group_radio.dart';
 import 'select.dart';
 import 'theme.dart';
@@ -35,6 +32,7 @@ class KeycapToolbar extends StatelessWidget {
     required this.semanticLabel,
     this.expand,
     this.trailing,
+    this.style,
   });
 
   /// The keys.
@@ -51,25 +49,47 @@ class KeycapToolbar extends StatelessWidget {
   /// keep their own widths.
   final Widget? trailing;
 
+  /// Overrides, over [KeycapThemeData.toolbarStyle]: [RawStyle.fill] a
+  /// plate under the keys (none by default), [RawStyle.padding] the room
+  /// round them.
+  ///
+  /// Reads only `fill` and `padding`.
+  final KeycapStyle? style;
+
   @override
   Widget build(BuildContext context) {
+    final theme = KeycapTheme.of(context);
+    final layered = RawStyleOf([style, theme.toolbarStyle], const {});
     final wide = expand ?? MediaQuery.sizeOf(context).width < 600;
+    final plate = layered.fill;
+    final pad = layered.padding(Directionality.of(context));
+    Widget row = Row(
+      mainAxisSize: wide || trailing != null
+          ? MainAxisSize.max
+          : MainAxisSize.min,
+      children: [
+        for (final (i, k) in children.indexed) ...[
+          if (i > 0) const SizedBox(width: KeycapMetrics.keyGap),
+          wide ? Expanded(child: k) : k,
+        ],
+        if (!wide && trailing != null) ...[const Spacer(), trailing!],
+      ],
+    );
+    if (pad != null) row = Padding(padding: pad, child: row);
+    if (plate != null) {
+      row = DecoratedBox(
+        decoration: BoxDecoration(
+          color: plate,
+          borderRadius: BorderRadius.circular(theme.radius(RawCorner.medium)),
+        ),
+        child: row,
+      );
+    }
     return Semantics(
       container: true,
       label: semanticLabel,
       explicitChildNodes: true,
-      child: Row(
-        mainAxisSize: wide || trailing != null
-            ? MainAxisSize.max
-            : MainAxisSize.min,
-        children: [
-          for (final (i, k) in children.indexed) ...[
-            if (i > 0) const SizedBox(width: KeycapMetrics.keyGap),
-            wide ? Expanded(child: k) : k,
-          ],
-          if (!wide && trailing != null) ...[const Spacer(), trailing!],
-        ],
-      ),
+      child: row,
     );
   }
 
@@ -105,7 +125,7 @@ class KeycapToggleOption<T> {
   final Widget? icon;
 
   /// Its words.
-  final String? label;
+  final Widget? label;
 
   /// What a screen reader says; [label] when null (needed for a glyph
   /// alone).
@@ -159,6 +179,10 @@ class KeycapToggleGroup<T> extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides for the keys, over [KeycapThemeData.toggleStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `textStyle`, `iconSize`,
+  /// `depth`, `shadows`, `tapTargetSize` and `motion`.
   final KeycapStyle? style;
 
   @override
@@ -166,7 +190,8 @@ class KeycapToggleGroup<T> extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final backlit = !MediaQuery.highContrastOf(context);
     KeycapToggleOption<T> of(T v) => options.firstWhere((o) => o.value == v);
-    String labelOf(T v) => of(v).semanticLabel ?? of(v).label ?? '$v';
+    String labelOf(T v) =>
+        of(v).semanticLabel ?? keycapWordsOf(of(v).label) ?? '$v';
     Widget layout(BuildContext context, List<Widget> keys) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -192,7 +217,7 @@ class KeycapToggleGroup<T> extends StatelessWidget {
         latched: latched,
         backlit: backlit,
       );
-      face = layered.on(face);
+      face = layered.on(face, theme.shapeScheme.corners);
       final icon = o.icon;
       final glyph = icon == null
           ? null
@@ -206,8 +231,7 @@ class KeycapToggleGroup<T> extends StatelessWidget {
       final words = o.label == null
           ? null
           : RawCapCenter(
-              capHeightFactor: keycapCapHeightFactor,
-              child: Text(
+              child: keycapWords(
                 o.label!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -220,13 +244,15 @@ class KeycapToggleGroup<T> extends StatelessWidget {
               ),
             );
       return RawTapTargetPadding(
+        minSize: layered.tapTargetSize,
         child: ConstrainedBox(
           constraints: BoxConstraints(minWidth: side),
           child: SizedBox(
             height: side,
             child: AnimatedKeycapCap(
+              motion: layered.motion,
               face: face,
-              walls: KeycapMetrics.walls(theme.controlHeight),
+              walls: theme.profile.walls(theme.controlHeight),
               child: Padding(
                 padding: words == null
                     ? EdgeInsets.zero
@@ -322,7 +348,7 @@ class KeycapToggleGroup<T> extends StatelessWidget {
 /// `RawSplitButton`.
 ///
 /// ```dart
-/// KeycapSplitButton(label: 'Export', onPressed: export, actions: [RawSplitAction(label: 'Export as PDF', onPressed: exportPdf)])
+/// KeycapSplitButton(label: const Text('Export'), onPressed: export, actions: [RawSplitAction(label: 'Export as PDF', onPressed: exportPdf)])
 /// ```
 class KeycapSplitButton extends StatelessWidget {
   /// A key and its menu key.
@@ -332,12 +358,17 @@ class KeycapSplitButton extends StatelessWidget {
     required this.onPressed,
     required this.actions,
     this.menuLabel,
+    this.semanticLabel,
     this.accent = false,
     this.style,
   });
 
   /// The main action's words.
-  final String label;
+  final Widget label;
+
+  /// What a screen reader calls the main key: [label]'s words when it is a
+  /// [Text].
+  final String? semanticLabel;
 
   /// The main action; null turns the main key off (the menu key stays).
   final VoidCallback? onPressed;
@@ -353,6 +384,10 @@ class KeycapSplitButton extends StatelessWidget {
 
   /// Overrides for both keys, over [KeycapThemeData.buttonStyle] (or
   /// [KeycapThemeData.accentButtonStyle]).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `textStyle`, `depth`, `shadows`,
+  /// `tapTargetSize` and `motion`.
   final KeycapStyle? style;
 
   @override
@@ -364,10 +399,10 @@ class KeycapSplitButton extends StatelessWidget {
       theme.controlHeight,
       theme.textTheme.label,
     );
-    final walls = KeycapMetrics.walls(h);
+    final walls = theme.profile.walls(h);
     final rowHeight = theme.controlHeight - KeycapSpacing.tight;
     return RawSplitButton(
-      label: label,
+      label: semanticLabel ?? keycapWordsOf(label) ?? '',
       onPressed: onPressed,
       actions: actions,
       menuLabel: menuLabel,
@@ -402,12 +437,14 @@ class KeycapSplitButton extends StatelessWidget {
         if (!isMain && open && accent) {
           face = face.copyWith(travel: keycapLatchTravel);
         }
-        face = layered.on(face);
+        face = layered.on(face, theme.shapeScheme.corners);
         return RawTapTargetPadding(
+          minSize: layered.tapTargetSize,
           child: SizedBox(
             height: h,
             width: isMain ? null : h - KeycapSpacing.small,
             child: AnimatedKeycapCap(
+              motion: layered.motion,
               face: face,
               walls: walls,
               child: isMain
@@ -418,8 +455,7 @@ class KeycapSplitButton extends StatelessWidget {
                       child: Center(
                         widthFactor: 1,
                         child: RawCapCenter(
-                          capHeightFactor: keycapCapHeightFactor,
-                          child: Text(
+                          child: keycapWords(
                             label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -431,8 +467,9 @@ class KeycapSplitButton extends StatelessWidget {
                       ),
                     )
                   : Center(
-                      child: Icon(
-                        LucideIcons.chevronDown,
+                      child: keycapGlyph(
+                        context,
+                        RawGlyph.dropdown,
                         size: 18,
                         color: face.legend,
                       ),
@@ -442,7 +479,7 @@ class KeycapSplitButton extends StatelessWidget {
         );
       },
       itemBuilder: (context, action, states) => KeycapMenuRow(
-        label: action.label,
+        label: keycapEntryLabel(action.label, action.labelWidget),
         height: rowHeight,
         enabled: action.enabled,
         lit:
@@ -470,7 +507,7 @@ class KeycapSplitButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(IntProperty('actions', actions.length))
       ..add(FlagProperty('accent', value: accent, ifTrue: 'accent'));
   }

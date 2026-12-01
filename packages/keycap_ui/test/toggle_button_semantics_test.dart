@@ -63,7 +63,7 @@ void main() {
             ),
           for (final on in [true, false])
             KeycapChip(
-              on ? 'Vegan' : 'Spicy',
+              Text(on ? 'Vegan' : 'Spicy'),
               selected: on,
               onSelected: (_) {},
             ),

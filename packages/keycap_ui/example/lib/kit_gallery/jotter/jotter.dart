@@ -153,7 +153,12 @@ class JotterApp extends StatefulWidget {
     this.textScale,
     this.parts = const [],
     this.initialPart,
+    this.theme,
   });
+
+  /// The theme by day and by night, Keycap's own when null; the settings'
+  /// density over it.
+  final KeycapThemeData Function(Brightness brightness)? theme;
 
   /// The place it opens on.
   final JotterPlace initialPlace;
@@ -197,6 +202,16 @@ class _JotterAppState extends State<JotterApp> {
     super.dispose();
   }
 
+  KeycapThemeData _theme(Brightness brightness) {
+    final given = widget.theme;
+    final density = _prefs.density;
+    if (given == null) {
+      return KeycapThemeData.of(brightness, density: density);
+    }
+    final theme = given(brightness);
+    return density == null ? theme : theme.copyWith(density: density);
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _prefs,
@@ -215,11 +230,8 @@ class _JotterAppState extends State<JotterApp> {
         child: KeycapApp(
           debugShowCheckedModeBanner: false,
           title: 'Jotter',
-          theme: KeycapThemeData.of(Brightness.light, density: _prefs.density),
-          darkTheme: KeycapThemeData.of(
-            Brightness.dark,
-            density: _prefs.density,
-          ),
+          theme: _theme(Brightness.light),
+          darkTheme: _theme(Brightness.dark),
           brightness: switch (_prefs.appearance) {
             JotterAppearance.light => Brightness.light,
             JotterAppearance.dark => Brightness.dark,
@@ -403,7 +415,7 @@ class JotterFrameState extends State<JotterFrame> {
       syncing = false;
       syncFailed = false;
     });
-    showKeycapToast(context, 'Synced 3 changes');
+    showKeycapToast(context, Text('Synced 3 changes'));
   }
 
   /// Opens Search over the place.
@@ -503,7 +515,7 @@ class JotterFrameState extends State<JotterFrame> {
       context: context,
       isAlert: true,
       builder: (context) => KeycapDialog(
-        title: 'Delete “${doomed.title}”?',
+        title: Text('Delete “${doomed.title}”?'),
         content: const Text(
           'It moves to Recently deleted, where it stays for 30 days.',
         ),
@@ -530,8 +542,8 @@ class JotterFrameState extends State<JotterFrame> {
     if (!mounted) return;
     showKeycapToast(
       this.context,
-      'Note deleted',
-      actionLabel: 'Undo',
+      Text('Note deleted'),
+      actionLabel: Text('Undo'),
       onAction: () => setState(() => notes.insert(at, doomed)),
     );
   }
@@ -543,7 +555,7 @@ class JotterFrameState extends State<JotterFrame> {
     final to = MediaQuery.sizeOf(context).width < 600
         ? await showKeycapBottomSheet<String>(
             context: context,
-            title: 'Move to folder',
+            title: Text('Move to folder'),
             builder: (context) => JotterFolderChoice(
               notes: notes,
               initial: moving.folder,
@@ -560,8 +572,8 @@ class JotterFrameState extends State<JotterFrame> {
     setState(() => notes[at] = moving.movedTo(to));
     showKeycapToast(
       this.context,
-      'Moved to ${jotterFolder(to).name}',
-      actionLabel: 'Undo',
+      Text('Moved to ${jotterFolder(to).name}'),
+      actionLabel: Text('Undo'),
       onAction: () => setState(() => notes[at] = moving),
     );
   }
@@ -569,17 +581,26 @@ class JotterFrameState extends State<JotterFrame> {
   @override
   Widget build(BuildContext context) {
     final places = [
-      const KeycapDestination(icon: Icon(LucideIcons.house), label: 'Home'),
+      const KeycapDestination(
+        icon: Icon(LucideIcons.house),
+        label: Text('Home'),
+      ),
       const KeycapDestination(
         icon: Icon(LucideIcons.notebookText),
-        label: 'Notes',
+        label: Text('Notes'),
       ),
-      const KeycapDestination(icon: Icon(LucideIcons.folder), label: 'Folders'),
+      const KeycapDestination(
+        icon: Icon(LucideIcons.folder),
+        label: Text('Folders'),
+      ),
       const KeycapDestination(
         icon: Icon(LucideIcons.settings),
-        label: 'Settings',
+        label: Text('Settings'),
       ),
-      const KeycapDestination(icon: Icon(LucideIcons.info), label: 'About'),
+      const KeycapDestination(
+        icon: Icon(LucideIcons.info),
+        label: Text('About'),
+      ),
     ];
     final page = switch (_place) {
       JotterPlace.overview => JotterOverview(parts: widget.parts),
@@ -708,7 +729,7 @@ class JotterPage extends StatelessWidget {
     return KeycapScreen(
       maxWidth: maxWidth,
       topBar: KeycapAppBar(
-        title: title,
+        title: Text(title),
         onBack: canPop ? () => Navigator.of(context).maybePop() : null,
         actions: actions,
       ),

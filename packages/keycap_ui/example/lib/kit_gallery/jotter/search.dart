@@ -74,12 +74,12 @@ class _JotterSearchPageState extends State<JotterSearchPage> {
     final Widget results;
     if (q.isEmpty) {
       results = KeycapListGroup(
-        header: 'Tags',
+        header: Text('Tags'),
         children: [
           for (final tag in {for (final n in frame.notes) ...n.tags})
             KeycapListTile(
               leading: const Icon(LucideIcons.hash),
-              title: tag,
+              title: Text(tag),
               onTap: () => _query.text = tag,
             ),
         ],
@@ -89,11 +89,13 @@ class _JotterSearchPageState extends State<JotterSearchPage> {
         padding: const EdgeInsets.symmetric(vertical: KeycapSpacing.large),
         child: KeycapEmptyState(
           icon: Icon(LucideIcons.searchX),
-          title: 'No notes match “${_query.text.trim()}”',
-          message: _where == 'titles'
-              ? 'Only titles were searched. Search the words too, or check '
-                    'the spelling.'
-              : 'Check the spelling, or try fewer words.',
+          title: Text('No notes match “${_query.text.trim()}”'),
+          message: Text(
+            _where == 'titles'
+                ? 'Only titles were searched. Search the words too, or check '
+                      'the spelling.'
+                : 'Check the spelling, or try fewer words.',
+          ),
           action: KeycapButton(
             onPressed: () {
               _query.clear();
@@ -107,14 +109,16 @@ class _JotterSearchPageState extends State<JotterSearchPage> {
       results = Semantics(
         liveRegion: true,
         child: KeycapListGroup(
-          header: '${found.length} ${found.length == 1 ? 'note' : 'notes'}',
+          header: Text(
+            '${found.length} ${found.length == 1 ? 'note' : 'notes'}',
+          ),
           children: [
             for (final n in found)
               KeycapListTile(
-                title: n.title,
-                subtitle: _snippet(n, q),
+                title: Text(n.title),
+                subtitle: Text(_snippet(n, q)),
                 maxSubtitleLines: 2,
-                trailingText: jotterFolder(n.folder).name,
+                trailingText: Text(jotterFolder(n.folder).name),
                 showChevron: false,
                 onTap: () {
                   // Beside the list from 1024: back to it, the note open.
@@ -140,8 +144,8 @@ class _JotterSearchPageState extends State<JotterSearchPage> {
         KeycapSegmentedButton<String>(
           semanticLabel: 'Search in',
           segments: const [
-            KeycapSegment(value: 'all', label: 'Everything'),
-            KeycapSegment(value: 'titles', label: 'Titles only'),
+            KeycapSegment(value: 'all', label: Text('Everything')),
+            KeycapSegment(value: 'titles', label: Text('Titles only')),
           ],
           selected: {_where},
           onSelectionChanged: (s) => setState(() => _where = s.first),

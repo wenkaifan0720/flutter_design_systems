@@ -40,7 +40,7 @@ void main() {
                 labelText: 'Status',
                 value: 'reading',
                 items: const [
-                  KeycapSelectItem(value: 'reading', label: 'Reading'),
+                  KeycapSelectItem(value: 'reading', label: Text('Reading')),
                 ],
                 onChanged: (_) {},
               ),
@@ -114,7 +114,7 @@ void main() {
       tester,
       KeycapScreen(
         maxWidth: 560,
-        topBar: const KeycapAppBar(title: 'Add a book'),
+        topBar: const KeycapAppBar(title: Text('Add a book')),
         body: const KeycapTextField(labelText: 'Title'),
         footer: KeycapButton.accent(
           onPressed: () {},

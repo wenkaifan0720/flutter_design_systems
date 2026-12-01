@@ -24,26 +24,26 @@ class JotterFolders extends StatelessWidget {
       }
     }
     final folders = KeycapListGroup(
-      header: 'Folders',
+      header: Text('Folders'),
       children: [
         for (final f in jotterFolders)
           KeycapListTile(
             leading: Icon(f.icon),
-            title: f.name,
-            trailingText: '${jotterCount(notes, f.id)}',
+            title: Text(f.name),
+            trailingText: Text('${jotterCount(notes, f.id)}'),
             onTap: () => frame.showFolder(f.id),
           ),
       ],
     );
     // A tag's row searches for it, so its count stands where a folder's does.
     final tagged = KeycapListGroup(
-      header: 'Tags',
+      header: Text('Tags'),
       children: [
         for (final e in tags.entries)
           KeycapListTile(
             leading: const Icon(LucideIcons.hash),
-            title: e.key,
-            trailingText: '${e.value}',
+            title: Text(e.key),
+            trailingText: Text('${e.value}'),
             onTap: () => frame.searchFor(e.key),
           ),
       ],
@@ -55,7 +55,7 @@ class JotterFolders extends StatelessWidget {
       actions: [
         KeycapButton(
           icon: const Icon(LucideIcons.folderPlus),
-          onPressed: () => showKeycapToast(context, 'New folder added'),
+          onPressed: () => showKeycapToast(context, Text('New folder added')),
           child: const Text('New folder'),
         ),
       ],
@@ -153,7 +153,7 @@ class _JotterMoveDialogState extends State<JotterMoveDialog> {
 
   @override
   Widget build(BuildContext context) => KeycapDialog(
-    title: 'Move to folder',
+    title: Text('Move to folder'),
     content: KeycapRadioGroup<String>(
       semanticLabel: 'Folder',
       options: [for (final f in jotterFolders) f.id],

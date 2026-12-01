@@ -24,3 +24,4 @@ export 'src/keycap/parts/small_key.dart';
 export 'src/keycap/parts/spring_value.dart';
 export 'src/keycap/parts/type_ahead.dart';
 export 'src/keycap/select.dart';
+export 'src/keycap/theme.dart';

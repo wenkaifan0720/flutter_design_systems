@@ -32,8 +32,8 @@ Future<void> _show(
             children: [
               KeycapListTile(
                 leading: const Icon(LucideIcons.fileOutput),
-                title: 'Export as',
-                value: 'Markdown',
+                title: const Text('Export as'),
+                value: const Text('Markdown'),
                 onTap: () {},
               ),
             ],

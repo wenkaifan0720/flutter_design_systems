@@ -71,28 +71,32 @@ void main() {
     ),
     'KeycapSegmentedButton': KeycapSegmentedButton<String>(
       segments: const [
-        KeycapSegment(value: 'd', label: 'Day'),
-        KeycapSegment(value: 'w', label: 'Week'),
+        KeycapSegment(value: 'd', label: Text('Day')),
+        KeycapSegment(value: 'w', label: Text('Week')),
       ],
       selected: const {'d'},
       onSelectionChanged: (_) {},
     ),
     'KeycapToggleGroup': KeycapToggleGroup<String>(
       options: const [
-        KeycapToggleOption(value: 'd', label: 'Day'),
-        KeycapToggleOption(value: 'w', label: 'Week'),
+        KeycapToggleOption(value: 'd', label: Text('Day')),
+        KeycapToggleOption(value: 'w', label: Text('Week')),
       ],
       selected: const {'d'},
       onSelectionChanged: (_) {},
     ),
-    'KeycapChip': KeycapChip('Vegan', selected: true, onSelected: (_) {}),
+    'KeycapChip': KeycapChip(
+      const Text('Vegan'),
+      selected: true,
+      onSelected: (_) {},
+    ),
     'KeycapRadioGroup': KeycapRadioGroup<String>(
       options: const ['d', 'w'],
       groupValue: 'd',
       labelOf: (v) => v == 'd' ? 'Day' : 'Week',
       onChanged: (_) {},
     ),
-    'KeycapListTile': KeycapListTile(title: 'Pantry', onTap: () {}),
+    'KeycapListTile': KeycapListTile(title: const Text('Pantry'), onTap: () {}),
     'KeycapCard': KeycapCard(onTap: () {}, child: const Text('Miso aubergine')),
   };
   for (final MapEntry(key: name, value: part) in parts.entries) {

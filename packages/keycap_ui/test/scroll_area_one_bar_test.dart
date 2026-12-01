@@ -20,7 +20,8 @@ void main() {
             child: ListView(
               controller: controller,
               children: [
-                for (var i = 0; i < 40; i++) KeycapListTile(title: 'Line $i'),
+                for (var i = 0; i < 40; i++)
+                  KeycapListTile(title: Text('Line $i')),
               ],
             ),
           ),

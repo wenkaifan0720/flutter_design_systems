@@ -17,8 +17,11 @@ Widget _shell({required bool tabs}) {
   final body = Builder(
     builder: (context) => Center(
       child: KeycapButton(
-        onPressed: () =>
-            showKeycapToast(context, 'Note moved to Work', actionLabel: 'Undo'),
+        onPressed: () => showKeycapToast(
+          context,
+          const Text('Note moved to Work'),
+          actionLabel: const Text('Undo'),
+        ),
         child: const Text('Move'),
       ),
     ),
@@ -31,11 +34,17 @@ Widget _shell({required bool tabs}) {
     home: tabs
         ? KeycapScaffold(
             destinations: const [
-              KeycapDestination(icon: Icon(IconData(0xe000)), label: 'Notes'),
-              KeycapDestination(icon: Icon(IconData(0xe001)), label: 'Folders'),
+              KeycapDestination(
+                icon: Icon(IconData(0xe000)),
+                label: Text('Notes'),
+              ),
+              KeycapDestination(
+                icon: Icon(IconData(0xe001)),
+                label: Text('Folders'),
+              ),
               KeycapDestination(
                 icon: Icon(IconData(0xe002)),
-                label: 'Settings',
+                label: Text('Settings'),
               ),
             ],
             selectedIndex: 0,
@@ -52,8 +61,11 @@ Widget _page() => ColoredBox(
   child: Builder(
     builder: (context) => Center(
       child: KeycapButton(
-        onPressed: () =>
-            showKeycapToast(context, 'Note moved to Work', actionLabel: 'Undo'),
+        onPressed: () => showKeycapToast(
+          context,
+          const Text('Note moved to Work'),
+          actionLabel: const Text('Undo'),
+        ),
         child: const Text('Move'),
       ),
     ),

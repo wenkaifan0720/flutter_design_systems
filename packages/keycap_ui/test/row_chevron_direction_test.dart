@@ -19,10 +19,14 @@ bool _pointsLeft(WidgetTester tester) {
   );
   final icon = tester.widget<Icon>(chevron);
   var left = icon.icon!.codePoint == LucideIcons.chevronLeft.codePoint;
-  final flipped = find.descendant(
+  // The theme's glyphs mirror a directional role round its icon.
+  final flipped = find.ancestor(
     of: chevron,
-    matching: find.byWidgetPredicate(
-      (w) => w is Transform && w.transform.storage[0] < 0,
+    matching: find.descendant(
+      of: find.byType(KeycapListTile),
+      matching: find.byWidgetPredicate(
+        (w) => w is Transform && w.transform.storage[0] < 0,
+      ),
     ),
   );
   if (tester.any(flipped)) left = !left;
@@ -43,7 +47,9 @@ void main() {
           home: Directionality(
             textDirection: direction,
             child: Column(
-              children: [KeycapListTile(title: 'Inbox', onTap: () {})],
+              children: [
+                KeycapListTile(title: const Text('Inbox'), onTap: () {}),
+              ],
             ),
           ),
         ),

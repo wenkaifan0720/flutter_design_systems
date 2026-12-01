@@ -26,7 +26,7 @@ void main() {
     final select = KeycapSelect<int>(
       items: [
         for (var i = 1; i <= 12; i++)
-          KeycapSelectItem(value: i, label: 'Every $i days'),
+          KeycapSelectItem(value: i, label: Text('Every $i days')),
       ],
       value: 9,
       onChanged: (_) {},

@@ -32,8 +32,8 @@ import 'package:keycap_ui/keycap_ui.dart';
 void main() => runApp(
   const KeycapApp(
     home: KeycapScreen(
-      topBar: KeycapAppBar(title: 'Books'),
-      body: KeycapListGroup(children: [KeycapListTile(title: 'Stoner')]),
+      topBar: KeycapAppBar(title: Text('Books')),
+      body: KeycapListGroup(children: [KeycapListTile(title: Text('Stoner'))]),
     ),
   ),
 );
@@ -67,9 +67,11 @@ on a pale case by day and the same keyboard in low light by night (`KeycapThemeD
 `KeycapThemeData.dark()`, or `KeycapThemeData.of(brightness)`), which `KeycapApp` and `KeycapHost` use when you
 give no theme.
 
-**Your own.** `KeycapThemeData.from(brightness:, accent:, alpha:)` moulds the accent key and the letter keys in your
-colours, at the classic keyboard's tones, and keeps every legend readable: words on every key, well and panel read at
-4.5:1, the focus at 3:1, whatever colours you give. `fontFamily:` sets another face. Hand the two to the app:
+**Your own.** `KeycapThemeData.from(brightness:, accent:, alpha:, modifier:, ground:)` moulds the accent key in your
+colour as given, its legend white or ink, whichever stands further from it, tints the letter keys and the modifiers
+toward yours at the classic keyboard's tones and sets the case in `ground` as given, its wells, pages and words
+following it. `typeface: RawTypeface(family: ..., capHeight: ...)` sets another face. Hand the
+two to the app:
 
 ```dart
 KeycapApp(
@@ -84,18 +86,14 @@ KeycapApp(
     alpha: const Color(0xFFE6F1F3),
   ),
   home: const KeycapScreen(
-    topBar: KeycapAppBar(title: 'Books'),
-    body: KeycapListGroup(children: [KeycapListTile(title: 'Stoner')]),
+    topBar: KeycapAppBar(title: Text('Books')),
+    body: KeycapListGroup(children: [KeycapListTile(title: Text('Stoner'))]),
   ),
 )
 ```
 
 The status tones (info, success, warning, danger) stay apart from one another in every theme, and a note's ink stays
 apart from the accent's words, so a note never reads as a link or a choice; with a green key a success shares its hue.
-
-**Checking it.** ui_core_test's contrast and tone checks hold a theme to the same bars in a widget test: run them over
-every page of your app in both appearances, as this package's own tests do for Classic and five colourways of their
-own.
 
 **A palette picker.** A picker is a `KeycapListGroup` of `KeycapListTile`s, one a colourway, each with
 `leading: KeycapPaletteSwatch(palette)`, as the example's settings do: a `RawNamedPalette` holds an `id` to store,
@@ -106,20 +104,65 @@ code to copy: retro, sage, rose, lilac and ocean.
 
 ## Make it yours
 
+Every value Keycap draws is open. The theme carries the look's signature options, each part's slot in the theme and
+its `style:` carry the rest, and a widget goes wherever words do. Left alone, Keycap draws as it always has; nothing
+an app passes is held to a band or moved to meet a rule.
+
 - **Light and dark.** `KeycapApp(brightness:)` left null follows the platform; `Brightness.light` or
   `Brightness.dark` pins it. A new brightness or theme moves on a calm spring: every colour eases to it.
 - **Density.** `RawDensity.standard` (48 px keys), `.comfortable` (44) and `.compact` (40); `KeycapDensity` is the
   same type under Keycap's name. `KeycapApp(density:)` sets it for the themes the app builds; a
   `theme` or `darkTheme` you give keeps its own, and `KeycapThemeData.light(density:)` and its kin take it too. Left
-  null it follows the platform, as `VisualDensity.adaptivePlatformDensity` does. Every tap target stays at 40 by 40.
-- **Corners.** Fixed: a keycap's profile is the look, so a style's `corners` leaves a part's corners as they are
-  (ui_core's `cornerFreedom: fixed`).
-- **One part, or one subtree.** Set a part's defaults on the theme (`buttonStyle`, `selectStyle`, `wellStyle` and
-  the rest) or pass a `KeycapStyle` to one control: it sets colours, padding and sizes, while the cap's sculpt, the
-  wells and the light stay Keycap's (a cap reads no `side`, `overlay`, `shape` or `corners`). A part reads its own
-  `style` first, then its part theme, then the theme, then Keycap's own. Each kind of key has its own component theme. `KeycapTheme(data:
-  KeycapThemeData.dark())` restyles one subtree (`AnimatedKeycapTheme` eases between two), and `KeycapTheme.of(context)` reads the
-  theme in scope. `KeycapCap`, `KeycapWell` and `KeycapPanel` are public, for a part of your own in the look.
+  null it follows the platform, as `VisualDensity.adaptivePlatformDensity` does. The theme's `tapTargets`
+  (`RawTapTargets.fallback`: 40 for a finger, 24 for a pointer) set the least target.
+- **Profile.** `profile:` sets every cap's walls and top: `KeycapProfile.classic` (the default: a sliver of side wall,
+  the most of the front, the top scooped across), `.lowSculpted`, `.oem`, `.sa` (tall, the top a bowl), `.dsa`,
+  `.xda` (wide and low) or `.chiclet` (a laptop's flat keys). `KeycapProfile(side:, back:, front:, least:, most:,
+  dish:)` makes your own: each wall a share of the cap's height, held between `least` and `most` when given, the top
+  `KeycapDish.cylindrical`, `.spherical` or `.flat`.
+- **Legends.** `legend:` prints a key button's words `KeycapLegendPlacement.centred` (the default), `.topStart` (as a
+  keyboard's letters are) or `.bottomStart` (as its modifiers are).
+- **Finish.** `finish:` sets the plastic on every cap's top: `KeycapFinish.smooth` (the default), `.pbt` (a fine matte
+  grain), `.abs` (a gloss across the top) or any `KeycapFinish(sheen:, grain:)`.
+- **Backlight.** `backlight:` lights `KeycapBacklight.accent` (the accent key's foot by night, the default), `.off`,
+  `.under` (every key's foot) or `.legends` (through every legend), in the colourway's light or any `color`, at any
+  `strength`. The platform's high contrast turns it off.
+- **Corners.** `shapeScheme:` gives every cap, well and panel its corners: `keycapShapeScheme` is 6 for a small key, 8
+  for a key or a field, 12 for a well and 16 for a panel, all round; any `RawShapeScheme` moves them all, its corners in
+  any of ui_core's `RawCornerStyle`s (`.round`, `.continuous`, `.bevel`, `.notch`, `.step`, `.concave`). A style's
+  `shape:` takes any `OutlinedBorder` for one part: `StadiumBorder()` for a round key.
+- **Your own face.** `KeycapThemeData.from(typeface: RawTypeface(family:, package:, capHeight:, fallback:))` sets the
+  type in an app's face (`KeycapTextTheme.rubik` is Keycap's own): `capHeight` (its cap height over its units per em)
+  centres every legend on its capitals, and its letters fall back to `fallback`. `KeycapTheme` hands the face to
+  ui_core's `RawTypefaceScope`, so a part of an app's own finds it there.
+- **Glyphs.** Every glyph a part draws (the chevrons, a check, a close, a search, an empty state's mark) is drawn by
+  role from `glyphs:`, ui_core's `RawGlyphs`; `KeycapThemeData.lucide` is the default.
+  `glyphs: KeycapThemeData.lucide.merge(RawGlyphs({RawGlyph.close: (context) => const Text('×')}))` swaps a few, and
+  `KeycapGlyph` names the look's own roles (`.empty`, `.offline`, `.dateRange`, `.rating`, `.retry`).
+- **Motion.** `motion: KeycapMotion(press:, release:, latch:, colour:, panel:, sheet:, theme:)` sets each token as
+  ui_core's `RawMotion`, a spring or a time on a curve; `KeycapMotion.standard` (critically damped springs, a key
+  down within about 120 ms) is Keycap's and `.off` lands every part at once. A part's `style: KeycapStyle(motion:)`
+  runs its own, and Reduce Motion or a `RawMotionScope` turns them off.
+- **Your own tokens.** `extensions: RawThemeExtensions([MyBrand(...)])` carries an app's own values in the theme,
+  lerped with it; `KeycapTheme.of(context).extension<MyBrand>()` reads one back.
+- **One part, or one subtree.** Every part has a slot on the theme (`buttonStyle`, `selectStyle`, `wellStyle`,
+  `treeStyle` and the rest) and takes a `KeycapStyle` of its own: on a key, `fill` moulds its top (the walls shaded
+  from it), `foreground` prints its legend, `edge` and `side` draw its edge, `overlay` tints it, `shape`,
+  `borderRadius` and `corners` give its outline, `depth` sets how tall its walls stand and how far it travels (0 is
+  a flat key) and `shadows` cast its own shadow on the case; `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  `alignment`, `textStyle`, `iconSize`, `iconColor`, `backgroundBuilder`, `foregroundBuilder`, `mouseCursor`,
+  `tapTargetSize` and `motion` reach the parts that draw them, and each part's doc names the slots it reads.
+  `KeycapButton.styleFrom(fill:, foreground:, ...)` builds one from plain values with a key's state tones
+  (`KeycapStateTones`: a press sinks the face a shade, a hover leaves it). A part reads its own `style` first, then its part theme, then the theme, then Keycap's
+  own. `KeycapTheme(data: KeycapThemeData.dark())` restyles one subtree (`AnimatedKeycapTheme` eases between two),
+  and `KeycapTheme.of(context)` reads the theme in scope. `KeycapCap`, `KeycapWell` and `KeycapPanel` are public,
+  for a part of your own in the look.
+- **Words and pictures.** Every label, title and message takes a widget: a `Text` is set in the part's type and
+  centred on its capitals, any other widget is laid out as given, and a `semanticLabel` names it for a screen reader.
+  Fields take `label:`, `hint:`, `helper:` and `error:` widgets beside their strings; `KeycapTree`,
+  `KeycapReorderableList` and `KeycapRadioGroup` take an `itemBuilder`; `KeycapAvatar` and `KeycapMedia` take any
+  `ImageProvider` as `image:`. A phone's bar, the rail, an avatar and the calendar cap how far the reader's text size
+  grows them (`maxTextScale`, 1.3 and 2); null lets them grow in full.
 - **Copying a part.** To change a part beyond its style, copy its source into your app, rename it and import
   `package:keycap_ui/keycap_parts.dart`, the shared helpers; use `keycap_ui.dart` everywhere else. Both libraries follow
   semver: a change that breaks either comes only in a major release.
@@ -127,6 +170,338 @@ code to copy: retro, sage, rose, lilac and ocean.
   reading end and settles while the page beneath steps back and dims, and on iOS a page still pops with a swipe from
   the leading edge. Under another app, give its `pageRouteBuilder` a `KeycapPageRoute`; a router or a
   `Navigator.pages` list takes `KeycapPage`.
+
+### Six presets
+
+Six starting points, built with the API above alone, each leaning on different options so that between them every
+profile's dish, legend placement, finish and backlight shows; the example app carries them in
+`example/lib/presets/keycap_presets.dart`. Each is a style and a palette: the style, a
+`KeycapThemeData Function(KeycapColors colors, Brightness brightness)`, sets everything but the colours on whatever
+colours it is given, and the palette, a `KeycapColors Function(Brightness brightness)`, gives the preset's own, its
+case (`KeycapColors.from(ground:)`) and its light (`colors.backlight`) among them. `retroStyle(retroPalette(b), b)`
+is Retro whole; `retroStyle(studioPalette(b), b)` wears Retro's caps in Studio's colours. Copy the one nearest your
+brand and change what you like.
+
+- **Studio**: a graphite key among warm-white caps on a stone case, wide low caps with a shallow bowl, a matte grain,
+  continuous corners, no backlight.
+- **Arcade**: a gaming board, dark by day and by night (its colours are its identity): charcoal caps and black
+  modifiers on a near-black case, a magenta key, round-topped caps alike on every side, a gloss, and a magenta light
+  through every legend, by night also in the seam under every key, the magenta key brightest.
+- **Console**: an amber key on cool-grey caps in a slate case, tight controls, low sculpted caps with their words at the
+  foot's start, bevelled corners, by night the amber key lit round its foot.
+- **Retro**: an early computer's board, beige letter keys, warm grey modifiers and a brick-red key in a putty case, tall
+  round-topped caps with their words at the top's start, a matte grain, small corners.
+- **Low profile**: a laptop's flat keys, white in a silver case by day and in a graphite one by night, a green key, a
+  gloss, rounder corners and, by night, every legend lit through in white.
+- **Typewriter**: round keys and rimmed bars of cream enamel in a nickel ring on a sand case, sepia modifiers and a red
+  key, flat printed tops, shallow travel. The ring is metal in any palette.
+
+```dart
+/// Studio: a quiet desk. Wide, low caps with a shallow bowl, a fine matte
+/// grain, smooth continuous corners and no backlight.
+KeycapThemeData studioStyle(KeycapColors colors, Brightness brightness) =>
+    KeycapThemeData(
+      colors: colors,
+      profile: KeycapProfile.xda,
+      finish: KeycapFinish.pbt,
+      backlight: KeycapBacklight.off,
+      shapeScheme: const RawShapeScheme(
+        corners: RawCornerScale(
+          style: RawCornerStyle.continuous,
+          extraSmall: 7,
+          small: 10,
+          medium: 14,
+          large: 18,
+          extraLarge: 18,
+        ),
+      ),
+    );
+
+/// Studio's graphite key among warm-white caps on a stone case.
+KeycapColors studioPalette(Brightness brightness) {
+  final night = brightness == Brightness.dark;
+  return KeycapColors.from(
+    brightness: brightness,
+    accent: night ? const Color(0xFFD8D2C6) : const Color(0xFF34373C),
+    alpha: const Color(0xFFF4EFE6),
+    modifier: const Color(0xFFB9B2A6),
+    ground: night ? const Color(0xFF25231F) : const Color(0xFFD8D2C6),
+  );
+}
+
+/// Arcade: a gaming board. Round-topped caps alike on every side, a gloss,
+/// roomy controls; the light through every legend, and by night in the seam
+/// under every key, the accent key brightest.
+KeycapThemeData arcadeStyle(KeycapColors colors, Brightness brightness) {
+  final night = brightness == Brightness.dark;
+  return KeycapThemeData(
+    colors: colors,
+    density: RawDensity.comfortable,
+    profile: KeycapProfile.dsa,
+    finish: KeycapFinish.abs,
+    backlight: KeycapBacklight(
+      mode: night ? KeycapBacklightMode.full : KeycapBacklightMode.legends,
+      strength: night ? 0.85 : 0.6,
+      glow: KeycapGlow.seam,
+    ),
+    shapeScheme: const RawShapeScheme(
+      corners: RawCornerScale(
+        extraSmall: 8,
+        small: 12,
+        medium: 16,
+        large: 20,
+        extraLarge: 24,
+      ),
+    ),
+  );
+}
+
+/// Arcade's colours, its identity, dark by day and by night: charcoal caps
+/// and black modifiers on a near-black case, a magenta key and a magenta
+/// light.
+KeycapColors arcadePalette(Brightness brightness) =>
+    KeycapColors.from(
+      brightness: Brightness.dark,
+      accent: const Color(0xFFD81B7A),
+    ).copyWith(
+      ground: const Color(0xFF121318),
+      well: const Color(0xFF0B0C10),
+      page: const Color(0xFF0F1014),
+      pagePressed: const Color(0xFF1B1D23),
+      pageSelected: const Color(0xFF26282F),
+      panel: const Color(0xFF1D1F25),
+      backlight: const Color(0xFFFF3FB4),
+      alpha: const KeycapCapColors(
+        top: Color(0xFF2B2D33),
+        wall: Color(0xFF212328),
+        front: Color(0xFF17181C),
+        legend: Color(0xFFF2F3F6),
+      ),
+      modifier: const KeycapCapColors(
+        top: Color(0xFF1A1B1F),
+        wall: Color(0xFF141518),
+        front: Color(0xFF0D0E10),
+        legend: Color(0xFFD8DAE0),
+      ),
+    );
+
+/// Console: tight controls, low sculpted caps with their words at the
+/// foot's start as a keyboard's modifiers, bevelled corners and, by night,
+/// the accent key lit round its foot.
+KeycapThemeData consoleStyle(KeycapColors colors, Brightness brightness) =>
+    KeycapThemeData(
+      colors: colors,
+      density: RawDensity.compact,
+      profile: KeycapProfile.lowSculpted,
+      legend: KeycapLegendPlacement.bottomStart,
+      finish: const KeycapFinish(sheen: 0.3, grain: 0.3),
+      backlight: brightness == Brightness.dark
+          ? const KeycapBacklight(strength: 0.8)
+          : KeycapBacklight.off,
+      shapeScheme: const RawShapeScheme(
+        corners: RawCornerScale(
+          style: RawCornerStyle.bevel,
+          extraSmall: 4,
+          small: 5,
+          medium: 8,
+          large: 10,
+          extraLarge: 10,
+        ),
+      ),
+    );
+
+/// Console's amber key and amber light on cool-grey caps in a slate case.
+KeycapColors consolePalette(Brightness brightness) {
+  final night = brightness == Brightness.dark;
+  final amber = night ? const Color(0xFFFFB238) : const Color(0xFFE08A00);
+  return KeycapColors.from(
+    brightness: brightness,
+    accent: amber,
+    alpha: const Color(0xFFE3E7EC),
+    modifier: const Color(0xFF56606B),
+    ground: night ? const Color(0xFF15191E) : const Color(0xFFB8C0CA),
+  ).copyWith(backlight: amber);
+}
+
+/// Retro: tall round-topped caps with their words at the top's start, a
+/// matte grain, small corners and no backlight.
+KeycapThemeData retroStyle(KeycapColors colors, Brightness brightness) =>
+    KeycapThemeData(
+      colors: colors,
+      profile: KeycapProfile.sa,
+      legend: KeycapLegendPlacement.topStart,
+      finish: KeycapFinish.pbt,
+      backlight: KeycapBacklight.off,
+      shapeScheme: const RawShapeScheme(
+        corners: RawCornerScale(
+          extraSmall: 3,
+          small: 4,
+          medium: 6,
+          large: 8,
+          extraLarge: 8,
+        ),
+      ),
+    );
+
+/// Retro's early computer: beige letter keys, warm grey modifiers and a
+/// brick-red key in a putty case.
+KeycapColors retroPalette(Brightness brightness) {
+  final night = brightness == Brightness.dark;
+  return KeycapColors.from(
+    brightness: brightness,
+    accent: night ? const Color(0xFFE07A5F) : const Color(0xFFB4452F),
+    alpha: const Color(0xFFE9DFC8),
+    modifier: const Color(0xFF8C8478),
+    ground: night ? const Color(0xFF2A2722) : const Color(0xFFD6CCB5),
+  );
+}
+
+/// Low profile: a laptop's flat keys, a gloss, rounder corners and every
+/// legend lit through.
+KeycapThemeData lowProfileStyle(KeycapColors colors, Brightness brightness) =>
+    KeycapThemeData(
+      colors: colors,
+      profile: KeycapProfile.chiclet,
+      finish: KeycapFinish.abs,
+      backlight: const KeycapBacklight(
+        mode: KeycapBacklightMode.legends,
+        strength: 0.9,
+      ),
+      shapeScheme: const RawShapeScheme(
+        corners: RawCornerScale(
+          extraSmall: 8,
+          small: 10,
+          medium: 14,
+          large: 18,
+          extraLarge: 18,
+        ),
+      ),
+    );
+
+/// Low profile's laptop: white keys in a silver case by day, a graphite one
+/// by night, a green key and, by night, a white light.
+KeycapColors lowProfilePalette(Brightness brightness) {
+  final night = brightness == Brightness.dark;
+  final colors = KeycapColors.from(
+    brightness: brightness,
+    accent: night ? const Color(0xFF23864F) : const Color(0xFF1E8A4C),
+    alpha: const Color(0xFFF4F5F7),
+    ground: night ? const Color(0xFF2B2E33) : const Color(0xFFE2E5E9),
+  );
+  return night ? colors.copyWith(backlight: const Color(0xFFFFFFFF)) : colors;
+}
+
+/// Typewriter: round keys and rimmed bars in a nickel ring, flat printed
+/// tops, shallow travel and no backlight. The ring is metal in any palette.
+KeycapThemeData typewriterStyle(KeycapColors colors, Brightness brightness) {
+  final night = brightness == Brightness.dark;
+  // Every key sits in a nickel ring: metal walls round an enamel top, the
+  // back catching the light.
+  final ring = night ? const Color(0xFF7E8186) : const Color(0xFFB4B6B9);
+  final ringBack = night ? const Color(0xFF9A9DA2) : const Color(0xFFD2D4D7);
+  final ringFront = night ? const Color(0xFF5F6267) : const Color(0xFF8F9296);
+  KeycapCapColors rimmed(KeycapCapColors cap) =>
+      cap.copyWith(wall: ring, back: ringBack, front: ringFront);
+  const key = KeycapStyle(shape: WidgetStatePropertyAll(TypewriterKeyBorder()));
+  return KeycapThemeData(
+    colors: colors.copyWith(
+      alpha: rimmed(colors.alpha),
+      modifier: rimmed(colors.modifier),
+      accent: rimmed(colors.accent),
+      danger: rimmed(colors.danger),
+    ),
+    // The ring as wide all round, shallow, the top flat.
+    profile: const KeycapProfile(
+      side: 0.08,
+      back: 0.08,
+      front: 0.1,
+      most: (side: 3.5, back: 3.5, front: 4.5),
+      dish: KeycapDish.flat,
+    ),
+    backlight: KeycapBacklight.off,
+    shapeScheme: const RawShapeScheme(
+      corners: RawCornerScale(
+        style: RawCornerStyle.round,
+        extraSmall: 8,
+        small: 10,
+        medium: 12,
+        large: 16,
+        extraLarge: 16,
+      ),
+    ),
+    buttonStyle: key,
+    modifierButtonStyle: key,
+    accentButtonStyle: key,
+    iconButtonStyle: key,
+    toggleStyle: key,
+  );
+}
+
+/// Typewriter's cream enamel keys, sepia modifiers and a red key on a sand
+/// case.
+KeycapColors typewriterPalette(Brightness brightness) {
+  final night = brightness == Brightness.dark;
+  return KeycapColors.from(
+    brightness: brightness,
+    accent: night ? const Color(0xFFE5675C) : const Color(0xFFB3261E),
+    alpha: const Color(0xFFF3E9D2),
+    modifier: const Color(0xFF6B5B4B),
+    ground: night ? const Color(0xFF2E271D) : const Color(0xFFD5C4A1),
+  );
+}
+
+/// A typewriter's key: round where the key is about square (an icon, a
+/// latch, a switch's knob), a bar with rounded ends where it is wider.
+class TypewriterKeyBorder extends OutlinedBorder {
+  /// A typewriter key whose bars round their ends by [radius].
+  const TypewriterKeyBorder({super.side, this.radius = 10});
+
+  /// The bars' corner radius.
+  final double radius;
+
+  OutlinedBorder _at(Rect rect) => rect.width <= rect.height * 1.45
+      ? CircleBorder(side: side)
+      : RoundedRectangleBorder(
+          side: side,
+          borderRadius: BorderRadius.circular(radius),
+        );
+
+  @override
+  TypewriterKeyBorder copyWith({BorderSide? side}) =>
+      TypewriterKeyBorder(side: side ?? this.side, radius: radius);
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      _at(rect).getInnerPath(rect, textDirection: textDirection);
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
+      _at(rect).getOuterPath(rect, textDirection: textDirection);
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) =>
+      _at(rect).paint(canvas, rect, textDirection: textDirection);
+
+  @override
+  TypewriterKeyBorder scale(double t) =>
+      TypewriterKeyBorder(side: side.scale(t), radius: radius * t);
+
+  @override
+  bool operator ==(Object other) =>
+      other is TypewriterKeyBorder &&
+      other.side == side &&
+      other.radius == radius;
+
+  @override
+  int get hashCode => Object.hash(side, radius);
+}
+
+final app = KeycapApp(
+  theme: retroStyle(retroPalette(Brightness.light), Brightness.light),
+  darkTheme: retroStyle(retroPalette(Brightness.dark), Brightness.dark),
+  home: const KeycapScreen(body: Text('Jotter')),
+);
+```
 
 ## Good to know
 

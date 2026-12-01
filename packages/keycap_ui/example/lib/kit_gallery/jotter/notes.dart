@@ -68,7 +68,7 @@ class JotterNotes extends StatelessWidget {
           SizedBox(
             width: 400,
             child: KeycapScreen(
-              topBar: KeycapAppBar(title: 'Notes', actions: actions),
+              topBar: KeycapAppBar(title: Text('Notes'), actions: actions),
               body: const Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -85,8 +85,8 @@ class JotterNotes extends StatelessWidget {
                 ? const Center(
                     child: KeycapEmptyState(
                       icon: Icon(LucideIcons.notebookText),
-                      title: 'No note open',
-                      message: 'Pick a note in the list to read it here.',
+                      title: Text('No note open'),
+                      message: Text('Pick a note in the list to read it here.'),
                     ),
                   )
                 : JotterEditorPane(key: ValueKey(open.id), noteId: open.id),
@@ -108,11 +108,14 @@ class _Filters extends StatelessWidget {
       semanticLabel: 'Folder',
       value: frame.folder,
       items: [
-        KeycapSelectItem(value: null, label: 'All folders (${notes.length})'),
+        KeycapSelectItem(
+          value: null,
+          label: Text('All folders (${notes.length})'),
+        ),
         for (final f in jotterFolders)
           KeycapSelectItem(
             value: f.id,
-            label: '${f.name} (${jotterCount(notes, f.id)})',
+            label: Text('${f.name} (${jotterCount(notes, f.id)})'),
           ),
       ],
       onChanged: frame.showFolder,
@@ -120,9 +123,9 @@ class _Filters extends StatelessWidget {
     final filter = KeycapSegmentedButton<String>(
       semanticLabel: 'Show',
       segments: const [
-        KeycapSegment(value: 'all', label: 'All'),
-        KeycapSegment(value: 'drafts', label: 'Drafts'),
-        KeycapSegment(value: 'pinned', label: 'Pinned'),
+        KeycapSegment(value: 'all', label: Text('All')),
+        KeycapSegment(value: 'drafts', label: Text('Drafts')),
+        KeycapSegment(value: 'pinned', label: Text('Pinned')),
       ],
       selected: {frame.filter},
       onSelectionChanged: (s) => frame.showFilter(s.first),
@@ -154,14 +157,16 @@ class _List extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: KeycapSpacing.large),
         child: KeycapEmptyState(
           icon: Icon(filtered ? LucideIcons.listFilter : LucideIcons.notebook),
-          title: switch (frame.filter) {
+          title: Text(switch (frame.filter) {
             'drafts' => 'No drafts in $where',
             'pinned' => 'No pinned notes in $where',
             _ => 'No notes in $where yet',
-          },
-          message: filtered
-              ? 'Try another filter, or show them all.'
-              : 'Notes you write in this folder show up here.',
+          }),
+          message: Text(
+            filtered
+                ? 'Try another filter, or show them all.'
+                : 'Notes you write in this folder show up here.',
+          ),
           action: filtered
               ? KeycapButton(
                   onPressed: () => frame.showFilter('all'),
@@ -172,13 +177,13 @@ class _List extends StatelessWidget {
       );
     }
     return KeycapListGroup(
-      header: '${shown.length} ${shown.length == 1 ? 'note' : 'notes'}',
+      header: Text('${shown.length} ${shown.length == 1 ? 'note' : 'notes'}'),
       children: [
         for (final n in shown)
           KeycapListTile(
-            title: n.title.isEmpty ? 'Untitled' : n.title,
-            subtitle: n.excerpt.isEmpty ? 'No words yet' : n.excerpt,
-            trailingText: n.editedShort,
+            title: Text(n.title.isEmpty ? 'Untitled' : n.title),
+            subtitle: Text(n.excerpt.isEmpty ? 'No words yet' : n.excerpt),
+            trailingText: Text(n.editedShort),
             showChevron: false,
             selected:
                 frame.split &&

@@ -23,12 +23,12 @@ import 'theme.dart';
 ///
 /// ```dart
 /// KeycapListGroup(
-///   header: 'Colourway',
+///   header: const Text('Colourway'),
 ///   children: [
 ///     for (final option in colourways) // the app's, Keycap's own first
 ///       KeycapListTile(
 ///         leading: KeycapPaletteSwatch(option),
-///         title: option.label,
+///         title: Text(option.label),
 ///         selected: option.id == palette.id,
 ///         onTap: () => setState(() => palette = option),
 ///       ),
@@ -42,8 +42,15 @@ class KeycapPaletteSwatch extends StatelessWidget {
     this.size,
     this.brightness,
     this.semanticLabel,
+    this.style,
     super.key,
   });
+
+  /// Overrides, over [KeycapThemeData.paletteSwatchStyle]: [RawStyle.edge]
+  /// the rim's colour, [RawStyle.side] its width.
+  ///
+  /// Reads only `edge` and `side`.
+  final KeycapStyle? style;
 
   /// The colourway it draws.
   final RawNamedPalette palette;
@@ -61,7 +68,9 @@ class KeycapPaletteSwatch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = KeycapTheme.of(context).colors;
+    final theme = KeycapTheme.of(context);
+    final c = theme.colors;
+    final layered = RawStyleOf([style, theme.paletteSwatchStyle], const {});
     final side = size ?? IconTheme.of(context).size ?? 24;
     final corner = BorderRadius.circular(side / 4);
     final colours = palette.swatchesFor(brightness ?? c.brightness);
@@ -71,7 +80,10 @@ class KeycapPaletteSwatch extends StatelessWidget {
         position: DecorationPosition.foreground,
         decoration: BoxDecoration(
           borderRadius: corner,
-          border: Border.all(color: c.inkMuted),
+          border: Border.all(
+            color: layered.edge ?? layered.side?.color ?? c.inkMuted,
+            width: layered.side?.width ?? 1,
+          ),
         ),
         child: ClipRRect(
           borderRadius: corner,

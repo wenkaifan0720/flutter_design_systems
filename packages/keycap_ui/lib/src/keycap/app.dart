@@ -30,8 +30,8 @@ import 'theme.dart';
 /// void main() => runApp(
 ///   const KeycapApp(
 ///     home: KeycapScreen(
-///       topBar: KeycapAppBar(title: 'Notes'),
-///       body: KeycapListTile(title: 'Groceries'),
+///       topBar: KeycapAppBar(title: Text('Notes')),
+///       body: KeycapListTile(title: Text('Groceries')),
 ///     ),
 ///   ),
 /// );

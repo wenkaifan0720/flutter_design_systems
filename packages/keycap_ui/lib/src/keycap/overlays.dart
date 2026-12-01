@@ -7,7 +7,6 @@ library;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'cap.dart';
@@ -22,7 +21,7 @@ import 'theme.dart';
 /// `KeycapButton.accent(isDestructiveAction: true)`.
 ///
 /// ```dart
-/// showKeycapDialog(context: context, builder: (context) => KeycapDialog(title: 'Delete note?', actions: [KeycapButton(onPressed: keep, child: const Text('Keep')), KeycapButton.accent(isDestructiveAction: true, onPressed: delete, child: const Text('Delete'))]))
+/// showKeycapDialog(context: context, builder: (context) => KeycapDialog(title: const Text('Delete note?'), actions: [KeycapButton(onPressed: keep, child: const Text('Keep')), KeycapButton.accent(isDestructiveAction: true, onPressed: delete, child: const Text('Delete'))]))
 /// ```
 class KeycapDialog extends StatelessWidget {
   /// A dialog.
@@ -35,7 +34,7 @@ class KeycapDialog extends StatelessWidget {
   });
 
   /// The dialog's question or name.
-  final String? title;
+  final Widget? title;
 
   /// What it says.
   final Widget? content;
@@ -45,6 +44,8 @@ class KeycapDialog extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.dialogStyle]: [RawStyle.fill] the
   /// panel, [RawStyle.padding] the room inside it.
+  ///
+  /// Reads only `fill`, `padding` and `textStyle`.
   final KeycapStyle? style;
 
   /// The widest a dialog stands.
@@ -94,7 +95,7 @@ class KeycapDialog extends StatelessWidget {
                   Semantics(
                     header: true,
                     namesRoute: true,
-                    child: Text(
+                    child: keycapWords(
                       title!,
                       style: theme.textTheme.title
                           .copyWith(fontSize: 20, height: 26 / 20)
@@ -130,7 +131,7 @@ class KeycapDialog extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
       ..add(IntProperty('actions', actions.length));
   }
 }
@@ -142,7 +143,7 @@ class KeycapDialog extends StatelessWidget {
 /// alert for a screen reader.
 ///
 /// ```dart
-/// showKeycapDialog<bool>(context: context, builder: (context) => const KeycapDialog(title: 'Delete note?'))
+/// showKeycapDialog<bool>(context: context, builder: (context) => const KeycapDialog(title: Text('Delete note?')))
 /// ```
 Future<T?> showKeycapDialog<T>({
   required BuildContext context,
@@ -156,8 +157,8 @@ Future<T?> showKeycapDialog<T>({
       isAlert: isAlert,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
-      dampingRatio: KeycapMotion.panel.dampingRatio,
-      stiffness: KeycapMotion.panel.stiffness,
+      dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
+      stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
       builder: (context, details) => KeycapTheme(
         data: theme,
         child: _ClearOfKeyboard(
@@ -261,7 +262,7 @@ class _AtTheFoot extends StatelessWidget {
 /// key, its [child] scrolling, and [footer] keys sharing its foot.
 ///
 /// ```dart
-/// showKeycapSheet(context: context, builder: (context) => KeycapSheet(title: 'Move to folder', child: folders))
+/// showKeycapSheet(context: context, builder: (context) => KeycapSheet(title: const Text('Move to folder'), child: folders))
 /// ```
 class KeycapSheet extends StatelessWidget {
   /// A sheet.
@@ -278,7 +279,7 @@ class KeycapSheet extends StatelessWidget {
   final Widget child;
 
   /// Its name.
-  final String? title;
+  final Widget? title;
 
   /// Called by its close key; shows one when given.
   final VoidCallback? onClose;
@@ -287,6 +288,8 @@ class KeycapSheet extends StatelessWidget {
   final List<Widget> footer;
 
   /// Overrides, over [KeycapThemeData.dialogStyle].
+  ///
+  /// Reads only `fill`, `padding` and `textStyle`.
   final KeycapStyle? style;
 
   /// The widest a sheet stands.
@@ -299,7 +302,7 @@ class KeycapSheet extends StatelessWidget {
     final layered = RawStyleOf([style, theme.dialogStyle], const {});
     final media = MediaQuery.of(context);
     final words = RawWidgetsLocalizations.of(context);
-    const top = Radius.circular(KeycapMetrics.panelRadius);
+    final top = Radius.circular(theme.radius(RawCorner.large));
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxWidth: maxWidth,
@@ -309,7 +312,7 @@ class KeycapSheet extends StatelessWidget {
         explicitChildNodes: true,
         child: KeycapPanel(
           color: layered.fill,
-          radius: const BorderRadius.only(topLeft: top, topRight: top),
+          radius: BorderRadius.only(topLeft: top, topRight: top),
           child: Padding(
             padding: EdgeInsets.only(bottom: media.padding.bottom),
             child: Stack(
@@ -340,7 +343,7 @@ class KeycapSheet extends StatelessWidget {
                                   ? const SizedBox()
                                   : Semantics(
                                       header: true,
-                                      child: Text(
+                                      child: keycapWords(
                                         title!,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -355,7 +358,7 @@ class KeycapSheet extends StatelessWidget {
                             ),
                             if (onClose != null)
                               KeycapIconButton(
-                                icon: const Icon(LucideIcons.x),
+                                icon: keycapGlyph(context, RawGlyph.close),
                                 semanticLabel: words.closeButtonLabel,
                                 onPressed: onClose,
                                 // A finger's floor even in the sheet's head.
@@ -452,7 +455,7 @@ class KeycapSheet extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
       ..add(IntProperty('footer', footer.length));
   }
 }
@@ -462,7 +465,7 @@ class KeycapSheet extends StatelessWidget {
 /// [barrierDismissible] is false), Escape or a drag down closes it.
 ///
 /// ```dart
-/// showKeycapSheet(context: context, builder: (context) => KeycapSheet(title: 'Move', child: list))
+/// showKeycapSheet(context: context, builder: (context) => KeycapSheet(title: const Text('Move'), child: list))
 /// ```
 Future<T?> showKeycapSheet<T>({
   required BuildContext context,
@@ -476,8 +479,8 @@ Future<T?> showKeycapSheet<T>({
       barrierColor: theme.colors.scrim,
       barrierDismissible: barrierDismissible,
       semanticLabel: semanticLabel,
-      dampingRatio: KeycapMotion.sheet.dampingRatio,
-      stiffness: KeycapMotion.sheet.stiffness,
+      dampingRatio: KeycapTheme.of(context).motion.sheetSpring.dampingRatio,
+      stiffness: KeycapTheme.of(context).motion.sheetSpring.stiffness,
       builder: (context, details) => KeycapTheme(
         data: theme,
         child: _SheetScroll(
@@ -496,18 +499,19 @@ Future<T?> showKeycapSheet<T>({
 /// [title], with a close key and [footer] keys.
 ///
 /// ```dart
-/// showKeycapBottomSheet(context: context, title: 'Move to folder', builder: (context) => folders)
+/// showKeycapBottomSheet(context: context, title: const Text('Move to folder'), builder: (context) => folders)
 /// ```
 Future<T?> showKeycapBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
-  String? title,
+  Widget? title,
+  String? semanticLabel,
   List<Widget> footer = const [],
   bool barrierDismissible = true,
 }) => showKeycapSheet<T>(
   context: context,
   barrierDismissible: barrierDismissible,
-  semanticLabel: title,
+  semanticLabel: semanticLabel ?? keycapWordsOf(title),
   builder: (context) => KeycapSheet(
     title: title,
     footer: footer,
@@ -531,12 +535,14 @@ class KeycapToaster extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.toastStyle]: [RawStyle.fill] the
   /// panel, [RawStyle.foreground] its words.
+  ///
+  /// Reads only `fill`, `foreground` and `textStyle`.
   final KeycapStyle? style;
 
   @override
   Widget build(BuildContext context) => RawToaster(
-    dampingRatio: KeycapMotion.panel.dampingRatio,
-    stiffness: KeycapMotion.panel.stiffness,
+    dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
+    stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
     constraints: const BoxConstraints(maxWidth: 440),
     toastBuilder: (context, details) => _Toast(details, style),
     child: child,
@@ -562,13 +568,20 @@ class _Toast extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final t = details.toast;
+    final shown = switch (t.data) {
+      final _ToastWords words => words,
+      _ => _ToastWords(
+        message: Text(t.message),
+        title: t.title == null ? null : Text(t.title!),
+        action: t.actionLabel == null ? null : Text(t.actionLabel!),
+      ),
+    };
     final layered = RawStyleOf([style, theme.toastStyle], const {});
     final panel = layered.fill ?? c.toast;
     final ink = layered.foreground ?? c.onToast;
     final words = RawWidgetsLocalizations.of(context);
-    // The action in the accent, at the nearest tone of its hue that reads
-    // on the panel.
-    final action = RawPalette.readableTone(c.accent.top, on: [panel]);
+    // The action in the accent's toast tone ([KeycapColors.toastAction]).
+    final action = c.toastAction;
     Widget key({
       required String label,
       required VoidCallback onPressed,
@@ -582,12 +595,14 @@ class _Toast extends StatelessWidget {
           color: states.contains(WidgetState.pressed)
               ? ink.withValues(alpha: 0.14)
               : ink.withValues(alpha: 0),
-          darken: KeycapMotion.press,
-          lighten: KeycapMotion.release,
+          darken: KeycapTheme.of(context).motion.press,
+          lighten: KeycapTheme.of(context).motion.release,
           builder: (context, wash, child) => DecoratedBox(
             decoration: BoxDecoration(
               color: wash,
-              borderRadius: BorderRadius.circular(KeycapMetrics.keyRadius),
+              borderRadius: BorderRadius.circular(
+                theme.radius(RawCorner.small),
+              ),
               border: Border.all(
                 color: states.contains(WidgetState.focused)
                     ? c.focus
@@ -619,10 +634,12 @@ class _Toast extends StatelessWidget {
         container: true,
         child: KeycapPanel(
           color: panel,
-          radius: BorderRadius.circular(KeycapMetrics.wellRadius),
+          radius: BorderRadius.circular(theme.radius(RawCorner.medium)),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(KeycapMetrics.wellRadius),
+              borderRadius: BorderRadius.circular(
+                theme.radius(RawCorner.medium),
+              ),
               border: Border.all(
                 color: details.focused ? c.focus : c.focus.withValues(alpha: 0),
                 width: KeycapMetrics.focusWidth,
@@ -648,16 +665,16 @@ class _Toast extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            if (t.title != null)
-                              Text(
-                                t.title!,
+                            if (shown.title != null)
+                              keycapWords(
+                                shown.title!,
                                 style: theme.textTheme.label.copyWith(
                                   color: ink,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
-                            Text(
-                              t.message,
+                            keycapWords(
+                              shown.message,
                               style: theme.textTheme.body
                                   .copyWith(
                                     color: ink,
@@ -670,12 +687,12 @@ class _Toast extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (t.actionLabel != null && details.runAction != null)
+                    if (shown.action != null && details.runAction != null)
                       key(
-                        label: t.actionLabel!,
+                        label: t.actionLabel ?? '',
                         onPressed: details.runAction!,
-                        child: Text(
-                          t.actionLabel!,
+                        child: keycapWords(
+                          shown.action!,
                           style: theme.textTheme.label.copyWith(
                             color: action,
                             fontWeight: FontWeight.w600,
@@ -685,7 +702,12 @@ class _Toast extends StatelessWidget {
                     key(
                       label: words.closeButtonLabel,
                       onPressed: details.dismiss,
-                      child: Icon(LucideIcons.x, size: 18, color: ink),
+                      child: keycapGlyph(
+                        context,
+                        RawGlyph.close,
+                        size: 18,
+                        color: ink,
+                      ),
                     ),
                   ],
                 ),
@@ -700,30 +722,44 @@ class _Toast extends StatelessWidget {
 
 /// Shows a toast at the foot of the screen: [message] (and a [title]),
 /// with an [actionLabel] key calling [onAction]. It leaves after
-/// [duration], held to 4 seconds at least and 10 with an action key, long
-/// enough to read it and reach the key; null keeps it until it is closed.
+/// [duration]: by default 4 seconds, and 10 with an action key, long enough
+/// to read it and reach the key. [persist] keeps it until it is closed. A
+/// screen reader hears [semanticLabel], or the [Text]s' words; the action
+/// key, [actionSemanticLabel] or its [Text]'s words.
 ///
 /// ```dart
-/// showKeycapToast(context, 'Note moved to Work', actionLabel: 'Undo', onAction: undo)
+/// showKeycapToast(context, const Text('Note moved to Work'), actionLabel: const Text('Undo'), onAction: undo)
 /// ```
 RawToastController showKeycapToast(
   BuildContext context,
-  String message, {
-  String? title,
-  String? actionLabel,
+  Widget message, {
+  Widget? title,
+  Widget? actionLabel,
+  String? semanticLabel,
+  String? actionSemanticLabel,
   VoidCallback? onAction,
-  Duration? duration = const Duration(seconds: 4),
-}) {
-  final least = actionLabel == null
-      ? const Duration(seconds: 4)
-      : const Duration(seconds: 10);
-  return RawToaster.of(context).show(
-    RawToast(
-      message: message,
-      title: title,
-      actionLabel: actionLabel,
-      onAction: onAction,
-      duration: duration == null || duration >= least ? duration : least,
-    ),
-  );
+  Duration? duration,
+  bool persist = false,
+}) => RawToaster.of(context).show(
+  RawToast(
+    message: semanticLabel ?? keycapWordsOf(message) ?? '',
+    title: keycapWordsOf(title),
+    actionLabel: actionLabel == null
+        ? null
+        : actionSemanticLabel ?? keycapWordsOf(actionLabel) ?? '',
+    onAction: onAction,
+    duration: persist
+        ? null
+        : duration ?? Duration(seconds: actionLabel == null ? 4 : 10),
+    data: _ToastWords(message: message, title: title, action: actionLabel),
+  ),
+);
+
+// A toast's own widgets, carried in its [RawToast.data].
+class _ToastWords {
+  const _ToastWords({required this.message, this.title, this.action});
+
+  final Widget message;
+  final Widget? title;
+  final Widget? action;
 }

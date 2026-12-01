@@ -31,7 +31,7 @@ class _Frame extends StatelessWidget {
               KeycapPageRoute<void>(
                 builder: (context) => KeycapScreen(
                   topBar: KeycapAppBar(
-                    title: 'Pushed',
+                    title: Text('Pushed'),
                     onBack: () => Navigator.of(context).pop(),
                   ),
                   body: KeycapCard(

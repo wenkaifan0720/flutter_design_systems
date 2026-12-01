@@ -41,7 +41,8 @@ Future<void> _phone(
               child: KeycapSegmentedButton<String>(
                 key: const ValueKey('row'),
                 segments: [
-                  for (final l in labels) KeycapSegment(value: l, label: l),
+                  for (final l in labels)
+                    KeycapSegment(value: l, label: Text(l)),
                 ],
                 selected: {labels.first},
                 onSelectionChanged: (_) {},

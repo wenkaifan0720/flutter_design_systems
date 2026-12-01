@@ -14,13 +14,16 @@ const _body = 'Two notes pinned to the top';
 Widget _words() => const Column(
   crossAxisAlignment: CrossAxisAlignment.start,
   mainAxisSize: MainAxisSize.min,
-  children: [KeycapSectionHeader(_heading), Text(_body)],
+  children: [KeycapSectionHeader(Text(_heading)), Text(_body)],
 );
 
 Widget _frame() => KeycapScaffold(
   destinations: const [
-    KeycapDestination(icon: Icon(LucideIcons.house), label: 'Home'),
-    KeycapDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
+    KeycapDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+    KeycapDestination(
+      icon: Icon(LucideIcons.settings),
+      label: Text('Settings'),
+    ),
   ],
   selectedIndex: 0,
   onDestinationSelected: (_) {},

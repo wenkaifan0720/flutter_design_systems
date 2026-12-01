@@ -184,7 +184,7 @@ class _EditorState extends State<_Editor> {
     );
     return KeycapScreen(
       topBar: KeycapAppBar(
-        title: note.title.isEmpty ? 'New note' : folder.name,
+        title: Text(note.title.isEmpty ? 'New note' : folder.name),
         onBack: widget.pane ? null : () => Navigator.of(context).maybePop(),
         actions: actions,
       ),

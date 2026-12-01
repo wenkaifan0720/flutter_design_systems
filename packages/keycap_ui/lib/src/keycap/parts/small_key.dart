@@ -58,7 +58,7 @@ class KeycapSmallKey extends StatelessWidget {
           theme,
           KeycapKind.alpha,
           states,
-          radius: KeycapMetrics.smallKeyRadius,
+          radius: theme.radius(RawCorner.extraSmall),
         );
         return RawTapTargetPadding(
           child: SizedBox(

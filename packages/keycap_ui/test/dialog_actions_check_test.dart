@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:ui_core_test/ui_core_test.dart';
 
 Widget _keys(List<String> actions) => KeycapDialog(
-  title: 'Leave without saving?',
+  title: const Text('Leave without saving?'),
   content: const Text('Your changes to this note go.'),
   actions: [
     for (final (i, a) in actions.indexed)
@@ -46,7 +46,7 @@ void main() {
                       onPressed: () => sheet
                           ? showKeycapBottomSheet<void>(
                               context: context,
-                              title: 'Leave without saving?',
+                              title: const Text('Leave without saving?'),
                               builder: (context) =>
                                   const Text('Your changes to this note go.'),
                               footer: [

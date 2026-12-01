@@ -4,9 +4,10 @@ library;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Rebuilds [builder] with a value springing toward [value] on [spring],
-/// through `RawMotionPolicy` (critically damped under Reduce Motion;
-/// [spatial] false runs it as an effect: a colour, a fade).
+/// Rebuilds [builder] with a value moving toward [value] on [spring] (any
+/// motion token), under the motion mode in force (a spring critically damped
+/// under Reduce Motion; [spatial] false runs it as an effect: a colour, a
+/// fade).
 class KeycapSpringValue extends StatefulWidget {
   /// Springs toward [value].
   const KeycapSpringValue({
@@ -22,7 +23,7 @@ class KeycapSpringValue extends StatefulWidget {
   final double value;
 
   /// How it goes there.
-  final ({double dampingRatio, double stiffness}) spring;
+  final RawMotion spring;
 
   /// Whether the value moves something (true) or changes an effect (false).
   final bool spatial;
@@ -49,16 +50,11 @@ class _KeycapSpringValueState extends State<KeycapSpringValue>
   void didUpdateWidget(KeycapSpringValue old) {
     super.didUpdateWidget(old);
     if (old.value == widget.value) return;
-    final policy = RawMotionPolicy.of(context);
-    final s = widget.spring;
-    _t.springTo(
+    widget.spring.drive(
+      _t,
       widget.value,
-      widget.spatial
-          ? policy.spatial(dampingRatio: s.dampingRatio, stiffness: s.stiffness)
-          : policy.effects(
-              dampingRatio: s.dampingRatio,
-              stiffness: s.stiffness,
-            ),
+      mode: RawMotionScope.of(context),
+      effects: !widget.spatial,
     );
   }
 
@@ -76,9 +72,9 @@ class _KeycapSpringValueState extends State<KeycapSpringValue>
   );
 }
 
-/// Rebuilds [builder] with a colour springing toward [color]: on [darken]
-/// when the new colour is more opaque (a floor going down under a finger),
-/// else on [lighten]. An effect: Reduce Motion keeps it, quickened.
+/// Rebuilds [builder] with a colour moving toward [color]: on [darken] when
+/// the new colour is more opaque (a floor going down under a finger), else on
+/// [lighten]. An effect: Reduce Motion keeps it, quickened.
 class KeycapSpringColor extends StatefulWidget {
   /// Springs toward [color].
   const KeycapSpringColor({
@@ -93,11 +89,11 @@ class KeycapSpringColor extends StatefulWidget {
   /// Where the colour is going.
   final Color color;
 
-  /// The spring toward a more opaque colour.
-  final ({double dampingRatio, double stiffness}) darken;
+  /// The motion toward a more opaque colour.
+  final RawMotion darken;
 
-  /// The spring toward a clearer one.
-  final ({double dampingRatio, double stiffness}) lighten;
+  /// The motion toward a clearer one.
+  final RawMotion lighten;
 
   /// Builds with the colour as it moves.
   final Widget Function(BuildContext context, Color color, Widget? child)
@@ -128,13 +124,8 @@ class _KeycapSpringColorState extends State<KeycapSpringColor>
     final s = widget.color.a > now.a ? widget.darken : widget.lighten;
     _from = now;
     _to = widget.color;
-    _t
-      ..value = 0
-      ..springTo(
-        1,
-        RawMotionPolicy.of(context)
-            .effects(dampingRatio: s.dampingRatio, stiffness: s.stiffness),
-      );
+    _t.value = 0;
+    s.drive(_t, 1, mode: RawMotionScope.of(context), effects: true);
   }
 
   @override

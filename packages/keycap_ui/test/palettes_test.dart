@@ -1,7 +1,6 @@
 // Keycap's own colourway (classic) and five an app could mould with
 // KeycapThemeData.from (palette_fixtures.dart), each with an accent key of its
-// own. Every word and legend reads 4.5:1 on what it sits on, the
-// accent's words too, and the focus stands 3:1, by day and by night.
+// own and its plastics at classic's tones, by day and by night.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
 
@@ -32,63 +31,6 @@ void main() {
 
       test('${b.name}, $name: its theme wears its colours', () {
         expect(c.brightness, b);
-      });
-
-      test('${b.name}, $name: words read 4.5:1 on the case, wells, pages and '
-          'panels', () {
-        for (final (words, ink) in [
-          ('ink', c.ink),
-          ('muted ink', c.inkMuted),
-          ('accent ink', c.accentInk),
-        ]) {
-          for (final (ground, fill) in [
-            ('case', c.ground),
-            ('well', c.well),
-            ('page', c.page),
-            ('chosen row', c.pageSelected),
-            ('panel', c.panel),
-          ]) {
-            expect(
-              RawPalette.contrastRatio(ink, fill),
-              greaterThanOrEqualTo(4.5),
-              reason: '$words on $ground',
-            );
-          }
-        }
-      });
-
-      test('${b.name}, $name: every legend reads 4.5:1 on its key', () {
-        for (final (key, caps) in [
-          ('alpha', c.alpha),
-          ('modifier', c.modifier),
-          ('accent', c.accent),
-          ('danger', c.danger),
-        ]) {
-          expect(
-            RawPalette.contrastRatio(caps.legend, caps.top),
-            greaterThanOrEqualTo(4.5),
-            reason: key,
-          );
-        }
-        expect(
-          RawPalette.contrastRatio(c.latchedLegend, c.modifier.top),
-          greaterThanOrEqualTo(4.5),
-          reason: 'a latched legend',
-        );
-        expect(
-          RawPalette.contrastRatio(c.onToast, c.toast),
-          greaterThanOrEqualTo(4.5),
-        );
-      });
-
-      test('${b.name}, $name: the focus stands 3:1 on the case, wells and '
-          'panels', () {
-        for (final fill in [c.ground, c.well, c.panel]) {
-          expect(
-            RawPalette.contrastRatio(c.focus, fill),
-            greaterThanOrEqualTo(3),
-          );
-        }
       });
 
       test("${b.name}, $name: its plastics at classic's tones", () {

@@ -105,12 +105,12 @@ void main() {
   });
 
   const segments = [
-    KeycapSegment(value: 'd', label: 'Day'),
-    KeycapSegment(value: 'w', label: 'Week'),
+    KeycapSegment(value: 'd', label: Text('Day')),
+    KeycapSegment(value: 'w', label: Text('Week')),
   ];
   const options = [
-    KeycapToggleOption(value: 'd', label: 'Day'),
-    KeycapToggleOption(value: 'w', label: 'Week'),
+    KeycapToggleOption(value: 'd', label: Text('Day')),
+    KeycapToggleOption(value: 'w', label: Text('Week')),
   ];
   final cases = <String, (Widget, ({_Flags on, _Flags off}))>{
     'KeycapSegmentedButton, one choice': (
@@ -164,8 +164,8 @@ void main() {
     'KeycapChip, one by one': (
       Row(
         children: [
-          KeycapChip('Day', selected: true, onSelected: (_) {}),
-          KeycapChip('Week', onSelected: (_) {}),
+          KeycapChip(const Text('Day'), selected: true, onSelected: (_) {}),
+          KeycapChip(const Text('Week'), onSelected: (_) {}),
         ],
       ),
       _toggle,

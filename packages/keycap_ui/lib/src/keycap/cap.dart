@@ -5,18 +5,13 @@
 library;
 
 import 'dart:math' as math;
-import 'dart:ui' show lerpDouble;
+import 'dart:ui' show PointMode, lerpDouble;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
-
-/// How much of a cap's walls shows round its top face: the sides, the back
-/// (a sliver, it leans away) and the front (the most: the eye looks down at
-/// it). [KeycapMetrics.walls] gives them for a key's height.
-typedef KeycapWalls = ({double side, double back, double front});
 
 /// A cap at one moment: its plastic, its legend, how far it has travelled
 /// down onto its switch, and the light round its foot. Parts compute one per
@@ -31,11 +26,19 @@ class KeycapFace with Diagnosticable {
     required this.legend,
     required this.edge,
     required this.shadow,
+    this.back,
     this.backlight = const Color(0x00000000),
+    this.glow = KeycapGlow.halo,
     this.focus = const Color(0x00000000),
     this.radius = KeycapMetrics.keyRadius,
+    this.shape,
+    this.edgeWidth = 1,
+    this.dish = KeycapDish.cylindrical,
+    this.finish = KeycapFinish.smooth,
     this.travel = 0,
     this.sculpt = 1,
+    this.depth = 1,
+    this.shadows,
   });
 
   /// A key moulded in [colors], at rest: its plastic, its legend, its edge,
@@ -49,6 +52,7 @@ class KeycapFace with Diagnosticable {
     wall: cap.wall,
     front: cap.front,
     legend: cap.legend,
+    back: keycapGivenBack(cap),
     edge: colors.edge,
     shadow: colors.shadow.withValues(
       alpha: colors.brightness == Brightness.light ? 0.22 : 0.55,
@@ -64,6 +68,14 @@ class KeycapFace with Diagnosticable {
   /// The front wall.
   final Color front;
 
+  /// The back wall when it is not the top's plastic catching the light (a
+  /// key set in a metal ring); null takes [top] a third of the way to
+  /// [wall].
+  final Color? back;
+
+  // The back wall as drawn.
+  Color get _backWall => back ?? Color.lerp(top, wall, 0.35)!;
+
   /// The legend: the words and glyphs printed on the top face.
   final Color legend;
 
@@ -76,11 +88,29 @@ class KeycapFace with Diagnosticable {
   /// The light under a backlit cap, showing round its foot.
   final Color backlight;
 
+  /// How [backlight] shows: a soft spill on the case round the foot, or a
+  /// thin line in the seam round it, brightest at the front.
+  final KeycapGlow glow;
+
   /// The focus band round the cap's foot (clear when not focused).
   final Color focus;
 
   /// The corner of the cap's foot.
   final double radius;
+
+  /// The cap's outline when it is not a rounded rectangle of [radius] (a
+  /// bevelled or a notched cap, a theme's [KeycapThemeData.shapeScheme] or a
+  /// part's `style.shape`), or null.
+  final OutlinedBorder? shape;
+
+  /// The width of [edge].
+  final double edgeWidth;
+
+  /// How the top face is dished.
+  final KeycapDish dish;
+
+  /// The plastic's finish on the top face.
+  final KeycapFinish finish;
 
   /// How far down the cap has gone: 0 at rest, 1 bottomed out, 0.55 latched.
   final double travel;
@@ -89,31 +119,57 @@ class KeycapFace with Diagnosticable {
   /// its rim drawn; 0 a level, matte plate, as a key out of use stands.
   final double sculpt;
 
+  /// How tall the cap's walls stand and how far it travels, as a share of
+  /// its profile's: 1 the profile's own, 0 a flat key that does not move,
+  /// over 1 a taller one (a part's `style.depth`).
+  final double depth;
+
+  /// The shadows the cap casts on the case in place of its own [shadow]
+  /// (a part's `style.shadows`), each drawn round its foot as a
+  /// `BoxDecoration` draws one; null: its own.
+  final List<BoxShadow>? shadows;
+
   /// A copy with the given qualities replaced.
   KeycapFace copyWith({
     Color? top,
     Color? wall,
     Color? front,
     Color? legend,
+    Color? back,
     Color? edge,
     Color? shadow,
     Color? backlight,
+    KeycapGlow? glow,
     Color? focus,
     double? radius,
+    OutlinedBorder? shape,
+    double? edgeWidth,
+    KeycapDish? dish,
+    KeycapFinish? finish,
     double? travel,
     double? sculpt,
+    double? depth,
+    List<BoxShadow>? shadows,
   }) => KeycapFace(
     top: top ?? this.top,
     wall: wall ?? this.wall,
     front: front ?? this.front,
     legend: legend ?? this.legend,
+    back: back ?? this.back,
     edge: edge ?? this.edge,
     shadow: shadow ?? this.shadow,
     backlight: backlight ?? this.backlight,
+    glow: glow ?? this.glow,
     focus: focus ?? this.focus,
     radius: radius ?? this.radius,
+    shape: shape ?? this.shape,
+    edgeWidth: edgeWidth ?? this.edgeWidth,
+    dish: dish ?? this.dish,
+    finish: finish ?? this.finish,
     travel: travel ?? this.travel,
     sculpt: sculpt ?? this.sculpt,
+    depth: depth ?? this.depth,
+    shadows: shadows ?? this.shadows,
   );
 
   /// This cap off: a level, matte plate of its top's plastic faded toward
@@ -126,11 +182,13 @@ class KeycapFace with Diagnosticable {
       top: plate,
       wall: plate,
       front: plate,
+      back: back == null ? null : plate,
       legend: ink,
       shadow: shadow.withValues(alpha: 0),
       backlight: backlight.withValues(alpha: 0),
       travel: 0,
       sculpt: 0,
+      shadows: shadows == null ? null : const <BoxShadow>[],
     );
   }
 
@@ -143,13 +201,27 @@ class KeycapFace with Diagnosticable {
       wall: c(a.wall, b.wall),
       front: c(a.front, b.front),
       legend: c(a.legend, b.legend),
+      back: a.back == null && b.back == null
+          ? null
+          : c(a._backWall, b._backWall),
       edge: c(a.edge, b.edge),
       shadow: c(a.shadow, b.shadow),
       backlight: c(a.backlight, b.backlight),
+      glow: t < 0.5 ? a.glow : b.glow,
       focus: c(a.focus, b.focus),
       radius: lerpDouble(a.radius, b.radius, t)!,
+      shape: a.shape != null && b.shape != null
+          ? ShapeBorder.lerp(a.shape, b.shape, t) as OutlinedBorder?
+          : (t < 0.5 ? a.shape : b.shape),
+      edgeWidth: lerpDouble(a.edgeWidth, b.edgeWidth, t)!,
+      dish: t < 0.5 ? a.dish : b.dish,
+      finish: KeycapFinish.lerp(a.finish, b.finish, t),
       travel: lerpDouble(a.travel, b.travel, t)!,
       sculpt: lerpDouble(a.sculpt, b.sculpt, t)!,
+      depth: lerpDouble(a.depth, b.depth, t)!,
+      shadows: a.shadows == null && b.shadows == null
+          ? null
+          : BoxShadow.lerpList(a.shadows ?? const [], b.shadows ?? const [], t),
     );
   }
 
@@ -160,13 +232,21 @@ class KeycapFace with Diagnosticable {
       other.wall == wall &&
       other.front == front &&
       other.legend == legend &&
+      other.back == back &&
       other.edge == edge &&
       other.shadow == shadow &&
       other.backlight == backlight &&
+      other.glow == glow &&
       other.focus == focus &&
       other.radius == radius &&
+      other.shape == shape &&
+      other.edgeWidth == edgeWidth &&
+      other.dish == dish &&
+      other.finish == finish &&
       other.travel == travel &&
-      other.sculpt == sculpt;
+      other.sculpt == sculpt &&
+      other.depth == depth &&
+      listEquals(other.shadows, shadows);
 
   @override
   int get hashCode => Object.hash(
@@ -174,13 +254,21 @@ class KeycapFace with Diagnosticable {
     wall,
     front,
     legend,
+    back,
     edge,
     shadow,
     backlight,
+    glow,
     focus,
     radius,
+    shape,
+    edgeWidth,
+    dish,
+    finish,
     travel,
     sculpt,
+    depth,
+    shadows == null ? null : Object.hashAll(shadows!),
   );
 
   @override
@@ -189,32 +277,84 @@ class KeycapFace with Diagnosticable {
     properties
       ..add(ColorProperty('top', top))
       ..add(ColorProperty('legend', legend))
+      ..add(ColorProperty('back', back, defaultValue: null))
       ..add(DoubleProperty('travel', travel))
-      ..add(DoubleProperty('sculpt', sculpt, defaultValue: 1));
+      ..add(DoubleProperty('sculpt', sculpt, defaultValue: 1))
+      ..add(DoubleProperty('depth', depth, defaultValue: 1))
+      ..add(
+        IterableProperty<BoxShadow>('shadows', shadows, defaultValue: null),
+      );
   }
 }
 
 /// Lays a part's `style:` over a face it computed: [RawStyle.fill]
 /// recolours the cap's plastic (its walls shaded from it),
-/// [RawStyle.foreground] its legend and [RawStyle.edge] its edge. A
-/// keycap's profile is the look, so [RawStyle.shape] and
-/// [RawStyle.corners] leave its corners as they are.
+/// [RawStyle.overlay] tints its top face, [RawStyle.foreground] its legend,
+/// [RawStyle.edge] and [RawStyle.side] its edge, [RawStyle.shape] its
+/// outline, else [RawStyle.borderRadius] (each corner's radius, in [scale]'s
+/// corner style), else [RawStyle.corners] its corners, each a step of
+/// [scale] (the theme's, [KeycapThemeData.shapeScheme]) over the part's own
+/// [step]. [RawStyle.depth] sets how tall its walls stand and how far it
+/// travels ([KeycapFace.depth]), [RawStyle.shadows] what it casts on the
+/// case ([KeycapFace.shadows]).
 extension KeycapStyleFace on RawStyleOf {
   /// [face] with this style's slots laid over it.
-  KeycapFace on(KeycapFace face) {
+  KeycapFace on(
+    KeycapFace face, [
+    RawCornerScale? scale,
+    RawCorner step = RawCorner.small,
+  ]) {
     final fill = this.fill;
     var out = face;
     if (fill != null) {
+      final wall = Color.lerp(fill, const Color(0xFF000000), 0.12)!;
       out = out.copyWith(
         top: fill,
-        wall: Color.lerp(fill, const Color(0xFF000000), 0.12),
+        wall: wall,
         front: Color.lerp(fill, const Color(0xFF000000), 0.28),
+        back: out.back == null ? null : Color.lerp(fill, wall, 0.35),
       );
+    }
+    final tint = overlay?.resolve(states);
+    if (tint != null && tint.a > 0) {
+      out = out.copyWith(top: Color.alphaBlend(tint, out.top));
     }
     final fg = foreground;
     if (fg != null) out = out.copyWith(legend: fg);
+    final s = side;
+    if (s != null) {
+      out = out.copyWith(
+        edge: s.style == BorderStyle.none
+            ? s.color.withValues(alpha: 0)
+            : s.color,
+        edgeWidth: s.width,
+      );
+    }
     final e = edge;
     if (e != null) out = out.copyWith(edge: e);
+    final given = shape;
+    final radii = borderRadius;
+    final steps = corners;
+    if (given != null) {
+      out = out.copyWith(shape: given);
+    } else if (radii != null) {
+      final style = (scale ?? keycapShapeScheme.corners).style;
+      out = out.copyWith(
+        shape: style == RawCornerStyle.round
+            ? RoundedRectangleBorder(borderRadius: radii)
+            : RawCornerBorder(style: style, borderRadius: radii),
+      );
+    } else if (steps != null) {
+      out = out.copyWith(
+        shape: (scale ?? keycapShapeScheme.corners).borderOf(
+          steps.over(RawCorners.all(step)),
+        ),
+      );
+    }
+    final deep = depth;
+    if (deep != null) out = out.copyWith(depth: deep);
+    final cast = shadows;
+    if (cast != null) out = out.copyWith(shadows: cast);
     return out;
   }
 }
@@ -226,7 +366,7 @@ extension KeycapStyleFace on RawStyleOf {
 /// the side walls narrow.
 ///
 /// ```dart
-/// KeycapCap(face: KeycapFace.of(colors.alpha, colors), walls: KeycapMetrics.walls(48), child: const Text('Save'))
+/// KeycapCap(face: KeycapFace.of(colors.alpha, colors), walls: theme.profile.walls(48), child: const Text('Save'))
 /// ```
 class KeycapCap extends StatelessWidget {
   /// A cap at [face], [child] on its top face.
@@ -252,6 +392,7 @@ class KeycapCap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final walls = _deep(this.walls, face.depth);
     final dy = face.travel * depth(walls);
     return CustomPaint(
       painter: _CapPainter(face, walls, Directionality.of(context)),
@@ -283,9 +424,19 @@ class KeycapCap extends StatelessWidget {
   }
 }
 
+// [walls] standing [depth] of their height ([KeycapFace.depth]).
+KeycapWalls _deep(KeycapWalls walls, double depth) => depth == 1
+    ? walls
+    : (
+        side: walls.side * depth,
+        back: walls.back * depth,
+        front: walls.front * depth,
+      );
+
 /// [KeycapCap] springing to each new [face]: down onto its switch crisply
 /// ([KeycapMotion.press]), back up without a bounce ([KeycapMotion.release]),
-/// into a latch and out of it calmly ([KeycapMotion.latch]); every colour
+/// into a latch and out of it calmly ([KeycapMotion.latch]), each the theme's
+/// token ([KeycapThemeData.motion]); every colour
 /// on the same spring. Reduce Motion damps them all.
 ///
 /// ```dart
@@ -297,6 +448,7 @@ class AnimatedKeycapCap extends StatefulWidget {
     super.key,
     required this.face,
     required this.walls,
+    this.motion,
     this.child,
   });
 
@@ -305,6 +457,10 @@ class AnimatedKeycapCap extends StatefulWidget {
 
   /// How much of each wall shows at rest.
   final KeycapWalls walls;
+
+  /// The part's own motion (its `style.motion`): every move of the cap on
+  /// it; null: the theme's press, release, latch and colour tokens.
+  final RawMotion? motion;
 
   /// The legend.
   final Widget? child;
@@ -336,22 +492,20 @@ class _AnimatedKeycapCapState extends State<AnimatedKeycapCap>
     final now = _now;
     final down = widget.face.travel > now.travel + 0.01;
     final up = widget.face.travel < now.travel - 0.01;
-    final s = down && widget.face.travel >= 0.9
-        ? KeycapMotion.press
-        : up && now.travel >= 0.9 && widget.face.travel < 0.1
-        ? KeycapMotion.release
-        : down || up
-        ? KeycapMotion.latch
-        : KeycapMotion.colour;
+    final motion = KeycapTheme.of(context).motion;
+    final s =
+        widget.motion ??
+        (down && widget.face.travel >= 0.9
+            ? motion.press
+            : up && now.travel >= 0.9 && widget.face.travel < 0.1
+            ? motion.release
+            : down || up
+            ? motion.latch
+            : motion.colour);
     _from = now;
     _to = widget.face;
-    final policy = RawMotionPolicy.of(context);
-    _t
-      ..value = 0
-      ..springTo(
-        1,
-        policy.spatial(dampingRatio: s.dampingRatio, stiffness: s.stiffness),
-      );
+    _t.value = 0;
+    s.drive(_t, 1, mode: RawMotionScope.of(context));
   }
 
   @override
@@ -384,6 +538,19 @@ class _CapPainter extends CustomPainter {
     final dy = f.travel * KeycapCap.depth(walls);
     final lift = 1 - travel;
     final r = math.min(f.radius, math.min(size.width, size.height) / 2);
+    // A shaped cap (a bevel, a notch) draws each outline as its shape's path
+    // over the rounded rectangle's box; a round one draws the rectangle.
+    final shape = f.shape;
+    Path outline(RRect rr) =>
+        shape!.getOuterPath(rr.outerRect, textDirection: direction);
+    void draw(RRect rr, Paint paint) {
+      if (shape == null) {
+        canvas.drawRRect(rr, paint);
+      } else {
+        canvas.drawPath(outline(rr), paint);
+      }
+    }
+
     // The cap sinks into the case as it travels: its foot's top comes down
     // with its top face, so the front wall shortens by as much, and the side
     // walls narrow as the skirt goes below the plate.
@@ -399,29 +566,57 @@ class _CapPainter extends CustomPainter {
       size.height - walls.front + dy,
     );
 
-    // The backlight, under a lit cap by night.
-    if (f.backlight.a > 0) {
-      canvas.drawRRect(
+    // The backlight, under a lit cap by night: a soft spill on the case
+    // under the cap's shadow.
+    if (f.backlight.a > 0 && f.glow == KeycapGlow.halo) {
+      draw(
         foot.inflate(1),
         Paint()
           ..color = f.backlight
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
       );
     }
-    // Its shadow on the case: wider at rest, tight on the switch.
-    if (f.shadow.a > 0) {
-      canvas.drawRRect(
+    // Its shadow on the case: wider at rest, tight on the switch; or the
+    // shadows a style gave it, each round its foot.
+    final cast = f.shadows;
+    if (cast != null) {
+      for (final s in cast) {
+        final at = foot.shift(s.offset).inflate(s.spreadRadius);
+        draw(at, s.toPaint());
+      }
+    } else if (f.shadow.a > 0) {
+      draw(
         foot.shift(Offset(0, 0.8 + 1.4 * lift)),
         Paint()
           ..color = f.shadow.withValues(alpha: f.shadow.a * (0.5 + lift * 0.5))
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, 1 + lift * 1.8),
       );
     }
+    // Or the light in the seam round the foot, over the shadow: a thin line
+    // along the sides, deepest along the front where the cap stands off the
+    // plate, sinking with the cap.
+    if (f.backlight.a > 0 && f.glow == KeycapGlow.seam) {
+      final light = Paint()..color = f.backlight;
+      draw(
+        foot.inflate(1.2).shift(const Offset(0, 1.4)),
+        light..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.1),
+      );
+      draw(
+        foot.inflate(0.6).shift(const Offset(0, 0.6)),
+        Paint()
+          ..color = Color.lerp(f.backlight, const Color(0xFFFFFFFF), 0.35)!
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.5),
+      );
+    }
 
     // The skirt: the side walls, the back catching the light and the deep
     // front, meeting at the corners along the diagonals as moulded walls do.
     canvas.save();
-    canvas.clipRRect(foot);
+    if (shape == null) {
+      canvas.clipRRect(foot);
+    } else {
+      canvas.clipPath(outline(foot));
+    }
     canvas.drawRect(foot.outerRect, Paint()..color = f.wall);
     canvas.drawPath(
       Path()
@@ -430,7 +625,7 @@ class _CapPainter extends CustomPainter {
         ..lineTo(faceRect.right, faceRect.top)
         ..lineTo(faceRect.left, faceRect.top)
         ..close(),
-      Paint()..color = Color.lerp(f.top, f.wall, 0.35)!,
+      Paint()..color = f._backWall,
     );
     canvas.drawPath(
       Path()
@@ -446,8 +641,10 @@ class _CapPainter extends CustomPainter {
               end: Alignment.bottomCenter,
               // Darkened in the front's own opacity: a clear cap (a place
               // not chosen) leaves no shadow of a skirt on the case.
+              // A metal ring's rim (a cap with a back of its own) takes no
+              // colour from the cap's top.
               colors: [
-                Color.lerp(f.front, f.top, 0.18)!,
+                f.back == null ? Color.lerp(f.front, f.top, 0.18)! : f.front,
                 Color.lerp(
                   f.front,
                   const Color(0xFF000000),
@@ -468,38 +665,54 @@ class _CapPainter extends CustomPainter {
     final faceR = math.max(3.0, r - side * 0.6);
     final top = RRect.fromRectAndRadius(faceRect, Radius.circular(faceR));
     final dark = f.top.computeLuminance() < 0.2;
-    canvas.drawRRect(
+    draw(
       top,
       Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color.lerp(
+        ..shader = switch (f.dish) {
+          KeycapDish.cylindrical => _cylinder(f, dark, faceRect),
+          // A bowl: deepest a little behind its middle, lit round its rim,
+          // stretched along a wide or tall face so it fits the face whole.
+          KeycapDish.spherical => RadialGradient(
+            center: const Alignment(0, -0.3),
+            radius: 0.9,
+            transform: const _AlongFace(),
+            colors: [
+              Color.lerp(
+                f.top,
+                const Color(0xFF000000),
+                (dark ? 0.12 : 0.07) * f.sculpt,
+              )!.withValues(alpha: f.top.a),
               f.top,
-              const Color(0xFF000000),
-              (dark ? 0.13 : 0.075) * f.sculpt,
-            )!.withValues(alpha: f.top.a),
-            f.top,
-            // A small lift, the same on every plastic: a larger one turns a
-            // coloured face glossy and convex.
-            Color.lerp(
-              f.top,
-              const Color(0xFFFFFFFF),
-              (dark ? 0.06 : 0.10) * f.sculpt,
-            )!.withValues(alpha: f.top.a),
-          ],
-          stops: const [0, 0.55, 1],
-        ).createShader(faceRect),
+              Color.lerp(
+                f.top,
+                const Color(0xFFFFFFFF),
+                (dark ? 0.07 : 0.11) * f.sculpt,
+              )!.withValues(alpha: f.top.a),
+            ],
+            stops: const [0, 0.55, 1],
+          ).createShader(faceRect),
+          KeycapDish.flat => LinearGradient(
+            colors: [f.top, f.top],
+          ).createShader(faceRect),
+        },
     );
-    if (f.top.a > 0 && f.sculpt > 0) {
+    if (f.dish != KeycapDish.flat && f.top.a > 0 && f.sculpt > 0) {
       canvas.save();
-      canvas.clipRRect(top);
+      if (shape == null) {
+        canvas.clipRRect(top);
+      } else {
+        canvas.clipPath(outline(top));
+      }
+      final hole = Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(faceRect.inflate(12));
+      if (shape == null) {
+        hole.addRRect(top);
+      } else {
+        hole.addPath(outline(top), Offset.zero);
+      }
       canvas.drawPath(
-        Path()
-          ..fillType = PathFillType.evenOdd
-          ..addRect(faceRect.inflate(12))
-          ..addRRect(top),
+        hole,
         Paint()
           ..color = const Color(0xFF000000)
               .withValues(alpha: (dark ? 0.16 : 0.10) * f.top.a * f.sculpt)
@@ -507,8 +720,45 @@ class _CapPainter extends CustomPainter {
       );
       canvas.restore();
     }
+    // The finish: a gloss across the top of the face, a matte grain.
+    final finish = f.finish;
+    if ((finish.sheen > 0 || finish.grain > 0) && f.top.a > 0 && f.sculpt > 0) {
+      canvas.save();
+      if (shape == null) {
+        canvas.clipRRect(top);
+      } else {
+        canvas.clipPath(outline(top));
+      }
+      if (finish.sheen > 0) {
+        final shine = const Color(0xFFFFFFFF);
+        canvas.drawRect(
+          faceRect,
+          Paint()
+            ..shader = LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                shine.withValues(
+                  alpha:
+                      (dark ? 0.22 : 0.42) * finish.sheen * f.top.a * f.sculpt,
+                ),
+                shine.withValues(
+                  alpha:
+                      (dark ? 0.06 : 0.12) * finish.sheen * f.top.a * f.sculpt,
+                ),
+                shine.withValues(alpha: 0),
+              ],
+              stops: const [0, 0.4, 0.62],
+            ).createShader(faceRect),
+        );
+      }
+      if (finish.grain > 0) {
+        _grain(canvas, faceRect, finish.grain * f.top.a * f.sculpt, dark);
+      }
+      canvas.restore();
+    }
     // The rim where the face turns down into the walls.
-    canvas.drawRRect(
+    draw(
       top.deflate(0.25),
       Paint()
         ..style = PaintingStyle.stroke
@@ -522,12 +772,12 @@ class _CapPainter extends CustomPainter {
 
     // The edge round the foot, a full pixel, so the cap's outline reads on
     // the case and in a well alike.
-    if (f.edge.a > 0) {
-      canvas.drawRRect(
-        foot.deflate(0.5),
+    if (f.edge.a > 0 && f.edgeWidth > 0) {
+      draw(
+        foot.deflate(f.edgeWidth / 2),
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1
+          ..strokeWidth = f.edgeWidth
           ..color = f.edge,
       );
     }
@@ -536,7 +786,7 @@ class _CapPainter extends CustomPainter {
     if (f.focus.a > 0) {
       const w = KeycapMetrics.focusWidth;
       final ring = foot.inflate(KeycapMetrics.focusGap + w / 2);
-      canvas.drawRRect(
+      draw(
         ring,
         Paint()
           ..style = PaintingStyle.stroke
@@ -544,6 +794,77 @@ class _CapPainter extends CustomPainter {
           ..color = f.focus,
       );
     }
+  }
+
+  // Keycap's own dish, scooped across: shaded under the back rim, lighter
+  // toward the front where it turns up to the light.
+  static Shader _cylinder(KeycapFace f, bool dark, Rect faceRect) =>
+      LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Color.lerp(
+            f.top,
+            const Color(0xFF000000),
+            (dark ? 0.13 : 0.075) * f.sculpt,
+          )!.withValues(alpha: f.top.a),
+          f.top,
+          // A small lift, the same on every plastic: a larger one turns a
+          // coloured face glossy and convex.
+          Color.lerp(
+            f.top,
+            const Color(0xFFFFFFFF),
+            (dark ? 0.06 : 0.10) * f.sculpt,
+          )!.withValues(alpha: f.top.a),
+        ],
+        stops: const [0, 0.55, 1],
+      ).createShader(faceRect);
+
+  // A fine matte grain over [rect]: specks a shade darker and a shade
+  // lighter, the same specks every frame.
+  static void _grain(Canvas canvas, Rect rect, double amount, bool dark) {
+    final shade = <Offset>[];
+    final light = <Offset>[];
+    var seed = 0x2545F491;
+    int next() {
+      seed ^= (seed << 13) & 0xFFFFFFFF;
+      seed ^= seed >> 17;
+      seed ^= (seed << 5) & 0xFFFFFFFF;
+      return seed;
+    }
+
+    for (var y = rect.top; y < rect.bottom; y += 2) {
+      for (var x = rect.left; x < rect.right; x += 2) {
+        final n = next();
+        final at = Offset(
+          x + (n & 0xFF) / 255 * 2,
+          y + ((n >> 8) & 0xFF) / 255 * 2,
+        );
+        final v = (n >> 16) & 0xFF;
+        if (v < 48) {
+          shade.add(at);
+        } else if (v > 207) {
+          light.add(at);
+        }
+      }
+    }
+    canvas
+      ..drawPoints(
+        PointMode.points,
+        shade,
+        Paint()
+          ..strokeWidth = 1
+          ..color = const Color(0xFF000000)
+              .withValues(alpha: (dark ? 0.22 : 0.10) * amount),
+      )
+      ..drawPoints(
+        PointMode.points,
+        light,
+        Paint()
+          ..strokeWidth = 1
+          ..color = const Color(0xFFFFFFFF)
+              .withValues(alpha: (dark ? 0.08 : 0.22) * amount),
+      );
   }
 
   @override
@@ -593,7 +914,8 @@ class KeycapWell extends StatelessWidget {
   static bool isPage(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_PageScope>()?.page ?? false;
 
-  /// The well's corners; [KeycapMetrics.wellRadius] when null.
+  /// The well's corners; the theme's medium step
+  /// ([KeycapThemeData.shapeScheme], 12) when null.
   final BorderRadiusGeometry? radius;
 
   /// The floor's colour; the theme's well when null.
@@ -609,8 +931,10 @@ class KeycapWell extends StatelessWidget {
   final EdgeInsetsGeometry padding;
 
   /// Overrides for the well: [RawStyle.fill] its floor, [RawStyle.edge]
-  /// its edge. Its corners are [radius]'s: [RawStyle.shape] and
-  /// [RawStyle.corners] leave them as they are.
+  /// and [RawStyle.side] its edge, [RawStyle.shape] its outline and
+  /// [RawStyle.corners] its corners (steps of the theme's scale).
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape` and `corners`.
   final KeycapStyle? style;
 
   /// Whether [child] is clipped to the well's corners.
@@ -621,15 +945,26 @@ class KeycapWell extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.wellStyle], const {});
-    // A well's corners are the look's: a style's shape leaves them, as a
-    // keycap's.
-    final corners = radius ?? BorderRadius.circular(KeycapMetrics.wellRadius);
-    final resolved = corners.resolve(Directionality.of(context));
+    final direction = Directionality.of(context);
+    final corners =
+        radius ?? BorderRadius.circular(theme.radius(RawCorner.medium));
+    final resolved = corners.resolve(direction);
+    final steps = layered.corners;
+    final shape =
+        layered.shape ??
+        (steps != null
+            ? theme.shapeScheme.corners.borderOf(
+                steps.over(const RawCorners.all(RawCorner.medium)),
+              )
+            : radius == null
+            ? theme.shapeOf(RawCorner.medium)
+            : theme.shapeFor(resolved));
+    final side = layered.side;
     final paint = _WellLook(
       floor: floor ?? layered.fill ?? (page ? c.page : c.well),
       shade: c.wellShade,
       lip: c.wellLip,
-      edge: layered.edge ?? c.edge,
+      edge: layered.edge ?? side?.color ?? c.edge,
       rim: rim ?? c.focus.withValues(alpha: 0),
     );
     Widget inner = _PageScope(
@@ -637,11 +972,22 @@ class KeycapWell extends StatelessWidget {
       child: Padding(padding: padding, child: child),
     );
     if (clip) {
-      inner = ClipRRect(borderRadius: resolved, child: inner);
+      inner = shape == null
+          ? ClipRRect(borderRadius: resolved, child: inner)
+          : ClipPath(
+              clipper: ShapeBorderClipper(
+                shape: shape,
+                textDirection: direction,
+              ),
+              child: inner,
+            );
     }
     return _AnimatedWell(
       look: paint,
       radius: resolved,
+      shape: shape,
+      edgeWidth: side?.width ?? 1,
+      direction: direction,
       rimWidth: rimWidth,
       child: inner,
     );
@@ -661,12 +1007,18 @@ class _AnimatedWell extends StatefulWidget {
   const _AnimatedWell({
     required this.look,
     required this.radius,
+    required this.shape,
+    required this.edgeWidth,
+    required this.direction,
     required this.rimWidth,
     required this.child,
   });
 
   final _WellLook look;
   final BorderRadius radius;
+  final OutlinedBorder? shape;
+  final double edgeWidth;
+  final TextDirection direction;
   final double rimWidth;
   final Widget child;
 
@@ -690,14 +1042,9 @@ class _AnimatedWellState extends State<_AnimatedWell>
     if (widget.look == _to) return;
     _from = _now;
     _to = widget.look;
-    const s = KeycapMotion.colour;
-    _t
-      ..value = 0
-      ..springTo(
-        1,
-        RawMotionPolicy.of(context)
-            .effects(dampingRatio: s.dampingRatio, stiffness: s.stiffness),
-      );
+    final s = KeycapTheme.of(context).motion.colour;
+    _t.value = 0;
+    s.drive(_t, 1, mode: RawMotionScope.of(context), effects: true);
   }
 
   @override
@@ -717,12 +1064,18 @@ class _AnimatedWellState extends State<_AnimatedWell>
           look,
           widget.radius,
           widget.rimWidth,
+          shape: widget.shape,
+          edgeWidth: widget.edgeWidth,
+          direction: widget.direction,
           under: true,
         ),
         foregroundPainter: _WellPainter(
           look,
           widget.radius,
           widget.rimWidth,
+          shape: widget.shape,
+          edgeWidth: widget.edgeWidth,
+          direction: widget.direction,
           under: false,
         ),
         child: child,
@@ -769,11 +1122,22 @@ class _WellLook {
 }
 
 class _WellPainter extends CustomPainter {
-  _WellPainter(this.look, this.radius, this.rimWidth, {required this.under});
+  _WellPainter(
+    this.look,
+    this.radius,
+    this.rimWidth, {
+    required this.shape,
+    required this.edgeWidth,
+    required this.direction,
+    required this.under,
+  });
 
   final _WellLook look;
   final BorderRadius radius;
   final double rimWidth;
+  final OutlinedBorder? shape;
+  final double edgeWidth;
+  final TextDirection direction;
   final bool under;
 
   @override
@@ -781,27 +1145,49 @@ class _WellPainter extends CustomPainter {
     if (size.isEmpty) return;
     final rect = Offset.zero & size;
     final well = radius.toRRect(rect);
+    // A shaped well draws each outline as its shape's path over the rounded
+    // rectangle's box.
+    final shape = this.shape;
+    Path outline(RRect rr) =>
+        shape!.getOuterPath(rr.outerRect, textDirection: direction);
+    void draw(RRect rr, Paint paint) {
+      if (shape == null) {
+        canvas.drawRRect(rr, paint);
+      } else {
+        canvas.drawPath(outline(rr), paint);
+      }
+    }
+
+    void add(Path path, RRect rr) {
+      if (shape == null) {
+        path.addRRect(rr);
+      } else {
+        path.addPath(outline(rr), Offset.zero);
+      }
+    }
+
     if (under) {
-      canvas.drawRRect(well, Paint()..color = look.floor);
+      draw(well, Paint()..color = look.floor);
       return;
     }
     canvas.save();
-    canvas.clipRRect(well);
+    if (shape == null) {
+      canvas.clipRRect(well);
+    } else {
+      canvas.clipPath(outline(well));
+    }
     // The plate's thickness, seen along the top inside edge of the cut: a
     // hard band, no soft shadow, so the opening reads as a hole cut in the
     // plate and never as a tray or a card.
-    canvas.drawPath(
-      Path()
-        ..fillType = PathFillType.evenOdd
-        ..addRRect(well)
-        ..addRRect(well.shift(const Offset(0, KeycapMetrics.plateDepth))),
-      Paint()..color = look.shade,
-    );
+    final band = Path()..fillType = PathFillType.evenOdd;
+    add(band, well);
+    add(band, well.shift(const Offset(0, KeycapMetrics.plateDepth)));
+    canvas.drawPath(band, Paint()..color = look.shade);
     // The light caught along the bottom inside edge.
     final lip = Path()
       ..fillType = PathFillType.evenOdd
-      ..addRect(rect.inflate(12))
-      ..addRRect(well.shift(const Offset(0, -1)));
+      ..addRect(rect.inflate(12));
+    add(lip, well.shift(const Offset(0, -1)));
     canvas.save();
     canvas.clipRect(Rect.fromLTRB(0, size.height / 2, size.width, size.height));
     canvas.drawPath(lip, Paint()..color = look.lip);
@@ -809,11 +1195,11 @@ class _WellPainter extends CustomPainter {
     canvas.restore();
     // The cut's edge, a hard pixel: darker along the top, lit along the
     // bottom.
-    canvas.drawRRect(
-      well.deflate(0.5),
+    draw(
+      well.deflate(edgeWidth / 2),
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
+        ..strokeWidth = edgeWidth
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
@@ -826,7 +1212,7 @@ class _WellPainter extends CustomPainter {
         ).createShader(rect),
     );
     if (look.rim.a > 0) {
-      canvas.drawRRect(
+      draw(
         well.deflate(rimWidth / 2),
         Paint()
           ..style = PaintingStyle.stroke
@@ -841,6 +1227,9 @@ class _WellPainter extends CustomPainter {
       old.look != look ||
       old.radius != radius ||
       old.rimWidth != rimWidth ||
+      old.shape != shape ||
+      old.edgeWidth != edgeWidth ||
+      old.direction != direction ||
       old.under != under;
 }
 
@@ -856,6 +1245,7 @@ class KeycapPanel extends StatelessWidget {
     super.key,
     required this.child,
     this.radius,
+    this.shape,
     this.color,
     this.elevated = true,
   });
@@ -863,8 +1253,13 @@ class KeycapPanel extends StatelessWidget {
   /// What the panel holds.
   final Widget child;
 
-  /// Its corners; [KeycapMetrics.panelRadius] on every corner when null.
+  /// Its corners; the theme's large step ([KeycapThemeData.shapeScheme], 16)
+  /// on every corner when null.
   final BorderRadiusGeometry? radius;
+
+  /// Its outline, over [radius]: a bevelled or a notched panel. The theme's
+  /// large step when [radius] is null and the theme's corners are not round.
+  final OutlinedBorder? shape;
 
   /// Its plastic; the theme's panel when null.
   final Color? color;
@@ -875,36 +1270,119 @@ class KeycapPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = KeycapTheme.of(context).colors;
-    final corners = radius ?? BorderRadius.circular(KeycapMetrics.panelRadius);
+    final theme = KeycapTheme.of(context);
+    final c = theme.colors;
+    final corners =
+        radius ?? BorderRadius.circular(theme.radius(RawCorner.large));
+    final outline =
+        shape ??
+        (radius == null
+            ? theme.shapeOf(RawCorner.large)
+            : theme.shapeFor(corners));
     final light = c.brightness == Brightness.light;
+    final shadows = elevated
+        ? [
+            BoxShadow(
+              color: c.shadow.withValues(alpha: light ? 0.14 : 0.5),
+              blurRadius: 24,
+              offset: const Offset(0, 8),
+            ),
+            BoxShadow(
+              color: c.shadow.withValues(alpha: light ? 0.10 : 0.4),
+              blurRadius: 3,
+              offset: const Offset(0, 1),
+            ),
+          ]
+        : null;
+    final direction = Directionality.of(context);
+    if (outline != null) {
+      return DecoratedBox(
+        decoration: ShapeDecoration(
+          color: color ?? c.panel,
+          shape: outline.copyWith(side: BorderSide(color: c.edge, width: 0.5)),
+          shadows: shadows,
+        ),
+        child: ClipPath(
+          clipper: ShapeBorderClipper(shape: outline, textDirection: direction),
+          child: child,
+        ),
+      );
+    }
     return DecoratedBox(
       decoration: BoxDecoration(
         color: color ?? c.panel,
         borderRadius: corners,
         border: Border.all(color: c.edge, width: 0.5),
-        boxShadow: elevated
-            ? [
-                BoxShadow(
-                  color: c.shadow.withValues(alpha: light ? 0.14 : 0.5),
-                  blurRadius: 24,
-                  offset: const Offset(0, 8),
-                ),
-                BoxShadow(
-                  color: c.shadow.withValues(alpha: light ? 0.10 : 0.4),
-                  blurRadius: 3,
-                  offset: const Offset(0, 1),
-                ),
-              ]
-            : null,
+        boxShadow: shadows,
       ),
-      child: ClipRRect(
-        borderRadius: corners.resolve(Directionality.of(context)),
-        child: child,
-      ),
+      child: ClipRRect(borderRadius: corners.resolve(direction), child: child),
     );
   }
 }
+
+/// The words of [slot] when it is a [Text]: its string, or its span's plain
+/// text. Parts read it for a screen reader's label when a slot's words are
+/// a [Text]; any other widget speaks for itself.
+///
+/// ```dart
+/// final words = keycapWordsOf(const Text('Save')); // 'Save'
+/// ```
+String? keycapWordsOf(Widget? slot) => slot is Text
+    ? (slot.data ?? slot.textSpan?.toPlainText(includeSemanticsLabels: false))
+    : null;
+
+/// [child] in capitals when it is a [Text] of a string; any other widget
+/// as given. A part that prints capitals names itself with the words as
+/// written.
+///
+/// ```dart
+/// keycapCaps(const Text('Editor'))
+/// ```
+Widget keycapCaps(Widget child) {
+  if (child is! Text || child.data == null) return child;
+  final words = child.data!;
+  return Text(
+    words.toUpperCase(),
+    key: child.key,
+    style: child.style,
+    strutStyle: child.strutStyle,
+    textAlign: child.textAlign,
+    textDirection: child.textDirection,
+    locale: child.locale,
+    softWrap: child.softWrap,
+    overflow: child.overflow,
+    textScaler: child.textScaler,
+    maxLines: child.maxLines,
+    semanticsLabel: child.semanticsLabel,
+    textWidthBasis: child.textWidthBasis,
+    textHeightBehavior: child.textHeightBehavior,
+    selectionColor: child.selectionColor,
+  );
+}
+
+/// [child], a slot's words, set in [style] over the words' style around it,
+/// with [maxLines], [overflow], [textAlign] and [softWrap] as its defaults:
+/// a [Text] reads in them, and any other widget lays out as given with them
+/// as the default for the [Text]s inside it.
+///
+/// ```dart
+/// keycapWords(title, style: theme.textTheme.body, maxLines: 1, overflow: TextOverflow.ellipsis)
+/// ```
+Widget keycapWords(
+  Widget child, {
+  TextStyle? style,
+  int? maxLines,
+  TextOverflow? overflow,
+  TextAlign? textAlign,
+  bool? softWrap,
+}) => DefaultTextStyle.merge(
+  style: style,
+  maxLines: maxLines,
+  overflow: overflow,
+  textAlign: textAlign,
+  softWrap: softWrap,
+  child: child,
+);
 
 /// The kinds of key in Keycap's colourway; each is moulded in its own
 /// plastic, and a key's kind never changes with its state.
@@ -932,7 +1410,9 @@ const double keycapLatchTravel = 0.55;
 /// toward the case and casts no shadow (a coloured key goes neutral first:
 /// its colour says what it does, and a key that does nothing says nothing,
 /// while its legend still reads); focused, its foot is ringed in the
-/// focus backlight. [backlit] lets the accent's backlight show by night.
+/// focus backlight. [backlit] lets the theme's backlight
+/// ([KeycapThemeData.backlight]) show. The cap takes the theme's profile,
+/// finish and corners: [corner]'s step of its shape scheme, or [radius].
 ///
 /// ```dart
 /// final face = keycapKeyFace(theme, KeycapKind.accent, states);
@@ -944,6 +1424,7 @@ KeycapFace keycapKeyFace(
   bool latched = false,
   bool backlit = true,
   double? radius,
+  RawCorner corner = RawCorner.small,
 }) {
   final c = theme.colors;
   final off = states.contains(WidgetState.disabled);
@@ -954,14 +1435,46 @@ KeycapFace keycapKeyFace(
     KeycapKind.accent => c.accent,
     KeycapKind.danger => c.danger,
   };
-  var face = KeycapFace.of(cap, c).copyWith(
-    radius: radius ?? KeycapMetrics.keyRadius,
+  final light = theme.backlight;
+  final under =
+      backlit &&
+      switch (light.mode) {
+        KeycapBacklightMode.accent => kind == KeycapKind.accent,
+        KeycapBacklightMode.under || KeycapBacklightMode.full => true,
+        KeycapBacklightMode.off || KeycapBacklightMode.legends => false,
+      };
+  final lights = switch (light.mode) {
+    KeycapBacklightMode.legends || KeycapBacklightMode.full => true,
+    _ => false,
+  };
+  // On a gaming board the accent key, the main thing, shines at the light's
+  // full strength.
+  final lit =
+      light.mode == KeycapBacklightMode.full && kind == KeycapKind.accent
+      ? light.copyWith(strength: math.max(1, light.strength)).lightIn(c)
+      : light.lightIn(c);
+  final own = KeycapFace.of(cap, c);
+  var face = own.copyWith(
+    radius: radius ?? theme.radius(corner),
+    shape: radius == null
+        ? theme.shapeOf(corner)
+        : theme.shapeFor(BorderRadius.circular(radius)),
+    dish: theme.profile.dish,
+    finish: theme.finish,
     focus: states.contains(WidgetState.focused)
         ? c.focus
         : c.focus.withValues(alpha: 0),
-    backlight: backlit && theme.backlight && kind == KeycapKind.accent
-        ? c.backlight
-        : c.backlight.withValues(alpha: 0),
+    backlight: under ? lit : c.backlight.withValues(alpha: 0),
+    glow: light.glow,
+    // A lit legend glows in the light's hue near white, by its strength,
+    // wherever the light shows: by day the colourway's own light shows not.
+    legend: backlit && lights && lit.a > 0
+        ? Color.lerp(
+            own.legend,
+            RawHct.fromColor(lit.withValues(alpha: 1)).withTone(92).toColor(),
+            light.strength.clamp(0.0, 1.0),
+          )
+        : null,
   );
   if (off) return face.disabled(c.ground, c.inkDisabled);
   final pressed = states.contains(WidgetState.pressed);
@@ -978,3 +1491,124 @@ KeycapFace keycapKeyFace(
   }
   return face;
 }
+
+// A radial gradient's circle (sized by the face's short side) stretched
+// along its long side to an ellipse that fits the face: a wide key's bowl
+// shades across its whole width rather than pooling in a spot at its
+// middle. A square face is unchanged.
+class _AlongFace extends GradientTransform {
+  const _AlongFace();
+
+  @override
+  Matrix4 transform(Rect bounds, {TextDirection? textDirection}) {
+    final short = bounds.shortestSide;
+    if (short <= 0) return Matrix4.identity();
+    final sx = bounds.width / short, sy = bounds.height / short;
+    final c = bounds.center;
+    return Matrix4(
+      sx,
+      0,
+      0,
+      0, //
+      0,
+      sy,
+      0,
+      0, //
+      0,
+      0,
+      1,
+      0, //
+      c.dx * (1 - sx),
+      c.dy * (1 - sy),
+      0,
+      1,
+    );
+  }
+}
+
+/// A part's cursor from its style's layers ([RawStyle.mouseCursor]), per
+/// state: null when no layer gives one, so the part keeps its own.
+///
+/// ```dart
+/// RawButton(mouseCursor: keycapCursor([style, theme.buttonStyle]), onPressed: save, builder: build)
+/// ```
+MouseCursor? keycapCursor(List<RawStyle?> layers) =>
+    layers.any((layer) => layer?.mouseCursor != null)
+    ? WidgetStateMouseCursor.resolveWith(
+        (states) =>
+            RawStyleOf(layers, states).mouseCursor ??
+            (states.contains(WidgetState.disabled)
+                ? SystemMouseCursors.basic
+                : SystemMouseCursors.click),
+      )
+    : null;
+
+/// [child] sized by [style]: its [RawStyle.fixedSize] in each direction it
+/// gives, else no more than its [RawStyle.maximumSize]; [child] keeps its own
+/// least size.
+///
+/// ```dart
+/// keycapSized(RawStyleOf([style], states), cap)
+/// ```
+Widget keycapSized(RawStyleOf style, Widget child) {
+  final fixed = style.fixedSize;
+  final most = style.maximumSize;
+  if (fixed == null && most == null) return child;
+  double? exact(double? v) => v != null && v.isFinite ? v : null;
+  final w = exact(fixed?.width);
+  final h = exact(fixed?.height);
+  return ConstrainedBox(
+    constraints: BoxConstraints(
+      minWidth: w ?? 0,
+      minHeight: h ?? 0,
+      maxWidth: w ?? most?.width ?? double.infinity,
+      maxHeight: h ?? most?.height ?? double.infinity,
+    ),
+    child: child,
+  );
+}
+
+/// A cap's legend as [style] dresses it: its glyphs in [RawStyle.iconColor]
+/// when given, its [RawStyle.foregroundBuilder] round it and its
+/// [RawStyle.backgroundBuilder] under it, on the cap's top face.
+///
+/// ```dart
+/// keycapLegend(context, RawStyleOf([style], states), const Text('Save'))
+/// ```
+Widget keycapLegend(BuildContext context, RawStyleOf style, Widget child) {
+  var out = child;
+  final ink = style.iconColor;
+  if (ink != null) {
+    out = IconTheme.merge(
+      data: IconThemeData(color: ink),
+      child: out,
+    );
+  }
+  final front = style.foregroundBuilder;
+  if (front != null) out = front(context, style.states, out);
+  final back = style.backgroundBuilder;
+  if (back != null) out = back(context, style.states, out);
+  return out;
+}
+
+/// A kit entry's words (a menu entry, a command, a split or swipe action, a
+/// table column): its [widget] (the entry's `labelWidget`) set in [style]
+/// when given, else [label] as a [Text] in it.
+///
+/// ```dart
+/// keycapEntryLabel(entry.label, entry.labelWidget, style: theme.textTheme.label)
+/// ```
+Widget keycapEntryLabel(
+  String label,
+  Widget? widget, {
+  TextStyle? style,
+  int? maxLines,
+  TextOverflow? overflow,
+}) => widget == null
+    ? Text(label, style: style, maxLines: maxLines, overflow: overflow)
+    : DefaultTextStyle.merge(
+        style: style,
+        maxLines: maxLines,
+        overflow: overflow,
+        child: widget,
+      );

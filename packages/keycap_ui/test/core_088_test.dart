@@ -65,11 +65,11 @@ void main() {
               endActions: [
                 RawSwipeAction(
                   label: 'Delete',
-                  destructive: true,
+                  isDestructiveAction: true,
                   onPressed: () {},
                 ),
               ],
-              child: KeycapListTile(title: title, onTap: () {}),
+              child: KeycapListTile(title: const Text(title), onTap: () {}),
             ),
           ],
         ),
@@ -96,8 +96,14 @@ void main() {
       KeycapScaffold.branches(
         header: const Text('Shelf'),
         destinations: const [
-          KeycapDestination(icon: Icon(LucideIcons.bookOpen), label: 'Books'),
-          KeycapDestination(icon: Icon(LucideIcons.plus), label: 'Add a book'),
+          KeycapDestination(
+            icon: Icon(LucideIcons.bookOpen),
+            label: Text('Books'),
+          ),
+          KeycapDestination(
+            icon: Icon(LucideIcons.plus),
+            label: Text('Add a book'),
+          ),
         ],
         selectedIndex: 1,
         onDestinationSelected: (_) {},
@@ -116,7 +122,7 @@ void main() {
 class _AddPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => KeycapScreen(
-    topBar: const KeycapAppBar(title: 'Add a book'),
+    topBar: const KeycapAppBar(title: Text('Add a book')),
     footer: KeycapButton.accent(
       key: const ValueKey('save'),
       onPressed: () {},

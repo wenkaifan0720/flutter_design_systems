@@ -106,9 +106,13 @@ void main() {
               ),
               home: Column(
                 children: [
-                  const KeycapTag('Draft', key: ValueKey<Object>('none')),
+                  const KeycapTag(Text('Draft'), key: ValueKey<Object>('none')),
                   for (final tone in KeycapTone.values)
-                    KeycapTag('Draft', key: ValueKey<Object>(tone), tone: tone),
+                    KeycapTag(
+                      const Text('Draft'),
+                      key: ValueKey<Object>(tone),
+                      tone: tone,
+                    ),
                 ],
               ),
             ),

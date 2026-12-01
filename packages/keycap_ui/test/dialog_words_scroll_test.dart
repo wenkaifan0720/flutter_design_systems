@@ -23,7 +23,7 @@ void main() {
               onPressed: () => showKeycapDialog<void>(
                 context: context,
                 builder: (context) => KeycapDialog(
-                  title: 'Terms',
+                  title: const Text('Terms'),
                   content: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -70,7 +70,7 @@ void main() {
       KeycapApp(
         home: SingleChildScrollView(
           child: KeycapDialog(
-            title: 'Terms',
+            title: const Text('Terms'),
             content: Column(
               children: [for (var i = 0; i < 40; i++) Text('Line $i')],
             ),

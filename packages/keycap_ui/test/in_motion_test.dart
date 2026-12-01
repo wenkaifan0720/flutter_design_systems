@@ -212,8 +212,8 @@ void main() {
           StatefulBuilder(
             builder: (context, set) => KeycapSegmentedButton<String>(
               segments: const [
-                KeycapSegment(value: 'all', label: 'All'),
-                KeycapSegment(value: 'pinned', label: 'Pinned'),
+                KeycapSegment(value: 'all', label: Text('All')),
+                KeycapSegment(value: 'pinned', label: Text('Pinned')),
               ],
               selected: {shown},
               onSelectionChanged: (s) => set(() => shown = s.first),
@@ -257,7 +257,7 @@ void main() {
                 KeycapButton(
                   onPressed: () => showKeycapBottomSheet<void>(
                     context: context,
-                    title: 'Sort',
+                    title: const Text('Sort'),
                     builder: (_) => const Text('Last edited first'),
                   ),
                   child: const Text('Sheet'),
@@ -266,7 +266,7 @@ void main() {
                   onPressed: () => showKeycapDialog<void>(
                     context: context,
                     builder: (_) => const KeycapDialog(
-                      title: 'Delete this note?',
+                      title: Text('Delete this note?'),
                       content: Text('It moves to Recently deleted.'),
                     ),
                   ),
@@ -314,8 +314,8 @@ void main() {
               value: 'edited',
               onChanged: (_) {},
               items: const [
-                KeycapSelectItem(value: 'edited', label: 'Last edited'),
-                KeycapSelectItem(value: 'title', label: 'Title'),
+                KeycapSelectItem(value: 'edited', label: Text('Last edited')),
+                KeycapSelectItem(value: 'title', label: Text('Title')),
               ],
             ),
           ),

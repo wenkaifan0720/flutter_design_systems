@@ -25,11 +25,11 @@ void main() {
             ),
             home: KeycapScreen(
               body: KeycapListGroup(
-                header: 'Colourway',
+                header: const Text('Colourway'),
                 children: [
                   for (final (i, name) in names.indexed)
                     KeycapListTile(
-                      title: name,
+                      title: Text(name),
                       selected: i == chosen,
                       onTap: () {},
                     ),

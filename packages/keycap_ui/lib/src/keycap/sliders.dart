@@ -9,7 +9,6 @@ import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'cap.dart';
 import 'parts/spring_value.dart';
@@ -142,7 +141,7 @@ class _Cap extends StatelessWidget {
       size: _capSize,
       child: AnimatedKeycapCap(
         face: face,
-        walls: KeycapMetrics.walls(_capSize.height),
+        walls: theme.profile.walls(_capSize.height),
         child: Center(
           child: SizedBox(
             width: 2,
@@ -217,6 +216,8 @@ class KeycapSlider extends StatefulWidget {
 
   /// Overrides, over [KeycapThemeData.sliderStyle]: [RawStyle.fill] the
   /// bar's plastic.
+  ///
+  /// Reads only `fill`.
   final KeycapStyle? style;
 
   @override
@@ -298,7 +299,9 @@ class _KeycapSliderState extends State<KeycapSlider> {
               height: theme.controlHeight,
               child: KeycapSpringValue(
                 value: fraction,
-                spring: _dragging ? KeycapMotion.press : KeycapMotion.release,
+                spring: _dragging
+                    ? KeycapTheme.of(context).motion.press
+                    : KeycapTheme.of(context).motion.release,
                 builder: (context, f, _) {
                   final x =
                       _reach(context) / 2 +
@@ -379,7 +382,7 @@ class _KeycapSliderState extends State<KeycapSlider> {
 /// [minGap] apart. Built on ui_core's `RawRangeSlider`.
 ///
 /// ```dart
-/// KeycapRangeSlider(values: const RawRangeValues(200, 800), min: 0, max: 1000, onChanged: (v) => setState(() => words = v))
+/// KeycapRangeSlider(values: range, min: 0, max: 1000, onChanged: (v) => setState(() => range = v))
 /// ```
 class KeycapRangeSlider extends StatelessWidget {
   /// A range slider over [values].
@@ -433,6 +436,8 @@ class KeycapRangeSlider extends StatelessWidget {
   final ValueChanged<RawRangeValues>? onChangeEnd;
 
   /// Overrides, over [KeycapThemeData.sliderStyle].
+  ///
+  /// Reads only `fill`.
   final KeycapStyle? style;
 
   @override
@@ -540,6 +545,8 @@ class KeycapRating extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.sliderStyle]: [RawStyle.fill] the
   /// filled stars' ink.
+  ///
+  /// Reads only `fill`.
   final KeycapStyle? style;
 
   @override
@@ -577,7 +584,12 @@ class KeycapRating extends StatelessWidget {
           dimension: size,
           child: Stack(
             children: [
-              Icon(LucideIcons.star, size: size, color: empty),
+              keycapGlyph(
+                context,
+                KeycapGlyph.rating,
+                size: size,
+                color: empty,
+              ),
               if (d.fill > 0)
                 ClipRect(
                   clipper: _Part(d.fill, Directionality.of(context)),
@@ -590,7 +602,9 @@ class KeycapRating extends StatelessWidget {
           padding: const EdgeInsets.all(KeycapSpacing.hairline),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(KeycapMetrics.smallKeyRadius),
+              borderRadius: BorderRadius.circular(
+                theme.radius(RawCorner.extraSmall),
+              ),
               border: Border.all(
                 color: focused ? c.focus : c.focus.withValues(alpha: 0),
                 width: KeycapMetrics.focusWidth,
@@ -625,7 +639,7 @@ class _FilledStar extends StatelessWidget {
   Widget build(BuildContext context) => Stack(
     children: [
       CustomPaint(size: Size.square(size), painter: _StarFill(color)),
-      Icon(LucideIcons.star, size: size, color: color),
+      keycapGlyph(context, KeycapGlyph.rating, size: size, color: color),
     ],
   );
 }
@@ -693,7 +707,16 @@ class KeycapWheelPicker extends StatelessWidget {
     this.semanticLabel,
     this.separator,
     this.separatedColumns,
+    this.style,
   });
+
+  /// Overrides, over [KeycapThemeData.wheelPickerStyle]: [RawStyle.fill]
+  /// the plate across the chosen row; per row state (the chosen row is
+  /// selected) [RawStyle.foreground] its ink and [RawStyle.textStyle] its
+  /// style.
+  ///
+  /// Reads only `fill`, `foreground` and `textStyle`.
+  final KeycapStyle? style;
 
   /// The columns for a selection.
   final List<RawPickerColumn> Function(List<int> selection) columns;
@@ -711,7 +734,7 @@ class KeycapWheelPicker extends StatelessWidget {
   final String? semanticLabel;
 
   /// Printed between the columns (":" between hours and minutes).
-  final String? separator;
+  final Widget? separator;
 
   /// How many of the first columns [separator] joins; every column when
   /// null. 2 joins hours and minutes and leaves a day period's column
@@ -725,11 +748,13 @@ class KeycapWheelPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
-    final plate = Color.lerp(
-      c.well,
-      c.modifier.top,
-      c.brightness == Brightness.light ? 0.45 : 0.9,
-    )!;
+    final plate =
+        RawStyleOf([style, theme.wheelPickerStyle], const {}).fill ??
+        Color.lerp(
+          c.well,
+          c.modifier.top,
+          c.brightness == Brightness.light ? 0.45 : 0.9,
+        )!;
     // A row grows with its words; the wheel shows as many rows.
     final row = KeycapMetrics.grown(
       context,
@@ -753,7 +778,7 @@ class KeycapWheelPicker extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: plate,
                   borderRadius: BorderRadius.circular(
-                    KeycapMetrics.wellRadius - KeycapSpacing.tight,
+                    theme.radius(RawCorner.medium) - KeycapSpacing.tight,
                   ),
                 ),
               ),
@@ -778,7 +803,7 @@ class KeycapWheelPicker extends StatelessWidget {
                             const SizedBox(width: KeycapSpacing.small)
                           else if (i > 0)
                             ExcludeSemantics(
-                              child: Text(
+                              child: keycapWords(
                                 separator!,
                                 style: theme.textTheme.figure.copyWith(
                                   fontSize: 18,
@@ -796,7 +821,7 @@ class KeycapWheelPicker extends StatelessWidget {
                   position: DecorationPosition.foreground,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(
-                      KeycapMetrics.wellRadius - KeycapSpacing.tight,
+                      theme.radius(RawCorner.medium) - KeycapSpacing.tight,
                     ),
                     border: Border.all(
                       color: focused ? c.focus : c.focus.withValues(alpha: 0),
@@ -806,21 +831,36 @@ class KeycapWheelPicker extends StatelessWidget {
                   child: wheel,
                 );
               },
-              itemBuilder: (context, d) => Center(
-                child: Text(
-                  d.label,
-                  maxLines: 1,
-                  style: theme.textTheme.figure.copyWith(
-                    fontSize: 18,
-                    fontWeight: d.selected ? FontWeight.w600 : FontWeight.w400,
-                    color: !d.enabled
-                        ? c.inkDisabled
-                        : d.selected
-                        ? c.ink
-                        : c.inkMuted,
+              itemBuilder: (context, d) {
+                final s = RawStyleOf(
+                  [style, theme.wheelPickerStyle],
+                  {
+                    if (d.selected) WidgetState.selected,
+                    if (!d.enabled) WidgetState.disabled,
+                  },
+                );
+                return Center(
+                  child: Text(
+                    d.label,
+                    maxLines: 1,
+                    style: theme.textTheme.figure
+                        .copyWith(fontSize: 18)
+                        .merge(s.textStyle)
+                        .copyWith(
+                          fontWeight: d.selected
+                              ? FontWeight.w600
+                              : s.textStyle?.fontWeight ?? FontWeight.w400,
+                          color:
+                              s.foreground ??
+                              (!d.enabled
+                                  ? c.inkDisabled
+                                  : d.selected
+                                  ? c.ink
+                                  : c.inkMuted),
+                        ),
                   ),
-                ),
-              ),
+                );
+              },
             ),
           ],
         ),

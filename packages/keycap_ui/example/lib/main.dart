@@ -210,9 +210,18 @@ class _ShelfAppState extends State<ShelfApp> {
     home: KeycapScaffold.branches(
       header: const ShelfName(),
       destinations: const [
-        KeycapDestination(icon: Icon(LucideIcons.bookOpen), label: 'Books'),
-        KeycapDestination(icon: Icon(LucideIcons.plus), label: 'Add a book'),
-        KeycapDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
+        KeycapDestination(
+          icon: Icon(LucideIcons.bookOpen),
+          label: Text('Books'),
+        ),
+        KeycapDestination(
+          icon: Icon(LucideIcons.plus),
+          label: Text('Add a book'),
+        ),
+        KeycapDestination(
+          icon: Icon(LucideIcons.settings),
+          label: Text('Settings'),
+        ),
       ],
       selectedIndex: place,
       onDestinationSelected: (index) => setState(() => place = index),
@@ -327,14 +336,14 @@ class BooksPage extends StatelessWidget {
   );
 
   Widget _list(BuildContext context, Book? open) => KeycapScreen(
-    topBar: const KeycapAppBar(title: 'Books'),
+    topBar: const KeycapAppBar(title: Text('Books')),
     maxWidth: pageColumn,
     body: KeycapListGroup(
       children: [
         for (final book in books)
           KeycapListTile(
-            title: book.title,
-            subtitle: book.author,
+            title: Text(book.title),
+            subtitle: Text(book.author),
             // A row's name reads its tag: "Piranesi, Susanna Clarke, Read".
             trailing: StatusTag(book),
             selected: book == open,
@@ -403,7 +412,7 @@ class _BookFormState extends State<BookForm> {
       notes: notes.text.trim(),
     );
     widget.onSave(next);
-    showKeycapToast(context, 'Saved ${next.title}');
+    showKeycapToast(context, Text('Saved ${next.title}'));
   }
 
   void _revert() {
@@ -422,7 +431,7 @@ class _BookFormState extends State<BookForm> {
   @override
   Widget build(BuildContext context) => KeycapScreen(
     topBar: KeycapAppBar(
-      title: widget.book.title,
+      title: Text(widget.book.title),
       // The open book's Remove stands in its bar; on a phone the book's own
       // page has it.
       actions: [
@@ -471,7 +480,7 @@ class _BookFormState extends State<BookForm> {
             onChanged: (value) => setState(() => status = value),
             items: [
               for (final status in Status.values)
-                KeycapSelectItem(value: status, label: status.label),
+                KeycapSelectItem(value: status, label: Text(status.label)),
             ],
           ),
           KeycapDatePicker(
@@ -513,7 +522,7 @@ Future<void> removeBook(
   final remove = await showKeycapDialog<bool>(
     context: context,
     builder: (context) => KeycapDialog(
-      title: 'Remove ${book.title}?',
+      title: Text('Remove ${book.title}?'),
       content: const Text('It leaves your shelf. You can add it again.'),
       actions: [
         KeycapButton(
@@ -531,7 +540,7 @@ Future<void> removeBook(
   if (remove != true || !context.mounted) return;
   onRemove(book);
   if (leave) Navigator.of(context).pop();
-  showKeycapToast(context, 'Removed ${book.title}');
+  showKeycapToast(context, Text('Removed ${book.title}'));
 }
 
 /// One book's page, pushed over the shelf: the way back is in its bar.
@@ -551,7 +560,7 @@ class BookPage extends StatelessWidget {
     final started = book.started;
     return KeycapScreen(
       topBar: KeycapAppBar(
-        title: book.title,
+        title: Text(book.title),
         onBack: () => Navigator.of(context).pop(),
       ),
       maxWidth: pageColumn,
@@ -623,7 +632,7 @@ class _AddBookPageState extends State<AddBookPage> {
         started: started,
       ),
     );
-    showKeycapToast(context, 'Added ${title.text.trim()}');
+    showKeycapToast(context, Text('Added ${title.text.trim()}'));
     form.currentState!.reset();
     title.clear();
     author.clear();
@@ -632,7 +641,7 @@ class _AddBookPageState extends State<AddBookPage> {
 
   @override
   Widget build(BuildContext context) => KeycapScreen(
-    topBar: const KeycapAppBar(title: 'Add a book'),
+    topBar: const KeycapAppBar(title: Text('Add a book')),
     maxWidth: pageColumn,
     // The foot's key stands on the form's column, at its end on a desk.
     footer: KeycapButton.accent(
@@ -699,7 +708,7 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => KeycapScreen(
-    topBar: const KeycapAppBar(title: 'Settings'),
+    topBar: const KeycapAppBar(title: Text('Settings')),
     maxWidth: pageColumn,
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -712,7 +721,7 @@ class SettingsPage extends StatelessWidget {
             expand: true,
             segments: [
               for (final option in Appearance.values)
-                KeycapSegment(value: option, label: option.label),
+                KeycapSegment(value: option, label: Text(option.label)),
             ],
             selected: {mode},
             onSelectionChanged: (chosen) => onMode(chosen.first),
@@ -720,12 +729,12 @@ class SettingsPage extends StatelessWidget {
         ),
         // A row a colourway: its keys' colours, by day or by night, beside its name; the chosen one latched.
         KeycapListGroup(
-          header: 'Colourway',
+          header: Text('Colourway'),
           children: [
             for (final option in shelfPalettes)
               KeycapListTile(
                 leading: KeycapPaletteSwatch(option),
-                title: option.label,
+                title: Text(option.label),
                 selected: option.id == palette.id,
                 showChevron: false,
                 onTap: () => onPalette(option),
@@ -747,8 +756,8 @@ class StatusTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => book.status == Status.read
-      ? const KeycapTag('Read', tone: KeycapTone.success)
+      ? const KeycapTag(Text('Read'), tone: KeycapTone.success)
       : book.status == Status.reading
-      ? const KeycapTag('Reading', tone: KeycapTone.info)
-      : const KeycapTag('To read');
+      ? const KeycapTag(Text('Reading'), tone: KeycapTone.info)
+      : const KeycapTag(Text('To read'));
 }

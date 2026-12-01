@@ -67,7 +67,7 @@ final _specs = <_Spec>[
   (
     name: 'split button',
     build: (on) => KeycapSplitButton(
-      label: 'Export',
+      label: const Text('Export'),
       onPressed: on ? _none : null,
       menuLabel: 'More ways to export',
       actions: const [RawSplitAction(label: 'Export as PDF', onPressed: _none)],
@@ -100,7 +100,8 @@ final _specs = <_Spec>[
   ),
   (
     name: 'chip',
-    build: (on) => KeycapChip('Pinned', enabled: on, onSelected: (_) {}),
+    build: (on) =>
+        KeycapChip(const Text('Pinned'), enabled: on, onSelected: (_) {}),
   ),
   (
     name: 'list row',
@@ -109,8 +110,8 @@ final _specs = <_Spec>[
       child: KeycapListGroup(
         children: [
           KeycapListTile(
-            title: 'Save drafts',
-            value: 'Every minute',
+            title: const Text('Save drafts'),
+            value: const Text('Every minute'),
             onTap: on ? _none : null,
           ),
         ],
@@ -124,8 +125,8 @@ final _specs = <_Spec>[
       child: KeycapSelect<String>(
         labelText: 'Sort by',
         items: const [
-          KeycapSelectItem(value: 'edited', label: 'Last edited'),
-          KeycapSelectItem(value: 'title', label: 'Title'),
+          KeycapSelectItem(value: 'edited', label: Text('Last edited')),
+          KeycapSelectItem(value: 'title', label: Text('Title')),
         ],
         value: 'edited',
         onChanged: on ? (_) {} : null,
@@ -136,9 +137,9 @@ final _specs = <_Spec>[
     name: 'segmented',
     build: (on) => KeycapSegmentedButton<String>(
       segments: const [
-        KeycapSegment(value: 'a', label: 'All'),
-        KeycapSegment(value: 'b', label: 'Drafts'),
-        KeycapSegment(value: 'c', label: 'Pinned'),
+        KeycapSegment(value: 'a', label: Text('All')),
+        KeycapSegment(value: 'b', label: Text('Drafts')),
+        KeycapSegment(value: 'c', label: Text('Pinned')),
       ],
       selected: const {'b'},
       onSelectionChanged: on ? (_) {} : null,
@@ -148,8 +149,12 @@ final _specs = <_Spec>[
     name: 'toggle group',
     build: (on) => KeycapToggleGroup<String>(
       options: [
-        KeycapToggleOption(value: 'b', label: 'Bold', enabled: on),
-        KeycapToggleOption(value: 'i', label: 'Italic', enabled: on),
+        KeycapToggleOption(value: 'b', label: const Text('Bold'), enabled: on),
+        KeycapToggleOption(
+          value: 'i',
+          label: const Text('Italic'),
+          enabled: on,
+        ),
       ],
       selected: const {'i'},
       onSelectionChanged: (_) {},

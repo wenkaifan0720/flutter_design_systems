@@ -107,7 +107,7 @@ void main() {
           builder: (context) => KeycapButton(
             onPressed: () => showKeycapBottomSheet<void>(
               context: context,
-              title: 'Move to folder',
+              title: const Text('Move to folder'),
               builder: (context) => const Text('Work'),
             ),
             child: const Text('Move'),
@@ -200,9 +200,9 @@ void main() {
       width: 1024,
       KeycapBreadcrumb(
         crumbs: [
-          KeycapCrumb('Notes', onPressed: () {}),
-          KeycapCrumb('Work', onPressed: () {}),
-          const KeycapCrumb('Plans'),
+          KeycapCrumb(const Text('Notes'), onPressed: () {}),
+          KeycapCrumb(const Text('Work'), onPressed: () {}),
+          const KeycapCrumb(Text('Plans')),
         ],
       ),
     );

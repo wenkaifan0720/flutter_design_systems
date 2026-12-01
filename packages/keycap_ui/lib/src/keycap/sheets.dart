@@ -6,7 +6,6 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'cap.dart';
@@ -23,7 +22,7 @@ export 'package:ui_core/ui_core.dart' show RawSheetEdge;
 /// and filters; a phone uses [KeycapSheet].
 ///
 /// ```dart
-/// showKeycapSideSheet(context: context, title: 'Filters', builder: (context) => filters)
+/// showKeycapSideSheet(context: context, title: const Text('Filters'), builder: (context) => filters)
 /// ```
 class KeycapSideSheet extends StatelessWidget {
   /// A side sheet.
@@ -31,6 +30,7 @@ class KeycapSideSheet extends StatelessWidget {
     super.key,
     required this.child,
     this.title,
+    this.semanticLabel,
     this.onClose,
     this.footer = const [],
     this.edge = RawSheetEdge.end,
@@ -41,7 +41,10 @@ class KeycapSideSheet extends StatelessWidget {
   final Widget child;
 
   /// Its name.
-  final String? title;
+  final Widget? title;
+
+  /// What a screen reader calls it: [title]'s words when it is a [Text].
+  final String? semanticLabel;
 
   /// Called by its close key; shows one when given.
   final VoidCallback? onClose;
@@ -54,6 +57,8 @@ class KeycapSideSheet extends StatelessWidget {
   final RawSheetEdge edge;
 
   /// Overrides, over [KeycapThemeData.dialogStyle].
+  ///
+  /// Reads only `fill`.
   final KeycapStyle? style;
 
   @override
@@ -62,19 +67,19 @@ class KeycapSideSheet extends StatelessWidget {
     final layered = RawStyleOf([style, theme.dialogStyle], const {});
     final words = RawWidgetsLocalizations.of(context);
     final media = MediaQuery.of(context);
-    const r = Radius.circular(KeycapMetrics.panelRadius);
+    final r = Radius.circular(theme.radius(RawCorner.large));
     final atLeft =
         (edge == RawSheetEdge.start) ==
         (Directionality.of(context) == TextDirection.ltr);
     // Rounded on the side that faces the page.
     final radius = atLeft
-        ? const BorderRadius.horizontal(right: r)
-        : const BorderRadius.horizontal(left: r);
+        ? BorderRadius.horizontal(right: r)
+        : BorderRadius.horizontal(left: r);
     return Semantics(
       scopesRoute: true,
       namesRoute: true,
       explicitChildNodes: true,
-      label: title,
+      label: semanticLabel ?? keycapWordsOf(title),
       child: KeycapPanel(
         color: layered.fill,
         radius: radius,
@@ -107,7 +112,7 @@ class KeycapSideSheet extends StatelessWidget {
                             ? const SizedBox()
                             : Semantics(
                                 header: true,
-                                child: Text(
+                                child: keycapWords(
                                   title!,
                                   maxLines: 2,
                                   style: theme.textTheme.heading.copyWith(
@@ -118,7 +123,7 @@ class KeycapSideSheet extends StatelessWidget {
                       ),
                       if (onClose != null)
                         KeycapIconButton(
-                          icon: const Icon(LucideIcons.x),
+                          icon: keycapGlyph(context, RawGlyph.close),
                           semanticLabel: words.closeButtonLabel,
                           onPressed: onClose,
                           style: const KeycapStyle(
@@ -164,7 +169,9 @@ class KeycapSideSheet extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('title', title, defaultValue: null));
+    properties.add(
+      DiagnosticsProperty<Widget>('title', title, defaultValue: null),
+    );
   }
 }
 
@@ -173,12 +180,13 @@ class KeycapSideSheet extends StatelessWidget {
 /// the dimmed keyboard closes it.
 ///
 /// ```dart
-/// showKeycapSideSheet(context: context, title: 'Filters', builder: (context) => filters)
+/// showKeycapSideSheet(context: context, title: const Text('Filters'), builder: (context) => filters)
 /// ```
 Future<T?> showKeycapSideSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
-  String? title,
+  Widget? title,
+  String? semanticLabel,
   List<Widget> footer = const [],
   RawSheetEdge edge = RawSheetEdge.end,
   double width = 380,
@@ -189,13 +197,14 @@ Future<T?> showKeycapSideSheet<T>({
       edge: edge,
       width: width,
       barrierColor: theme.colors.scrim,
-      semanticLabel: title,
-      dampingRatio: KeycapMotion.sheet.dampingRatio,
-      stiffness: KeycapMotion.sheet.stiffness,
+      semanticLabel: semanticLabel ?? keycapWordsOf(title),
+      dampingRatio: KeycapTheme.of(context).motion.sheetSpring.dampingRatio,
+      stiffness: KeycapTheme.of(context).motion.sheetSpring.stiffness,
       builder: (context, sheet) => KeycapTheme(
         data: theme,
         child: KeycapSideSheet(
           title: title,
+          semanticLabel: semanticLabel,
           footer: footer,
           edge: edge,
           onClose: sheet.close,
@@ -215,10 +224,14 @@ class KeycapSheetAction {
     required this.onPressed,
     this.isDestructiveAction = false,
     this.icon,
+    this.semanticLabel,
   });
 
   /// Its words.
-  final String label;
+  final Widget label;
+
+  /// What a screen reader calls it: [label]'s words when it is a [Text].
+  final String? semanticLabel;
 
   /// What it does; the sheet closes first.
   final VoidCallback onPressed;
@@ -235,7 +248,7 @@ class KeycapSheetAction {
 /// key under them to cancel. Opened by [showKeycapActionSheet].
 ///
 /// ```dart
-/// KeycapActionSheet(actions: [KeycapSheetAction('Duplicate', onPressed: duplicate)], onCancel: () => Navigator.pop(context))
+/// KeycapActionSheet(actions: [KeycapSheetAction(const Text('Duplicate'), onPressed: duplicate)], onCancel: () => Navigator.pop(context))
 /// ```
 class KeycapActionSheet extends StatelessWidget {
   /// An action sheet.
@@ -256,15 +269,17 @@ class KeycapActionSheet extends StatelessWidget {
   final VoidCallback onCancel;
 
   /// What the actions act on.
-  final String? title;
+  final Widget? title;
 
   /// More words.
-  final String? message;
+  final Widget? message;
 
   /// The cancel key's words; the kit's "Cancel" when null.
-  final String? cancelLabel;
+  final Widget? cancelLabel;
 
   /// Overrides, over [KeycapThemeData.dialogStyle].
+  ///
+  /// Reads only `fill`.
   final KeycapStyle? style;
 
   @override
@@ -274,14 +289,14 @@ class KeycapActionSheet extends StatelessWidget {
     final layered = RawStyleOf([style, theme.dialogStyle], const {});
     final media = MediaQuery.of(context);
     final words = RawWidgetsLocalizations.of(context);
-    const top = Radius.circular(KeycapMetrics.panelRadius);
+    final top = Radius.circular(theme.radius(RawCorner.large));
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: KeycapSheet.maxWidth),
       child: Semantics(
         explicitChildNodes: true,
         child: KeycapPanel(
           color: layered.fill,
-          radius: const BorderRadius.only(topLeft: top, topRight: top),
+          radius: BorderRadius.only(topLeft: top, topRight: top),
           child: Padding(
             padding: EdgeInsets.fromLTRB(
               KeycapSpacing.regular,
@@ -296,7 +311,7 @@ class KeycapActionSheet extends StatelessWidget {
                 if (title != null)
                   Semantics(
                     header: true,
-                    child: Text(
+                    child: keycapWords(
                       title!,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.label.copyWith(color: c.inkMuted),
@@ -305,7 +320,7 @@ class KeycapActionSheet extends StatelessWidget {
                 if (message != null)
                   Padding(
                     padding: const EdgeInsets.only(top: KeycapSpacing.tight),
-                    child: Text(
+                    child: keycapWords(
                       message!,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.secondary,
@@ -316,8 +331,9 @@ class KeycapActionSheet extends StatelessWidget {
                 for (final a in actions)
                   RawButton(
                     onPressed: a.onPressed,
-                    semanticLabel: a.label,
-                    excludeSemantics: true,
+                    semanticLabel: a.semanticLabel ?? keycapWordsOf(a.label),
+                    excludeSemantics:
+                        (a.semanticLabel ?? keycapWordsOf(a.label)) != null,
                     builder: (context, states, _) => KeycapMenuRow(
                       label: a.label,
                       height: theme.controlHeight,
@@ -332,7 +348,7 @@ class KeycapActionSheet extends StatelessWidget {
                 const SizedBox(height: KeycapSpacing.regular),
                 KeycapButton(
                   onPressed: onCancel,
-                  child: Text(cancelLabel ?? words.cancelButtonLabel),
+                  child: cancelLabel ?? Text(words.cancelButtonLabel),
                 ),
               ],
             ),
@@ -353,17 +369,18 @@ class KeycapActionSheet extends StatelessWidget {
 /// action closes it before it runs.
 ///
 /// ```dart
-/// showKeycapActionSheet(context: context, title: 'Garden plan', actions: [KeycapSheetAction('Delete', isDestructiveAction: true, onPressed: delete)])
+/// showKeycapActionSheet(context: context, title: const Text('Garden plan'), actions: [KeycapSheetAction(const Text('Delete'), isDestructiveAction: true, onPressed: delete)])
 /// ```
 Future<void> showKeycapActionSheet({
   required BuildContext context,
   required List<KeycapSheetAction> actions,
-  String? title,
-  String? message,
-  String? cancelLabel,
+  Widget? title,
+  Widget? message,
+  Widget? cancelLabel,
+  String? semanticLabel,
 }) => showKeycapSheet<void>(
   context: context,
-  semanticLabel: title,
+  semanticLabel: semanticLabel ?? keycapWordsOf(title),
   builder: (sheetContext) => KeycapActionSheet(
     title: title,
     message: message,
@@ -375,6 +392,7 @@ Future<void> showKeycapActionSheet({
           a.label,
           isDestructiveAction: a.isDestructiveAction,
           icon: a.icon,
+          semanticLabel: a.semanticLabel,
           onPressed: () {
             Navigator.of(sheetContext).pop();
             a.onPressed();

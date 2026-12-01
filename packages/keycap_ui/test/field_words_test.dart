@@ -80,8 +80,8 @@ void main() {
       (h, e) => KeycapSelect<int>(
         labelText: 'Sort by',
         items: const [
-          KeycapSelectItem(value: 1, label: 'Name'),
-          KeycapSelectItem(value: 2, label: 'Date'),
+          KeycapSelectItem(value: 1, label: Text('Name')),
+          KeycapSelectItem(value: 2, label: Text('Date')),
         ],
         value: 1,
         onChanged: (_) {},

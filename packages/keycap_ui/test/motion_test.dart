@@ -284,7 +284,7 @@ class _PartsState extends State<_Parts> {
         onChanged: (v) => setState(() => checked = v ?? false),
       ),
       const KeycapDisclosure(
-        title: 'More',
+        title: Text('More'),
         child: Text('Inside the disclosure'),
       ),
     ],

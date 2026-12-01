@@ -118,9 +118,9 @@ class _RowsState extends State<_Rows> {
       KeycapSegmentedButton<String>(
         semanticLabel: 'Sort by',
         segments: const [
-          KeycapSegment(value: 'edited', label: 'Edited'),
-          KeycapSegment(value: 'created', label: 'Created'),
-          KeycapSegment(value: 'title', label: 'Title'),
+          KeycapSegment(value: 'edited', label: Text('Edited')),
+          KeycapSegment(value: 'created', label: Text('Created')),
+          KeycapSegment(value: 'title', label: Text('Title')),
         ],
         selected: {_sort},
         onSelectionChanged: (s) => setState(() => _sort = s.first),
@@ -130,9 +130,9 @@ class _RowsState extends State<_Rows> {
         multiSelectionEnabled: true,
         emptySelectionAllowed: true,
         segments: const [
-          KeycapSegment(value: 'notes', label: 'Notes'),
-          KeycapSegment(value: 'tasks', label: 'Tasks'),
-          KeycapSegment(value: 'links', label: 'Links'),
+          KeycapSegment(value: 'notes', label: Text('Notes')),
+          KeycapSegment(value: 'tasks', label: Text('Tasks')),
+          KeycapSegment(value: 'links', label: Text('Links')),
         ],
         selected: _show,
         onSelectionChanged: (s) => setState(() => _show = s),
@@ -140,9 +140,9 @@ class _RowsState extends State<_Rows> {
       KeycapTabBar<String>(
         semanticLabel: 'Sections',
         tabs: const [
-          KeycapSegment(value: 'notes', label: 'Notes'),
-          KeycapSegment(value: 'tags', label: 'Tags'),
-          KeycapSegment(value: 'trash', label: 'Deleted'),
+          KeycapSegment(value: 'notes', label: Text('Notes')),
+          KeycapSegment(value: 'tags', label: Text('Tags')),
+          KeycapSegment(value: 'trash', label: Text('Deleted')),
         ],
         value: _tab,
         onChanged: (v) => setState(() => _tab = v),

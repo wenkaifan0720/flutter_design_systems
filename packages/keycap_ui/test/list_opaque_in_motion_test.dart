@@ -39,9 +39,9 @@ void main() {
                 labelText: 'Folder',
                 value: 'Work',
                 items: const [
-                  KeycapSelectItem(value: 'Work', label: 'Work'),
-                  KeycapSelectItem(value: 'Home', label: 'Home'),
-                  KeycapSelectItem(value: 'Ideas', label: 'Ideas'),
+                  KeycapSelectItem(value: 'Work', label: Text('Work')),
+                  KeycapSelectItem(value: 'Home', label: Text('Home')),
+                  KeycapSelectItem(value: 'Ideas', label: Text('Ideas')),
                 ],
                 onChanged: (_) {},
               ),

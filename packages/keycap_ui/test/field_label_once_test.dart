@@ -66,8 +66,8 @@ void main() {
         labelText: 'Format',
         child: KeycapSelect<String>(
           items: const [
-            KeycapSelectItem(value: 'print', label: 'Print'),
-            KeycapSelectItem(value: 'ebook', label: 'Ebook'),
+            KeycapSelectItem(value: 'print', label: Text('Print')),
+            KeycapSelectItem(value: 'ebook', label: Text('Ebook')),
           ],
           value: 'print',
           onChanged: (_) {},
@@ -109,8 +109,8 @@ void main() {
         required: true,
         child: KeycapSelect<String>(
           items: const [
-            KeycapSelectItem(value: 'print', label: 'Print'),
-            KeycapSelectItem(value: 'ebook', label: 'Ebook'),
+            KeycapSelectItem(value: 'print', label: Text('Print')),
+            KeycapSelectItem(value: 'ebook', label: Text('Ebook')),
           ],
           value: 'print',
           onChanged: (_) {},

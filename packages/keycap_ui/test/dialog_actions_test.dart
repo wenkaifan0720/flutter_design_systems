@@ -34,7 +34,7 @@ Future<void> _show(
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: KeycapDialog(
-              title: 'Delete this note?',
+              title: const Text('Delete this note?'),
               content: const Text(_words),
               actions: [
                 KeycapButton(onPressed: () {}, child: Text(keep)),

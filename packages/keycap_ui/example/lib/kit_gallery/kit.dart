@@ -71,7 +71,7 @@ class _KitPage extends StatelessWidget {
     final route = ModalRoute.of(context);
     return KeycapScreen(
       topBar: KeycapAppBar(
-        title: title,
+        title: Text(title),
         onBack: route?.canPop ?? false
             ? () => Navigator.of(context).maybePop()
             : null,
@@ -144,7 +144,7 @@ class KitSection extends StatelessWidget {
           // In a well the header insets to the rows' words; on the case it
           // stands flush with the parts below it.
           KeycapSectionHeader(
-            title,
+            Text(title),
             style: well
                 ? null
                 : const KeycapStyle(

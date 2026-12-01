@@ -113,17 +113,17 @@ class _ScrolledState extends State<_Scrolled> {
           'Meeting notes',
           'Book club',
         ])
-          KeycapListTile(title: title),
+          KeycapListTile(title: Text(title)),
       ],
     ),
   );
 }
 
 const _places = [
-  KeycapDestination(icon: Icon(LucideIcons.notebookPen), label: 'Notes'),
-  KeycapDestination(icon: Icon(LucideIcons.folder), label: 'Folders'),
-  KeycapDestination(icon: Icon(LucideIcons.search), label: 'Search'),
-  KeycapDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
+  KeycapDestination(icon: Icon(LucideIcons.notebookPen), label: Text('Notes')),
+  KeycapDestination(icon: Icon(LucideIcons.folder), label: Text('Folders')),
+  KeycapDestination(icon: Icon(LucideIcons.search), label: Text('Search')),
+  KeycapDestination(icon: Icon(LucideIcons.settings), label: Text('Settings')),
 ];
 
 typedef _Note = ({String title, int words});
@@ -245,7 +245,7 @@ final RawInventory keycapInventory = RawInventory(
     RawInventoryEntry.present(
       'SplitButton',
       (_) => const KeycapSplitButton(
-        label: 'Export',
+        label: Text('Export'),
         onPressed: _none,
         menuLabel: 'More ways to export',
         actions: [
@@ -319,9 +319,9 @@ final RawInventory keycapInventory = RawInventory(
           value: v,
           onChanged: set,
           items: const [
-            KeycapSelectItem(value: 'edited', label: 'Last edited'),
-            KeycapSelectItem(value: 'created', label: 'Created'),
-            KeycapSelectItem(value: 'title', label: 'Title'),
+            KeycapSelectItem(value: 'edited', label: Text('Last edited')),
+            KeycapSelectItem(value: 'created', label: Text('Created')),
+            KeycapSelectItem(value: 'title', label: Text('Title')),
           ],
         ),
       ),
@@ -414,8 +414,8 @@ final RawInventory keycapInventory = RawInventory(
         const {'list'},
         (context, v, set) => KeycapSegmentedButton<String>(
           segments: const [
-            KeycapSegment(value: 'list', label: 'List'),
-            KeycapSegment(value: 'grid', label: 'Grid'),
+            KeycapSegment(value: 'list', label: Text('List')),
+            KeycapSegment(value: 'grid', label: Text('Grid')),
           ],
           selected: v,
           onSelectionChanged: set,
@@ -429,8 +429,8 @@ final RawInventory keycapInventory = RawInventory(
         (context, v, set) => Wrap(
           spacing: KeycapSpacing.small,
           children: [
-            KeycapChip('Pinned', selected: v, onSelected: set),
-            const KeycapChip('garden', onDeleted: _none),
+            KeycapChip(Text('Pinned'), selected: v, onSelected: set),
+            const KeycapChip(Text('garden'), onDeleted: _none),
           ],
         ),
       ),
@@ -446,9 +446,9 @@ final RawInventory keycapInventory = RawInventory(
     RawInventoryEntry.present(
       'FileUpload',
       (_) => const KeycapDropZone(
-        buttonLabel: 'Choose a file',
-        label: 'Drop a file to attach',
-        hint: 'Images or PDFs, up to 10 MB',
+        buttonLabel: Text('Choose a file'),
+        label: Text('Drop a file to attach'),
+        hint: Text('Images or PDFs, up to 10 MB'),
         icon: Icon(LucideIcons.paperclip),
         onPressed: _none,
       ),
@@ -548,7 +548,7 @@ final RawInventory keycapInventory = RawInventory(
     // Navigation
     RawInventoryEntry.present(
       'AppBar',
-      (_) => const KeycapAppBar(title: 'Garden plan', onBack: _none),
+      (_) => const KeycapAppBar(title: Text('Garden plan'), onBack: _none),
     ),
     RawInventoryEntry.present(
       'NavigationBar',
@@ -589,9 +589,9 @@ final RawInventory keycapInventory = RawInventory(
         'all',
         (context, v, set) => KeycapTabBar<String>(
           tabs: const [
-            KeycapSegment(value: 'all', label: 'All'),
-            KeycapSegment(value: 'pinned', label: 'Pinned'),
-            KeycapSegment(value: 'shared', label: 'Shared'),
+            KeycapSegment(value: 'all', label: Text('All')),
+            KeycapSegment(value: 'pinned', label: Text('Pinned')),
+            KeycapSegment(value: 'shared', label: Text('Shared')),
           ],
           value: v,
           onChanged: set,
@@ -602,9 +602,9 @@ final RawInventory keycapInventory = RawInventory(
       'Breadcrumb',
       (_) => const KeycapBreadcrumb(
         crumbs: [
-          KeycapCrumb('Folders', onPressed: _none),
-          KeycapCrumb('Home', onPressed: _none),
-          KeycapCrumb('Garden plan'),
+          KeycapCrumb(Text('Folders'), onPressed: _none),
+          KeycapCrumb(Text('Home'), onPressed: _none),
+          KeycapCrumb(Text('Garden plan')),
         ],
       ),
     ),
@@ -619,7 +619,7 @@ final RawInventory keycapInventory = RawInventory(
     RawInventoryEntry.present(
       'StepProgress',
       (_) => const KeycapStepProgress(
-        steps: ['Account', 'Folders', 'Sync', 'Done'],
+        steps: [Text('Account'), Text('Folders'), Text('Sync'), Text('Done')],
         currentStep: 1,
       ),
     ),
@@ -694,7 +694,7 @@ final RawInventory keycapInventory = RawInventory(
           destinations: _places,
           selectedIndex: i,
           onDestinationSelected: set,
-          body: Center(child: Text(_places[i].label)),
+          body: Center(child: _places[i].label),
         ),
       ),
     ),
@@ -707,29 +707,33 @@ final RawInventory keycapInventory = RawInventory(
     RawInventoryEntry.present(
       'ListTile',
       (_) => const KeycapListTile(
-        title: 'Garden plan',
-        subtitle: 'Sow the beans after the last frost',
+        title: Text('Garden plan'),
+        subtitle: Text('Sow the beans after the last frost'),
         onTap: _none,
       ),
     ),
     RawInventoryEntry.present(
       'ListSection',
       (_) => const KeycapListGroup(
-        header: 'Account',
+        header: Text('Account'),
         children: [
-          KeycapListTile(title: 'Profile', onTap: _none),
-          KeycapListTile(title: 'Sync', trailingText: 'On', onTap: _none),
+          KeycapListTile(title: Text('Profile'), onTap: _none),
+          KeycapListTile(
+            title: Text('Sync'),
+            trailingText: Text('On'),
+            onTap: _none,
+          ),
         ],
       ),
     ),
     RawInventoryEntry.present(
       'SectionHeader',
-      (_) => const KeycapSectionHeader('Pinned'),
+      (_) => const KeycapSectionHeader(Text('Pinned')),
     ),
     RawInventoryEntry.present(
       'Disclosure',
       (_) => const KeycapDisclosure(
-        title: 'Formatting',
+        title: Text('Formatting'),
         child: Text('Start a line with a dash to make a list.'),
       ),
     ),
@@ -737,12 +741,12 @@ final RawInventory keycapInventory = RawInventory(
       'Table',
       (_) => const KeycapTable(
         columns: [
-          KeycapTableColumn('Note', flex: 2),
-          KeycapTableColumn('Words', numeric: true),
+          KeycapTableColumn(Text('Note'), flex: 2),
+          KeycapTableColumn(Text('Words'), numeric: true),
         ],
         rows: [
-          ['Garden plan', '412'],
-          ['Reading list', '180'],
+          [Text('Garden plan'), Text('412')],
+          [Text('Reading list'), Text('180')],
         ],
       ),
     ),
@@ -815,9 +819,16 @@ final RawInventory keycapInventory = RawInventory(
       'SwipeActions',
       (_) => const KeycapSwipeActions(
         endActions: [
-          RawSwipeAction(label: 'Delete', destructive: true, onPressed: _none),
+          RawSwipeAction(
+            label: 'Delete',
+            isDestructiveAction: true,
+            onPressed: _none,
+          ),
         ],
-        child: KeycapListTile(title: 'Train times', trailingText: '96 words'),
+        child: KeycapListTile(
+          title: Text('Train times'),
+          trailingText: Text('96 words'),
+        ),
       ),
     ),
     RawInventoryEntry.present(
@@ -826,8 +837,8 @@ final RawInventory keycapInventory = RawInventory(
         onRefresh: () => Future<void>.delayed(const Duration(seconds: 1)),
         child: ListView(
           children: const [
-            KeycapListTile(title: 'Garden plan'),
-            KeycapListTile(title: 'Reading list'),
+            KeycapListTile(title: Text('Garden plan')),
+            KeycapListTile(title: Text('Reading list')),
           ],
         ),
       ),
@@ -851,15 +862,18 @@ final RawInventory keycapInventory = RawInventory(
       'Timeline',
       (_) => const KeycapTimeline(
         entries: [
-          KeycapTimelineEntry(title: 'Created', time: 'Mon 09:40'),
-          KeycapTimelineEntry(title: 'Shared with Sam', time: 'Mon 14:05'),
+          KeycapTimelineEntry(title: Text('Created'), time: Text('Mon 09:40')),
           KeycapTimelineEntry(
-            title: 'Editing',
-            detail: 'Sam is adding the spring beds',
+            title: Text('Shared with Sam'),
+            time: Text('Mon 14:05'),
+          ),
+          KeycapTimelineEntry(
+            title: Text('Editing'),
+            detail: Text('Sam is adding the spring beds'),
             state: KeycapTimelineState.current,
           ),
           KeycapTimelineEntry(
-            title: 'Reminder',
+            title: Text('Reminder'),
             state: KeycapTimelineState.upcoming,
           ),
         ],
@@ -881,9 +895,9 @@ final RawInventory keycapInventory = RawInventory(
       (_) => const Wrap(
         spacing: KeycapSpacing.small,
         children: [
-          KeycapTag('Synced', tone: KeycapTone.success),
-          KeycapTag('Shared', tone: KeycapTone.info),
-          KeycapTag('Draft'),
+          KeycapTag(Text('Synced'), tone: KeycapTone.success),
+          KeycapTag(Text('Shared'), tone: KeycapTone.info),
+          KeycapTag(Text('Draft')),
         ],
       ),
     ),
@@ -902,8 +916,8 @@ final RawInventory keycapInventory = RawInventory(
     RawInventoryEntry.present(
       'EmptyState',
       (_) => const KeycapEmptyState(
-        title: 'No notes yet',
-        message: 'Notes you write stand here, newest first.',
+        title: Text('No notes yet'),
+        message: Text('Notes you write stand here, newest first.'),
         icon: Icon(LucideIcons.notebookPen),
         action: KeycapButton.accent(onPressed: _none, child: Text('New note')),
       ),
@@ -912,9 +926,9 @@ final RawInventory keycapInventory = RawInventory(
       'DescriptionList',
       (_) => const KeycapDescriptionList(
         items: [
-          (term: 'Words', value: '412'),
-          (term: 'Folder', value: 'Home'),
-          (term: 'Edited', value: 'Today, 09:40'),
+          (term: Text('Words'), value: Text('412')),
+          (term: Text('Folder'), value: Text('Home')),
+          (term: Text('Edited'), value: Text('Today, 09:40')),
         ],
       ),
     ),
@@ -922,7 +936,7 @@ final RawInventory keycapInventory = RawInventory(
     RawInventoryEntry.present(
       'Dialog',
       (_) => const KeycapDialog(
-        title: 'Delete this note?',
+        title: Text('Delete this note?'),
         content: Text('Garden plan goes to Recently deleted for 30 days.'),
         actions: [
           KeycapButton(onPressed: _none, child: Text('Keep')),
@@ -937,7 +951,7 @@ final RawInventory keycapInventory = RawInventory(
     RawInventoryEntry.present(
       'BottomSheet',
       (_) => const KeycapSheet(
-        title: 'Sort',
+        title: Text('Sort'),
         onClose: _none,
         child: Text('Last edited first'),
       ),
@@ -947,7 +961,7 @@ final RawInventory keycapInventory = RawInventory(
       (_) => const SizedBox(
         width: 300,
         child: KeycapSideSheet(
-          title: 'Details',
+          title: Text('Details'),
           onClose: _none,
           child: Text('412 words, edited today'),
         ),
@@ -956,12 +970,12 @@ final RawInventory keycapInventory = RawInventory(
     RawInventoryEntry.present(
       'ActionSheet',
       (_) => const KeycapActionSheet(
-        title: 'Garden plan',
+        title: Text('Garden plan'),
         onCancel: _none,
         actions: [
-          KeycapSheetAction('Duplicate', onPressed: _none),
+          KeycapSheetAction(Text('Duplicate'), onPressed: _none),
           KeycapSheetAction(
-            'Delete',
+            Text('Delete'),
             isDestructiveAction: true,
             onPressed: _none,
           ),
@@ -1021,8 +1035,8 @@ final RawInventory keycapInventory = RawInventory(
       (context) => KeycapButton(
         onPressed: () => showKeycapToast(
           context,
-          'Note moved to Work',
-          actionLabel: 'Undo',
+          Text('Note moved to Work'),
+          actionLabel: Text('Undo'),
           onAction: _none,
         ),
         child: const Text('Move a note'),
@@ -1031,8 +1045,8 @@ final RawInventory keycapInventory = RawInventory(
     RawInventoryEntry.present(
       'Banner',
       (_) => const KeycapBanner(
-        title: 'Offline',
-        message: 'Changes sync when you are back online.',
+        title: Text('Offline'),
+        message: Text('Changes sync when you are back online.'),
         actions: [KeycapButton.text(onPressed: _none, child: Text('Retry'))],
         onDismissed: _none,
       ),
@@ -1069,8 +1083,8 @@ final RawInventory keycapInventory = RawInventory(
       'StatusView',
       (_) => const KeycapStatusView(
         status: KeycapStatus.error,
-        title: 'Couldn’t sync',
-        message: 'Your notes are safe on this device.',
+        title: Text('Couldn’t sync'),
+        message: Text('Your notes are safe on this device.'),
         action: KeycapButton.accent(onPressed: _none, child: Text('Try again')),
       ),
     ),
@@ -1078,8 +1092,8 @@ final RawInventory keycapInventory = RawInventory(
       'Meter',
       (_) => const KeycapMeter(
         value: 0.62,
-        label: 'Storage',
-        valueLabel: '620 of 1,000 MB',
+        label: Text('Storage'),
+        valueLabel: Text('620 of 1,000 MB'),
       ),
     ),
     // Charts

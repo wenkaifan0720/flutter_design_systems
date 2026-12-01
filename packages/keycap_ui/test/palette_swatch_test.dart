@@ -157,12 +157,12 @@ void main() {
     await tester.pumpWidget(
       _app(
         KeycapListGroup(
-          header: 'Colourway',
+          header: const Text('Colourway'),
           children: [
             for (final p in testPalettes)
               KeycapListTile(
                 leading: KeycapPaletteSwatch(p),
-                title: p.label,
+                title: Text(p.label),
                 selected: p == testPalettes.first,
                 onTap: () {},
               ),

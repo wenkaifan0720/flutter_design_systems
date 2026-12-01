@@ -26,7 +26,7 @@ Widget _group(String kind, String? value, ValueChanged<String>? changed) =>
       'toggle group' => KeycapToggleGroup<String>(
         options: [
           for (final v in const ['A', 'B', 'C', 'D'])
-            KeycapToggleOption(value: v, label: v, enabled: v != 'B'),
+            KeycapToggleOption(value: v, label: Text(v), enabled: v != 'B'),
         ],
         selected: {?value},
         multiSelectionEnabled: false,
@@ -35,10 +35,10 @@ Widget _group(String kind, String? value, ValueChanged<String>? changed) =>
       ),
       _ => KeycapSegmentedButton<String>(
         segments: const [
-          KeycapSegment(value: 'A', label: 'A'),
-          KeycapSegment(value: 'B', label: 'B'),
-          KeycapSegment(value: 'C', label: 'C'),
-          KeycapSegment(value: 'D', label: 'D'),
+          KeycapSegment(value: 'A', label: Text('A')),
+          KeycapSegment(value: 'B', label: Text('B')),
+          KeycapSegment(value: 'C', label: Text('C')),
+          KeycapSegment(value: 'D', label: Text('D')),
         ],
         selected: {?value},
         semanticLabel: 'Letters',

@@ -8,25 +8,23 @@ import 'package:material_ui/material_ui.dart'
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'cap.dart';
 import 'fields.dart' show KeycapField;
-import 'fonts.dart' show keycapCapHeightFactor;
 import 'parts/small_key.dart';
 import 'theme.dart';
 
 /// The words over a field, printed on the case.
 ///
 /// ```dart
-/// const KeycapFieldLabel('Title')
+/// const KeycapFieldLabel(Text('Title'))
 /// ```
 class KeycapFieldLabel extends StatelessWidget {
-  /// A label reading [text].
-  const KeycapFieldLabel(this.text, {super.key, this.enabled = true});
+  /// A label reading [label].
+  const KeycapFieldLabel(this.label, {super.key, this.enabled = true});
 
-  /// The label's words.
-  final String text;
+  /// The label's words: a [Text], or any widget laid out as given.
+  final Widget label;
 
   /// Whether the field it names is on.
   final bool enabled;
@@ -36,8 +34,8 @@ class KeycapFieldLabel extends StatelessWidget {
     final theme = KeycapTheme.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: KeycapSpacing.small),
-      child: Text(
-        text,
+      child: keycapWords(
+        label,
         style: theme.textTheme.secondary.copyWith(
           color: enabled ? theme.colors.ink : theme.colors.inkDisabled,
           fontWeight: FontWeight.w500,
@@ -50,7 +48,7 @@ class KeycapFieldLabel extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('text', text))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'));
   }
 }
@@ -63,7 +61,13 @@ class KeycapFieldLabel extends StatelessWidget {
 /// ```
 class KeycapFieldMessage extends StatelessWidget {
   /// A message under a field.
-  const KeycapFieldMessage({super.key, this.helperText, this.errorText});
+  const KeycapFieldMessage({
+    super.key,
+    this.helperText,
+    this.errorText,
+    this.helper,
+    this.error,
+  });
 
   /// Help with the field.
   final String? helperText;
@@ -72,13 +76,22 @@ class KeycapFieldMessage extends StatelessWidget {
   /// wrong without words.
   final String? errorText;
 
+  /// Help as a widget, in place of [helperText].
+  final Widget? helper;
+
+  /// What is wrong as a widget, in place of [errorText].
+  final Widget? error;
+
   @override
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final style = theme.textTheme.secondary;
     final errorText = this.errorText;
-    if (errorText != null) {
-      if (errorText.isEmpty) return const SizedBox.shrink();
+    final error =
+        this.error ??
+        (errorText == null || errorText.isEmpty ? null : Text(errorText));
+    if (error != null || errorText != null) {
+      if (error == null) return const SizedBox.shrink();
       final line = (style.fontSize ?? 14) * (style.height ?? 1);
       return Padding(
         padding: const EdgeInsets.only(top: KeycapSpacing.small),
@@ -90,8 +103,9 @@ class KeycapFieldMessage extends StatelessWidget {
               SizedBox(
                 height: line,
                 child: Center(
-                  child: Icon(
-                    LucideIcons.circleAlert,
+                  child: keycapGlyph(
+                    context,
+                    RawGlyph.error,
                     size: 16,
                     color: theme.colors.dangerInk,
                   ),
@@ -99,8 +113,8 @@ class KeycapFieldMessage extends StatelessWidget {
               ),
               const SizedBox(width: KeycapSpacing.small),
               Expanded(
-                child: Text(
-                  errorText,
+                child: keycapWords(
+                  error,
                   style: style.copyWith(color: theme.colors.dangerInk),
                 ),
               ),
@@ -109,10 +123,12 @@ class KeycapFieldMessage extends StatelessWidget {
         ),
       );
     }
-    if (helperText != null) {
+    final helper =
+        this.helper ?? (helperText == null ? null : Text(helperText!));
+    if (helper != null) {
       return Padding(
         padding: const EdgeInsets.only(top: KeycapSpacing.small),
-        child: Text(helperText!, style: style),
+        child: keycapWords(helper, style: style),
       );
     }
     return const SizedBox.shrink();
@@ -147,7 +163,11 @@ class KeycapTextField extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.labelText,
+    this.label,
+    this.helper,
+    this.error,
     this.hintText,
+    this.hint,
     this.helperText,
     this.errorText,
     this.semanticLabel,
@@ -182,8 +202,20 @@ class KeycapTextField extends StatefulWidget {
   /// The words over the field.
   final String? labelText;
 
+  /// The label as a widget, in place of [labelText]'s words.
+  final Widget? label;
+
+  /// Help as a widget, in place of [helperText]'s.
+  final Widget? helper;
+
+  /// What is wrong as a widget, in place of [errorText]'s.
+  final Widget? error;
+
   /// The words in an empty field.
   final String? hintText;
+
+  /// The hint as a widget, in place of [hintText]'s words.
+  final Widget? hint;
 
   /// Help under the field.
   final String? helperText;
@@ -258,6 +290,8 @@ class KeycapTextField extends StatefulWidget {
   /// [RawStyle.fill] its floor, [RawStyle.foreground] its words,
   /// [RawStyle.textStyle] their style, [RawStyle.minimumSize] its
   /// height.
+  ///
+  /// Reads only `fill`, `foreground`, `minimumSize` and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -363,10 +397,10 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
       minHeight: height,
       controller: _controller,
       maxLines: widget.maxLines,
-      hint: widget.hintText == null
+      hint: widget.hint == null && widget.hintText == null
           ? null
-          : Text(
-              widget.hintText!,
+          : keycapWords(
+              widget.hint ?? Text(widget.hintText!),
               // A text area's hint wraps over its lines, as its words do.
               maxLines: oneLine ? 1 : widget.maxLines,
               overflow: widget.maxLines == null ? null : TextOverflow.ellipsis,
@@ -403,8 +437,11 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
     // The entry is the field's node: its KeycapField names it and gives it
     // its help, beside the keys at its ends (a password's eye).
     final named = Semantics(
-      label: widget.semanticLabel ?? widget.labelText,
-      hint: widget.hintText,
+      label:
+          widget.semanticLabel ??
+          widget.labelText ??
+          keycapWordsOf(widget.label),
+      hint: widget.hintText ?? keycapWordsOf(widget.hint),
       child: editable,
     );
     final pad = KeycapSpacing.medium + theme.density.paddingDelta / 2;
@@ -417,7 +454,7 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
         excludeFromSemantics: true,
         onTap: widget.enabled ? _focus.requestFocus : null,
         child: KeycapWell(
-          radius: BorderRadius.circular(KeycapMetrics.fieldRadius),
+          radius: BorderRadius.circular(theme.radius(RawCorner.small)),
           floor:
               layered.fill ??
               (widget.enabled ? null : Color.lerp(c.well, c.ground, 0.6)),
@@ -450,12 +487,7 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
               Expanded(
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: pad),
-                  child: oneLine
-                      ? RawCapCenter(
-                          capHeightFactor: keycapCapHeightFactor,
-                          child: named,
-                        )
-                      : named,
+                  child: oneLine ? RawCapCenter(child: named) : named,
                 ),
               ),
               if (widget.trailing != null)
@@ -486,6 +518,9 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
       labelText: widget.labelText,
       helperText: widget.helperText,
       errorText: errorText,
+      label: widget.label,
+      helper: widget.helper,
+      error: widget.error,
       enabled: widget.enabled,
       focusNode: _focus,
       child: well,

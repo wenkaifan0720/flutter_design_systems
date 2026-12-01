@@ -1,7 +1,7 @@
 // A press settles within 150 ms: a key going down, coming back up, a latch
 // and a colour change come within 1% of where they go and stay there by then;
-// a toast stays 4 s at least, 10 s with its one action, and a shorter time
-// asked for is raised to that floor.
+// a toast stays 4 s by default, 10 s with its one action, as long as it is
+// asked for when given a time, and until it is closed with persist.
 import 'package:flutter/physics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
@@ -28,59 +28,70 @@ void main() {
   test(
     'a press, a return, a latch and a colour change settle within 150 ms',
     () {
-      for (final s in [
-        KeycapMotion.press,
-        KeycapMotion.release,
-        KeycapMotion.latch,
-        KeycapMotion.colour,
-      ]) {
-        expect(_settleMs(s), lessThanOrEqualTo(150));
+      const m = KeycapMotion.standard;
+      for (final s in [m.press, m.release, m.latch, m.colour]) {
+        expect(_settleMs(KeycapMotion.springOf(s)), lessThanOrEqualTo(150));
       }
     },
   );
 
   for (final action in [null, 'Undo']) {
     for (final asked in [null, const Duration(seconds: 2)]) {
-      testWidgets(
-        'a toast ${action == null ? 'stays 4 s' : 'with an action stays 10 s'}'
-        '${asked == null ? '' : ', asked for 2 s'}',
-        (tester) async {
-          late BuildContext at;
-          await tester.pumpWidget(
-            KeycapApp(
-              home: Builder(
-                builder: (context) {
-                  at = context;
-                  return const SizedBox.expand();
-                },
-              ),
+      final stays = asked?.inMilliseconds ?? (action == null ? 4000 : 10000);
+      testWidgets('a toast${action == null ? '' : ' with an action'} stays '
+          '${stays ~/ 1000} s${asked == null ? '' : ' when asked for 2 s'}', (
+        tester,
+      ) async {
+        late BuildContext at;
+        await tester.pumpWidget(
+          KeycapApp(
+            home: Builder(
+              builder: (context) {
+                at = context;
+                return const SizedBox.expand();
+              },
             ),
-          );
-          if (asked == null) {
-            showKeycapToast(
-              at,
-              'Moved to Archive',
-              actionLabel: action,
-              onAction: action == null ? null : () {},
-            );
-          } else {
-            showKeycapToast(
-              at,
-              'Moved to Archive',
-              actionLabel: action,
-              onAction: action == null ? null : () {},
-              duration: asked,
-            );
-          }
-          final floor = action == null ? 4000 : 10000;
-          await tester.pump();
-          await tester.pump(Duration(milliseconds: floor - 100));
-          expect(find.text('Moved to Archive'), findsOneWidget);
-          await tester.pump(const Duration(seconds: 2));
-          await tester.pumpAndSettle();
-          expect(find.text('Moved to Archive'), findsNothing);
-        },
-      );
+          ),
+        );
+        showKeycapToast(
+          at,
+          const Text('Moved to Archive'),
+          actionLabel: action == null ? null : Text(action),
+          onAction: action == null ? null : () {},
+          duration: asked,
+        );
+        await tester.pump();
+        await tester.pump(Duration(milliseconds: stays - 100));
+        expect(find.text('Moved to Archive'), findsOneWidget);
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pumpAndSettle();
+        expect(find.text('Moved to Archive'), findsNothing);
+      });
     }
   }
+
+  testWidgets('a toast with persist stays until it is closed', (tester) async {
+    late BuildContext at;
+    await tester.pumpWidget(
+      KeycapApp(
+        home: Builder(
+          builder: (context) {
+            at = context;
+            return const SizedBox.expand();
+          },
+        ),
+      ),
+    );
+    final toast = showKeycapToast(
+      at,
+      const Text('Moved to Archive'),
+      persist: true,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 30));
+    expect(find.text('Moved to Archive'), findsOneWidget);
+    toast.dismiss();
+    await tester.pumpAndSettle();
+    expect(find.text('Moved to Archive'), findsNothing);
+  });
 }

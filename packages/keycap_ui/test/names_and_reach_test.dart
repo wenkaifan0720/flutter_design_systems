@@ -66,7 +66,9 @@ void main() {
           KeycapSelect<String>(
             labelText: 'Status',
             value: 'reading',
-            items: const [KeycapSelectItem(value: 'reading', label: 'Reading')],
+            items: const [
+              KeycapSelectItem(value: 'reading', label: Text('Reading')),
+            ],
             onChanged: (_) {},
           ),
           KeycapDatePicker(
@@ -86,7 +88,7 @@ void main() {
   });
 
   Widget row() => KeycapListTile(
-    title: 'Piranesi',
+    title: const Text('Piranesi'),
     onTap: () {},
     trailing: KeycapMenu(
       entries: [RawMenuEntry(label: 'Rename', onPressed: () {})],
@@ -133,17 +135,17 @@ void main() {
       tester,
       Column(
         children: [
-          const KeycapTag('Draft', icon: Icon(LucideIcons.pencil)),
+          const KeycapTag(Text('Draft'), icon: Icon(LucideIcons.pencil)),
           KeycapSegmentedButton<String>(
             segments: const [
               KeycapSegment(
                 value: 'a',
-                label: 'All',
+                label: Text('All'),
                 icon: Icon(LucideIcons.list),
               ),
               KeycapSegment(
                 value: 'b',
-                label: 'Read',
+                label: Text('Read'),
                 icon: Icon(LucideIcons.bookOpen),
               ),
             ],

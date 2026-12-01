@@ -107,7 +107,7 @@ void main() {
 
   testWidgets('a meter in Arabic writes its percentage in Arabic-Indic '
       'digits', (tester) async {
-    await _show(tester, const KeycapMeter(label: 'التخزين', value: 0.72));
+    await _show(tester, const KeycapMeter(label: Text('التخزين'), value: 0.72));
     final printed = _printed(tester);
     expect(printed, contains(contains('٧٢')));
     expect(printed.where((s) => s.contains(_latin)), isEmpty);

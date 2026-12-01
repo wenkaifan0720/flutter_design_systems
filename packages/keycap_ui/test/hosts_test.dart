@@ -11,7 +11,7 @@ class _NotesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => KeycapScreen(
-    topBar: const KeycapAppBar(title: 'Notes'),
+    topBar: const KeycapAppBar(title: Text('Notes')),
     body: Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -20,7 +20,7 @@ class _NotesPage extends StatelessWidget {
             onPressed: () => showKeycapDialog<void>(
               context: context,
               builder: (context) => KeycapDialog(
-                title: 'Delete note?',
+                title: const Text('Delete note?'),
                 content: const Text('It goes for good.'),
                 actions: [
                   KeycapButton(
@@ -33,7 +33,7 @@ class _NotesPage extends StatelessWidget {
             child: const Text('Delete'),
           ),
           KeycapButton(
-            onPressed: () => showKeycapToast(context, 'Saved'),
+            onPressed: () => showKeycapToast(context, const Text('Saved')),
             child: const Text('Save'),
           ),
         ],

@@ -28,7 +28,7 @@ void main() {
   Widget rows() => KeycapListGroup(
     children: [
       for (var i = 0; i < 30; i++)
-        KeycapListTile(title: 'Book $i', onTap: () {}),
+        KeycapListTile(title: Text('Book $i'), onTap: () {}),
     ],
   );
 
@@ -36,14 +36,14 @@ void main() {
     (
       'a scrolling page',
       KeycapScreen(
-        topBar: const KeycapAppBar(title: 'Books'),
+        topBar: const KeycapAppBar(title: Text('Books')),
         body: rows(),
       ),
     ),
     (
       'a page whose body scrolls itself',
       KeycapScreen(
-        topBar: const KeycapAppBar(title: 'Books'),
+        topBar: const KeycapAppBar(title: Text('Books')),
         scroll: false,
         body: ListView(children: [rows()]),
       ),

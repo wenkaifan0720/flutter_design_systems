@@ -75,7 +75,7 @@ final _cases = <_Case>[
   _Case(
     'disclosure',
     (open) => KeycapDisclosure(
-      title: 'Advanced',
+      title: const Text('Advanced'),
       expanded: open,
       onExpansionChanged: (_) {},
       child: const Text('Three settings'),
@@ -88,8 +88,8 @@ final _cases = <_Case>[
       labelText: 'Channel',
       value: 'bravo',
       items: const [
-        KeycapSelectItem(value: 'alpha', label: 'Alpha'),
-        KeycapSelectItem(value: 'bravo', label: 'Bravo'),
+        KeycapSelectItem(value: 'alpha', label: Text('Alpha')),
+        KeycapSelectItem(value: 'bravo', label: Text('Bravo')),
       ],
       onChanged: (_) {},
     ),

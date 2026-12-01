@@ -24,21 +24,21 @@ class JotterHome extends StatelessWidget {
       if (pinned != null) _PinnedDraft(note: pinned),
       jotterGroupGap,
       KeycapListGroup(
-        header: 'Recent',
+        header: Text('Recent'),
         children: [
           for (final n in recent)
             KeycapListTile(
-              title: n.title.isEmpty ? 'Untitled' : n.title,
-              subtitle: n.excerpt,
-              trailingText: n.editedShort,
+              title: Text(n.title.isEmpty ? 'Untitled' : n.title),
+              subtitle: Text(n.excerpt),
+              trailingText: Text(n.editedShort),
               showChevron: false,
               onTap: () => frame.open(n.id),
             ),
           // The way on to the rest is a row of the list, not words printed
           // over it.
           KeycapListTile(
-            title: 'All notes',
-            trailingText: '${notes.length}',
+            title: Text('All notes'),
+            trailingText: Text('${notes.length}'),
             onTap: () => frame.showFolder(null),
           ),
         ],
@@ -50,10 +50,11 @@ class JotterHome extends StatelessWidget {
       if (frame.syncFailed) ...[
         KeycapBanner(
           tone: KeycapTone.warning,
-          title: 'Couldn’t sync',
-          message:
-              '3 changes are saved on this device. Jotter tries again '
-              'every minute.',
+          title: Text('Couldn’t sync'),
+          message: Text(
+            '3 changes are saved on this device. Jotter tries again '
+            'every minute.',
+          ),
           actions: [
             KeycapButton(
               onPressed: frame.syncing ? null : frame.retrySync,
@@ -132,7 +133,7 @@ class _PinnedDraft extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const KeycapSectionHeader('Pinned draft'),
+        const KeycapSectionHeader(Text('Pinned draft')),
         KeycapCard(
           padding: const EdgeInsets.fromLTRB(
             KeycapSpacing.regular,
@@ -182,7 +183,7 @@ class _FolderKeys extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const KeycapSectionHeader('Folders'),
+        const KeycapSectionHeader(Text('Folders')),
         LayoutBuilder(
           builder: (context, box) {
             final columns = box.maxWidth >= 560 ? 3 : 2;
@@ -197,8 +198,8 @@ class _FolderKeys extends StatelessWidget {
                     width: width,
                     child: KeycapLegendKey(
                       icon: Icon(f.icon),
-                      legend: f.name,
-                      subLegend: '${jotterCount(notes, f.id)}',
+                      legend: Text(f.name),
+                      subLegend: Text('${jotterCount(notes, f.id)}'),
                       semanticLabel:
                           '${f.name}, ${jotterCount(notes, f.id)} notes',
                       onPressed: () => frame.showFolder(f.id),

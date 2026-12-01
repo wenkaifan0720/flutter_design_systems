@@ -1,3 +1,115 @@
+## 2.0.0
+
+- **2.0: make Keycap yours.** Every value Keycap draws is open, and a widget goes wherever words did. An app that sets
+  nothing draws as on 1.0: the colours 1.0 picked by contrast while painting are roles of the default theme now
+  (`KeycapColors.dangerOnKey`, `inkOutside`, `hintOnKey`, `toastAction`), holding the same values.
+- **The look's signature, as options on the theme.** `profile:` (`KeycapProfile.classic`, the default, `.lowSculpted`,
+  `.oem`, `.sa`, `.dsa`, `.xda`, `.chiclet`, or your own walls, bounds and `KeycapDish`: `.cylindrical`, `.spherical`,
+  `.flat`); `legend:` for a key button's words (`KeycapLegendPlacement.centred`, the default, `.topStart`,
+  `.bottomStart`); `finish:` (`KeycapFinish.smooth`, the default, `.pbt`, `.abs`, or any `sheen` and `grain`);
+  `backlight:` (`KeycapBacklight.accent`, the default, `.off`, `.under`, `.legends`, in any `color` at any
+  `strength`); and `shapeScheme:` (`keycapShapeScheme`: 6, 8, 12 and 16, round), whose corners, in any of ui_core's
+  `RawCornerStyle`s, every cap, well and panel draws. Each lerps and takes part in `copyWith` and equality; the
+  README's Make it yours shows them.
+- **A style reaches the cap.** A style's `shape:` (any `OutlinedBorder`), `corners:`, `side:` and `overlay:` reach keys,
+  wells and panels; 1.0 read a cap's fill, foreground and edge alone. `KeycapFace` takes a `shape`, an `edgeWidth`, a
+  `dish` and a `finish`, and `KeycapPanel` a `shape`. A cap's back wall takes a colour of its own
+  (`KeycapCapColors(back:)`, `KeycapFace.back`), so a key set in a metal ring is metal all round; given none, it is the
+  top's plastic catching the light, as on 1.0.
+- **Words as widgets.** Every label, title, message and list of words takes widgets: a `Text` is set in Keycap's type
+  and centred on its capitals as before, any other widget is laid out as given, in the part's text style and icon
+  colour. Fields add `label:`, `hint:`, `helper:` and `error:` widgets beside their strings; parts whose words a widget
+  may carry take a `semanticLabel`; `KeycapTooltip` takes a `richMessage` beside `message`, now optional; the charts,
+  `KeycapCombobox` and `KeycapCommandPalette` take an `empty:` widget; `KeycapTree`, `KeycapReorderableList` and
+  `KeycapRadioGroup` take an `itemBuilder`.
+- **A style for every part.** `KeycapThemeData` gains a slot for each part that had none (`spinnerStyle`,
+  `skeletonStyle`, `statusViewStyle`, `emptyStateStyle`, `dividerStyle`, `contextMenuStyle`, `menuBarStyle`,
+  `commandPaletteStyle`, `breadcrumbStyle`, `paginationStyle`, `stepProgressStyle`, `pageDotsStyle`, `toolbarStyle`,
+  `kbdStyle`, `disclosureStyle`, `timelineStyle`, `treeStyle`, `reorderableListStyle`, `swipeActionsStyle`,
+  `scrollAreaStyle`, `splitViewStyle`, `carouselStyle`, `refreshStyle`, `navigationRailStyle`, `sideNavigationStyle`,
+  `screenStyle`, `pageTitleStyle`, `switchListTileStyle`, `mediaStyle`, `paletteSwatchStyle`, `dropZoneStyle`,
+  `colorPickerStyle`, `wheelPickerStyle`), and each of those parts takes `style:`; `KeycapScaffold(style:)` reaches its
+  bar, rail or column, and a menu's lit row takes its style's `overlay`. Each part's `style` doc ends with the slots
+  it reads ("Reads only …").
+- **Nothing is held to a band or moved to meet a ratio.** `KeycapColors.from` keeps the accent it is given (its legend
+  white or ink, whichever stands further from it; its words and focus its hue at a set tone), and with
+  `KeycapThemeData.from` takes `modifier:`, which tints the modifiers as `alpha:` tints the letter keys. A toast keeps
+  the duration it is given (4 s, and 10 s with an action, stay the defaults), and `persist: true` keeps it until it is
+  closed. The text-size caps are parameters: `maxTextScale` on `KeycapNavigationBar`, `KeycapNavigationRail` and
+  `KeycapScaffold` (1.3) and on `KeycapAvatar`, `KeycapAvatarGroup` and `KeycapCalendar` (2); null lets the words grow
+  in full. The tap floors are the theme's `tapTargets` (`RawTapTargets.fallback`, 40 and 24, by default).
+- **Pictures of your own.** `KeycapAvatar(image:)` and `KeycapMedia(image:)` take any `ImageProvider`; the slot id is
+  optional on `KeycapMedia`.
+- **ui_core 2.0's ways in.** `from(typeface:)` and `KeycapTextTheme.from(typeface:)` take an app's face as one
+  `RawTypeface` (`KeycapTextTheme.rubik` is Keycap's), handed on in a `RawTypefaceScope`. `glyphs:` draws every
+  system glyph by role (`KeycapThemeData.lucide`, the default; `KeycapGlyph` names the look's own roles, and
+  `keycapGlyph(context, role)` draws one). `motion:` holds Keycap's springs as `KeycapMotion` tokens of ui_core's
+  `RawMotion` (`.standard`, `.off`; `press`, `release`, `latch`, `colour`, `panel`, `sheet` and `theme`), and
+  `AnimatedKeycapCap(motion:)`, `KeycapSpringValue(spring:)` and `KeycapSpringColor(darken:, lighten:)` take one.
+  `extensions:` carries an app's own tokens (`theme.extension<T>()`). A style reaches its key's `shadows` (cast on
+  the case in place of its own), `depth` (how tall its walls stand and how far it travels; 0 is a flat key),
+  `backgroundBuilder`, `foregroundBuilder`, `mouseCursor`, `iconColor`, `alignment`, fixed, minimum and maximum
+  sizes, `tapTargetSize` and `motion`, and its `borderRadius` is cut in the theme's corner style; `KeycapFace` takes
+  `depth` and `shadows`. `KeycapButton.styleFrom` tones plain colours the way a key's move (`KeycapStateTones`).
+  `KeycapColors.from(ground:)` and `KeycapThemeData.from(ground:)` set the case, its wells, pages and words
+  following it. Menu entries, commands, split and swipe actions and table columns draw ui_core's `labelWidget`.
+- **Six presets as code**, each a style and a palette: the style sets everything but the colours on whatever colours
+  it is given, by day or by night, so it can be worn in any palette, and the palette gives the preset's own, its case
+  and its light among them. Studio, Arcade, Console, Retro, Low profile and Typewriter each stand on a case of their
+  own (stone, near-black, slate, putty, silver and sand) and between them show every profile's dish, legend placement,
+  finish and backlight; in the README and in the example's `lib/presets/keycap_presets.dart`.
+- **A metal ring is metal.** A cap with a back wall of its own (`KeycapCapColors(back:)`, Typewriter's nickel ring)
+  draws its front rim in its own colour, taking none from the cap's top.
+- Requires ui_core 2.0.0 (ui_core_test 2.0.0 for the checks): on a desktop, a `KeycapScrollArea` shows one scroll bar,
+  the look's, under `KeycapApp` and under another app with `KeycapHost`.
+
+### Moving from 1.x
+
+`dart fix --apply` moves `KeycapTheme.tapTargets` to `RawTapTargets.fallback` (a theme's own floors are
+`KeycapTheme.of(context).tapTargets`). The rest change a type or remove a value, so the analyzer names every line to
+change. Like ui_core 2.0's, Keycap's fix data drops what no longer applies: 0.3.0's field renames (`label:` to
+`labelText:` and its kin) are gone, since `label:`, `hint:`, `helper:` and `error:` are 2.0's widget slots, and
+ui_core's renames of 0.4.0 to 0.9.0 left with ui_core 2.0.
+
+- **Strings to widgets.** Wrap the words in `Text`:
+  - `label:` on `KeycapSegment`, `KeycapToggleOption`, `KeycapSplitButton`, `KeycapTag`, `KeycapChip` (positional),
+    `KeycapCrumb` (positional), `KeycapDestination`, `KeycapSelectItem`, `KeycapSheetAction`, `KeycapTableColumn`,
+    `KeycapMeter` (and `valueLabel:`), `KeycapKbd` (positional) and `KeycapDropZone` (and `buttonLabel:`, `hint:`);
+    `legend:` and `subLegend:` on `KeycapLegendKey`; `KeycapFieldLabel`'s positional words, whose field `text` is now
+    `label`.
+  - `title:` on `KeycapListTile`, `KeycapSwitchListTile`, `KeycapAppBar`, `KeycapDialog`, `KeycapSheet`,
+    `KeycapSideSheet`, `KeycapActionSheet`, `KeycapDisclosure`, `KeycapBanner`, `KeycapStatusView`,
+    `KeycapEmptyState` and `KeycapTimelineEntry`, and on `showKeycapBottomSheet`, `showKeycapSideSheet`,
+    `showKeycapActionSheet` and `showKeycapToast`.
+  - `subtitle:`, `message:`, `trailingText:`, `value:`, `detail:`, `time:`, `cancelLabel:` and `actionLabel:` on the
+    same parts; `KeycapListGroup`'s `header:` and `footer:`; `KeycapSectionHeader`'s and `KeycapPageTitle`'s positional
+    words; `showKeycapToast`'s message; `KeycapWheelPicker`'s `separator:`.
+  - `KeycapShortcut(keys:)`, `KeycapStepProgress(steps:)` and `KeycapTable(rows:)` take lists of widgets:
+    `keys: [Text('Ctrl'), Text('N')]`; `KeycapDescriptionList(items:)` takes `({Widget term, Widget value})`.
+  - `emptyLabel:` on the charts, `KeycapCombobox`, `KeycapCommandPalette` and `showKeycapCommandPalette` is `empty:`, a
+    widget.
+  - Code that read words back reads the widget: `(tag.label as Text).data`.
+- **`backlight:`** is a `KeycapBacklight`: `true` is `KeycapBacklight.accent` (1.0's light) and `false` is
+  `KeycapBacklight.off`.
+- **A style's `shape`, `corners`, `side` and `overlay`** now reach keys and wells: a style shared with parts that set
+  them changes the keys too; leave them out of it to keep 1.0's keys.
+- **`KeycapColors.from(accent:)`** uses the accent as given: 1.0 moved it in tone until its legend read. Pass the shade
+  you want.
+- **A toast's `duration`** is used as given: 1.0 lifted one under 4 s (10 s with an action). Pass none for those.
+- **`KeycapMedia.slotId`** is a `String?`, and the parts library's `KeycapMenuRow` and `KeycapValueCap` take a widget
+  label.
+- **An app's face is one `RawTypeface`.** `KeycapThemeData.from(fontFamily:, fontPackage:, fontFamilyFallback:)` and
+  `KeycapTextTheme.from(family:, package:, fallback:)` take `typeface: RawTypeface(family: 'Inter', package:
+  'my_fonts', capHeight: 0.728, fallback: ['Noto Sans'])`. A copied part's `RawCapCenter` reads the cap height from
+  the scope `KeycapTheme` sets (`KeycapTextTheme.rubik.capHeight`, 0.7, for Keycap's own).
+- **`KeycapMotion` is a set of tokens on the theme.** The statics `KeycapMotion.press`, `.release`, `.latch`,
+  `.colour`, `.panel` and `.sheet`, records of a damping ratio and a stiffness, are fields of
+  `KeycapTheme.of(context).motion`, each a `RawMotion` (`RawMotion.spring(dampingRatio: 1, stiffness: 3000)` for a
+  press); `KeycapMotion.springOf(token)` gives any token's spring. `KeycapSpringValue.spring`,
+  `KeycapSpringColor.darken` and `.lighten` take a `RawMotion`.
+- **ui_core 2.0's names.** `RawSwipeAction(destructive:)` is `isDestructiveAction:`, an input decorator's `invalid`
+  is `isError`, and a shell destination's icon is a widget.
+
 ## 1.0.0
 
 - **1.0.** Keycap's API is stable: from 1.0.0 a change that breaks an app comes only in a major release. It needs

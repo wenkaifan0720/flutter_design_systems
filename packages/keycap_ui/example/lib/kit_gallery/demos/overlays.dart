@@ -34,7 +34,7 @@ class _Overlays extends StatelessWidget {
               context: context,
               isAlert: true,
               builder: (context) => KeycapDialog(
-                title: 'Delete “Bulbs to order”?',
+                title: Text('Delete “Bulbs to order”?'),
                 content: const Text(
                   'It moves to Recently deleted, where it stays for 30 days.',
                 ),
@@ -56,7 +56,7 @@ class _Overlays extends StatelessWidget {
           KeycapButton(
             onPressed: () => showKeycapBottomSheet<void>(
               context: context,
-              title: 'Share note',
+              title: Text('Share note'),
               builder: (context) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -77,8 +77,8 @@ class _Overlays extends StatelessWidget {
           KeycapButton(
             onPressed: () => showKeycapToast(
               context,
-              'Moved to Work',
-              actionLabel: 'Undo',
+              Text('Moved to Work'),
+              actionLabel: Text('Undo'),
               onAction: () {},
             ),
             child: const Text('Toast'),
